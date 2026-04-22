@@ -10,6 +10,7 @@ import {
 import { adminDb } from "@/services/firebaseAdmin";
 import { createProject } from "@/services/projectService";
 import type { AITool, Availability, Track } from "@/types/accelerator";
+import { logger } from "@/utils/logger";
 
 const AVAILABILITY_VALUES: readonly Availability[] = [
   "internship",
@@ -72,7 +73,7 @@ export async function GET(request: Request) {
     }
     return NextResponse.json({ builder });
   } catch (err) {
-    console.error("Error fetching builder:", err);
+    logger.error("Error fetching builder:", err);
     return NextResponse.json(
       { error: "Failed to fetch builder" },
       { status: 500 },
@@ -175,7 +176,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ builder }, { status: 201 });
   } catch (err) {
-    console.error("Error creating builder:", err);
+    logger.error("Error creating builder:", err);
     return NextResponse.json(
       { error: "Failed to create builder profile" },
       { status: 500 },
@@ -474,7 +475,7 @@ export async function PUT(request: Request) {
     const updated = await getBuilder(decoded.uid);
     return NextResponse.json({ builder: updated });
   } catch (err) {
-    console.error("Error updating builder:", err);
+    logger.error("Error updating builder:", err);
     return NextResponse.json(
       { error: "Failed to update builder profile" },
       { status: 500 },

@@ -1,5 +1,7 @@
 import nodemailer from "nodemailer";
 
+import { logger } from "@/utils/logger";
+
 /**
  * Shared email transporter for all API routes.
  * Credentials come from environment variables — never hardcode.
@@ -19,7 +21,7 @@ const user = env["SMTP_USER"];
 const pass = env["SMTP_PASS"];
 
 if (!user || !pass) {
-  console.warn(
+  logger.warn(
     "SMTP_USER or SMTP_PASS not set — emails will fail. Add them to .env.local or Vercel env vars.",
   );
 }

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 
 import { processQueue } from "@/lib/syncManager";
+import { logger } from "@/utils/logger";
 
 /**
  * Hook for tracking online/offline status.
@@ -28,7 +29,7 @@ export function useOnlineStatus(): boolean {
       setIsOnline(true);
       // Trigger sync when back online
       processQueue().catch((error) => {
-        console.error("[useOnlineStatus] Sync on reconnect failed:", error);
+        logger.error("[useOnlineStatus] Sync on reconnect failed:", error);
       });
     };
 

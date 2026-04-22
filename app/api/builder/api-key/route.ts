@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { adminDb } from "@/services/firebaseAdmin";
+import { logger } from "@/utils/logger";
 
 /**
  * POST /api/builder/api-key
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ apiKey });
   } catch (err) {
-    console.error("Error generating API key:", err);
+    logger.error("Error generating API key:", err);
     return NextResponse.json(
       { error: "Failed to generate API key" },
       { status: 500 },

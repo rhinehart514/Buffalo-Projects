@@ -25,7 +25,7 @@ export type { User };
 
 /**
  * Set or clear the buffalo-auth session cookie via server-side Set-Cookie header.
- * This is more reliable than document.cookie for Next.js Edge Middleware on Vercel.
+ * Cookie is httpOnly so it must be set/cleared via API route.
  */
 async function setSessionCookie(active: boolean): Promise<void> {
   try {
@@ -33,12 +33,8 @@ async function setSessionCookie(active: boolean): Promise<void> {
       method: active ? "POST" : "DELETE",
     });
   } catch (_err) {
-    // Fallback to client-side cookie if API route fails
-    if (active) {
-      document.cookie = `buffalo-auth=1; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax; Secure`;
-    } else {
-      document.cookie = "buffalo-auth=; path=/; max-age=0";
-    }
+    // Cookie is httpOnly - client-side fallback not possible
+    logger.warn("Failed to update session cookie via API");
   }
 }
 
@@ -212,12 +208,8 @@ class FirebaseAuthService {
         emailVerified: firebaseUser.emailVerified,
       };
 
-      // Set cookie synchronously (instant, available for next navigation)
-      // then fire server-side cookie in background for reliability
-      if (typeof document !== "undefined") {
-        document.cookie = `buffalo-auth=1; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax; Secure`;
-      }
-      void setSessionCookie(true);
+      // Set httpOnly cookie via API (must await for cookie to be set before navigation)
+      await setSessionCookie(true);
       void setDoc(
         doc(firestore, "users", firebaseUser.uid),
         { lastLoginAt: serverTimestamp() } satisfies Record<string, unknown>,

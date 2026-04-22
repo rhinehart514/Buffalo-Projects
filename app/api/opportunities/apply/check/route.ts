@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { adminDb } from "@/services/firebaseAdmin";
+import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
   const decoded = await verifyAuth(request);
@@ -29,7 +30,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ applied: !snap.empty });
   } catch (err) {
-    console.error("Error checking application:", err);
+    logger.error("Error checking application:", err);
     return NextResponse.json(
       { error: "Failed to check application status" },
       { status: 500 },

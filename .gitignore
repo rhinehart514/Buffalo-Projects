@@ -48,6 +48,10 @@ firebase-debug.*.log
 
 # Build artifacts
 tsconfig.tsbuildinfo
+
+# Generated sitemap (produced by next-sitemap on build)
+public/sitemap.xml
+public/sitemap-*.xml
 *.tsbuildinfo
 
 # Test coverage

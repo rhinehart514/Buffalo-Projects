@@ -5,6 +5,7 @@ import { verifyAuth } from "@/lib/auth";
 import { validateHandle, suggestHandle } from "@/lib/handle";
 import { getBuilder } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
+import { logger } from "@/utils/logger";
 
 const HANDLE_CHANGE_LIMIT = 3;
 const HANDLE_CHANGE_WINDOW_DAYS = 30;
@@ -98,7 +99,7 @@ export async function POST(request: Request) {
         { status: 409 },
       );
     }
-    console.error("Handle change transaction failed:", err);
+    logger.error("Handle change transaction failed:", err);
     return NextResponse.json(
       { error: "Failed to change handle" },
       { status: 500 },

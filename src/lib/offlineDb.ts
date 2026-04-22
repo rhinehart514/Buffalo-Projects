@@ -1,5 +1,7 @@
 import Dexie, { type Table } from "dexie";
 
+import { logger } from "@/utils/logger";
+
 /**
  * Pending operation to sync with server when online.
  */
@@ -320,7 +322,7 @@ export async function cleanupStorageIfNeeded(): Promise<void> {
   }
 
   if (info.percentUsed > 80) {
-    console.warn(
+    logger.warn(
       "[OfflineDB] Storage at",
       info.percentUsed.toFixed(1),
       "%, pruning old cache",

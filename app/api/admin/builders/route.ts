@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
 import { listBuilders, createBuilder } from "@/services/acceleratorService";
+import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
   const admin = await verifyAdmin(request);
@@ -14,7 +15,7 @@ export async function GET(request: Request) {
     const builders = await listBuilders();
     return NextResponse.json(builders);
   } catch (err) {
-    console.error("Error listing builders:", err);
+    logger.error("Error listing builders:", err);
     return NextResponse.json(
       { error: "Failed to list builders" },
       { status: 500 },
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
     const builder = await createBuilder(data);
     return NextResponse.json(builder, { status: 201 });
   } catch (err) {
-    console.error("Error creating builder:", err);
+    logger.error("Error creating builder:", err);
     return NextResponse.json(
       { error: "Failed to create builder" },
       { status: 500 },

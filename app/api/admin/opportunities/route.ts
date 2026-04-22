@@ -5,6 +5,7 @@ import {
   listOpportunities,
   createOpportunity,
 } from "@/services/acceleratorService";
+import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
   const admin = await verifyAdmin(request);
@@ -16,7 +17,7 @@ export async function GET(request: Request) {
     const opportunities = await listOpportunities();
     return NextResponse.json({ opportunities });
   } catch (err) {
-    console.error("Error listing opportunities:", err);
+    logger.error("Error listing opportunities:", err);
     return NextResponse.json(
       { error: "Failed to list opportunities" },
       { status: 500 },
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ opportunity }, { status: 201 });
   } catch (err) {
-    console.error("Error creating opportunity:", err);
+    logger.error("Error creating opportunity:", err);
     return NextResponse.json(
       { error: "Failed to create opportunity" },
       { status: 500 },

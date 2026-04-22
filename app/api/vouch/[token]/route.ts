@@ -5,6 +5,7 @@ import {
   getVouchByToken,
   completeVouch,
 } from "@/services/acceleratorService";
+import { logger } from "@/utils/logger";
 
 interface Params {
   params: Promise<{ token: string }>;
@@ -27,7 +28,7 @@ export async function GET(_request: Request, { params }: Params) {
       builderName: builder?.name ?? "a Buffalo Builder",
     });
   } catch (err) {
-    console.error("Error fetching vouch:", err);
+    logger.error("Error fetching vouch:", err);
     return NextResponse.json(
       { error: "Failed to fetch vouch" },
       { status: 500 },
@@ -85,7 +86,7 @@ export async function POST(request: Request, { params }: Params) {
       builderName: builder?.name ?? "the builder",
     });
   } catch (err) {
-    console.error("Error submitting vouch:", err);
+    logger.error("Error submitting vouch:", err);
     return NextResponse.json(
       { error: "Failed to submit vouch" },
       { status: 500 },

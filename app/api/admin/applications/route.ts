@@ -6,6 +6,7 @@ import {
   listApplications,
   updateApplicationStatus,
 } from "@/services/acceleratorService";
+import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
   const admin = await verifyAdmin(request);
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
     const applications = await listApplications(status ?? undefined);
     return NextResponse.json({ applications });
   } catch (err) {
-    console.error("Error listing applications:", err);
+    logger.error("Error listing applications:", err);
     return NextResponse.json(
       { error: "Failed to list applications" },
       { status: 500 },
@@ -57,7 +58,7 @@ export async function PATCH(request: Request) {
     await updateApplicationStatus(id, status, reviewedBy, podId);
     return NextResponse.json({ success: true });
   } catch (err) {
-    console.error("Error updating application:", err);
+    logger.error("Error updating application:", err);
     return NextResponse.json(
       { error: "Failed to update application" },
       { status: 500 },

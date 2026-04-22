@@ -12,6 +12,7 @@ import { getMilestones } from "@/services/milestoneService";
 import { getProjects } from "@/services/projectService";
 import { computeScores } from "@/services/scoring";
 import { getWorkEntries } from "@/services/workEntryService";
+import { logger } from "@/utils/logger";
 
 // GET /api/builder/scores            → own scores (auth required)
 // GET /api/builder/scores?handle=xyz → public scores for a handle
@@ -66,7 +67,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(result);
   } catch (err) {
-    console.error("Error computing scores:", err);
+    logger.error("Error computing scores:", err);
     return NextResponse.json(
       { error: "Failed to compute scores" },
       { status: 500 },

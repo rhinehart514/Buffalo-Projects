@@ -6,6 +6,7 @@ import {
   deleteOpportunity,
 } from "@/services/acceleratorService";
 import type { Opportunity } from "@/types/accelerator";
+import { logger } from "@/utils/logger";
 
 export async function PUT(
   request: Request,
@@ -24,7 +25,7 @@ export async function PUT(
     await updateOpportunity(id, body);
     return NextResponse.json({ success: true });
   } catch (err) {
-    console.error("Error updating opportunity:", err);
+    logger.error("Error updating opportunity:", err);
     return NextResponse.json(
       { error: "Failed to update opportunity" },
       { status: 500 },
@@ -46,7 +47,7 @@ export async function DELETE(
     await deleteOpportunity(id);
     return NextResponse.json({ success: true });
   } catch (err) {
-    console.error("Error deleting opportunity:", err);
+    logger.error("Error deleting opportunity:", err);
     return NextResponse.json(
       { error: "Failed to delete opportunity" },
       { status: 500 },

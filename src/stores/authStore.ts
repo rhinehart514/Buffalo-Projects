@@ -107,10 +107,8 @@ const createAuthStore = () => {
 
           // After init, clear cookie only on genuine sign-out (user → null)
           if (!freshUser && typeof document !== "undefined") {
-            // Use client-side clear here (fire-and-forget, no await in callback)
-            document.cookie = "buffalo-auth=; path=/; max-age=0";
+            // Clear httpOnly cookie via API (fire-and-forget, no await in callback)
             fetch("/api/auth/session", { method: "DELETE" }).catch(
-              /* intentional no-op: best-effort server-side cookie clear */
               () => undefined,
             );
           }

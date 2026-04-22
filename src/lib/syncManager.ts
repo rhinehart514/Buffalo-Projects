@@ -6,6 +6,8 @@ import {
   type PendingOperation,
 } from "./offlineDb";
 
+import { logger } from "@/utils/logger";
+
 const MAX_RETRIES = 3;
 const SYNC_TAG = "buffalo-sync";
 
@@ -132,7 +134,7 @@ export async function processQueue(): Promise<void> {
       } catch (error) {
         const errorMessage =
           error instanceof Error ? error.message : "Unknown error";
-        console.error("[SyncManager] Operation failed:", op.id, errorMessage);
+        logger.error("[SyncManager] Operation failed:", op.id, errorMessage);
 
         if (op.retryCount >= MAX_RETRIES - 1) {
           await updateOpStatus(op.id, "failed", errorMessage);
@@ -157,7 +159,7 @@ export async function processQueue(): Promise<void> {
       isSyncing: false,
       lastError: errorMessage,
     });
-    console.error("[SyncManager] Sync error:", error);
+    logger.error("[SyncManager] Sync error:", error);
   }
 }
 

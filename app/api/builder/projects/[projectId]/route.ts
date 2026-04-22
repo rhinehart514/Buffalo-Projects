@@ -6,6 +6,7 @@ import {
   updateProject,
   deleteProject,
 } from "@/services/projectService";
+import { logger } from "@/utils/logger";
 
 interface RouteContext {
   params: Promise<{ projectId: string }>;
@@ -25,7 +26,7 @@ export async function GET(request: Request, context: RouteContext) {
     }
     return NextResponse.json({ project });
   } catch (err) {
-    console.error("Error fetching project:", err);
+    logger.error("Error fetching project:", err);
     return NextResponse.json(
       { error: "Failed to fetch project" },
       { status: 500 },
@@ -117,7 +118,7 @@ export async function PUT(request: Request, context: RouteContext) {
     const updated = await getProject(decoded.uid, projectId);
     return NextResponse.json({ project: updated });
   } catch (err) {
-    console.error("Error updating project:", err);
+    logger.error("Error updating project:", err);
     return NextResponse.json(
       { error: "Failed to update project" },
       { status: 500 },
@@ -141,7 +142,7 @@ export async function DELETE(request: Request, context: RouteContext) {
     await deleteProject(decoded.uid, projectId);
     return NextResponse.json({ success: true });
   } catch (err) {
-    console.error("Error deleting project:", err);
+    logger.error("Error deleting project:", err);
     return NextResponse.json(
       { error: "Failed to delete project" },
       { status: 500 },

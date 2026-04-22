@@ -22,41 +22,6 @@ export interface Application {
 
 export type Tab = "applications" | "builders" | "opportunities";
 
-export interface CohortItem {
-  id: string;
-  name: string;
-  slug: string;
-  status: "upcoming" | "active" | "completed";
-  startDate: string;
-  endDate: string;
-  weeks: number;
-  tracks: string[];
-  description?: string;
-}
-
-export interface SessionItem {
-  id: string;
-  cohortId: string;
-  week: number;
-  type: string;
-  title: string;
-  description?: string;
-  zoomLink: string;
-  scheduledAt: string;
-  recordingUrl?: string;
-}
-
-export interface OrgItem {
-  id: string;
-  name: string;
-  slug: string;
-  logoUrl?: string;
-  linkedinUrl?: string;
-  description?: string;
-  memberUids: string[];
-  createdBy: string;
-}
-
 export interface BuilderItem {
   uid: string;
   name: string;

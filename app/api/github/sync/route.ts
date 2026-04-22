@@ -12,6 +12,7 @@ import {
   createWorkEntriesFromCommits,
   createWorkEntriesFromReleases,
 } from "@/services/workEntryService";
+import { logger } from "@/utils/logger";
 
 /**
  * POST /api/github/sync
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
   try {
     accessToken = decryptToken(builder.githubAccessToken);
   } catch (err) {
-    console.error("Failed to decrypt GitHub access token:", err);
+    logger.error("Failed to decrypt GitHub access token:", err);
     return NextResponse.json(
       {
         error: "token_invalid",

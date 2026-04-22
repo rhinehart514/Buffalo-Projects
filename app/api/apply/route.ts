@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { transporter, SMTP_FROM } from "@/services/emailTransport";
 import { adminDb } from "@/services/firebaseAdmin";
+import { logger } from "@/utils/logger";
 
 const VALID_TRACKS = ["builder", "operator"] as const;
 
@@ -184,13 +185,13 @@ export async function POST(request: Request) {
 
     sendConfirmationEmail(name.trim(), email.trim().toLowerCase(), track).catch(
       (err) => {
-        console.error("Application confirmation email failed:", err);
+        logger.error("Application confirmation email failed:", err);
       },
     );
 
     return NextResponse.json({ id: ref.id }, { status: 201 });
   } catch (err) {
-    console.error("Application submission error:", err);
+    logger.error("Application submission error:", err);
     return NextResponse.json(
       { error: "Failed to submit application" },
       { status: 500 },

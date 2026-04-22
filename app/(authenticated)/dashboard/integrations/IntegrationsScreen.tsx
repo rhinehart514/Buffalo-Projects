@@ -19,6 +19,7 @@ import { useIntegrationsData } from "./hooks/useIntegrationsData";
 
 import { dashboardStagger, staggerItem } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
+import { logger } from "@/utils/logger";
 
 // ── Integration Card ────────────────────────────────────────────────
 
@@ -161,7 +162,7 @@ export function IntegrationsScreen() {
         toast.error("Could not start GitHub connection. Please try again.");
         setConnecting(null);
       } catch (err) {
-        console.error("GitHub connect failed:", err);
+        logger.error("GitHub connect failed:", err);
         toast.error("Something went wrong connecting to GitHub.");
         setConnecting(null);
       }

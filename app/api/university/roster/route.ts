@@ -5,6 +5,7 @@ import { enforce } from "@/lib/rateLimit";
 import { requireRole } from "@/lib/roleAuth";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Builder } from "@/types/accelerator";
+import { logger } from "@/utils/logger";
 
 // GET /api/university/roster?school=
 // Scoped by school string (exact match). If no school param, derives from the
@@ -116,7 +117,7 @@ export async function GET(request: Request) {
       roster,
     });
   } catch (err) {
-    console.error("Error loading roster:", err);
+    logger.error("Error loading roster:", err);
     return NextResponse.json(
       { error: "Failed to load roster" },
       { status: 500 },

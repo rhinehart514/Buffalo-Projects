@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import type { OpportunityItem } from "../types";
 
 import { getIdToken } from "@/lib/getIdToken";
+import { logger } from "@/utils/logger";
 
 export function OpportunitiesPanel() {
   const [opportunities, setOpportunities] = useState<OpportunityItem[]>([]);
@@ -36,7 +37,7 @@ export function OpportunitiesPanel() {
         setOpportunities(data.opportunities ?? []);
       }
     } catch (err) {
-      console.error("Failed to getIdToken:", err);
+      logger.error("Failed to getIdToken:", err);
       toast.error("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
@@ -84,7 +85,7 @@ export function OpportunitiesPanel() {
         await fetchOpportunities();
       }
     } catch (err) {
-      console.error("Failed to fetchOpportunities:", err);
+      logger.error("Failed to fetchOpportunities:", err);
       toast.error("Something went wrong. Please try again.");
     }
   };
@@ -110,7 +111,7 @@ export function OpportunitiesPanel() {
       });
       await fetchOpportunities();
     } catch (err) {
-      console.error("Failed to getIdToken:", err);
+      logger.error("Failed to getIdToken:", err);
       toast.error("Something went wrong. Please try again.");
     }
   };

@@ -5,6 +5,7 @@ import { enforce } from "@/lib/rateLimit";
 import { requireRole } from "@/lib/roleAuth";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Builder } from "@/types/accelerator";
+import { logger } from "@/utils/logger";
 
 // GET /api/employer/candidates?q=&school=&role=&availability=&aiTool=&cohort=1&limit=50
 export async function GET(request: Request) {
@@ -81,7 +82,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ candidates });
   } catch (err) {
-    console.error("Error searching candidates:", err);
+    logger.error("Error searching candidates:", err);
     return NextResponse.json(
       { error: "Failed to search candidates" },
       { status: 500 },

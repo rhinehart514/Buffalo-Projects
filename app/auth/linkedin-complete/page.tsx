@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState, Suspense } from "react";
 
 import { auth } from "@/services/firebase";
+import { logger } from "@/utils/logger";
 
 function LinkedInCompleteInner() {
   const searchParams = useSearchParams();
@@ -25,13 +26,11 @@ function LinkedInCompleteInner() {
 
     void signInWithCustomToken(firebaseAuth, token)
       .then(() => {
-        // Session cookie was already set by the callback route.
-        // Also set it client-side for immediate availability.
-        document.cookie = `buffalo-auth=1; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax; Secure`;
+        // Session cookie was already set by the callback route (httpOnly).
         window.location.href = "/dashboard";
       })
       .catch((err: unknown) => {
-        console.error("LinkedIn sign-in completion failed:", err);
+        logger.error("LinkedIn sign-in completion failed:", err);
         setError("Sign-in failed. Please try again.");
       });
   }, [searchParams]);

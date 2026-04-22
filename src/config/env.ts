@@ -11,6 +11,7 @@ import {
   isDevelopment,
   isProduction,
 } from "../utils/env";
+import { logger } from "../utils/logger";
 
 interface EnvConfig {
   GEMINI_API_KEY: string;
@@ -41,11 +42,11 @@ class EnvironmentValidator {
       geminiKey === "dev_disabled"
     ) {
       if (isProd) {
-        console.warn(
+        logger.warn(
           "[Config] Warning: NEXT_PUBLIC_GEMINI_API_KEY is not configured. AI features will be disabled in production.",
         );
       } else if (isDev) {
-        console.warn(
+        logger.warn(
           "[Config] Warning: NEXT_PUBLIC_GEMINI_API_KEY is not configured. AI features will be disabled.",
         );
       }

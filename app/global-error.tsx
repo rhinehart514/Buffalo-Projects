@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 
 import { ErrorState } from "@/components/status/ErrorState";
+import { logger } from "@/utils/logger";
 
 interface GlobalErrorProps {
   error: Error & { digest?: string };
@@ -20,7 +21,7 @@ interface GlobalErrorProps {
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
   useEffect(() => {
     // Log critical global errors
-    console.error("CRITICAL: Global error boundary triggered:", {
+    logger.error("CRITICAL: Global error boundary triggered:", {
       message: error.message,
       digest: error.digest,
       stack: error.stack,
@@ -44,7 +45,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
         <ErrorState
           error={error}
           onRetry={() => {
-            console.warn("User retrying after global error", {
+            logger.warn("User retrying after global error", {
               errorMessage: error.message,
               digest: error.digest,
             });

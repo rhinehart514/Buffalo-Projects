@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
+import { logger } from "@/utils/logger";
 
 interface JoinBody {
   token: string;
@@ -224,7 +225,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ customToken, uid: userRecord.uid });
   } catch (err) {
-    console.error("Join error:", err);
+    logger.error("Join error:", err);
     return NextResponse.json(
       { error: "Failed to create account" },
       { status: 500 },

@@ -16,8 +16,8 @@ export function POST() {
     path: "/",
     maxAge: 60 * 60 * 24 * 30, // 30 days
     sameSite: "lax",
-    secure: true,
-    httpOnly: false, // needs to be readable by client for onAuthStateChanged cleanup
+    secure: process.env.NODE_ENV === "production",
+    httpOnly: true,
   });
   return response;
 }

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { logger } from "@/utils/logger";
+
 type Status = "loading" | "ready" | "submitting" | "done" | "error";
 
 export default function VouchPage() {
@@ -86,7 +88,7 @@ export default function VouchPage() {
 
       setStatus("done");
     } catch (err) {
-      console.error("Failed to res:", err);
+      logger.error("Failed to res:", err);
       setFieldError("Network error. Try again.");
       setStatus("ready");
     }

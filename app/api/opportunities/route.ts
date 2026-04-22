@@ -11,6 +11,7 @@ import {
 } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Opportunity } from "@/types/accelerator";
+import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
   const decoded = await verifyAuth(request);
@@ -50,7 +51,7 @@ export async function GET(request: Request) {
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    console.error("Error fetching opportunities:", message, err);
+    logger.error("Error fetching opportunities:", message, err);
 
     // Surface actionable detail: missing index, permission denied, etc.
     const isFirestoreIndex = message.includes("index");
@@ -170,7 +171,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ opportunity }, { status: 201 });
   } catch (err) {
-    console.error("Error creating opportunity:", err);
+    logger.error("Error creating opportunity:", err);
     return NextResponse.json(
       { error: "Failed to create opportunity" },
       { status: 500 },
@@ -238,7 +239,7 @@ export async function PATCH(request: Request) {
 
     return NextResponse.json({ flagged: true, flagCount: newFlagCount });
   } catch (err) {
-    console.error("Error flagging opportunity:", err);
+    logger.error("Error flagging opportunity:", err);
     return NextResponse.json(
       { error: "Failed to flag opportunity" },
       { status: 500 },

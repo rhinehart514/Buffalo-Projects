@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 
+import { logger } from "@/utils/logger";
+
 /**
  * BeforeInstallPromptEvent - browser event for PWA install prompt.
  */
@@ -103,7 +105,7 @@ export function useInstallPrompt() {
 
       setPromptEvent(null);
     } catch (error) {
-      console.error("[useInstallPrompt] Prompt failed:", error);
+      logger.error("[useInstallPrompt] Prompt failed:", error);
     }
   }, [promptEvent]);
 

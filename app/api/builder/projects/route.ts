@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
 import { getProjects, createProject } from "@/services/projectService";
+import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
   const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
@@ -14,7 +15,7 @@ export async function GET(request: Request) {
     const projects = await getProjects(decoded.uid);
     return NextResponse.json({ projects });
   } catch (err) {
-    console.error("Error fetching projects:", err);
+    logger.error("Error fetching projects:", err);
     return NextResponse.json(
       { error: "Failed to fetch projects" },
       { status: 500 },
@@ -71,7 +72,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ project }, { status: 201 });
   } catch (err) {
-    console.error("Error creating project:", err);
+    logger.error("Error creating project:", err);
     return NextResponse.json(
       { error: "Failed to create project" },
       { status: 500 },

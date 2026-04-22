@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { listPublicBuilders } from "@/services/acceleratorService";
+import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
   const rateLimit = await enforceApiRateLimit(request);
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
       count: publicBuilders.length,
     });
   } catch (err) {
-    console.error("Error fetching public builders:", err);
+    logger.error("Error fetching public builders:", err);
     return NextResponse.json(
       { error: "Failed to fetch builders" },
       { status: 500 },

@@ -12,6 +12,7 @@ import {
   updateMilestone,
 } from "@/services/milestoneService";
 import type { Week } from "@/types/accelerator";
+import { logger } from "@/utils/logger";
 
 const MAX_FIELD_LENGTH = 5000;
 const MAX_EVIDENCE_LINKS = 10;
@@ -107,7 +108,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ milestones });
   } catch (err) {
-    console.error("Error fetching milestones:", err);
+    logger.error("Error fetching milestones:", err);
     return NextResponse.json(
       { error: "Failed to fetch milestones" },
       { status: 500 },
@@ -247,7 +248,7 @@ export async function POST(request: Request) {
         { status: 409 },
       );
     }
-    console.error("Error submitting milestone:", err);
+    logger.error("Error submitting milestone:", err);
     return NextResponse.json(
       { error: "Failed to submit milestone. Please try again." },
       { status: 500 },
@@ -331,7 +332,7 @@ export async function PUT(request: Request) {
       },
     });
   } catch (err) {
-    console.error("Error updating milestone:", err);
+    logger.error("Error updating milestone:", err);
     return NextResponse.json(
       { error: "Failed to update milestone. Please try again." },
       { status: 500 },

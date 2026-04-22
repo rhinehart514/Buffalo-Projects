@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { adminDb } from "@/services/firebaseAdmin";
+import { logger } from "@/utils/logger";
 
 // ── POST /api/analytics/views — public, no auth ────────────────────
 // Records a view on a builder's project page.
@@ -63,7 +64,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error("Error recording page view:", err);
+    logger.error("Error recording page view:", err);
     return NextResponse.json(
       { error: "Failed to record view" },
       { status: 500 },
@@ -156,7 +157,7 @@ export async function GET(request: Request) {
       topReferrers,
     });
   } catch (err) {
-    console.error("Error fetching view stats:", err);
+    logger.error("Error fetching view stats:", err);
     return NextResponse.json(
       { error: "Failed to fetch view stats" },
       { status: 500 },

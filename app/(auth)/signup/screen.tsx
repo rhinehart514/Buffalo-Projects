@@ -10,6 +10,7 @@ import { LinkedInButton } from "@/components/auth/LinkedInButton";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
 import { scaleIn, butterTransition } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
+import { logger } from "@/utils/logger";
 
 // ── SignUpScreen ────────────────────────────────────────────────────────
 
@@ -69,7 +70,7 @@ export function SignUpScreen() {
         });
       }
     } catch (err) {
-      console.error("Failed to getAuth:", err);
+      logger.error("Failed to getAuth:", err);
       toast.error(
         "Account created, but profile setup had an issue. You can fix this from your dashboard.",
       );

@@ -17,6 +17,7 @@ import {
 } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
+import { logger } from "@/utils/logger";
 
 export function AdminDashboard() {
   const { user } = useAuthStore();
@@ -113,7 +114,7 @@ export function AdminDashboard() {
           setApplications(data.applications ?? []);
         }
       } catch (err) {
-        console.error("Failed to admin/applications:", err);
+        logger.error("Failed to admin/applications:", err);
         toast.error("Something went wrong. Please try again.");
       } finally {
         setLoading(false);
@@ -141,7 +142,7 @@ export function AdminDashboard() {
           setBuilders(data);
         }
       } catch (err) {
-        console.error("Failed to getIdToken:", err);
+        logger.error("Failed to getIdToken:", err);
         toast.error("Something went wrong. Please try again.");
       } finally {
         setBuildersLoading(false);
@@ -201,7 +202,7 @@ export function AdminDashboard() {
         setAllApplications((prev) => prev.map(updater));
       }
     } catch (err) {
-      console.error("Failed to operation:", err);
+      logger.error("Failed to operation:", err);
       toast.error("Something went wrong. Please try again.");
     }
   };

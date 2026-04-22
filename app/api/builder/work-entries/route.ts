@@ -6,6 +6,7 @@ import {
   getWorkEntries,
   createManualWorkEntry,
 } from "@/services/workEntryService";
+import { logger } from "@/utils/logger";
 
 /**
  * GET /api/builder/work-entries
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ entry }, { status: 201 });
   } catch (err) {
-    console.error("Failed to create work entry:", err);
+    logger.error("Failed to create work entry:", err);
     return NextResponse.json(
       { error: "Could not save entry. Please try again." },
       { status: 500 },

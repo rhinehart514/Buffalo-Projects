@@ -7,6 +7,7 @@ import {
   requestPersistentStorage,
 } from "@/lib/offlineDb";
 import { initSyncManager } from "@/lib/syncManager";
+import { logger } from "@/utils/logger";
 
 /**
  * Registers the service worker and initializes PWA infrastructure.
@@ -48,7 +49,7 @@ export function ServiceWorkerRegistration() {
           });
         });
       } catch (error) {
-        console.error("[PWA] Service worker registration failed:", error);
+        logger.error("[PWA] Service worker registration failed:", error);
       }
     };
 

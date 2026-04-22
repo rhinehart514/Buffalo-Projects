@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { encryptToken } from "@/lib/tokenEncryption";
 import { getBuilder, updateBuilder } from "@/services/acceleratorService";
 import { fetchGitHubStats } from "@/services/githubStatsService";
+import { logger } from "@/utils/logger";
 
 /**
  * GET /api/github/callback
@@ -34,7 +35,7 @@ export async function GET(request: Request) {
       );
     }
   } catch (err) {
-    console.error("Failed to decode GitHub OAuth state:", err);
+    logger.error("Failed to decode GitHub OAuth state:", err);
     return NextResponse.redirect(
       `${siteUrl}/dashboard?github=error&reason=invalid_state`,
     );
@@ -74,7 +75,7 @@ export async function GET(request: Request) {
     }
     accessToken = tokenData.access_token;
   } catch (err) {
-    console.error("Failed to exchange GitHub OAuth token:", err);
+    logger.error("Failed to exchange GitHub OAuth token:", err);
     return NextResponse.redirect(
       `${siteUrl}/dashboard?github=error&reason=token_error`,
     );
@@ -164,7 +165,7 @@ export async function GET(request: Request) {
 
     return NextResponse.redirect(`${siteUrl}/dashboard?github=connected`);
   } catch (err) {
-    console.error("Failed to fetch GitHub profile/repos:", err);
+    logger.error("Failed to fetch GitHub profile/repos:", err);
     return NextResponse.redirect(
       `${siteUrl}/dashboard?github=error&reason=fetch_failed`,
     );

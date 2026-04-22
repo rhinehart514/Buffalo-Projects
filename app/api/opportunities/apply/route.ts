@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { adminDb } from "@/services/firebaseAdmin";
+import { logger } from "@/utils/logger";
 
 export async function POST(request: Request) {
   const decoded = await verifyAuth(request);
@@ -83,7 +84,7 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (err) {
-    console.error("Error creating application:", err);
+    logger.error("Error creating application:", err);
     return NextResponse.json(
       { error: "Failed to submit application" },
       { status: 500 },

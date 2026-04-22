@@ -28,6 +28,7 @@ import { toast } from "sonner";
 import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import type { Project } from "@/types/accelerator";
+import { logger } from "@/utils/logger";
 
 // ── Types & constants ──────────────────────────────────────────────
 
@@ -147,7 +148,7 @@ export function ProjectDetailScreen() {
         const data = (await res.json()) as { project: Project };
         setProject(data.project);
       } catch (err) {
-        console.error("Failed to load:", err);
+        logger.error("Failed to load:", err);
         toast.error("Failed to load project");
       } finally {
         setLoading(false);

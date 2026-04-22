@@ -5,6 +5,7 @@ import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { getBuilder, getMilestones } from "@/services/acceleratorService";
 import { WEEK_CURRICULUM } from "@/types/accelerator";
 import type { Week } from "@/types/accelerator";
+import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
   const rateLimit = await enforceApiRateLimit(request);
@@ -45,7 +46,7 @@ export async function GET(request: Request) {
       status: builder.status ?? "active",
     });
   } catch (err) {
-    console.error("Error fetching builder progress:", err);
+    logger.error("Error fetching builder progress:", err);
     return NextResponse.json(
       { error: "Failed to fetch progress" },
       { status: 500 },

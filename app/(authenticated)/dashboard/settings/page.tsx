@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { dashboardStagger, staggerItem } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder } from "@/types/accelerator";
+import { logger } from "@/utils/logger";
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
@@ -148,7 +149,7 @@ function LabeledInput({
   label: string;
   id: string;
   value: string;
-  onChange: (v: string) => void;
+  onChange?: (v: string) => void;
   placeholder?: string;
   type?: string;
   disabled?: boolean;
@@ -163,7 +164,7 @@ function LabeledInput({
           id={id}
           type={type}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => onChange?.(e.target.value)}
           placeholder={placeholder}
           disabled={disabled}
           className="flex-1 bg-transparent text-sm text-[#EAEDF3] placeholder:text-[#5C6078] outline-none disabled:opacity-60"
@@ -310,7 +311,7 @@ export default function SettingsPage() {
       }
       toast.success("Settings saved.");
     } catch (err) {
-      console.error("Failed to save:", err);
+      logger.error("Failed to save:", err);
       toast.error("Something went wrong. Try again.");
     } finally {
       setSaving(false);
@@ -516,7 +517,6 @@ export default function SettingsPage() {
                       label="Email address"
                       id="settings-email"
                       value={user?.email ?? ""}
-                      onChange={() => {}}
                       disabled
                     />
                   </SectionCard>

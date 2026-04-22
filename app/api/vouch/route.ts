@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { createVouch, getBuilder } from "@/services/acceleratorService";
+import { logger } from "@/utils/logger";
 
 export async function POST(request: Request) {
   const decoded = await verifyAuth(request);
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
     const vouch = await createVouch(builderId);
     return NextResponse.json({ token: vouch.token }, { status: 201 });
   } catch (err) {
-    console.error("Error creating vouch:", err);
+    logger.error("Error creating vouch:", err);
     return NextResponse.json(
       { error: "Failed to create vouch" },
       { status: 500 },

@@ -207,7 +207,3 @@ export async function deleteProject(
 ): Promise<void> {
   await projectsRef(builderId).doc(projectId).delete();
 }
-
-export function generateShareToken(): string {
-  return nanoid(21);
-}

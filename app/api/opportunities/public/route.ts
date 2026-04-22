@@ -5,6 +5,7 @@ import {
   getOrganization,
   listOpportunities,
 } from "@/services/acceleratorService";
+import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
   const rateLimit = await enforceApiRateLimit(request);
@@ -50,7 +51,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ opportunities: enriched });
   } catch (err) {
-    console.error("Error fetching public opportunities:", err);
+    logger.error("Error fetching public opportunities:", err);
     const message =
       process.env.NODE_ENV === "development" && err instanceof Error
         ? err.message

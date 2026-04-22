@@ -120,6 +120,7 @@ const warnDeprecatedViteUsage = (key: string, _value: string) => {
     typeof process !== "undefined" &&
     process.env?.NODE_ENV === "development"
   ) {
+    // Use console directly here — logger imports from env, would be circular
     console.warn(
       `DEPRECATED: ${key} is using VITE_ prefix. Please migrate to NEXT_PUBLIC_${key.replace(/^VITE_/, "")}`,
     );
@@ -475,6 +476,7 @@ export function validateEnvironment(): { section: string; errors: string[] }[] {
   if (!rateLimitResult.success) {
     // Only warn, don't fail on rate limit config issues
     if (isDevelopment()) {
+      // Use console directly here — logger imports from env, would be circular
       console.warn(
         "Rate limit configuration issues:",
         rateLimitResult.error.issues,

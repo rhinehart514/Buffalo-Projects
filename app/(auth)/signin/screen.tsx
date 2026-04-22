@@ -10,6 +10,7 @@ import { LinkedInButton } from "@/components/auth/LinkedInButton";
 import { scaleIn, butterTransition } from "@/lib/animations";
 import { authService } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
+import { logger } from "@/utils/logger";
 
 export function SignInScreen() {
   const searchParams = useSearchParams();
@@ -166,7 +167,7 @@ export function SignInScreen() {
                           "Password reset email sent. Check your inbox.",
                         );
                       } catch (err) {
-                        console.error("Failed to authService:", err);
+                        logger.error("Failed to authService:", err);
                         toast.error(
                           "Couldn't send reset email. Check the address and try again.",
                         );

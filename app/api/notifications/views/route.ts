@@ -7,6 +7,7 @@ import {
 import type { ViewNotificationData } from "@/lib/viewNotificationEmail";
 import { adminDb } from "@/services/firebaseAdmin";
 import { isEmailConfigured, getEmailConfig, getSiteUrl } from "@/utils/env";
+import { logger } from "@/utils/logger";
 
 /**
  * POST /api/notifications/views — Send weekly view notification emails
@@ -139,20 +140,20 @@ export async function POST(request: Request) {
             notified++;
           } else {
             const detail = await response.text();
-            console.error(
+            logger.error(
               `[ViewNotify] Failed to send to ${builder.email}: ${detail}`,
             );
             skipped++;
           }
         } catch (err) {
-          console.error(
+          logger.error(
             `[ViewNotify] Error sending to ${builder.email}:`,
             err instanceof Error ? err.message : "Unknown error",
           );
           skipped++;
         }
       } else {
-        console.warn(
+        logger.warn(
           `[ViewNotify] Would send to ${builder.email} (${builder.name}): ${views.count} views`,
         );
         notified++;
@@ -168,7 +169,7 @@ export async function POST(request: Request) {
       total: qualifiedHandles.length,
     });
   } catch (err) {
-    console.error("Error sending view notifications:", err);
+    logger.error("Error sending view notifications:", err);
     return NextResponse.json(
       { error: "Failed to send view notifications" },
       { status: 500 },

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { adminDb } from "@/services/firebaseAdmin";
+import { logger } from "@/utils/logger";
 
 export async function GET() {
   try {
@@ -25,7 +26,7 @@ export async function GET() {
       opportunities: oppsSnap.data().count,
     });
   } catch (err) {
-    console.error("Error getting counts:", err);
+    logger.error("Error getting counts:", err);
     return NextResponse.json({
       total: 0,
       info: 0,

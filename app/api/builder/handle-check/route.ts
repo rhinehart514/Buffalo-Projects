@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { adminDb } from "@/services/firebaseAdmin";
+import { logger } from "@/utils/logger";
 
 const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
 
@@ -57,7 +58,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ available: snap.empty });
   } catch (err) {
-    console.error("Error checking handle:", err);
+    logger.error("Error checking handle:", err);
     return NextResponse.json(
       { available: false, error: "Failed to check handle availability" },
       { status: 500 },

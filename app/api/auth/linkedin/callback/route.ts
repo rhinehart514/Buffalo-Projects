@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
+import { logger } from "@/utils/logger";
 
 /**
  * LinkedIn OpenID Connect userinfo response shape.
@@ -80,7 +81,7 @@ export async function GET(request: NextRequest) {
 
     if (!tokenResponse.ok) {
       const err = await tokenResponse.text();
-      console.error("LinkedIn token exchange failed:", err);
+      logger.error("LinkedIn token exchange failed:", err);
       return NextResponse.redirect(
         `${siteUrl}/signin?error=${encodeURIComponent("Failed to authenticate with LinkedIn")}`,
       );
@@ -100,7 +101,10 @@ export async function GET(request: NextRequest) {
     );
 
     if (!userInfoResponse.ok) {
-      console.error("LinkedIn userinfo failed:", await userInfoResponse.text());
+      logger.error(
+        "LinkedIn userinfo failed:",
+        await userInfoResponse.text(),
+      );
       return NextResponse.redirect(
         `${siteUrl}/signin?error=${encodeURIComponent("Failed to get LinkedIn profile")}`,
       );
@@ -194,7 +198,7 @@ export async function GET(request: NextRequest) {
       maxAge: 60 * 60 * 24 * 30,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
-      httpOnly: false,
+      httpOnly: true,
     });
 
     // Clear the CSRF cookie
@@ -205,7 +209,7 @@ export async function GET(request: NextRequest) {
 
     return response;
   } catch (err) {
-    console.error("LinkedIn OAuth error:", err);
+    logger.error("LinkedIn OAuth error:", err);
     return NextResponse.redirect(
       `${siteUrl}/signin?error=${encodeURIComponent("Something went wrong. Please try again.")}`,
     );

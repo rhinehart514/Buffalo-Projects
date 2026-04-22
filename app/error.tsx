@@ -20,28 +20,18 @@ interface RootErrorProps {
  */
 export default function RootError({ error, reset }: RootErrorProps) {
   useEffect(() => {
-    // Log error details for debugging and monitoring
     logger.error("Application error caught by error boundary:", {
       message: error.message,
       digest: error.digest,
       stack: error.stack,
       timestamp: new Date().toISOString(),
     });
-
-    // Optional: Send to error tracking service (Sentry, PostHog, etc.)
-    // This can be added when you set up error tracking
-    // if (typeof window !== 'undefined' && window.Sentry) {
-    //   window.Sentry.captureException(error, {
-    //     tags: { boundary: 'root', digest: error.digest }
-    //   });
-    // }
   }, [error]);
 
   return (
     <ErrorState
       error={error}
       onRetry={() => {
-        // Log retry attempt
         logger.info("User retrying after error", {
           errorMessage: error.message,
           digest: error.digest,

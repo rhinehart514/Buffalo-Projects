@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { verifyAuth } from "@/lib/auth";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
+import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
   const decoded = await verifyAuth(request);
@@ -18,7 +19,7 @@ export async function GET(request: Request) {
       (data?.["savedOpportunities"] as string[]) ?? [];
     return NextResponse.json({ savedOpportunities });
   } catch (err) {
-    console.error("Error fetching saved opportunities:", err);
+    logger.error("Error fetching saved opportunities:", err);
     return NextResponse.json(
       { error: "Failed to fetch saved opportunities" },
       { status: 500 },
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ saved: true });
     }
   } catch (err) {
-    console.error("Error toggling saved opportunity:", err);
+    logger.error("Error toggling saved opportunity:", err);
     return NextResponse.json(
       { error: "Failed to toggle saved opportunity" },
       { status: 500 },

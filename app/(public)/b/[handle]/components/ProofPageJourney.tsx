@@ -200,15 +200,20 @@ export function ProofPageJourney({
   const hasNewMilestones = newMilestones.length > 0;
   const hasLegacyMilestones = milestones.length > 0;
   const hasAnyMilestones = hasNewMilestones || hasLegacyMilestones;
+  const hasCommitActivity = commitActivity && commitActivity.some((c) => c > 0);
+  const hasAnyContent = hasAnyMilestones || hasWorkEntries || hasCommitActivity;
 
   return (
     <ScrollReveal>
       <div id="journey" className="space-y-4">
-        <div className="flex items-center justify-between mb-4">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-            THE JOURNEY
-          </p>
-        </div>
+        {/* Only show header when there's content or for owners (handled by OwnerOnlyEmptyState) */}
+        {hasAnyContent && (
+          <div className="flex items-center justify-between mb-4">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+              THE JOURNEY
+            </p>
+          </div>
+        )}
 
         {/* Only show the heatmap when there's actual activity to display.
             The commit heatmap is GitHub-only — hide it entirely for builders

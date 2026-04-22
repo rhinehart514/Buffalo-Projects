@@ -7,6 +7,7 @@ import { create } from "zustand";
 
 import { getIdToken } from "@/lib/getIdToken";
 import type { Project, ProjectPrivacy } from "@/types/accelerator";
+import { logger } from "@/utils/logger";
 
 interface ProjectListStore {
   projects: Project[];
@@ -52,7 +53,7 @@ export const useProjectListStore = create<ProjectListStore>()((set, get) => ({
       const data = (await res.json()) as { projects: Project[] };
       set({ projects: data.projects ?? [], loading: false });
     } catch (err) {
-      console.error("Failed to fetch projects:", err);
+      logger.error("Failed to fetch projects:", err);
       set({ loading: false, error: "Failed to fetch projects" });
     }
   },
@@ -93,7 +94,7 @@ export const useProjectListStore = create<ProjectListStore>()((set, get) => ({
       }));
       return result.project;
     } catch (err) {
-      console.error("Failed to create project:", err);
+      logger.error("Failed to create project:", err);
       set({ loading: false, error: "Failed to create project" });
       return null;
     }
@@ -136,7 +137,7 @@ export const useProjectListStore = create<ProjectListStore>()((set, get) => ({
         ),
       }));
     } catch (err) {
-      console.error("Failed to update project:", err);
+      logger.error("Failed to update project:", err);
       set({ projects: previousProjects, error: "Failed to update project" });
     }
   },
@@ -163,7 +164,7 @@ export const useProjectListStore = create<ProjectListStore>()((set, get) => ({
         set({ projects: previousProjects, error: "Failed to delete project" });
       }
     } catch (err) {
-      console.error("Failed to delete project:", err);
+      logger.error("Failed to delete project:", err);
       set({ projects: previousProjects, error: "Failed to delete project" });
     }
   },

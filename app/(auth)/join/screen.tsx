@@ -17,6 +17,7 @@ import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthInd
 import { getIdToken } from "@/lib/getIdToken";
 import { suggestHandle, validateHandle } from "@/lib/handle";
 import { auth } from "@/services/firebase";
+import { logger } from "@/utils/logger";
 
 // ── Types ──────────────────────────────────────────────────────────────
 
@@ -120,7 +121,7 @@ function ClaimHandle({
         setError(data.error ?? "This handle is taken");
       }
     } catch (err) {
-      console.error("Failed to operation:", err);
+      logger.error("Failed to operation:", err);
       setError("Could not check availability");
       setAvailable(null);
     } finally {
@@ -431,7 +432,7 @@ export function JoinScreen() {
         const data = (await res.json()) as TokenInfo;
         setTokenInfo(data);
       } catch (err) {
-        console.error("Failed to auth/join:", err);
+        logger.error("Failed to auth/join:", err);
         setError("Failed to validate invite. Please try again.");
       } finally {
         setLoading(false);
@@ -578,7 +579,7 @@ export function JoinScreen() {
       setSetupStep("details");
       window.scrollTo(0, 0);
     } catch (err) {
-      console.error("Failed to putRes:", err);
+      logger.error("Failed to putRes:", err);
       toast.error("Something went wrong. Please try again.");
     }
   };
