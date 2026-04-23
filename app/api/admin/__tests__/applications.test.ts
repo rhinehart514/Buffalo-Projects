@@ -28,6 +28,7 @@ vi.mock("@/utils/env", () => ({
   isEmailConfigured: vi.fn().mockReturnValue(false),
   getEmailConfig: vi.fn().mockReturnValue({ provider: "" }),
   getSiteUrl: vi.fn().mockReturnValue("https://test.com"),
+  isDevelopment: vi.fn().mockReturnValue(false),
 }));
 
 import { verifyAdmin } from "@/lib/adminAuth";
