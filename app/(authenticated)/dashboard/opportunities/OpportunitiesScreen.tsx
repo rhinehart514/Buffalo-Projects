@@ -2,25 +2,23 @@
 
 import {
   IconBell,
-  IconCalendar,
   IconChevronDown,
-  IconCircleCheck,
   IconUsersGroup,
   IconCurrencyDollar,
-  IconGauge,
   IconPlus,
   IconSearch,
   IconSparkles,
-  IconUsers,
   IconBrandX,
   IconBrandGithub,
   IconBrandDiscord,
   IconBrandLinkedin,
+  IconCircleCheck,
 } from "@tabler/icons-react";
 import { m } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { EmptyState, Skeleton } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 import type { Opportunity } from "@/types/accelerator";
 
@@ -73,72 +71,6 @@ function categorize(opp: Opportunity): Exclude<FilterKey, "all"> {
   return "programs";
 }
 
-const COMING_SOON_DEMO = [
-  {
-    id: "osa-seed",
-    icon: IconCurrencyDollar,
-    title: "OSA Seed Grant Round 2025",
-    description:
-      "Up to $25K in funding for open source projects making real impact.",
-    date: "Applications open May 15, 2025",
-  },
-  {
-    id: "accel-8",
-    icon: IconGauge,
-    title: "Accelerator Batch 8",
-    description: "12-week program for early stage open source companies.",
-    date: "Applications open June 1, 2025",
-  },
-  {
-    id: "comm-builder",
-    icon: IconUsers,
-    title: "Community Builder Grant",
-    description:
-      "Grants for individuals building tools that empower communities.",
-    date: "Applications open June 15, 2025",
-  },
-] as const;
-
-const MORE_DEMO: Array<{
-  id: string;
-  title: string;
-  description: string;
-  icon: typeof IconSparkles;
-  category: Exclude<FilterKey, "all">;
-  date: string;
-  status: string;
-}> = [
-  {
-    id: "dev-tools",
-    title: "Developer Tools Partnership Program",
-    description:
-      "Partner with OSA to build the next generation of open source developer tools.",
-    icon: IconCircleCheck,
-    category: "partnerships",
-    date: "May 20, 2025",
-    status: "Coming soon",
-  },
-  {
-    id: "open-fellow",
-    title: "Open Source Fellowship",
-    description:
-      "Fellowship for contributors building impactful open source solutions.",
-    icon: IconUsers,
-    category: "programs",
-    date: "June 1, 2025",
-    status: "Program",
-  },
-  {
-    id: "social-impact",
-    title: "Social Impact Grant",
-    description: "Funding open source projects tackling global challenges.",
-    icon: IconCurrencyDollar,
-    category: "grants",
-    date: "June 15, 2025",
-    status: "Grant",
-  },
-];
-
 const WHY_ITEMS = [
   {
     icon: IconCurrencyDollar,
@@ -162,72 +94,15 @@ const WHY_ITEMS = [
   },
 ];
 
-function ComingSoonCard({
-  icon: Icon,
-  title,
-  description,
-  date,
-  index,
-}: {
-  icon: typeof IconSparkles;
-  title: string;
-  description: string;
-  date: string;
-  index: number;
-}) {
-  return (
-    <m.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.08 + index * 0.04 }}
-      className="flex-1 rounded-[20px] border border-[#FFFFFF14] bg-[#FFFFFF06] p-6 backdrop-blur-[32px] shadow-[0_4px_24px_rgba(0,0,0,0.3),0_-8px_48px_rgba(59,130,246,0.07)]"
-    >
-      <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#3B82F630] bg-[#3B82F61F] px-2.5 py-1 shadow-[0_0_24px_rgba(59,130,246,0.15)]">
-        <IconSparkles size={12} className="text-[#3B82F6]" />
-        <span className="text-[10px] font-semibold tracking-[0.15em] text-[#3B82F6] font-[family-name:var(--font-geist-mono)]">
-          COMING SOON
-        </span>
-      </div>
-
-      <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#3B82F625] bg-[#3B82F61F]">
-        <Icon size={24} className="text-[#3B82F6]" />
-      </div>
-
-      <h3 className="mb-2 text-base font-bold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-        {title}
-      </h3>
-      <p className="mb-4 text-[13px] leading-[1.5] text-[#8B8FA5]">
-        {description}
-      </p>
-
-      <div className="mb-4 flex items-center gap-1.5">
-        <IconCalendar size={14} className="text-[#5C6078]" />
-        <span className="text-xs text-[#5C6078]">{date}</span>
-      </div>
-
-      <button className="flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[#FFFFFF14] bg-[#FFFFFF06] text-[13px] font-medium text-[#EAEDF3] transition-colors hover:bg-[#FFFFFF0A]">
-        <IconBell size={14} />
-        Notify me
-      </button>
-    </m.div>
-  );
-}
-
-function OpportunityRow({
-  item,
-  index,
-}: {
-  item: (typeof MORE_DEMO)[number];
-  index: number;
-}) {
-  const meta = CATEGORY_META[item.category];
-  const Icon = item.icon;
+function OpportunityCard({ opp, index }: { opp: Opportunity; index: number }) {
+  const category = categorize(opp);
+  const meta = CATEGORY_META[category];
 
   return (
     <m.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.14 + index * 0.04 }}
+      transition={{ delay: 0.08 + index * 0.04 }}
       className="flex items-center justify-between gap-4 rounded-2xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-5 py-4 backdrop-blur-[32px] shadow-[0_4px_16px_rgba(0,0,0,0.25)]"
     >
       <div className="flex flex-1 items-center gap-3.5 min-w-0">
@@ -235,14 +110,14 @@ function OpportunityRow({
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
           style={{ backgroundColor: `${meta.color}20` }}
         >
-          <Icon size={22} style={{ color: meta.color }} />
+          <IconSparkles size={22} style={{ color: meta.color }} />
         </div>
         <div className="min-w-0 flex-1">
-          <h4 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-            {item.title}
+          <h4 className="truncate text-base font-semibold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+            {opp.title}
           </h4>
           <p className="truncate text-[13px] text-[#8B8FA5]">
-            {item.description}
+            {opp.description}
           </p>
         </div>
       </div>
@@ -257,14 +132,16 @@ function OpportunityRow({
         >
           {meta.label}
         </span>
-        <div className="flex flex-col items-end gap-0.5">
-          <span className="text-xs font-medium text-[#8B8FA5]">
-            Coming soon
-          </span>
-          <span className="text-xs text-[#5C6078]">{item.date}</span>
-        </div>
+        {opp.deadline && (
+          <div className="flex flex-col items-end gap-0.5">
+            <span className="text-xs font-medium text-[#8B8FA5]">Deadline</span>
+            <span className="text-xs text-[#5C6078]">
+              {new Date(opp.deadline).toLocaleDateString()}
+            </span>
+          </div>
+        )}
         <button className="inline-flex h-9 items-center justify-center rounded-full border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 text-[13px] font-medium text-[#EAEDF3] transition-colors hover:bg-[#FFFFFF0A]">
-          Notify me
+          View
         </button>
       </div>
     </m.div>
@@ -307,41 +184,33 @@ export function OpportunitiesScreen() {
 
   const counts = useMemo(() => {
     const base = {
-      all: MORE_DEMO.length + COMING_SOON_DEMO.length,
+      all: opportunities.length,
       grants: 0,
       programs: 0,
       partnerships: 0,
     };
-    for (const item of MORE_DEMO) {
-      base[item.category] += 1;
-    }
-    if (opportunities.length > 0) {
-      base.all = opportunities.length;
-      base.grants = 0;
-      base.programs = 0;
-      base.partnerships = 0;
-      for (const opp of opportunities) {
-        base[categorize(opp)] += 1;
-      }
+    for (const opp of opportunities) {
+      base[categorize(opp)] += 1;
     }
     return base;
   }, [opportunities]);
 
-  const filteredRows = useMemo(() => {
+  const filteredOpportunities = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return MORE_DEMO.filter((item) => {
-      if (filter !== "all" && item.category !== filter) {
+    return opportunities.filter((opp) => {
+      const category = categorize(opp);
+      if (filter !== "all" && category !== filter) {
         return false;
       }
       if (!q) {
         return true;
       }
       return (
-        item.title.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q)
+        opp.title.toLowerCase().includes(q) ||
+        opp.description.toLowerCase().includes(q)
       );
     });
-  }, [filter, search]);
+  }, [opportunities, filter, search]);
 
   const tabs: Array<{ key: FilterKey; label: string; count: number }> = [
     { key: "all", label: "All opportunities", count: counts.all },
@@ -398,7 +267,7 @@ export function OpportunitiesScreen() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search opportunities, grants, programs..."
-              className="flex-1 bg-transparent text-[15px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none font-[family-name:var(--font-geist)]"
+              className="flex-1 bg-transparent text-base text-[#EAEDF3] placeholder:text-[#5C6078] outline-none font-[family-name:var(--font-geist)]"
             />
             <span className="inline-flex h-6 items-center justify-center rounded-md border border-[#FFFFFF14] bg-[#FFFFFF0A] px-2 text-[11px] font-medium text-[#5C6078] font-[family-name:var(--font-geist)]">
               ⌘K
@@ -440,7 +309,7 @@ export function OpportunitiesScreen() {
           <h1 className="text-[40px] font-bold leading-[1.1] tracking-[-0.02em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
             Opportunities
           </h1>
-          <p className="text-[15px] leading-[1.5] text-[#8B8FA5]">
+          <p className="text-base leading-[1.5] text-[#8B8FA5]">
             Explore upcoming opportunities, programs and grants.
           </p>
         </m.div>
@@ -489,50 +358,31 @@ export function OpportunitiesScreen() {
         <div className="flex gap-6">
           {/* Left */}
           <div className="flex-1 min-w-0 space-y-6">
-            {/* Coming Soon */}
-            <section>
-              <div className="mb-5 flex items-center gap-2.5">
-                <IconSparkles size={22} className="text-[#3B82F6]" />
-                <h2 className="text-lg font-bold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                  Coming soon
-                </h2>
-              </div>
-              <div className="flex gap-4">
-                {COMING_SOON_DEMO.map((item, i) => (
-                  <ComingSoonCard
-                    key={item.id}
-                    icon={item.icon}
-                    title={item.title}
-                    description={item.description}
-                    date={item.date}
-                    index={i}
-                  />
-                ))}
-              </div>
-            </section>
-
-            {/* More Opportunities */}
+            {/* Opportunities */}
             <section>
               <div className="mb-4 flex items-center gap-2">
                 <h2 className="text-lg font-bold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                  More opportunities
+                  Available opportunities
                 </h2>
               </div>
               {loading ? (
                 <div className="space-y-3">
                   {[1, 2, 3].map((i) => (
-                    <div
-                      key={i}
-                      className="h-20 animate-pulse rounded-2xl bg-[#FFFFFF06]"
-                    />
+                    <Skeleton key={i} variant="card" className="h-20" />
                   ))}
                 </div>
-              ) : filteredRows.length > 0 ? (
+              ) : filteredOpportunities.length > 0 ? (
                 <div className="space-y-4">
-                  {filteredRows.map((item, i) => (
-                    <OpportunityRow key={item.id} item={item} index={i} />
+                  {filteredOpportunities.map((opp, i) => (
+                    <OpportunityCard key={opp.id} opp={opp} index={i} />
                   ))}
                 </div>
+              ) : opportunities.length === 0 ? (
+                <EmptyState
+                  icon={<IconSparkles size={28} />}
+                  title="No opportunities yet"
+                  description="Check back soon for grants, programs, and partnership opportunities."
+                />
               ) : (
                 <div className="rounded-2xl border border-[#FFFFFF14] bg-[#FFFFFF06] py-12 text-center">
                   <p className="text-sm text-[#8B8FA5]">

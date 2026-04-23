@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 
+import { EmptyState, Skeleton } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 import type { WorkEntry } from "@/types/accelerator";
 
@@ -233,84 +234,6 @@ function filterEntries(entries: WorkEntry[], tab: TimeFilter): WorkEntry[] {
   return entries;
 }
 
-// ── Demo entries (when empty) ───────────────────────────────────────
-
-function demoEntry(input: {
-  id: string;
-  source: WorkEntry["source"];
-  title: string;
-  annotation: string;
-  hoursAgo: number;
-  githubData?: WorkEntry["githubData"];
-}): WorkEntry {
-  const when = new Date(Date.now() - input.hoursAgo * 3_600_000);
-  return {
-    id: input.id,
-    builderId: "demo",
-    source: input.source,
-    title: input.title,
-    annotation: input.annotation,
-    visibility: "public",
-    dateKey: when.toISOString().slice(0, 10),
-    occurredAt: when,
-    createdAt: when,
-    ...(input.githubData ? { githubData: input.githubData } : {}),
-  };
-}
-
-const DEMO_ENTRIES: WorkEntry[] = [
-  demoEntry({
-    id: "d1",
-    source: "github_release",
-    title: "Deployed v0.9.3 to staging",
-    annotation:
-      "Bundle down 23% on initial load. All integration tests green. Zero-downtime cutover with shadow traffic validation running for 24h.",
-    hoursAgo: 2,
-  }),
-  demoEntry({
-    id: "d2",
-    source: "github_commit",
-    title: "Pushed 4 commits to prediction-engine/frontend",
-    annotation:
-      "Refactored chart components, added loading skeletons, and fixed responsive breakpoints across the analytics dashboard.",
-    hoursAgo: 6,
-    githubData: { repoName: "Prediction Engine", repoUrl: "" },
-  }),
-  demoEntry({
-    id: "d3",
-    source: "manual",
-    title: "Portfolio Review — feedback from 3 mentors",
-    annotation:
-      "Key takeaway: simplify the value prop on the landing page. Mentor suggested A/B testing the hero copy against the current deck narrative.",
-    hoursAgo: 26,
-  }),
-  demoEntry({
-    id: "d4",
-    source: "github_release",
-    title: "Deployed v0.9.2 to production",
-    annotation:
-      "First production deploy with the new CI/CD pipeline. Zero-downtime migration completed successfully with rollback ready at every stage.",
-    hoursAgo: 4 * 24,
-  }),
-  demoEntry({
-    id: "d5",
-    source: "github_commit",
-    title: "Merged PR #47 — PostgreSQL connection pooling",
-    annotation:
-      "Reduced database connection overhead by 60%. Implemented pgBouncer with transaction-level pooling and p95 latency dropped from 140ms to 58ms.",
-    hoursAgo: 6 * 24,
-    githubData: { repoName: "Buffalo Beta", repoUrl: "" },
-  }),
-  demoEntry({
-    id: "d6",
-    source: "manual",
-    title: "Demo Day prep — practiced 5-min pitch",
-    annotation:
-      "Refined narrative arc: problem → insight → demo → traction → ask. Got pacing feedback from cohort leads and tightened the opening hook.",
-    hoursAgo: 8 * 24,
-  }),
-];
-
 // ── Entry Card ──────────────────────────────────────────────────────
 
 function EntryCard({ entry }: { entry: WorkEntry }) {
@@ -469,16 +392,13 @@ export function LogWorkScreen() {
   }, [newTitle]);
 
   const displayEntries = useMemo(() => {
-    const source = entries.length > 0 ? entries : DEMO_ENTRIES;
-    return filterEntries(source, tab);
+    return filterEntries(entries, tab);
   }, [entries, tab]);
 
-  const totalEntries =
-    entries.length > 0 ? entries.length : DEMO_ENTRIES.length;
+  const totalEntries = entries.length;
   const shippedThisMonth = useMemo(() => {
-    const source = entries.length > 0 ? entries : DEMO_ENTRIES;
     const monthAgo = Date.now() - 30 * 86400000;
-    return source.filter(
+    return entries.filter(
       (e) =>
         classifyEntry(e) === "deploy" && entryDate(e).getTime() >= monthAgo,
     ).length;
@@ -606,7 +526,7 @@ export function LogWorkScreen() {
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="What did you build, learn, or ship today?"
-              className="flex-1 bg-transparent text-[15px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none"
+              className="flex-1 bg-transparent text-base text-[#EAEDF3] placeholder:text-[#5C6078] outline-none"
               maxLength={200}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !submitting) {
@@ -672,33 +592,29 @@ export function LogWorkScreen() {
         {loading ? (
           <div className="space-y-4">
             {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="h-32 rounded-2xl animate-pulse bg-[#FFFFFF06]"
-              />
+              <Skeleton key={i} variant="card" className="h-32" />
             ))}
           </div>
+        ) : entries.length === 0 ? (
+          <m.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            <EmptyState
+              icon={<IconGitCommit size={28} />}
+              title="No entries yet"
+              description="Log what you built, learned, or shipped — or connect GitHub to auto-sync your commits."
+              action={
+                !hasGithub
+                  ? { label: "Connect GitHub", href: "/dashboard/integrations" }
+                  : undefined
+              }
+            />
+          </m.div>
         ) : displayEntries.length === 0 ? (
-          <m.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center py-20"
-          >
-            <p className="text-sm text-[#8B8FA5]">
-              No entries match this filter.
-            </p>
-            <p className="mt-1 text-xs text-[#5C6078]">
-              Log what you shipped or connect GitHub to auto-sync.
-            </p>
-            {!hasGithub && (
-              <Link
-                href="/dashboard/integrations"
-                className="inline-flex items-center gap-2 mt-4 text-xs text-[#3B82F6] hover:text-[#60A5FA] transition-colors"
-              >
-                <IconBrandGithub size={14} />
-                Connect GitHub
-              </Link>
-            )}
+          <m.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            <EmptyState
+              icon={<IconGitCommit size={28} />}
+              title="No entries match this filter"
+              description="Try a different filter or log a new entry."
+            />
           </m.div>
         ) : (
           <div className="flex flex-col gap-7">

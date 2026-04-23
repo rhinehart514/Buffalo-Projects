@@ -2,6 +2,7 @@
 
 import {
   IconDotsVertical,
+  IconMessageCircle,
   IconPaperclip,
   IconPencilPlus,
   IconSearch,
@@ -12,6 +13,7 @@ import { m } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { EmptyState, Skeleton } from "@/components/ui-next";
 import { useConversations, useThread } from "@/hooks/useMessages";
 import { useAuthStore } from "@/stores/authStore";
 import type { Conversation, Message } from "@/types/accelerator";
@@ -78,99 +80,6 @@ function getOtherName(
   }
   return `@${otherId.slice(0, 8)}`;
 }
-
-// ── Demo Data (shown only when no Firestore conversations) ──────────
-
-interface DemoConvo {
-  id: string;
-  name: string;
-  preview: string;
-  time: string;
-  unread: boolean;
-  color: string;
-}
-
-const DEMO_CONVOS: DemoConvo[] = [
-  {
-    id: "d1",
-    name: "Sarah Kim",
-    preview:
-      "Hey! Saw your Forecast Agent demo — really impressed with the ML pipeline...",
-    time: "2m",
-    unread: true,
-    color: "#3B82F6",
-  },
-  {
-    id: "d2",
-    name: "James Chen",
-    preview:
-      "Would love to connect about the data pipeline role. Your GitHub activity is...",
-    time: "1h",
-    unread: false,
-    color: "#14182440",
-  },
-  {
-    id: "d3",
-    name: "Prof. Rivera",
-    preview:
-      "Great work at the hackathon! Let's discuss the CS research assistantship...",
-    time: "3d",
-    unread: false,
-    color: "#F59E0B1A",
-  },
-  {
-    id: "d4",
-    name: "Acme Corp HR",
-    preview:
-      "Thanks for applying. We'd like to schedule a technical screen for the...",
-    time: "1w",
-    unread: false,
-    color: "#5CB85C1A",
-  },
-  {
-    id: "d5",
-    name: "Alex Torres",
-    preview:
-      "Down to collab on the campus connect feature? I've got some design...",
-    time: "2w",
-    unread: false,
-    color: "#E85D5D1A",
-  },
-];
-
-interface DemoMsg {
-  id: string;
-  text: string;
-  mine: boolean;
-  time: string;
-}
-
-const DEMO_MESSAGES: DemoMsg[] = [
-  {
-    id: "m1",
-    text: "Hey! Saw your Forecast Agent demo at the showcase last week — really impressed with the ML pipeline. How did you handle the real-time data ingestion?",
-    mine: false,
-    time: "2:15 PM",
-  },
-  {
-    id: "m2",
-    text: "Thanks Sarah! Used Kafka for streaming + a custom aggregation layer. The tricky part was handling out-of-order events — ended up with a windowed approach.",
-    mine: true,
-    time: "2:18 PM",
-  },
-  {
-    id: "m3",
-    text: "That's clever. I've been building something similar for my capstone project. Would you be open to pairing on it sometime? I think we could learn a lot from each other.",
-    mine: false,
-    time: "2:22 PM",
-  },
-  {
-    id: "m4",
-    text: "Absolutely! Let's set up a time. Thursday afternoon work?",
-    mine: true,
-    time: "Just now",
-  },
-];
 
 // ── Conversation Row ────────────────────────────────────────────────
 
@@ -280,7 +189,6 @@ export function MessagesScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const [messageInput, setMessageInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [activeDemoId, setActiveDemoId] = useState("d1");
 
   const {
     messages,
@@ -336,31 +244,15 @@ export function MessagesScreen() {
     }
   };
 
-  const handleDemoSend = () => {
-    if (!messageInput.trim()) {
-      return;
-    }
-    toast.success("Message sent");
-    setMessageInput("");
-  };
-
-  // ── Render ──
-
-  const activeDemo =
-    DEMO_CONVOS.find((c) => c.id === activeDemoId) ?? DEMO_CONVOS[0]!;
-  const threadName = hasConvos
-    ? activeConvo
-      ? getOtherName(activeConvo, user?.uid)
-      : "Select a conversation"
-    : activeDemo.name;
-  const threadAvatarColor = hasConvos
-    ? activeConvo
-      ? avatarColorForId(
-          activeConvo.participantIds.find((id) => id !== user?.uid) ??
-            activeConvo.id,
-        )
-      : "#14182440"
-    : activeDemo.color;
+  const threadName = activeConvo
+    ? getOtherName(activeConvo, user?.uid)
+    : "Select a conversation";
+  const threadAvatarColor = activeConvo
+    ? avatarColorForId(
+        activeConvo.participantIds.find((id) => id !== user?.uid) ??
+          activeConvo.id,
+      )
+    : "#14182440";
 
   return (
     <div className="h-screen relative overflow-hidden">
@@ -404,10 +296,7 @@ export function MessagesScreen() {
             {convosLoading ? (
               <div className="p-6 space-y-3">
                 {[1, 2, 3, 4].map((i) => (
-                  <div
-                    key={i}
-                    className="h-14 rounded-xl animate-pulse bg-[#FFFFFF06]"
-                  />
+                  <Skeleton key={i} variant="row" />
                 ))}
               </div>
             ) : hasConvos ? (
@@ -432,27 +321,13 @@ export function MessagesScreen() {
                 );
               })
             ) : (
-              DEMO_CONVOS.filter((c) => {
-                const q = searchQuery.trim().toLowerCase();
-                if (!q) {
-                  return true;
-                }
-                return (
-                  c.name.toLowerCase().includes(q) ||
-                  c.preview.toLowerCase().includes(q)
-                );
-              }).map((convo) => (
-                <ConversationRow
-                  key={convo.id}
-                  active={convo.id === activeDemoId}
-                  name={convo.name}
-                  preview={convo.preview}
-                  time={convo.time}
-                  unread={convo.unread}
-                  color={convo.color}
-                  onClick={() => setActiveDemoId(convo.id)}
+              <div className="p-6">
+                <EmptyState
+                  icon={<IconMessageCircle size={24} />}
+                  title="No conversations yet"
+                  description="Start a conversation with someone in your cohort or network."
                 />
-              ))
+              </div>
             )}
           </div>
         </div>
@@ -467,7 +342,7 @@ export function MessagesScreen() {
                 style={{ background: threadAvatarColor }}
               />
               <div className="flex flex-col gap-0.5">
-                <p className="text-[15px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+                <p className="text-base font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
                   {threadName}
                 </p>
                 <div className="flex items-center gap-1.5">
@@ -490,58 +365,41 @@ export function MessagesScreen() {
 
           {/* Message area */}
           <div className="flex-1 overflow-y-auto flex flex-col justify-end px-7 py-6 gap-5">
-            {hasConvos ? (
-              threadLoading ? (
-                <div className="flex items-center justify-center h-full">
-                  <p className="text-sm text-[#5C6078]">Loading messages...</p>
-                </div>
-              ) : messages.length === 0 ? (
-                <div className="flex items-center justify-center h-full">
-                  <p className="text-sm text-[#5C6078]">
-                    No messages yet. Say hello.
-                  </p>
-                </div>
-              ) : (
-                messages.map((msg: Message, i) => {
-                  const mine = msg.senderId === user?.uid;
-                  const prev = messages[i - 1];
-                  const showAvatar =
-                    !mine && (!prev || prev.senderId !== msg.senderId);
-                  return (
-                    <m.div
-                      key={msg.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: Math.min(i * 0.03, 0.2) }}
-                    >
-                      <MessageBubble
-                        text={msg.text}
-                        time={messageTime(msg.createdAt)}
-                        mine={mine}
-                        showAvatar={showAvatar}
-                        avatarColor={avatarColorForId(msg.senderId)}
-                      />
-                    </m.div>
-                  );
-                })
-              )
+            {!hasConvos ? (
+              <div className="flex items-center justify-center h-full">
+                <p className="text-sm text-[#5C6078]">
+                  Select a conversation to start messaging.
+                </p>
+              </div>
+            ) : threadLoading ? (
+              <div className="flex items-center justify-center h-full">
+                <p className="text-sm text-[#5C6078]">Loading messages...</p>
+              </div>
+            ) : messages.length === 0 ? (
+              <div className="flex items-center justify-center h-full">
+                <p className="text-sm text-[#5C6078]">
+                  No messages yet. Say hello.
+                </p>
+              </div>
             ) : (
-              DEMO_MESSAGES.map((msg, i) => {
-                const prev = DEMO_MESSAGES[i - 1];
-                const showAvatar = !msg.mine && (!prev || prev.mine);
+              messages.map((msg: Message, i) => {
+                const mine = msg.senderId === user?.uid;
+                const prev = messages[i - 1];
+                const showAvatar =
+                  !mine && (!prev || prev.senderId !== msg.senderId);
                 return (
                   <m.div
                     key={msg.id}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.05 }}
+                    transition={{ delay: Math.min(i * 0.03, 0.2) }}
                   >
                     <MessageBubble
                       text={msg.text}
-                      time={msg.time}
-                      mine={msg.mine}
+                      time={messageTime(msg.createdAt)}
+                      mine={mine}
                       showAvatar={showAvatar}
-                      avatarColor={activeDemo.color}
+                      avatarColor={avatarColorForId(msg.senderId)}
                     />
                   </m.div>
                 );
@@ -562,27 +420,18 @@ export function MessagesScreen() {
                 onChange={(e) => setMessageInput(e.target.value)}
                 placeholder="Type a message..."
                 className="flex-1 bg-transparent text-sm text-[#EAEDF3] placeholder:text-[#5C6078] outline-none"
+                disabled={!hasConvos}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
-                    if (hasConvos) {
-                      void handleSend();
-                    } else {
-                      handleDemoSend();
-                    }
+                    void handleSend();
                   }
                 }}
               />
             </div>
             <button
-              onClick={() => {
-                if (hasConvos) {
-                  void handleSend();
-                } else {
-                  handleDemoSend();
-                }
-              }}
-              disabled={!messageInput.trim() || sending}
+              onClick={() => void handleSend()}
+              disabled={!messageInput.trim() || sending || !hasConvos}
               className="w-10 h-10 rounded-[10px] bg-[#3B82F6] flex items-center justify-center text-white disabled:opacity-30 transition-opacity shrink-0"
             >
               <IconSend size={18} />

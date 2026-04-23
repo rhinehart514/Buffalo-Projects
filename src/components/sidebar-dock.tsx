@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  IconBell,
   IconCompass,
   IconFolderFilled,
   IconLayoutDashboard,
@@ -48,6 +49,11 @@ const NAV_ITEMS: DockItem[] = [
     label: "Messages",
     icon: IconMessageCircle,
   },
+  {
+    href: "/dashboard/notifications",
+    label: "Notifications",
+    icon: IconBell,
+  },
   { href: "/dashboard/settings", label: "Settings", icon: IconSettings },
   {
     href: "/dashboard/integrations",
@@ -76,10 +82,10 @@ function DockButton({ item, active }: { item: DockItem; active: boolean }) {
       onHoverEnd={() => setHovered(false)}
       whileTap={{ scale: 0.92 }}
       className={cn(
-        "relative flex h-12 w-12 items-center justify-center rounded-[14px] transition-colors",
+        "relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors",
         active
-          ? "bg-primary/10 text-primary ring-1 ring-primary/20"
-          : "text-foreground-secondary hover:bg-white/[0.04] hover:text-foreground",
+          ? "bg-[var(--pen-accent-muted,#6BB8FF1A)] text-[var(--pen-accent,#6BB8FF)] ring-1 ring-[var(--pen-accent,#6BB8FF)]/20"
+          : "text-[var(--pen-text-tertiary,#6B6F76)] hover:bg-white/[0.04] hover:text-foreground",
       )}
       aria-current={active ? "page" : undefined}
     >
@@ -231,8 +237,8 @@ export function SidebarDock() {
       transition={ANIMATIONS.transition.butter}
       aria-label="Primary navigation"
       className={cn(
-        "fixed left-5 top-1/2 z-40 flex w-14 -translate-y-1/2 flex-col items-center rounded-[28px]",
-        "bg-[#141A2CE8] py-4 backdrop-blur-[64px]",
+        "fixed left-5 top-1/2 z-40 flex w-[60px] -translate-y-1/2 flex-col items-center rounded-[28px]",
+        "bg-[var(--pen-surface-elevated,#1A1C1F)] py-4",
         "ring-1 ring-inset ring-white/[0.08]",
         "shadow-[0_4px_48px_4px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.06)]",
       )}
@@ -242,7 +248,9 @@ export function SidebarDock() {
         aria-label="Buffalo Projects"
         className="flex h-14 w-14 items-center justify-center"
       >
-        <span className="h-7 w-7 rounded-lg bg-gradient-to-br from-primary to-[#60A5FA] shadow-[0_2px_8px_rgba(59,130,246,0.45)]" />
+        <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#3B82F6] to-[#60A5FA] text-sm font-bold text-white shadow-[0_2px_12px_rgba(59,130,246,0.45)]">
+          B
+        </span>
       </Link>
 
       <span className="my-0 h-px w-8 bg-white/[0.04]" aria-hidden />
