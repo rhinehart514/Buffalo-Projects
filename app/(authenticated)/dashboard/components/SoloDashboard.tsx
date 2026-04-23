@@ -413,7 +413,7 @@ export function SoloDashboard({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search projects, opportunities, people..."
-              className="flex-1 bg-transparent text-[15px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none font-[family-name:var(--font-geist)]"
+              className="flex-1 bg-transparent text-base text-[#EAEDF3] placeholder:text-[#5C6078] outline-none font-[family-name:var(--font-geist)]"
             />
             <span className="inline-flex h-6 items-center justify-center rounded-md border border-[#FFFFFF14] bg-[#FFFFFF0A] px-2 text-[11px] font-medium text-[#5C6078] font-[family-name:var(--font-geist)]">
               ⌘K
@@ -862,7 +862,7 @@ function ProjectCard({ project }: { project: Project }) {
       className="group block rounded-2xl border border-[#FFFFFF0C] bg-[#FFFFFF06] p-5 backdrop-blur-[32px] transition-colors hover:bg-[#FFFFFF08]"
     >
       <div className="mb-1 flex items-center justify-between gap-3">
-        <h3 className="truncate text-[15px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+        <h3 className="truncate text-base font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
           {project.title}
         </h3>
         <span className="shrink-0 text-[11px] font-medium" style={{ color }}>

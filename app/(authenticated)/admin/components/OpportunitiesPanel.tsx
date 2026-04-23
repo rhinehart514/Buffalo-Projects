@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import type { OpportunityItem } from "../types";
 
+import { Button } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 import { logger } from "@/utils/logger";
 
@@ -131,12 +132,13 @@ export function OpportunitiesPanel() {
           {opportunities.length} opportunit
           {opportunities.length === 1 ? "y" : "ies"}
         </p>
-        <button
+        <Button
           onClick={() => setShowForm(!showForm)}
-          className="rounded-full bg-primary px-4 py-2 text-xs font-medium text-foreground hover:brightness-110 transition-all"
+          size="sm"
+          variant={showForm ? "secondary" : "primary"}
         >
           {showForm ? "Cancel" : "+ Add opportunity"}
-        </button>
+        </Button>
       </div>
 
       {showForm && (
@@ -207,13 +209,13 @@ export function OpportunitiesPanel() {
               className="col-span-2 border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
             />
           </div>
-          <button
+          <Button
             onClick={() => void handleCreate()}
             disabled={!form.title || !form.organization || !form.link}
-            className="rounded-full bg-primary px-6 py-2 text-sm font-medium text-foreground hover:brightness-110 transition-all disabled:opacity-30"
+            size="md"
           >
             Create
-          </button>
+          </Button>
         </div>
       )}
 

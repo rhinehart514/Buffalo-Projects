@@ -77,7 +77,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               // Focus - OpenAI smooth
               "focus:border-primary/50 focus:outline-none",
               // Error state
-              hasError && "border-red-600/50 focus:border-red-600",
+              hasError && "border-destructive/50 focus:border-destructive",
               // Icon padding
               leftIcon && "pl-10",
               rightIcon && "pr-10",
@@ -123,7 +123,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               key={error ? "error" : "helper"}
               className={cn(
                 "mt-1.5 text-xs",
-                error ? "text-red-400" : "text-muted-foreground",
+                error ? "text-destructive" : "text-muted-foreground",
               )}
               initial={{ opacity: 0, y: -2 }}
               animate={{ opacity: 1, y: 0 }}
@@ -183,7 +183,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               "border border-border",
               "hover:border-border/60",
               "focus:border-primary/50 focus:outline-none",
-              hasError && "border-red-600/50 focus:border-red-600",
+              hasError && "border-destructive/50 focus:border-destructive",
               className,
             )}
             onFocus={() => setIsFocused(true)}
@@ -212,7 +212,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               key={error ? "error" : "helper"}
               className={cn(
                 "mt-1.5 text-xs",
-                error ? "text-red-400" : "text-muted-foreground",
+                error ? "text-destructive" : "text-muted-foreground",
               )}
               initial={{ opacity: 0, y: -2 }}
               animate={{ opacity: 1, y: 0 }}

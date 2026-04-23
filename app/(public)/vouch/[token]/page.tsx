@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { Button } from "@/components/ui-next";
 import { logger } from "@/utils/logger";
 
 type Status = "loading" | "ready" | "submitting" | "done" | "error";
@@ -149,90 +150,114 @@ export default function VouchPage() {
 
   // ── Form ─────────────────────────────────────────────────────────
   return (
-    <div className="mx-auto max-w-lg px-6 py-16 md:py-24 space-y-8">
-      <div className="space-y-2">
-        <p className="text-xs font-mono text-primary/70 uppercase tracking-wider">
-          Vouch
-        </p>
-        <h1 className="text-2xl font-bold text-foreground">
-          Vouch for {builderName}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Write 1-2 sentences about their work. This will appear on their public
-          project page.
-        </p>
+    <div
+      className="min-h-screen flex flex-col"
+      style={{ background: "var(--pen-bg, #0C0C0D)" }}
+    >
+      {/* Header */}
+      <div className="flex items-center justify-center h-16">
+        <span className="text-[15px] font-semibold text-[var(--pen-text-secondary,#9CA0A8)]">
+          Buffalo Projects
+        </span>
       </div>
 
-      <div className="space-y-5">
-        {/* Name */}
-        <div className="space-y-1.5">
-          <label
-            htmlFor="vouch-name"
-            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-          >
-            Your name
-          </label>
-          <input
-            id="vouch-name"
-            type="text"
-            value={authorName}
-            onChange={(e) => setAuthorName(e.target.value)}
-            placeholder="Jane Doe"
-            className="h-11 w-full rounded-lg border border-border bg-input px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
-          />
-        </div>
+      {/* Centered Card */}
+      <div className="flex-1 flex items-center justify-center px-6">
+        <div className="w-full max-w-[520px] rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF08] backdrop-blur-[24px] p-11 space-y-8">
+          {/* Title */}
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold text-[var(--pen-text-primary,#F5F5F7)]">
+              Vouch for {builderName}
+            </h1>
+            <p className="text-sm text-[var(--pen-text-secondary,#9CA0A8)]">
+              Write 1–3 sentences about what it&apos;s like to work with them.
+              Be specific and honest.
+            </p>
+          </div>
 
-        {/* Role */}
-        <div className="space-y-1.5">
-          <label
-            htmlFor="vouch-role"
-            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-          >
-            Your role
-          </label>
-          <input
-            id="vouch-role"
-            type="text"
-            value={authorRole}
-            onChange={(e) => setAuthorRole(e.target.value)}
-            placeholder='e.g., "Cohort 1 Mentor", "Department Head"'
-            className="h-11 w-full rounded-lg border border-border bg-input px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20"
-          />
-        </div>
+          <div className="space-y-4">
+            {/* Name */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="vouch-name"
+                className="text-xs font-medium text-[var(--pen-text-secondary,#9CA0A8)]"
+              >
+                Your name
+              </label>
+              <input
+                id="vouch-name"
+                type="text"
+                value={authorName}
+                onChange={(e) => setAuthorName(e.target.value)}
+                placeholder="Jane Smith"
+                className="h-11 w-full rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 text-sm text-[#F5F5F7] placeholder:text-[#5C6078] focus:border-[#6BB8FF40] focus:outline-none focus:ring-1 focus:ring-[#6BB8FF20]"
+              />
+            </div>
 
-        {/* Vouch text */}
-        <div className="space-y-1.5">
-          <label
-            htmlFor="vouch-text"
-            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-          >
-            Your vouch
-          </label>
-          <textarea
-            id="vouch-text"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="What did they build? What impressed you?"
-            maxLength={500}
-            rows={4}
-            className="w-full rounded-lg border border-border bg-input px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/20 resize-none"
-          />
-          <p className="text-[10px] text-foreground/20 text-right">
-            {text.length}/500
+            {/* Role */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="vouch-role"
+                className="text-xs font-medium text-[var(--pen-text-secondary,#9CA0A8)]"
+              >
+                Your role
+              </label>
+              <input
+                id="vouch-role"
+                type="text"
+                value={authorRole}
+                onChange={(e) => setAuthorRole(e.target.value)}
+                placeholder="Product Designer at Acme"
+                className="h-11 w-full rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 text-sm text-[#F5F5F7] placeholder:text-[#5C6078] focus:border-[#6BB8FF40] focus:outline-none focus:ring-1 focus:ring-[#6BB8FF20]"
+              />
+            </div>
+
+            {/* Vouch text */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="vouch-text"
+                className="text-xs font-medium text-[var(--pen-text-secondary,#9CA0A8)]"
+              >
+                Your vouch
+              </label>
+              <textarea
+                id="vouch-text"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="What was it like working with them?"
+                maxLength={500}
+                rows={4}
+                className="w-full rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 py-3 text-sm text-[#F5F5F7] placeholder:text-[#5C6078] focus:border-[#6BB8FF40] focus:outline-none focus:ring-1 focus:ring-[#6BB8FF20] resize-none"
+              />
+              <p className="text-[11px] text-[var(--pen-text-tertiary,#6B6F76)] text-right">
+                {text.length} / 500
+              </p>
+            </div>
+
+            {/* Error */}
+            {fieldError && (
+              <p className="text-xs text-[var(--pen-danger,#F87171)]">
+                {fieldError}
+              </p>
+            )}
+
+            {/* Submit */}
+            <Button
+              onClick={() => void handleSubmit()}
+              disabled={status === "submitting"}
+              isLoading={status === "submitting"}
+              block
+              size="lg"
+            >
+              {status === "submitting" ? "Submitting..." : "Submit Vouch"}
+            </Button>
+          </div>
+
+          {/* Footer */}
+          <p className="text-xs text-center text-[var(--pen-text-tertiary,#6B6F76)]">
+            Your vouch will be visible on their profile once approved.
           </p>
         </div>
-
-        {/* Error */}
-        {fieldError && <p className="text-xs text-destructive">{fieldError}</p>}
-
-        {/* Submit */}
-        <button
-          onClick={() => void handleSubmit()}
-          disabled={status === "submitting"}
-          className="h-12 w-full rounded-lg bg-primary text-sm font-semibold text-foreground hover:brightness-110 transition-all disabled:opacity-50"
-        >
-          {status === "submitting" ? "Submitting..." : "Submit vouch"}
-        </button>
       </div>
     </div>
   );

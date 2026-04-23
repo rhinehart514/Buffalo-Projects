@@ -68,7 +68,7 @@ export function OpportunityRow({
       className={cn(
         "flex items-center justify-between gap-4 rounded-2xl p-5",
         "bg-glass-fill border border-glass-border",
-        "backdrop-blur-[32px] cursor-pointer transition-all duration-200",
+        "backdrop-blur-surface cursor-pointer transition-all duration-200",
         "shadow-[0_4px_16px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.02)]",
         className,
       )}
@@ -77,7 +77,7 @@ export function OpportunityRow({
       {...props}
     >
       <div className="flex flex-col gap-2 min-w-0">
-        <h4 className="font-sans text-[15px] font-semibold text-foreground truncate">
+        <h4 className="font-sans text-base font-semibold text-foreground truncate">
           {title}
         </h4>
         <p className="text-sm text-muted-foreground">{meta}</p>

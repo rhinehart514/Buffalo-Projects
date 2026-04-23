@@ -32,7 +32,7 @@ interface StatusDotProps extends ComponentPropsWithoutRef<"span"> {
 
 const DOT_COLORS = {
   online: "bg-success", // #5CB85C from .pen
-  offline: "bg-[#5C6078]", // text-tertiary from .pen
+  offline: "bg-muted-foreground", // text-tertiary from .pen
   away: "bg-warning", // #F59E0B from .pen
   busy: "bg-destructive", // #E85D5D from .pen
 };
@@ -117,8 +117,8 @@ const INLINE_BADGE_STYLES: Record<StatusVariant, string> = {
     text-info
   `,
   accent: `
-    bg-primary/[0.06]
-    border-primary/[0.125]
+    bg-primary-subtle
+    border-primary/20
     text-primary
   `,
 };

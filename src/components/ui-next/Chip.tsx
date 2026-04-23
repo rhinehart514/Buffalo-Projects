@@ -41,8 +41,8 @@ const VARIANT_STYLES: Record<ChipVariant, string> = {
     text-foreground
   `,
   skill: `
-    bg-primary/[0.06]
-    border border-primary/[0.125]
+    bg-primary-subtle
+    border border-primary/20
     text-primary
   `,
   avatar: `
@@ -89,7 +89,7 @@ export function Chip({
   return (
     <Component
       className={cn(
-        "inline-flex items-center rounded-full backdrop-blur-[32px]",
+        "inline-flex items-center rounded-full backdrop-blur-surface",
         "font-medium transition-all duration-150",
         VARIANT_STYLES[variant],
         SIZE_STYLES[size],

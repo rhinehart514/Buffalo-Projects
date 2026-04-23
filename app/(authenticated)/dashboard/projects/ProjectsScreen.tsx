@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { Skeleton } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
@@ -520,7 +521,7 @@ export function ProjectsScreen() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search projects, milestones, tags..."
-              className="flex-1 bg-transparent text-[15px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none font-[family-name:var(--font-geist)]"
+              className="flex-1 bg-transparent text-base text-[#EAEDF3] placeholder:text-[#5C6078] outline-none font-[family-name:var(--font-geist)]"
             />
             <span className="inline-flex h-6 items-center justify-center rounded-md border border-[#FFFFFF14] bg-[#FFFFFF0A] px-2 text-[11px] font-medium text-[#5C6078] font-[family-name:var(--font-geist)]">
               ⌘K
@@ -566,7 +567,7 @@ export function ProjectsScreen() {
             <h1 className="text-[40px] font-bold leading-[1.1] tracking-[-0.02em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
               My Projects
             </h1>
-            <p className="text-[15px] leading-[1.5] text-[#8B8FA5]">
+            <p className="text-base leading-[1.5] text-[#8B8FA5]">
               Everything you&apos;re building — public, private, and in
               progress.
             </p>
@@ -642,10 +643,7 @@ export function ProjectsScreen() {
         {loading ? (
           <div className="grid grid-cols-3 gap-5">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div
-                key={i}
-                className="h-44 rounded-2xl animate-pulse bg-[#FFFFFF06]"
-              />
+              <Skeleton key={i} variant="card" className="h-44" />
             ))}
           </div>
         ) : filtered.length > 0 ? (

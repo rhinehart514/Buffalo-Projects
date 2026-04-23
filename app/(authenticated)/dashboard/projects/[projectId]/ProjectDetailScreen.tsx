@@ -25,6 +25,7 @@ import { useParams, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { Skeleton } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import type { Project } from "@/types/accelerator";
@@ -164,10 +165,10 @@ export function ProjectDetailScreen() {
           style={{ background: GRADIENT_BG }}
         />
         <div className="relative z-10 px-12 py-10 pl-24">
-          <div className="mb-6 h-8 w-40 rounded-xl animate-pulse bg-[#FFFFFF06]" />
-          <div className="mb-4 h-14 w-[480px] rounded-xl animate-pulse bg-[#FFFFFF06]" />
-          <div className="mb-6 h-6 w-[680px] rounded-lg animate-pulse bg-[#FFFFFF06]" />
-          <div className="h-[280px] rounded-2xl animate-pulse bg-[#FFFFFF06]" />
+          <Skeleton variant="text" className="mb-6 h-8 w-40" />
+          <Skeleton variant="text" className="mb-4 h-14 w-[480px]" />
+          <Skeleton variant="text" className="mb-6 h-6 w-[680px]" />
+          <Skeleton variant="card" className="h-[280px]" />
         </div>
       </div>
     );
@@ -251,7 +252,7 @@ export function ProjectDetailScreen() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search milestones, activity, opportunities..."
-              className="flex-1 bg-transparent text-[15px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none font-[family-name:var(--font-geist)]"
+              className="flex-1 bg-transparent text-base text-[#EAEDF3] placeholder:text-[#5C6078] outline-none font-[family-name:var(--font-geist)]"
             />
             <span className="inline-flex h-6 items-center justify-center rounded-md border border-[#FFFFFF14] bg-[#FFFFFF0A] px-2 text-[11px] font-medium text-[#5C6078] font-[family-name:var(--font-geist)]">
               ⌘K

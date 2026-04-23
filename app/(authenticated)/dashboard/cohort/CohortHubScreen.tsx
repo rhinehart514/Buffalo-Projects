@@ -12,7 +12,6 @@ import {
   IconRocket,
   IconSearch,
   IconSparkles,
-  IconUserPlus,
   IconUsers,
 } from "@tabler/icons-react";
 import { m } from "framer-motion";
@@ -206,6 +205,7 @@ function KpiCard({
   change,
   changeColor = "#10B981",
   iconColor = "#3B82F6",
+  accentGradient = "linear-gradient(90deg, #3B82F6, #60A5FA)",
 }: {
   icon: typeof IconUsers;
   label: string;
@@ -213,20 +213,27 @@ function KpiCard({
   change: string;
   changeColor?: string;
   iconColor?: string;
+  accentGradient?: string;
 }) {
   return (
-    <div className="flex-1 rounded-2xl border border-[#FFFFFF14] bg-[#FFFFFF06] p-5 backdrop-blur-[32px] shadow-[0_4px_24px_rgba(0,0,0,0.25)]">
-      <div className="mb-3 flex items-center gap-2">
-        <Icon size={16} style={{ color: iconColor }} />
-        <span className="text-xs text-[#8B8FA5]">{label}</span>
-      </div>
-      <div className="flex items-baseline gap-2">
-        <span className="text-[32px] font-bold tracking-[-0.02em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-          {value}
-        </span>
-        <span className="text-xs font-semibold" style={{ color: changeColor }}>
-          {change}
-        </span>
+    <div className="flex-1 rounded-2xl border border-[#FFFFFF14] bg-[#FFFFFF06] backdrop-blur-[32px] shadow-[0_4px_24px_rgba(0,0,0,0.25)] overflow-hidden">
+      <div className="h-[3px] w-full" style={{ background: accentGradient }} />
+      <div className="p-5">
+        <div className="mb-3 flex items-center gap-2">
+          <Icon size={16} style={{ color: iconColor }} />
+          <span className="text-xs text-[#8B8FA5]">{label}</span>
+          <span
+            className="ml-auto inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold"
+            style={{ color: changeColor, background: `${changeColor}1A` }}
+          >
+            {change}
+          </span>
+        </div>
+        <div className="flex items-baseline gap-2">
+          <span className="text-[32px] font-bold tracking-[-0.02em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+            {value}
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -323,7 +330,7 @@ function UpcomingCard({ session }: { session: UpcomingSession }) {
         </span>
         <span className="text-xs text-[#5C6078]">{session.time}</span>
       </div>
-      <h4 className="mb-1 text-[15px] font-semibold leading-[1.3] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+      <h4 className="mb-1 text-base font-semibold leading-[1.3] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
         {session.title}
       </h4>
       <p className="text-xs text-[#5C6078]">{session.sub}</p>
@@ -344,11 +351,9 @@ function MemberRow({ member }: { member: NewMember }) {
         </p>
         <p className="truncate text-[11px] text-[#5C6078]">{member.role}</p>
       </div>
-      <button
-        className="text-[#8B8FA5] hover:text-[#EAEDF3] transition-colors"
-        aria-label="Add member"
-      >
-        <IconUserPlus size={16} />
+      <button className="inline-flex items-center gap-1 rounded-full border border-[#3B82F630] bg-[#3B82F61A] px-2.5 py-1 text-[11px] font-medium text-[#3B82F6] hover:bg-[#3B82F630] transition-colors">
+        <IconPlus size={10} />
+        Add
       </button>
     </div>
   );
@@ -408,7 +413,7 @@ export function CohortHubScreen() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search cohort members, projects, sessions..."
-              className="flex-1 bg-transparent text-[15px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none font-[family-name:var(--font-geist)]"
+              className="flex-1 bg-transparent text-base text-[#EAEDF3] placeholder:text-[#5C6078] outline-none font-[family-name:var(--font-geist)]"
             />
             <span className="inline-flex h-6 items-center justify-center rounded-md border border-[#FFFFFF14] bg-[#FFFFFF0A] px-2 text-[11px] font-medium text-[#5C6078] font-[family-name:var(--font-geist)]">
               ⌘K
@@ -449,8 +454,8 @@ export function CohortHubScreen() {
           <h1 className="text-[40px] font-bold leading-[1.1] tracking-[-0.02em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
             UB Builders — Spring 2026
           </h1>
-          <p className="text-[15px] leading-[1.5] text-[#8B8FA5]">
-            24 members · Cohort 12 · Demo Day on April 30
+          <p className="text-base leading-[1.5] text-[#8B8FA5]">
+            24 builders shipping real products. 4 weeks until Demo Day.
           </p>
         </m.div>
 
@@ -461,27 +466,39 @@ export function CohortHubScreen() {
           transition={{ ...ANIMATIONS.transition.butter, delay: 0.08 }}
           className="mb-6 flex gap-4"
         >
-          <KpiCard icon={IconUsers} label="members" value="24" change="+3 wk" />
+          <KpiCard
+            icon={IconUsers}
+            label="Members"
+            value="24"
+            change="+4 new"
+            accentGradient="linear-gradient(90deg, #06B6D4, #3B82F6)"
+          />
           <KpiCard
             icon={IconRocket}
-            label="active projects"
+            label="Active projects"
             value="18"
-            change="+4 wk"
+            change="+3 this wk"
+            iconColor="#10B981"
+            changeColor="#10B981"
+            accentGradient="linear-gradient(90deg, #10B981, #34D399)"
           />
           <KpiCard
             icon={IconHeartHandshake}
-            label="vouches exchanged"
+            label="Vouches exchanged"
             value="142"
-            change="+27 wk"
-            iconColor="#10B981"
+            change="+28%"
+            iconColor="#F59E0B"
+            changeColor="#F59E0B"
+            accentGradient="linear-gradient(90deg, #F59E0B, #FBBF24)"
           />
           <KpiCard
             icon={IconCalendar}
-            label="until demo day"
+            label="Until demo day"
             value="4w"
             change="Apr 30"
-            iconColor="#F59E0B"
-            changeColor="#F59E0B"
+            iconColor="#8B5CF6"
+            changeColor="#8B5CF6"
+            accentGradient="linear-gradient(90deg, #8B5CF6, #A78BFA)"
           />
         </m.div>
 
@@ -505,9 +522,9 @@ export function CohortHubScreen() {
                     Top builders this week
                   </p>
                 </div>
-                <button className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#FFFFFF14] bg-[#FFFFFF0A] px-3 text-xs font-medium text-[#8B8FA5]">
-                  This week
-                  <IconChevronDown size={14} />
+                <button className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#FFFFFF14] bg-[#FFFFFF0A] px-3 text-xs font-medium text-[#8B8FA5] hover:text-[#EAEDF3] transition-colors">
+                  Leaderboard
+                  <IconChevronRight size={14} />
                 </button>
               </div>
               <div className="space-y-2">
@@ -556,7 +573,7 @@ export function CohortHubScreen() {
             >
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-[18px] font-semibold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                  Upcoming
+                  Upcoming Events
                 </h3>
                 <span className="text-[13px] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
                   3
@@ -611,8 +628,8 @@ export function CohortHubScreen() {
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#3B82F6]">
                   <IconSpeakerphone size={16} className="text-[#0A0D14]" />
                 </span>
-                <h3 className="text-[15px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                  Cohort Announcements
+                <h3 className="text-base font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+                  Announcements
                 </h3>
               </div>
               <p className="mb-4 text-[13px] leading-[1.5] text-[#8B8FA5]">

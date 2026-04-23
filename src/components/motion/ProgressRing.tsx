@@ -87,8 +87,8 @@ export function ProgressRing({
           const getProgressColor = () => {
             if (value < 30) {
               return {
-                color: "text-red-500",
-                glow: "drop-shadow(0 0 4px rgba(239, 68, 68, 0.6))",
+                color: "text-destructive",
+                glow: "drop-shadow(0 0 4px hsl(var(--destructive) / 0.6))",
               };
             }
             if (value < 70) {

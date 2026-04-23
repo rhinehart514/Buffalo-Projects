@@ -81,37 +81,56 @@ export function SignUpScreen() {
   };
 
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 pt-16">
+    <div
+      className="flex min-h-[100dvh] flex-col items-center justify-center px-4"
+      style={{ background: "var(--pen-bg, #0C0C0D)" }}
+    >
+      {/* Radial glow */}
+      <div
+        className="pointer-events-none absolute w-[600px] h-[600px] rounded-full opacity-40"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(99,102,241,0.12) 0%, transparent 70%)",
+        }}
+      />
+
+      {/* Logo */}
+      <m.div
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={butterTransition}
+        className="mb-8 flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#3B82F6] shadow-[0_0_32px_rgba(59,130,246,0.4)]"
+      >
+        <span className="text-xl font-bold text-white">B</span>
+      </m.div>
+
+      {/* Card */}
       <m.div
         variants={scaleIn}
         initial="initial"
         animate="animate"
         transition={butterTransition}
-        className="w-full max-w-md rounded-card border border-border bg-surface p-8 md:p-10"
+        className="relative w-full max-w-[440px] rounded-2xl border border-[#FFFFFF10] bg-[#FFFFFF06] p-8 backdrop-blur-[24px]"
       >
-        <div className="space-y-1 mb-6">
-          <h3 className="font-display text-3xl font-semibold tracking-tight text-foreground">
-            Join Buffalo Projects
+        <div className="mb-6 text-center space-y-1.5">
+          <h3 className="text-2xl font-bold tracking-tight text-[var(--pen-text-primary,#F5F5F7)]">
+            Create account
           </h3>
-          <p className="text-sm text-muted-foreground">
-            Create your page. Add what you&apos;re working on. Start getting
-            found.
+          <p className="text-sm text-[var(--pen-text-secondary,#9CA0A8)]">
+            Create your project page and start building
           </p>
         </div>
 
-        <div className="mb-6">
+        <div className="mb-5">
           <LinkedInButton label="Sign up with LinkedIn" />
         </div>
 
-        <div className="relative mb-6">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-border" />
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-card px-2 text-muted-foreground">
-              or create account with email
-            </span>
-          </div>
+        <div className="relative mb-5 flex items-center gap-3">
+          <div className="h-px flex-1 bg-[#FFFFFF10]" />
+          <span className="text-xs text-[var(--pen-text-tertiary,#6B6F76)]">
+            or create account with email
+          </span>
+          <div className="h-px flex-1 bg-[#FFFFFF10]" />
         </div>
 
         <form
@@ -119,19 +138,19 @@ export function SignUpScreen() {
             void handleSubmit(e);
           }}
         >
-          <div className="space-y-4">
+          <div className="space-y-3">
             {(error || passwordError) && (
               <div
                 id="signup-error"
-                className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3"
+                className="rounded-xl border border-[var(--pen-danger,#F87171)]/30 bg-[var(--pen-danger-muted,#F871711A)] px-4 py-3"
               >
-                <p className="text-xs text-destructive">
+                <p className="text-xs text-[var(--pen-danger,#F87171)]">
                   {error || passwordError}
                 </p>
                 {error?.includes("already has an account") && (
                   <Link
                     href="/signin"
-                    className="mt-1 block text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+                    className="mt-1 block text-xs font-medium text-[var(--pen-accent,#6BB8FF)] hover:text-[var(--pen-accent-strong,#4DA3FF)] transition-colors"
                   >
                     Go to sign in &rarr;
                   </Link>
@@ -139,73 +158,39 @@ export function SignUpScreen() {
               </div>
             )}
 
-            {/* Name Field */}
-            <div className="space-y-1.5">
-              <label
-                htmlFor="name"
-                className="text-sm font-medium text-foreground"
-              >
-                Name{" "}
-                <span className="text-muted-foreground text-xs font-normal">
-                  *
-                </span>
-              </label>
-              <input
-                id="name"
-                type="text"
-                placeholder="Your name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                autoComplete="name"
-                disabled={loading}
-                aria-invalid={!name.trim() && name.length > 0}
-                className="h-14 w-full rounded-input border border-border bg-input px-4 text-base text-foreground placeholder:text-muted-foreground/50 focus:border-ring focus:outline-none focus:ring-[3px] focus:ring-ring/30 disabled:opacity-50"
-              />
-            </div>
+            <input
+              id="name"
+              type="text"
+              placeholder="Full name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              autoComplete="name"
+              disabled={loading}
+              aria-invalid={!name.trim() && name.length > 0}
+              className="h-11 w-full rounded-xl border border-[#FFFFFF14] bg-[var(--pen-surface-primary,#131416)] px-4 text-sm text-[var(--pen-text-primary,#F5F5F7)] placeholder:text-[var(--pen-text-tertiary,#6B6F76)] focus:border-[#6BB8FF40] focus:outline-none focus:ring-1 focus:ring-[#6BB8FF20] disabled:opacity-50"
+            />
 
-            {/* Email Field */}
-            <div className="space-y-1.5">
-              <label
-                htmlFor="email"
-                className="text-sm font-medium text-foreground"
-              >
-                Email{" "}
-                <span className="text-muted-foreground text-xs font-normal">
-                  *
-                </span>
-              </label>
-              <input
-                id="email"
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoComplete="email"
-                disabled={loading}
-                aria-describedby={
-                  error || passwordError ? "signup-error" : undefined
-                }
-                className="h-14 w-full rounded-input border border-border bg-input px-4 text-base text-foreground placeholder:text-muted-foreground/50 focus:border-ring focus:outline-none focus:ring-[3px] focus:ring-ring/30 disabled:opacity-50"
-              />
-            </div>
+            <input
+              id="email"
+              type="email"
+              placeholder="Email address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+              disabled={loading}
+              aria-describedby={
+                error || passwordError ? "signup-error" : undefined
+              }
+              className="h-11 w-full rounded-xl border border-[#FFFFFF14] bg-[var(--pen-surface-primary,#131416)] px-4 text-sm text-[var(--pen-text-primary,#F5F5F7)] placeholder:text-[var(--pen-text-tertiary,#6B6F76)] focus:border-[#6BB8FF40] focus:outline-none focus:ring-1 focus:ring-[#6BB8FF20] disabled:opacity-50"
+            />
 
-            {/* Password Field */}
-            <div className="space-y-1.5">
-              <label
-                htmlFor="password"
-                className="text-sm font-medium text-foreground"
-              >
-                Password{" "}
-                <span className="text-muted-foreground text-xs font-normal">
-                  *
-                </span>
-              </label>
+            <div>
               <input
                 id="password"
                 type="password"
-                placeholder="••••••"
+                placeholder="Create a password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -214,15 +199,13 @@ export function SignUpScreen() {
                 aria-describedby={
                   error || passwordError ? "signup-error" : undefined
                 }
-                className="h-14 w-full rounded-input border border-border bg-input px-4 text-base text-foreground placeholder:text-muted-foreground/50 focus:border-ring focus:outline-none focus:ring-[3px] focus:ring-ring/30 disabled:opacity-50"
+                className="h-11 w-full rounded-xl border border-[#FFFFFF14] bg-[var(--pen-surface-primary,#131416)] px-4 text-sm text-[var(--pen-text-primary,#F5F5F7)] placeholder:text-[var(--pen-text-tertiary,#6B6F76)] focus:border-[#6BB8FF40] focus:outline-none focus:ring-1 focus:ring-[#6BB8FF20] disabled:opacity-50"
               />
               <PasswordStrengthIndicator
                 password={password}
                 showRequirements={true}
               />
             </div>
-
-            {/* Handle auto-generates from name — can be changed in settings */}
           </div>
 
           <div className="mt-6 flex flex-col gap-4">
@@ -230,17 +213,17 @@ export function SignUpScreen() {
               type="submit"
               whileTap={{ scale: 0.97 }}
               transition={{ duration: 0.1 }}
-              className="min-h-[44px] w-full rounded-button bg-primary px-6 text-base font-medium text-primary-foreground hover:bg-primary-hover transition-colors disabled:opacity-50"
+              className="h-10 w-full rounded-full bg-[var(--pen-text-primary,#F5F5F7)] text-sm font-medium text-[var(--pen-bg,#0C0C0D)] hover:bg-white transition-all disabled:opacity-50"
               disabled={loading}
             >
               {loading ? "Creating account\u2026" : "Create account"}
             </m.button>
 
-            <p className="text-center text-sm text-muted-foreground">
+            <p className="text-center text-sm text-[var(--pen-text-secondary,#9CA0A8)]">
               Already have an account?{" "}
               <Link
                 href="/signin"
-                className="text-primary hover:text-primary/80 transition-colors"
+                className="text-[var(--pen-accent,#6BB8FF)] hover:text-[var(--pen-accent-strong,#4DA3FF)] transition-colors"
               >
                 Sign in
               </Link>

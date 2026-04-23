@@ -8,7 +8,6 @@ import {
   Lock,
   Plug,
   CreditCard,
-  Settings2,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -41,8 +40,7 @@ type SettingsTab =
   | "notifications"
   | "privacy"
   | "integrations"
-  | "billing"
-  | "advanced";
+  | "billing";
 
 const NAV_ITEMS: { key: SettingsTab; label: string; icon: LucideIcon }[] = [
   { key: "account", label: "Account", icon: User },
@@ -51,7 +49,6 @@ const NAV_ITEMS: { key: SettingsTab; label: string; icon: LucideIcon }[] = [
   { key: "privacy", label: "Privacy", icon: Lock },
   { key: "integrations", label: "Integrations", icon: Plug },
   { key: "billing", label: "Billing", icon: CreditCard },
-  { key: "advanced", label: "Advanced", icon: Settings2 },
 ];
 
 // ── Toggle Setting ──────────────────────────────────────────────────
@@ -199,15 +196,12 @@ export default function SettingsPage() {
   const [handle, setHandle] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
-
-  // Preferences
-  const [darkMode, setDarkMode] = useState(true);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [soundEffects, setSoundEffects] = useState(true);
-  const [compactDensity, setCompactDensity] = useState(false);
+  const [location, setLocation] = useState("");
+  const [bio, setBio] = useState("");
 
   // Security
   const [twoFactor, setTwoFactor] = useState(true);
+  const [loginNotifications, setLoginNotifications] = useState(true);
 
   // Privacy / notifications (persisted)
   const [profilePublic, setProfilePublic] = useState(true);
@@ -218,6 +212,8 @@ export default function SettingsPage() {
     setHandle(b.handle ?? "");
     setDisplayName(b.name ?? "");
     setAvatarUrl(b.avatarUrl ?? "");
+    setLocation((b as Builder & { location?: string }).location ?? "");
+    setBio((b as Builder & { bio?: string }).bio ?? "");
     setProfilePublic(b.profilePublic ?? true);
   }, []);
 
@@ -277,6 +273,8 @@ export default function SettingsPage() {
         handle: handle.trim(),
         name: displayName.trim(),
         avatarUrl: avatarUrl.trim(),
+        location: location.trim(),
+        bio: bio.trim(),
         profilePublic,
       };
 
@@ -403,11 +401,11 @@ export default function SettingsPage() {
         >
           {/* Header */}
           <m.div variants={staggerItem} className="space-y-1.5">
-            <h1 className="text-[40px] font-bold text-[#EAEDF3] tracking-tight leading-tight font-[family-name:var(--font-geist)]">
+            <h1 className="text-[32px] font-bold text-[#EAEDF3] tracking-tight leading-tight font-[family-name:var(--font-geist)]">
               Settings
             </h1>
-            <p className="text-[15px] text-[#8B8FA5]">
-              Manage your profile, notifications, and integrations
+            <p className="text-sm text-[#8B8FA5]">
+              Manage your account and preferences
             </p>
           </m.div>
 
@@ -451,12 +449,21 @@ export default function SettingsPage() {
             <div className="flex-1 space-y-4 min-w-0">
               {activeTab === "account" && (
                 <>
-                  {/* Profile Info */}
+                  {/* Account heading */}
+                  <div className="space-y-1">
+                    <h2 className="text-xl font-semibold text-[#EAEDF3]">
+                      Account
+                    </h2>
+                    <p className="text-sm text-[#8B8FA5]">
+                      Manage your account details and personal information
+                    </p>
+                  </div>
+
+                  {/* Profile Photo */}
                   <SectionCard
-                    title="Profile Info"
-                    description="Your public-facing identity across the platform."
+                    title="Profile Photo"
+                    description="PNG, JPG or GIF. Max 4MB."
                   >
-                    {/* Avatar row */}
                     <div className="flex items-center gap-4">
                       <div className="w-16 h-16 rounded-full bg-[#141824] border border-[#FFFFFF1A] overflow-hidden shrink-0 flex items-center justify-center">
                         {avatarUrl ? (
@@ -468,14 +475,6 @@ export default function SettingsPage() {
                         ) : (
                           <User size={24} className="text-[#5C6078]" />
                         )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-[#EAEDF3]">
-                          Profile photo
-                        </p>
-                        <p className="text-xs text-[#8B8FA5]">
-                          PNG or JPG, up to 4MB.
-                        </p>
                       </div>
                       <div className="flex items-center gap-2">
                         <button
@@ -493,95 +492,97 @@ export default function SettingsPage() {
                         </button>
                       </div>
                     </div>
+                  </SectionCard>
 
-                    {/* Name + Handle */}
-                    <div className="flex gap-4">
-                      <LabeledInput
-                        label="Display name"
-                        id="settings-name"
-                        value={displayName}
-                        onChange={setDisplayName}
-                        placeholder="Laney Fraass"
-                      />
-                      <LabeledInput
-                        label="Handle"
-                        id="settings-handle"
-                        value={handle}
-                        onChange={setHandle}
-                        placeholder="@laney"
-                      />
-                    </div>
-
-                    {/* Email */}
+                  {/* Full Name + Handle */}
+                  <div className="flex gap-4">
                     <LabeledInput
-                      label="Email address"
+                      label="Full Name"
+                      id="settings-name"
+                      value={displayName}
+                      onChange={setDisplayName}
+                      placeholder="Laney Fraass"
+                    />
+                    <LabeledInput
+                      label="Handle"
+                      id="settings-handle"
+                      value={handle}
+                      onChange={setHandle}
+                      placeholder="@rhinehart514"
+                    />
+                  </div>
+
+                  {/* Email + Location */}
+                  <div className="flex gap-4">
+                    <LabeledInput
+                      label="Email"
                       id="settings-email"
                       value={user?.email ?? ""}
                       disabled
                     />
-                  </SectionCard>
+                    <LabeledInput
+                      label="Location"
+                      id="settings-location"
+                      value={location}
+                      onChange={setLocation}
+                      placeholder="San Francisco, CA"
+                    />
+                  </div>
 
-                  {/* Preferences */}
-                  <SectionCard
-                    title="Preferences"
-                    description="Tune the look, feel, and motion of your workspace."
-                  >
-                    <div className="divide-y divide-[#FFFFFF0A] -my-3.5">
-                      <ToggleSetting
-                        label="Dark mode"
-                        description="Use the dark glass theme across the app."
-                        checked={darkMode}
-                        onChange={setDarkMode}
-                      />
-                      <ToggleSetting
-                        label="Reduced motion"
-                        description="Minimize transitions and animations."
-                        checked={reducedMotion}
-                        onChange={setReducedMotion}
-                      />
-                      <ToggleSetting
-                        label="Sound effects"
-                        description="Play subtle audio cues for key actions."
-                        checked={soundEffects}
-                        onChange={setSoundEffects}
-                      />
-                      <ToggleSetting
-                        label="Compact density"
-                        description="Tighten spacing for power-user views."
-                        checked={compactDensity}
-                        onChange={setCompactDensity}
+                  {/* Bio */}
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="settings-bio"
+                      className="text-[12px] font-medium text-[#8B8FA5]"
+                    >
+                      Bio
+                    </label>
+                    <div className="rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 py-3">
+                      <textarea
+                        id="settings-bio"
+                        value={bio}
+                        onChange={(e) => setBio(e.target.value)}
+                        placeholder="Student builder. Shipping products that matter."
+                        rows={3}
+                        className="w-full bg-transparent text-sm text-[#EAEDF3] placeholder:text-[#5C6078] outline-none resize-none"
                       />
                     </div>
-                  </SectionCard>
+                  </div>
 
                   {/* Security */}
                   <SectionCard
                     title="Security"
                     description="Protect your account with strong credentials and 2FA."
                   >
-                    <div className="flex items-center justify-between py-3.5 border-b border-[#FFFFFF0A]">
-                      <div className="space-y-0.5 min-w-0 flex-1 pr-6">
-                        <p className="text-sm font-medium text-[#EAEDF3]">
-                          Change password
-                        </p>
-                        <p className="text-xs text-[#8B8FA5]">
-                          Rotate your password regularly for best security.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        className="h-9 rounded-lg border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 text-xs font-medium text-[#EAEDF3] hover:bg-[#FFFFFF0A] transition-colors"
-                      >
-                        Update
-                      </button>
-                    </div>
-                    <div className="-mt-4">
+                    <div className="divide-y divide-[#FFFFFF0A] -my-3.5">
                       <ToggleSetting
                         label="Two-factor authentication"
-                        description="Require a code from your authenticator app on sign-in."
+                        description="Add an extra layer of security to your account."
                         checked={twoFactor}
                         onChange={setTwoFactor}
                       />
+                      <ToggleSetting
+                        label="Login notifications"
+                        description="Get notified when someone signs in from a new device or location."
+                        checked={loginNotifications}
+                        onChange={setLoginNotifications}
+                      />
+                    </div>
+                  </SectionCard>
+
+                  {/* Danger Zone */}
+                  <SectionCard
+                    title="Danger Zone"
+                    description="Permanently delete your account and all associated data. This action cannot be undone."
+                    danger
+                  >
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        className="h-9 rounded-lg border border-[#E85D5D]/30 bg-[#E85D5D]/[0.08] px-4 text-xs font-medium text-[#E85D5D] hover:bg-[#E85D5D]/15 transition-colors"
+                      >
+                        Delete
+                      </button>
                     </div>
                   </SectionCard>
 
@@ -604,34 +605,9 @@ export default function SettingsPage() {
                       disabled={saving}
                       className="h-10 rounded-xl bg-[#EAEDF3] px-6 text-sm font-medium text-[#0A0D14] hover:bg-white transition-colors disabled:opacity-50 shadow-[0_2px_12px_rgba(59,130,246,0.08)]"
                     >
-                      {saving ? "Saving..." : "Save changes"}
+                      {saving ? "Saving..." : "Save Changes"}
                     </button>
                   </div>
-
-                  {/* Danger Zone */}
-                  <SectionCard
-                    title="Danger zone"
-                    description="These actions are permanent and cannot be undone."
-                    danger
-                  >
-                    <div className="flex items-center justify-between pt-2">
-                      <div className="space-y-0.5 min-w-0 flex-1 pr-6">
-                        <p className="text-sm font-medium text-[#EAEDF3]">
-                          Delete account
-                        </p>
-                        <p className="text-xs text-[#8B8FA5]">
-                          Permanently remove your account, projects, and
-                          history.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        className="h-9 rounded-lg border border-[#E85D5D]/30 bg-[#E85D5D]/[0.08] px-4 text-xs font-medium text-[#E85D5D] hover:bg-[#E85D5D]/15 transition-colors"
-                      >
-                        Delete account
-                      </button>
-                    </div>
-                  </SectionCard>
                 </>
               )}
 
@@ -719,17 +695,6 @@ export default function SettingsPage() {
                 >
                   <p className="text-sm text-[#8B8FA5]">
                     Billing is handled automatically for Cohort 4 members.
-                  </p>
-                </SectionCard>
-              )}
-
-              {activeTab === "advanced" && (
-                <SectionCard
-                  title="Advanced"
-                  description="Developer settings and API access."
-                >
-                  <p className="text-sm text-[#8B8FA5]">
-                    Generate and manage API keys for external tools.
                   </p>
                 </SectionCard>
               )}

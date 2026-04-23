@@ -49,3 +49,6 @@ export {
 
 // Status indicators (from .pen)
 export { StatusDot, InlineBadge, StatusPill, StatBadge } from "./StatusBadge";
+
+// Loading states
+export { Skeleton } from "./Skeleton";

@@ -129,7 +129,7 @@ export function PublicNav() {
         <span className="text-border">|</span>
         <button
           onClick={handleSignOut}
-          className={`text-xs text-muted-foreground hover:text-red-400 transition-colors ${focusRing}`}
+          className={`text-xs text-muted-foreground hover:text-destructive transition-colors ${focusRing}`}
         >
           Sign out
         </button>
@@ -261,7 +261,7 @@ export function PublicNav() {
                       handleSignOut();
                       closeMobile();
                     }}
-                    className={`text-sm text-muted-foreground/70 hover:text-red-400 transition-colors py-2.5 text-left ${focusRing}`}
+                    className={`text-sm text-muted-foreground/70 hover:text-destructive transition-colors py-2.5 text-left ${focusRing}`}
                   >
                     Sign out
                   </button>

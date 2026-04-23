@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { SoloDashboard } from "./components/SoloDashboard";
 import { useDashboardData } from "./hooks/useDashboardData";
 
+import { Button, Skeleton } from "@/components/ui-next";
 import { butterTransition } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -64,15 +65,16 @@ export function DashboardScreen() {
           <p className="mt-3 text-sm text-muted-foreground">
             We couldn&apos;t load your dashboard. Please try again.
           </p>
-          <button
+          <Button
             onClick={() => {
               setViewState("loading");
               void fetchData();
             }}
-            className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
+            className="mt-6"
+            size="lg"
           >
             Retry
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -82,19 +84,19 @@ export function DashboardScreen() {
     return (
       <div className="flex flex-col text-foreground">
         <div className="mx-auto max-w-6xl w-full px-6 py-10 md:px-8 md:py-14">
-          <div className="animate-pulse space-y-6">
+          <div className="space-y-6">
             <div className="space-y-2">
-              <div className="h-7 w-48 rounded bg-zinc-800" />
-              <div className="h-4 w-64 rounded bg-zinc-800" />
+              <Skeleton variant="text" className="h-7 w-48" />
+              <Skeleton variant="text" className="h-4 w-64" />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              <div className="lg:col-span-2 h-40 rounded-xl bg-zinc-800" />
-              <div className="h-40 rounded-xl bg-zinc-800" />
-              <div className="lg:col-span-2 h-48 rounded-xl bg-zinc-800" />
-              <div className="h-36 rounded-xl bg-zinc-800" />
-              <div className="h-32 rounded-xl bg-zinc-800" />
-              <div className="h-32 rounded-xl bg-zinc-800" />
-              <div className="h-32 rounded-xl bg-zinc-800" />
+              <Skeleton variant="card" className="lg:col-span-2" />
+              <Skeleton variant="card" />
+              <Skeleton variant="card" className="lg:col-span-2 h-48" />
+              <Skeleton variant="card" className="h-36" />
+              <Skeleton variant="card" className="h-32" />
+              <Skeleton variant="card" className="h-32" />
+              <Skeleton variant="card" className="h-32" />
             </div>
           </div>
         </div>
@@ -112,12 +114,9 @@ export function DashboardScreen() {
           <p className="mt-3 text-sm text-muted-foreground">
             You need to be signed in to access your dashboard.
           </p>
-          <Link
-            href="/signin"
-            className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
-          >
-            Sign in
-          </Link>
+          <Button asChild className="mt-6" size="lg">
+            <Link href="/signin">Sign in</Link>
+          </Button>
         </div>
       </div>
     );
@@ -134,12 +133,9 @@ export function DashboardScreen() {
             Head to settings to complete your profile and start using your
             dashboard.
           </p>
-          <Link
-            href="/dashboard/settings"
-            className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
-          >
-            Go to settings
-          </Link>
+          <Button asChild className="mt-6" size="lg">
+            <Link href="/dashboard/settings">Go to settings</Link>
+          </Button>
         </div>
       </div>
     );
@@ -155,15 +151,16 @@ export function DashboardScreen() {
           <p className="mt-3 text-sm text-muted-foreground">
             Your builder profile couldn&apos;t be loaded.
           </p>
-          <button
+          <Button
             onClick={() => {
               setViewState("loading");
               void fetchData();
             }}
-            className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm font-medium text-foreground hover:brightness-110 transition-all"
+            className="mt-6"
+            size="lg"
           >
             Retry
-          </button>
+          </Button>
         </div>
       </div>
     );

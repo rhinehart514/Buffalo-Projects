@@ -17,6 +17,7 @@ import { toast } from "sonner";
 
 import { useIntegrationsData } from "./hooks/useIntegrationsData";
 
+import { Button, Skeleton } from "@/components/ui-next";
 import { dashboardStagger, staggerItem } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
@@ -179,12 +180,9 @@ export function IntegrationsScreen() {
           <p className="mt-3 text-sm text-[#8B8FA5]">
             You need to be signed in to connect accounts.
           </p>
-          <Link
-            href="/signin"
-            className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm font-medium text-white"
-          >
-            Sign in
-          </Link>
+          <Button asChild className="mt-6" size="lg">
+            <Link href="/signin">Sign in</Link>
+          </Button>
         </div>
       </div>
     );
@@ -203,10 +201,7 @@ export function IntegrationsScreen() {
         <div className="relative z-10 pl-24 px-12 py-10">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div
-                key={i}
-                className="h-28 rounded-2xl animate-pulse bg-[#FFFFFF06]"
-              />
+              <Skeleton key={i} variant="card" className="h-28" />
             ))}
           </div>
         </div>
@@ -285,8 +280,9 @@ export function IntegrationsScreen() {
             <h1 className="text-[32px] font-bold text-[#EAEDF3] tracking-[-0.5px] font-[family-name:var(--font-geist)]">
               Integrations
             </h1>
-            <p className="text-[15px] text-[#8B8FA5]">
-              Connect your tools to sync activity automatically.
+            <p className="text-base text-[#8B8FA5]">
+              Connect your tools to automatically sync activity, track progress,
+              and keep everything in one place.
             </p>
           </m.div>
 
@@ -395,7 +391,7 @@ export function IntegrationsScreen() {
           {/* Footer */}
           <m.div variants={staggerItem} className="pt-4 text-center">
             <p className="text-xs text-[#5C6078]">
-              Integrations sync automatically. Data is encrypted in transit.
+              All credentials are encrypted end-to-end and stored securely.
             </p>
           </m.div>
         </m.div>

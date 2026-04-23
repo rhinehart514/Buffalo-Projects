@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { type ReactNode } from "react";
 
+import { Button } from "./Button";
+
 interface EmptyStateProps {
   title: string;
   description?: string;
@@ -29,7 +31,7 @@ export function EmptyState({
 
   return (
     <div
-      className={`rounded-2xl border border-dashed border-glass-border bg-glass-fill/50 backdrop-blur-[32px] p-8 text-center ${className}`}
+      className={`rounded-2xl border border-dashed border-glass-border bg-glass-fill/50 backdrop-blur-surface p-8 text-center ${className}`}
     >
       {icon && (
         <div className="mb-3 flex justify-center text-muted-foreground">
@@ -45,12 +47,11 @@ export function EmptyState({
       {action && (
         <div className="mt-4">
           {isLinkAction ? (
-            <Link
-              href={(action as { href: string }).href}
-              className="inline-flex items-center rounded-full bg-primary px-5 py-2 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors no-underline"
-            >
-              {(action as { label: string }).label}
-            </Link>
+            <Button asChild size="sm">
+              <Link href={(action as { href: string }).href}>
+                {(action as { label: string }).label}
+              </Link>
+            </Button>
           ) : (
             action
           )}

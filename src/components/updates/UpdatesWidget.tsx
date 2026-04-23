@@ -63,7 +63,7 @@ export function UpdatesWidget() {
           {/* Unread badge */}
           {unreadCount > 0 && (
             <m.span
-              className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-md"
+              className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground shadow-md"
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={ANIMATIONS.spring.bounce}

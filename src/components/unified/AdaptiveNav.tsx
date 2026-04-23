@@ -176,7 +176,7 @@ export function AdaptiveNav() {
         <span className="text-border">|</span>
         <button
           onClick={handleSignOut}
-          className={`text-xs text-muted-foreground hover:text-red-400 transition-colors ${focusRing}`}
+          className={`text-xs text-muted-foreground hover:text-destructive transition-colors ${focusRing}`}
         >
           Sign out
         </button>
@@ -264,7 +264,7 @@ export function AdaptiveNav() {
                       <div className="border-t border-border mt-1 pt-1">
                         <button
                           onClick={handleSignOut}
-                          className={`block w-full px-3 py-2 text-left text-sm text-muted-foreground hover:text-red-400 hover:bg-muted/50 transition-colors ${focusRing}`}
+                          className={`block w-full px-3 py-2 text-left text-sm text-muted-foreground hover:text-destructive hover:bg-muted/50 transition-colors ${focusRing}`}
                         >
                           Sign out
                         </button>
@@ -357,7 +357,7 @@ export function AdaptiveNav() {
                   handleSignOut();
                   closeMobileMenu();
                 }}
-                className={`py-3 text-sm text-muted-foreground/80 hover:text-red-400 transition-colors text-left ${focusRing}`}
+                className={`py-3 text-sm text-muted-foreground/80 hover:text-destructive transition-colors text-left ${focusRing}`}
               >
                 Sign out
               </button>

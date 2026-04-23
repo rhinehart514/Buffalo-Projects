@@ -107,7 +107,7 @@ export function GlassCard({
     // @ts-expect-error - Framer Motion types conflict
     <Component
       className={cn(
-        "relative backdrop-blur-[56px]",
+        "relative backdrop-blur-surface",
         VARIANT_STYLES[variant],
         SIZE_STYLES[size],
         interactive && INTERACTIVE_STYLES,
@@ -150,7 +150,7 @@ export function StatCard({
       {...props}
     >
       <div className="flex items-center justify-between">
-        <span className="text-[13px] font-normal text-foreground-secondary">
+        <span className="text-sm font-normal text-foreground-secondary">
           {label}
         </span>
         {icon && <span className="text-muted-foreground">{icon}</span>}
@@ -253,7 +253,7 @@ export function VouchCard({
       className={cn("flex flex-col gap-4", className)}
       {...props}
     >
-      <p className="text-[15px] leading-relaxed text-foreground">
+      <p className="text-base leading-relaxed text-foreground">
         &ldquo;{quote}&rdquo;
       </p>
       <div className="flex items-center gap-3">
@@ -341,7 +341,7 @@ export function ProjectCard({
           {tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full bg-primary/[0.06] px-2.5 py-1 text-xs text-primary"
+              className="rounded-full bg-primary-subtle px-2.5 py-1 text-xs text-primary"
             >
               {tag}
             </span>

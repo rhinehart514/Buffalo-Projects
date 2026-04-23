@@ -68,8 +68,8 @@ const VARIANT_STYLES = {
     hover:text-white hover:bg-white/5
   `,
   danger: `
-    bg-red-500 text-white
-    hover:bg-red-600
+    bg-destructive text-destructive-foreground
+    hover:bg-destructive/90
     shadow-[0_1px_2px_rgba(0,0,0,0.25)]
   `,
   link: `
