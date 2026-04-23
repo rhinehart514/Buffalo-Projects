@@ -8,7 +8,7 @@ import AccessibilityProvider from "@/components/AccessibilityProvider";
 import ConsentBanner from "@/components/common/ConsentBanner";
 import { LazyMotionProvider, MotionProvider } from "@/components/motion";
 import { ServiceWorkerRegistration } from "@/components/pwa";
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 
 interface ProvidersProps {

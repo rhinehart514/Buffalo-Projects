@@ -1,5 +1,6 @@
-import { Button } from "@/components/ui-next/Button";
 import { IconPlus, IconArrowRight } from "@tabler/icons-react";
+
+import { Button } from "@/components/ui-next/Button";
 
 export default {
   Primary: <Button>Primary Button</Button>,

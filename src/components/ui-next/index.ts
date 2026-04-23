@@ -52,3 +52,6 @@ export { StatusDot, InlineBadge, StatusPill, StatBadge } from "./StatusBadge";
 
 // Loading states
 export { Skeleton } from "./Skeleton";
+
+// Toast notifications
+export { Toaster } from "./Toaster";
