@@ -108,6 +108,7 @@ export interface NotificationDelivery {
   providerMessageId?: string;
   attempts: number;
   queuedAt: Date;
+  scheduledFor?: Date;
   sentAt?: Date;
   deliveredAt?: Date;
   failedAt?: Date;
@@ -115,6 +116,21 @@ export interface NotificationDelivery {
   skippedReason?: string;
   chapterId?: string;
   cohortId?: string;
+}
+
+export interface ScheduledNotification {
+  id: string;
+  channel: Channel;
+  template: TemplateKey;
+  to: string;
+  recipientBuilderId?: string;
+  triggerSource: SendInput["triggerSource"];
+  data: Record<string, unknown>;
+  scheduledFor: Date;
+  reason: "quiet_hours" | "scheduled";
+  createdAt: Date;
+  processedAt?: Date;
+  deliveryId?: string;
 }
 
 // ── Template category mapping ──────────────────────────────────────
@@ -157,9 +173,15 @@ const TEMPLATE_CATEGORY: Record<
 
 // ── Quiet hours ────────────────────────────────────────────────────
 
-function isInQuietHours(prefs: NotificationPreference): boolean {
+interface QuietHoursResult {
+  isQuiet: boolean;
+  /** When quiet hours end, as a Date. Only set if isQuiet is true. */
+  quietEndsAt?: Date;
+}
+
+function checkQuietHours(prefs: NotificationPreference): QuietHoursResult {
   if (!prefs.quietHours?.start || !prefs.quietHours?.end) {
-    return false;
+    return { isQuiet: false };
   }
   try {
     const tz = prefs.quietHours.timezone || "America/New_York";
@@ -184,13 +206,51 @@ function isInQuietHours(prefs: NotificationPreference): boolean {
     const startMins = startH * 60 + startM;
     const endMins = endH * 60 + endM;
 
+    let isQuiet = false;
     if (startMins <= endMins) {
-      return nowMins >= startMins && nowMins < endMins;
+      isQuiet = nowMins >= startMins && nowMins < endMins;
+    } else {
+      // Overnight range: 22:00-07:00
+      isQuiet = nowMins >= startMins || nowMins < endMins;
     }
-    // Overnight range: 22:00-07:00
-    return nowMins >= startMins || nowMins < endMins;
+
+    if (!isQuiet) {
+      return { isQuiet: false };
+    }
+
+    // Calculate when quiet hours end in UTC
+    // Get today's date in the user's timezone
+    const dateFmt = new Intl.DateTimeFormat("en-US", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      timeZone: tz,
+    });
+    const dateParts = dateFmt.formatToParts(now);
+    const year = dateParts.find((p) => p.type === "year")?.value ?? "2024";
+    const month = dateParts.find((p) => p.type === "month")?.value ?? "01";
+    const day = dateParts.find((p) => p.type === "day")?.value ?? "01";
+
+    // Construct end time in user's timezone
+    const endTimeStr = `${year}-${month}-${day}T${prefs.quietHours.end}:00`;
+    let quietEndsAt = new Date(
+      new Date(endTimeStr).toLocaleString("en-US", { timeZone: tz }),
+    );
+
+    // If end time is earlier than start time, quiet hours cross midnight
+    // and end time is tomorrow
+    if (endMins < startMins) {
+      quietEndsAt = new Date(quietEndsAt.getTime() + 24 * 60 * 60 * 1000);
+    }
+
+    // If calculated end is in the past (edge case), add a day
+    if (quietEndsAt <= now) {
+      quietEndsAt = new Date(quietEndsAt.getTime() + 24 * 60 * 60 * 1000);
+    }
+
+    return { isQuiet: true, quietEndsAt };
   } catch {
-    return false;
+    return { isQuiet: false };
   }
 }
 
@@ -265,6 +325,160 @@ export async function getDeliveryByProviderId(
     return null;
   }
   return { id: doc.id, data: doc.data() as NotificationDelivery };
+}
+
+// ── Scheduled notification storage ─────────────────────────────────
+
+async function scheduleNotification(opts: {
+  channel: Channel;
+  template: TemplateKey;
+  to: string;
+  recipientBuilderId?: string;
+  triggerSource: SendInput["triggerSource"];
+  data: Record<string, unknown>;
+  scheduledFor: Date;
+  reason: "quiet_hours" | "scheduled";
+}): Promise<string> {
+  const ref = await adminDb.collection("scheduledNotifications").add({
+    channel: opts.channel,
+    template: opts.template,
+    to: opts.to,
+    recipientBuilderId: opts.recipientBuilderId,
+    triggerSource: opts.triggerSource,
+    data: opts.data,
+    scheduledFor: opts.scheduledFor,
+    reason: opts.reason,
+    createdAt: FieldValue.serverTimestamp(),
+  });
+  return ref.id;
+}
+
+/**
+ * Process scheduled notifications that are ready to send.
+ * Call this from a cron job that runs every 5-15 minutes.
+ */
+export async function processScheduledNotifications(): Promise<{
+  processed: number;
+  sent: number;
+  failed: number;
+}> {
+  const stats = { processed: 0, sent: 0, failed: 0 };
+  const now = new Date();
+
+  // Get notifications scheduled for now or earlier
+  const snap = await adminDb
+    .collection("scheduledNotifications")
+    .where("scheduledFor", "<=", now)
+    .where("processedAt", "==", null)
+    .limit(100)
+    .get();
+
+  for (const doc of snap.docs) {
+    stats.processed++;
+    const notification = doc.data() as Omit<ScheduledNotification, "id">;
+
+    try {
+      // Re-check quiet hours if this was scheduled due to quiet hours
+      if (
+        notification.reason === "quiet_hours" &&
+        notification.recipientBuilderId
+      ) {
+        const prefs = await loadPreference(notification.recipientBuilderId);
+        if (prefs) {
+          const quietCheck = checkQuietHours(prefs);
+          if (quietCheck.isQuiet && quietCheck.quietEndsAt) {
+            // Still in quiet hours, reschedule
+            await adminDb
+              .collection("scheduledNotifications")
+              .doc(doc.id)
+              .update({
+                scheduledFor: quietCheck.quietEndsAt,
+              });
+            continue;
+          }
+        }
+      }
+
+      // Render and send
+      const rendered = renderTemplate(
+        notification.template,
+        notification.channel,
+        notification.data,
+      );
+
+      const deliveryId = await createDeliveryRecord({
+        channel: notification.channel,
+        template: notification.template,
+        to: notification.to,
+        recipientBuilderId: notification.recipientBuilderId,
+        triggerSource: notification.triggerSource,
+        status: "queued",
+        provider: notification.channel === "sms" ? "twilio" : "smtp",
+        scheduledFor: notification.scheduledFor,
+      });
+
+      let sendResult: {
+        success: boolean;
+        messageId?: string;
+        error?: string;
+      };
+
+      if (notification.channel === "email") {
+        sendResult = await sendEmail(
+          notification.to,
+          rendered.subject ?? "Buffalo Notification",
+          rendered.html,
+          rendered.text,
+        );
+      } else if (notification.channel === "sms") {
+        sendResult = await sendSms(
+          notification.to,
+          rendered.smsBody ?? rendered.text,
+        );
+      } else {
+        sendResult = { success: false, error: "push_not_implemented" };
+      }
+
+      if (sendResult.success) {
+        await updateDeliveryStatus(deliveryId, {
+          status: "sent",
+          sentAt: new Date(),
+          providerMessageId: sendResult.messageId,
+        });
+        stats.sent++;
+      } else {
+        await updateDeliveryStatus(deliveryId, {
+          status: "failed",
+          failedAt: new Date(),
+          lastError: sendResult.error,
+        });
+        stats.failed++;
+      }
+
+      // Mark as processed
+      await adminDb.collection("scheduledNotifications").doc(doc.id).update({
+        processedAt: FieldValue.serverTimestamp(),
+        deliveryId,
+      });
+    } catch (err) {
+      logger.error("scheduled notification processing failed", {
+        id: doc.id,
+        error: err,
+      });
+      stats.failed++;
+
+      // Mark as processed with error to prevent infinite retries
+      await adminDb
+        .collection("scheduledNotifications")
+        .doc(doc.id)
+        .update({
+          processedAt: FieldValue.serverTimestamp(),
+          error: err instanceof Error ? err.message : String(err),
+        });
+    }
+  }
+
+  return stats;
 }
 
 // ── Bounce recording ───────────────────────────────────────────────
@@ -389,7 +603,7 @@ async function sendEmail(
   }
 }
 
-// ── Template rendering (stub — to be expanded) ─────────────────────
+// ── Template rendering ─────────────────────────────────────────────
 
 interface RenderedTemplate {
   subject?: string;
@@ -398,17 +612,428 @@ interface RenderedTemplate {
   smsBody?: string;
 }
 
+const stringifyTemplateValue = (value: unknown): string => {
+  if (value == null) {
+    return "";
+  }
+  if (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean" ||
+    typeof value === "bigint"
+  ) {
+    return String(value);
+  }
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  return "";
+};
+
+const escapeHtml = (value: unknown): string =>
+  stringifyTemplateValue(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const emailWrapper = (content: string): string => `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buffalo Projects</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #0A0D14; font-family: 'Geist Sans', system-ui, -apple-system, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #0A0D14;">
+    <tr>
+      <td align="center" style="padding: 40px 20px;">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: rgba(255,255,255,0.024); border: 1px solid rgba(255,255,255,0.063); border-radius: 20px;">
+          <tr>
+            <td style="padding: 32px;">
+              ${content}
+            </td>
+          </tr>
+        </table>
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="padding: 24px 0; text-align: center; color: #5C6078; font-size: 12px;">
+              Buffalo Projects &bull; Build in public<br>
+              <a href="https://buffaloprojects.com/settings/notifications" style="color: #5C6078;">Manage notification preferences</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+const buttonStyle =
+  "display: inline-block; padding: 12px 24px; background-color: #3B82F6; color: #fff; text-decoration: none; border-radius: 12px; font-weight: 500;";
+
+/** Safe accessor for template data - returns escaped string or empty */
+const get = (data: Record<string, unknown>, key: string): string =>
+  escapeHtml(data[key]);
+
+/** Safe accessor for template data - returns raw value for text templates */
+const raw = (data: Record<string, unknown>, key: string): string =>
+  stringifyTemplateValue(data[key]);
+
+/** Safe accessor for numbers */
+const num = (data: Record<string, unknown>, key: string): number =>
+  Number(data[key]) || 0;
+
+const TEMPLATE_RENDERERS: Record<
+  TemplateKey,
+  (data: Record<string, unknown>) => RenderedTemplate
+> = {
+  // ── Transactional ────────────────────────────────────────────────
+  "transactional.emailVerify": (data) => ({
+    subject: "Verify your email for Buffalo Projects",
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Verify your email</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">Click below to verify your email address and get started.</p>
+      <a href="${get(data, "verifyUrl")}" style="${buttonStyle}">Verify Email</a>
+      <p style="color: #5C6078; margin: 24px 0 0; font-size: 13px;">If you didn't create an account, you can ignore this email.</p>
+    `),
+    text: `Verify your email for Buffalo Projects: ${raw(data, "verifyUrl")}`,
+  }),
+
+  "transactional.passwordReset": (data) => ({
+    subject: "Reset your Buffalo Projects password",
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Reset your password</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">Click below to set a new password. This link expires in 1 hour.</p>
+      <a href="${get(data, "resetUrl")}" style="${buttonStyle}">Reset Password</a>
+      <p style="color: #5C6078; margin: 24px 0 0; font-size: 13px;">If you didn't request this, you can ignore this email.</p>
+    `),
+    text: `Reset your Buffalo Projects password: ${raw(data, "resetUrl")}`,
+  }),
+
+  "transactional.inviteCohort": (data) => ({
+    subject: `You're invited to join ${get(data, "cohortName")} on Buffalo`,
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">You're invited to join ${get(data, "cohortName")}</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "inviterName")} invited you to join the cohort. Accept to start building.</p>
+      <a href="${get(data, "acceptUrl")}" style="${buttonStyle}">Accept Invite</a>
+    `),
+    text: `${raw(data, "inviterName")} invited you to join ${raw(data, "cohortName")}: ${raw(data, "acceptUrl")}`,
+  }),
+
+  "transactional.inviteOrg": (data) => ({
+    subject: `You're invited to join ${get(data, "orgName")} on Buffalo`,
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">You're invited to ${get(data, "orgName")}</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "inviterName")} invited you to join their organization on Buffalo Projects.</p>
+      <a href="${get(data, "acceptUrl")}" style="${buttonStyle}">Accept Invite</a>
+    `),
+    text: `${raw(data, "inviterName")} invited you to join ${raw(data, "orgName")}: ${raw(data, "acceptUrl")}`,
+  }),
+
+  // ── Vouch ────────────────────────────────────────────────────────
+  "vouch.thankYou": (data) => ({
+    subject: `Thanks for vouching for ${get(data, "builderName")}`,
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Thank you for your vouch</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">Your vouch for ${get(data, "builderName")} means a lot. Vouches help builders stand out to employers and collaborators.</p>
+      <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View ${get(data, "builderName")}'s Profile</a>
+    `),
+    text: `Thanks for vouching for ${raw(data, "builderName")}. View their profile: ${raw(data, "profileUrl")}`,
+  }),
+
+  "vouch.received": (data) => ({
+    subject: `${get(data, "voucherName")} vouched for you`,
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">You received a vouch</h1>
+      <p style="color: #8B8FA5; margin: 0 0 8px;">${get(data, "voucherName")} vouched for your work:</p>
+      <blockquote style="margin: 0 0 24px; padding: 16px; background: rgba(255,255,255,0.04); border-left: 3px solid #3B82F6; border-radius: 8px; color: #EAEDF3; font-style: italic;">
+        "${get(data, "vouchMessage")}"
+      </blockquote>
+      <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View Your Profile</a>
+    `),
+    text: `${raw(data, "voucherName")} vouched for you: "${raw(data, "vouchMessage")}"`,
+  }),
+
+  // ── Views ────────────────────────────────────────────────────────
+  "view.notification": (data) => ({
+    subject: "Someone viewed your work on Buffalo",
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Your work is getting seen</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">Your project page was viewed ${get(data, "viewCount")} time${num(data, "viewCount") === 1 ? "" : "s"} today.</p>
+      <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View Your Page</a>
+    `),
+    text: `Your project page was viewed ${raw(data, "viewCount")} times today: ${raw(data, "profileUrl")}`,
+  }),
+
+  // ── Coach ────────────────────────────────────────────────────────
+  "coach.draftsPending": (data) => ({
+    subject: `${get(data, "draftCount")} draft${num(data, "draftCount") === 1 ? "" : "s"} ready for review`,
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Drafts ready for review</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">Your AI coach prepared ${get(data, "draftCount")} communication draft${num(data, "draftCount") === 1 ? "" : "s"} for your review.</p>
+      <a href="${get(data, "dashboardUrl")}" style="${buttonStyle}">Review Drafts</a>
+    `),
+    text: `${raw(data, "draftCount")} drafts ready for review: ${raw(data, "dashboardUrl")}`,
+  }),
+
+  // ── Cohort Comms ─────────────────────────────────────────────────
+  "cohortComm.weekKickoff": (data) => ({
+    subject: `Week ${get(data, "weekNumber")} kickoff`,
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Week ${get(data, "weekNumber")} is here</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "message")}</p>
+      ${data["focusAreas"] ? `<p style="color: #8B8FA5; margin: 0 0 24px;"><strong style="color: #EAEDF3;">Focus:</strong> ${get(data, "focusAreas")}</p>` : ""}
+      <a href="${get(data, "dashboardUrl")}" style="${buttonStyle}">Go to Dashboard</a>
+    `),
+    text: `Week ${raw(data, "weekNumber")} kickoff: ${raw(data, "message")}`,
+  }),
+
+  "cohortComm.midWeekCheckin": (data) => ({
+    subject: "Mid-week check-in",
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">How's the week going?</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "message")}</p>
+      <a href="${get(data, "updateUrl")}" style="${buttonStyle}">Post an Update</a>
+    `),
+    text: `Mid-week check-in: ${raw(data, "message")}`,
+  }),
+
+  "cohortComm.demoReminder": (data) => ({
+    subject: `Demo day ${get(data, "timeUntil")}`,
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Demo day is ${get(data, "timeUntil")}</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">Time to show what you've built. Make sure your project page is updated and your demo is ready.</p>
+      <a href="${get(data, "projectUrl")}" style="${buttonStyle}">Update Your Project</a>
+    `),
+    text: `Demo day is ${raw(data, "timeUntil")}. Update your project: ${raw(data, "projectUrl")}`,
+    smsBody: `Buffalo Demo Day is ${raw(data, "timeUntil")}! Make sure your project is ready.`,
+  }),
+
+  "cohortComm.postCohortThanks": (data) => ({
+    subject: "Congrats on finishing the cohort",
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">You did it</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">Congrats on completing ${get(data, "cohortName")}. You're now part of the Buffalo alumni network.</p>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "message")}</p>
+      <a href="${get(data, "alumniUrl")}" style="${buttonStyle}">Explore Alumni Network</a>
+    `),
+    text: `Congrats on completing ${raw(data, "cohortName")}! ${raw(data, "message")}`,
+  }),
+
+  // ── Sponsor Comms ────────────────────────────────────────────────
+  "sponsorComm.initial": (data) => ({
+    subject: `${get(data, "chapterName")} sponsorship opportunity`,
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Partner with ${get(data, "chapterName")}</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "message")}</p>
+      <a href="${get(data, "learnMoreUrl")}" style="${buttonStyle}">Learn More</a>
+    `),
+    text: `${raw(data, "chapterName")} sponsorship: ${raw(data, "message")}`,
+  }),
+
+  "sponsorComm.reminder": (data) => ({
+    subject: `Following up: ${get(data, "chapterName")} sponsorship`,
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Quick follow-up</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "message")}</p>
+      <a href="${get(data, "learnMoreUrl")}" style="${buttonStyle}">View Details</a>
+    `),
+    text: `Following up on ${raw(data, "chapterName")} sponsorship: ${raw(data, "message")}`,
+  }),
+
+  "sponsorComm.closeAsk": (data) => ({
+    subject: `${get(data, "chapterName")} partnership decision`,
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Ready to partner?</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "message")}</p>
+      <a href="${get(data, "commitUrl")}" style="${buttonStyle}">Confirm Partnership</a>
+    `),
+    text: `${raw(data, "chapterName")} partnership: ${raw(data, "message")}`,
+  }),
+
+  "sponsorComm.thankYou": (data) => ({
+    subject: `Thank you for sponsoring ${get(data, "chapterName")}`,
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Thank you</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">Your sponsorship of ${get(data, "chapterName")} makes a real difference for builders. ${get(data, "message")}</p>
+      <a href="${get(data, "sponsorPortalUrl")}" style="${buttonStyle}">Sponsor Portal</a>
+    `),
+    text: `Thank you for sponsoring ${raw(data, "chapterName")}. ${raw(data, "message")}`,
+  }),
+
+  // ── Partner ──────────────────────────────────────────────────────
+  "partner.rosterUpdate": (data) => ({
+    subject: "Builder roster updated",
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Roster update</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "newBuilderCount")} new builder${num(data, "newBuilderCount") === 1 ? "" : "s"} added to the roster this week.</p>
+      <a href="${get(data, "rosterUrl")}" style="${buttonStyle}">View Roster</a>
+    `),
+    text: `${raw(data, "newBuilderCount")} new builders added to the roster: ${raw(data, "rosterUrl")}`,
+  }),
+
+  "partner.savedSearchDigest": (data) => ({
+    subject: `${get(data, "matchCount")} new matches for your saved search`,
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">New matches found</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">Your saved search "${get(data, "searchName")}" found ${get(data, "matchCount")} new match${num(data, "matchCount") === 1 ? "" : "es"}.</p>
+      <a href="${get(data, "searchUrl")}" style="${buttonStyle}">View Matches</a>
+    `),
+    text: `${raw(data, "matchCount")} new matches for "${raw(data, "searchName")}": ${raw(data, "searchUrl")}`,
+  }),
+
+  // ── Digests ──────────────────────────────────────────────────────
+  "digest.weeklyBuilder": (data) => {
+    const viewCount = num(data, "viewCount");
+    const vouchCount = num(data, "vouchCount");
+    const viewSection =
+      viewCount > 0
+        ? `<p style="color: #EAEDF3; margin: 0 0 8px;"><strong>${get(data, "viewCount")}</strong> <span style="color: #8B8FA5;">profile view${viewCount === 1 ? "" : "s"}</span></p>`
+        : "";
+    const vouchSection =
+      vouchCount > 0
+        ? `<p style="color: #EAEDF3; margin: 0 0 8px;"><strong>${get(data, "vouchCount")}</strong> <span style="color: #8B8FA5;">new vouch${vouchCount === 1 ? "" : "es"}</span></p>`
+        : "";
+
+    return {
+      subject: `Your week in review`,
+      html: emailWrapper(`
+        <h1 style="color: #EAEDF3; margin: 0 0 16px;">Hi ${get(data, "builderName")},</h1>
+        <p style="color: #8B8FA5; margin: 0 0 24px;">Here's your Buffalo weekly summary:</p>
+        <div style="padding: 16px; background: rgba(255,255,255,0.04); border-radius: 12px; margin: 0 0 24px;">
+          ${viewSection}
+          ${vouchSection}
+          ${!viewSection && !vouchSection ? '<p style="color: #8B8FA5; margin: 0;">Keep building — your work will get noticed.</p>' : ""}
+        </div>
+        <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View Your Profile</a>
+      `),
+      text: `Hi ${raw(data, "builderName")}, this week: ${raw(data, "viewCount")} views, ${raw(data, "vouchCount")} vouches. ${raw(data, "profileUrl")}`,
+    };
+  },
+
+  "digest.weeklyEmployer": (data) => {
+    const newAlumni = data["newAlumni"];
+    const alumniList = Array.isArray(newAlumni)
+      ? (
+          newAlumni as Array<{
+            name: string;
+            handle: string;
+            oneLiner?: string;
+          }>
+        )
+          .slice(0, 5)
+          .map(
+            (a) => `
+            <div style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <p style="color: #EAEDF3; margin: 0; font-weight: 500;">${escapeHtml(a.name)}</p>
+              ${a.oneLiner ? `<p style="color: #8B8FA5; margin: 4px 0 0; font-size: 14px;">${escapeHtml(a.oneLiner)}</p>` : ""}
+            </div>
+          `,
+          )
+          .join("")
+      : "";
+
+    return {
+      subject: `${get(data, "newAlumniCount")} new builders open to opportunities`,
+      html: emailWrapper(`
+        <h1 style="color: #EAEDF3; margin: 0 0 16px;">Weekly talent digest</h1>
+        <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "newAlumniCount")} new Buffalo alumni are open to hiring opportunities.</p>
+        ${alumniList ? `<div style="margin: 0 0 24px;">${alumniList}</div>` : ""}
+        <a href="https://buffaloprojects.com/talent" style="${buttonStyle}">View All Talent</a>
+      `),
+      text: `${raw(data, "newAlumniCount")} new builders open to opportunities. View at https://buffaloprojects.com/talent`,
+    };
+  },
+
+  "digest.weeklyOrganizer": (data) => {
+    const driftWarning =
+      num(data, "driftRate") > 30
+        ? `<p style="color: #F59E0B; margin: 0 0 8px;">Drift rate is high. Consider reaching out to inactive builders.</p>`
+        : "";
+
+    return {
+      subject: `${get(data, "chapterName")} weekly organizer digest`,
+      html: emailWrapper(`
+        <h1 style="color: #EAEDF3; margin: 0 0 16px;">${get(data, "chapterName")} this week</h1>
+        <div style="padding: 16px; background: rgba(255,255,255,0.04); border-radius: 12px; margin: 0 0 24px;">
+          <p style="color: #EAEDF3; margin: 0 0 8px;"><strong>${get(data, "totalBuilders")}</strong> <span style="color: #8B8FA5;">active builders</span></p>
+          <p style="color: #EAEDF3; margin: 0 0 8px;"><strong>${get(data, "driftingBuilders")}</strong> <span style="color: #8B8FA5;">drifting (${get(data, "driftRate")}%)</span></p>
+          ${driftWarning}
+          <p style="color: #EAEDF3; margin: 0 0 8px;"><strong>${get(data, "pendingComms")}</strong> <span style="color: #8B8FA5;">pending comms</span></p>
+          <p style="color: #EAEDF3; margin: 0;"><strong>${get(data, "pendingSponsors")}</strong> <span style="color: #8B8FA5;">sponsor follow-ups</span></p>
+        </div>
+        <a href="${get(data, "dashboardUrl")}" style="${buttonStyle}">Open Dashboard</a>
+      `),
+      text: `${raw(data, "chapterName")}: ${raw(data, "totalBuilders")} builders, ${raw(data, "driftingBuilders")} drifting, ${raw(data, "pendingComms")} pending comms. ${raw(data, "dashboardUrl")}`,
+    };
+  },
+
+  // ── Drift ────────────────────────────────────────────────────────
+  "drift.nudgeBuilder": (data) => ({
+    subject: "We miss you on Buffalo",
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Hey ${get(data, "builderName")},</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">It's been a bit since you posted an update. Even small progress counts — share what you're working on.</p>
+      <a href="${get(data, "updateUrl")}" style="${buttonStyle}">Post an Update</a>
+    `),
+    text: `Hey ${raw(data, "builderName")}, we miss you! Post an update: ${raw(data, "updateUrl")}`,
+    smsBody: `Hey ${raw(data, "builderName")}, it's been a while. Post an update on Buffalo when you get a chance!`,
+  }),
+
+  // ── Employment ───────────────────────────────────────────────────
+  "employment.introSent": (data) => ({
+    subject: `Intro sent to ${get(data, "employerName")}`,
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Intro sent</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">We sent an introduction to ${get(data, "employerName")} on your behalf. They'll reach out if interested.</p>
+      <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View Your Profile</a>
+    `),
+    text: `Intro sent to ${raw(data, "employerName")}. They'll reach out if interested.`,
+  }),
+
+  "employment.introReceived": (data) => ({
+    subject: `${get(data, "builderName")} is interested in opportunities`,
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">New candidate intro</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "builderName")} is a Buffalo builder interested in opportunities at ${get(data, "companyName")}.</p>
+      ${data["oneLiner"] ? `<p style="color: #EAEDF3; margin: 0 0 24px;">"${get(data, "oneLiner")}"</p>` : ""}
+      <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View Profile</a>
+    `),
+    text: `${raw(data, "builderName")} is interested in opportunities at ${raw(data, "companyName")}. View profile: ${raw(data, "profileUrl")}`,
+  }),
+
+  // ── SMS-specific ─────────────────────────────────────────────────
+  "demoDay.reminder": (data) => ({
+    subject: "Demo day reminder",
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Demo day is ${get(data, "timeUntil")}</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">Make sure your demo is ready!</p>
+    `),
+    text: `Demo day is ${raw(data, "timeUntil")}. Make sure your demo is ready!`,
+    smsBody: `Buffalo Demo Day is ${raw(data, "timeUntil")}! Make sure you're ready to present.`,
+  }),
+
+  "inbound.ack": (_data) => ({
+    subject: "We got your message",
+    html: emailWrapper(`
+      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Message received</h1>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">Thanks for reaching out. We'll get back to you soon.</p>
+    `),
+    text: `Thanks for your message. We'll get back to you soon.`,
+    smsBody: `Got your message! We'll follow up soon. - Buffalo`,
+  }),
+};
+
 function renderTemplate(
   template: TemplateKey,
   _channel: Channel,
   data: Record<string, unknown>,
 ): RenderedTemplate {
-  // Simplified rendering — real implementation would load from src/notifications/templates/
-  const subject = `Buffalo: ${template.replace(/\./g, " ")}`;
-  const html = `<p>${JSON.stringify(data)}</p>`;
-  const text = JSON.stringify(data);
-  const smsBody = text.slice(0, 160);
-  return { subject, html, text, smsBody };
+  const renderer = TEMPLATE_RENDERERS[template];
+  return renderer(data);
 }
 
 // ── Main send function ─────────────────────────────────────────────
@@ -517,11 +1142,25 @@ export async function send(input: SendInput): Promise<SendResult> {
             continue;
           }
         }
-        // Quiet hours
-        if (input.respectQuietHours !== false && isInQuietHours(prefs)) {
-          // TODO: Schedule for after quiet hours instead of skipping
-          result.skipped.push({ recipientId, reason: "quiet_hours" });
-          continue;
+        // Quiet hours - schedule for after quiet hours end instead of skipping
+        if (input.respectQuietHours !== false) {
+          const quietCheck = checkQuietHours(prefs);
+          if (quietCheck.isQuiet && quietCheck.quietEndsAt) {
+            // Schedule for delivery after quiet hours
+            const scheduledId = await scheduleNotification({
+              channel: input.channel,
+              template: input.template,
+              to: address,
+              recipientBuilderId: builderId,
+              triggerSource: input.triggerSource,
+              data: input.data,
+              scheduledFor: quietCheck.quietEndsAt,
+              reason: "quiet_hours",
+            });
+            result.queued++;
+            result.deliveryIds.push(`scheduled:${scheduledId}`);
+            continue;
+          }
         }
       }
     }

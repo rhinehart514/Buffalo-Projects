@@ -2,7 +2,6 @@
 
 import {
   IconActivity,
-  IconBell,
   IconChevronDown,
   IconFolder,
   IconLayersIntersect,
@@ -15,6 +14,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { PendingInvitesDropdown } from "@/components/dashboard/PendingInvitesDropdown";
 import { Skeleton } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
@@ -536,13 +536,7 @@ export function ProjectsScreen() {
               <IconPlus size={16} />
               New Project
             </Link>
-            <button
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06]"
-              aria-label="Notifications"
-            >
-              <IconBell size={18} className="text-[#8B8FA5]" />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#3B82F6]" />
-            </button>
+            <PendingInvitesDropdown />
             <div className="flex items-center gap-2">
               <div className="h-8 w-8 rounded-full bg-[#FFFFFF14]" />
               <IconChevronDown size={14} className="text-[#8B8FA5]" />

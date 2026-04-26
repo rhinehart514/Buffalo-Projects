@@ -25,9 +25,7 @@ export async function batchGetByIds<T = DocumentData>(
   }
 
   const results = await Promise.all(
-    chunks.map((chunk) =>
-      collection.where("__name__", "in", chunk).get(),
-    ),
+    chunks.map((chunk) => collection.where("__name__", "in", chunk).get()),
   );
 
   return results.flatMap((r) => r.docs);

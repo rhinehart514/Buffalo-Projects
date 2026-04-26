@@ -272,6 +272,21 @@ export async function getMilestones(
 
 // ── Opportunities ───────────────────────────────────────────────────
 
+export async function getOpportunity(id: string): Promise<Opportunity | null> {
+  const snap = await adminDb.collection("opportunities").doc(id).get();
+  if (!snap.exists) {
+    return null;
+  }
+  const opp = { id: snap.id, ...snap.data() } as Opportunity;
+  if (!opp.active) {
+    return null;
+  }
+  if (opp.status && opp.status !== "approved") {
+    return null;
+  }
+  return opp;
+}
+
 export async function listOpportunities(
   active?: boolean,
 ): Promise<Opportunity[]> {

@@ -58,7 +58,10 @@ export async function POST(request: Request) {
       continue;
     }
 
-    const builderDocs = await batchGetByIds(adminDb.collection("builders"), builderIds);
+    const builderDocs = await batchGetByIds(
+      adminDb.collection("builders"),
+      builderIds,
+    );
 
     for (const builderDoc of builderDocs) {
       const builderData = builderDoc.data() as Record<string, unknown>;

@@ -9,7 +9,12 @@ export type ProjectPrivacy = "private" | "link" | "public" | "encrypted";
 
 // ── Project Collaboration ───────────────────────────────────────────
 
-export type ProjectRole = "lead" | "developer" | "designer" | "business" | "other";
+export type ProjectRole =
+  | "lead"
+  | "developer"
+  | "designer"
+  | "business"
+  | "other";
 
 export interface ProjectCollaborator {
   builderId: string;
@@ -18,7 +23,11 @@ export interface ProjectCollaborator {
   invitedBy: string;
 }
 
-export type ProjectInviteStatus = "pending" | "accepted" | "declined" | "expired";
+export type ProjectInviteStatus =
+  | "pending"
+  | "accepted"
+  | "declined"
+  | "expired";
 
 export interface ProjectInvite {
   id: string;

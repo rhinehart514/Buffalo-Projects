@@ -59,7 +59,10 @@ export async function GET(request: Request, { params }: Params) {
   }> = [];
 
   if (builderIds.length > 0) {
-    const builderDocs = await batchGetByIds(adminDb.collection("builders"), builderIds);
+    const builderDocs = await batchGetByIds(
+      adminDb.collection("builders"),
+      builderIds,
+    );
 
     builders = await Promise.all(
       builderDocs.map(async (doc) => {

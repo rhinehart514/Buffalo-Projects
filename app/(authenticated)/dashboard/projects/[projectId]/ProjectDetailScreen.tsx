@@ -25,10 +25,12 @@ import { useParams, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { ProjectTeamSection } from "@/components/projects";
 import { Skeleton } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
-import type { Project } from "@/types/accelerator";
+import { useAuthStore } from "@/stores/authStore";
+import type { Project, ProjectInvite } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
 // ── Types & constants ──────────────────────────────────────────────
@@ -123,10 +125,44 @@ function StatRow({
 export function ProjectDetailScreen() {
   const { projectId } = useParams<{ projectId: string }>();
   const router = useRouter();
+  const { user } = useAuthStore();
 
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [pendingInvites, setPendingInvites] = useState<ProjectInvite[]>([]);
+
+  const isOwner = Boolean(user && project && user.uid === project.builderId);
+
+  const handleInviteCancel = async (inviteId: string) => {
+    try {
+      const idToken = await getIdToken();
+      if (!idToken) {
+        toast.error("Not authenticated");
+        return;
+      }
+
+      const res = await fetch(
+        `/api/builder/projects/${projectId}/invites?inviteId=${inviteId}`,
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${idToken}` },
+        },
+      );
+
+      if (!res.ok) {
+        const data = (await res.json()) as { error?: string };
+        toast.error(data.error ?? "Failed to revoke invite");
+        return;
+      }
+
+      setPendingInvites((prev) => prev.filter((inv) => inv.id !== inviteId));
+      toast.success("Invite revoked");
+    } catch (err) {
+      logger.error("Failed to revoke invite:", err);
+      toast.error("Failed to revoke invite");
+    }
+  };
 
   useEffect(() => {
     void (async () => {
@@ -148,6 +184,20 @@ export function ProjectDetailScreen() {
 
         const data = (await res.json()) as { project: Project };
         setProject(data.project);
+
+        // Fetch pending invites for this project
+        const invitesRes = await fetch(
+          `/api/builder/projects/${projectId}/invites`,
+          { headers: { Authorization: `Bearer ${idToken}` } },
+        );
+        if (invitesRes.ok) {
+          const invitesData = (await invitesRes.json()) as {
+            invites: ProjectInvite[];
+          };
+          setPendingInvites(
+            invitesData.invites.filter((inv) => inv.status === "pending"),
+          );
+        }
       } catch (err) {
         logger.error("Failed to load:", err);
         toast.error("Failed to load project");
@@ -452,11 +502,33 @@ export function ProjectDetailScreen() {
               </GlassPanel>
             </m.div>
 
+            {/* Team */}
+            <m.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...ANIMATIONS.transition.butter, delay: 0.11 }}
+            >
+              <ProjectTeamSection
+                projectId={project.id}
+                projectTitle={project.title}
+                owner={{
+                  id: project.builderId,
+                  name: user?.displayName ?? "Project Owner",
+                  avatarUrl: user?.photoURL ?? undefined,
+                }}
+                collaborators={project.collaborators ?? []}
+                pendingInvites={pendingInvites}
+                openRoles={project.openRoles ?? []}
+                onInviteCancel={(id) => void handleInviteCancel(id)}
+                isOwner={isOwner}
+              />
+            </m.div>
+
             {/* Vouches */}
             <m.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.12 }}
+              transition={{ ...ANIMATIONS.transition.butter, delay: 0.13 }}
             >
               <GlassPanel>
                 <div className="mb-3">

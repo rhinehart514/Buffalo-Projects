@@ -97,7 +97,7 @@ export async function POST(request: Request) {
       title: repo.name,
       description: repo.description ?? "",
       githubRepoUrl: repo.url,
-      privacy: "private",
+      privacy: "public",
     });
     created.push(project);
   }

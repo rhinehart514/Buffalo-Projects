@@ -57,7 +57,11 @@ export async function POST(request: Request, { params }: Params) {
   expiresAt.setDate(expiresAt.getDate() + 30);
 
   // Track created invites for email sending
-  const createdInvites: Array<{ email: string; name: string | null; token: string }> = [];
+  const createdInvites: Array<{
+    email: string;
+    name: string | null;
+    token: string;
+  }> = [];
 
   for (const invite of invites) {
     if (!invite.email || !EMAIL_REGEX.test(invite.email)) {

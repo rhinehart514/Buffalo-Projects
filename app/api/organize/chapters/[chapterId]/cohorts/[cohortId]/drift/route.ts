@@ -109,7 +109,10 @@ export async function GET(request: Request, { params }: Params) {
       ? startDateField
       : (startDateField?.toDate?.() ?? new Date(0));
 
-  const builderDocs = await batchGetByIds(adminDb.collection("builders"), builderIds);
+  const builderDocs = await batchGetByIds(
+    adminDb.collection("builders"),
+    builderIds,
+  );
 
   const oneWeekAgo = new Date();
   oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);

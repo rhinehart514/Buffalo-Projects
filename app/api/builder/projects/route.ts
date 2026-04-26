@@ -36,6 +36,7 @@ export async function POST(request: Request) {
       privacy?: string;
       projectUrl?: string;
       githubRepoUrl?: string;
+      openRoles?: string[];
     };
 
     if (!body.title?.trim()) {
@@ -60,7 +61,11 @@ export async function POST(request: Request) {
     const privacy =
       body.privacy && validPrivacy.includes(body.privacy)
         ? (body.privacy as "private" | "link" | "public" | "encrypted")
-        : "private";
+        : "public";
+
+    // Validate openRoles if provided
+    const validRoles = ["lead", "developer", "designer", "business", "other"];
+    const openRoles = body.openRoles?.filter((r) => validRoles.includes(r));
 
     const project = await createProject(decoded.uid, {
       title: body.title.trim(),
@@ -68,6 +73,7 @@ export async function POST(request: Request) {
       privacy,
       projectUrl: body.projectUrl?.trim(),
       githubRepoUrl: body.githubRepoUrl?.trim(),
+      openRoles,
     });
 
     return NextResponse.json({ project }, { status: 201 });

@@ -8,7 +8,7 @@ import { nanoid } from "nanoid";
 
 import { encryptField, decryptField } from "@/lib/tokenEncryption";
 import { adminDb } from "@/services/firebaseAdmin";
-import type { Project, ProjectPrivacy } from "@/types/accelerator";
+import type { Project, ProjectPrivacy, ProjectRole } from "@/types/accelerator";
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
@@ -103,6 +103,7 @@ export async function createProject(
     privacy?: ProjectPrivacy;
     projectUrl?: string;
     githubRepoUrl?: string;
+    openRoles?: string[];
   },
 ): Promise<Project> {
   // Get current project count for ordering
@@ -129,6 +130,8 @@ export async function createProject(
     coverImageUrl: null,
     metricLabel: null,
     metricValue: null,
+    openRoles: data.openRoles ?? [],
+    collaborators: [],
     order,
     createdAt: now,
     lastActiveAt: now,
@@ -142,6 +145,8 @@ export async function createProject(
     privacy: data.privacy ?? "private",
     projectUrl: data.projectUrl,
     githubRepoUrl: data.githubRepoUrl,
+    openRoles: (data.openRoles ?? []) as ProjectRole[],
+    collaborators: [],
     order,
     createdAt: new Date(),
     lastActiveAt: new Date(),

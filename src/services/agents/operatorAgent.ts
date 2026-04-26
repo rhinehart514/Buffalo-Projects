@@ -56,6 +56,11 @@ import type {
 } from "./operator/types";
 
 import { adminDb } from "@/services/firebaseAdmin";
+import {
+  send as sendNotification,
+  type Channel,
+  type TemplateKey,
+} from "@/services/outboundNotificationService";
 import type { AgentAction } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
@@ -835,13 +840,93 @@ export async function approveAndSendComm(
     }
   }
 
-  // TODO: Enqueue actual email send via notification service
-  // For now, mark as sent
-  await commRef.update({
-    status: "sent",
-    sentAt: FieldValue.serverTimestamp(),
-    updatedAt: FieldValue.serverTimestamp(),
-  });
+  // Map comm kind to notification template
+  const kind = commData["kind"] as CommKind;
+  const templateMap: Record<CommKind, TemplateKey> = {
+    weekKickoff: "cohortComm.weekKickoff",
+    midWeekCheckin: "cohortComm.midWeekCheckin",
+    demoReminder: "cohortComm.demoReminder",
+    postCohortThanks: "cohortComm.postCohortThanks",
+    kudos: "cohortComm.weekKickoff", // kudos uses weekKickoff template as base
+    driftNudge: "drift.nudgeBuilder",
+  };
+  const template = templateMap[kind] || "cohortComm.weekKickoff";
+
+  // Resolve recipients
+  const recipients = commData["recipients"] as { type: string; ids: string[] };
+  const finalBody = editedBody ?? (commData["body"] as string);
+  const finalSubject = editedSubject ?? (commData["subject"] as string);
+  const cohortIdStr = commData["cohortId"] as string;
+  const chapterId = commData["chapterId"] as string;
+
+  // Determine recipient type for notification service
+  let recipientType: "builder" | "cohort" | "pod" = "builder";
+  let recipientIds: string[] = recipients.ids;
+  if (recipients.type === "all-cohort") {
+    recipientType = "cohort";
+    recipientIds = [cohortIdStr];
+  } else if (recipients.type === "pod") {
+    recipientType = "pod";
+  }
+
+  // Send via notification service
+  try {
+    const sendResult = await sendNotification({
+      channel: "email" as Channel,
+      template,
+      recipients: { type: recipientType, ids: recipientIds },
+      data: {
+        subject: finalSubject,
+        body: finalBody,
+        bodyHtml: commData["bodyHtml"] as string,
+        cohortId: cohortIdStr,
+        chapterId,
+        commId,
+      },
+      triggerSource: {
+        kind: "cohortComm",
+        agentActionId: commData["agentActionId"] as string,
+        organizerUid: approvedBy,
+      },
+      respectQuietHours: true,
+      bypassPreferences: false,
+    });
+
+    if (sendResult.queued > 0) {
+      await commRef.update({
+        status: "sent",
+        sentAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+        deliveryIds: sendResult.deliveryIds,
+        skippedRecipients: sendResult.skipped,
+      });
+    } else {
+      await commRef.update({
+        status: "failed",
+        failedAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+        skippedRecipients: sendResult.skipped,
+      });
+      logger.warn("Comm send failed - all recipients skipped", {
+        cohortId,
+        commId,
+        skipped: sendResult.skipped,
+      });
+    }
+  } catch (err) {
+    logger.error("Failed to send comm via notification service", {
+      cohortId,
+      commId,
+      error: err,
+    });
+    await commRef.update({
+      status: "failed",
+      failedAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+      error: err instanceof Error ? err.message : String(err),
+    });
+    throw err;
+  }
 }
 
 export async function skipComm(
@@ -961,11 +1046,65 @@ export async function approveAndSendDriftNudge(
     });
   }
 
-  // TODO: Enqueue actual send via notification service (email or SMS)
-  await nudgeRef.update({
-    status: "sent",
-    sentAt: FieldValue.serverTimestamp(),
-  });
+  // Send via notification service (email or SMS based on nudge channel)
+  const builderId = nudgeData["builderId"] as string;
+  const channel = (nudgeData["channel"] as "email" | "sms") || "email";
+  const subject = nudgeData["subject"] as string | null;
+  const body = nudgeData["body"] as string;
+
+  try {
+    const sendResult = await sendNotification({
+      channel: channel as Channel,
+      template: "drift.nudgeBuilder",
+      recipients: { type: "builder", ids: [builderId] },
+      data: {
+        subject: subject ?? "Quick check-in from Buffalo",
+        body,
+        nudgeId,
+        cohortId,
+      },
+      triggerSource: {
+        kind: "driftNudge",
+        agentActionId,
+        organizerUid: approvedBy,
+      },
+      respectQuietHours: true,
+      bypassPreferences: false,
+    });
+
+    if (sendResult.queued > 0) {
+      await nudgeRef.update({
+        status: "sent",
+        sentAt: FieldValue.serverTimestamp(),
+        deliveryIds: sendResult.deliveryIds,
+      });
+    } else {
+      await nudgeRef.update({
+        status: "skipped",
+        skippedAt: FieldValue.serverTimestamp(),
+        skipReason: sendResult.skipped[0]?.reason || "all_recipients_skipped",
+      });
+      logger.warn("Drift nudge not sent - recipient skipped", {
+        cohortId,
+        nudgeId,
+        builderId,
+        skipped: sendResult.skipped,
+      });
+    }
+  } catch (err) {
+    logger.error("Failed to send drift nudge via notification service", {
+      cohortId,
+      nudgeId,
+      builderId,
+      error: err,
+    });
+    await nudgeRef.update({
+      status: "skipped",
+      skippedAt: FieldValue.serverTimestamp(),
+      skipReason: err instanceof Error ? err.message : String(err),
+    });
+    throw err;
+  }
 }
 
 export async function skipDriftNudge(

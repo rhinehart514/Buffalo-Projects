@@ -37,6 +37,10 @@ export default defineConfig(({ mode }) => {
         provider: "v8", // Faster coverage collection than istanbul
         reporter: ["text", "json-summary", "html", "lcov"],
         exclude: [
+          "**/node_modules/**",
+          "**/.next/**",
+          "**/coverage/**",
+          "**/dist/**",
           "**/*.test.ts",
           "**/*.test.tsx",
           "**/test/**",

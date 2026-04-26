@@ -493,10 +493,18 @@ service cloud.firestore {
                        isAccAdmin();
       allow delete: if isAccAdmin();
 
-      // Projects: readable if the parent builder is readable; writable by self/admin.
+      // Projects: readable if owner, collaborator, admin, or parent builder is public.
       match /projects/{projectId} {
+        // Check if user is in the denormalized collaboratorIds array
+        function isProjectCollaborator() {
+          let collabIds = resource.data.collaboratorIds;
+          return collabIds != null &&
+                 request.auth.uid in collabIds;
+        }
+
         allow read: if isSelf(uid) ||
                        isAccAdmin() ||
+                       isProjectCollaborator() ||
                        builderIsPublic(get(/databases/$(database)/documents/builders/$(uid)).data);
         allow write: if isSelf(uid) || isAccAdmin();
       }
@@ -724,6 +732,33 @@ service cloud.firestore {
     match /adminActions/{actionId} {
       allow read: if isAccAdmin();
       allow write: if false;
+    }
+
+    // ── Project Invites ─────────────────────────────────────────
+    // Top-level collection for project collaboration invites.
+    match /projectInvites/{inviteId} {
+      // Read: inviter, invitee (by email match), or admin
+      allow read: if isAccAdmin() ||
+                     (isAuthenticated() &&
+                      resource.data.inviterId == request.auth.uid) ||
+                     (isAuthenticated() &&
+                      resource.data.inviteeEmail == request.auth.token.email);
+
+      // Create: authenticated users can create invites for projects they own
+      // (actual ownership check happens at API layer via admin SDK)
+      allow create: if isAuthenticated() &&
+                       request.resource.data.inviterId == request.auth.uid &&
+                       request.resource.data.status == 'pending';
+
+      // Update: invitee can accept/decline (status change only)
+      allow update: if isAuthenticated() &&
+                       resource.data.inviteeEmail == request.auth.token.email &&
+                       resource.data.status == 'pending' &&
+                       request.resource.data.status in ['accepted', 'declined'] &&
+                       request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['status', 'respondedAt']);
+
+      allow delete: if isAccAdmin();
     }
 
     // Catch-all deny rule
