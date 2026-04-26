@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 
 import { requireRole } from "@/lib/roleAuth";
 import { adminDb } from "@/services/firebaseAdmin";
+import { sendTransactionalEmail } from "@/services/outboundNotificationService";
 
 interface Params {
   params: Promise<{ chapterId: string; cohortId: string }>;
@@ -55,6 +56,9 @@ export async function POST(request: Request, { params }: Params) {
   const expiresAt = new Date();
   expiresAt.setDate(expiresAt.getDate() + 30);
 
+  // Track created invites for email sending
+  const createdInvites: Array<{ email: string; name: string | null; token: string }> = [];
+
   for (const invite of invites) {
     if (!invite.email || !EMAIL_REGEX.test(invite.email)) {
       skippedCount++;
@@ -91,10 +95,27 @@ export async function POST(request: Request, { params }: Params) {
       createdAt: FieldValue.serverTimestamp(),
     });
 
+    createdInvites.push({ email, name: invite.name?.trim() ?? null, token });
     sentCount++;
   }
 
   await batch.commit();
+
+  // Send invite emails for successfully created invites
+  const cohortName = (cohortData["name"] as string) || "a Buffalo cohort";
+  const inviterSnap = await adminDb.collection("users").doc(decoded.uid).get();
+  const inviterName =
+    (inviterSnap.data()?.["displayName"] as string) || "A Buffalo organizer";
+
+  for (const { email, name, token } of createdInvites) {
+    const acceptUrl = `${process.env["NEXT_PUBLIC_APP_URL"] || "https://buffaloprojects.com"}/invite/cohort/${token}`;
+    await sendTransactionalEmail(email, "transactional.inviteCohort", {
+      cohortName,
+      inviterName,
+      acceptUrl,
+      inviteeName: name || "",
+    });
+  }
 
   return NextResponse.json({ sentCount, skippedCount });
 }

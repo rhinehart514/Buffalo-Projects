@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { batchGetByIds } from "@/lib/firestoreBatch";
 import { adminDb } from "@/services/firebaseAdmin";
 
 interface Params {
@@ -57,7 +58,6 @@ export async function GET(_request: Request, { params }: Params) {
     .filter((a) => a.builderId)
     .map((a) => a.builderId as string);
 
-  const buildersToFetch = presentingBuilderIds.slice(0, 30);
   let presenters: Array<{
     uid: string;
     handle: string | null;
@@ -65,13 +65,13 @@ export async function GET(_request: Request, { params }: Params) {
     avatarUrl: string | null;
   }> = [];
 
-  if (buildersToFetch.length > 0) {
-    const buildersSnap = await adminDb
-      .collection("builders")
-      .where("__name__", "in", buildersToFetch)
-      .get();
+  if (presentingBuilderIds.length > 0) {
+    const builderDocs = await batchGetByIds(
+      adminDb.collection("builders"),
+      presentingBuilderIds,
+    );
 
-    presenters = buildersSnap.docs
+    presenters = builderDocs
       .filter((doc) => {
         const data = doc.data() as Record<string, unknown>;
         return data["privacy"] !== "private";

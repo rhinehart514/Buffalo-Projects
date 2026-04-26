@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { batchQueryByIds } from "@/lib/firestoreBatch";
 import { requireRole } from "@/lib/roleAuth";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -75,13 +76,13 @@ async function getUniversityDashboard(
     const builderIds = (cohortData["builderIds"] ?? []) as string[];
 
     if (school && builderIds.length > 0) {
-      const buildersSnap = await adminDb
-        .collection("builders")
-        .where("__name__", "in", builderIds.slice(0, 30))
-        .where("school", "==", school)
-        .get();
+      const builderDocs = await batchQueryByIds(
+        adminDb.collection("builders"),
+        builderIds,
+        (q) => q.where("school", "==", school),
+      );
 
-      enrolledStudents += buildersSnap.size;
+      enrolledStudents += builderDocs.length;
     }
 
     const startDateField = cohortData["startDate"] as

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { batchQueryByIds } from "@/lib/firestoreBatch";
 import { requireRole } from "@/lib/roleAuth";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -76,12 +77,12 @@ export async function GET(request: Request, { params }: Params) {
 
     let schoolBuilders = 0;
     if (builderIds.length > 0) {
-      const buildersSnap = await adminDb
-        .collection("builders")
-        .where("__name__", "in", builderIds.slice(0, 30))
-        .where("school", "==", school)
-        .get();
-      schoolBuilders = buildersSnap.size;
+      const builderDocs = await batchQueryByIds(
+        adminDb.collection("builders"),
+        builderIds,
+        (q) => q.where("school", "==", school),
+      );
+      schoolBuilders = builderDocs.length;
     }
 
     const outcomesSnap = await adminDb

@@ -7,6 +7,31 @@
 
 export type ProjectPrivacy = "private" | "link" | "public" | "encrypted";
 
+// ── Project Collaboration ───────────────────────────────────────────
+
+export type ProjectRole = "lead" | "developer" | "designer" | "business" | "other";
+
+export interface ProjectCollaborator {
+  builderId: string;
+  role: ProjectRole;
+  joinedAt: Date;
+  invitedBy: string;
+}
+
+export type ProjectInviteStatus = "pending" | "accepted" | "declined" | "expired";
+
+export interface ProjectInvite {
+  id: string;
+  projectId: string;
+  inviterId: string;
+  inviteeEmail?: string;
+  inviteToken?: string;
+  role: ProjectRole;
+  status: ProjectInviteStatus;
+  createdAt: Date;
+  respondedAt?: Date;
+}
+
 // ── Tracks ──────────────────────────────────────────────────────────
 
 export type Track = "builder" | "creator" | "explorer" | "operator";
@@ -78,6 +103,12 @@ export interface Project {
     showCanvas: boolean;
     featuredMilestoneIds: string[];
   };
+  /** Project collaborators (beyond the owner). */
+  collaborators?: ProjectCollaborator[];
+  /** Denormalized collaborator UIDs for Firestore rule checks. */
+  collaboratorIds?: string[];
+  /** Roles the project owner is looking to fill. */
+  openRoles?: ProjectRole[];
   createdAt: Date;
   lastActiveAt: Date;
 }
@@ -290,11 +321,17 @@ export interface Builder {
 export interface Pod {
   id: string;
   name: string;
-  leadId: string;
-  memberIds: string[];
+  leadUid: string | null;
+  memberUids: string[];
+  accountabilityPairs: [string, string][];
   cohortId: string;
-  /** @deprecated Use cohortId — kept for backward compat with existing docs */
+  /** @deprecated Use leadUid */
+  leadId?: string;
+  /** @deprecated Use memberUids */
+  memberIds?: string[];
+  /** @deprecated Use cohortId */
   cohort?: string;
+  createdBy: string;
   createdAt: Date;
 }
 
@@ -386,6 +423,7 @@ export type CohortStatus = "upcoming" | "active" | "completed";
 
 export interface Cohort {
   id: string;
+  chapterId: string;
   name: string; // "Spring 2026"
   slug: string; // "spring-2026" — URL-safe
   status: CohortStatus;
@@ -393,7 +431,26 @@ export interface Cohort {
   endDate: Date;
   weeks: number; // typically 5
   tracks: Track[];
+  builderIds: string[]; // denormalized for queries
+  podSize: number; // target pod size (default 4)
   description?: string;
+  createdBy: string;
+  createdAt: Date;
+  publishedAt?: Date; // set when status → active
+  closedAt?: Date; // set when status → completed
+}
+
+export interface CohortInvite {
+  token: string;
+  cohortId: string;
+  chapterId: string;
+  email: string;
+  name?: string;
+  expiresAt: Date;
+  redeemed: boolean;
+  redeemedBy?: string;
+  redeemedAt?: Date;
+  createdBy: string;
   createdAt: Date;
 }
 

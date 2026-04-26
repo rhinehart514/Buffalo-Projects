@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
+import { batchGetByIds } from "@/lib/firestoreBatch";
 import { getBuilder } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -107,12 +108,12 @@ export async function GET(request: Request) {
         }
       }
 
-      const membersSnap = await adminDb
-        .collection("builders")
-        .where("__name__", "in", memberUids.slice(0, 30))
-        .get();
+      const memberDocs = await batchGetByIds(
+        adminDb.collection("builders"),
+        memberUids,
+      );
 
-      const members = membersSnap.docs.map((doc) => {
+      const members = memberDocs.map((doc) => {
         const data = doc.data() as Record<string, unknown>;
         return {
           uid: doc.id,

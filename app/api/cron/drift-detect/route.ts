@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { batchGetByIds } from "@/lib/firestoreBatch";
 import { adminDb } from "@/services/firebaseAdmin";
 
 type DriftLevel = "green" | "yellow" | "red";
@@ -57,12 +58,9 @@ export async function POST(request: Request) {
       continue;
     }
 
-    const buildersSnap = await adminDb
-      .collection("builders")
-      .where("__name__", "in", builderIds.slice(0, 30))
-      .get();
+    const builderDocs = await batchGetByIds(adminDb.collection("builders"), builderIds);
 
-    for (const builderDoc of buildersSnap.docs) {
+    for (const builderDoc of builderDocs) {
       const builderData = builderDoc.data() as Record<string, unknown>;
 
       const previousDrift = builderData["driftLevel"] as DriftLevel | undefined;

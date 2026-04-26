@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { batchGetByIds } from "@/lib/firestoreBatch";
 import { requireRole } from "@/lib/roleAuth";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -33,13 +34,12 @@ export async function GET(request: Request, { params }: Params) {
     return NextResponse.json({ partners: [] });
   }
 
-  const partnerIdsArray = Array.from(partnerIds).slice(0, 30);
-  const partnersSnap = await adminDb
-    .collection("organizations")
-    .where("__name__", "in", partnerIdsArray)
-    .get();
+  const partnerDocs = await batchGetByIds(
+    adminDb.collection("organizations"),
+    Array.from(partnerIds),
+  );
 
-  const partners = partnersSnap.docs.map((doc) => {
+  const partners = partnerDocs.map((doc) => {
     const data = doc.data() as Record<string, unknown>;
     return {
       id: doc.id,

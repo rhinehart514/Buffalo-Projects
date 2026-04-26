@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { batchGetByIds } from "@/lib/firestoreBatch";
 import { requireRole } from "@/lib/roleAuth";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -58,13 +59,10 @@ export async function GET(request: Request, { params }: Params) {
   }> = [];
 
   if (builderIds.length > 0) {
-    const buildersSnap = await adminDb
-      .collection("builders")
-      .where("__name__", "in", builderIds.slice(0, 30))
-      .get();
+    const builderDocs = await batchGetByIds(adminDb.collection("builders"), builderIds);
 
     builders = await Promise.all(
-      buildersSnap.docs.map(async (doc) => {
+      builderDocs.map(async (doc) => {
         const data = doc.data() as Record<string, unknown>;
 
         const milestonesSnap = await adminDb

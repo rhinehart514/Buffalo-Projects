@@ -243,7 +243,8 @@ export async function readPodContext(
   const weekStart = getWeekStart(new Date());
   const memberMilestones: number[] = [];
 
-  for (const memberId of pod.memberIds) {
+  const members = pod.memberUids ?? pod.memberIds ?? [];
+  for (const memberId of members) {
     const snap = await adminDb
       .collection("builders")
       .doc(memberId)
@@ -276,7 +277,7 @@ export async function readPodContext(
   return {
     pod: {
       name: pod.name,
-      memberCount: pod.memberIds.length,
+      memberCount: members.length,
       accountabilityPartnerUid: undefined, // Would need separate lookup
     },
     weeklyMedianPublishedMilestones: median,
