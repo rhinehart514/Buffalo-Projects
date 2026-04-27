@@ -1,58 +1,75 @@
 "use client";
 
-import { useCallback } from "react";
+import { Loader2, WifiOff } from "lucide-react";
+import { useCallback, useState } from "react";
 
 /**
- * Offline fallback page.
- * Served by the service worker when network is unavailable and no cache exists.
+ * Offline fallback page. Served by the service worker when network is
+ * unavailable and no cache exists.
+ *
+ * Spec: PAGES.md §3.9 — FocusShell, default microcopy variant.
  */
 export default function OfflinePage() {
+  const [retrying, setRetrying] = useState(false);
+
   const handleRetry = useCallback(() => {
+    setRetrying(true);
     window.location.reload();
   }, []);
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
-      <div className="text-center max-w-md">
-        {/* Offline icon */}
-        <div className="w-16 h-16 mx-auto text-muted-foreground">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
+    <main
+      role="main"
+      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-5 py-12"
+    >
+      {/* Ambient blue glow behind the card */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 70%)",
+          opacity: 0.35,
+        }}
+      />
+
+      <div className="relative w-full max-w-[440px]">
+        <div className="rounded-[20px] border border-glass-border bg-glass-fill p-8 shadow-[0_8px_40px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-surface">
+          <WifiOff
+            aria-hidden
+            className="mx-auto h-8 w-8 text-muted-foreground"
             strokeWidth={1.5}
-            stroke="currentColor"
-            className="w-full h-full"
+          />
+          <h1 className="mt-5 text-center text-lg font-semibold text-foreground">
+            You&apos;re offline.
+          </h1>
+          <p className="mt-2 text-center text-sm text-foreground-secondary">
+            Buffalo Projects needs a connection. We&apos;ll pick up where you
+            left off.
+          </p>
+
+          <button
+            type="button"
+            onClick={handleRetry}
+            disabled={retrying}
+            aria-label="Try again"
+            className="mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-glass-border bg-glass-fill-elevated text-sm font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-60"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z"
-            />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 3l18 18" />
-          </svg>
+            {retrying && (
+              <Loader2
+                className="h-4 w-4 animate-spin"
+                strokeWidth={1.5}
+                aria-hidden
+              />
+            )}
+            Try again
+          </button>
         </div>
 
-        <h1 className="mt-6 text-xl font-semibold text-foreground">
-          You&apos;re offline
-        </h1>
-
-        <p className="mt-2 text-muted-foreground">
-          Check your internet connection and try again.
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          Buffalo Projects
         </p>
-
-        <p className="mt-4 text-sm text-muted-foreground">
-          Any work you&apos;ve logged will sync automatically when you
-          reconnect.
-        </p>
-
-        <button
-          onClick={handleRetry}
-          className="mt-6 px-6 py-2.5 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors"
-        >
-          Retry
-        </button>
       </div>
-    </div>
+    </main>
   );
 }

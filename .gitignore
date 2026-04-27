@@ -109,3 +109,4 @@ scripts/set-privacy.ts
 .planning/
 .superpowers/
 *.pen
+.shape/

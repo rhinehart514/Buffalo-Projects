@@ -1,26 +1,16 @@
 "use client";
 
-import {
-  IconBell,
-  IconChevronDown,
-  IconUsersGroup,
-  IconCurrencyDollar,
-  IconPlus,
-  IconSearch,
-  IconSparkles,
-  IconBrandX,
-  IconBrandGithub,
-  IconBrandDiscord,
-  IconBrandLinkedin,
-  IconCircleCheck,
-} from "@tabler/icons-react";
 import { m } from "framer-motion";
+import { Bookmark } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { EmptyState, Skeleton } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 import type { Opportunity } from "@/types/accelerator";
+
+// ─── Helpers ─────────────────────────────────────────────────────────
 
 async function getIdToken(): Promise<string | null> {
   const { getAuth } = await import("firebase/auth");
@@ -31,36 +21,9 @@ async function getIdToken(): Promise<string | null> {
   return currentUser.getIdToken();
 }
 
-type FilterKey = "all" | "grants" | "programs" | "partnerships";
+type FilterKey = "all" | "grants" | "programs" | "partnerships" | "saved";
 
-const GRADIENT_BG =
-  "linear-gradient(160deg, #0D1120 0%, #080C16 50%, #0B0F1C 100%)";
-
-const CATEGORY_META: Record<
-  Exclude<FilterKey, "all">,
-  { color: string; accent: string; border: string; label: string }
-> = {
-  grants: {
-    color: "#EF4444",
-    accent: "#EF444415",
-    border: "#EF444430",
-    label: "Grant",
-  },
-  programs: {
-    color: "#10B981",
-    accent: "#10B98115",
-    border: "#10B98130",
-    label: "Program",
-  },
-  partnerships: {
-    color: "#F59E0B",
-    accent: "#F59E0B15",
-    border: "#F59E0B30",
-    label: "Partnership",
-  },
-};
-
-function categorize(opp: Opportunity): Exclude<FilterKey, "all"> {
+function categorize(opp: Opportunity): "grants" | "programs" | "partnerships" {
   const t = (opp.type || "").toLowerCase();
   if (t === "grant") {
     return "grants";
@@ -71,90 +34,90 @@ function categorize(opp: Opportunity): Exclude<FilterKey, "all"> {
   return "programs";
 }
 
-const WHY_ITEMS = [
-  {
-    icon: IconCurrencyDollar,
-    title: "Funding & resources",
-    description: "Grants and support to help you focus on building.",
-  },
-  {
-    icon: IconSparkles,
-    title: "Expert mentorship",
-    description: "Learn from experienced founders, engineers, and leaders.",
-  },
-  {
-    icon: IconUsersGroup,
-    title: "Community & visibility",
-    description: "Plug into a network that amplifies your work.",
-  },
-  {
-    icon: IconCircleCheck,
-    title: "Long term support",
-    description: "Follow-up even after the program ends.",
-  },
-];
+const TYPE_LABEL: Record<"grants" | "programs" | "partnerships", string> = {
+  grants: "Grant",
+  programs: "Program",
+  partnerships: "Partnership",
+};
 
-function OpportunityCard({ opp, index }: { opp: Opportunity; index: number }) {
-  const category = categorize(opp);
-  const meta = CATEGORY_META[category];
+// ─── Match score (placeholder client-side) ───────────────────────────
 
+function matchScore(opp: Opportunity, skills: string[]): number {
+  if (!skills.length) {
+    return 0;
+  }
+  const blob = `${opp.title} ${opp.description}`.toLowerCase();
+  const hits = skills.filter((s) => blob.includes(s.toLowerCase())).length;
+  return Math.min(99, 60 + hits * 12);
+}
+
+// ─── Card ────────────────────────────────────────────────────────────
+
+function OpportunityCard({
+  opp,
+  saved,
+  onToggleSave,
+}: {
+  opp: Opportunity;
+  saved: boolean;
+  onToggleSave: () => void;
+}) {
+  const cat = categorize(opp);
   return (
-    <m.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.08 + index * 0.04 }}
-      className="flex items-center justify-between gap-4 rounded-2xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-5 py-4 backdrop-blur-[32px] shadow-[0_4px_16px_rgba(0,0,0,0.25)]"
-    >
-      <div className="flex flex-1 items-center gap-3.5 min-w-0">
-        <div
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-          style={{ backgroundColor: `${meta.color}20` }}
-        >
-          <IconSparkles size={22} style={{ color: meta.color }} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <h4 className="truncate text-base font-semibold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-            {opp.title}
-          </h4>
-          <p className="truncate text-[13px] text-[#8B8FA5]">
-            {opp.description}
-          </p>
-        </div>
-      </div>
-      <div className="flex items-center gap-4 shrink-0">
-        <span
-          className="inline-flex h-7 items-center rounded-md border px-2.5 text-xs font-medium"
-          style={{
-            backgroundColor: meta.accent,
-            borderColor: meta.border,
-            color: meta.color,
-          }}
-        >
-          {meta.label}
+    <article className="flex flex-col rounded-[20px] border border-glass-border bg-glass-fill p-5 backdrop-blur-[56px] transition-colors hover:bg-glass-fill-elevated">
+      <div className="flex items-start justify-between gap-3">
+        <span className="inline-flex items-center rounded-full bg-glass-fill-elevated px-2.5 py-0.5 text-[11px] font-medium text-foreground-secondary">
+          {TYPE_LABEL[cat]}
         </span>
-        {opp.deadline && (
-          <div className="flex flex-col items-end gap-0.5">
-            <span className="text-xs font-medium text-[#8B8FA5]">Deadline</span>
-            <span className="text-xs text-[#5C6078]">
-              {new Date(opp.deadline).toLocaleDateString()}
-            </span>
-          </div>
-        )}
-        <button className="inline-flex h-9 items-center justify-center rounded-full border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 text-[13px] font-medium text-[#EAEDF3] transition-colors hover:bg-[#FFFFFF0A]">
-          View
+        <button
+          type="button"
+          aria-label={saved ? "Remove bookmark" : "Save opportunity"}
+          onClick={onToggleSave}
+          className={`inline-flex h-8 w-8 items-center justify-center rounded-[10px] transition-colors ${
+            saved
+              ? "text-primary"
+              : "text-foreground-secondary hover:text-foreground"
+          }`}
+        >
+          <Bookmark
+            size={18}
+            strokeWidth={1.5}
+            fill={saved ? "currentColor" : "none"}
+          />
         </button>
       </div>
-    </m.div>
+      <h3 className="mt-3 text-[16px] font-semibold leading-tight text-foreground font-[family-name:var(--font-geist)]">
+        {opp.title}
+      </h3>
+      <p className="mt-1 text-[13px] text-foreground-secondary line-clamp-3">
+        {opp.description}
+      </p>
+      {opp.deadline && (
+        <p className="mt-3 text-[12px] text-muted-foreground">
+          Deadline {new Date(opp.deadline).toLocaleDateString()}
+        </p>
+      )}
+    </article>
   );
 }
 
+// ─── Screen ──────────────────────────────────────────────────────────
+
+const FILTERS: Array<{ key: FilterKey; label: string }> = [
+  { key: "all", label: "All" },
+  { key: "grants", label: "Grants" },
+  { key: "programs", label: "Programs" },
+  { key: "partnerships", label: "Partnerships" },
+  { key: "saved", label: "Saved" },
+];
+
 export function OpportunitiesScreen() {
   const { user, loading: authLoading } = useAuthStore();
-  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
+  const [opps, setOpps] = useState<Opportunity[]>([]);
+  const [skills, setSkills] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<FilterKey>("all");
-  const [search, setSearch] = useState("");
-  const [email, setEmail] = useState("");
+  const [saved, setSaved] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (authLoading || !user) {
@@ -167,12 +130,37 @@ export function OpportunitiesScreen() {
         if (!token) {
           return;
         }
-        const res = await fetch("/api/opportunities", {
+        const [oppsRes, builderRes] = await Promise.all([
+          fetch("/api/opportunities", {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+          fetch("/api/builder", {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+        ]);
+        if (oppsRes.ok) {
+          const data = (await oppsRes.json()) as {
+            opportunities: Opportunity[];
+          };
+          setOpps(data.opportunities ?? []);
+        }
+        if (builderRes.ok) {
+          const data = (await builderRes.json()) as {
+            builder: { tags?: string[] } | null;
+          };
+          setSkills(data.builder?.tags ?? []);
+        }
+        // Hydrate saved IDs.
+        const savedRes = await fetch("/api/opportunities/saved", {
           headers: { Authorization: `Bearer ${token}` },
         });
-        if (res.ok) {
-          const data = (await res.json()) as { opportunities: Opportunity[] };
-          setOpportunities(data.opportunities ?? []);
+        if (savedRes.ok) {
+          const data = (await savedRes.json()) as {
+            savedOpportunities?: string[];
+          };
+          if (Array.isArray(data.savedOpportunities)) {
+            setSaved(new Set(data.savedOpportunities));
+          }
         }
       } catch {
         toast.error("Failed to load opportunities.");
@@ -182,332 +170,214 @@ export function OpportunitiesScreen() {
     })();
   }, [user, authLoading]);
 
-  const counts = useMemo(() => {
-    const base = {
-      all: opportunities.length,
-      grants: 0,
-      programs: 0,
-      partnerships: 0,
-    };
-    for (const opp of opportunities) {
-      base[categorize(opp)] += 1;
+  const top = useMemo(() => {
+    if (!skills.length || !opps.length) {
+      return [];
     }
-    return base;
-  }, [opportunities]);
+    return [...opps]
+      .map((o) => ({ opp: o, score: matchScore(o, skills) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3);
+  }, [opps, skills]);
 
-  const filteredOpportunities = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return opportunities.filter((opp) => {
-      const category = categorize(opp);
-      if (filter !== "all" && category !== filter) {
-        return false;
+  const filtered = useMemo(() => {
+    return opps.filter((opp) => {
+      if (filter === "saved") {
+        return saved.has(opp.id);
       }
-      if (!q) {
+      if (filter === "all") {
         return true;
       }
-      return (
-        opp.title.toLowerCase().includes(q) ||
-        opp.description.toLowerCase().includes(q)
-      );
+      return categorize(opp) === filter;
     });
-  }, [opportunities, filter, search]);
+  }, [opps, filter, saved]);
 
-  const tabs: Array<{ key: FilterKey; label: string; count: number }> = [
-    { key: "all", label: "All opportunities", count: counts.all },
-    { key: "grants", label: "Grants", count: counts.grants },
-    { key: "programs", label: "Programs", count: counts.programs },
-    { key: "partnerships", label: "Partnerships", count: counts.partnerships },
-  ];
+  const toggleSave = (id: string) => {
+    let willSave = false;
+    setSaved((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+        willSave = false;
+      } else {
+        next.add(id);
+        willSave = true;
+        toast.success("Saved. View in Saved tab.");
+      }
+      return next;
+    });
+    void (async () => {
+      try {
+        const token = await getIdToken();
+        if (!token) {
+          return;
+        }
+        const res = await fetch(`/api/opportunities/${id}/save`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ saved: willSave }),
+        });
+        if (!res.ok) {
+          throw new Error(`save failed (${res.status})`);
+        }
+      } catch {
+        // Revert on failure.
+        setSaved((prev) => {
+          const next = new Set(prev);
+          if (willSave) {
+            next.delete(id);
+          } else {
+            next.add(id);
+          }
+          return next;
+        });
+        toast.error("Couldn't save. Try again.");
+      }
+    })();
+  };
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{ background: GRADIENT_BG }}
-      />
-      <div
-        className="pointer-events-none absolute h-[500px] w-[600px] rounded-full opacity-50"
-        style={{
-          left: 20,
-          top: 60,
-          background:
-            "radial-gradient(ellipse at center, rgba(59,130,246,0.09) 0%, transparent 70%)",
-        }}
-      />
-      <div
-        className="pointer-events-none absolute h-[500px] w-[700px] rounded-full opacity-40"
-        style={{
-          left: 500,
-          top: 20,
-          background:
-            "radial-gradient(ellipse at center, rgba(99,102,241,0.06) 0%, transparent 70%)",
-        }}
-      />
-      <div
-        className="pointer-events-none absolute h-[500px] w-[600px] rounded-full opacity-35"
-        style={{
-          left: 600,
-          top: 450,
-          background:
-            "radial-gradient(ellipse at center, rgba(59,130,246,0.07) 0%, transparent 70%)",
-        }}
-      />
+    <div className="relative min-h-dvh">
+      <div className="relative z-10 px-8 py-10 md:px-12 md:pl-24">
+        <div className="mx-auto max-w-[1100px] space-y-6">
+          {/* Title */}
+          <m.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-1"
+          >
+            <h1 className="text-[28px] font-bold tracking-[-0.01em] text-foreground font-[family-name:var(--font-geist)]">
+              Opportunities
+            </h1>
+            <p className="text-[14px] text-foreground-secondary">
+              Matched to your skills. Updated daily.
+            </p>
+          </m.div>
 
-      <div className="relative z-10 px-12 py-10 pl-24">
-        {/* Header: Search + Right Group */}
-        <m.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6 flex items-center justify-between gap-4"
-        >
-          <div className="flex h-11 w-[480px] items-center gap-2.5 rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 backdrop-blur-[24px]">
-            <IconSearch size={18} className="text-[#5C6078]" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search opportunities, grants, programs..."
-              className="flex-1 bg-transparent text-base text-[#EAEDF3] placeholder:text-[#5C6078] outline-none font-[family-name:var(--font-geist)]"
-            />
-            <span className="inline-flex h-6 items-center justify-center rounded-md border border-[#FFFFFF14] bg-[#FFFFFF0A] px-2 text-[11px] font-medium text-[#5C6078] font-[family-name:var(--font-geist)]">
-              ⌘K
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#3B82F6] px-5 text-sm font-medium text-white shadow-[0_0_24px_rgba(59,130,246,0.4)] transition-colors hover:bg-[#60A5FA]">
-              <IconPlus size={16} />
-              Submit project
-            </button>
-            <button
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06]"
-              aria-label="Notifications"
-            >
-              <IconBell size={18} className="text-[#8B8FA5]" />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#3B82F6]" />
-            </button>
-            <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-full bg-[#FFFFFF14]" />
-              <IconChevronDown size={14} className="text-[#8B8FA5]" />
+          {/* Matched for you */}
+          {skills.length === 0 ? (
+            <div className="flex items-center justify-between gap-4 rounded-[20px] border border-primary/20 bg-glass-fill p-5 backdrop-blur-[56px]">
+              <p className="text-[14px] text-foreground">
+                Add skills to your profile to unlock matching.
+              </p>
+              <Link
+                href="/dashboard/settings#profile"
+                className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background"
+              >
+                Add skills
+              </Link>
             </div>
-          </div>
-        </m.div>
+          ) : top.length > 0 ? (
+            <section className="rounded-[20px] border border-primary/15 bg-glass-fill p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(59,130,246,0.08)]">
+              <div className="mb-4 flex items-center justify-between">
+                <p className="text-[11px] font-bold uppercase tracking-[1px] text-primary font-[family-name:var(--font-geist)]">
+                  Matched for you
+                </p>
+                <button
+                  type="button"
+                  className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
+                  onClick={() => setFilter("all")}
+                >
+                  View all matches
+                </button>
+              </div>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                {top.map(({ opp, score }) => (
+                  <div
+                    key={opp.id}
+                    className="rounded-[14px] border border-glass-border bg-glass-fill p-4"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center rounded-full bg-glass-fill-elevated px-2 py-0.5 text-[11px] font-medium text-foreground-secondary">
+                        {TYPE_LABEL[categorize(opp)]}
+                      </span>
+                      <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                        {score}% match
+                      </span>
+                    </div>
+                    <p className="mt-2 text-[14px] font-semibold text-foreground line-clamp-2">
+                      {opp.title}
+                    </p>
+                    <p className="mt-1 text-[13px] text-foreground-secondary">
+                      {opp.description.slice(0, 60)}
+                      {opp.description.length > 60 ? "…" : ""}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
-        {/* Title Section */}
-        <m.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.04 }}
-          className="mb-6 flex flex-col gap-3.5"
-        >
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#3B82F630] bg-[#3B82F61F] px-3.5 py-1.5 shadow-[0_0_24px_rgba(59,130,246,0.15)]">
-            <IconSparkles size={12} className="text-[#3B82F6]" />
-            <span className="text-[11px] font-semibold tracking-[0.2em] text-[#3B82F6] font-[family-name:var(--font-geist-mono)]">
-              OPPORTUNITIES HUB
-            </span>
-          </span>
-          <h1 className="text-[40px] font-bold leading-[1.1] tracking-[-0.02em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-            Opportunities
-          </h1>
-          <p className="text-base leading-[1.5] text-[#8B8FA5]">
-            Explore upcoming opportunities, programs and grants.
-          </p>
-        </m.div>
-
-        {/* Filter Bar */}
-        <m.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.08 }}
-          className="mb-6 flex items-center justify-between gap-2"
-        >
-          <div className="flex items-center gap-2">
-            {tabs.map((tab) => {
-              const isActive = filter === tab.key;
+          {/* Filters */}
+          <div className="flex flex-wrap gap-2">
+            {FILTERS.map((f) => {
+              const isActive = filter === f.key;
               return (
                 <button
-                  key={tab.key}
-                  onClick={() => setFilter(tab.key)}
-                  className={`inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors ${
+                  key={f.key}
+                  type="button"
+                  onClick={() => setFilter(f.key)}
+                  className={`inline-flex h-9 items-center rounded-full px-4 text-[13px] font-medium transition-colors ${
                     isActive
-                      ? "bg-[#3B82F6] text-white shadow-[0_0_8px_rgba(59,130,246,0.4)]"
-                      : "border border-[#FFFFFF14] bg-[#FFFFFF06] text-[#8B8FA5] hover:text-[#EAEDF3]"
+                      ? "bg-glass-fill-elevated border border-primary/30 text-foreground"
+                      : "border border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
                   }`}
                 >
-                  {tab.label}
-                  <span
-                    className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold ${
-                      isActive
-                        ? "bg-white/20 text-white"
-                        : "bg-[#FFFFFF0A] text-[#8B8FA5]"
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
+                  {f.label}
                 </button>
               );
             })}
           </div>
-          <button className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-3.5 text-[13px] font-medium text-[#8B8FA5]">
-            Upcoming
-            <IconChevronDown size={14} />
-          </button>
-        </m.div>
 
-        {/* Body Columns */}
-        <div className="flex gap-6">
-          {/* Left */}
-          <div className="flex-1 min-w-0 space-y-6">
-            {/* Opportunities */}
-            <section>
-              <div className="mb-4 flex items-center gap-2">
-                <h2 className="text-lg font-bold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                  Available opportunities
-                </h2>
-              </div>
-              {loading ? (
-                <div className="space-y-3">
-                  {[1, 2, 3].map((i) => (
-                    <Skeleton key={i} variant="card" className="h-20" />
-                  ))}
-                </div>
-              ) : filteredOpportunities.length > 0 ? (
-                <div className="space-y-4">
-                  {filteredOpportunities.map((opp, i) => (
-                    <OpportunityCard key={opp.id} opp={opp} index={i} />
-                  ))}
-                </div>
-              ) : opportunities.length === 0 ? (
-                <EmptyState
-                  icon={<IconSparkles size={28} />}
-                  title="No opportunities yet"
-                  description="Check back soon for grants, programs, and partnership opportunities."
-                />
-              ) : (
-                <div className="rounded-2xl border border-[#FFFFFF14] bg-[#FFFFFF06] py-12 text-center">
-                  <p className="text-sm text-[#8B8FA5]">
-                    No opportunities match your filter.
-                  </p>
-                </div>
-              )}
-            </section>
-          </div>
-
-          {/* Right Column */}
-          <div className="w-[300px] shrink-0 space-y-4">
-            {/* Why these opportunities? */}
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="rounded-2xl border border-[#FFFFFF14] bg-[#FFFFFF06] p-6 backdrop-blur-[32px]"
-            >
-              <h3 className="mb-5 text-base font-bold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                Why these opportunities?
-              </h3>
-              <div className="space-y-5">
-                {WHY_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div key={item.title} className="flex gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#3B82F61A]">
-                        <Icon size={16} className="text-[#3B82F6]" />
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="mb-1 text-[13px] font-semibold text-[#EAEDF3]">
-                          {item.title}
-                        </h4>
-                        <p className="text-xs leading-[1.45] text-[#8B8FA5]">
-                          {item.description}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </m.div>
-
-            {/* Stay in the loop */}
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.14 }}
-              className="overflow-hidden rounded-2xl border border-[#FFFFFF14] bg-[#FFFFFF06] p-5 backdrop-blur-[32px]"
-            >
-              <h3 className="mb-2 text-lg font-bold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                Stay in the loop
-              </h3>
-              <p className="mb-4 text-[13px] leading-[1.45] text-[#8B8FA5]">
-                Follow us for updates on new opportunities and programs.
-              </p>
-              <div className="mb-4 flex gap-3">
-                {[
-                  IconBrandX,
-                  IconBrandGithub,
-                  IconBrandDiscord,
-                  IconBrandLinkedin,
-                ].map((Icon, i) => (
-                  <button
-                    key={i}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF0A] transition-colors hover:bg-[#FFFFFF14]"
-                    aria-label="Social link"
-                  >
-                    <Icon size={18} className="text-[#8B8FA5]" />
-                  </button>
-                ))}
-              </div>
-              <div
-                className="h-[140px] w-full rounded-xl bg-cover bg-center"
-                style={{
-                  backgroundImage:
-                    "radial-gradient(ellipse at 30% 30%, rgba(59,130,246,0.4) 0%, rgba(10,14,22,0.8) 50%, #0A0D16 100%)",
-                }}
-              />
-            </m.div>
-          </div>
-        </div>
-
-        {/* Bottom CTA */}
-        <m.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.18 }}
-          className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-6 py-5 backdrop-blur-[32px]"
-        >
-          <div className="flex items-center gap-3">
-            <IconSparkles size={20} className="text-[#3B82F6]" />
-            <div>
-              <h3 className="text-lg font-bold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                Be the first to know
-              </h3>
-              <p className="text-[13px] text-[#8B8FA5]">
-                Get notified when new opportunities are announced.
-              </p>
+          {/* Grid */}
+          {loading ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {[0, 1, 2, 3].map((i) => (
+                <Skeleton key={i} variant="card" className="h-44" />
+              ))}
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Your email address"
-              className="h-10 w-[240px] rounded-full border border-[#FFFFFF14] bg-[#0A0D16] px-4 text-[13px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none"
-            />
-            <button
-              onClick={() => {
-                if (!email) {
-                  return;
-                }
-                toast.success("You'll be the first to know.");
-                setEmail("");
-              }}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#3B82F6] px-5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(59,130,246,0.4)] transition-colors hover:bg-[#60A5FA]"
-            >
-              <IconBell size={16} />
-              Notify me
-            </button>
-          </div>
-        </m.div>
+          ) : filtered.length === 0 ? (
+            filter === "saved" ? (
+              <EmptyState
+                icon={<Bookmark size={20} strokeWidth={1.5} />}
+                title="Bookmark opportunities to find them fast."
+              />
+            ) : opps.length === 0 ? (
+              <EmptyState
+                icon={<Bookmark size={20} strokeWidth={1.5} />}
+                title="No opportunities yet"
+                description="Check back soon for grants, programs, and partnerships."
+              />
+            ) : (
+              <div className="rounded-[20px] border border-glass-border bg-glass-fill p-6 text-center backdrop-blur-[56px]">
+                <p className="text-[14px] text-foreground-secondary">
+                  No matches for that filter. Try removing one.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setFilter("all")}
+                  className="mt-3 text-[13px] font-medium text-primary"
+                >
+                  Reset filter
+                </button>
+              </div>
+            )
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {filtered.map((opp) => (
+                <OpportunityCard
+                  key={opp.id}
+                  opp={opp}
+                  saved={saved.has(opp.id)}
+                  onToggleSave={() => toggleSave(opp.id)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

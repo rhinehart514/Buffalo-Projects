@@ -1,0 +1,289 @@
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ARTIFACT PARSER SERVICE
+// Parses a raw input string (URL, GitHub repo, Notion, social, plain text)
+// into a structured artifact descriptor. No auth required — public fetch only.
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+const FETCH_TIMEOUT_MS = 8_000;
+const USER_AGENT = "BuffaloProjectsBot/1.0 (+https://buffaloprojects.com)";
+
+// ─── Types ───────────────────────────────────────────────────────────
+
+export type ArtifactType = "github" | "notion" | "social" | "url" | "text";
+
+export interface GitHubMetadata {
+  owner: string;
+  repo: string;
+  stars: number;
+  forks: number;
+  language: string | null;
+  topics: string[];
+  defaultBranch: string;
+  isPrivate: boolean;
+  pushedAt: string | null;
+}
+
+export interface ParsedArtifact {
+  type: ArtifactType;
+  title: string;
+  description: string;
+  imageUrl?: string;
+  sourceUrl?: string;
+  metadata?: GitHubMetadata;
+}
+
+// ─── Type Detection ──────────────────────────────────────────────────
+
+function isValidUrl(input: string): URL | null {
+  try {
+    const trimmed = input.trim();
+    if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) {
+      return null;
+    }
+    return new URL(trimmed);
+  } catch {
+    return null;
+  }
+}
+
+function detectType(url: URL): ArtifactType {
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+
+  if (host === "github.com") {
+    return "github";
+  }
+  if (
+    host === "notion.so" ||
+    host === "notion.site" ||
+    host.endsWith(".notion.site")
+  ) {
+    return "notion";
+  }
+  if (
+    host === "twitter.com" ||
+    host === "x.com" ||
+    host === "linkedin.com" ||
+    host.endsWith(".linkedin.com") ||
+    host === "instagram.com"
+  ) {
+    return "social";
+  }
+  return "url";
+}
+
+// ─── OG Tag Extraction ───────────────────────────────────────────────
+
+interface OgData {
+  title: string;
+  description: string;
+  imageUrl?: string;
+}
+
+async function fetchOgTags(url: string): Promise<OgData> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": USER_AGENT,
+        Accept: "text/html",
+      },
+      signal: controller.signal,
+      redirect: "follow",
+    });
+
+    if (!res.ok) {
+      return { title: url, description: "" };
+    }
+
+    const html = await res.text();
+    return extractOgFromHtml(html, url);
+  } catch {
+    return { title: url, description: "" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function extractOgFromHtml(html: string, fallbackUrl: string): OgData {
+  const metaRegex = /<meta[^>]+>/gi;
+  const titleRegex = /<title[^>]*>([^<]*)<\/title>/i;
+
+  const og: Record<string, string> = {};
+  const twitter: Record<string, string> = {};
+
+  let match: RegExpExecArray | null;
+  while ((match = metaRegex.exec(html)) !== null) {
+    const tag = match[0];
+    const property = /property=["']([^"']+)["']/i.exec(tag)?.[1];
+    const name = /name=["']([^"']+)["']/i.exec(tag)?.[1];
+    const content = /content=["']([^"']*?)["']/i.exec(tag)?.[1] ?? "";
+
+    if (property?.startsWith("og:")) {
+      og[property.slice(3)] = content;
+    } else if (name?.startsWith("twitter:")) {
+      twitter[name.slice(8)] = content;
+    } else if (name === "description") {
+      og["description"] ??= content;
+    }
+  }
+
+  const titleMatch = titleRegex.exec(html);
+  const htmlTitle = titleMatch?.[1]?.trim() ?? "";
+
+  const title = og["title"] || twitter["title"] || htmlTitle || fallbackUrl;
+  const description = og["description"] || twitter["description"] || "";
+  const imageUrl = og["image"] || twitter["image"] || undefined;
+
+  return { title: title.trim(), description: description.trim(), imageUrl };
+}
+
+// ─── GitHub Parser ───────────────────────────────────────────────────
+
+function parseGitHubPath(url: URL): { owner: string; repo: string } | null {
+  const parts = url.pathname.replace(/^\//, "").split("/").filter(Boolean);
+  const owner = parts[0];
+  const repo = parts[1];
+  if (!owner || !repo) {
+    return null;
+  }
+  return { owner, repo };
+}
+
+async function fetchGitHubRepo(
+  owner: string,
+  repo: string,
+): Promise<{ og: OgData; meta: GitHubMetadata }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
+  try {
+    const headers: Record<string, string> = {
+      Accept: "application/vnd.github+json",
+      "User-Agent": USER_AGENT,
+      "X-GitHub-Api-Version": "2022-11-28",
+    };
+
+    // Use a token if available (higher rate limit), but don't require it
+    const ghToken =
+      process.env["GITHUB_CLIENT_SECRET"] || process.env["GITHUB_TOKEN"];
+    if (ghToken) {
+      headers["Authorization"] = `Bearer ${ghToken}`;
+    }
+
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
+      headers,
+      signal: controller.signal,
+    });
+
+    if (!res.ok) {
+      // Fall back to OG scrape
+      const og = await fetchOgTags(`https://github.com/${owner}/${repo}`);
+      const meta: GitHubMetadata = {
+        owner,
+        repo,
+        stars: 0,
+        forks: 0,
+        language: null,
+        topics: [],
+        defaultBranch: "main",
+        isPrivate: false,
+        pushedAt: null,
+      };
+      return { og, meta };
+    }
+
+    const data = (await res.json()) as {
+      name: string;
+      description: string | null | undefined;
+      stargazers_count: number;
+      forks_count: number;
+      language: string | null | undefined;
+      topics?: string[];
+      default_branch: string;
+      private: boolean;
+      pushed_at: string | null | undefined;
+      owner: { login: string };
+      html_url: string;
+    };
+
+    const og: OgData = {
+      title: `${data.owner.login}/${data.name}`,
+      description: data.description ?? "",
+    };
+
+    const meta: GitHubMetadata = {
+      owner: data.owner.login,
+      repo: data.name,
+      stars: data.stargazers_count,
+      forks: data.forks_count,
+      language: data.language ?? null,
+      topics: data.topics ?? [],
+      defaultBranch: data.default_branch,
+      isPrivate: data.private,
+      pushedAt: data.pushed_at ?? null,
+    };
+
+    return { og, meta };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// ─── Plain Text Parser ───────────────────────────────────────────────
+
+function parseText(input: string): ParsedArtifact {
+  const trimmed = input.trim();
+  // First sentence is title; the rest is description
+  const sentenceEnd = trimmed.search(/[.!?]\s/);
+  if (sentenceEnd === -1) {
+    return { type: "text", title: trimmed.slice(0, 120), description: "" };
+  }
+  const title = trimmed.slice(0, sentenceEnd + 1).trim();
+  const description = trimmed.slice(sentenceEnd + 1).trim();
+  return { type: "text", title: title.slice(0, 120), description };
+}
+
+// ─── Main Entry Point ────────────────────────────────────────────────
+
+export async function parseArtifact(input: string): Promise<ParsedArtifact> {
+  const trimmed = input.trim();
+  const parsed = isValidUrl(trimmed);
+
+  if (!parsed) {
+    return parseText(trimmed);
+  }
+
+  const type = detectType(parsed);
+
+  if (type === "github") {
+    const repoPath = parseGitHubPath(parsed);
+    if (!repoPath) {
+      // Just a github.com link without owner/repo
+      const og = await fetchOgTags(trimmed);
+      return { type: "github", ...og, sourceUrl: trimmed };
+    }
+
+    const { owner, repo } = repoPath;
+    const { og, meta } = await fetchGitHubRepo(owner, repo);
+    return {
+      type: "github",
+      title: og.title,
+      description: og.description,
+      imageUrl: og.imageUrl,
+      sourceUrl: `https://github.com/${owner}/${repo}`,
+      metadata: meta,
+    };
+  }
+
+  // notion, social, url — all use OG scrape
+  const og = await fetchOgTags(trimmed);
+  return {
+    type,
+    title: og.title || trimmed,
+    description: og.description,
+    imageUrl: og.imageUrl,
+    sourceUrl: trimmed,
+  };
+}

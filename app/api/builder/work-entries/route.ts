@@ -39,6 +39,7 @@ export async function POST(request: Request) {
   const body = (await request.json()) as {
     title?: string;
     projectId?: string;
+    annotation?: string;
   };
 
   if (!body.title?.trim()) {
@@ -49,6 +50,7 @@ export async function POST(request: Request) {
     const entry = await createManualWorkEntry(decoded.uid, {
       title: body.title.trim().slice(0, 200),
       projectId: body.projectId,
+      annotation: body.annotation?.slice(0, 4000),
     });
 
     return NextResponse.json({ entry }, { status: 201 });

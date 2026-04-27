@@ -459,6 +459,21 @@ export async function PUT(request: Request) {
       updates["availability"] = v;
     }
 
+    // ── GitHub sync repos (string array of html_url) ────────────────
+    if ("githubSyncRepos" in body) {
+      if (!Array.isArray(body["githubSyncRepos"])) {
+        return NextResponse.json(
+          { error: "githubSyncRepos must be an array" },
+          { status: 400 },
+        );
+      }
+      updates["githubSyncRepos"] = (body["githubSyncRepos"] as unknown[])
+        .filter((s): s is string => typeof s === "string")
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0 && s.length <= 500)
+        .slice(0, 200);
+    }
+
     // ── Metric timestamp ────────────────────────────────────────────
     if (
       updates["metricLabel"] !== undefined ||

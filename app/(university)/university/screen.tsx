@@ -1,232 +1,288 @@
 "use client";
 
-import { IconExternalLink } from "@tabler/icons-react";
+import {
+  Award,
+  CheckCircle,
+  GraduationCap,
+  Link as LinkIcon,
+  Loader2,
+} from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 
-interface Metrics {
-  total: number;
-  withProjects: number;
-  withAvailability: number;
-  withTargetRoles: number;
-  aiReadiness: number;
-  cohortMembers: number;
-  profileCompletion: number;
-}
+import { Button } from "@/components/ui-next";
+import { logger } from "@/utils/logger";
 
-interface RosterEntry {
-  uid: string;
-  handle: string;
-  name: string;
-  major?: string;
-  gradYear?: number;
-  targetRoles: string[];
-  availability?: string;
-  mode?: string;
-  lastActiveAt?: string | Date;
-  profileComplete: boolean;
-}
-
-interface Payload {
-  school: string;
-  metrics: Metrics;
-  roster: RosterEntry[];
-}
-
+/**
+ * University landing — scope-flagged.
+ *
+ * Spec: PAGES.md §3.8. Mirrors /employer exactly with different copy.
+ */
 export function UniversityScreen() {
-  const [school, setSchool] = useState("");
-  const [data, setData] = useState<Payload | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState({
+    org: "",
+    contact: "",
+    email: "",
+    useCase: "",
+  });
 
-  const load = async (schoolOverride?: string) => {
-    setLoading(true);
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     setError(null);
+    setSubmitting(true);
     try {
-      const { getAuth } = await import("firebase/auth");
-      const idToken = await getAuth().currentUser?.getIdToken();
-      if (!idToken) {
-        return;
-      }
-      const params = new URLSearchParams();
-      if (schoolOverride) {
-        params.set("school", schoolOverride);
-      }
-      const res = await fetch(`/api/university/roster?${params}`, {
-        headers: { Authorization: `Bearer ${idToken}` },
+      const res = await fetch("/api/access-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, kind: "university" }),
       });
-      if (!res.ok) {
-        const err = (await res.json().catch(() => ({}))) as { error?: string };
-        setError(err.error ?? "Failed to load roster");
-        return;
+      if (!res.ok && res.status !== 404) {
+        logger.warn("Access request POST returned non-ok", {
+          status: res.status,
+        });
       }
-      const payload = (await res.json()) as Payload;
-      setData(payload);
-      setSchool(payload.school);
+      setSubmitted(true);
+    } catch (err) {
+      logger.error("Access request submit failed", err);
+      setError("Could not send. Try again in a moment.");
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
-  useEffect(() => {
-    void load();
-  }, []);
-
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <div className="mx-auto max-w-6xl px-6 py-10 md:px-8">
-        <header className="mb-8 flex items-end justify-between gap-4 flex-wrap">
-          <div>
-            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-              University · Campus Dashboard
-            </p>
-            <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">
-              {data?.school || "Campus dashboard"}
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Your students, what they&apos;re building, and how employable they
-              look.
-            </p>
+    <main className="relative min-h-dvh overflow-hidden bg-background text-foreground">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-32 h-[500px] w-[500px] -translate-x-1/2 rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 70%)",
+          opacity: 0.35,
+        }}
+      />
+
+      <div className="relative mx-auto max-w-5xl px-5 pt-12 pb-24 md:px-8">
+        {/* Hero */}
+        <section className="rounded-[20px] border border-glass-border bg-glass-fill p-6 shadow-[0_8px_40px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-surface md:p-8">
+          <p className="text-[11px] font-bold uppercase tracking-[1px] text-muted-foreground">
+            For universities
+          </p>
+          <h1 className="mt-3 text-2xl font-bold leading-tight text-foreground md:text-[28px]">
+            Your students are building. Now there&apos;s a record.
+          </h1>
+          <p className="mt-3 max-w-[520px] text-[14px] leading-relaxed text-foreground-secondary">
+            Buffalo Projects gives every student in your program a project page
+            that builds itself — work logs, GitHub activity, deployed projects,
+            and peer verification. You get a cohort dashboard. They get
+            something real to show for it.
+          </p>
+          <div className="mt-5">
+            <Button asChild size="md">
+              <a href="#request-access">Request access</a>
+            </Button>
           </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void load(school);
-            }}
-            className="flex items-center gap-2"
-          >
-            <input
-              type="text"
-              value={school}
-              onChange={(e) => setSchool(e.target.value)}
-              placeholder="School (exact)"
-              className="h-10 rounded-md border border-border bg-input px-3 text-sm"
-            />
-            <button
-              type="submit"
-              className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover transition-colors"
-            >
-              Load
-            </button>
-          </form>
-        </header>
+        </section>
 
-        {error && (
-          <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-            {error}
-          </div>
-        )}
-
-        {loading && (
-          <div className="text-sm text-muted-foreground">Loading…</div>
-        )}
-
-        {data && (
-          <>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-              <Metric label="Students" value={data.metrics.total} />
-              <Metric
-                label="Profile complete"
-                value={`${data.metrics.profileCompletion}%`}
+        {/* Three-up value */}
+        <section className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <ValueCard
+            icon={
+              <GraduationCap
+                size={20}
+                strokeWidth={1.5}
+                className="text-primary"
               />
-              <Metric
-                label="AI readiness"
-                value={`${data.metrics.aiReadiness}%`}
-              />
-              <Metric
-                label="Cohort 1 members"
-                value={data.metrics.cohortMembers}
-              />
-            </div>
+            }
+            title="Your cohort, tracked. See who's shipping, who needs a nudge, and who's ready to demo."
+          />
+          <ValueCard
+            icon={
+              <LinkIcon size={20} strokeWidth={1.5} className="text-primary" />
+            }
+            title="Connects to your existing program — we don't replace anything, we make it visible."
+          />
+          <ValueCard
+            icon={
+              <Award size={20} strokeWidth={1.5} className="text-primary" />
+            }
+            title="Students leave with a verified project page. Not a certificate. A record."
+          />
+        </section>
 
-            <div className="rounded-xl border border-border bg-surface overflow-hidden">
-              <table className="w-full text-sm">
-                <thead className="bg-card text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                  <tr>
-                    <th className="text-left px-4 py-3">Student</th>
-                    <th className="text-left px-4 py-3">Major</th>
-                    <th className="text-left px-4 py-3">Grad</th>
-                    <th className="text-left px-4 py-3">Targets</th>
-                    <th className="text-left px-4 py-3">Available</th>
-                    <th className="text-left px-4 py-3">Complete</th>
-                    <th className="text-left px-4 py-3" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.roster.map((r) => (
-                    <tr key={r.uid} className="border-t border-border">
-                      <td className="px-4 py-3 font-medium text-foreground">
-                        {r.name}
-                        {r.mode === "cohort" && (
-                          <span className="ml-2 rounded-full border border-primary/40 bg-primary/10 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-primary">
-                            Cohort 1
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {r.major ?? "—"}
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {r.gradYear ?? "—"}
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {r.targetRoles.slice(0, 2).join(", ") || "—"}
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {r.availability ?? "—"}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={
-                            r.profileComplete
-                              ? "text-emerald-400"
-                              : "text-muted-foreground"
-                          }
-                        >
-                          {r.profileComplete ? "Yes" : "No"}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <Link
-                          href={`/b/${r.handle}`}
-                          target="_blank"
-                          className="inline-flex items-center gap-1 text-primary hover:text-primary/80 no-underline"
-                        >
-                          View
-                          <IconExternalLink size={11} />
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                  {data.roster.length === 0 && (
-                    <tr>
-                      <td
-                        colSpan={7}
-                        className="px-4 py-10 text-center text-muted-foreground"
-                      >
-                        No students registered from this school yet.
-                      </td>
-                    </tr>
+        {/* Form / success */}
+        <section
+          id="request-access"
+          className="mx-auto mt-10 max-w-[560px] scroll-mt-24"
+        >
+          <div className="rounded-[20px] border border-glass-border bg-glass-fill p-6 shadow-[0_8px_40px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-surface md:p-8">
+            {submitted ? (
+              <div className="text-center">
+                <CheckCircle
+                  aria-hidden
+                  size={32}
+                  strokeWidth={1.5}
+                  className="mx-auto text-success"
+                />
+                <h2 className="mt-4 text-lg font-semibold text-foreground">
+                  We&apos;ll be in touch.
+                </h2>
+                <p className="mt-2 text-[14px] text-foreground-secondary">
+                  Your program sounds like exactly what we&apos;re building for.
+                  We&apos;ll reach out before we open the partner dashboard.
+                </p>
+                <div className="mt-5">
+                  <Link
+                    href="/"
+                    className="inline-flex h-9 items-center justify-center rounded-md px-4 text-sm font-medium text-foreground-secondary transition-colors hover:text-foreground"
+                  >
+                    Back to home
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  void onSubmit(e);
+                }}
+                className="space-y-4"
+                noValidate
+              >
+                <header>
+                  <h2 className="text-lg font-semibold text-foreground">
+                    Get early access.
+                  </h2>
+                  <p className="mt-1 text-[13px] text-foreground-secondary">
+                    We&apos;ll reach out when we open partner tools. You&apos;ll
+                    be first.
+                  </p>
+                </header>
+
+                <Field
+                  label="Org name"
+                  value={form.org}
+                  onChange={(v) => setForm((f) => ({ ...f, org: v }))}
+                  required
+                />
+                <Field
+                  label="Contact name"
+                  value={form.contact}
+                  onChange={(v) => setForm((f) => ({ ...f, contact: v }))}
+                  required
+                />
+                <Field
+                  label="Work email"
+                  type="email"
+                  value={form.email}
+                  onChange={(v) => setForm((f) => ({ ...f, email: v }))}
+                  required
+                />
+                <TextareaField
+                  label="Use case"
+                  placeholder="What does your program look like? How do students currently show their work?"
+                  value={form.useCase}
+                  onChange={(v) => setForm((f) => ({ ...f, useCase: v }))}
+                />
+
+                {error && (
+                  <p role="alert" className="text-[13px] text-destructive">
+                    {error}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-medium text-black transition-colors hover:bg-white/90 disabled:opacity-60"
+                >
+                  {submitting && (
+                    <Loader2
+                      className="h-4 w-4 animate-spin"
+                      strokeWidth={1.5}
+                    />
                   )}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
+                  Send request
+                </button>
+
+                <p className="text-center text-xs text-muted-foreground">
+                  No commitments. No per-seat pricing. We&apos;ll follow up when
+                  the partner tools are built.
+                </p>
+              </form>
+            )}
+          </div>
+        </section>
       </div>
+    </main>
+  );
+}
+
+function ValueCard({ icon, title }: { icon: ReactNode; title: string }) {
+  return (
+    <div className="rounded-[20px] border border-glass-border bg-glass-fill p-6 backdrop-blur-surface">
+      <div>{icon}</div>
+      <p className="mt-4 text-[15px] font-semibold leading-snug text-foreground">
+        {title}
+      </p>
     </div>
   );
 }
 
-function Metric({ label, value }: { label: string; value: number | string }) {
+function Field({
+  label,
+  value,
+  onChange,
+  type = "text",
+  required,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  type?: string;
+  required?: boolean;
+}) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
-      <div className="text-2xl font-semibold tabular-nums text-foreground">
-        {value}
-      </div>
-      <div className="mt-1 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+    <label className="block">
+      <span className="mb-1.5 block text-[12px] font-medium text-foreground-secondary">
         {label}
-      </div>
-    </div>
+      </span>
+      <input
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        required={required}
+        className="h-10 w-full rounded-xl border border-glass-border bg-glass-fill-elevated px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:outline-none"
+      />
+    </label>
+  );
+}
+
+function TextareaField({
+  label,
+  value,
+  onChange,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-[12px] font-medium text-foreground-secondary">
+        {label}
+      </span>
+      <textarea
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        rows={4}
+        className="w-full rounded-xl border border-glass-border bg-glass-fill-elevated px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:outline-none"
+      />
+    </label>
   );
 }

@@ -1,21 +1,19 @@
 "use client";
 
 import {
-  IconBriefcase,
-  IconCalendarEvent,
-  IconCash,
-  IconExternalLink,
-  IconFlame,
-  IconSearch,
-  IconTrophy,
-  IconUsers,
-  IconWorld,
-} from "@tabler/icons-react";
-import { m } from "framer-motion";
+  Bookmark,
+  Briefcase,
+  Clock,
+  FilterX,
+  MapPin,
+  Search,
+} from "lucide-react";
 import Link from "next/link";
-import { type ComponentType, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
-import { staggerContainer, staggerItem } from "@/lib/motion";
+import { auth } from "@/services/firebase";
+import { logger } from "@/utils/logger";
 
 /* ── Types ── */
 
@@ -38,281 +36,305 @@ interface PublicOpportunity {
   featured?: boolean;
   orgLogoUrl?: string;
   orgSlug?: string;
-  orgWebsiteUrl?: string;
 }
 
 type FetchStatus = "loading" | "loaded" | "error";
-type OpportunityIconProps = {
-  size?: number | string;
-  stroke?: number | string;
-  className?: string;
+type SortKey = "newest" | "deadline" | "az";
+
+/* ── Type config (label only — no large color blocks per design rules) ── */
+
+const TYPE_LABEL: Record<string, string> = {
+  job: "Job",
+  internship: "Internship",
+  grant: "Grant",
+  mentorship: "Mentorship",
+  event: "Event",
+  resource: "Resource",
+  collaboration: "Collaboration",
+  fellowship: "Fellowship",
 };
 
-/* ── Type badge config ── */
-
-const TYPE_CONFIG: Record<
-  string,
-  { label: string; icon: ComponentType<OpportunityIconProps>; color: string }
-> = {
-  job: {
-    label: "Job",
-    icon: IconBriefcase,
-    color: "border-blue-500/20 bg-blue-500/10 text-blue-400",
-  },
-  internship: {
-    label: "Internship",
-    icon: IconBriefcase,
-    color: "border-cyan-500/20 bg-cyan-500/10 text-cyan-400",
-  },
-  grant: {
-    label: "Grant",
-    icon: IconCash,
-    color: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
-  },
-  mentorship: {
-    label: "Mentorship",
-    icon: IconUsers,
-    color: "border-violet-500/20 bg-violet-500/10 text-violet-400",
-  },
-  event: {
-    label: "Event",
-    icon: IconCalendarEvent,
-    color: "border-amber-500/20 bg-amber-500/10 text-amber-400",
-  },
-  resource: {
-    label: "Resource",
-    icon: IconWorld,
-    color: "border-rose-500/20 bg-rose-500/10 text-rose-400",
-  },
-  collaboration: {
-    label: "Collaboration",
-    icon: IconUsers,
-    color: "border-pink-500/20 bg-pink-500/10 text-pink-400",
-  },
-  competition: {
-    label: "Competition",
-    icon: IconTrophy,
-    color: "border-orange-500/20 bg-orange-500/10 text-orange-400",
-  },
-};
+const FILTER_TYPES: Array<{ value: string; label: string }> = [
+  { value: "all", label: "All" },
+  { value: "job", label: "Job" },
+  { value: "internship", label: "Internship" },
+  { value: "grant", label: "Grant" },
+  { value: "mentorship", label: "Mentorship" },
+  { value: "fellowship", label: "Fellowship" },
+];
 
 /* ── Helpers ── */
 
-function formatDeadline(dateStr: string): string {
+function deadlineDays(dateStr?: string): number | null {
+  if (!dateStr) {
+    return null;
+  }
   const d = new Date(dateStr);
   if (isNaN(d.getTime())) {
-    return dateStr;
+    return null;
   }
-  const now = new Date();
-  const diff = d.getTime() - now.getTime();
-  const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+  return Math.ceil((d.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+}
+
+function formatDeadline(dateStr?: string): string | null {
+  const days = deadlineDays(dateStr);
+  if (days === null) {
+    return null;
+  }
   if (days < 0) {
     return "Closed";
   }
   if (days === 0) {
-    return "Today";
+    return "Closes today";
   }
   if (days === 1) {
-    return "Tomorrow";
+    return "Closes tomorrow";
   }
   if (days <= 7) {
-    return `${days}d left`;
+    return `Closes in ${days} days`;
   }
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
-
-function isUrgent(dateStr?: string): boolean {
-  if (!dateStr) {
-    return false;
-  }
-  const d = new Date(dateStr);
-  if (isNaN(d.getTime())) {
-    return false;
-  }
-  const days = Math.ceil((d.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-  return days >= 0 && days <= 3;
+  const d = new Date(dateStr!);
+  return `Closes ${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
 }
 
 /* ── Components ── */
 
-function TypeBadge({ type }: { type: string }) {
-  const config = TYPE_CONFIG[type] ?? {
-    label: type,
-    icon: IconWorld,
-    color: "border-border bg-input text-muted-foreground",
-  };
-  const Icon = config.icon;
+function TypeTag({ type }: { type: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider ${config.color}`}
+      className="inline-flex items-center rounded-full px-2 py-0.5 font-sans text-[11px] font-medium uppercase"
+      style={{
+        letterSpacing: "0.5px",
+        background: "rgba(255,255,255,0.02)",
+        border: "1px solid rgba(255,255,255,0.032)",
+        color: "#8B8FA5",
+      }}
     >
-      <Icon size={10} stroke={1.5} />
-      {config.label}
+      {TYPE_LABEL[type] ?? type}
     </span>
   );
 }
 
-function TagPill({
-  tag,
-  active,
-  onClick,
+function DeadlineChip({ deadline }: { deadline?: string }) {
+  const text = formatDeadline(deadline);
+  if (!text) {
+    return null;
+  }
+  const days = deadlineDays(deadline) ?? 999;
+  const urgent = days >= 0 && days <= 7;
+  return (
+    <span
+      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-sans text-[12px] font-medium"
+      style={{
+        background: "rgba(255,255,255,0.02)",
+        border: urgent
+          ? "1px solid rgba(245,158,11,0.2)"
+          : "1px solid rgba(255,255,255,0.032)",
+        color: urgent ? "#F59E0B" : "#5C6078",
+      }}
+    >
+      <Clock size={12} strokeWidth={1.5} aria-hidden />
+      {text}
+    </span>
+  );
+}
+
+function SaveButton({
+  oppId,
+  saved,
+  onToggle,
 }: {
-  tag: string;
-  active: boolean;
-  onClick: () => void;
+  oppId: string;
+  saved: boolean;
+  onToggle: () => void;
 }) {
   return (
     <button
-      onClick={onClick}
-      className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-        active
-          ? "border-primary/40 bg-primary/15 text-primary"
-          : "border-border bg-card text-muted-foreground hover:border-primary/20 hover:text-foreground"
-      }`}
+      type="button"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onToggle();
+      }}
+      aria-label={saved ? "Remove bookmark" : "Save opportunity"}
+      aria-pressed={saved}
+      data-opp-id={oppId}
+      className="flex h-11 w-11 items-center justify-center rounded-xl transition-colors"
+      style={{
+        background: "transparent",
+        border: saved
+          ? "1px solid rgba(59,130,246,0.3)"
+          : "1px solid rgba(255,255,255,0.04)",
+        color: saved ? "#3B82F6" : "#8B8FA5",
+      }}
     >
-      {tag}
+      <Bookmark
+        size={16}
+        strokeWidth={1.5}
+        fill={saved ? "currentColor" : "none"}
+      />
     </button>
   );
 }
 
 function OpportunityCard({
   opp,
-  onTagClick,
+  saved,
+  onToggleSave,
 }: {
   opp: PublicOpportunity;
-  onTagClick: (tag: string) => void;
+  saved: boolean;
+  onToggleSave: () => void;
 }) {
-  const urgent = isUrgent(opp.deadline);
-
   return (
-    <m.div variants={staggerItem} className="group relative">
-      <div
-        className={`rounded-xl border bg-card p-5 space-y-3 transition-colors hover:border-primary/20 ${
-          opp.featured ? "border-primary/30" : "border-border"
-        }`}
-      >
-        {/* Top row: type badge + deadline */}
-        <div className="flex items-center justify-between gap-2">
-          <TypeBadge type={opp.type} />
-          {opp.deadline && (
-            <span
-              className={`inline-flex items-center gap-1 text-[10px] font-medium ${
-                urgent ? "text-amber-400" : "text-muted-foreground/60"
-              }`}
-            >
-              {urgent && <IconFlame size={10} stroke={1.5} />}
-              {formatDeadline(opp.deadline)}
-            </span>
-          )}
+    <article
+      className="group relative rounded-[20px] p-6 transition-all duration-150 hover:-translate-y-0.5"
+      style={{
+        background: "rgba(255,255,255,0.024)",
+        border: "1px solid rgba(255,255,255,0.063)",
+        backdropFilter: "blur(56px)",
+        WebkitBackdropFilter: "blur(56px)",
+        boxShadow:
+          "0 8px 40px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.03)",
+      }}
+    >
+      <Link
+        href={`/opportunities/${opp.id}`}
+        className="absolute inset-0 rounded-[20px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgba(59,130,246,0.6)]"
+        aria-label={`${opp.title} at ${opp.organization}`}
+      />
+      <div className="relative">
+        <div className="flex items-start justify-between gap-3">
+          <TypeTag type={opp.type} />
+          <SaveButton oppId={opp.id} saved={saved} onToggle={onToggleSave} />
         </div>
 
-        {/* Title */}
-        <div className="space-y-1">
-          <h3 className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
-            {opp.featured && (
-              <span className="text-primary mr-1" aria-label="Featured">
-                *
+        <h3 className="mt-2 font-sans text-[18px] font-semibold leading-snug text-[#EAEDF3]">
+          {opp.title}
+        </h3>
+        <p className="mt-1 flex items-center gap-1.5 text-[13px] text-[#8B8FA5]">
+          <span>{opp.organization}</span>
+          {opp.tags.find((t) => /remote|onsite|hybrid|buffalo|ny/i.test(t)) && (
+            <>
+              <MapPin
+                size={12}
+                strokeWidth={1.5}
+                className="ml-1"
+                aria-hidden
+              />
+              <span className="text-[#5C6078]">
+                {opp.tags.find((t) =>
+                  /remote|onsite|hybrid|buffalo|ny/i.test(t),
+                )}
               </span>
-            )}
-            {opp.title}
-          </h3>
-          <p className="text-xs text-muted-foreground">{opp.organization}</p>
-        </div>
-
-        {/* Description */}
-        <p className="text-xs text-muted-foreground/80 leading-relaxed line-clamp-2">
-          {opp.description}
+            </>
+          )}
         </p>
 
-        {/* Tags */}
         {opp.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-1">
+          <div className="mt-3 flex flex-wrap gap-2">
             {opp.tags.slice(0, 4).map((tag) => (
-              <button
+              <span
                 key={tag}
-                onClick={() => onTagClick(tag)}
-                className="rounded-full border border-border bg-input/50 px-2 py-0.5 text-[10px] text-muted-foreground hover:border-primary/20 hover:text-foreground transition-colors"
+                className="rounded-full px-2 py-0.5 text-[12px] font-medium"
+                style={{
+                  background: "rgba(255,255,255,0.02)",
+                  border: "1px solid rgba(255,255,255,0.032)",
+                  color: "#8B8FA5",
+                }}
               >
                 {tag}
-              </button>
-            ))}
-            {opp.tags.length > 4 && (
-              <span className="px-1 py-0.5 text-[10px] text-muted-foreground/40">
-                +{opp.tags.length - 4}
               </span>
-            )}
+            ))}
           </div>
         )}
 
-        {/* Link */}
-        {opp.link && (
-          <a
-            href={opp.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:text-primary/80 transition-colors pt-1"
-          >
-            Learn more
-            <IconExternalLink size={11} stroke={1.5} />
-          </a>
+        {opp.deadline && (
+          <div className="mt-4">
+            <DeadlineChip deadline={opp.deadline} />
+          </div>
         )}
       </div>
-    </m.div>
+    </article>
   );
 }
 
-/* ── Empty State ── */
+/* ── Empty States ── */
 
-function EmptyState({ hasFilter }: { hasFilter: boolean }) {
-  if (hasFilter) {
-    return (
-      <div className="rounded-xl border border-dashed border-border bg-card/50 py-16 text-center space-y-3">
-        <IconSearch
-          size={24}
-          stroke={1.5}
-          className="mx-auto text-muted-foreground/40"
-        />
-        <p className="text-sm font-medium text-foreground">
-          No matches for that filter.
-        </p>
-        <p className="text-xs text-muted-foreground">
-          Try a different tag or clear your filters.
-        </p>
-      </div>
-    );
-  }
-
+function EmptyFilter({ onClear }: { onClear: () => void }) {
   return (
-    <div className="rounded-xl border border-dashed border-border bg-card/50 py-16 text-center space-y-3">
-      <p className="text-sm font-medium text-foreground">
-        No opportunities yet. Check back soon.
+    <div
+      className="rounded-[20px] py-16 text-center"
+      style={{
+        background: "rgba(255,255,255,0.024)",
+        border: "1px solid rgba(255,255,255,0.063)",
+      }}
+    >
+      <FilterX
+        size={20}
+        strokeWidth={1.5}
+        className="mx-auto text-[#5C6078]"
+        aria-hidden
+      />
+      <p className="mt-3 font-sans text-[14px] font-medium text-[#EAEDF3]">
+        No matches for those filters.
       </p>
-      <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-        We&apos;re curating grants, internships, and mentorships for Buffalo
-        builders. Sign up to get notified when new opportunities drop.
+      <p className="mt-1 text-[13px] text-[#8B8FA5]">
+        Try removing a type or clearing search.
       </p>
-      <Link
-        href="/signup"
-        className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-xs font-medium text-foreground transition-all hover:brightness-110 mt-2"
+      <button
+        onClick={onClear}
+        className="mt-4 inline-flex h-9 items-center rounded-xl px-3 font-sans text-[13px] font-medium text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
+        style={{ border: "1px solid rgba(255,255,255,0.04)" }}
       >
-        Create your profile
-        <span className="text-foreground/70">&rarr;</span>
-      </Link>
+        Clear filters
+      </button>
+    </div>
+  );
+}
+
+function EmptyContent() {
+  return (
+    <div
+      className="rounded-[20px] py-16 text-center"
+      style={{
+        background: "rgba(255,255,255,0.024)",
+        border: "1px solid rgba(255,255,255,0.063)",
+      }}
+    >
+      <Briefcase
+        size={20}
+        strokeWidth={1.5}
+        className="mx-auto text-[#5C6078]"
+        aria-hidden
+      />
+      <p className="mt-3 font-sans text-[14px] font-medium text-[#EAEDF3]">
+        Opportunities are coming.
+      </p>
+      <p className="mt-1 text-[13px] text-[#8B8FA5]">
+        We add new ones regularly. Check back soon.
+      </p>
     </div>
   );
 }
 
 /* ── Board ── */
 
+const PAGE_SIZE = 12;
+
 export function OpportunitiesBoard() {
   const [status, setStatus] = useState<FetchStatus>("loading");
   const [opportunities, setOpportunities] = useState<PublicOpportunity[]>([]);
-  const [activeTag, setActiveTag] = useState<string | null>(null);
-  const [activeType, setActiveType] = useState<string | null>(null);
+  const [activeTypes, setActiveTypes] = useState<string[]>([]); // empty = all
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [sort, setSort] = useState<SortKey>("newest");
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [visible, setVisible] = useState(PAGE_SIZE);
 
+  // Fetch opportunities
   useEffect(() => {
     const controller = new AbortController();
-
     void (async () => {
       try {
         const res = await fetch("/api/opportunities/public", {
@@ -333,175 +355,345 @@ export function OpportunitiesBoard() {
         }
       }
     })();
-
     return () => controller.abort();
   }, []);
 
-  const handleTagClick = useCallback((tag: string) => {
-    setActiveTag((prev) => (prev === tag ? null : tag));
+  // Hydrate saved IDs for the current user
+  useEffect(() => {
+    const controller = new AbortController();
+    void (async () => {
+      const user = auth?.currentUser;
+      if (!user) {
+        return;
+      }
+      try {
+        const token = await user.getIdToken();
+        const res = await fetch("/api/opportunities/saved", {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        });
+        if (!res.ok) {
+          return;
+        }
+        const data = (await res.json()) as { savedOpportunities?: string[] };
+        if (Array.isArray(data.savedOpportunities)) {
+          setSavedIds(new Set(data.savedOpportunities));
+        }
+      } catch (err) {
+        if ((err as Error).name !== "AbortError") {
+          logger.warn("failed to hydrate saved opportunities", err);
+        }
+      }
+    })();
+    return () => controller.abort();
   }, []);
 
-  const handleTypeClick = useCallback((type: string) => {
-    setActiveType((prev) => (prev === type ? null : type));
+  // Debounce search
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(id);
+  }, [search]);
+
+  // Derived filtered + sorted list
+  const filtered = useMemo(() => {
+    const q = debouncedSearch.trim().toLowerCase();
+    let list = opportunities.filter((opp) => {
+      if (activeTypes.length > 0 && !activeTypes.includes(opp.type)) {
+        return false;
+      }
+      if (q) {
+        const hay =
+          `${opp.title} ${opp.organization} ${opp.tags.join(" ")}`.toLowerCase();
+        if (!hay.includes(q)) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    if (sort === "az") {
+      list = [...list].sort((a, b) => a.title.localeCompare(b.title));
+    } else if (sort === "deadline") {
+      list = [...list].sort((a, b) => {
+        const da = deadlineDays(a.deadline) ?? Infinity;
+        const db = deadlineDays(b.deadline) ?? Infinity;
+        return da - db;
+      });
+    }
+    return list;
+  }, [opportunities, activeTypes, debouncedSearch, sort]);
+
+  // Reset pagination when filters change
+  useEffect(() => {
+    setVisible(PAGE_SIZE);
+  }, [activeTypes, debouncedSearch, sort]);
+
+  // Infinite scroll: load more when near bottom of list
+  useEffect(() => {
+    if (status !== "loaded") {
+      return;
+    }
+    const onScroll = () => {
+      const scrolled = window.innerHeight + window.scrollY;
+      const threshold = document.body.offsetHeight - 200;
+      if (scrolled >= threshold) {
+        setVisible((v) => Math.min(v + PAGE_SIZE, filtered.length));
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [status, filtered.length]);
+
+  const toggleType = useCallback((type: string) => {
+    setActiveTypes((prev) =>
+      prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type],
+    );
   }, []);
 
-  /* Derived data */
-  const allTags = [...new Set(opportunities.flatMap((o) => o.tags))].sort();
-  const allTypes = [...new Set(opportunities.map((o) => o.type))].sort();
+  const clearAll = useCallback(() => {
+    setActiveTypes([]);
+    setSearch("");
+  }, []);
 
-  const filtered = opportunities.filter((opp) => {
-    if (activeTag && !opp.tags.includes(activeTag)) {
-      return false;
+  const handleToggleSave = useCallback((id: string) => {
+    const user = auth?.currentUser;
+    if (!user) {
+      toast("Sign in to save opportunities", {
+        action: {
+          label: "Sign in",
+          onClick: () => {
+            window.location.href = "/signin";
+          },
+        },
+      });
+      return;
     }
-    if (activeType && opp.type !== activeType) {
-      return false;
-    }
-    return true;
-  });
+    // Optimistic update.
+    let willSave = false;
+    setSavedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+        willSave = false;
+      } else {
+        next.add(id);
+        willSave = true;
+      }
+      return next;
+    });
+    void (async () => {
+      try {
+        const token = await user.getIdToken();
+        const res = await fetch(`/api/opportunities/${id}/save`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ saved: willSave }),
+        });
+        if (!res.ok) {
+          throw new Error(`save failed (${res.status})`);
+        }
+      } catch (err) {
+        logger.warn("save toggle failed; reverting", err);
+        // Revert on failure.
+        setSavedIds((prev) => {
+          const next = new Set(prev);
+          if (willSave) {
+            next.delete(id);
+          } else {
+            next.add(id);
+          }
+          return next;
+        });
+        toast.error("Couldn't save. Try again.");
+      }
+    })();
+  }, []);
 
-  const hasFilter = activeTag !== null || activeType !== null;
+  const hasFilter = activeTypes.length > 0 || debouncedSearch.length > 0;
+  const visibleResults = filtered.slice(0, visible);
 
   return (
-    <div className="px-6 md:px-12 lg:px-20 py-16 md:py-24 max-w-6xl space-y-8">
-      {/* Header */}
-      <div>
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-primary/70 mb-2">
-          Buffalo Ecosystem
-        </p>
-        <h1 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">
-          Opportunities
-        </h1>
-        <p className="mt-3 text-sm text-muted-foreground max-w-lg">
-          Grants, internships, mentorships, and roles from the Buffalo builder
-          community.
-        </p>
-      </div>
+    <div className="relative px-5 py-12 md:px-8 md:py-16 lg:px-10">
+      {/* Ambient indigo glow behind title */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-0 h-[600px] w-[600px] -translate-x-1/2 rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 70%)",
+          opacity: 0.3,
+        }}
+      />
 
-      {/* Filters */}
-      {status === "loaded" && opportunities.length > 0 && (
-        <div className="space-y-3">
-          {/* Type filter row */}
-          {allTypes.length > 1 && (
-            <div className="flex flex-wrap gap-2">
-              {allTypes.map((type) => {
-                const config = TYPE_CONFIG[type];
-                const isActive = activeType === type;
-                return (
-                  <button
-                    key={type}
-                    onClick={() => handleTypeClick(type)}
-                    className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
-                      isActive
-                        ? (config?.color ??
-                          "border-primary/40 bg-primary/15 text-primary")
-                        : "border-border bg-card text-muted-foreground hover:border-primary/20 hover:text-foreground"
-                    }`}
-                  >
-                    {config?.label ?? type}
-                  </button>
-                );
-              })}
-              {hasFilter && (
+      <div className="relative mx-auto max-w-[1200px]">
+        {/* Header */}
+        <header className="mb-6">
+          <h1 className="font-sans text-[28px] font-bold tracking-tight text-[#EAEDF3]">
+            Opportunities
+          </h1>
+          <p className="mt-1 text-[14px] text-[#8B8FA5]">
+            {status === "loaded"
+              ? `${opportunities.length} ${
+                  opportunities.length === 1 ? "opportunity" : "opportunities"
+                } · updated daily`
+              : "Updated daily"}
+          </p>
+        </header>
+
+        {/* Filter row */}
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <div
+            role="group"
+            aria-label="Opportunity type"
+            className="flex flex-wrap gap-2"
+          >
+            {FILTER_TYPES.map((t) => {
+              const isAll = t.value === "all";
+              const active = isAll
+                ? activeTypes.length === 0
+                : activeTypes.includes(t.value);
+              return (
                 <button
+                  key={t.value}
+                  role="checkbox"
+                  aria-checked={active}
                   onClick={() => {
-                    setActiveTag(null);
-                    setActiveType(null);
+                    if (isAll) {
+                      setActiveTypes([]);
+                    } else {
+                      toggleType(t.value);
+                    }
                   }}
-                  className="rounded-full border border-border px-3 py-1 text-[11px] text-muted-foreground/50 hover:text-foreground transition-colors"
+                  className="h-8 rounded-full px-3 font-sans text-[13px] font-medium transition-all duration-150 active:scale-[0.97]"
+                  style={
+                    active
+                      ? {
+                          background: "rgba(59,130,246,0.06)",
+                          border: "1px solid rgba(59,130,246,0.094)",
+                          color: "#3B82F6",
+                        }
+                      : {
+                          background: "rgba(255,255,255,0.02)",
+                          border: "1px solid rgba(255,255,255,0.032)",
+                          color: "#8B8FA5",
+                        }
+                  }
                 >
-                  Clear
+                  {t.label}
                 </button>
-              )}
-            </div>
-          )}
+              );
+            })}
+          </div>
 
-          {/* Tag pills */}
-          {allTags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {allTags.slice(0, 15).map((tag) => (
-                <TagPill
-                  key={tag}
-                  tag={tag}
-                  active={activeTag === tag}
-                  onClick={() => handleTagClick(tag)}
+          <div className="relative w-full min-w-0 sm:w-auto sm:flex-1 sm:max-w-[280px]">
+            <Search
+              size={16}
+              strokeWidth={1.5}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#5C6078]"
+              aria-hidden
+            />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by role, skill, or org"
+              aria-label="Search opportunities"
+              className="opps-input h-10 w-full rounded-xl pl-9 pr-3 text-[14px] text-[#EAEDF3]"
+            />
+          </div>
+
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortKey)}
+            aria-label="Sort opportunities"
+            className="opps-input h-10 appearance-none rounded-xl px-3 font-sans text-[13px] font-medium text-[#EAEDF3]"
+          >
+            <option value="newest">Newest</option>
+            <option value="deadline">Deadline: soonest</option>
+            <option value="az">A–Z</option>
+          </select>
+        </div>
+
+        {/* Loading skeletons */}
+        {status === "loading" && (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-[180px] animate-pulse rounded-[20px]"
+                style={{
+                  background: "rgba(255,255,255,0.02)",
+                  border: "1px solid rgba(255,255,255,0.04)",
+                }}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Error */}
+        {status === "error" && (
+          <div
+            className="rounded-[20px] p-8 text-center"
+            style={{
+              background: "rgba(255,255,255,0.024)",
+              border: "1px solid rgba(232,93,93,0.2)",
+            }}
+          >
+            <p className="font-sans text-[14px] font-medium text-[#EAEDF3]">
+              Couldn&rsquo;t load opportunities.
+            </p>
+            <p className="mt-1 text-[13px] text-[#8B8FA5]">
+              Try refreshing the page.
+            </p>
+          </div>
+        )}
+
+        {/* Results */}
+        {status === "loaded" && filtered.length > 0 && (
+          <>
+            <div
+              role="region"
+              aria-live="polite"
+              aria-label={`${filtered.length} opportunities`}
+              className="grid grid-cols-1 gap-6 md:grid-cols-2"
+            >
+              {visibleResults.map((opp) => (
+                <OpportunityCard
+                  key={opp.id}
+                  opp={opp}
+                  saved={savedIds.has(opp.id)}
+                  onToggleSave={() => handleToggleSave(opp.id)}
                 />
               ))}
             </div>
-          )}
-        </div>
-      )}
-
-      {/* Loading */}
-      {status === "loading" && (
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div
-              key={i}
-              className="rounded-xl border border-border bg-card p-5 space-y-3 animate-pulse"
-            >
-              <div className="h-4 w-16 rounded-full bg-muted" />
-              <div className="h-4 w-3/4 rounded bg-muted" />
-              <div className="h-3 w-1/2 rounded bg-muted" />
-              <div className="h-3 w-full rounded bg-muted" />
-              <div className="flex gap-2 pt-1">
-                <div className="h-5 w-12 rounded-full bg-muted" />
-                <div className="h-5 w-14 rounded-full bg-muted" />
+            {visible < filtered.length && (
+              <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+                {Array.from({ length: 2 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-[180px] animate-pulse rounded-[20px]"
+                    style={{
+                      background: "rgba(255,255,255,0.02)",
+                      border: "1px solid rgba(255,255,255,0.04)",
+                    }}
+                  />
+                ))}
               </div>
-            </div>
-          ))}
-        </div>
-      )}
+            )}
+          </>
+        )}
 
-      {/* Error */}
-      {status === "error" && (
-        <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-8 text-center space-y-2">
-          <p className="text-sm font-medium text-foreground">
-            Failed to load opportunities.
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Try refreshing the page. If the problem persists, check back later.
-          </p>
-        </div>
-      )}
-
-      {/* Cards grid */}
-      {status === "loaded" && filtered.length > 0 && (
-        <m.div
-          className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-          variants={staggerContainer}
-          initial="hidden"
-          animate="show"
-        >
-          {filtered.map((opp) => (
-            <OpportunityCard
-              key={opp.id}
-              opp={opp}
-              onTagClick={handleTagClick}
-            />
-          ))}
-        </m.div>
-      )}
-
-      {/* Empty */}
-      {status === "loaded" && filtered.length === 0 && (
-        <EmptyState hasFilter={hasFilter} />
-      )}
-
-      {/* Submit CTA */}
-      <div className="rounded-xl border border-dashed border-border bg-card/50 p-8 text-center space-y-2">
-        <p className="text-sm font-medium text-foreground">
-          Know an opportunity we should list?
-        </p>
-        <p className="text-xs text-muted-foreground max-w-md mx-auto">
-          We&apos;re curating grants, programs, and resources for Buffalo
-          builders. Reach out to add yours.
-        </p>
-        <a
-          href="mailto:laney@buffaloprojects.com?subject=Opportunity Submission"
-          className="inline-block mt-2 text-xs font-medium text-primary hover:text-primary/80 transition-colors"
-        >
-          Submit an opportunity &rarr;
-        </a>
+        {/* Empty states */}
+        {status === "loaded" && filtered.length === 0 && hasFilter && (
+          <EmptyFilter onClear={clearAll} />
+        )}
+        {status === "loaded" &&
+          filtered.length === 0 &&
+          !hasFilter &&
+          opportunities.length === 0 && <EmptyContent />}
       </div>
     </div>
   );

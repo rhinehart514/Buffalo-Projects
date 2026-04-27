@@ -4,10 +4,10 @@ import { verifyAuth } from "@/lib/auth";
 import { updateWorkEntry } from "@/services/workEntryService";
 
 /**
- * PUT /api/builder/work-entries/[entryId]
+ * PUT/PATCH /api/builder/work-entries/[entryId]
  * Update annotation or visibility on a work entry.
  */
-export async function PUT(
+async function handle(
   request: Request,
   { params }: { params: Promise<{ entryId: string }> },
 ) {
@@ -26,7 +26,7 @@ export async function PUT(
   const updates: { annotation?: string; visibility?: "public" | "private" } =
     {};
   if (body.annotation !== undefined) {
-    updates.annotation = body.annotation.slice(0, 500);
+    updates.annotation = body.annotation.slice(0, 4000);
   }
   if (body.visibility === "public" || body.visibility === "private") {
     updates.visibility = body.visibility;
@@ -42,3 +42,6 @@ export async function PUT(
   await updateWorkEntry(decoded.uid, entryId, updates);
   return NextResponse.json({ ok: true });
 }
+
+export const PUT = handle;
+export const PATCH = handle;

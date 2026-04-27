@@ -4,6 +4,7 @@ import type { MetadataRoute } from "next";
 import {
   listPublicBuilders,
   listOpportunities,
+  getBuilderProjects,
 } from "@/services/acceleratorService";
 import { getSiteUrl } from "@/utils/env";
 
@@ -28,6 +29,7 @@ const STATIC_ROUTES = [
   "/opportunities",
   "/legal/terms",
   "/legal/privacy",
+  "/dashboard/profile",
 ] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -54,6 +56,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }));
 
+  // Project detail pages under each builder profile
+  const projectEntriesNested = await Promise.all(
+    builders
+      .filter((b) => b.handle && b.uid)
+      .map(async (builder) => {
+        const projects = await getBuilderProjects(builder.uid).catch(() => []);
+        return projects.map((project) => ({
+          url: `${baseUrl}/b/${builder.handle}/${project.id}`,
+          lastModified: toDate(project.lastActiveAt ?? project.createdAt),
+          changeFrequency: "weekly" as const,
+          priority: 0.65,
+        }));
+      }),
+  );
+  const projectEntries: MetadataRoute.Sitemap = projectEntriesNested.flat();
+
   const opportunityEntries: MetadataRoute.Sitemap = opportunities.map(
     (opp) => ({
       url: `${baseUrl}/opportunities/${opp.id}`,
@@ -63,5 +81,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
-  return [...staticEntries, ...builderEntries, ...opportunityEntries];
+  return [
+    ...staticEntries,
+    ...builderEntries,
+    ...projectEntries,
+    ...opportunityEntries,
+  ];
 }

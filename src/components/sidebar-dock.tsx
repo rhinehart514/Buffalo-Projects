@@ -1,14 +1,13 @@
 "use client";
 
 import {
-  IconBell,
   IconCompass,
   IconFolderFilled,
   IconLayoutDashboard,
   IconLogout,
-  IconMessageCircle,
   IconPuzzle,
   IconSettings,
+  IconUser,
   IconWorld,
   type IconProps,
 } from "@tabler/icons-react";
@@ -44,16 +43,7 @@ const NAV_ITEMS: DockItem[] = [
     label: "Opportunities",
     icon: IconCompass,
   },
-  {
-    href: "/dashboard/messages",
-    label: "Messages",
-    icon: IconMessageCircle,
-  },
-  {
-    href: "/dashboard/notifications",
-    label: "Notifications",
-    icon: IconBell,
-  },
+  { href: "/dashboard/profile", label: "Profile", icon: IconUser },
   { href: "/dashboard/settings", label: "Settings", icon: IconSettings },
   {
     href: "/dashboard/integrations",

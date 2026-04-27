@@ -4,12 +4,14 @@ import { IconLoader2 } from "@tabler/icons-react";
 import { Reorder } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 
 import { EditableField } from "./EditableField";
 import { EditableSection } from "./EditableSection";
 import { EditableTags } from "./EditableTags";
 import { EditToolbar } from "./EditToolbar";
+import { SectionEditorDrawer, type EditTarget } from "./SectionEditorDrawer";
+import { EditRegion } from "./SideDrawer";
 import { usePageEditor } from "./usePageEditor";
 
 import {
@@ -49,6 +51,10 @@ export function EditableProofPage({ handle }: Props) {
     loading,
     isAuthorized,
   } = usePageEditor(handle);
+
+  const [drawerTarget, setDrawerTarget] = useState<EditTarget>(null);
+  const openDrawer = useCallback((t: EditTarget) => setDrawerTarget(t), []);
+  const closeDrawer = useCallback(() => setDrawerTarget(null), []);
 
   const handleExit = useCallback(() => {
     router.push("/dashboard");
@@ -102,17 +108,34 @@ export function EditableProofPage({ handle }: Props) {
 
   return (
     <>
-      <div className="mx-auto px-6 md:px-8 py-20 md:py-28 max-w-2xl space-y-12">
-        {/* Back link */}
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors font-mono"
-        >
-          &larr; Buffalo
-        </Link>
+      <div className="mx-auto px-6 md:px-8 py-12 md:py-16 max-w-[860px] space-y-10">
+        {/* Page title row — "Editing your project page" + Done */}
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="font-display text-lg font-semibold text-foreground">
+              Editing your project page
+            </h1>
+            <p className="mt-1 text-[13px] text-foreground-secondary">
+              Changes visible to anyone with your link · buffaloprojects.com/b/
+              {handle}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => router.push(`/b/${handle}`)}
+            className="shrink-0 rounded-xl bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+            style={{ boxShadow: "0 4px 16px rgba(59,130,246,0.15)" }}
+          >
+            Done editing
+          </button>
+        </div>
 
         {/* ── Identity (always first, not reorderable) ──────────── */}
-        <div className="space-y-5">
+        <EditRegion
+          onEdit={() => openDrawer("identity")}
+          label="Edit identity"
+          className="space-y-5"
+        >
           {/* Avatar + Name */}
           <div className="flex items-center gap-5">
             {builder.avatarUrl ? (
@@ -201,9 +224,14 @@ export function EditableProofPage({ handle }: Props) {
             disabled={isPreviewMode}
             maxLength={2000}
           />
+        </EditRegion>
 
-          {/* Social Links (read-only display — editable via dashboard) */}
-          {socialLinks && Object.values(socialLinks).some(Boolean) && (
+        {/* ── Social links region ─────────────────────────────────── */}
+        <EditRegion
+          onEdit={() => openDrawer("social")}
+          label="Edit social links"
+        >
+          {socialLinks && Object.values(socialLinks).some(Boolean) ? (
             <div className="flex flex-wrap gap-3">
               {socialLinks.website && (
                 <a
@@ -246,9 +274,18 @@ export function EditableProofPage({ handle }: Props) {
                 </a>
               )}
             </div>
+          ) : (
+            <p className="text-[13px] text-muted-foreground">
+              Add your social links so visitors can find you everywhere.
+            </p>
           )}
+        </EditRegion>
 
-          {/* CTA */}
+        {/* ── Live project region ─────────────────────────────────── */}
+        <EditRegion
+          onEdit={() => openDrawer("project")}
+          label="Edit live project"
+        >
           <div className="flex items-center gap-3">
             {builder.projectUrl ? (
               <a
@@ -260,12 +297,12 @@ export function EditableProofPage({ handle }: Props) {
                 See live project &#8599;
               </a>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary text-foreground px-6 py-2.5 text-sm font-medium opacity-50">
-                See live project &#8599;
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-6 py-2.5 text-sm text-muted-foreground">
+                Add your project URL
               </span>
             )}
           </div>
-        </div>
+        </EditRegion>
 
         {/* ── Ordered sections ──────────────────────────────────────── */}
         <SectionList
@@ -302,6 +339,15 @@ export function EditableProofPage({ handle }: Props) {
         onTogglePreview={togglePreview}
         onExit={handleExit}
         handle={handle}
+      />
+
+      {/* ── Right-side section editor drawer ───────────────────────── */}
+      <SectionEditorDrawer
+        target={drawerTarget}
+        builder={builder}
+        draft={draft}
+        onClose={closeDrawer}
+        updateField={updateField}
       />
     </>
   );

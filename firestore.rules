@@ -448,6 +448,14 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Access Requests - employer/university lead capture from public
+    // landing forms. Writes ONLY via admin SDK (app/api/access-requests),
+    // reads ONLY for accelerator admins.
+    match /accessRequests/{requestId} {
+      allow read: if isAccAdmin();
+      allow create, update, delete: if false;
+    }
+
     // TwentySix Resources - Volunteer sign-ups for '26 program
     match /twentySixResources/{resourceId} {
       // Read: Only admins can read all resources (privacy protection)
@@ -479,8 +487,8 @@ service cloud.firestore {
 
     // ── Builders ──────────────────────────────────────────────────
     match /builders/{uid} {
-      // Readable by: public builders, self, admin, organizer of the builder's
-      // chapter, or any partner (partner dashboards filter to public in-app).
+      // Readable by: public builders (no auth required for /b/[handle] pages),
+      // self, admin, organizer of the builder's chapter, or any partner.
       allow read: if builderIsPublic(resource.data) ||
                      isSelf(uid) ||
                      isAccAdmin() ||
@@ -493,12 +501,14 @@ service cloud.firestore {
                        isAccAdmin();
       allow delete: if isAccAdmin();
 
-      // Projects: readable if owner, collaborator, admin, or parent builder is public.
+      // Projects: public read if parent builder is public (for /b/[handle] proof pages).
+      // Also readable by owner, collaborators, and admin.
       match /projects/{projectId} {
         // Check if user is in the denormalized collaboratorIds array
         function isProjectCollaborator() {
           let collabIds = resource.data.collaboratorIds;
           return collabIds != null &&
+                 request.auth != null &&
                  request.auth.uid in collabIds;
         }
 
@@ -554,6 +564,11 @@ service cloud.firestore {
         allow read, update: if isSelf(uid) || isAccAdmin();
         allow create, delete: if false;
       }
+
+      // Saved opportunities: bookmarks owned by the builder.
+      match /savedOpportunities/{opportunityId} {
+        allow read, write: if isSelf(uid);
+      }
     }
 
     // ── Opportunities ───────────────────────────────────────────
@@ -566,6 +581,13 @@ service cloud.firestore {
       allow update: if isAuthenticated() &&
                        resource.data.createdBy == request.auth.uid;
       allow delete: if isAccAdmin();
+    }
+
+    // ── Opportunity Clicks ──────────────────────────────────────
+    // Server-only writes via admin SDK; admins can read for analytics.
+    match /opportunityClicks/{clickId} {
+      allow read: if isAccAdmin();
+      allow write: if false;
     }
 
     // ── Applications (cohort admission) ─────────────────────────
@@ -590,6 +612,22 @@ service cloud.firestore {
         allow write: if isOrganizerOf(
           get(/databases/$(database)/documents/cohorts/$(cohortId)).data.chapterId) ||
                         isAccAdmin();
+      }
+
+      // Resources (AI tool videos + Buffalo resources): readable by signed-in
+      // users; writes by chapter organizers + admin.
+      match /resources/{resourceId} {
+        allow read: if isAuthenticated();
+        allow write: if isOrganizerOf(
+          get(/databases/$(database)/documents/cohorts/$(cohortId)).data.chapterId) ||
+                        isAccAdmin();
+      }
+
+      // Members: enrollment doc per builder. Created server-side via
+      // /api/cohort/join (admin SDK bypasses rules). Readable by signed-in users.
+      match /members/{memberId} {
+        allow read: if isAuthenticated();
+        allow write: if isAccAdmin();
       }
 
       match /pods/{podId} {
@@ -730,6 +768,22 @@ service cloud.firestore {
 
     // ── Admin audit log ─────────────────────────────────────────
     match /adminActions/{actionId} {
+      allow read: if isAccAdmin();
+      allow write: if false;
+    }
+
+    // ── System logs (server-only writes) ────────────────────────
+    // Auth/cron/webhook/error events. Read by admins via
+    // /api/admin/logs; writes only via admin SDK.
+    match /systemLogs/{logId} {
+      allow read: if isAccAdmin();
+      allow write: if false;
+    }
+
+    // ── Cron run history (server-only writes) ───────────────────
+    // Written by /api/admin/crons/[name]/run and read by admins via
+    // /api/admin/crons for last-run timestamps.
+    match /cronRuns/{runId} {
       allow read: if isAccAdmin();
       allow write: if false;
     }

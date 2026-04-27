@@ -186,7 +186,7 @@ export async function GET(request: NextRequest) {
 
     // ── 6. Redirect to client with token ──────────────────────────────
     const response = NextResponse.redirect(
-      `${siteUrl}/auth/linkedin-complete?token=${encodeURIComponent(customToken)}`,
+      `${siteUrl}/linkedin-complete?token=${encodeURIComponent(customToken)}`,
     );
 
     // Set session cookie immediately (for middleware)

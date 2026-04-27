@@ -5,12 +5,12 @@ import type { ReactNode } from "react";
 
 import { GitHubActivity } from "./components/GitHubActivity";
 import { LanguageBar } from "./components/LanguageBar";
-import { ProofPageBodyOfWork } from "./components/ProofPageBodyOfWork";
+import { ProjectGrid } from "./components/ProjectGrid";
 import { ProofPageIdentity } from "./components/ProofPageIdentity";
 import { ProofPageJourney } from "./components/ProofPageJourney";
-import { ProofPageProject } from "./components/ProofPageProject";
 import { TopRepos } from "./components/TopRepos";
 import EvaluatorBanner from "./EvaluatorBanner";
+import { OwnerOnlyEmptyState } from "./OwnerOnlyEmptyState";
 import { OwnerToolbar } from "./OwnerToolbar";
 import { PrivacyGate } from "./PrivacyGate";
 import { QRButton } from "./QRButton";
@@ -40,6 +40,35 @@ interface Props {
   params: Promise<{ handle: string }>;
   searchParams: Promise<{ token?: string }>;
 }
+
+/**
+ * Builder-mode ghost CTAs shown only to the page owner when a section
+ * has no content. External viewers see empty sections collapse entirely.
+ */
+const SECTION_EMPTY_COPY: Partial<
+  Record<ProofPageSection, { message: string; actionLabel: string }>
+> = {
+  projects: {
+    message: "No projects yet.",
+    actionLabel: "Add a project",
+  },
+  vouches: {
+    message: "Your first vouch goes here.",
+    actionLabel: "Share your vouch link",
+  },
+  metrics: {
+    message: "No impact metrics yet.",
+    actionLabel: "Add impact metrics",
+  },
+  opportunities: {
+    message: "Your tags haven't matched anything yet.",
+    actionLabel: "Add skills",
+  },
+  "github-activity": {
+    message: "No recent activity yet.",
+    actionLabel: "Log work",
+  },
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { handle } = await params;
@@ -188,60 +217,12 @@ export default async function BuilderProofPage({
 
     projects:
       visibleProjects.length > 0 ? (
-        visibleProjects.length < 3 ? (
-          <div className="space-y-4">
-            {visibleProjects.map((project) => (
-              <ProofPageProject
-                key={project.id}
-                project={project}
-                handle={handle}
-                milestones={legacyMilestones}
-              />
-            ))}
-          </div>
-        ) : (
-          <ProofPageBodyOfWork
-            projects={visibleProjects}
-            milestones={legacyMilestones}
-          />
-        )
-      ) : builder.projectUrl ? (
-        <div className="rounded-xl border border-border bg-card overflow-hidden">
-          <div className="aspect-video bg-input overflow-hidden relative">
-            <iframe
-              src={builder.projectUrl}
-              title={`${builder.name}'s project preview`}
-              className="w-full h-full border-0 pointer-events-none"
-              sandbox="allow-scripts allow-same-origin"
-              loading="lazy"
-              tabIndex={-1}
-              aria-hidden="true"
-            />
-            <div className="absolute inset-0" aria-hidden="true" />
-          </div>
-          <div className="p-4 space-y-3">
-            <div className="flex items-center gap-4">
-              <a
-                href={builder.projectUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-primary/70 hover:text-primary transition-colors"
-              >
-                Try it ↗
-              </a>
-              {builder.githubRepoUrl && (
-                <a
-                  href={builder.githubRepoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-primary/70 hover:text-primary transition-colors"
-                >
-                  View on GitHub ↗
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
+        <ProjectGrid
+          projects={visibleProjects}
+          handle={handle}
+          workEntries={workEntries}
+          vouches={vouches}
+        />
       ) : null,
 
     "project-thinking": null,
@@ -371,14 +352,29 @@ export default async function BuilderProofPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <EvaluatorBanner />
-      <div className="mx-auto px-6 md:px-8 py-20 md:py-28 max-w-2xl space-y-12">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors font-mono"
-        >
-          &larr; Buffalo
-        </Link>
-
+      {/* Ambient glows — blue radial behind identity, indigo behind vouches */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[600px] overflow-hidden"
+      >
+        <div
+          className="absolute left-1/2 top-[120px] h-[600px] w-[600px] -translate-x-1/2 rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(59,130,246,0.09) 0%, transparent 60%)",
+            opacity: 0.4,
+          }}
+        />
+        <div
+          className="absolute left-1/2 top-[700px] h-[700px] w-[700px] -translate-x-1/2 rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 60%)",
+            opacity: 0.3,
+          }}
+        />
+      </div>
+      <div className="relative mx-auto px-6 md:px-8 py-20 md:py-28 max-w-[860px] space-y-12">
         {/* ── Identity (always first, not reorderable) ─────────────── */}
         <div className="space-y-5">
           <ProofPageIdentity builder={builder} siteUrl={siteUrl} />
@@ -392,30 +388,34 @@ export default async function BuilderProofPage({
         {sectionOrder.map((sectionId) => {
           const node = sectionRegistry[sectionId];
           if (!node) {
-            return null;
+            const empty = SECTION_EMPTY_COPY[sectionId];
+            if (!empty) {
+              return null;
+            }
+            return (
+              <OwnerOnlyEmptyState
+                key={sectionId}
+                builderUid={builder.uid}
+                message={empty.message}
+                actionLabel={empty.actionLabel}
+                actionHref={`/b/${handle}/edit`}
+              />
+            );
           }
           return <div key={sectionId}>{node}</div>;
         })}
 
-        {/* ── Footer (always last) ─────────────────────────────────── */}
-        <div className="border-t border-border pt-10 text-center space-y-3">
-          <p className="text-xs text-muted-foreground">
-            Built with{" "}
+        {/* ── Footer ─────────────────────────────────── */}
+        <div className="pt-10 text-center">
+          <p className="text-xs text-muted-foreground/60">
+            Built on Buffalo Projects ·{" "}
             <Link
               href="/"
-              className="text-muted-foreground hover:text-primary transition-colors"
+              className="text-muted-foreground/60 hover:text-primary transition-colors"
             >
-              Buffalo
+              buffaloprojects.com
             </Link>
           </p>
-          <div className="flex items-center justify-center gap-4">
-            <Link
-              href="/signup"
-              className="text-sm text-primary/60 hover:text-primary transition-colors"
-            >
-              Create your page →
-            </Link>
-          </div>
         </div>
       </div>
 

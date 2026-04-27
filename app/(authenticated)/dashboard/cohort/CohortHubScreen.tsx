@@ -1,694 +1,849 @@
 "use client";
 
-import {
-  IconBell,
-  IconCalendar,
-  IconChevronDown,
-  IconChevronRight,
-  IconFlame,
-  IconHeartHandshake,
-  IconSpeakerphone,
-  IconPlus,
-  IconRocket,
-  IconSearch,
-  IconSparkles,
-  IconUsers,
-} from "@tabler/icons-react";
 import { m } from "framer-motion";
-import { useState } from "react";
+import {
+  BookOpen,
+  Calendar,
+  DollarSign,
+  FileText,
+  GitBranch,
+  Layout,
+  MapPin,
+  MessageSquare,
+  RefreshCw,
+  Users,
+} from "lucide-react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 
-import { ANIMATIONS } from "@/lib/animations";
+import { EmptyState } from "@/components/ui-next";
+import { useAuthStore } from "@/stores/authStore";
+import type { Builder } from "@/types/accelerator";
 
 // ─── Types ───────────────────────────────────────────────────────────
 
-interface LeaderboardEntry {
-  rank: number;
-  name: string;
-  tagline: string;
-  streak: number;
-  score: number;
-  gradient: string;
-  highlight?: boolean;
-}
+type TabKey = "tools" | "people" | "events" | "content";
 
-interface ActivityEntry {
-  id: string;
-  text: string;
-  time: string;
-  accent: "success" | "accent" | "warning";
-}
-
-interface UpcomingSession {
-  id: string;
-  badge: string;
-  badgeTone: "accent" | "neutral";
-  time: string;
+interface ToolDef {
+  key: string;
+  icon: typeof Layout;
   title: string;
-  sub: string;
+  description: string;
+  href: string;
 }
 
-interface NewMember {
+interface PodMember {
   id: string;
   name: string;
-  role: string;
-  gradient: string;
+  track: string;
+  handle: string;
 }
 
-// ─── Constants ───────────────────────────────────────────────────────
+interface PodComment {
+  id: string;
+  authorName: string;
+  body: string;
+  timestamp: string;
+  replies?: PodComment[];
+}
 
-const GRADIENT_BG =
-  "linear-gradient(160deg, #0D1120 0%, #080C16 50%, #0B0F1C 100%)";
+interface CohortSession {
+  id: string;
+  title: string;
+  startsAt: string; // ISO
+  facilitatorName: string;
+  facilitatorAvatar?: string;
+  rsvpd?: boolean;
+  recordingUrl?: string;
+}
 
-const LEADERBOARD: LeaderboardEntry[] = [
+interface ResourceItem {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  icon: "map" | "money" | "users";
+  url: string;
+}
+
+interface Video {
+  id: string;
+  title: string;
+  category: string;
+  duration: string;
+  thumbnail?: string;
+  embedUrl: string;
+  description: string;
+}
+
+// ─── Constants — placeholder data ────────────────────────────────────
+
+const TOOLS: ToolDef[] = [
   {
-    rank: 1,
-    name: "Marcus Chen",
-    tagline: "AI infra · shipping daily",
-    streak: 12,
-    score: 948,
-    gradient: "linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%)",
-    highlight: true,
+    key: "canvas",
+    icon: Layout,
+    title: "Business Model Canvas",
+    description: "Map your business model",
+    href: "/dashboard/cohort/workspace/canvas",
   },
   {
-    rank: 2,
-    name: "Sarah Kim",
-    tagline: "Design tools · 3 vouches",
-    streak: 9,
-    score: 802,
-    gradient: "linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%)",
+    key: "docs",
+    icon: FileText,
+    title: "Document Manager",
+    description: "Your links, files, and context — organized.",
+    href: "/dashboard/cohort/workspace/docs",
   },
   {
-    rank: 3,
-    name: "Devon Park",
-    tagline: "Fintech · launched public beta",
-    streak: 7,
-    score: 714,
-    gradient: "linear-gradient(135deg, #F59E0B 0%, #F97316 100%)",
+    key: "updates",
+    icon: RefreshCw,
+    title: "Weekly Updates",
+    description: "Structured weekly reflections.",
+    href: "/dashboard/cohort/workspace/updates",
   },
   {
-    rank: 4,
-    name: "Priya Raman",
-    tagline: "Dev tools · 2 vouches received",
-    streak: 5,
-    score: 621,
-    gradient: "linear-gradient(135deg, #10B981 0%, #34D399 100%)",
-  },
-  {
-    rank: 5,
-    name: "Jordan Wu",
-    tagline: "Creator economy · new repo",
-    streak: 4,
-    score: 542,
-    gradient: "linear-gradient(135deg, #EC4899 0%, #F43F5E 100%)",
+    key: "journey",
+    icon: GitBranch,
+    title: "Project Journey",
+    description: "See how far you've come.",
+    href: "/dashboard/cohort/workspace/journey",
   },
 ];
 
-const ACTIVITY: ActivityEntry[] = [
-  {
-    id: "a1",
-    text: "Marcus Chen shipped 'ClaudeVoice v0.3' — shipped 4 features this week",
-    time: "12m ago",
-    accent: "success",
-  },
-  {
-    id: "a2",
-    text: "Sarah Kim vouched for Devon Park — 'Real deal builder, ships fast'",
-    time: "1h ago",
-    accent: "accent",
-  },
-  {
-    id: "a3",
-    text: "New project launched: 'InboxZero AI' by Priya Raman",
-    time: "2h ago",
-    accent: "warning",
-  },
-  {
-    id: "a4",
-    text: "Jordan Wu hit 10k followers on X — first Spring '26 cohort to cross",
-    time: "4h ago",
-    accent: "success",
-  },
-  {
-    id: "a5",
-    text: "Lena Ortiz vouched for Marcus Chen — 'Mentored 3 others through integration'",
-    time: "6h ago",
-    accent: "accent",
-  },
-  {
-    id: "a6",
-    text: "Alex Tran pushed first customer payment — $2,400 ARR locked in",
-    time: "1d ago",
-    accent: "success",
-  },
+// ─── CohortGate ──────────────────────────────────────────────────────
+
+function CohortGate() {
+  return (
+    <div className="mx-auto max-w-[640px] rounded-[20px] border border-primary/20 bg-glass-fill p-8 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(59,130,246,0.12)]">
+      <p className="text-[11px] font-bold uppercase tracking-[1px] text-primary font-[family-name:var(--font-geist)]">
+        Cohort
+      </p>
+      <h2 className="mt-3 text-[22px] font-semibold leading-tight text-foreground font-[family-name:var(--font-geist)]">
+        Solo builders get a project page. Cohort builders get a career.
+      </h2>
+      <p className="mt-3 text-[14px] leading-[1.5] text-foreground-secondary">
+        Five weeks. Small pods. Ship something real.
+      </p>
+      <div className="mt-6">
+        <Link
+          href="/cohort"
+          className="inline-flex h-10 items-center rounded-xl bg-foreground px-5 text-[14px] font-semibold text-background transition-colors hover:bg-white shadow-[0_0_24px_rgba(59,130,246,0.25)]"
+        >
+          Apply to cohort
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+// ─── TabBar ──────────────────────────────────────────────────────────
+
+const TABS: Array<{ key: TabKey; label: string }> = [
+  { key: "tools", label: "Tools" },
+  { key: "people", label: "People" },
+  { key: "events", label: "Events" },
+  { key: "content", label: "Content" },
 ];
 
-const UPCOMING: UpcomingSession[] = [
-  {
-    id: "s1",
-    badge: "TONIGHT",
-    badgeTone: "accent",
-    time: "7:00 PM",
-    title: "Demo Day prep — live feedback",
-    sub: "Sarah K · 8 RSVP'd",
-  },
-  {
-    id: "s2",
-    badge: "THU",
-    badgeTone: "neutral",
-    time: "Apr 24 · 4:00 PM",
-    title: "Portfolio review workshop",
-    sub: "Devon P · 12 RSVP'd",
-  },
-  {
-    id: "s3",
-    badge: "FRI",
-    badgeTone: "neutral",
-    time: "Apr 25 · 11:00 AM",
-    title: "Office hours with Boris",
-    sub: "Drop-in · 30 min slots",
-  },
-];
-
-const NEW_MEMBERS: NewMember[] = [
-  {
-    id: "m1",
-    name: "Elena Martinez",
-    role: "ML researcher · NYC",
-    gradient: "linear-gradient(135deg, #22D3EE 0%, #3B82F6 100%)",
-  },
-  {
-    id: "m2",
-    name: "Kenji Watanabe",
-    role: "iOS eng · Tokyo",
-    gradient: "linear-gradient(135deg, #A855F7 0%, #EC4899 100%)",
-  },
-  {
-    id: "m3",
-    name: "Olivia Reed",
-    role: "Founder · Austin",
-    gradient: "linear-gradient(135deg, #10B981 0%, #059669 100%)",
-  },
-  {
-    id: "m4",
-    name: "Tomás Silva",
-    role: "Creator · São Paulo",
-    gradient: "linear-gradient(135deg, #F97316 0%, #EF4444 100%)",
-  },
-];
-
-// ─── Sub-components ──────────────────────────────────────────────────
-
-function KpiCard({
-  icon: Icon,
-  label,
-  value,
-  change,
-  changeColor = "#10B981",
-  iconColor = "#3B82F6",
-  accentGradient = "linear-gradient(90deg, #3B82F6, #60A5FA)",
+function TabBar({
+  active,
+  onChange,
 }: {
-  icon: typeof IconUsers;
-  label: string;
-  value: string;
-  change: string;
-  changeColor?: string;
-  iconColor?: string;
-  accentGradient?: string;
+  active: TabKey;
+  onChange: (k: TabKey) => void;
 }) {
   return (
-    <div className="flex-1 rounded-2xl border border-[#FFFFFF14] bg-[#FFFFFF06] backdrop-blur-[32px] shadow-[0_4px_24px_rgba(0,0,0,0.25)] overflow-hidden">
-      <div className="h-[3px] w-full" style={{ background: accentGradient }} />
-      <div className="p-5">
-        <div className="mb-3 flex items-center gap-2">
-          <Icon size={16} style={{ color: iconColor }} />
-          <span className="text-xs text-[#8B8FA5]">{label}</span>
-          <span
-            className="ml-auto inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold"
-            style={{ color: changeColor, background: `${changeColor}1A` }}
+    <div
+      role="tablist"
+      aria-label="Cohort sections"
+      className="flex w-full items-center gap-1 rounded-[20px] border border-glass-border bg-glass-fill p-2 backdrop-blur-[56px]"
+    >
+      {TABS.map((t) => {
+        const isActive = t.key === active;
+        return (
+          <button
+            key={t.key}
+            role="tab"
+            id={`cohort-tab-${t.key}`}
+            aria-selected={isActive}
+            aria-controls={`cohort-panel-${t.key}`}
+            tabIndex={isActive ? 0 : -1}
+            onClick={() => onChange(t.key)}
+            className={`flex-1 h-10 rounded-[12px] text-[14px] transition-colors font-[family-name:var(--font-geist)] ${
+              isActive
+                ? "bg-glass-fill-elevated text-foreground font-semibold"
+                : "text-foreground-secondary hover:text-foreground font-medium"
+            }`}
           >
-            {change}
+            {t.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── Tools Tab ───────────────────────────────────────────────────────
+
+function ToolsPanel() {
+  return (
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      {TOOLS.map((tool) => {
+        const Icon = tool.icon;
+        return (
+          <div
+            key={tool.key}
+            className="flex flex-col rounded-[20px] border border-glass-border bg-glass-fill p-6 backdrop-blur-[56px]"
+          >
+            <Icon size={24} strokeWidth={1.5} className="text-primary" />
+            <h3 className="mt-4 text-[16px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
+              {tool.title}
+            </h3>
+            <p className="mt-1 text-[13px] leading-[1.5] text-foreground-secondary">
+              {tool.description}
+            </p>
+            <div className="mt-4 flex justify-end">
+              <Link
+                href={tool.href}
+                className="inline-flex h-9 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+              >
+                Open
+              </Link>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── People Tab ──────────────────────────────────────────────────────
+
+function PeoplePanel({
+  pod,
+  comments,
+  onPost,
+}: {
+  pod: PodMember[];
+  comments: PodComment[];
+  onPost: (text: string) => void;
+}) {
+  const [draft, setDraft] = useState("");
+
+  return (
+    <div className="space-y-6">
+      {/* Pod section */}
+      <section className="rounded-[20px] border border-primary/15 bg-glass-fill p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(59,130,246,0.08)]">
+        <div className="mb-4 flex items-baseline justify-between">
+          <h2 className="text-[16px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
+            Your Pod
+          </h2>
+          <span className="text-[13px] text-foreground-secondary">
+            ({pod.length} members)
           </span>
         </div>
-        <div className="flex items-baseline gap-2">
-          <span className="text-[32px] font-bold tracking-[-0.02em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-            {value}
-          </span>
+        {pod.length > 0 ? (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {pod.map((m) => (
+              <a
+                key={m.id}
+                href={`/b/${m.handle}`}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-3 rounded-[14px] border border-glass-border bg-glass-fill p-3 transition-colors hover:bg-glass-fill-elevated"
+              >
+                <div className="h-10 w-10 shrink-0 rounded-full bg-glass-fill-elevated" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-semibold text-foreground">
+                    {m.name}
+                  </p>
+                  <span className="inline-flex items-center rounded-full bg-glass-fill-elevated px-2 py-0.5 text-[11px] font-medium text-foreground-secondary mt-0.5">
+                    {m.track}
+                  </span>
+                </div>
+                <span className="shrink-0 text-[12px] font-medium text-primary">
+                  @{m.handle}
+                </span>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon={<Users size={20} strokeWidth={1.5} />}
+            title="Your pod will appear here once your cohort kicks off."
+          />
+        )}
+      </section>
+
+      {/* Pod thread */}
+      <section className="rounded-[20px] border border-glass-border bg-glass-fill backdrop-blur-[56px]">
+        <div className="border-b border-glass-border px-6 py-5">
+          <h2 className="text-[16px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
+            Pod thread
+          </h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            Only your pod sees this
+          </p>
         </div>
-      </div>
-    </div>
-  );
-}
 
-function LeaderboardRow({ entry }: { entry: LeaderboardEntry }) {
-  return (
-    <div
-      className={`flex items-center gap-4 rounded-[14px] px-3.5 py-3 ${
-        entry.highlight
-          ? "border border-[#3B82F630] bg-[#3B82F61A]"
-          : "border border-[#FFFFFF14] bg-[#FFFFFF0A]"
-      }`}
-    >
-      <span
-        className="w-5 shrink-0 text-center text-[18px] font-bold font-[family-name:var(--font-geist-mono)]"
-        style={{ color: entry.highlight ? "#3B82F6" : "#8B8FA5" }}
-      >
-        {entry.rank}
-      </span>
-      <div
-        className="h-9 w-9 shrink-0 rounded-full"
-        style={{ background: entry.gradient }}
-      />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-[#EAEDF3]">
-          {entry.name}
-        </p>
-        <p className="truncate text-xs text-[#5C6078]">{entry.tagline}</p>
-      </div>
-      <div className="inline-flex items-center gap-1 rounded-full bg-[#F59E0B1A] px-2.5 py-1">
-        <IconFlame size={12} className="text-[#F59E0B]" />
-        <span className="text-xs font-semibold text-[#F59E0B] font-[family-name:var(--font-geist-mono)]">
-          {entry.streak}
-        </span>
-      </div>
-      <span className="w-[48px] shrink-0 text-right text-sm font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist-mono)]">
-        {entry.score}
-      </span>
-    </div>
-  );
-}
+        {comments.length === 0 ? (
+          <div className="p-6">
+            <EmptyState
+              icon={<MessageSquare size={20} strokeWidth={1.5} />}
+              title="Start the conversation. Your pod is here."
+            />
+          </div>
+        ) : (
+          <div className="divide-y divide-glass-border">
+            {comments.map((c) => (
+              <div key={c.id} className="p-4">
+                <div className="flex items-start gap-3">
+                  <div className="h-8 w-8 shrink-0 rounded-full bg-glass-fill-elevated" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-2">
+                      <p className="text-[13px] font-semibold text-foreground">
+                        {c.authorName}
+                      </p>
+                      <p className="text-[12px] text-muted-foreground">
+                        {c.timestamp}
+                      </p>
+                    </div>
+                    <p className="mt-1 text-[14px] text-foreground">{c.body}</p>
+                  </div>
+                </div>
+                {c.replies && c.replies.length > 0 && (
+                  <div className="ml-8 mt-3 space-y-3 border-l-2 border-glass-border pl-4">
+                    {c.replies.map((r) => (
+                      <div key={r.id} className="flex items-start gap-3">
+                        <div className="h-8 w-8 shrink-0 rounded-full bg-glass-fill-elevated" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline gap-2">
+                            <p className="text-[13px] font-semibold text-foreground">
+                              {r.authorName}
+                            </p>
+                            <p className="text-[12px] text-muted-foreground">
+                              {r.timestamp}
+                            </p>
+                          </div>
+                          <p className="mt-1 text-[14px] text-foreground">
+                            {r.body}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
 
-function ActivityRow({ entry }: { entry: ActivityEntry }) {
-  const accentColor =
-    entry.accent === "success"
-      ? "#10B981"
-      : entry.accent === "warning"
-        ? "#F59E0B"
-        : "#3B82F6";
-  const hasBorder = entry.accent === "accent" || entry.accent === "warning";
-
-  return (
-    <div
-      className="flex items-start gap-3 py-3"
-      style={
-        hasBorder
-          ? { borderLeft: `2px solid ${accentColor}`, paddingLeft: 12 }
-          : { paddingLeft: 14 }
-      }
-    >
-      <span
-        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
-        style={{ background: accentColor }}
-      />
-      <p className="flex-1 text-[13px] leading-[1.5] text-[#EAEDF3]">
-        {entry.text}
-      </p>
-      <span className="shrink-0 text-xs text-[#5C6078]">{entry.time}</span>
-    </div>
-  );
-}
-
-function UpcomingCard({ session }: { session: UpcomingSession }) {
-  const badgeStyle =
-    session.badgeTone === "accent"
-      ? {
-          background: "#3B82F61F",
-          color: "#3B82F6",
-        }
-      : {
-          background: "#FFFFFF0A",
-          color: "#8B8FA5",
-        };
-
-  return (
-    <div className="rounded-2xl border border-[#FFFFFF14] bg-[#FFFFFF0A] p-4">
-      <div className="mb-2.5 flex items-center justify-between">
-        <span
-          className="inline-flex items-center rounded-md px-2 py-[3px] text-[10px] font-bold tracking-[0.15em] font-[family-name:var(--font-geist-mono)]"
-          style={badgeStyle}
+        {/* Composer */}
+        <form
+          className="flex items-end gap-3 border-t border-glass-border p-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const text = draft.trim();
+            if (!text) {
+              return;
+            }
+            onPost(text);
+            setDraft("");
+          }}
         >
-          {session.badge}
-        </span>
-        <span className="text-xs text-[#5C6078]">{session.time}</span>
-      </div>
-      <h4 className="mb-1 text-base font-semibold leading-[1.3] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-        {session.title}
-      </h4>
-      <p className="text-xs text-[#5C6078]">{session.sub}</p>
+          <div className="h-10 w-10 shrink-0 rounded-full bg-glass-fill-elevated" />
+          <textarea
+            aria-label="Post a comment to your pod"
+            placeholder="Say something to your pod..."
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                const text = draft.trim();
+                if (!text) {
+                  return;
+                }
+                onPost(text);
+                setDraft("");
+              }
+            }}
+            rows={1}
+            className="min-h-10 max-h-[120px] flex-1 resize-none rounded-[14px] border border-glass-border bg-glass-fill px-4 py-2.5 text-[14px] text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/40"
+          />
+          <button
+            type="submit"
+            disabled={!draft.trim()}
+            className="inline-flex h-10 items-center gap-1.5 rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background transition-opacity disabled:opacity-30"
+          >
+            Post
+          </button>
+        </form>
+      </section>
     </div>
   );
 }
 
-function MemberRow({ member }: { member: NewMember }) {
+// ─── Events Tab ──────────────────────────────────────────────────────
+
+function daysUntil(iso: string): number {
+  const ms = new Date(iso).getTime() - Date.now();
+  return Math.max(0, Math.ceil(ms / 86_400_000));
+}
+
+function EventsPanel({
+  next,
+  past,
+  demoDay,
+}: {
+  next: CohortSession | null;
+  past: CohortSession[];
+  demoDay: string | null;
+}) {
+  const demoDays = demoDay ? daysUntil(demoDay) : null;
+  const demoActive = demoDays !== null && demoDays <= 14;
+
   return (
-    <div className="flex items-center gap-3 px-1 py-2">
-      <div
-        className="h-9 w-9 shrink-0 rounded-full"
-        style={{ background: member.gradient }}
-      />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] font-medium text-[#EAEDF3]">
-          {member.name}
-        </p>
-        <p className="truncate text-[11px] text-[#5C6078]">{member.role}</p>
-      </div>
-      <button className="inline-flex items-center gap-1 rounded-full border border-[#3B82F630] bg-[#3B82F61A] px-2.5 py-1 text-[11px] font-medium text-[#3B82F6] hover:bg-[#3B82F630] transition-colors">
-        <IconPlus size={10} />
-        Add
-      </button>
+    <div className="space-y-6">
+      {/* Next session */}
+      {next ? (
+        <section className="rounded-[20px] border border-primary/15 bg-glass-fill p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(59,130,246,0.08)]">
+          <div className="flex items-start justify-between gap-6">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-bold uppercase tracking-[1px] text-primary font-[family-name:var(--font-geist)]">
+                Upcoming
+              </p>
+              <h3 className="mt-2 text-[18px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
+                {next.title}
+              </h3>
+              <p className="mt-1 text-[14px] text-foreground">
+                {new Date(next.startsAt).toLocaleString(undefined, {
+                  weekday: "short",
+                  month: "short",
+                  day: "numeric",
+                  hour: "numeric",
+                  minute: "2-digit",
+                })}
+              </p>
+              <div className="mt-2 flex items-center gap-2">
+                <div className="h-6 w-6 rounded-full bg-glass-fill-elevated" />
+                <p className="text-[13px] text-foreground-secondary">
+                  {next.facilitatorName}
+                </p>
+              </div>
+              <div className="mt-5 flex items-center gap-3">
+                {next.rsvpd ? (
+                  <button
+                    type="button"
+                    className="inline-flex h-10 items-center gap-2 rounded-[12px] border border-glass-border bg-glass-fill-elevated px-4 text-[13px] font-medium text-foreground"
+                  >
+                    <span className="inline-block h-2 w-2 rounded-full bg-success" />
+                    RSVP&apos;d
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background"
+                  >
+                    RSVP
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="inline-flex h-10 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+                >
+                  Add to calendar
+                </button>
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-col items-center rounded-[14px] border border-glass-border bg-glass-fill px-5 py-4">
+              <span className="text-[36px] font-bold text-foreground font-[family-name:var(--font-geist)] leading-none">
+                {daysUntil(next.startsAt)}
+              </span>
+              <span className="mt-1 text-[13px] font-medium text-foreground-secondary">
+                days until session
+              </span>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Demo Day countdown */}
+      {demoActive && demoDay && (
+        <section className="rounded-[20px] border border-primary/25 bg-glass-fill p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(59,130,246,0.18)]">
+          <p className="text-[11px] font-bold uppercase tracking-[1px] text-primary font-[family-name:var(--font-geist)]">
+            Demo Day
+          </p>
+          <div className="mt-4 flex flex-col items-center text-center">
+            <span className="text-[48px] font-bold text-foreground font-[family-name:var(--font-geist)] leading-none">
+              {demoDays}
+            </span>
+            <span className="mt-1 text-[13px] font-medium text-foreground-secondary">
+              days to go
+            </span>
+          </div>
+          <div className="mt-5 flex justify-center">
+            <button
+              type="button"
+              className="inline-flex h-10 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+            >
+              Invite your network
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* Past sessions */}
+      <section className="rounded-[20px] border border-glass-border bg-glass-fill p-6 backdrop-blur-[56px]">
+        <div className="mb-4 flex items-baseline justify-between">
+          <h2 className="text-[16px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
+            Past sessions
+          </h2>
+          <button
+            type="button"
+            className="text-[13px] font-medium text-primary transition-opacity hover:opacity-80"
+          >
+            View recordings
+          </button>
+        </div>
+        {past.length === 0 ? (
+          <EmptyState
+            icon={<Calendar size={20} strokeWidth={1.5} />}
+            title="Sessions will appear here once your cohort kicks off."
+          />
+        ) : (
+          <div className="space-y-2">
+            {past.map((s) => (
+              <div
+                key={s.id}
+                className="flex items-center justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-semibold text-foreground">
+                    {s.title}
+                  </p>
+                  <p className="text-[12px] text-muted-foreground">
+                    {new Date(s.startsAt).toLocaleDateString()}
+                  </p>
+                </div>
+                {s.recordingUrl ? (
+                  <a
+                    href={s.recordingUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
+                  >
+                    Watch recording
+                  </a>
+                ) : (
+                  <span className="text-[13px] text-muted-foreground">
+                    Recording not available
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+// ─── Content Tab ─────────────────────────────────────────────────────
+
+function ContentPanel({
+  videos,
+  resources,
+}: {
+  videos: Video[];
+  resources: ResourceItem[];
+}) {
+  const [active, setActive] = useState<Video | null>(null);
+
+  const resourceIcon = (k: ResourceItem["icon"]) => {
+    if (k === "money") {
+      return <DollarSign size={20} strokeWidth={1.5} />;
+    }
+    if (k === "users") {
+      return <Users size={20} strokeWidth={1.5} />;
+    }
+    return <MapPin size={20} strokeWidth={1.5} />;
+  };
+
+  return (
+    <div className="space-y-6">
+      <section className="rounded-[20px] border border-glass-border bg-glass-fill p-6 backdrop-blur-[56px]">
+        <div className="mb-4 flex items-baseline justify-between">
+          <h2 className="text-[16px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
+            AI tools
+          </h2>
+          <span className="text-[13px] text-muted-foreground">
+            {videos.length}
+          </span>
+        </div>
+        {videos.length === 0 ? (
+          <EmptyState
+            icon={<BookOpen size={20} strokeWidth={1.5} />}
+            title="Resources are being added. Check back after your first session."
+          />
+        ) : (
+          <div className="space-y-2">
+            {videos.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setActive(v)}
+                className="flex w-full items-center gap-4 rounded-[14px] border border-glass-border bg-glass-fill p-3 text-left transition-colors hover:bg-glass-fill-elevated"
+              >
+                <div className="h-12 w-12 shrink-0 rounded-[12px] bg-glass-fill-elevated" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-semibold text-foreground">
+                    {v.title}
+                  </p>
+                  <span className="mt-0.5 inline-flex items-center rounded-full bg-glass-fill-elevated px-2 py-0.5 text-[11px] font-medium text-foreground-secondary">
+                    {v.category}
+                  </span>
+                </div>
+                <span className="shrink-0 text-[12px] text-muted-foreground">
+                  {v.duration}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-[20px] border border-glass-border bg-glass-fill p-6 backdrop-blur-[56px]">
+        <div className="mb-4">
+          <h2 className="text-[16px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
+            Resources
+          </h2>
+        </div>
+        {resources.length === 0 ? (
+          <EmptyState
+            icon={<BookOpen size={20} strokeWidth={1.5} />}
+            title="Resources are being added. Check back after your first session."
+          />
+        ) : (
+          <div className="space-y-2">
+            {resources.map((r) => (
+              <div
+                key={r.id}
+                className="flex items-center gap-4 rounded-[14px] border border-glass-border bg-glass-fill p-3"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-glass-fill-elevated text-foreground-secondary">
+                  {resourceIcon(r.icon)}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-semibold text-foreground">
+                    {r.title}
+                  </p>
+                  <p className="truncate text-[13px] text-foreground-secondary">
+                    {r.description}
+                  </p>
+                </div>
+                <span className="shrink-0 inline-flex items-center rounded-full bg-glass-fill-elevated px-2 py-0.5 text-[11px] font-medium text-foreground-secondary">
+                  {r.category}
+                </span>
+                <a
+                  href={r.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="shrink-0 text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
+                >
+                  Visit
+                </a>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Video Dialog */}
+      {active && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={active.title}
+          className="fixed inset-0 z-50 flex items-center justify-center px-6"
+          onClick={() => setActive(null)}
+        >
+          <div className="absolute inset-0 bg-[rgba(10,13,20,0.6)] backdrop-blur-[8px]" />
+          <div
+            className="relative w-full max-w-[720px] rounded-[20px] border border-glass-border-strong bg-glass-fill-strong p-6 backdrop-blur-[56px]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-[18px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
+              {active.title}
+            </h3>
+            <div className="mt-4 aspect-video w-full overflow-hidden rounded-[14px] border border-glass-border bg-black">
+              <iframe
+                src={active.embedUrl}
+                title={active.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="h-full w-full"
+              />
+            </div>
+            <p className="mt-4 text-[14px] leading-[1.5] text-foreground-secondary">
+              {active.description}
+            </p>
+            <div className="mt-5 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setActive(null)}
+                className="inline-flex h-9 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 // ─── Main ────────────────────────────────────────────────────────────
 
+async function getIdToken(): Promise<string | null> {
+  const { getAuth } = await import("firebase/auth");
+  const currentUser = getAuth().currentUser;
+  if (!currentUser) {
+    return null;
+  }
+  return currentUser.getIdToken();
+}
+
 export function CohortHubScreen() {
-  const [search, setSearch] = useState("");
+  const { user } = useAuthStore();
+  const [builder, setBuilder] = useState<Builder | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [active, setActive] = useState<TabKey>("tools");
+  const [comments, setComments] = useState<PodComment[]>([]);
+
+  useEffect(() => {
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    void (async () => {
+      try {
+        const token = await getIdToken();
+        if (!token) {
+          setLoading(false);
+          return;
+        }
+        const res = await fetch("/api/builder", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { builder: Builder | null };
+          setBuilder(data.builder);
+        }
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [user]);
+
+  const inCohort = useMemo(() => Boolean(builder?.cohortId), [builder]);
+
+  // Placeholder data — wired up to real APIs later
+  const pod: PodMember[] = [];
+  const next: CohortSession | null = null;
+  const past: CohortSession[] = [];
+  const videos: Video[] = [];
+  const resources: ResourceItem[] = [];
+
+  const handlePost = (text: string) => {
+    setComments((prev) => [
+      {
+        id: `local-${Date.now()}`,
+        authorName: builder?.name ?? "You",
+        body: text,
+        timestamp: "just now",
+      },
+      ...prev,
+    ]);
+  };
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{ background: GRADIENT_BG }}
-      />
-      <div
-        className="pointer-events-none absolute h-[500px] w-[600px] rounded-full opacity-50"
-        style={{
-          left: 20,
-          top: 60,
-          background:
-            "radial-gradient(ellipse at center, rgba(59,130,246,0.09) 0%, transparent 70%)",
-        }}
-      />
-      <div
-        className="pointer-events-none absolute h-[500px] w-[700px] rounded-full opacity-40"
-        style={{
-          left: 500,
-          top: 20,
-          background:
-            "radial-gradient(ellipse at center, rgba(99,102,241,0.06) 0%, transparent 70%)",
-        }}
-      />
-      <div
-        className="pointer-events-none absolute h-[500px] w-[600px] rounded-full opacity-35"
-        style={{
-          left: 600,
-          top: 450,
-          background:
-            "radial-gradient(ellipse at center, rgba(59,130,246,0.07) 0%, transparent 70%)",
-        }}
-      />
+    <div className="relative min-h-dvh">
+      <div className="relative z-10 px-8 py-10 md:px-12 md:pl-24">
+        <div className="mx-auto max-w-[1200px]">
+          {/* Title */}
+          <m.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className="mb-8 space-y-2"
+          >
+            <h1 className="text-[28px] font-bold tracking-[-0.01em] text-foreground font-[family-name:var(--font-geist)]">
+              Cohort
+            </h1>
+            <p className="text-[14px] text-foreground-secondary">
+              Tools, your pod, sessions, and resources — all in one place.
+            </p>
+          </m.div>
 
-      <div className="relative z-10 px-12 py-10 pl-24">
-        {/* Page Chrome: Search + Right Group */}
-        <m.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={ANIMATIONS.transition.butter}
-          className="mb-6 flex items-center justify-between gap-4"
-        >
-          <div className="flex h-11 w-[480px] items-center gap-2.5 rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 backdrop-blur-[24px]">
-            <IconSearch size={18} className="text-[#5C6078]" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search cohort members, projects, sessions..."
-              className="flex-1 bg-transparent text-base text-[#EAEDF3] placeholder:text-[#5C6078] outline-none font-[family-name:var(--font-geist)]"
-            />
-            <span className="inline-flex h-6 items-center justify-center rounded-md border border-[#FFFFFF14] bg-[#FFFFFF0A] px-2 text-[11px] font-medium text-[#5C6078] font-[family-name:var(--font-geist)]">
-              ⌘K
-            </span>
-          </div>
-          <div className="flex items-center gap-3">
-            <button className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#3B82F6] px-5 text-sm font-medium text-white shadow-[0_0_24px_rgba(59,130,246,0.4)] transition-colors hover:bg-[#60A5FA]">
-              <IconPlus size={16} />
-              Submit project
-            </button>
-            <button
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06]"
-              aria-label="Notifications"
-            >
-              <IconBell size={18} className="text-[#8B8FA5]" />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#3B82F6]" />
-            </button>
-            <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-full bg-[#FFFFFF14]" />
-              <IconChevronDown size={14} className="text-[#8B8FA5]" />
+          {loading ? (
+            <div className="rounded-[20px] border border-glass-border bg-glass-fill p-8 backdrop-blur-[56px]">
+              <div className="h-6 w-40 animate-pulse rounded bg-glass-fill-elevated" />
+              <div className="mt-4 h-4 w-64 animate-pulse rounded bg-glass-fill-elevated" />
             </div>
-          </div>
-        </m.div>
-
-        {/* Title Section */}
-        <m.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...ANIMATIONS.transition.butter, delay: 0.04 }}
-          className="mb-6 flex flex-col gap-3.5"
-        >
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#3B82F630] bg-[#3B82F61F] px-3.5 py-1.5 shadow-[0_0_24px_rgba(59,130,246,0.15)]">
-            <IconSparkles size={12} className="text-[#3B82F6]" />
-            <span className="text-[11px] font-semibold tracking-[0.2em] text-[#3B82F6] font-[family-name:var(--font-geist-mono)]">
-              COHORT HUB · WEEK 8 OF 12
-            </span>
-          </span>
-          <h1 className="text-[40px] font-bold leading-[1.1] tracking-[-0.02em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-            UB Builders — Spring 2026
-          </h1>
-          <p className="text-base leading-[1.5] text-[#8B8FA5]">
-            24 builders shipping real products. 4 weeks until Demo Day.
-          </p>
-        </m.div>
-
-        {/* KPIs */}
-        <m.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...ANIMATIONS.transition.butter, delay: 0.08 }}
-          className="mb-6 flex gap-4"
-        >
-          <KpiCard
-            icon={IconUsers}
-            label="Members"
-            value="24"
-            change="+4 new"
-            accentGradient="linear-gradient(90deg, #06B6D4, #3B82F6)"
-          />
-          <KpiCard
-            icon={IconRocket}
-            label="Active projects"
-            value="18"
-            change="+3 this wk"
-            iconColor="#10B981"
-            changeColor="#10B981"
-            accentGradient="linear-gradient(90deg, #10B981, #34D399)"
-          />
-          <KpiCard
-            icon={IconHeartHandshake}
-            label="Vouches exchanged"
-            value="142"
-            change="+28%"
-            iconColor="#F59E0B"
-            changeColor="#F59E0B"
-            accentGradient="linear-gradient(90deg, #F59E0B, #FBBF24)"
-          />
-          <KpiCard
-            icon={IconCalendar}
-            label="Until demo day"
-            value="4w"
-            change="Apr 30"
-            iconColor="#8B5CF6"
-            changeColor="#8B5CF6"
-            accentGradient="linear-gradient(90deg, #8B5CF6, #A78BFA)"
-          />
-        </m.div>
-
-        {/* Body columns */}
-        <div className="flex gap-6">
-          {/* Left column */}
-          <div className="min-w-0 flex-1 space-y-6">
-            {/* Momentum Panel */}
-            <m.section
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.12 }}
-              className="rounded-3xl border border-[#FFFFFF14] bg-[#FFFFFF06] p-7 backdrop-blur-[32px] shadow-[0_8px_40px_rgba(0,0,0,0.25)]"
-            >
-              <div className="mb-5 flex items-center justify-between">
-                <div>
-                  <h2 className="text-[22px] font-semibold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                    Momentum
-                  </h2>
-                  <p className="mt-1 text-[13px] text-[#5C6078]">
-                    Top builders this week
-                  </p>
+          ) : !inCohort ? (
+            <CohortGate />
+          ) : (
+            <>
+              <TabBar active={active} onChange={setActive} />
+              <div className="mt-6">
+                {/* Each panel */}
+                <div
+                  role="tabpanel"
+                  id="cohort-panel-tools"
+                  aria-labelledby="cohort-tab-tools"
+                  hidden={active !== "tools"}
+                >
+                  {active === "tools" && <ToolsPanel />}
                 </div>
-                <button className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#FFFFFF14] bg-[#FFFFFF0A] px-3 text-xs font-medium text-[#8B8FA5] hover:text-[#EAEDF3] transition-colors">
-                  Leaderboard
-                  <IconChevronRight size={14} />
-                </button>
-              </div>
-              <div className="space-y-2">
-                {LEADERBOARD.map((entry) => (
-                  <LeaderboardRow key={entry.rank} entry={entry} />
-                ))}
-              </div>
-            </m.section>
-
-            {/* Activity Panel */}
-            <m.section
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.16 }}
-              className="rounded-3xl border border-[#FFFFFF14] bg-[#FFFFFF06] p-7 backdrop-blur-[32px] shadow-[0_8px_40px_rgba(0,0,0,0.25)]"
-            >
-              <div className="mb-3 flex items-end justify-between">
-                <div>
-                  <h2 className="text-[22px] font-semibold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                    Recent Activity
-                  </h2>
-                  <p className="mt-1 text-[13px] text-[#5C6078]">
-                    What the cohort shipped today
-                  </p>
+                <div
+                  role="tabpanel"
+                  id="cohort-panel-people"
+                  aria-labelledby="cohort-tab-people"
+                  hidden={active !== "people"}
+                >
+                  {active === "people" && (
+                    <PeoplePanel
+                      pod={pod}
+                      comments={comments}
+                      onPost={handlePost}
+                    />
+                  )}
                 </div>
-                <button className="text-[13px] font-medium text-[#3B82F6] hover:text-[#60A5FA] transition-colors">
-                  View all
-                </button>
-              </div>
-              <div className="divide-y divide-[#FFFFFF0A]">
-                {ACTIVITY.map((entry) => (
-                  <ActivityRow key={entry.id} entry={entry} />
-                ))}
-              </div>
-            </m.section>
-          </div>
-
-          {/* Right column */}
-          <div className="w-[320px] shrink-0 space-y-6">
-            {/* Upcoming */}
-            <m.section
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.14 }}
-              className="rounded-3xl border border-[#FFFFFF14] bg-[#FFFFFF06] p-6 backdrop-blur-[32px] shadow-[0_8px_40px_rgba(0,0,0,0.25)]"
-            >
-              <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-[18px] font-semibold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                  Upcoming Events
-                </h3>
-                <span className="text-[13px] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
-                  3
-                </span>
-              </div>
-              <div className="space-y-3">
-                {UPCOMING.map((session) => (
-                  <UpcomingCard key={session.id} session={session} />
-                ))}
-              </div>
-            </m.section>
-
-            {/* New Members */}
-            <m.section
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.18 }}
-              className="rounded-3xl border border-[#FFFFFF14] bg-[#FFFFFF06] p-6 backdrop-blur-[32px] shadow-[0_8px_40px_rgba(0,0,0,0.25)]"
-            >
-              <div className="mb-3 flex items-start justify-between">
-                <div>
-                  <h3 className="text-[18px] font-semibold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                    New Members
-                  </h3>
-                  <p className="mt-0.5 text-xs text-[#5C6078]">
-                    Joined this week
-                  </p>
+                <div
+                  role="tabpanel"
+                  id="cohort-panel-events"
+                  aria-labelledby="cohort-tab-events"
+                  hidden={active !== "events"}
+                >
+                  {active === "events" && (
+                    <EventsPanel next={next} past={past} demoDay={null} />
+                  )}
                 </div>
-                <button className="text-xs font-medium text-[#3B82F6] hover:text-[#60A5FA] transition-colors">
-                  See all
-                </button>
-              </div>
-              <div className="space-y-1">
-                {NEW_MEMBERS.map((member) => (
-                  <MemberRow key={member.id} member={member} />
-                ))}
-              </div>
-            </m.section>
-
-            {/* Announcements */}
-            <m.section
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.22 }}
-              className="overflow-hidden rounded-3xl border border-[#3B82F630] p-6 backdrop-blur-[32px] shadow-[0_8px_40px_rgba(59,130,246,0.19)]"
-              style={{
-                background:
-                  "linear-gradient(135deg, #3B82F622 0%, #6366F118 100%)",
-              }}
-            >
-              <div className="mb-3 flex items-center gap-2.5">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#3B82F6]">
-                  <IconSpeakerphone size={16} className="text-[#0A0D14]" />
-                </span>
-                <h3 className="text-base font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                  Announcements
-                </h3>
-              </div>
-              <p className="mb-4 text-[13px] leading-[1.5] text-[#8B8FA5]">
-                Submissions for the Spring &apos;26 showcase close midnight PST
-                Apr 29. Your primary project + a 90-second loom are required.
-              </p>
-              <div className="mb-4 h-px bg-[#FFFFFF0F]" />
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div
-                    className="h-5 w-5 rounded-full"
-                    style={{
-                      background:
-                        "linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%)",
-                    }}
-                  />
-                  <span className="text-[11px] text-[#5C6078]">
-                    Posted by Boris · 2d ago
-                  </span>
+                <div
+                  role="tabpanel"
+                  id="cohort-panel-content"
+                  aria-labelledby="cohort-tab-content"
+                  hidden={active !== "content"}
+                >
+                  {active === "content" && (
+                    <ContentPanel videos={videos} resources={resources} />
+                  )}
                 </div>
-                <button className="text-xs font-medium text-[#3B82F6] hover:text-[#60A5FA] transition-colors">
-                  Read <IconChevronRight size={12} className="inline" />
-                </button>
               </div>
-            </m.section>
-          </div>
+            </>
+          )}
         </div>
-
-        {/* Bottom CTA */}
-        <m.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...ANIMATIONS.transition.butter, delay: 0.24 }}
-          className="mt-6 flex items-center justify-between gap-4 rounded-3xl border border-[#3B82F630] px-7 py-5 backdrop-blur-[32px] shadow-[0_8px_40px_rgba(59,130,246,0.19)]"
-          style={{
-            background:
-              "linear-gradient(90deg, #3B82F620 0%, #6366F118 50%, #3B82F620 100%)",
-          }}
-        >
-          <div className="flex items-center gap-4">
-            <div
-              className="flex h-12 w-12 items-center justify-center rounded-[14px] shadow-[0_4px_16px_rgba(59,130,246,0.4)]"
-              style={{ background: "#3B82F6" }}
-            >
-              <IconSparkles size={22} className="text-white" />
-            </div>
-            <div>
-              <h3 className="text-[18px] font-semibold tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                Demo Day is April 30
-              </h3>
-              <p className="text-[13px] text-[#8B8FA5]">
-                Submit your showcase — video + deck due by Tuesday midnight
-              </p>
-            </div>
-          </div>
-          <button className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#3B82F6] px-5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(59,130,246,0.4)] transition-colors hover:bg-[#60A5FA]">
-            Submit showcase
-          </button>
-        </m.div>
       </div>
     </div>
   );

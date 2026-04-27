@@ -1,236 +1,253 @@
 "use client";
 
 import { getAuth } from "firebase/auth";
-import { m } from "framer-motion";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import {
+  AuthDivider,
+  AuthInput,
+  FocusShell,
+} from "@/components/auth/FocusShell";
+import { HandleInput, type HandleStatus } from "@/components/auth/HandleInput";
 import { LinkedInButton } from "@/components/auth/LinkedInButton";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
-import { scaleIn, butterTransition } from "@/lib/animations";
+import { Eye, EyeOff, Loader2 } from "@/icons";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
-// ── SignUpScreen ────────────────────────────────────────────────────────
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function passwordStrength(password: string): number {
+  if (!password) {
+    return 0;
+  }
+  let passed = 0;
+  if (password.length >= 8) {
+    passed++;
+  }
+  if (/[A-Z]/.test(password)) {
+    passed++;
+  }
+  if (/[a-z]/.test(password)) {
+    passed++;
+  }
+  if (/\d/.test(password)) {
+    passed++;
+  }
+  if (passed <= 1) {
+    return 1;
+  }
+  if (passed <= 2) {
+    return 2;
+  }
+  if (passed <= 3) {
+    return 3;
+  }
+  return 4;
+}
 
 export function SignUpScreen() {
   const { signUp, loading, error, clearError } = useAuthStore();
 
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [emailBlurred, setEmailBlurred] = useState(false);
   const [password, setPassword] = useState("");
-  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [handle, setHandle] = useState("");
+  const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
 
-  // ── Submit: Firebase Auth + builder profile creation ─────────────────
+  const emailError =
+    emailBlurred && email.length > 0 && !EMAIL_REGEX.test(email)
+      ? "Enter a valid email."
+      : null;
+
+  const strength = passwordStrength(password);
+  const handleAvailable = handleStatus === "available";
+  const canSubmit =
+    EMAIL_REGEX.test(email) && strength >= 2 && handleAvailable && !loading;
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     clearError();
-    setPasswordError(null);
 
-    if (!name.trim()) {
-      return;
-    }
-
-    // Password validation
-    const hasMinLength = password.length >= 8;
-    const hasUppercase = /[A-Z]/.test(password);
-    const hasLowercase = /[a-z]/.test(password);
-    const hasNumber = /\d/.test(password);
-
-    if (!hasMinLength || !hasUppercase || !hasLowercase || !hasNumber) {
-      setPasswordError(
-        "Password must be at least 8 characters with uppercase, lowercase, and a number.",
-      );
+    if (!canSubmit) {
       return;
     }
 
     // Step 1: Create Firebase Auth user
     try {
-      await signUp(email, password, {
-        firstName: name.split(" ")[0],
-        lastName: name.split(" ").slice(1).join(" ") || undefined,
-      });
+      await signUp(email, password, {});
     } catch (_err) {
-      return; // error handled by authStore, displayed via `error` state
+      return; // error handled by store
     }
 
-    // Step 2: Create builder profile (handle auto-generates from name server-side)
+    // Step 2: Create builder profile with chosen handle
     try {
       const idToken = await getAuth().currentUser?.getIdToken();
       if (idToken) {
-        await fetch("/api/builder", {
+        const res = await fetch("/api/builder", {
           method: "POST",
           headers: {
             Authorization: `Bearer ${idToken}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ name, mode: "solo" }),
+          body: JSON.stringify({ handle, mode: "solo" }),
         });
+        if (!res.ok) {
+          // Handle may have been taken between check and submit — best-effort
+          logger.warn("Builder profile create returned non-ok");
+        }
       }
     } catch (err) {
-      logger.error("Failed to getAuth:", err);
+      logger.error("Failed to create builder profile:", err);
       toast.error(
         "Account created, but profile setup had an issue. You can fix this from your dashboard.",
       );
     }
 
-    toast.success("You're in. Head to your dashboard to get started.");
     window.location.href = "/dashboard";
   };
 
   return (
-    <div
-      className="flex min-h-[100dvh] flex-col items-center justify-center px-4"
-      style={{ background: "var(--pen-bg, #0C0C0D)" }}
+    <FocusShell
+      fineprint={
+        <p className="text-[13px] text-foreground-secondary">
+          Already have an account?{" "}
+          <Link
+            href="/signin"
+            style={{ color: "rgba(59,130,246,0.85)" }}
+            className="hover:underline"
+          >
+            Sign in &rarr;
+          </Link>
+        </p>
+      }
     >
-      {/* Radial glow */}
-      <div
-        className="pointer-events-none absolute w-[600px] h-[600px] rounded-full opacity-40"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(99,102,241,0.12) 0%, transparent 70%)",
+      <div className="mb-6 space-y-1.5">
+        <h1 className="font-sans text-2xl font-bold tracking-tight text-foreground">
+          Your work is the resume.
+        </h1>
+        <p className="text-[13px] text-foreground-secondary">
+          Claim your project page. It builds itself.
+        </p>
+      </div>
+
+      <LinkedInButton label="Sign up with LinkedIn" />
+
+      <AuthDivider />
+
+      <form
+        onSubmit={(e) => {
+          void handleSubmit(e);
         }}
-      />
-
-      {/* Logo */}
-      <m.div
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={butterTransition}
-        className="mb-8 flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#3B82F6] shadow-[0_0_32px_rgba(59,130,246,0.4)]"
+        className="space-y-4"
       >
-        <span className="text-xl font-bold text-white">B</span>
-      </m.div>
-
-      {/* Card */}
-      <m.div
-        variants={scaleIn}
-        initial="initial"
-        animate="animate"
-        transition={butterTransition}
-        className="relative w-full max-w-[440px] rounded-2xl border border-[#FFFFFF10] bg-[#FFFFFF06] p-8 backdrop-blur-[24px]"
-      >
-        <div className="mb-6 text-center space-y-1.5">
-          <h3 className="text-2xl font-bold tracking-tight text-[var(--pen-text-primary,#F5F5F7)]">
-            Create account
-          </h3>
-          <p className="text-sm text-[var(--pen-text-secondary,#9CA0A8)]">
-            Create your project page and start building
-          </p>
-        </div>
-
-        <div className="mb-5">
-          <LinkedInButton label="Sign up with LinkedIn" />
-        </div>
-
-        <div className="relative mb-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-[#FFFFFF10]" />
-          <span className="text-xs text-[var(--pen-text-tertiary,#6B6F76)]">
-            or create account with email
-          </span>
-          <div className="h-px flex-1 bg-[#FFFFFF10]" />
-        </div>
-
-        <form
-          onSubmit={(e) => {
-            void handleSubmit(e);
-          }}
-        >
-          <div className="space-y-3">
-            {(error || passwordError) && (
-              <div
-                id="signup-error"
-                className="rounded-xl border border-[var(--pen-danger,#F87171)]/30 bg-[var(--pen-danger-muted,#F871711A)] px-4 py-3"
-              >
-                <p className="text-xs text-[var(--pen-danger,#F87171)]">
-                  {error || passwordError}
-                </p>
-                {error?.includes("already has an account") && (
-                  <Link
-                    href="/signin"
-                    className="mt-1 block text-xs font-medium text-[var(--pen-accent,#6BB8FF)] hover:text-[var(--pen-accent-strong,#4DA3FF)] transition-colors"
-                  >
-                    Go to sign in &rarr;
-                  </Link>
-                )}
-              </div>
-            )}
-
-            <input
-              id="name"
-              type="text"
-              placeholder="Full name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              autoComplete="name"
-              disabled={loading}
-              aria-invalid={!name.trim() && name.length > 0}
-              className="h-11 w-full rounded-xl border border-[#FFFFFF14] bg-[var(--pen-surface-primary,#131416)] px-4 text-sm text-[var(--pen-text-primary,#F5F5F7)] placeholder:text-[var(--pen-text-tertiary,#6B6F76)] focus:border-[#6BB8FF40] focus:outline-none focus:ring-1 focus:ring-[#6BB8FF20] disabled:opacity-50"
-            />
-
-            <input
-              id="email"
-              type="email"
-              placeholder="Email address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-              disabled={loading}
-              aria-describedby={
-                error || passwordError ? "signup-error" : undefined
-              }
-              className="h-11 w-full rounded-xl border border-[#FFFFFF14] bg-[var(--pen-surface-primary,#131416)] px-4 text-sm text-[var(--pen-text-primary,#F5F5F7)] placeholder:text-[var(--pen-text-tertiary,#6B6F76)] focus:border-[#6BB8FF40] focus:outline-none focus:ring-1 focus:ring-[#6BB8FF20] disabled:opacity-50"
-            />
-
-            <div>
-              <input
-                id="password"
-                type="password"
-                placeholder="Create a password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                autoComplete="new-password"
-                disabled={loading}
-                aria-describedby={
-                  error || passwordError ? "signup-error" : undefined
-                }
-                className="h-11 w-full rounded-xl border border-[#FFFFFF14] bg-[var(--pen-surface-primary,#131416)] px-4 text-sm text-[var(--pen-text-primary,#F5F5F7)] placeholder:text-[var(--pen-text-tertiary,#6B6F76)] focus:border-[#6BB8FF40] focus:outline-none focus:ring-1 focus:ring-[#6BB8FF20] disabled:opacity-50"
-              />
-              <PasswordStrengthIndicator
-                password={password}
-                showRequirements={true}
-              />
-            </div>
-          </div>
-
-          <div className="mt-6 flex flex-col gap-4">
-            <m.button
-              type="submit"
-              whileTap={{ scale: 0.97 }}
-              transition={{ duration: 0.1 }}
-              className="h-10 w-full rounded-full bg-[var(--pen-text-primary,#F5F5F7)] text-sm font-medium text-[var(--pen-bg,#0C0C0D)] hover:bg-white transition-all disabled:opacity-50"
-              disabled={loading}
-            >
-              {loading ? "Creating account\u2026" : "Create account"}
-            </m.button>
-
-            <p className="text-center text-sm text-[var(--pen-text-secondary,#9CA0A8)]">
-              Already have an account?{" "}
+        {error && (
+          <div
+            role="alert"
+            className="rounded-button border border-[rgba(232,93,93,0.3)] bg-[rgba(232,93,93,0.08)] px-3.5 py-2.5"
+          >
+            <p className="text-[12px] text-destructive">{error}</p>
+            {error.includes("already has an account") && (
               <Link
                 href="/signin"
-                className="text-[var(--pen-accent,#6BB8FF)] hover:text-[var(--pen-accent-strong,#4DA3FF)] transition-colors"
+                className="mt-1 block text-[12px] font-medium hover:underline"
+                style={{ color: "rgba(59,130,246,0.85)" }}
               >
-                Sign in
+                Go to sign in &rarr;
               </Link>
-            </p>
+            )}
           </div>
-        </form>
-      </m.div>
-    </div>
+        )}
+
+        <AuthInput
+          id="email"
+          type="email"
+          label="Email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          onBlur={() => setEmailBlurred(true)}
+          required
+          autoComplete="email"
+          disabled={loading}
+          error={emailError}
+        />
+
+        <div className="space-y-2">
+          <AuthInput
+            id="password"
+            type={showPassword ? "text" : "password"}
+            label="Password"
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            autoComplete="new-password"
+            disabled={loading}
+            rightSlot={
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="flex h-4 w-4 items-center justify-center text-foreground-secondary hover:text-foreground transition-colors"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-3.5 w-3.5" strokeWidth={1.5} />
+                ) : (
+                  <Eye className="h-3.5 w-3.5" strokeWidth={1.5} />
+                )}
+              </button>
+            }
+          />
+          <PasswordStrengthIndicator
+            password={password}
+            showRequirements={false}
+          />
+        </div>
+
+        <HandleInput
+          id="handle"
+          label="Your handle"
+          value={handle}
+          onChange={setHandle}
+          onStatusChange={setHandleStatus}
+        />
+
+        <button
+          type="submit"
+          disabled={!canSubmit}
+          className="flex h-11 w-full items-center justify-center rounded-button bg-foreground text-[14px] font-medium text-background shadow-[0_4px_16px_rgba(59,130,246,0.15)] transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          {loading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            "Create my page"
+          )}
+        </button>
+
+        <p className="text-center text-[12px] text-muted-foreground">
+          By creating an account, you agree to our{" "}
+          <Link
+            href="/terms"
+            className="hover:underline"
+            style={{ color: "rgba(59,130,246,0.75)" }}
+          >
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link
+            href="/privacy"
+            className="hover:underline"
+            style={{ color: "rgba(59,130,246,0.75)" }}
+          >
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      </form>
+    </FocusShell>
   );
 }

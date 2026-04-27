@@ -16,16 +16,27 @@ export async function GET(_request: Request, { params }: Params) {
 
   try {
     const vouch = await getVouchByToken(token);
-    if (!vouch || vouch.completedAt) {
+    if (!vouch) {
       return NextResponse.json(
-        { error: "Vouch not found or already completed" },
+        { error: "Vouch not found", reason: "expired" },
         { status: 404 },
       );
     }
-
     const builder = await getBuilder(vouch.builderId);
+    if (vouch.completedAt) {
+      return NextResponse.json(
+        {
+          error: "Vouch already submitted",
+          reason: "already_submitted",
+          builderName: builder?.name ?? "a Buffalo Builder",
+        },
+        { status: 410 },
+      );
+    }
+
     return NextResponse.json({
       builderName: builder?.name ?? "a Buffalo Builder",
+      builderAvatarUrl: builder?.avatarUrl ?? null,
     });
   } catch (err) {
     logger.error("Error fetching vouch:", err);
@@ -55,27 +66,58 @@ export async function POST(request: Request, { params }: Params) {
       authorName?: string;
       authorRole?: string;
       text?: string;
+      relationship?: string;
+      contribution?: string;
+      outcome?: string;
     };
 
     const authorName = body.authorName?.trim();
     const authorRole = body.authorRole?.trim();
-    const text = body.text?.trim();
+    const relationship = body.relationship?.trim();
+    const contribution = body.contribution?.trim();
+    const outcome = body.outcome?.trim();
+    // Compose `text` for backward-compat consumers (project page renders this).
+    const text =
+      body.text?.trim() || [contribution, outcome].filter(Boolean).join("\n\n");
 
-    if (!authorName || !authorRole || !text) {
+    if (
+      !authorName ||
+      !authorRole ||
+      !relationship ||
+      !contribution ||
+      !outcome
+    ) {
       return NextResponse.json(
-        { error: "All fields are required: authorName, authorRole, text" },
+        {
+          error:
+            "All fields are required: name, role, relationship, contribution, outcome",
+        },
         { status: 400 },
       );
     }
 
-    if (text.length > 500) {
+    if (contribution.length > 200) {
       return NextResponse.json(
-        { error: "Vouch text must be 500 characters or less" },
+        { error: "Contribution must be 200 characters or less" },
         { status: 400 },
       );
     }
 
-    await completeVouch(token, { authorName, authorRole, text });
+    if (outcome.length > 300) {
+      return NextResponse.json(
+        { error: "Outcome must be 300 characters or less" },
+        { status: 400 },
+      );
+    }
+
+    await completeVouch(token, {
+      authorName,
+      authorRole,
+      text,
+      relationship,
+      contribution,
+      outcome,
+    });
 
     const builder = await getBuilder(vouch.builderId);
     return NextResponse.json({

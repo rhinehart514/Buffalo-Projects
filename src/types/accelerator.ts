@@ -293,6 +293,8 @@ export interface Builder {
   profileViews?: number;
   githubAccessToken?: string; // encrypted, server-only
   githubStats?: GitHubStats;
+  /** Selected repo html_urls to sync (commits → work entries). Set via Integrations drawer. */
+  githubSyncRepos?: string[];
   // API key for MCP / external integrations
   apiKeyHash?: string; // SHA-256 hash, server-only
   hasApiKey?: boolean; // derived flag, safe for client
@@ -553,6 +555,12 @@ export interface Vouch {
   authorName: string | null;
   authorRole: string | null;
   text: string | null;
+  /** How the voucher knows the builder (Classmate, Mentor, Client, …). */
+  relationship?: string | null;
+  /** What the builder actually contributed or built (≤ 200 chars). */
+  contribution?: string | null;
+  /** Why it mattered / what changed because of their work (≤ 300 chars). */
+  outcome?: string | null;
   createdAt: Date;
   completedAt: Date | null;
 }

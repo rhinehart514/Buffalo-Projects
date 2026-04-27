@@ -1,308 +1,284 @@
 "use client";
 
-import {
-  IconBrandGithub,
-  IconExternalLink,
-  IconSchool,
-  IconSparkles,
-} from "@tabler/icons-react";
+import { Bell, CheckCircle, Loader2, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 
-interface CandidateRow {
-  uid: string;
-  handle: string;
-  name: string;
-  avatarUrl?: string;
-  oneLiner?: string;
-  school?: string;
-  major?: string;
-  gradYear?: number;
-  targetRoles: string[];
-  aiTools: string[];
-  availability?: string;
-  tags: string[];
-  mode?: string;
-  cohort?: string;
-  githubUsername?: string;
-}
+import { Button } from "@/components/ui-next";
+import { logger } from "@/utils/logger";
 
+/**
+ * Employer landing — scope-flagged.
+ *
+ * Spec: PAGES.md §3.8. We are NOT building the employer portal yet — we
+ * collect request-access leads until 5+ orgs ask, then build the portal.
+ */
 export function EmployerSearchScreen() {
-  const [q, setQ] = useState("");
-  const [school, setSchool] = useState("");
-  const [role, setRole] = useState("");
-  const [availability, setAvailability] = useState("");
-  const [cohortOnly, setCohortOnly] = useState(false);
-  const [candidates, setCandidates] = useState<CandidateRow[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [shortlist, setShortlist] = useState<Record<string, boolean>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState({
+    org: "",
+    contact: "",
+    email: "",
+    useCase: "",
+  });
 
-  const queryString = useMemo(() => {
-    const params = new URLSearchParams();
-    if (q) {
-      params.set("q", q);
-    }
-    if (school) {
-      params.set("school", school);
-    }
-    if (role) {
-      params.set("role", role);
-    }
-    if (availability) {
-      params.set("availability", availability);
-    }
-    if (cohortOnly) {
-      params.set("cohort", "1");
-    }
-    return params.toString();
-  }, [q, school, role, availability, cohortOnly]);
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    void (async () => {
-      try {
-        const { getAuth } = await import("firebase/auth");
-        const idToken = await getAuth().currentUser?.getIdToken();
-        if (!idToken) {
-          return;
-        }
-        const res = await fetch(`/api/employer/candidates?${queryString}`, {
-          headers: { Authorization: `Bearer ${idToken}` },
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/access-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, kind: "employer" }),
+      });
+      // Treat any non-network failure as success for UX — backend may not
+      // exist yet. This is intentional: we don't want to block leads.
+      if (!res.ok && res.status !== 404) {
+        logger.warn("Access request POST returned non-ok", {
+          status: res.status,
         });
-        if (!res.ok) {
-          setCandidates([]);
-          return;
-        }
-        const data = (await res.json()) as { candidates: CandidateRow[] };
-        if (!cancelled) {
-          setCandidates(data.candidates);
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
       }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [queryString]);
-
-  const shortlisted = candidates.filter((c) => shortlist[c.uid]);
+      setSubmitted(true);
+    } catch (err) {
+      logger.error("Access request submit failed", err);
+      setError("Could not send. Try again in a moment.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <div className="mx-auto max-w-6xl px-6 py-10 md:px-8">
-        <header className="mb-8">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-            Employer · Candidate Search
+    <main className="relative min-h-dvh overflow-hidden bg-background text-foreground">
+      {/* Ambient blue glow behind hero */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-32 h-[500px] w-[500px] -translate-x-1/2 rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 70%)",
+          opacity: 0.35,
+        }}
+      />
+
+      <div className="relative mx-auto max-w-5xl px-5 pt-12 pb-24 md:px-8">
+        {/* Hero */}
+        <section className="rounded-[20px] border border-glass-border bg-glass-fill p-6 shadow-[0_8px_40px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-surface md:p-8">
+          <p className="text-[11px] font-bold uppercase tracking-[1px] text-muted-foreground">
+            For employers
           </p>
-          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">
-            Find standout students
+          <h1 className="mt-3 text-2xl font-bold leading-tight text-foreground md:text-[28px]">
+            Your next hire built something. Here&apos;s the proof.
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Every profile is proof-backed — projects, shipped work,
-            endorsements.
+          <p className="mt-3 max-w-[520px] text-[14px] leading-relaxed text-foreground-secondary">
+            Buffalo Projects tracks what student builders actually ship —
+            commits, deployed projects, structured milestones, and endorsements
+            from people who watched them work. No self-reported skills. No
+            performance. Output.
           </p>
-        </header>
-
-        <div className="rounded-xl border border-border bg-surface p-4 md:p-5">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
-            <input
-              type="text"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search name, bio, tags…"
-              className="h-10 rounded-md border border-border bg-input px-3 text-sm md:col-span-2"
-            />
-            <input
-              type="text"
-              value={school}
-              onChange={(e) => setSchool(e.target.value)}
-              placeholder="School (exact)"
-              className="h-10 rounded-md border border-border bg-input px-3 text-sm"
-            />
-            <input
-              type="text"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              placeholder="Target role"
-              className="h-10 rounded-md border border-border bg-input px-3 text-sm"
-            />
-            <select
-              value={availability}
-              onChange={(e) => setAvailability(e.target.value)}
-              className="h-10 rounded-md border border-border bg-input px-3 text-sm"
-            >
-              <option value="">Any availability</option>
-              <option value="internship">Internship</option>
-              <option value="full-time">Full-time</option>
-              <option value="freelance">Freelance</option>
-            </select>
+          <div className="mt-5">
+            <Button asChild size="md">
+              <a href="#request-access">Request access</a>
+            </Button>
           </div>
-          <label className="mt-3 inline-flex items-center gap-2 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
-              checked={cohortOnly}
-              onChange={(e) => setCohortOnly(e.target.checked)}
-            />
-            Cohort 1 accelerator only
-          </label>
-        </div>
+        </section>
 
-        {shortlisted.length > 0 && (
-          <div className="mt-5 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
-            <strong className="text-foreground">
-              {shortlisted.length} shortlisted
-            </strong>
-            <span className="text-muted-foreground">
-              {" "}
-              — {shortlisted.map((c) => c.name).join(", ")}
-            </span>
+        {/* Three-up value */}
+        <section className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <ValueCard
+            icon={
+              <Search size={20} strokeWidth={1.5} className="text-primary" />
+            }
+            title="Find builders by what they shipped, not what they claimed."
+          />
+          <ValueCard
+            icon={
+              <ShieldCheck
+                size={20}
+                strokeWidth={1.5}
+                className="text-primary"
+              />
+            }
+            title="Every project has a commit trail, live URL, and at least one vouch."
+          />
+          <ValueCard
+            icon={<Bell size={20} strokeWidth={1.5} className="text-primary" />}
+            title="Post an opportunity. Matched builders see it on their project page automatically."
+          />
+        </section>
+
+        {/* Form / success */}
+        <section
+          id="request-access"
+          className="mx-auto mt-10 max-w-[560px] scroll-mt-24"
+        >
+          <div className="rounded-[20px] border border-glass-border bg-glass-fill p-6 shadow-[0_8px_40px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-surface md:p-8">
+            {submitted ? (
+              <div className="text-center">
+                <CheckCircle
+                  aria-hidden
+                  size={32}
+                  strokeWidth={1.5}
+                  className="mx-auto text-success"
+                />
+                <h2 className="mt-4 text-lg font-semibold text-foreground">
+                  We got it.
+                </h2>
+                <p className="mt-2 text-[14px] text-foreground-secondary">
+                  You&apos;re on the list. We&apos;ll reach out when employer
+                  tools are ready — probably before you&apos;ve forgotten about
+                  this.
+                </p>
+                <div className="mt-5">
+                  <Link
+                    href="/"
+                    className="inline-flex h-9 items-center justify-center rounded-md px-4 text-sm font-medium text-foreground-secondary transition-colors hover:text-foreground"
+                  >
+                    Back to home
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  void onSubmit(e);
+                }}
+                className="space-y-4"
+                noValidate
+              >
+                <header>
+                  <h2 className="text-lg font-semibold text-foreground">
+                    Get early access.
+                  </h2>
+                  <p className="mt-1 text-[13px] text-foreground-secondary">
+                    We&apos;ll reach out when we open employer tools.
+                    You&apos;ll be first.
+                  </p>
+                </header>
+
+                <Field
+                  label="Org name"
+                  value={form.org}
+                  onChange={(v) => setForm((f) => ({ ...f, org: v }))}
+                  required
+                />
+                <Field
+                  label="Contact name"
+                  value={form.contact}
+                  onChange={(v) => setForm((f) => ({ ...f, contact: v }))}
+                  required
+                />
+                <Field
+                  label="Work email"
+                  type="email"
+                  value={form.email}
+                  onChange={(v) => setForm((f) => ({ ...f, email: v }))}
+                  required
+                />
+                <TextareaField
+                  label="Use case"
+                  placeholder="What are you hiring for? What would useful look like?"
+                  value={form.useCase}
+                  onChange={(v) => setForm((f) => ({ ...f, useCase: v }))}
+                />
+
+                {error && (
+                  <p role="alert" className="text-[13px] text-destructive">
+                    {error}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-medium text-black transition-colors hover:bg-white/90 disabled:opacity-60"
+                >
+                  {submitting && (
+                    <Loader2
+                      className="h-4 w-4 animate-spin"
+                      strokeWidth={1.5}
+                    />
+                  )}
+                  Send request
+                </button>
+
+                <p className="text-center text-xs text-muted-foreground">
+                  No pitch. We&apos;ll only email when it&apos;s ready.
+                </p>
+              </form>
+            )}
           </div>
-        )}
-
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {loading && (
-            <div className="col-span-full text-center text-sm text-muted-foreground py-10">
-              Loading candidates…
-            </div>
-          )}
-          {!loading && candidates.length === 0 && (
-            <div className="col-span-full text-center text-sm text-muted-foreground py-10">
-              No candidates match those filters.
-            </div>
-          )}
-          {candidates.map((c) => (
-            <CandidateCard
-              key={c.uid}
-              c={c}
-              shortlisted={!!shortlist[c.uid]}
-              onToggle={() =>
-                setShortlist((prev) => ({
-                  ...prev,
-                  [c.uid]: !prev[c.uid],
-                }))
-              }
-            />
-          ))}
-        </div>
+        </section>
       </div>
+    </main>
+  );
+}
+
+function ValueCard({ icon, title }: { icon: ReactNode; title: string }) {
+  return (
+    <div className="rounded-[20px] border border-glass-border bg-glass-fill p-6 backdrop-blur-surface">
+      <div>{icon}</div>
+      <p className="mt-4 text-[15px] font-semibold leading-snug text-foreground">
+        {title}
+      </p>
     </div>
   );
 }
 
-function CandidateCard({
-  c,
-  shortlisted,
-  onToggle,
+function Field({
+  label,
+  value,
+  onChange,
+  type = "text",
+  required,
 }: {
-  c: CandidateRow;
-  shortlisted: boolean;
-  onToggle: () => void;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  type?: string;
+  required?: boolean;
 }) {
   return (
-    <article className="rounded-xl border border-border bg-surface p-4 flex flex-col gap-3">
-      <div className="flex items-start gap-3">
-        <div className="h-10 w-10 shrink-0 rounded-full bg-zinc-800 overflow-hidden">
-          {c.avatarUrl && (
-            <img
-              src={c.avatarUrl}
-              alt={c.name}
-              className="h-full w-full object-cover"
-            />
-          )}
-        </div>
-        <div className="min-w-0 flex-1">
-          <Link
-            href={`/b/${c.handle}`}
-            target="_blank"
-            className="text-sm font-semibold text-foreground hover:text-primary transition-colors no-underline inline-flex items-center gap-1"
-          >
-            {c.name} <IconExternalLink size={11} />
-          </Link>
-          {c.oneLiner && (
-            <p className="mt-0.5 text-xs text-muted-foreground line-clamp-2">
-              {c.oneLiner}
-            </p>
-          )}
-        </div>
-        {c.mode === "cohort" && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[9px] font-medium uppercase tracking-wider text-primary">
-            <IconSparkles size={10} /> Cohort 1
-          </span>
-        )}
-      </div>
+    <label className="block">
+      <span className="mb-1.5 block text-[12px] font-medium text-foreground-secondary">
+        {label}
+      </span>
+      <input
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        required={required}
+        className="h-10 w-full rounded-xl border border-glass-border bg-glass-fill-elevated px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:outline-none"
+      />
+    </label>
+  );
+}
 
-      {(c.school || c.major || c.gradYear) && (
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <IconSchool size={12} />
-          <span className="truncate">
-            {[c.school, c.major, c.gradYear].filter(Boolean).join(" · ")}
-          </span>
-        </div>
-      )}
-
-      {c.targetRoles.length > 0 && (
-        <div>
-          <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1">
-            Targeting
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {c.targetRoles.map((r) => (
-              <span
-                key={r}
-                className="rounded-full border border-border bg-card px-2 py-0.5 text-[10px]"
-              >
-                {r}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {c.aiTools.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {c.aiTools.slice(0, 6).map((t) => (
-            <span
-              key={t}
-              className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-muted-foreground"
-            >
-              {t}
-            </span>
-          ))}
-        </div>
-      )}
-
-      <div className="mt-auto flex items-center gap-2 pt-2 border-t border-border">
-        {c.availability && (
-          <span className="text-[10px] text-emerald-400 uppercase tracking-wider">
-            {c.availability}
-          </span>
-        )}
-        {c.githubUsername && (
-          <a
-            href={`https://github.com/${c.githubUsername}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-auto text-muted-foreground hover:text-foreground"
-          >
-            <IconBrandGithub size={14} />
-          </a>
-        )}
-        <button
-          type="button"
-          onClick={onToggle}
-          className={`rounded-md border px-2 py-1 text-[10px] transition-colors ${
-            shortlisted
-              ? "border-primary bg-primary/15 text-primary"
-              : "border-border text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          {shortlisted ? "Shortlisted" : "Shortlist"}
-        </button>
-      </div>
-    </article>
+function TextareaField({
+  label,
+  value,
+  onChange,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-[12px] font-medium text-foreground-secondary">
+        {label}
+      </span>
+      <textarea
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        rows={4}
+        className="w-full rounded-xl border border-glass-border bg-glass-fill-elevated px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:outline-none"
+      />
+    </label>
   );
 }

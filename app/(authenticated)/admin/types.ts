@@ -20,7 +20,13 @@ export interface Application {
   score?: number;
 }
 
-export type Tab = "applications" | "builders" | "opportunities";
+export type Tab =
+  | "users"
+  | "cohorts"
+  | "opportunities"
+  | "vouches"
+  | "logs"
+  | "crons";
 
 export interface BuilderItem {
   uid: string;

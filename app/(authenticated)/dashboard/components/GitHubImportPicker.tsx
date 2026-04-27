@@ -1,6 +1,6 @@
 "use client";
 
-import { IconBrandGithub, IconStar, IconX } from "@tabler/icons-react";
+import { IconBrandGithub, IconLock, IconX } from "@tabler/icons-react";
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 
@@ -11,9 +11,29 @@ interface GitHubRepo {
   url: string;
   description: string | null;
   language: string | null;
-  stars: number;
-  forks: number;
-  updatedAt: string;
+  private: boolean;
+  pushedAt: string;
+  alreadyImported: boolean;
+}
+
+interface GitHubReposResponse {
+  ok: boolean;
+  repos?: Array<{
+    id: number;
+    name: string;
+    full_name: string;
+    description: string | null;
+    html_url: string;
+    default_branch: string;
+    language: string | null;
+    private: boolean;
+    pushed_at: string;
+    topics: string[];
+    alreadyImported: boolean;
+  }>;
+  error?: string;
+  code?: string;
+  retryAfter?: number;
 }
 
 async function getIdToken(): Promise<string | null> {
@@ -47,12 +67,33 @@ export function GitHubImportPicker({
         setLoading(false);
         return;
       }
-      const res = await fetch("/api/builder/projects/github-import", {
+      const res = await fetch("/api/github/repos", {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
-        const data = (await res.json()) as { repos: GitHubRepo[] };
-        setRepos(data.repos ?? []);
+        const data = (await res.json()) as GitHubReposResponse;
+        if (data.ok === false) {
+          if (data.code === "RECONNECT_GITHUB") {
+            toast.error("GitHub disconnected. Reconnect from Integrations.");
+          } else if (data.error === "rate_limited") {
+            toast.error("GitHub rate limit hit. Try again shortly.");
+          }
+          setRepos([]);
+        } else if (data.repos) {
+          setRepos(
+            data.repos
+              .filter((r) => !r.alreadyImported)
+              .map((r) => ({
+                name: r.name,
+                url: r.html_url,
+                description: r.description,
+                language: r.language,
+                private: r.private,
+                pushedAt: r.pushed_at,
+                alreadyImported: r.alreadyImported,
+              })),
+          );
+        }
       }
       setLoading(false);
     })();
@@ -201,10 +242,10 @@ export function GitHubImportPicker({
                         <p className="text-sm font-medium text-foreground truncate">
                           {repo.name}
                         </p>
-                        {repo.stars > 0 && (
-                          <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground shrink-0">
-                            <IconStar size={10} />
-                            {repo.stars}
+                        {repo.private && (
+                          <span className="flex items-center gap-0.5 rounded-full border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground shrink-0">
+                            <IconLock size={10} />
+                            Private
                           </span>
                         )}
                       </div>

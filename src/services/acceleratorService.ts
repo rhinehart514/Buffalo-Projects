@@ -107,6 +107,35 @@ export async function getBuilderByHandle(
   return null;
 }
 
+export async function getProjectById(
+  builderId: string,
+  projectId: string,
+): Promise<Project | null> {
+  const snap = await adminDb
+    .collection("builders")
+    .doc(builderId)
+    .collection("projects")
+    .doc(projectId)
+    .get();
+  if (!snap.exists) {
+    return null;
+  }
+  const raw = snap.data() as Record<string, unknown>;
+  const createdAtField = raw["createdAt"] as
+    | { toDate?: () => Date }
+    | undefined;
+  const lastActiveField = raw["lastActiveAt"] as
+    | { toDate?: () => Date }
+    | undefined;
+  return {
+    id: snap.id,
+    builderId,
+    ...raw,
+    createdAt: createdAtField?.toDate?.() ?? new Date(),
+    lastActiveAt: lastActiveField?.toDate?.() ?? new Date(),
+  } as Project;
+}
+
 export async function getBuilderProjects(
   builderId: string,
 ): Promise<Project[]> {
@@ -487,18 +516,35 @@ export async function getVouchByToken(token: string): Promise<Vouch | null> {
 
 export async function completeVouch(
   token: string,
-  data: { authorName: string; authorRole: string; text: string },
+  data: {
+    authorName: string;
+    authorRole: string;
+    text: string;
+    relationship?: string;
+    contribution?: string;
+    outcome?: string;
+  },
 ): Promise<void> {
   const vouch = await getVouchByToken(token);
   if (!vouch) {
     throw new Error("Vouch not found");
   }
-  await adminDb.collection("vouches").doc(vouch.id).update({
-    authorName: data.authorName,
-    authorRole: data.authorRole,
-    text: data.text,
-    completedAt: FieldValue.serverTimestamp(),
-  });
+  await adminDb
+    .collection("vouches")
+    .doc(vouch.id)
+    .update({
+      authorName: data.authorName,
+      authorRole: data.authorRole,
+      text: data.text,
+      ...(data.relationship !== undefined && {
+        relationship: data.relationship,
+      }),
+      ...(data.contribution !== undefined && {
+        contribution: data.contribution,
+      }),
+      ...(data.outcome !== undefined && { outcome: data.outcome }),
+      completedAt: FieldValue.serverTimestamp(),
+    });
 }
 
 export async function getVouchesForBuilder(

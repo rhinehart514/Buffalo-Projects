@@ -81,7 +81,7 @@ export function PasswordStrengthIndicator({
       return "bg-warning";
     }
     if (strength === 3) {
-      return "bg-success";
+      return "bg-[rgba(59,130,246,0.5)]";
     }
     return "bg-success";
   }, [strength]);
@@ -94,7 +94,7 @@ export function PasswordStrengthIndicator({
       return "text-warning";
     }
     if (strength === 3) {
-      return "text-success";
+      return "text-[rgba(59,130,246,0.85)]";
     }
     return "text-success";
   }, [strength]);
@@ -114,9 +114,7 @@ export function PasswordStrengthIndicator({
                 key={level}
                 className={cn(
                   "h-1.5 flex-1 rounded-full transition-all duration-300",
-                  level <= strength
-                    ? strengthColor
-                    : "bg-muted",
+                  level <= strength ? strengthColor : "bg-muted",
                 )}
               />
             ))}

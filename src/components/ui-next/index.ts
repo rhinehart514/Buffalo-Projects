@@ -23,6 +23,7 @@ export { Badge, Dot } from "./Badge";
 export { Section } from "./Section";
 export { EmptyState } from "./EmptyState";
 export { Drawer } from "./Drawer";
+export { ConfirmDialog } from "./Dialog";
 
 // Glass card variants (from .pen)
 export {

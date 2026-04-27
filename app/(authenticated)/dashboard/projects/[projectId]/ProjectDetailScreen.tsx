@@ -1,118 +1,650 @@
 "use client";
 
 import {
-  IconArrowLeft,
-  IconBell,
-  IconBolt,
-  IconBraces,
-  IconBrandReact,
-  IconChevronDown,
-  IconClock,
-  IconDatabase,
-  IconDotsVertical,
-  IconExternalLink,
-  IconEye,
-  IconPhoto,
-  IconPlus,
-  IconSearch,
-  IconSparkles,
-  IconTriangleFilled,
-  IconWind,
-} from "@tabler/icons-react";
-import { m } from "framer-motion";
+  ArrowLeft,
+  Copy,
+  ExternalLink,
+  FileText,
+  GitBranch,
+  GitCommit,
+  Globe,
+  Link2,
+  Paperclip,
+  Pencil,
+  Plus,
+  Rocket,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { toast } from "sonner";
 
-import { ProjectTeamSection } from "@/components/projects";
-import { Skeleton } from "@/components/ui-next";
-import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
-import type { Project, ProjectInvite } from "@/types/accelerator";
+import type {
+  Project,
+  Vouch,
+  WeeklyMilestone,
+  WorkEntry,
+  WorkEntrySource,
+} from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
-// ── Types & constants ──────────────────────────────────────────────
+// ── Helpers ─────────────────────────────────────────────────────────
 
-const GRADIENT_BG =
-  "linear-gradient(160deg, #0D1120 0%, #080C16 50%, #0B0F1C 100%)";
-
-type TechIcon = typeof IconBrandReact;
-
-type TechItem = { label: string; icon: TechIcon };
-
-const DEFAULT_TECH: TechItem[] = [
-  { label: "React", icon: IconBrandReact },
-  { label: "Next.js", icon: IconTriangleFilled },
-  { label: "TypeScript", icon: IconBraces },
-  { label: "Supabase", icon: IconDatabase },
-  { label: "Tailwind", icon: IconWind },
-  { label: "Framer Motion", icon: IconBolt },
-];
-
-// ── Glass Panel ────────────────────────────────────────────────────
-
-function GlassPanel({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`rounded-2xl border border-[#FFFFFF14] bg-[#FFFFFF06] p-6 backdrop-blur-[48px] shadow-[0_4px_32px_rgba(0,0,0,0.25)] ${className}`}
-    >
-      {children}
-    </div>
-  );
+function relativeTime(d: Date | string | undefined | null): string {
+  if (!d) {
+    return "—";
+  }
+  const date = d instanceof Date ? d : new Date(d);
+  if (isNaN(date.getTime())) {
+    return "—";
+  }
+  const diff = Date.now() - date.getTime();
+  const hr = Math.floor(diff / 3600000);
+  const day = Math.floor(diff / 86400000);
+  if (hr < 1) {
+    return "just now";
+  }
+  if (hr < 24) {
+    return `${hr}h ago`;
+  }
+  if (day === 1) {
+    return "yesterday";
+  }
+  return `${day} days ago`;
 }
 
-// ── Tech Chip ──────────────────────────────────────────────────────
+function fullDate(d: Date | string | undefined | null): string {
+  if (!d) {
+    return "—";
+  }
+  const date = d instanceof Date ? d : new Date(d);
+  if (isNaN(date.getTime())) {
+    return "—";
+  }
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
 
-function TechChip({ icon: Icon, label }: TechItem) {
+function favicon(url: string): string {
+  try {
+    const u = new URL(url);
+    return `https://www.google.com/s2/favicons?domain=${u.hostname}&sz=32`;
+  } catch {
+    return "";
+  }
+}
+
+function domainOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+// ── Source badge ─────────────────────────────────────────────────────
+
+const SOURCE_LABELS: Record<WorkEntrySource, string> = {
+  github_commit: "GitHub",
+  github_release: "Release",
+  gbp_review: "Review",
+  gbp_milestone: "Milestone",
+  linkedin_import: "LinkedIn",
+  linkedin_post: "LinkedIn",
+  square_order: "Square",
+  square_catalog: "Square",
+  instagram_post: "Instagram",
+  instagram_metric: "Instagram",
+  substack_post: "Substack",
+  substack_subscriber: "Substack",
+  sms: "SMS",
+  email: "Email",
+  manual: "Note",
+};
+
+function SourceBadge({ source }: { source: WorkEntrySource }) {
+  const isGitHub = source === "github_commit" || source === "github_release";
+  const isURL =
+    source === "linkedin_post" ||
+    source === "linkedin_import" ||
+    source === "substack_post";
+  const isNotion = false; // future
+  const label = SOURCE_LABELS[source] ?? source;
+
+  let Icon = FileText;
+  if (isGitHub) {
+    Icon = GitBranch;
+  } else if (isURL) {
+    Icon = Link2;
+  } else if (isNotion) {
+    Icon = Globe;
+  } else if (source === "manual") {
+    Icon = FileText;
+  }
+
   return (
-    <span className="inline-flex h-9 items-center gap-2 rounded-full border border-[#FFFFFF12] bg-[#FFFFFF06] px-3.5 text-[13px] font-medium text-[#EAEDF3] backdrop-blur-[32px]">
-      <Icon size={14} className="text-[#8B8FA5]" />
+    <span className="inline-flex items-center gap-1 rounded-full bg-[#FFFFFF06] px-2 py-0.5 text-[11px] font-medium text-[#8B8FA5] border border-[#FFFFFF08]">
+      <Icon size={10} strokeWidth={1.5} />
       {label}
     </span>
   );
 }
 
-// ── Stat Row (inside stats panel) ──────────────────────────────────
+// ── Inline editable text ────────────────────────────────────────────
 
-function StatRow({
-  icon: Icon,
+function InlineText({
+  value,
+  onSave,
+  placeholder,
+  multiline = false,
+  className = "",
+}: {
+  value: string;
+  onSave: (next: string) => void;
+  placeholder: string;
+  multiline?: boolean;
+  className?: string;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+  const inputRef = useRef<HTMLTextAreaElement | HTMLInputElement>(null);
+
+  useEffect(() => {
+    setDraft(value);
+  }, [value]);
+
+  const commit = () => {
+    const next = draft.trim();
+    setEditing(false);
+    if (next !== value) {
+      onSave(next);
+    }
+  };
+
+  if (editing) {
+    if (multiline) {
+      return (
+        <textarea
+          ref={inputRef as RefObject<HTMLTextAreaElement>}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              setDraft(value);
+              setEditing(false);
+            }
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+              commit();
+            }
+          }}
+          autoFocus
+          className={`w-full resize-none rounded-[10px] border border-[rgba(59,130,246,0.3)] bg-[rgba(255,255,255,0.03)] p-2 outline-none ${className}`}
+        />
+      );
+    }
+    return (
+      <input
+        ref={inputRef as RefObject<HTMLInputElement>}
+        type="text"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            setDraft(value);
+            setEditing(false);
+          }
+          if (e.key === "Enter") {
+            commit();
+          }
+        }}
+        autoFocus
+        className={`w-full rounded-[10px] border-b border-[rgba(59,130,246,0.3)] bg-transparent px-1 outline-none ${className}`}
+      />
+    );
+  }
+
+  return (
+    <button
+      onClick={() => setEditing(true)}
+      className={`group inline-flex w-full items-center gap-2 rounded-[6px] text-left transition-colors hover:bg-[rgba(255,255,255,0.02)] ${className}`}
+    >
+      <span className={value ? "" : "text-[#5C6078]"}>
+        {value || placeholder}
+      </span>
+      <Pencil
+        size={12}
+        strokeWidth={1.5}
+        className="opacity-0 text-[#5C6078] transition-opacity group-hover:opacity-100"
+      />
+    </button>
+  );
+}
+
+// ── Milestone Composer ──────────────────────────────────────────────
+
+function MilestoneComposer({
+  isImpactBuilder,
+  onSubmit,
+  initial,
+  onCancel,
+}: {
+  isImpactBuilder: boolean;
+  onSubmit: (data: {
+    shipped: string;
+    learned: string;
+    next: string;
+    evidenceLinks: string[];
+  }) => Promise<void> | void;
+  initial?: {
+    shipped: string;
+    learned: string;
+    next: string;
+    evidenceLinks: string[];
+  };
+  onCancel?: () => void;
+}) {
+  const [shipped, setShipped] = useState(initial?.shipped ?? "");
+  const [learned, setLearned] = useState(initial?.learned ?? "");
+  const [next, setNext] = useState(initial?.next ?? "");
+  const [evidence, setEvidence] = useState<string[]>(
+    initial?.evidenceLinks ?? [],
+  );
+  const [evidenceInput, setEvidenceInput] = useState("");
+  const [showEvidenceInput, setShowEvidenceInput] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const shippedPlaceholder = isImpactBuilder
+    ? "What did you complete or move forward?"
+    : "What did you ship this week?";
+  const nextPlaceholder = isImpactBuilder
+    ? "What's the next concrete step?"
+    : "What are you doing next week?";
+
+  const canSubmit = shipped.trim() || learned.trim() || next.trim();
+
+  const handleSubmit = useCallback(async () => {
+    if (!canSubmit || submitting) {
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await onSubmit({
+        shipped: shipped.trim(),
+        learned: learned.trim(),
+        next: next.trim(),
+        evidenceLinks: evidence,
+      });
+      if (!initial) {
+        setShipped("");
+        setLearned("");
+        setNext("");
+        setEvidence([]);
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }, [
+    canSubmit,
+    submitting,
+    onSubmit,
+    shipped,
+    learned,
+    next,
+    evidence,
+    initial,
+  ]);
+
+  const addEvidence = () => {
+    const v = evidenceInput.trim();
+    if (!v || evidence.length >= 5) {
+      return;
+    }
+    try {
+      new URL(v);
+    } catch {
+      toast.error("Enter a valid URL");
+      return;
+    }
+    setEvidence((prev) => [...prev, v]);
+    setEvidenceInput("");
+    setShowEvidenceInput(false);
+  };
+
+  return (
+    <div
+      className="rounded-[14px] border border-[rgba(59,130,246,0.18)] bg-[#FFFFFF09] p-4 backdrop-blur-[56px]"
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+          e.preventDefault();
+          void handleSubmit();
+        }
+      }}
+    >
+      <div className="flex flex-col gap-3">
+        <ComposerField
+          label="Shipped"
+          value={shipped}
+          onChange={setShipped}
+          placeholder={shippedPlaceholder}
+        />
+        <ComposerField
+          label="Learned"
+          value={learned}
+          onChange={setLearned}
+          placeholder="What changed your thinking?"
+        />
+        <ComposerField
+          label="Next"
+          value={next}
+          onChange={setNext}
+          placeholder={nextPlaceholder}
+        />
+      </div>
+
+      {/* Evidence row */}
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        {evidence.map((url) => (
+          <span
+            key={url}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFFFF06] px-2 py-1 text-[12px] text-[#EAEDF3]"
+          >
+            {favicon(url) && (
+              <img src={favicon(url)} alt="" className="h-3 w-3 rounded-sm" />
+            )}
+            <span className="max-w-[180px] truncate">{domainOf(url)}</span>
+            <button
+              onClick={() => setEvidence(evidence.filter((u) => u !== url))}
+              aria-label={`Remove ${url}`}
+              className="text-[#5C6078] hover:text-[#EAEDF3]"
+            >
+              <X size={10} strokeWidth={1.5} />
+            </button>
+          </span>
+        ))}
+        {showEvidenceInput && evidence.length < 5 ? (
+          <input
+            type="url"
+            value={evidenceInput}
+            onChange={(e) => setEvidenceInput(e.target.value)}
+            onBlur={addEvidence}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addEvidence();
+              }
+              if (e.key === "Escape") {
+                setEvidenceInput("");
+                setShowEvidenceInput(false);
+              }
+            }}
+            autoFocus
+            placeholder="https://..."
+            className="h-7 rounded-[10px] border border-[#FFFFFF10] bg-[rgba(255,255,255,0.03)] px-2 text-[12px] text-[#EAEDF3] outline-none"
+          />
+        ) : evidence.length < 5 ? (
+          <button
+            onClick={() => setShowEvidenceInput(true)}
+            className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[12px] text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
+          >
+            <Paperclip size={12} strokeWidth={1.5} />
+            Add evidence
+          </button>
+        ) : null}
+      </div>
+
+      <div className="mt-4 flex items-center justify-between">
+        <span className="text-[12px] text-[#5C6078] font-[family-name:var(--font-geist)]">
+          {initial ? "Esc to cancel" : "Cmd+Enter"}
+        </span>
+        <div className="flex gap-2">
+          {onCancel && (
+            <button
+              onClick={onCancel}
+              className="inline-flex h-9 items-center rounded-[12px] px-4 text-[13px] text-[#8B8FA5] hover:text-[#EAEDF3]"
+            >
+              Cancel
+            </button>
+          )}
+          <button
+            onClick={() => void handleSubmit()}
+            disabled={!canSubmit || submitting}
+            className="inline-flex h-9 items-center rounded-[12px] bg-[#EAEDF3] px-4 text-[13px] font-semibold text-[#0A0D14] transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {submitting ? "Saving..." : initial ? "Update" : "Save milestone"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ComposerField({
   label,
   value,
-  change,
-  changeColor = "#3B82F6",
+  onChange,
+  placeholder,
 }: {
-  icon: typeof IconClock;
   label: string;
   value: string;
-  change?: string;
-  changeColor?: string;
+  onChange: (v: string) => void;
+  placeholder: string;
 }) {
   return (
-    <div className="flex items-center justify-between py-3">
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#3B82F61A]">
-          <Icon size={16} className="text-[#3B82F6]" />
-        </div>
-        <span className="text-[13px] text-[#8B8FA5]">{label}</span>
-      </div>
-      <div className="flex items-baseline gap-2">
-        <span className="text-[20px] font-bold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-          {value}
+    <div className="flex flex-col gap-1.5">
+      <span className="text-[13px] font-semibold text-[#8B8FA5] font-[family-name:var(--font-geist)]">
+        {label}
+      </span>
+      <textarea
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="min-h-[72px] w-full resize-y rounded-[12px] border border-[#FFFFFF10] bg-[rgba(255,255,255,0.03)] px-3 py-2.5 text-[14px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none transition-colors focus:border-[rgba(59,130,246,0.2)] focus:shadow-[0_0_0_2px_rgba(59,130,246,0.08)]"
+      />
+    </div>
+  );
+}
+
+// ── Milestone row (past) ────────────────────────────────────────────
+
+interface MilestoneViewModel {
+  id: string;
+  date: Date;
+  shipped: string;
+  learned: string;
+  next: string;
+  evidenceLinks: string[];
+}
+
+function MilestoneRow({
+  milestone,
+  isImpactBuilder,
+  onUpdate,
+}: {
+  milestone: MilestoneViewModel;
+  isImpactBuilder: boolean;
+  onUpdate: (m: MilestoneViewModel) => Promise<void>;
+}) {
+  const [editing, setEditing] = useState(false);
+
+  if (editing) {
+    return (
+      <MilestoneComposer
+        isImpactBuilder={isImpactBuilder}
+        initial={{
+          shipped: milestone.shipped,
+          learned: milestone.learned,
+          next: milestone.next,
+          evidenceLinks: milestone.evidenceLinks,
+        }}
+        onSubmit={async (data) => {
+          await onUpdate({ ...milestone, ...data });
+          setEditing(false);
+        }}
+        onCancel={() => setEditing(false)}
+      />
+    );
+  }
+
+  return (
+    <div className="relative rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-4 backdrop-blur-[56px] [border-left:3px_solid_rgba(59,130,246,0.3)]">
+      <div className="mb-2 flex items-start justify-between">
+        <span className="text-[12px] font-semibold uppercase tracking-[0.5px] text-[#5C6078] font-[family-name:var(--font-geist)]">
+          {milestone.date.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          })}
         </span>
-        {change && (
-          <span
-            className="text-[11px] font-semibold font-[family-name:var(--font-geist-mono)]"
-            style={{ color: changeColor }}
-          >
-            {change}
+        <button
+          onClick={() => setEditing(true)}
+          aria-label="Edit milestone"
+          className="text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
+        >
+          <Pencil size={14} strokeWidth={1.5} />
+        </button>
+      </div>
+      {(["shipped", "learned", "next"] as const).map((k) => {
+        const text = milestone[k];
+        if (!text) {
+          return null;
+        }
+        return (
+          <div key={k} className="mt-2">
+            <p className="text-[13px] font-semibold text-[#8B8FA5] font-[family-name:var(--font-geist)]">
+              {k.charAt(0).toUpperCase() + k.slice(1)}
+            </p>
+            <p className="mt-0.5 text-[13px] text-[#EAEDF3]">{text}</p>
+          </div>
+        );
+      })}
+      {milestone.evidenceLinks.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {milestone.evidenceLinks.map((url) => (
+            <a
+              key={url}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFFFF06] px-2 py-1 text-[12px] text-[#EAEDF3] hover:bg-[#FFFFFF0A]"
+            >
+              {favicon(url) && (
+                <img src={favicon(url)} alt="" className="h-3 w-3 rounded-sm" />
+              )}
+              <span className="max-w-[180px] truncate">{domainOf(url)}</span>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Work Entry Row ──────────────────────────────────────────────────
+
+function WorkEntryRow({ entry }: { entry: WorkEntry }) {
+  const occurredAt =
+    entry.occurredAt instanceof Date
+      ? entry.occurredAt
+      : new Date(entry.occurredAt as unknown as string);
+
+  return (
+    <div className="flex items-start gap-3 rounded-[14px] border border-[#FFFFFF08] bg-[#FFFFFF04] px-4 py-3">
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[13px] text-[#EAEDF3] leading-snug line-clamp-2">
+            {entry.title}
+          </span>
+        </div>
+        {entry.annotation && (
+          <p className="mt-1 text-[12px] text-[#8B8FA5] line-clamp-2">
+            {entry.annotation}
+          </p>
+        )}
+        {entry.githubData?.message &&
+          entry.githubData.message !== entry.title && (
+            <p className="mt-1 text-[12px] text-[#5C6078] line-clamp-1 font-mono">
+              {entry.githubData.message}
+            </p>
+          )}
+        <div className="mt-1.5 flex items-center gap-2">
+          <SourceBadge source={entry.source} />
+          <span className="text-[11px] text-[#5C6078]">
+            {fullDate(occurredAt)}
+          </span>
+          {entry.githubData?.sha && (
+            <span className="text-[11px] text-[#5C6078] font-mono">
+              {entry.githubData.sha}
+            </span>
+          )}
+        </div>
+      </div>
+      {entry.githubData?.repoUrl && (
+        <a
+          href={entry.githubData.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 text-[#5C6078] hover:text-[#EAEDF3] transition-colors"
+          aria-label="View on GitHub"
+        >
+          <ExternalLink size={14} strokeWidth={1.5} />
+        </a>
+      )}
+    </div>
+  );
+}
+
+// ── Vouch Row ───────────────────────────────────────────────────────
+
+function VouchRow({ vouch }: { vouch: Vouch }) {
+  return (
+    <div className="rounded-[14px] border border-[#FFFFFF08] bg-[#FFFFFF04] p-4 [border-left:3px_solid_rgba(59,130,246,0.25)]">
+      {vouch.text && (
+        <p className="text-[13px] text-[#EAEDF3] leading-relaxed">
+          &ldquo;{vouch.text}&rdquo;
+        </p>
+      )}
+      {vouch.contribution && (
+        <p className="mt-2 text-[12px] text-[#8B8FA5]">
+          <span className="font-semibold text-[#5C6078]">Contribution:</span>{" "}
+          {vouch.contribution}
+        </p>
+      )}
+      {vouch.outcome && (
+        <p className="mt-1 text-[12px] text-[#8B8FA5]">
+          <span className="font-semibold text-[#5C6078]">Outcome:</span>{" "}
+          {vouch.outcome}
+        </p>
+      )}
+      <div className="mt-3 flex items-center justify-between">
+        <div>
+          <p className="text-[12px] font-semibold text-[#EAEDF3]">
+            {vouch.authorName ?? "Anonymous"}
+          </p>
+          {vouch.authorRole && (
+            <p className="text-[11px] text-[#5C6078]">{vouch.authorRole}</p>
+          )}
+          {vouch.relationship && (
+            <p className="text-[11px] text-[#5C6078]">{vouch.relationship}</p>
+          )}
+        </div>
+        {vouch.completedAt && (
+          <span className="text-[11px] text-[#5C6078]">
+            {fullDate(vouch.completedAt)}
           </span>
         )}
       </div>
@@ -120,49 +652,89 @@ function StatRow({
   );
 }
 
+// ── Tabs ──────────────────────────────────────────────────────────
+
+type TabId = "overview" | "worklog" | "vouches";
+
+function TabBar({
+  active,
+  onChange,
+  counts,
+}: {
+  active: TabId;
+  onChange: (t: TabId) => void;
+  counts: { worklog: number; vouches: number };
+}) {
+  const tabs: { id: TabId; label: string; count?: number }[] = [
+    { id: "overview", label: "Overview" },
+    { id: "worklog", label: "Work Log", count: counts.worklog },
+    { id: "vouches", label: "Vouches", count: counts.vouches },
+  ];
+
+  return (
+    <div className="flex gap-1 border-b border-[#FFFFFF08] pb-0">
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          onClick={() => onChange(tab.id)}
+          className={`relative flex items-center gap-1.5 px-4 py-2.5 text-[13px] font-medium transition-colors ${
+            active === tab.id
+              ? "text-[#EAEDF3]"
+              : "text-[#8B8FA5] hover:text-[#EAEDF3]"
+          }`}
+        >
+          {tab.label}
+          {tab.count !== undefined && tab.count > 0 && (
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                active === tab.id
+                  ? "bg-[rgba(59,130,246,0.15)] text-[#3B82F6]"
+                  : "bg-[#FFFFFF06] text-[#5C6078]"
+              }`}
+            >
+              {tab.count}
+            </span>
+          )}
+          {active === tab.id && (
+            <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-t-full bg-[#3B82F6]" />
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ── Helpers — milestone parsing ─────────────────────────────────────
+
+function milestoneFromWeekly(m: WeeklyMilestone): MilestoneViewModel {
+  return {
+    id: m.id,
+    date:
+      m.submittedAt instanceof Date
+        ? m.submittedAt
+        : new Date(m.submittedAt as unknown as string),
+    shipped: m.shipped ?? "",
+    learned: m.learned ?? "",
+    next: m.next ?? "",
+    evidenceLinks: m.evidenceLinks ?? [],
+  };
+}
+
 // ── Main Screen ────────────────────────────────────────────────────
 
 export function ProjectDetailScreen() {
   const { projectId } = useParams<{ projectId: string }>();
   const router = useRouter();
-  const { user } = useAuthStore();
+  const { builderHandle } = useAuthStore();
 
   const [project, setProject] = useState<Project | null>(null);
+  const [milestones, setMilestones] = useState<MilestoneViewModel[]>([]);
+  const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
+  const [vouches, setVouches] = useState<Vouch[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [pendingInvites, setPendingInvites] = useState<ProjectInvite[]>([]);
+  const [activeTab, setActiveTab] = useState<TabId>("overview");
 
-  const isOwner = Boolean(user && project && user.uid === project.builderId);
-
-  const handleInviteCancel = async (inviteId: string) => {
-    try {
-      const idToken = await getIdToken();
-      if (!idToken) {
-        toast.error("Not authenticated");
-        return;
-      }
-
-      const res = await fetch(
-        `/api/builder/projects/${projectId}/invites?inviteId=${inviteId}`,
-        {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${idToken}` },
-        },
-      );
-
-      if (!res.ok) {
-        const data = (await res.json()) as { error?: string };
-        toast.error(data.error ?? "Failed to revoke invite");
-        return;
-      }
-
-      setPendingInvites((prev) => prev.filter((inv) => inv.id !== inviteId));
-      toast.success("Invite revoked");
-    } catch (err) {
-      logger.error("Failed to revoke invite:", err);
-      toast.error("Failed to revoke invite");
-    }
-  };
+  const isImpactBuilder = false;
 
   useEffect(() => {
     void (async () => {
@@ -172,34 +744,51 @@ export function ProjectDetailScreen() {
           return;
         }
 
-        const res = await fetch(`/api/builder/projects/${projectId}`, {
-          headers: { Authorization: `Bearer ${idToken}` },
-        });
+        const authHeaders = { Authorization: `Bearer ${idToken}` };
 
-        if (!res.ok) {
+        const [projectRes, milestonesRes, workEntriesRes, vouchesRes] =
+          await Promise.all([
+            fetch(`/api/builder/projects/${projectId}`, {
+              headers: authHeaders,
+            }),
+            fetch("/api/builder/milestones", { headers: authHeaders }),
+            fetch(
+              `/api/builder/work-entries?projectId=${encodeURIComponent(projectId)}&limit=100`,
+              { headers: authHeaders },
+            ),
+            fetch("/api/builder/vouches", { headers: authHeaders }),
+          ]);
+
+        if (!projectRes.ok) {
           toast.error("Project not found");
           router.push("/dashboard/projects");
           return;
         }
 
-        const data = (await res.json()) as { project: Project };
+        const data = (await projectRes.json()) as { project: Project };
         setProject(data.project);
 
-        // Fetch pending invites for this project
-        const invitesRes = await fetch(
-          `/api/builder/projects/${projectId}/invites`,
-          { headers: { Authorization: `Bearer ${idToken}` } },
-        );
-        if (invitesRes.ok) {
-          const invitesData = (await invitesRes.json()) as {
-            invites: ProjectInvite[];
+        if (milestonesRes.ok) {
+          const md = (await milestonesRes.json()) as {
+            milestones: WeeklyMilestone[];
           };
-          setPendingInvites(
-            invitesData.invites.filter((inv) => inv.status === "pending"),
-          );
+          setMilestones(md.milestones.map(milestoneFromWeekly));
+        }
+
+        if (workEntriesRes.ok) {
+          const wd = (await workEntriesRes.json()) as {
+            entries: WorkEntry[];
+          };
+          setWorkEntries(wd.entries);
+        }
+
+        if (vouchesRes.ok) {
+          const vd = (await vouchesRes.json()) as { vouches: Vouch[] };
+          const completed = vd.vouches.filter((v) => v.completedAt && v.text);
+          setVouches(completed);
         }
       } catch (err) {
-        logger.error("Failed to load:", err);
+        logger.error("Failed to load project:", err);
         toast.error("Failed to load project");
       } finally {
         setLoading(false);
@@ -207,361 +796,540 @@ export function ProjectDetailScreen() {
     })();
   }, [projectId, router]);
 
+  const patchProject = useCallback(
+    async (patch: Partial<Project>) => {
+      if (!project) {
+        return;
+      }
+      const prev = project;
+      setProject({ ...project, ...patch });
+      try {
+        const token = await getIdToken();
+        if (!token) {
+          return;
+        }
+        const res = await fetch(`/api/builder/projects/${project.id}`, {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(patch),
+        });
+        if (!res.ok) {
+          setProject(prev);
+          toast.error("Couldn't save change");
+        }
+      } catch {
+        setProject(prev);
+        toast.error("Couldn't save change");
+      }
+    },
+    [project],
+  );
+
+  const submitMilestone = useCallback(
+    async (data: {
+      shipped: string;
+      learned: string;
+      next: string;
+      evidenceLinks: string[];
+    }) => {
+      const token = await getIdToken();
+      if (!token) {
+        return;
+      }
+      const res = await fetch("/api/builder/milestones", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ week: 1, ...data }),
+      });
+      if (res.ok) {
+        const newM: MilestoneViewModel = {
+          id: `m-${Date.now()}`,
+          date: new Date(),
+          ...data,
+        };
+        setMilestones((prev) => [newM, ...prev]);
+        toast.success("Milestone saved");
+      } else {
+        toast.error("Couldn't save milestone");
+      }
+    },
+    [],
+  );
+
+  const updateMilestone = useCallback((m: MilestoneViewModel) => {
+    setMilestones((prev) => prev.map((x) => (x.id === m.id ? m : x)));
+    return Promise.resolve();
+  }, []);
+
   if (loading) {
     return (
       <div className="relative min-h-screen overflow-hidden">
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{ background: GRADIENT_BG }}
-        />
-        <div className="relative z-10 px-12 py-10 pl-24">
-          <Skeleton variant="text" className="mb-6 h-8 w-40" />
-          <Skeleton variant="text" className="mb-4 h-14 w-[480px]" />
-          <Skeleton variant="text" className="mb-6 h-6 w-[680px]" />
-          <Skeleton variant="card" className="h-[280px]" />
+        <div className="relative z-10 max-w-[1100px] px-8 py-8 pl-24">
+          <div className="h-7 w-40 rounded bg-[rgba(255,255,255,0.03)]" />
+          <div className="mt-4 h-12 w-[480px] rounded bg-[rgba(255,255,255,0.03)]" />
+          <div className="mt-2 h-5 w-[680px] rounded bg-[rgba(255,255,255,0.03)]" />
+          <div className="mt-6 h-[280px] rounded-[20px] bg-[rgba(255,255,255,0.024)]" />
         </div>
       </div>
     );
   }
 
   if (!project) {
-    return (
-      <div
-        className="min-h-screen flex items-center justify-center px-6"
-        style={{ background: GRADIENT_BG }}
-      >
-        <div className="text-center">
-          <h1 className="text-xl font-bold text-[#EAEDF3]">
-            Project not found
-          </h1>
-          <Link
-            href="/dashboard/projects"
-            className="mt-4 inline-block text-sm text-[#3B82F6]"
-          >
-            Back to Projects
-          </Link>
-        </div>
-      </div>
-    );
+    return null;
   }
 
-  const techRaw = (project as unknown as Record<string, unknown>)["techStack"];
-  const techStack: TechItem[] =
-    Array.isArray(techRaw) && techRaw.length > 0
-      ? (techRaw as string[]).map((label) => ({ label, icon: IconBraces }))
-      : DEFAULT_TECH;
+  const tags = project.evidenceBindings?.customUrls ?? [];
+  const hasGitHub = Boolean(project.githubRepoUrl);
 
   return (
     <div className="relative min-h-screen overflow-hidden">
-      {/* Background */}
       <div
-        className="pointer-events-none absolute inset-0"
-        style={{ background: GRADIENT_BG }}
-      />
-      {/* Glows */}
-      <div
-        className="pointer-events-none absolute h-[500px] w-[600px] rounded-full opacity-50"
+        className="pointer-events-none absolute h-[500px] w-[600px] rounded-full opacity-40"
         style={{
-          left: 100,
-          top: 40,
+          left: 200,
+          top: 100,
           background:
             "radial-gradient(ellipse at center, rgba(59,130,246,0.09) 0%, transparent 70%)",
         }}
       />
-      <div
-        className="pointer-events-none absolute h-[500px] w-[700px] rounded-full opacity-40"
-        style={{
-          left: 500,
-          top: 20,
-          background:
-            "radial-gradient(ellipse at center, rgba(99,102,241,0.06) 0%, transparent 70%)",
-        }}
-      />
-      <div
-        className="pointer-events-none absolute h-[500px] w-[600px] rounded-full opacity-35"
-        style={{
-          left: 700,
-          top: 500,
-          background:
-            "radial-gradient(ellipse at center, rgba(59,130,246,0.07) 0%, transparent 70%)",
-        }}
-      />
 
-      <div className="relative z-10 px-12 py-10 pl-24">
-        {/* Header: search + actions */}
-        <m.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={ANIMATIONS.transition.butter}
-          className="mb-6 flex items-center justify-between gap-4"
-        >
-          <div className="flex h-11 w-[480px] items-center gap-2.5 rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 backdrop-blur-[24px]">
-            <IconSearch size={18} className="text-[#5C6078]" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search milestones, activity, opportunities..."
-              className="flex-1 bg-transparent text-base text-[#EAEDF3] placeholder:text-[#5C6078] outline-none font-[family-name:var(--font-geist)]"
-            />
-            <span className="inline-flex h-6 items-center justify-center rounded-md border border-[#FFFFFF14] bg-[#FFFFFF0A] px-2 text-[11px] font-medium text-[#5C6078] font-[family-name:var(--font-geist)]">
-              ⌘K
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#3B82F6] px-5 text-sm font-medium text-white shadow-[0_0_24px_rgba(59,130,246,0.4)] transition-colors hover:bg-[#60A5FA]">
-              <IconPlus size={16} />
-              Log work
-            </button>
-            <button
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06]"
-              aria-label="Notifications"
-            >
-              <IconBell size={18} className="text-[#8B8FA5]" />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#3B82F6]" />
-            </button>
-            <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-full bg-[#FFFFFF14]" />
-              <IconChevronDown size={14} className="text-[#8B8FA5]" />
-            </div>
-          </div>
-        </m.div>
-
-        {/* Back link */}
-        <m.div
-          initial={{ opacity: 0, x: -8 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ ...ANIMATIONS.transition.butter, delay: 0.02 }}
-          className="mb-5"
-        >
+      <div className="relative z-10 max-w-[1280px] px-8 py-8 pl-24">
+        {/* Back */}
+        <div className="mb-5">
           <Link
             href="/dashboard/projects"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
+            className="inline-flex items-center gap-2 text-[13px] text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
           >
-            <IconArrowLeft size={18} />
+            <ArrowLeft size={16} strokeWidth={1.5} />
             Back to Projects
           </Link>
-        </m.div>
+        </div>
 
-        {/* Hero row */}
-        <m.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...ANIMATIONS.transition.butter, delay: 0.04 }}
-          className="mb-3 flex items-start justify-between gap-6"
-        >
-          <div className="flex flex-col gap-3 min-w-0">
-            <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-[48px] font-bold leading-[1.05] tracking-[-0.03em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                {project.title}
-              </h1>
-              <span className="inline-flex h-9 items-center gap-2 rounded-full bg-[#5CB85C1A] px-3.5 text-[12px] font-semibold text-[#5CB85C]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#5CB85C]" />
-                Active
-              </span>
-              <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#FFFFFF12] bg-[#FFFFFF06] px-3 text-[12px] font-medium text-[#8B8FA5] backdrop-blur-[32px]">
-                <IconSparkles size={12} className="text-[#3B82F6]" />
-                Solo
-              </span>
-            </div>
-            {project.description && (
-              <p className="text-base leading-[1.5] text-[#8B8FA5] max-w-[720px]">
-                {project.description}
-              </p>
-            )}
-          </div>
-          <div className="flex items-center gap-2.5 shrink-0">
-            <button className="inline-flex h-10 items-center gap-2 rounded-full bg-[#3B82F6] px-5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(59,130,246,0.4)] transition-colors hover:bg-[#60A5FA]">
-              Log work
-            </button>
-            <button className="inline-flex h-10 items-center rounded-full border border-[#FFFFFF14] bg-[#FFFFFF06] px-5 text-sm font-semibold text-[#EAEDF3] transition-colors hover:bg-[#FFFFFF0A]">
-              Share
-            </button>
-            <button
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#FFFFFF14] bg-[#FFFFFF06] transition-colors hover:bg-[#FFFFFF0A]"
-              aria-label="More"
-            >
-              <IconDotsVertical size={16} className="text-[#8B8FA5]" />
-            </button>
-          </div>
-        </m.div>
-
-        {/* Tech stack */}
-        <m.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ ...ANIMATIONS.transition.butter, delay: 0.08 }}
-          className="mb-7 flex flex-wrap gap-2"
-        >
-          {techStack.map((t) => (
-            <TechChip key={t.label} icon={t.icon} label={t.label} />
-          ))}
-        </m.div>
-
-        {/* Divider */}
-        <div
-          className="mb-7 h-px"
-          style={{
-            background:
-              "linear-gradient(90deg, transparent, #FFFFFF0A 30%, #FFFFFF0A 70%, transparent)",
-          }}
-        />
-
-        {/* Body - two columns */}
-        <div className="flex gap-7">
-          {/* LEFT COLUMN */}
-          <div className="flex-1 min-w-0 space-y-6">
-            {/* Preview */}
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.1 }}
-            >
-              {project.coverImageUrl ? (
-                <div
-                  className="relative h-[280px] rounded-2xl border border-[#FFFFFF14] bg-cover bg-center overflow-hidden"
-                  style={{ backgroundImage: `url(${project.coverImageUrl})` }}
-                >
-                  <div className="absolute bottom-5 left-5 inline-flex items-center gap-1.5 rounded-full bg-[#0A0D14CC] px-3.5 py-1.5 text-xs text-[#EAEDF3] backdrop-blur-[12px]">
-                    <IconExternalLink size={14} />
-                    {project.projectUrl?.replace(/^https?:\/\//, "") ||
-                      "predictionengine.app"}
-                  </div>
-                </div>
-              ) : (
-                <div className="relative h-[280px] rounded-2xl border border-dashed border-[#FFFFFF14] bg-[#FFFFFF06] flex items-center justify-center overflow-hidden">
-                  <div
-                    className="absolute inset-0 opacity-60"
-                    style={{
-                      background:
-                        "radial-gradient(ellipse at 30% 30%, rgba(59,130,246,0.25) 0%, transparent 60%)",
-                    }}
+        <div className="grid grid-cols-[1fr_320px] gap-6">
+          {/* Left column */}
+          <div className="space-y-6">
+            {/* Project Meta Card */}
+            <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)]">
+              <div className="flex items-start justify-between gap-4">
+                <h1 className="text-[22px] font-semibold leading-[1.2] text-[#EAEDF3] font-[family-name:var(--font-geist)] flex-1">
+                  <InlineText
+                    value={project.title}
+                    onSave={(t) => void patchProject({ title: t })}
+                    placeholder="Project name"
+                    className="text-[22px] font-semibold"
                   />
-                  <IconPhoto size={32} className="text-[#5C6078] relative" />
+                </h1>
+                {builderHandle && (
+                  <Link
+                    href={`/b/${builderHandle}/${project.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 inline-flex items-center gap-1.5 rounded-[10px] border border-[rgba(59,130,246,0.2)] bg-[rgba(59,130,246,0.06)] px-3 py-1.5 text-[12px] font-medium text-[#3B82F6] transition-colors hover:bg-[rgba(59,130,246,0.1)]"
+                  >
+                    <ExternalLink size={12} strokeWidth={1.5} />
+                    View public page
+                  </Link>
+                )}
+              </div>
+
+              <div className="mt-3 text-[14px] text-[#8B8FA5]">
+                <InlineText
+                  value={project.description ?? ""}
+                  onSave={(d) => void patchProject({ description: d })}
+                  placeholder="Add a description…"
+                  multiline
+                  className="text-[14px]"
+                />
+              </div>
+
+              {/* URL rows — always show, even without GitHub */}
+              <div className="mt-4 grid grid-cols-1 gap-2">
+                <UrlRow
+                  icon={<GitBranch size={14} strokeWidth={1.5} />}
+                  value={project.githubRepoUrl ?? ""}
+                  onSave={(v) => void patchProject({ githubRepoUrl: v })}
+                  placeholder="github.com/you/repo (optional)"
+                />
+                <UrlRow
+                  icon={<ExternalLink size={14} strokeWidth={1.5} />}
+                  value={project.projectUrl ?? ""}
+                  onSave={(v) => void patchProject({ projectUrl: v })}
+                  placeholder="yourproject.com (optional)"
+                />
+              </div>
+
+              {/* Tags */}
+              {tags.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                  {tags.map((t) => (
+                    <span
+                      key={t}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#FFFFFF06] px-2.5 py-1 text-[12px] font-medium text-[#EAEDF3]"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                  <button
+                    className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] text-[#8B8FA5] hover:text-[#EAEDF3]"
+                    onClick={() => toast.info("Tag editor coming soon")}
+                  >
+                    <Plus size={12} strokeWidth={1.5} />
+                    Add tag
+                  </button>
                 </div>
               )}
-            </m.div>
-
-            {/* Milestones */}
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.12 }}
-            >
-              <GlassPanel>
-                <div className="mb-4 flex items-center justify-between">
-                  <span className="text-[11px] font-semibold tracking-[0.2em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
-                    MILESTONES
-                  </span>
+              {tags.length === 0 && (
+                <div className="mt-3">
+                  <button
+                    className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] text-[#5C6078] hover:text-[#8B8FA5] transition-colors"
+                    onClick={() => toast.info("Tag editor coming soon")}
+                  >
+                    <Plus size={12} strokeWidth={1.5} />
+                    Add tag
+                  </button>
                 </div>
-                <p className="py-8 text-center text-[13px] text-[#5C6078]">
-                  No milestones yet
-                </p>
-              </GlassPanel>
-            </m.div>
+              )}
+            </div>
 
-            {/* Recent Activity */}
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.14 }}
-            >
-              <GlassPanel>
-                <div className="mb-3">
-                  <span className="text-[11px] font-semibold tracking-[0.2em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
-                    RECENT ACTIVITY
-                  </span>
-                </div>
-                <p className="py-8 text-center text-[13px] text-[#5C6078]">
-                  No activity yet
-                </p>
-              </GlassPanel>
-            </m.div>
+            {/* Tabbed section */}
+            <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] backdrop-blur-[56px] shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)] overflow-hidden">
+              <div className="px-6 pt-5">
+                <TabBar
+                  active={activeTab}
+                  onChange={setActiveTab}
+                  counts={{
+                    worklog: workEntries.length,
+                    vouches: vouches.length,
+                  }}
+                />
+              </div>
+
+              <div className="p-6 pt-5">
+                {/* Overview tab */}
+                {activeTab === "overview" && (
+                  <div>
+                    <div className="mb-4 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-[15px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+                          Milestones
+                        </h2>
+                        <span className="rounded-full bg-[#FFFFFF06] px-2 py-0.5 text-[11px] font-medium text-[#5C6078]">
+                          {milestones.length}
+                        </span>
+                      </div>
+                      {builderHandle && (
+                        <Link
+                          href={`/b/${builderHandle}/${project.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[12px] font-medium text-[rgba(59,130,246,0.75)] hover:text-[#3B82F6]"
+                        >
+                          View on project page
+                        </Link>
+                      )}
+                    </div>
+
+                    <MilestoneComposer
+                      isImpactBuilder={isImpactBuilder}
+                      onSubmit={submitMilestone}
+                    />
+
+                    <div className="mt-5 space-y-3">
+                      {milestones.length === 0 ? (
+                        <p className="py-6 text-center text-[13px] text-[#5C6078]">
+                          Log your first milestone to start building your story.
+                        </p>
+                      ) : (
+                        milestones.map((m) => (
+                          <MilestoneRow
+                            key={m.id}
+                            milestone={m}
+                            isImpactBuilder={isImpactBuilder}
+                            onUpdate={updateMilestone}
+                          />
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Work Log tab */}
+                {activeTab === "worklog" && (
+                  <div>
+                    {!hasGitHub && workEntries.length === 0 && (
+                      <div className="mb-4 rounded-[12px] border border-[#FFFFFF08] bg-[#FFFFFF04] px-4 py-3">
+                        <p className="text-[13px] text-[#8B8FA5]">
+                          Work entries are auto-imported from GitHub. Connect a
+                          repo above, or they&apos;ll appear here once linked.
+                          Manual entries from the{" "}
+                          <Link
+                            href="/dashboard/log"
+                            className="text-[#3B82F6] hover:underline"
+                          >
+                            Log Work
+                          </Link>{" "}
+                          screen also show here.
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="space-y-2">
+                      {workEntries.length === 0 ? (
+                        <p className="py-8 text-center text-[13px] text-[#5C6078]">
+                          No work entries yet for this project.
+                        </p>
+                      ) : (
+                        workEntries.map((entry) => (
+                          <WorkEntryRow key={entry.id} entry={entry} />
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Vouches tab */}
+                {activeTab === "vouches" && (
+                  <div>
+                    <div className="mb-4 flex items-center justify-between">
+                      <p className="text-[13px] text-[#5C6078]">
+                        {vouches.length === 0
+                          ? "No vouches yet."
+                          : `${vouches.length} vouch${vouches.length === 1 ? "" : "es"}`}
+                      </p>
+                      <Link
+                        href="/dashboard/profile#vouches"
+                        className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[rgba(59,130,246,0.75)] hover:text-[#3B82F6] transition-colors"
+                      >
+                        <Plus size={12} strokeWidth={1.5} />
+                        Get a vouch
+                      </Link>
+                    </div>
+
+                    <div className="space-y-3">
+                      {vouches.length === 0 ? (
+                        <div className="rounded-[14px] border border-[#FFFFFF08] bg-[#FFFFFF04] px-5 py-8 text-center">
+                          <p className="text-[13px] text-[#5C6078]">
+                            Vouches build credibility. Share your vouch link to
+                            get colleagues and mentors to speak to your work.
+                          </p>
+                          <Link
+                            href="/dashboard/profile#vouches"
+                            className="mt-3 inline-flex items-center gap-1.5 rounded-[10px] bg-[rgba(59,130,246,0.08)] border border-[rgba(59,130,246,0.15)] px-4 py-2 text-[13px] font-medium text-[#3B82F6] transition-colors hover:bg-[rgba(59,130,246,0.12)]"
+                          >
+                            <ExternalLink size={13} strokeWidth={1.5} />
+                            Send vouch link
+                          </Link>
+                        </div>
+                      ) : (
+                        vouches.map((v) => <VouchRow key={v.id} vouch={v} />)
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
-          {/* RIGHT COLUMN */}
-          <div className="w-[360px] shrink-0 space-y-6">
-            {/* Stats panel */}
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.1 }}
-            >
-              <GlassPanel>
-                <div className="mb-2">
-                  <span className="text-[11px] font-semibold tracking-[0.2em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
-                    STATS
-                  </span>
-                </div>
-                <div className="divide-y divide-[#FFFFFF0A]">
-                  <StatRow icon={IconClock} label="Hours logged" value="0" />
-                  <StatRow icon={IconSparkles} label="Vouches" value="0" />
-                  <StatRow icon={IconEye} label="Views this week" value="0" />
-                </div>
-              </GlassPanel>
-            </m.div>
+          {/* Right column - sticky */}
+          <aside className="sticky top-8 space-y-4 self-start">
+            {/* Status Panel */}
+            <div className="rounded-[20px] border border-[rgba(59,130,246,0.18)] bg-[#FFFFFF09] p-6 backdrop-blur-[56px] shadow-[0_8px_40px_hsl(var(--glow-accent))]">
+              <div className="flex items-center gap-2">
+                <span
+                  className="inline-block h-2 w-2 rounded-full"
+                  style={{
+                    backgroundColor:
+                      project.projectUrlStatus === "live"
+                        ? "#5CB85C"
+                        : project.projectUrlStatus === "down"
+                          ? "#E85D5D"
+                          : "#5C6078",
+                  }}
+                />
+                <span className="text-[15px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+                  {project.projectUrlStatus === "live"
+                    ? "Live"
+                    : project.projectUrlStatus === "down"
+                      ? "Down"
+                      : hasGitHub
+                        ? "No deploy data"
+                        : "No URL connected"}
+                </span>
+              </div>
 
-            {/* Team */}
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.11 }}
-            >
-              <ProjectTeamSection
-                projectId={project.id}
-                projectTitle={project.title}
-                owner={{
-                  id: project.builderId,
-                  name: user?.displayName ?? "Project Owner",
-                  avatarUrl: user?.photoURL ?? undefined,
-                }}
-                collaborators={project.collaborators ?? []}
-                pendingInvites={pendingInvites}
-                openRoles={project.openRoles ?? []}
-                onInviteCancel={(id) => void handleInviteCancel(id)}
-                isOwner={isOwner}
-              />
-            </m.div>
+              <div className="mt-4 flex flex-col gap-2">
+                {hasGitHub ? (
+                  <>
+                    <SidebarRow
+                      icon={<GitCommit size={14} strokeWidth={1.5} />}
+                      label="Last commit"
+                      value={relativeTime(project.lastActiveAt)}
+                    />
+                    <SidebarRow
+                      icon={<Rocket size={14} strokeWidth={1.5} />}
+                      label="Last deploy"
+                      value={relativeTime(project.lastActiveAt)}
+                    />
+                  </>
+                ) : (
+                  <p className="text-[12px] text-[#5C6078] px-2">
+                    Connect a GitHub repo to track commits and deploys.
+                  </p>
+                )}
+                {builderHandle && (
+                  <Link
+                    href={`/b/${builderHandle}/${project.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 rounded-[10px] px-2 py-2 text-[13px] text-[#3B82F6] transition-colors hover:bg-[rgba(59,130,246,0.06)]"
+                  >
+                    <ExternalLink size={14} strokeWidth={1.5} />
+                    View public page
+                  </Link>
+                )}
+              </div>
+            </div>
 
-            {/* Vouches */}
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.13 }}
-            >
-              <GlassPanel>
-                <div className="mb-3">
-                  <span className="text-[11px] font-semibold tracking-[0.2em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
-                    VOUCHES
-                  </span>
+            {/* Work entries summary (sidebar) */}
+            <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-4 backdrop-blur-[56px]">
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="text-[14px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+                  Activity
+                </h3>
+                <button
+                  onClick={() => setActiveTab("worklog")}
+                  className="text-[12px] font-medium text-[rgba(59,130,246,0.75)] hover:text-[#3B82F6] transition-colors"
+                >
+                  View all
+                </button>
+              </div>
+              {workEntries.length === 0 ? (
+                <p className="text-[12px] text-[#5C6078]">No entries yet</p>
+              ) : (
+                <div className="space-y-1.5">
+                  {workEntries.slice(0, 5).map((entry) => (
+                    <div key={entry.id} className="flex items-start gap-2">
+                      <SourceBadge source={entry.source} />
+                      <p className="flex-1 text-[12px] text-[#8B8FA5] line-clamp-1">
+                        {entry.title}
+                      </p>
+                    </div>
+                  ))}
+                  {workEntries.length > 5 && (
+                    <button
+                      onClick={() => setActiveTab("worklog")}
+                      className="mt-1 text-[11px] text-[#5C6078] hover:text-[#8B8FA5] transition-colors"
+                    >
+                      +{workEntries.length - 5} more
+                    </button>
+                  )}
                 </div>
-                <p className="py-6 text-center text-[13px] text-[#5C6078]">
-                  No vouches yet
-                </p>
-              </GlassPanel>
-            </m.div>
+              )}
+            </div>
 
-            {/* Opportunities matched */}
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.14 }}
-            >
-              <GlassPanel>
-                <div className="mb-3">
-                  <span className="text-[11px] font-semibold tracking-[0.2em] text-[#5C6078] font-[family-name:var(--font-geist-mono)]">
-                    OPPORTUNITIES
-                  </span>
+            {/* Vouches sidebar */}
+            <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-4 backdrop-blur-[56px]">
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="text-[14px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+                  Vouches
+                </h3>
+                <button
+                  onClick={() => setActiveTab("vouches")}
+                  className="text-[12px] font-medium text-[rgba(59,130,246,0.75)] hover:text-[#3B82F6] transition-colors"
+                >
+                  {vouches.length > 0 ? "View all" : "Get vouched"}
+                </button>
+              </div>
+              {vouches.length === 0 ? (
+                <p className="text-[12px] text-[#5C6078]">No vouches yet</p>
+              ) : (
+                <div className="space-y-2">
+                  {vouches.slice(0, 2).map((v) => (
+                    <div
+                      key={v.id}
+                      className="rounded-[10px] bg-[#FFFFFF04] p-2.5"
+                    >
+                      {v.text && (
+                        <p className="text-[11px] text-[#8B8FA5] line-clamp-2">
+                          &ldquo;{v.text}&rdquo;
+                        </p>
+                      )}
+                      <p className="mt-1 text-[11px] font-medium text-[#5C6078]">
+                        {v.authorName ?? "Anonymous"}
+                        {v.authorRole ? ` · ${v.authorRole}` : ""}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-                <p className="py-6 text-center text-[13px] text-[#5C6078]">
-                  No matches yet
-                </p>
-              </GlassPanel>
-            </m.div>
-          </div>
+              )}
+            </div>
+          </aside>
         </div>
       </div>
+    </div>
+  );
+}
+
+function UrlRow({
+  icon,
+  value,
+  onSave,
+  placeholder,
+}: {
+  icon: ReactNode;
+  value: string;
+  onSave: (v: string) => void;
+  placeholder: string;
+}) {
+  return (
+    <div className="flex items-center gap-2 rounded-[14px] bg-[#FFFFFF06] px-3 py-2.5">
+      <span className="shrink-0 text-[#5C6078]">{icon}</span>
+      <div className="flex-1 text-[13px] text-[#EAEDF3]">
+        <InlineText
+          value={value}
+          onSave={onSave}
+          placeholder={placeholder}
+          className="text-[13px]"
+        />
+      </div>
+      {value && (
+        <button
+          aria-label="Copy URL"
+          onClick={() => {
+            void navigator.clipboard.writeText(value);
+            toast.success("Copied");
+          }}
+          className="shrink-0 text-[#5C6078] transition-colors hover:text-[#EAEDF3]"
+        >
+          <Copy size={14} strokeWidth={1.5} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function SidebarRow({
+  icon,
+  label,
+  value,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-2 px-2 py-1">
+      <div className="flex items-center gap-2 text-[13px] text-[#8B8FA5]">
+        <span className="text-[#5C6078]">{icon}</span>
+        {label}
+      </div>
+      <span className="text-[13px] text-[#EAEDF3]">{value}</span>
     </div>
   );
 }

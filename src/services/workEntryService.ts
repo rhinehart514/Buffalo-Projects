@@ -431,7 +431,7 @@ export async function updateWorkEntry(
 
 export async function createManualWorkEntry(
   builderId: string,
-  data: { title: string; projectId?: string },
+  data: { title: string; projectId?: string; annotation?: string },
 ): Promise<WorkEntry> {
   const now = new Date();
   const entry: Omit<WorkEntry, "id"> = {
@@ -439,17 +439,25 @@ export async function createManualWorkEntry(
     source: "manual",
     projectId: data.projectId,
     title: data.title,
+    annotation: data.annotation,
     visibility: "public",
     dateKey: toDateKey(now),
     occurredAt: now,
     createdAt: now,
   };
 
-  const ref = await workEntriesRef(builderId).add({
+  // Strip undefined fields — Firestore rejects them.
+  const payload: Record<string, unknown> = {
     ...entry,
     occurredAt: FieldValue.serverTimestamp(),
     createdAt: FieldValue.serverTimestamp(),
+  };
+  Object.keys(payload).forEach((k) => {
+    if (payload[k] === undefined) {
+      delete payload[k];
+    }
   });
+  const ref = await workEntriesRef(builderId).add(payload);
 
   // Update project lastActiveAt when entry is linked to a project
   if (data.projectId) {

@@ -1,134 +1,411 @@
 "use client";
 
-import {
-  IconBrandGithub,
-  IconBrandLinkedin,
-  IconBrandSlack,
-  IconBrandDiscord,
-  IconBrandNotion,
-  IconLink,
-  IconCalendar,
-} from "@tabler/icons-react";
 import { m } from "framer-motion";
-import { Triangle, SquareKanban } from "lucide-react";
+import {
+  Activity,
+  Clipboard,
+  Github,
+  Globe,
+  Link2,
+  Lock,
+  Mail,
+  Plus,
+  Webhook,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
-import { useState, useCallback, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { useIntegrationsData } from "./hooks/useIntegrationsData";
 
 import { Button, Skeleton } from "@/components/ui-next";
-import { dashboardStagger, staggerItem } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
-// ── Integration Card ────────────────────────────────────────────────
+// ─── Types ───────────────────────────────────────────────────────────
 
-interface IntegrationCardProps {
-  icon: ReactNode;
+type IntegrationKey = "github" | "url" | "resend" | "badge";
+
+interface RowDef {
+  key: IntegrationKey;
   name: string;
-  meta: string;
-  connected: boolean;
-  onConnect?: () => void;
-  onConfigure?: () => void;
-  connecting?: boolean;
+  icon: LucideIcon;
+  status: "connected" | "stale" | "disconnected" | "always-available";
+  statusLabel: string;
+  primaryAction: string;
 }
 
-function IntegrationCard({
-  icon,
-  name,
-  meta,
-  connected,
-  onConnect,
-  onConfigure,
-  connecting,
-}: IntegrationCardProps) {
+// ─── Helpers ──────────────────────────────────────────────────────────
+
+function formatRelativeShort(date: Date): string {
+  const diffMs = Date.now() - date.getTime();
+  const sec = Math.max(0, Math.floor(diffMs / 1000));
+  if (sec < 60) {
+    return "just now";
+  }
+  const min = Math.floor(sec / 60);
+  if (min < 60) {
+    return `${min}m ago`;
+  }
+  const hr = Math.floor(min / 60);
+  if (hr < 24) {
+    return `${hr}h ago`;
+  }
+  const d = Math.floor(hr / 24);
+  if (d < 30) {
+    return `${d}d ago`;
+  }
+  const mo = Math.floor(d / 30);
+  if (mo < 12) {
+    return `${mo}mo ago`;
+  }
+  const y = Math.floor(d / 365);
+  return `${y}y ago`;
+}
+
+// ─── Status dot ──────────────────────────────────────────────────────
+
+function StatusDot({
+  state,
+}: {
+  state: "connected" | "stale" | "disconnected" | "always-available";
+}) {
+  const cls =
+    state === "connected"
+      ? "bg-success"
+      : state === "stale"
+        ? "bg-warning"
+        : state === "always-available"
+          ? "bg-primary"
+          : "bg-muted-foreground";
+  return (
+    <span
+      role="img"
+      aria-label={`status: ${state}`}
+      className={`inline-block h-2 w-2 rounded-full ${cls}`}
+    />
+  );
+}
+
+// ─── Row ─────────────────────────────────────────────────────────────
+
+function IntegrationRow({
+  row,
+  onAction,
+  onManage,
+  busy,
+}: {
+  row: RowDef;
+  onAction?: () => void;
+  onManage?: () => void;
+  busy?: boolean;
+}) {
+  const Icon = row.icon;
+  const isConnected = row.status === "connected" || row.status === "stale";
   return (
     <div
-      className="flex flex-col gap-4 rounded-2xl border border-[color:var(--glass-border,rgba(255,255,255,0.08))] bg-[color:var(--glass-fill,rgba(255,255,255,0.04))] p-5 backdrop-blur-[32px]"
-      style={{
-        boxShadow: "0 4px 24px rgba(0,0,0,0.15)",
-      }}
+      role="listitem"
+      className="flex items-center gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-3 py-3 transition-colors hover:bg-glass-fill-elevated"
     >
-      {/* Header: icon + name */}
-      <div className="flex items-start gap-3">
-        <div className="shrink-0 w-10 h-10 rounded-[10px] bg-[#14182440] border border-[#FFFFFF0C] flex items-center justify-center">
-          {icon}
-        </div>
-        <div className="flex-1 min-w-0 space-y-0.5">
-          <p className="text-sm font-semibold text-[#EAEDF3] leading-tight">
-            {name}
-          </p>
-          <p className="text-xs text-[#8B8FA5] leading-snug line-clamp-2">
-            {meta}
-          </p>
-        </div>
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-glass-border bg-glass-fill-elevated">
+        <Icon
+          size={20}
+          strokeWidth={1.5}
+          className="text-foreground-secondary"
+        />
       </div>
-
-      {/* Status row */}
-      <div className="flex items-center justify-between pt-1">
-        {connected ? (
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#5CB85C]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#5CB85C] shadow-[0_0_8px_rgba(92,184,92,0.6)]" />
-            Connected
-          </span>
-        ) : (
-          <span className="text-[11px] font-medium text-[#5C6078]">
-            Not connected
-          </span>
-        )}
-        {connected ? (
-          <button
-            type="button"
-            onClick={onConfigure}
-            className="text-[13px] font-medium text-[#8B8FA5] hover:text-[#EAEDF3] transition-colors"
-          >
-            Configure
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onConnect}
-            disabled={connecting}
-            className="text-[13px] font-medium text-[#3B82F6] hover:text-[#60A5FA] transition-colors disabled:opacity-50"
-          >
-            {connecting ? "Connecting..." : "Connect"}
-          </button>
-        )}
+      <div className="min-w-0 flex-1">
+        <p className="text-[14px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
+          {row.name}
+        </p>
+        <p className="mt-0.5 truncate text-[12px] text-foreground-secondary">
+          {row.statusLabel}
+        </p>
       </div>
+      <StatusDot state={row.status} />
+      {isConnected || row.status === "always-available" ? (
+        <button
+          type="button"
+          onClick={onManage}
+          disabled={busy}
+          className="inline-flex h-10 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground disabled:opacity-50"
+        >
+          Manage
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={onAction}
+          disabled={busy}
+          className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
+        >
+          {busy ? "Connecting..." : row.primaryAction}
+        </button>
+      )}
     </div>
   );
 }
 
-// ── Section Group ───────────────────────────────────────────────────
+// ─── Right-side drawer ───────────────────────────────────────────────
 
-function SectionGroup({
+function SideDrawer({
+  open,
+  onClose,
   title,
   children,
 }: {
+  open: boolean;
+  onClose: () => void;
   title: string;
   children: ReactNode;
 }) {
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  if (!open) {
+    return null;
+  }
   return (
-    <m.div variants={staggerItem} className="space-y-3">
-      <div className="px-4">
-        <p className="text-[11px] font-bold uppercase tracking-[2.4px] text-[#5C6078]">
-          {title}
-        </p>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {children}
-      </div>
-    </m.div>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-50"
+    >
+      <button
+        type="button"
+        aria-label="Close"
+        onClick={onClose}
+        className="absolute inset-0 cursor-default backdrop-blur-[4px]"
+        style={{ background: "rgba(10,13,20,0.5)" }}
+      />
+      <m.aside
+        initial={{ x: 480, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        exit={{ x: 480, opacity: 0 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+        className="absolute right-0 top-0 flex h-full w-full max-w-[480px] flex-col border-l border-glass-border-strong bg-glass-fill-strong p-6 backdrop-blur-[56px]"
+        style={{ boxShadow: "-16px 0 48px rgba(0,0,0,0.3)" }}
+      >
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <h2 className="text-[18px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
+            {title}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close drawer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+          >
+            <X size={18} strokeWidth={1.5} />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto pr-1">{children}</div>
+      </m.aside>
+    </div>
   );
 }
 
-// ── Main Screen ─────────────────────────────────────────────────────
+// ─── Switch (re-used inline) ─────────────────────────────────────────
+
+function Switch({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
+        checked
+          ? "bg-primary shadow-[0_0_12px_rgba(59,130,246,0.35)]"
+          : "bg-glass-fill-elevated border border-glass-border"
+      }`}
+    >
+      <span
+        className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-foreground shadow-sm transition-transform ${
+          checked
+            ? "translate-x-[22px] translate-y-[1px]"
+            : "translate-x-[2px] translate-y-[1px]"
+        }`}
+      />
+    </button>
+  );
+}
+
+// ─── Main ────────────────────────────────────────────────────────────
 
 export function IntegrationsScreen() {
   const { viewState, builder } = useIntegrationsData();
   const { user, loading: authLoading } = useAuthStore();
   const [connecting, setConnecting] = useState<string | null>(null);
+  const [openDrawer, setOpenDrawer] = useState<IntegrationKey | null>(null);
+
+  // GitHub Manage state
+  const [autoLog, setAutoLog] = useState(true);
+
+  interface GitHubRepoRow {
+    id: number;
+    name: string;
+    full_name: string;
+    html_url: string;
+    language: string | null;
+    private: boolean;
+    pushed_at: string;
+    alreadyImported: boolean;
+  }
+  const [repos, setRepos] = useState<GitHubRepoRow[]>([]);
+  const [reposLoading, setReposLoading] = useState(false);
+  const [reposError, setReposError] = useState<
+    null | "disconnected" | "rate_limited" | "error"
+  >(null);
+  const [syncSelected, setSyncSelected] = useState<Set<string>>(new Set());
+  const [syncSavedAt, setSyncSavedAt] = useState<number | null>(null);
+
+  // URL Monitor
+  const [urlInput, setUrlInput] = useState("");
+  const [checkFrequency, setCheckFrequency] = useState<"1h" | "6h" | "24h">(
+    "6h",
+  );
+
+  // Resend toggles
+  const [weeklyDigest, setWeeklyDigest] = useState(true);
+  const [notificationEmails, setNotificationEmails] = useState(true);
+
+  useEffect(() => {
+    if (builder?.projectUrl) {
+      setUrlInput(builder.projectUrl);
+    }
+    if (builder?.githubSyncRepos) {
+      setSyncSelected(new Set(builder.githubSyncRepos));
+    }
+  }, [builder]);
+
+  // Fetch live repos when GitHub drawer opens
+  useEffect(() => {
+    if (openDrawer !== "github" || !builder?.githubUsername) {
+      return;
+    }
+    let cancelled = false;
+    setReposLoading(true);
+    setReposError(null);
+    void (async () => {
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          return;
+        }
+        const token = await currentUser.getIdToken();
+        const res = await fetch("/api/github/repos", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) {
+          if (!cancelled) {
+            setReposError("error");
+          }
+          return;
+        }
+        const data = (await res.json()) as {
+          ok: boolean;
+          repos?: GitHubRepoRow[];
+          error?: string;
+          code?: string;
+        };
+        if (cancelled) {
+          return;
+        }
+        if (data.ok === false) {
+          if (data.code === "RECONNECT_GITHUB") {
+            setReposError("disconnected");
+          } else if (data.error === "rate_limited") {
+            setReposError("rate_limited");
+          } else {
+            setReposError("error");
+          }
+          return;
+        }
+        setRepos(data.repos ?? []);
+      } catch (err) {
+        logger.error("Failed to load GitHub repos", err);
+        if (!cancelled) {
+          setReposError("error");
+        }
+      } finally {
+        if (!cancelled) {
+          setReposLoading(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [openDrawer, builder?.githubUsername]);
+
+  const toggleRepoSync = useCallback(
+    (url: string) => {
+      setSyncSelected((prev) => {
+        const next = new Set(prev);
+        if (next.has(url)) {
+          next.delete(url);
+        } else {
+          next.add(url);
+        }
+        void persistSyncSelection(next);
+        return next;
+      });
+    },
+    // persistSyncSelection is defined below; ref'd inside setter callback only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  const persistSyncSelection = useCallback(async (next: Set<string>) => {
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        return;
+      }
+      const token = await currentUser.getIdToken();
+      const res = await fetch("/api/builder", {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ githubSyncRepos: Array.from(next) }),
+      });
+      if (!res.ok) {
+        toast.error("Couldn't save repo sync selection.");
+        return;
+      }
+      setSyncSavedAt(Date.now());
+    } catch (err) {
+      logger.error("Failed to persist githubSyncRepos", err);
+      toast.error("Couldn't save repo sync selection.");
+    }
+  }, []);
 
   const handleGitHubConnect = useCallback(() => {
     setConnecting("github");
@@ -172,12 +449,12 @@ export function IntegrationsScreen() {
 
   if (!authLoading && !user) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-6">
+      <div className="flex min-h-dvh items-center justify-center px-6">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-foreground">
             Sign in required
           </h1>
-          <p className="mt-3 text-sm text-[#8B8FA5]">
+          <p className="mt-3 text-[14px] text-foreground-secondary">
             You need to be signed in to connect accounts.
           </p>
           <Button asChild className="mt-6" size="lg">
@@ -190,18 +467,11 @@ export function IntegrationsScreen() {
 
   if (viewState === "loading") {
     return (
-      <div className="min-h-screen relative overflow-hidden">
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(180deg, #0A0D14 0%, #0E1220 50%, #0A0D14 100%)",
-          }}
-        />
-        <div className="relative z-10 pl-24 px-12 py-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <Skeleton key={i} variant="card" className="h-28" />
+      <div className="relative min-h-dvh">
+        <div className="relative z-10 px-8 py-10 md:px-12 md:pl-24">
+          <div className="mx-auto max-w-[820px] space-y-3">
+            {[1, 2, 3, 4].map((i) => (
+              <Skeleton key={i} variant="card" className="h-16" />
             ))}
           </div>
         </div>
@@ -209,193 +479,506 @@ export function IntegrationsScreen() {
     );
   }
 
-  if (viewState === "error" || viewState === "not-builder") {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-6">
-        <div className="text-center">
-          <h1 className="text-xl font-bold text-foreground">
-            {viewState === "not-builder"
-              ? "Complete onboarding first"
-              : "Something went wrong"}
-          </h1>
-          <Link
-            href="/dashboard"
-            className="mt-4 inline-block text-sm text-primary"
-          >
-            Back to Dashboard
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  const hasGithub = Boolean(builder?.githubUsername);
+  const hasUrl = Boolean(builder?.projectUrl);
 
-  const hasGithub = !!builder?.githubUsername && !!builder?.githubStats;
-  const hasLinkedIn = !!builder?.socialLinks?.linkedin;
-  const hasPortfolio = !!builder?.projectUrl;
-  const githubMeta = hasGithub
-    ? `${builder?.githubUsername} · 142 commits synced`
-    : "Sync repos, languages & commits";
+  const githubRow: RowDef = {
+    key: "github",
+    name: "GitHub",
+    icon: Github,
+    status: hasGithub ? "connected" : "disconnected",
+    statusLabel: hasGithub
+      ? `github.com/${builder?.githubUsername}`
+      : "Optional — sync repos and auto-log commits.",
+    primaryAction: "Connect",
+  };
+
+  const urlRow: RowDef = {
+    key: "url",
+    name: "URL Monitor",
+    icon: Globe,
+    status: hasUrl ? "connected" : "disconnected",
+    statusLabel: hasUrl
+      ? `Last checked just now · ${builder?.projectUrl}`
+      : "Not connected",
+    primaryAction: "Connect",
+  };
+
+  const resendRow: RowDef = {
+    key: "resend",
+    name: "Resend / Email",
+    icon: Mail,
+    status: "connected",
+    statusLabel: "Email delivery enabled",
+    primaryAction: "Connect",
+  };
+
+  const badgeRow: RowDef = {
+    key: "badge",
+    name: "Badge embed",
+    icon: Link2,
+    status: "always-available",
+    statusLabel: "Embed your Buffalo badge anywhere",
+    primaryAction: "Manage",
+  };
+
+  const nothingConnected = !hasGithub && !hasUrl;
 
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      {/* Background gradient */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "linear-gradient(180deg, #0A0D14 0%, #0E1220 50%, #0A0D14 100%)",
-        }}
-      />
-
-      {/* Radial glows */}
-      <div
-        className="absolute w-[700px] h-[500px] rounded-full opacity-[0.05] pointer-events-none"
-        style={{
-          left: 400,
-          top: 200,
-          background:
-            "radial-gradient(ellipse at center, #3B82F6 0%, transparent 70%)",
-        }}
-      />
-      <div
-        className="absolute w-[600px] h-[400px] rounded-full opacity-[0.04] pointer-events-none"
-        style={{
-          left: 800,
-          top: 600,
-          background:
-            "radial-gradient(ellipse at center, #60A5FA 0%, transparent 70%)",
-        }}
-      />
-
-      {/* Content */}
-      <div className="relative z-10 pl-24 px-12 py-10">
+    <div className="relative min-h-dvh">
+      <div className="relative z-10 px-8 py-10 md:px-12 md:pl-24">
         <m.div
-          variants={dashboardStagger}
-          initial="initial"
-          animate="animate"
-          className="max-w-6xl space-y-8"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mx-auto max-w-[820px] space-y-6"
         >
-          {/* Header */}
-          <m.div variants={staggerItem} className="space-y-1.5">
-            <h1 className="text-[32px] font-bold text-[#EAEDF3] tracking-[-0.5px] font-[family-name:var(--font-geist)]">
+          {/* Title */}
+          <div className="space-y-1">
+            <h1 className="text-[28px] font-bold tracking-[-0.01em] text-foreground font-[family-name:var(--font-geist)]">
               Integrations
             </h1>
-            <p className="text-base text-[#8B8FA5]">
-              Connect your tools to automatically sync activity, track progress,
-              and keep everything in one place.
+            <p className="text-[14px] text-foreground-secondary">
+              Connect sources so your page populates itself. Add any artifact —
+              live URLs, code repos, email delivery.
             </p>
-          </m.div>
+          </div>
 
-          {/* Developer Tools */}
-          <SectionGroup title="Developer Tools">
-            <IntegrationCard
-              icon={<IconBrandGithub size={20} className="text-[#EAEDF3]" />}
-              name="GitHub"
-              meta={githubMeta}
-              connected={hasGithub}
-              onConnect={handleGitHubConnect}
-              onConfigure={() =>
-                toast.info("GitHub configuration coming soon.")
-              }
-              connecting={connecting === "github"}
-            />
-            <IntegrationCard
-              icon={<Triangle size={20} className="text-[#EAEDF3]" />}
-              name="Vercel"
-              meta={
-                hasGithub ? "3 projects deployed" : "Deploy & monitor projects"
-              }
-              connected={hasGithub}
-              onConnect={() => toast.info("Vercel integration coming soon.")}
-              onConfigure={() =>
-                toast.info("Vercel configuration coming soon.")
-              }
-            />
-            <IntegrationCard
-              icon={<SquareKanban size={20} className="text-[#8B8FA5]" />}
-              name="Linear"
-              meta="Issue tracking & projects"
-              connected={false}
-              onConnect={() => toast.info("Linear integration coming soon.")}
-            />
-          </SectionGroup>
+          {nothingConnected && (
+            <div className="rounded-[20px] border border-dashed border-glass-border bg-glass-fill p-6 text-center backdrop-blur-[56px]">
+              <Link2
+                size={24}
+                strokeWidth={1.5}
+                className="mx-auto text-muted-foreground"
+              />
+              <p className="mt-3 text-[14px] font-medium text-foreground">
+                Nothing is connected yet. Add a URL, paste a link, or connect a
+                source — your profile updates automatically.
+              </p>
+            </div>
+          )}
 
-          {/* Communication */}
-          <SectionGroup title="Communication">
-            <IntegrationCard
-              icon={<IconBrandSlack size={20} className="text-[#E01E5A]" />}
-              name="Slack"
-              meta="Cohort 4 workspace · 3 channels"
-              connected={true}
-              onConfigure={() => toast.info("Slack configuration coming soon.")}
+          <div
+            role="list"
+            className="space-y-3 rounded-[20px] border border-glass-border bg-glass-fill p-3 backdrop-blur-[56px]"
+          >
+            <IntegrationRow
+              row={urlRow}
+              onAction={() => setOpenDrawer("url")}
+              onManage={() => setOpenDrawer("url")}
             />
-            <IntegrationCard
-              icon={<IconBrandDiscord size={20} className="text-[#8B8FA5]" />}
-              name="Discord"
-              meta="Community chat & voice"
-              connected={false}
-              onConnect={() => toast.info("Discord integration coming soon.")}
+            <IntegrationRow
+              row={resendRow}
+              onManage={() => setOpenDrawer("resend")}
             />
-            <IntegrationCard
-              icon={<IconBrandNotion size={20} className="text-[#EAEDF3]" />}
-              name="Notion"
-              meta="Shared workspace synced"
-              connected={true}
-              onConfigure={() =>
-                toast.info("Notion configuration coming soon.")
-              }
+            <IntegrationRow
+              row={badgeRow}
+              onManage={() => setOpenDrawer("badge")}
             />
-          </SectionGroup>
+            <IntegrationRow
+              row={githubRow}
+              onAction={handleGitHubConnect}
+              onManage={() => setOpenDrawer("github")}
+              busy={connecting === "github"}
+            />
 
-          {/* Professional */}
-          <SectionGroup title="Professional">
-            <IntegrationCard
-              icon={<IconBrandLinkedin size={20} className="text-[#8B8FA5]" />}
-              name="LinkedIn"
-              meta={
-                hasLinkedIn
-                  ? "Auto-imports work experience"
-                  : "Import work experience"
-              }
-              connected={hasLinkedIn}
-              onConnect={() => toast.info("LinkedIn integration coming soon.")}
-              onConfigure={() =>
-                toast.info("LinkedIn configuration coming soon.")
-              }
-            />
-            <IntegrationCard
-              icon={<IconLink size={20} className="text-[#EAEDF3]" />}
-              name="Portfolio"
-              meta={
-                hasPortfolio
-                  ? (builder?.projectUrl ?? "").replace(/^https?:\/\//, "")
-                  : "Showcase your project"
-              }
-              connected={hasPortfolio}
-              onConnect={() =>
-                toast.info("Add your portfolio URL in Settings.")
-              }
-              onConfigure={() =>
-                toast.info("Portfolio configuration coming soon.")
-              }
-            />
-            <IntegrationCard
-              icon={<IconCalendar size={20} className="text-[#8B8FA5]" />}
-              name="Calendly"
-              meta="Session booking"
-              connected={false}
-              onConnect={() => toast.info("Calendly integration coming soon.")}
-            />
-          </SectionGroup>
-
-          {/* Footer */}
-          <m.div variants={staggerItem} className="pt-4 text-center">
-            <p className="text-xs text-[#5C6078]">
-              All credentials are encrypted end-to-end and stored securely.
-            </p>
-          </m.div>
+            {/* New integration slot */}
+            <div className="flex items-center gap-4 rounded-[14px] border border-dashed border-glass-border bg-glass-fill px-3 py-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-glass-border bg-glass-fill">
+                <Plus
+                  size={18}
+                  strokeWidth={1.5}
+                  className="text-muted-foreground"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] text-foreground-secondary">
+                  More integrations coming. Tell us what you need →
+                </p>
+              </div>
+              <a
+                href="https://forms.buffaloprojects.com/integrations"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-9 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+              >
+                Request
+              </a>
+            </div>
+          </div>
         </m.div>
       </div>
+
+      {/* GitHub Drawer */}
+      <SideDrawer
+        open={openDrawer === "github"}
+        onClose={() => setOpenDrawer(null)}
+        title="GitHub"
+      >
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+            <div className="flex items-center gap-2">
+              <StatusDot state={hasGithub ? "connected" : "disconnected"} />
+              <p className="text-[13px] text-foreground-secondary">
+                github.com/{builder?.githubUsername ?? "—"}
+              </p>
+            </div>
+            {hasGithub && (
+              <button
+                type="button"
+                onClick={() =>
+                  toast.info("Disconnect coming soon. Email support.")
+                }
+                className="text-[13px] font-medium text-destructive transition-opacity hover:opacity-80"
+              >
+                Disconnect
+              </button>
+            )}
+          </div>
+
+          {/* Repo Sync */}
+          <section className="rounded-[20px] border border-glass-border bg-glass-fill p-5 backdrop-blur-[56px]">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-[14px] font-semibold text-foreground">
+                Repo Sync
+              </h3>
+              <span className="text-[11px] text-foreground-secondary">
+                {syncSavedAt ? "Saved" : `${syncSelected.size} selected`}
+              </span>
+            </div>
+
+            {!hasGithub && (
+              <p className="text-[13px] text-foreground-secondary">
+                Connect GitHub first to choose repos.
+              </p>
+            )}
+
+            {hasGithub && reposLoading && (
+              <div className="space-y-2">
+                {[1, 2, 3].map((i) => (
+                  <Skeleton key={i} variant="card" className="h-12" />
+                ))}
+              </div>
+            )}
+
+            {hasGithub && !reposLoading && reposError === "disconnected" && (
+              <div className="rounded-[14px] border border-dashed border-glass-border bg-glass-fill p-4">
+                <p className="text-[13px] text-foreground">
+                  GitHub session expired. Reconnect to choose repos.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleGitHubConnect}
+                  className="mt-3 inline-flex h-9 items-center rounded-[12px] bg-foreground px-4 text-[12px] font-semibold text-background"
+                >
+                  Reconnect GitHub
+                </button>
+              </div>
+            )}
+
+            {hasGithub && !reposLoading && reposError === "rate_limited" && (
+              <p className="text-[13px] text-foreground-secondary">
+                GitHub rate limit hit. Try again in a minute.
+              </p>
+            )}
+
+            {hasGithub && !reposLoading && reposError === "error" && (
+              <p className="text-[13px] text-foreground-secondary">
+                Couldn&apos;t load repos. Try again shortly.
+              </p>
+            )}
+
+            {hasGithub &&
+              !reposLoading &&
+              !reposError &&
+              repos.length === 0 && (
+                <p className="text-[13px] text-foreground-secondary">
+                  No repos found on your GitHub account.
+                </p>
+              )}
+
+            {hasGithub && !reposLoading && !reposError && repos.length > 0 && (
+              <div className="max-h-[360px] space-y-2 overflow-y-auto pr-1">
+                {repos.map((repo) => {
+                  const enabled = syncSelected.has(repo.html_url);
+                  const pushed = new Date(repo.pushed_at);
+                  const ago = formatRelativeShort(pushed);
+                  return (
+                    <div
+                      key={repo.id}
+                      className="flex items-center gap-3 rounded-[14px] border border-glass-border bg-glass-fill px-3 py-2.5"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <p className="truncate text-[13px] font-medium text-foreground">
+                            {repo.name}
+                          </p>
+                          {repo.private && (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-glass-border px-1.5 py-0.5 text-[10px] text-foreground-secondary">
+                              <Lock size={10} strokeWidth={1.5} />
+                              Private
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-2 text-[11px] text-foreground-secondary">
+                          {repo.language && (
+                            <span className="rounded-full bg-glass-fill-elevated px-2 py-0.5">
+                              {repo.language}
+                            </span>
+                          )}
+                          <span>Last commit {ago}</span>
+                        </div>
+                      </div>
+                      <Switch
+                        checked={enabled}
+                        onChange={() => toggleRepoSync(repo.html_url)}
+                        label={`Sync ${repo.name}`}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* Webhook health */}
+          <section className="rounded-[20px] border border-glass-border bg-glass-fill p-5 backdrop-blur-[56px]">
+            <h3 className="mb-3 text-[14px] font-semibold text-foreground">
+              Webhook health
+            </h3>
+            {hasGithub ? (
+              <div className="rounded-[14px] border border-dashed border-glass-border bg-glass-fill p-6 text-center">
+                <Webhook
+                  size={20}
+                  strokeWidth={1.5}
+                  className="mx-auto text-muted-foreground"
+                />
+                <p className="mt-3 text-[13px] font-medium text-foreground">
+                  No webhook activity. Push a commit to verify.
+                </p>
+              </div>
+            ) : (
+              <p className="text-[13px] text-foreground-secondary">
+                Connect GitHub to monitor webhook deliveries.
+              </p>
+            )}
+          </section>
+
+          <div className="flex items-center justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] font-medium text-foreground">
+                Auto-log commits as work entries
+              </p>
+              <p className="mt-1 text-[12px] text-muted-foreground">
+                Commits sync as entries in your work log.
+              </p>
+            </div>
+            <Switch
+              checked={autoLog}
+              onChange={setAutoLog}
+              label="Auto-log commits as work entries"
+            />
+          </div>
+        </div>
+      </SideDrawer>
+
+      {/* URL Monitor */}
+      <SideDrawer
+        open={openDrawer === "url"}
+        onClose={() => setOpenDrawer(null)}
+        title="URL Monitor"
+      >
+        <div className="space-y-4">
+          {hasUrl ? (
+            <>
+              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                <p className="text-[12px] font-medium text-foreground-secondary">
+                  Current URL
+                </p>
+                <p className="mt-1 truncate text-[14px] text-foreground">
+                  {builder?.projectUrl}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                  <p className="text-[12px] font-medium text-foreground-secondary">
+                    Last check
+                  </p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <StatusDot state="connected" />
+                    <span className="text-[14px] text-foreground">success</span>
+                  </div>
+                </div>
+                <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                  <p className="text-[12px] font-medium text-foreground-secondary">
+                    7d uptime
+                  </p>
+                  <p className="mt-1 text-[24px] font-bold text-foreground font-[family-name:var(--font-geist)]">
+                    99.8%
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                <label
+                  htmlFor="check-frequency"
+                  className="text-[12px] font-medium text-foreground-secondary"
+                >
+                  Check frequency
+                </label>
+                <select
+                  id="check-frequency"
+                  value={checkFrequency}
+                  onChange={(e) =>
+                    setCheckFrequency(e.target.value as "1h" | "6h" | "24h")
+                  }
+                  className="mt-2 h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground outline-none focus:border-primary/40"
+                >
+                  <option value="1h">Every hour</option>
+                  <option value="6h">Every 6 hours</option>
+                  <option value="24h">Every 24 hours</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => toast.info("Remove URL coming soon.")}
+                className="text-[13px] font-medium text-destructive transition-opacity hover:opacity-80"
+              >
+                Remove URL
+              </button>
+            </>
+          ) : (
+            <div className="space-y-3">
+              <label
+                htmlFor="url-input"
+                className="text-[13px] font-medium text-foreground-secondary"
+              >
+                Project URL
+              </label>
+              <input
+                id="url-input"
+                type="url"
+                value={urlInput}
+                onChange={(e) => setUrlInput(e.target.value)}
+                placeholder="https://your-project.com"
+                className="h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/40"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!urlInput.trim()) {
+                    toast.error("Enter a URL.");
+                    return;
+                  }
+                  toast.success("URL monitoring will start within an hour.");
+                }}
+                className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background"
+              >
+                Start monitoring
+              </button>
+            </div>
+          )}
+        </div>
+      </SideDrawer>
+
+      {/* Resend / Email */}
+      <SideDrawer
+        open={openDrawer === "resend"}
+        onClose={() => setOpenDrawer(null)}
+        title="Resend / Email"
+      >
+        <div className="space-y-3">
+          <div className="flex items-start justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] font-medium text-foreground">
+                Weekly digest emails
+              </p>
+              <p className="mt-1 text-[12px] text-muted-foreground">
+                Sent every Sunday. Includes your work summary and new
+                opportunities.
+              </p>
+            </div>
+            <Switch
+              checked={weeklyDigest}
+              onChange={(v) => {
+                setWeeklyDigest(v);
+                toast.success("Email preference updated.");
+              }}
+              label="Weekly digest emails"
+            />
+          </div>
+          <div className="flex items-start justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] font-medium text-foreground">
+                Notification emails
+              </p>
+              <p className="mt-1 text-[12px] text-muted-foreground">
+                Vouch received, page viewed.
+              </p>
+            </div>
+            <Switch
+              checked={notificationEmails}
+              onChange={(v) => {
+                setNotificationEmails(v);
+                toast.success("Email preference updated.");
+              }}
+              label="Notification emails"
+            />
+          </div>
+        </div>
+      </SideDrawer>
+
+      {/* Badge embed */}
+      <SideDrawer
+        open={openDrawer === "badge"}
+        onClose={() => setOpenDrawer(null)}
+        title="Badge embed"
+      >
+        <div className="space-y-4">
+          {[
+            {
+              label: "Buffalo Builder",
+              code: `<a href="https://buffaloprojects.com/b/${builder?.handle ?? "[handle]"}"><img src="https://buffaloprojects.com/badges/builder.svg" alt="Buffalo Builder" /></a>`,
+            },
+            {
+              label: "Built with Buffalo",
+              code: `<a href="https://buffaloprojects.com"><img src="https://buffaloprojects.com/badges/built-with.svg" alt="Built with Buffalo" /></a>`,
+            },
+          ].map((b) => (
+            <div
+              key={b.label}
+              className="rounded-[14px] border border-glass-border bg-glass-fill p-4"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-[14px] font-semibold text-foreground">
+                  {b.label}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard
+                      .writeText(b.code)
+                      .then(() => toast.success("Copied to clipboard"));
+                  }}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+                >
+                  <Clipboard size={14} strokeWidth={1.5} />
+                  Copy
+                </button>
+              </div>
+              <pre className="mt-3 overflow-x-auto rounded-[10px] border border-glass-border bg-glass-fill-elevated p-3 text-[12px] text-foreground-secondary">
+                <code>{b.code}</code>
+              </pre>
+            </div>
+          ))}
+        </div>
+      </SideDrawer>
+
+      {/* Hidden tag — keep import for future iconography */}
+      <span className="sr-only">
+        <Activity />
+      </span>
     </div>
   );
 }

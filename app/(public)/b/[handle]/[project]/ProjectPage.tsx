@@ -1,0 +1,347 @@
+import Link from "next/link";
+
+import { ShareButton } from "../ShareButton";
+
+import type { Builder, Project, Vouch, WorkEntry } from "@/types/accelerator";
+
+interface Props {
+  builder: Builder;
+  project: Project;
+  vouches: Vouch[];
+  workEntries: WorkEntry[];
+  handle: string;
+}
+
+function sourceLabel(entry: WorkEntry): string {
+  switch (entry.source) {
+    case "github_commit":
+      return "GitHub";
+    case "github_release":
+      return "Release";
+    case "gbp_review":
+    case "gbp_milestone":
+      return "Google Business";
+    case "linkedin_import":
+    case "linkedin_post":
+      return "LinkedIn";
+    case "square_order":
+    case "square_catalog":
+      return "Square";
+    case "instagram_post":
+    case "instagram_metric":
+      return "Instagram";
+    case "substack_post":
+    case "substack_subscriber":
+      return "Substack";
+    case "manual":
+      return "Manual";
+    default:
+      return "Work";
+  }
+}
+
+function sourceIcon(entry: WorkEntry): string {
+  switch (entry.source) {
+    case "github_commit":
+    case "github_release":
+      return "G";
+    case "gbp_review":
+    case "gbp_milestone":
+      return "GB";
+    case "linkedin_import":
+    case "linkedin_post":
+      return "Li";
+    case "square_order":
+    case "square_catalog":
+      return "Sq";
+    case "instagram_post":
+    case "instagram_metric":
+      return "Ig";
+    case "substack_post":
+    case "substack_subscriber":
+      return "Su";
+    default:
+      return "•";
+  }
+}
+
+function formatRelativeDate(date: Date): string {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  if (diffDays === 0) {
+    return "Today";
+  }
+  if (diffDays === 1) {
+    return "Yesterday";
+  }
+  if (diffDays < 7) {
+    return `${diffDays}d ago`;
+  }
+  if (diffDays < 30) {
+    return `${Math.floor(diffDays / 7)}w ago`;
+  }
+  if (diffDays < 365) {
+    return `${Math.floor(diffDays / 30)}mo ago`;
+  }
+  return `${Math.floor(diffDays / 365)}y ago`;
+}
+
+function ArtifactBadge({ project }: { project: Project }) {
+  const hasGitHub = !!project.githubRepoUrl;
+  const hasUrl = !!project.projectUrl;
+
+  if (!hasGitHub && !hasUrl) {
+    return null;
+  }
+
+  return (
+    <div className="flex items-center gap-2 flex-wrap">
+      {hasGitHub && (
+        <a
+          href={project.githubRepoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground hover:text-foreground hover:border-border-hover transition-colors"
+        >
+          <span className="font-mono text-[10px]">GH</span>
+          GitHub
+        </a>
+      )}
+      {hasUrl && (
+        <a
+          href={project.projectUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs text-primary/70 hover:text-primary hover:border-primary/30 transition-colors"
+        >
+          Try it ↗
+        </a>
+      )}
+    </div>
+  );
+}
+
+export function ProjectPage({
+  builder,
+  project,
+  vouches,
+  workEntries,
+  handle,
+}: Props) {
+  const hasMetric = !!(project.metricLabel && project.metricValue);
+
+  return (
+    <>
+      {/* Ambient glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[500px] overflow-hidden"
+      >
+        <div
+          className="absolute left-1/2 top-[100px] h-[500px] w-[500px] -translate-x-1/2 rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 60%)",
+            opacity: 0.5,
+          }}
+        />
+      </div>
+
+      <div className="relative mx-auto px-6 md:px-8 py-20 md:py-28 max-w-[860px] space-y-12">
+        {/* ── Back link ──────────────────────────────────────────── */}
+        <Link
+          href={`/b/${handle}`}
+          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+        >
+          ← {builder.name}
+        </Link>
+
+        {/* ── Project hero ──────────────────────────────────────── */}
+        <div className="space-y-5">
+          {/* Cover / preview */}
+          {project.coverImageUrl && !project.projectUrl && (
+            <div className="rounded-[20px] overflow-hidden border border-border aspect-video">
+              <img
+                src={project.coverImageUrl}
+                alt={project.title}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
+          {project.projectUrl && (
+            <div
+              className="rounded-[20px] overflow-hidden border border-border aspect-video relative"
+              style={{
+                background: "rgba(255,255,255,0.024)",
+                backdropFilter: "blur(56px)",
+              }}
+            >
+              <iframe
+                src={project.projectUrl}
+                title={`${project.title} preview`}
+                className="w-full h-full border-0 pointer-events-none"
+                sandbox="allow-scripts allow-same-origin"
+                loading="lazy"
+                tabIndex={-1}
+                aria-hidden="true"
+              />
+              <div className="absolute inset-0" aria-hidden="true" />
+            </div>
+          )}
+
+          {/* Title + description */}
+          <div className="space-y-2">
+            <h1 className="text-2xl font-semibold text-foreground">
+              {project.title}
+            </h1>
+            {project.description && (
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-prose">
+                {project.description}
+              </p>
+            )}
+          </div>
+
+          {/* Artifact badges */}
+          <ArtifactBadge project={project} />
+
+          {/* Share */}
+          <ShareButton />
+        </div>
+
+        {/* ── Metric ────────────────────────────────────────────── */}
+        {hasMetric && (
+          <div
+            className="rounded-[20px] border p-6"
+            style={{
+              background: "rgba(59,130,246,0.04)",
+              borderColor: "rgba(59,130,246,0.094)",
+              boxShadow:
+                "0 8px 40px rgba(59,130,246,0.05), inset 0 1px 0 rgba(59,130,246,0.06)",
+            }}
+          >
+            <p className="text-3xl font-bold text-foreground">
+              {project.metricValue}
+            </p>
+            <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+              {project.metricLabel}
+            </p>
+          </div>
+        )}
+
+        {/* ── Work log timeline ─────────────────────────────────── */}
+        {workEntries.length > 0 && (
+          <div className="space-y-4">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+              Work Log
+            </p>
+            <div className="space-y-2">
+              {workEntries.map((entry) => {
+                const d =
+                  entry.occurredAt instanceof Date
+                    ? entry.occurredAt
+                    : new Date(entry.occurredAt);
+                return (
+                  <div
+                    key={entry.id}
+                    className="flex items-start gap-3 rounded-[14px] border px-4 py-3"
+                    style={{
+                      background: "rgba(255,255,255,0.02)",
+                      borderColor: "rgba(255,255,255,0.032)",
+                    }}
+                  >
+                    {/* Source badge */}
+                    <span
+                      className="mt-0.5 shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wide text-muted-foreground"
+                      style={{ borderColor: "rgba(255,255,255,0.063)" }}
+                    >
+                      {sourceIcon(entry)}
+                    </span>
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <p className="text-sm text-foreground/80 truncate">
+                        {entry.title}
+                      </p>
+                      {entry.annotation && (
+                        <p className="text-xs text-muted-foreground">
+                          {entry.annotation}
+                        </p>
+                      )}
+                    </div>
+                    <div className="shrink-0 text-right space-y-0.5">
+                      <p className="text-[10px] text-muted-foreground">
+                        {formatRelativeDate(d)}
+                      </p>
+                      <p className="text-[9px] font-mono uppercase tracking-wide text-muted-foreground/60">
+                        {sourceLabel(entry)}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ── Vouches ───────────────────────────────────────────── */}
+        {vouches.length > 0 && (
+          <div className="space-y-4">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+              Vouches
+            </p>
+            <div className="space-y-3">
+              {vouches.map((v) => (
+                <div
+                  key={v.id}
+                  className="rounded-[14px] border px-4 py-3 space-y-1.5"
+                  style={{
+                    background: "rgba(255,255,255,0.024)",
+                    borderColor: "rgba(255,255,255,0.063)",
+                    backdropFilter: "blur(56px)",
+                  }}
+                >
+                  {v.text && (
+                    <p className="text-sm italic text-muted-foreground">
+                      &ldquo;{v.text}&rdquo;
+                    </p>
+                  )}
+                  {v.contribution && (
+                    <p className="text-xs text-foreground/60">
+                      {v.contribution}
+                    </p>
+                  )}
+                  {v.outcome && (
+                    <p className="text-xs text-primary/70">{v.outcome}</p>
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    &mdash; {v.authorName ? v.authorName : "Anonymous"}
+                    {v.authorRole ? `, ${v.authorRole}` : ""}
+                    {v.relationship ? ` · ${v.relationship}` : ""}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── Footer ────────────────────────────────────────────── */}
+        <div className="pt-6 flex items-center justify-between">
+          <Link
+            href={`/b/${handle}`}
+            className="text-xs text-muted-foreground/60 hover:text-primary transition-colors"
+          >
+            ← Full profile
+          </Link>
+          <p className="text-xs text-muted-foreground/60">
+            Built on{" "}
+            <Link
+              href="/"
+              className="text-muted-foreground/60 hover:text-primary transition-colors"
+            >
+              Buffalo Projects
+            </Link>
+          </p>
+        </div>
+      </div>
+    </>
+  );
+}

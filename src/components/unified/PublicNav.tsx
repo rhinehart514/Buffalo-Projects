@@ -17,8 +17,31 @@ export function PublicNav() {
   const isEditor = pathname.startsWith("/edit/");
   const isAuthenticated = !!user;
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
+
+  // Scroll-glass: transparent at top, .glass after 40px (rAF-throttled)
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setScrolled(window.scrollY > 40);
+    };
+    const onScroll = () => {
+      if (frame === 0) {
+        frame = window.requestAnimationFrame(update);
+      }
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame !== 0) {
+        window.cancelAnimationFrame(frame);
+      }
+    };
+  }, []);
 
   // Close on Escape
   useEffect(() => {
@@ -94,7 +117,7 @@ export function PublicNav() {
   if (loading) {
     return (
       <nav className="fixed left-0 right-0 top-0 z-50 bg-background/60 backdrop-blur-md">
-        <div className="flex items-center justify-between px-6 md:px-10 h-14">
+        <div className="flex items-center justify-between px-6 md:px-10 h-[60px]">
           <Link href="/" className={`flex items-center gap-2 ${focusRing}`}>
             <Image
               src="/logo.png"
@@ -152,7 +175,11 @@ export function PublicNav() {
   );
 
   return (
-    <header className="fixed left-0 right-0 top-0 z-50 bg-background/60 backdrop-blur-md">
+    <header
+      className={`fixed left-0 right-0 top-0 z-50 transition-all duration-200 ease-out ${
+        scrolled ? "glass" : "bg-transparent"
+      }`}
+    >
       <nav aria-label="Main navigation">
         <a
           href="#main-content"
@@ -161,7 +188,7 @@ export function PublicNav() {
           Skip to content
         </a>
 
-        <div className="flex items-center justify-between px-6 md:px-10 h-14">
+        <div className="flex items-center justify-between px-6 md:px-10 h-[60px]">
           {/* Logo */}
           <Link
             href="/"
@@ -208,7 +235,7 @@ export function PublicNav() {
                   href="/signup"
                   className={`hidden text-sm font-medium text-foreground bg-primary px-4 py-1.5 rounded-full hover:brightness-110 transition-all sm:inline-flex ${focusRing}`}
                 >
-                  Sign up
+                  Start for free
                 </Link>
               </>
             )}
@@ -288,7 +315,7 @@ export function PublicNav() {
                   className={`text-sm text-primary font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Sign up &rarr;
+                  Start for free &rarr;
                 </Link>
               </>
             )}

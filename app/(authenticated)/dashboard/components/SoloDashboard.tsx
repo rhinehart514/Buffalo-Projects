@@ -1,31 +1,21 @@
 "use client";
 
 import {
-  IconAlertCircle,
-  IconBadge,
-  IconBell,
-  IconChevronDown,
-  IconChevronRight,
-  IconCircleCheck,
-  IconFolderCode,
-  IconGitPullRequest,
-  IconPlus,
-  IconSearch,
-  IconSettings,
-  IconSparkles,
-  IconUpload,
-  IconX,
-} from "@tabler/icons-react";
-import { m, AnimatePresence } from "framer-motion";
+  Activity,
+  BookOpen,
+  Briefcase,
+  FolderPlus,
+  GitCommit,
+  MessageSquare,
+  PenLine,
+  Plus,
+  Send,
+  UserCheck,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
-import type React from "react";
-import { useCallback, useMemo, useState } from "react";
-import { toast } from "sonner";
+import { useMemo, type ReactNode } from "react";
 
-import { GitHubImportPicker } from "./GitHubImportPicker";
-
-import { GlassCard, VouchCard } from "@/components/ui-next";
-import { ANIMATIONS } from "@/lib/animations";
 import type {
   Builder,
   Opportunity,
@@ -34,6 +24,8 @@ import type {
   WeeklyMilestone,
   WorkEntry,
 } from "@/types/accelerator";
+
+// ── Props ────────────────────────────────────────────────────────────
 
 interface SoloDashboardProps {
   builder: Builder;
@@ -47,163 +39,188 @@ interface SoloDashboardProps {
   onProjectsUpdated?: (projects: Project[]) => void;
 }
 
-const GRADIENT_BG =
-  "linear-gradient(160deg, #0D1120 0%, #080C16 50%, #0B0F1C 100%)";
+// ── Helpers ──────────────────────────────────────────────────────────
 
-// ── Inline Create Project Form ──────────────────────────────────────
-
-function InlineCreateProject({
-  onCreated,
-  onCancel,
-}: {
-  onCreated: (project: Project) => void;
-  onCancel: () => void;
-}) {
-  const [submitting, setSubmitting] = useState(false);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-
-  const handleCreate = useCallback(async () => {
-    if (!title.trim()) {
-      toast.error("Project title is required.");
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const { getAuth } = await import("firebase/auth");
-      const currentUser = getAuth().currentUser;
-      if (!currentUser) {
-        toast.error("You need to be signed in.");
-        return;
-      }
-
-      const idToken = await currentUser.getIdToken();
-      const res = await fetch("/api/builder/projects", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          title: title.trim(),
-          description: description.trim() || undefined,
-        }),
-      });
-
-      if (!res.ok) {
-        const errorData: { error?: string } | null = await res
-          .json()
-          .then((d: { error?: string }) => d)
-          .catch(() => null);
-        toast.error(
-          errorData?.error ?? "Couldn't create project. Please try again.",
-        );
-        return;
-      }
-
-      const result = (await res.json()) as { project: Project };
-      onCreated(result.project);
-      toast.success("Project added!");
-    } finally {
-      setSubmitting(false);
-    }
-  }, [title, description, onCreated]);
-
-  return (
-    <m.div
-      initial={{ opacity: 0, height: 0 }}
-      animate={{ opacity: 1, height: "auto" }}
-      exit={{ opacity: 0, height: 0 }}
-      className="space-y-3 rounded-2xl border border-[#FFFFFF14] bg-[#FFFFFF06] p-5"
-    >
-      <p className="text-sm font-medium text-[#EAEDF3]">New Project</p>
-      <div className="space-y-2">
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Project name"
-          autoFocus
-          className="h-11 w-full rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 text-sm text-[#EAEDF3] placeholder:text-[#5C6078] outline-none transition-colors focus:border-[#3B82F640]"
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !submitting) {
-              void handleCreate();
-            }
-            if (e.key === "Escape") {
-              onCancel();
-            }
-          }}
-        />
-        <textarea
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="What are you building? (optional)"
-          rows={2}
-          className="w-full resize-none rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 py-3 text-sm text-[#EAEDF3] placeholder:text-[#5C6078] outline-none transition-colors focus:border-[#3B82F640]"
-        />
-      </div>
-      <div className="flex gap-2">
-        <button
-          onClick={onCancel}
-          className="rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 py-1.5 text-xs text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
-        >
-          Cancel
-        </button>
-        <button
-          onClick={() => void handleCreate()}
-          disabled={!title.trim() || submitting}
-          className="rounded-xl bg-[#3B82F6] px-4 py-1.5 text-xs font-medium text-white disabled:opacity-30"
-        >
-          {submitting ? "Creating..." : "Create"}
-        </button>
-      </div>
-    </m.div>
-  );
-}
-
-// ── Helpers ─────────────────────────────────────────────────────────
-
-function formatRelativeTime(dateKey: string): string {
-  const d = new Date(dateKey);
-  if (isNaN(d.getTime())) {
-    return dateKey;
-  }
-  const diff = Date.now() - d.getTime();
-  const hours = Math.round(diff / (1000 * 60 * 60));
-  const days = Math.round(diff / (1000 * 60 * 60 * 24));
-  if (hours < 1) {
+function relativeTime(d: Date | string | undefined | null): string {
+  if (!d) {
     return "just now";
   }
-  if (hours < 24) {
-    return `${hours}h ago`;
+  const date = d instanceof Date ? d : new Date(d);
+  if (isNaN(date.getTime())) {
+    return "recently";
   }
-  if (days === 1) {
+  const diff = Date.now() - date.getTime();
+  const min = Math.floor(diff / 60000);
+  const hr = Math.floor(diff / 3600000);
+  const day = Math.floor(diff / 86400000);
+  if (min < 1) {
+    return "just now";
+  }
+  if (min < 60) {
+    return `${min}m ago`;
+  }
+  if (hr < 24) {
+    return `${hr}h ago`;
+  }
+  if (day === 1) {
     return "yesterday";
   }
-  if (days < 7) {
-    return `${days}d ago`;
+  if (day < 7) {
+    return `${day} days ago`;
   }
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-function privacyLabel(p: Project["privacy"]): {
+// ── Profile Strength ─────────────────────────────────────────────────
+
+interface StrengthItem {
   label: string;
-  color: string;
-} {
-  if (p === "public") {
-    return { label: "Public", color: "#5CB85C" };
-  }
-  if (p === "link") {
-    return { label: "Link", color: "#3B82F6" };
-  }
-  if (p === "private") {
-    return { label: "Private", color: "#F59E0B" };
-  }
-  return { label: "Encrypted", color: "#A78BFA" };
+  done: boolean;
+  weight: number;
+  href: string;
 }
 
-// ── Main Dashboard ──────────────────────────────────────────────────
+function useProfileStrength(
+  builder: Builder,
+  projects: Project[],
+  workEntries: WorkEntry[],
+  vouches: Vouch[],
+): { score: number; items: StrengthItem[] } {
+  return useMemo(() => {
+    const items: StrengthItem[] = [
+      {
+        label: "Add a bio",
+        done: !!builder.bio,
+        weight: 20,
+        href: `/b/${builder.handle}/edit`,
+      },
+      {
+        label: "Upload a photo",
+        done: !!builder.avatarUrl,
+        weight: 20,
+        href: `/b/${builder.handle}/edit`,
+      },
+      {
+        label: "Add a project",
+        done: projects.length > 0,
+        weight: 20,
+        href: "/dashboard/projects/new",
+      },
+      {
+        label: "Log work",
+        done: workEntries.length > 0,
+        weight: 20,
+        href: "/dashboard/log",
+      },
+      {
+        label: "Receive a vouch",
+        done: vouches.length > 0,
+        weight: 20,
+        href: `/b/${builder.handle}/edit`,
+      },
+    ];
+    const score = items.reduce(
+      (acc, item) => acc + (item.done ? item.weight : 0),
+      0,
+    );
+    return { score, items };
+  }, [builder, projects, workEntries, vouches]);
+}
+
+// ── Activity Feed ─────────────────────────────────────────────────────
+
+type FeedEntry = {
+  id: string;
+  Icon: LucideIcon;
+  text: string;
+  sub?: string;
+  time: string;
+  ts: number;
+};
+
+function buildFeed(args: {
+  workEntries: WorkEntry[];
+  vouches: Vouch[];
+  projects: Project[];
+  milestones: WeeklyMilestone[];
+}): FeedEntry[] {
+  const events: FeedEntry[] = [];
+
+  for (const e of args.workEntries.slice(0, 15)) {
+    const t =
+      e.createdAt instanceof Date
+        ? e.createdAt.getTime()
+        : new Date(e.createdAt as unknown as string).getTime();
+    if (e.source === "github_commit") {
+      events.push({
+        id: `we-${e.id}`,
+        Icon: GitCommit,
+        text: e.title || `Commit to ${e.githubData?.repoName ?? "repo"}`,
+        sub: e.githubData?.repoName,
+        time: relativeTime(e.createdAt),
+        ts: t,
+      });
+    } else {
+      events.push({
+        id: `we-${e.id}`,
+        Icon: PenLine,
+        text: e.title || "Work logged",
+        sub: e.annotation ?? undefined,
+        time: relativeTime(e.createdAt),
+        ts: t,
+      });
+    }
+  }
+
+  for (const v of args.vouches.slice(0, 8)) {
+    const t =
+      v.createdAt instanceof Date
+        ? v.createdAt.getTime()
+        : new Date(v.createdAt as unknown as string).getTime();
+    events.push({
+      id: `v-${v.id}`,
+      Icon: MessageSquare,
+      text: `${v.authorName ?? "Someone"} vouched for you`,
+      sub: v.text
+        ? `"${v.text.slice(0, 80)}${v.text.length > 80 ? "…" : ""}"`
+        : undefined,
+      time: relativeTime(v.createdAt),
+      ts: t || 0,
+    });
+  }
+
+  for (const p of args.projects.slice(0, 5)) {
+    const t =
+      p.createdAt instanceof Date
+        ? p.createdAt.getTime()
+        : new Date(p.createdAt as unknown as string).getTime();
+    events.push({
+      id: `p-${p.id}`,
+      Icon: FolderPlus,
+      text: `${p.title} added`,
+      time: relativeTime(p.createdAt),
+      ts: t || 0,
+    });
+  }
+
+  for (const m of args.milestones.slice(0, 3)) {
+    const t =
+      m.submittedAt instanceof Date
+        ? m.submittedAt.getTime()
+        : new Date(m.submittedAt as unknown as string).getTime();
+    events.push({
+      id: `m-${m.id}`,
+      Icon: BookOpen,
+      text: `Milestone submitted — Week ${m.week}`,
+      time: relativeTime(m.submittedAt),
+      ts: t || 0,
+    });
+  }
+
+  return events.sort((a, b) => b.ts - a.ts).slice(0, 10);
+}
+
+// ── Main ─────────────────────────────────────────────────────────────
 
 export function SoloDashboard({
   builder,
@@ -211,708 +228,317 @@ export function SoloDashboard({
   projects = [],
   vouches = [],
   workEntries = [],
-  opportunities = [],
-  justConnectedGithub = false,
-  onProjectsUpdated,
+  milestones = [],
 }: SoloDashboardProps) {
-  const hasGithub = !!builder.githubUsername;
-  const [showImportPicker, setShowImportPicker] = useState(
-    justConnectedGithub && hasGithub,
-  );
-  const [showCreateForm, setShowCreateForm] = useState(false);
-  const [localProjects, setLocalProjects] = useState<Project[]>([]);
-  const [localEntries] = useState<WorkEntry[]>([]);
-  const [search, setSearch] = useState("");
-  const [dismissNudge, setDismissNudge] = useState(false);
-
-  const allProjects = useMemo(
-    () => [...projects, ...localProjects],
-    [projects, localProjects],
-  );
-  const allEntries = useMemo(
-    () => [...localEntries, ...workEntries],
-    [workEntries, localEntries],
-  );
-
-  const vouchCount = vouches.length;
-  const newOpportunityCount = useMemo(() => {
-    const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
-    const cutoff = Date.now() - SEVEN_DAYS;
-    return opportunities.filter((o) => {
-      const t =
-        o.createdAt instanceof Date
-          ? o.createdAt.getTime()
-          : new Date(o.createdAt as unknown as string).getTime();
-      return !isNaN(t) && t >= cutoff;
-    }).length;
-  }, [opportunities]);
-
-  const sortedOpportunities = useMemo(() => {
-    return [...opportunities].sort((a, b) => {
-      if (a.featured && !b.featured) {
-        return -1;
-      }
-      if (!a.featured && b.featured) {
-        return 1;
-      }
-      if (a.deadline && b.deadline) {
-        return new Date(a.deadline).getTime() - new Date(b.deadline).getTime();
-      }
-      if (a.deadline) {
-        return -1;
-      }
-      return 0;
-    });
-  }, [opportunities]);
-
-  const recentEntries = useMemo(() => allEntries.slice(0, 5), [allEntries]);
-
-  // "Last work" — if no entries in 2+ days, show nudge
-  const shouldShowNudge = useMemo(() => {
-    if (dismissNudge) {
-      return false;
-    }
-    if (allEntries.length === 0) {
-      return true;
-    }
-    const latest = allEntries[0];
-    if (!latest?.dateKey) {
-      return true;
-    }
-    const latestDate = new Date(latest.dateKey);
-    if (isNaN(latestDate.getTime())) {
-      return false;
-    }
-    const daysSince = Math.floor(
-      (Date.now() - latestDate.getTime()) / (1000 * 60 * 60 * 24),
-    );
-    return daysSince >= 2;
-  }, [allEntries, dismissNudge]);
-
   const firstName = displayName.split(" ")[0] || displayName;
-  const activityCountLabel = `${allProjects.length} active project${
-    allProjects.length === 1 ? "" : "s"
-  }  •  ${newOpportunityCount} new opportunit${
-    newOpportunityCount === 1 ? "y" : "ies"
-  }`;
+  const { score, items: strengthItems } = useProfileStrength(
+    builder,
+    projects,
+    workEntries,
+    vouches,
+  );
 
-  // "Today's focus" actionable items derived from data
-  const focusItems = useMemo(() => {
-    const items: Array<{
-      id: string;
-      title: string;
-      subtitle: string;
-      Icon: typeof IconGitPullRequest;
-    }> = [];
+  const feed = useMemo(
+    () => buildFeed({ workEntries, vouches, projects, milestones }),
+    [workEntries, vouches, projects, milestones],
+  );
 
-    // Project without description
-    const untitledProject = allProjects.find(
-      (p) => !p.description || p.description.trim().length === 0,
-    );
-    if (untitledProject) {
-      items.push({
-        id: `desc-${untitledProject.id}`,
-        title: `Add description to ${untitledProject.title}`,
-        subtitle: "Missing description",
-        Icon: IconFolderCode,
-      });
-    }
+  const recentVouches = useMemo(
+    () => vouches.filter((v) => v.text).slice(0, 4),
+    [vouches],
+  );
 
-    // Urgent opportunity
-    const urgent = sortedOpportunities.find((o) => {
-      if (!o.deadline) {
-        return false;
-      }
-      const days = Math.ceil(
-        (new Date(o.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
-      );
-      return days >= 0 && days <= 3;
-    });
-    if (urgent) {
-      items.push({
-        id: `opp-${urgent.id}`,
-        title: `Apply: ${urgent.title}`,
-        subtitle: `${urgent.organization} · closing soon`,
-        Icon: IconAlertCircle,
-      });
-    }
-
-    // Connect GitHub
-    if (!hasGithub) {
-      items.push({
-        id: "connect-github",
-        title: "Connect GitHub",
-        subtitle: "Auto-capture your work as you ship",
-        Icon: IconGitPullRequest,
-      });
-    }
-
-    // Log work
-    if (shouldShowNudge) {
-      items.push({
-        id: "log-work",
-        title: "Log what you shipped",
-        subtitle: "Last entry was 2+ days ago",
-        Icon: IconUpload,
-      });
-    }
-
-    return items.slice(0, 4);
-  }, [allProjects, sortedOpportunities, hasGithub, shouldShowNudge]);
+  // Strength bar color
+  const strengthColor =
+    score >= 80 ? "#22c55e" : score >= 40 ? "#3B82F6" : "#f59e0b";
 
   return (
     <div className="relative min-h-screen overflow-hidden">
-      {/* Background */}
+      {/* Ambient glows */}
       <div
-        className="pointer-events-none absolute inset-0"
-        style={{ background: GRADIENT_BG }}
-      />
-
-      {/* Glows */}
-      <div
-        className="pointer-events-none absolute h-[500px] w-[600px] rounded-full opacity-50"
+        className="pointer-events-none absolute h-[600px] w-[600px] rounded-full opacity-40"
         style={{
-          left: 20,
-          top: 60,
+          left: 200,
+          top: 100,
           background:
             "radial-gradient(ellipse at center, rgba(59,130,246,0.09) 0%, transparent 70%)",
         }}
       />
-      <div
-        className="pointer-events-none absolute h-[500px] w-[700px] rounded-full opacity-40"
-        style={{
-          left: 500,
-          top: 20,
-          background:
-            "radial-gradient(ellipse at center, rgba(99,102,241,0.06) 0%, transparent 70%)",
-        }}
-      />
-      <div
-        className="pointer-events-none absolute h-[500px] w-[600px] rounded-full opacity-35"
-        style={{
-          left: 600,
-          top: 450,
-          background:
-            "radial-gradient(ellipse at center, rgba(59,130,246,0.07) 0%, transparent 70%)",
-        }}
-      />
 
-      {/* Content */}
-      <div className="relative z-10 px-12 py-10 pl-24">
-        {/* Top bar: search + submit + bell + avatar */}
-        <m.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={ANIMATIONS.transition.butter}
-          className="mb-8 flex items-center justify-between gap-4"
-        >
-          <div className="flex h-11 w-[480px] items-center gap-2.5 rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-4 backdrop-blur-[24px]">
-            <IconSearch size={18} className="text-[#5C6078]" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search projects, opportunities, people..."
-              className="flex-1 bg-transparent text-base text-[#EAEDF3] placeholder:text-[#5C6078] outline-none font-[family-name:var(--font-geist)]"
-            />
-            <span className="inline-flex h-6 items-center justify-center rounded-md border border-[#FFFFFF14] bg-[#FFFFFF0A] px-2 text-[11px] font-medium text-[#5C6078] font-[family-name:var(--font-geist)]">
-              ⌘K
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setShowCreateForm(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#3B82F6] px-5 text-sm font-medium text-white shadow-[0_0_24px_rgba(59,130,246,0.4)] transition-colors hover:bg-[#60A5FA]"
-            >
-              <IconPlus size={16} />
-              Log work
-            </button>
-            <button
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06]"
-              aria-label="Notifications"
-            >
-              <IconBell size={18} className="text-[#8B8FA5]" />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#3B82F6]" />
-            </button>
-            <Link
-              href="/dashboard/settings"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06]"
-              aria-label="Settings"
-            >
-              <IconSettings size={18} className="text-[#8B8FA5]" />
-            </Link>
-            <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-full bg-[#FFFFFF14]" />
-              <IconChevronDown size={14} className="text-[#8B8FA5]" />
-            </div>
-          </div>
-        </m.div>
-
-        {/* Hero greeting */}
-        <m.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...ANIMATIONS.transition.butter, delay: 0.04 }}
-          className="mb-6 flex flex-col gap-2"
-        >
-          <h1 className="text-[40px] font-bold leading-[1.1] tracking-[-0.02em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+      <div className="relative z-10 max-w-[1100px] px-8 py-8 pl-24">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
             Welcome back, {firstName}
           </h1>
-          <p className="text-[14px] text-[#8B8FA5]">{activityCountLabel}</p>
-        </m.div>
+        </div>
 
-        {/* Nudge banner */}
-        <AnimatePresence>
-          {shouldShowNudge && (
-            <m.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={ANIMATIONS.transition.butter}
-              className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-[#F59E0B30] bg-[#F59E0B0F] px-5 py-3.5 backdrop-blur-[32px]"
-            >
-              <div className="flex items-center gap-3">
-                <IconAlertCircle size={18} className="text-[#F59E0B]" />
-                <p className="text-[13px] text-[#EAEDF3]">
-                  No work logged in the last 2 days
-                </p>
-              </div>
-              <button
-                onClick={() => setDismissNudge(true)}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#8B8FA5] transition-colors hover:bg-[#FFFFFF08] hover:text-[#EAEDF3]"
-                aria-label="Dismiss"
-              >
-                <IconX size={14} />
-              </button>
-            </m.div>
-          )}
-        </AnimatePresence>
-
-        {/* KPI row */}
-        <m.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...ANIMATIONS.transition.butter, delay: 0.06 }}
-          className="mb-6 grid grid-cols-3 gap-4"
-        >
-          <KpiCard
-            icon={<IconFolderCode size={16} />}
-            label="Active projects"
-            value={allProjects.length}
-            delta={allProjects.length > 0 ? "+1" : undefined}
-          />
-          <KpiCard
-            icon={<IconBadge size={16} />}
-            label="Vouches received"
-            value={vouchCount}
-            delta={vouchCount > 0 ? `+${Math.min(vouchCount, 3)}` : undefined}
-          />
-          <KpiCard
-            icon={<IconSparkles size={16} />}
-            label="Opportunities matched"
-            value={opportunities.length}
-            delta={
-              newOpportunityCount > 0 ? `+${newOpportunityCount}` : undefined
-            }
-          />
-        </m.div>
-
-        {/* Body: two-column layout */}
+        {/* Main grid: 2 columns */}
         <div className="grid grid-cols-[1fr_340px] gap-6">
           {/* Left column */}
           <div className="flex flex-col gap-6">
-            {/* Today's focus */}
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.08 }}
-            >
-              <GlassCard variant="default" size="lg" animated={false}>
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-[18px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                    Today&apos;s focus
-                  </h2>
-                  <span className="text-[13px] text-[#5C6078]">
-                    {focusItems.length} item
-                    {focusItems.length === 1 ? "" : "s"}
-                  </span>
-                </div>
-                <div className="flex flex-col">
-                  {focusItems.map((item) => (
-                    <button
-                      key={item.id}
-                      className="group flex items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-[#FFFFFF05]"
+            {/* Quick actions */}
+            <div className="flex gap-3">
+              <QuickAction
+                href="/dashboard/log"
+                icon={<PenLine size={15} strokeWidth={1.5} />}
+                label="Log work"
+              />
+              <QuickAction
+                href="/dashboard/projects/new"
+                icon={<Plus size={15} strokeWidth={1.5} />}
+                label="Add project"
+              />
+              <QuickAction
+                href={`/b/${builder.handle}/edit`}
+                icon={<Send size={15} strokeWidth={1.5} />}
+                label="Request vouch"
+              />
+            </div>
+
+            {/* Activity feed */}
+            <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)]">
+              <h2 className="mb-4 text-[15px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+                Activity
+              </h2>
+              {feed.length > 0 ? (
+                <ul role="list" className="flex flex-col gap-1">
+                  {feed.map((event) => (
+                    <li
+                      key={event.id}
+                      role="listitem"
+                      className="flex items-start gap-3 rounded-[14px] px-4 py-3 transition-colors hover:bg-[#FFFFFF08]"
                     >
-                      <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border border-[#FFFFFF20] transition-colors group-hover:border-[#3B82F6]">
-                        <item.Icon
-                          size={11}
-                          className="text-[#5C6078] opacity-0 transition-opacity group-hover:opacity-100"
-                        />
-                      </div>
-                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="truncate text-sm font-medium text-[#EAEDF3]">
-                          {item.title}
-                        </span>
-                        <span className="truncate text-xs text-[#5C6078]">
-                          {item.subtitle}
-                        </span>
-                      </div>
-                      <IconChevronRight
+                      <event.Icon
                         size={16}
-                        className="shrink-0 text-[#5C6078] opacity-0 transition-opacity group-hover:opacity-100"
+                        strokeWidth={1.5}
+                        className="mt-0.5 shrink-0 text-[#5C6078]"
                       />
-                    </button>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[13px] font-medium text-[#EAEDF3] truncate">
+                          {event.text}
+                        </p>
+                        {event.sub && (
+                          <p className="text-[12px] text-[#5C6078] mt-0.5 truncate">
+                            {event.sub}
+                          </p>
+                        )}
+                      </div>
+                      <span className="shrink-0 text-[12px] text-[#5C6078] mt-0.5">
+                        {event.time}
+                      </span>
+                    </li>
                   ))}
-                </div>
-              </GlassCard>
-            </m.div>
-
-            {/* Momentum */}
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.1 }}
-            >
-              <GlassCard variant="default" size="lg" animated={false}>
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-[18px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                    Momentum
-                  </h2>
-                  <span className="text-[13px] text-[#5C6078]">
-                    Last 7 days
-                  </span>
-                </div>
-                <div className="flex flex-col">
-                  {recentEntries.length > 0 ? (
-                    recentEntries.map((entry, i) => (
-                      <MomentumRow
-                        key={entry.id}
-                        accent={
-                          i === 1 ? "primary" : i === 3 ? "warning" : "default"
-                        }
-                        title={entry.title}
-                        time={formatRelativeTime(entry.dateKey)}
-                      />
-                    ))
-                  ) : (
-                    <p className="py-6 text-center text-[13px] text-[#5C6078]">
-                      No activity yet
-                    </p>
-                  )}
-                </div>
-              </GlassCard>
-            </m.div>
-
-            {/* Projects in progress */}
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.12 }}
-              className="flex flex-col gap-4"
-            >
-              <div className="flex items-center justify-between px-1">
-                <h2 className="text-[18px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                  Projects in progress
-                </h2>
-                <Link
-                  href="/dashboard/projects"
-                  className="text-[13px] font-medium text-[#3B82F6] transition-colors hover:text-[#60A5FA]"
-                >
-                  View all
-                </Link>
-              </div>
-              <div className="flex flex-col gap-3">
-                {allProjects.length > 0 ? (
-                  allProjects
-                    .slice(0, 3)
-                    .map((project) => (
-                      <ProjectCard key={project.id} project={project} />
-                    ))
-                ) : (
-                  <button
-                    onClick={() => setShowCreateForm(true)}
-                    className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-[#FFFFFF14] bg-[#FFFFFF04] py-8 text-sm text-[#8B8FA5] transition-colors hover:bg-[#FFFFFF06] hover:text-[#EAEDF3]"
+                </ul>
+              ) : (
+                <div className="flex flex-col items-center gap-2 py-10">
+                  <Activity
+                    size={22}
+                    strokeWidth={1.5}
+                    className="text-[#5C6078]"
+                  />
+                  <p className="text-[13px] text-[#5C6078]">
+                    Activity will appear here as you build.
+                  </p>
+                  <Link
+                    href="/dashboard/log"
+                    className="mt-1 text-[13px] font-medium text-[#3B82F6] hover:underline"
                   >
-                    <IconPlus size={16} />
-                    Add your first project
-                  </button>
+                    Log your first entry
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            {/* Recent vouches */}
+            <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)]">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-[15px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+                  Vouches
+                </h2>
+                {vouches.length > 0 && (
+                  <span className="text-[12px] text-[#5C6078]">
+                    {vouches.length} received
+                  </span>
                 )}
               </div>
-            </m.div>
+              {recentVouches.length > 0 ? (
+                <div className="flex flex-col gap-3">
+                  {recentVouches.map((v) => (
+                    <div
+                      key={v.id}
+                      className="rounded-[14px] border border-[#FFFFFF0A] bg-[#FFFFFF05] px-4 py-3"
+                    >
+                      <p className="text-[13px] leading-relaxed text-[#EAEDF3] line-clamp-2">
+                        &ldquo;{v.text}&rdquo;
+                      </p>
+                      <div className="mt-2 flex items-center gap-2">
+                        <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#FFFFFF0F] text-[10px] font-semibold text-[#8B8FA5]">
+                          {(v.authorName ?? "?").charAt(0).toUpperCase()}
+                        </div>
+                        <span className="text-[12px] text-[#8B8FA5]">
+                          {v.authorName ?? "Anonymous"}
+                          {v.authorRole ? ` · ${v.authorRole}` : ""}
+                        </span>
+                        <span className="ml-auto text-[11px] text-[#5C6078]">
+                          {relativeTime(v.createdAt)}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center gap-2 py-8">
+                  <UserCheck
+                    size={22}
+                    strokeWidth={1.5}
+                    className="text-[#5C6078]"
+                  />
+                  <p className="text-[13px] text-[#5C6078]">No vouches yet.</p>
+                  <Link
+                    href={`/b/${builder.handle}/edit`}
+                    className="text-[13px] font-medium text-[#3B82F6] hover:underline"
+                  >
+                    Send your first vouch request
+                  </Link>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Right column */}
           <div className="flex flex-col gap-6">
-            {/* Opportunities for you */}
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.1 }}
-            >
-              <GlassCard variant="default" size="lg" animated={false}>
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-[16px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                    Opportunities for you
-                  </h3>
-                  {newOpportunityCount > 0 && (
-                    <span className="text-[12px] font-medium text-[#3B82F6]">
-                      {newOpportunityCount} new
-                    </span>
-                  )}
-                </div>
-                <div className="flex flex-col gap-2">
-                  {sortedOpportunities.length > 0 ? (
-                    sortedOpportunities
-                      .slice(0, 3)
-                      .map((opp) => (
-                        <OpportunityMiniRow
-                          key={opp.id}
-                          title={opp.title}
-                          subtitle={opp.organization}
-                          href={opp.link || "/dashboard/opportunities"}
-                        />
-                      ))
+            {/* Profile strength */}
+            <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)]">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-[15px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+                  Profile strength
+                </h2>
+                <span
+                  className="text-[22px] font-bold leading-none font-[family-name:var(--font-geist)]"
+                  style={{ color: strengthColor }}
+                >
+                  {score}%
+                </span>
+              </div>
+
+              {/* Progress bar */}
+              <div className="mb-5 h-1.5 w-full overflow-hidden rounded-full bg-[#FFFFFF0A]">
+                <div
+                  className="h-full rounded-full transition-all duration-700"
+                  style={{ width: `${score}%`, background: strengthColor }}
+                />
+              </div>
+
+              {/* Checklist */}
+              <div className="flex flex-col gap-2">
+                {strengthItems.map((item) =>
+                  item.done ? (
+                    <div key={item.label} className="flex items-center gap-2.5">
+                      <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#22c55e20]">
+                        <svg width="8" height="6" viewBox="0 0 8 6" fill="none">
+                          <path
+                            d="M1 3L3 5L7 1"
+                            stroke="#22c55e"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </div>
+                      <span className="text-[13px] text-[#5C6078] line-through">
+                        {item.label}
+                      </span>
+                    </div>
                   ) : (
                     <Link
-                      href="/dashboard/opportunities"
-                      className="py-6 text-center text-[13px] text-[#5C6078] hover:text-[#8B8FA5]"
+                      key={item.label}
+                      href={item.href}
+                      className="flex items-center gap-2.5 group"
                     >
-                      Browse opportunities →
+                      <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-[#FFFFFF18]" />
+                      <span className="text-[13px] text-[#8B8FA5] group-hover:text-[#EAEDF3] transition-colors">
+                        {item.label}
+                      </span>
                     </Link>
-                  )}
-                </div>
-              </GlassCard>
-            </m.div>
+                  ),
+                )}
+              </div>
+            </div>
 
-            {/* Recent vouches */}
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...ANIMATIONS.transition.butter, delay: 0.12 }}
-            >
-              <GlassCard variant="default" size="lg" animated={false}>
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-[16px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                    Recent vouches
-                  </h3>
-                  <span className="text-[12px] text-[#5C6078]">
-                    {vouchCount || "0"} total
-                  </span>
-                </div>
-                <div className="flex flex-col gap-3">
-                  {vouches.length > 0 ? (
-                    vouches
-                      .slice(0, 3)
-                      .map((v) => (
-                        <VouchCard
-                          key={v.id}
-                          quote={v.text ?? ""}
-                          author={v.authorName ?? "Anonymous"}
-                          role={v.authorRole ?? undefined}
-                          animated={false}
-                          size="md"
-                        />
-                      ))
-                  ) : (
-                    <p className="py-6 text-center text-[13px] text-[#5C6078]">
-                      No vouches yet
-                    </p>
-                  )}
-                </div>
-              </GlassCard>
-            </m.div>
-          </div>
-        </div>
-
-        {/* GitHub Import Picker */}
-        {showImportPicker && hasGithub && (
-          <m.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-6"
-          >
-            <GitHubImportPicker
-              onClose={() => setShowImportPicker(false)}
-              onImported={(imported) => {
-                setShowImportPicker(false);
-                setLocalProjects((prev) => [...prev, ...imported]);
-                onProjectsUpdated?.(imported);
-              }}
-            />
-          </m.div>
-        )}
-
-        <AnimatePresence>
-          {showCreateForm && (
-            <div className="mt-6 max-w-lg">
-              <InlineCreateProject
-                onCreated={(project) => {
-                  setLocalProjects((prev) => [...prev, project]);
-                  onProjectsUpdated?.([project]);
-                  setShowCreateForm(false);
-                }}
-                onCancel={() => setShowCreateForm(false)}
+            {/* Quick nav tiles */}
+            <div className="flex flex-col gap-3">
+              <NavTile
+                href="/dashboard/projects"
+                icon={<Briefcase size={16} strokeWidth={1.5} />}
+                label="Projects"
+                meta={`${projects.length} project${projects.length !== 1 ? "s" : ""}`}
+              />
+              <NavTile
+                href="/dashboard/log"
+                icon={<PenLine size={16} strokeWidth={1.5} />}
+                label="Work log"
+                meta={`${workEntries.length} entr${workEntries.length !== 1 ? "ies" : "y"}`}
+              />
+              <NavTile
+                href="/dashboard/integrations"
+                icon={<GitCommit size={16} strokeWidth={1.5} />}
+                label="Integrations"
+                meta={
+                  builder.githubUsername ? "GitHub connected" : "Not connected"
+                }
               />
             </div>
-          )}
-        </AnimatePresence>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
-// ── Sub-components ──────────────────────────────────────────────────
+// ── Sub-components ────────────────────────────────────────────────────
 
-function KpiCard({
+function QuickAction({
+  href,
   icon,
   label,
-  value,
-  delta,
 }: {
-  icon: React.ReactNode;
-  label: string;
-  value: number | string;
-  delta?: string;
-}) {
-  return (
-    <div className="flex items-center gap-4 rounded-2xl border border-[#FFFFFF0C] bg-[#FFFFFF06] p-5 backdrop-blur-[32px] shadow-[0_4px_24px_rgba(0,0,0,0.08)]">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3B82F61F] text-[#3B82F6]">
-        {icon}
-      </div>
-      <div className="flex flex-1 items-end justify-between gap-3">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-[28px] font-bold leading-none text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-            {value}
-          </span>
-          <span className="text-[12px] text-[#8B8FA5]">{label}</span>
-        </div>
-        {delta && (
-          <span className="text-[11px] font-semibold text-[#5CB85C]">
-            {delta}
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function MomentumRow({
-  accent = "default",
-  title,
-  time,
-}: {
-  accent?: "default" | "primary" | "warning";
-  title: string;
-  time: string;
-}) {
-  const borderColor =
-    accent === "primary"
-      ? "#3B82F6"
-      : accent === "warning"
-        ? "#F59E0B"
-        : "transparent";
-  const dotColor =
-    accent === "primary"
-      ? "#3B82F6"
-      : accent === "warning"
-        ? "#F59E0B"
-        : "#5CB85C";
-
-  return (
-    <div
-      className="flex items-center gap-3 border-l-2 py-3 pl-4"
-      style={{ borderColor }}
-    >
-      <span
-        className="h-1.5 w-1.5 shrink-0 rounded-full"
-        style={{ backgroundColor: dotColor }}
-      />
-      <p className="flex-1 truncate text-[14px] text-[#EAEDF3]">{title}</p>
-      <span className="shrink-0 text-[12px] text-[#5C6078]">{time}</span>
-    </div>
-  );
-}
-
-function ProjectCard({ project }: { project: Project }) {
-  const { label, color } = privacyLabel(project.privacy);
-  const updatedRelative = (() => {
-    try {
-      const d =
-        project.lastActiveAt instanceof Date
-          ? project.lastActiveAt
-          : new Date(project.lastActiveAt as unknown as string);
-      const hours = Math.round((Date.now() - d.getTime()) / (1000 * 60 * 60));
-      if (hours < 24) {
-        return `Updated ${hours}h ago`;
-      }
-      const days = Math.round(hours / 24);
-      if (days === 1) {
-        return "Updated 1d ago";
-      }
-      return `Updated ${days}d ago`;
-    } catch {
-      return "Recently updated";
-    }
-  })();
-
-  return (
-    <Link
-      href={`/dashboard/projects/${project.id}`}
-      className="group block rounded-2xl border border-[#FFFFFF0C] bg-[#FFFFFF06] p-5 backdrop-blur-[32px] transition-colors hover:bg-[#FFFFFF08]"
-    >
-      <div className="mb-1 flex items-center justify-between gap-3">
-        <h3 className="truncate text-base font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-          {project.title}
-        </h3>
-        <span className="shrink-0 text-[11px] font-medium" style={{ color }}>
-          {label}
-        </span>
-      </div>
-      {project.description && (
-        <p className="mb-3 line-clamp-2 text-[13px] leading-[1.5] text-[#8B8FA5]">
-          {project.description}
-        </p>
-      )}
-      <div className="flex items-center gap-3 text-[11px] text-[#5C6078]">
-        {project.evidenceBindings?.githubRepo && (
-          <span className="inline-flex items-center gap-1">
-            <IconFolderCode size={11} />
-            Connected
-          </span>
-        )}
-        <span>{updatedRelative}</span>
-      </div>
-    </Link>
-  );
-}
-
-function OpportunityMiniRow({
-  title,
-  subtitle,
-  href,
-}: {
-  title: string;
-  subtitle: string;
   href: string;
+  icon: ReactNode;
+  label: string;
 }) {
   return (
     <Link
       href={href}
-      className="flex items-center justify-between gap-3 rounded-[14px] border border-[#FFFFFF08] bg-[#FFFFFF05] p-3.5 transition-colors hover:bg-[#FFFFFF08]"
+      className="inline-flex items-center gap-2 rounded-[12px] border border-[#FFFFFF14] bg-[#FFFFFF09] px-4 py-2.5 text-[13px] font-medium text-[#EAEDF3] backdrop-blur-[56px] transition-colors hover:border-[#FFFFFF22] hover:bg-[#FFFFFF12]"
     >
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate text-[14px] font-medium text-[#EAEDF3]">
-          {title}
-        </span>
-        <span className="truncate text-[12px] text-[#5C6078]">{subtitle}</span>
-      </div>
-      <span className="inline-flex h-[30px] shrink-0 items-center rounded-full bg-[#3B82F6] px-3.5 text-[12px] font-medium text-white transition-colors hover:bg-[#60A5FA]">
-        Apply
-      </span>
+      <span className="text-[#8B8FA5]">{icon}</span>
+      {label}
     </Link>
   );
 }
 
-// Silence unused import warning for IconCircleCheck (reserved for future use)
-void IconCircleCheck;
+function NavTile({
+  href,
+  icon,
+  label,
+  meta,
+}: {
+  href: string;
+  icon: ReactNode;
+  label: string;
+  meta: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="flex items-center justify-between rounded-[14px] border border-[#FFFFFF0A] bg-[#FFFFFF05] px-4 py-3 transition-colors hover:border-[#FFFFFF18] hover:bg-[#FFFFFF0A]"
+    >
+      <div className="flex items-center gap-3">
+        <span className="text-[#5C6078]">{icon}</span>
+        <span className="text-[13px] font-medium text-[#EAEDF3]">{label}</span>
+      </div>
+      <span className="text-[12px] text-[#5C6078]">{meta}</span>
+    </Link>
+  );
+}
