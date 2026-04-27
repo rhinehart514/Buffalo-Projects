@@ -86,7 +86,7 @@ function DockButton({ item, active }: { item: DockItem; active: boolean }) {
             initial={{ opacity: 0, x: -4 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -4 }}
-            transition={ANIMATIONS.transition.quick}
+            transition={ANIMATIONS.transition.micro}
             className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-md bg-[#141A2CE8] px-2.5 py-1.5 text-xs font-medium text-foreground shadow-[0_4px_24px_rgba(0,0,0,0.3)] ring-1 ring-white/[0.08] backdrop-blur-xl"
           >
             {item.label}
@@ -171,7 +171,7 @@ function ProfileButton() {
               initial={{ opacity: 0, x: -8, scale: 0.98 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: -8, scale: 0.98 }}
-              transition={ANIMATIONS.transition.quick}
+              transition={ANIMATIONS.transition.micro}
               className="absolute bottom-0 left-full z-50 ml-3 w-64 rounded-xl bg-[#141A2CF0] p-3 shadow-[0_12px_48px_rgba(0,0,0,0.45)] ring-1 ring-white/[0.08] backdrop-blur-xl"
             >
               <div className="border-b border-white/[0.06] pb-3">

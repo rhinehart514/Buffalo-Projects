@@ -2,10 +2,16 @@
  * Semantic Motion Tokens
  *
  * Component-specific motion mappings
- * Use these for consistent, purposeful animations
+ * Apple-inspired timing
  */
 
-import { DELAY, DURATION, EASING, KEYFRAMES, TRANSITION } from "../primitives/motion";
+import {
+  DELAY,
+  DURATION,
+  EASING,
+  KEYFRAMES,
+  TRANSITION,
+} from "../primitives/motion";
 
 // Re-export primitives for convenience
 export { DELAY, DURATION, EASING, KEYFRAMES, TRANSITION };
@@ -14,9 +20,6 @@ export { DELAY, DURATION, EASING, KEYFRAMES, TRANSITION };
 // COMPONENT-SPECIFIC MOTION
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-/**
- * Button animations
- */
 export const BUTTON_MOTION = {
   hover: {
     transition: TRANSITION.all.fast,
@@ -27,13 +30,10 @@ export const BUTTON_MOTION = {
     transform: "translateY(0) scale(0.98)",
   },
   loading: {
-    spin: `spin ${DURATION.slowest} linear infinite`,
+    spin: `spin ${DURATION.slower} linear infinite`,
   },
 } as const;
 
-/**
- * Card animations
- */
 export const CARD_MOTION = {
   hover: {
     transition: TRANSITION.all.DEFAULT,
@@ -41,51 +41,39 @@ export const CARD_MOTION = {
     shadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
   },
   enter: {
-    animation: `slideInUp ${DURATION.normal} ${EASING.out}`,
+    animation: `slideInUp ${DURATION.DEFAULT} ${EASING.appleOut}`,
   },
 } as const;
 
-/**
- * Modal/Dialog animations
- */
 export const MODAL_MOTION = {
   backdrop: {
-    enter: `fadeIn ${DURATION.modal} ${EASING.out}`,
-    exit: `fadeOut ${DURATION.fast} ${EASING.in}`,
+    enter: `fadeIn ${DURATION.modal} ${EASING.appleOut}`,
+    exit: `fadeOut ${DURATION.fast} ${EASING.appleIn}`,
   },
   content: {
-    enter: `scaleIn ${DURATION.modal} ${EASING.out}`,
-    exit: `scaleOut ${DURATION.fast} ${EASING.in}`,
+    enter: `scaleIn ${DURATION.modal} ${EASING.appleOut}`,
+    exit: `scaleOut ${DURATION.fast} ${EASING.appleIn}`,
   },
 } as const;
 
-/**
- * Dropdown/Menu animations
- */
 export const DROPDOWN_MOTION = {
   enter: {
-    animation: `slideInUp ${DURATION.dropdown} ${EASING.out}`,
+    animation: `slideInUp ${DURATION.dropdown} ${EASING.appleOut}`,
   },
   exit: {
-    animation: `fadeOut ${DURATION.faster} ${EASING.in}`,
+    animation: `fadeOut ${DURATION.micro} ${EASING.appleIn}`,
   },
 } as const;
 
-/**
- * Tooltip animations
- */
 export const TOOLTIP_MOTION = {
   enter: {
-    animation: `fadeIn ${DURATION.tooltip} ${EASING.out}`,
+    animation: `fadeIn ${DURATION.tooltip} ${EASING.appleOut}`,
   },
   exit: {
-    animation: `fadeOut ${DURATION.fastest} ${EASING.in}`,
+    animation: `fadeOut ${DURATION.micro} ${EASING.appleIn}`,
   },
 } as const;
 
-/**
- * Sidebar/Panel animations
- */
 export const SIDEBAR_MOTION = {
   enter: {
     transition: TRANSITION.all.slow,
@@ -97,49 +85,34 @@ export const SIDEBAR_MOTION = {
   },
 } as const;
 
-/**
- * Toast/Notification animations
- */
 export const TOAST_MOTION = {
   enter: {
-    animation: `slideInRight ${DURATION.normal} ${EASING.out}`,
+    animation: `slideInRight ${DURATION.DEFAULT} ${EASING.appleOut}`,
   },
   exit: {
-    animation: `slideInRight ${DURATION.fast} ${EASING.in} reverse`,
+    animation: `slideInRight ${DURATION.fast} ${EASING.appleIn} reverse`,
   },
 } as const;
 
-/**
- * Page transition animations
- */
 export const PAGE_MOTION = {
   enter: {
-    animation: `fadeIn ${DURATION.page} ${EASING.out}`,
+    animation: `fadeIn ${DURATION.page} ${EASING.appleOut}`,
   },
   exit: {
-    animation: `fadeOut ${DURATION.fast} ${EASING.in}`,
+    animation: `fadeOut ${DURATION.fast} ${EASING.appleIn}`,
   },
 } as const;
 
-/**
- * Skeleton loading animation
- */
 export const SKELETON_MOTION = {
-  pulse: `pulse ${DURATION.slowest} ${EASING.inOut} infinite`,
+  pulse: `pulse ${DURATION.slower} ${EASING.appleInOut} infinite`,
 } as const;
 
-/**
- * Stagger delays for list items
- */
 export const STAGGER_DELAYS = {
   fast: [0, 50, 100, 150, 200],
   normal: [0, 75, 150, 225, 300],
   slow: [0, 100, 200, 300, 400],
 } as const;
 
-/**
- * Get stagger delay for an item index
- */
 export function getStaggerDelay(
   index: number,
   speed: "fast" | "normal" | "slow" = "normal",

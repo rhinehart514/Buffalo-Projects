@@ -235,7 +235,7 @@ export function ActionItemRow({
     ? {
         whileHover: { x: 4 },
         whileTap: { scale: 0.99 },
-        transition: ANIMATIONS.transition.quick,
+        transition: ANIMATIONS.transition.micro,
       }
     : {};
 

@@ -132,7 +132,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         : {
             whileHover: { scale: 1.02 },
             whileTap: { scale: 0.98 },
-            transition: ANIMATIONS.transition.quick,
+            transition: ANIMATIONS.transition.micro,
           };
 
     const baseClassName = cn(
@@ -200,7 +200,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           <m.span
             className="inline-flex shrink-0"
             whileHover={{ scale: 1.1 }}
-            transition={ANIMATIONS.transition.quick}
+            transition={ANIMATIONS.transition.micro}
           >
             {leftIcon}
           </m.span>
@@ -212,7 +212,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           <m.span
             className="inline-flex shrink-0"
             whileHover={{ scale: 1.1, x: 2 }}
-            transition={ANIMATIONS.transition.quick}
+            transition={ANIMATIONS.transition.micro}
           >
             {rightIcon}
           </m.span>

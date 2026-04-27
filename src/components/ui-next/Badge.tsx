@@ -130,7 +130,7 @@ export function Dot({
     ? {
         initial: { scale: 0, opacity: 0 },
         animate: { scale: 1, opacity: 1 },
-        transition: { ...ANIMATIONS.spring.bounce, delay: 0.1 },
+        transition: { ...ANIMATIONS.spring.bouncy, delay: 0.1 },
       }
     : {};
 

@@ -528,8 +528,9 @@ export function IntegrationsScreen() {
     <div className="relative min-h-dvh">
       <div className="relative z-10 px-8 py-10 md:px-12 md:pl-24">
         <m.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0, 0, 0.58, 1] }}
           className="mx-auto max-w-[820px] space-y-6"
         >
           {/* Title */}

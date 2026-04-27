@@ -94,7 +94,7 @@ export function TeamRolePicker({
               )}
               whileHover={!disabled ? { scale: 1.02 } : undefined}
               whileTap={!disabled ? { scale: 0.98 } : undefined}
-              transition={ANIMATIONS.transition.quick}
+              transition={ANIMATIONS.transition.micro}
             >
               <role.icon
                 size={24}

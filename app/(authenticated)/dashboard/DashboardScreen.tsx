@@ -178,7 +178,7 @@ export function DashboardScreen() {
     <AnimatePresence mode="wait">
       <m.div
         key="dashboard"
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={butterTransition}
       >

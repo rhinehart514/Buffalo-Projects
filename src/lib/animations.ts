@@ -1,145 +1,173 @@
 /**
- * Buttery Smooth Animations - OpenAI/Vercel Level Polish
- * Spring physics, easing curves, and micro-interactions
+ * Apple-Inspired Motion System
+ *
+ * Based on Apple HIG, WWDC "Designing Fluid Interfaces", and SwiftUI defaults.
+ * Key principles:
+ * - Duration scales with spatial complexity
+ * - Aggressive deceleration (easeOut) for entering elements
+ * - No bounce by default — reserve for gesture-driven interactions
+ * - Motion communicates spatial relationships, not decoration
  */
 
 import type { Transition, Variants } from "framer-motion";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SPRING PHYSICS - Buttery smooth, natural motion
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export const SPRING = {
-  // Ultra smooth - OpenAI's signature feel
-  butter: {
-    type: "spring" as const,
-    stiffness: 200,
-    damping: 30,
-    mass: 0.8,
-  },
-
-  // Snappy but smooth - Vercel feel
-  snappy: {
-    type: "spring" as const,
-    stiffness: 400,
-    damping: 40,
-    mass: 1,
-  },
-
-  // Gentle bounce - Success states
-  bounce: {
-    type: "spring" as const,
-    stiffness: 300,
-    damping: 20,
-    mass: 0.8,
-  },
-
-  // Quick response - Interactive elements
-  quick: {
-    type: "spring" as const,
-    stiffness: 500,
-    damping: 50,
-    mass: 1,
-  },
-
-  // Slow drift - Background elements
-  slow: {
-    type: "spring" as const,
-    stiffness: 100,
-    damping: 20,
-    mass: 1,
-  },
-} as const;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// EASING CURVES - Custom bezier curves for silky transitions
+// APPLE EASING CURVES
+// Reverse-engineered from CAMediaTimingFunction
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const EASE = {
-  // OpenAI's signature ease
-  butter: [0.16, 1, 0.3, 1] as const,
+  // Apple's easeOut — aggressive deceleration, use for entering elements
+  out: [0, 0, 0.58, 1] as const,
 
-  // Smooth entrance
-  in: [0.32, 0, 0.67, 0] as const,
+  // Apple's easeIn — use for elements leaving
+  in: [0.42, 0, 1, 1] as const,
 
-  // Smooth exit
-  out: [0.33, 1, 0.68, 1] as const,
+  // Apple's easeInOut — use for repositioning
+  inOut: [0.42, 0, 0.58, 1] as const,
 
-  // Balanced in-out
-  inOut: [0.65, 0, 0.35, 1] as const,
+  // Gentle settle — no overshoot, smooth arrival
+  gentle: [0.22, 1, 0.36, 1] as const,
 
-  // Anticipation (pull back then forward)
-  anticipate: [0.68, -0.55, 0.265, 1.55] as const,
-
-  // Overshoot (goes past then settles)
-  overshoot: [0.34, 1.56, 0.64, 1] as const,
+  // Single-bounce spring approximation (use sparingly)
+  spring: [0.34, 1.56, 0.64, 1] as const,
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// ANIMATION VARIANTS - Reusable motion patterns
+// SPRING PHYSICS
+// Matches SwiftUI spring() defaults — no bounce, settles cleanly
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-/**
- * Fade In - Buttery smooth opacity transition
- */
+export const SPRING = {
+  // Default — matches SwiftUI response: 0.55, dampingFraction: 0.825
+  default: {
+    type: "spring" as const,
+    stiffness: 300,
+    damping: 30,
+    mass: 1,
+  },
+
+  // Gentle — slower, more graceful (longer content)
+  gentle: {
+    type: "spring" as const,
+    stiffness: 200,
+    damping: 26,
+    mass: 1,
+  },
+
+  // Snappy — for interactive/gesture-driven (swipe dismiss)
+  snappy: {
+    type: "spring" as const,
+    stiffness: 400,
+    damping: 35,
+    mass: 0.8,
+  },
+
+  // Bouncy — subtle overshoot, use sparingly for success states
+  bouncy: {
+    type: "spring" as const,
+    stiffness: 400,
+    damping: 22,
+    mass: 1,
+  },
+} as const;
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// TRANSITIONS
+// Pre-configured transition objects with Apple timing
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+// Primary page/section transition — 350ms, Apple easeOut
+export const butterTransition: Transition = {
+  duration: 0.35,
+  ease: EASE.out,
+};
+
+// Card/element entrance — 300ms
+export const cardTransition: Transition = {
+  duration: 0.3,
+  ease: EASE.out,
+};
+
+// Modal entrance — 350ms
+export const modalTransition: Transition = {
+  duration: 0.35,
+  ease: EASE.out,
+};
+
+// Modal exit — faster, easeIn
+export const modalExitTransition: Transition = {
+  duration: 0.2,
+  ease: EASE.in,
+};
+
+// Micro interactions — 100-150ms
+export const microTransition: Transition = {
+  duration: 0.15,
+  ease: EASE.out,
+};
+
+// Hover states — 200ms
+export const hoverTransition: Transition = {
+  duration: 0.2,
+  ease: EASE.out,
+};
+
+// Spring-based (for gesture-driven)
+export const springTransition: Transition = SPRING.default;
+
+// Quick spring (interactive elements)
+export const snapTransition: Transition = SPRING.snappy;
+
+// Legacy alias
+export const smoothTransition: Transition = butterTransition;
+export const quickTransition: Transition = microTransition;
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ANIMATION VARIANTS
+// Reusable motion patterns with Apple-style values
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 export const fadeIn: Variants = {
   initial: { opacity: 0 },
   animate: { opacity: 1 },
   exit: { opacity: 0 },
 };
 
-/**
- * Slide Up - OpenAI-style entrance
- */
 export const slideUp: Variants = {
-  initial: { opacity: 0, y: 12 },
+  initial: { opacity: 0, y: 20 },
   animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -12 },
+  exit: { opacity: 0, y: -20 },
 };
 
-/**
- * Slide Down - Dropdown menus
- */
 export const slideDown: Variants = {
-  initial: { opacity: 0, y: -12 },
+  initial: { opacity: 0, y: -20 },
   animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: 12 },
+  exit: { opacity: 0, y: 20 },
 };
 
-/**
- * Scale In - Modals and popovers
- */
 export const scaleIn: Variants = {
   initial: { opacity: 0, scale: 0.96 },
   animate: { opacity: 1, scale: 1 },
   exit: { opacity: 0, scale: 0.96 },
 };
 
-/**
- * Blur In - Hero sections
- */
 export const blurIn: Variants = {
   initial: { opacity: 0, filter: "blur(8px)" },
   animate: { opacity: 1, filter: "blur(0px)" },
   exit: { opacity: 0, filter: "blur(8px)" },
 };
 
-/**
- * Stagger Children - List animations
- */
 export const staggerContainer: Variants = {
   initial: {},
   animate: {
     transition: {
-      staggerChildren: 0.05,
+      staggerChildren: 0.06,
       delayChildren: 0,
     },
   },
 };
 
-/**
- * Dashboard Stagger - Wider gaps for section-level blocks
- */
 export const dashboardStagger: Variants = {
   initial: {},
   animate: {
@@ -150,107 +178,56 @@ export const dashboardStagger: Variants = {
   },
 };
 
-/**
- * Number Flip - Countdown digit transitions
- */
-export const numberFlip: Variants = {
-  initial: { y: 8, opacity: 0 },
-  animate: {
-    y: 0,
-    opacity: 1,
-    transition: { duration: 0.3, ease: EASE.butter },
-  },
-  exit: {
-    y: -8,
-    opacity: 0,
-    transition: { duration: 0.3, ease: EASE.butter },
-  },
-};
-
 export const staggerItem: Variants = {
-  initial: { opacity: 0, y: 8 },
+  initial: { opacity: 0, y: 16 },
   animate: { opacity: 1, y: 0 },
 };
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// TRANSITIONS - Pre-configured transition objects
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-/**
- * Buttery smooth transition (OpenAI signature)
- */
-export const butterTransition: Transition = {
-  ...SPRING.butter,
-};
-
-/**
- * Quick and responsive
- */
-export const snapTransition: Transition = {
-  ...SPRING.snappy,
-};
-
-/**
- * Standard duration-based transition
- */
-export const smoothTransition: Transition = {
-  duration: 0.3,
-  ease: EASE.butter,
-};
-
-/**
- * Fast interaction feedback
- */
-export const quickTransition: Transition = {
-  duration: 0.15,
-  ease: EASE.out,
-};
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// HOVER ANIMATIONS - Interactive micro-interactions
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-/**
- * Lift on hover - Cards, buttons
- */
-export const liftHover = {
-  whileHover: { y: -2, transition: quickTransition },
-  whileTap: { y: 0, scale: 0.98, transition: quickTransition },
-};
-
-/**
- * Scale on hover - Icons, small elements
- */
-export const scaleHover = {
-  whileHover: { scale: 1.05, transition: quickTransition },
-  whileTap: { scale: 0.95, transition: quickTransition },
-};
-
-/**
- * Glow on hover - CTAs, important actions
- */
-export const glowHover = {
-  whileHover: {
-    boxShadow: "0 0 20px rgba(255, 255, 255, 0.1)",
-    transition: smoothTransition,
+export const numberFlip: Variants = {
+  initial: { y: 12, opacity: 0 },
+  animate: {
+    y: 0,
+    opacity: 1,
+    transition: { duration: 0.35, ease: EASE.out },
+  },
+  exit: {
+    y: -12,
+    opacity: 0,
+    transition: { duration: 0.25, ease: EASE.in },
   },
 };
 
-/**
- * Magnetic hover - Buttons that follow cursor
- */
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// HOVER ANIMATIONS
+// Subtle, refined interactions
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+export const liftHover = {
+  whileHover: { y: -2, transition: hoverTransition },
+  whileTap: { y: 0, scale: 0.98, transition: microTransition },
+};
+
+export const scaleHover = {
+  whileHover: { scale: 1.03, transition: hoverTransition },
+  whileTap: { scale: 0.97, transition: microTransition },
+};
+
+export const glowHover = {
+  whileHover: {
+    boxShadow: "0 0 24px rgba(255, 255, 255, 0.08)",
+    transition: hoverTransition,
+  },
+};
+
 export const magneticHover = {
-  whileHover: { scale: 1.02, transition: SPRING.quick },
-  whileTap: { scale: 0.98, transition: SPRING.quick },
+  whileHover: { scale: 1.02, transition: SPRING.snappy },
+  whileTap: { scale: 0.98, transition: SPRING.snappy },
 };
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// LOADING ANIMATIONS - Skeleton loaders, spinners
+// LOADING ANIMATIONS
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-/**
- * Pulse - Loading indicator
- */
 export const pulse: Variants = {
   animate: {
     opacity: [0.5, 1, 0.5],
@@ -262,9 +239,6 @@ export const pulse: Variants = {
   },
 };
 
-/**
- * Shimmer - Skeleton loader
- */
 export const shimmer: Variants = {
   animate: {
     backgroundPosition: ["200% 0", "-200% 0"],
@@ -276,9 +250,6 @@ export const shimmer: Variants = {
   },
 };
 
-/**
- * Spin - Loading spinner
- */
 export const spin: Variants = {
   animate: {
     rotate: 360,
@@ -291,50 +262,82 @@ export const spin: Variants = {
 };
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SUCCESS ANIMATIONS - Celebratory micro-interactions
+// SUCCESS ANIMATIONS
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-/**
- * Bounce in - Success checkmark
- */
 export const bounceIn: Variants = {
   initial: { scale: 0, opacity: 0 },
   animate: {
     scale: 1,
     opacity: 1,
-    transition: SPRING.bounce,
+    transition: SPRING.bouncy,
   },
 };
 
-/**
- * Pop - Quick feedback
- */
 export const pop: Variants = {
-  initial: { scale: 0.8, opacity: 0 },
+  initial: { scale: 0.9, opacity: 0 },
   animate: {
     scale: 1,
     opacity: 1,
-    transition: SPRING.snappy,
+    transition: SPRING.default,
   },
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// PRESETS
+// Common animation combinations ready to spread
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+export const pageEntrance = {
+  variants: slideUp,
+  transition: butterTransition,
+  initial: "initial",
+  animate: "animate",
+};
+
+export const cardEntrance = {
+  variants: slideUp,
+  transition: cardTransition,
+  initial: "initial",
+  animate: "animate",
+  whileInView: "animate",
+  viewport: { once: true, margin: "-100px" },
+};
+
+export const buttonInteraction = {
+  whileHover: { scale: 1.02 },
+  whileTap: { scale: 0.98 },
+  transition: microTransition,
+};
+
+export const modalEntrance = {
+  variants: scaleIn,
+  transition: modalTransition,
+  initial: "initial",
+  animate: "animate",
+  exit: "exit",
+};
+
+export const dropdownEntrance = {
+  variants: slideDown,
+  transition: cardTransition,
+  initial: "initial",
+  animate: "animate",
+  exit: "exit",
 };
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // UTILITY FUNCTIONS
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-/**
- * Get stagger delay for list items
- */
-export const getStaggerDelay = (index: number, baseDelay = 0.05) => ({
+export const getStaggerDelay = (index: number, baseDelay = 0.06) => ({
   transition: {
     delay: index * baseDelay,
-    ...butterTransition,
+    duration: 0.35,
+    ease: EASE.out,
   },
 });
 
-/**
- * Create custom spring with parameters
- */
 export const createSpring = (
   stiffness: number,
   damping: number,
@@ -346,9 +349,6 @@ export const createSpring = (
   mass,
 });
 
-/**
- * Create custom ease transition
- */
 export const createEase = (
   duration: number,
   ease: readonly number[],
@@ -358,74 +358,13 @@ export const createEase = (
 });
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PRESETS - Common animation combinations
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-/**
- * OpenAI-style page entrance
- */
-export const pageEntrance = {
-  variants: blurIn,
-  transition: butterTransition,
-  initial: "initial",
-  animate: "animate",
-};
-
-/**
- * Card entrance animation
- */
-export const cardEntrance = {
-  variants: slideUp,
-  transition: butterTransition,
-  initial: "initial",
-  animate: "animate",
-  whileInView: "animate",
-  viewport: { once: true, margin: "-100px" },
-};
-
-/**
- * Button interaction
- */
-export const buttonInteraction = {
-  whileHover: { scale: 1.02 },
-  whileTap: { scale: 0.98 },
-  transition: quickTransition,
-};
-
-/**
- * Modal entrance
- */
-export const modalEntrance = {
-  variants: scaleIn,
-  transition: butterTransition,
-  initial: "initial",
-  animate: "animate",
-  exit: "exit",
-};
-
-/**
- * Dropdown entrance
- */
-export const dropdownEntrance = {
-  variants: slideDown,
-  transition: snapTransition,
-  initial: "initial",
-  animate: "animate",
-  exit: "exit",
-};
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// EXPORT ALL
+// CONSOLIDATED EXPORT
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const ANIMATIONS = {
-  // Springs
   spring: SPRING,
-
-  // Easings
   ease: EASE,
 
-  // Variants
   variants: {
     fadeIn,
     slideUp,
@@ -443,15 +382,17 @@ export const ANIMATIONS = {
     pop,
   },
 
-  // Transitions
   transition: {
     butter: butterTransition,
+    card: cardTransition,
+    modal: modalTransition,
+    modalExit: modalExitTransition,
+    micro: microTransition,
+    hover: hoverTransition,
+    spring: springTransition,
     snap: snapTransition,
-    smooth: smoothTransition,
-    quick: quickTransition,
   },
 
-  // Hover effects
   hover: {
     lift: liftHover,
     scale: scaleHover,
@@ -459,7 +400,6 @@ export const ANIMATIONS = {
     magnetic: magneticHover,
   },
 
-  // Presets
   presets: {
     page: pageEntrance,
     card: cardEntrance,
@@ -468,7 +408,6 @@ export const ANIMATIONS = {
     dropdown: dropdownEntrance,
   },
 
-  // Utils
   utils: {
     getStaggerDelay,
     createSpring,

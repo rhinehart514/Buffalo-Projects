@@ -621,8 +621,9 @@ export default function SettingsPage() {
         <div className="mx-auto max-w-[1000px]">
           {/* Title */}
           <m.div
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0, 0, 0.58, 1] }}
             className="mb-8 space-y-1"
           >
             <h1 className="text-[28px] font-bold tracking-[-0.01em] text-foreground font-[family-name:var(--font-geist)]">

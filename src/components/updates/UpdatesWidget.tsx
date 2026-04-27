@@ -45,7 +45,7 @@ export function UpdatesWidget() {
         className="fixed bottom-6 right-6 z-50"
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ ...ANIMATIONS.transition.smooth, delay: 0.5 }}
+        transition={{ ...ANIMATIONS.transition.butter, delay: 0.5 }}
       >
         <Button
           variant="secondary"
@@ -66,7 +66,7 @@ export function UpdatesWidget() {
               className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground shadow-md"
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
-              transition={ANIMATIONS.spring.bounce}
+              transition={ANIMATIONS.spring.bouncy}
             >
               {unreadCount > 9 ? "9+" : unreadCount}
             </m.span>
@@ -93,7 +93,7 @@ export function UpdatesWidget() {
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              transition={ANIMATIONS.transition.smooth}
+              transition={ANIMATIONS.transition.butter}
             >
               {/* Header */}
               <div className="flex items-center justify-between border-b border-white/10 p-4">
@@ -167,7 +167,7 @@ function UpdateItem({ update }: { update: PlatformUpdate }) {
       )}
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={ANIMATIONS.transition.smooth}
+      transition={ANIMATIONS.transition.butter}
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-3 mb-2">

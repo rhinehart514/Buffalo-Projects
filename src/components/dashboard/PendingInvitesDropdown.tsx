@@ -157,7 +157,7 @@ export function PendingInvitesDropdown() {
             initial={{ opacity: 0, y: 8, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.95 }}
-            transition={ANIMATIONS.transition.quick}
+            transition={ANIMATIONS.transition.micro}
             className="absolute right-0 top-full mt-2 w-80 rounded-2xl border border-[#FFFFFF14] bg-[#0D1120]/95 p-4 shadow-[0_8px_40px_rgba(0,0,0,0.4)] backdrop-blur-[56px]"
           >
             <div className="mb-3 flex items-center justify-between">

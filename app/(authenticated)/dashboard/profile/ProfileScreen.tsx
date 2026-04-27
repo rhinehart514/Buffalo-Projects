@@ -281,8 +281,9 @@ export function ProfileScreen() {
       <div className="mx-auto max-w-[640px]">
         {/* Header */}
         <m.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0, 0, 0.58, 1] }}
           className="mb-8"
         >
           <div className="flex items-start justify-between gap-4">
@@ -309,9 +310,9 @@ export function ProfileScreen() {
         </m.div>
 
         <m.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
+          transition={{ duration: 0.35, ease: [0, 0, 0.58, 1], delay: 0.05 }}
           className="space-y-5"
         >
           {/* Identity */}

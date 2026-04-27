@@ -155,9 +155,11 @@ export {
   Z_INDEX,
   BACKDROP_BLUR,
 
-  // Motion
+  // Motion (Apple-style)
   DURATION,
   EASING,
+  SPRING,
+  MOTION,
   TRANSITION,
   DELAY,
   KEYFRAMES,

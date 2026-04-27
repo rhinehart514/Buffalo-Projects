@@ -165,6 +165,19 @@ const config = {
       backdropBlur: {
         surface: "var(--blur)",
       },
+      transitionDuration: {
+        micro: "100ms",
+        fast: "200ms",
+        DEFAULT: "300ms",
+        medium: "350ms",
+        slow: "400ms",
+      },
+      transitionTimingFunction: {
+        "apple-out": "cubic-bezier(0, 0, 0.58, 1)",
+        "apple-in": "cubic-bezier(0.42, 0, 1, 1)",
+        "apple-in-out": "cubic-bezier(0.42, 0, 0.58, 1)",
+        spring: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      },
       keyframes: {
         "accordion-down": {
           from: {
@@ -193,7 +206,7 @@ const config = {
         "slide-up": {
           from: {
             opacity: "0",
-            transform: "translateY(8px)",
+            transform: "translateY(20px)",
           },
           to: {
             opacity: "1",
@@ -212,11 +225,11 @@ const config = {
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-        "fade-in": "fade-in 0.3s ease-out",
-        "slide-up": "slide-up 0.4s cubic-bezier(0, 0, 0.2, 1)",
-        "scale-in": "scale-in 0.2s ease-out",
+        "accordion-down": "accordion-down 0.35s cubic-bezier(0, 0, 0.58, 1)",
+        "accordion-up": "accordion-up 0.3s cubic-bezier(0.42, 0, 1, 1)",
+        "fade-in": "fade-in 0.35s cubic-bezier(0, 0, 0.58, 1)",
+        "slide-up": "slide-up 0.35s cubic-bezier(0, 0, 0.58, 1)",
+        "scale-in": "scale-in 0.35s cubic-bezier(0, 0, 0.58, 1)",
       },
     },
   },
