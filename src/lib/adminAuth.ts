@@ -1,4 +1,5 @@
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
+import { systemLogger } from "@/services/systemLogger";
 
 const ADMIN_EMAILS = (process.env["ADMIN_EMAILS"] ?? "")
   .split(",")
@@ -41,6 +42,13 @@ export async function verifyAdmin(request: Request) {
     if (builderData?.["role"] === "admin") {
       return decoded;
     }
+
+    // Log unauthorized admin access attempt
+    systemLogger.auth("warn", "Admin access denied", {
+      uid: decoded.uid,
+      email,
+      url: request.url,
+    });
     return null;
   } catch (_err) {
     return null;

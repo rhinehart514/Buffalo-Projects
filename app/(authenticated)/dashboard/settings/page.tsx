@@ -823,11 +823,22 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      toast.info(
-                        linkedinConnected
-                          ? "LinkedIn disconnect coming soon."
-                          : "LinkedIn reconnect coming soon.",
-                      );
+                      void (async () => {
+                        if (linkedinConnected) {
+                          const ok = await persistBuilder({
+                            socialLinks: {
+                              ...(originalBuilder?.socialLinks ?? {}),
+                              linkedin: "",
+                            },
+                          });
+                          if (ok) {
+                            setLinkedinConnected(false);
+                            toast.success("LinkedIn disconnected.");
+                          }
+                        } else {
+                          window.location.href = "/api/auth/linkedin";
+                        }
+                      })();
                     }}
                     className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
                   >

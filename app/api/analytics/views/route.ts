@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { adminDb } from "@/services/firebaseAdmin";
+import { createViewNotification } from "@/services/profileViewService";
 import { logger } from "@/utils/logger";
 
 // ── POST /api/analytics/views — public, no auth ────────────────────
@@ -13,6 +14,10 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       handle?: string;
       referrer?: string | null;
+      viewerId?: string | null;
+      viewerName?: string | null;
+      viewerRole?: string | null;
+      viewerAvatarUrl?: string | null;
     };
 
     if (!body.handle || typeof body.handle !== "string") {
@@ -41,12 +46,23 @@ export async function POST(request: Request) {
     const now = new Date();
     const date = now.toISOString().split("T")[0]; // "YYYY-MM-DD"
 
-    await adminDb.collection("page_views").add({
+    // Build page view record with optional viewer info
+    const viewData: Record<string, unknown> = {
       handle,
       referrerDomain,
       viewedAt: FieldValue.serverTimestamp(),
       date,
-    });
+    };
+
+    // Add viewer info if authenticated
+    if (body.viewerId) {
+      viewData["viewerId"] = body.viewerId;
+      viewData["viewerName"] = body.viewerName || null;
+      viewData["viewerRole"] = body.viewerRole || null;
+      viewData["viewerAvatarUrl"] = body.viewerAvatarUrl || null;
+    }
+
+    await adminDb.collection("page_views").add(viewData);
 
     // Increment profileViews on the builder doc (fire-and-forget best effort)
     const builderSnap = await adminDb
@@ -57,9 +73,24 @@ export async function POST(request: Request) {
 
     if (!builderSnap.empty) {
       const builderDoc = builderSnap.docs[0]!;
+      const builderId = builderDoc.id;
+
       await builderDoc.ref.update({
         profileViews: FieldValue.increment(1),
       });
+
+      // Don't notify builders of their own views
+      if (body.viewerId !== builderId) {
+        // Fire-and-forget: create aggregated view notification
+        void createViewNotification({
+          builderId,
+          handle,
+          viewerId: body.viewerId || null,
+          viewerName: body.viewerName || null,
+          viewerRole: body.viewerRole || null,
+          viewerAvatarUrl: body.viewerAvatarUrl || null,
+        });
+      }
     }
 
     return NextResponse.json({ ok: true });

@@ -652,6 +652,131 @@ function VouchRow({ vouch }: { vouch: Vouch }) {
   );
 }
 
+// ── Tag Editor ─────────────────────────────────────────────────────
+
+function TagEditor({
+  tags,
+  onSave,
+  onClose,
+}: {
+  tags: string[];
+  onSave: (tags: string[]) => void;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState<string[]>(tags);
+  const [input, setInput] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  const addTag = () => {
+    const trimmed = input.trim().toLowerCase();
+    if (trimmed && !draft.includes(trimmed) && draft.length < 10) {
+      setDraft([...draft, trimmed]);
+      setInput("");
+    }
+  };
+
+  const removeTag = (tag: string) => {
+    setDraft(draft.filter((t) => t !== tag));
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center">
+      <button
+        type="button"
+        aria-label="Close"
+        onClick={onClose}
+        className="absolute inset-0 cursor-default backdrop-blur-[4px]"
+        style={{ background: "rgba(10,13,20,0.6)" }}
+      />
+      <div className="relative z-10 w-full max-w-[400px] rounded-[20px] border border-[#FFFFFF10] bg-[#0A0D14] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.5)]">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-[16px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+            Edit Tags
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] text-[#8B8FA5] transition-colors hover:bg-[#FFFFFF08] hover:text-[#EAEDF3]"
+          >
+            <X size={18} strokeWidth={1.5} />
+          </button>
+        </div>
+
+        <div className="mb-4 flex flex-wrap gap-2">
+          {draft.map((tag) => (
+            <span
+              key={tag}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFFFF08] px-3 py-1.5 text-[13px] font-medium text-[#EAEDF3]"
+            >
+              {tag}
+              <button
+                type="button"
+                onClick={() => removeTag(tag)}
+                className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[#8B8FA5] transition-colors hover:bg-[#FFFFFF10] hover:text-[#EAEDF3]"
+              >
+                <X size={12} strokeWidth={2} />
+              </button>
+            </span>
+          ))}
+          {draft.length === 0 && (
+            <span className="text-[13px] text-[#5C6078]">No tags yet</span>
+          )}
+        </div>
+
+        <div className="mb-4 flex gap-2">
+          <input
+            ref={inputRef}
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addTag();
+              }
+            }}
+            placeholder="Add a tag..."
+            maxLength={30}
+            className="h-10 flex-1 rounded-[12px] border border-[#FFFFFF10] bg-[#FFFFFF06] px-3 text-[14px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none focus:border-[rgba(59,130,246,0.4)]"
+          />
+          <button
+            type="button"
+            onClick={addTag}
+            disabled={!input.trim() || draft.length >= 10}
+            className="inline-flex h-10 items-center rounded-[12px] bg-[#EAEDF3] px-4 text-[13px] font-semibold text-[#0A0D14] transition-opacity hover:opacity-90 disabled:opacity-40"
+          >
+            Add
+          </button>
+        </div>
+
+        <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex h-10 items-center rounded-[12px] px-4 text-[13px] font-medium text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onSave(draft);
+              onClose();
+            }}
+            className="inline-flex h-10 items-center rounded-[12px] bg-[rgba(59,130,246,0.15)] px-4 text-[13px] font-semibold text-[#3B82F6] transition-colors hover:bg-[rgba(59,130,246,0.25)]"
+          >
+            Save Tags
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Tabs ──────────────────────────────────────────────────────────
 
 type TabId = "overview" | "worklog" | "vouches";
@@ -733,6 +858,7 @@ export function ProjectDetailScreen() {
   const [vouches, setVouches] = useState<Vouch[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const [tagEditorOpen, setTagEditorOpen] = useState(false);
 
   const isImpactBuilder = false;
 
@@ -977,7 +1103,7 @@ export function ProjectDetailScreen() {
                   ))}
                   <button
                     className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] text-[#8B8FA5] hover:text-[#EAEDF3]"
-                    onClick={() => toast.info("Tag editor coming soon")}
+                    onClick={() => setTagEditorOpen(true)}
                   >
                     <Plus size={12} strokeWidth={1.5} />
                     Add tag
@@ -988,12 +1114,29 @@ export function ProjectDetailScreen() {
                 <div className="mt-3">
                   <button
                     className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] text-[#5C6078] hover:text-[#8B8FA5] transition-colors"
-                    onClick={() => toast.info("Tag editor coming soon")}
+                    onClick={() => setTagEditorOpen(true)}
                   >
                     <Plus size={12} strokeWidth={1.5} />
                     Add tag
                   </button>
                 </div>
+              )}
+
+              {/* Tag Editor Modal */}
+              {tagEditorOpen && (
+                <TagEditor
+                  tags={tags}
+                  onSave={(newTags) => {
+                    void patchProject({
+                      evidenceBindings: {
+                        ...project.evidenceBindings,
+                        customUrls: newTags,
+                      },
+                    });
+                    toast.success("Tags saved");
+                  }}
+                  onClose={() => setTagEditorOpen(false)}
+                />
               )}
             </div>
 

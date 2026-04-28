@@ -626,9 +626,41 @@ export function IntegrationsScreen() {
             {hasGithub && (
               <button
                 type="button"
-                onClick={() =>
-                  toast.info("Disconnect coming soon. Email support.")
-                }
+                onClick={() => {
+                  void (async () => {
+                    try {
+                      const { getAuth } = await import("firebase/auth");
+                      const currentUser = getAuth().currentUser;
+                      if (!currentUser) {
+                        toast.error("Please sign in.");
+                        return;
+                      }
+                      const token = await currentUser.getIdToken();
+                      const res = await fetch("/api/builder", {
+                        method: "PUT",
+                        headers: {
+                          Authorization: `Bearer ${token}`,
+                          "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                          githubUsername: "",
+                          githubRepoUrl: "",
+                          githubSyncRepos: [],
+                        }),
+                      });
+                      if (!res.ok) {
+                        toast.error("Failed to disconnect GitHub.");
+                        return;
+                      }
+                      toast.success("GitHub disconnected.");
+                      setOpenDrawer(null);
+                      window.location.reload();
+                    } catch (err) {
+                      logger.error("Failed to disconnect GitHub", err);
+                      toast.error("Failed to disconnect GitHub.");
+                    }
+                  })();
+                }}
                 className="text-[13px] font-medium text-destructive transition-opacity hover:opacity-80"
               >
                 Disconnect
@@ -843,7 +875,38 @@ export function IntegrationsScreen() {
 
               <button
                 type="button"
-                onClick={() => toast.info("Remove URL coming soon.")}
+                onClick={() => {
+                  void (async () => {
+                    try {
+                      const { getAuth } = await import("firebase/auth");
+                      const currentUser = getAuth().currentUser;
+                      if (!currentUser) {
+                        toast.error("Please sign in.");
+                        return;
+                      }
+                      const token = await currentUser.getIdToken();
+                      const res = await fetch("/api/builder", {
+                        method: "PUT",
+                        headers: {
+                          Authorization: `Bearer ${token}`,
+                          "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({ projectUrl: "" }),
+                      });
+                      if (!res.ok) {
+                        toast.error("Failed to remove URL.");
+                        return;
+                      }
+                      toast.success("URL monitoring removed.");
+                      setOpenDrawer(null);
+                      setUrlInput("");
+                      window.location.reload();
+                    } catch (err) {
+                      logger.error("Failed to remove URL", err);
+                      toast.error("Failed to remove URL.");
+                    }
+                  })();
+                }}
                 className="text-[13px] font-medium text-destructive transition-opacity hover:opacity-80"
               >
                 Remove URL

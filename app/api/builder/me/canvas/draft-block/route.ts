@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
+import { draftCanvasBlock } from "@/services/agents/coach";
+import { logger } from "@/utils/logger";
 
 const BLOCK_KEYS = [
   "whoIServe",
@@ -26,11 +28,49 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json(
-    {
-      error:
-        "Coach Agent not yet implemented. Draft will be available in a future release.",
-    },
-    { status: 501 },
-  );
+  try {
+    const result = await draftCanvasBlock(decoded.uid, {
+      blockKey: body.blockKey as BlockKey,
+    });
+
+    return NextResponse.json({
+      ok: true,
+      data: {
+        actionId: result.actionId,
+        draft: result.output.draft,
+        citations: result.output.citations,
+      },
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+
+    // Handle known error codes
+    if (message.startsWith("RATE_LIMITED:")) {
+      return NextResponse.json(
+        {
+          error: "Rate limited",
+          waitSeconds: parseInt(message.split(" ")[2] || "60"),
+        },
+        { status: 429 },
+      );
+    }
+    if (message === "COACH_DISABLED") {
+      return NextResponse.json(
+        { error: "Coach agent is disabled for this builder" },
+        { status: 403 },
+      );
+    }
+    if (message === "BUILDER_NOT_FOUND") {
+      return NextResponse.json({ error: "Builder not found" }, { status: 404 });
+    }
+
+    logger.error("draft-block.error", {
+      builderId: decoded.uid,
+      error: message,
+    });
+    return NextResponse.json(
+      { error: "Failed to generate draft" },
+      { status: 500 },
+    );
+  }
 }

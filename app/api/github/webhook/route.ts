@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { verifyGitHubSignature } from "@/lib/webhookSignature";
 import { capture } from "@/services/observabilityService";
 import { enqueue } from "@/services/queue";
+import { systemLogger } from "@/services/systemLogger";
 import { recordDelivery } from "@/services/webhookDeliveryService";
 import { logger } from "@/utils/logger";
 
@@ -43,6 +44,10 @@ export async function POST(request: Request) {
   const sigValid = verifyGitHubSignature(rawBody, signature, secret);
   if (!sigValid) {
     logger.warn("github webhook bad signature", { delivery: deliveryHeader });
+    systemLogger.webhook("warn", "GitHub webhook bad signature", {
+      delivery: deliveryHeader,
+      event,
+    });
     return NextResponse.json(
       { error: "Bad signature", code: "EVIDENCE_WEBHOOK_BAD_SIG" },
       { status: 401 },

@@ -9,6 +9,7 @@ import {
   getVouchesForBuilder,
 } from "@/services/acceleratorService";
 import { getWorkEntries } from "@/services/workEntryService";
+import type { GitHubStats } from "@/types/accelerator";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {
@@ -34,20 +35,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const siteUrl = getSiteUrl();
 
+  const ogImage = `${siteUrl}/api/og/project/${handle}/${projectId}`;
+
   return {
     title,
     description,
     openGraph: {
       title,
       description,
-      images: [`${siteUrl}/api/og/builder/${handle}`],
+      images: [ogImage],
       url: `${siteUrl}/b/${handle}/${projectId}`,
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [`${siteUrl}/api/og/builder/${handle}`],
+      images: [ogImage],
     },
     alternates: {
       canonical: `${siteUrl}/b/${handle}/${projectId}`,
@@ -89,6 +92,44 @@ export default async function ProjectDetailPage({ params }: Props) {
     // Firestore indexes may not be ready — degrade gracefully
   }
 
+  // Extract GitHub activity for this project's repo if connected
+  let projectGitHubActivity: {
+    commits: GitHubStats["recentCommits"];
+    releases: GitHubStats["releases"];
+    language: string | null;
+  } | null = null;
+
+  if (project.githubRepoUrl && builder.githubStats) {
+    // Parse repo name from URL (e.g., "https://github.com/user/repo" -> "repo")
+    const repoMatch = project.githubRepoUrl.match(
+      /github\.com\/[^/]+\/([^/]+)/i,
+    );
+    const repoName = repoMatch?.[1]?.replace(/\.git$/, "");
+
+    if (repoName) {
+      // Filter commits and releases for this repo
+      const commits =
+        builder.githubStats.recentCommits?.filter(
+          (c) => c.repo.toLowerCase() === repoName.toLowerCase(),
+        ) ?? [];
+      const releases =
+        builder.githubStats.releases?.filter(
+          (r) => r.repo.toLowerCase() === repoName.toLowerCase(),
+        ) ?? [];
+
+      // Find language from top repos
+      const matchedRepo = builder.githubStats.topRepos?.find(
+        (r) => r.name.toLowerCase() === repoName.toLowerCase(),
+      );
+
+      projectGitHubActivity = {
+        commits,
+        releases,
+        language: matchedRepo?.language ?? null,
+      };
+    }
+  }
+
   const siteUrl = getSiteUrl();
   const jsonLd = {
     "@context": "https://schema.org",
@@ -115,6 +156,7 @@ export default async function ProjectDetailPage({ params }: Props) {
         vouches={vouches}
         workEntries={workEntries}
         handle={handle}
+        gitHubActivity={projectGitHubActivity}
       />
     </>
   );

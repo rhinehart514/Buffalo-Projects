@@ -40,15 +40,66 @@ const TYPE_LABEL: Record<"grants" | "programs" | "partnerships", string> = {
   partnerships: "Partnership",
 };
 
-// ─── Match score (placeholder client-side) ───────────────────────────
+// ─── Match score (skill/tag matching) ────────────────────────────────
 
 function matchScore(opp: Opportunity, skills: string[]): number {
   if (!skills.length) {
     return 0;
   }
-  const blob = `${opp.title} ${opp.description}`.toLowerCase();
-  const hits = skills.filter((s) => blob.includes(s.toLowerCase())).length;
-  return Math.min(99, 60 + hits * 12);
+
+  const normalize = (s: string) => s.toLowerCase().trim();
+  const userSkills = new Set(skills.map(normalize));
+
+  // Score based on multiple signals
+  let score = 0;
+  let signals = 0;
+
+  // 1. Direct tag matches (strongest signal - 40 points max)
+  const oppTags = (opp.tags ?? []).map(normalize);
+  const tagMatches = oppTags.filter((t) => userSkills.has(t)).length;
+  if (oppTags.length > 0) {
+    const tagRatio = tagMatches / oppTags.length;
+    score += Math.min(40, tagRatio * 50);
+    signals++;
+  }
+
+  // 2. Title keyword matches (20 points max)
+  const titleWords = opp.title.toLowerCase().split(/\s+/);
+  const titleHits = titleWords.filter((w) =>
+    skills.some((s) => w.includes(normalize(s)) || normalize(s).includes(w)),
+  ).length;
+  if (titleWords.length > 0) {
+    score += Math.min(20, (titleHits / Math.min(titleWords.length, 5)) * 25);
+    signals++;
+  }
+
+  // 3. Description keyword matches (25 points max)
+  const descWords = new Set(opp.description.toLowerCase().split(/\s+/));
+  const descHits = skills.filter((s) =>
+    Array.from(descWords).some(
+      (w) => w.includes(normalize(s)) || normalize(s).includes(w),
+    ),
+  ).length;
+  score += Math.min(25, (descHits / skills.length) * 30);
+  signals++;
+
+  // 4. Recency bonus if deadline is upcoming (15 points max)
+  if (opp.deadline) {
+    const daysUntil = Math.floor(
+      (new Date(opp.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
+    );
+    if (daysUntil >= 0 && daysUntil <= 30) {
+      score += Math.max(0, 15 - daysUntil * 0.4);
+    }
+  }
+
+  // Normalize: if no signals matched, return 0
+  if (signals === 0 || score < 10) {
+    return 0;
+  }
+
+  // Round and cap at 99
+  return Math.min(99, Math.round(score));
 }
 
 // ─── Card ────────────────────────────────────────────────────────────

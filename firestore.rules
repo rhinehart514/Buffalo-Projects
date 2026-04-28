@@ -772,6 +772,20 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ── Operator Interactions ───────────────────────────────────
+    // Operators (partner-employers) track builders they've viewed/saved/expressed interest in.
+    // Stored at operatorInteractions/{operatorId}/builders/{builderId}.
+    // Writes via admin SDK (API routes); reads allowed for the operator themselves.
+    match /operatorInteractions/{operatorId} {
+      allow read: if isAuthenticated() && request.auth.uid == operatorId;
+      allow write: if false;
+
+      match /builders/{builderId} {
+        allow read: if isAuthenticated() && request.auth.uid == operatorId;
+        allow write: if false;
+      }
+    }
+
     // ── System logs (server-only writes) ────────────────────────
     // Auth/cron/webhook/error events. Read by admins via
     // /api/admin/logs; writes only via admin SDK.
@@ -784,6 +798,23 @@ service cloud.firestore {
     // Written by /api/admin/crons/[name]/run and read by admins via
     // /api/admin/crons for last-run timestamps.
     match /cronRuns/{runId} {
+      allow read: if isAccAdmin();
+      allow write: if false;
+    }
+
+    // ── Profile View Aggregations ──────────────────────────────
+    // Daily aggregations of profile views for notification throttling.
+    // Written by admin SDK (views API); builders can read their own.
+    match /profile_view_aggregations/{aggregationId} {
+      allow read: if isAuthenticated() &&
+                     resource.data.builderId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // ── View Notification Log ───────────────────────────────────
+    // Tracks when view notification emails were sent (for rate limiting).
+    // Server-only writes via admin SDK.
+    match /view_notification_log/{logId} {
       allow read: if isAccAdmin();
       allow write: if false;
     }

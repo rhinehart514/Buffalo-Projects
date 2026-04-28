@@ -44,6 +44,7 @@ const ALLOWED_FIELDS = [
   "metricLabel",
   "metricValue",
   "order",
+  "evidenceBindings",
 ] as const;
 
 export async function PUT(request: Request, context: RouteContext) {
@@ -104,6 +105,39 @@ export async function PUT(request: Request, context: RouteContext) {
             );
           }
           updates[field] = val;
+        } else if (field === "evidenceBindings") {
+          if (typeof val !== "object" || val === null || Array.isArray(val)) {
+            return NextResponse.json(
+              { error: "evidenceBindings must be an object" },
+              { status: 400 },
+            );
+          }
+          const eb = val as Record<string, unknown>;
+          const sanitized: Record<string, unknown> = {};
+          if (typeof eb["githubRepo"] === "string") {
+            sanitized["githubRepo"] = eb["githubRepo"].trim().slice(0, 200);
+          }
+          if (typeof eb["squareCatalogCategory"] === "string") {
+            sanitized["squareCatalogCategory"] = eb["squareCatalogCategory"]
+              .trim()
+              .slice(0, 200);
+          }
+          if (typeof eb["instagramHandle"] === "string") {
+            sanitized["instagramHandle"] = eb["instagramHandle"]
+              .trim()
+              .slice(0, 100);
+          }
+          if (typeof eb["substackUrl"] === "string") {
+            sanitized["substackUrl"] = eb["substackUrl"].trim().slice(0, 500);
+          }
+          if (Array.isArray(eb["customUrls"])) {
+            sanitized["customUrls"] = (eb["customUrls"] as unknown[])
+              .filter((u): u is string => typeof u === "string")
+              .map((u) => u.trim().slice(0, 100).toLowerCase())
+              .filter((u) => u.length > 0)
+              .slice(0, 10);
+          }
+          updates[field] = sanitized;
         } else if (typeof val === "string") {
           updates[field] = val.trim().slice(0, 500);
         }
@@ -125,6 +159,9 @@ export async function PUT(request: Request, context: RouteContext) {
     );
   }
 }
+
+// PATCH is an alias for PUT
+export { PUT as PATCH };
 
 export async function DELETE(request: Request, context: RouteContext) {
   const decoded = await verifyAuth(request);

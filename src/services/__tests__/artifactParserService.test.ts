@@ -1,0 +1,419 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+
+// ── Hoisted mocks ────────────────────────────────────────────────────
+const { mockFetch } = vi.hoisted(() => ({
+  mockFetch: vi.fn(),
+}));
+
+// Save original fetch
+const originalFetch = global.fetch;
+
+// ── Import under test ────────────────────────────────────────────────
+import {
+  parseArtifact,
+} from "../artifactParserService";
+
+// ── Tests ────────────────────────────────────────────────────────────
+describe("artifactParserService", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    global.fetch = mockFetch;
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  describe("parseArtifact - text input", () => {
+    it("parses plain text without URL", async () => {
+      const result = await parseArtifact("This is a plain text description");
+
+      expect(result.type).toBe("text");
+      expect(result.title).toBe("This is a plain text description");
+      expect(result.description).toBe("");
+    });
+
+    it("splits text at first sentence boundary", async () => {
+      const result = await parseArtifact(
+        "First sentence. Second sentence with more details.",
+      );
+
+      expect(result.type).toBe("text");
+      expect(result.title).toBe("First sentence.");
+      expect(result.description).toBe("Second sentence with more details.");
+    });
+
+    it("truncates long titles to 120 characters", async () => {
+      const longText = "A".repeat(200);
+      const result = await parseArtifact(longText);
+
+      expect(result.title.length).toBe(120);
+    });
+
+    it("handles exclamation and question marks as sentence boundaries", async () => {
+      const result = await parseArtifact(
+        "What is this? More explanation here.",
+      );
+
+      expect(result.title).toBe("What is this?");
+      expect(result.description).toBe("More explanation here.");
+    });
+  });
+
+  describe("parseArtifact - URL detection", () => {
+    it("rejects URLs without protocol", async () => {
+      const result = await parseArtifact("example.com");
+
+      expect(result.type).toBe("text");
+    });
+
+    it("accepts http:// URLs", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () => "<html><title>Test</title></html>",
+      });
+
+      const result = await parseArtifact("http://example.com");
+
+      expect(result.type).toBe("url");
+    });
+
+    it("accepts https:// URLs", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () => "<html><title>Test</title></html>",
+      });
+
+      const result = await parseArtifact("https://example.com");
+
+      expect(result.type).toBe("url");
+    });
+  });
+
+  describe("parseArtifact - type detection", () => {
+    it("detects GitHub URLs", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          name: "test-repo",
+          description: "A test repo",
+          owner: { login: "testuser" },
+          stargazers_count: 100,
+          forks_count: 10,
+          language: "TypeScript",
+          topics: ["test"],
+          default_branch: "main",
+          private: false,
+          pushed_at: "2024-01-01T00:00:00Z",
+        }),
+      });
+
+      const result = await parseArtifact(
+        "https://github.com/testuser/test-repo",
+      );
+
+      expect(result.type).toBe("github");
+      expect(result.metadata).toBeDefined();
+      expect(result.metadata?.owner).toBe("testuser");
+      expect(result.metadata?.repo).toBe("test-repo");
+      expect(result.metadata?.stars).toBe(100);
+    });
+
+    it("detects Notion URLs", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () =>
+          '<html><meta property="og:title" content="My Notion Page"></html>',
+      });
+
+      const result = await parseArtifact("https://notion.so/my-page");
+
+      expect(result.type).toBe("notion");
+    });
+
+    it("detects notion.site subdomains", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () => "<html><title>My Site</title></html>",
+      });
+
+      const result = await parseArtifact("https://mysite.notion.site/page");
+
+      expect(result.type).toBe("notion");
+    });
+
+    it("detects Twitter/X URLs", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () => "<html><title>Tweet</title></html>",
+      });
+
+      const result = await parseArtifact("https://twitter.com/user/status/123");
+
+      expect(result.type).toBe("social");
+    });
+
+    it("detects x.com URLs", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () => "<html><title>Tweet</title></html>",
+      });
+
+      const result = await parseArtifact("https://x.com/user/status/123");
+
+      expect(result.type).toBe("social");
+    });
+
+    it("detects LinkedIn URLs", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () => "<html><title>LinkedIn Post</title></html>",
+      });
+
+      const result = await parseArtifact("https://linkedin.com/in/user");
+
+      expect(result.type).toBe("social");
+    });
+
+    it("detects Instagram URLs", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () => "<html><title>Instagram</title></html>",
+      });
+
+      const result = await parseArtifact("https://instagram.com/p/abc123");
+
+      expect(result.type).toBe("social");
+    });
+  });
+
+  describe("parseArtifact - OG tag extraction", () => {
+    it("extracts og:title and og:description", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () => `
+          <html>
+            <head>
+              <meta property="og:title" content="OG Title">
+              <meta property="og:description" content="OG Description">
+              <meta property="og:image" content="https://example.com/image.jpg">
+            </head>
+          </html>
+        `,
+      });
+
+      const result = await parseArtifact("https://example.com/page");
+
+      expect(result.title).toBe("OG Title");
+      expect(result.description).toBe("OG Description");
+      expect(result.imageUrl).toBe("https://example.com/image.jpg");
+    });
+
+    it("falls back to twitter: tags", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () => `
+          <html>
+            <head>
+              <meta name="twitter:title" content="Twitter Title">
+              <meta name="twitter:description" content="Twitter Desc">
+            </head>
+          </html>
+        `,
+      });
+
+      const result = await parseArtifact("https://example.com/page");
+
+      expect(result.title).toBe("Twitter Title");
+      expect(result.description).toBe("Twitter Desc");
+    });
+
+    it("falls back to HTML title tag", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () => `
+          <html>
+            <head>
+              <title>Page Title</title>
+            </head>
+          </html>
+        `,
+      });
+
+      const result = await parseArtifact("https://example.com/page");
+
+      expect(result.title).toBe("Page Title");
+    });
+
+    it("uses URL as fallback when no metadata found", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () => "<html></html>",
+      });
+
+      const result = await parseArtifact("https://example.com/page");
+
+      expect(result.title).toBe("https://example.com/page");
+    });
+
+    it("handles fetch failures gracefully", async () => {
+      mockFetch.mockRejectedValueOnce(new Error("Network error"));
+
+      const result = await parseArtifact("https://example.com/page");
+
+      expect(result.type).toBe("url");
+      expect(result.title).toBe("https://example.com/page");
+      expect(result.description).toBe("");
+    });
+
+    it("handles non-200 responses gracefully", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+      });
+
+      const result = await parseArtifact("https://example.com/not-found");
+
+      expect(result.title).toBe("https://example.com/not-found");
+    });
+  });
+
+  describe("parseArtifact - GitHub API", () => {
+    it("fetches repo metadata from GitHub API", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          name: "awesome-repo",
+          description: "An awesome project",
+          owner: {
+            login: "developer",
+            html_url: "https://github.com/developer",
+          },
+          stargazers_count: 500,
+          forks_count: 50,
+          language: "JavaScript",
+          topics: ["web", "api"],
+          default_branch: "main",
+          private: false,
+          pushed_at: "2024-06-15T10:00:00Z",
+          html_url: "https://github.com/developer/awesome-repo",
+        }),
+      });
+
+      const result = await parseArtifact(
+        "https://github.com/developer/awesome-repo",
+      );
+
+      expect(result.type).toBe("github");
+      expect(result.title).toBe("developer/awesome-repo");
+      expect(result.description).toBe("An awesome project");
+      expect(result.sourceUrl).toBe(
+        "https://github.com/developer/awesome-repo",
+      );
+      expect(result.metadata).toEqual({
+        owner: "developer",
+        repo: "awesome-repo",
+        stars: 500,
+        forks: 50,
+        language: "JavaScript",
+        topics: ["web", "api"],
+        defaultBranch: "main",
+        isPrivate: false,
+        pushedAt: "2024-06-15T10:00:00Z",
+      });
+    });
+
+    it("falls back to OG scrape when GitHub API fails", async () => {
+      mockFetch
+        .mockResolvedValueOnce({
+          ok: false,
+          status: 404,
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          text: async () => `
+            <html>
+              <meta property="og:title" content="GitHub Repo">
+              <meta property="og:description" content="Scraped description">
+            </html>
+          `,
+        });
+
+      const result = await parseArtifact(
+        "https://github.com/user/private-repo",
+      );
+
+      expect(result.type).toBe("github");
+      expect(result.title).toBe("GitHub Repo");
+      expect(result.metadata?.stars).toBe(0);
+    });
+
+    it("handles GitHub URL without repo path", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () =>
+          '<html><meta property="og:title" content="GitHub"></html>',
+      });
+
+      const result = await parseArtifact("https://github.com/");
+
+      expect(result.type).toBe("github");
+      expect(result.metadata).toBeUndefined();
+    });
+
+    it("handles GitHub URL with only owner", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () =>
+          '<html><meta property="og:title" content="User Profile"></html>',
+      });
+
+      const result = await parseArtifact("https://github.com/someuser");
+
+      expect(result.type).toBe("github");
+      // Should fall back to OG scrape since no repo
+      expect(result.metadata).toBeUndefined();
+    });
+  });
+
+  describe("parseArtifact - edge cases", () => {
+    it("trims whitespace from input", async () => {
+      const result = await parseArtifact("  Some text with whitespace  ");
+
+      expect(result.title).toBe("Some text with whitespace");
+    });
+
+    it("strips www. from hostname for type detection", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          name: "repo",
+          description: "",
+          owner: { login: "user" },
+          stargazers_count: 0,
+          forks_count: 0,
+          language: null,
+          topics: [],
+          default_branch: "main",
+          private: false,
+          pushed_at: null,
+        }),
+      });
+
+      const result = await parseArtifact("https://www.github.com/user/repo");
+
+      expect(result.type).toBe("github");
+    });
+
+    it("preserves sourceUrl in result", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () => "<html><title>Test</title></html>",
+      });
+
+      const result = await parseArtifact("https://example.com/page?query=1");
+
+      expect(result.sourceUrl).toBe("https://example.com/page?query=1");
+    });
+  });
+});

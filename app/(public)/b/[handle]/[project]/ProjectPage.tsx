@@ -2,7 +2,13 @@ import Link from "next/link";
 
 import { ShareButton } from "../ShareButton";
 
-import type { Builder, Project, Vouch, WorkEntry } from "@/types/accelerator";
+import type {
+  Builder,
+  GitHubStats,
+  Project,
+  Vouch,
+  WorkEntry,
+} from "@/types/accelerator";
 
 interface Props {
   builder: Builder;
@@ -10,6 +16,11 @@ interface Props {
   vouches: Vouch[];
   workEntries: WorkEntry[];
   handle: string;
+  gitHubActivity?: {
+    commits: GitHubStats["recentCommits"];
+    releases: GitHubStats["releases"];
+    language: string | null;
+  } | null;
 }
 
 function sourceLabel(entry: WorkEntry): string {
@@ -122,14 +133,39 @@ function ArtifactBadge({ project }: { project: Project }) {
   );
 }
 
+function formatGitHubDate(dateStr: string): string {
+  const now = Date.now();
+  const then = new Date(dateStr).getTime();
+  const diffMs = now - then;
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffDays === 0) {
+    return "Today";
+  }
+  if (diffDays === 1) {
+    return "Yesterday";
+  }
+  if (diffDays < 7) {
+    return `${diffDays}d ago`;
+  }
+  if (diffDays < 30) {
+    return `${Math.floor(diffDays / 7)}w ago`;
+  }
+  return `${Math.floor(diffDays / 30)}mo ago`;
+}
+
 export function ProjectPage({
   builder,
   project,
   vouches,
   workEntries,
   handle,
+  gitHubActivity,
 }: Props) {
   const hasMetric = !!(project.metricLabel && project.metricValue);
+  const hasGitHubActivity =
+    gitHubActivity &&
+    (gitHubActivity.commits.length > 0 || gitHubActivity.releases.length > 0);
 
   return (
     <>
@@ -202,6 +238,21 @@ export function ProjectPage({
             )}
           </div>
 
+          {/* Tech stack / language badge */}
+          {gitHubActivity?.language && (
+            <div className="flex items-center gap-2">
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs text-muted-foreground"
+                style={{
+                  background: "rgba(255,255,255,0.024)",
+                  borderColor: "rgba(255,255,255,0.063)",
+                }}
+              >
+                {gitHubActivity.language}
+              </span>
+            </div>
+          )}
+
           {/* Artifact badges */}
           <ArtifactBadge project={project} />
 
@@ -226,6 +277,77 @@ export function ProjectPage({
             <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
               {project.metricLabel}
             </p>
+          </div>
+        )}
+
+        {/* ── GitHub Activity ───────────────────────────────────── */}
+        {hasGitHubActivity && (
+          <div className="space-y-4">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+              GitHub Activity
+            </p>
+            <div
+              className="rounded-[14px] border divide-y"
+              style={{
+                background: "rgba(255,255,255,0.02)",
+                borderColor: "rgba(255,255,255,0.063)",
+              }}
+            >
+              {/* Show releases first, then commits */}
+              {gitHubActivity.releases.slice(0, 3).map((release) => (
+                <div
+                  key={`${release.repo}-${release.tag}`}
+                  className="flex items-start gap-3 px-4 py-3"
+                >
+                  <span className="mt-0.5 shrink-0 rounded-full border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[9px] font-mono text-primary">
+                    tag
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-foreground/80 truncate">
+                      <span className="font-medium">{release.tag}</span>
+                      {release.name && release.name !== release.tag && (
+                        <span className="text-foreground/40">
+                          {" "}
+                          &mdash; {release.name}
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground/60">
+                      {formatGitHubDate(release.date)}
+                    </p>
+                  </div>
+                </div>
+              ))}
+              {gitHubActivity.commits.slice(0, 5).map((commit) => (
+                <div
+                  key={commit.sha}
+                  className="flex items-start gap-3 px-4 py-3"
+                >
+                  <span className="mt-0.5 text-[10px] text-foreground/30 font-mono shrink-0 w-5">
+                    C
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-foreground/70 truncate">
+                      {builder.githubUsername ? (
+                        <a
+                          href={`https://github.com/${builder.githubUsername}/${commit.repo}/commit/${commit.sha}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:text-foreground transition-colors no-underline"
+                        >
+                          {commit.message}
+                        </a>
+                      ) : (
+                        commit.message
+                      )}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground/60">
+                      {formatGitHubDate(commit.date)}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 

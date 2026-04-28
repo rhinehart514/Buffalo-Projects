@@ -700,7 +700,40 @@ export async function draftEmployerInvite(
         "name"
       ] as string;
     }
-    // TODO: Look up past engagement history from employerMatches
+
+    // Look up past engagement history from employerMatches
+    const matchesSnap = await adminDb
+      .collection("employerMatches")
+      .where("partnerId", "==", employerId)
+      .get();
+
+    if (!matchesSnap.empty) {
+      let hiresFromPriorCohorts = 0;
+      let attendedPreviously = false;
+
+      for (const doc of matchesSnap.docs) {
+        const data = doc.data() as Record<string, unknown>;
+        const status = data["status"] as string;
+
+        // Count hires from previous cohorts
+        if (status === "hired") {
+          hiresFromPriorCohorts++;
+        }
+
+        // Check if employer attended any demo day or event
+        if (
+          status === "meeting-booked" ||
+          status === "responded" ||
+          status === "hired"
+        ) {
+          attendedPreviously = true;
+        }
+      }
+
+      if (hiresFromPriorCohorts > 0 || attendedPreviously) {
+        pastEngagement = { hiresFromPriorCohorts, attendedPreviously };
+      }
+    }
   }
 
   const sanitizedCtx = sanitizeCohortContext(ctx);
