@@ -8,6 +8,11 @@ import {
 } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { getMilestones } from "@/services/milestoneService";
+import {
+  computeProductJudgment,
+  type ProductJudgment,
+} from "@/services/productJudgment";
+import { getWorkEntries } from "@/services/workEntryService";
 
 interface BreakdownItem {
   field: string;
@@ -19,7 +24,12 @@ interface BreakdownItem {
 
 const cache = new Map<
   string,
-  { score: number; breakdown: BreakdownItem[]; ts: number }
+  {
+    score: number;
+    breakdown: BreakdownItem[];
+    productJudgment: ProductJudgment;
+    ts: number;
+  }
 >();
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const MAX_CACHE_SIZE = 1000;
@@ -51,6 +61,7 @@ export async function GET(request: Request) {
     return NextResponse.json({
       score: cached.score,
       breakdown: cached.breakdown,
+      productJudgment: cached.productJudgment,
     });
   }
 
@@ -62,10 +73,11 @@ export async function GET(request: Request) {
     );
   }
 
-  const [projects, milestones, vouches] = await Promise.all([
+  const [projects, milestones, vouches, workEntries] = await Promise.all([
     getBuilderProjects(decoded.uid),
     getMilestones(decoded.uid),
     getVouchesForBuilder(decoded.uid),
+    getWorkEntries(decoded.uid, { limit: 200 }),
   ]);
 
   const evidenceSourcesSnap = await adminDb
@@ -228,9 +240,17 @@ export async function GET(request: Request) {
   }
 
   const score = breakdown.reduce((sum, b) => sum + b.points, 0);
+  const productJudgment = computeProductJudgment({
+    builder,
+    projects,
+    milestones,
+    vouches,
+    workEntries,
+    metrics: metricsSnap.docs.map((doc) => doc.data()),
+  });
 
   evictOldest();
-  cache.set(decoded.uid, { score, breakdown, ts: Date.now() });
+  cache.set(decoded.uid, { score, breakdown, productJudgment, ts: Date.now() });
 
-  return NextResponse.json({ score, breakdown });
+  return NextResponse.json({ score, breakdown, productJudgment });
 }

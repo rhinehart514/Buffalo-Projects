@@ -146,7 +146,7 @@ Existing `src/services/scoring.ts` drives the "page strength" indicator. Keep lo
 `GET /api/builder/me/page-strength`
 
 - Auth: self.
-- Response: `{ score: number (0-100), breakdown: { field: string, points: number, max: number, met: boolean, suggestion: string }[] }`.
+- Response: `{ score: number (0-100), breakdown: { field: string, points: number, max: number, met: boolean, suggestion: string }[], productJudgment }`.
 - Caching: 5 min in-memory per uid.
 
 Fields scored (v1):
@@ -159,6 +159,12 @@ Fields scored (v1):
 - Privacy is `public` or `link`: +10 (10).
 - Live preview URL loading: +5 (5).
 - Impact Canvas filled (for non-code tracks): +5 (5).
+
+Page strength is a completion score, not product maturity. Product maturity is
+reported separately through `productJudgment` from `src/services/productJudgment.ts`.
+Per `13-product-judgment-and-matching.md`, `hasProduct` is deliberately low bar:
+an inspectable artifact is enough. Usage, signal, traction, and leverage are
+separate stages.
 
 ---
 

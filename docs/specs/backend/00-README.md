@@ -103,20 +103,21 @@ Each doc ends with an **estimate** (in engineering-days). The build order minimi
 
 ## Directory index
 
-| Doc                                                    | Module                                                     | Status |
-| ------------------------------------------------------ | ---------------------------------------------------------- | ------ |
-| [01-data-model.md](./01-data-model.md)                 | Firestore schema, entity types, indexes, migrations        | v1     |
-| [02-auth-rbac.md](./02-auth-rbac.md)                   | Roles, custom claims, verifyRole, security rules           | v1     |
-| [03-evidence-ingestion.md](./03-evidence-ingestion.md) | GitHub, Square, Instagram, Substack, Manual, SMS/Email     | v1     |
-| [04-builder-domain.md](./04-builder-domain.md)         | Profile, projects, milestones, vouches, metrics            | v1     |
-| [05-cohort-domain.md](./05-cohort-domain.md)           | Chapters, cohorts, pods, demo day, sessions                | v1     |
-| [06-partner-domain.md](./06-partner-domain.md)         | University roster, employer candidates, outcomes, sponsors | v1     |
-| [07-coach-agent.md](./07-coach-agent.md)               | Builder-facing LLM agent (pitches, summaries, drift)       | v1     |
-| [08-operator-agent.md](./08-operator-agent.md)         | Organizer-facing LLM agent (pods, comms, follow-ups)       | v1     |
-| [09-verifier-agent.md](./09-verifier-agent.md)         | Integrity agent (vouch/metric/URL plausibility)            | v2     |
-| [10-matcher-agent.md](./10-matcher-agent.md)           | Employer matcher (alumni ↔ postings, intros)              | v2.5   |
-| [11-federation.md](./11-federation.md)                 | Chapter CRUD, forking, cross-chapter alumni                | v2     |
-| [12-notifications.md](./12-notifications.md)           | Email outbound + inbound, SMS, digests                     | v1     |
+| Doc                                                                          | Module                                                     | Status |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------- | ------ |
+| [01-data-model.md](./01-data-model.md)                                       | Firestore schema, entity types, indexes, migrations        | v1     |
+| [02-auth-rbac.md](./02-auth-rbac.md)                                         | Roles, custom claims, verifyRole, security rules           | v1     |
+| [03-evidence-ingestion.md](./03-evidence-ingestion.md)                       | GitHub, Square, Instagram, Substack, Manual, SMS/Email     | v1     |
+| [04-builder-domain.md](./04-builder-domain.md)                               | Profile, projects, milestones, vouches, metrics            | v1     |
+| [05-cohort-domain.md](./05-cohort-domain.md)                                 | Chapters, cohorts, pods, demo day, sessions                | v1     |
+| [06-partner-domain.md](./06-partner-domain.md)                               | University roster, employer candidates, outcomes, sponsors | v1     |
+| [07-coach-agent.md](./07-coach-agent.md)                                     | Builder-facing LLM agent (pitches, summaries, drift)       | v1     |
+| [08-operator-agent.md](./08-operator-agent.md)                               | Organizer-facing LLM agent (pods, comms, follow-ups)       | v1     |
+| [09-verifier-agent.md](./09-verifier-agent.md)                               | Integrity agent (vouch/metric/URL plausibility)            | v2     |
+| [10-matcher-agent.md](./10-matcher-agent.md)                                 | Employer matcher (alumni ↔ postings, intros)              | v2.5   |
+| [11-federation.md](./11-federation.md)                                       | Chapter CRUD, forking, cross-chapter alumni                | v2     |
+| [12-notifications.md](./12-notifications.md)                                 | Email outbound + inbound, SMS, digests                     | v1     |
+| [13-product-judgment-and-matching.md](./13-product-judgment-and-matching.md) | Low-bar artifacts, evidence maturity, open-source matching | v1     |
 
 ## Non-goals for v1
 

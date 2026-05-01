@@ -9,6 +9,7 @@ import {
   getVouchesForBuilder,
 } from "@/services/acceleratorService";
 import { getMilestones } from "@/services/milestoneService";
+import { computeProductJudgment } from "@/services/productJudgment";
 import { getProjects } from "@/services/projectService";
 import { computeScores } from "@/services/scoring";
 import { getWorkEntries } from "@/services/workEntryService";
@@ -65,7 +66,15 @@ export async function GET(request: Request) {
       workEntries,
     });
 
-    return NextResponse.json(result);
+    const productJudgment = computeProductJudgment({
+      builder,
+      projects,
+      milestones,
+      vouches,
+      workEntries,
+    });
+
+    return NextResponse.json({ ...result, productJudgment });
   } catch (err) {
     logger.error("Error computing scores:", err);
     return NextResponse.json(
