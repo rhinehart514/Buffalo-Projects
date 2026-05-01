@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -17,6 +17,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
 export function SignInScreen() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const { user, signIn, loading, error, clearError } = useAuthStore();
   const [email, setEmail] = useState("");
@@ -40,9 +41,9 @@ export function SignInScreen() {
         redirect && redirect.startsWith("/") && !redirect.startsWith("//")
           ? redirect
           : "/dashboard";
-      window.location.href = destination;
+      router.push(destination);
     }
-  }, [user, loading, searchParams]);
+  }, [user, loading, searchParams, router]);
 
   useEffect(() => {
     if (loading && hasSubmitted) {
@@ -69,7 +70,7 @@ export function SignInScreen() {
       const raw = searchParams.get("redirect") || "/dashboard";
       const destination =
         raw.startsWith("/") && !raw.startsWith("//") ? raw : "/dashboard";
-      window.location.href = destination;
+      router.push(destination);
     } catch (_err) {
       // handled by store
     }
@@ -102,11 +103,11 @@ export function SignInScreen() {
         <p className="text-[13px] text-foreground-secondary">
           Don&apos;t have an account?{" "}
           <Link
-            href="/signup"
+            href="/join"
             style={{ color: "rgba(59,130,246,0.85)" }}
             className="hover:underline"
           >
-            Sign up &rarr;
+            Start your project page &rarr;
           </Link>
         </p>
       }

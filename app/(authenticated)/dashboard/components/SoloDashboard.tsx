@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 
 import type {
   Builder,
@@ -30,7 +31,6 @@ import type {
 
 interface SoloDashboardProps {
   builder: Builder;
-  displayName: string;
   milestones: Milestone[];
   opportunities: Opportunity[];
   projects?: Project[];
@@ -237,13 +237,11 @@ async function getIdToken(): Promise<string | null> {
 
 export function SoloDashboard({
   builder,
-  displayName,
   projects = [],
   vouches = [],
   workEntries = [],
   milestones = [],
 }: SoloDashboardProps) {
-  const firstName = displayName.split(" ")[0] || displayName;
   const { score, items: strengthItems } = useProfileStrength(
     builder,
     projects,
@@ -290,7 +288,7 @@ export function SoloDashboard({
       setVouchLinkCopied(true);
       setTimeout(() => setVouchLinkCopied(false), 2000);
     } catch {
-      // Silent fail
+      toast.error("Couldn't generate vouch link. Try again.");
     } finally {
       setVouchLinkLoading(false);
     }
@@ -302,40 +300,24 @@ export function SoloDashboard({
 
   return (
     <div className="relative min-h-screen overflow-hidden">
-      {/* Ambient glows */}
-      <div
-        className="pointer-events-none absolute h-[600px] w-[600px] rounded-full opacity-40"
-        style={{
-          left: 200,
-          top: 100,
-          background:
-            "radial-gradient(ellipse at center, rgba(59,130,246,0.09) 0%, transparent 70%)",
-        }}
-      />
-
       <div className="relative z-10 max-w-[1100px] px-4 py-8 sm:px-8 md:pl-24">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-            Welcome back, {firstName}
-          </h1>
-        </div>
-
         {/* Main grid: 2 columns */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
           {/* Left column */}
           <div className="flex flex-col gap-6">
             {/* Quick actions */}
             <div className="flex gap-3">
+              <Link
+                href="/dashboard/projects/new"
+                className="inline-flex items-center gap-2 rounded-[12px] bg-[#EAEDF3] px-4 py-2.5 text-[13px] font-semibold text-[#0A0D14] shadow-[0_2px_12px_rgba(59,130,246,0.08)] transition-colors hover:bg-white"
+              >
+                <Plus size={15} strokeWidth={1.5} />
+                Add project
+              </Link>
               <QuickAction
                 href="/dashboard/log"
                 icon={<PenLine size={15} strokeWidth={1.5} />}
                 label="Log work"
-              />
-              <QuickAction
-                href="/dashboard/projects/new"
-                icon={<Plus size={15} strokeWidth={1.5} />}
-                label="Add project"
               />
               <QuickAction
                 onClick={() => void handleCopyVouchLink()}
@@ -519,19 +501,11 @@ export function SoloDashboard({
               <div className="flex flex-col gap-2">
                 {strengthItems.map((item) =>
                   item.done ? (
-                    <div key={item.label} className="flex items-center gap-2.5">
-                      <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#22c55e20]">
-                        <svg width="8" height="6" viewBox="0 0 8 6" fill="none">
-                          <path
-                            d="M1 3L3 5L7 1"
-                            stroke="#22c55e"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
+                    <div key={item.label} className="flex items-center gap-2.5 opacity-50">
+                      <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#22c55e30]">
+                        <Check size={10} strokeWidth={2} className="text-[#22c55e]" />
                       </div>
-                      <span className="text-[13px] text-[#5C6078] line-through">
+                      <span className="text-[13px] text-[#5C6078]">
                         {item.label}
                       </span>
                     </div>

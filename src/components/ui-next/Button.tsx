@@ -138,7 +138,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const baseClassName = cn(
       // Base styles - YC/SF minimalism
       "group relative inline-flex items-center justify-center whitespace-nowrap",
-      "rounded-md font-medium",
+      "rounded-button font-medium",
       "transition-all duration-150",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
       "disabled:cursor-not-allowed disabled:opacity-50",
@@ -216,30 +216,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           >
             {rightIcon}
           </m.span>
-        )}
-
-        {resolvedVariant === "primary" && !isDisabled && (
-          <m.div
-            className="pointer-events-none absolute inset-0 overflow-hidden rounded-md"
-            initial={{ opacity: 0 }}
-            whileHover={{ opacity: 1 }}
-          >
-            <m.div
-              className="h-full w-full"
-              style={{
-                background:
-                  "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%)",
-              }}
-              animate={{
-                x: ["-200%", "200%"],
-              }}
-              transition={{
-                duration: 1.5,
-                repeat: Infinity,
-                ease: "linear",
-              }}
-            />
-          </m.div>
         )}
       </m.button>
     );

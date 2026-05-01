@@ -13,8 +13,7 @@ const focusRing =
 
 export function PublicNav() {
   const pathname = usePathname();
-  const { user, loading, signOut, builderHandle, builderMode } =
-    useAuthStore();
+  const { user, loading, signOut, builderHandle, builderMode } = useAuthStore();
   const isEditor = pathname.startsWith("/edit/");
   const isAuthenticated = !!user;
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -248,7 +247,7 @@ export function PublicNav() {
                 </Link>
                 <Link
                   href="/join"
-                  className={`hidden text-sm font-medium text-[#07111F] bg-primary px-4 py-1.5 rounded-full hover:brightness-110 transition-all sm:inline-flex ${focusRing}`}
+                  className={`hidden text-sm font-medium text-[#0A0D14] bg-[#EAEDF3] px-4 py-2 rounded-[12px] hover:bg-white transition-all shadow-[0_2px_12px_rgba(59,130,246,0.08)] sm:inline-flex ${focusRing}`}
                 >
                   Start your project page
                 </Link>

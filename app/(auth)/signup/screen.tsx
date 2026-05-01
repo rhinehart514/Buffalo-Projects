@@ -2,6 +2,7 @@
 
 import { getAuth } from "firebase/auth";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -49,6 +50,7 @@ function passwordStrength(password: string): number {
 }
 
 export function SignUpScreen() {
+  const router = useRouter();
   const { signUp, loading, error, clearError } = useAuthStore();
 
   const [email, setEmail] = useState("");
@@ -107,7 +109,7 @@ export function SignUpScreen() {
       );
     }
 
-    window.location.href = "/dashboard";
+    router.push("/dashboard");
   };
 
   return (
@@ -117,8 +119,8 @@ export function SignUpScreen() {
           Already have an account?{" "}
           <Link
             href="/signin"
-            style={{ color: "rgba(59,130,246,0.85)" }}
-            className="hover:underline"
+            style={{ color: "#60A5FA" }}
+            className="underline underline-offset-2 hover:no-underline"
           >
             Sign in &rarr;
           </Link>
@@ -153,8 +155,8 @@ export function SignUpScreen() {
             {error.includes("already has an account") && (
               <Link
                 href="/signin"
-                className="mt-1 block text-[12px] font-medium hover:underline"
-                style={{ color: "rgba(59,130,246,0.85)" }}
+                className="mt-1 block text-[12px] font-medium underline underline-offset-2 hover:no-underline"
+                style={{ color: "#60A5FA" }}
               >
                 Go to sign in &rarr;
               </Link>
@@ -224,24 +226,24 @@ export function SignUpScreen() {
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            "Create my page"
+            "Create my project page"
           )}
         </button>
 
         <p className="text-center text-[12px] text-muted-foreground">
           By creating an account, you agree to our{" "}
           <Link
-            href="/terms"
-            className="hover:underline"
-            style={{ color: "rgba(59,130,246,0.75)" }}
+            href="/legal/terms"
+            className="underline underline-offset-2 hover:no-underline"
+            style={{ color: "#60A5FA" }}
           >
             Terms
           </Link>{" "}
           and{" "}
           <Link
-            href="/privacy"
-            className="hover:underline"
-            style={{ color: "rgba(59,130,246,0.75)" }}
+            href="/legal/privacy"
+            className="underline underline-offset-2 hover:no-underline"
+            style={{ color: "#60A5FA" }}
           >
             Privacy Policy
           </Link>

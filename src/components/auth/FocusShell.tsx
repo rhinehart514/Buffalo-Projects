@@ -25,7 +25,7 @@ export function FocusShell({
   maxWidth?: number;
 }) {
   return (
-    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-glass-fill px-4 py-12">
+    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-background px-4 py-12">
       {/* Ambient blue glow */}
       <div
         aria-hidden="true"

@@ -11,10 +11,8 @@ import { useDashboardData } from "./hooks/useDashboardData";
 
 import { Button, Skeleton } from "@/components/ui-next";
 import { butterTransition } from "@/lib/animations";
-import { useAuthStore } from "@/stores/authStore";
 
 export function DashboardScreen() {
-  const { user } = useAuthStore();
   const searchParams = useSearchParams();
   const toastShown = useRef(false);
 
@@ -83,20 +81,24 @@ export function DashboardScreen() {
   if (viewState === "loading") {
     return (
       <div className="flex flex-col text-foreground">
-        <div className="mx-auto max-w-6xl w-full px-6 py-10 md:px-8 md:py-14">
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <Skeleton variant="text" className="h-7 w-48" />
-              <Skeleton variant="text" className="h-4 w-64" />
+        <div className="max-w-[1100px] px-4 py-8 sm:px-8 md:pl-24">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
+            {/* Left column */}
+            <div className="flex flex-col gap-6">
+              <div className="flex gap-3">
+                <Skeleton variant="card" className="h-10 w-32" />
+                <Skeleton variant="card" className="h-10 w-24" />
+                <Skeleton variant="card" className="h-10 w-28" />
+              </div>
+              <Skeleton variant="card" className="h-64" />
+              <Skeleton variant="card" className="h-48" />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              <Skeleton variant="card" className="lg:col-span-2" />
-              <Skeleton variant="card" />
-              <Skeleton variant="card" className="lg:col-span-2 h-48" />
-              <Skeleton variant="card" className="h-36" />
-              <Skeleton variant="card" className="h-32" />
-              <Skeleton variant="card" className="h-32" />
-              <Skeleton variant="card" className="h-32" />
+            {/* Right column */}
+            <div className="flex flex-col gap-6">
+              <Skeleton variant="card" className="h-52" />
+              <Skeleton variant="card" className="h-14" />
+              <Skeleton variant="card" className="h-14" />
+              <Skeleton variant="card" className="h-14" />
             </div>
           </div>
         </div>
@@ -166,12 +168,6 @@ export function DashboardScreen() {
     );
   }
 
-  const displayName =
-    user?.displayName ||
-    builder.name ||
-    user?.email?.split("@")[0] ||
-    "Builder";
-
   // Everyone gets the same dashboard — project page cockpit.
   // Cohort-specific features (pods, curriculum) show as cards within it.
   return (
@@ -184,7 +180,6 @@ export function DashboardScreen() {
       >
         <SoloDashboard
           builder={builder}
-          displayName={displayName}
           milestones={milestones}
           opportunities={opportunities}
           projects={projects}

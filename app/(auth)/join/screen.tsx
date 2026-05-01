@@ -292,6 +292,7 @@ function AccountCreationStep({
   rawInput: string;
   onBack: () => void;
 }) {
+  const router = useRouter();
   const { signUp, error, clearError, loading } = useAuthStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -347,7 +348,7 @@ function AccountCreationStep({
     }
 
     toast.success("Account created. Welcome to Buffalo Projects.");
-    window.location.href = "/dashboard";
+    router.push("/dashboard");
   };
 
   return (
@@ -435,14 +436,14 @@ function AccountCreationStep({
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            "Create account"
+            "Create my project page"
           )}
         </button>
 
         <p className="text-center text-[12px] text-muted-foreground">
           By creating an account, you agree to our{" "}
           <Link
-            href="/terms"
+            href="/legal/terms"
             className="hover:underline"
             style={{ color: "rgba(59,130,246,0.75)" }}
           >
@@ -450,7 +451,7 @@ function AccountCreationStep({
           </Link>{" "}
           and{" "}
           <Link
-            href="/privacy"
+            href="/legal/privacy"
             className="hover:underline"
             style={{ color: "rgba(59,130,246,0.75)" }}
           >
@@ -570,7 +571,7 @@ function JoinViaToken({ token }: { token: string }) {
           <p className="text-[13px] text-foreground-secondary">{error}</p>
           <div className="flex gap-3 pt-2">
             <Link
-              href="/signup"
+              href="/join"
               className="text-[13px] hover:underline"
               style={{ color: "rgba(59,130,246,0.85)" }}
             >

@@ -28,6 +28,8 @@ interface FeaturedBuilder {
   handle: string;
   trackTag: string;
   imageUrl?: string;
+  projectCount?: number;
+  skill?: string;
 }
 
 interface CohortDeadline {
@@ -151,13 +153,38 @@ function Hero({
             <ShowcaseMock data={showcase} />
           ) : (
             <div
-              className="rounded-[20px] border border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.024)] p-12 text-center backdrop-blur-[56px]"
+              className="overflow-hidden rounded-[20px] border border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.024)] backdrop-blur-[56px]"
               style={{
                 boxShadow:
                   "0 32px 80px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.03)",
               }}
             >
-              <p className="text-[14px] text-[#8B8FA5]">Preview unavailable.</p>
+              {/* Skeleton browser chrome */}
+              <div className="border-b border-[rgba(255,255,255,0.04)] bg-[rgba(255,255,255,0.01)] px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <div className="flex gap-1.5">
+                    <div className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.1)]" />
+                    <div className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.1)]" />
+                    <div className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.1)]" />
+                  </div>
+                  <div className="ml-3 h-5 flex-1 rounded-md bg-[rgba(255,255,255,0.03)]" />
+                </div>
+              </div>
+              {/* Skeleton content */}
+              <div className="p-5 space-y-4">
+                <div className="flex items-start gap-4">
+                  <div className="h-14 w-14 rounded-full bg-[rgba(255,255,255,0.04)] animate-pulse" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-5 w-32 rounded bg-[rgba(255,255,255,0.06)] animate-pulse" />
+                    <div className="h-4 w-48 rounded bg-[rgba(255,255,255,0.04)] animate-pulse" />
+                  </div>
+                </div>
+                <div className="h-1 w-full rounded-full bg-[rgba(255,255,255,0.04)]" />
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="h-20 rounded-[14px] bg-[rgba(255,255,255,0.02)] animate-pulse" />
+                  <div className="h-20 rounded-[14px] bg-[rgba(255,255,255,0.02)] animate-pulse" />
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -488,28 +515,23 @@ const STEPS = [
 
 function HowItWorks() {
   return (
-    <section className="relative px-5 py-14 md:px-8">
-      <div className="mx-auto max-w-[720px]">
-        <ol className="relative border-l border-[rgba(255,255,255,0.06)]">
+    <section className="relative px-5 py-16 md:px-8">
+      <div className="mx-auto max-w-[1200px]">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
           {STEPS.map((step, idx) => (
-            <li key={step.n} className="group relative pb-8 pl-8 last:pb-0">
-              {/* Timeline dot */}
-              <div className="absolute -left-[5px] top-[2px] h-[10px] w-[10px] rounded-full border-2 border-[#3B82F6] bg-[#0A0D14] transition-colors group-hover:bg-[#3B82F6]" />
-              {/* Step number */}
-              <span className="font-display text-[11px] font-bold uppercase text-[#3B82F6]">
+            <div key={step.n}>
+              <span className="font-mono text-[11px] font-medium text-[#5C6078]">
                 {String(idx + 1).padStart(2, "0")}
               </span>
-              {/* Title */}
-              <h3 className="mt-1 font-display text-[15px] font-semibold text-[#EAEDF3]">
+              <h3 className="mt-1.5 font-display text-[15px] font-semibold text-[#EAEDF3]">
                 {step.title}
               </h3>
-              {/* Body */}
-              <p className="mt-1 font-body text-[13px] leading-relaxed text-[#8B8FA5]">
+              <p className="mt-1.5 font-body text-[13px] leading-relaxed text-[#8B8FA5]">
                 {step.body}
               </p>
-            </li>
+            </div>
           ))}
-        </ol>
+        </div>
       </div>
     </section>
   );
@@ -556,26 +578,43 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
             className="group relative block shrink-0 snap-start overflow-hidden rounded-[20px] border border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.024)] backdrop-blur-[56px] transition-all duration-200 hover:-translate-y-1 hover:border-[rgba(59,130,246,0.2)] hover:shadow-[0_24px_60px_rgba(0,0,0,0.3)]"
             style={{ width: "280px", aspectRatio: "3 / 4" }}
           >
-            {b.imageUrl && (
+            {b.imageUrl ? (
               <div
                 className="absolute inset-0 bg-cover bg-center"
                 style={{ backgroundImage: `url(${b.imageUrl})` }}
               />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="font-display text-[48px] font-bold text-[rgba(255,255,255,0.08)]">
+                  {b.name.charAt(0)}
+                </span>
+              </div>
             )}
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(to top, rgba(10,13,20,0.9) 0%, transparent 60%)",
+                  "linear-gradient(to top, rgba(10,13,20,0.95) 0%, rgba(10,13,20,0.4) 40%, transparent 60%)",
               }}
             />
             <div className="absolute inset-x-0 bottom-0 p-5">
               <div className="font-display text-[16px] font-semibold text-[#EAEDF3]">
                 {b.name}
               </div>
-              <div className="mt-1 text-[13px] text-[#8B8FA5]">
-                {b.trackTag}
+              <div className="mt-1 flex items-center gap-2 text-[13px] text-[#8B8FA5]">
+                <span>{b.trackTag}</span>
+                {b.projectCount && b.projectCount > 0 && (
+                  <>
+                    <span className="text-[#5C6078]">·</span>
+                    <span>{b.projectCount} project{b.projectCount !== 1 ? "s" : ""}</span>
+                  </>
+                )}
               </div>
+              {b.skill && (
+                <div className="mt-2 inline-flex rounded-full border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] px-2 py-0.5 text-[11px] font-medium text-[#8B8FA5]">
+                  {b.skill}
+                </div>
+              )}
             </div>
           </Link>
         ))}
