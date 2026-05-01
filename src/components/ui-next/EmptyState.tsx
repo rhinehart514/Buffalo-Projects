@@ -34,7 +34,7 @@ export function EmptyState({
       className={`rounded-2xl border border-dashed border-glass-border bg-glass-fill/50 backdrop-blur-surface p-8 text-center ${className}`}
     >
       {icon && (
-        <div className="mb-3 flex justify-center text-muted-foreground">
+        <div className="mb-3 flex justify-center text-foreground-secondary">
           {icon}
         </div>
       )}

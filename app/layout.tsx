@@ -87,7 +87,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`dark bg-background ${clashDisplay.variable}`}>
+    <html lang="en" className={`dark bg-glass-fill ${clashDisplay.variable}`}>
       <head>
         <meta name="theme-color" content="#1a1a1a" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

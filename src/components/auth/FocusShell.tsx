@@ -25,7 +25,7 @@ export function FocusShell({
   maxWidth?: number;
 }) {
   return (
-    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-background px-4 py-12">
+    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-glass-fill px-4 py-12">
       {/* Ambient blue glow */}
       <div
         aria-hidden="true"
@@ -78,7 +78,7 @@ export function AuthDivider({ label = "or" }: { label?: string }) {
   return (
     <div className="relative my-6 flex items-center gap-3">
       <div className="h-px flex-1 bg-[rgba(255,255,255,0.063)]" />
-      <span className="text-[12px] font-medium text-muted-foreground">
+      <span className="text-[12px] font-medium text-foreground-secondary">
         {label}
       </span>
       <div className="h-px flex-1 bg-[rgba(255,255,255,0.063)]" />
@@ -127,7 +127,7 @@ export function AuthInput({
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
           className={cn(
-            "h-full w-full bg-transparent px-3.5 text-[14px] text-foreground placeholder:text-muted-foreground/60 outline-none disabled:opacity-60",
+            "h-full w-full bg-transparent px-3.5 text-[14px] text-foreground placeholder:text-foreground-secondary/60 outline-none disabled:opacity-60",
             rightSlot && "pr-10",
             className,
           )}

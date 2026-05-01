@@ -113,7 +113,7 @@ function ArtifactBadge({ project }: { project: Project }) {
           href={project.githubRepoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground hover:text-foreground hover:border-border-hover transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-xs text-foreground-secondary hover:text-foreground hover:border-glass-border-hover transition-colors"
         >
           <span className="font-mono text-[10px]">GH</span>
           GitHub
@@ -188,7 +188,7 @@ export function ProjectPage({
         {/* ── Back link ──────────────────────────────────────────── */}
         <Link
           href={`/b/${handle}`}
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs text-foreground-secondary hover:text-foreground transition-colors"
         >
           ← {builder.name}
         </Link>
@@ -197,7 +197,7 @@ export function ProjectPage({
         <div className="space-y-5">
           {/* Cover / preview */}
           {project.coverImageUrl && !project.projectUrl && (
-            <div className="rounded-[20px] overflow-hidden border border-border aspect-video">
+            <div className="rounded-[20px] overflow-hidden border border-glass-border aspect-video">
               <img
                 src={project.coverImageUrl}
                 alt={project.title}
@@ -207,7 +207,7 @@ export function ProjectPage({
           )}
           {project.projectUrl && (
             <div
-              className="rounded-[20px] overflow-hidden border border-border aspect-video relative"
+              className="rounded-[20px] overflow-hidden border border-glass-border aspect-video relative"
               style={{
                 background: "rgba(255,255,255,0.024)",
                 backdropFilter: "blur(56px)",
@@ -232,7 +232,7 @@ export function ProjectPage({
               {project.title}
             </h1>
             {project.description && (
-              <p className="text-sm text-muted-foreground leading-relaxed max-w-prose">
+              <p className="text-sm text-foreground-secondary leading-relaxed max-w-prose">
                 {project.description}
               </p>
             )}
@@ -242,7 +242,7 @@ export function ProjectPage({
           {gitHubActivity?.language && (
             <div className="flex items-center gap-2">
               <span
-                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs text-muted-foreground"
+                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs text-foreground-secondary"
                 style={{
                   background: "rgba(255,255,255,0.024)",
                   borderColor: "rgba(255,255,255,0.063)",
@@ -274,7 +274,7 @@ export function ProjectPage({
             <p className="text-3xl font-bold text-foreground">
               {project.metricValue}
             </p>
-            <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+            <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
               {project.metricLabel}
             </p>
           </div>
@@ -283,7 +283,7 @@ export function ProjectPage({
         {/* ── GitHub Activity ───────────────────────────────────── */}
         {hasGitHubActivity && (
           <div className="space-y-4">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
               GitHub Activity
             </p>
             <div
@@ -312,7 +312,7 @@ export function ProjectPage({
                         </span>
                       )}
                     </p>
-                    <p className="text-[10px] text-muted-foreground/60">
+                    <p className="text-[10px] text-foreground-secondary/60">
                       {formatGitHubDate(release.date)}
                     </p>
                   </div>
@@ -341,7 +341,7 @@ export function ProjectPage({
                         commit.message
                       )}
                     </p>
-                    <p className="text-[10px] text-muted-foreground/60">
+                    <p className="text-[10px] text-foreground-secondary/60">
                       {formatGitHubDate(commit.date)}
                     </p>
                   </div>
@@ -354,7 +354,7 @@ export function ProjectPage({
         {/* ── Work log timeline ─────────────────────────────────── */}
         {workEntries.length > 0 && (
           <div className="space-y-4">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
               Work Log
             </p>
             <div className="space-y-2">
@@ -374,7 +374,7 @@ export function ProjectPage({
                   >
                     {/* Source badge */}
                     <span
-                      className="mt-0.5 shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wide text-muted-foreground"
+                      className="mt-0.5 shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wide text-foreground-secondary"
                       style={{ borderColor: "rgba(255,255,255,0.063)" }}
                     >
                       {sourceIcon(entry)}
@@ -384,16 +384,16 @@ export function ProjectPage({
                         {entry.title}
                       </p>
                       {entry.annotation && (
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs text-foreground-secondary">
                           {entry.annotation}
                         </p>
                       )}
                     </div>
                     <div className="shrink-0 text-right space-y-0.5">
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-[10px] text-foreground-secondary">
                         {formatRelativeDate(d)}
                       </p>
-                      <p className="text-[9px] font-mono uppercase tracking-wide text-muted-foreground/60">
+                      <p className="text-[9px] font-mono uppercase tracking-wide text-foreground-secondary/60">
                         {sourceLabel(entry)}
                       </p>
                     </div>
@@ -407,7 +407,7 @@ export function ProjectPage({
         {/* ── Vouches ───────────────────────────────────────────── */}
         {vouches.length > 0 && (
           <div className="space-y-4">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
               Vouches
             </p>
             <div className="space-y-3">
@@ -422,7 +422,7 @@ export function ProjectPage({
                   }}
                 >
                   {v.text && (
-                    <p className="text-sm italic text-muted-foreground">
+                    <p className="text-sm italic text-foreground-secondary">
                       &ldquo;{v.text}&rdquo;
                     </p>
                   )}
@@ -434,7 +434,7 @@ export function ProjectPage({
                   {v.outcome && (
                     <p className="text-xs text-primary/70">{v.outcome}</p>
                   )}
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-foreground-secondary">
                     &mdash; {v.authorName ? v.authorName : "Anonymous"}
                     {v.authorRole ? `, ${v.authorRole}` : ""}
                     {v.relationship ? ` · ${v.relationship}` : ""}
@@ -449,15 +449,15 @@ export function ProjectPage({
         <div className="pt-6 flex items-center justify-between">
           <Link
             href={`/b/${handle}`}
-            className="text-xs text-muted-foreground/60 hover:text-primary transition-colors"
+            className="text-xs text-foreground-secondary/60 hover:text-primary transition-colors"
           >
             ← Full profile
           </Link>
-          <p className="text-xs text-muted-foreground/60">
+          <p className="text-xs text-foreground-secondary/60">
             Built on{" "}
             <Link
               href="/"
-              className="text-muted-foreground/60 hover:text-primary transition-colors"
+              className="text-foreground-secondary/60 hover:text-primary transition-colors"
             >
               Buffalo Projects
             </Link>

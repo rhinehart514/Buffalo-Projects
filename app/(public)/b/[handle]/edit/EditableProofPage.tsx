@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 
+import { ProjectGrid } from "../components/ProjectGrid";
+
 import { EditableField } from "./EditableField";
 import { EditableSection } from "./EditableSection";
 import { EditableTags } from "./EditableTags";
@@ -18,7 +20,7 @@ import {
   SECTION_LABELS,
   type ProofPageSection,
 } from "@/constants/proofPageSections";
-import type { Builder } from "@/types/accelerator";
+import type { Builder, Project } from "@/types/accelerator";
 
 interface Props {
   handle: string;
@@ -40,6 +42,7 @@ export function EditableProofPage({ handle }: Props) {
   const router = useRouter();
   const {
     builder,
+    projects,
     draft,
     updateField,
     saveStatus,
@@ -64,7 +67,7 @@ export function EditableProofPage({ handle }: Props) {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="flex items-center gap-3 text-muted-foreground">
+        <div className="flex items-center gap-3 text-foreground-secondary">
           <IconLoader2 size={20} className="animate-spin" />
           <span className="text-sm">Loading editor...</span>
         </div>
@@ -77,7 +80,7 @@ export function EditableProofPage({ handle }: Props) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center space-y-4">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-foreground-secondary">
             You don&apos;t have permission to edit this page.
           </p>
           <Link
@@ -144,7 +147,7 @@ export function EditableProofPage({ handle }: Props) {
                 alt={name}
                 width={96}
                 height={96}
-                className="h-24 w-24 rounded-full object-cover border border-border shrink-0"
+                className="h-24 w-24 rounded-full object-cover border border-glass-border shrink-0"
               />
             ) : (
               <div className="flex h-24 w-24 items-center justify-center rounded-full bg-primary/15 border border-primary/20 text-3xl font-bold text-primary shrink-0">
@@ -182,7 +185,7 @@ export function EditableProofPage({ handle }: Props) {
                 {builder.cohort}
               </span>
             )}
-            <span className="rounded-full border border-border bg-input px-2.5 py-0.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+            <span className="rounded-full border border-glass-border bg-glass-fill px-2.5 py-0.5 text-[10px] font-medium text-foreground-secondary uppercase tracking-wider">
               {builder.track === "operator" ? "Operator" : "Builder"}
             </span>
           </div>
@@ -205,7 +208,7 @@ export function EditableProofPage({ handle }: Props) {
                   </span>
                 ))}
                 {tags.length > 6 && (
-                  <span className="rounded-full bg-secondary border border-border px-3 py-1 text-xs text-muted-foreground">
+                  <span className="rounded-full bg-glass-fill-elevated border border-glass-border px-3 py-1 text-xs text-foreground-secondary">
                     +{tags.length - 6} more
                   </span>
                 )}
@@ -219,7 +222,7 @@ export function EditableProofPage({ handle }: Props) {
             onChange={(v) => updateField("bio", v)}
             placeholder="Tell visitors about yourself and what you're building..."
             as="p"
-            className="text-sm text-muted-foreground leading-relaxed"
+            className="text-sm text-foreground-secondary leading-relaxed"
             multiline
             disabled={isPreviewMode}
             maxLength={2000}
@@ -238,7 +241,7 @@ export function EditableProofPage({ handle }: Props) {
                   href={socialLinks.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                  className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-glass-border-hover transition-colors"
                 >
                   Website &#8599;
                 </a>
@@ -248,7 +251,7 @@ export function EditableProofPage({ handle }: Props) {
                   href={socialLinks.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                  className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-glass-border-hover transition-colors"
                 >
                   GitHub &#8599;
                 </a>
@@ -258,7 +261,7 @@ export function EditableProofPage({ handle }: Props) {
                   href={socialLinks.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                  className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-glass-border-hover transition-colors"
                 >
                   LinkedIn &#8599;
                 </a>
@@ -268,14 +271,14 @@ export function EditableProofPage({ handle }: Props) {
                   href={socialLinks.twitter}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                  className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-glass-border-hover transition-colors"
                 >
                   Twitter &#8599;
                 </a>
               )}
             </div>
           ) : (
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-[13px] text-foreground-secondary">
               Add your social links so visitors can find you everywhere.
             </p>
           )}
@@ -297,7 +300,7 @@ export function EditableProofPage({ handle }: Props) {
                 See live project &#8599;
               </a>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-6 py-2.5 text-sm text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-glass-border px-6 py-2.5 text-sm text-foreground-secondary">
                 Add your project URL
               </span>
             )}
@@ -310,6 +313,7 @@ export function EditableProofPage({ handle }: Props) {
           setSectionItems={setSectionItems}
           toggleSectionVisibility={toggleSectionVisibility}
           builder={builder}
+          projects={projects}
           draft={draft}
           updateField={updateField}
           isPreviewMode={isPreviewMode}
@@ -319,12 +323,12 @@ export function EditableProofPage({ handle }: Props) {
         />
 
         {/* ── Footer ──────────────────────────────────────────────── */}
-        <div className="border-t border-border pt-10 text-center space-y-3">
-          <p className="text-xs text-muted-foreground">
+        <div className="border-t border-glass-border pt-10 text-center space-y-3">
+          <p className="text-xs text-foreground-secondary">
             Built with{" "}
             <Link
               href="/"
-              className="text-muted-foreground hover:text-primary transition-colors"
+              className="text-foreground-secondary hover:text-primary transition-colors"
             >
               Buffalo
             </Link>
@@ -362,6 +366,7 @@ interface SectionListProps {
   ) => void;
   toggleSectionVisibility: (id: string) => void;
   builder: Builder;
+  projects: Project[];
   draft: Partial<Builder>;
   updateField: (field: string, value: unknown) => void;
   isPreviewMode: boolean;
@@ -375,6 +380,7 @@ function SectionList({
   setSectionItems,
   toggleSectionVisibility,
   builder,
+  projects,
   isPreviewMode,
   metricLabel,
   metricValue,
@@ -393,6 +399,7 @@ function SectionList({
               key={item.id}
               sectionId={item.id}
               builder={builder}
+              projects={projects}
               metricLabel={metricLabel}
               metricValue={metricValue}
               updateField={updateField}
@@ -424,11 +431,12 @@ function SectionList({
             visible={item.visible}
             onToggleVisibility={() => toggleSectionVisibility(item.id)}
             disabled={isPreviewMode}
-            isEmpty={!sectionHasContent(item.id, builder)}
+            isEmpty={!sectionHasContent(item.id, builder, projects)}
           >
             <SectionContent
               sectionId={item.id}
               builder={builder}
+              projects={projects}
               metricLabel={metricLabel}
               metricValue={metricValue}
               updateField={updateField}
@@ -443,7 +451,11 @@ function SectionList({
 
 // ── Section content placeholder renderer ───────────────────────────
 
-function sectionHasContent(sectionId: string, builder: Builder): boolean {
+function sectionHasContent(
+  sectionId: string,
+  builder: Builder,
+  projects: Project[] = [],
+): boolean {
   switch (sectionId) {
     case "languages":
       return !!(
@@ -455,9 +467,7 @@ function sectionHasContent(sectionId: string, builder: Builder): boolean {
         builder.githubStats?.topRepos && builder.githubStats.topRepos.length > 0
       );
     case "projects":
-      return !!builder.projectUrl;
-    case "project-thinking":
-      return false;
+      return projects.length > 0 || !!builder.projectUrl;
     case "vouches":
       return false; // Can't check from builder data alone
     case "journey":
@@ -476,6 +486,7 @@ function sectionHasContent(sectionId: string, builder: Builder): boolean {
 interface SectionContentProps {
   sectionId: ProofPageSection;
   builder: Builder;
+  projects: Project[];
   metricLabel: string;
   metricValue: string;
   updateField: (field: string, value: unknown) => void;
@@ -485,6 +496,7 @@ interface SectionContentProps {
 function SectionContent({
   sectionId,
   builder,
+  projects,
   metricLabel,
   metricValue,
   updateField,
@@ -494,10 +506,10 @@ function SectionContent({
     case "metrics":
       return (
         <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
             IMPACT
           </p>
-          <div className="rounded-xl border border-border bg-card p-6">
+          <div className="rounded-xl border border-glass-border bg-glass-fill p-6">
             <EditableField
               value={metricValue}
               onChange={(v) => updateField("metricValue", v)}
@@ -513,7 +525,7 @@ function SectionContent({
                 onChange={(v) => updateField("metricLabel", v)}
                 placeholder="users served"
                 as="p"
-                className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground"
+                className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary"
                 disabled={isPreviewMode}
                 maxLength={100}
               />
@@ -531,10 +543,10 @@ function SectionContent({
       }
       return (
         <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
             LANGUAGES
           </p>
-          <div className="rounded-lg border border-border bg-card p-4">
+          <div className="rounded-lg border border-glass-border bg-glass-fill p-4">
             <div className="flex flex-wrap gap-2">
               {Object.entries(builder.githubStats.languages)
                 .sort(([, a], [, b]) => b - a)
@@ -542,7 +554,7 @@ function SectionContent({
                 .map(([lang]) => (
                   <span
                     key={lang}
-                    className="rounded-full bg-secondary px-2.5 py-0.5 text-xs text-muted-foreground"
+                    className="rounded-full bg-glass-fill-elevated px-2.5 py-0.5 text-xs text-foreground-secondary"
                   >
                     {lang}
                   </span>
@@ -561,14 +573,14 @@ function SectionContent({
       }
       return (
         <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
             TOP REPOS
           </p>
           <div className="space-y-2">
             {builder.githubStats.topRepos.slice(0, 3).map((repo) => (
               <div
                 key={repo.name}
-                className="rounded-lg border border-border bg-card px-4 py-3"
+                className="rounded-lg border border-glass-border bg-glass-fill px-4 py-3"
               >
                 <a
                   href={repo.url}
@@ -579,7 +591,7 @@ function SectionContent({
                   {repo.name}
                 </a>
                 {repo.description && (
-                  <p className="text-xs text-muted-foreground mt-0.5">
+                  <p className="text-xs text-foreground-secondary mt-0.5">
                     {repo.description}
                   </p>
                 )}
@@ -592,13 +604,13 @@ function SectionContent({
     case "journey":
       return (
         <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
             JOURNEY
           </p>
-          <div className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
+          <div className="rounded-lg border border-glass-border bg-glass-fill p-4 text-sm text-foreground-secondary">
             Journey timeline is rendered from milestones and work entries.
             <br />
-            <span className="text-[10px] text-muted-foreground/50">
+            <span className="text-[10px] text-foreground-secondary/50">
               Add milestones and log work from the dashboard to populate this
               section.
             </span>
@@ -612,15 +624,15 @@ function SectionContent({
       }
       return (
         <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
             GITHUB ACTIVITY
           </p>
-          <div className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
+          <div className="rounded-lg border border-glass-border bg-glass-fill p-4 text-sm text-foreground-secondary">
             {builder.githubStats.recentCommits?.length
               ? `${builder.githubStats.recentCommits.length} recent commits`
               : "GitHub activity synced"}
             <br />
-            <span className="text-[10px] text-muted-foreground/50">
+            <span className="text-[10px] text-foreground-secondary/50">
               Powered by your GitHub integration.
             </span>
           </div>
@@ -630,35 +642,33 @@ function SectionContent({
     case "projects":
       return (
         <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-            PROJECTS
-          </p>
-          <div className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
-            {builder.projectUrl ? (
-              <a
-                href={builder.projectUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary/70 hover:text-primary transition-colors"
-              >
-                {builder.projectUrl} &#8599;
-              </a>
-            ) : (
-              <span className="text-muted-foreground/50">
-                Add a project URL in the dashboard to show your work here.
-              </span>
-            )}
-          </div>
+          {projects.length > 0 ? (
+            <ProjectGrid
+              projects={projects.filter((p) => p.privacy !== "private")}
+              handle={builder.handle}
+              workEntries={[]}
+              vouches={[]}
+            />
+          ) : (
+            <>
+              <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
+                PROJECTS
+              </p>
+              <div className="rounded-lg border border-glass-border bg-glass-fill p-4 text-sm text-foreground-secondary/50">
+                Add projects in the dashboard to show your work here.
+              </div>
+            </>
+          )}
         </div>
       );
 
     case "vouches":
       return (
         <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
             VOUCHES
           </p>
-          <div className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground/50">
+          <div className="rounded-lg border border-glass-border bg-glass-fill p-4 text-sm text-foreground-secondary/50">
             Vouches from peers will appear here when someone endorses your work.
           </div>
         </div>
@@ -667,10 +677,10 @@ function SectionContent({
     case "opportunities":
       return (
         <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
             MATCHED OPPORTUNITIES
           </p>
-          <div className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground/50">
+          <div className="rounded-lg border border-glass-border bg-glass-fill p-4 text-sm text-foreground-secondary/50">
             Opportunities matching your tags will appear here.
           </div>
         </div>

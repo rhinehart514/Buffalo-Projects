@@ -83,7 +83,7 @@ export default function AuthenticatedLayout({
       <div className="min-h-screen bg-black flex items-center justify-center">
         {timedOut ? (
           <div className="text-center">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-foreground-secondary">
               Taking too long to load. Try refreshing.
             </p>
             <button

@@ -48,7 +48,7 @@ export function QRButton({ url, name }: QRButtonProps) {
       <button
         onClick={() => setOpen(true)}
         aria-label="Show QR code"
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground hover:text-foreground hover:border-border-hover transition-colors"
+        className="flex h-9 w-9 items-center justify-center rounded-full border border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground hover:border-glass-border-hover transition-colors"
       >
         {/* QR code icon — inline SVG */}
         <svg
@@ -110,12 +110,12 @@ export function QRButton({ url, name }: QRButtonProps) {
           aria-modal="true"
           aria-label={`QR code for ${name}'s project page`}
         >
-          <div className="relative rounded-xl border border-border bg-[#0a0a0a] p-8 text-center max-w-sm w-full mx-4">
+          <div className="relative rounded-xl border border-glass-border bg-[#0a0a0a] p-8 text-center max-w-sm w-full mx-4">
             {/* Close button */}
             <button
               onClick={close}
               aria-label="Close"
-              className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground transition-colors"
+              className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full text-foreground-secondary hover:text-foreground transition-colors"
             >
               <svg
                 width="14"
@@ -146,7 +146,7 @@ export function QRButton({ url, name }: QRButtonProps) {
             </div>
 
             {/* Label */}
-            <p className="text-sm text-muted-foreground mb-1">
+            <p className="text-sm text-foreground-secondary mb-1">
               Scan to view {name}&apos;s project page
             </p>
             <p className="text-xs text-foreground/30 font-mono">{displayUrl}</p>

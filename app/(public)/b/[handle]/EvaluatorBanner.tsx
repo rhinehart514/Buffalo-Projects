@@ -32,16 +32,16 @@ export default function EvaluatorBanner() {
   }
 
   return (
-    <div className="border-b border-border bg-card/50 px-4 sm:px-6 py-3">
+    <div className="border-b border-glass-border bg-glass-fill/50 px-4 sm:px-6 py-3">
       <div className="mx-auto max-w-2xl flex items-center justify-between gap-3">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-foreground-secondary">
           You&apos;re viewing a verified project page. Projects, milestones, and
           endorsements are verified through GitHub and named endorsers.
         </p>
         <button
           onClick={dismiss}
           aria-label="Dismiss banner"
-          className="text-muted-foreground/40 hover:text-muted-foreground transition-colors text-lg shrink-0 flex items-center justify-center h-11 w-11"
+          className="text-foreground-secondary/40 hover:text-foreground-secondary transition-colors text-lg shrink-0 flex items-center justify-center h-11 w-11"
         >
           &times;
         </button>

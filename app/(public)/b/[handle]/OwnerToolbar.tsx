@@ -56,7 +56,7 @@ export function OwnerToolbar({ builderUid }: Props) {
 
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-lg sm:w-auto">
-      <div className="flex flex-col gap-1 rounded-2xl border border-border bg-card/95 backdrop-blur-sm px-3 py-2.5 sm:px-4 sm:py-3 shadow-lg">
+      <div className="flex flex-col gap-1 rounded-2xl border border-glass-border bg-glass-fill/95 backdrop-blur-sm px-3 py-2.5 sm:px-4 sm:py-3 shadow-lg">
         {/* Nav row */}
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
           <Link
@@ -68,35 +68,35 @@ export function OwnerToolbar({ builderUid }: Props) {
           <span className="text-border hidden sm:inline">|</span>
           <Link
             href="/dashboard"
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors no-underline py-1"
+            className="text-xs text-foreground-secondary hover:text-foreground transition-colors no-underline py-1"
           >
             Dashboard
           </Link>
           <span className="text-border hidden sm:inline">|</span>
           <Link
             href="/dashboard/settings"
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors no-underline py-1"
+            className="text-xs text-foreground-secondary hover:text-foreground transition-colors no-underline py-1"
           >
             Profile
           </Link>
           <span className="text-border hidden sm:inline">|</span>
           <Link
             href="/dashboard/projects"
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors no-underline py-1"
+            className="text-xs text-foreground-secondary hover:text-foreground transition-colors no-underline py-1"
           >
             Projects
           </Link>
           <span className="text-border hidden sm:inline">|</span>
           <Link
             href="/dashboard/log"
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors no-underline py-1"
+            className="text-xs text-foreground-secondary hover:text-foreground transition-colors no-underline py-1"
           >
             Log work
           </Link>
         </div>
         {/* Use your page row */}
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-border pt-1.5">
-          <span className="text-[10px] text-muted-foreground/50 uppercase tracking-wider mr-1">
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-glass-border pt-1.5">
+          <span className="text-[10px] text-foreground-secondary/50 uppercase tracking-wider mr-1">
             Use your page
           </span>
           <button

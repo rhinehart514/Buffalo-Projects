@@ -144,7 +144,7 @@ function OpportunityCard({
         {opp.description}
       </p>
       {opp.deadline && (
-        <p className="mt-3 text-[12px] text-muted-foreground">
+        <p className="mt-3 text-[12px] text-foreground-secondary">
           Deadline {new Date(opp.deadline).toLocaleDateString()}
         </p>
       )}

@@ -158,17 +158,17 @@ export function GitHubImportPicker({
   }, [repos, selected, onImported, onClose]);
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+    <div className="rounded-xl border border-glass-border bg-glass-fill p-5 space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <IconBrandGithub size={18} className="text-muted-foreground" />
+          <IconBrandGithub size={18} className="text-foreground-secondary" />
           <h3 className="text-sm font-semibold text-foreground">
             Import from GitHub
           </h3>
         </div>
         <button
           onClick={onClose}
-          className="rounded p-1 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+          className="rounded p-1 text-foreground-secondary hover:text-foreground hover:bg-secondary transition-colors"
         >
           <IconX size={16} />
         </button>
@@ -184,10 +184,10 @@ export function GitHubImportPicker({
 
       {!loading && repos.length === 0 && (
         <div className="py-6 text-center">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-foreground-secondary">
             No new repos to import.
           </p>
-          <p className="mt-1 text-xs text-muted-foreground/60">
+          <p className="mt-1 text-xs text-foreground-secondary/60">
             All your GitHub repos are already added as projects, or re-sync
             GitHub to fetch the latest.
           </p>
@@ -196,7 +196,7 @@ export function GitHubImportPicker({
 
       {!loading && repos.length > 0 && (
         <>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-foreground-secondary">
             Select repos to add as projects. They&apos;ll be imported as
             <span className="font-medium text-foreground"> private</span> — only
             you can see them until you choose to share.
@@ -212,7 +212,7 @@ export function GitHubImportPicker({
                   className={`w-full text-left rounded-lg border p-3 transition-all ${
                     isSelected
                       ? "border-primary/40 bg-primary/[0.04]"
-                      : "border-border hover:border-foreground/10"
+                      : "border-glass-border hover:border-foreground/10"
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -243,19 +243,19 @@ export function GitHubImportPicker({
                           {repo.name}
                         </p>
                         {repo.private && (
-                          <span className="flex items-center gap-0.5 rounded-full border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground shrink-0">
+                          <span className="flex items-center gap-0.5 rounded-full border border-glass-border px-1.5 py-0.5 text-[10px] text-foreground-secondary shrink-0">
                             <IconLock size={10} />
                             Private
                           </span>
                         )}
                       </div>
                       {repo.description && (
-                        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
+                        <p className="text-xs text-foreground-secondary mt-0.5 line-clamp-1">
                           {repo.description}
                         </p>
                       )}
                       {repo.language && (
-                        <span className="inline-block mt-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] text-muted-foreground">
+                        <span className="inline-block mt-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] text-foreground-secondary">
                           {repo.language}
                         </span>
                       )}
@@ -266,14 +266,14 @@ export function GitHubImportPicker({
             })}
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-border/50">
-            <p className="text-xs text-muted-foreground">
+          <div className="flex items-center justify-between pt-2 border-t border-glass-border/50">
+            <p className="text-xs text-foreground-secondary">
               {selected.size} selected
             </p>
             <div className="flex gap-2">
               <button
                 onClick={onClose}
-                className="rounded-full border border-border px-4 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                className="rounded-full border border-glass-border px-4 py-1.5 text-xs text-foreground-secondary hover:text-foreground transition-colors"
               >
                 Cancel
               </button>

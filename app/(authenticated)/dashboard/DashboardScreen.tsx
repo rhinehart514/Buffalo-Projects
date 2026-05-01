@@ -62,7 +62,7 @@ export function DashboardScreen() {
           <h1 className="text-2xl font-bold text-foreground">
             Something went wrong
           </h1>
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-3 text-sm text-foreground-secondary">
             We couldn&apos;t load your dashboard. Please try again.
           </p>
           <Button
@@ -111,7 +111,7 @@ export function DashboardScreen() {
           <h1 className="text-2xl font-bold text-foreground">
             Sign in required
           </h1>
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-3 text-sm text-foreground-secondary">
             You need to be signed in to access your dashboard.
           </p>
           <Button asChild className="mt-6" size="lg">
@@ -129,7 +129,7 @@ export function DashboardScreen() {
           <h1 className="text-2xl font-bold text-foreground">
             Finish setting up your builder profile
           </h1>
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-3 text-sm text-foreground-secondary">
             Head to settings to complete your profile and start using your
             dashboard.
           </p>
@@ -148,7 +148,7 @@ export function DashboardScreen() {
           <h1 className="text-2xl font-bold text-foreground">
             Something went wrong
           </h1>
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-3 text-sm text-foreground-secondary">
             Your builder profile couldn&apos;t be loaded.
           </p>
           <Button

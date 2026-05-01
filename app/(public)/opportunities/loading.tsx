@@ -2,25 +2,25 @@ export default function OpportunitiesLoading() {
   return (
     <div className="mx-auto max-w-6xl px-6 py-16 md:px-12 animate-pulse">
       <div className="space-y-4">
-        <div className="h-9 w-48 rounded bg-muted" />
-        <div className="h-4 w-72 rounded bg-muted" />
+        <div className="h-9 w-48 rounded bg-glass-fill-elevated" />
+        <div className="h-4 w-72 rounded bg-glass-fill-elevated" />
       </div>
       <div className="mt-8 flex gap-2">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-8 w-20 rounded-full bg-muted" />
+          <div key={i} className="h-8 w-20 rounded-full bg-glass-fill-elevated" />
         ))}
       </div>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {[1, 2, 3, 4, 5, 6].map((i) => (
           <div
             key={i}
-            className="rounded-xl border border-border bg-card p-5 space-y-3"
+            className="rounded-xl border border-glass-border bg-glass-fill p-5 space-y-3"
           >
-            <div className="h-4 w-3/4 rounded bg-muted" />
-            <div className="h-3 w-1/2 rounded bg-muted" />
-            <div className="h-3 w-full rounded bg-muted" />
+            <div className="h-4 w-3/4 rounded bg-glass-fill-elevated" />
+            <div className="h-3 w-1/2 rounded bg-glass-fill-elevated" />
+            <div className="h-3 w-full rounded bg-glass-fill-elevated" />
             <div className="flex gap-2 pt-2">
-              <div className="h-6 w-16 rounded-full bg-muted" />
+              <div className="h-6 w-16 rounded-full bg-glass-fill-elevated" />
             </div>
           </div>
         ))}

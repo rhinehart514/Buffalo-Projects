@@ -70,7 +70,7 @@ export function TopRepos({ topRepos }: Props) {
 
   return (
     <div className="space-y-3">
-      <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+      <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
         REPOSITORIES
       </p>
       <m.div
@@ -86,7 +86,7 @@ export function TopRepos({ topRepos }: Props) {
             target="_blank"
             rel="noopener noreferrer"
             variants={staggerItem}
-            className="rounded-lg border border-border bg-card p-4 space-y-2 hover:border-border-hover transition-colors no-underline block"
+            className="rounded-lg border border-glass-border bg-glass-fill p-4 space-y-2 hover:border-border-hover transition-colors no-underline block"
           >
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-foreground truncate">
@@ -98,14 +98,14 @@ export function TopRepos({ topRepos }: Props) {
             </div>
 
             {repo.description && (
-              <p className="text-xs text-muted-foreground line-clamp-1">
+              <p className="text-xs text-foreground-secondary line-clamp-1">
                 {repo.description}
               </p>
             )}
 
             <div className="flex items-center gap-3">
               {repo.language && (
-                <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1 text-[10px] text-foreground-secondary">
                   <span
                     className="inline-block h-2 w-2 rounded-full"
                     style={{
@@ -117,12 +117,12 @@ export function TopRepos({ topRepos }: Props) {
                 </span>
               )}
               {repo.stars > 0 && (
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-[10px] text-foreground-secondary">
                   {repo.stars} stars
                 </span>
               )}
               {repo.forks > 0 && (
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-[10px] text-foreground-secondary">
                   {repo.forks} forks
                 </span>
               )}

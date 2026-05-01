@@ -32,7 +32,7 @@ interface CardProps
 
 const VARIANT_STYLES = {
   default: `
-    bg-background
+    bg-glass-fill
     border border-glass-border
   `,
   elevated: `
@@ -41,7 +41,7 @@ const VARIANT_STYLES = {
     shadow-lg
   `,
   interactive: `
-    bg-background
+    bg-glass-fill
     border border-glass-border
     cursor-pointer
     hover:bg-surface
@@ -63,9 +63,9 @@ const VARIANT_STYLES = {
     border border-glass-border-hover
   `,
   feature: `
-    border border-purple-500/30
-    bg-gradient-to-br from-purple-500/10 via-pink-500/5 to-transparent
-    hover:border-purple-500/50
+    border border-glass-border-hover
+    bg-glass-fill-elevated
+    hover:border-[rgba(255,255,255,0.12)]
   `,
   light: `
     border border-glass-border

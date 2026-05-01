@@ -17,7 +17,7 @@ export const headingStyles = cva(
         h3: "text-2xl md:text-3xl leading-snug",
         h4: "text-xl md:text-2xl leading-snug",
         eyebrow:
-          "text-xs font-medium uppercase tracking-[0.32em] text-muted-foreground",
+          "text-xs font-medium uppercase tracking-[0.32em] text-foreground-secondary",
       },
       weight: {
         normal: "font-normal",
@@ -49,16 +49,16 @@ export const headingStyles = cva(
 
 export type HeadingStyleProps = VariantProps<typeof headingStyles>;
 
-export const bodyStyles = cva("text-muted-foreground", {
+export const bodyStyles = cva("text-foreground-secondary", {
   variants: {
     variant: {
       lead: "text-lg md:text-xl text-foreground leading-relaxed",
       base: "text-base leading-relaxed",
-      secondary: "text-sm text-muted-foreground/80 leading-relaxed",
-      caption: "text-xs uppercase tracking-[0.24em] text-muted-foreground",
+      secondary: "text-sm text-foreground-secondary/80 leading-relaxed",
+      caption: "text-xs uppercase tracking-[0.24em] text-foreground-secondary",
       eyebrow:
-        "text-[11px] font-semibold uppercase tracking-[0.32em] text-muted-foreground/80",
-      micro: "text-[11px] text-muted-foreground",
+        "text-[11px] font-semibold uppercase tracking-[0.32em] text-foreground-secondary/80",
+      micro: "text-[11px] text-foreground-secondary",
     },
     weight: {
       normal: "font-normal",

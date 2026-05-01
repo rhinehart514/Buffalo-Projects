@@ -171,7 +171,7 @@ function MilestoneHeatmapInner({
         {Array.from({ length: totalWeeks }, (_, i) => (
           <span
             key={i}
-            className="text-[10px] font-mono text-muted-foreground text-center"
+            className="text-[10px] font-mono text-foreground-secondary text-center"
             style={{ width: cellWidth }}
           >
             W{i + 1}
@@ -180,7 +180,7 @@ function MilestoneHeatmapInner({
       </div>
 
       {milestones.length === 0 && (
-        <p className="text-xs text-muted-foreground mt-2">
+        <p className="text-xs text-foreground-secondary mt-2">
           Your first milestone lights this up
         </p>
       )}

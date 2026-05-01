@@ -45,7 +45,7 @@ const FIELD_LABEL =
   "block font-display text-[13px] font-medium text-foreground-secondary";
 
 const FIELD_INPUT =
-  "w-full rounded-xl border border-glass-border bg-glass-fill px-3 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 transition-colors focus:border-primary/40 focus:outline-none focus:ring-[3px] focus:ring-primary/[0.08]";
+  "w-full rounded-xl border border-glass-border bg-glass-fill px-3 py-3 text-sm text-foreground placeholder:text-foreground-secondary/60 transition-colors focus:border-primary/40 focus:outline-none focus:ring-[3px] focus:ring-primary/[0.08]";
 
 const FIELD_TEXTAREA = `${FIELD_INPUT} min-h-[80px] resize-none leading-relaxed`;
 
@@ -134,7 +134,7 @@ export function SectionEditorDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            className="text-sm text-foreground-secondary hover:text-foreground transition-colors"
           >
             Cancel
           </button>
@@ -170,7 +170,7 @@ export function SectionEditorDrawer({
               <label className={FIELD_LABEL} htmlFor="drawer-oneliner">
                 One-liner
               </label>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-[11px] text-foreground-secondary">
                 {oneLiner.length}/100
               </span>
             </div>
@@ -189,7 +189,7 @@ export function SectionEditorDrawer({
               <label className={FIELD_LABEL} htmlFor="drawer-bio">
                 Bio
               </label>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-[11px] text-foreground-secondary">
                 {bio.length}/280
               </span>
             </div>
@@ -257,7 +257,7 @@ export function SectionEditorDrawer({
               placeholder="https://yourproject.com"
               type="url"
             />
-            <p className="text-[12px] text-muted-foreground">
+            <p className="text-[12px] text-foreground-secondary">
               Embedded as a 16:9 preview at the top of your page.
             </p>
           </div>

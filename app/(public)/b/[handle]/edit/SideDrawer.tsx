@@ -109,7 +109,7 @@ export function SideDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white/[0.04] hover:text-foreground"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-foreground-secondary transition-colors hover:bg-white/[0.04] hover:text-foreground"
           >
             <IconX size={20} />
           </button>
@@ -151,7 +151,7 @@ interface EditChipProps {
   label?: string;
 }
 
-export function EditChip({ onClick, label = "Edit" }: EditChipProps) {
+function EditChip({ onClick, label = "Edit" }: EditChipProps) {
   return (
     <button
       type="button"

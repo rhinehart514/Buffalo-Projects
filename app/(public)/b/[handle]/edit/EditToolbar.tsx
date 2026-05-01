@@ -30,7 +30,7 @@ function SaveIndicator({ status }: { status: SaveStatus }) {
       );
     case "saving":
       return (
-        <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <span className="flex items-center gap-1.5 text-[11px] text-foreground-secondary">
           <IconLoader2 size={12} className="animate-spin" />
           Saving...
         </span>
@@ -61,20 +61,20 @@ export function EditToolbar({
 }: EditToolbarProps) {
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-      <div className="flex items-center gap-3 rounded-2xl border border-border bg-card/95 backdrop-blur-sm px-4 py-2.5 shadow-lg">
+      <div className="flex items-center gap-3 rounded-2xl border border-glass-border bg-glass-fill/95 backdrop-blur-sm px-4 py-2.5 shadow-lg">
         {/* Save status */}
         <SaveIndicator status={saveStatus} />
 
-        <span className="w-px h-4 bg-border" />
+        <span className="w-px h-4 bg-glass-border" />
 
         {/* Edit / Preview toggle */}
-        <div className="flex items-center rounded-full bg-secondary p-0.5">
+        <div className="flex items-center rounded-full bg-glass-fill-elevated p-0.5">
           <button
             onClick={() => isPreviewMode && onTogglePreview()}
             className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
               !isPreviewMode
-                ? "bg-card text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-glass-fill text-foreground shadow-sm"
+                : "text-foreground-secondary hover:text-foreground"
             }`}
           >
             Edit
@@ -83,22 +83,22 @@ export function EditToolbar({
             onClick={() => !isPreviewMode && onTogglePreview()}
             className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
               isPreviewMode
-                ? "bg-card text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-glass-fill text-foreground shadow-sm"
+                : "text-foreground-secondary hover:text-foreground"
             }`}
           >
             Preview
           </button>
         </div>
 
-        <span className="w-px h-4 bg-border" />
+        <span className="w-px h-4 bg-glass-border" />
 
         {/* Actions */}
         <a
           href={`/b/${handle}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+          className="flex items-center gap-1 text-[11px] text-foreground-secondary hover:text-foreground transition-colors"
         >
           <IconExternalLink size={12} />
           View live
@@ -107,7 +107,7 @@ export function EditToolbar({
         <Link
           href="/dashboard"
           onClick={onExit}
-          className="text-[11px] text-muted-foreground hover:text-foreground transition-colors no-underline"
+          className="text-[11px] text-foreground-secondary hover:text-foreground transition-colors no-underline"
         >
           Exit
         </Link>

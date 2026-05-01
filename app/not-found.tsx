@@ -11,7 +11,7 @@ export default function NotFound() {
   return (
     <main
       role="main"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-5 py-12"
+      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-glass-fill px-5 py-12"
     >
       <div
         aria-hidden
@@ -27,10 +27,10 @@ export default function NotFound() {
         <div className="rounded-[20px] border border-glass-border bg-glass-fill p-8 text-center shadow-[0_8px_40px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-surface">
           <MapPin
             aria-hidden
-            className="mx-auto h-6 w-6 text-muted-foreground"
+            className="mx-auto h-6 w-6 text-foreground-secondary"
             strokeWidth={1.5}
           />
-          <p className="mt-3 text-4xl font-bold text-muted-foreground">404</p>
+          <p className="mt-3 text-4xl font-bold text-foreground-secondary">404</p>
           <h1 className="mt-3 text-lg font-semibold text-foreground">
             That page doesn&apos;t exist.
           </h1>
@@ -54,7 +54,7 @@ export default function NotFound() {
           </div>
         </div>
 
-        <p className="mt-4 text-center text-xs text-muted-foreground">
+        <p className="mt-4 text-center text-xs text-foreground-secondary">
           Buffalo Projects
         </p>
       </div>

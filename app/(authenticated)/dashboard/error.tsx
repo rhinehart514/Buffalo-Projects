@@ -16,7 +16,7 @@ export default function DashboardError({
         <h1 className="text-2xl font-bold text-foreground">
           Something went wrong
         </h1>
-        <p className="mt-3 text-sm text-muted-foreground">
+        <p className="mt-3 text-sm text-foreground-secondary">
           {error.message ||
             "The dashboard couldn\u2019t load. Please try again."}
         </p>

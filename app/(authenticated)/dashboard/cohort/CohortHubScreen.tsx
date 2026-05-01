@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import { EmptyState } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
@@ -146,7 +147,9 @@ function PeoplePanel({
                 rel="noreferrer"
                 className="flex items-center gap-3 rounded-[14px] border border-glass-border bg-glass-fill p-3 transition-colors hover:bg-glass-fill-elevated"
               >
-                <div className="h-10 w-10 shrink-0 rounded-full bg-glass-fill-elevated" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
+                  {m.name.charAt(0).toUpperCase()}
+                </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-semibold text-foreground">
                     {m.name}
@@ -175,7 +178,7 @@ function PeoplePanel({
           <h2 className="text-[16px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
             Pod thread
           </h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">
+          <p className="mt-1 text-[13px] text-foreground-secondary">
             Only your pod sees this
           </p>
         </div>
@@ -192,13 +195,15 @@ function PeoplePanel({
             {comments.map((c) => (
               <div key={c.id} className="p-4">
                 <div className="flex items-start gap-3">
-                  <div className="h-8 w-8 shrink-0 rounded-full bg-glass-fill-elevated" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
+                    {c.authorName.charAt(0).toUpperCase()}
+                  </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-2">
                       <p className="text-[13px] font-semibold text-foreground">
                         {c.authorName}
                       </p>
-                      <p className="text-[12px] text-muted-foreground">
+                      <p className="text-[12px] text-foreground-secondary">
                         {c.timestamp}
                       </p>
                     </div>
@@ -215,7 +220,7 @@ function PeoplePanel({
                             <p className="text-[13px] font-semibold text-foreground">
                               {r.authorName}
                             </p>
-                            <p className="text-[12px] text-muted-foreground">
+                            <p className="text-[12px] text-foreground-secondary">
                               {r.timestamp}
                             </p>
                           </div>
@@ -263,7 +268,7 @@ function PeoplePanel({
               }
             }}
             rows={1}
-            className="min-h-10 max-h-[120px] flex-1 resize-none rounded-[14px] border border-glass-border bg-glass-fill px-4 py-2.5 text-[14px] text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/40"
+            className="min-h-10 max-h-[120px] flex-1 resize-none rounded-[14px] border border-glass-border bg-glass-fill px-4 py-2.5 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
           />
           <button
             type="submit"
@@ -320,7 +325,9 @@ function EventsPanel({
                 })}
               </p>
               <div className="mt-2 flex items-center gap-2">
-                <div className="h-6 w-6 rounded-full bg-glass-fill-elevated" />
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary">
+                  {next.facilitatorName.charAt(0).toUpperCase()}
+                </div>
                 <p className="text-[13px] text-foreground-secondary">
                   {next.facilitatorName}
                 </p>
@@ -360,7 +367,15 @@ function EventsPanel({
             </div>
           </div>
         </section>
-      ) : null}
+      ) : (
+        <section className="rounded-[20px] border border-glass-border bg-glass-fill p-6 backdrop-blur-[56px]">
+          <EmptyState
+            icon={<Calendar size={20} strokeWidth={1.5} />}
+            title="No upcoming sessions"
+            description="Your next session will appear here once it's scheduled."
+          />
+        </section>
+      )}
 
       {/* Demo Day countdown */}
       {demoActive && demoDay && (
@@ -416,7 +431,7 @@ function EventsPanel({
                   <p className="truncate text-[14px] font-semibold text-foreground">
                     {s.title}
                   </p>
-                  <p className="text-[12px] text-muted-foreground">
+                  <p className="text-[12px] text-foreground-secondary">
                     {new Date(s.startsAt).toLocaleDateString()}
                   </p>
                 </div>
@@ -430,7 +445,7 @@ function EventsPanel({
                     Watch recording
                   </a>
                 ) : (
-                  <span className="text-[13px] text-muted-foreground">
+                  <span className="text-[13px] text-foreground-secondary">
                     Recording not available
                   </span>
                 )}
@@ -471,7 +486,7 @@ function ContentPanel({
           <h2 className="text-[16px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
             AI tools
           </h2>
-          <span className="text-[13px] text-muted-foreground">
+          <span className="text-[13px] text-foreground-secondary">
             {videos.length}
           </span>
         </div>
@@ -498,7 +513,7 @@ function ContentPanel({
                     {v.category}
                   </span>
                 </div>
-                <span className="shrink-0 text-[12px] text-muted-foreground">
+                <span className="shrink-0 text-[12px] text-foreground-secondary">
                   {v.duration}
                 </span>
               </button>
@@ -637,6 +652,7 @@ export function CohortHubScreen() {
   const [builder, setBuilder] = useState<Builder | null>(null);
   const [loading, setLoading] = useState(true);
   const [dataLoading, setDataLoading] = useState(false);
+  const [fetchError, setFetchError] = useState(false);
   const [active, setActive] = useState<TabKey>("people");
   const [comments, setComments] = useState<PodComment[]>([]);
 
@@ -681,104 +697,104 @@ export function CohortHubScreen() {
         const membersRes = results[2]!;
         const commentsRes = results[3];
 
-      if (sessionsRes.ok) {
-        const sessionsData = (await sessionsRes.json()) as Array<{
-          id: string;
-          title: string;
-          date: string | null;
-          facilitator: string | null;
-          recordingUrl: string | null;
-          isPast: boolean;
-        }>;
-        setSessions(
-          sessionsData.map((s) => ({
-            id: s.id,
-            title: s.title,
-            startsAt: s.date ?? "",
-            facilitatorName: s.facilitator ?? "TBA",
-            recordingUrl: s.recordingUrl ?? undefined,
-          })),
-        );
-      }
-
-      if (resourcesRes.ok) {
-        const resourcesData = (await resourcesRes.json()) as Array<{
-          id: string;
-          type: "video" | "resource";
-          title: string;
-          description: string;
-          url: string;
-          category: string;
-          duration?: string;
-          icon?: string;
-        }>;
-
-        const vids: Video[] = [];
-        const res: ResourceItem[] = [];
-
-        for (const r of resourcesData) {
-          if (r.type === "video") {
-            vids.push({
-              id: r.id,
-              title: r.title,
-              category: r.category,
-              duration: r.duration ?? "",
-              embedUrl: r.url,
-              description: r.description,
-            });
-          } else {
-            res.push({
-              id: r.id,
-              title: r.title,
-              description: r.description,
-              category: r.category,
-              icon: (r.icon as "map" | "money" | "users") ?? "map",
-              url: r.url,
-            });
-          }
+        if (sessionsRes.ok) {
+          const sessionsData = (await sessionsRes.json()) as Array<{
+            id: string;
+            title: string;
+            date: string | null;
+            facilitator: string | null;
+            recordingUrl: string | null;
+            isPast: boolean;
+          }>;
+          setSessions(
+            sessionsData.map((s) => ({
+              id: s.id,
+              title: s.title,
+              startsAt: s.date ?? "",
+              facilitatorName: s.facilitator ?? "TBA",
+              recordingUrl: s.recordingUrl ?? undefined,
+            })),
+          );
         }
 
-        setVideos(vids);
-        setResources(res);
-      }
+        if (resourcesRes.ok) {
+          const resourcesData = (await resourcesRes.json()) as Array<{
+            id: string;
+            type: "video" | "resource";
+            title: string;
+            description: string;
+            url: string;
+            category: string;
+            duration?: string;
+            icon?: string;
+          }>;
 
-      if (membersRes.ok) {
-        const membersData = (await membersRes.json()) as Array<{
-          id: string;
-          name: string;
-          handle: string;
-          track: string;
-        }>;
-        setPod(membersData);
-      }
+          const vids: Video[] = [];
+          const res: ResourceItem[] = [];
 
-      // Load pod comments
-      if (commentsRes?.ok) {
-        const commentsData = (await commentsRes.json()) as Array<{
-          id: string;
-          authorName: string;
-          body: string;
-          createdAt: string | null;
-        }>;
-        setComments(
-          commentsData.map((c) => ({
-            id: c.id,
-            authorName: c.authorName,
-            body: c.body,
-            timestamp: c.createdAt
-              ? formatRelativeTime(new Date(c.createdAt))
-              : "",
-          })),
-        );
+          for (const r of resourcesData) {
+            if (r.type === "video") {
+              vids.push({
+                id: r.id,
+                title: r.title,
+                category: r.category,
+                duration: r.duration ?? "",
+                embedUrl: r.url,
+                description: r.description,
+              });
+            } else {
+              res.push({
+                id: r.id,
+                title: r.title,
+                description: r.description,
+                category: r.category,
+                icon: (r.icon as "map" | "money" | "users") ?? "map",
+                url: r.url,
+              });
+            }
+          }
+
+          setVideos(vids);
+          setResources(res);
+        }
+
+        if (membersRes.ok) {
+          const membersData = (await membersRes.json()) as Array<{
+            id: string;
+            name: string;
+            handle: string;
+            track: string;
+          }>;
+          setPod(membersData);
+        }
+
+        // Load pod comments
+        if (commentsRes?.ok) {
+          const commentsData = (await commentsRes.json()) as Array<{
+            id: string;
+            authorName: string;
+            body: string;
+            createdAt: string | null;
+          }>;
+          setComments(
+            commentsData.map((c) => ({
+              id: c.id,
+              authorName: c.authorName,
+              body: c.body,
+              timestamp: c.createdAt
+                ? formatRelativeTime(new Date(c.createdAt))
+                : "",
+            })),
+          );
+        }
+      } catch {
+        setFetchError(true);
+      } finally {
+        setDataLoading(false);
       }
-    } catch {
-      // Silently fail — empty state will show
-    } finally {
-      setDataLoading(false);
-    }
-  },
-  [],
-);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!user) {
@@ -823,7 +839,8 @@ export function CohortHubScreen() {
     const upcoming = sessions
       .filter((s) => s.startsAt && new Date(s.startsAt).getTime() > now)
       .sort(
-        (a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime(),
+        (a, b) =>
+          new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime(),
       );
     return upcoming[0] ?? null;
   }, [sessions, now]);
@@ -832,7 +849,8 @@ export function CohortHubScreen() {
     return sessions
       .filter((s) => s.startsAt && new Date(s.startsAt).getTime() <= now)
       .sort(
-        (a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime(),
+        (a, b) =>
+          new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime(),
       );
   }, [sessions, now]);
 
@@ -886,7 +904,7 @@ export function CohortHubScreen() {
           );
         }
       } catch {
-        // Keep optimistic entry — user can retry
+        toast.error("Failed to post comment. Please try again.");
       }
     },
     [builder],
@@ -917,9 +935,17 @@ export function CohortHubScreen() {
               <div className="mt-4 h-4 w-64 animate-pulse rounded bg-glass-fill-elevated" />
             </div>
           ) : !inCohort ? (
-            <div className="rounded-[20px] border border-glass-border bg-glass-fill p-8 backdrop-blur-[56px]">
-              <div className="h-6 w-48 animate-pulse rounded bg-glass-fill-elevated" />
-              <div className="mt-4 h-4 w-72 animate-pulse rounded bg-glass-fill-elevated" />
+            <div className="rounded-[20px] border border-glass-border bg-glass-fill p-8 backdrop-blur-[56px] text-center">
+              <h2 className="text-lg font-semibold text-foreground">Not enrolled in a cohort</h2>
+              <p className="mt-2 text-[14px] text-foreground-secondary">
+                Join a cohort to connect with your pod, attend sessions, and access resources.
+              </p>
+              <a
+                href="/opportunities"
+                className="mt-6 inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover transition-colors"
+              >
+                Browse cohorts
+              </a>
             </div>
           ) : (
             <>
@@ -928,6 +954,23 @@ export function CohortHubScreen() {
                 <div className="mt-6 flex items-center justify-center gap-2 text-foreground-secondary">
                   <Loader2 size={16} className="animate-spin" />
                   <span className="text-[14px]">Loading cohort data...</span>
+                </div>
+              )}
+              {fetchError && !dataLoading && (
+                <div className="mt-6 rounded-[20px] border border-destructive/20 bg-glass-fill p-6 text-center">
+                  <p className="text-sm text-foreground">Failed to load cohort data</p>
+                  <p className="mt-1 text-xs text-foreground-secondary">Please try refreshing the page.</p>
+                  <button
+                    onClick={() => {
+                      setFetchError(false);
+                      if (builder?.cohortId) {
+                        void fetchCohortData(builder.cohortId, builder.podId);
+                      }
+                    }}
+                    className="mt-4 inline-flex items-center justify-center rounded-xl border border-glass-border bg-glass-fill-elevated px-4 py-2 text-sm font-medium text-foreground hover:bg-glass-fill-strong transition-colors"
+                  >
+                    Retry
+                  </button>
                 </div>
               )}
               <div className="mt-6">

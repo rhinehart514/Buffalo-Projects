@@ -153,7 +153,7 @@ export function StatCard({
         <span className="text-sm font-normal text-foreground-secondary">
           {label}
         </span>
-        {icon && <span className="text-muted-foreground">{icon}</span>}
+        {icon && <span className="text-foreground-secondary">{icon}</span>}
       </div>
       <div className="flex items-end gap-2">
         <span className="font-sans text-4xl font-bold text-foreground">
@@ -173,7 +173,7 @@ export function StatCard({
             </span>
           )}
           {subtitle && (
-            <span className="text-muted-foreground">{subtitle}</span>
+            <span className="text-foreground-secondary">{subtitle}</span>
           )}
         </div>
       )}
@@ -270,7 +270,7 @@ export function VouchCard({
         <div className="flex flex-col">
           <span className="text-sm font-medium text-foreground">{author}</span>
           {role && (
-            <span className="text-xs text-muted-foreground">{role}</span>
+            <span className="text-xs text-foreground-secondary">{role}</span>
           )}
         </div>
       </div>
@@ -302,7 +302,7 @@ export function ProjectCard({
   const statusColors = {
     live: "bg-success",
     building: "bg-primary",
-    archived: "bg-muted-foreground",
+    archived: "bg-foreground-secondary",
   };
 
   return (

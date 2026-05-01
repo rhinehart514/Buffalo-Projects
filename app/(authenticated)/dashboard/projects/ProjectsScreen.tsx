@@ -8,6 +8,7 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
+  Send,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
@@ -85,11 +86,13 @@ function ProjectCardItem({
   project,
   onArchive,
   onDelete,
+  onRequestVouch,
   builderHandle,
 }: {
   project: Project;
   onArchive: (p: Project) => void;
   onDelete: (p: Project) => void;
+  onRequestVouch: (p: Project) => void;
   builderHandle: string | null;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -110,6 +113,9 @@ function ProjectCardItem({
 
   const status = statusOf(project);
   const initial = project.title.charAt(0).toUpperCase();
+  const publicProjectHref = builderHandle
+    ? `/b/${builderHandle}/${project.id}`
+    : null;
 
   return (
     <div className="group relative">
@@ -197,7 +203,7 @@ function ProjectCardItem({
             </Link>
             {builderHandle && (
               <a
-                href={`/b/${builderHandle}`}
+                href={publicProjectHref ?? `/b/${builderHandle}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] text-[#EAEDF3] hover:bg-[#FFFFFF08]"
@@ -207,6 +213,16 @@ function ProjectCardItem({
                 View project page
               </a>
             )}
+            <button
+              onClick={() => {
+                setMenuOpen(false);
+                onRequestVouch(project);
+              }}
+              className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-left text-[13px] text-[#EAEDF3] hover:bg-[#FFFFFF08]"
+            >
+              <Send size={14} strokeWidth={1.5} />
+              Request project vouch
+            </button>
             <button
               onClick={() => {
                 setMenuOpen(false);
@@ -269,6 +285,8 @@ export function ProjectsScreen() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<FilterKey>("all");
+  const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (authLoading) {
@@ -338,15 +356,108 @@ export function ProjectsScreen() {
       description: "Archived projects are hidden from your project page.",
       action: {
         label: "Archive",
-        onClick: () => toast.success("Archived"),
+        onClick: () => {
+          void (async () => {
+            const previous = projects;
+            setProjects((prev) =>
+              prev.map((project) =>
+                project.id === p.id
+                  ? { ...project, privacy: "private" }
+                  : project,
+              ),
+            );
+            try {
+              const token = await getIdToken();
+              if (!token) {
+                setProjects(previous);
+                return;
+              }
+              const res = await fetch(`/api/builder/projects/${p.id}`, {
+                method: "PATCH",
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ privacy: "private" }),
+              });
+              if (!res.ok) {
+                setProjects(previous);
+                toast.error("Couldn't archive project");
+                return;
+              }
+              toast.success("Archived");
+            } catch {
+              setProjects(previous);
+              toast.error("Couldn't archive project");
+            }
+          })();
+        },
       },
     });
   };
 
   const handleDelete = (p: Project) => {
-    toast(`Delete ${p.title}?`, {
-      description: "Type the project name to confirm.",
-    });
+    setDeleteTarget(p);
+  };
+
+  const handleRequestVouch = async (p: Project) => {
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        return;
+      }
+      const res = await fetch("/api/builder/me/vouch-tokens", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          projectId: p.id,
+          note: `Project vouch for ${p.title}`,
+        }),
+      });
+      if (!res.ok) {
+        toast.error("Couldn't create vouch link");
+        return;
+      }
+      const data = (await res.json()) as { url: string };
+      await navigator.clipboard.writeText(data.url);
+      toast.success("Project vouch link copied");
+    } catch {
+      toast.error("Couldn't create vouch link");
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) {
+      return;
+    }
+    setDeleting(true);
+    const target = deleteTarget;
+    const previous = projects;
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        return;
+      }
+      const res = await fetch(`/api/builder/projects/${target.id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        toast.error("Couldn't delete project");
+        return;
+      }
+      setProjects((prev) => prev.filter((p) => p.id !== target.id));
+      setDeleteTarget(null);
+      toast.success("Project deleted");
+    } catch {
+      setProjects(previous);
+      toast.error("Couldn't delete project");
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -362,7 +473,7 @@ export function ProjectsScreen() {
         }}
       />
 
-      <div className="relative z-10 max-w-[1100px] px-8 py-8 pl-24">
+      <div className="relative z-10 max-w-[1100px] px-4 py-8 sm:px-8 md:pl-24">
         {/* Block 1 — Title Row */}
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
@@ -416,14 +527,18 @@ export function ProjectsScreen() {
             ))}
           </div>
         ) : projects.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-12 backdrop-blur-[56px]">
+          <div className="flex flex-col items-center gap-3 rounded-[20px] border border-[rgba(59,130,246,0.18)] bg-[#FFFFFF06] p-12 text-center backdrop-blur-[56px] shadow-[0_18px_80px_rgba(59,130,246,0.08)]">
             <FolderOpen
               size={32}
               strokeWidth={1.5}
-              className="text-[#5C6078]"
+              className="text-[#3B82F6]"
             />
-            <p className="text-[14px] font-medium text-[#8B8FA5]">
-              You haven&apos;t added any projects yet.
+            <h2 className="max-w-[460px] text-[20px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+              Create your first credible project page.
+            </h2>
+            <p className="max-w-[520px] text-[14px] leading-6 text-[#8B8FA5]">
+              Start with a repo, live URL, or cover image so people see proof of
+              the work immediately.
             </p>
             <div className="mt-2 flex gap-3">
               <Link
@@ -460,12 +575,52 @@ export function ProjectsScreen() {
                 project={p}
                 onArchive={handleArchive}
                 onDelete={handleDelete}
+                onRequestVouch={(project) => void handleRequestVouch(project)}
                 builderHandle={builderHandle}
               />
             ))}
           </div>
         )}
       </div>
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-project-title"
+            className="w-full max-w-[420px] rounded-[20px] border border-[#FFFFFF10] bg-[#0F1320] p-5 shadow-[0_24px_80px_rgba(0,0,0,0.45)]"
+          >
+            <h2
+              id="delete-project-title"
+              className="text-[18px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]"
+            >
+              Delete {deleteTarget.title}?
+            </h2>
+            <p className="mt-2 text-[13px] leading-5 text-[#8B8FA5]">
+              This permanently removes the project from your dashboard and proof
+              page.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+                className="inline-flex h-10 items-center rounded-[12px] px-4 text-[13px] font-medium text-[#8B8FA5] hover:bg-[#FFFFFF08] hover:text-[#EAEDF3] disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void confirmDelete()}
+                disabled={deleting}
+                className="inline-flex h-10 items-center rounded-[12px] bg-[#E85D5D] px-4 text-[13px] font-semibold text-white hover:bg-[#F87171] disabled:opacity-50"
+              >
+                {deleting ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

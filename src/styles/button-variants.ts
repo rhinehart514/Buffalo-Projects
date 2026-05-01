@@ -44,7 +44,7 @@ export const buttonVariants = cva(
 
         // Ghost - Invisible until hover
         ghost: [
-          "bg-transparent text-muted-foreground",
+          "bg-transparent text-foreground-secondary",
           "hover:bg-white/[0.05] hover:text-foreground",
         ].join(" "),
 
@@ -67,7 +67,7 @@ export const buttonVariants = cva(
 
         // Tertiary - Extra subtle action
         tertiary: [
-          "bg-transparent text-muted-foreground",
+          "bg-transparent text-foreground-secondary",
           "hover:bg-white/[0.04] hover:text-foreground",
           "border border-transparent",
         ].join(" "),

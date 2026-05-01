@@ -334,7 +334,7 @@ export function AdminDashboard() {
   if (isAdmin === null) {
     return (
       <div className="flex items-center justify-center px-6 py-32 text-foreground">
-        <p className="text-sm text-muted-foreground">Checking access...</p>
+        <p className="text-sm text-foreground-secondary">Checking access...</p>
       </div>
     );
   }
@@ -344,7 +344,7 @@ export function AdminDashboard() {
       <div className="flex items-center justify-center px-6 py-32 text-foreground">
         <div className="text-center">
           <h1 className="text-2xl font-bold">Access denied</h1>
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-3 text-sm text-foreground-secondary">
             This page is restricted to program operators.
           </p>
         </div>
@@ -514,13 +514,13 @@ function UsersTab({
       <section className="rounded-2xl border border-glass-border bg-glass-fill p-5 backdrop-blur-surface">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-base font-semibold text-foreground">Builders</h2>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-foreground-secondary">
             {builders.length} total
           </span>
         </div>
 
         {buildersLoading ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">
+          <p className="py-8 text-center text-sm text-foreground-secondary">
             Loading...
           </p>
         ) : builders.length === 0 ? (
@@ -528,7 +528,7 @@ function UsersTab({
             <Users
               size={32}
               strokeWidth={1.5}
-              className="text-muted-foreground"
+              className="text-foreground-secondary"
               aria-hidden
             />
             <p className="text-sm text-foreground-secondary">No users yet.</p>
@@ -537,7 +537,7 @@ function UsersTab({
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead>
-                <tr className="text-[11px] font-bold uppercase tracking-[1px] text-muted-foreground">
+                <tr className="text-[11px] font-bold uppercase tracking-[1px] text-foreground-secondary">
                   <th className="py-2 pr-4">Handle</th>
                   <th className="py-2 pr-4">Name</th>
                   <th className="py-2 pr-4">Email</th>
@@ -634,11 +634,11 @@ function UsersTab({
         </div>
 
         {loading ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">
+          <p className="py-10 text-center text-sm text-foreground-secondary">
             Loading...
           </p>
         ) : applications.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">
+          <p className="py-10 text-center text-sm text-foreground-secondary">
             No applications match this filter.
           </p>
         ) : (
@@ -671,7 +671,7 @@ function CountTile({
   return (
     <div className="rounded-2xl border border-glass-border bg-glass-fill-strong p-4 backdrop-blur-surface">
       <p className={cn("text-2xl font-bold", toneClass)}>{value}</p>
-      <p className="mt-1 text-[11px] font-medium uppercase tracking-[1px] text-muted-foreground">
+      <p className="mt-1 text-[11px] font-medium uppercase tracking-[1px] text-foreground-secondary">
         {label}
       </p>
     </div>
@@ -720,7 +720,7 @@ function StubTab({
 }) {
   return (
     <section className="rounded-2xl border border-glass-border bg-glass-fill p-10 text-center backdrop-blur-surface">
-      <div className="mx-auto mb-4 inline-flex h-10 w-10 items-center justify-center text-muted-foreground">
+      <div className="mx-auto mb-4 inline-flex h-10 w-10 items-center justify-center text-foreground-secondary">
         {icon}
       </div>
       <h2 className="text-base font-semibold text-foreground">{title}</h2>
@@ -885,7 +885,7 @@ function VouchesTab() {
       </div>
 
       {loading ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">
+        <p className="py-10 text-center text-sm text-foreground-secondary">
           Loading...
         </p>
       ) : error ? (
@@ -895,7 +895,7 @@ function VouchesTab() {
           <ShieldCheck
             size={32}
             strokeWidth={1.5}
-            className="text-muted-foreground"
+            className="text-foreground-secondary"
             aria-hidden
           />
           <p className="text-sm text-foreground-secondary">
@@ -920,7 +920,7 @@ function VouchesTab() {
                       {v.authorName ?? "Unknown"}
                     </span>
                     {v.authorRole && (
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-xs text-foreground-secondary">
                         · {v.authorRole}
                       </span>
                     )}
@@ -935,7 +935,7 @@ function VouchesTab() {
                       {v.text}
                     </p>
                   )}
-                  <p className="mt-1.5 text-xs text-muted-foreground">
+                  <p className="mt-1.5 text-xs text-foreground-secondary">
                     {formatTimestamp(v.createdAt)}
                   </p>
                 </div>
@@ -1062,7 +1062,7 @@ function LogsTab() {
       </div>
 
       {loading ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">
+        <p className="py-10 text-center text-sm text-foreground-secondary">
           Loading...
         </p>
       ) : error ? (
@@ -1072,7 +1072,7 @@ function LogsTab() {
           <ScrollText
             size={32}
             strokeWidth={1.5}
-            className="text-muted-foreground"
+            className="text-foreground-secondary"
             aria-hidden
           />
           <p className="text-sm text-foreground-secondary">
@@ -1104,7 +1104,7 @@ function LogsTab() {
                 <p className="min-w-0 flex-1 truncate text-foreground">
                   {log.message}
                 </p>
-                <span className="shrink-0 text-xs text-muted-foreground">
+                <span className="shrink-0 text-xs text-foreground-secondary">
                   {formatTimestamp(log.createdAt)}
                 </span>
               </li>
@@ -1196,13 +1196,13 @@ function CronsTab() {
     <section className="rounded-2xl border border-glass-border bg-glass-fill p-5 backdrop-blur-surface">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-base font-semibold text-foreground">Cron jobs</h2>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-xs text-foreground-secondary">
           {crons.length} registered
         </span>
       </div>
 
       {loading ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">
+        <p className="py-10 text-center text-sm text-foreground-secondary">
           Loading...
         </p>
       ) : error ? (
@@ -1212,7 +1212,7 @@ function CronsTab() {
           <ScrollText
             size={32}
             strokeWidth={1.5}
-            className="text-muted-foreground"
+            className="text-foreground-secondary"
             aria-hidden
           />
           <p className="text-sm text-foreground-secondary">
@@ -1243,7 +1243,7 @@ function CronsTab() {
                       {c.schedule}
                     </Chip>
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-foreground-secondary">
                     <span className="inline-flex items-center gap-1.5">
                       <StatusDot status={dotStatus} size="sm" />
                       <span>

@@ -73,7 +73,7 @@ export function ShareButton() {
     <div className="flex items-center gap-2 flex-wrap">
       <button
         onClick={() => void handleShare()}
-        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+        className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-fill px-4 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-glass-border-hover transition-colors"
       >
         {shareCopied ? "Copied!" : "Share"}
       </button>
@@ -85,7 +85,7 @@ export function ShareButton() {
       </button>
       <button
         onClick={handleTwitterShare}
-        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+        className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-fill px-4 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-glass-border-hover transition-colors"
       >
         X / Twitter
       </button>

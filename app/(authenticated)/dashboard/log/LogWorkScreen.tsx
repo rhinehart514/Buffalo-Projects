@@ -8,6 +8,7 @@ import {
   Link2,
   Paperclip,
   Pencil,
+  Trash2,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -688,10 +689,12 @@ function SaveIndicator({ state }: { state: SaveState }) {
 function PastEntryRow({
   entry,
   onUpdate,
+  onDelete,
   isImpactBuilder,
 }: {
   entry: WorkEntry;
   onUpdate: (id: string, payload: LogPayload) => Promise<void>;
+  onDelete: (entry: WorkEntry) => void;
   isImpactBuilder: boolean;
 }) {
   const initial = useMemo(() => parseEntryAnnotation(entry), [entry]);
@@ -783,13 +786,22 @@ function PastEntryRow({
         <span className="rounded-md bg-[#FFFFFF06] px-2 py-1 text-[12px] font-semibold text-[#5C6078] font-[family-name:var(--font-geist)]">
           {dateChip(entryDate(entry))}
         </span>
-        <button
-          onClick={() => setEditing(true)}
-          aria-label="Edit"
-          className="text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
-        >
-          <Pencil size={16} strokeWidth={1.5} />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setEditing(true)}
+            aria-label="Edit"
+            className="text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
+          >
+            <Pencil size={16} strokeWidth={1.5} />
+          </button>
+          <button
+            onClick={() => onDelete(entry)}
+            aria-label="Delete"
+            className="text-[#8B8FA5] transition-colors hover:text-[#E85D5D]"
+          >
+            <Trash2 size={16} strokeWidth={1.5} />
+          </button>
+        </div>
       </div>
       <div className="mt-3 space-y-2">
         {(["shipped", "learned", "next"] as const).map((k) => (
@@ -914,6 +926,47 @@ export function LogWorkScreen() {
     [],
   );
 
+  const handleDeleteEntry = useCallback(
+    (entry: WorkEntry) => {
+      toast("Delete this work entry?", {
+        description: entry.title,
+        action: {
+          label: "Delete",
+          onClick: () => {
+            void (async () => {
+              const previous = entries;
+              setEntries((prev) => prev.filter((e) => e.id !== entry.id));
+              try {
+                const token = await getIdToken();
+                if (!token) {
+                  setEntries(previous);
+                  return;
+                }
+                const res = await fetch(
+                  `/api/builder/work-entries/${entry.id}`,
+                  {
+                    method: "DELETE",
+                    headers: { Authorization: `Bearer ${token}` },
+                  },
+                );
+                if (!res.ok) {
+                  setEntries(previous);
+                  toast.error("Couldn't delete work entry");
+                  return;
+                }
+                toast.success("Work entry deleted");
+              } catch {
+                setEntries(previous);
+                toast.error("Couldn't delete work entry");
+              }
+            })();
+          },
+        },
+      });
+    },
+    [entries],
+  );
+
   // Group by week — filtered by filterProjectId (history filter, separate from compose)
   const grouped = useMemo(() => {
     const groups = new Map<string, WorkEntry[]>();
@@ -962,7 +1015,7 @@ export function LogWorkScreen() {
         }}
       />
 
-      <div className="relative z-10 max-w-[900px] px-8 py-8 pl-24">
+      <div className="relative z-10 max-w-[900px] px-4 py-8 sm:px-8 md:pl-24">
         {/* Title Row */}
         <div className="mb-6">
           <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
@@ -1045,6 +1098,7 @@ export function LogWorkScreen() {
                       key={e.id}
                       entry={e}
                       onUpdate={handleUpdateEntry}
+                      onDelete={handleDeleteEntry}
                       isImpactBuilder={!!isImpactBuilder}
                     />
                   ))}

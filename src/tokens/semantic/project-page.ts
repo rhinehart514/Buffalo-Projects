@@ -36,7 +36,7 @@ export const PROJECT_PAGE = {
     },
     metadata: {
       size: "text-xs",
-      color: "text-muted-foreground",
+      color: "text-foreground-secondary",
     },
   },
 
@@ -90,7 +90,7 @@ export const PROJECT_PAGE = {
     aspectRatio: "aspect-[2/1]",
     rounded: "rounded-xl",
     background: "bg-gradient-to-br from-muted/30 via-muted/20 to-transparent",
-    border: "border border-border",
+    border: "border border-glass-border",
     padding: SPACING_PRIMITIVES.rem[6],
     hover: {
       scale: "scale-[1.01]",
@@ -104,8 +104,8 @@ export const PROJECT_PAGE = {
    * Stats bar configuration
    */
   stats: {
-    background: "bg-muted/10",
-    border: "border-y border-border",
+    background: "bg-glass-fill-elevated/10",
+    border: "border-y border-glass-border",
     backdrop: "backdrop-blur-sm",
     padding: `${SPACING_PRIMITIVES.rem[4]} ${SPACING_PRIMITIVES.rem[8]}`,
     paddingMobile: `${SPACING_PRIMITIVES.rem[3]} ${SPACING_PRIMITIVES.rem[4]}`,
@@ -122,7 +122,7 @@ export const PROJECT_PAGE = {
       size: "text-xs",
       tracking: "tracking-wider",
       transform: "uppercase",
-      color: "text-muted-foreground",
+      color: "text-foreground-secondary",
     },
     value: {
       size: "text-lg",
@@ -138,10 +138,10 @@ export const PROJECT_PAGE = {
     block: {
       rounded: "rounded-lg",
       padding: SPACING_PRIMITIVES.rem[6],
-      background: "bg-muted/30",
-      border: "border border-border",
+      background: "bg-glass-fill-elevated/30",
+      border: "border border-glass-border",
       hover: {
-        background: "hover:bg-muted/50",
+        background: "hover:bg-glass-fill-elevated/50",
         duration: "duration-200",
       },
     },
@@ -160,7 +160,7 @@ export const PROJECT_PAGE = {
     hint: {
       size: "text-xs sm:text-sm",
       style: "italic",
-      color: "text-muted-foreground",
+      color: "text-foreground-secondary",
     },
   },
 
@@ -171,13 +171,13 @@ export const PROJECT_PAGE = {
     card: {
       rounded: "rounded-xl",
       padding: SPACING_PRIMITIVES.rem[6],
-      background: "bg-card",
+      background: "bg-glass-fill",
       border: "border-l-4",
       shadow: BOX_SHADOW.sm,
     },
     connector: {
       width: "w-px",
-      color: "bg-border",
+      color: "bg-glass-border",
       margin: "ml-3",
     },
   },

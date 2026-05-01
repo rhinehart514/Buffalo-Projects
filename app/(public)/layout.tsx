@@ -5,7 +5,7 @@ import { PublicNav } from "@/components/unified/PublicNav";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="relative min-h-screen bg-background text-foreground selection:bg-primary/20">
+    <div className="relative min-h-screen bg-glass-fill text-foreground selection:bg-primary/20">
       <SmoothScroll />
       <PublicNav />
       <main

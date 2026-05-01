@@ -1,5 +1,6 @@
 "use client";
 
+import { m } from "framer-motion";
 import { Crosshair, FolderOpen, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,19 +18,19 @@ export interface BuilderShowcaseData {
   vouches: { text: string; author: string }[];
 }
 
-export interface ProofStat {
+interface ProofStat {
   value: string;
   label: string;
 }
 
-export interface FeaturedBuilder {
+interface FeaturedBuilder {
   name: string;
   handle: string;
   trackTag: string;
   imageUrl?: string;
 }
 
-export interface CohortDeadline {
+interface CohortDeadline {
   daysRemaining: number;
 }
 
@@ -109,7 +110,7 @@ function Hero({
         {/* Copy */}
         <div className="max-w-[560px]">
           <p
-            className="font-display text-[11px] font-bold uppercase text-[#5C6078]"
+            className="font-display text-[11px] font-bold uppercase text-[#8B8FA5]"
             style={{ letterSpacing: "1px" }}
           >
             PROOF OF WORK FOR BUILDERS
@@ -127,10 +128,10 @@ function Hero({
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href={primaryHref}
-              aria-label="Add your first project"
+              aria-label="Start your project page"
               className="inline-flex h-10 items-center rounded-[12px] bg-[#EAEDF3] px-5 text-[14px] font-semibold text-[#0A0D14] shadow-[0_2px_12px_rgba(59,130,246,0.08)] transition-all hover:bg-white"
             >
-              Add your project
+              Start your project page
             </Link>
             <Link
               href={featuredHref}
@@ -139,7 +140,7 @@ function Hero({
               See a project page
             </Link>
           </div>
-          <p className="mt-4 font-body text-[12px] text-[#5C6078]">
+          <p className="mt-4 font-body text-[12px] text-[#8B8FA5]">
             Free. Always. No waitlist.
           </p>
         </div>
@@ -177,36 +178,51 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
     : [];
 
   return (
-    <Link
-      href={`/b/${data.handle}`}
-      className="group block lg:rotate-[-1deg]"
-      style={{ transformOrigin: "center" }}
+    <m.div
+      initial={{ opacity: 0, x: 24 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.2 }}
     >
-      <div
-        className="relative overflow-hidden rounded-[20px] border border-[rgba(59,130,246,0.094)] bg-[rgba(255,255,255,0.04)] backdrop-blur-[56px] transition-transform duration-300 group-hover:rotate-0"
-        style={{
-          boxShadow:
-            "0 32px 80px rgba(0,0,0,0.4), inset 0 1px 0 rgba(59,130,246,0.06)",
-        }}
+      <Link
+        href={`/b/${data.handle}`}
+        className="group block lg:rotate-[-1deg]"
+        style={{ transformOrigin: "center" }}
       >
-        {/* Browser chrome */}
-        <div className="border-b border-[rgba(255,255,255,0.04)] bg-[rgba(255,255,255,0.01)] px-4 py-3">
-          <div className="flex items-center gap-2">
-            <div className="flex gap-1.5">
-              <div className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.1)]" />
-              <div className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.1)]" />
-              <div className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.1)]" />
-            </div>
-            <div className="ml-3 flex-1 rounded-md bg-[rgba(255,255,255,0.03)] px-3 py-1.5">
-              <span className="font-mono text-[11px] text-[#5C6078]">
-                buffaloprojects.com/b/
-                <span className="text-[#8B8FA5]">{data.handle}</span>
-              </span>
+        {/* Floating badge */}
+        <div className="mb-3 flex justify-end">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(59,130,246,0.2)] bg-[rgba(59,130,246,0.1)] px-2.5 py-1 text-[11px] font-medium text-[#3B82F6]">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#3B82F6] opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
+            </span>
+            Live preview
+          </span>
+        </div>
+        <div
+          className="relative overflow-hidden rounded-[20px] border border-[rgba(59,130,246,0.2)] bg-[rgba(255,255,255,0.04)] backdrop-blur-[56px] transition-transform duration-300 group-hover:rotate-0"
+          style={{
+            boxShadow:
+              "0 0 80px rgba(59,130,246,0.15), 0 32px 80px rgba(0,0,0,0.4), inset 0 1px 0 rgba(59,130,246,0.08)",
+          }}
+        >
+          {/* Browser chrome */}
+          <div className="border-b border-[rgba(255,255,255,0.04)] bg-[rgba(255,255,255,0.01)] px-4 py-3">
+            <div className="flex items-center gap-2">
+              <div className="flex gap-1.5">
+                <div className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.1)]" />
+                <div className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.1)]" />
+                <div className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.1)]" />
+              </div>
+              <div className="ml-3 flex-1 rounded-md bg-[rgba(255,255,255,0.03)] px-3 py-1.5">
+                <span className="font-mono text-[11px] text-[#8B8FA5]">
+                  buffaloprojects.com/b/
+                  <span className="text-[#8B8FA5]">{data.handle}</span>
+                </span>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="p-5">
+          <div className="p-5">
           <div className="flex items-start gap-4">
             {data.avatarUrl ? (
               <div
@@ -221,9 +237,9 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <h3 className="font-display text-[18px] font-semibold tracking-tight text-[#EAEDF3]">
+              <div className="font-display text-[18px] font-semibold tracking-tight text-[#EAEDF3]">
                 {data.name}
-              </h3>
+              </div>
               {data.oneLiner && (
                 <p className="mt-1 text-[13px] text-[#8B8FA5]">
                   {data.oneLiner}
@@ -249,7 +265,7 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
                 {topLanguages.map(([lang, pct]) => (
                   <span
                     key={lang}
-                    className="flex items-center text-[11px] text-[#5C6078]"
+                    className="flex items-center text-[11px] text-[#8B8FA5]"
                   >
                     <span
                       className="mr-1.5 inline-block h-2 w-2 rounded-full"
@@ -258,7 +274,7 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
                       }}
                     />
                     {lang}{" "}
-                    <span className="ml-1 text-[#5C6078]/70">
+                    <span className="ml-1 text-[#8B8FA5]">
                       {Math.round(pct)}%
                     </span>
                   </span>
@@ -277,7 +293,7 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
                   {project.name}
                 </span>
                 {project.meta && (
-                  <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-[#5C6078]">
+                  <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-[#8B8FA5]">
                     {project.meta}
                   </p>
                 )}
@@ -295,16 +311,17 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
                   <p className="text-[13px] leading-relaxed text-[#8B8FA5]">
                     &ldquo;{vouch.text}&rdquo;
                   </p>
-                  <p className="mt-3 text-[11px] font-medium text-[#5C6078]">
+                  <p className="mt-3 text-[11px] font-medium text-[#8B8FA5]">
                     {vouch.author}
                   </p>
                 </div>
               ))}
             </div>
-          )}
+            )}
+          </div>
         </div>
-      </div>
-    </Link>
+      </Link>
+    </m.div>
   );
 }
 
@@ -322,20 +339,17 @@ function ProofStrip({ stats }: { stats: ProofStat[] }) {
   }
 
   return (
-    <section className="relative px-5 py-16 md:px-8">
-      <div
-        className="mx-auto grid max-w-[720px] grid-cols-1 gap-6 rounded-[20px] border border-[rgba(255,255,255,0.094)] bg-[rgba(255,255,255,0.05)] p-6 backdrop-blur-[56px] sm:grid-cols-3"
-        style={{
-          boxShadow:
-            "0 8px 40px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.04)",
-        }}
-      >
+    <section
+      className="relative border-y border-[rgba(255,255,255,0.063)] py-10"
+      style={{ background: "rgba(255,255,255,0.012)" }}
+    >
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-12 px-5 sm:justify-between md:px-8">
         {eligible.map((stat) => (
-          <div key={stat.label} className="text-center sm:text-left">
-            <div className="font-display text-[36px] font-bold leading-none text-[#EAEDF3]">
+          <div key={stat.label} className="text-center">
+            <div className="font-display text-[32px] font-bold leading-none text-[#EAEDF3]">
               {stat.value}
             </div>
-            <div className="mt-2 text-[13px] font-medium text-[#8B8FA5]">
+            <div className="mt-2 text-[12px] font-medium uppercase tracking-wide text-[#8B8FA5]">
               {stat.label}
             </div>
           </div>
@@ -374,41 +388,71 @@ const VALUE_CARDS: ValueCard[] = [
 ];
 
 function ThreeUpValue({ withLabel = true }: { withLabel?: boolean }) {
+  const primaryCard = VALUE_CARDS[0]!;
+  const PrimaryIcon = primaryCard.Icon;
+
   return (
-    <section className="relative px-5 py-20 md:px-8">
+    <section className="relative px-5 py-24 md:px-8">
       <div className="mx-auto max-w-[1200px]">
         {withLabel && (
           <h2
-            className="font-display text-[11px] font-bold uppercase text-[#5C6078]"
+            className="font-display text-[11px] font-bold uppercase text-[#8B8FA5]"
             style={{ letterSpacing: "1px" }}
           >
             WHY IT WORKS
           </h2>
         )}
-        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {VALUE_CARDS.map(({ Icon, title, body }) => (
-            <div
-              key={title}
-              className="rounded-[20px] border border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.024)] p-6 backdrop-blur-[56px]"
-              style={{
-                boxShadow:
-                  "0 8px 40px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.03)",
-              }}
-            >
-              <Icon
-                size={24}
+        {/* Asymmetric layout: large card left, two stacked right */}
+        <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
+          {/* Primary card — full height */}
+          <div
+            className="flex flex-col justify-between rounded-[20px] border border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.024)] p-8 backdrop-blur-[56px]"
+            style={{
+              boxShadow:
+                "0 12px 48px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.03)",
+            }}
+          >
+            <div>
+              <PrimaryIcon
+                size={28}
                 strokeWidth={1.5}
                 className="text-[#3B82F6]"
                 aria-hidden
               />
-              <h3 className="mt-5 font-display text-[18px] font-semibold text-[#EAEDF3]">
-                {title}
+              <h3 className="mt-6 font-display text-[22px] font-semibold text-[#EAEDF3]">
+                {primaryCard.title}
               </h3>
-              <p className="mt-2 font-body text-[13px] leading-relaxed text-[#8B8FA5]">
-                {body}
+              <p className="mt-3 font-body text-[14px] leading-relaxed text-[#8B8FA5]">
+                {primaryCard.body}
               </p>
             </div>
-          ))}
+          </div>
+          {/* Two stacked cards */}
+          <div className="flex flex-col gap-5">
+            {VALUE_CARDS.slice(1).map(({ Icon, title, body }) => (
+              <div
+                key={title}
+                className="flex-1 rounded-[20px] border border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.024)] p-6 backdrop-blur-[56px]"
+                style={{
+                  boxShadow:
+                    "0 8px 40px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.03)",
+                }}
+              >
+                <Icon
+                  size={24}
+                  strokeWidth={1.5}
+                  className="text-[#3B82F6]"
+                  aria-hidden
+                />
+                <h3 className="mt-4 font-display text-[18px] font-semibold text-[#EAEDF3]">
+                  {title}
+                </h3>
+                <p className="mt-2 font-body text-[13px] leading-relaxed text-[#8B8FA5]">
+                  {body}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -427,7 +471,7 @@ const STEPS = [
   },
   {
     n: "STEP 02",
-    title: "Add your first project",
+    title: "Start your project page",
     body: "Paste a link, describe what you built, or connect a source. Any evidence of work counts.",
   },
   {
@@ -444,27 +488,28 @@ const STEPS = [
 
 function HowItWorks() {
   return (
-    <section className="relative px-5 py-20 md:px-8">
-      <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-3 md:grid-cols-4">
-        {STEPS.map((step) => (
-          <div
-            key={step.n}
-            className="rounded-[14px] border border-[rgba(255,255,255,0.032)] bg-[rgba(255,255,255,0.02)] p-4 backdrop-blur-[56px]"
-          >
-            <div
-              className="font-display text-[11px] font-bold uppercase text-[#5C6078]"
-              style={{ letterSpacing: "1px" }}
-            >
-              {step.n}
-            </div>
-            <div className="mt-2 font-display text-[14px] font-semibold text-[#EAEDF3]">
-              {step.title}
-            </div>
-            <p className="mt-1 font-body text-[13px] leading-relaxed text-[#8B8FA5]">
-              {step.body}
-            </p>
-          </div>
-        ))}
+    <section className="relative px-5 py-14 md:px-8">
+      <div className="mx-auto max-w-[720px]">
+        <ol className="relative border-l border-[rgba(255,255,255,0.06)]">
+          {STEPS.map((step, idx) => (
+            <li key={step.n} className="group relative pb-8 pl-8 last:pb-0">
+              {/* Timeline dot */}
+              <div className="absolute -left-[5px] top-[2px] h-[10px] w-[10px] rounded-full border-2 border-[#3B82F6] bg-[#0A0D14] transition-colors group-hover:bg-[#3B82F6]" />
+              {/* Step number */}
+              <span className="font-display text-[11px] font-bold uppercase text-[#3B82F6]">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+              {/* Title */}
+              <h3 className="mt-1 font-display text-[15px] font-semibold text-[#EAEDF3]">
+                {step.title}
+              </h3>
+              {/* Body */}
+              <p className="mt-1 font-body text-[13px] leading-relaxed text-[#8B8FA5]">
+                {step.body}
+              </p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
@@ -479,24 +524,11 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
     return null;
   }
   return (
-    <section className="relative px-5 py-20 md:px-8">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <div
-          className="absolute left-1/2 top-1/2 h-[700px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 70%)",
-            opacity: 0.35,
-          }}
-        />
-      </div>
-      <div className="relative mx-auto max-w-[1200px]">
+    <section className="relative py-24">
+      <div className="mx-auto max-w-[1200px] px-5 md:px-8">
         <div className="mb-6 flex items-end justify-between">
           <h2
-            className="font-display text-[11px] font-bold uppercase text-[#5C6078]"
+            className="font-display text-[11px] font-bold uppercase text-[#8B8FA5]"
             style={{ letterSpacing: "1px" }}
           >
             FEATURED BUILDERS
@@ -508,39 +540,44 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
             See all builders
           </Link>
         </div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {builders.slice(0, 3).map((b) => (
-            <Link
-              key={b.handle}
-              href={`/b/${b.handle}`}
-              aria-label={`View ${b.name}'s project page`}
-              className="group relative block overflow-hidden rounded-[20px] border border-[rgba(59,130,246,0.094)] bg-[rgba(255,255,255,0.04)] backdrop-blur-[56px] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_24px_60px_rgba(0,0,0,0.3)]"
-              style={{ aspectRatio: "3 / 4" }}
-            >
-              {b.imageUrl && (
-                <div
-                  className="absolute inset-0 bg-cover bg-center"
-                  style={{ backgroundImage: `url(${b.imageUrl})` }}
-                />
-              )}
+      </div>
+      {/* Horizontal scroll rail */}
+      <div className="scrollbar-hide -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 md:-mx-8 md:px-8">
+        {/* Left spacer for centering on large screens */}
+        <div className="hidden shrink-0 lg:block" style={{ width: "calc((100vw - 1200px) / 2 - 32px)" }} />
+        {builders.map((b) => (
+          <Link
+            key={b.handle}
+            href={`/b/${b.handle}`}
+            aria-label={`View ${b.name}'s project page`}
+            className="group relative block shrink-0 snap-start overflow-hidden rounded-[20px] border border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.024)] backdrop-blur-[56px] transition-all duration-200 hover:-translate-y-1 hover:border-[rgba(59,130,246,0.2)] hover:shadow-[0_24px_60px_rgba(0,0,0,0.3)]"
+            style={{ width: "280px", aspectRatio: "3 / 4" }}
+          >
+            {b.imageUrl && (
               <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(to top, rgba(10,13,20,0.9) 0%, transparent 60%)",
-                }}
+                className="absolute inset-0 bg-cover bg-center"
+                style={{ backgroundImage: `url(${b.imageUrl})` }}
               />
-              <div className="absolute inset-x-0 bottom-0 p-5">
-                <div className="font-display text-[16px] font-semibold text-[#EAEDF3]">
-                  {b.name}
-                </div>
-                <div className="mt-1 text-[13px] text-[#8B8FA5]">
-                  {b.trackTag}
-                </div>
+            )}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(to top, rgba(10,13,20,0.9) 0%, transparent 60%)",
+              }}
+            />
+            <div className="absolute inset-x-0 bottom-0 p-5">
+              <div className="font-display text-[16px] font-semibold text-[#EAEDF3]">
+                {b.name}
               </div>
-            </Link>
-          ))}
-        </div>
+              <div className="mt-1 text-[13px] text-[#8B8FA5]">
+                {b.trackTag}
+              </div>
+            </div>
+          </Link>
+        ))}
+        {/* Right spacer */}
+        <div className="hidden shrink-0 lg:block" style={{ width: "calc((100vw - 1200px) / 2 - 32px)" }} />
       </div>
     </section>
   );
@@ -552,14 +589,11 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
 
 function CohortCallout({ deadline }: { deadline?: CohortDeadline }) {
   return (
-    <section className="relative px-5 py-12 md:px-8">
-      <div
-        className="mx-auto flex max-w-[1200px] flex-col items-start gap-4 rounded-[20px] border border-[rgba(59,130,246,0.094)] bg-[rgba(255,255,255,0.04)] p-6 backdrop-blur-[56px] sm:flex-row sm:items-center sm:justify-between"
-        style={{
-          boxShadow:
-            "0 8px 40px rgba(59,130,246,0.05), inset 0 1px 0 rgba(59,130,246,0.06)",
-        }}
-      >
+    <section
+      className="relative py-16"
+      style={{ background: "rgba(10,13,20,0.6)" }}
+    >
+      <div className="mx-auto flex max-w-[1200px] flex-col items-start gap-6 px-5 sm:flex-row sm:items-center sm:justify-between md:px-8">
         <div className="max-w-[640px]">
           <h2 className="font-display text-[18px] font-semibold text-[#EAEDF3]">
             Solo builders get a project page. Cohort builders get a career.
@@ -598,7 +632,7 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
           style={{ borderColor: "rgba(255,255,255,0.032)" }}
         >
           {minimal ? (
-            <div className="flex items-center justify-between text-[12px] text-[#5C6078]">
+            <div className="flex items-center justify-between text-[12px] text-[#8B8FA5]">
               <span className="font-display font-medium text-[#EAEDF3]">
                 Buffalo Projects
               </span>
@@ -619,9 +653,9 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-8 text-[12px] text-[#5C6078] sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-8 text-[12px] text-[#8B8FA5] sm:grid-cols-3">
                 <div>
-                  <div className="mb-3 font-display text-[11px] font-bold uppercase tracking-[1px] text-[#5C6078]">
+                  <div className="mb-3 font-display text-[11px] font-bold uppercase tracking-[1px] text-[#8B8FA5]">
                     Product
                   </div>
                   <ul className="space-y-2">
@@ -643,16 +677,16 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                     </li>
                     <li>
                       <Link
-                        href="/signup"
+                        href="/join"
                         className="transition-colors hover:text-[#8B8FA5]"
                       >
-                        Start for free
+                        Start your project page
                       </Link>
                     </li>
                   </ul>
                 </div>
                 <div>
-                  <div className="mb-3 font-display text-[11px] font-bold uppercase tracking-[1px] text-[#5C6078]">
+                  <div className="mb-3 font-display text-[11px] font-bold uppercase tracking-[1px] text-[#8B8FA5]">
                     Legal
                   </div>
                   <ul className="space-y-2">
@@ -675,7 +709,7 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                   </ul>
                 </div>
                 <div>
-                  <div className="mb-3 font-display text-[11px] font-bold uppercase tracking-[1px] text-[#5C6078]">
+                  <div className="mb-3 font-display text-[11px] font-bold uppercase tracking-[1px] text-[#8B8FA5]">
                     Contact
                   </div>
                   <ul className="space-y-2">
@@ -690,7 +724,7 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                   </ul>
                 </div>
               </div>
-              <div className="mt-8 flex items-center justify-between text-[12px] text-[#5C6078]">
+              <div className="mt-8 flex items-center justify-between text-[12px] text-[#8B8FA5]">
                 <span className="font-display font-medium text-[#EAEDF3]">
                   Buffalo Projects
                 </span>
@@ -730,7 +764,7 @@ export function HomeScreen({
     return <div className="min-h-screen bg-[#0A0D14]" />;
   }
 
-  const primaryHref = isAuthenticated ? "/dashboard" : "/signup";
+  const primaryHref = isAuthenticated ? "/dashboard" : "/join";
 
   if (variant === "compressed") {
     return (

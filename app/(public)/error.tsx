@@ -18,7 +18,7 @@ export default function PublicError({
         <h1 className="mt-4 text-3xl md:text-4xl font-bold tracking-tight text-foreground">
           Something went wrong.
         </h1>
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-4 text-sm leading-relaxed text-foreground-secondary">
           We couldn&rsquo;t load this page. Please refresh or try again later.
         </p>
         <button

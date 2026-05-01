@@ -114,7 +114,7 @@ export function PasswordStrengthIndicator({
                 key={level}
                 className={cn(
                   "h-1.5 flex-1 rounded-full transition-all duration-300",
-                  level <= strength ? strengthColor : "bg-muted",
+                  level <= strength ? strengthColor : "bg-glass-fill-elevated",
                 )}
               />
             ))}
@@ -145,7 +145,7 @@ export function PasswordStrengthIndicator({
                     "flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center transition-all duration-200",
                     passed
                       ? "bg-success/20 text-success"
-                      : "bg-muted text-muted-foreground",
+                      : "bg-glass-fill-elevated text-foreground-secondary",
                   )}
                 >
                   {passed ? (
@@ -157,7 +157,7 @@ export function PasswordStrengthIndicator({
                 <span
                   className={cn(
                     "transition-colors duration-200",
-                    passed ? "text-foreground/70" : "text-muted-foreground",
+                    passed ? "text-foreground/70" : "text-foreground-secondary",
                   )}
                 >
                   {req.label}

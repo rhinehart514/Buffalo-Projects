@@ -45,12 +45,12 @@ export function OwnerOnlyEmptyState({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+        <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
           THE JOURNEY
         </p>
       </div>
-      <div className="flex flex-col items-center justify-center py-8 text-center rounded-lg border border-dashed border-border">
-        <p className="text-sm text-muted-foreground mb-3">{message}</p>
+      <div className="flex flex-col items-center justify-center py-8 text-center rounded-lg border border-dashed border-glass-border">
+        <p className="text-sm text-foreground-secondary mb-3">{message}</p>
         {actionLabel && actionHref && (
           <a
             href={actionHref}

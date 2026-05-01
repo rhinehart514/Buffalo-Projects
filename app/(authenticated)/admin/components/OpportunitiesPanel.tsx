@@ -119,7 +119,7 @@ export function OpportunitiesPanel() {
 
   if (loading) {
     return (
-      <div className="mt-8 py-10 text-center text-muted-foreground">
+      <div className="mt-8 py-10 text-center text-foreground-secondary">
         Loading...
       </div>
     );
@@ -128,7 +128,7 @@ export function OpportunitiesPanel() {
   return (
     <div className="mt-8 space-y-6">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-foreground-secondary">
           {opportunities.length} opportunit
           {opportunities.length === 1 ? "y" : "ies"}
         </p>
@@ -142,7 +142,7 @@ export function OpportunitiesPanel() {
       </div>
 
       {showForm && (
-        <div className="border border-border p-6 space-y-4">
+        <div className="border border-glass-border p-6 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <input
               placeholder="Title"
@@ -150,7 +150,7 @@ export function OpportunitiesPanel() {
               onChange={(e) =>
                 setForm((f) => ({ ...f, title: e.target.value }))
               }
-              className="col-span-2 border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
+              className="col-span-2 border border-glass-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-foreground-secondary"
             />
             <input
               placeholder="Organization"
@@ -158,12 +158,12 @@ export function OpportunitiesPanel() {
               onChange={(e) =>
                 setForm((f) => ({ ...f, organization: e.target.value }))
               }
-              className="border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
+              className="border border-glass-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-foreground-secondary"
             />
             <select
               value={form.type}
               onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
-              className="border border-border bg-transparent px-3 py-2 text-sm text-foreground"
+              className="border border-glass-border bg-transparent px-3 py-2 text-sm text-foreground"
             >
               {[
                 "internship",
@@ -185,14 +185,14 @@ export function OpportunitiesPanel() {
               onChange={(e) =>
                 setForm((f) => ({ ...f, description: e.target.value }))
               }
-              className="col-span-2 border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
+              className="col-span-2 border border-glass-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-foreground-secondary"
               rows={2}
             />
             <input
               placeholder="Tags (comma-separated)"
               value={form.tags}
               onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))}
-              className="border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
+              className="border border-glass-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-foreground-secondary"
             />
             <input
               placeholder="Deadline (e.g. April 15)"
@@ -200,13 +200,13 @@ export function OpportunitiesPanel() {
               onChange={(e) =>
                 setForm((f) => ({ ...f, deadline: e.target.value }))
               }
-              className="border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
+              className="border border-glass-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-foreground-secondary"
             />
             <input
               placeholder="Link (https://...)"
               value={form.link}
               onChange={(e) => setForm((f) => ({ ...f, link: e.target.value }))}
-              className="col-span-2 border border-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
+              className="col-span-2 border border-glass-border bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-foreground-secondary"
             />
           </div>
           <Button
@@ -223,21 +223,21 @@ export function OpportunitiesPanel() {
         {opportunities.map((opp) => (
           <div
             key={opp.id}
-            className="flex items-start justify-between border border-border p-4"
+            className="flex items-start justify-between border border-glass-border p-4"
           >
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-foreground">
                   {opp.title}
                 </span>
-                <span className="text-[10px] text-muted-foreground uppercase">
+                <span className="text-[10px] text-foreground-secondary uppercase">
                   {opp.type}
                 </span>
                 {!opp.active && (
                   <span className="text-[10px] text-red-400">inactive</span>
                 )}
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-xs text-foreground-secondary mt-0.5">
                 {opp.organization}
                 {opp.deadline ? ` \u00b7 Due ${opp.deadline}` : ""}
               </p>
@@ -246,7 +246,7 @@ export function OpportunitiesPanel() {
                   {opp.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="text-[10px] text-muted-foreground bg-secondary px-1.5 py-0.5 rounded"
+                      className="text-[10px] text-foreground-secondary bg-glass-fill-elevated px-1.5 py-0.5 rounded"
                     >
                       {tag}
                     </span>

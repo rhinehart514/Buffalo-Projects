@@ -80,7 +80,7 @@ export function OpportunityRow({
         <h4 className="font-sans text-base font-semibold text-foreground truncate">
           {title}
         </h4>
-        <p className="text-sm text-muted-foreground">{meta}</p>
+        <p className="text-sm text-foreground-secondary">{meta}</p>
         {tags.length > 0 && (
           <div className="flex flex-wrap gap-2 mt-1">
             {tags.slice(0, 3).map((tag) => (
@@ -101,7 +101,7 @@ export function OpportunityRow({
               "p-2 rounded-lg transition-colors",
               saved
                 ? "text-primary"
-                : "text-muted-foreground hover:text-foreground-secondary",
+                : "text-foreground-secondary hover:text-foreground-secondary",
             )}
           >
             <Bookmark
@@ -110,7 +110,7 @@ export function OpportunityRow({
             />
           </button>
         )}
-        <ChevronRight className="h-5 w-5 text-muted-foreground" />
+        <ChevronRight className="h-5 w-5 text-foreground-secondary" />
       </div>
     </Component>
   );
@@ -145,7 +145,7 @@ const ACTIVITY_BORDER_COLORS: Record<ActivityType, string> = {
   milestone: "border-l-primary",
   vouch: "border-l-purple-500",
   opportunity: "border-l-warning",
-  default: "border-l-muted-foreground",
+  default: "border-l-foreground-secondary",
 };
 
 export function ActivityRow({
@@ -190,13 +190,13 @@ export function ActivityRow({
           {title}
         </span>
         {subtitle && (
-          <span className="text-xs text-muted-foreground truncate">
+          <span className="text-xs text-foreground-secondary truncate">
             {subtitle}
           </span>
         )}
       </div>
       {timestamp && (
-        <span className="text-xs text-muted-foreground shrink-0">
+        <span className="text-xs text-foreground-secondary shrink-0">
           {timestamp}
         </span>
       )}
@@ -266,17 +266,17 @@ export function ActionItemRow({
           className={cn(
             "text-sm font-medium",
             completed
-              ? "text-muted-foreground line-through"
+              ? "text-foreground-secondary line-through"
               : "text-foreground",
           )}
         >
           {label}
         </span>
         {description && (
-          <span className="text-xs text-muted-foreground">{description}</span>
+          <span className="text-xs text-foreground-secondary">{description}</span>
         )}
       </div>
-      <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
+      <ArrowRight className="h-4 w-4 text-foreground-secondary shrink-0" />
     </Component>
   );
 }
@@ -334,11 +334,11 @@ export function MilestoneRow({
       <div className="flex flex-col gap-1 min-w-0 flex-1">
         <span className="text-sm font-medium text-foreground">{shipped}</span>
         {learned && (
-          <span className="text-xs text-muted-foreground">{learned}</span>
+          <span className="text-xs text-foreground-secondary">{learned}</span>
         )}
       </div>
       {date && (
-        <span className="text-xs text-muted-foreground shrink-0">{date}</span>
+        <span className="text-xs text-foreground-secondary shrink-0">{date}</span>
       )}
     </Component>
   );

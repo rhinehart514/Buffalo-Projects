@@ -52,7 +52,7 @@ function GlassInput({
           placeholder={placeholder}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
-          className="flex-1 bg-transparent px-3 text-[14px] text-foreground placeholder:text-muted-foreground outline-none disabled:opacity-60"
+          className="flex-1 bg-transparent px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none disabled:opacity-60"
         />
       </div>
     );
@@ -66,7 +66,7 @@ function GlassInput({
       placeholder={placeholder}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className="h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/40 disabled:opacity-60"
+      className="h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40 disabled:opacity-60"
     />
   );
 }
@@ -91,7 +91,7 @@ function GlassTextarea({
       rows={rows}
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full resize-none rounded-[12px] border border-glass-border bg-glass-fill px-3 py-2.5 text-[14px] text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/40"
+      className="w-full resize-none rounded-[12px] border border-glass-border bg-glass-fill px-3 py-2.5 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
     />
   );
 }
@@ -448,7 +448,7 @@ export function ProfileScreen() {
                       className={`mt-0.5 inline-block h-3.5 w-3.5 shrink-0 rounded-full border-2 ${
                         isOn
                           ? "border-primary bg-primary"
-                          : "border-muted-foreground"
+                          : "border-foreground-secondary"
                       }`}
                     />
                     <span className="min-w-0">

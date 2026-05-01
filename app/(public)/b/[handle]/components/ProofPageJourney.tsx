@@ -1,3 +1,5 @@
+import { m } from "framer-motion";
+
 import { ActivityHeatmapWrapper } from "../ActivityHeatmapWrapper";
 import {
   AnimatedMilestoneCard,
@@ -6,6 +8,7 @@ import {
 import { OwnerOnlyEmptyState } from "../OwnerOnlyEmptyState";
 import { ScrollReveal } from "../ScrollReveal";
 
+import { staggerContainer, staggerItem } from "@/lib/motion";
 import { WEEK_PROMPTS } from "@/types/accelerator";
 import type {
   Builder,
@@ -209,7 +212,7 @@ export function ProofPageJourney({
         {/* Only show header when there's content or for owners (handled by OwnerOnlyEmptyState) */}
         {hasAnyContent && (
           <div className="flex items-center justify-between mb-4">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
               THE JOURNEY
             </p>
           </div>
@@ -234,7 +237,13 @@ export function ProofPageJourney({
 
         {/* ── Work Entries (auto-logged activity) ────────────────── */}
         {hasWorkEntries && (
-          <div className="space-y-3">
+          <m.div
+            className="space-y-3"
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true }}
+          >
             {sortedDates.map((dateKey) => {
               const dayEntries = entryGroups.get(dateKey)!;
               const commitCount = dayEntries.filter(
@@ -247,9 +256,10 @@ export function ProofPageJourney({
               );
 
               return (
-                <div
+                <m.div
                   key={dateKey}
-                  className="rounded-lg border border-border bg-card p-4 space-y-2"
+                  variants={staggerItem}
+                  className="rounded-lg border border-glass-border bg-glass-fill p-4 space-y-2"
                 >
                   <div className="flex items-center gap-2">
                     <p className="text-xs font-mono text-primary/50 uppercase">
@@ -267,11 +277,11 @@ export function ProofPageJourney({
                       <div key={entry.id} className="flex items-start gap-2">
                         <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-muted-foreground/30 shrink-0" />
                         <div className="min-w-0">
-                          <p className="text-sm text-muted-foreground leading-snug">
+                          <p className="text-sm text-foreground-secondary leading-snug">
                             {entry.title}
                           </p>
                           {entry.annotation && (
-                            <p className="text-xs text-muted-foreground/60 italic mt-0.5">
+                            <p className="text-xs text-foreground-secondary/60 italic mt-0.5">
                               {entry.annotation}
                             </p>
                           )}
@@ -279,10 +289,10 @@ export function ProofPageJourney({
                       </div>
                     ))}
                   </div>
-                </div>
+                </m.div>
               );
             })}
-          </div>
+          </m.div>
         )}
 
         {/* ── New Milestones (subcollection, project-linked) ─────── */}
@@ -300,7 +310,7 @@ export function ProofPageJourney({
                 const date = toDate(m.createdAt);
                 return (
                   <AnimatedMilestoneCard key={m.id}>
-                    <div className="rounded-lg border border-border bg-card p-4 mb-3 space-y-2">
+                    <div className="rounded-lg border border-glass-border bg-glass-fill p-4 mb-3 space-y-2">
                       <div className="space-y-0.5">
                         <p className="text-xs font-mono text-primary/50 uppercase">
                           {projectName ?? "Update"}
@@ -316,29 +326,29 @@ export function ProofPageJourney({
                       </div>
 
                       <div>
-                        <p className="text-[10px] text-muted-foreground uppercase">
+                        <p className="text-[10px] text-foreground-secondary uppercase">
                           Shipped
                         </p>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm text-foreground-secondary">
                           {m.shipped}
                         </p>
                       </div>
 
                       <div>
-                        <p className="text-[10px] text-muted-foreground uppercase">
+                        <p className="text-[10px] text-foreground-secondary uppercase">
                           Learned
                         </p>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm text-foreground-secondary">
                           {m.learned}
                         </p>
                       </div>
 
                       {m.next && (
                         <div>
-                          <p className="text-[10px] text-muted-foreground uppercase">
+                          <p className="text-[10px] text-foreground-secondary uppercase">
                             Next
                           </p>
-                          <p className="text-sm text-muted-foreground">
+                          <p className="text-sm text-foreground-secondary">
                             {m.next}
                           </p>
                         </div>
@@ -371,7 +381,7 @@ export function ProofPageJourney({
                   : null;
                 return (
                   <AnimatedMilestoneCard key={m.id}>
-                    <div className="rounded-lg border border-border bg-card p-4 mb-3 space-y-2">
+                    <div className="rounded-lg border border-glass-border bg-glass-fill p-4 mb-3 space-y-2">
                       <div className="space-y-0.5">
                         <p className="text-xs font-mono text-primary/50 uppercase">
                           {isSolo ? `Update ${m.week}` : `Week ${m.week}`}
@@ -389,29 +399,29 @@ export function ProofPageJourney({
                       </div>
 
                       <div>
-                        <p className="text-[10px] text-muted-foreground uppercase">
+                        <p className="text-[10px] text-foreground-secondary uppercase">
                           Shipped
                         </p>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm text-foreground-secondary">
                           {m.shipped}
                         </p>
                       </div>
 
                       <div>
-                        <p className="text-[10px] text-muted-foreground uppercase">
+                        <p className="text-[10px] text-foreground-secondary uppercase">
                           Learned
                         </p>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm text-foreground-secondary">
                           {m.learned}
                         </p>
                       </div>
 
                       {m.next && (
                         <div>
-                          <p className="text-[10px] text-muted-foreground uppercase">
+                          <p className="text-[10px] text-foreground-secondary uppercase">
                             Next
                           </p>
-                          <p className="text-sm text-muted-foreground">
+                          <p className="text-sm text-foreground-secondary">
                             {m.next}
                           </p>
                         </div>

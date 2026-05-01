@@ -32,7 +32,7 @@ export default function RootError({ error, reset }: RootErrorProps) {
     <main
       role="alert"
       aria-live="assertive"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-5 py-12"
+      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-glass-fill px-5 py-12"
     >
       <div
         aria-hidden
@@ -82,7 +82,7 @@ export default function RootError({ error, reset }: RootErrorProps) {
           </div>
         </div>
 
-        <p className="mt-4 text-center text-xs text-muted-foreground">
+        <p className="mt-4 text-center text-xs text-foreground-secondary">
           Buffalo Projects
         </p>
       </div>

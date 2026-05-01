@@ -149,7 +149,7 @@ export function HandleInput({
         )}
       >
         <span
-          className="pl-3.5 pr-1 text-[13px] font-medium text-muted-foreground select-none"
+          className="pl-3.5 pr-1 text-[13px] font-medium text-foreground-secondary select-none"
           aria-hidden="true"
         >
           b/
@@ -167,7 +167,7 @@ export function HandleInput({
           spellCheck={false}
           aria-invalid={showError || undefined}
           aria-describedby={`${id}-status`}
-          className="flex-1 bg-transparent pr-10 text-[14px] text-foreground placeholder:text-muted-foreground/60 outline-none"
+          className="flex-1 bg-transparent pr-10 text-[14px] text-foreground placeholder:text-foreground-secondary/60 outline-none"
         />
         <div className="absolute right-3 flex h-4 w-4 items-center justify-center">
           {status === "checking" && (
@@ -199,7 +199,7 @@ export function HandleInput({
         className="min-h-[1rem] text-[12px]"
       >
         {showAvailable && (
-          <p className="text-muted-foreground">
+          <p className="text-foreground-secondary">
             buffaloprojects.com/b/
             <span style={{ color: "rgba(59,130,246,0.85)" }}>{value}</span>
           </p>

@@ -56,7 +56,7 @@ export function PageShell({
                 {title}
               </h1>
               {subtitle && (
-                <div className="mt-1.5 text-sm text-muted-foreground">
+                <div className="mt-1.5 text-sm text-foreground-secondary">
                   {subtitle}
                 </div>
               )}

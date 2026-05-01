@@ -1,18 +1,23 @@
 "use client";
 
+import { getAuth } from "firebase/auth";
+import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
 import { ArrowLeft, FilePlus, GitBranch } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { GitHubImportPicker } from "../../components/GitHubImportPicker";
 
 import { getIdToken } from "@/lib/getIdToken";
+import { storage } from "@/services/firebase";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project } from "@/types/accelerator";
 
 type Path = "github" | "manual";
+const COVER_MAX_BYTES = 5 * 1024 * 1024;
+const COVER_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export default function NewProjectPage() {
   const router = useRouter();
@@ -65,7 +70,7 @@ export default function NewProjectPage() {
         }}
       />
 
-      <div className="relative z-10 max-w-[1100px] px-8 py-8 pl-24">
+      <div className="relative z-10 max-w-[1100px] px-4 py-8 sm:px-8 md:pl-24">
         <div className="mb-6">
           <Link
             href="/dashboard/projects"
@@ -183,9 +188,13 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
   const [description, setDescription] = useState("");
   const [repoUrl, setRepoUrl] = useState("");
   const [liveUrl, setLiveUrl] = useState("");
+  const [coverImageUrl, setCoverImageUrl] = useState("");
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const hasCredibilityArtifact = Boolean(
+    repoUrl.trim() || liveUrl.trim() || coverImageUrl,
+  );
 
   const addTag = useCallback(() => {
     const t = tagInput.trim();
@@ -199,6 +208,10 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
 
   const handleSubmit = useCallback(async () => {
     if (!title.trim()) {
+      return;
+    }
+    if (!hasCredibilityArtifact) {
+      toast.error("Add at least one credibility artifact.");
       return;
     }
     setSubmitting(true);
@@ -220,6 +233,9 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
           description: description.trim() || undefined,
           githubRepoUrl: repoUrl.trim() || undefined,
           projectUrl: liveUrl.trim() || undefined,
+          coverImageUrl: coverImageUrl || undefined,
+          evidenceBindings:
+            tags.length > 0 ? { customUrls: tags } : undefined,
         }),
       });
       if (!res.ok) {
@@ -231,7 +247,16 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
     } finally {
       setSubmitting(false);
     }
-  }, [title, description, repoUrl, liveUrl, onCreated]);
+  }, [
+    title,
+    description,
+    repoUrl,
+    liveUrl,
+    coverImageUrl,
+    tags,
+    hasCredibilityArtifact,
+    onCreated,
+  ]);
 
   return (
     <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)]">
@@ -253,7 +278,7 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
             className="h-[96px] w-full resize-y rounded-[12px] border border-[#FFFFFF10] bg-[rgba(255,255,255,0.03)] px-3 py-2.5 text-[14px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none focus:border-[rgba(59,130,246,0.2)]"
           />
         </Field>
-        <Field label="Repo URL" optional>
+        <Field label="Repo URL" requiredHint>
           <input
             type="url"
             value={repoUrl}
@@ -262,13 +287,19 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
             className="h-10 w-full rounded-[12px] border border-[#FFFFFF10] bg-[rgba(255,255,255,0.03)] px-3 text-[14px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none focus:border-[rgba(59,130,246,0.2)]"
           />
         </Field>
-        <Field label="Live URL" optional>
+        <Field label="Live URL" requiredHint>
           <input
             type="url"
             value={liveUrl}
             onChange={(e) => setLiveUrl(e.target.value)}
             placeholder="yourproject.com"
             className="h-10 w-full rounded-[12px] border border-[#FFFFFF10] bg-[rgba(255,255,255,0.03)] px-3 text-[14px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none focus:border-[rgba(59,130,246,0.2)]"
+          />
+        </Field>
+        <Field label="Cover image" requiredHint>
+          <NewProjectCoverUpload
+            coverImageUrl={coverImageUrl}
+            onUploaded={setCoverImageUrl}
           />
         </Field>
         <Field label="Tags" optional>
@@ -308,11 +339,123 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
 
         <button
           onClick={() => void handleSubmit()}
-          disabled={!title.trim() || submitting}
+          disabled={!title.trim() || !hasCredibilityArtifact || submitting}
           className="mt-2 inline-flex h-10 w-full items-center justify-center rounded-[12px] bg-[#EAEDF3] text-[13px] font-semibold text-[#0A0D14] shadow-[0_0_24px_rgba(59,130,246,0.18)] transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
         >
           {submitting ? "Creating..." : "Create project"}
         </button>
+        {!hasCredibilityArtifact && (
+          <p className="text-center text-[12px] text-[#8B8FA5]">
+            Add a repo, live URL, or cover image so the page has evidence on day
+            one.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function NewProjectCoverUpload({
+  coverImageUrl,
+  onUploaded,
+}: {
+  coverImageUrl: string;
+  onUploaded: (url: string) => void;
+}) {
+  const inputId = useId();
+  const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  const upload = useCallback(
+    (file: File) => {
+      if (!storage) {
+        toast.error("Uploads are unavailable right now.");
+        return;
+      }
+      if (!COVER_TYPES.includes(file.type)) {
+        toast.error("Use a JPG, PNG, or WebP image.");
+        return;
+      }
+      if (file.size > COVER_MAX_BYTES) {
+        toast.error("Cover image must be under 5MB.");
+        return;
+      }
+      const userId = getAuth().currentUser?.uid;
+      if (!userId) {
+        toast.error("Sign in required");
+        return;
+      }
+      const uid = globalThis.crypto.randomUUID();
+      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const storageRef = ref(storage, `covers/${userId}/drafts/${uid}.${ext}`);
+      const task = uploadBytesResumable(storageRef, file, {
+        contentType: file.type,
+      });
+      setUploading(true);
+      setProgress(0);
+      task.on(
+        "state_changed",
+        (snapshot) => {
+          setProgress(
+            Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100),
+          );
+        },
+        () => {
+          toast.error("Cover upload failed.");
+          setUploading(false);
+          setProgress(0);
+        },
+        () => {
+          void (async () => {
+            const url = await getDownloadURL(task.snapshot.ref);
+            onUploaded(url);
+            toast.success("Cover image uploaded");
+            setUploading(false);
+            setProgress(0);
+          })();
+        },
+      );
+    },
+    [onUploaded],
+  );
+
+  return (
+    <div className="overflow-hidden rounded-[14px] border border-[#FFFFFF10] bg-[rgba(255,255,255,0.03)]">
+      {coverImageUrl ? (
+        <img
+          src={coverImageUrl}
+          alt=""
+          className="aspect-[16/7] w-full object-cover"
+        />
+      ) : (
+        <div className="flex aspect-[16/7] items-center justify-center text-[13px] text-[#5C6078]">
+          No cover selected
+        </div>
+      )}
+      <div className="flex items-center justify-between gap-3 px-3 py-2">
+        <p className="text-[12px] text-[#8B8FA5]">
+          {uploading ? `${progress}% uploaded` : "JPG, PNG, or WebP under 5MB"}
+        </p>
+        <label
+          htmlFor={inputId}
+          className="inline-flex h-8 cursor-pointer items-center rounded-[10px] bg-[#EAEDF3] px-3 text-[12px] font-semibold text-[#0A0D14]"
+        >
+          {uploading ? "Uploading..." : "Upload"}
+        </label>
+        <input
+          id={inputId}
+          type="file"
+          accept={COVER_TYPES.join(",")}
+          disabled={uploading}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) {
+              upload(file);
+            }
+            e.currentTarget.value = "";
+          }}
+          className="sr-only"
+        />
       </div>
     </div>
   );
@@ -321,10 +464,12 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
 function Field({
   label,
   optional,
+  requiredHint,
   children,
 }: {
   label: string;
   optional?: boolean;
+  requiredHint?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -334,6 +479,11 @@ function Field({
         {optional && (
           <span className="rounded-full bg-[#FFFFFF06] px-1.5 py-0.5 text-[10px] font-medium text-[#5C6078]">
             optional
+          </span>
+        )}
+        {requiredHint && (
+          <span className="rounded-full bg-[rgba(59,130,246,0.1)] px-1.5 py-0.5 text-[10px] font-medium text-[#8B8FA5]">
+            one required
           </span>
         )}
       </span>

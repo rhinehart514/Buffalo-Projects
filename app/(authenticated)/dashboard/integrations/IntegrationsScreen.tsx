@@ -6,10 +6,13 @@ import {
   Clipboard,
   Github,
   Globe,
+  Instagram,
   Link2,
   Lock,
   Mail,
-  Plus,
+  MapPin,
+  Newspaper,
+  Store,
   Webhook,
   X,
   type LucideIcon,
@@ -26,7 +29,31 @@ import { logger } from "@/utils/logger";
 
 // ─── Types ───────────────────────────────────────────────────────────
 
-type IntegrationKey = "github" | "url" | "resend" | "badge";
+type IntegrationKey =
+  | "github"
+  | "url"
+  | "resend"
+  | "badge"
+  | "square"
+  | "instagram"
+  | "substack"
+  | "gbp";
+
+type EvidenceSourceSummary = {
+  provider: "square" | "instagram" | "substack" | "gbp";
+  status: "connected" | "stale" | "disconnected" | "error";
+  externalHandle?: string;
+  lastSyncedAt?: string;
+};
+
+function integrationStatus(
+  status?: EvidenceSourceSummary["status"],
+): RowDef["status"] {
+  if (status === "connected" || status === "stale") {
+    return status;
+  }
+  return "disconnected";
+}
 
 interface RowDef {
   key: IntegrationKey;
@@ -79,7 +106,7 @@ function StatusDot({
         ? "bg-warning"
         : state === "always-available"
           ? "bg-primary"
-          : "bg-muted-foreground";
+          : "bg-foreground-secondary";
   return (
     <span
       role="img"
@@ -256,7 +283,7 @@ function Switch({
 // ─── Main ────────────────────────────────────────────────────────────
 
 export function IntegrationsScreen() {
-  const { viewState, builder } = useIntegrationsData();
+  const { viewState, builder, refetch } = useIntegrationsData();
   const { user, loading: authLoading } = useAuthStore();
   const [connecting, setConnecting] = useState<string | null>(null);
   const [openDrawer, setOpenDrawer] = useState<IntegrationKey | null>(null);
@@ -281,6 +308,18 @@ export function IntegrationsScreen() {
   >(null);
   const [syncSelected, setSyncSelected] = useState<Set<string>>(new Set());
   const [syncSavedAt, setSyncSavedAt] = useState<number | null>(null);
+  const [webhookDeliveries, setWebhookDeliveries] = useState<
+    Array<{
+      id: string;
+      repository: string | null;
+      receivedAt: string | null;
+      processedStatus: "ok" | "skipped" | "failed" | null;
+      processError: string | null;
+      createdWorkEntryCount: number;
+    }>
+  >([]);
+  const [sources, setSources] = useState<EvidenceSourceSummary[]>([]);
+  const [substackFeedUrl, setSubstackFeedUrl] = useState("");
 
   // URL Monitor
   const [urlInput, setUrlInput] = useState("");
@@ -299,7 +338,74 @@ export function IntegrationsScreen() {
     if (builder?.githubSyncRepos) {
       setSyncSelected(new Set(builder.githubSyncRepos));
     }
+    setAutoLog(builder?.githubAutoLog ?? true);
   }, [builder]);
+
+  useEffect(() => {
+    if (!user) {
+      return;
+    }
+    void (async () => {
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          return;
+        }
+        const token = await currentUser.getIdToken();
+        const res = await fetch("/api/builder/me/notifications", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) {
+          return;
+        }
+        const data = (await res.json()) as {
+          preferences?: {
+            email?: {
+              weeklyDigest?: boolean;
+              vouchRequests?: boolean;
+              viewNotifications?: boolean;
+            };
+          };
+        };
+        setWeeklyDigest(data.preferences?.email?.weeklyDigest ?? true);
+        setNotificationEmails(
+          (data.preferences?.email?.vouchRequests ?? true) ||
+            (data.preferences?.email?.viewNotifications ?? true),
+        );
+      } catch (err) {
+        logger.error("Failed to load notification preferences", err);
+      }
+    })();
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) {
+      return;
+    }
+    void (async () => {
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          return;
+        }
+        const token = await currentUser.getIdToken();
+        const res = await fetch("/api/evidence/sources", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) {
+          return;
+        }
+        const data = (await res.json()) as {
+          sources?: EvidenceSourceSummary[];
+        };
+        setSources(data.sources ?? []);
+      } catch (err) {
+        logger.error("Failed to load evidence sources", err);
+      }
+    })();
+  }, [user]);
 
   // Fetch live repos when GitHub drawer opens
   useEffect(() => {
@@ -362,6 +468,34 @@ export function IntegrationsScreen() {
     };
   }, [openDrawer, builder?.githubUsername]);
 
+  useEffect(() => {
+    if (openDrawer !== "github" || !builder?.githubUsername) {
+      return;
+    }
+    void (async () => {
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          return;
+        }
+        const token = await currentUser.getIdToken();
+        const res = await fetch("/api/github/webhook-deliveries", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) {
+          return;
+        }
+        const data = (await res.json()) as {
+          deliveries?: typeof webhookDeliveries;
+        };
+        setWebhookDeliveries(data.deliveries ?? []);
+      } catch (err) {
+        logger.error("Failed to load GitHub webhook deliveries", err);
+      }
+    })();
+  }, [openDrawer, builder?.githubUsername]);
+
   const toggleRepoSync = useCallback(
     (url: string) => {
       setSyncSelected((prev) => {
@@ -406,6 +540,168 @@ export function IntegrationsScreen() {
       toast.error("Couldn't save repo sync selection.");
     }
   }, []);
+
+  const persistNotificationPreference = useCallback(
+    async (patch: { weeklyDigest?: boolean; notificationEmails?: boolean }) => {
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          toast.error("Please sign in.");
+          return false;
+        }
+        const token = await currentUser.getIdToken();
+        const emailPatch: Record<string, boolean> = {};
+        if (patch.weeklyDigest !== undefined) {
+          emailPatch["weeklyDigest"] = patch.weeklyDigest;
+        }
+        if (patch.notificationEmails !== undefined) {
+          emailPatch["vouchRequests"] = patch.notificationEmails;
+          emailPatch["viewNotifications"] = patch.notificationEmails;
+        }
+        const res = await fetch("/api/builder/me/notifications", {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email: emailPatch }),
+        });
+        if (!res.ok) {
+          toast.error("Couldn't save email preference.");
+          return false;
+        }
+        toast.success("Email preference updated.");
+        return true;
+      } catch (err) {
+        logger.error("Failed to persist notification preferences", err);
+        toast.error("Couldn't save email preference.");
+        return false;
+      }
+    },
+    [],
+  );
+
+  const persistAutoLog = useCallback(async (enabled: boolean) => {
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        toast.error("Please sign in.");
+        return false;
+      }
+      const token = await currentUser.getIdToken();
+      const res = await fetch("/api/builder", {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ githubAutoLog: enabled }),
+      });
+      if (!res.ok) {
+        toast.error("Couldn't save GitHub auto-log setting.");
+        return false;
+      }
+      toast.success("GitHub auto-log setting updated.");
+      return true;
+    } catch (err) {
+      logger.error("Failed to persist githubAutoLog", err);
+      toast.error("Couldn't save GitHub auto-log setting.");
+      return false;
+    }
+  }, []);
+
+  const startOAuthIntegration = useCallback(
+    (provider: "square" | "instagram") => {
+      setConnecting(provider);
+      void (async () => {
+        try {
+          const { getAuth } = await import("firebase/auth");
+          const currentUser = getAuth().currentUser;
+          if (!currentUser) {
+            toast.error("Please sign in.");
+            setConnecting(null);
+            return;
+          }
+          const token = await currentUser.getIdToken();
+          const res = await fetch(`/api/oauth/${provider}/start`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: "application/json",
+            },
+          });
+          if (!res.ok) {
+            const err = (await res.json().catch(() => ({}))) as {
+              error?: string;
+            };
+            toast.error(err.error ?? `Couldn't connect ${provider}.`);
+            setConnecting(null);
+            return;
+          }
+          const data = (await res.json()) as { url?: string };
+          if (data.url) {
+            window.location.href = data.url;
+            return;
+          }
+          toast.error(`Couldn't connect ${provider}.`);
+          setConnecting(null);
+        } catch (err) {
+          logger.error(`${provider} connect failed`, err);
+          toast.error(`Couldn't connect ${provider}.`);
+          setConnecting(null);
+        }
+      })();
+    },
+    [],
+  );
+
+  const connectSubstack = useCallback(async () => {
+    if (!substackFeedUrl.trim()) {
+      toast.error("Enter a Substack RSS feed URL.");
+      return;
+    }
+    setConnecting("substack");
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        toast.error("Please sign in.");
+        return;
+      }
+      const token = await currentUser.getIdToken();
+      const res = await fetch("/api/evidence/substack/connect", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ feedUrl: substackFeedUrl.trim() }),
+      });
+      if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        toast.error(err.error ?? "Couldn't connect Substack.");
+        return;
+      }
+      toast.success("Substack connected.");
+      setOpenDrawer(null);
+      setSubstackFeedUrl("");
+      const refreshed = await fetch("/api/evidence/sources", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (refreshed.ok) {
+        const data = (await refreshed.json()) as {
+          sources?: EvidenceSourceSummary[];
+        };
+        setSources(data.sources ?? []);
+      }
+    } catch (err) {
+      logger.error("Substack connect failed", err);
+      toast.error("Couldn't connect Substack.");
+    } finally {
+      setConnecting(null);
+    }
+  }, [substackFeedUrl]);
 
   const handleGitHubConnect = useCallback(() => {
     setConnecting("github");
@@ -481,6 +777,12 @@ export function IntegrationsScreen() {
 
   const hasGithub = Boolean(builder?.githubUsername);
   const hasUrl = Boolean(builder?.projectUrl);
+  const sourceByProvider = (provider: EvidenceSourceSummary["provider"]) =>
+    sources.find((source) => source.provider === provider);
+  const squareSource = sourceByProvider("square");
+  const instagramSource = sourceByProvider("instagram");
+  const substackSource = sourceByProvider("substack");
+  const gbpSource = sourceByProvider("gbp");
 
   const githubRow: RowDef = {
     key: "github",
@@ -522,6 +824,50 @@ export function IntegrationsScreen() {
     primaryAction: "Manage",
   };
 
+  const squareRow: RowDef = {
+    key: "square",
+    name: "Square",
+    icon: Store,
+    status: integrationStatus(squareSource?.status),
+    statusLabel: squareSource
+      ? squareSource.externalHandle || "Square connected"
+      : "Sync orders, catalog, and payments.",
+    primaryAction: "Connect",
+  };
+
+  const instagramRow: RowDef = {
+    key: "instagram",
+    name: "Instagram",
+    icon: Instagram,
+    status: integrationStatus(instagramSource?.status),
+    statusLabel: instagramSource
+      ? instagramSource.externalHandle || "Instagram connected"
+      : "Sync posts and creator metrics.",
+    primaryAction: "Connect",
+  };
+
+  const substackRow: RowDef = {
+    key: "substack",
+    name: "Substack",
+    icon: Newspaper,
+    status: integrationStatus(substackSource?.status),
+    statusLabel: substackSource
+      ? substackSource.externalHandle || "Substack connected"
+      : "Connect your publication RSS feed.",
+    primaryAction: "Connect",
+  };
+
+  const gbpRow: RowDef = {
+    key: "gbp",
+    name: "Google Business Profile",
+    icon: MapPin,
+    status: integrationStatus(gbpSource?.status),
+    statusLabel: gbpSource
+      ? gbpSource.externalHandle || "Business Profile connected"
+      : "Sync reviews and local performance.",
+    primaryAction: "Connect",
+  };
+
   const nothingConnected = !hasGithub && !hasUrl;
 
   return (
@@ -549,7 +895,7 @@ export function IntegrationsScreen() {
               <Link2
                 size={24}
                 strokeWidth={1.5}
-                className="mx-auto text-muted-foreground"
+                className="mx-auto text-foreground-secondary"
               />
               <p className="mt-3 text-[14px] font-medium text-foreground">
                 Nothing is connected yet. Add a URL, paste a link, or connect a
@@ -581,30 +927,29 @@ export function IntegrationsScreen() {
               onManage={() => setOpenDrawer("github")}
               busy={connecting === "github"}
             />
-
-            {/* New integration slot */}
-            <div className="flex items-center gap-4 rounded-[14px] border border-dashed border-glass-border bg-glass-fill px-3 py-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-glass-border bg-glass-fill">
-                <Plus
-                  size={18}
-                  strokeWidth={1.5}
-                  className="text-muted-foreground"
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-[13px] text-foreground-secondary">
-                  More integrations coming. Tell us what you need →
-                </p>
-              </div>
-              <a
-                href="https://forms.buffaloprojects.com/integrations"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-9 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
-              >
-                Request
-              </a>
-            </div>
+            <IntegrationRow
+              row={squareRow}
+              onAction={() => startOAuthIntegration("square")}
+              onManage={() => setOpenDrawer("square")}
+              busy={connecting === "square"}
+            />
+            <IntegrationRow
+              row={instagramRow}
+              onAction={() => startOAuthIntegration("instagram")}
+              onManage={() => setOpenDrawer("instagram")}
+              busy={connecting === "instagram"}
+            />
+            <IntegrationRow
+              row={substackRow}
+              onAction={() => setOpenDrawer("substack")}
+              onManage={() => setOpenDrawer("substack")}
+              busy={connecting === "substack"}
+            />
+            <IntegrationRow
+              row={gbpRow}
+              onAction={() => setOpenDrawer("gbp")}
+              onManage={() => setOpenDrawer("gbp")}
+            />
           </div>
         </m.div>
       </div>
@@ -778,12 +1123,51 @@ export function IntegrationsScreen() {
             <h3 className="mb-3 text-[14px] font-semibold text-foreground">
               Webhook health
             </h3>
-            {hasGithub ? (
+            {hasGithub && webhookDeliveries.length > 0 ? (
+              <div className="space-y-2">
+                {webhookDeliveries.slice(0, 5).map((delivery) => (
+                  <div
+                    key={delivery.id}
+                    className="rounded-[14px] border border-glass-border bg-glass-fill px-3 py-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="truncate text-[13px] font-medium text-foreground">
+                        {delivery.repository ?? "GitHub delivery"}
+                      </p>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                          delivery.processedStatus === "failed"
+                            ? "bg-destructive/10 text-destructive"
+                            : delivery.processedStatus === "ok"
+                              ? "bg-success/10 text-success"
+                              : "bg-glass-fill-elevated text-foreground-secondary"
+                        }`}
+                      >
+                        {delivery.processedStatus ?? "received"}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-foreground-secondary">
+                      {delivery.receivedAt
+                        ? formatRelativeShort(new Date(delivery.receivedAt))
+                        : "Recently"}
+                      {delivery.createdWorkEntryCount > 0
+                        ? ` · ${delivery.createdWorkEntryCount} work entries`
+                        : ""}
+                    </p>
+                    {delivery.processError && (
+                      <p className="mt-1 line-clamp-2 text-[11px] text-destructive">
+                        {delivery.processError}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : hasGithub ? (
               <div className="rounded-[14px] border border-dashed border-glass-border bg-glass-fill p-6 text-center">
                 <Webhook
                   size={20}
                   strokeWidth={1.5}
-                  className="mx-auto text-muted-foreground"
+                  className="mx-auto text-foreground-secondary"
                 />
                 <p className="mt-3 text-[13px] font-medium text-foreground">
                   No webhook activity. Push a commit to verify.
@@ -801,13 +1185,21 @@ export function IntegrationsScreen() {
               <p className="text-[14px] font-medium text-foreground">
                 Auto-log commits as work entries
               </p>
-              <p className="mt-1 text-[12px] text-muted-foreground">
+              <p className="mt-1 text-[12px] text-foreground-secondary">
                 Commits sync as entries in your work log.
               </p>
             </div>
             <Switch
               checked={autoLog}
-              onChange={setAutoLog}
+              onChange={(v) => {
+                const previous = autoLog;
+                setAutoLog(v);
+                void persistAutoLog(v).then((ok) => {
+                  if (!ok) {
+                    setAutoLog(previous);
+                  }
+                });
+              }}
               label="Auto-log commits as work entries"
             />
           </div>
@@ -830,26 +1222,6 @@ export function IntegrationsScreen() {
                 <p className="mt-1 truncate text-[14px] text-foreground">
                   {builder?.projectUrl}
                 </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
-                  <p className="text-[12px] font-medium text-foreground-secondary">
-                    Last check
-                  </p>
-                  <div className="mt-1 flex items-center gap-2">
-                    <StatusDot state="connected" />
-                    <span className="text-[14px] text-foreground">success</span>
-                  </div>
-                </div>
-                <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
-                  <p className="text-[12px] font-medium text-foreground-secondary">
-                    7d uptime
-                  </p>
-                  <p className="mt-1 text-[24px] font-bold text-foreground font-[family-name:var(--font-geist)]">
-                    99.8%
-                  </p>
-                </div>
               </div>
 
               <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
@@ -926,7 +1298,7 @@ export function IntegrationsScreen() {
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="https://your-project.com"
-                className="h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/40"
+                className="h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
               />
               <button
                 type="button"
@@ -935,7 +1307,37 @@ export function IntegrationsScreen() {
                     toast.error("Enter a URL.");
                     return;
                   }
-                  toast.success("URL monitoring will start within an hour.");
+                  void (async () => {
+                    try {
+                      const { getAuth } = await import("firebase/auth");
+                      const currentUser = getAuth().currentUser;
+                      if (!currentUser) {
+                        toast.error("Please sign in.");
+                        return;
+                      }
+                      const token = await currentUser.getIdToken();
+                      const res = await fetch("/api/builder", {
+                        method: "PUT",
+                        headers: {
+                          Authorization: `Bearer ${token}`,
+                          "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({ projectUrl: urlInput.trim() }),
+                      });
+                      if (!res.ok) {
+                        toast.error("Failed to start URL monitoring.");
+                        return;
+                      }
+                      toast.success(
+                        "URL monitoring will start within an hour.",
+                      );
+                      setOpenDrawer(null);
+                      await refetch();
+                    } catch (err) {
+                      logger.error("Failed to start URL monitoring", err);
+                      toast.error("Failed to start URL monitoring.");
+                    }
+                  })();
                 }}
                 className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background"
               >
@@ -958,7 +1360,7 @@ export function IntegrationsScreen() {
               <p className="text-[14px] font-medium text-foreground">
                 Weekly digest emails
               </p>
-              <p className="mt-1 text-[12px] text-muted-foreground">
+              <p className="mt-1 text-[12px] text-foreground-secondary">
                 Sent every Sunday. Includes your work summary and new
                 opportunities.
               </p>
@@ -966,8 +1368,15 @@ export function IntegrationsScreen() {
             <Switch
               checked={weeklyDigest}
               onChange={(v) => {
+                const previous = weeklyDigest;
                 setWeeklyDigest(v);
-                toast.success("Email preference updated.");
+                void persistNotificationPreference({ weeklyDigest: v }).then(
+                  (ok) => {
+                    if (!ok) {
+                      setWeeklyDigest(previous);
+                    }
+                  },
+                );
               }}
               label="Weekly digest emails"
             />
@@ -977,19 +1386,142 @@ export function IntegrationsScreen() {
               <p className="text-[14px] font-medium text-foreground">
                 Notification emails
               </p>
-              <p className="mt-1 text-[12px] text-muted-foreground">
+              <p className="mt-1 text-[12px] text-foreground-secondary">
                 Vouch received, page viewed.
               </p>
             </div>
             <Switch
               checked={notificationEmails}
               onChange={(v) => {
+                const previous = notificationEmails;
                 setNotificationEmails(v);
-                toast.success("Email preference updated.");
+                void persistNotificationPreference({
+                  notificationEmails: v,
+                }).then((ok) => {
+                  if (!ok) {
+                    setNotificationEmails(previous);
+                  }
+                });
               }}
               label="Notification emails"
             />
           </div>
+        </div>
+      </SideDrawer>
+
+      <SideDrawer
+        open={openDrawer === "square"}
+        onClose={() => setOpenDrawer(null)}
+        title="Square"
+      >
+        <div className="space-y-4">
+          <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+            <p className="text-[13px] text-foreground-secondary">
+              Sync catalog items, orders, and payments into project evidence.
+            </p>
+            {squareSource && (
+              <p className="mt-2 text-[13px] text-foreground">
+                Connected as {squareSource.externalHandle ?? "Square"}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => startOAuthIntegration("square")}
+            disabled={connecting === "square"}
+            className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background disabled:opacity-50"
+          >
+            {squareSource ? "Reconnect Square" : "Connect Square"}
+          </button>
+        </div>
+      </SideDrawer>
+
+      <SideDrawer
+        open={openDrawer === "instagram"}
+        onClose={() => setOpenDrawer(null)}
+        title="Instagram"
+      >
+        <div className="space-y-4">
+          <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+            <p className="text-[13px] text-foreground-secondary">
+              Sync Instagram posts and engagement metrics as creator evidence.
+            </p>
+            {instagramSource && (
+              <p className="mt-2 text-[13px] text-foreground">
+                Connected as {instagramSource.externalHandle ?? "Instagram"}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => startOAuthIntegration("instagram")}
+            disabled={connecting === "instagram"}
+            className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background disabled:opacity-50"
+          >
+            {instagramSource ? "Reconnect Instagram" : "Connect Instagram"}
+          </button>
+        </div>
+      </SideDrawer>
+
+      <SideDrawer
+        open={openDrawer === "substack"}
+        onClose={() => setOpenDrawer(null)}
+        title="Substack"
+      >
+        <div className="space-y-3">
+          <label
+            htmlFor="substack-feed-url"
+            className="text-[13px] font-medium text-foreground-secondary"
+          >
+            RSS feed URL
+          </label>
+          <input
+            id="substack-feed-url"
+            type="url"
+            value={substackFeedUrl}
+            onChange={(e) => setSubstackFeedUrl(e.target.value)}
+            placeholder="https://yourname.substack.com/feed"
+            className="h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
+          />
+          {substackSource && (
+            <p className="text-[12px] text-foreground-secondary">
+              Connected: {substackSource.externalHandle ?? "Substack"}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => void connectSubstack()}
+            disabled={connecting === "substack"}
+            className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background disabled:opacity-50"
+          >
+            {substackSource ? "Reconnect Substack" : "Connect Substack"}
+          </button>
+        </div>
+      </SideDrawer>
+
+      <SideDrawer
+        open={openDrawer === "gbp"}
+        onClose={() => setOpenDrawer(null)}
+        title="Google Business Profile"
+      >
+        <div className="space-y-4">
+          <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+            <p className="text-[13px] text-foreground-secondary">
+              Google Business Profile evidence is supported by the data model,
+              but the OAuth start route is not configured in this build.
+            </p>
+            {gbpSource && (
+              <p className="mt-2 text-[13px] text-foreground">
+                Connected: {gbpSource.externalHandle ?? "Business Profile"}
+              </p>
+            )}
+          </div>
+          <Link
+            href="/dashboard/settings"
+            className="inline-flex h-10 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+          >
+            Review account settings
+          </Link>
         </div>
       </SideDrawer>
 

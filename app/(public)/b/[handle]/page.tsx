@@ -177,6 +177,7 @@ export default async function BuilderProofPage({
   const visibleProjects = projects.filter(
     (p) => p.privacy === "public" || p.privacy === "link" || token,
   );
+  const publishedNewMilestones = newMilestones.filter((m) => m.publishedAt);
 
   // ── Section order (with hidden section support) ──────────────────
   const rawOrder = builder.sectionOrder ?? [...PROOF_PAGE_SECTIONS];
@@ -225,24 +226,56 @@ export default async function BuilderProofPage({
         />
       ) : null,
 
-    "project-thinking": null,
-
     vouches:
       vouches.length > 0 ? (
         <div className="space-y-3">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
             VOUCHES
           </p>
           {vouches.map((v) => (
             <div
               key={v.id}
-              className="rounded-lg border border-border bg-card px-4 py-3 space-y-1"
+              className="rounded-[18px] border border-glass-border bg-glass-fill px-5 py-4 shadow-[0_8px_40px_rgba(0,0,0,0.08)] backdrop-blur-[56px] space-y-3"
             >
-              <p className="text-sm italic text-muted-foreground">
-                &ldquo;{v.text}&rdquo;
-              </p>
-              <p className="text-xs text-muted-foreground">
-                &mdash; {v.authorName}, {v.authorRole}
+              {v.text ? (
+                <p className="text-sm italic leading-6 text-foreground-secondary">
+                  &ldquo;{v.text}&rdquo;
+                </p>
+              ) : null}
+              <div className="grid gap-2 text-[12px] text-foreground-secondary sm:grid-cols-3">
+                {v.contribution ? (
+                  <p>
+                    <span className="block font-medium uppercase tracking-wide text-foreground-secondary">
+                      Contribution
+                    </span>
+                    {v.contribution}
+                  </p>
+                ) : null}
+                {v.outcome ? (
+                  <p>
+                    <span className="block font-medium uppercase tracking-wide text-foreground-secondary">
+                      Outcome
+                    </span>
+                    {v.outcome}
+                  </p>
+                ) : null}
+                {v.relationship ? (
+                  <p>
+                    <span className="block font-medium uppercase tracking-wide text-foreground-secondary">
+                      Relationship
+                    </span>
+                    {v.relationship}
+                  </p>
+                ) : null}
+              </div>
+              <p className="text-xs font-medium text-foreground">
+                {v.authorName}
+                {v.authorRole ? (
+                  <span className="font-normal text-foreground-secondary">
+                    {" "}
+                    / {v.authorRole}
+                  </span>
+                ) : null}
               </p>
             </div>
           ))}
@@ -256,7 +289,7 @@ export default async function BuilderProofPage({
       <ProofPageJourney
         builder={builder}
         milestones={legacyMilestones}
-        newMilestones={newMilestones}
+        newMilestones={publishedNewMilestones}
         projects={visibleProjects}
         workEntries={workEntries}
         handle={handle}
@@ -267,9 +300,7 @@ export default async function BuilderProofPage({
       />
     ),
 
-    // TODO: This section only shows GitHub commits/releases. It should
-    // aggregate ALL WorkEntry sources (manual logs, milestone submissions,
-    // design uploads, etc.) so non-dev builders see their activity too.
+    // Activity section: GitHub stats for devs, work entries for everyone else
     "github-activity": builder.githubStats ? (
       <GitHubActivity
         recentCommits={builder.githubStats.recentCommits}
@@ -279,19 +310,17 @@ export default async function BuilderProofPage({
     ) : null,
 
     metrics:
-      builder.metricLabel &&
-      builder.metricValue &&
-      visibleProjects.length === 0 ? (
+      builder.metricLabel && builder.metricValue ? (
         <ScrollReveal>
           <div className="space-y-2">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
               IMPACT
             </p>
-            <div className="rounded-xl border border-border bg-card p-6">
+            <div className="rounded-xl border border-glass-border bg-glass-fill p-6">
               <p className="text-3xl font-bold text-foreground">
                 {builder.metricValue}
               </p>
-              <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+              <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
                 {builder.metricLabel}
               </p>
             </div>
@@ -303,14 +332,14 @@ export default async function BuilderProofPage({
       opportunities.length > 0 ? (
         <ScrollReveal>
           <div>
-            <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-3">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary mb-3">
               Matched Opportunities
             </p>
             <div className="space-y-2">
               {opportunities.map((opp) => (
                 <div
                   key={opp.id}
-                  className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3"
+                  className="flex items-center justify-between rounded-lg border border-glass-border bg-glass-fill px-4 py-3"
                 >
                   <div className="min-w-0 flex-1">
                     {opp.link ? (
@@ -329,7 +358,7 @@ export default async function BuilderProofPage({
                       </p>
                     )}
                     {opp.organization && (
-                      <p className="text-xs text-muted-foreground mt-0.5">
+                      <p className="text-xs text-foreground-secondary mt-0.5">
                         {opp.organization}
                       </p>
                     )}
@@ -407,11 +436,11 @@ export default async function BuilderProofPage({
 
         {/* ── Footer ─────────────────────────────────── */}
         <div className="pt-10 text-center">
-          <p className="text-xs text-muted-foreground/60">
+          <p className="text-xs text-foreground-secondary/60">
             Built on Buffalo Projects ·{" "}
             <Link
               href="/"
-              className="text-muted-foreground/60 hover:text-primary transition-colors"
+              className="text-foreground-secondary/60 hover:text-primary transition-colors"
             >
               buffaloprojects.com
             </Link>

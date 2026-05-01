@@ -1,12 +1,13 @@
 "use client";
 
 import {
-  IconCompass,
   IconFolderFilled,
+  IconLink,
   IconLayoutDashboard,
   IconLogout,
   IconPuzzle,
   IconSettings,
+  IconUsersGroup,
   IconUser,
   IconWorld,
   type IconProps,
@@ -38,19 +39,48 @@ const NAV_ITEMS: DockItem[] = [
     exact: true,
   },
   { href: "/dashboard/projects", label: "Projects", icon: IconFolderFilled },
-  {
-    href: "/dashboard/opportunities",
-    label: "Opportunities",
-    icon: IconCompass,
-  },
   { href: "/dashboard/profile", label: "Profile", icon: IconUser },
-  { href: "/dashboard/settings", label: "Settings", icon: IconSettings },
   {
     href: "/dashboard/integrations",
     label: "Integrations",
     icon: IconPuzzle,
   },
+  { href: "/dashboard/settings", label: "Settings", icon: IconSettings },
 ];
+
+const COHORT_NAV_ITEM: DockItem = {
+  href: "/dashboard/cohort",
+  label: "Cohort",
+  icon: IconUsersGroup,
+};
+
+const publicPageNavItem = (handle: string): DockItem => ({
+  href: `/b/${handle}`,
+  label: "Public page",
+  icon: IconWorld,
+});
+
+const editorNavItem = (handle: string | null): DockItem => ({
+  href: handle ? `/b/${handle}/edit` : "/dashboard/profile",
+  label: "Edit page",
+  icon: IconLink,
+});
+
+function buildNavItems({
+  builderHandle,
+  builderMode,
+}: {
+  builderHandle: string | null;
+  builderMode: string | null;
+}): DockItem[] {
+  return [
+    ...NAV_ITEMS.slice(0, 2),
+    ...(builderHandle ? [publicPageNavItem(builderHandle)] : []),
+    editorNavItem(builderHandle),
+    ...NAV_ITEMS.slice(2),
+    ...(builderMode === "cohort" ? [COHORT_NAV_ITEM] : []),
+  ];
+}
 
 function isActive(pathname: string, item: DockItem): boolean {
   if (item.external) {
@@ -219,6 +249,8 @@ function ProfileButton() {
 
 export function SidebarDock() {
   const pathname = usePathname();
+  const { builderHandle, builderMode } = useAuthStore();
+  const navItems = buildNavItems({ builderHandle, builderMode });
 
   return (
     <m.aside
@@ -227,7 +259,7 @@ export function SidebarDock() {
       transition={ANIMATIONS.transition.butter}
       aria-label="Primary navigation"
       className={cn(
-        "fixed left-5 top-1/2 z-40 flex w-[60px] -translate-y-1/2 flex-col items-center rounded-[28px]",
+        "fixed left-5 top-1/2 z-40 hidden w-[60px] -translate-y-1/2 flex-col items-center rounded-[28px] md:flex",
         "bg-[var(--pen-surface-elevated,#1A1C1F)] py-4",
         "ring-1 ring-inset ring-white/[0.08]",
         "shadow-[0_4px_48px_4px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.06)]",
@@ -246,7 +278,7 @@ export function SidebarDock() {
       <span className="my-0 h-px w-8 bg-white/[0.04]" aria-hidden />
 
       <nav className="flex flex-col items-center gap-0.5 py-1">
-        {NAV_ITEMS.map((item) => (
+        {navItems.map((item) => (
           <DockButton
             key={item.href}
             item={item}

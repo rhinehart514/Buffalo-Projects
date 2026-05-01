@@ -173,7 +173,7 @@ function ToggleRow({
     <div className="flex items-start justify-between gap-6 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-medium text-foreground">{label}</p>
-        <p className="mt-1 text-[12px] text-muted-foreground">{description}</p>
+        <p className="mt-1 text-[12px] text-foreground-secondary">{description}</p>
       </div>
       <Switch checked={checked} onChange={onChange} label={label} />
     </div>
@@ -203,7 +203,7 @@ function GlassInput({
       placeholder={placeholder}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className="h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/40 disabled:opacity-60"
+      className="h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40 disabled:opacity-60"
     />
   );
 }
@@ -364,7 +364,7 @@ function AvatarUpload({
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-glass-fill-elevated">
             <Camera
-              className="h-6 w-6 text-muted-foreground"
+              className="h-6 w-6 text-foreground-secondary"
               strokeWidth={1.5}
             />
           </div>
@@ -398,7 +398,7 @@ function AvatarUpload({
         >
           {uploading ? "Uploading..." : "Upload new photo"}
         </button>
-        <p className="mt-1 text-[12px] text-muted-foreground">
+        <p className="mt-1 text-[12px] text-foreground-secondary">
           JPG, PNG, or WebP. Max 2MB.
         </p>
       </div>
@@ -1149,7 +1149,7 @@ export default function SettingsPage() {
                   <div className="flex min-w-0 flex-1 items-center gap-2">
                     <span
                       className={`inline-block h-2 w-2 rounded-full ${
-                        linkedinConnected ? "bg-success" : "bg-muted-foreground"
+                        linkedinConnected ? "bg-success" : "bg-foreground-secondary"
                       }`}
                     />
                     <p className="text-[14px] text-foreground">LinkedIn</p>
@@ -1260,7 +1260,7 @@ export default function SettingsPage() {
                             className={`inline-block h-3 w-3 rounded-full border ${
                               isOn
                                 ? "border-primary bg-primary"
-                                : "border-muted-foreground"
+                                : "border-foreground-secondary"
                             }`}
                           />
                         </button>
@@ -1286,7 +1286,7 @@ export default function SettingsPage() {
                           onClick={() =>
                             setSkills((arr) => arr.filter((t) => t !== s))
                           }
-                          className="text-muted-foreground hover:text-foreground"
+                          className="text-foreground-secondary hover:text-foreground"
                           aria-label={`Remove ${s}`}
                         >
                           ×
@@ -1307,7 +1307,7 @@ export default function SettingsPage() {
                         }
                       }}
                       placeholder="Add a skill, press Enter"
-                      className="min-w-[160px] flex-1 bg-transparent text-[13px] text-foreground placeholder:text-muted-foreground outline-none"
+                      className="min-w-[160px] flex-1 bg-transparent text-[13px] text-foreground placeholder:text-foreground-secondary outline-none"
                     />
                   </div>
                 </div>
@@ -1382,7 +1382,7 @@ export default function SettingsPage() {
                           className={`mt-1 inline-block h-3 w-3 shrink-0 rounded-full border ${
                             isOn
                               ? "border-primary bg-primary"
-                              : "border-muted-foreground"
+                              : "border-foreground-secondary"
                           }`}
                         />
                         <span className="min-w-0">
@@ -1487,7 +1487,7 @@ export default function SettingsPage() {
                     <div className="flex items-center gap-2">
                       <span
                         className={`inline-block h-2 w-2 rounded-full ${
-                          row.connected ? "bg-success" : "bg-muted-foreground"
+                          row.connected ? "bg-success" : "bg-foreground-secondary"
                         }`}
                       />
                       <span className="text-[14px] text-foreground">
@@ -1559,7 +1559,7 @@ export default function SettingsPage() {
               value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)}
               placeholder={originalBuilder.handle ?? "your-handle"}
-              className="mt-4 h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-muted-foreground outline-none focus:border-destructive/40"
+              className="mt-4 h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-destructive/40"
             />
             <div className="mt-5 flex justify-end gap-2">
               <button

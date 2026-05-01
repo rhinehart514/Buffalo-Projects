@@ -1,3 +1,9 @@
+"use client";
+
+import { m, useInView } from "framer-motion";
+import { useRef } from "react";
+
+import { butterTransition } from "@/lib/animations";
 import type { GitHubStats } from "@/types/accelerator";
 
 function relativeTime(dateStr: string): string {
@@ -61,16 +67,25 @@ export function GitHubActivity({
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 8);
 
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.2 });
+
   if (items.length === 0) {
     return null;
   }
 
   return (
-    <div className="space-y-3">
-      <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+    <m.div
+      ref={ref}
+      initial={{ opacity: 0, y: 20 }}
+      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+      transition={butterTransition}
+      className="space-y-3"
+    >
+      <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
         RECENT ACTIVITY
       </p>
-      <div className="rounded-lg border border-border bg-card divide-y divide-border">
+      <div className="rounded-lg border border-glass-border bg-glass-fill divide-y divide-glass-border">
         {items.map((item, i) => (
           <div key={i} className="px-4 py-2.5 flex items-start gap-3">
             {item.type === "release" ? (
@@ -116,6 +131,6 @@ export function GitHubActivity({
           </div>
         ))}
       </div>
-    </div>
+    </m.div>
   );
 }

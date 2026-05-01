@@ -53,7 +53,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             <div
               className={cn(
                 "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 transition-colors",
-                isFocused ? "text-foreground/80" : "text-muted-foreground",
+                isFocused ? "text-foreground/80" : "text-foreground-secondary",
               )}
             >
               {leftIcon}
@@ -67,13 +67,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             className={cn(
               // Base styles
               "w-full rounded-md px-4 py-2.5",
-              "bg-background text-foreground",
+              "bg-glass-fill text-foreground",
               "text-[0.9375rem]", // 15px - YC standard
-              "placeholder:text-muted-foreground/40",
+              "placeholder:text-foreground-secondary/40",
               "transition-all duration-200",
               // Border - YC/SF minimal using design tokens
-              "border border-border",
-              "hover:border-border/60",
+              "border border-glass-border",
+              "hover:border-glass-border/60",
               // Focus - OpenAI smooth
               "focus:border-primary/50 focus:outline-none",
               // Error state
@@ -93,7 +93,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             <div
               className={cn(
                 "pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 transition-colors",
-                isFocused ? "text-foreground/80" : "text-muted-foreground",
+                isFocused ? "text-foreground/80" : "text-foreground-secondary",
               )}
             >
               {rightIcon}
@@ -123,7 +123,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               key={error ? "error" : "helper"}
               className={cn(
                 "mt-1.5 text-xs",
-                error ? "text-destructive" : "text-muted-foreground",
+                error ? "text-destructive" : "text-foreground-secondary",
               )}
               initial={{ opacity: 0, y: -2 }}
               animate={{ opacity: 1, y: 0 }}
@@ -175,13 +175,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             id={textareaId}
             className={cn(
               "w-full rounded-md px-4 py-3",
-              "bg-background text-foreground",
+              "bg-glass-fill text-foreground",
               "text-[0.9375rem]",
-              "placeholder:text-muted-foreground/40",
+              "placeholder:text-foreground-secondary/40",
               "resize-none",
               "transition-all duration-200",
-              "border border-border",
-              "hover:border-border/60",
+              "border border-glass-border",
+              "hover:border-glass-border/60",
               "focus:border-primary/50 focus:outline-none",
               hasError && "border-destructive/50 focus:border-destructive",
               className,
@@ -212,7 +212,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               key={error ? "error" : "helper"}
               className={cn(
                 "mt-1.5 text-xs",
-                error ? "text-destructive" : "text-muted-foreground",
+                error ? "text-destructive" : "text-foreground-secondary",
               )}
               initial={{ opacity: 0, y: -2 }}
               animate={{ opacity: 1, y: 0 }}

@@ -1,5 +1,6 @@
 "use client";
 
+import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
 import {
   ArrowLeft,
   Copy,
@@ -13,6 +14,7 @@ import {
   Pencil,
   Plus,
   Rocket,
+  Trash2,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -20,6 +22,7 @@ import { useParams, useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type ReactNode,
@@ -28,11 +31,13 @@ import {
 import { toast } from "sonner";
 
 import { getIdToken } from "@/lib/getIdToken";
+import { storage } from "@/services/firebase";
 import { useAuthStore } from "@/stores/authStore";
 import type {
+  Builder,
+  Milestone,
   Project,
   Vouch,
-  WeeklyMilestone,
   WorkEntry,
   WorkEntrySource,
 } from "@/types/accelerator";
@@ -114,6 +119,9 @@ const SOURCE_LABELS: Record<WorkEntrySource, string> = {
   email: "Email",
   manual: "Note",
 };
+
+const COVER_MAX_BYTES = 5 * 1024 * 1024;
+const COVER_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 function SourceBadge({ source }: { source: WorkEntrySource }) {
   const isGitHub = source === "github_commit" || source === "github_release";
@@ -468,18 +476,23 @@ interface MilestoneViewModel {
   learned: string;
   next: string;
   evidenceLinks: string[];
+  publishedAt?: unknown;
 }
 
 function MilestoneRow({
   milestone,
   isImpactBuilder,
   onUpdate,
+  onTogglePublish,
 }: {
   milestone: MilestoneViewModel;
   isImpactBuilder: boolean;
   onUpdate: (m: MilestoneViewModel) => Promise<void>;
+  onTogglePublish: (m: MilestoneViewModel) => Promise<void>;
 }) {
   const [editing, setEditing] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const isPublished = Boolean(milestone.publishedAt);
 
   if (editing) {
     return (
@@ -503,20 +516,46 @@ function MilestoneRow({
   return (
     <div className="relative rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-4 backdrop-blur-[56px] [border-left:3px_solid_rgba(59,130,246,0.3)]">
       <div className="mb-2 flex items-start justify-between">
-        <span className="text-[12px] font-semibold uppercase tracking-[0.5px] text-[#5C6078] font-[family-name:var(--font-geist)]">
-          {milestone.date.toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          })}
-        </span>
-        <button
-          onClick={() => setEditing(true)}
-          aria-label="Edit milestone"
-          className="text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
-        >
-          <Pencil size={14} strokeWidth={1.5} />
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[12px] font-semibold uppercase tracking-[0.5px] text-[#5C6078] font-[family-name:var(--font-geist)]">
+            {milestone.date.toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </span>
+          <span
+            className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+              isPublished
+                ? "bg-[rgba(92,184,92,0.1)] text-[#5CB85C]"
+                : "bg-[#FFFFFF06] text-[#8B8FA5]"
+            }`}
+          >
+            {isPublished ? "Published" : "Draft"}
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={publishing}
+            onClick={() => {
+              setPublishing(true);
+              void onTogglePublish(milestone).finally(() =>
+                setPublishing(false),
+              );
+            }}
+            className="text-[12px] font-medium text-[#8B8FA5] transition-colors hover:text-[#EAEDF3] disabled:opacity-50"
+          >
+            {isPublished ? "Unpublish" : "Publish"}
+          </button>
+          <button
+            onClick={() => setEditing(true)}
+            aria-label="Edit milestone"
+            className="text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
+          >
+            <Pencil size={14} strokeWidth={1.5} />
+          </button>
+        </div>
       </div>
       {(["shipped", "learned", "next"] as const).map((k) => {
         const text = milestone[k];
@@ -647,6 +686,113 @@ function VouchRow({ vouch }: { vouch: Vouch }) {
             {fullDate(vouch.completedAt)}
           </span>
         )}
+      </div>
+    </div>
+  );
+}
+
+function CoverImageControl({
+  project,
+  onUploaded,
+}: {
+  project: Project;
+  onUploaded: (url: string) => Promise<void>;
+}) {
+  const inputId = useId();
+  const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  const uploadCover = useCallback(
+    (file: File) => {
+      if (!storage) {
+        toast.error("Uploads are unavailable right now.");
+        return;
+      }
+      if (!COVER_TYPES.includes(file.type)) {
+        toast.error("Use a JPG, PNG, or WebP image.");
+        return;
+      }
+      if (file.size > COVER_MAX_BYTES) {
+        toast.error("Cover image must be under 5MB.");
+        return;
+      }
+
+      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `covers/${project.builderId}/${project.id}/${Date.now()}.${ext}`;
+      const storageRef = ref(storage, path);
+      const task = uploadBytesResumable(storageRef, file, {
+        contentType: file.type,
+      });
+      setUploading(true);
+      setProgress(0);
+      task.on(
+        "state_changed",
+        (snapshot) => {
+          setProgress(
+            Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100),
+          );
+        },
+        () => {
+          toast.error("Cover upload failed.");
+          setUploading(false);
+          setProgress(0);
+        },
+        () => {
+          void (async () => {
+            const url = await getDownloadURL(task.snapshot.ref);
+            await onUploaded(url);
+            toast.success("Cover image updated");
+            setUploading(false);
+            setProgress(0);
+          })();
+        },
+      );
+    },
+    [onUploaded, project.builderId, project.id],
+  );
+
+  return (
+    <div className="overflow-hidden rounded-[16px] border border-[#FFFFFF10] bg-[#FFFFFF04]">
+      {project.coverImageUrl ? (
+        <img
+          src={project.coverImageUrl}
+          alt=""
+          className="aspect-[16/7] w-full object-cover"
+        />
+      ) : (
+        <div className="flex aspect-[16/7] items-center justify-center text-[13px] text-[#5C6078]">
+          No cover image
+        </div>
+      )}
+      <div className="flex items-center justify-between gap-3 px-3 py-2">
+        <div className="min-w-0">
+          <p className="text-[12px] font-medium text-[#EAEDF3]">
+            Project cover
+          </p>
+          {uploading && (
+            <p className="text-[11px] text-[#5C6078]">{progress}% uploaded</p>
+          )}
+        </div>
+        <label
+          htmlFor={inputId}
+          className="inline-flex h-8 cursor-pointer items-center rounded-[10px] bg-[#EAEDF3] px-3 text-[12px] font-semibold text-[#0A0D14] opacity-100 transition-opacity hover:opacity-90"
+        >
+          {uploading ? "Uploading..." : "Upload"}
+        </label>
+        <input
+          id={inputId}
+          type="file"
+          accept={COVER_TYPES.join(",")}
+          disabled={uploading}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) {
+              uploadCover(file);
+            }
+            e.currentTarget.value = "";
+          }}
+          className="sr-only"
+        />
       </div>
     </div>
   );
@@ -831,17 +977,18 @@ function TabBar({
 
 // ── Helpers — milestone parsing ─────────────────────────────────────
 
-function milestoneFromWeekly(m: WeeklyMilestone): MilestoneViewModel {
+function milestoneFromApi(m: Milestone): MilestoneViewModel {
   return {
     id: m.id,
     date:
-      m.submittedAt instanceof Date
-        ? m.submittedAt
-        : new Date(m.submittedAt as unknown as string),
+      m.createdAt instanceof Date
+        ? m.createdAt
+        : new Date(m.createdAt as unknown as string),
     shipped: m.shipped ?? "",
     learned: m.learned ?? "",
     next: m.next ?? "",
     evidenceLinks: m.evidenceLinks ?? [],
+    publishedAt: m.publishedAt,
   };
 }
 
@@ -859,8 +1006,11 @@ export function ProjectDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [tagEditorOpen, setTagEditorOpen] = useState(false);
-
-  const isImpactBuilder = false;
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deletingProject, setDeletingProject] = useState(false);
+  const [isImpactBuilder, setIsImpactBuilder] = useState(false);
+  const [vouchLink, setVouchLink] = useState("");
+  const [creatingVouchLink, setCreatingVouchLink] = useState(false);
 
   useEffect(() => {
     void (async () => {
@@ -872,18 +1022,27 @@ export function ProjectDetailScreen() {
 
         const authHeaders = { Authorization: `Bearer ${idToken}` };
 
-        const [projectRes, milestonesRes, workEntriesRes, vouchesRes] =
-          await Promise.all([
-            fetch(`/api/builder/projects/${projectId}`, {
-              headers: authHeaders,
-            }),
-            fetch("/api/builder/milestones", { headers: authHeaders }),
-            fetch(
-              `/api/builder/work-entries?projectId=${encodeURIComponent(projectId)}&limit=100`,
-              { headers: authHeaders },
-            ),
-            fetch("/api/builder/vouches", { headers: authHeaders }),
-          ]);
+        const [
+          projectRes,
+          builderRes,
+          milestonesRes,
+          workEntriesRes,
+          vouchesRes,
+        ] = await Promise.all([
+          fetch(`/api/builder/projects/${projectId}`, {
+            headers: authHeaders,
+          }),
+          fetch("/api/builder", { headers: authHeaders }),
+          fetch(
+            `/api/builder/me/milestones?projectId=${encodeURIComponent(projectId)}`,
+            { headers: authHeaders },
+          ),
+          fetch(
+            `/api/builder/work-entries?projectId=${encodeURIComponent(projectId)}&limit=100`,
+            { headers: authHeaders },
+          ),
+          fetch("/api/builder/vouches", { headers: authHeaders }),
+        ]);
 
         if (!projectRes.ok) {
           toast.error("Project not found");
@@ -894,11 +1053,18 @@ export function ProjectDetailScreen() {
         const data = (await projectRes.json()) as { project: Project };
         setProject(data.project);
 
+        if (builderRes.ok) {
+          const builderData = (await builderRes.json()) as {
+            builder: Builder | null;
+          };
+          setIsImpactBuilder(builderData.builder?.evidenceTrack === "impact");
+        }
+
         if (milestonesRes.ok) {
           const md = (await milestonesRes.json()) as {
-            milestones: WeeklyMilestone[];
+            milestones: Milestone[];
           };
-          setMilestones(md.milestones.map(milestoneFromWeekly));
+          setMilestones(md.milestones.map(milestoneFromApi));
         }
 
         if (workEntriesRes.ok) {
@@ -910,7 +1076,9 @@ export function ProjectDetailScreen() {
 
         if (vouchesRes.ok) {
           const vd = (await vouchesRes.json()) as { vouches: Vouch[] };
-          const completed = vd.vouches.filter((v) => v.completedAt && v.text);
+          const completed = vd.vouches.filter(
+            (v) => v.completedAt && v.text && v.projectId === projectId,
+          );
           setVouches(completed);
         }
       } catch (err) {
@@ -965,38 +1133,166 @@ export function ProjectDetailScreen() {
       if (!token) {
         return;
       }
-      const res = await fetch("/api/builder/milestones", {
+      const res = await fetch("/api/builder/me/milestones", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ week: 1, ...data }),
+        body: JSON.stringify({ week: 1, projectId, ...data }),
       });
       if (res.ok) {
-        const newM: MilestoneViewModel = {
-          id: `m-${Date.now()}`,
-          date: new Date(),
-          ...data,
-        };
-        setMilestones((prev) => [newM, ...prev]);
+        const response = (await res.json()) as { milestone: Milestone };
+        setMilestones((prev) => [
+          milestoneFromApi(response.milestone),
+          ...prev,
+        ]);
         toast.success("Milestone saved");
       } else {
         toast.error("Couldn't save milestone");
       }
     },
-    [],
+    [projectId],
   );
 
-  const updateMilestone = useCallback((m: MilestoneViewModel) => {
-    setMilestones((prev) => prev.map((x) => (x.id === m.id ? m : x)));
-    return Promise.resolve();
-  }, []);
+  const updateMilestone = useCallback(
+    async (m: MilestoneViewModel) => {
+      const previous = milestones;
+      setMilestones((prev) => prev.map((x) => (x.id === m.id ? m : x)));
+      try {
+        const token = await getIdToken();
+        if (!token) {
+          setMilestones(previous);
+          return;
+        }
+        const res = await fetch(`/api/builder/me/milestones/${m.id}`, {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            shipped: m.shipped,
+            learned: m.learned,
+            next: m.next,
+            evidenceLinks: m.evidenceLinks,
+          }),
+        });
+        if (!res.ok) {
+          setMilestones(previous);
+          toast.error("Couldn't save milestone");
+        }
+      } catch {
+        setMilestones(previous);
+        toast.error("Couldn't save milestone");
+      }
+    },
+    [milestones],
+  );
+
+  const toggleMilestonePublish = useCallback(
+    async (m: MilestoneViewModel) => {
+      const previous = milestones;
+      const nextPublishedAt = m.publishedAt ? undefined : new Date();
+      setMilestones((prev) =>
+        prev.map((x) =>
+          x.id === m.id ? { ...x, publishedAt: nextPublishedAt } : x,
+        ),
+      );
+      try {
+        const token = await getIdToken();
+        if (!token) {
+          setMilestones(previous);
+          return;
+        }
+        const action = m.publishedAt ? "unpublish" : "publish";
+        const res = await fetch(
+          `/api/builder/me/milestones/${m.id}/${action}`,
+          {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+          },
+        );
+        if (!res.ok) {
+          setMilestones(previous);
+          toast.error("Couldn't update milestone visibility");
+          return;
+        }
+        toast.success(
+          m.publishedAt ? "Milestone unpublished" : "Milestone published",
+        );
+      } catch {
+        setMilestones(previous);
+        toast.error("Couldn't update milestone visibility");
+      }
+    },
+    [milestones],
+  );
+
+  const deleteProject = useCallback(async () => {
+    if (!project) {
+      return;
+    }
+    setDeletingProject(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        return;
+      }
+      const res = await fetch(`/api/builder/projects/${project.id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        toast.error("Couldn't delete project");
+        return;
+      }
+      toast.success("Project deleted");
+      router.push("/dashboard/projects");
+    } catch {
+      toast.error("Couldn't delete project");
+    } finally {
+      setDeletingProject(false);
+    }
+  }, [project, router]);
+
+  const createProjectVouchLink = useCallback(async () => {
+    setCreatingVouchLink(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        return;
+      }
+      const res = await fetch("/api/builder/me/vouch-tokens", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          projectId,
+          note: `Project vouch for ${project?.title ?? projectId}`,
+        }),
+      });
+      if (!res.ok) {
+        toast.error("Couldn't create vouch link");
+        return;
+      }
+      const data = (await res.json()) as { url: string };
+      setVouchLink(data.url);
+      await navigator.clipboard.writeText(data.url);
+      toast.success("Project vouch link copied");
+    } catch {
+      toast.error("Couldn't create vouch link");
+    } finally {
+      setCreatingVouchLink(false);
+    }
+  }, [project?.title, projectId]);
 
   if (loading) {
     return (
       <div className="relative min-h-screen overflow-hidden">
-        <div className="relative z-10 max-w-[1100px] px-8 py-8 pl-24">
+        <div className="relative z-10 max-w-[1100px] px-4 py-8 sm:px-8 md:pl-24">
           <div className="h-7 w-40 rounded bg-[rgba(255,255,255,0.03)]" />
           <div className="mt-4 h-12 w-[480px] rounded bg-[rgba(255,255,255,0.03)]" />
           <div className="mt-2 h-5 w-[680px] rounded bg-[rgba(255,255,255,0.03)]" />
@@ -1025,7 +1321,7 @@ export function ProjectDetailScreen() {
         }}
       />
 
-      <div className="relative z-10 max-w-[1280px] px-8 py-8 pl-24">
+      <div className="relative z-10 max-w-[1280px] px-4 py-8 sm:px-8 md:pl-24">
         {/* Back */}
         <div className="mb-5">
           <Link
@@ -1074,6 +1370,15 @@ export function ProjectDetailScreen() {
                 />
               </div>
 
+              <div className="mt-4">
+                <CoverImageControl
+                  project={project}
+                  onUploaded={(coverImageUrl) =>
+                    patchProject({ coverImageUrl })
+                  }
+                />
+              </div>
+
               {/* URL rows — always show, even without GitHub */}
               <div className="mt-4 grid grid-cols-1 gap-2">
                 <UrlRow
@@ -1088,6 +1393,73 @@ export function ProjectDetailScreen() {
                   onSave={(v) => void patchProject({ projectUrl: v })}
                   placeholder="yourproject.com (optional)"
                 />
+              </div>
+
+              <div className="mt-4 rounded-[14px] border border-[#FFFFFF08] bg-[#FFFFFF04] p-4">
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="text-[13px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+                    Evidence bindings
+                  </p>
+                  <p className="text-[11px] text-[#5C6078]">
+                    Route synced evidence into this project
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 gap-2">
+                  <UrlRow
+                    icon={<GitBranch size={14} strokeWidth={1.5} />}
+                    value={project.evidenceBindings?.githubRepo ?? ""}
+                    onSave={(v) =>
+                      void patchProject({
+                        evidenceBindings: {
+                          ...project.evidenceBindings,
+                          githubRepo: v,
+                        },
+                      })
+                    }
+                    placeholder="github repo, e.g. you/repo"
+                  />
+                  <UrlRow
+                    icon={<Globe size={14} strokeWidth={1.5} />}
+                    value={
+                      project.evidenceBindings?.squareCatalogCategory ?? ""
+                    }
+                    onSave={(v) =>
+                      void patchProject({
+                        evidenceBindings: {
+                          ...project.evidenceBindings,
+                          squareCatalogCategory: v,
+                        },
+                      })
+                    }
+                    placeholder="Square catalog category"
+                  />
+                  <UrlRow
+                    icon={<ExternalLink size={14} strokeWidth={1.5} />}
+                    value={project.evidenceBindings?.instagramHandle ?? ""}
+                    onSave={(v) =>
+                      void patchProject({
+                        evidenceBindings: {
+                          ...project.evidenceBindings,
+                          instagramHandle: v,
+                        },
+                      })
+                    }
+                    placeholder="Instagram handle"
+                  />
+                  <UrlRow
+                    icon={<Link2 size={14} strokeWidth={1.5} />}
+                    value={project.evidenceBindings?.substackUrl ?? ""}
+                    onSave={(v) =>
+                      void patchProject({
+                        evidenceBindings: {
+                          ...project.evidenceBindings,
+                          substackUrl: v,
+                        },
+                      })
+                    }
+                    placeholder="Substack URL"
+                  />
+                </div>
               </div>
 
               {/* Tags */}
@@ -1195,6 +1567,7 @@ export function ProjectDetailScreen() {
                             milestone={m}
                             isImpactBuilder={isImpactBuilder}
                             onUpdate={updateMilestone}
+                            onTogglePublish={toggleMilestonePublish}
                           />
                         ))
                       )}
@@ -1245,29 +1618,45 @@ export function ProjectDetailScreen() {
                           ? "No vouches yet."
                           : `${vouches.length} vouch${vouches.length === 1 ? "" : "es"}`}
                       </p>
-                      <Link
-                        href="/dashboard/profile#vouches"
+                      <button
+                        type="button"
+                        onClick={() => void createProjectVouchLink()}
+                        disabled={creatingVouchLink}
                         className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[rgba(59,130,246,0.75)] hover:text-[#3B82F6] transition-colors"
                       >
                         <Plus size={12} strokeWidth={1.5} />
-                        Get a vouch
-                      </Link>
+                        {creatingVouchLink ? "Creating..." : "Get a vouch"}
+                      </button>
                     </div>
 
                     <div className="space-y-3">
+                      {vouchLink && (
+                        <div className="rounded-[12px] border border-[rgba(59,130,246,0.18)] bg-[rgba(59,130,246,0.06)] px-3 py-2">
+                          <p className="text-[11px] font-medium uppercase tracking-[0.5px] text-[#3B82F6]">
+                            Project vouch link
+                          </p>
+                          <p className="mt-1 truncate text-[12px] text-[#8B8FA5]">
+                            {vouchLink}
+                          </p>
+                        </div>
+                      )}
                       {vouches.length === 0 ? (
                         <div className="rounded-[14px] border border-[#FFFFFF08] bg-[#FFFFFF04] px-5 py-8 text-center">
                           <p className="text-[13px] text-[#5C6078]">
                             Vouches build credibility. Share your vouch link to
                             get colleagues and mentors to speak to your work.
                           </p>
-                          <Link
-                            href="/dashboard/profile#vouches"
+                          <button
+                            type="button"
+                            onClick={() => void createProjectVouchLink()}
+                            disabled={creatingVouchLink}
                             className="mt-3 inline-flex items-center gap-1.5 rounded-[10px] bg-[rgba(59,130,246,0.08)] border border-[rgba(59,130,246,0.15)] px-4 py-2 text-[13px] font-medium text-[#3B82F6] transition-colors hover:bg-[rgba(59,130,246,0.12)]"
                           >
                             <ExternalLink size={13} strokeWidth={1.5} />
-                            Send vouch link
-                          </Link>
+                            {creatingVouchLink
+                              ? "Creating..."
+                              : "Create project vouch link"}
+                          </button>
                         </div>
                       ) : (
                         vouches.map((v) => <VouchRow key={v.id} vouch={v} />)
@@ -1341,6 +1730,34 @@ export function ProjectDetailScreen() {
 
             {/* Work entries summary (sidebar) */}
             <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-4 backdrop-blur-[56px]">
+              <label
+                htmlFor="project-privacy"
+                className="text-[14px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]"
+              >
+                Visibility
+              </label>
+              <select
+                id="project-privacy"
+                value={project.privacy}
+                onChange={(e) =>
+                  void patchProject({
+                    privacy: e.target.value as Project["privacy"],
+                  })
+                }
+                className="mt-3 h-10 w-full rounded-[12px] border border-[#FFFFFF10] bg-[#FFFFFF06] px-3 text-[13px] text-[#EAEDF3] outline-none focus:border-[rgba(59,130,246,0.35)]"
+              >
+                <option value="public">Public</option>
+                <option value="link">Link only</option>
+                <option value="private">Private</option>
+              </select>
+              <p className="mt-2 text-[12px] leading-5 text-[#5C6078]">
+                Public projects appear on your proof page. Link-only projects
+                require a shared URL.
+              </p>
+            </div>
+
+            {/* Work entries summary (sidebar) */}
+            <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-4 backdrop-blur-[56px]">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-[14px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
                   Activity
@@ -1383,7 +1800,12 @@ export function ProjectDetailScreen() {
                   Vouches
                 </h3>
                 <button
-                  onClick={() => setActiveTab("vouches")}
+                  onClick={() => {
+                    setActiveTab("vouches");
+                    if (vouches.length === 0) {
+                      void createProjectVouchLink();
+                    }
+                  }}
                   className="text-[12px] font-medium text-[rgba(59,130,246,0.75)] hover:text-[#3B82F6] transition-colors"
                 >
                   {vouches.length > 0 ? "View all" : "Get vouched"}
@@ -1412,9 +1834,66 @@ export function ProjectDetailScreen() {
                 </div>
               )}
             </div>
+
+            <div className="rounded-[20px] border border-[rgba(232,93,93,0.18)] bg-[rgba(232,93,93,0.05)] p-4 backdrop-blur-[56px]">
+              <h3 className="text-[14px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+                Danger zone
+              </h3>
+              <p className="mt-2 text-[12px] leading-5 text-[#8B8FA5]">
+                Delete this project and remove it from your dashboard and proof
+                page.
+              </p>
+              <button
+                type="button"
+                onClick={() => setDeleteConfirmOpen(true)}
+                className="mt-3 inline-flex h-9 items-center gap-2 rounded-[12px] bg-[#E85D5D] px-3 text-[13px] font-semibold text-white hover:bg-[#F87171]"
+              >
+                <Trash2 size={14} strokeWidth={1.5} />
+                Delete project
+              </button>
+            </div>
           </aside>
         </div>
       </div>
+      {deleteConfirmOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-project-title"
+            className="w-full max-w-[420px] rounded-[20px] border border-[#FFFFFF10] bg-[#0F1320] p-5 shadow-[0_24px_80px_rgba(0,0,0,0.45)]"
+          >
+            <h2
+              id="delete-project-title"
+              className="text-[18px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]"
+            >
+              Delete {project.title}?
+            </h2>
+            <p className="mt-2 text-[13px] leading-5 text-[#8B8FA5]">
+              This permanently removes the project from your dashboard and proof
+              page.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirmOpen(false)}
+                disabled={deletingProject}
+                className="inline-flex h-10 items-center rounded-[12px] px-4 text-[13px] font-medium text-[#8B8FA5] hover:bg-[#FFFFFF08] hover:text-[#EAEDF3] disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void deleteProject()}
+                disabled={deletingProject}
+                className="inline-flex h-10 items-center rounded-[12px] bg-[#E85D5D] px-4 text-[13px] font-semibold text-white hover:bg-[#F87171] disabled:opacity-50"
+              >
+                {deletingProject ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

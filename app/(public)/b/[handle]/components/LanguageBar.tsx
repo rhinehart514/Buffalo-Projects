@@ -1,3 +1,10 @@
+"use client";
+
+import { m, useInView } from "framer-motion";
+import { useRef } from "react";
+
+import { butterTransition } from "@/lib/animations";
+
 const LANGUAGE_COLORS: Record<string, string> = {
   TypeScript: "#3178c6",
   JavaScript: "#f1e05a",
@@ -26,6 +33,9 @@ interface Props {
 }
 
 export function LanguageBar({ languages }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.5 });
+
   const entries = Object.entries(languages).sort(([, a], [, b]) => b - a);
   if (entries.length === 0) {
     return null;
@@ -43,30 +53,34 @@ export function LanguageBar({ languages }: Props) {
     .reduce((sum, [, bytes]) => sum + bytes, 0);
 
   return (
-    <div className="space-y-2">
-      <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+    <div ref={ref} className="space-y-2">
+      <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
         BUILDING WITH
       </p>
 
       {/* Bar */}
-      <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-muted">
-        {top.map(([lang, bytes]) => (
-          <div
+      <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-glass-fill-elevated">
+        {top.map(([lang, bytes], i) => (
+          <m.div
             key={lang}
+            initial={{ width: 0 }}
+            animate={isInView ? { width: `${(bytes / total) * 100}%` } : { width: 0 }}
+            transition={{ ...butterTransition, delay: i * 0.05 }}
             style={{
-              width: `${(bytes / total) * 100}%`,
               backgroundColor: LANGUAGE_COLORS[lang] ?? "#8b8b8b",
-              minWidth: "2px",
+              minWidth: isInView ? "2px" : "0px",
             }}
             title={`${lang}: ${((bytes / total) * 100).toFixed(1)}%`}
           />
         ))}
         {otherBytes > 0 && (
-          <div
+          <m.div
+            initial={{ width: 0 }}
+            animate={isInView ? { width: `${(otherBytes / total) * 100}%` } : { width: 0 }}
+            transition={{ ...butterTransition, delay: top.length * 0.05 }}
             style={{
-              width: `${(otherBytes / total) * 100}%`,
               backgroundColor: "#8b8b8b",
-              minWidth: "2px",
+              minWidth: isInView ? "2px" : "0px",
             }}
             title={`Other: ${((otherBytes / total) * 100).toFixed(1)}%`}
           />
@@ -78,7 +92,7 @@ export function LanguageBar({ languages }: Props) {
         {top.map(([lang, bytes]) => (
           <span
             key={lang}
-            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
+            className="inline-flex items-center gap-1.5 text-xs text-foreground-secondary"
           >
             <span
               className="inline-block h-2 w-2 rounded-full"
@@ -93,7 +107,7 @@ export function LanguageBar({ languages }: Props) {
           </span>
         ))}
         {otherBytes > 0 && (
-          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 text-xs text-foreground-secondary">
             <span
               className="inline-block h-2 w-2 rounded-full"
               style={{ backgroundColor: "#8b8b8b" }}

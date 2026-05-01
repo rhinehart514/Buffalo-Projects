@@ -1,7 +1,12 @@
+"use client";
+
+import { m, useInView } from "framer-motion";
 import Link from "next/link";
+import { useRef } from "react";
 
 import { ArtifactBadge } from "./ArtifactBadge";
 
+import { butterTransition } from "@/lib/animations";
 import type { Project, Vouch, WorkEntry } from "@/types/accelerator";
 
 interface Props {
@@ -18,10 +23,8 @@ function getEntryCountForProject(
   return workEntries.filter((e) => e.projectId === project.id).length;
 }
 
-function getVouchCountForProject(_project: Project, _vouches: Vouch[]): number {
-  // Vouches are per-builder right now, not per-project.
-  // Return 0 until project-level vouches are implemented.
-  return 0;
+function getVouchCountForProject(project: Project, vouches: Vouch[]): number {
+  return vouches.filter((v) => v.projectId === project.id).length;
 }
 
 interface ProjectCardProps {
@@ -173,18 +176,40 @@ function ProjectCard({
  * - 3+ projects: 2-column compact cards
  */
 export function ProjectGrid({ projects, handle, workEntries, vouches }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.2 });
+
   if (projects.length === 0) {
     return null;
   }
 
   const compact = projects.length >= 3;
 
+  const containerVariants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.05,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0, transition: butterTransition },
+  };
+
   return (
     <div className="space-y-3">
       <p className="text-[10px] font-mono uppercase tracking-wider text-[#5C6078]">
         {projects.length === 1 ? "PROJECT" : "PROJECTS"}
       </p>
-      <div
+      <m.div
+        ref={ref}
+        initial="hidden"
+        animate={isInView ? "visible" : "hidden"}
+        variants={containerVariants}
         className={
           compact
             ? "grid grid-cols-1 md:grid-cols-2 gap-3"
@@ -192,16 +217,17 @@ export function ProjectGrid({ projects, handle, workEntries, vouches }: Props) {
         }
       >
         {projects.map((project) => (
-          <ProjectCard
-            key={project.id}
-            project={project}
-            handle={handle}
-            entryCount={getEntryCountForProject(project, workEntries)}
-            vouchCount={getVouchCountForProject(project, vouches)}
-            compact={compact}
-          />
+          <m.div key={project.id} variants={itemVariants}>
+            <ProjectCard
+              project={project}
+              handle={handle}
+              entryCount={getEntryCountForProject(project, workEntries)}
+              vouchCount={getVouchCountForProject(project, vouches)}
+              compact={compact}
+            />
+          </m.div>
         ))}
-      </div>
+      </m.div>
     </div>
   );
 }

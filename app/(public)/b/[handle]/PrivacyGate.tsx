@@ -46,7 +46,7 @@ export function PrivacyGate({ builderUid, builderName, children }: Props) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
         <p className="text-sm font-medium text-foreground">{builderName}</p>
-        <p className="mt-2 text-xs text-muted-foreground">
+        <p className="mt-2 text-xs text-foreground-secondary">
           This profile is private.
         </p>
         <Link

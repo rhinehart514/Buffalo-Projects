@@ -1,4 +1,24 @@
+"use client";
+
+import { m } from "framer-motion";
+
+import { butterTransition } from "@/lib/animations";
 import type { Builder, GitHubStats } from "@/types/accelerator";
+
+const containerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.12,
+      delayChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0, transition: butterTransition },
+};
 
 function relativeTime(date: Date): string {
   const now = new Date();
@@ -71,16 +91,21 @@ export function ProofPageIdentity({ builder }: Props) {
   const trackLabel = builder.track === "operator" ? "Operator" : "Builder";
 
   return (
-    <div className="space-y-5">
+    <m.div
+      initial="hidden"
+      animate="visible"
+      variants={containerVariants}
+      className="space-y-5"
+    >
       {/* Avatar + Name */}
-      <div className="flex items-center gap-3 sm:gap-5">
+      <m.div variants={itemVariants} className="flex items-center gap-3 sm:gap-5">
         {builder.avatarUrl ? (
           <img
             src={builder.avatarUrl}
             alt={builder.name}
             width={96}
             height={96}
-            className="h-16 w-16 sm:h-24 sm:w-24 rounded-full object-cover border border-border shrink-0"
+            className="h-16 w-16 sm:h-24 sm:w-24 rounded-full object-cover border border-glass-border shrink-0"
           />
         ) : (
           <div className="flex h-16 w-16 sm:h-24 sm:w-24 items-center justify-center rounded-full bg-primary/15 border border-primary/20 text-2xl sm:text-3xl font-bold text-primary shrink-0">
@@ -97,29 +122,33 @@ export function ProofPageIdentity({ builder }: Props) {
             </p>
           )}
         </div>
-      </div>
+      </m.div>
 
       {/* Badges + Activity */}
-      <div className="flex flex-wrap items-center gap-2">
+      <m.div variants={itemVariants} className="flex flex-wrap items-center gap-2">
         {builder.cohort && (
           <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[10px] font-medium text-primary">
             {formatCohort(builder.cohort)}
           </span>
         )}
-        <span className="rounded-full border border-border bg-input px-2.5 py-0.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+        <span className="rounded-full border border-glass-border bg-glass-fill px-2.5 py-0.5 text-[10px] font-medium text-foreground-secondary uppercase tracking-wider">
           {trackLabel}
         </span>
         <span className="text-[10px] text-foreground/30">
           {relativeTime(lastActiveDate)}
         </span>
-      </div>
+      </m.div>
 
       {/* GitHub Stats Row */}
-      {builder.githubStats && <GitHubStatsRow stats={builder.githubStats} />}
+      {builder.githubStats && (
+        <m.div variants={itemVariants}>
+          <GitHubStatsRow stats={builder.githubStats} />
+        </m.div>
+      )}
 
       {/* Tags */}
       {uniqueTags.length > 0 && (
-        <div className="flex flex-wrap gap-2">
+        <m.div variants={itemVariants} className="flex flex-wrap gap-2">
           {visibleTags.map((tag) => (
             <span
               key={tag}
@@ -129,32 +158,32 @@ export function ProofPageIdentity({ builder }: Props) {
             </span>
           ))}
           {overflowCount > 0 && (
-            <span className="rounded-full bg-secondary border border-border px-3 py-1 text-xs text-muted-foreground">
+            <span className="rounded-full bg-glass-fill-elevated border border-glass-border px-3 py-1 text-xs text-foreground-secondary">
               +{overflowCount} more
             </span>
           )}
-        </div>
+        </m.div>
       )}
 
       {/* Bio */}
       {builder.bio && (
-        <div>
-          <p className="text-sm text-muted-foreground leading-relaxed">
+        <m.div variants={itemVariants}>
+          <p className="text-sm text-foreground-secondary leading-relaxed">
             {builder.bio}
           </p>
-        </div>
+        </m.div>
       )}
 
       {/* Social Links */}
       {builder.socialLinks &&
         Object.values(builder.socialLinks).some(Boolean) && (
-          <div className="flex flex-wrap gap-3">
+          <m.div variants={itemVariants} className="flex flex-wrap gap-3">
             {builder.socialLinks.website && (
               <a
                 href={builder.socialLinks.website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-border-hover transition-colors"
               >
                 Website ↗
               </a>
@@ -164,7 +193,7 @@ export function ProofPageIdentity({ builder }: Props) {
                 href={builder.socialLinks.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-border-hover transition-colors"
               >
                 GitHub ↗
               </a>
@@ -174,7 +203,7 @@ export function ProofPageIdentity({ builder }: Props) {
                 href={builder.socialLinks.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-border-hover transition-colors"
               >
                 LinkedIn ↗
               </a>
@@ -184,16 +213,16 @@ export function ProofPageIdentity({ builder }: Props) {
                 href={builder.socialLinks.twitter}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground/70 hover:border-border-hover transition-colors"
+                className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-border-hover transition-colors"
               >
                 Twitter ↗
               </a>
             )}
-          </div>
+          </m.div>
         )}
 
       {/* CTA */}
-      <div className="flex items-center gap-3">
+      <m.div variants={itemVariants} className="flex items-center gap-3">
         {builder.projectUrl ? (
           <a
             href={builder.projectUrl}
@@ -212,8 +241,8 @@ export function ProofPageIdentity({ builder }: Props) {
           </a>
         )}
         {/* ShareButton and QRButton are client components — rendered by parent */}
-      </div>
-    </div>
+      </m.div>
+    </m.div>
   );
 }
 
@@ -279,7 +308,7 @@ function GitHubStatsRow({ stats }: { stats: GitHubStats }) {
       {pills.map((pill, i) => (
         <span
           key={i}
-          className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-0.5 text-xs text-foreground/50"
+          className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-2.5 py-0.5 text-xs text-foreground/50"
         >
           <span className="font-mono text-[10px] text-foreground/30">
             {pill.icon}
