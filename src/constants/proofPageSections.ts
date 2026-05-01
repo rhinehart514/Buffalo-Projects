@@ -4,7 +4,6 @@
 export const PROOF_PAGE_SECTIONS = [
   "journey",
   "projects",
-  "project-thinking",
   "vouches",
   "github-activity",
   "metrics",
@@ -19,7 +18,6 @@ export const SECTION_LABELS: Record<ProofPageSection, string> = {
   languages: "Languages",
   "top-repos": "Top Repos",
   projects: "Projects",
-  "project-thinking": "Project Thinking",
   vouches: "Vouches",
   journey: "Journey",
   "github-activity": "GitHub Activity",
