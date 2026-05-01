@@ -7,7 +7,7 @@ import {
   type ProofPageSection,
 } from "@/constants/proofPageSections";
 import { getIdToken } from "@/lib/getIdToken";
-import type { Builder } from "@/types/accelerator";
+import type { Builder, Project } from "@/types/accelerator";
 
 type SaveStatus = "saved" | "saving" | "unsaved" | "error";
 
@@ -18,6 +18,7 @@ interface SectionItem {
 
 interface PageEditorReturn {
   builder: Builder | null;
+  projects: Project[];
   draft: Partial<Builder>;
   updateField: (field: string, value: unknown) => void;
   saveStatus: SaveStatus;
@@ -60,6 +61,7 @@ function sectionItemsToOrder(items: SectionItem[]): string[] {
 
 export function usePageEditor(handle: string): PageEditorReturn {
   const [builder, setBuilder] = useState<Builder | null>(null);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [draft, setDraft] = useState<Partial<Builder>>({});
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved");
   const [isPreviewMode, setIsPreviewMode] = useState(false);
@@ -93,7 +95,12 @@ export function usePageEditor(handle: string): PageEditorReturn {
           return;
         }
 
-        const data = (await res.json()) as { builder: Builder | null };
+        const [data, projectsRes] = await Promise.all([
+          res.json() as Promise<{ builder: Builder | null }>,
+          fetch("/api/builder/projects", {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+        ]);
         if (cancelled) {
           return;
         }
@@ -106,6 +113,12 @@ export function usePageEditor(handle: string): PageEditorReturn {
 
         setBuilder(data.builder);
         setSectionItemsState(parseSectionOrder(data.builder.sectionOrder));
+        if (projectsRes.ok) {
+          const projectData = (await projectsRes.json()) as {
+            projects: Project[];
+          };
+          setProjects(projectData.projects ?? []);
+        }
         setLoading(false);
       } catch (_err) {
         if (!cancelled) {
@@ -226,6 +239,7 @@ export function usePageEditor(handle: string): PageEditorReturn {
 
   return {
     builder,
+    projects,
     draft: mergedDraft,
     updateField,
     saveStatus,
