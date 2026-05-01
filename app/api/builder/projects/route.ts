@@ -34,6 +34,12 @@ export async function POST(request: Request) {
       title?: string;
       description?: string;
       privacy?: string;
+      slug?: string;
+      stage?: string;
+      builderRole?: string;
+      category?: string;
+      primarySkills?: string[];
+      currentAsk?: string;
       projectUrl?: string;
       githubRepoUrl?: string;
       coverImageUrl?: string;
@@ -80,6 +86,18 @@ export async function POST(request: Request) {
     const project = await createProject(decoded.uid, {
       title: body.title.trim(),
       description: body.description?.trim(),
+      slug: body.slug?.trim(),
+      stage: body.stage as never,
+      builderRole: body.builderRole,
+      category: body.category as never,
+      primarySkills: Array.isArray(body.primarySkills)
+        ? body.primarySkills
+            .filter((skill): skill is string => typeof skill === "string")
+            .map((skill) => skill.trim().slice(0, 80))
+            .filter(Boolean)
+            .slice(0, 8)
+        : [],
+      currentAsk: body.currentAsk?.trim(),
       privacy,
       projectUrl: body.projectUrl?.trim(),
       githubRepoUrl: body.githubRepoUrl?.trim(),

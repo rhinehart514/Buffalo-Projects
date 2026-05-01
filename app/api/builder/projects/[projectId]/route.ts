@@ -35,9 +35,18 @@ export async function GET(request: Request, context: RouteContext) {
 }
 
 const ALLOWED_FIELDS = [
+  "slug",
   "title",
   "description",
   "privacy",
+  "stage",
+  "builderRole",
+  "category",
+  "primarySkills",
+  "currentAsk",
+  "proofStatements",
+  "skillEvidence",
+  "applicationAssets",
   "projectUrl",
   "githubRepoUrl",
   "coverImageUrl",
@@ -138,6 +147,53 @@ export async function PUT(request: Request, context: RouteContext) {
               .slice(0, 10);
           }
           updates[field] = sanitized;
+        } else if (field === "primarySkills" || field === "proofStatements") {
+          if (!Array.isArray(val)) {
+            return NextResponse.json(
+              { error: `${field} must be an array` },
+              { status: 400 },
+            );
+          }
+          updates[field] = val
+            .filter((item): item is string => typeof item === "string")
+            .map((item) => item.trim().slice(0, 160))
+            .filter(Boolean)
+            .slice(0, 12);
+        } else if (field === "skillEvidence") {
+          if (!Array.isArray(val)) {
+            return NextResponse.json(
+              { error: "skillEvidence must be an array" },
+              { status: 400 },
+            );
+          }
+          updates[field] = val
+            .filter((item): item is Record<string, unknown> => {
+              return typeof item === "object" && item !== null;
+            })
+            .map((item) => ({
+              skill:
+                typeof item["skill"] === "string"
+                  ? item["skill"].trim().slice(0, 120)
+                  : "",
+              evidence:
+                typeof item["evidence"] === "string"
+                  ? item["evidence"].trim().slice(0, 240)
+                  : "",
+              source:
+                typeof item["source"] === "string"
+                  ? item["source"].trim().slice(0, 40)
+                  : "manual",
+            }))
+            .filter((item) => item.skill && item.evidence)
+            .slice(0, 20);
+        } else if (field === "applicationAssets") {
+          if (typeof val !== "object" || val === null || Array.isArray(val)) {
+            return NextResponse.json(
+              { error: "applicationAssets must be an object" },
+              { status: 400 },
+            );
+          }
+          updates[field] = val;
         } else if (typeof val === "string") {
           updates[field] = val.trim().slice(0, 500);
         }

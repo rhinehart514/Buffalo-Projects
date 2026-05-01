@@ -73,7 +73,7 @@ export default function NewProjectPage() {
       <div className="relative z-10 max-w-[1100px] px-4 py-8 sm:px-8 md:pl-24">
         <div className="mb-6">
           <Link
-            href="/dashboard/projects"
+            href="/app/projects"
             className="inline-flex items-center gap-2 text-[13px] text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
           >
             <ArrowLeft size={16} strokeWidth={1.5} />
@@ -116,9 +116,9 @@ export default function NewProjectPage() {
               <div className="h-[200px] animate-pulse rounded-[20px] bg-[rgba(255,255,255,0.024)]" />
             ) : hasGithub ? (
               <GitHubImportPicker
-                onClose={() => router.push("/dashboard/projects")}
+                onClose={() => router.push("/app/projects")}
                 onImported={() => {
-                  router.push("/dashboard/projects");
+                  router.push("/app/projects");
                 }}
               />
             ) : (
@@ -133,7 +133,7 @@ export default function NewProjectPage() {
                     </p>
                   </div>
                   <Link
-                    href="/dashboard/integrations"
+                    href="/app/integrations"
                     className="inline-flex h-10 items-center rounded-[12px] bg-[#EAEDF3] px-5 text-[13px] font-semibold text-[#0A0D14]"
                   >
                     Connect
@@ -143,7 +143,7 @@ export default function NewProjectPage() {
             )
           ) : (
             <ManualCreateForm
-              onCreated={(p) => router.push(`/dashboard/projects/${p.id}`)}
+              onCreated={(p) => router.push(`/app/projects/${p.id}`)}
             />
           )}
         </div>

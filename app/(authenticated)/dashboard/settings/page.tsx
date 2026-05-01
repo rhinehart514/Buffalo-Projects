@@ -1466,7 +1466,7 @@ export default function SettingsPage() {
               <SectionCard id="integrations" title="Integrations">
                 <div className="-mt-1 mb-1 flex justify-end">
                   <a
-                    href="/dashboard/integrations"
+                    href="/app/integrations"
                     className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
                   >
                     Manage in full

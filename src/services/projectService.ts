@@ -8,7 +8,13 @@ import { nanoid } from "nanoid";
 
 import { encryptField, decryptField } from "@/lib/tokenEncryption";
 import { adminDb } from "@/services/firebaseAdmin";
-import type { Project, ProjectPrivacy, ProjectRole } from "@/types/accelerator";
+import type {
+  Project,
+  ProjectCategory,
+  ProjectPrivacy,
+  ProjectRole,
+  ProjectStage,
+} from "@/types/accelerator";
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
@@ -34,9 +40,22 @@ function toProject(doc: DocumentSnapshot, builderId: string): Project {
   return {
     id: doc.id,
     builderId,
+    slug: data["slug"] as string | undefined,
     title: (data["title"] as string) ?? "",
     description,
     privacy,
+    stage: data["stage"] as ProjectStage | undefined,
+    builderRole: data["builderRole"] as string | undefined,
+    category: data["category"] as ProjectCategory | undefined,
+    primarySkills: data["primarySkills"] as string[] | undefined,
+    currentAsk: data["currentAsk"] as string | undefined,
+    proofStatements: data["proofStatements"] as string[] | undefined,
+    skillEvidence: data["skillEvidence"] as
+      | Project["skillEvidence"]
+      | undefined,
+    applicationAssets: data["applicationAssets"] as
+      | Project["applicationAssets"]
+      | undefined,
     shareToken: data["shareToken"] as string | undefined,
     projectUrl: data["projectUrl"] as string | undefined,
     githubRepoUrl: data["githubRepoUrl"] as string | undefined,
@@ -104,6 +123,15 @@ export async function createProject(
     title: string;
     description?: string;
     privacy?: ProjectPrivacy;
+    slug?: string;
+    stage?: ProjectStage;
+    builderRole?: string;
+    category?: ProjectCategory;
+    primarySkills?: string[];
+    currentAsk?: string;
+    proofStatements?: string[];
+    skillEvidence?: Project["skillEvidence"];
+    applicationAssets?: Project["applicationAssets"];
     projectUrl?: string;
     githubRepoUrl?: string;
     coverImageUrl?: string;
@@ -127,9 +155,18 @@ export async function createProject(
       : description;
 
   await ref.set({
+    slug: data.slug ?? null,
     title: data.title,
     description: storedDescription,
     privacy,
+    stage: data.stage ?? null,
+    builderRole: data.builderRole ?? null,
+    category: data.category ?? null,
+    primarySkills: data.primarySkills ?? [],
+    currentAsk: data.currentAsk ?? null,
+    proofStatements: data.proofStatements ?? [],
+    skillEvidence: data.skillEvidence ?? [],
+    applicationAssets: data.applicationAssets ?? {},
     projectUrl: data.projectUrl ?? null,
     githubRepoUrl: data.githubRepoUrl ?? null,
     coverImageUrl: data.coverImageUrl ?? null,
@@ -146,9 +183,18 @@ export async function createProject(
   return {
     id: ref.id,
     builderId,
+    slug: data.slug,
     title: data.title,
     description: data.description ?? "",
     privacy: data.privacy ?? "private",
+    stage: data.stage,
+    builderRole: data.builderRole,
+    category: data.category,
+    primarySkills: data.primarySkills ?? [],
+    currentAsk: data.currentAsk,
+    proofStatements: data.proofStatements ?? [],
+    skillEvidence: data.skillEvidence ?? [],
+    applicationAssets: data.applicationAssets ?? {},
     projectUrl: data.projectUrl,
     githubRepoUrl: data.githubRepoUrl,
     coverImageUrl: data.coverImageUrl,

@@ -19,8 +19,7 @@ const focusRing =
  */
 export function AdaptiveNav() {
   const pathname = usePathname();
-  const { user, loading, signOut, builderHandle, builderMode } =
-    useAuthStore();
+  const { user, loading, signOut, builderHandle, builderMode } = useAuthStore();
   const isEditor = pathname.startsWith("/edit/");
   const isAuthenticated = !!user;
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -169,7 +168,7 @@ export function AdaptiveNav() {
         className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-full border border-glass-border bg-background/90 backdrop-blur-sm px-4 py-2"
       >
         <Link
-          href={builderHandle ? `/b/${builderHandle}` : "/dashboard"}
+          href={builderHandle ? `/b/${builderHandle}` : "/app"}
           className={`text-xs text-foreground-secondary/80 hover:text-foreground transition-colors ${focusRing}`}
         >
           ← My Project Page
@@ -222,14 +221,14 @@ export function AdaptiveNav() {
               <>
                 {/* Core authenticated nav */}
                 <Link
-                  href="/dashboard"
-                  className={`text-sm transition-colors ${isActive("/dashboard")} hidden sm:block ${focusRing}`}
+                  href="/app"
+                  className={`text-sm transition-colors ${isActive("/app")} hidden sm:block ${focusRing}`}
                 >
                   Dashboard
                 </Link>
                 <Link
-                  href="/dashboard/projects"
-                  className={`text-sm transition-colors ${isActive("/dashboard/projects")} hidden md:block ${focusRing}`}
+                  href="/app/projects"
+                  className={`text-sm transition-colors ${isActive("/app/projects")} hidden md:block ${focusRing}`}
                 >
                   Projects
                 </Link>
@@ -243,8 +242,8 @@ export function AdaptiveNav() {
                 )}
                 {builderMode === "cohort" && (
                   <Link
-                    href="/dashboard/cohort"
-                    className={`text-sm transition-colors ${isActive("/dashboard/cohort")} hidden lg:block ${focusRing}`}
+                    href="/app/cohort"
+                    className={`text-sm transition-colors ${isActive("/app/cohort")} hidden lg:block ${focusRing}`}
                   >
                     Cohort
                   </Link>
@@ -273,19 +272,19 @@ export function AdaptiveNav() {
                       </div>
 
                       <Link
-                        href="/dashboard/profile"
+                        href="/app/profile"
                         className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated transition-colors ${focusRing}`}
                       >
                         Profile
                       </Link>
                       <Link
-                        href="/dashboard/integrations"
+                        href="/app/integrations"
                         className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated transition-colors ${focusRing}`}
                       >
                         Integrations
                       </Link>
                       <Link
-                        href="/dashboard/settings"
+                        href="/app/settings"
                         className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated transition-colors ${focusRing}`}
                       >
                         Settings
@@ -357,21 +356,21 @@ export function AdaptiveNav() {
             className="border-t border-glass-border px-6 py-4 flex flex-col sm:hidden bg-background"
           >
             <Link
-              href={builderHandle ? `/b/${builderHandle}` : "/dashboard"}
+              href={builderHandle ? `/b/${builderHandle}` : "/app"}
               className={`text-sm transition-colors ${isActive("/b")} ${focusRing}`}
               onClick={closeMobileMenu}
             >
               My Project Page
             </Link>
             <Link
-              href="/dashboard"
+              href="/app"
               className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
               Dashboard
             </Link>
             <Link
-              href="/dashboard/projects"
+              href="/app/projects"
               className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
@@ -379,7 +378,7 @@ export function AdaptiveNav() {
             </Link>
             {builderMode === "cohort" && (
               <Link
-                href="/dashboard/cohort"
+                href="/app/cohort"
                 className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
                 onClick={closeMobileMenu}
               >
@@ -387,21 +386,21 @@ export function AdaptiveNav() {
               </Link>
             )}
             <Link
-              href="/dashboard/profile"
+              href="/app/profile"
               className={`text-sm text-foreground-secondary/80 hover:text-foreground transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
               Profile
             </Link>
             <Link
-              href="/dashboard/integrations"
+              href="/app/integrations"
               className={`text-sm text-foreground-secondary/80 hover:text-foreground transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
               Integrations
             </Link>
             <Link
-              href="/dashboard/settings"
+              href="/app/settings"
               className={`text-sm text-foreground-secondary/80 hover:text-foreground transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >

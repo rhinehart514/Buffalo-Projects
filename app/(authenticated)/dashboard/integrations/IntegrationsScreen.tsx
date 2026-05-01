@@ -1517,7 +1517,7 @@ export function IntegrationsScreen() {
             )}
           </div>
           <Link
-            href="/dashboard/settings"
+            href="/app/settings"
             className="inline-flex h-10 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
           >
             Review account settings

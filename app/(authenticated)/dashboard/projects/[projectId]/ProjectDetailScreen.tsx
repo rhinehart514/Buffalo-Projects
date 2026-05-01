@@ -1046,7 +1046,7 @@ export function ProjectDetailScreen() {
 
         if (!projectRes.ok) {
           toast.error("Project not found");
-          router.push("/dashboard/projects");
+          router.push("/app/projects");
           return;
         }
 
@@ -1248,7 +1248,7 @@ export function ProjectDetailScreen() {
         return;
       }
       toast.success("Project deleted");
-      router.push("/dashboard/projects");
+      router.push("/app/projects");
     } catch {
       toast.error("Couldn't delete project");
     } finally {
@@ -1325,7 +1325,7 @@ export function ProjectDetailScreen() {
         {/* Back */}
         <div className="mb-5">
           <Link
-            href="/dashboard/projects"
+            href="/app/projects"
             className="inline-flex items-center gap-2 text-[13px] text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
           >
             <ArrowLeft size={16} strokeWidth={1.5} />
@@ -1585,7 +1585,7 @@ export function ProjectDetailScreen() {
                           repo above, or they&apos;ll appear here once linked.
                           Manual entries from the{" "}
                           <Link
-                            href="/dashboard/log"
+                            href="/app/log"
                             className="text-[#3B82F6] hover:underline"
                           >
                             Log Work

@@ -2,11 +2,13 @@
 
 import {
   IconFolderFilled,
+  IconChartBar,
   IconLink,
   IconLayoutDashboard,
   IconLogout,
   IconPuzzle,
   IconSettings,
+  IconTargetArrow,
   IconUsersGroup,
   IconUser,
   IconWorld,
@@ -33,23 +35,26 @@ interface DockItem {
 
 const NAV_ITEMS: DockItem[] = [
   {
-    href: "/dashboard",
-    label: "Dashboard",
+    href: "/app",
+    label: "Home",
     icon: IconLayoutDashboard,
     exact: true,
   },
-  { href: "/dashboard/projects", label: "Projects", icon: IconFolderFilled },
-  { href: "/dashboard/profile", label: "Profile", icon: IconUser },
+  { href: "/app/projects", label: "Projects", icon: IconFolderFilled },
+  { href: "/app/proof", label: "Proof", icon: IconTargetArrow },
+  { href: "/app/opportunities", label: "Opportunities", icon: IconWorld },
+  { href: "/app/analytics", label: "Analytics", icon: IconChartBar },
   {
-    href: "/dashboard/integrations",
+    href: "/app/integrations",
     label: "Integrations",
     icon: IconPuzzle,
   },
-  { href: "/dashboard/settings", label: "Settings", icon: IconSettings },
+  { href: "/app/profile", label: "Profile", icon: IconUser },
+  { href: "/app/settings", label: "Settings", icon: IconSettings },
 ];
 
 const COHORT_NAV_ITEM: DockItem = {
-  href: "/dashboard/cohort",
+  href: "/app/cohort",
   label: "Cohort",
   icon: IconUsersGroup,
 };
@@ -61,7 +66,7 @@ const publicPageNavItem = (handle: string): DockItem => ({
 });
 
 const editorNavItem = (handle: string | null): DockItem => ({
-  href: handle ? `/b/${handle}/edit` : "/dashboard/profile",
+  href: handle ? `/b/${handle}/edit` : "/app/profile",
   label: "Edit page",
   icon: IconLink,
 });
@@ -266,7 +271,7 @@ export function SidebarDock() {
       )}
     >
       <Link
-        href="/dashboard"
+        href="/app"
         aria-label="Buffalo Projects"
         className="flex h-14 w-14 items-center justify-center"
       >

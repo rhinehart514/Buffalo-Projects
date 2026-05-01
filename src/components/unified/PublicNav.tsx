@@ -144,7 +144,7 @@ export function PublicNav() {
         className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-full border border-glass-border bg-background/90 backdrop-blur-sm px-4 py-2"
       >
         <Link
-          href={builderHandle ? `/b/${builderHandle}` : "/dashboard"}
+          href={builderHandle ? `/b/${builderHandle}` : "/app"}
           className={`text-xs text-foreground-secondary/80 hover:text-foreground transition-colors ${focusRing}`}
         >
           &larr; My Project Page
@@ -211,27 +211,27 @@ export function PublicNav() {
             {isAuthenticated ? (
               <>
                 <Link
-                  href="/dashboard"
+                  href="/app"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors sm:block ${focusRing}`}
                 >
                   Dashboard
                 </Link>
                 <Link
-                  href="/dashboard/projects"
+                  href="/app/projects"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors md:block ${focusRing}`}
                 >
                   Projects
                 </Link>
                 {builderMode === "cohort" && (
                   <Link
-                    href="/dashboard/cohort"
+                    href="/app/cohort"
                     className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
                   >
                     Cohort
                   </Link>
                 )}
                 <Link
-                  href={builderHandle ? `/b/${builderHandle}` : "/dashboard"}
+                  href={builderHandle ? `/b/${builderHandle}` : "/app"}
                   className={`hidden text-sm font-medium text-foreground sm:block ${focusRing}`}
                 >
                   My Page &rarr;
@@ -276,35 +276,35 @@ export function PublicNav() {
             {isAuthenticated ? (
               <>
                 <Link
-                  href="/dashboard"
+                  href="/app"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   Dashboard
                 </Link>
                 <Link
-                  href="/dashboard/projects"
+                  href="/app/projects"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   Projects
                 </Link>
                 <Link
-                  href={builderHandle ? `/b/${builderHandle}` : "/dashboard"}
+                  href={builderHandle ? `/b/${builderHandle}` : "/app"}
                   className={`text-sm text-foreground font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   My Project Page
                 </Link>
                 <Link
-                  href="/dashboard/profile"
+                  href="/app/profile"
                   className={`text-sm text-foreground-secondary/70 hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   Profile
                 </Link>
                 <Link
-                  href="/dashboard/integrations"
+                  href="/app/integrations"
                   className={`text-sm text-foreground-secondary/70 hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
@@ -312,7 +312,7 @@ export function PublicNav() {
                 </Link>
                 {builderMode === "cohort" && (
                   <Link
-                    href="/dashboard/cohort"
+                    href="/app/cohort"
                     className={`text-sm text-foreground-secondary/70 hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                     onClick={closeMobile}
                   >
@@ -320,7 +320,7 @@ export function PublicNav() {
                   </Link>
                 )}
                 <Link
-                  href="/dashboard/settings"
+                  href="/app/settings"
                   className={`text-sm text-foreground-secondary/70 hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >

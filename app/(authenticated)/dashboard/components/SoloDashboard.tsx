@@ -106,13 +106,13 @@ function useProfileStrength(
         label: "Add a project",
         done: projects.length > 0,
         weight: 20,
-        href: "/dashboard/projects/new",
+        href: "/app/projects/new",
       },
       {
         label: "Log work",
         done: workEntries.length > 0,
         weight: 20,
-        href: "/dashboard/log",
+        href: "/app/log",
       },
       {
         label: "Receive a vouch",
@@ -308,14 +308,14 @@ export function SoloDashboard({
             {/* Quick actions */}
             <div className="flex gap-3">
               <Link
-                href="/dashboard/projects/new"
+                href="/app/projects/new"
                 className="inline-flex items-center gap-2 rounded-[12px] bg-[#EAEDF3] px-4 py-2.5 text-[13px] font-semibold text-[#0A0D14] shadow-[0_2px_12px_rgba(59,130,246,0.08)] transition-colors hover:bg-white"
               >
                 <Plus size={15} strokeWidth={1.5} />
                 Add project
               </Link>
               <QuickAction
-                href="/dashboard/log"
+                href="/app/log"
                 icon={<PenLine size={15} strokeWidth={1.5} />}
                 label="Log work"
               />
@@ -342,14 +342,14 @@ export function SoloDashboard({
                     </p>
                     <div className="mt-4 flex flex-wrap gap-3">
                       <Link
-                        href="/dashboard/projects/new"
+                        href="/app/projects/new"
                         className="inline-flex h-10 items-center gap-2 rounded-[12px] bg-[#EAEDF3] px-4 text-[13px] font-semibold text-[#0A0D14]"
                       >
                         <Plus size={15} strokeWidth={1.5} />
                         Create project page
                       </Link>
                       <Link
-                        href="/dashboard/projects/new?manual=1"
+                        href="/app/projects/new?manual=1"
                         className="inline-flex h-10 items-center rounded-[12px] px-4 text-[13px] font-medium text-[#8B8FA5] hover:bg-[#FFFFFF08] hover:text-[#EAEDF3]"
                       >
                         Enter details manually
@@ -405,7 +405,7 @@ export function SoloDashboard({
                     Activity will appear here as you build.
                   </p>
                   <Link
-                    href="/dashboard/log"
+                    href="/app/log"
                     className="mt-1 text-[13px] font-medium text-[#3B82F6] hover:underline"
                   >
                     Log your first entry
@@ -501,9 +501,16 @@ export function SoloDashboard({
               <div className="flex flex-col gap-2">
                 {strengthItems.map((item) =>
                   item.done ? (
-                    <div key={item.label} className="flex items-center gap-2.5 opacity-50">
+                    <div
+                      key={item.label}
+                      className="flex items-center gap-2.5 opacity-50"
+                    >
                       <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#22c55e30]">
-                        <Check size={10} strokeWidth={2} className="text-[#22c55e]" />
+                        <Check
+                          size={10}
+                          strokeWidth={2}
+                          className="text-[#22c55e]"
+                        />
                       </div>
                       <span className="text-[13px] text-[#5C6078]">
                         {item.label}
@@ -553,19 +560,19 @@ export function SoloDashboard({
             {/* Quick nav tiles */}
             <div className="flex flex-col gap-3">
               <NavTile
-                href="/dashboard/projects"
+                href="/app/projects"
                 icon={<Briefcase size={16} strokeWidth={1.5} />}
                 label="Projects"
                 meta={`${projects.length} project${projects.length !== 1 ? "s" : ""}`}
               />
               <NavTile
-                href="/dashboard/log"
+                href="/app/log"
                 icon={<PenLine size={16} strokeWidth={1.5} />}
                 label="Work log"
                 meta={`${workEntries.length} entr${workEntries.length !== 1 ? "ies" : "y"}`}
               />
               <NavTile
-                href="/dashboard/integrations"
+                href="/app/integrations"
                 icon={<GitCommit size={16} strokeWidth={1.5} />}
                 label="Integrations"
                 meta={

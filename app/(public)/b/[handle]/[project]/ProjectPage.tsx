@@ -154,6 +154,45 @@ function formatGitHubDate(dateStr: string): string {
   return `${Math.floor(diffDays / 30)}mo ago`;
 }
 
+function defaultProofStatements({
+  project,
+  workEntries,
+  vouches,
+}: {
+  project: Project;
+  workEntries: WorkEntry[];
+  vouches: Vouch[];
+}) {
+  if (project.proofStatements?.length) {
+    return project.proofStatements;
+  }
+
+  const statements: string[] = [];
+  if (project.projectUrl) {
+    statements.push("Shipped an inspectable project that reviewers can open.");
+  }
+  if (
+    project.githubRepoUrl ||
+    workEntries.some((entry) => entry.source.startsWith("github"))
+  ) {
+    statements.push("Connected implementation activity to the proof record.");
+  }
+  if (workEntries.length > 0) {
+    statements.push("Documented progress through evidence-backed work logs.");
+  }
+  if (vouches.length > 0) {
+    statements.push(
+      "Collected external validation tied to the builder's work.",
+    );
+  }
+  if (project.metricLabel && project.metricValue) {
+    statements.push(
+      `Reported a concrete outcome: ${project.metricValue} ${project.metricLabel}.`,
+    );
+  }
+  return statements;
+}
+
 export function ProjectPage({
   builder,
   project,
@@ -166,6 +205,11 @@ export function ProjectPage({
   const hasGitHubActivity =
     gitHubActivity &&
     (gitHubActivity.commits.length > 0 || gitHubActivity.releases.length > 0);
+  const proofStatements = defaultProofStatements({
+    project,
+    workEntries,
+    vouches,
+  });
 
   return (
     <>
@@ -239,8 +283,11 @@ export function ProjectPage({
           </div>
 
           {/* Tech stack / language badge */}
-          {gitHubActivity?.language && (
-            <div className="flex items-center gap-2">
+          {(gitHubActivity?.language ||
+            project.stage ||
+            project.category ||
+            project.builderRole) && (
+            <div className="flex flex-wrap items-center gap-2">
               <span
                 className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs text-foreground-secondary"
                 style={{
@@ -248,8 +295,25 @@ export function ProjectPage({
                   borderColor: "rgba(255,255,255,0.063)",
                 }}
               >
-                {gitHubActivity.language}
+                {gitHubActivity?.language ??
+                  project.stage ??
+                  project.category ??
+                  project.builderRole}
               </span>
+              {[project.stage, project.category, project.builderRole]
+                .filter(Boolean)
+                .map((label) => (
+                  <span
+                    key={label}
+                    className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs text-foreground-secondary"
+                    style={{
+                      background: "rgba(255,255,255,0.024)",
+                      borderColor: "rgba(255,255,255,0.063)",
+                    }}
+                  >
+                    {label}
+                  </span>
+                ))}
             </div>
           )}
 
@@ -259,6 +323,64 @@ export function ProjectPage({
           {/* Share */}
           <ShareButton />
         </div>
+
+        {/* ── What this proves ─────────────────────────────────── */}
+        {proofStatements.length > 0 && (
+          <div className="space-y-4">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
+              What this proves
+            </p>
+            <div className="grid gap-2">
+              {proofStatements.map((statement) => (
+                <div
+                  key={statement}
+                  className="rounded-[14px] border px-4 py-3 text-sm text-foreground/85"
+                  style={{
+                    background: "rgba(255,255,255,0.02)",
+                    borderColor: "rgba(255,255,255,0.063)",
+                  }}
+                >
+                  {statement}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── Skill evidence map ───────────────────────────────── */}
+        {((project.primarySkills?.length ?? 0) > 0 ||
+          (project.skillEvidence?.length ?? 0) > 0) && (
+          <div className="space-y-4">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
+              Skills demonstrated
+            </p>
+            <div className="grid gap-2">
+              {(project.skillEvidence?.length
+                ? project.skillEvidence
+                : (project.primarySkills ?? []).map((skill) => ({
+                    skill,
+                    evidence: "Linked to this project proof page.",
+                  }))
+              ).map((item) => (
+                <div
+                  key={`${item.skill}-${item.evidence}`}
+                  className="rounded-[14px] border px-4 py-3"
+                  style={{
+                    background: "rgba(255,255,255,0.02)",
+                    borderColor: "rgba(255,255,255,0.063)",
+                  }}
+                >
+                  <p className="text-sm font-medium text-foreground/90">
+                    {item.skill}
+                  </p>
+                  <p className="mt-1 text-xs text-foreground-secondary">
+                    {item.evidence}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* ── Metric ────────────────────────────────────────────── */}
         {hasMetric && (
@@ -442,6 +564,25 @@ export function ProjectPage({
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* ── Current ask ───────────────────────────────────────── */}
+        {project.currentAsk && (
+          <div
+            className="rounded-[20px] border p-6"
+            style={{
+              background: "rgba(255,255,255,0.024)",
+              borderColor: "rgba(255,255,255,0.063)",
+              backdropFilter: "blur(56px)",
+            }}
+          >
+            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
+              Current ask
+            </p>
+            <p className="mt-2 text-sm text-foreground/85">
+              {project.currentAsk}
+            </p>
           </div>
         )}
 

@@ -113,10 +113,31 @@ export interface Application {
 export interface Project {
   id: string;
   builderId: string;
+  slug?: string;
   title: string;
   description: string;
   privacy: ProjectPrivacy;
   shareToken?: string; // nanoid(21) for link-sharing
+  stage?: ProjectStage;
+  builderRole?: string;
+  category?: ProjectCategory;
+  primarySkills?: string[];
+  currentAsk?: string;
+  proofStatements?: string[];
+  skillEvidence?: Array<{
+    skill: string;
+    evidence: string;
+    source?: "manual" | "github" | "milestone" | "vouch" | "metric";
+  }>;
+  applicationAssets?: {
+    resumeBullet?: string;
+    linkedinDescription?: string;
+    internshipParagraph?: string;
+    grantSummary?: string;
+    founderProgramBlurb?: string;
+    coldEmailSnippet?: string;
+    interviewTalkingPoints?: string[];
+  };
   projectUrl?: string;
   githubRepoUrl?: string;
   projectUrlStatus?: "live" | "down" | "unknown";

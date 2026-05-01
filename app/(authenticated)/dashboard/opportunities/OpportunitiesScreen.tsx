@@ -316,7 +316,7 @@ export function OpportunitiesScreen() {
                 Add skills to your profile to unlock matching.
               </p>
               <Link
-                href="/dashboard/settings#profile"
+                href="/app/settings#profile"
                 className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background"
               >
                 Add skills

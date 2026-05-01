@@ -120,7 +120,7 @@ function ProjectCardItem({
   return (
     <div className="group relative">
       <Link
-        href={`/dashboard/projects/${project.id}`}
+        href={`/app/projects/${project.id}`}
         className="block overflow-hidden rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] backdrop-blur-[56px] shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)] transition-shadow hover:border-[#FFFFFF18] hover:shadow-[0_12px_48px_rgba(0,0,0,0.15)]"
       >
         {/* Thumbnail */}
@@ -194,7 +194,7 @@ function ProjectCardItem({
         {menuOpen && (
           <div className="absolute right-0 top-10 z-10 min-w-[180px] rounded-[14px] border border-[#FFFFFF10] bg-[#0F1320] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.4)] backdrop-blur-[56px]">
             <Link
-              href={`/dashboard/projects/${project.id}`}
+              href={`/app/projects/${project.id}`}
               className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] text-[#EAEDF3] hover:bg-[#FFFFFF08]"
               onClick={() => setMenuOpen(false)}
             >
@@ -487,7 +487,7 @@ export function ProjectsScreen() {
             )}
           </div>
           <Link
-            href="/dashboard/projects/new"
+            href="/app/projects/new"
             className="inline-flex h-10 items-center gap-2 rounded-[12px] bg-[#EAEDF3] px-5 text-[13px] font-semibold text-[#0A0D14] shadow-[0_0_24px_rgba(59,130,246,0.18)] transition-colors hover:bg-white"
           >
             <Plus size={16} strokeWidth={1.5} />
@@ -542,13 +542,13 @@ export function ProjectsScreen() {
             </p>
             <div className="mt-2 flex gap-3">
               <Link
-                href="/dashboard/projects/new"
+                href="/app/projects/new"
                 className="inline-flex h-10 items-center gap-2 rounded-[12px] bg-[#EAEDF3] px-5 text-[13px] font-semibold text-[#0A0D14]"
               >
                 Import from GitHub
               </Link>
               <Link
-                href="/dashboard/projects/new?manual=1"
+                href="/app/projects/new?manual=1"
                 className="inline-flex h-10 items-center gap-2 rounded-[12px] px-5 text-[13px] font-medium text-[#8B8FA5] hover:text-[#EAEDF3]"
               >
                 Create manually

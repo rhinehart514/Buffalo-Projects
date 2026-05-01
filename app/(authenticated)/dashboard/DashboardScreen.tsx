@@ -136,7 +136,7 @@ export function DashboardScreen() {
             dashboard.
           </p>
           <Button asChild className="mt-6" size="lg">
-            <Link href="/dashboard/settings">Go to settings</Link>
+            <Link href="/app/settings">Go to settings</Link>
           </Button>
         </div>
       </div>
