@@ -56,6 +56,9 @@ function toProject(doc: DocumentSnapshot, builderId: string): Project {
       (
         data["lastActiveAt"] as { toDate?: () => Date } | undefined
       )?.toDate?.() ?? new Date(),
+    evidenceBindings: data["evidenceBindings"] as
+      | Project["evidenceBindings"]
+      | undefined,
   };
 }
 
@@ -103,7 +106,9 @@ export async function createProject(
     privacy?: ProjectPrivacy;
     projectUrl?: string;
     githubRepoUrl?: string;
+    coverImageUrl?: string;
     openRoles?: string[];
+    evidenceBindings?: Project["evidenceBindings"];
   },
 ): Promise<Project> {
   // Get current project count for ordering
@@ -127,9 +132,10 @@ export async function createProject(
     privacy,
     projectUrl: data.projectUrl ?? null,
     githubRepoUrl: data.githubRepoUrl ?? null,
-    coverImageUrl: null,
+    coverImageUrl: data.coverImageUrl ?? null,
     metricLabel: null,
     metricValue: null,
+    evidenceBindings: data.evidenceBindings ?? {},
     openRoles: data.openRoles ?? [],
     collaborators: [],
     order,
@@ -145,6 +151,8 @@ export async function createProject(
     privacy: data.privacy ?? "private",
     projectUrl: data.projectUrl,
     githubRepoUrl: data.githubRepoUrl,
+    coverImageUrl: data.coverImageUrl,
+    evidenceBindings: data.evidenceBindings ?? {},
     openRoles: (data.openRoles ?? []) as ProjectRole[],
     collaborators: [],
     order,
