@@ -52,16 +52,43 @@ const SECTIONS: Array<{
   key: SectionKey;
   label: string;
   icon: typeof Clipboard;
+  group: "Create" | "Strengthen" | "Use";
 }> = [
-  { key: "overview", label: "Overview", icon: Clipboard },
-  { key: "proof", label: "Proof", icon: ShieldCheck },
-  { key: "milestones", label: "Milestones", icon: MilestoneIcon },
-  { key: "github", label: "GitHub", icon: Github },
-  { key: "readiness", label: "Readiness", icon: CheckCircle2 },
-  { key: "application-kit", label: "App Kit", icon: BriefcaseBusiness },
-  { key: "interview", label: "Interview", icon: MessageSquareText },
-  { key: "share", label: "Share", icon: Share2 },
-  { key: "settings", label: "Settings", icon: Radio },
+  { key: "overview", label: "Overview", icon: Clipboard, group: "Create" },
+  { key: "proof", label: "Proof", icon: ShieldCheck, group: "Strengthen" },
+  {
+    key: "milestones",
+    label: "Milestones",
+    icon: MilestoneIcon,
+    group: "Strengthen",
+  },
+  { key: "github", label: "GitHub", icon: Github, group: "Strengthen" },
+  {
+    key: "readiness",
+    label: "Readiness",
+    icon: CheckCircle2,
+    group: "Strengthen",
+  },
+  {
+    key: "application-kit",
+    label: "Application kit",
+    icon: BriefcaseBusiness,
+    group: "Use",
+  },
+  {
+    key: "interview",
+    label: "Interview",
+    icon: MessageSquareText,
+    group: "Use",
+  },
+  { key: "share", label: "Share", icon: Share2, group: "Use" },
+  { key: "settings", label: "Settings", icon: Radio, group: "Use" },
+];
+
+const SECTION_GROUPS: Array<(typeof SECTIONS)[number]["group"]> = [
+  "Create",
+  "Strengthen",
+  "Use",
 ];
 
 const VALID_SECTIONS = new Set(SECTIONS.map((section) => section.key));
@@ -759,9 +786,12 @@ export function ProjectWorkspace({
       <div className="mx-auto max-w-[1280px]">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5C6078]">
+              Project workspace
+            </p>
             <Link
               href="/app/projects"
-              className="text-xs text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
+              className="mt-2 inline-flex text-xs text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
             >
               Projects
             </Link>
@@ -785,27 +815,36 @@ export function ProjectWorkspace({
           </div>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-[180px_minmax(0,1fr)_300px]">
-          <GlassCard animated={false} className="h-fit p-2">
-            <nav className="space-y-1" aria-label="Project sections">
-              {SECTIONS.map((item) => {
-                const Icon = item.icon;
-                const active = item.key === activeSection;
-                return (
-                  <Link
-                    key={item.key}
-                    href={`/app/projects/${project.id}/${item.key}`}
-                    className={`flex items-center gap-2 rounded-[12px] px-3 py-2 text-sm transition-colors ${
-                      active
-                        ? "bg-[#3B82F6]/15 text-[#EAEDF3]"
-                        : "text-[#8B8FA5] hover:bg-[#FFFFFF08] hover:text-[#EAEDF3]"
-                    }`}
-                  >
-                    <Icon size={15} strokeWidth={1.5} />
-                    {item.label}
-                  </Link>
-                );
-              })}
+        <div className="grid gap-5 lg:grid-cols-[200px_minmax(0,1fr)_320px]">
+          <GlassCard animated={false} className="h-fit p-2 lg:sticky lg:top-8">
+            <nav className="space-y-4" aria-label="Project sections">
+              {SECTION_GROUPS.map((group) => (
+                <div key={group} className="space-y-1">
+                  <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#5C6078]">
+                    {group}
+                  </p>
+                  {SECTIONS.filter((item) => item.group === group).map(
+                    (item) => {
+                      const Icon = item.icon;
+                      const active = item.key === activeSection;
+                      return (
+                        <Link
+                          key={item.key}
+                          href={`/app/projects/${project.id}/${item.key}`}
+                          className={`flex items-center gap-2 rounded-[12px] px-3 py-2 text-sm transition-colors ${
+                            active
+                              ? "bg-[#3B82F6]/15 text-[#EAEDF3] ring-1 ring-[#3B82F6]/20"
+                              : "text-[#8B8FA5] hover:bg-[#FFFFFF08] hover:text-[#EAEDF3]"
+                          }`}
+                        >
+                          <Icon size={15} strokeWidth={1.5} />
+                          {item.label}
+                        </Link>
+                      );
+                    },
+                  )}
+                </div>
+              ))}
             </nav>
           </GlassCard>
 
@@ -825,7 +864,7 @@ export function ProjectWorkspace({
             }
           />
 
-          <GlassCard animated={false} className="h-fit">
+          <GlassCard animated={false} className="h-fit lg:sticky lg:top-8">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5C6078]">
               Proof inspector
             </p>

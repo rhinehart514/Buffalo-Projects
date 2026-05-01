@@ -1,8 +1,8 @@
 "use client";
 
 import {
-  IconFolderFilled,
   IconChartBar,
+  IconFolderFilled,
   IconLink,
   IconLayoutDashboard,
   IconLogout,
@@ -33,7 +33,7 @@ interface DockItem {
   external?: boolean;
 }
 
-const NAV_ITEMS: DockItem[] = [
+const PRIMARY_NAV_ITEMS: DockItem[] = [
   {
     href: "/app",
     label: "Home",
@@ -43,6 +43,9 @@ const NAV_ITEMS: DockItem[] = [
   { href: "/app/projects", label: "Projects", icon: IconFolderFilled },
   { href: "/app/proof", label: "Proof", icon: IconTargetArrow },
   { href: "/app/opportunities", label: "Opportunities", icon: IconWorld },
+];
+
+const SECONDARY_NAV_ITEMS: DockItem[] = [
   { href: "/app/analytics", label: "Analytics", icon: IconChartBar },
   {
     href: "/app/integrations",
@@ -58,34 +61,6 @@ const COHORT_NAV_ITEM: DockItem = {
   label: "Cohort",
   icon: IconUsersGroup,
 };
-
-const publicPageNavItem = (handle: string): DockItem => ({
-  href: `/b/${handle}`,
-  label: "Public page",
-  icon: IconWorld,
-});
-
-const editorNavItem = (handle: string | null): DockItem => ({
-  href: handle ? `/b/${handle}/edit` : "/app/profile",
-  label: "Edit page",
-  icon: IconLink,
-});
-
-function buildNavItems({
-  builderHandle,
-  builderMode,
-}: {
-  builderHandle: string | null;
-  builderMode: string | null;
-}): DockItem[] {
-  return [
-    ...NAV_ITEMS.slice(0, 2),
-    ...(builderHandle ? [publicPageNavItem(builderHandle)] : []),
-    editorNavItem(builderHandle),
-    ...NAV_ITEMS.slice(2),
-    ...(builderMode === "cohort" ? [COHORT_NAV_ITEM] : []),
-  ];
-}
 
 function isActive(pathname: string, item: DockItem): boolean {
   if (item.external) {
@@ -232,6 +207,16 @@ function ProfileButton() {
                     Your public page
                   </a>
                 )}
+                {builderHandle && (
+                  <Link
+                    href={`/b/${builderHandle}/edit`}
+                    onClick={() => setOpen(false)}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-white/[0.04] hover:text-foreground"
+                  >
+                    <IconLink size={16} stroke={1.75} />
+                    Edit public page
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -254,8 +239,10 @@ function ProfileButton() {
 
 export function SidebarDock() {
   const pathname = usePathname();
-  const { builderHandle, builderMode } = useAuthStore();
-  const navItems = buildNavItems({ builderHandle, builderMode });
+  const { builderMode } = useAuthStore();
+  const primaryItems = PRIMARY_NAV_ITEMS;
+  const cohortItems = builderMode === "cohort" ? [COHORT_NAV_ITEM] : [];
+  const secondaryItems = SECONDARY_NAV_ITEMS;
 
   return (
     <m.aside
@@ -283,7 +270,25 @@ export function SidebarDock() {
       <span className="my-0 h-px w-8 bg-white/[0.04]" aria-hidden />
 
       <nav className="flex flex-col items-center gap-0.5 py-1">
-        {navItems.map((item) => (
+        {primaryItems.map((item) => (
+          <DockButton
+            key={item.href}
+            item={item}
+            active={isActive(pathname, item)}
+          />
+        ))}
+        {cohortItems.length > 0 && (
+          <span className="my-1 h-px w-8 bg-white/[0.04]" aria-hidden />
+        )}
+        {cohortItems.map((item) => (
+          <DockButton
+            key={item.href}
+            item={item}
+            active={isActive(pathname, item)}
+          />
+        ))}
+        <span className="my-1 h-px w-8 bg-white/[0.04]" aria-hidden />
+        {secondaryItems.map((item) => (
           <DockButton
             key={item.href}
             item={item}
