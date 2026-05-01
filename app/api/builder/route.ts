@@ -34,6 +34,78 @@ const AI_TOOL_VALUES: readonly AITool[] = [
   "other",
 ];
 
+const MAX_TAGS = 10;
+const MAX_SEEKING = 7;
+const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
+const RESERVED_HANDLES = new Set([
+  "admin",
+  "api",
+  "dashboard",
+  "settings",
+  "join",
+  "apply",
+  "signin",
+  "signup",
+  "program",
+  "opportunities",
+  "cohorts",
+  "about",
+  "help",
+  "support",
+  "buffalo",
+]);
+
+function sanitizeHandle(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+async function ensureHandleAvailable(
+  handle: string,
+  currentUid: string,
+): Promise<NextResponse | null> {
+  if (!HANDLE_REGEX.test(handle)) {
+    return NextResponse.json(
+      {
+        error:
+          "handle must be 3-30 characters, lowercase alphanumeric and hyphens only",
+      },
+      { status: 400 },
+    );
+  }
+  if (RESERVED_HANDLES.has(handle)) {
+    return NextResponse.json({ error: "Handle is reserved" }, { status: 400 });
+  }
+  const snap = await adminDb
+    .collection("builders")
+    .where("handle", "==", handle)
+    .limit(1)
+    .get();
+  if (!snap.empty && snap.docs[0]!.id !== currentUid) {
+    return NextResponse.json(
+      { error: "Handle is already taken" },
+      { status: 409 },
+    );
+  }
+  return null;
+}
+
+interface ParsedArtifactPayload {
+  type?: string;
+  title?: string;
+  description?: string;
+  imageUrl?: string;
+  sourceUrl?: string;
+  metadata?: {
+    topics?: string[];
+  };
+}
+
 export async function GET(request: Request) {
   const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
   if (!decoded) {
@@ -96,8 +168,10 @@ export async function POST(request: Request) {
 
     const body = (await request.json()) as {
       name?: string;
+      handle?: string;
       projectTitle?: string;
       projectDescription?: string;
+      artifact?: ParsedArtifactPayload;
       track?: string;
       mode?: string;
       podId?: string;
@@ -112,8 +186,17 @@ export async function POST(request: Request) {
       availability?: string;
     };
 
-    if (!body.name?.trim()) {
-      return NextResponse.json({ error: "name is required" }, { status: 400 });
+    const requestedHandle = body.handle?.trim()
+      ? sanitizeHandle(body.handle)
+      : undefined;
+    if (requestedHandle) {
+      const handleError = await ensureHandleAvailable(
+        requestedHandle,
+        decoded.uid,
+      );
+      if (handleError) {
+        return handleError;
+      }
     }
 
     const MAX_LEN = 500;
@@ -127,7 +210,28 @@ export async function POST(request: Request) {
     const track: Track = body.track === "operator" ? "operator" : "builder";
     const mode = body.mode === "cohort" || body.podId ? "cohort" : "solo";
 
-    const projectTitle = body.projectTitle?.trim() ?? "";
+    const artifact = body.artifact;
+    const artifactTitle = artifact?.title?.trim() ?? "";
+    const artifactDescription = artifact?.description?.trim() ?? "";
+    const artifactSourceUrl = artifact?.sourceUrl?.trim() ?? "";
+    if (!body.name?.trim() && !requestedHandle && !artifactTitle) {
+      return NextResponse.json({ error: "name is required" }, { status: 400 });
+    }
+
+    const fallbackName =
+      requestedHandle ||
+      artifactTitle ||
+      decoded.email?.split("@")[0] ||
+      "Builder";
+    const builderName = body.name?.trim() || fallbackName;
+    const projectTitle = body.projectTitle?.trim() || artifactTitle;
+    const projectDescription =
+      body.projectDescription?.trim() || artifactDescription || undefined;
+    const artifactTags = (artifact?.metadata?.topics ?? [])
+      .filter((t): t is string => typeof t === "string")
+      .map((t) => t.trim().toLowerCase())
+      .filter((t) => t.length > 0)
+      .slice(0, 5);
 
     const aiTools = (body.aiTools ?? [])
       .filter((t): t is AITool => AI_TOOL_VALUES.includes(t as AITool))
@@ -144,7 +248,8 @@ export async function POST(request: Request) {
 
     const builder = await createBuilder({
       uid: decoded.uid,
-      name: body.name.trim(),
+      name: builderName,
+      ...(requestedHandle ? { handle: requestedHandle } : {}),
       email: decoded.email ?? "",
       track,
       mode,
@@ -169,8 +274,20 @@ export async function POST(request: Request) {
     // Create default project in subcollection
     const defaultProject = await createProject(decoded.uid, {
       title: projectTitle || "My Project",
-      description: body.projectDescription?.trim(),
+      description: projectDescription,
       privacy: "private",
+      projectUrl:
+        artifactSourceUrl && artifact?.type !== "github"
+          ? artifactSourceUrl
+          : undefined,
+      githubRepoUrl:
+        artifactSourceUrl && artifact?.type === "github"
+          ? artifactSourceUrl
+          : undefined,
+      coverImageUrl: artifact?.imageUrl,
+      evidenceBindings: artifactTags.length
+        ? { customUrls: artifactTags }
+        : undefined,
     });
     await updateBuilder(decoded.uid, { defaultProjectId: defaultProject.id });
 
@@ -199,20 +316,6 @@ const ALLOWED_STRING_FIELDS = [
   "school",
   "major",
 ] as const;
-
-const MAX_TAGS = 10;
-const MAX_SEEKING = 7;
-const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
-
-function sanitizeHandle(raw: string): string {
-  return raw
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9-]/g, "")
-    .replace(/-{2,}/g, "-")
-    .replace(/^-|-$/g, "");
-}
 
 export async function PUT(request: Request) {
   const decoded = await verifyAuth(request);
@@ -381,7 +484,6 @@ export async function PUT(request: Request) {
         "languages",
         "top-repos",
         "projects",
-        "project-thinking",
         "vouches",
         "journey",
         "github-activity",
@@ -472,6 +574,37 @@ export async function PUT(request: Request) {
         .map((s) => s.trim())
         .filter((s) => s.length > 0 && s.length <= 500)
         .slice(0, 200);
+    }
+
+    if ("githubAutoLog" in body) {
+      if (typeof body["githubAutoLog"] !== "boolean") {
+        return NextResponse.json(
+          { error: "githubAutoLog must be a boolean" },
+          { status: 400 },
+        );
+      }
+      updates["githubAutoLog"] = body["githubAutoLog"];
+    }
+
+    // ── Privacy toggles (directory / log visibility) ────────────────
+    if ("showInDirectory" in body) {
+      if (typeof body["showInDirectory"] !== "boolean") {
+        return NextResponse.json(
+          { error: "showInDirectory must be a boolean" },
+          { status: 400 },
+        );
+      }
+      updates["showInDirectory"] = body["showInDirectory"];
+    }
+
+    if ("logVisible" in body) {
+      if (typeof body["logVisible"] !== "boolean") {
+        return NextResponse.json(
+          { error: "logVisible must be a boolean" },
+          { status: 400 },
+        );
+      }
+      updates["logVisible"] = body["logVisible"];
     }
 
     // ── Metric timestamp ────────────────────────────────────────────

@@ -17,6 +17,9 @@ const PreferencePatch = z.object({
       viewNotifications: z.boolean().optional(),
       weeklyDigest: z.boolean().optional(),
       alumniNetwork: z.boolean().optional(),
+      sessionReminders: z.boolean().optional(),
+      opportunityMatches: z.boolean().optional(),
+      marketing: z.boolean().optional(),
     })
     .optional(),
   sms: z
@@ -74,6 +77,9 @@ export async function GET(request: Request) {
         viewNotifications: true,
         weeklyDigest: true,
         alumniNetwork: false,
+        sessionReminders: true,
+        opportunityMatches: true,
+        marketing: false,
       },
       sms: {
         enabled: false,

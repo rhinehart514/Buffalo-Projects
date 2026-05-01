@@ -1,6 +1,8 @@
 "use client";
 
+import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { m } from "framer-motion";
+import { Camera } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import {
   useCallback,
@@ -8,11 +10,13 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type ChangeEvent,
 } from "react";
 import { toast } from "sonner";
 
+import { storage } from "@/services/firebase";
 import { useAuthStore } from "@/stores/authStore";
-import type { Builder } from "@/types/accelerator";
+import type { Builder, NotificationPreference } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
 // ─── Helpers ─────────────────────────────────────────────────────────
@@ -204,6 +208,204 @@ function GlassInput({
   );
 }
 
+// ─── Avatar Upload ───────────────────────────────────────────────────
+
+const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+function AvatarUpload({
+  userId,
+  currentAvatarUrl,
+  onUploadComplete,
+}: {
+  userId: string;
+  currentAvatarUrl: string;
+  onUploadComplete: (url: string) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  // Cleanup blob URL on unmount
+  useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
+  const displayUrl = previewUrl || currentAvatarUrl;
+
+  const handleFileSelect = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    // Validate file type
+    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+      toast.error("Please select a JPG, PNG, or WebP image.");
+      return;
+    }
+
+    // Validate file size
+    if (file.size > MAX_FILE_SIZE) {
+      toast.error("Image must be under 2MB.");
+      return;
+    }
+
+    // Revoke previous blob URL if exists
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+    }
+
+    // Create preview
+    const objectUrl = URL.createObjectURL(file);
+    setPreviewUrl(objectUrl);
+
+    // Upload to Firebase Storage
+    uploadAvatar(file);
+  };
+
+  const uploadAvatar = (file: File) => {
+    if (!storage || !userId) {
+      toast.error("Unable to upload. Please try again.");
+      return;
+    }
+
+    setUploading(true);
+    setProgress(0);
+
+    try {
+      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const timestamp = Date.now();
+      const storagePath = `avatars/${userId}/${timestamp}.${ext}`;
+      const storageRef = ref(storage, storagePath);
+
+      const uploadTask = uploadBytesResumable(storageRef, file, {
+        contentType: file.type,
+      });
+
+      uploadTask.on(
+        "state_changed",
+        (snapshot) => {
+          const pct = Math.round(
+            (snapshot.bytesTransferred / snapshot.totalBytes) * 100,
+          );
+          setProgress(pct);
+        },
+        (error) => {
+          logger.error("Avatar upload error:", error);
+          toast.error("Upload failed. Please try again.");
+          setUploading(false);
+          setPreviewUrl(null);
+        },
+        () => {
+          void (async () => {
+            try {
+              const downloadUrl = await getDownloadURL(uploadTask.snapshot.ref);
+              onUploadComplete(downloadUrl);
+              // Clear preview to show canonical URL
+              if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+              }
+              setPreviewUrl(null);
+              toast.success("Avatar uploaded. Save profile to apply.");
+            } catch (err) {
+              logger.error("Failed to get download URL:", err);
+              toast.error("Upload failed. Please try again.");
+              if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+              }
+              setPreviewUrl(null);
+            } finally {
+              setUploading(false);
+              setProgress(0);
+            }
+          })();
+        },
+      );
+    } catch (err) {
+      logger.error("Avatar upload error:", err);
+      toast.error("Upload failed. Please try again.");
+      setUploading(false);
+      setPreviewUrl(null);
+    }
+  };
+
+  return (
+    <div className="flex items-center gap-4">
+      {/* Hidden file input */}
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={handleFileSelect}
+        className="hidden"
+        aria-label="Upload avatar"
+      />
+
+      {/* Clickable avatar preview */}
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        disabled={uploading}
+        className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-glass-border bg-glass-fill transition-all hover:border-primary/40 disabled:cursor-not-allowed"
+        aria-label="Click to upload avatar"
+      >
+        {displayUrl ? (
+          <img
+            src={displayUrl}
+            alt="Avatar preview"
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-glass-fill-elevated">
+            <Camera
+              className="h-6 w-6 text-muted-foreground"
+              strokeWidth={1.5}
+            />
+          </div>
+        )}
+
+        {/* Hover overlay */}
+        {!uploading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
+            <Camera className="h-5 w-5 text-white" strokeWidth={1.5} />
+          </div>
+        )}
+
+        {/* Upload progress overlay */}
+        {uploading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/60">
+            <div className="text-center">
+              <div className="text-[14px] font-medium text-white">
+                {progress}%
+              </div>
+            </div>
+          </div>
+        )}
+      </button>
+
+      <div className="min-w-0 flex-1">
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+          className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground disabled:opacity-50"
+        >
+          {uploading ? "Uploading..." : "Upload new photo"}
+        </button>
+        <p className="mt-1 text-[12px] text-muted-foreground">
+          JPG, PNG, or WebP. Max 2MB.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 // ─── Page ────────────────────────────────────────────────────────────
 
 type Visibility = "private" | "link-only" | "public";
@@ -288,6 +490,9 @@ export default function SettingsPage() {
     } else if (b.profilePublic === false) {
       setVisibility("private");
     }
+    // Privacy toggles default to true if not set
+    setShowInDirectory(b.showInDirectory ?? true);
+    setLogVisible(b.logVisible ?? true);
   }, []);
 
   useEffect(() => {
@@ -313,6 +518,26 @@ export default function SettingsPage() {
         if (data.builder) {
           setOriginalBuilder(data.builder);
           populateForm(data.builder);
+        }
+        // Load notification preferences
+        const notifRes = await fetch("/api/builder/me/notifications", {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        });
+        if (notifRes.ok) {
+          const notifData = (await notifRes.json()) as {
+            preferences: NotificationPreference;
+          };
+          const prefs = notifData.preferences?.email;
+          if (prefs) {
+            setVouchReceived(prefs.vouchRequests ?? true);
+            setPageViewed(prefs.viewNotifications ?? true);
+            setSessionReminder(prefs.sessionReminders ?? true);
+            setOppMatch(prefs.opportunityMatches ?? true);
+            setPodComment(prefs.podActivity ?? false);
+            setWeeklyDigest(prefs.weeklyDigest ?? true);
+            setMarketing(prefs.marketing ?? false);
+          }
         }
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
@@ -391,6 +616,33 @@ export default function SettingsPage() {
         }
       } catch (err) {
         logger.error("Settings save parse error", err);
+      }
+      return true;
+    },
+    [],
+  );
+
+  // Persist notification preferences
+  const persistNotifPrefs = useCallback(
+    async (
+      patch: Partial<NotificationPreference["email"]>,
+    ): Promise<boolean> => {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Not authenticated.");
+        return false;
+      }
+      const res = await fetch("/api/builder/me/notifications", {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email: patch }),
+      });
+      if (!res.ok) {
+        toast.error("Failed to save notification preference.");
+        return false;
       }
       return true;
     },
@@ -567,27 +819,109 @@ export default function SettingsPage() {
   };
 
   const onPrivacyToggle = (key: "directory" | "log", next: boolean) => {
+    // Optimistic update
     if (key === "directory") {
       setShowInDirectory(next);
     } else {
       setLogVisible(next);
     }
-    toast.success("Privacy updated");
+    const field = key === "directory" ? "showInDirectory" : "logVisible";
+    void persistBuilder({ [field]: next }).then((ok) => {
+      if (ok) {
+        toast.success("Privacy updated");
+      } else {
+        // Rollback on failure
+        if (key === "directory") {
+          setShowInDirectory(!next);
+        } else {
+          setLogVisible(!next);
+        }
+      }
+    });
   };
 
-  const onNotifChange = (setter: (v: boolean) => void, next: boolean) => {
+  type NotifKey =
+    | "vouchReceived"
+    | "pageViewed"
+    | "sessionReminder"
+    | "oppMatch"
+    | "podComment"
+    | "weeklyDigest"
+    | "marketing";
+
+  const notifKeyToApiField: Record<
+    NotifKey,
+    keyof NotificationPreference["email"]
+  > = {
+    vouchReceived: "vouchRequests",
+    pageViewed: "viewNotifications",
+    sessionReminder: "sessionReminders",
+    oppMatch: "opportunityMatches",
+    podComment: "podActivity",
+    weeklyDigest: "weeklyDigest",
+    marketing: "marketing",
+  };
+
+  const notifSetters: Record<NotifKey, (v: boolean) => void> = {
+    vouchReceived: setVouchReceived,
+    pageViewed: setPageViewed,
+    sessionReminder: setSessionReminder,
+    oppMatch: setOppMatch,
+    podComment: setPodComment,
+    weeklyDigest: setWeeklyDigest,
+    marketing: setMarketing,
+  };
+
+  const onNotifChange = (key: NotifKey, next: boolean) => {
+    const setter = notifSetters[key];
+    const apiField = notifKeyToApiField[key];
+    // Optimistic update
     setter(next);
-    toast.success("Notification preference updated.");
+    void persistNotifPrefs({ [apiField]: next }).then((ok) => {
+      if (ok) {
+        toast.success("Notification preference updated.");
+      } else {
+        // Rollback on failure
+        setter(!next);
+      }
+    });
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (deleteConfirmText !== originalBuilder?.handle) {
       toast.error("Handle does not match.");
       return;
     }
-    toast.error("Account deletion is not yet enabled. Contact support.");
-    setDeleteOpen(false);
-    setDeleteConfirmText("");
+
+    const token = await getIdToken();
+    if (!token) {
+      toast.error("Not authenticated.");
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/builder/me", {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "X-Confirm-Delete": originalBuilder.handle,
+        },
+      });
+
+      if (!res.ok) {
+        const data = (await res.json()) as { error?: string };
+        toast.error(data.error ?? "Failed to delete account.");
+        return;
+      }
+
+      // Sign out and redirect to home
+      const { getAuth, signOut } = await import("firebase/auth");
+      await signOut(getAuth());
+      window.location.href = "/";
+    } catch (err) {
+      logger.error("Account deletion error", err);
+      toast.error("Failed to delete account. Please contact support.");
+    }
   };
 
   if (loading) {
@@ -978,19 +1312,15 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                {/* Avatar URL */}
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="settings-avatar"
-                    className="text-[13px] font-medium text-foreground-secondary"
-                  >
-                    Avatar URL
-                  </label>
-                  <GlassInput
-                    id="settings-avatar"
-                    value={avatarUrl}
-                    onChange={setAvatarUrl}
-                    placeholder="https://..."
+                {/* Avatar Upload */}
+                <div className="space-y-2">
+                  <p className="text-[13px] font-medium text-foreground-secondary">
+                    Avatar
+                  </p>
+                  <AvatarUpload
+                    userId={user?.uid ?? ""}
+                    currentAvatarUrl={avatarUrl}
+                    onUploadComplete={(url) => setAvatarUrl(url)}
                   />
                 </div>
 
@@ -1088,43 +1418,43 @@ export default function SettingsPage() {
                   label="Vouch received"
                   description="When someone vouches for your work."
                   checked={vouchReceived}
-                  onChange={(v) => onNotifChange(setVouchReceived, v)}
+                  onChange={(v) => onNotifChange("vouchReceived", v)}
                 />
                 <ToggleRow
                   label="Project page viewed"
                   description="When your page gets a meaningful view."
                   checked={pageViewed}
-                  onChange={(v) => onNotifChange(setPageViewed, v)}
+                  onChange={(v) => onNotifChange("pageViewed", v)}
                 />
                 <ToggleRow
                   label="Cohort session reminder"
                   description="Before each cohort session begins."
                   checked={sessionReminder}
-                  onChange={(v) => onNotifChange(setSessionReminder, v)}
+                  onChange={(v) => onNotifChange("sessionReminder", v)}
                 />
                 <ToggleRow
                   label="New opportunity match"
                   description="When a new opportunity matches your skills."
                   checked={oppMatch}
-                  onChange={(v) => onNotifChange(setOppMatch, v)}
+                  onChange={(v) => onNotifChange("oppMatch", v)}
                 />
                 <ToggleRow
                   label="Pod comment"
                   description="When someone posts in your pod thread."
                   checked={podComment}
-                  onChange={(v) => onNotifChange(setPodComment, v)}
+                  onChange={(v) => onNotifChange("podComment", v)}
                 />
                 <ToggleRow
                   label="Weekly digest email"
                   description="Sent every Sunday with your weekly summary."
                   checked={weeklyDigest}
-                  onChange={(v) => onNotifChange(setWeeklyDigest, v)}
+                  onChange={(v) => onNotifChange("weeklyDigest", v)}
                 />
                 <ToggleRow
                   label="Marketing emails"
                   description="Occasional product updates."
                   checked={marketing}
-                  onChange={(v) => onNotifChange(setMarketing, v)}
+                  onChange={(v) => onNotifChange("marketing", v)}
                 />
               </SectionCard>
 
@@ -1173,26 +1503,6 @@ export default function SettingsPage() {
 
               {/* Danger zone */}
               <SectionCard id="danger" title="Danger zone" danger>
-                <div className="flex items-center justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[14px] font-medium text-foreground">
-                      Export your data
-                    </p>
-                    <p className="mt-0.5 text-[13px] text-foreground-secondary">
-                      Export all your data as a ZIP (milestones, vouches,
-                      settings)
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      toast.success("Export started. Check your email.")
-                    }
-                    className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-                  >
-                    Export
-                  </button>
-                </div>
                 <div className="flex items-center justify-between gap-4 rounded-[14px] border border-destructive/20 bg-glass-fill px-4 py-3">
                   <div className="min-w-0 flex-1">
                     <p className="text-[14px] font-medium text-destructive">

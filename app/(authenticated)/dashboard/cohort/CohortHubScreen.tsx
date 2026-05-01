@@ -5,16 +5,13 @@ import {
   BookOpen,
   Calendar,
   DollarSign,
-  FileText,
-  GitBranch,
-  Layout,
+  Loader2,
   MapPin,
   MessageSquare,
-  RefreshCw,
   Users,
 } from "lucide-react";
-import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { EmptyState } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
@@ -22,15 +19,7 @@ import type { Builder } from "@/types/accelerator";
 
 // ─── Types ───────────────────────────────────────────────────────────
 
-type TabKey = "tools" | "people" | "events" | "content";
-
-interface ToolDef {
-  key: string;
-  icon: typeof Layout;
-  title: string;
-  description: string;
-  href: string;
-}
+type TabKey = "people" | "events" | "content";
 
 interface PodMember {
   id: string;
@@ -76,69 +65,9 @@ interface Video {
   description: string;
 }
 
-// ─── Constants — placeholder data ────────────────────────────────────
-
-const TOOLS: ToolDef[] = [
-  {
-    key: "canvas",
-    icon: Layout,
-    title: "Business Model Canvas",
-    description: "Map your business model",
-    href: "/dashboard/cohort/workspace/canvas",
-  },
-  {
-    key: "docs",
-    icon: FileText,
-    title: "Document Manager",
-    description: "Your links, files, and context — organized.",
-    href: "/dashboard/cohort/workspace/docs",
-  },
-  {
-    key: "updates",
-    icon: RefreshCw,
-    title: "Weekly Updates",
-    description: "Structured weekly reflections.",
-    href: "/dashboard/cohort/workspace/updates",
-  },
-  {
-    key: "journey",
-    icon: GitBranch,
-    title: "Project Journey",
-    description: "See how far you've come.",
-    href: "/dashboard/cohort/workspace/journey",
-  },
-];
-
-// ─── CohortGate ──────────────────────────────────────────────────────
-
-function CohortGate() {
-  return (
-    <div className="mx-auto max-w-[640px] rounded-[20px] border border-primary/20 bg-glass-fill p-8 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(59,130,246,0.12)]">
-      <p className="text-[11px] font-bold uppercase tracking-[1px] text-primary font-[family-name:var(--font-geist)]">
-        Cohort
-      </p>
-      <h2 className="mt-3 text-[22px] font-semibold leading-tight text-foreground font-[family-name:var(--font-geist)]">
-        Solo builders get a project page. Cohort builders get a career.
-      </h2>
-      <p className="mt-3 text-[14px] leading-[1.5] text-foreground-secondary">
-        Five weeks. Small pods. Ship something real.
-      </p>
-      <div className="mt-6">
-        <Link
-          href="/cohort"
-          className="inline-flex h-10 items-center rounded-xl bg-foreground px-5 text-[14px] font-semibold text-background transition-colors hover:bg-white shadow-[0_0_24px_rgba(59,130,246,0.25)]"
-        >
-          Apply to cohort
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 // ─── TabBar ──────────────────────────────────────────────────────────
 
 const TABS: Array<{ key: TabKey; label: string }> = [
-  { key: "tools", label: "Tools" },
   { key: "people", label: "People" },
   { key: "events", label: "Events" },
   { key: "content", label: "Content" },
@@ -182,40 +111,6 @@ function TabBar({
   );
 }
 
-// ─── Tools Tab ───────────────────────────────────────────────────────
-
-function ToolsPanel() {
-  return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-      {TOOLS.map((tool) => {
-        const Icon = tool.icon;
-        return (
-          <div
-            key={tool.key}
-            className="flex flex-col rounded-[20px] border border-glass-border bg-glass-fill p-6 backdrop-blur-[56px]"
-          >
-            <Icon size={24} strokeWidth={1.5} className="text-primary" />
-            <h3 className="mt-4 text-[16px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
-              {tool.title}
-            </h3>
-            <p className="mt-1 text-[13px] leading-[1.5] text-foreground-secondary">
-              {tool.description}
-            </p>
-            <div className="mt-4 flex justify-end">
-              <Link
-                href={tool.href}
-                className="inline-flex h-9 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
-              >
-                Open
-              </Link>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 // ─── People Tab ──────────────────────────────────────────────────────
 
 function PeoplePanel({
@@ -225,7 +120,7 @@ function PeoplePanel({
 }: {
   pod: PodMember[];
   comments: PodComment[];
-  onPost: (text: string) => void;
+  onPost: (text: string) => void | Promise<void>;
 }) {
   const [draft, setDraft] = useState("");
 
@@ -346,7 +241,7 @@ function PeoplePanel({
             if (!text) {
               return;
             }
-            onPost(text);
+            void onPost(text);
             setDraft("");
           }}
         >
@@ -363,7 +258,7 @@ function PeoplePanel({
                 if (!text) {
                   return;
                 }
-                onPost(text);
+                void onPost(text);
                 setDraft("");
               }
             }}
@@ -714,12 +609,176 @@ async function getIdToken(): Promise<string | null> {
   return currentUser.getIdToken();
 }
 
+function formatRelativeTime(date: Date): string {
+  const now = Date.now();
+  const diffMs = now - date.getTime();
+  const diffSec = Math.floor(diffMs / 1000);
+  if (diffSec < 60) {
+    return "just now";
+  }
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) {
+    return `${diffMin}m ago`;
+  }
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) {
+    return `${diffHr}h ago`;
+  }
+  const diffDay = Math.floor(diffHr / 24);
+  if (diffDay < 7) {
+    return `${diffDay}d ago`;
+  }
+  return date.toLocaleDateString();
+}
+
 export function CohortHubScreen() {
   const { user } = useAuthStore();
+  const router = useRouter();
   const [builder, setBuilder] = useState<Builder | null>(null);
   const [loading, setLoading] = useState(true);
-  const [active, setActive] = useState<TabKey>("tools");
+  const [dataLoading, setDataLoading] = useState(false);
+  const [active, setActive] = useState<TabKey>("people");
   const [comments, setComments] = useState<PodComment[]>([]);
+
+  // Cohort data
+  const [pod, setPod] = useState<PodMember[]>([]);
+  const [sessions, setSessions] = useState<CohortSession[]>([]);
+  const [videos, setVideos] = useState<Video[]>([]);
+  const [resources, setResources] = useState<ResourceItem[]>([]);
+
+  // Fetch cohort data when builder has cohortId
+  const fetchCohortData = useCallback(
+    async (cohortId: string, podId?: string) => {
+      const token = await getIdToken();
+      if (!token) {
+        return;
+      }
+
+      setDataLoading(true);
+      try {
+        const fetches: Promise<Response>[] = [
+          fetch(`/api/cohort/${cohortId}/sessions`, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+          fetch(`/api/cohort/${cohortId}/resources`, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+          fetch(`/api/cohort/${cohortId}/members`, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+        ];
+        // Fetch pod comments if builder is in a pod
+        if (podId) {
+          fetches.push(
+            fetch(`/api/cohort/pod/${podId}/comments`, {
+              headers: { Authorization: `Bearer ${token}` },
+            }),
+          );
+        }
+        const results = await Promise.all(fetches);
+        const sessionsRes = results[0]!;
+        const resourcesRes = results[1]!;
+        const membersRes = results[2]!;
+        const commentsRes = results[3];
+
+      if (sessionsRes.ok) {
+        const sessionsData = (await sessionsRes.json()) as Array<{
+          id: string;
+          title: string;
+          date: string | null;
+          facilitator: string | null;
+          recordingUrl: string | null;
+          isPast: boolean;
+        }>;
+        setSessions(
+          sessionsData.map((s) => ({
+            id: s.id,
+            title: s.title,
+            startsAt: s.date ?? "",
+            facilitatorName: s.facilitator ?? "TBA",
+            recordingUrl: s.recordingUrl ?? undefined,
+          })),
+        );
+      }
+
+      if (resourcesRes.ok) {
+        const resourcesData = (await resourcesRes.json()) as Array<{
+          id: string;
+          type: "video" | "resource";
+          title: string;
+          description: string;
+          url: string;
+          category: string;
+          duration?: string;
+          icon?: string;
+        }>;
+
+        const vids: Video[] = [];
+        const res: ResourceItem[] = [];
+
+        for (const r of resourcesData) {
+          if (r.type === "video") {
+            vids.push({
+              id: r.id,
+              title: r.title,
+              category: r.category,
+              duration: r.duration ?? "",
+              embedUrl: r.url,
+              description: r.description,
+            });
+          } else {
+            res.push({
+              id: r.id,
+              title: r.title,
+              description: r.description,
+              category: r.category,
+              icon: (r.icon as "map" | "money" | "users") ?? "map",
+              url: r.url,
+            });
+          }
+        }
+
+        setVideos(vids);
+        setResources(res);
+      }
+
+      if (membersRes.ok) {
+        const membersData = (await membersRes.json()) as Array<{
+          id: string;
+          name: string;
+          handle: string;
+          track: string;
+        }>;
+        setPod(membersData);
+      }
+
+      // Load pod comments
+      if (commentsRes?.ok) {
+        const commentsData = (await commentsRes.json()) as Array<{
+          id: string;
+          authorName: string;
+          body: string;
+          createdAt: string | null;
+        }>;
+        setComments(
+          commentsData.map((c) => ({
+            id: c.id,
+            authorName: c.authorName,
+            body: c.body,
+            timestamp: c.createdAt
+              ? formatRelativeTime(new Date(c.createdAt))
+              : "",
+          })),
+        );
+      }
+    } catch {
+      // Silently fail — empty state will show
+    } finally {
+      setDataLoading(false);
+    }
+  },
+  [],
+);
 
   useEffect(() => {
     if (!user) {
@@ -739,33 +798,99 @@ export function CohortHubScreen() {
         if (res.ok) {
           const data = (await res.json()) as { builder: Builder | null };
           setBuilder(data.builder);
+          // Fetch cohort data if builder is in a cohort
+          if (data.builder?.cohortId) {
+            void fetchCohortData(data.builder.cohortId, data.builder.podId);
+          }
         }
       } finally {
         setLoading(false);
       }
     })();
-  }, [user]);
+  }, [user, fetchCohortData]);
 
   const inCohort = useMemo(() => Boolean(builder?.cohortId), [builder]);
 
-  // Placeholder data — wired up to real APIs later
-  const pod: PodMember[] = [];
-  const next: CohortSession | null = null;
-  const past: CohortSession[] = [];
-  const videos: Video[] = [];
-  const resources: ResourceItem[] = [];
+  useEffect(() => {
+    if (!loading && !inCohort) {
+      router.replace("/dashboard");
+    }
+  }, [inCohort, loading, router]);
 
-  const handlePost = (text: string) => {
-    setComments((prev) => [
-      {
-        id: `local-${Date.now()}`,
-        authorName: builder?.name ?? "You",
-        body: text,
-        timestamp: "just now",
-      },
-      ...prev,
-    ]);
-  };
+  // Split sessions into upcoming and past
+  const now = Date.now();
+  const next = useMemo(() => {
+    const upcoming = sessions
+      .filter((s) => s.startsAt && new Date(s.startsAt).getTime() > now)
+      .sort(
+        (a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime(),
+      );
+    return upcoming[0] ?? null;
+  }, [sessions, now]);
+
+  const past = useMemo(() => {
+    return sessions
+      .filter((s) => s.startsAt && new Date(s.startsAt).getTime() <= now)
+      .sort(
+        (a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime(),
+      );
+  }, [sessions, now]);
+
+  const handlePost = useCallback(
+    async (text: string) => {
+      const podId = builder?.podId;
+      if (!podId) {
+        // No pod — optimistic-only (shouldn't happen in normal flow)
+        setComments((prev) => [
+          {
+            id: `local-${Date.now()}`,
+            authorName: builder?.name ?? "You",
+            body: text,
+            timestamp: "just now",
+          },
+          ...prev,
+        ]);
+        return;
+      }
+
+      // Optimistic update
+      const tempId = `local-${Date.now()}`;
+      setComments((prev) => [
+        {
+          id: tempId,
+          authorName: builder?.name ?? "You",
+          body: text,
+          timestamp: "just now",
+        },
+        ...prev,
+      ]);
+
+      try {
+        const token = await getIdToken();
+        if (!token) {
+          return;
+        }
+        const res = await fetch(`/api/cohort/pod/${podId}/comments`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ body: text }),
+        });
+        if (res.ok) {
+          const created = (await res.json()) as { id: string };
+          // Replace temp ID with real ID
+          setComments((prev) =>
+            prev.map((c) => (c.id === tempId ? { ...c, id: created.id } : c)),
+          );
+        }
+      } catch {
+        // Keep optimistic entry — user can retry
+      }
+    },
+    [builder],
+  );
 
   return (
     <div className="relative min-h-dvh">
@@ -792,20 +917,21 @@ export function CohortHubScreen() {
               <div className="mt-4 h-4 w-64 animate-pulse rounded bg-glass-fill-elevated" />
             </div>
           ) : !inCohort ? (
-            <CohortGate />
+            <div className="rounded-[20px] border border-glass-border bg-glass-fill p-8 backdrop-blur-[56px]">
+              <div className="h-6 w-48 animate-pulse rounded bg-glass-fill-elevated" />
+              <div className="mt-4 h-4 w-72 animate-pulse rounded bg-glass-fill-elevated" />
+            </div>
           ) : (
             <>
               <TabBar active={active} onChange={setActive} />
+              {dataLoading && (
+                <div className="mt-6 flex items-center justify-center gap-2 text-foreground-secondary">
+                  <Loader2 size={16} className="animate-spin" />
+                  <span className="text-[14px]">Loading cohort data...</span>
+                </div>
+              )}
               <div className="mt-6">
                 {/* Each panel */}
-                <div
-                  role="tabpanel"
-                  id="cohort-panel-tools"
-                  aria-labelledby="cohort-tab-tools"
-                  hidden={active !== "tools"}
-                >
-                  {active === "tools" && <ToolsPanel />}
-                </div>
                 <div
                   role="tabpanel"
                   id="cohort-panel-people"

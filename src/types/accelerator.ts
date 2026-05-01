@@ -276,6 +276,10 @@ export interface Builder {
   /** @deprecated Use privacy: ProjectPrivacy instead */
   profilePublic: boolean;
   privacy: ProjectPrivacy;
+  /** Show profile in public directory. Defaults to true. */
+  showInDirectory?: boolean;
+  /** Show work log on public proof page. Defaults to true. */
+  logVisible?: boolean;
   sectionOrder?: string[];
   shareToken?: string;
   defaultProjectId?: string;
@@ -295,6 +299,8 @@ export interface Builder {
   githubStats?: GitHubStats;
   /** Selected repo html_urls to sync (commits → work entries). Set via Integrations drawer. */
   githubSyncRepos?: string[];
+  /** Whether GitHub sync should create work log entries automatically. */
+  githubAutoLog?: boolean;
   // API key for MCP / external integrations
   apiKeyHash?: string; // SHA-256 hash, server-only
   hasApiKey?: boolean; // derived flag, safe for client
@@ -551,6 +557,8 @@ export interface OpportunityApplication {
 export interface Vouch {
   id: string;
   builderId: string;
+  /** Optional project this vouch is specifically for. */
+  projectId?: string;
   token: string;
   authorName: string | null;
   authorRole: string | null;
@@ -1252,6 +1260,12 @@ export interface NotificationPreference {
     viewNotifications: boolean;
     weeklyDigest: boolean;
     alumniNetwork: boolean;
+    /** Cohort session reminders. */
+    sessionReminders?: boolean;
+    /** Opportunity match alerts. */
+    opportunityMatches?: boolean;
+    /** Marketing / product updates. */
+    marketing?: boolean;
   };
   sms: {
     enabled: boolean;
