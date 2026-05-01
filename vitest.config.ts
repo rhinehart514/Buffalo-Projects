@@ -30,6 +30,8 @@ export default defineConfig(({ mode }) => {
         "playwright-report/**",
         ".next/**",
         "context/**",
+        ".claude/**",
+        "**/.claude/**",
       ],
       globals: true,
       env,
@@ -53,6 +55,8 @@ export default defineConfig(({ mode }) => {
           ".dev/**",
           "tests/**",
           "scripts/**",
+          ".claude/**",
+          "**/.claude/**",
           "**/__tests__/**",
           // Barrel/re-export files (zero logic, just re-exports)
           "src/services/database/index.ts",

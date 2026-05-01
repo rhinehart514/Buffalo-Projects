@@ -14,8 +14,8 @@ const focusRing =
  * AdaptiveNav — single nav component for the entire product.
  * Morphs based on auth state:
  *   - Public: Program | Sign in | [Sign up →]
- *   - Authenticated: Dashboard | [user dropdown]
- *   - Editor: floating pill (← Dashboard | Sign out)
+ *   - Authenticated: Home | Projects | Proof | Opportunities | [user dropdown]
+ *   - Editor: floating pill (← My Project Page | Sign out)
  */
 export function AdaptiveNav() {
   const pathname = usePathname();
@@ -224,7 +224,7 @@ export function AdaptiveNav() {
                   href="/app"
                   className={`text-sm transition-colors ${isActive("/app")} hidden sm:block ${focusRing}`}
                 >
-                  Dashboard
+                  Home
                 </Link>
                 <Link
                   href="/app/projects"
@@ -232,14 +232,18 @@ export function AdaptiveNav() {
                 >
                   Projects
                 </Link>
-                {builderHandle && (
-                  <Link
-                    href={`/b/${builderHandle}`}
-                    className={`text-sm transition-colors ${isActive("/b")} hidden md:block ${focusRing}`}
-                  >
-                    Public page
-                  </Link>
-                )}
+                <Link
+                  href="/app/proof"
+                  className={`text-sm transition-colors ${isActive("/app/proof")} hidden lg:block ${focusRing}`}
+                >
+                  Proof
+                </Link>
+                <Link
+                  href="/app/opportunities"
+                  className={`text-sm transition-colors ${isActive("/app/opportunities")} hidden lg:block ${focusRing}`}
+                >
+                  Opportunities
+                </Link>
                 {builderMode === "cohort" && (
                   <Link
                     href="/app/cohort"
@@ -271,6 +275,26 @@ export function AdaptiveNav() {
                         </p>
                       </div>
 
+                      <Link
+                        href="/app/proof"
+                        className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated transition-colors ${focusRing}`}
+                      >
+                        Proof
+                      </Link>
+                      <Link
+                        href="/app/opportunities"
+                        className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated transition-colors ${focusRing}`}
+                      >
+                        Opportunities
+                      </Link>
+                      {builderHandle && (
+                        <Link
+                          href={`/b/${builderHandle}`}
+                          className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated transition-colors ${focusRing}`}
+                        >
+                          Public page
+                        </Link>
+                      )}
                       <Link
                         href="/app/profile"
                         className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated transition-colors ${focusRing}`}
@@ -316,10 +340,28 @@ export function AdaptiveNav() {
               <>
                 {/* Public nav */}
                 <Link
+                  href="/how-it-works"
+                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 sm:block ${focusRing}`}
+                >
+                  Proof
+                </Link>
+                <Link
+                  href="/cohorts"
+                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 md:block ${focusRing}`}
+                >
+                  Cohorts
+                </Link>
+                <Link
                   href="/opportunities"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 sm:block ${focusRing}`}
                 >
                   Opportunities
+                </Link>
+                <Link
+                  href="/example"
+                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 lg:block ${focusRing}`}
+                >
+                  Example
                 </Link>
                 <Link
                   href="/signin"
@@ -367,7 +409,7 @@ export function AdaptiveNav() {
               className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              Dashboard
+              Home
             </Link>
             <Link
               href="/app/projects"
@@ -375,6 +417,20 @@ export function AdaptiveNav() {
               onClick={closeMobileMenu}
             >
               Projects
+            </Link>
+            <Link
+              href="/app/proof"
+              className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
+              onClick={closeMobileMenu}
+            >
+              Proof
+            </Link>
+            <Link
+              href="/app/opportunities"
+              className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
+              onClick={closeMobileMenu}
+            >
+              Opportunities
             </Link>
             {builderMode === "cohort" && (
               <Link
@@ -429,10 +485,31 @@ export function AdaptiveNav() {
             ref={menuRef}
             className="border-t border-glass-border px-6 py-4 flex flex-col sm:hidden bg-background"
           >
-            <Link
-              href="/opportunities"
-              className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
-              onClick={closeMobileMenu}
+                <Link
+                  href="/how-it-works"
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
+                  onClick={closeMobileMenu}
+                >
+                  Proof
+                </Link>
+                <Link
+                  href="/cohorts"
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
+                  onClick={closeMobileMenu}
+                >
+                  Cohorts
+                </Link>
+                <Link
+                  href="/example"
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
+                  onClick={closeMobileMenu}
+                >
+                  Example
+                </Link>
+                <Link
+                  href="/opportunities"
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
+                  onClick={closeMobileMenu}
             >
               Opportunities
             </Link>

@@ -79,51 +79,75 @@ export function middleware(request: NextRequest) {
     );
   }
 
-  // Legacy projects list → Dashboard
+  // Legacy projects list → Dashboard projects
   if (pathname === "/projects") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/dashboard", request.url), 301),
+      NextResponse.redirect(new URL("/dashboard/projects", request.url), 301),
     );
   }
 
-  // Legacy /workspace/[code] → Unified editor (/edit/[code])
-  // Note: /workspace/new is preserved as a valid creation flow
+  // Legacy creation routes → existing dashboard project routes
   if (
-    pathname.startsWith("/workspace/") &&
-    !pathname.startsWith("/workspace/new")
+    pathname === "/workspace" ||
+    pathname === "/showcase" ||
+    pathname === "/project"
   ) {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/dashboard/projects", request.url), 301),
+    );
+  }
+
+  if (pathname === "/workspace/new" || pathname === "/showcase/new") {
+    return applySecurityHeaders(
+      NextResponse.redirect(
+        new URL("/dashboard/projects/new", request.url),
+        301,
+      ),
+    );
+  }
+
+  if (pathname.startsWith("/workspace/")) {
     const code = pathname.split("/")[2];
     if (code) {
       return applySecurityHeaders(
-        NextResponse.redirect(new URL(`/edit/${code}`, request.url), 301),
+        NextResponse.redirect(
+          new URL(`/dashboard/projects/${code}`, request.url),
+          301,
+        ),
       );
     }
   }
 
-  // Legacy /showcase/[code] → Unified editor (/edit/[code])
-  // Note: /showcase/new is preserved as a valid creation flow
-  if (
-    pathname.startsWith("/showcase/") &&
-    !pathname.startsWith("/showcase/new")
-  ) {
+  if (pathname.startsWith("/showcase/")) {
     const code = pathname.split("/")[2];
     if (code) {
       return applySecurityHeaders(
-        NextResponse.redirect(new URL(`/edit/${code}`, request.url), 301),
+        NextResponse.redirect(
+          new URL(`/dashboard/projects/${code}`, request.url),
+          301,
+        ),
       );
     }
   }
 
-  // Legacy /project/[code] → Unified editor (/edit/[code])
-  if (
-    pathname.startsWith("/project/") &&
-    !pathname.startsWith("/project/new")
-  ) {
+  if (pathname === "/project/new") {
+    return applySecurityHeaders(
+      NextResponse.redirect(
+        new URL("/dashboard/projects/new", request.url),
+        301,
+      ),
+    );
+  }
+
+  if (pathname.startsWith("/project/")) {
     const parts = pathname.split("/");
     const code = parts[2];
     if (code) {
       return applySecurityHeaders(
-        NextResponse.redirect(new URL(`/edit/${code}`, request.url), 301),
+        NextResponse.redirect(
+          new URL(`/dashboard/projects/${code}`, request.url),
+          301,
+        ),
       );
     }
   }
@@ -133,7 +157,6 @@ export function middleware(request: NextRequest) {
   // ============================================
   const PROTECTED_PATHS = [
     "/dashboard", // Unified authenticated hub
-    "/edit", // Unified project editor
     "/workspace", // Builder workspace
     "/showcase", // Creation flow + legacy redirects
     "/project", // Legacy redirects only
