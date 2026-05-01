@@ -427,6 +427,13 @@ export async function updateWorkEntry(
   await workEntriesRef(builderId).doc(entryId).update(data);
 }
 
+export async function deleteWorkEntry(
+  builderId: string,
+  entryId: string,
+): Promise<void> {
+  await workEntriesRef(builderId).doc(entryId).delete();
+}
+
 // ── Create manual work entry ──────────────────────────────────────
 
 export async function createManualWorkEntry(
