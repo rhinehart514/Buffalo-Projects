@@ -429,7 +429,10 @@ export function ProofPageJourney({
                         </div>
                       )}
 
-                      <EvidencePhotos photos={m.photoUrls ?? []} idPrefix={m.id} />
+                      <EvidencePhotos
+                        photos={m.photoUrls ?? []}
+                        idPrefix={m.id}
+                      />
 
                       {m.evidenceLinks && m.evidenceLinks.length > 0 && (
                         <EvidenceLinks

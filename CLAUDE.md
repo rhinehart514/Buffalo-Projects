@@ -15,6 +15,15 @@ npm run test:watch       # Vitest in watch mode
 npm run test:e2e         # Playwright E2E tests
 npm run check:deep       # Full quality gate (typecheck + lint + knip + cycles + depcheck + test)
 npm run emulators        # Start Firebase emulators (firestore, storage, auth)
+npm run analyze          # Bundle analysis (opens visualizer)
+```
+
+### Running Single Tests
+
+```bash
+npx vitest run src/services/__tests__/metricService.test.ts   # Single file
+npx vitest run -t "calculates streak"                          # By test name pattern
+npx playwright test tests/auth.next.spec.ts                    # Single E2E file
 ```
 
 ## Architecture
@@ -30,17 +39,20 @@ Next.js 15 App Router with Firebase backend. Deployed on Vercel.
 
 ### Code Organization
 
-- `src/services/` — Firebase, GitHub, email, analytics, and external integrations
-- `src/stores/` — Zustand stores for client state (auth, chat, workspace, updates)
+- `src/services/` — Firebase, GitHub, email, analytics, external integrations. Business logic lives here, not in components or stores.
+- `src/stores/` — Zustand stores for client state (auth, onboarding, projectList, updates). Thin wrappers that call services.
 - `src/components/` — UI primitives in `ui/`, feature modules in subdirectories
 - `src/lib/` — Utility libraries (auth, rate limiting, encryption, animations)
 - `src/tokens/` — Design token system (import from `@/tokens`, not primitives directly)
+- `src/types/` — Shared TypeScript types for domain entities (Builder, Project, Milestone, Opportunity, Cohort, etc.)
 
 ### Data Flow
 
 ```
 User action → client component → Zustand store → service module → Firebase/external API → store update → UI re-render
 ```
+
+API routes (`app/api/`) use `firebaseAdmin.ts` for server-side Firebase access. Client components use `firebase.ts` for client-side access.
 
 ## Design System
 
@@ -58,9 +70,9 @@ Import tokens from `@/tokens` (semantic) or `@/tokens/brand` (Buffalo brand). Ne
 
 ## Git Hooks (lefthook)
 
-- **pre-commit:** ESLint + Prettier on staged files
-- **pre-push:** Typecheck + tests
-- **commit-msg:** No emoji in commit messages
+- **pre-commit:** ESLint (max 150 warnings on staged files) + Prettier
+- **pre-push:** Typecheck + full test suite
+- **commit-msg:** No emoji in commit messages (enforced by script)
 
 ## Testing
 

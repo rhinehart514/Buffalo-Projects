@@ -273,7 +273,9 @@ export function ActionItemRow({
           {label}
         </span>
         {description && (
-          <span className="text-xs text-foreground-secondary">{description}</span>
+          <span className="text-xs text-foreground-secondary">
+            {description}
+          </span>
         )}
       </div>
       <ArrowRight className="h-4 w-4 text-foreground-secondary shrink-0" />
@@ -338,7 +340,9 @@ export function MilestoneRow({
         )}
       </div>
       {date && (
-        <span className="text-xs text-foreground-secondary shrink-0">{date}</span>
+        <span className="text-xs text-foreground-secondary shrink-0">
+          {date}
+        </span>
       )}
     </Component>
   );

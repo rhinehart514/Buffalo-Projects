@@ -110,3 +110,4 @@ scripts/set-privacy.ts
 .superpowers/
 *.pen
 .shape/
+.productos/

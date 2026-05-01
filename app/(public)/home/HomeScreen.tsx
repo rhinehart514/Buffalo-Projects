@@ -606,7 +606,9 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
                 {b.projectCount && b.projectCount > 0 && (
                   <>
                     <span className="text-[#5C6078]">·</span>
-                    <span>{b.projectCount} project{b.projectCount !== 1 ? "s" : ""}</span>
+                    <span>
+                      {b.projectCount} project{b.projectCount !== 1 ? "s" : ""}
+                    </span>
                   </>
                 )}
               </div>
