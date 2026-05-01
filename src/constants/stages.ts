@@ -207,7 +207,9 @@ export function getRemainingStages(
  */
 export function getStageProgress(stage: ProjectStage): number {
   const index = getStageIndex(stage);
-  if (index === -1) {return 0;}
+  if (index === -1) {
+    return 0;
+  }
   return Math.round(((index + 1) / STAGE_PROGRESSION.length) * 100);
 }
 

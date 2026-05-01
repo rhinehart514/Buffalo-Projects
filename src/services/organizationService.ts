@@ -134,24 +134,46 @@ export async function updateOrganization(
 ): Promise<void> {
   const updates: Record<string, unknown> = {};
 
-  if (data.name !== undefined) {updates["name"] = data.name.trim();}
-  if (data.slug !== undefined) {updates["slug"] = data.slug;}
-  if (data.type !== undefined) {updates["type"] = data.type;}
-  if (data.status !== undefined) {updates["status"] = data.status;}
-  if (data.contactName !== undefined)
-    {updates["contactName"] = data.contactName?.trim() ?? null;}
-  if (data.contactEmail !== undefined)
-    {updates["contactEmail"] = data.contactEmail?.toLowerCase().trim() ?? null;}
-  if (data.websiteUrl !== undefined) {updates["websiteUrl"] = data.websiteUrl;}
-  if (data.linkedinUrl !== undefined) {updates["linkedinUrl"] = data.linkedinUrl;}
-  if (data.logoUrl !== undefined) {updates["logoUrl"] = data.logoUrl;}
-  if (data.description !== undefined)
-    {updates["description"] = data.description?.trim() ?? null;}
-  if (data.howToWork !== undefined)
-    {updates["howToWork"] = data.howToWork?.trim() ?? null;}
-  if (data.memberUids !== undefined) {updates["memberUids"] = data.memberUids;}
+  if (data.name !== undefined) {
+    updates["name"] = data.name.trim();
+  }
+  if (data.slug !== undefined) {
+    updates["slug"] = data.slug;
+  }
+  if (data.type !== undefined) {
+    updates["type"] = data.type;
+  }
+  if (data.status !== undefined) {
+    updates["status"] = data.status;
+  }
+  if (data.contactName !== undefined) {
+    updates["contactName"] = data.contactName?.trim() ?? null;
+  }
+  if (data.contactEmail !== undefined) {
+    updates["contactEmail"] = data.contactEmail?.toLowerCase().trim() ?? null;
+  }
+  if (data.websiteUrl !== undefined) {
+    updates["websiteUrl"] = data.websiteUrl;
+  }
+  if (data.linkedinUrl !== undefined) {
+    updates["linkedinUrl"] = data.linkedinUrl;
+  }
+  if (data.logoUrl !== undefined) {
+    updates["logoUrl"] = data.logoUrl;
+  }
+  if (data.description !== undefined) {
+    updates["description"] = data.description?.trim() ?? null;
+  }
+  if (data.howToWork !== undefined) {
+    updates["howToWork"] = data.howToWork?.trim() ?? null;
+  }
+  if (data.memberUids !== undefined) {
+    updates["memberUids"] = data.memberUids;
+  }
 
-  if (Object.keys(updates).length === 0) {return;}
+  if (Object.keys(updates).length === 0) {
+    return;
+  }
 
   await adminDb.collection("organizations").doc(id).update(updates);
 }

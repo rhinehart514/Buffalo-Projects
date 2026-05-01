@@ -133,7 +133,7 @@ export async function createCohort(data: {
     startDate: data.startDate,
     endDate: data.endDate,
     weeks: data.weeks ?? 5,
-    tracks: (data.tracks ?? ["builder"]),
+    tracks: data.tracks ?? ["builder"],
     builderIds: [],
     podSize: Math.min(Math.max(data.podSize ?? 4, 3), 6),
     description: data.description,
@@ -144,9 +144,7 @@ export async function createCohort(data: {
 
 export async function updateCohort(
   id: string,
-  data: Partial<
-    Omit<Cohort, "id" | "chapterId" | "createdAt" | "createdBy">
-  >,
+  data: Partial<Omit<Cohort, "id" | "chapterId" | "createdAt" | "createdBy">>,
 ): Promise<void> {
   const updates: Record<string, unknown> = { ...data };
   updates["updatedAt"] = FieldValue.serverTimestamp();

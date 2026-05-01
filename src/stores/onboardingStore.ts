@@ -96,7 +96,9 @@ export const useOnboardingStore = create<OnboardingState>()(
           ? {
               getItem: (name) => {
                 const str = localStorage.getItem(name);
-                return str ? (JSON.parse(str) as { state: OnboardingState }) : null;
+                return str
+                  ? (JSON.parse(str) as { state: OnboardingState })
+                  : null;
               },
               setItem: (name, value) => {
                 localStorage.setItem(name, JSON.stringify(value));

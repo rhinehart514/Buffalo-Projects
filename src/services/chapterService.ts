@@ -55,9 +55,7 @@ export async function getChapter(id: string): Promise<Chapter | null> {
   return toChapter(doc);
 }
 
-export async function listChapters(
-  status?: ChapterStatus,
-): Promise<Chapter[]> {
+export async function listChapters(status?: ChapterStatus): Promise<Chapter[]> {
   let q = chaptersRef().orderBy("name", "asc");
   if (status) {
     q = chaptersRef().where("status", "==", status).orderBy("name", "asc");
@@ -66,20 +64,18 @@ export async function listChapters(
   return snap.docs.map((d) => toChapter(d));
 }
 
-export async function createChapter(
-  data: {
-    id: string;
-    name: string;
-    city: string;
-    region?: string;
-    website?: string;
-    logoUrl?: string;
-    isFlagship?: boolean;
-    forkedFrom?: string;
-    playbookVersion?: string;
-    organizerUids: string[];
-  },
-): Promise<Chapter> {
+export async function createChapter(data: {
+  id: string;
+  name: string;
+  city: string;
+  region?: string;
+  website?: string;
+  logoUrl?: string;
+  isFlagship?: boolean;
+  forkedFrom?: string;
+  playbookVersion?: string;
+  organizerUids: string[];
+}): Promise<Chapter> {
   const now = FieldValue.serverTimestamp();
 
   const chapter = {
