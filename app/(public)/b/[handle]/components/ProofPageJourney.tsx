@@ -276,7 +276,7 @@ export function ProofPageJourney({
                   <div className="space-y-1">
                     {dayEntries.map((entry) => (
                       <div key={entry.id} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-muted-foreground/30 shrink-0" />
+                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-foreground/20 shrink-0" />
                         <div className="min-w-0">
                           <p className="text-sm text-foreground-secondary leading-snug">
                             {entry.title}

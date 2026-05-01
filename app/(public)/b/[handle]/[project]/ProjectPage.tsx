@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { ShareButton } from "../ShareButton";
 
+import { ClickableArtifactLinks } from "./ClickableArtifactLinks";
+
 import type {
   Builder,
   GitHubStats,
@@ -98,40 +100,6 @@ function formatRelativeDate(date: Date): string {
   return `${Math.floor(diffDays / 365)}y ago`;
 }
 
-function ArtifactBadge({ project }: { project: Project }) {
-  const hasGitHub = !!project.githubRepoUrl;
-  const hasUrl = !!project.projectUrl;
-
-  if (!hasGitHub && !hasUrl) {
-    return null;
-  }
-
-  return (
-    <div className="flex items-center gap-2 flex-wrap">
-      {hasGitHub && (
-        <a
-          href={project.githubRepoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-xs text-foreground-secondary hover:text-foreground hover:border-glass-border-hover transition-colors"
-        >
-          <span className="font-mono text-[10px]">GH</span>
-          GitHub
-        </a>
-      )}
-      {hasUrl && (
-        <a
-          href={project.projectUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs text-primary/70 hover:text-primary hover:border-primary/30 transition-colors"
-        >
-          Try it ↗
-        </a>
-      )}
-    </div>
-  );
-}
 
 function formatGitHubDate(dateStr: string): string {
   const now = Date.now();
@@ -318,7 +286,13 @@ export function ProjectPage({
           )}
 
           {/* Artifact badges */}
-          <ArtifactBadge project={project} />
+          <ClickableArtifactLinks
+            githubRepoUrl={project.githubRepoUrl}
+            projectUrl={project.projectUrl}
+            handle={handle}
+            projectId={project.id}
+            projectTitle={project.title}
+          />
 
           {/* Share */}
           <ShareButton />

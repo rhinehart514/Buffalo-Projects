@@ -203,3 +203,168 @@ export function deriveApplicationAssets({
     ],
   };
 }
+
+export interface InterviewDefensePack {
+  tellMeAbout: string;
+  architectureExplanation: string;
+  technicalTradeoffs: string;
+  productDecisions: string;
+  failureLearningStory: string;
+  starStories: string[];
+  likelyReviewerQuestions: string[];
+  whatWouldYouDoDifferently: string;
+}
+
+export function deriveInterviewDefensePack({
+  project,
+  milestones,
+  entries,
+  vouches,
+  proofStatements,
+}: {
+  project: Project;
+  milestones: Milestone[];
+  entries: WorkEntry[];
+  vouches: Vouch[];
+  proofStatements: string[];
+}): InterviewDefensePack {
+  const projectName = project.title || "this project";
+  const hasGitHub =
+    project.githubRepoUrl ||
+    entries.some((entry) => entry.source.startsWith("github"));
+  const hasMetric = project.metricLabel && project.metricValue;
+  const hasDemo = !!project.projectUrl;
+  const hasVouches = vouches.length > 0;
+  const hasMilestones = milestones.length > 0;
+
+  // Extract skills and evidence for context
+  const skills = project.primarySkills ?? [];
+  const skillEvidence = project.skillEvidence ?? [];
+
+  // Tell me about this project
+  const tellMeAbout = proofStatements.length > 0
+    ? proofStatements.join(" ")
+    : `${projectName} is a project I built to solve a real problem. ${project.description || "I documented my progress and shipped something inspectable."}`;
+
+  // Architecture explanation
+  let architectureExplanation = "";
+  if (hasGitHub) {
+    const languages = skillEvidence
+      .filter((se) => se.source === "github")
+      .map((se) => se.skill)
+      .slice(0, 3);
+    architectureExplanation = languages.length > 0
+      ? `${projectName} is built with ${languages.join(", ")}. ${project.description ? `The core focus is ${project.description.toLowerCase()}.` : "I chose this stack based on the problem requirements and my goal to ship quickly while maintaining code quality."}`
+      : `${projectName} has a connected codebase that reviewers can inspect. The architecture reflects practical decisions about what would let me ship and iterate.`;
+  } else {
+    architectureExplanation = skills.length > 0
+      ? `${projectName} uses ${skills.slice(0, 3).join(", ")}. I made architecture decisions based on what the problem required and what I could execute well.`
+      : `I made architecture decisions for ${projectName} based on what would let me ship something real and iterate from feedback.`;
+  }
+
+  // Technical tradeoffs
+  let technicalTradeoffs = "";
+  if (hasGitHub && hasMilestones) {
+    technicalTradeoffs = `I prioritized shipping over perfection. The milestone record shows I made progress incrementally rather than overengineering. The codebase is inspectable, so reviewers can see the actual implementation, not just claims.`;
+  } else if (hasGitHub) {
+    technicalTradeoffs = `I balanced speed with maintainability. The code is public and inspectable, so I made decisions I could defend. I focused on getting something working before optimizing.`;
+  } else if (hasMilestones) {
+    technicalTradeoffs = `My milestones show I made incremental progress and adjusted based on what I learned. I traded moving fast over having a perfect plan upfront.`;
+  } else {
+    technicalTradeoffs = `I focused on shipping something real over planning something perfect. The tradeoffs I made were about getting to a working state quickly so I could learn from real usage.`;
+  }
+
+  // Product decisions
+  let productDecisions = "";
+  if (hasMetric) {
+    productDecisions = `I measured success by ${project.metricValue} ${project.metricLabel}. That metric drove my decisions about what to build and what to cut. I focused on the features that would move that number.`;
+  } else if (hasVouches) {
+    productDecisions = `I validated product decisions through external feedback. ${vouches.length > 1 ? `I collected ${vouches.length} vouches from people who saw the work.` : "I got a vouch from someone who saw the work."} This helped me know I was building something useful.`;
+  } else if (hasDemo) {
+    productDecisions = `I prioritized having a working demo so I could show, not tell. Product decisions came from what I needed to ship something inspectable.`;
+  } else {
+    productDecisions = `I focused on building something I could prove exists. Product decisions came from what I could actually execute and ship.`;
+  }
+
+  // Failure/learning story
+  let failureLearningStory = "";
+  if (hasMilestones && milestones.length >= 2) {
+    failureLearningStory = `The project evolved through ${milestones.length} milestones. Early on, I had to adjust my approach based on what I learned. The milestone record shows I didn't get everything right the first time, but I kept shipping and improving.`;
+  } else if (hasVouches) {
+    failureLearningStory = `I learned from feedback. Getting external validation meant hearing what worked and what didn't. I adjusted based on what users and reviewers actually said, not just what I assumed.`;
+  } else {
+    failureLearningStory = `I learned that shipping something imperfect teaches more than planning something perfect. The project taught me to focus on what I could prove rather than what I could claim.`;
+  }
+
+  // STAR stories
+  const starStories: string[] = [];
+  if (hasDemo) {
+    starStories.push(
+      `Situation: I needed to build ${projectName}. Task: Ship something inspectable. Action: I built and deployed a working demo. Result: The project is live and reviewers can test it.`
+    );
+  }
+  if (hasGitHub) {
+    starStories.push(
+      `Situation: I wanted to prove technical ability. Task: Make the implementation transparent. Action: I connected my codebase and documented progress. Result: Reviewers can inspect the actual code.`
+    );
+  }
+  if (hasMetric) {
+    starStories.push(
+      `Situation: I needed to show impact. Task: Define and track a meaningful metric. Action: I measured ${project.metricLabel}. Result: Achieved ${project.metricValue} ${project.metricLabel}.`
+    );
+  }
+  if (hasVouches) {
+    starStories.push(
+      `Situation: I needed external validation. Task: Get someone who saw the work to vouch. Action: I asked for feedback and collected ${vouches.length} vouch${vouches.length > 1 ? "es" : ""}. Result: Third-party validation of the work.`
+    );
+  }
+  if (starStories.length === 0) {
+    starStories.push(
+      `Situation: I wanted to build something real. Task: Ship a documented project. Action: I created ${projectName} and documented my progress. Result: A proof page showing what I actually built.`
+    );
+  }
+
+  // Likely reviewer questions
+  const likelyReviewerQuestions: string[] = [
+    `Why did you build ${projectName}?`,
+  ];
+  if (hasGitHub) {
+    likelyReviewerQuestions.push("Walk me through the codebase structure.");
+  }
+  if (hasDemo) {
+    likelyReviewerQuestions.push("Can you demo the main user flow?");
+  }
+  if (hasMetric) {
+    likelyReviewerQuestions.push(
+      `How did you decide to track ${project.metricLabel}?`
+    );
+  }
+  if (hasMilestones) {
+    likelyReviewerQuestions.push("How did the project evolve over time?");
+  }
+  likelyReviewerQuestions.push("What was the hardest part?");
+  likelyReviewerQuestions.push("What would you change if you started over?");
+
+  // What would you do differently
+  let whatWouldYouDoDifferently = "";
+  if (hasMilestones && milestones.length >= 3) {
+    whatWouldYouDoDifferently = `Looking at the ${milestones.length} milestones, I would have scoped earlier work more tightly. I learned what actually mattered by shipping, and I would apply that focus from day one next time.`;
+  } else if (hasMetric) {
+    whatWouldYouDoDifferently = `I would define the success metric earlier. Knowing I was tracking ${project.metricLabel} helped me prioritize, but I could have been more metric-driven from the start.`;
+  } else if (hasVouches) {
+    whatWouldYouDoDifferently = `I would get external feedback earlier. The vouches I collected taught me things I wouldn't have figured out alone.`;
+  } else {
+    whatWouldYouDoDifferently = `I would ship a smaller version faster. The best way to learn what to build is to ship something and see how people react.`;
+  }
+
+  return {
+    tellMeAbout,
+    architectureExplanation,
+    technicalTradeoffs,
+    productDecisions,
+    failureLearningStory,
+    starStories,
+    likelyReviewerQuestions,
+    whatWouldYouDoDifferently,
+  };
+}

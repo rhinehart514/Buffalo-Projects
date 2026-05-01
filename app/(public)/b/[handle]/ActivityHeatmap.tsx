@@ -135,7 +135,7 @@ function MilestoneHeatmapInner({
                     fill={
                       isFilled
                         ? `hsl(var(--primary)${isHovered ? " / 0.85" : ""})`
-                        : `hsl(var(--muted)${isHovered ? " / 0.7" : ""})`
+                        : `hsl(var(--glass-fill-elevated)${isHovered ? " / 0.7" : ""})`
                     }
                     style={{
                       transition: "fill 150ms ease",
@@ -191,8 +191,8 @@ function MilestoneHeatmapInner({
           top={tooltipTop}
           style={{
             position: "absolute",
-            backgroundColor: "hsl(var(--card))",
-            border: "1px solid hsl(var(--border))",
+            backgroundColor: "hsl(var(--glass-fill))",
+            border: "1px solid hsl(var(--glass-border))",
             borderRadius: "6px",
             padding: "6px 10px",
             fontSize: "11px",
@@ -200,6 +200,7 @@ function MilestoneHeatmapInner({
             pointerEvents: "none",
             whiteSpace: "nowrap",
             zIndex: 1070,
+            backdropFilter: "blur(56px)",
           }}
         >
           {tooltipData.date

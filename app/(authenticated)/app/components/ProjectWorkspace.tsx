@@ -3,9 +3,12 @@
 import {
   ArrowUpRight,
   BriefcaseBusiness,
+  Check,
   CheckCircle2,
   Clipboard,
   Code2,
+  Copy,
+  Download,
   FileQuestion,
   Github,
   Link2,
@@ -17,19 +20,21 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useDashboardData } from "../../dashboard/hooks/useDashboardData";
 
 import {
   deriveApplicationAssets,
+  deriveInterviewDefensePack,
   deriveProofStatements,
   deriveReadiness,
   entriesForProject,
   milestonesForProject,
   nextBestAction,
   vouchesForProject,
+  type InterviewDefensePack,
   type ReadinessItem,
 } from "./proof-model";
 
@@ -498,68 +503,293 @@ function ReadinessSection({ items }: { items: ReadinessItem[] }) {
   );
 }
 
+function ApplicationKitRow({
+  label,
+  initialValue,
+}: {
+  label: string;
+  initialValue: string;
+}) {
+  const [value, setValue] = useState(initialValue);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = useCallback(async () => {
+    await navigator.clipboard.writeText(value);
+    setCopied(true);
+    toast.success(`${label} copied.`);
+    setTimeout(() => setCopied(false), 2000);
+  }, [value, label]);
+
+  return (
+    <div className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[11px] uppercase tracking-[0.08em] text-[#5C6078]">
+          {label}
+        </p>
+        <button
+          type="button"
+          onClick={() => void handleCopy()}
+          className="flex items-center gap-1.5 rounded-[8px] px-2 py-1 text-xs text-[#8B8FA5] transition-colors hover:bg-[#FFFFFF08] hover:text-[#EAEDF3]"
+          aria-label={`Copy ${label}`}
+        >
+          {copied ? (
+            <>
+              <Check size={12} strokeWidth={1.5} />
+              Copied
+            </>
+          ) : (
+            <>
+              <Copy size={12} strokeWidth={1.5} />
+              Copy
+            </>
+          )}
+        </button>
+      </div>
+      <textarea
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        rows={3}
+        className="mt-2 w-full resize-none rounded-[8px] border border-transparent bg-transparent px-0 py-1 text-sm text-[#EAEDF3] outline-none transition-colors placeholder:text-[#5C6078] focus:border-[#FFFFFF10] focus:bg-[#FFFFFF03]"
+      />
+    </div>
+  );
+}
+
 function ApplicationKitSection({
   assets,
 }: {
   assets: ReturnType<typeof deriveApplicationAssets>;
 }) {
-  const rows = [
-    ["Resume bullet", assets.resumeBullet],
-    ["LinkedIn description", assets.linkedinDescription],
-    ["Internship paragraph", assets.internshipParagraph],
-    ["Grant summary", assets.grantSummary],
-    ["Founder-program blurb", assets.founderProgramBlurb],
-    ["Cold email snippet", assets.coldEmailSnippet],
-  ];
+  const printRef = useRef<HTMLDivElement>(null);
+
+  const rows = useMemo<Array<[string, string]>>(
+    () => [
+      ["Resume bullet", assets.resumeBullet],
+      ["LinkedIn description", assets.linkedinDescription],
+      ["Internship paragraph", assets.internshipParagraph],
+      ["Grant summary", assets.grantSummary],
+      ["Founder-program blurb", assets.founderProgramBlurb],
+      ["Cold email snippet", assets.coldEmailSnippet],
+    ],
+    [assets],
+  );
+
+  const handleExportPdf = useCallback(() => {
+    const printContent = printRef.current;
+    if (!printContent) {return;}
+
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      toast.error("Please allow popups to export PDF.");
+      return;
+    }
+
+    const html = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Application Kit</title>
+          <style>
+            body {
+              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+              max-width: 800px;
+              margin: 40px auto;
+              padding: 20px;
+              color: #1a1a1a;
+              line-height: 1.6;
+            }
+            h1 { font-size: 24px; margin-bottom: 32px; }
+            .section { margin-bottom: 24px; page-break-inside: avoid; }
+            .label {
+              font-size: 11px;
+              text-transform: uppercase;
+              letter-spacing: 0.08em;
+              color: #666;
+              margin-bottom: 8px;
+            }
+            .content {
+              font-size: 14px;
+              background: #f5f5f5;
+              padding: 16px;
+              border-radius: 8px;
+              white-space: pre-wrap;
+            }
+            @media print {
+              body { margin: 0; padding: 20px; }
+            }
+          </style>
+        </head>
+        <body>
+          <h1>Application Kit</h1>
+          ${rows
+            .map(
+              ([label, value]) => `
+            <div class="section">
+              <div class="label">${label}</div>
+              <div class="content">${value.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
+            </div>
+          `,
+            )
+            .join("")}
+        </body>
+      </html>
+    `;
+
+    printWindow.document.write(html);
+    printWindow.document.close();
+    printWindow.onload = () => {
+      printWindow.print();
+    };
+  }, [rows]);
+
+  const handleCopyAll = useCallback(async () => {
+    const text = rows.map(([label, value]) => `${label}:\n${value}`).join("\n\n---\n\n");
+    await navigator.clipboard.writeText(text);
+    toast.success("All content copied.");
+  }, [rows]);
+
   return (
     <GlassCard animated={false}>
-      <h2 className="text-lg font-semibold text-[#EAEDF3]">Application kit</h2>
-      <div className="mt-5 space-y-3">
-        {rows.map(([label, value]) => (
-          <div
-            key={label}
-            className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4"
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-semibold text-[#EAEDF3]">Application kit</h2>
+          <p className="mt-1 text-sm text-[#8B8FA5]">
+            Edit any field, then copy or export as PDF.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<Copy size={14} />}
+            onClick={() => void handleCopyAll()}
           >
-            <p className="text-[11px] uppercase tracking-[0.08em] text-[#5C6078]">
-              {label}
-            </p>
-            <p className="mt-2 text-sm text-[#EAEDF3]">{value}</p>
-          </div>
+            Copy all
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<Download size={14} />}
+            onClick={handleExportPdf}
+          >
+            Export PDF
+          </Button>
+        </div>
+      </div>
+      <div ref={printRef} className="mt-5 space-y-3">
+        {rows.map(([label, value]) => (
+          <ApplicationKitRow key={label} label={label} initialValue={value} />
         ))}
       </div>
     </GlassCard>
   );
 }
 
-function InterviewSection({
-  assets,
-  proofStatements,
+function InterviewCard({
+  label,
+  content,
 }: {
-  assets: ReturnType<typeof deriveApplicationAssets>;
-  proofStatements: string[];
+  label: string;
+  content: string;
+}) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[11px] uppercase tracking-[0.08em] text-[#5C6078]">
+          {label}
+        </p>
+        <button
+          type="button"
+          className="text-[#5C6078] transition-colors hover:text-[#8B8FA5]"
+          onClick={() => {
+            void navigator.clipboard.writeText(content);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          }}
+        >
+          {copied ? (
+            <Check className="h-3.5 w-3.5" />
+          ) : (
+            <Copy className="h-3.5 w-3.5" />
+          )}
+        </button>
+      </div>
+      <p className="mt-2 text-sm text-[#EAEDF3]">{content}</p>
+    </div>
+  );
+}
+
+function InterviewSection({
+  interviewPack,
+}: {
+  interviewPack: InterviewDefensePack;
 }) {
   return (
     <GlassCard animated={false}>
       <h2 className="text-lg font-semibold text-[#EAEDF3]">
         Interview defense pack
       </h2>
+      <p className="mt-1 text-sm text-[#8B8FA5]">
+        Answers derived from your project evidence. Copy and adapt for
+        interviews.
+      </p>
       <div className="mt-5 space-y-3">
+        <InterviewCard
+          label="Tell me about this project"
+          content={interviewPack.tellMeAbout}
+        />
+        <InterviewCard
+          label="Architecture explanation"
+          content={interviewPack.architectureExplanation}
+        />
+        <InterviewCard
+          label="Technical tradeoffs"
+          content={interviewPack.technicalTradeoffs}
+        />
+        <InterviewCard
+          label="Product decisions"
+          content={interviewPack.productDecisions}
+        />
+        <InterviewCard
+          label="Failure / learning story"
+          content={interviewPack.failureLearningStory}
+        />
+        <InterviewCard
+          label="What would you do differently?"
+          content={interviewPack.whatWouldYouDoDifferently}
+        />
+
         <div className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4">
           <p className="text-[11px] uppercase tracking-[0.08em] text-[#5C6078]">
-            Tell me about this project
+            STAR stories
           </p>
-          <p className="mt-2 text-sm text-[#EAEDF3]">
-            {proofStatements.join(" ")}
-          </p>
-        </div>
-        {assets.interviewTalkingPoints.map((point) => (
-          <div
-            key={point}
-            className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4 text-sm text-[#EAEDF3]"
-          >
-            {point}
+          <div className="mt-3 space-y-2">
+            {interviewPack.starStories.map((story: string, idx: number) => (
+              <div
+                key={idx}
+                className="rounded-[10px] bg-[#FFFFFF05] px-3 py-2 text-sm text-[#EAEDF3]"
+              >
+                {story}
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
+
+        <div className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4">
+          <p className="text-[11px] uppercase tracking-[0.08em] text-[#5C6078]">
+            Likely reviewer questions
+          </p>
+          <ul className="mt-3 space-y-1.5">
+            {interviewPack.likelyReviewerQuestions.map(
+              (question: string, idx: number) => (
+                <li key={idx} className="text-sm text-[#EAEDF3]">
+                  {question}
+                </li>
+              ),
+            )}
+          </ul>
+        </div>
       </div>
     </GlassCard>
   );
@@ -648,6 +878,7 @@ function SectionBody({
   projectEntries,
   projectMilestones,
   assets,
+  interviewPack,
   proofHref,
   onProjectUpdated,
 }: {
@@ -658,6 +889,7 @@ function SectionBody({
   projectEntries: ReturnType<typeof entriesForProject>;
   projectMilestones: ReturnType<typeof milestonesForProject>;
   assets: ReturnType<typeof deriveApplicationAssets>;
+  interviewPack: InterviewDefensePack;
   proofHref: string | null;
   onProjectUpdated: (project: Project) => void;
 }) {
@@ -688,9 +920,7 @@ function SectionBody({
     return <ApplicationKitSection assets={assets} />;
   }
   if (section === "interview") {
-    return (
-      <InterviewSection assets={assets} proofStatements={proofStatements} />
-    );
+    return <InterviewSection interviewPack={interviewPack} />;
   }
   if (section === "share") {
     return <ShareSection href={proofHref} project={project} />;
@@ -742,12 +972,21 @@ export function ProjectWorkspace({
       project,
       proofStatements,
     });
+    const interviewPack = deriveInterviewDefensePack({
+      project,
+      milestones: projectMilestones,
+      entries: projectEntries,
+      vouches: projectVouches,
+      proofStatements,
+    });
     return {
       projectEntries,
       projectMilestones,
+      projectVouches,
       proofStatements,
       readiness,
       assets,
+      interviewPack,
       action: nextBestAction(readiness),
       proofHref: proofPageHref(builder.handle, project),
     };
@@ -856,6 +1095,7 @@ export function ProjectWorkspace({
             projectEntries={derived.projectEntries}
             projectMilestones={derived.projectMilestones}
             assets={derived.assets}
+            interviewPack={derived.interviewPack}
             proofHref={derived.proofHref}
             onProjectUpdated={(updated) =>
               setProjects((prev) =>
