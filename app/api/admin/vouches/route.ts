@@ -59,7 +59,9 @@ export async function GET(request: Request) {
 
     const handleMap = new Map<string, string>();
     if (builderIds.length > 0) {
-      const builders = await Promise.all(builderIds.map((id) => getBuilder(id)));
+      const builders = await Promise.all(
+        builderIds.map((id) => getBuilder(id)),
+      );
       for (let i = 0; i < builderIds.length; i++) {
         const builder = builders[i];
         if (builder) {

@@ -61,7 +61,9 @@ function ApplyPanelRoot({ id, link, disabled }: ApplyPanelProps) {
 async function getIdToken(): Promise<string | null> {
   const { getAuth } = await import("firebase/auth");
   const currentUser = getAuth().currentUser;
-  if (!currentUser) {return null;}
+  if (!currentUser) {
+    return null;
+  }
   return currentUser.getIdToken();
 }
 

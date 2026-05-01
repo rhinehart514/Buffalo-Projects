@@ -29,7 +29,6 @@ const STATIC_ROUTES = [
   "/opportunities",
   "/legal/terms",
   "/legal/privacy",
-  "/dashboard/profile",
 ] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -62,24 +61,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((b) => b.handle && b.uid)
       .map(async (builder) => {
         const projects = await getBuilderProjects(builder.uid).catch(() => []);
-        return projects.map((project) => ({
-          url: `${baseUrl}/b/${builder.handle}/${project.id}`,
-          lastModified: toDate(project.lastActiveAt ?? project.createdAt),
-          changeFrequency: "weekly" as const,
-          priority: 0.65,
-        }));
+        return projects
+          .filter((project) => project.privacy === "public")
+          .map((project) => ({
+            url: `${baseUrl}/b/${builder.handle}/${project.id}`,
+            lastModified: toDate(project.lastActiveAt ?? project.createdAt),
+            changeFrequency: "weekly" as const,
+            priority: 0.65,
+          }));
       }),
   );
   const projectEntries: MetadataRoute.Sitemap = projectEntriesNested.flat();
 
-  const opportunityEntries: MetadataRoute.Sitemap = opportunities.map(
-    (opp) => ({
+  const opportunityEntries: MetadataRoute.Sitemap = opportunities
+    .filter((opp) => !opp.status || opp.status === "approved")
+    .map((opp) => ({
       url: `${baseUrl}/opportunities/${opp.id}`,
       lastModified: toDate(opp.createdAt),
       changeFrequency: "weekly" as const,
       priority: 0.6,
-    }),
-  );
+    }));
 
   return [
     ...staticEntries,

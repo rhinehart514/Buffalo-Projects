@@ -283,7 +283,11 @@ export async function GET(
                     }}
                   >
                     <span
-                      style={{ fontSize: 36, fontWeight: 700, color: "#EAEDF3" }}
+                      style={{
+                        fontSize: 36,
+                        fontWeight: 700,
+                        color: "#EAEDF3",
+                      }}
                     >
                       {stat.value}
                     </span>

@@ -180,9 +180,11 @@ describe("middleware — protected paths", () => {
     expect(response.redirectUrl).toContain("redirect=%2Fdashboard");
   });
 
-  it("redirects unauthenticated user from /edit/something", async () => {
+  it("redirects unauthenticated user from /dashboard/projects/project-1", async () => {
     const middleware = await getMiddleware();
-    const request = createMockRequest("http://localhost:3000/edit/project-1");
+    const request = createMockRequest(
+      "http://localhost:3000/dashboard/projects/project-1",
+    );
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
@@ -275,17 +277,17 @@ describe("middleware — legacy redirects", () => {
     expect(response.status).toBe(301);
   });
 
-  it("redirects /projects to /dashboard with 301", async () => {
+  it("redirects /projects to /dashboard/projects with 301", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest("http://localhost:3000/projects");
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/dashboard");
+    expect(response.redirectUrl).toContain("/dashboard/projects");
     expect(response.status).toBe(301);
   });
 
-  it("redirects /workspace/CODE to /edit/CODE with 301", async () => {
+  it("redirects /workspace/CODE to /dashboard/projects/CODE with 301", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest(
       "http://localhost:3000/workspace/my-project",
@@ -293,22 +295,23 @@ describe("middleware — legacy redirects", () => {
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/edit/my-project");
+    expect(response.redirectUrl).toContain("/dashboard/projects/my-project");
     expect(response.status).toBe(301);
   });
 
-  it("does NOT redirect /workspace/new", async () => {
+  it("redirects /workspace/new to /dashboard/projects/new", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest("http://localhost:3000/workspace/new", {
       "buffalo-auth": "1",
     });
     const response = middleware(request as any);
 
-    // Should pass through to auth check, not redirect to /edit/new
-    expect(response.type).toBe("next");
+    expect(response.type).toBe("redirect");
+    expect(response.redirectUrl).toContain("/dashboard/projects/new");
+    expect(response.status).toBe(301);
   });
 
-  it("redirects /showcase/CODE to /edit/CODE with 301", async () => {
+  it("redirects /showcase/CODE to /dashboard/projects/CODE with 301", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest(
       "http://localhost:3000/showcase/my-showcase",
@@ -316,17 +319,17 @@ describe("middleware — legacy redirects", () => {
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/edit/my-showcase");
+    expect(response.redirectUrl).toContain("/dashboard/projects/my-showcase");
     expect(response.status).toBe(301);
   });
 
-  it("redirects /project/CODE to /edit/CODE with 301", async () => {
+  it("redirects /project/CODE to /dashboard/projects/CODE with 301", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest("http://localhost:3000/project/my-proj");
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/edit/my-proj");
+    expect(response.redirectUrl).toContain("/dashboard/projects/my-proj");
     expect(response.status).toBe(301);
   });
 });
@@ -378,11 +381,10 @@ describe("middleware — coming soon mode", () => {
 // =====================================================================
 // Local project cookie access
 // =====================================================================
-// NOTE: /project/CODE paths hit the legacy redirect FIRST (to /edit/CODE),
+// NOTE: /project/CODE paths hit the legacy redirect FIRST (to dashboard projects),
 // so the local cookie check at the bottom of the middleware only applies
 // to project paths that weren't caught by the legacy redirect. In practice,
-// /project/new is the only non-redirected /project/ path. The cookie logic
-// is defense-in-depth for edge cases.
+// legacy project routes now canonicalize before local cookie handling.
 describe("middleware — local project cookie", () => {
   it("/project/BUF-ABCD is caught by legacy redirect before cookie check", async () => {
     const middleware = await getMiddleware();
@@ -392,9 +394,9 @@ describe("middleware — local project cookie", () => {
     );
     const response = middleware(request as any);
 
-    // Legacy redirect takes priority — redirects to /edit/BUF-ABCD
+    // Legacy redirect takes priority — redirects to /dashboard/projects/BUF-ABCD
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/edit/BUF-ABCD");
+    expect(response.redirectUrl).toContain("/dashboard/projects/BUF-ABCD");
     expect(response.status).toBe(301);
   });
 
@@ -407,6 +409,6 @@ describe("middleware — local project cookie", () => {
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/edit/invalid-code");
+    expect(response.redirectUrl).toContain("/dashboard/projects/invalid-code");
   });
 });

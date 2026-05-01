@@ -45,11 +45,14 @@ export async function POST(
 
     const nextStatus = body.suspend ? "suspended" : "active";
     // Use raw adminDb for admin-only status values not in Builder type
-    await adminDb.collection("builders").doc(uid).update({
-      status: nextStatus,
-      suspendedAt: body.suspend ? FieldValue.serverTimestamp() : null,
-      suspendedBy: body.suspend ? admin.uid : null,
-    });
+    await adminDb
+      .collection("builders")
+      .doc(uid)
+      .update({
+        status: nextStatus,
+        suspendedAt: body.suspend ? FieldValue.serverTimestamp() : null,
+        suspendedBy: body.suspend ? admin.uid : null,
+      });
 
     return NextResponse.json({
       ok: true,

@@ -30,7 +30,9 @@ export default function NotFound() {
             className="mx-auto h-6 w-6 text-foreground-secondary"
             strokeWidth={1.5}
           />
-          <p className="mt-3 text-4xl font-bold text-foreground-secondary">404</p>
+          <p className="mt-3 text-4xl font-bold text-foreground-secondary">
+            404
+          </p>
           <h1 className="mt-3 text-lg font-semibold text-foreground">
             That page doesn&apos;t exist.
           </h1>
