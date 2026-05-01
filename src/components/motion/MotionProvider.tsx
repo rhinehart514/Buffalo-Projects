@@ -9,7 +9,7 @@ import { MotionConfig } from "framer-motion";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 
-import { easings } from "@/lib/motion";
+import { EASE } from "@/lib/animations";
 
 interface MotionProviderProps {
   children: ReactNode;
@@ -37,7 +37,7 @@ export function MotionProvider({ children }: MotionProviderProps) {
       reducedMotion={shouldReduceMotion ? "always" : "never"}
       transition={{
         duration: 0.3,
-        ease: easings.easeOut as [number, number, number, number],
+        ease: EASE.out as [number, number, number, number],
       }}
     >
       {children}

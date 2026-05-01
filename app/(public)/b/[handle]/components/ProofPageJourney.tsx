@@ -8,7 +8,10 @@ import {
 import { OwnerOnlyEmptyState } from "../OwnerOnlyEmptyState";
 import { ScrollReveal } from "../ScrollReveal";
 
-import { staggerContainer, staggerItem } from "@/lib/motion";
+import {
+  staggerContainerInView,
+  staggerItemInView,
+} from "@/lib/animations";
 import { WEEK_PROMPTS } from "@/types/accelerator";
 import type {
   Builder,
@@ -239,7 +242,7 @@ export function ProofPageJourney({
         {hasWorkEntries && (
           <m.div
             className="space-y-3"
-            variants={staggerContainer}
+            variants={staggerContainerInView}
             initial="hidden"
             whileInView="show"
             viewport={{ once: true }}
@@ -258,7 +261,7 @@ export function ProofPageJourney({
               return (
                 <m.div
                   key={dateKey}
-                  variants={staggerItem}
+                  variants={staggerItemInView}
                   className="rounded-lg border border-glass-border bg-glass-fill p-4 space-y-2"
                 >
                   <div className="flex items-center gap-2">

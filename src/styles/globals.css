@@ -446,7 +446,7 @@
   }
 
   .animate-in {
-    animation: animate-in 0.4s cubic-bezier(0, 0, 0.2, 1);
+    animation: animate-in 0.4s cubic-bezier(0, 0, 0.58, 1);
   }
 
   @keyframes animate-in {
@@ -552,7 +552,7 @@
 }
 
 .animate-fadeIn {
-  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.3s cubic-bezier(0, 0, 0.58, 1) forwards;
 }
 
 /* ─── Vouch page (/vouch/[token]) ──────────────────────────────────── */

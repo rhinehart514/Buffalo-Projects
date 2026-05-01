@@ -183,6 +183,30 @@ export const staggerItem: Variants = {
   animate: { opacity: 1, y: 0 },
 };
 
+// Aliases with hidden/show state names for whileInView patterns
+export const staggerContainerInView: Variants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.06,
+      delayChildren: 0,
+    },
+  },
+};
+
+export const staggerItemInView: Variants = {
+  hidden: { opacity: 0, y: 16 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.35,
+      ease: EASE.out,
+    },
+  },
+};
+
 export const numberFlip: Variants = {
   initial: { y: 12, opacity: 0 },
   animate: {
@@ -372,7 +396,9 @@ export const ANIMATIONS = {
     scaleIn,
     blurIn,
     staggerContainer,
+    staggerContainerInView,
     staggerItem,
+    staggerItemInView,
     dashboardStagger,
     numberFlip,
     pulse,

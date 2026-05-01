@@ -3,7 +3,7 @@
 import { m } from "framer-motion";
 import { useEffect, useState } from "react";
 
-import { MOTION } from "@/config/motion";
+import { EASE } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
 interface ProgressRingProps {
@@ -77,7 +77,7 @@ export function ProgressRing({
                 animate: { strokeDashoffset: offset },
                 transition: {
                   duration: 1,
-                  ease: MOTION.easing.smooth,
+                  ease: EASE.gentle,
                   delay: 0.2,
                 },
               }
@@ -138,7 +138,7 @@ export function ProgressRing({
                     initial: { opacity: 0, scale: 0.5 },
                     animate: { opacity: 1, scale: 1 },
                     transition: {
-                      duration: MOTION.duration.base / 1000,
+                      duration: 0.3,
                       delay: 0.5,
                     },
                   }

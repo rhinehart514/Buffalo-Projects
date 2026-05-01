@@ -3,13 +3,16 @@
 import { m } from "framer-motion";
 import type { ReactNode } from "react";
 
-import { staggerContainer, staggerItem } from "@/lib/motion";
+import {
+  staggerContainerInView,
+  staggerItemInView,
+} from "@/lib/animations";
 
 export function AnimatedMilestoneList({ children }: { children: ReactNode }) {
   return (
     <m.div
       className="space-y-3"
-      variants={staggerContainer}
+      variants={staggerContainerInView}
       initial="hidden"
       whileInView="show"
       viewport={{ once: true }}
@@ -22,7 +25,7 @@ export function AnimatedMilestoneList({ children }: { children: ReactNode }) {
 export function AnimatedMilestoneCard({ children }: { children: ReactNode }) {
   return (
     <m.div
-      variants={staggerItem}
+      variants={staggerItemInView}
       whileInView="show"
       viewport={{ once: true, margin: "-50px" }}
     >
