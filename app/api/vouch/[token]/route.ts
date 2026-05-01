@@ -5,6 +5,7 @@ import {
   getVouchByToken,
   completeVouch,
 } from "@/services/acceleratorService";
+import { getProject } from "@/services/projectService";
 import { logger } from "@/utils/logger";
 
 interface Params {
@@ -23,12 +24,20 @@ export async function GET(_request: Request, { params }: Params) {
       );
     }
     const builder = await getBuilder(vouch.builderId);
+    const project = vouch.projectId
+      ? await getProject(vouch.builderId, vouch.projectId)
+      : null;
+    const publicPageUrl = builder?.handle
+      ? `/b/${builder.handle}${vouch.projectId ? `/${vouch.projectId}` : ""}`
+      : null;
     if (vouch.completedAt) {
       return NextResponse.json(
         {
           error: "Vouch already submitted",
           reason: "already_submitted",
           builderName: builder?.name ?? "a Buffalo Builder",
+          projectName: project?.title ?? null,
+          publicPageUrl,
         },
         { status: 410 },
       );
@@ -37,6 +46,8 @@ export async function GET(_request: Request, { params }: Params) {
     return NextResponse.json({
       builderName: builder?.name ?? "a Buffalo Builder",
       builderAvatarUrl: builder?.avatarUrl ?? null,
+      projectName: project?.title ?? null,
+      publicPageUrl,
     });
   } catch (err) {
     logger.error("Error fetching vouch:", err);
@@ -120,9 +131,14 @@ export async function POST(request: Request, { params }: Params) {
     });
 
     const builder = await getBuilder(vouch.builderId);
+    const publicPageUrl = builder?.handle
+      ? `/b/${builder.handle}${vouch.projectId ? `/${vouch.projectId}` : ""}`
+      : null;
     return NextResponse.json({
       success: true,
       builderName: builder?.name ?? "the builder",
+      projectId: vouch.projectId ?? null,
+      publicPageUrl,
     });
   } catch (err) {
     logger.error("Error submitting vouch:", err);

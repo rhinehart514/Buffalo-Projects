@@ -36,7 +36,11 @@ export async function POST(request: Request) {
       privacy?: string;
       projectUrl?: string;
       githubRepoUrl?: string;
+      coverImageUrl?: string;
       openRoles?: string[];
+      evidenceBindings?: {
+        customUrls?: string[];
+      };
     };
 
     if (!body.title?.trim()) {
@@ -66,14 +70,22 @@ export async function POST(request: Request) {
     // Validate openRoles if provided
     const validRoles = ["lead", "developer", "designer", "business", "other"];
     const openRoles = body.openRoles?.filter((r) => validRoles.includes(r));
-
+    const tags = Array.isArray(body.evidenceBindings?.customUrls)
+      ? body.evidenceBindings.customUrls
+          .filter((tag): tag is string => typeof tag === "string")
+          .map((tag) => tag.trim().slice(0, 100).toLowerCase())
+          .filter((tag) => tag.length > 0)
+          .slice(0, 5)
+      : [];
     const project = await createProject(decoded.uid, {
       title: body.title.trim(),
       description: body.description?.trim(),
       privacy,
       projectUrl: body.projectUrl?.trim(),
       githubRepoUrl: body.githubRepoUrl?.trim(),
+      coverImageUrl: body.coverImageUrl?.trim(),
       openRoles,
+      evidenceBindings: tags.length > 0 ? { customUrls: tags } : {},
     });
 
     return NextResponse.json({ project }, { status: 201 });

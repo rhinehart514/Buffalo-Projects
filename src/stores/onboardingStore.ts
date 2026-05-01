@@ -12,7 +12,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import type { CanvasBlockId } from "@/types";
+import type { CanvasBlockId } from "@/types/accelerator";
 
 interface OnboardingState {
   /** Whether user has seen the welcome modal on dashboard */

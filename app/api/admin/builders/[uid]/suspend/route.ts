@@ -2,6 +2,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
+import { getBuilder } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -34,9 +35,8 @@ export async function POST(
       );
     }
 
-    const ref = adminDb.collection("builders").doc(uid);
-    const snap = await ref.get();
-    if (!snap.exists) {
+    const builder = await getBuilder(uid);
+    if (!builder) {
       return NextResponse.json(
         { ok: false, error: "Builder not found" },
         { status: 404 },
@@ -44,7 +44,8 @@ export async function POST(
     }
 
     const nextStatus = body.suspend ? "suspended" : "active";
-    await ref.update({
+    // Use raw adminDb for admin-only status values not in Builder type
+    await adminDb.collection("builders").doc(uid).update({
       status: nextStatus,
       suspendedAt: body.suspend ? FieldValue.serverTimestamp() : null,
       suspendedBy: body.suspend ? admin.uid : null,

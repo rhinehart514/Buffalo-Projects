@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
+import { getCohort } from "@/services/cohortService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -17,14 +18,12 @@ export async function GET(request: Request, { params }: Params) {
   const { id } = await params;
 
   try {
-    const cohortSnap = await adminDb.collection("cohorts").doc(id).get();
-    if (!cohortSnap.exists) {
+    const cohort = await getCohort(id);
+    if (!cohort) {
       return NextResponse.json({ error: "Cohort not found" }, { status: 404 });
     }
 
-    const cohortData = cohortSnap.data() as Record<string, unknown>;
-    const builderIds = (cohortData["builderIds"] ?? []) as string[];
-    if (!builderIds.includes(decoded.uid)) {
+    if (!cohort.builderIds.includes(decoded.uid)) {
       return NextResponse.json(
         { error: "Not a member of this cohort" },
         { status: 403 },

@@ -173,7 +173,9 @@ function ToggleRow({
     <div className="flex items-start justify-between gap-6 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-medium text-foreground">{label}</p>
-        <p className="mt-1 text-[12px] text-foreground-secondary">{description}</p>
+        <p className="mt-1 text-[12px] text-foreground-secondary">
+          {description}
+        </p>
       </div>
       <Switch checked={checked} onChange={onChange} label={label} />
     </div>
@@ -485,11 +487,12 @@ export default function SettingsPage() {
     );
     setSkills(b.tags ?? []);
     setLinkedinConnected(Boolean(b.socialLinks?.linkedin));
-    if (b.profilePublic === true) {
-      setVisibility("public");
-    } else if (b.profilePublic === false) {
-      setVisibility("private");
-    }
+    const privacy =
+      b.privacy ??
+      ((b as unknown as { profilePublic?: boolean }).profilePublic === false
+        ? "private"
+        : "public");
+    setVisibility(privacy === "public" ? "public" : "private");
     // Privacy toggles default to true if not set
     setShowInDirectory(b.showInDirectory ?? true);
     setLogVisible(b.logVisible ?? true);
@@ -809,8 +812,7 @@ export default function SettingsPage() {
   const onVisibilityChange = (next: Visibility) => {
     setVisibility(next);
     void persistBuilder({
-      profilePublic:
-        next === "public" ? true : next === "private" ? false : null,
+      privacy: next === "public" ? "public" : "private",
     }).then((ok) => {
       if (ok) {
         toast.success("Privacy updated");
@@ -1149,7 +1151,9 @@ export default function SettingsPage() {
                   <div className="flex min-w-0 flex-1 items-center gap-2">
                     <span
                       className={`inline-block h-2 w-2 rounded-full ${
-                        linkedinConnected ? "bg-success" : "bg-foreground-secondary"
+                        linkedinConnected
+                          ? "bg-success"
+                          : "bg-foreground-secondary"
                       }`}
                     />
                     <p className="text-[14px] text-foreground">LinkedIn</p>
@@ -1487,7 +1491,9 @@ export default function SettingsPage() {
                     <div className="flex items-center gap-2">
                       <span
                         className={`inline-block h-2 w-2 rounded-full ${
-                          row.connected ? "bg-success" : "bg-foreground-secondary"
+                          row.connected
+                            ? "bg-success"
+                            : "bg-foreground-secondary"
                         }`}
                       />
                       <span className="text-[14px] text-foreground">

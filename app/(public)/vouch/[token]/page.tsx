@@ -45,6 +45,8 @@ export default function VouchPage() {
   const [status, setStatus] = useState<Status>("loading");
   const [builderName, setBuilderName] = useState("");
   const [builderAvatarUrl, setBuilderAvatarUrl] = useState<string | null>(null);
+  const [projectName, setProjectName] = useState<string | null>(null);
+  const [publicPageUrl, setPublicPageUrl] = useState<string | null>(null);
 
   const [relationship, setRelationship] = useState("");
   const [contribution, setContribution] = useState("");
@@ -68,6 +70,8 @@ export default function VouchPage() {
         const data = (await res.json().catch(() => ({}))) as {
           builderName?: string;
           builderAvatarUrl?: string | null;
+          projectName?: string | null;
+          publicPageUrl?: string | null;
           reason?: "expired" | "already_submitted";
         };
 
@@ -83,6 +87,8 @@ export default function VouchPage() {
 
         setBuilderName(data.builderName ?? "");
         setBuilderAvatarUrl(data.builderAvatarUrl ?? null);
+        setProjectName(data.projectName ?? null);
+        setPublicPageUrl(data.publicPageUrl ?? null);
         setStatus("ready");
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
@@ -136,6 +142,10 @@ export default function VouchPage() {
         return;
       }
 
+      const data = (await res.json().catch(() => ({}))) as {
+        publicPageUrl?: string | null;
+      };
+      setPublicPageUrl(data.publicPageUrl ?? publicPageUrl);
       setStatus("done");
     } catch (err) {
       logger.error("Failed to submit vouch:", err);
@@ -259,6 +269,13 @@ export default function VouchPage() {
                   ? `${builderName} will see it the next time they open Buffalo Projects.`
                   : "They will see it the next time they open Buffalo Projects."}
               </p>
+              {publicPageUrl && (
+                <Button asChild block size="md" className="mt-5">
+                  <Link href={publicPageUrl}>
+                    View {projectName ? "the project page" : "their page"}
+                  </Link>
+                </Button>
+              )}
 
               <div
                 className="my-6 h-px w-full"
@@ -344,7 +361,9 @@ export default function VouchPage() {
           {builderName || "Buffalo Builder"}
         </p>
         <p className="mt-1 font-sans text-[13px] font-medium text-[#8B8FA5]">
-          vouched by you on Buffalo Projects
+          {projectName
+            ? `vouching for ${projectName}`
+            : "vouched by you on Buffalo Projects"}
         </p>
       </div>
 
@@ -364,8 +383,14 @@ export default function VouchPage() {
             What did they actually do?
           </h1>
           <p className="mt-1.5 mb-6 text-[13px] leading-relaxed text-[#8B8FA5]">
-            One real vouch is worth more than ten recommendations from people
-            who didn&rsquo;t watch you build.
+            {projectName ? (
+              `This vouch will be attached to ${projectName}.`
+            ) : (
+              <>
+                One real vouch is worth more than ten recommendations from
+                people who didn&apos;t watch you build.
+              </>
+            )}
           </p>
 
           {/* Block 2 — Relationship */}

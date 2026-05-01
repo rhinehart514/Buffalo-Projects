@@ -1,17 +1,22 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { requireRole } from "@/lib/roleAuth";
-import { adminDb } from "@/services/firebaseAdmin";
+import {
+  createOrganization,
+  getOrganizationBySlug,
+  listOrganizations,
+} from "@/services/organizationService";
+import type { OrgStatus, OrgType } from "@/types/accelerator";
 
 const SLUG_REGEX = /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/;
-const VALID_ORG_TYPES = [
+const VALID_ORG_TYPES: OrgType[] = [
   "employer",
   "university",
   "nonprofit",
   "government",
   "accelerator",
-  "other",
+  "vc",
+  "community",
 ];
 
 export async function GET(request: Request) {
@@ -21,31 +26,13 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url);
-  const type = searchParams.get("type");
-  const status = searchParams.get("status") ?? "active";
+  const type = searchParams.get("type") as OrgType | null;
+  const status = (searchParams.get("status") ?? "active") as OrgStatus;
 
-  const baseRef = adminDb.collection("organizations");
-
-  const snap =
-    type && VALID_ORG_TYPES.includes(type)
-      ? await baseRef
-          .where("type", "==", type)
-          .where("status", "==", status)
-          .orderBy("createdAt", "desc")
-          .limit(100)
-          .get()
-      : await baseRef
-          .where("status", "==", status)
-          .orderBy("createdAt", "desc")
-          .limit(100)
-          .get();
-
-  const organizations = snap.docs.map((doc) => {
-    const data = doc.data() as Record<string, unknown>;
-    return {
-      id: doc.id,
-      ...data,
-    };
+  const organizations = await listOrganizations({
+    type: type && VALID_ORG_TYPES.includes(type) ? type : undefined,
+    status,
+    limit: 100,
   });
 
   return NextResponse.json({ organizations });
@@ -64,6 +51,7 @@ export async function POST(request: Request) {
     contactName?: string;
     contactEmail?: string;
     websiteUrl?: string;
+    linkedinUrl?: string;
     logoUrl?: string;
     description?: string;
     howToWork?: string;
@@ -84,46 +72,35 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!body.type || !VALID_ORG_TYPES.includes(body.type)) {
+  if (!body.type || !VALID_ORG_TYPES.includes(body.type as OrgType)) {
     return NextResponse.json(
       { error: "type must be one of: " + VALID_ORG_TYPES.join(", ") },
       { status: 400 },
     );
   }
 
-  const existingSnap = await adminDb
-    .collection("organizations")
-    .where("slug", "==", body.slug)
-    .limit(1)
-    .get();
-
-  if (!existingSnap.empty) {
+  const existing = await getOrganizationBySlug(body.slug);
+  if (existing) {
     return NextResponse.json(
       { error: "An organization with this slug already exists" },
       { status: 409 },
     );
   }
 
-  const memberUids = body.initialMemberUids ?? [];
-
-  const orgRef = adminDb.collection("organizations").doc();
-  const org = {
-    name: body.name.trim(),
+  const org = await createOrganization({
+    name: body.name,
     slug: body.slug,
-    type: body.type,
-    status: "active",
-    contactName: body.contactName?.trim() ?? null,
-    contactEmail: body.contactEmail?.toLowerCase().trim() ?? null,
-    websiteUrl: body.websiteUrl ?? null,
-    logoUrl: body.logoUrl ?? null,
-    description: body.description?.trim() ?? null,
-    howToWork: body.howToWork?.trim() ?? null,
-    memberUids,
-    createdAt: FieldValue.serverTimestamp(),
+    type: body.type as OrgType,
+    contactName: body.contactName,
+    contactEmail: body.contactEmail,
+    websiteUrl: body.websiteUrl,
+    linkedinUrl: body.linkedinUrl,
+    logoUrl: body.logoUrl,
+    description: body.description,
+    howToWork: body.howToWork,
+    memberUids: body.initialMemberUids,
     createdBy: decoded.uid,
-  };
+  });
 
-  await orgRef.set(org);
-
-  return NextResponse.json({ org: { id: orgRef.id, ...org } }, { status: 201 });
+  return NextResponse.json({ org }, { status: 201 });
 }

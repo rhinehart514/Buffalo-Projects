@@ -205,7 +205,7 @@ export async function POST(request: Request) {
         role: "builder",
         status: "active",
         tags: track === "builder" ? ["startup"] : ["operations", "automation"],
-        profilePublic: false,
+        privacy: "private",
         createdAt: new Date(),
         lastActiveAt: new Date(),
       });

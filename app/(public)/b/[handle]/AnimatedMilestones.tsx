@@ -3,10 +3,7 @@
 import { m } from "framer-motion";
 import type { ReactNode } from "react";
 
-import {
-  staggerContainerInView,
-  staggerItemInView,
-} from "@/lib/animations";
+import { staggerContainerInView, staggerItemInView } from "@/lib/animations";
 
 export function AnimatedMilestoneList({ children }: { children: ReactNode }) {
   return (

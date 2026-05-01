@@ -3,7 +3,9 @@ import { nanoid } from "nanoid";
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
+import { createVouch } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
+import { getProject } from "@/services/projectService";
 
 const DEFAULT_EXPIRY_DAYS = 30;
 const MAX_EXPIRY_DAYS = 90;
@@ -36,6 +38,7 @@ export async function GET(request: Request) {
     return {
       id: d.id,
       token: data["token"],
+      projectId: data["projectId"] ?? null,
       note: data["note"] ?? null,
       createdAt: createdAtField?.toDate?.()?.toISOString() ?? null,
       expiresAt: expiresAtField?.toDate?.()?.toISOString() ?? null,
@@ -55,8 +58,17 @@ export async function POST(request: Request) {
 
   const body = (await request.json()) as {
     note?: string;
+    projectId?: string;
     expiresInDays?: number;
   };
+
+  const projectId = body.projectId?.trim();
+  if (projectId) {
+    const project = await getProject(decoded.uid, projectId);
+    if (!project) {
+      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    }
+  }
 
   const expiresInDays = Math.min(
     Math.max(body.expiresInDays ?? DEFAULT_EXPIRY_DAYS, 1),
@@ -66,11 +78,14 @@ export async function POST(request: Request) {
   const expiresAt = new Date();
   expiresAt.setDate(expiresAt.getDate() + expiresInDays);
 
-  const token = nanoid(21);
+  const vouch = await createVouch(decoded.uid, projectId);
+  const token = vouch.token || nanoid(21);
 
   const payload: Record<string, unknown> = {
     token,
     builderId: decoded.uid,
+    ...(projectId ? { projectId } : {}),
+    vouchId: vouch.id,
     createdAt: FieldValue.serverTimestamp(),
     expiresAt,
     redeemed: false,

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { getChapter } from "@/services/chapterService";
 import { adminDb } from "@/services/firebaseAdmin";
 
 interface Params {
@@ -15,14 +16,12 @@ export async function GET(request: Request, { params }: Params) {
 
   const { chapterId } = await params;
 
-  const chapterSnap = await adminDb.collection("chapters").doc(chapterId).get();
-  if (!chapterSnap.exists) {
+  const chapter = await getChapter(chapterId);
+  if (!chapter) {
     return NextResponse.json({ error: "Chapter not found" }, { status: 404 });
   }
 
-  const data = chapterSnap.data() as Record<string, unknown>;
-
-  if (data["status"] !== "active") {
+  if (chapter.status !== "active") {
     return NextResponse.json({ error: "Chapter not found" }, { status: 404 });
   }
 
@@ -46,15 +45,15 @@ export async function GET(request: Request, { params }: Params) {
 
   return NextResponse.json({
     chapter: {
-      id: chapterSnap.id,
-      name: data["name"],
-      city: data["city"],
-      region: data["region"] ?? null,
-      website: data["website"] ?? null,
-      logoUrl: data["logoUrl"] ?? null,
-      isFlagship: data["isFlagship"] ?? false,
-      certification: data["certification"] ?? "chapter-unverified",
-      stats: data["stats"] ?? { totalBuilders: 0, totalAlumni: 0 },
+      id: chapter.id,
+      name: chapter.name,
+      city: chapter.city,
+      region: chapter.region ?? null,
+      website: chapter.website ?? null,
+      logoUrl: chapter.logoUrl ?? null,
+      isFlagship: chapter.isFlagship,
+      certification: chapter.certification,
+      stats: chapter.stats ?? { totalBuilders: 0, totalAlumni: 0 },
     },
     cohorts,
   });

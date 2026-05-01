@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { notificationService } from "@/services/notificationService";
-import type { Notification } from "@/types";
+import type { Notification } from "@/types/accelerator";
 
 export interface UseNotificationsResult {
   notifications: Notification[];

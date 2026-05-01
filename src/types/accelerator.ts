@@ -53,6 +53,33 @@ export type BuilderMode = "solo" | "cohort" | "alumni";
 
 export type Week = 1 | 2 | 3 | 4 | 5;
 
+// ── Project Stages ─────────────────────────────────────────────────
+
+export type ProjectStage =
+  | "idea"
+  | "research"
+  | "planning"
+  | "building"
+  | "testing"
+  | "launching"
+  | "scaling";
+
+// ── Project Categories ─────────────────────────────────────────────
+
+export type ProjectCategory =
+  | "startup"
+  | "design"
+  | "research"
+  | "indie"
+  | "open-source"
+  | "creative"
+  | "small-business"
+  | "food-bev"
+  | "retail"
+  | "services"
+  | "nonprofit"
+  | "other";
+
 // ── Application ─────────────────────────────────────────────────────
 
 export interface DiagnosticAnswers {
@@ -273,8 +300,6 @@ export interface Builder {
     github?: string;
     website?: string;
   };
-  /** @deprecated Use privacy: ProjectPrivacy instead */
-  profilePublic: boolean;
   privacy: ProjectPrivacy;
   /** Show profile in public directory. Defaults to true. */
   showInDirectory?: boolean;
@@ -342,12 +367,6 @@ export interface Pod {
   memberUids: string[];
   accountabilityPairs: [string, string][];
   cohortId: string;
-  /** @deprecated Use leadUid */
-  leadId?: string;
-  /** @deprecated Use memberUids */
-  memberIds?: string[];
-  /** @deprecated Use cohortId */
-  cohort?: string;
   createdBy: string;
   createdAt: Date;
 }
@@ -359,21 +378,6 @@ export interface Comment {
   authorName: string;
   text: string;
   createdAt: string | Date;
-}
-
-/** @deprecated Use Milestone instead — pod-linked milestones are being phased out */
-export interface WeeklyMilestone {
-  id: string; // `${builderId}_week${week}`
-  builderId: string;
-  podId?: string;
-  week: Week;
-  shipped: string;
-  learned: string;
-  next: string;
-  evidenceLinks?: string[];
-  photos?: string[];
-  comments: Comment[];
-  submittedAt: Date;
 }
 
 /**
@@ -1247,6 +1251,27 @@ export interface VerifierFlag {
   createdAt: Date;
 }
 
+// ── Notifications ───────────────────────────────────────────────────
+
+export type NotificationType = "comment" | "mention" | "intro" | "view";
+
+export interface Notification {
+  id: string;
+  userId: string;
+  projectId: string;
+  projectSlug?: string;
+  projectName?: string;
+  type: NotificationType;
+  actorId: string;
+  actorName: string;
+  actorAvatarUrl?: string;
+  message: string;
+  read: boolean;
+  createdAt: string;
+  readAt?: string;
+  link?: string;
+}
+
 // ── NotificationPreference (subcollection: builders/{uid}/notificationPrefs/default) ──
 
 export interface NotificationPreference {
@@ -1377,4 +1402,64 @@ export interface VouchToken {
   /** If redeemed, the resulting vouch doc id. */
   redeemedVouchId?: string;
   redeemedAt?: Date;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// LEGACY / AUTH TYPES — migrated from index.ts
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+// ── Canvas Block IDs (legacy BMC) ───────────────────────────────────
+
+/** @deprecated Legacy BMC canvas block identifiers */
+export type CanvasBlockId =
+  | "keyPartners"
+  | "keyActivities"
+  | "valuePropositions"
+  | "customerRelationships"
+  | "customerSegments"
+  | "keyResources"
+  | "channels"
+  | "costStructure"
+  | "revenueStreams";
+
+/** @deprecated Legacy BMC canvas block data */
+export interface CanvasBlockData {
+  id: CanvasBlockId;
+  title: string;
+  description: string;
+}
+
+/** @deprecated Legacy BMC canvas state */
+export type CanvasState = Record<CanvasBlockId, string>;
+
+// ── Auth User (Firebase Auth state, distinct from Builder entity) ───
+
+export interface SocialLink {
+  platform: string;
+  url: string;
+}
+
+export interface User {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
+  emailVerified: boolean;
+  createdAt?: string;
+  lastLoginAt?: string;
+  firstName?: string;
+  lastName?: string;
+  bio?: string;
+  buffaloConnection?: string;
+  areasOfInterest?: string[];
+  skills?: string[];
+  socialLinks?: SocialLink[];
+  theme?: "dark" | "light";
+  notificationsEnabled?: boolean;
+  isMentor?: boolean;
+  emailNotifications?: boolean;
+  onboardingCompleted?: boolean;
+  subscriptionTier?: "free" | "student" | "professional" | "institutional";
+  subscriptionStatus?: "active" | "past_due" | "canceled" | "trialing";
+  trialEndsAt?: string;
 }

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { forbidden } from "@/lib/appError";
 import { enforce } from "@/lib/rateLimit";
 import { requireRole } from "@/lib/roleAuth";
+import { getBuilder } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Builder } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
@@ -28,10 +29,9 @@ export async function GET(request: Request) {
 
     if (!school) {
       // Try the caller's own builder.school for scoping.
-      const me = await adminDb.collection("builders").doc(decoded.uid).get();
-      const meData = (me.data() ?? {}) as { school?: string };
-      if (meData.school) {
-        school = meData.school;
+      const me = await getBuilder(decoded.uid);
+      if (me?.school) {
+        school = me.school;
       }
     }
 

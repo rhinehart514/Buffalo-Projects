@@ -315,7 +315,6 @@ describe("createBuilder", () => {
       track: "builder",
     });
     expect(result.tags).toEqual([]);
-    expect(result.profilePublic).toBe(true);
     expect(result.privacy).toBe("public");
     expect(result.role).toBe("builder");
   });

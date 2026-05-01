@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
+import { getBuilder } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
+import { getOpportunity } from "@/services/opportunityService";
 import { logger } from "@/utils/logger";
 
 export async function POST(request: Request) {
@@ -24,11 +26,8 @@ export async function POST(request: Request) {
     }
 
     // Get the opportunity
-    const oppSnap = await adminDb
-      .collection("opportunities")
-      .doc(body.opportunityId)
-      .get();
-    if (!oppSnap.exists) {
+    const opportunity = await getOpportunity(body.opportunityId);
+    if (!opportunity) {
       return NextResponse.json(
         { error: "Opportunity not found" },
         { status: 404 },
@@ -36,18 +35,13 @@ export async function POST(request: Request) {
     }
 
     // Get the builder
-    const builderSnap = await adminDb
-      .collection("builders")
-      .doc(decoded.uid)
-      .get();
-    if (!builderSnap.exists) {
+    const builder = await getBuilder(decoded.uid);
+    if (!builder) {
       return NextResponse.json(
         { error: "Builder profile not found" },
         { status: 404 },
       );
     }
-
-    const builder = builderSnap.data() as Record<string, unknown>;
 
     // Check for duplicate application
     const existing = await adminDb
@@ -68,8 +62,8 @@ export async function POST(request: Request) {
     const applicationData = {
       opportunityId: body.opportunityId,
       builderId: decoded.uid,
-      builderHandle: (builder["handle"] as string) || "",
-      builderName: (builder["name"] as string) || "",
+      builderHandle: builder.handle || "",
+      builderName: builder.name || "",
       message: body.message?.trim().slice(0, 500) || null,
       status: "pending",
       createdAt: new Date(),

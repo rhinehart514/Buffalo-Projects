@@ -41,7 +41,9 @@ export async function GET(request: Request) {
     response_type: "code",
     state,
   });
-  return NextResponse.redirect(
-    `https://www.facebook.com/v20.0/dialog/oauth?${params.toString()}`,
-  );
+  const url = `https://www.facebook.com/v20.0/dialog/oauth?${params.toString()}`;
+  if (request.headers.get("accept")?.includes("application/json")) {
+    return NextResponse.json({ url });
+  }
+  return NextResponse.redirect(url);
 }

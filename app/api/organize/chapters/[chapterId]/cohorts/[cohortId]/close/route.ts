@@ -2,6 +2,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { requireRole } from "@/lib/roleAuth";
+import { getCohort } from "@/services/cohortService";
 import { adminDb } from "@/services/firebaseAdmin";
 
 interface Params {
@@ -15,40 +16,26 @@ export async function POST(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const cohortSnap = await adminDb.collection("cohorts").doc(cohortId).get();
-  if (!cohortSnap.exists) {
+  const cohort = await getCohort(cohortId);
+  if (!cohort || cohort.chapterId !== chapterId) {
     return NextResponse.json({ error: "Cohort not found" }, { status: 404 });
   }
 
-  const data = cohortSnap.data() as Record<string, unknown>;
-  if (data["chapterId"] !== chapterId) {
-    return NextResponse.json({ error: "Cohort not found" }, { status: 404 });
-  }
-
-  if (data["status"] !== "active") {
+  if (cohort.status !== "active") {
     return NextResponse.json(
       { error: "Only active cohorts can be closed" },
       { status: 400 },
     );
   }
 
-  const endDateField = data["endDate"] as
-    | { toDate?: () => Date }
-    | Date
-    | undefined;
-  const endDate =
-    endDateField instanceof Date
-      ? endDateField
-      : (endDateField?.toDate?.() ?? new Date(0));
-
-  if (endDate > new Date()) {
+  if (cohort.endDate > new Date()) {
     return NextResponse.json(
       { error: "Cannot close cohort before end date" },
       { status: 400 },
     );
   }
 
-  const builderIds = (data["builderIds"] ?? []) as string[];
+  const builderIds = cohort.builderIds;
 
   const batch = adminDb.batch();
 

@@ -36,7 +36,6 @@ export async function POST(request: Request) {
 
   const updates: Record<string, unknown> = {
     privacy: body.privacy as ProjectPrivacy,
-    profilePublic: body.privacy === "public",
   };
 
   let shareToken: string | undefined;

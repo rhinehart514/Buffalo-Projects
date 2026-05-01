@@ -29,11 +29,7 @@ import {
 } from "@/services/acceleratorService";
 import { getMilestones as getNewMilestones } from "@/services/milestoneService";
 import { getWorkEntries } from "@/services/workEntryService";
-import type {
-  Milestone,
-  WeeklyMilestone,
-  WorkEntry,
-} from "@/types/accelerator";
+import type { Milestone, WorkEntry } from "@/types/accelerator";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {
@@ -123,11 +119,15 @@ export default async function BuilderProofPage({
   }
 
   // Determine if the page should show a privacy gate to non-owners
+  // Use privacy field, with fallback to legacy profilePublic for old docs
   const privacy =
-    builder.privacy ?? (builder.profilePublic === false ? "private" : "public");
+    builder.privacy ??
+    ((builder as unknown as { profilePublic?: boolean }).profilePublic === false
+      ? "private"
+      : "public");
   const isPrivate = privacy === "private";
 
-  let legacyMilestones: WeeklyMilestone[] = [];
+  let legacyMilestones: Milestone[] = [];
   let newMilestones: Milestone[] = [];
   let opportunities: Awaited<ReturnType<typeof getMatchedOpportunities>> = [];
   let vouches: Awaited<ReturnType<typeof getVouchesForBuilder>> = [];

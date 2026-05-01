@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { batchGetByIds } from "@/lib/firestoreBatch";
+import { getCohort } from "@/services/cohortService";
 import { adminDb } from "@/services/firebaseAdmin";
 
 interface Params {
@@ -10,12 +11,10 @@ interface Params {
 export async function GET(_request: Request, { params }: Params) {
   const { cohortId } = await params;
 
-  const cohortSnap = await adminDb.collection("cohorts").doc(cohortId).get();
-  if (!cohortSnap.exists) {
+  const cohort = await getCohort(cohortId);
+  if (!cohort) {
     return NextResponse.json({ error: "Cohort not found" }, { status: 404 });
   }
-
-  const cohortData = cohortSnap.data() as Record<string, unknown>;
 
   const demoDayRef = adminDb
     .collection("cohorts")
@@ -53,7 +52,7 @@ export async function GET(_request: Request, { params }: Params) {
     title?: string;
   }>;
 
-  const builderIds = (cohortData["builderIds"] ?? []) as string[];
+  const builderIds = cohort.builderIds;
   const presentingBuilderIds = agenda
     .filter((a) => a.builderId)
     .map((a) => a.builderId as string);
@@ -90,7 +89,7 @@ export async function GET(_request: Request, { params }: Params) {
   return NextResponse.json({
     cohort: {
       id: cohortId,
-      name: cohortData["name"],
+      name: cohort.name,
     },
     demoDay: {
       scheduledAt: scheduledAt?.toISOString() ?? null,

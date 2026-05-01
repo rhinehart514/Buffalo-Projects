@@ -7,7 +7,10 @@ export default function OpportunitiesLoading() {
       </div>
       <div className="mt-8 flex gap-2">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-8 w-20 rounded-full bg-glass-fill-elevated" />
+          <div
+            key={i}
+            className="h-8 w-20 rounded-full bg-glass-fill-elevated"
+          />
         ))}
       </div>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

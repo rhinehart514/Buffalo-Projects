@@ -1,8 +1,7 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { requireRole } from "@/lib/roleAuth";
-import { adminDb } from "@/services/firebaseAdmin";
+import { chapterExists, createChapter } from "@/services/chapterService";
 
 const SLUG_REGEX = /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/;
 
@@ -43,8 +42,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "city is required" }, { status: 400 });
   }
 
-  const existingSnap = await adminDb.collection("chapters").doc(body.id).get();
-  if (existingSnap.exists) {
+  if (await chapterExists(body.id)) {
     return NextResponse.json(
       { error: "Chapter with this id already exists" },
       { status: 409 },
@@ -59,31 +57,18 @@ export async function POST(request: Request) {
     );
   }
 
-  const chapter = {
+  const chapter = await createChapter({
     id: body.id,
-    name: body.name.trim(),
-    city: body.city.trim(),
-    region: body.region?.trim() ?? null,
-    website: body.website?.trim() ?? null,
-    logoUrl: body.logoUrl ?? null,
-    isFlagship: body.isFlagship ?? false,
-    forkedFrom: body.forkedFrom ?? null,
-    playbookVersion: body.playbookVersion ?? "v1.0.0",
+    name: body.name,
+    city: body.city,
+    region: body.region,
+    website: body.website,
+    logoUrl: body.logoUrl,
+    isFlagship: body.isFlagship,
+    forkedFrom: body.forkedFrom,
+    playbookVersion: body.playbookVersion,
     organizerUids,
-    certification: "chapter-unverified",
-    status: "active",
-    stats: {
-      totalBuilders: 0,
-      totalAlumni: 0,
-    },
-    startedAt: FieldValue.serverTimestamp(),
-    createdAt: FieldValue.serverTimestamp(),
-  };
+  });
 
-  await adminDb.collection("chapters").doc(body.id).set(chapter);
-
-  return NextResponse.json(
-    { chapter: { ...chapter, id: body.id } },
-    { status: 201 },
-  );
+  return NextResponse.json({ chapter }, { status: 201 });
 }

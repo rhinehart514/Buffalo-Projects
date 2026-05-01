@@ -936,9 +936,12 @@ export function CohortHubScreen() {
             </div>
           ) : !inCohort ? (
             <div className="rounded-[20px] border border-glass-border bg-glass-fill p-8 backdrop-blur-[56px] text-center">
-              <h2 className="text-lg font-semibold text-foreground">Not enrolled in a cohort</h2>
+              <h2 className="text-lg font-semibold text-foreground">
+                Not enrolled in a cohort
+              </h2>
               <p className="mt-2 text-[14px] text-foreground-secondary">
-                Join a cohort to connect with your pod, attend sessions, and access resources.
+                Join a cohort to connect with your pod, attend sessions, and
+                access resources.
               </p>
               <a
                 href="/opportunities"
@@ -958,8 +961,12 @@ export function CohortHubScreen() {
               )}
               {fetchError && !dataLoading && (
                 <div className="mt-6 rounded-[20px] border border-destructive/20 bg-glass-fill p-6 text-center">
-                  <p className="text-sm text-foreground">Failed to load cohort data</p>
-                  <p className="mt-1 text-xs text-foreground-secondary">Please try refreshing the page.</p>
+                  <p className="text-sm text-foreground">
+                    Failed to load cohort data
+                  </p>
+                  <p className="mt-1 text-xs text-foreground-secondary">
+                    Please try refreshing the page.
+                  </p>
                   <button
                     onClick={() => {
                       setFetchError(false);

@@ -223,100 +223,100 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
           </div>
 
           <div className="p-5">
-          <div className="flex items-start gap-4">
-            {data.avatarUrl ? (
-              <div
-                className="h-14 w-14 shrink-0 rounded-full bg-cover bg-center ring-2 ring-[rgba(255,255,255,0.06)]"
-                style={{ backgroundImage: `url(${data.avatarUrl})` }}
-              />
-            ) : (
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[rgba(255,255,255,0.04)] ring-2 ring-[rgba(255,255,255,0.06)]">
-                <span className="font-display text-lg font-semibold text-[#8B8FA5]">
-                  {data.name.charAt(0)}
-                </span>
-              </div>
-            )}
-            <div className="min-w-0 flex-1">
-              <div className="font-display text-[18px] font-semibold tracking-tight text-[#EAEDF3]">
-                {data.name}
-              </div>
-              {data.oneLiner && (
-                <p className="mt-1 text-[13px] text-[#8B8FA5]">
-                  {data.oneLiner}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {topLanguages.length > 0 && (
-            <div className="mt-5">
-              <div className="flex h-1 overflow-hidden rounded-full bg-[rgba(255,255,255,0.04)]">
-                {topLanguages.map(([lang, pct]) => (
-                  <div
-                    key={lang}
-                    style={{
-                      width: `${pct}%`,
-                      backgroundColor: LANG_COLORS[lang] ?? "#6366f1",
-                    }}
-                  />
-                ))}
-              </div>
-              <div className="mt-2 flex flex-wrap gap-3">
-                {topLanguages.map(([lang, pct]) => (
-                  <span
-                    key={lang}
-                    className="flex items-center text-[11px] text-[#8B8FA5]"
-                  >
-                    <span
-                      className="mr-1.5 inline-block h-2 w-2 rounded-full"
-                      style={{
-                        backgroundColor: LANG_COLORS[lang] ?? "#6366f1",
-                      }}
-                    />
-                    {lang}{" "}
-                    <span className="ml-1 text-[#8B8FA5]">
-                      {Math.round(pct)}%
-                    </span>
+            <div className="flex items-start gap-4">
+              {data.avatarUrl ? (
+                <div
+                  className="h-14 w-14 shrink-0 rounded-full bg-cover bg-center ring-2 ring-[rgba(255,255,255,0.06)]"
+                  style={{ backgroundImage: `url(${data.avatarUrl})` }}
+                />
+              ) : (
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[rgba(255,255,255,0.04)] ring-2 ring-[rgba(255,255,255,0.06)]">
+                  <span className="font-display text-lg font-semibold text-[#8B8FA5]">
+                    {data.name.charAt(0)}
                   </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {data.projects.map((project) => (
-              <div
-                key={project.name}
-                className="rounded-[14px] border border-[rgba(255,255,255,0.032)] bg-[rgba(255,255,255,0.02)] p-3.5"
-              >
-                <span className="font-mono text-[13px] text-[#EAEDF3]">
-                  {project.name}
-                </span>
-                {project.meta && (
-                  <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-[#8B8FA5]">
-                    {project.meta}
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="font-display text-[18px] font-semibold tracking-tight text-[#EAEDF3]">
+                  {data.name}
+                </div>
+                {data.oneLiner && (
+                  <p className="mt-1 text-[13px] text-[#8B8FA5]">
+                    {data.oneLiner}
                   </p>
                 )}
               </div>
-            ))}
-          </div>
+            </div>
 
-          {data.vouches.length > 0 && (
-            <div className="mt-5">
-              {data.vouches.slice(0, 1).map((vouch, i) => (
+            {topLanguages.length > 0 && (
+              <div className="mt-5">
+                <div className="flex h-1 overflow-hidden rounded-full bg-[rgba(255,255,255,0.04)]">
+                  {topLanguages.map(([lang, pct]) => (
+                    <div
+                      key={lang}
+                      style={{
+                        width: `${pct}%`,
+                        backgroundColor: LANG_COLORS[lang] ?? "#6366f1",
+                      }}
+                    />
+                  ))}
+                </div>
+                <div className="mt-2 flex flex-wrap gap-3">
+                  {topLanguages.map(([lang, pct]) => (
+                    <span
+                      key={lang}
+                      className="flex items-center text-[11px] text-[#8B8FA5]"
+                    >
+                      <span
+                        className="mr-1.5 inline-block h-2 w-2 rounded-full"
+                        style={{
+                          backgroundColor: LANG_COLORS[lang] ?? "#6366f1",
+                        }}
+                      />
+                      {lang}{" "}
+                      <span className="ml-1 text-[#8B8FA5]">
+                        {Math.round(pct)}%
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              {data.projects.map((project) => (
                 <div
-                  key={i}
-                  className="rounded-[14px] border border-[rgba(255,255,255,0.032)] bg-[rgba(255,255,255,0.02)] p-4"
+                  key={project.name}
+                  className="rounded-[14px] border border-[rgba(255,255,255,0.032)] bg-[rgba(255,255,255,0.02)] p-3.5"
                 >
-                  <p className="text-[13px] leading-relaxed text-[#8B8FA5]">
-                    &ldquo;{vouch.text}&rdquo;
-                  </p>
-                  <p className="mt-3 text-[11px] font-medium text-[#8B8FA5]">
-                    {vouch.author}
-                  </p>
+                  <span className="font-mono text-[13px] text-[#EAEDF3]">
+                    {project.name}
+                  </span>
+                  {project.meta && (
+                    <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-[#8B8FA5]">
+                      {project.meta}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
+
+            {data.vouches.length > 0 && (
+              <div className="mt-5">
+                {data.vouches.slice(0, 1).map((vouch, i) => (
+                  <div
+                    key={i}
+                    className="rounded-[14px] border border-[rgba(255,255,255,0.032)] bg-[rgba(255,255,255,0.02)] p-4"
+                  >
+                    <p className="text-[13px] leading-relaxed text-[#8B8FA5]">
+                      &ldquo;{vouch.text}&rdquo;
+                    </p>
+                    <p className="mt-3 text-[11px] font-medium text-[#8B8FA5]">
+                      {vouch.author}
+                    </p>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </div>
@@ -544,7 +544,10 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
       {/* Horizontal scroll rail */}
       <div className="scrollbar-hide -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 md:-mx-8 md:px-8">
         {/* Left spacer for centering on large screens */}
-        <div className="hidden shrink-0 lg:block" style={{ width: "calc((100vw - 1200px) / 2 - 32px)" }} />
+        <div
+          className="hidden shrink-0 lg:block"
+          style={{ width: "calc((100vw - 1200px) / 2 - 32px)" }}
+        />
         {builders.map((b) => (
           <Link
             key={b.handle}
@@ -577,7 +580,10 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
           </Link>
         ))}
         {/* Right spacer */}
-        <div className="hidden shrink-0 lg:block" style={{ width: "calc((100vw - 1200px) / 2 - 32px)" }} />
+        <div
+          className="hidden shrink-0 lg:block"
+          style={{ width: "calc((100vw - 1200px) / 2 - 32px)" }}
+        />
       </div>
     </section>
   );

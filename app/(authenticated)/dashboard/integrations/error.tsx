@@ -10,7 +10,10 @@ interface IntegrationsErrorProps {
   reset: () => void;
 }
 
-export default function IntegrationsError({ error, reset }: IntegrationsErrorProps) {
+export default function IntegrationsError({
+  error,
+  reset,
+}: IntegrationsErrorProps) {
   useEffect(() => {
     logger.error("Integrations error:", {
       message: error.message,

@@ -7,10 +7,10 @@ import { celebrateMilestone } from "@/lib/celebrate";
 import { useAuthStore } from "@/stores/authStore";
 import type {
   Builder,
+  Milestone,
   Project,
   Vouch,
   Week,
-  WeeklyMilestone,
   WorkEntry,
   Opportunity,
 } from "@/types/accelerator";
@@ -28,7 +28,7 @@ export function useDashboardData() {
   const [viewState, setViewState] = useState<ViewState>("loading");
   const [builder, setBuilder] = useState<Builder | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
-  const [milestones, setMilestones] = useState<WeeklyMilestone[]>([]);
+  const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [vouches, setVouches] = useState<Vouch[]>([]);
   const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
@@ -118,7 +118,7 @@ export function useDashboardData() {
 
       if (milestonesRes?.ok) {
         const milestonesData = (await milestonesRes.json()) as {
-          milestones: WeeklyMilestone[];
+          milestones: Milestone[];
         };
         setMilestones(milestonesData.milestones ?? []);
       } else if (milestonesRes && !milestonesRes.ok) {
@@ -218,7 +218,7 @@ export function useDashboardData() {
       ) as Week;
 
       // Optimistic update: add milestone to local state immediately
-      const optimisticMilestone: WeeklyMilestone = {
+      const optimisticMilestone: Milestone = {
         id: `${builder.uid}_week${week}`,
         builderId: builder.uid,
         week,
@@ -227,7 +227,7 @@ export function useDashboardData() {
         next: data.next,
         evidenceLinks: data.evidenceLinks,
         comments: [],
-        submittedAt: new Date(),
+        createdAt: new Date(),
       };
       const previousMilestones = milestones;
       const previousBuilder = builder;

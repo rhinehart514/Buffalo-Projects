@@ -234,8 +234,7 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
           githubRepoUrl: repoUrl.trim() || undefined,
           projectUrl: liveUrl.trim() || undefined,
           coverImageUrl: coverImageUrl || undefined,
-          evidenceBindings:
-            tags.length > 0 ? { customUrls: tags } : undefined,
+          evidenceBindings: tags.length > 0 ? { customUrls: tags } : undefined,
         }),
       });
       if (!res.ok) {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
-import { updateWorkEntry } from "@/services/workEntryService";
+import { deleteWorkEntry, updateWorkEntry } from "@/services/workEntryService";
 
 /**
  * PUT/PATCH /api/builder/work-entries/[entryId]
@@ -45,3 +45,17 @@ async function handle(
 
 export const PUT = handle;
 export const PATCH = handle;
+
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ entryId: string }> },
+) {
+  const decoded = await verifyAuth(request);
+  if (!decoded) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { entryId } = await params;
+  await deleteWorkEntry(decoded.uid, entryId);
+  return new NextResponse(null, { status: 204 });
+}

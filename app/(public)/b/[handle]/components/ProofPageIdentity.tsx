@@ -98,7 +98,10 @@ export function ProofPageIdentity({ builder }: Props) {
       className="space-y-5"
     >
       {/* Avatar + Name */}
-      <m.div variants={itemVariants} className="flex items-center gap-3 sm:gap-5">
+      <m.div
+        variants={itemVariants}
+        className="flex items-center gap-3 sm:gap-5"
+      >
         {builder.avatarUrl ? (
           <img
             src={builder.avatarUrl}
@@ -125,7 +128,10 @@ export function ProofPageIdentity({ builder }: Props) {
       </m.div>
 
       {/* Badges + Activity */}
-      <m.div variants={itemVariants} className="flex flex-wrap items-center gap-2">
+      <m.div
+        variants={itemVariants}
+        className="flex flex-wrap items-center gap-2"
+      >
         {builder.cohort && (
           <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[10px] font-medium text-primary">
             {formatCohort(builder.cohort)}

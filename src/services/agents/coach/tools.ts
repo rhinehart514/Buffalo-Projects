@@ -243,7 +243,7 @@ export async function readPodContext(
   const weekStart = getWeekStart(new Date());
   const memberMilestones: number[] = [];
 
-  const members = pod.memberUids ?? pod.memberIds ?? [];
+  const members = pod.memberUids ?? [];
   for (const memberId of members) {
     const snap = await adminDb
       .collection("builders")

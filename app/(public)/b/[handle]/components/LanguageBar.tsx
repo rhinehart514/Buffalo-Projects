@@ -64,7 +64,9 @@ export function LanguageBar({ languages }: Props) {
           <m.div
             key={lang}
             initial={{ width: 0 }}
-            animate={isInView ? { width: `${(bytes / total) * 100}%` } : { width: 0 }}
+            animate={
+              isInView ? { width: `${(bytes / total) * 100}%` } : { width: 0 }
+            }
             transition={{ ...butterTransition, delay: i * 0.05 }}
             style={{
               backgroundColor: LANGUAGE_COLORS[lang] ?? "#8b8b8b",
@@ -76,7 +78,11 @@ export function LanguageBar({ languages }: Props) {
         {otherBytes > 0 && (
           <m.div
             initial={{ width: 0 }}
-            animate={isInView ? { width: `${(otherBytes / total) * 100}%` } : { width: 0 }}
+            animate={
+              isInView
+                ? { width: `${(otherBytes / total) * 100}%` }
+                : { width: 0 }
+            }
             transition={{ ...butterTransition, delay: top.length * 0.05 }}
             style={{
               backgroundColor: "#8b8b8b",

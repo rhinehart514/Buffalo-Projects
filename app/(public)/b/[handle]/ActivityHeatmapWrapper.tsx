@@ -7,7 +7,9 @@ const ActivityHeatmap = dynamic(
     import("./ActivityHeatmap").then((m) => ({ default: m.ActivityHeatmap })),
   {
     ssr: false,
-    loading: () => <div className="h-16 animate-pulse rounded-lg bg-glass-fill-elevated" />,
+    loading: () => (
+      <div className="h-16 animate-pulse rounded-lg bg-glass-fill-elevated" />
+    ),
   },
 );
 

@@ -8,16 +8,12 @@ import {
 import { OwnerOnlyEmptyState } from "../OwnerOnlyEmptyState";
 import { ScrollReveal } from "../ScrollReveal";
 
-import {
-  staggerContainerInView,
-  staggerItemInView,
-} from "@/lib/animations";
+import { staggerContainerInView, staggerItemInView } from "@/lib/animations";
 import { WEEK_PROMPTS } from "@/types/accelerator";
 import type {
   Builder,
   Milestone,
   Project,
-  WeeklyMilestone,
   WorkEntry,
 } from "@/types/accelerator";
 
@@ -172,7 +168,7 @@ function EvidenceLinks({
 
 interface Props {
   builder: Builder;
-  milestones: WeeklyMilestone[];
+  milestones: Milestone[];
   newMilestones?: Milestone[];
   projects?: Project[];
   workEntries?: WorkEntry[];
@@ -227,13 +223,15 @@ export function ProofPageJourney({
         {(hasLegacyMilestones ||
           (commitActivity && commitActivity.some((c) => c > 0))) && (
           <ActivityHeatmapWrapper
-            milestones={milestones.map((m) => ({
-              week: m.week,
-              submittedAt:
-                m.submittedAt instanceof Date
-                  ? m.submittedAt
-                  : new Date(m.submittedAt as unknown as string),
-            }))}
+            milestones={milestones
+              .filter((m) => m.week !== undefined)
+              .map((m) => ({
+                week: m.week!,
+                submittedAt:
+                  m.createdAt instanceof Date
+                    ? m.createdAt
+                    : new Date(m.createdAt as unknown as string),
+              }))}
             commitActivity={commitActivity}
           />
         )}
@@ -374,9 +372,10 @@ export function ProofPageJourney({
         {hasLegacyMilestones && (
           <AnimatedMilestoneList>
             {milestones
-              .sort((a, b) => a.week - b.week)
+              .filter((m) => m.week !== undefined)
+              .sort((a, b) => a.week! - b.week!)
               .map((m) => {
-                const weekData = WEEK_PROMPTS[m.week];
+                const weekData = WEEK_PROMPTS[m.week!];
                 const weekPrompt = weekData
                   ? builder.track in weekData
                     ? weekData[builder.track as keyof typeof weekData]
@@ -394,9 +393,9 @@ export function ProofPageJourney({
                             </span>
                           )}
                         </p>
-                        {m.submittedAt && (
+                        {m.createdAt && (
                           <span className="text-[10px] text-foreground/30 block">
-                            {formatDate(toDate(m.submittedAt))}
+                            {formatDate(toDate(m.createdAt))}
                           </span>
                         )}
                       </div>
@@ -430,7 +429,7 @@ export function ProofPageJourney({
                         </div>
                       )}
 
-                      <EvidencePhotos photos={m.photos ?? []} idPrefix={m.id} />
+                      <EvidencePhotos photos={m.photoUrls ?? []} idPrefix={m.id} />
 
                       {m.evidenceLinks && m.evidenceLinks.length > 0 && (
                         <EvidenceLinks

@@ -45,5 +45,9 @@ export async function GET(request: Request) {
     state,
     redirect_uri: redirectUri,
   });
-  return NextResponse.redirect(`${authorizeUrl()}?${params.toString()}`);
+  const url = `${authorizeUrl()}?${params.toString()}`;
+  if (request.headers.get("accept")?.includes("application/json")) {
+    return NextResponse.json({ url });
+  }
+  return NextResponse.redirect(url);
 }

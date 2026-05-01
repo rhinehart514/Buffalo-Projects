@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { enforce } from "@/lib/rateLimit";
+import { getBuilder } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { listPendingInvitesForUser } from "@/services/projectInviteService";
 import { logger } from "@/utils/logger";
@@ -42,22 +43,19 @@ export async function GET(request: Request) {
         let inviterName = "Someone";
 
         if (ownerId) {
-          const [projectSnap, inviterSnap] = await Promise.all([
+          const [projectSnap, inviter] = await Promise.all([
             adminDb
               .collection("builders")
               .doc(ownerId)
               .collection("projects")
               .doc(invite.projectId)
               .get(),
-            adminDb.collection("builders").doc(invite.inviterId).get(),
+            getBuilder(invite.inviterId),
           ]);
 
           projectTitle =
             (projectSnap.data()?.["title"] as string) || projectTitle;
-          inviterName =
-            (inviterSnap.data()?.["displayName"] as string) ||
-            (inviterSnap.data()?.["handle"] as string) ||
-            inviterName;
+          inviterName = inviter?.name || inviter?.handle || inviterName;
         }
 
         return {

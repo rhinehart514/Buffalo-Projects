@@ -10,7 +10,7 @@ import {
   TrendingUp,
 } from "@/icons";
 import { STAGE_COLORS } from "@/tokens/semantic/components";
-import type { ProjectStage } from "@/types";
+import type { ProjectStage } from "@/types/accelerator";
 
 /**
  * Stage Configuration

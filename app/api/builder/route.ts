@@ -457,7 +457,6 @@ export async function PUT(request: Request) {
         validPrivacy.includes(requestedPrivacy as (typeof validPrivacy)[number])
       ) {
         updates["privacy"] = requestedPrivacy;
-        updates["profilePublic"] = requestedPrivacy === "public";
 
         // Auto-generate share token for link-sharing if not already set
         if (requestedPrivacy === "link" && !existing.shareToken) {
@@ -465,10 +464,9 @@ export async function PUT(request: Request) {
           updates["shareToken"] = generateShareToken();
         }
       } else if ("profilePublic" in body) {
-        // Legacy boolean support
+        // Legacy boolean support - convert to privacy field
         const isPublic = body["profilePublic"] === true;
         updates["privacy"] = isPublic ? "public" : "private";
-        updates["profilePublic"] = isPublic;
       }
     }
 

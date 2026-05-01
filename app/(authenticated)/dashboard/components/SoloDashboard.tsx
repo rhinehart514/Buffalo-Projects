@@ -19,10 +19,10 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 
 import type {
   Builder,
+  Milestone,
   Opportunity,
   Project,
   Vouch,
-  WeeklyMilestone,
   WorkEntry,
 } from "@/types/accelerator";
 
@@ -31,7 +31,7 @@ import type {
 interface SoloDashboardProps {
   builder: Builder;
   displayName: string;
-  milestones: WeeklyMilestone[];
+  milestones: Milestone[];
   opportunities: Opportunity[];
   projects?: Project[];
   vouches?: Vouch[];
@@ -144,7 +144,7 @@ function buildFeed(args: {
   workEntries: WorkEntry[];
   vouches: Vouch[];
   projects: Project[];
-  milestones: WeeklyMilestone[];
+  milestones: Milestone[];
 }): FeedEntry[] {
   const events: FeedEntry[] = [];
 
@@ -207,14 +207,14 @@ function buildFeed(args: {
 
   for (const m of args.milestones.slice(0, 3)) {
     const t =
-      m.submittedAt instanceof Date
-        ? m.submittedAt.getTime()
-        : new Date(m.submittedAt as unknown as string).getTime();
+      m.createdAt instanceof Date
+        ? m.createdAt.getTime()
+        : new Date(m.createdAt as unknown as string).getTime();
     events.push({
       id: `m-${m.id}`,
       Icon: BookOpen,
-      text: `Milestone submitted — Week ${m.week}`,
-      time: relativeTime(m.submittedAt),
+      text: `Milestone submitted — Week ${m.week ?? "?"}`,
+      time: relativeTime(m.createdAt),
       ts: t || 0,
     });
   }
@@ -227,7 +227,9 @@ function buildFeed(args: {
 async function getIdToken(): Promise<string | null> {
   const { getAuth } = await import("firebase/auth");
   const currentUser = getAuth().currentUser;
-  if (!currentUser) {return null;}
+  if (!currentUser) {
+    return null;
+  }
   return currentUser.getIdToken();
 }
 
@@ -263,11 +265,15 @@ export function SoloDashboard({
   const [vouchLinkLoading, setVouchLinkLoading] = useState(false);
 
   const handleCopyVouchLink = useCallback(async () => {
-    if (vouchLinkLoading) {return;}
+    if (vouchLinkLoading) {
+      return;
+    }
     setVouchLinkLoading(true);
     try {
       const token = await getIdToken();
-      if (!token) {return;}
+      if (!token) {
+        return;
+      }
       const res = await fetch("/api/builder/me/vouch-tokens", {
         method: "POST",
         headers: {
@@ -276,7 +282,9 @@ export function SoloDashboard({
         },
         body: JSON.stringify({ note: "Dashboard quick action" }),
       });
-      if (!res.ok) {throw new Error("Failed to create vouch link");}
+      if (!res.ok) {
+        throw new Error("Failed to create vouch link");
+      }
       const data = (await res.json()) as { url: string };
       await navigator.clipboard.writeText(data.url);
       setVouchLinkCopied(true);
@@ -474,7 +482,9 @@ export function SoloDashboard({
                     onClick={() => void handleCopyVouchLink()}
                     className="text-[13px] font-medium text-[#3B82F6] hover:underline"
                   >
-                    {vouchLinkCopied ? "Link copied!" : "Send your first vouch request"}
+                    {vouchLinkCopied
+                      ? "Link copied!"
+                      : "Send your first vouch request"}
                   </button>
                 </div>
               )}
@@ -535,7 +545,11 @@ export function SoloDashboard({
                     >
                       <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-[#FFFFFF18]">
                         {vouchLinkCopied && (
-                          <Check size={8} strokeWidth={2} className="text-[#22c55e]" />
+                          <Check
+                            size={8}
+                            strokeWidth={2}
+                            className="text-[#22c55e]"
+                          />
                         )}
                       </div>
                       <span className="text-[13px] text-[#8B8FA5] group-hover:text-[#EAEDF3] transition-colors">

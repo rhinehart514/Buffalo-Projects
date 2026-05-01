@@ -76,13 +76,17 @@ export async function DELETE(request: Request) {
 
   try {
     // Delete subcollections in parallel
-    const [projectsDeleted, milestonesDeleted, workEntriesDeleted, evidenceDeleted] =
-      await Promise.all([
-        deleteCollection(builderRef.collection("projects")),
-        deleteCollection(builderRef.collection("milestones")),
-        deleteCollection(builderRef.collection("workEntries")),
-        deleteCollection(builderRef.collection("evidenceSources")),
-      ]);
+    const [
+      projectsDeleted,
+      milestonesDeleted,
+      workEntriesDeleted,
+      evidenceDeleted,
+    ] = await Promise.all([
+      deleteCollection(builderRef.collection("projects")),
+      deleteCollection(builderRef.collection("milestones")),
+      deleteCollection(builderRef.collection("workEntries")),
+      deleteCollection(builderRef.collection("evidenceSources")),
+    ]);
 
     // Delete vouches (top-level collection with builderId field)
     // Delete both vouches FOR this builder and vouches they may have given

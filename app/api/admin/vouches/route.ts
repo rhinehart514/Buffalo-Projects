@@ -3,6 +3,7 @@ import type { Timestamp } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
+import { getBuilder } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -47,7 +48,7 @@ export async function GET(request: Request) {
     const hasMore = docs.length > PAGE_SIZE;
     const pageDocs = hasMore ? docs.slice(0, PAGE_SIZE) : docs;
 
-    // Join builder handles
+    // Join builder handles using acceleratorService
     const builderIds = Array.from(
       new Set(
         pageDocs
@@ -58,13 +59,11 @@ export async function GET(request: Request) {
 
     const handleMap = new Map<string, string>();
     if (builderIds.length > 0) {
-      const builderSnaps = await Promise.all(
-        builderIds.map((id) => adminDb.collection("builders").doc(id).get()),
-      );
-      for (const bs of builderSnaps) {
-        if (bs.exists) {
-          const data = bs.data();
-          handleMap.set(bs.id, (data?.["handle"] as string) ?? bs.id);
+      const builders = await Promise.all(builderIds.map((id) => getBuilder(id)));
+      for (let i = 0; i < builderIds.length; i++) {
+        const builder = builders[i];
+        if (builder) {
+          handleMap.set(builderIds[i]!, builder.handle ?? builderIds[i]!);
         }
       }
     }

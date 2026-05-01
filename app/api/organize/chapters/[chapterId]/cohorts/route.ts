@@ -2,6 +2,11 @@ import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { requireRole } from "@/lib/roleAuth";
+import {
+  listCohorts,
+  createCohort,
+  slugExistsInChapter,
+} from "@/services/cohortService";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Track } from "@/types/accelerator";
 
@@ -19,19 +24,7 @@ export async function GET(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const snap = await adminDb
-    .collection("cohorts")
-    .where("chapterId", "==", chapterId)
-    .orderBy("startDate", "desc")
-    .get();
-
-  const cohorts = snap.docs.map((d) => {
-    const data = d.data() as Record<string, unknown>;
-    return {
-      id: d.id,
-      ...data,
-    };
-  });
+  const cohorts = await listCohorts(chapterId);
 
   return NextResponse.json({ cohorts });
 }
@@ -92,44 +85,32 @@ export async function POST(request: Request, { params }: Params) {
     );
   }
 
-  const existingSnap = await adminDb
-    .collection("cohorts")
-    .where("chapterId", "==", chapterId)
-    .where("slug", "==", body.slug)
-    .limit(1)
-    .get();
-
-  if (!existingSnap.empty) {
+  const slugExists = await slugExistsInChapter(chapterId, body.slug);
+  if (slugExists) {
     return NextResponse.json(
       { error: "A cohort with this slug already exists in this chapter" },
       { status: 409 },
     );
   }
 
-  const weeks = body.weeks ?? 5;
-  const podSize = Math.min(Math.max(body.podSize ?? 4, 3), 6);
   const tracks = (body.tracks ?? ["builder"]).filter((t): t is Track =>
     VALID_TRACKS.includes(t as Track),
   );
 
-  const cohortRef = adminDb.collection("cohorts").doc();
-  const cohort = {
+  const cohort = await createCohort({
     chapterId,
     name: body.name.trim(),
     slug: body.slug,
     startDate,
     endDate,
-    weeks,
+    weeks: body.weeks ?? 5,
     tracks,
-    podSize,
-    description: body.description?.trim() ?? null,
-    status: "upcoming",
-    builderIds: [],
-    createdAt: FieldValue.serverTimestamp(),
+    podSize: body.podSize ?? 4,
+    description: body.description?.trim(),
     createdBy: decoded.uid,
-  };
+  });
 
-  await cohortRef.set(cohort);
+  const cohortRef = adminDb.collection("cohorts").doc(cohort.id);
 
   if (body.demoDay?.date) {
     const demoDayDate = new Date(body.demoDay.date);
@@ -149,8 +130,5 @@ export async function POST(request: Request, { params }: Params) {
     }
   }
 
-  return NextResponse.json(
-    { cohort: { id: cohortRef.id, ...cohort } },
-    { status: 201 },
-  );
+  return NextResponse.json({ cohort }, { status: 201 });
 }

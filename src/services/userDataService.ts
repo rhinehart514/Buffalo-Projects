@@ -20,11 +20,12 @@ import {
   arrayRemove,
 } from "firebase/firestore";
 
-import type { User } from "../types";
 import { logger } from "../utils/logger";
 
 import { failureNotificationService } from "./failureNotificationService";
 import { db, auth } from "./firebase";
+
+import type { User } from "@/types/accelerator";
 
 class UserDataService {
   private static instance: UserDataService;

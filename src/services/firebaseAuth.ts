@@ -13,7 +13,7 @@ import { logger } from "../utils/logger";
 
 import { auth, db, requireFirebaseAuth, requireFirestore } from "./firebase";
 
-import type { User } from "@/types";
+import type { User } from "@/types/accelerator";
 
 export interface AuthState {
   user: User | null;

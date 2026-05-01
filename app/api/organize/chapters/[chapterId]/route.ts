@@ -1,8 +1,7 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { requireRole } from "@/lib/roleAuth";
-import { adminDb } from "@/services/firebaseAdmin";
+import { getChapter, updateChapter } from "@/services/chapterService";
 
 interface Params {
   params: Promise<{ chapterId: string }>;
@@ -15,14 +14,12 @@ export async function GET(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const chapterSnap = await adminDb.collection("chapters").doc(chapterId).get();
-  if (!chapterSnap.exists) {
+  const chapter = await getChapter(chapterId);
+  if (!chapter) {
     return NextResponse.json({ error: "Chapter not found" }, { status: 404 });
   }
 
-  return NextResponse.json({
-    chapter: { id: chapterSnap.id, ...chapterSnap.data() },
-  });
+  return NextResponse.json({ chapter });
 }
 
 export async function PATCH(request: Request, { params }: Params) {
@@ -32,8 +29,8 @@ export async function PATCH(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const chapterSnap = await adminDb.collection("chapters").doc(chapterId).get();
-  if (!chapterSnap.exists) {
+  const chapter = await getChapter(chapterId);
+  if (!chapter) {
     return NextResponse.json({ error: "Chapter not found" }, { status: 404 });
   }
 
@@ -46,37 +43,13 @@ export async function PATCH(request: Request, { params }: Params) {
     playbookVersion?: string;
   };
 
-  const updates: Record<string, unknown> = {};
-
-  if (body.name !== undefined) {
-    updates["name"] = body.name.trim();
-  }
-  if (body.city !== undefined) {
-    updates["city"] = body.city.trim();
-  }
-  if (body.region !== undefined) {
-    updates["region"] = body.region?.trim() || null;
-  }
-  if (body.website !== undefined) {
-    updates["website"] = body.website?.trim() || null;
-  }
-  if (body.logoUrl !== undefined) {
-    updates["logoUrl"] = body.logoUrl || null;
-  }
-  if (body.playbookVersion !== undefined) {
-    updates["playbookVersion"] = body.playbookVersion;
-  }
-
-  if (Object.keys(updates).length === 0) {
+  const hasUpdates = Object.values(body).some((v) => v !== undefined);
+  if (!hasUpdates) {
     return NextResponse.json({ error: "No fields to update" }, { status: 400 });
   }
 
-  updates["updatedAt"] = FieldValue.serverTimestamp();
+  await updateChapter(chapterId, body);
 
-  await adminDb.collection("chapters").doc(chapterId).update(updates);
-
-  const updatedSnap = await adminDb.collection("chapters").doc(chapterId).get();
-  return NextResponse.json({
-    chapter: { id: chapterId, ...updatedSnap.data() },
-  });
+  const updated = await getChapter(chapterId);
+  return NextResponse.json({ chapter: updated });
 }

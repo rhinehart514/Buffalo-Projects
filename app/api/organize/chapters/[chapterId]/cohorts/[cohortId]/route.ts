@@ -1,8 +1,11 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { requireRole } from "@/lib/roleAuth";
-import { adminDb } from "@/services/firebaseAdmin";
+import {
+  getCohort,
+  updateCohort,
+  deleteCohort,
+} from "@/services/cohortService";
 
 interface Params {
   params: Promise<{ chapterId: string; cohortId: string }>;
@@ -15,17 +18,12 @@ export async function GET(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const cohortSnap = await adminDb.collection("cohorts").doc(cohortId).get();
-  if (!cohortSnap.exists) {
+  const cohort = await getCohort(cohortId);
+  if (!cohort || cohort.chapterId !== chapterId) {
     return NextResponse.json({ error: "Cohort not found" }, { status: 404 });
   }
 
-  const data = cohortSnap.data() as Record<string, unknown>;
-  if (data["chapterId"] !== chapterId) {
-    return NextResponse.json({ error: "Cohort not found" }, { status: 404 });
-  }
-
-  return NextResponse.json({ cohort: { id: cohortSnap.id, ...data } });
+  return NextResponse.json({ cohort });
 }
 
 export async function PATCH(request: Request, { params }: Params) {
@@ -35,13 +33,8 @@ export async function PATCH(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const cohortSnap = await adminDb.collection("cohorts").doc(cohortId).get();
-  if (!cohortSnap.exists) {
-    return NextResponse.json({ error: "Cohort not found" }, { status: 404 });
-  }
-
-  const existing = cohortSnap.data() as Record<string, unknown>;
-  if (existing["chapterId"] !== chapterId) {
+  const existing = await getCohort(cohortId);
+  if (!existing || existing.chapterId !== chapterId) {
     return NextResponse.json({ error: "Cohort not found" }, { status: 404 });
   }
 
@@ -85,12 +78,10 @@ export async function PATCH(request: Request, { params }: Params) {
     return NextResponse.json({ error: "No fields to update" }, { status: 400 });
   }
 
-  updates["updatedAt"] = FieldValue.serverTimestamp();
+  await updateCohort(cohortId, updates);
 
-  await adminDb.collection("cohorts").doc(cohortId).update(updates);
-
-  const updatedSnap = await adminDb.collection("cohorts").doc(cohortId).get();
-  return NextResponse.json({ cohort: { id: cohortId, ...updatedSnap.data() } });
+  const updated = await getCohort(cohortId);
+  return NextResponse.json({ cohort: updated });
 }
 
 export async function DELETE(request: Request, { params }: Params) {
@@ -100,32 +91,26 @@ export async function DELETE(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const cohortSnap = await adminDb.collection("cohorts").doc(cohortId).get();
-  if (!cohortSnap.exists) {
+  const cohort = await getCohort(cohortId);
+  if (!cohort || cohort.chapterId !== chapterId) {
     return NextResponse.json({ error: "Cohort not found" }, { status: 404 });
   }
 
-  const data = cohortSnap.data() as Record<string, unknown>;
-  if (data["chapterId"] !== chapterId) {
-    return NextResponse.json({ error: "Cohort not found" }, { status: 404 });
-  }
-
-  if (data["status"] !== "upcoming") {
+  if (cohort.status !== "upcoming") {
     return NextResponse.json(
       { error: "Only upcoming cohorts can be deleted" },
       { status: 400 },
     );
   }
 
-  const builderIds = (data["builderIds"] ?? []) as string[];
-  if (builderIds.length > 0) {
+  if (cohort.builderIds.length > 0) {
     return NextResponse.json(
       { error: "Cannot delete cohort with enrolled builders" },
       { status: 400 },
     );
   }
 
-  await adminDb.collection("cohorts").doc(cohortId).delete();
+  await deleteCohort(cohortId);
 
   return new NextResponse(null, { status: 204 });
 }

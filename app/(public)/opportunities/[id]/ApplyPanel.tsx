@@ -1,10 +1,11 @@
 "use client";
 
-import { Bookmark, ExternalLink, Share2 } from "lucide-react";
-import { useState } from "react";
+import { Bookmark, ExternalLink, Loader2, Share2 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { auth } from "@/services/firebase";
+import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
 interface ApplyPanelProps {
@@ -57,25 +58,95 @@ function ApplyPanelRoot({ id, link, disabled }: ApplyPanelProps) {
   );
 }
 
-function SaveButton({ id }: { id: string }) {
-  const [saved, setSaved] = useState(false);
+async function getIdToken(): Promise<string | null> {
+  const { getAuth } = await import("firebase/auth");
+  const currentUser = getAuth().currentUser;
+  if (!currentUser) {return null;}
+  return currentUser.getIdToken();
+}
 
-  const onClick = () => {
-    if (!auth?.currentUser) {
+function SaveButton({ id }: { id: string }) {
+  const { user } = useAuthStore();
+  const [saved, setSaved] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+
+  // Load initial saved state - re-runs when user becomes available
+  useEffect(() => {
+    const loadSavedState = async () => {
+      if (!user) {
+        setInitialLoading(false);
+        return;
+      }
+
+      try {
+        const token = await getIdToken();
+        if (!token) {
+          setInitialLoading(false);
+          return;
+        }
+        const res = await fetch(`/api/opportunities/${id}/save`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { saved: boolean };
+          setSaved(data.saved);
+        }
+      } catch (err) {
+        logger.warn("Failed to load saved state", err);
+      } finally {
+        setInitialLoading(false);
+      }
+    };
+
+    void loadSavedState();
+  }, [id, user]);
+
+  const onClick = useCallback(async () => {
+    const user = auth?.currentUser;
+    if (!user) {
       toast("Sign in to save opportunities");
       return;
     }
-    setSaved((s) => !s);
-    // TODO: persist save to /api/opportunities/[id]/save
-    void id;
-  };
+
+    const newSaved = !saved;
+    setSaved(newSaved); // Optimistic update
+    setLoading(true);
+
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch(`/api/opportunities/${id}/save`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ saved: newSaved }),
+      });
+
+      if (!res.ok) {
+        setSaved(!newSaved); // Revert on error
+        const data = (await res.json()) as { error?: string };
+        toast.error(data.error ?? "Failed to save");
+      } else {
+        toast(newSaved ? "Opportunity saved" : "Opportunity unsaved");
+      }
+    } catch (err) {
+      setSaved(!newSaved); // Revert on error
+      logger.error("Save opportunity failed", err);
+      toast.error("Failed to save opportunity");
+    } finally {
+      setLoading(false);
+    }
+  }, [id, saved]);
 
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={() => void onClick()}
+      disabled={loading || initialLoading}
       aria-pressed={saved}
-      className="flex h-11 w-full items-center justify-center gap-2 rounded-xl font-sans text-[13px] font-medium transition-colors"
+      className="flex h-11 w-full items-center justify-center gap-2 rounded-xl font-sans text-[13px] font-medium transition-colors disabled:opacity-50"
       style={{
         background: "transparent",
         border: saved
@@ -84,11 +155,15 @@ function SaveButton({ id }: { id: string }) {
         color: saved ? "#3B82F6" : "#8B8FA5",
       }}
     >
-      <Bookmark
-        size={14}
-        strokeWidth={1.5}
-        fill={saved ? "currentColor" : "none"}
-      />
+      {loading || initialLoading ? (
+        <Loader2 size={14} strokeWidth={1.5} className="animate-spin" />
+      ) : (
+        <Bookmark
+          size={14}
+          strokeWidth={1.5}
+          fill={saved ? "currentColor" : "none"}
+        />
+      )}
       {saved ? "Saved" : "Save"}
     </button>
   );

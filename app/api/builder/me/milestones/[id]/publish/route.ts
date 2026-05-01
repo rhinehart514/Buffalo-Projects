@@ -1,8 +1,7 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
-import { adminDb } from "@/services/firebaseAdmin";
+import { publishMilestone, getMilestones } from "@/services/milestoneService";
 
 interface Params {
   params: Promise<{ id: string }>;
@@ -15,25 +14,19 @@ export async function POST(request: Request, { params }: Params) {
   }
 
   const { id } = await params;
-  const docRef = adminDb
-    .collection("builders")
-    .doc(decoded.uid)
-    .collection("milestones")
-    .doc(id);
 
-  const docSnap = await docRef.get();
-  if (!docSnap.exists) {
+  // Check if milestone exists
+  const milestones = await getMilestones(decoded.uid);
+  const milestone = milestones.find((m) => m.id === id);
+  if (!milestone) {
     return NextResponse.json({ error: "Milestone not found" }, { status: 404 });
   }
 
-  const data = docSnap.data() as Record<string, unknown>;
-  if (data["publishedAt"]) {
+  if (milestone.publishedAt) {
     return NextResponse.json({ message: "Already published" });
   }
 
-  await docRef.update({
-    publishedAt: FieldValue.serverTimestamp(),
-  });
+  await publishMilestone(decoded.uid, id);
 
   return NextResponse.json({ success: true });
 }

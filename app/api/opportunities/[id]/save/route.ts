@@ -16,6 +16,42 @@ interface Params {
  * Body: { saved: boolean }
  * Writes builders/{uid}/savedOpportunities/{opportunityId}.
  */
+/**
+ * GET /api/opportunities/[id]/save
+ * Check if the opportunity is saved by the current user.
+ */
+export async function GET(request: Request, { params }: Params) {
+  const decoded = await verifyAuth(request);
+  if (!decoded) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await params;
+  if (!id || typeof id !== "string") {
+    return NextResponse.json(
+      { error: "opportunityId is required" },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const snap = await adminDb
+      .collection("builders")
+      .doc(decoded.uid)
+      .collection("savedOpportunities")
+      .doc(id)
+      .get();
+
+    return NextResponse.json({ saved: snap.exists });
+  } catch (err) {
+    logger.error("Error checking saved status:", err);
+    return NextResponse.json(
+      { error: "Failed to check saved status" },
+      { status: 500 },
+    );
+  }
+}
+
 export async function POST(request: Request, { params }: Params) {
   const decoded = await verifyAuth(request);
   if (!decoded) {

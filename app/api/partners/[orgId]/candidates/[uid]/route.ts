@@ -2,6 +2,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { requireRole } from "@/lib/roleAuth";
+import { getBuilder } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 
 interface Params {
@@ -26,21 +27,19 @@ export async function GET(request: Request, { params }: Params) {
     );
   }
 
-  const builderSnap = await adminDb.collection("builders").doc(uid).get();
-  if (!builderSnap.exists) {
+  const builder = await getBuilder(uid);
+  if (!builder) {
     return NextResponse.json({ error: "Builder not found" }, { status: 404 });
   }
 
-  const builderData = builderSnap.data() as Record<string, unknown>;
-
-  if (builderData["privacy"] !== "public") {
+  if (builder.privacy !== "public") {
     return NextResponse.json(
       { error: "Builder profile is not public" },
       { status: 403 },
     );
   }
 
-  const openTo = (builderData["openTo"] ?? []) as string[];
+  const openTo = builder.openTo ?? [];
   if (!openTo.includes("hiring")) {
     return NextResponse.json(
       { error: "Builder is not open to hiring" },
@@ -82,20 +81,14 @@ export async function GET(request: Request, { params }: Params) {
       const data = doc.data() as Record<string, unknown>;
       const voucherId = data["voucherId"] as string;
 
-      const voucherSnap = await adminDb
-        .collection("builders")
-        .doc(voucherId)
-        .get();
-      const voucherData = voucherSnap.exists
-        ? (voucherSnap.data() as Record<string, unknown>)
-        : null;
+      const voucher = await getBuilder(voucherId);
 
       return {
         id: doc.id,
         relationship: data["relationship"],
         content: data["content"],
-        voucherName: voucherData?.["name"] ?? null,
-        voucherHandle: voucherData?.["handle"] ?? null,
+        voucherName: voucher?.name ?? null,
+        voucherHandle: voucher?.handle ?? null,
       };
     }),
   );
@@ -109,22 +102,25 @@ export async function GET(request: Request, { params }: Params) {
     createdAt: FieldValue.serverTimestamp(),
   });
 
+  // Cast to allow access to fields that may exist in Firestore but not in Builder type
+  const builderData = builder as unknown as Record<string, unknown>;
+
   return NextResponse.json({
     candidate: {
       uid,
-      handle: builderData["handle"] ?? null,
-      name: builderData["name"] ?? null,
-      avatarUrl: builderData["avatarUrl"] ?? null,
+      handle: builder.handle ?? null,
+      name: builder.name ?? null,
+      avatarUrl: builder.avatarUrl ?? null,
       headline: builderData["headline"] ?? null,
-      bio: builderData["bio"] ?? null,
-      track: builderData["track"] ?? "builder",
-      school: builderData["school"] ?? null,
-      major: builderData["major"] ?? null,
-      gradYear: builderData["gradYear"] ?? null,
+      bio: builder.bio ?? null,
+      track: builder.track ?? "builder",
+      school: builder.school ?? null,
+      major: builder.major ?? null,
+      gradYear: builder.gradYear ?? null,
       location: builderData["location"] ?? null,
-      linkedinUrl: builderData["linkedinUrl"] ?? null,
-      githubUrl: builderData["githubUrl"] ?? null,
-      websiteUrl: builderData["websiteUrl"] ?? null,
+      linkedinUrl: builder.socialLinks?.linkedin ?? null,
+      githubUrl: builder.socialLinks?.github ?? null,
+      websiteUrl: builder.socialLinks?.website ?? null,
     },
     milestones,
     vouches,
