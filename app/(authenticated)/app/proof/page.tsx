@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 
-import { useDashboardData } from "../hooks/useDashboardData";
 import {
   deriveProofStatements,
   deriveReadiness,
@@ -11,6 +10,7 @@ import {
   nextBestAction,
   vouchesForProject,
 } from "../components/proof-model";
+import { useDashboardData } from "../hooks/useDashboardData";
 
 import { Button, GlassCard, Skeleton } from "@/components/ui-next";
 

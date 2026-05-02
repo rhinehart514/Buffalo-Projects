@@ -170,20 +170,20 @@ describe("middleware — public paths", () => {
 // Protected paths
 // =====================================================================
 describe("middleware — protected paths", () => {
-  it("redirects unauthenticated user from /dashboard to /signin", async () => {
+  it("redirects unauthenticated user from /app to /signin", async () => {
     const middleware = await getMiddleware();
-    const request = createMockRequest("http://localhost:3000/dashboard");
+    const request = createMockRequest("http://localhost:3000/app");
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
     expect(response.redirectUrl).toContain("/signin");
-    expect(response.redirectUrl).toContain("redirect=%2Fdashboard");
+    expect(response.redirectUrl).toContain("redirect=%2Fapp");
   });
 
-  it("redirects unauthenticated user from /dashboard/projects/project-1", async () => {
+  it("redirects unauthenticated user from /app/projects/project-1", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest(
-      "http://localhost:3000/dashboard/projects/project-1",
+      "http://localhost:3000/app/projects/project-1",
     );
     const response = middleware(request as any);
 
@@ -201,7 +201,7 @@ describe("middleware — protected paths", () => {
 
   it("includes source=middleware in redirect URL", async () => {
     const middleware = await getMiddleware();
-    const request = createMockRequest("http://localhost:3000/dashboard");
+    const request = createMockRequest("http://localhost:3000/app");
     const response = middleware(request as any);
 
     expect(response.redirectUrl).toContain("source=middleware");
@@ -214,7 +214,7 @@ describe("middleware — protected paths", () => {
 describe("middleware — auth cookie check", () => {
   it("allows access to protected path with buffalo-auth cookie", async () => {
     const middleware = await getMiddleware();
-    const request = createMockRequest("http://localhost:3000/dashboard", {
+    const request = createMockRequest("http://localhost:3000/app", {
       "buffalo-auth": "1",
     });
     const response = middleware(request as any);
@@ -224,7 +224,7 @@ describe("middleware — auth cookie check", () => {
 
   it("allows access with __session cookie (>20 chars)", async () => {
     const middleware = await getMiddleware();
-    const request = createMockRequest("http://localhost:3000/dashboard", {
+    const request = createMockRequest("http://localhost:3000/app", {
       __session: "a-valid-firebase-session-token-that-is-long-enough",
     });
     const response = middleware(request as any);
@@ -234,7 +234,7 @@ describe("middleware — auth cookie check", () => {
 
   it("rejects __session cookie that is too short", async () => {
     const middleware = await getMiddleware();
-    const request = createMockRequest("http://localhost:3000/dashboard", {
+    const request = createMockRequest("http://localhost:3000/app", {
       __session: "short",
     });
     const response = middleware(request as any);
@@ -244,7 +244,7 @@ describe("middleware — auth cookie check", () => {
 
   it("allows access with legacy buffalo-auth-token cookie (>20 chars)", async () => {
     const middleware = await getMiddleware();
-    const request = createMockRequest("http://localhost:3000/dashboard", {
+    const request = createMockRequest("http://localhost:3000/app", {
       "buffalo-auth-token": "a-legacy-token-that-is-definitely-long-enough",
     });
     const response = middleware(request as any);
@@ -257,37 +257,37 @@ describe("middleware — auth cookie check", () => {
 // Legacy redirects (301)
 // =====================================================================
 describe("middleware — legacy redirects", () => {
-  it("redirects /profile to /dashboard with 301", async () => {
+  it("redirects /profile to /app with 301", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest("http://localhost:3000/profile");
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/dashboard");
+    expect(response.redirectUrl).toContain("/app");
     expect(response.status).toBe(301);
   });
 
-  it("redirects /gallery to /dashboard with 301", async () => {
+  it("redirects /gallery to /app with 301", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest("http://localhost:3000/gallery");
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/dashboard");
+    expect(response.redirectUrl).toContain("/app");
     expect(response.status).toBe(301);
   });
 
-  it("redirects /projects to /dashboard/projects with 301", async () => {
+  it("redirects /projects to /app/projects with 301", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest("http://localhost:3000/projects");
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/dashboard/projects");
+    expect(response.redirectUrl).toContain("/app/projects");
     expect(response.status).toBe(301);
   });
 
-  it("redirects /workspace/CODE to /dashboard/projects/CODE with 301", async () => {
+  it("redirects /workspace/CODE to /app/projects/CODE with 301", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest(
       "http://localhost:3000/workspace/my-project",
@@ -295,11 +295,11 @@ describe("middleware — legacy redirects", () => {
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/dashboard/projects/my-project");
+    expect(response.redirectUrl).toContain("/app/projects/my-project");
     expect(response.status).toBe(301);
   });
 
-  it("redirects /workspace/new to /dashboard/projects/new", async () => {
+  it("redirects /workspace/new to /app/projects/new", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest("http://localhost:3000/workspace/new", {
       "buffalo-auth": "1",
@@ -307,11 +307,11 @@ describe("middleware — legacy redirects", () => {
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/dashboard/projects/new");
+    expect(response.redirectUrl).toContain("/app/projects/new");
     expect(response.status).toBe(301);
   });
 
-  it("redirects /showcase/CODE to /dashboard/projects/CODE with 301", async () => {
+  it("redirects /showcase/CODE to /app/projects/CODE with 301", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest(
       "http://localhost:3000/showcase/my-showcase",
@@ -319,17 +319,17 @@ describe("middleware — legacy redirects", () => {
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/dashboard/projects/my-showcase");
+    expect(response.redirectUrl).toContain("/app/projects/my-showcase");
     expect(response.status).toBe(301);
   });
 
-  it("redirects /project/CODE to /dashboard/projects/CODE with 301", async () => {
+  it("redirects /project/CODE to /app/projects/CODE with 301", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest("http://localhost:3000/project/my-proj");
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/dashboard/projects/my-proj");
+    expect(response.redirectUrl).toContain("/app/projects/my-proj");
     expect(response.status).toBe(301);
   });
 });
@@ -341,7 +341,7 @@ describe("middleware — coming soon mode", () => {
   it("redirects non-exempt paths to /coming-soon", async () => {
     process.env["COMING_SOON_MODE"] = "true";
     const middleware = await getMiddleware();
-    const request = createMockRequest("http://localhost:3000/dashboard");
+    const request = createMockRequest("http://localhost:3000/app");
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
@@ -394,9 +394,9 @@ describe("middleware — local project cookie", () => {
     );
     const response = middleware(request as any);
 
-    // Legacy redirect takes priority — redirects to /dashboard/projects/BUF-ABCD
+    // Legacy redirect takes priority — redirects to /app/projects/BUF-ABCD
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/dashboard/projects/BUF-ABCD");
+    expect(response.redirectUrl).toContain("/app/projects/BUF-ABCD");
     expect(response.status).toBe(301);
   });
 
@@ -409,6 +409,6 @@ describe("middleware — local project cookie", () => {
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/dashboard/projects/invalid-code");
+    expect(response.redirectUrl).toContain("/app/projects/invalid-code");
   });
 });

@@ -27,6 +27,9 @@ export function DELETE() {
   response.cookies.set("buffalo-auth", "", {
     path: "/",
     maxAge: 0,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    httpOnly: true,
   });
   return response;
 }

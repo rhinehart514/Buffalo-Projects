@@ -202,6 +202,9 @@ export async function GET(request: NextRequest) {
     response.cookies.set("linkedin_oauth_state", "", {
       path: "/",
       maxAge: 0,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      httpOnly: true,
     });
 
     return response;

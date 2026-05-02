@@ -65,24 +65,32 @@ export function middleware(request: NextRequest) {
     );
   }
 
-  // Legacy profile route → Dashboard
-  if (pathname === "/profile") {
+  // Legacy dashboard → Canonical /app hub
+  if (pathname === "/dashboard" || pathname === "/profile") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/dashboard", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 301),
     );
   }
 
-  // Legacy public gallery → Dashboard
+  // Legacy dashboard sub-routes → /app equivalents
+  if (pathname.startsWith("/dashboard/")) {
+    const subPath = pathname.replace("/dashboard", "/app");
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL(subPath, request.url), 301),
+    );
+  }
+
+  // Legacy public gallery → App
   if (pathname === "/gallery" || pathname.startsWith("/gallery/")) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/dashboard", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 301),
     );
   }
 
-  // Legacy projects list → Dashboard projects
+  // Legacy projects list → App projects
   if (pathname === "/projects") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/dashboard/projects", request.url), 301),
+      NextResponse.redirect(new URL("/app/projects", request.url), 301),
     );
   }
 
@@ -93,14 +101,14 @@ export function middleware(request: NextRequest) {
     pathname === "/project"
   ) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/dashboard/projects", request.url), 301),
+      NextResponse.redirect(new URL("/app/projects", request.url), 301),
     );
   }
 
   if (pathname === "/workspace/new" || pathname === "/showcase/new") {
     return applySecurityHeaders(
       NextResponse.redirect(
-        new URL("/dashboard/projects/new", request.url),
+        new URL("/app/projects/new", request.url),
         301,
       ),
     );
@@ -111,7 +119,7 @@ export function middleware(request: NextRequest) {
     if (code) {
       return applySecurityHeaders(
         NextResponse.redirect(
-          new URL(`/dashboard/projects/${code}`, request.url),
+          new URL(`/app/projects/${code}`, request.url),
           301,
         ),
       );
@@ -123,7 +131,7 @@ export function middleware(request: NextRequest) {
     if (code) {
       return applySecurityHeaders(
         NextResponse.redirect(
-          new URL(`/dashboard/projects/${code}`, request.url),
+          new URL(`/app/projects/${code}`, request.url),
           301,
         ),
       );
@@ -133,7 +141,7 @@ export function middleware(request: NextRequest) {
   if (pathname === "/project/new") {
     return applySecurityHeaders(
       NextResponse.redirect(
-        new URL("/dashboard/projects/new", request.url),
+        new URL("/app/projects/new", request.url),
         301,
       ),
     );
@@ -145,7 +153,7 @@ export function middleware(request: NextRequest) {
     if (code) {
       return applySecurityHeaders(
         NextResponse.redirect(
-          new URL(`/dashboard/projects/${code}`, request.url),
+          new URL(`/app/projects/${code}`, request.url),
           301,
         ),
       );
@@ -156,11 +164,13 @@ export function middleware(request: NextRequest) {
   // NORMAL AUTH MIDDLEWARE (disabled when COMING_SOON_MODE = true)
   // ============================================
   const PROTECTED_PATHS = [
-    "/dashboard", // Unified authenticated hub
+    "/app", // Canonical authenticated hub (post-refactor)
+    "/dashboard", // Legacy redirect → /app
     "/workspace", // Builder workspace
     "/showcase", // Creation flow + legacy redirects
     "/project", // Legacy redirects only
     "/admin", // Admin dashboard
+    "/operator", // Operator surface
     "/employer", // Employer surface (W3)
     "/university", // University surface (W4)
   ] as const;
