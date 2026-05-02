@@ -19,7 +19,7 @@ export async function GET(request: Request) {
 
   if (!code || !state) {
     return NextResponse.redirect(
-      `${siteUrl}/dashboard?github=error&reason=missing_params`,
+      `${siteUrl}/app?github=error&reason=missing_params`,
     );
   }
 
@@ -31,13 +31,13 @@ export async function GET(request: Request) {
     uid = decoded.uid;
     if (Date.now() - decoded.ts > 10 * 60 * 1000) {
       return NextResponse.redirect(
-        `${siteUrl}/dashboard?github=error&reason=expired`,
+        `${siteUrl}/app?github=error&reason=expired`,
       );
     }
   } catch (err) {
     logger.error("Failed to decode GitHub OAuth state:", err);
     return NextResponse.redirect(
-      `${siteUrl}/dashboard?github=error&reason=invalid_state`,
+      `${siteUrl}/app?github=error&reason=invalid_state`,
     );
   }
 
@@ -45,7 +45,7 @@ export async function GET(request: Request) {
   const clientSecret = process.env["GITHUB_CLIENT_SECRET"];
   if (!clientId || !clientSecret) {
     return NextResponse.redirect(
-      `${siteUrl}/dashboard?github=error&reason=not_configured`,
+      `${siteUrl}/app?github=error&reason=not_configured`,
     );
   }
 
@@ -70,14 +70,14 @@ export async function GET(request: Request) {
     const tokenData = (await tokenRes.json()) as { access_token?: string };
     if (!tokenData.access_token) {
       return NextResponse.redirect(
-        `${siteUrl}/dashboard?github=error&reason=token_failed`,
+        `${siteUrl}/app?github=error&reason=token_failed`,
       );
     }
     accessToken = tokenData.access_token;
   } catch (err) {
     logger.error("Failed to exchange GitHub OAuth token:", err);
     return NextResponse.redirect(
-      `${siteUrl}/dashboard?github=error&reason=token_error`,
+      `${siteUrl}/app?github=error&reason=token_error`,
     );
   }
 
@@ -113,7 +113,7 @@ export async function GET(request: Request) {
     } | null;
     if (!builder) {
       return NextResponse.redirect(
-        `${siteUrl}/dashboard?github=error&reason=builder_not_found`,
+        `${siteUrl}/app?github=error&reason=builder_not_found`,
       );
     }
 
@@ -163,11 +163,11 @@ export async function GET(request: Request) {
 
     await updateBuilder(uid, updates);
 
-    return NextResponse.redirect(`${siteUrl}/dashboard?github=connected`);
+    return NextResponse.redirect(`${siteUrl}/app?github=connected`);
   } catch (err) {
     logger.error("Failed to fetch GitHub profile/repos:", err);
     return NextResponse.redirect(
-      `${siteUrl}/dashboard?github=error&reason=fetch_failed`,
+      `${siteUrl}/app?github=error&reason=fetch_failed`,
     );
   }
 }

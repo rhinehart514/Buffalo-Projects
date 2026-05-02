@@ -1,4 +1,4 @@
-import { CohortHubScreen } from "../../dashboard/cohort/CohortHubScreen";
+import { CohortHubScreen } from "./CohortHubScreen";
 
 export default function AppCohortPage() {
   return <CohortHubScreen />;

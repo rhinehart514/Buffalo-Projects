@@ -1,4 +1,4 @@
-import { IntegrationsScreen } from "../../dashboard/integrations/IntegrationsScreen";
+import { IntegrationsScreen } from "./IntegrationsScreen";
 
 export default function AppIntegrationsPage() {
   return <IntegrationsScreen />;

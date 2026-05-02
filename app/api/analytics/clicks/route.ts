@@ -63,8 +63,7 @@ export async function POST(request: Request) {
       .get();
 
     if (!builderSnap.empty) {
-      const field =
-        body.type === "demo" ? "demoClicks" : "githubClicks";
+      const field = body.type === "demo" ? "demoClicks" : "githubClicks";
       await builderSnap.docs[0]!.ref.update({
         [field]: FieldValue.increment(1),
       });

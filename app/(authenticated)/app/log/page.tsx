@@ -1,4 +1,4 @@
-import { LogWorkScreen } from "../../dashboard/log/LogWorkScreen";
+import { LogWorkScreen } from "./LogWorkScreen";
 
 export default function AppLogPage() {
   return <LogWorkScreen />;

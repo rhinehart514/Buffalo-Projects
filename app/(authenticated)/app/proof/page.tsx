@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { useDashboardData } from "../../dashboard/hooks/useDashboardData";
+import { useDashboardData } from "../hooks/useDashboardData";
 import {
   deriveProofStatements,
   deriveReadiness,

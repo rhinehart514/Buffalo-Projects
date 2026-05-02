@@ -829,7 +829,7 @@ export function CohortHubScreen() {
 
   useEffect(() => {
     if (!loading && !inCohort) {
-      router.replace("/dashboard");
+      router.replace("/app");
     }
   }, [inCohort, loading, router]);
 

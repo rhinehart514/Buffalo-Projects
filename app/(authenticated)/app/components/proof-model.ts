@@ -242,9 +242,10 @@ export function deriveInterviewDefensePack({
   const skillEvidence = project.skillEvidence ?? [];
 
   // Tell me about this project
-  const tellMeAbout = proofStatements.length > 0
-    ? proofStatements.join(" ")
-    : `${projectName} is a project I built to solve a real problem. ${project.description || "I documented my progress and shipped something inspectable."}`;
+  const tellMeAbout =
+    proofStatements.length > 0
+      ? proofStatements.join(" ")
+      : `${projectName} is a project I built to solve a real problem. ${project.description || "I documented my progress and shipped something inspectable."}`;
 
   // Architecture explanation
   let architectureExplanation = "";
@@ -253,13 +254,15 @@ export function deriveInterviewDefensePack({
       .filter((se) => se.source === "github")
       .map((se) => se.skill)
       .slice(0, 3);
-    architectureExplanation = languages.length > 0
-      ? `${projectName} is built with ${languages.join(", ")}. ${project.description ? `The core focus is ${project.description.toLowerCase()}.` : "I chose this stack based on the problem requirements and my goal to ship quickly while maintaining code quality."}`
-      : `${projectName} has a connected codebase that reviewers can inspect. The architecture reflects practical decisions about what would let me ship and iterate.`;
+    architectureExplanation =
+      languages.length > 0
+        ? `${projectName} is built with ${languages.join(", ")}. ${project.description ? `The core focus is ${project.description.toLowerCase()}.` : "I chose this stack based on the problem requirements and my goal to ship quickly while maintaining code quality."}`
+        : `${projectName} has a connected codebase that reviewers can inspect. The architecture reflects practical decisions about what would let me ship and iterate.`;
   } else {
-    architectureExplanation = skills.length > 0
-      ? `${projectName} uses ${skills.slice(0, 3).join(", ")}. I made architecture decisions based on what the problem required and what I could execute well.`
-      : `I made architecture decisions for ${projectName} based on what would let me ship something real and iterate from feedback.`;
+    architectureExplanation =
+      skills.length > 0
+        ? `${projectName} uses ${skills.slice(0, 3).join(", ")}. I made architecture decisions based on what the problem required and what I could execute well.`
+        : `I made architecture decisions for ${projectName} based on what would let me ship something real and iterate from feedback.`;
   }
 
   // Technical tradeoffs
@@ -300,27 +303,27 @@ export function deriveInterviewDefensePack({
   const starStories: string[] = [];
   if (hasDemo) {
     starStories.push(
-      `Situation: I needed to build ${projectName}. Task: Ship something inspectable. Action: I built and deployed a working demo. Result: The project is live and reviewers can test it.`
+      `Situation: I needed to build ${projectName}. Task: Ship something inspectable. Action: I built and deployed a working demo. Result: The project is live and reviewers can test it.`,
     );
   }
   if (hasGitHub) {
     starStories.push(
-      `Situation: I wanted to prove technical ability. Task: Make the implementation transparent. Action: I connected my codebase and documented progress. Result: Reviewers can inspect the actual code.`
+      `Situation: I wanted to prove technical ability. Task: Make the implementation transparent. Action: I connected my codebase and documented progress. Result: Reviewers can inspect the actual code.`,
     );
   }
   if (hasMetric) {
     starStories.push(
-      `Situation: I needed to show impact. Task: Define and track a meaningful metric. Action: I measured ${project.metricLabel}. Result: Achieved ${project.metricValue} ${project.metricLabel}.`
+      `Situation: I needed to show impact. Task: Define and track a meaningful metric. Action: I measured ${project.metricLabel}. Result: Achieved ${project.metricValue} ${project.metricLabel}.`,
     );
   }
   if (hasVouches) {
     starStories.push(
-      `Situation: I needed external validation. Task: Get someone who saw the work to vouch. Action: I asked for feedback and collected ${vouches.length} vouch${vouches.length > 1 ? "es" : ""}. Result: Third-party validation of the work.`
+      `Situation: I needed external validation. Task: Get someone who saw the work to vouch. Action: I asked for feedback and collected ${vouches.length} vouch${vouches.length > 1 ? "es" : ""}. Result: Third-party validation of the work.`,
     );
   }
   if (starStories.length === 0) {
     starStories.push(
-      `Situation: I wanted to build something real. Task: Ship a documented project. Action: I created ${projectName} and documented my progress. Result: A proof page showing what I actually built.`
+      `Situation: I wanted to build something real. Task: Ship a documented project. Action: I created ${projectName} and documented my progress. Result: A proof page showing what I actually built.`,
     );
   }
 
@@ -336,7 +339,7 @@ export function deriveInterviewDefensePack({
   }
   if (hasMetric) {
     likelyReviewerQuestions.push(
-      `How did you decide to track ${project.metricLabel}?`
+      `How did you decide to track ${project.metricLabel}?`,
     );
   }
   if (hasMilestones) {

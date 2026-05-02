@@ -1,4 +1,4 @@
-import { DashboardScreen } from "../dashboard/DashboardScreen";
+import { DashboardScreen } from "./DashboardScreen";
 
 export default function AppHomePage() {
   return <DashboardScreen />;

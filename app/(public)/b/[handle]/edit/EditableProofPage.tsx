@@ -60,7 +60,7 @@ export function EditableProofPage({ handle }: Props) {
   const closeDrawer = useCallback(() => setDrawerTarget(null), []);
 
   const handleExit = useCallback(() => {
-    router.push("/dashboard");
+    router.push("/app");
   }, [router]);
 
   // ── Loading state ──────────────────────────────────────────────────

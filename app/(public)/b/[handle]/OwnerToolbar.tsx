@@ -67,28 +67,28 @@ export function OwnerToolbar({ builderUid }: Props) {
           </Link>
           <span className="text-border hidden sm:inline">|</span>
           <Link
-            href="/dashboard"
+            href="/app"
             className="text-xs text-foreground-secondary hover:text-foreground transition-colors no-underline py-1"
           >
             Dashboard
           </Link>
           <span className="text-border hidden sm:inline">|</span>
           <Link
-            href="/dashboard/settings"
+            href="/app/settings"
             className="text-xs text-foreground-secondary hover:text-foreground transition-colors no-underline py-1"
           >
             Profile
           </Link>
           <span className="text-border hidden sm:inline">|</span>
           <Link
-            href="/dashboard/projects"
+            href="/app/projects"
             className="text-xs text-foreground-secondary hover:text-foreground transition-colors no-underline py-1"
           >
             Projects
           </Link>
           <span className="text-border hidden sm:inline">|</span>
           <Link
-            href="/dashboard/log"
+            href="/app/log"
             className="text-xs text-foreground-secondary hover:text-foreground transition-colors no-underline py-1"
           >
             Log work

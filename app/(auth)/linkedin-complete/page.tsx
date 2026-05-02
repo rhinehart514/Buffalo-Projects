@@ -80,7 +80,7 @@ function LinkedInCompleteInner() {
         if (res.ok) {
           const data = (await res.json()) as { builder: BuilderProfile | null };
           if (data.builder?.handle) {
-            window.location.href = "/dashboard";
+            window.location.href = "/app";
             return;
           }
           setProfile(data.builder ?? null);
@@ -160,7 +160,7 @@ function LinkedInCompleteInner() {
         setSubmitting(false);
         return;
       }
-      window.location.href = "/dashboard";
+      window.location.href = "/app";
     } catch (err) {
       logger.error("Failed to claim handle:", err);
       toast.error("Something went wrong. Please try again.");

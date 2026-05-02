@@ -23,7 +23,7 @@ import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { useDashboardData } from "../../dashboard/hooks/useDashboardData";
+import { useDashboardData } from "../hooks/useDashboardData";
 
 import {
   deriveApplicationAssets,
@@ -576,7 +576,9 @@ function ApplicationKitSection({
 
   const handleExportPdf = useCallback(() => {
     const printContent = printRef.current;
-    if (!printContent) {return;}
+    if (!printContent) {
+      return;
+    }
 
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
@@ -643,7 +645,9 @@ function ApplicationKitSection({
   }, [rows]);
 
   const handleCopyAll = useCallback(async () => {
-    const text = rows.map(([label, value]) => `${label}:\n${value}`).join("\n\n---\n\n");
+    const text = rows
+      .map(([label, value]) => `${label}:\n${value}`)
+      .join("\n\n---\n\n");
     await navigator.clipboard.writeText(text);
     toast.success("All content copied.");
   }, [rows]);
@@ -652,7 +656,9 @@ function ApplicationKitSection({
     <GlassCard animated={false}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-[#EAEDF3]">Application kit</h2>
+          <h2 className="text-lg font-semibold text-[#EAEDF3]">
+            Application kit
+          </h2>
           <p className="mt-1 text-sm text-[#8B8FA5]">
             Edit any field, then copy or export as PDF.
           </p>
@@ -685,13 +691,7 @@ function ApplicationKitSection({
   );
 }
 
-function InterviewCard({
-  label,
-  content,
-}: {
-  label: string;
-  content: string;
-}) {
+function InterviewCard({ label, content }: { label: string; content: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4">

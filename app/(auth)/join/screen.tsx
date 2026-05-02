@@ -348,7 +348,7 @@ function AccountCreationStep({
     }
 
     toast.success("Account created. Welcome to Buffalo Projects.");
-    router.push("/dashboard");
+    router.push("/app");
   };
 
   return (
@@ -534,7 +534,7 @@ function JoinViaToken({ token }: { token: string }) {
         await fetch("/api/auth/session", { method: "POST" });
       }
       toast.success("You're in.");
-      router.replace("/dashboard");
+      router.replace("/app");
     } catch (err) {
       logger.error("Failed to join:", err);
       setError("Something went wrong. Please try again.");
@@ -694,7 +694,7 @@ export function JoinScreen() {
             You already have an account.
           </p>
           <Link
-            href="/dashboard"
+            href="/app"
             className="block text-[13px] hover:underline"
             style={{ color: "rgba(59,130,246,0.85)" }}
           >

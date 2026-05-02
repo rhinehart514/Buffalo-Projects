@@ -1,4 +1,4 @@
-import { OpportunitiesScreen } from "../../dashboard/opportunities/OpportunitiesScreen";
+import { OpportunitiesScreen } from "./OpportunitiesScreen";
 
 export default function AppOpportunitiesPage() {
   return <OpportunitiesScreen />;

@@ -105,7 +105,7 @@ export function EditToolbar({
         </a>
 
         <Link
-          href="/dashboard"
+          href="/app"
           onClick={onExit}
           className="text-[11px] text-foreground-secondary hover:text-foreground transition-colors no-underline"
         >

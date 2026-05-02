@@ -100,7 +100,6 @@ function formatRelativeDate(date: Date): string {
   return `${Math.floor(diffDays / 365)}y ago`;
 }
 
-
 function formatGitHubDate(dateStr: string): string {
   const now = Date.now();
   const then = new Date(dateStr).getTime();

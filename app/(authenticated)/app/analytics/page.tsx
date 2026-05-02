@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { useDashboardData } from "../../dashboard/hooks/useDashboardData";
+import { useDashboardData } from "../hooks/useDashboardData";
 
 import { Button, GlassCard, Skeleton } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";

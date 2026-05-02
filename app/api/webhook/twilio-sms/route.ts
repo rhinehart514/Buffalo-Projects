@@ -151,7 +151,7 @@ export async function POST(request: Request) {
   });
   await markInboundProcessed(id, "created-milestone");
 
-  return twiml("Logged. Review at buffaloprojects.com/dashboard/coach");
+  return twiml("Logged. Review at buffaloprojects.com/app/coach");
 }
 
 function twiml(message: string): NextResponse {

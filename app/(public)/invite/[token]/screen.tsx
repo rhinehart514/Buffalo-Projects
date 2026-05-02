@@ -76,10 +76,10 @@ export function InviteScreen({
 
         if (accept) {
           toast.success("Welcome to the team");
-          router.push(`/dashboard/projects/${project.id}`);
+          router.push(`/app/projects/${project.id}`);
         } else {
           toast.success("Invite declined");
-          router.push("/dashboard");
+          router.push("/app");
         }
       } catch {
         toast.error("Something went wrong");

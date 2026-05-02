@@ -803,7 +803,7 @@ export function HomeScreen({
   // Prefetch dashboard for authenticated visitors landing on the page
   useEffect(() => {
     if (isAuthenticated) {
-      router.prefetch("/dashboard");
+      router.prefetch("/app");
     }
   }, [isAuthenticated, router]);
 
@@ -811,7 +811,7 @@ export function HomeScreen({
     return <div className="min-h-screen bg-[#0A0D14]" />;
   }
 
-  const primaryHref = isAuthenticated ? "/dashboard" : "/join";
+  const primaryHref = isAuthenticated ? "/app" : "/join";
 
   if (variant === "compressed") {
     return (

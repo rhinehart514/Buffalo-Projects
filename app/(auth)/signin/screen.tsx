@@ -40,7 +40,7 @@ export function SignInScreen() {
       const destination =
         redirect && redirect.startsWith("/") && !redirect.startsWith("//")
           ? redirect
-          : "/dashboard";
+          : "/app";
       router.push(destination);
     }
   }, [user, loading, searchParams, router]);
@@ -67,9 +67,9 @@ export function SignInScreen() {
 
     try {
       await signIn(email, password);
-      const raw = searchParams.get("redirect") || "/dashboard";
+      const raw = searchParams.get("redirect") || "/app";
       const destination =
-        raw.startsWith("/") && !raw.startsWith("//") ? raw : "/dashboard";
+        raw.startsWith("/") && !raw.startsWith("//") ? raw : "/app";
       router.push(destination);
     } catch (_err) {
       // handled by store

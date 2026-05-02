@@ -109,7 +109,7 @@ export function SignUpScreen() {
       );
     }
 
-    router.push("/dashboard");
+    router.push("/app");
   };
 
   return (
