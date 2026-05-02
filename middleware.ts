@@ -107,10 +107,7 @@ export function middleware(request: NextRequest) {
 
   if (pathname === "/workspace/new" || pathname === "/showcase/new") {
     return applySecurityHeaders(
-      NextResponse.redirect(
-        new URL("/app/projects/new", request.url),
-        301,
-      ),
+      NextResponse.redirect(new URL("/app/projects/new", request.url), 301),
     );
   }
 
@@ -140,10 +137,7 @@ export function middleware(request: NextRequest) {
 
   if (pathname === "/project/new") {
     return applySecurityHeaders(
-      NextResponse.redirect(
-        new URL("/app/projects/new", request.url),
-        301,
-      ),
+      NextResponse.redirect(new URL("/app/projects/new", request.url), 301),
     );
   }
 
