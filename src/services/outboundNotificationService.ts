@@ -951,7 +951,7 @@ const TEMPLATE_RENDERERS: Record<
   "digest.weeklyOrganizer": (data) => {
     const driftWarning =
       num(data, "driftRate") > 30
-        ? `<p style="color: #F59E0B; margin: 0 0 8px;">Drift rate is high. Consider reaching out to inactive builders.</p>`
+        ? `<p style="color: #F59E0B; margin: 0 0 8px;">Drift rate is high — yellow/red builders match your roster scorecard. Reach out with milestones or evidence gaps in mind.</p>`
         : "";
 
     return {
@@ -959,15 +959,15 @@ const TEMPLATE_RENDERERS: Record<
       html: emailWrapper(`
         <h1 style="color: #EAEDF3; margin: 0 0 16px;">${get(data, "chapterName")} this week</h1>
         <div style="padding: 16px; background: rgba(255,255,255,0.04); border-radius: 12px; margin: 0 0 24px;">
-          <p style="color: #EAEDF3; margin: 0 0 8px;"><strong>${get(data, "totalBuilders")}</strong> <span style="color: #8B8FA5;">active builders</span></p>
-          <p style="color: #EAEDF3; margin: 0 0 8px;"><strong>${get(data, "driftingBuilders")}</strong> <span style="color: #8B8FA5;">drifting (${get(data, "driftRate")}%)</span></p>
+          <p style="color: #EAEDF3; margin: 0 0 8px;"><strong>${get(data, "totalBuilders")}</strong> <span style="color: #8B8FA5;">builders on active cohort rosters</span></p>
+          <p style="color: #EAEDF3; margin: 0 0 8px;"><strong>${get(data, "driftingBuilders")}</strong> <span style="color: #8B8FA5;">yellow or red drift (${get(data, "driftRate")}%)</span></p>
           ${driftWarning}
           <p style="color: #EAEDF3; margin: 0 0 8px;"><strong>${get(data, "pendingComms")}</strong> <span style="color: #8B8FA5;">pending comms</span></p>
           <p style="color: #EAEDF3; margin: 0;"><strong>${get(data, "pendingSponsors")}</strong> <span style="color: #8B8FA5;">sponsor follow-ups</span></p>
         </div>
         <a href="${get(data, "dashboardUrl")}" style="${buttonStyle}">Open Dashboard</a>
       `),
-      text: `${raw(data, "chapterName")}: ${raw(data, "totalBuilders")} builders, ${raw(data, "driftingBuilders")} drifting, ${raw(data, "pendingComms")} pending comms. ${raw(data, "dashboardUrl")}`,
+      text: `${raw(data, "chapterName")}: ${raw(data, "totalBuilders")} roster builders, ${raw(data, "driftingBuilders")} yellow/red drift, ${raw(data, "pendingComms")} pending comms. ${raw(data, "dashboardUrl")}`,
     };
   },
 

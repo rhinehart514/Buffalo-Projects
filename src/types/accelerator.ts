@@ -1448,6 +1448,8 @@ export interface CanvasBlockData {
   id: CanvasBlockId;
   title: string;
   description: string;
+  /** Tailwind grid placement for the nine-block BMC grid. */
+  layoutClassName: string;
 }
 
 /** @deprecated Legacy BMC canvas state */

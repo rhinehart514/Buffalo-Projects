@@ -831,7 +831,7 @@ export function IntegrationsScreen() {
     status: integrationStatus(squareSource?.status),
     statusLabel: squareSource
       ? squareSource.externalHandle || "Square connected"
-      : "Sync orders, catalog, and payments.",
+      : "Webhook ingest for catalog & orders when connected.",
     primaryAction: "Connect",
   };
 
@@ -842,7 +842,7 @@ export function IntegrationsScreen() {
     status: integrationStatus(instagramSource?.status),
     statusLabel: instagramSource
       ? instagramSource.externalHandle || "Instagram connected"
-      : "Sync posts and creator metrics.",
+      : "Account links save; posts → work entries not enabled yet.",
     primaryAction: "Connect",
   };
 
@@ -853,7 +853,7 @@ export function IntegrationsScreen() {
     status: integrationStatus(substackSource?.status),
     statusLabel: substackSource
       ? substackSource.externalHandle || "Substack connected"
-      : "Connect your publication RSS feed.",
+      : "RSS saves; automatic ingest not wired yet.",
     primaryAction: "Connect",
   };
 
@@ -864,7 +864,7 @@ export function IntegrationsScreen() {
     status: integrationStatus(gbpSource?.status),
     statusLabel: gbpSource
       ? gbpSource.externalHandle || "Business Profile connected"
-      : "Sync reviews and local performance.",
+      : "Links your listing; reviews → work entries not enabled yet.",
     primaryAction: "Connect",
   };
 
@@ -885,8 +885,10 @@ export function IntegrationsScreen() {
               Integrations
             </h1>
             <p className="text-[14px] text-foreground-secondary">
-              Connect sources so your page populates itself. Add any artifact —
-              live URLs, code repos, email delivery.
+              Connect GitHub or Square and everything else you want linked.
+              GitHub commits and Square orders normalize into work entries today;
+              Instagram, Substack, and GBP save credentials but automatic ingest
+              is still rolling out.
             </p>
           </div>
 
@@ -898,8 +900,8 @@ export function IntegrationsScreen() {
                 className="mx-auto text-foreground-secondary"
               />
               <p className="mt-3 text-[14px] font-medium text-foreground">
-                Nothing is connected yet. Add a URL, paste a link, or connect a
-                source — your profile updates automatically.
+                Nothing connected yet. Start with a URL or GitHub — those feed
+                proof immediately while other sources finish wiring up.
               </p>
             </div>
           )}

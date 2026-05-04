@@ -10,6 +10,11 @@ import type {
   SponsorHistory,
 } from "./types";
 
+import {
+  COHORT_DRIFT_MILESTONE_QUERY_LIMIT,
+  cohortStartDateOrNow,
+  computeBuilderDriftLevel,
+} from "@/services/cohortDrift";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Builder, Chapter, Sponsor, Track } from "@/types/accelerator";
 
@@ -353,6 +358,8 @@ export async function readBuilderSignalsForCohort(
     return [];
   }
 
+  const cohortStartDate = cohortStartDateOrNow(cohortData["startDate"]);
+
   const signals: BuilderSignal[] = [];
   const now = Date.now();
   const oneWeekAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
@@ -400,7 +407,7 @@ export async function readBuilderSignalsForCohort(
         .collection("milestones")
         .where("publishedAt", "!=", null)
         .orderBy("publishedAt", "desc")
-        .limit(5)
+        .limit(COHORT_DRIFT_MILESTONE_QUERY_LIMIT)
         .get();
 
       const publishedDates = milestonesSnap.docs.map((m) => {
@@ -416,18 +423,24 @@ export async function readBuilderSignalsForCohort(
       const hasThisWeek = publishedDates.some((d) => d >= oneWeekAgo);
       const hasLast2Weeks = publishedDates.some((d) => d >= twoWeeksAgo);
 
-      // Compute drift level
-      let driftLevel: "green" | "yellow" | "red" = "green";
       const lastActive = b.lastActiveAt ? toDate(b.lastActiveAt) : null;
-      const daysSinceActive = lastActive
-        ? Math.floor((now - lastActive.getTime()) / (1000 * 60 * 60 * 24))
-        : 999;
 
-      if (daysSinceActive >= 8 || !hasLast2Weeks) {
-        driftLevel = "red";
-      } else if (daysSinceActive >= 4 || !hasThisWeek) {
-        driftLevel = "yellow";
-      }
+      const evidenceSnap = await adminDb
+        .collection("builders")
+        .doc(doc.id)
+        .collection("evidenceSources")
+        .where("status", "==", "connected")
+        .limit(1)
+        .get();
+
+      const driftLevel = computeBuilderDriftLevel({
+        nowMs: now,
+        lastActiveAt: lastActive,
+        publishedMilestoneThisWeek: hasThisWeek,
+        publishedMilestoneLast2Weeks: hasLast2Weeks,
+        hasEvidenceSources: !evidenceSnap.empty,
+        cohortStartDate,
+      });
 
       if (driftLevel === "green") {
         continue;

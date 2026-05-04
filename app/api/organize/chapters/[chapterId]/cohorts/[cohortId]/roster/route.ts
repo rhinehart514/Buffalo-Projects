@@ -2,36 +2,15 @@ import { NextResponse } from "next/server";
 
 import { batchGetByIds } from "@/lib/firestoreBatch";
 import { requireRole } from "@/lib/roleAuth";
+import {
+  COHORT_DRIFT_MILESTONE_QUERY_LIMIT,
+  cohortStartDateOrNow,
+  computeBuilderDriftLevel,
+} from "@/services/cohortDrift";
 import { adminDb } from "@/services/firebaseAdmin";
 
 interface Params {
   params: Promise<{ chapterId: string; cohortId: string }>;
-}
-
-type DriftLevel = "green" | "yellow" | "red";
-
-function computeDrift(
-  lastActiveAt: Date | null,
-  publishedMilestoneThisWeek: boolean,
-  publishedMilestoneLast2Weeks: boolean,
-): DriftLevel {
-  if (!lastActiveAt) {
-    return "red";
-  }
-
-  const daysSinceActive = Math.floor(
-    (Date.now() - lastActiveAt.getTime()) / (1000 * 60 * 60 * 24),
-  );
-
-  if (daysSinceActive >= 8 || !publishedMilestoneLast2Weeks) {
-    return "red";
-  }
-
-  if (daysSinceActive >= 4 || !publishedMilestoneThisWeek) {
-    return "yellow";
-  }
-
-  return "green";
 }
 
 export async function GET(request: Request, { params }: Params) {
@@ -62,6 +41,8 @@ export async function GET(request: Request, { params }: Params) {
     builderIds,
   );
 
+  const cohortStartDate = cohortStartDateOrNow(cohortData["startDate"]);
+
   const oneWeekAgo = new Date();
   oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
   const twoWeeksAgo = new Date();
@@ -77,7 +58,7 @@ export async function GET(request: Request, { params }: Params) {
         .collection("milestones")
         .where("publishedAt", "!=", null)
         .orderBy("publishedAt", "desc")
-        .limit(10)
+        .limit(COHORT_DRIFT_MILESTONE_QUERY_LIMIT)
         .get();
 
       const publishedMilestones = milestonesSnap.docs.map((m) => {
@@ -113,6 +94,15 @@ export async function GET(request: Request, { params }: Params) {
         .where("status", "==", "connected")
         .get();
 
+      const drift = computeBuilderDriftLevel({
+        nowMs: Date.now(),
+        lastActiveAt,
+        publishedMilestoneThisWeek,
+        publishedMilestoneLast2Weeks,
+        hasEvidenceSources: !evidenceSourcesSnap.empty,
+        cohortStartDate,
+      });
+
       return {
         uid: doc.id,
         handle: data["handle"] ?? null,
@@ -120,11 +110,7 @@ export async function GET(request: Request, { params }: Params) {
         avatarUrl: data["avatarUrl"] ?? null,
         track: data["track"] ?? "builder",
         podId: data["podId"] ?? null,
-        drift: computeDrift(
-          lastActiveAt,
-          publishedMilestoneThisWeek,
-          publishedMilestoneLast2Weeks,
-        ),
+        drift,
         lastActiveAt: lastActiveAt?.toISOString() ?? null,
         publishedMilestoneCount: publishedMilestones.length,
         vouchCount: vouchesSnap.size,

@@ -337,8 +337,8 @@ export function SoloDashboard({
                       Start with one credible project page.
                     </h2>
                     <p className="mt-1 max-w-[560px] text-[13px] leading-5 text-[#8B8FA5]">
-                      Add a repo, live URL, or cover image so visitors land on
-                      proof instead of an empty profile.
+                      Tie one project to repos or live URLs so your profile
+                      opens with proof visitors can verify — not an empty bio.
                     </p>
                     <div className="mt-4 flex flex-wrap gap-3">
                       <Link

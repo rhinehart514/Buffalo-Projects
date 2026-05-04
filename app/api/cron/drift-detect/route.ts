@@ -1,33 +1,14 @@
+import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { batchGetByIds } from "@/lib/firestoreBatch";
+import {
+  COHORT_DRIFT_MILESTONE_QUERY_LIMIT,
+  cohortStartDateOrNow,
+  computeBuilderDriftLevel,
+  type DriftLevel,
+} from "@/services/cohortDrift";
 import { adminDb } from "@/services/firebaseAdmin";
-
-type DriftLevel = "green" | "yellow" | "red";
-
-function computeDrift(
-  lastActiveAt: Date | null,
-  publishedMilestoneThisWeek: boolean,
-  publishedMilestoneLast2Weeks: boolean,
-): DriftLevel {
-  if (!lastActiveAt) {
-    return "red";
-  }
-
-  const daysSinceActive = Math.floor(
-    (Date.now() - lastActiveAt.getTime()) / (1000 * 60 * 60 * 24),
-  );
-
-  if (daysSinceActive >= 8 || !publishedMilestoneLast2Weeks) {
-    return "red";
-  }
-
-  if (daysSinceActive >= 4 || !publishedMilestoneThisWeek) {
-    return "yellow";
-  }
-
-  return "green";
-}
 
 export async function POST(request: Request) {
   const authHeader = request.headers.get("authorization");
@@ -58,6 +39,8 @@ export async function POST(request: Request) {
       continue;
     }
 
+    const cohortStartDate = cohortStartDateOrNow(cohortData["startDate"]);
+
     const builderDocs = await batchGetByIds(
       adminDb.collection("builders"),
       builderIds,
@@ -74,7 +57,7 @@ export async function POST(request: Request) {
         .collection("milestones")
         .where("publishedAt", "!=", null)
         .orderBy("publishedAt", "desc")
-        .limit(10)
+        .limit(COHORT_DRIFT_MILESTONE_QUERY_LIMIT)
         .get();
 
       const publishedMilestones = milestonesSnap.docs.map((m) => {
@@ -97,11 +80,22 @@ export async function POST(request: Request) {
         | undefined;
       const lastActiveAt = lastActiveAtField?.toDate?.() ?? null;
 
-      const currentDrift = computeDrift(
+      const evidenceSnap = await adminDb
+        .collection("builders")
+        .doc(builderDoc.id)
+        .collection("evidenceSources")
+        .where("status", "==", "connected")
+        .limit(1)
+        .get();
+
+      const currentDrift = computeBuilderDriftLevel({
+        nowMs: Date.now(),
         lastActiveAt,
         publishedMilestoneThisWeek,
         publishedMilestoneLast2Weeks,
-      );
+        hasEvidenceSources: !evidenceSnap.empty,
+        cohortStartDate,
+      });
 
       const driftWorsened =
         (previousDrift === "green" && currentDrift !== "green") ||
@@ -110,6 +104,14 @@ export async function POST(request: Request) {
       if (driftWorsened) {
         flaggedBuilders++;
       }
+
+      await adminDb
+        .collection("builders")
+        .doc(builderDoc.id)
+        .update({
+          driftLevel: currentDrift,
+          driftComputedAt: FieldValue.serverTimestamp(),
+        });
 
       processedBuilders++;
     }

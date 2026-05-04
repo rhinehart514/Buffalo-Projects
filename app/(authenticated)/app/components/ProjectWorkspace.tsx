@@ -238,7 +238,8 @@ function OverviewSection({
       <div>
         <h2 className="text-lg font-semibold text-[#EAEDF3]">Basic truth</h2>
         <p className="mt-1 text-sm text-[#8B8FA5]">
-          Keep this specific. Every other proof surface depends on it.
+          Concrete facts recruiters and cohort organizers inherit everywhere
+          else — keep URLs and asks specific.
         </p>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
@@ -1055,7 +1056,7 @@ export function ProjectWorkspace({
         </div>
 
         <div className="grid gap-5 lg:grid-cols-[200px_minmax(0,1fr)_320px]">
-          <GlassCard animated={false} className="h-fit p-2 lg:sticky lg:top-8">
+          <GlassCard animated={false} className="h-fit p-2 lg:sticky lg:top-24">
             <nav className="space-y-4" aria-label="Project sections">
               {SECTION_GROUPS.map((group) => (
                 <div key={group} className="space-y-1">

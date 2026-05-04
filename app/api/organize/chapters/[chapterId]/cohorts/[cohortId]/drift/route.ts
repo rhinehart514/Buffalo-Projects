@@ -2,79 +2,15 @@ import { NextResponse } from "next/server";
 
 import { batchGetByIds } from "@/lib/firestoreBatch";
 import { requireRole } from "@/lib/roleAuth";
+import {
+  COHORT_DRIFT_MILESTONE_QUERY_LIMIT,
+  cohortStartDateOrNow,
+  computeBuilderDriftWithSignals,
+} from "@/services/cohortDrift";
 import { adminDb } from "@/services/firebaseAdmin";
 
 interface Params {
   params: Promise<{ chapterId: string; cohortId: string }>;
-}
-
-type DriftLevel = "green" | "yellow" | "red";
-
-interface DriftSignal {
-  type: string;
-  value: number | boolean | string;
-  threshold?: number;
-  triggered: boolean;
-}
-
-function computeDriftWithSignals(
-  lastActiveAt: Date | null,
-  publishedMilestoneThisWeek: boolean,
-  publishedMilestoneLast2Weeks: boolean,
-  hasEvidenceSources: boolean,
-  cohortStartDate: Date,
-): { level: DriftLevel; signals: DriftSignal[] } {
-  const signals: DriftSignal[] = [];
-  const now = Date.now();
-
-  const daysSinceActive = lastActiveAt
-    ? Math.floor((now - lastActiveAt.getTime()) / (1000 * 60 * 60 * 24))
-    : null;
-
-  const daysSinceCohortStart = Math.floor(
-    (now - cohortStartDate.getTime()) / (1000 * 60 * 60 * 24),
-  );
-
-  signals.push({
-    type: "days_since_active",
-    value: daysSinceActive ?? "never",
-    threshold: 7,
-    triggered: daysSinceActive === null || daysSinceActive >= 8,
-  });
-
-  signals.push({
-    type: "milestone_this_week",
-    value: publishedMilestoneThisWeek,
-    triggered: !publishedMilestoneThisWeek,
-  });
-
-  signals.push({
-    type: "milestone_last_2_weeks",
-    value: publishedMilestoneLast2Weeks,
-    triggered: !publishedMilestoneLast2Weeks,
-  });
-
-  if (daysSinceCohortStart >= 2) {
-    signals.push({
-      type: "evidence_sources_connected",
-      value: hasEvidenceSources,
-      triggered: !hasEvidenceSources,
-    });
-  }
-
-  let level: DriftLevel = "green";
-
-  if (!lastActiveAt) {
-    level = "red";
-  } else if (daysSinceActive !== null) {
-    if (daysSinceActive >= 8 || !publishedMilestoneLast2Weeks) {
-      level = "red";
-    } else if (daysSinceActive >= 4 || !publishedMilestoneThisWeek) {
-      level = "yellow";
-    }
-  }
-
-  return { level, signals };
 }
 
 export async function GET(request: Request, { params }: Params) {
@@ -100,14 +36,7 @@ export async function GET(request: Request, { params }: Params) {
     return NextResponse.json({ builders: [] });
   }
 
-  const startDateField = cohortData["startDate"] as
-    | { toDate?: () => Date }
-    | Date
-    | undefined;
-  const cohortStartDate =
-    startDateField instanceof Date
-      ? startDateField
-      : (startDateField?.toDate?.() ?? new Date(0));
+  const cohortStartDate = cohortStartDateOrNow(cohortData["startDate"]);
 
   const builderDocs = await batchGetByIds(
     adminDb.collection("builders"),
@@ -129,7 +58,7 @@ export async function GET(request: Request, { params }: Params) {
         .collection("milestones")
         .where("publishedAt", "!=", null)
         .orderBy("publishedAt", "desc")
-        .limit(10)
+        .limit(COHORT_DRIFT_MILESTONE_QUERY_LIMIT)
         .get();
 
       const publishedMilestones = milestonesSnap.docs.map((m) => {
@@ -160,13 +89,14 @@ export async function GET(request: Request, { params }: Params) {
         .limit(1)
         .get();
 
-      const { level, signals } = computeDriftWithSignals(
+      const { level, signals } = computeBuilderDriftWithSignals({
+        nowMs: Date.now(),
         lastActiveAt,
         publishedMilestoneThisWeek,
         publishedMilestoneLast2Weeks,
-        !evidenceSourcesSnap.empty,
+        hasEvidenceSources: !evidenceSourcesSnap.empty,
         cohortStartDate,
-      );
+      });
 
       const daysSinceActive = lastActiveAt
         ? Math.floor(

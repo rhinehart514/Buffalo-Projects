@@ -95,7 +95,13 @@ async function dispatch(p: NormalizePayload): Promise<{
         body: p.body as Parameters<typeof normalizeSquare>[0]["body"],
       });
     default:
-      // Other providers land here once their normalizers exist.
-      return { status: "skipped", workEntryIds: [], milestoneIds: [] };
+      // instagram | substack | twilio | resend-inbound enqueue deliveries but
+      // need dedicated normalizers before work entries/milestones are produced.
+      return {
+        status: "skipped",
+        skipReason: `no-normalizer:${p.provider}`,
+        workEntryIds: [],
+        milestoneIds: [],
+      };
   }
 }

@@ -56,11 +56,6 @@ const LANG_COLORS: Record<string, string> = {
   Shell: "#89e051",
 };
 
-// NOTE(scope): Spec calls for a per-page transparent → glass scroll header.
-// The shared `PublicNav` in app/(public)/layout.tsx handles the public top bar
-// for all (public) routes; replacing it is shared-shell work outside this
-// agent's scope. TODO(spec): wire scroll-glass behavior into PublicNav.
-
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // Hero
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -115,7 +110,7 @@ function Hero({
             className="font-display text-[11px] font-bold uppercase text-[#8B8FA5]"
             style={{ letterSpacing: "1px" }}
           >
-            PROOF OF WORK FOR BUILDERS
+            PROOF-FIRST FOR BUILDERS
           </p>
           <h1
             className="mt-4 font-display text-[clamp(2.25rem,6vw,3rem)] font-bold text-[#EAEDF3]"
@@ -124,8 +119,8 @@ function Hero({
             Your work is the resume. Everything else is theater.
           </h1>
           <p className="mt-4 font-body text-[16px] text-[#8B8FA5]">
-            Add what you&apos;ve built — repos, live sites, designs, client
-            work, side projects. Your page updates as you ship.
+            Link repos, live URLs, and milestones so your page shows receipts —
+            what shipped and who saw it — not polished claims.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
@@ -399,8 +394,8 @@ interface ValueCard {
 const VALUE_CARDS: ValueCard[] = [
   {
     Icon: FolderOpen,
-    title: "Any work counts",
-    body: "Repos, live sites, Figma files, client projects, research — if you built it, it belongs here. Your page updates as you ship.",
+    title: "Artifacts, not adjectives",
+    body: "Repos, live sites, Figma files, client builds — tie each project to evidence visitors can open. The profile stays honest because the proof is attached.",
   },
   {
     Icon: Users,
@@ -504,7 +499,7 @@ const STEPS = [
   {
     n: "STEP 03",
     title: "Log your work",
-    body: "Add milestones, evidence links, and what you shipped each week.",
+    body: "Publish milestones and weekly notes so momentum shows up as history — cohort organizers use the same signals as hiring loops.",
   },
   {
     n: "STEP 04",

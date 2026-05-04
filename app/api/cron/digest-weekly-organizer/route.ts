@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 
 import { isAuthorizedCron } from "@/lib/cronAuth";
+import { batchGetByIds } from "@/lib/firestoreBatch";
+import {
+  COHORT_DRIFT_MILESTONE_QUERY_LIMIT,
+  cohortStartDateOrNow,
+  computeBuilderDriftLevel,
+} from "@/services/cohortDrift";
 import { adminDb } from "@/services/firebaseAdmin";
 import { sendDigestEmail } from "@/services/outboundNotificationService";
 import { logger } from "@/utils/logger";
@@ -48,31 +54,82 @@ export async function POST(request: Request) {
         let driftingBuilders = 0;
         let pendingComms = 0;
 
+        const oneWeekAgo = new Date();
+        oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+        const twoWeeksAgo = new Date();
+        twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
+
         for (const cohortDoc of cohortsSnap.docs) {
+          const cohortData = cohortDoc.data() as Record<string, unknown>;
           const cohortId = cohortDoc.id;
+          const builderIds = (cohortData["builderIds"] ?? []) as string[];
 
-          // Count builders
-          const buildersSnap = await adminDb
-            .collection("builders")
-            .where("cohortId", "==", cohortId)
-            .where("status", "==", "active")
-            .count()
-            .get();
-          totalBuilders += buildersSnap.data().count;
+          totalBuilders += builderIds.length;
 
-          // Count drifting (no activity in 7 days)
-          const weekAgo = new Date();
-          weekAgo.setDate(weekAgo.getDate() - 7);
-          const driftingSnap = await adminDb
-            .collection("builders")
-            .where("cohortId", "==", cohortId)
-            .where("status", "==", "active")
-            .where("lastActiveAt", "<", weekAgo)
-            .count()
-            .get();
-          driftingBuilders += driftingSnap.data().count;
+          if (builderIds.length === 0) {
+            continue;
+          }
 
-          // Count pending comms
+          const cohortStartDate = cohortStartDateOrNow(cohortData["startDate"]);
+          const builderDocs = await batchGetByIds(
+            adminDb.collection("builders"),
+            builderIds,
+          );
+
+          for (const doc of builderDocs) {
+            const data = doc.data() as Record<string, unknown>;
+
+            const milestonesSnap = await adminDb
+              .collection("builders")
+              .doc(doc.id)
+              .collection("milestones")
+              .where("publishedAt", "!=", null)
+              .orderBy("publishedAt", "desc")
+              .limit(COHORT_DRIFT_MILESTONE_QUERY_LIMIT)
+              .get();
+
+            const publishedMilestones = milestonesSnap.docs.map((m) => {
+              const mData = m.data() as Record<string, unknown>;
+              const publishedAtField = mData["publishedAt"] as
+                | { toDate?: () => Date }
+                | undefined;
+              return publishedAtField?.toDate?.() ?? new Date(0);
+            });
+
+            const publishedMilestoneThisWeek = publishedMilestones.some(
+              (d) => d >= oneWeekAgo,
+            );
+            const publishedMilestoneLast2Weeks = publishedMilestones.some(
+              (d) => d >= twoWeeksAgo,
+            );
+
+            const lastActiveAtField = data["lastActiveAt"] as
+              | { toDate?: () => Date }
+              | undefined;
+            const lastActiveAt = lastActiveAtField?.toDate?.() ?? null;
+
+            const evidenceSnap = await adminDb
+              .collection("builders")
+              .doc(doc.id)
+              .collection("evidenceSources")
+              .where("status", "==", "connected")
+              .limit(1)
+              .get();
+
+            const level = computeBuilderDriftLevel({
+              nowMs: Date.now(),
+              lastActiveAt,
+              publishedMilestoneThisWeek,
+              publishedMilestoneLast2Weeks,
+              hasEvidenceSources: !evidenceSnap.empty,
+              cohortStartDate,
+            });
+
+            if (level === "yellow" || level === "red") {
+              driftingBuilders++;
+            }
+          }
+
           const commsSnap = await adminDb
             .collection("cohorts")
             .doc(cohortId)
