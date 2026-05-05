@@ -40,7 +40,9 @@ test.describe("Auth guard — signin page behavior after redirect", () => {
       waitUntil: "domcontentloaded",
     });
     // The signin form should be visible
-    await expect(page.getByRole("heading", { name: /sign in/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /welcome back/i }),
+    ).toBeVisible();
     // The redirect param should be in the URL
     expect(page.url()).toContain("redirect=");
     expect(page.url()).toContain("dashboard");
@@ -61,7 +63,7 @@ test.describe("Auth guard — signup page password strength", () => {
   test("Signup page has password strength indicator", async ({ page }) => {
     await page.goto("/signup", { waitUntil: "networkidle" });
     await expect(
-      page.getByRole("heading", { name: /start building/i }),
+      page.getByRole("heading", { name: /your work is the resume/i }),
     ).toBeVisible();
 
     // Type a password character-by-character to trigger React onChange
@@ -72,13 +74,8 @@ test.describe("Auth guard — signup page password strength", () => {
     // Wait for React to re-render with password strength indicator
     await page.waitForTimeout(500);
 
-    // Strength indicator should appear with requirement labels
-    await expect(page.getByText("At least 8 characters")).toBeVisible({
-      timeout: 10000,
-    });
-    await expect(page.getByText("Contains uppercase letter")).toBeVisible();
-    await expect(page.getByText("Contains lowercase letter")).toBeVisible();
-    await expect(page.getByText("Contains number")).toBeVisible();
+    // The compact signup form shows the meter label, not the full checklist.
+    await expect(page.getByText("Weak")).toBeVisible({ timeout: 10000 });
   });
 
   test("Password strength updates as rules are satisfied", async ({ page }) => {

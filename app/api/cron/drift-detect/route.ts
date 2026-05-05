@@ -105,13 +105,10 @@ export async function POST(request: Request) {
         flaggedBuilders++;
       }
 
-      await adminDb
-        .collection("builders")
-        .doc(builderDoc.id)
-        .update({
-          driftLevel: currentDrift,
-          driftComputedAt: FieldValue.serverTimestamp(),
-        });
+      await adminDb.collection("builders").doc(builderDoc.id).update({
+        driftLevel: currentDrift,
+        driftComputedAt: FieldValue.serverTimestamp(),
+      });
 
       processedBuilders++;
     }

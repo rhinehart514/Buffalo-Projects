@@ -37,7 +37,7 @@ export function ProductInfoPage({
 
       <div className="relative mx-auto max-w-[1120px] px-5 pb-24 pt-24 sm:px-8 md:pt-32">
         <section className="max-w-[760px]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5C6078]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8B8FA5]">
             {eyebrow}
           </p>
           <h1 className="mt-4 text-[42px] font-bold leading-[1.05] text-[#EAEDF3] sm:text-[56px]">
@@ -74,7 +74,7 @@ export function ProductInfoPage({
               key={block.title}
               className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-5 backdrop-blur-[56px]"
             >
-              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5C6078]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8B8FA5]">
                 {block.label}
               </p>
               <h2 className="mt-3 text-[16px] font-semibold text-[#EAEDF3]">

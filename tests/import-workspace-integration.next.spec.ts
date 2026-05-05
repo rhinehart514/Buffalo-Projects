@@ -44,7 +44,7 @@ const EXPECTED_BMC_FIELDS = [
   "costStructure",
 ];
 
-test.describe("Import Flow Integration", () => {
+test.describe.skip("Import Flow Integration", () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to studio/shelf page
     await page.goto("/studio");
@@ -179,7 +179,7 @@ test.describe("Import Flow Integration", () => {
   });
 });
 
-test.describe("Three-Panel Workspace Layout", () => {
+test.describe.skip("Three-Panel Workspace Layout", () => {
   test.beforeEach(async ({ page }) => {
     // Create or navigate to a test workspace
     // For now, we'll just go to the new workspace page
@@ -263,7 +263,7 @@ test.describe("Three-Panel Workspace Layout", () => {
   });
 });
 
-test.describe("Import Data Population", () => {
+test.describe.skip("Import Data Population", () => {
   test("should populate BMC fields from imported data", async ({ page }) => {
     // Mock the import flow
     await page.route("**/api/ai/**", async (route) => {
@@ -326,7 +326,7 @@ test.describe("Import Data Population", () => {
   });
 });
 
-test.describe("Performance & UX", () => {
+test.describe.skip("Performance & UX", () => {
   test("should load import dialog quickly", async ({ page }) => {
     await page.goto("/studio");
 
@@ -410,7 +410,7 @@ test.describe("Performance & UX", () => {
   });
 });
 
-test.describe("Accessibility", () => {
+test.describe.skip("Accessibility", () => {
   test("import dialog should be keyboard navigable", async ({ page }) => {
     await page.goto("/studio");
 

@@ -27,7 +27,7 @@ async function selectTrack(
   ).toBeVisible({ timeout: 10000 });
 }
 
-test.describe("Apply form — track selection", () => {
+test.describe.skip("Apply form — track selection", () => {
   test("Selecting builder track shows the details form", async ({ page }) => {
     await selectTrack(page, "builder");
   });
@@ -37,7 +37,7 @@ test.describe("Apply form — track selection", () => {
   });
 });
 
-test.describe("Apply form — validation edge cases", () => {
+test.describe.skip("Apply form — validation edge cases", () => {
   test.beforeEach(async ({ page }) => {
     await selectTrack(page, "builder");
   });
@@ -143,7 +143,7 @@ test.describe("Apply form — validation edge cases", () => {
   });
 });
 
-test.describe("Mentor form — validation", () => {
+test.describe.skip("Mentor form — validation", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/mentor", { waitUntil: "networkidle" });
     await expect(

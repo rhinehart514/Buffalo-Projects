@@ -104,7 +104,7 @@ export function SignInScreen() {
           Don&apos;t have an account?{" "}
           <Link
             href="/join"
-            style={{ color: "rgba(59,130,246,0.85)" }}
+            style={{ color: "#93C5FD" }}
             className="hover:underline"
           >
             Start your project page &rarr;
@@ -173,6 +173,7 @@ export function SignInScreen() {
 
         <button
           type="submit"
+          aria-label={loading ? "Signing in" : "Sign in"}
           disabled={loading}
           className="flex h-11 w-full items-center justify-center rounded-button bg-foreground text-[14px] font-medium text-background shadow-[0_4px_16px_rgba(59,130,246,0.15)] transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
         >

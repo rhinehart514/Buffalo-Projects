@@ -264,6 +264,7 @@ function ProjectInputStep({
 
         <button
           type="submit"
+          aria-label={parsing ? "Parsing project" : "Continue"}
           disabled={!value.trim() || parsing}
           className="flex h-11 w-full items-center justify-center gap-2 rounded-button bg-foreground text-[14px] font-medium text-background shadow-[0_4px_16px_rgba(59,130,246,0.15)] transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
         >
@@ -430,6 +431,9 @@ function AccountCreationStep({
 
         <button
           type="submit"
+          aria-label={
+            loading ? "Creating project page" : "Create my project page"
+          }
           disabled={!canSubmit}
           className="flex h-11 w-full items-center justify-center rounded-button bg-foreground text-[14px] font-medium text-background shadow-[0_4px_16px_rgba(59,130,246,0.15)] transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
         >
@@ -573,7 +577,7 @@ function JoinViaToken({ token }: { token: string }) {
             <Link
               href="/join"
               className="text-[13px] hover:underline"
-              style={{ color: "rgba(59,130,246,0.85)" }}
+              style={{ color: "#93C5FD" }}
             >
               Create an account
             </Link>
@@ -643,6 +647,11 @@ function JoinViaToken({ token }: { token: string }) {
 
         <button
           type="submit"
+          aria-label={
+            submitting
+              ? "Creating account and joining"
+              : "Create account and join"
+          }
           disabled={submitting}
           className="flex h-11 w-full items-center justify-center rounded-button bg-foreground text-[14px] font-medium text-background shadow-[0_4px_16px_rgba(59,130,246,0.15)] transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-60"
         >
@@ -696,7 +705,7 @@ export function JoinScreen() {
           <Link
             href="/app"
             className="block text-[13px] hover:underline"
-            style={{ color: "rgba(59,130,246,0.85)" }}
+            style={{ color: "#93C5FD" }}
           >
             Go to your dashboard &rarr;
           </Link>
@@ -714,7 +723,7 @@ export function JoinScreen() {
           <Link
             href="/signin"
             className="hover:underline"
-            style={{ color: "rgba(59,130,246,0.85)" }}
+            style={{ color: "#93C5FD" }}
           >
             Sign in &rarr;
           </Link>

@@ -7,9 +7,14 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("AI URL Extraction Feature", () => {
+  test.skip(
+    !process.env.E2E_EMAIL || !process.env.E2E_PASSWORD,
+    "AI extraction E2E requires live E2E_EMAIL and E2E_PASSWORD credentials.",
+  );
+
   test.beforeEach(async ({ page }) => {
     // Navigate to sign-in page first
-    await page.goto("http://localhost:3000/signin");
+    await page.goto("/signin");
   });
 
   test("should extract GitHub project data automatically", async ({ page }) => {
@@ -128,7 +133,7 @@ test.describe("AI URL Extraction Feature", () => {
     console.log("\n═══ Testing Invalid URL Handling ═══\n");
 
     // Navigate to profile (assuming already signed in from previous test)
-    await page.goto("http://localhost:3000/profile");
+    await page.goto("/app");
 
     // Open create project form
     const createButton = page.getByRole("button", {
@@ -177,7 +182,7 @@ test.describe("AI URL Extraction Feature", () => {
   }) => {
     console.log("\n═══ Testing Error Handling (Non-existent Repo) ═══\n");
 
-    await page.goto("http://localhost:3000/profile");
+    await page.goto("/app");
 
     // Open form
     const createButton = page.getByRole("button", {

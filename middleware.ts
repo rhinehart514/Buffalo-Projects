@@ -65,6 +65,25 @@ export function middleware(request: NextRequest) {
     );
   }
 
+  // Legacy public information architecture → current proof-first pages
+  if (pathname === "/curriculum" || pathname === "/program") {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/how-it-works", request.url), 301),
+    );
+  }
+
+  if (pathname === "/builders") {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/example", request.url), 301),
+    );
+  }
+
+  if (pathname === "/mentor") {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/join", request.url), 301),
+    );
+  }
+
   // Legacy dashboard → Canonical /app hub
   if (pathname === "/dashboard" || pathname === "/profile") {
     return applySecurityHeaders(
@@ -164,6 +183,8 @@ export function middleware(request: NextRequest) {
     "/showcase", // Creation flow + legacy redirects
     "/project", // Legacy redirects only
     "/admin", // Admin dashboard
+    "/edit", // Legacy edit routes
+    "/pod", // Legacy cohort pod route
     "/operator", // Operator surface
     "/employer", // Employer surface (W3)
     "/university", // University surface (W4)

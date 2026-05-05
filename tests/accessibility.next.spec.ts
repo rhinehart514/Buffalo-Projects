@@ -3,8 +3,7 @@ import { checkA11y, injectAxe } from "axe-playwright";
 
 test.describe("Accessibility — axe-core Audits", () => {
   test("home page has no accessibility violations", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await injectAxe(page);
     await checkA11y(page, undefined, {
       axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
@@ -14,8 +13,7 @@ test.describe("Accessibility — axe-core Audits", () => {
   });
 
   test("/program has no accessibility violations", async ({ page }) => {
-    await page.goto("/program");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/program", { waitUntil: "domcontentloaded" });
     await injectAxe(page);
     await checkA11y(page, undefined, {
       axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
@@ -25,8 +23,7 @@ test.describe("Accessibility — axe-core Audits", () => {
   });
 
   test("/builders has no accessibility violations", async ({ page }) => {
-    await page.goto("/builders");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/builders", { waitUntil: "domcontentloaded" });
     await injectAxe(page);
     await checkA11y(page, undefined, {
       axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
@@ -36,8 +33,7 @@ test.describe("Accessibility — axe-core Audits", () => {
   });
 
   test("/opportunities has no accessibility violations", async ({ page }) => {
-    await page.goto("/opportunities");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/opportunities", { waitUntil: "domcontentloaded" });
     await injectAxe(page);
     await checkA11y(page, undefined, {
       axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
@@ -47,8 +43,7 @@ test.describe("Accessibility — axe-core Audits", () => {
   });
 
   test("/signin has no accessibility violations", async ({ page }) => {
-    await page.goto("/signin");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/signin", { waitUntil: "domcontentloaded" });
     await injectAxe(page);
     await checkA11y(page, undefined, {
       axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
@@ -58,8 +53,7 @@ test.describe("Accessibility — axe-core Audits", () => {
   });
 
   test("/signup has no accessibility violations", async ({ page }) => {
-    await page.goto("/signup");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/signup", { waitUntil: "domcontentloaded" });
     await injectAxe(page);
     await checkA11y(page, undefined, {
       axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
@@ -73,8 +67,7 @@ test.describe("Accessibility — Keyboard Navigation", () => {
   test("Tab through home page — all interactive elements focusable", async ({
     page,
   }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
 
     // Tab through the page and collect focused elements
     const focusedTags: string[] = [];
@@ -96,25 +89,27 @@ test.describe("Accessibility — Keyboard Navigation", () => {
   });
 
   test("focus visible on interactive elements", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    // Tab to the first interactive element
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
-
-    // Check that the focused element has a visible focus indicator
-    const hasFocusStyle = await page.evaluate(() => {
-      const el = document.activeElement;
-      if (!el) return false;
-      const styles = getComputedStyle(el);
-      // Check for outline, box-shadow, or ring (common focus indicators)
-      return (
-        styles.outlineStyle !== "none" ||
-        styles.boxShadow !== "none" ||
-        el.classList.toString().includes("focus-visible")
-      );
-    });
+    let hasFocusStyle = false;
+    for (let i = 0; i < 10; i++) {
+      await page.keyboard.press("Tab");
+      hasFocusStyle = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || !["A", "BUTTON", "INPUT"].includes(el.tagName)) {
+          return false;
+        }
+        const styles = getComputedStyle(el);
+        return (
+          styles.outlineStyle !== "none" ||
+          styles.boxShadow !== "none" ||
+          el.className.toString().includes("focus-visible")
+        );
+      });
+      if (hasFocusStyle) {
+        break;
+      }
+    }
 
     expect(hasFocusStyle).toBeTruthy();
   });
@@ -130,8 +125,8 @@ test.describe("Accessibility — Heading Hierarchy", () => {
 
   for (const { path, name } of pages) {
     test(`${name} page has correct heading hierarchy`, async ({ page }) => {
-      await page.goto(path);
-      await page.waitForLoadState("networkidle");
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("h1").first()).toBeVisible();
 
       // Get all headings and their levels
       const headings = await page.evaluate(() => {
@@ -164,8 +159,7 @@ test.describe("Accessibility — Heading Hierarchy", () => {
 
 test.describe("Accessibility — Form Labels", () => {
   test("signin form inputs have ARIA labels", async ({ page }) => {
-    await page.goto("/signin");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/signin", { waitUntil: "domcontentloaded" });
 
     const emailInput = page.locator("#email");
     await expect(emailInput).toBeVisible();
@@ -202,8 +196,7 @@ test.describe("Accessibility — Skip Link", () => {
   test("skip-to-content link exists and becomes visible on focus", async ({
     page,
   }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
 
     // The skip link should exist in DOM
     const skipLink = page.locator('a[href="#main-content"]');

@@ -1,141 +1,113 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test.describe("Navigation", () => {
-  test("logo/brand links to home", async ({ page }) => {
-    await page.goto("/program");
-    await page.waitForLoadState("networkidle");
+  test("brand links to home", async ({ page }) => {
+    await page.goto("/how-it-works", { waitUntil: "domcontentloaded" });
 
-    // The brand link text is "Buffalo, NY" for public visitors
-    const brand = page.getByRole("link", { name: /buffalo/i }).first();
+    const brand = page.locator('header a[href="/"]').first();
     await expect(brand).toBeVisible();
-    await expect(brand).toHaveAttribute("href", "/");
+    await expect(brand).toHaveAccessibleName(/buffalo projects/i);
   });
 
-  test("nav links work — Program", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
+  test("nav links work for current public IA", async ({ page }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    // Navigate via footer link to Program
-    await page
-      .getByRole("link", { name: /program/i })
-      .first()
-      .click();
-    await page.waitForLoadState("networkidle");
+    await page.locator('header a[href="/how-it-works"]').click();
+    await expect(page).toHaveURL(/\/how-it-works/);
+    await expect(page.locator("h1")).toContainText("Start with one project");
 
-    await expect(page).toHaveURL(/\/program/);
-    await expect(page.locator("h1")).toContainText("The program is free");
-  });
+    await page.locator('header a[href="/cohorts"]').click();
+    await expect(page).toHaveURL(/\/cohorts/);
+    await expect(page.locator("h1")).toContainText("Cohorts turn building");
 
-  test("nav links work — Builders", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-
-    // Desktop nav or footer
-    await page
-      .getByRole("link", { name: /builders/i })
-      .first()
-      .click();
-    await page.waitForLoadState("networkidle");
-
-    await expect(page).toHaveURL(/\/builders/);
-    await expect(page.locator("h1")).toContainText("Builders");
-  });
-
-  test("nav links work — Opportunities", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-
-    await page
-      .getByRole("link", { name: /opportunities/i })
-      .first()
-      .click();
-    await page.waitForLoadState("networkidle");
-
+    await page.locator('header a[href="/opportunities"]').click();
     await expect(page).toHaveURL(/\/opportunities/);
+    await expect(page.locator("h1")).toContainText("Opportunities");
+
+    await page.locator('header a[href="/example"]').click();
+    await expect(page).toHaveURL(/\/example/);
+    await expect(page.locator("h1")).toContainText("proof page");
   });
 });
 
 test.describe("Legacy Redirects", () => {
-  test("/curriculum redirects to /program (301)", async ({ page }) => {
-    const response = await page.goto("/curriculum");
-    await page.waitForLoadState("networkidle");
-
-    // Should end up at /program
-    await expect(page).toHaveURL(/\/program/);
-
-    // Check the redirect chain included a 301
-    expect(response?.request().redirectedFrom()?.url()).toContain(
-      "/curriculum",
-    );
+  test("/curriculum redirects to /how-it-works", async ({ page }) => {
+    await page.goto("/curriculum", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/how-it-works/);
   });
 
-  test("/profile redirects to /dashboard", async ({ page }) => {
-    await page.goto("/profile");
-    await page.waitForLoadState("networkidle");
-
-    // Without auth, /dashboard is protected so it should redirect to /signin
-    // The chain is /profile -> /dashboard -> /signin?redirect=/dashboard
-    await expect(page).toHaveURL(/\/signin/);
+  test("/program redirects to /how-it-works", async ({ page }) => {
+    await page.goto("/program", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/how-it-works/);
   });
 
-  test("/gallery redirects to /dashboard", async ({ page }) => {
-    await page.goto("/gallery");
-    await page.waitForLoadState("networkidle");
+  test("/builders redirects to /example", async ({ page }) => {
+    await page.goto("/builders", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/example/);
+  });
 
-    // Without auth, ends up at signin
+  test("/mentor redirects to /join", async ({ page }) => {
+    await page.goto("/mentor", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/join/);
+  });
+
+  test("/profile and /gallery end at sign in for anonymous visitors", async ({
+    page,
+  }) => {
+    await page.goto("/profile", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/signin/);
+    expect(new URL(page.url()).searchParams.get("redirect")).toBe("/app");
+
+    await page.goto("/gallery", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/signin/);
+    expect(new URL(page.url()).searchParams.get("redirect")).toBe("/app");
   });
 });
 
 test.describe("Protected Route Redirects", () => {
-  test("/dashboard redirects to /signin with redirect param", async ({
+  test("/dashboard redirects through canonical /app guard", async ({
     page,
   }) => {
-    await page.goto("/dashboard");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
 
     await expect(page).toHaveURL(/\/signin/);
-    const url = new URL(page.url());
-    expect(url.searchParams.get("redirect")).toBe("/dashboard");
+    expect(new URL(page.url()).searchParams.get("redirect")).toBe("/app");
   });
 
   test("/admin redirects to /signin with redirect param", async ({ page }) => {
-    await page.goto("/admin");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/admin", { waitUntil: "domcontentloaded" });
 
     await expect(page).toHaveURL(/\/signin/);
-    const url = new URL(page.url());
-    expect(url.searchParams.get("redirect")).toBe("/admin");
+    expect(new URL(page.url()).searchParams.get("redirect")).toBe("/admin");
   });
 
   test("/edit redirects to /signin with redirect param", async ({ page }) => {
-    await page.goto("/edit/something");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/edit/something", { waitUntil: "domcontentloaded" });
 
     await expect(page).toHaveURL(/\/signin/);
-    const url = new URL(page.url());
-    expect(url.searchParams.get("redirect")).toBe("/edit/something");
+    expect(new URL(page.url()).searchParams.get("redirect")).toBe(
+      "/edit/something",
+    );
   });
 });
 
 test.describe("Auth Pages", () => {
   test("/signin page has email + password fields", async ({ page }) => {
-    await page.goto("/signin");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/signin", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("#email")).toBeVisible();
+    await expect(page.getByLabel("Email")).toBeVisible();
     await expect(page.locator("#password")).toBeVisible();
     await expect(page.getByRole("button", { name: /sign in/i })).toBeVisible();
   });
 
-  test("/signup page has name, email, password fields", async ({ page }) => {
-    await page.goto("/signup");
-    await page.waitForLoadState("networkidle");
+  test("/signup page has email, password, and handle fields", async ({
+    page,
+  }) => {
+    await page.goto("/signup", { waitUntil: "domcontentloaded" });
 
-    // Signup form fields — use input type selectors since placeholders vary
-    await expect(page.locator('input[type="text"]').first()).toBeVisible();
-    await expect(page.locator('input[type="email"]')).toBeVisible();
-    await expect(page.locator('input[type="password"]')).toBeVisible();
+    await expect(page.getByLabel("Email")).toBeVisible();
+    await expect(page.locator("#password")).toBeVisible();
+    await expect(page.getByLabel("Your handle")).toBeVisible();
   });
 });
 
@@ -143,42 +115,27 @@ test.describe("Mobile Navigation", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("hamburger menu opens and closes", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    // Hamburger button visible on mobile
     const menuButton = page.getByRole("button", { name: /menu/i });
     await expect(menuButton).toBeVisible();
 
-    // Open menu
     await menuButton.click();
 
-    // Menu items visible
-    await expect(
-      page.getByRole("link", { name: /builders/i }).first(),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: /opportunities/i }).first(),
-    ).toBeVisible();
+    await expect(page.locator('a[href="/how-it-works"]').last()).toBeVisible();
+    await expect(page.locator('a[href="/opportunities"]').last()).toBeVisible();
   });
 
   test("escape closes mobile menu", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
 
     const menuButton = page.getByRole("button", { name: /menu/i });
     await menuButton.click();
 
-    // Menu is open — links visible
-    await expect(
-      page.getByRole("link", { name: /sign in/i }).first(),
-    ).toBeVisible();
-
-    // Press Escape
+    await expect(page.locator('a[href="/signin"]').last()).toBeVisible();
     await page.keyboard.press("Escape");
 
-    // Menu should be closed — the mobile-only links should be hidden
-    // The hamburger should still be visible
+    await expect(page.locator('a[href="/signin"]').last()).toBeHidden();
     await expect(menuButton).toBeVisible();
   });
 });

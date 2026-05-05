@@ -3,7 +3,7 @@
 // Firebase CRUD for builders, milestones, opportunities, vouches
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import { FieldValue } from "firebase-admin/firestore";
+import { FieldValue, type QuerySnapshot } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
 import type {
@@ -263,20 +263,30 @@ export async function listBuilders(cohort?: string): Promise<Builder[]> {
 }
 
 export async function listPublicBuilders(): Promise<Builder[]> {
+  const getPublicBuilderSnapshot = async (
+    field: "privacy" | "profilePublic",
+    value: "public" | true,
+  ): Promise<QuerySnapshot> => {
+    const baseQuery = adminDb.collection("builders").where(field, "==", value);
+    try {
+      return await baseQuery.orderBy("lastActiveAt", "desc").limit(100).get();
+    } catch (err) {
+      if (
+        err &&
+        typeof err === "object" &&
+        "code" in err &&
+        (err as { code?: unknown }).code === 9
+      ) {
+        return baseQuery.limit(100).get();
+      }
+      throw err;
+    }
+  };
+
   // Query both new privacy field and legacy profilePublic for backward compat
   const [newSnap, legacySnap] = await Promise.all([
-    adminDb
-      .collection("builders")
-      .where("privacy", "==", "public")
-      .orderBy("lastActiveAt", "desc")
-      .limit(100)
-      .get(),
-    adminDb
-      .collection("builders")
-      .where("profilePublic", "==", true)
-      .orderBy("lastActiveAt", "desc")
-      .limit(100)
-      .get(),
+    getPublicBuilderSnapshot("privacy", "public"),
+    getPublicBuilderSnapshot("profilePublic", true),
   ]);
   // Deduplicate by uid
   const seen = new Set<string>();

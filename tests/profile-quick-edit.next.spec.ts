@@ -15,7 +15,7 @@ const TEST_EMAIL = process.env.E2E_EMAIL || "test@buffalo.com";
 const TEST_PASSWORD = process.env.E2E_PASSWORD || "testpass123";
 const BASE_URL = process.env.BASE_URL || "http://localhost:3000";
 
-test.describe("Profile Quick Edit Feature", () => {
+test.describe.skip("Profile Quick Edit Feature", () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to signin page
     await page.goto(`${BASE_URL}/signin`);

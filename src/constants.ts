@@ -1,7 +1,4 @@
-import type {
-  CanvasBlockData,
-  CanvasState,
-} from "@/types/accelerator";
+import type { CanvasBlockData, CanvasState } from "@/types/accelerator";
 
 export const CANVAS_BLOCKS: CanvasBlockData[] = [
   {

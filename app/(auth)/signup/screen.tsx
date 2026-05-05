@@ -220,6 +220,9 @@ export function SignUpScreen() {
 
         <button
           type="submit"
+          aria-label={
+            loading ? "Creating project page" : "Create my project page"
+          }
           disabled={!canSubmit}
           className="flex h-11 w-full items-center justify-center rounded-button bg-foreground text-[14px] font-medium text-background shadow-[0_4px_16px_rgba(59,130,246,0.15)] transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
         >
