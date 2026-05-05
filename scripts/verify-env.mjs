@@ -49,6 +49,93 @@ console.log("Vercel:", process.env.VERCEL ? "Yes" : "No");
 console.log("");
 
 let hasIssues = false;
+let hasProductionIssues = false;
+
+function isPlaceholderValue(value) {
+  if (!value || value.trim() === "") {
+    return true;
+  }
+
+  const normalized = value.trim().toLowerCase();
+  return (
+    normalized.includes("your_") ||
+    normalized.includes("_here") ||
+    normalized.includes("change_this") ||
+    normalized.includes("placeholder")
+  );
+}
+
+function previewValue(value) {
+  return value.length > 20
+    ? `${value.substring(0, 8)}...${value.substring(value.length - 4)}`
+    : value;
+}
+
+function isHttpUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function reportProductionError(message) {
+  console.log(`❌ Production error: ${message}`);
+  hasProductionIssues = true;
+}
+
+function validateFirebaseServiceAccount(value) {
+  try {
+    const decoded = Buffer.from(value, "base64").toString("utf8");
+    const parsed = JSON.parse(decoded);
+    const requiredFields = ["project_id", "client_email", "private_key"];
+    const missing = requiredFields.filter(
+      (field) => typeof parsed[field] !== "string" || parsed[field].length < 1,
+    );
+    if (missing.length > 0) {
+      return `missing ${missing.join(", ")}`;
+    }
+    if (!parsed.private_key.includes("BEGIN PRIVATE KEY")) {
+      return "private_key does not look like a PEM private key";
+    }
+    return null;
+  } catch {
+    return "must be base64-encoded Firebase service account JSON";
+  }
+}
+
+function validateAdminEmails(value) {
+  const emails = value
+    .split(",")
+    .map((email) => email.trim())
+    .filter(Boolean);
+
+  if (emails.length === 0) {
+    return "must include at least one email address";
+  }
+
+  const invalid = emails.filter(
+    (email) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
+  );
+  if (invalid.length > 0) {
+    return `contains invalid email address: ${invalid[0]}`;
+  }
+
+  return null;
+}
+
+function validateSecretFormatting(name, value) {
+  if (value !== value.trim()) {
+    return `${name} must not include leading or trailing whitespace.`;
+  }
+
+  if (/[\r\n\t]/.test(value)) {
+    return `${name} must not include control whitespace characters.`;
+  }
+
+  return null;
+}
 
 for (const varName of EXPECTED_VARS) {
   const value = process.env[varName];
@@ -56,11 +143,7 @@ for (const varName of EXPECTED_VARS) {
   if (!value) {
     console.log(`❌ ${varName}: MISSING`);
     hasIssues = true;
-  } else if (
-    value.includes("your_") ||
-    value.includes("_here") ||
-    value.trim() === ""
-  ) {
+  } else if (isPlaceholderValue(value)) {
     console.log(`⚠️  ${varName}: PLACEHOLDER DETECTED`);
     console.log(`   Value: ${value.substring(0, 30)}...`);
     hasIssues = true;
@@ -72,15 +155,11 @@ for (const varName of EXPECTED_VARS) {
     console.log(`   Value: ${value.substring(0, 10)}...`);
     hasIssues = true;
   } else {
-    const preview =
-      value.length > 20
-        ? `${value.substring(0, 8)}...${value.substring(value.length - 4)}`
-        : value;
-    console.log(`✅ ${varName}: ${preview}`);
+    console.log(`✅ ${varName}: ${previewValue(value)}`);
   }
 }
 
-// Production-critical runtime vars (warn only, don't fail build)
+// Production-critical runtime vars fail in production verification mode.
 const isProduction =
   process.env.NODE_ENV === "production" ||
   process.argv.includes("--production");
@@ -148,29 +227,73 @@ if (isProduction) {
 
   for (const { name, warning } of PRODUCTION_VARS) {
     const value = process.env[name];
-    if (!value || value.trim() === "") {
-      console.log(`⚠️  Production warning: ${name} is not set. ${warning}`);
+    if (isPlaceholderValue(value)) {
+      reportProductionError(`${name} is not set. ${warning}`);
     } else {
-      const preview =
-        value.length > 20
-          ? `${value.substring(0, 8)}...${value.substring(value.length - 4)}`
-          : "[set]";
-      console.log(`✅ ${name}: ${preview}`);
+      const validationError =
+        name === "FIREBASE_SERVICE_ACCOUNT_BASE64"
+          ? validateFirebaseServiceAccount(value)
+          : name === "UPSTASH_REDIS_REST_URL" && !isHttpUrl(value)
+            ? "must be a valid HTTP(S) URL"
+            : name === "ADMIN_EMAILS"
+              ? validateAdminEmails(value)
+              : null;
+
+      const secretFormattingError = [
+        "UPSTASH_REDIS_REST_TOKEN",
+        "SESSION_SECRET",
+        "CRON_SECRET",
+        "OAUTH_ENCRYPTION_KEY",
+        "OAUTH_STATE_SECRET",
+      ].includes(name)
+        ? validateSecretFormatting(name, value)
+        : null;
+
+      if (validationError) {
+        reportProductionError(`${name} ${validationError}.`);
+      } else if (secretFormattingError) {
+        reportProductionError(secretFormattingError);
+      } else if (
+        [
+          "UPSTASH_REDIS_REST_TOKEN",
+          "SESSION_SECRET",
+          "CRON_SECRET",
+          "OAUTH_ENCRYPTION_KEY",
+          "OAUTH_STATE_SECRET",
+        ].includes(name) &&
+        value.length < 32
+      ) {
+        reportProductionError(`${name} must be at least 32 characters.`);
+      } else {
+        console.log(`✅ ${name}: ${previewValue(value)}`);
+      }
     }
+  }
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  if (siteUrl && !isHttpUrl(siteUrl)) {
+    reportProductionError("NEXT_PUBLIC_SITE_URL must be a valid HTTP(S) URL.");
+  } else if (siteUrl && !siteUrl.trim().startsWith("https://")) {
+    reportProductionError("NEXT_PUBLIC_SITE_URL must use HTTPS in production.");
+  } else if (
+    siteUrl &&
+    /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?\/?$/i.test(
+      siteUrl.trim(),
+    )
+  ) {
+    reportProductionError(
+      "NEXT_PUBLIC_SITE_URL must point at the production origin.",
+    );
   }
 
   console.log("\n🔌 Optional Integration Checks\n");
 
   for (const { name, warning } of OPTIONAL_INTEGRATION_VARS) {
     const value = process.env[name];
-    if (!value || value.trim() === "" || value.includes("_here")) {
+    if (isPlaceholderValue(value)) {
       console.log(`⚠️  Integration warning: ${name} is not set. ${warning}`);
     } else {
-      const preview =
-        value.length > 20
-          ? `${value.substring(0, 8)}...${value.substring(value.length - 4)}`
-          : "[set]";
-      console.log(`✅ ${name}: ${preview}`);
+      console.log(`✅ ${name}: ${previewValue(value)}`);
     }
   }
 
@@ -179,7 +302,7 @@ if (isProduction) {
 
 console.log("");
 
-if (hasIssues) {
+if (hasIssues || hasProductionIssues) {
   console.log("❌ Issues detected! Fix the environment variables above.");
   process.exit(1);
 } else {

@@ -186,8 +186,6 @@ export function middleware(request: NextRequest) {
     "/edit", // Legacy edit routes
     "/pod", // Legacy cohort pod route
     "/operator", // Operator surface
-    "/employer", // Employer surface (W3)
-    "/university", // University surface (W4)
   ] as const;
 
   // Standard Firebase auth cookie (preferred)

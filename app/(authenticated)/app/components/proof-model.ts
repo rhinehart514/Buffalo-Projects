@@ -6,7 +6,7 @@ import type {
   WorkEntry,
 } from "@/types/accelerator";
 
-export type ReadinessLevel = "Strong" | "Medium" | "Missing";
+type ReadinessLevel = "Strong" | "Medium" | "Missing";
 
 export interface ReadinessItem {
   label: string;

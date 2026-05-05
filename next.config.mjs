@@ -100,6 +100,20 @@ const nextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      {
+        source: "/employer",
+        destination: "/opportunities",
+        permanent: false,
+      },
+      {
+        source: "/university",
+        destination: "/cohorts",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default withBundleAnalyzer(nextConfig);

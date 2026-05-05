@@ -51,6 +51,18 @@ test.describe("Legacy Redirects", () => {
     await expect(page).toHaveURL(/\/join/);
   });
 
+  test("removed B2B stubs redirect to active public surfaces", async ({
+    page,
+  }) => {
+    await page.goto("/employer", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/opportunities/);
+    await expect(page.locator("h1")).toContainText("Opportunities");
+
+    await page.goto("/university", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/cohorts/);
+    await expect(page.locator("h1")).toContainText("Cohorts turn building");
+  });
+
   test("/profile and /gallery end at sign in for anonymous visitors", async ({
     page,
   }) => {

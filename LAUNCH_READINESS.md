@@ -24,6 +24,7 @@ The current patch focuses on making that loop safer and more legible rather than
 | Production readiness               | `.env.example` and `scripts/verify-env.mjs` now cover Firebase Admin, cron, OAuth state/encryption, and webhook/integration secrets.                                                                       |
 | Security review fixes              | Link-only project access now requires the exact share token. Vouch links now reject expired tokens and mark successful submissions as redeemed.                                                            |
 | Launch-critical tests              | Added/updated route tests for builder creation, GitHub import, project visibility, proof JSON visibility, project metadata privacy, vouch token creation/redeem/expiry, and opportunity apply/check flows. |
+| Launch surface reduction           | Removed placeholder employer/university page groups and orphaned B2B request/candidate/roster APIs from the built route tree; legacy `/employer` and `/university` URLs redirect to active surfaces.       |
 
 ## Verification Commands
 
@@ -31,6 +32,8 @@ Use these as the minimum gate before cutting a launch candidate:
 
 ```bash
 npm run check
+npm run verify:production-env
+npm run verify:launch-surface
 npm run build:skip-verify
 npx vitest run 'app/api/builder/__tests__/route.test.ts' 'app/api/builder/me/vouch-tokens/__tests__/route.test.ts' 'app/api/builder/projects/[projectId]/__tests__/route.test.ts' 'app/api/builder/projects/github-import/__tests__/route.test.ts' 'app/api/opportunities/apply/__tests__/route.test.ts' 'app/api/opportunities/apply/check/__tests__/route.test.ts' 'app/api/vouch/[token]/__tests__/route.test.ts' 'app/(public)/b/[handle]/[project]/__tests__/page.test.ts' 'app/(public)/b/[handle]/json/__tests__/route.test.ts'
 ```
@@ -38,10 +41,17 @@ npx vitest run 'app/api/builder/__tests__/route.test.ts' 'app/api/builder/me/vou
 Current verification results from 2026-05-05:
 
 - `npm run check`: passed.
-- `npm run build:skip-verify`: passed; Next.js generated 135 static pages.
+- `npm run verify:production-env`: passed against the pulled Vercel production environment after adding `CRON_SECRET`, `OAUTH_ENCRYPTION_KEY`, and `OAUTH_STATE_SECRET`; validates required vars, HTTPS production URL, Firebase Admin service account shape, admin email format, secret formatting, and minimum secret lengths. Local development values are expected to fail this gate when production secrets are absent or `NEXT_PUBLIC_SITE_URL` points at localhost.
+- `npm run verify:launch-surface`: passed; placeholder B2B routes/APIs are absent and legacy redirects are present.
+- `npm run check:deep`: passed; 57 Vitest files / 785 tests passed, 8 emulator-backed rules tests skipped.
+- `npm run build:skip-verify`: passed; Next.js generated 130 static pages after removing placeholder B2B routes.
 - Targeted launch-critical Vitest command above: passed, 9 files / 36 tests.
 - `npm run test -- <targeted files>`: test assertions passed, but the command is not suitable for targeted runs because global coverage thresholds fail on partial-file coverage. Use `npx vitest run` for targeted checks.
-- Playwright E2E launch subset: passed with `PLAYWRIGHT_SKIP_WEB_SERVER=1` against a running local dev server, 35 passed / 3 skipped.
+- Playwright E2E launch subset: passed with `PLAYWRIGHT_SKIP_WEB_SERVER=1` against a running local dev server, 36 passed / 2 skipped.
+- `tests/navigation-and-redirects.next.spec.ts`: passed after B2B route removal, 15/15, including `/employer` -> `/opportunities` and `/university` -> `/cohorts`.
+- Vercel production deploy: passed on 2026-05-05. Deployment `dpl_5q9miUhmPxCBiABmPyx844wjzMaF` is Ready, aliased to `https://buffaloprojects.com` and `https://www.buffaloprojects.com`, and the remote build ran production `scripts/verify-env.mjs` successfully before generating 130 static pages.
+- Live production browser smoke checks: passed from headless Chromium. `/` returned 200 with the Buffalo Projects title, `/employer` resolved to `/opportunities`, and `/university` resolved to `/cohorts`. Raw `curl` from this agent environment still receives Vercel challenge responses, so browser-based smoke checks are the reliable live probe here.
+- Live production public API smoke checks: passed from headless Chromium. `/api/opportunities/public` and `/api/builders/public` both returned `200` JSON responses.
 
 Run Playwright against a local dev server before a public launch:
 
@@ -98,6 +108,6 @@ Required only when enabling those integrations:
 ## Remaining A+ Risks
 
 - Full browser E2E for the complete signup-to-application loop still needs a seeded local auth/Firebase path.
-- Live production integrations need credential-backed verification: Firebase Admin, GitHub OAuth/webhooks, Resend, Twilio, Square, and cron triggers.
+- Live production environment now has credential-backed verification for core Firebase Admin, Upstash, `SESSION_SECRET`, OAuth state/encryption, cron secret, `ADMIN_EMAILS`, and HTTPS site URL through Vercel CLI access on 2026-05-05. Optional webhook integrations remain intentionally warning-only until enabled: GitHub webhooks, Resend events, inbound email, Square, and Twilio.
 - Bundle/performance has not yet been optimized beyond build validation; `/b/[handle]` remains a high-value route to profile.
 - The product surface is broad. Keep launch navigation focused on proof pages, projects, vouches, analytics, and opportunities.
