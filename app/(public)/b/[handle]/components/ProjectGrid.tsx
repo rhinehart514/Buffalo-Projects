@@ -14,6 +14,15 @@ interface Props {
   handle: string;
   workEntries: WorkEntry[];
   vouches: Vouch[];
+  shareToken?: string;
+}
+
+function projectHref(handle: string, project: Project, shareToken?: string) {
+  const path = `/b/${handle}/${project.id}`;
+  if (shareToken && project.shareToken === shareToken) {
+    return `${path}?token=${encodeURIComponent(shareToken)}`;
+  }
+  return path;
 }
 
 function getEntryCountForProject(
@@ -34,6 +43,7 @@ interface ProjectCardProps {
   vouchCount: number;
   /** Compact = 2-col grid cards. Full = single wide card */
   compact: boolean;
+  shareToken?: string;
 }
 
 function ProjectCard({
@@ -42,6 +52,7 @@ function ProjectCard({
   entryCount,
   vouchCount,
   compact,
+  shareToken,
 }: ProjectCardProps) {
   const hasLink = !!(project.projectUrl || project.githubRepoUrl);
 
@@ -161,7 +172,7 @@ function ProjectCard({
   // Link to future project detail page
   return (
     <Link
-      href={`/b/${handle}/${project.id}`}
+      href={projectHref(handle, project, shareToken)}
       className="block no-underline"
       prefetch={false}
     >
@@ -175,7 +186,13 @@ function ProjectCard({
  * - 1–2 projects: single-column full cards
  * - 3+ projects: 2-column compact cards
  */
-export function ProjectGrid({ projects, handle, workEntries, vouches }: Props) {
+export function ProjectGrid({
+  projects,
+  handle,
+  workEntries,
+  vouches,
+  shareToken,
+}: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, amount: 0.2 });
 
@@ -224,6 +241,7 @@ export function ProjectGrid({ projects, handle, workEntries, vouches }: Props) {
               entryCount={getEntryCountForProject(project, workEntries)}
               vouchCount={getVouchCountForProject(project, vouches)}
               compact={compact}
+              shareToken={shareToken}
             />
           </m.div>
         ))}

@@ -6,6 +6,7 @@ import { verifyAuth } from "@/lib/auth";
 import { createVouch } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { getProject } from "@/services/projectService";
+import { getSiteUrl } from "@/utils/env";
 
 const DEFAULT_EXPIRY_DAYS = 30;
 const MAX_EXPIRY_DAYS = 90;
@@ -97,8 +98,7 @@ export async function POST(request: Request) {
 
   await adminDb.collection("vouchTokens").doc(token).set(payload);
 
-  const baseUrl = process.env["NEXT_PUBLIC_APP_URL"] ?? "https://buffalo.build";
-  const url = `${baseUrl}/vouch/${token}`;
+  const url = `${getSiteUrl()}/vouch/${token}`;
 
   return NextResponse.json(
     { token, url, expiresAt: expiresAt.toISOString() },

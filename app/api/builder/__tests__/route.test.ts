@@ -54,6 +54,7 @@ import {
   createBuilder,
   updateBuilder,
 } from "@/services/acceleratorService";
+import { createProject } from "@/services/projectService";
 
 const mockUser = { uid: "user-1", email: "test@example.com" };
 
@@ -200,6 +201,10 @@ describe("POST /api/builder", () => {
 
     expect(res.status).toBe(201);
     expect(data.builder).toEqual(created);
+    expect(data.defaultProject).toEqual({
+      id: "proj-1",
+      title: "My Project",
+    });
     expect(vi.mocked(createBuilder)).toHaveBeenCalledWith(
       expect.objectContaining({
         uid: "user-1",
@@ -297,6 +302,50 @@ describe("POST /api/builder", () => {
     const callTags = vi.mocked(createBuilder).mock.calls[0]![0].tags!;
     expect(callTags).toHaveLength(10);
     expect(callTags[0]).toBe("tag0");
+  });
+
+  it("creates a first project from parsed artifact input", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+    vi.mocked(createBuilder).mockResolvedValue({
+      uid: "user-1",
+      name: "launch-kit",
+      handle: "launch-kit",
+      tags: [],
+    } as any);
+    vi.mocked(updateBuilder).mockResolvedValue(undefined);
+
+    const res = await POST(
+      makePostRequest({
+        handle: "launch-kit",
+        artifact: {
+          type: "github",
+          title: "Launch Kit",
+          description: "A launch readiness toolkit.",
+          sourceUrl: "https://github.com/acme/launch-kit",
+          metadata: { topics: ["Launch", "AI", "Portfolio"] },
+        },
+      }),
+    );
+    const data = await res.json();
+
+    expect(res.status).toBe(201);
+    expect(data.defaultProject.id).toBe("proj-1");
+    expect(vi.mocked(createProject)).toHaveBeenCalledWith(
+      "user-1",
+      expect.objectContaining({
+        title: "Launch Kit",
+        description: "A launch readiness toolkit.",
+        privacy: "private",
+        githubRepoUrl: "https://github.com/acme/launch-kit",
+        evidenceBindings: {
+          customUrls: ["launch", "ai", "portfolio"],
+        },
+      }),
+    );
+    expect(vi.mocked(updateBuilder)).toHaveBeenCalledWith("user-1", {
+      defaultProjectId: "proj-1",
+    });
   });
 
   it("defaults track to builder when invalid", async () => {

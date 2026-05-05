@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 const isCI = !!process.env["CI"];
 const PORT = process.env["PORT"] || "3000";
 const BASE_URL = process.env["BASE_URL"] || `http://localhost:${PORT}`;
+const skipWebServer = process.env["PLAYWRIGHT_SKIP_WEB_SERVER"] === "1";
 
 export default defineConfig({
   testDir: "./tests",
@@ -42,10 +43,14 @@ export default defineConfig({
     },
   ],
 
-  webServer: {
-    command: "npm run dev",
-    url: BASE_URL,
-    reuseExistingServer: true,
-    timeout: 120 * 1000,
-  },
+  ...(skipWebServer
+    ? {}
+    : {
+        webServer: {
+          command: "npm run dev",
+          url: BASE_URL,
+          reuseExistingServer: true,
+          timeout: 120 * 1000,
+        },
+      }),
 });

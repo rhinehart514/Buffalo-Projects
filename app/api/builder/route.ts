@@ -291,7 +291,7 @@ export async function POST(request: Request) {
     });
     await updateBuilder(decoded.uid, { defaultProjectId: defaultProject.id });
 
-    return NextResponse.json({ builder }, { status: 201 });
+    return NextResponse.json({ builder, defaultProject }, { status: 201 });
   } catch (err) {
     logger.error("Error creating builder:", err);
     return NextResponse.json(

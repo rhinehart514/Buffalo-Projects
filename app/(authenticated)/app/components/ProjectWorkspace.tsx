@@ -40,7 +40,7 @@ import {
 
 import { Button, GlassCard, Skeleton } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
-import type { Project } from "@/types/accelerator";
+import type { Project, ProjectPrivacy } from "@/types/accelerator";
 
 type SectionKey =
   | "overview"
@@ -133,7 +133,11 @@ function proofPageHref(handle: string | undefined, project: Project) {
   if (!handle) {
     return null;
   }
-  return `/b/${handle}/${project.slug || project.id}`;
+  const path = `/b/${handle}/${project.id}`;
+  if (project.privacy === "link" && project.shareToken) {
+    return `${path}?token=${encodeURIComponent(project.shareToken)}`;
+  }
+  return path;
 }
 
 function WorkspaceInput({
@@ -799,37 +803,186 @@ function InterviewSection({
 function ShareSection({
   href,
   project,
+  onProjectUpdated,
 }: {
   href: string | null;
   project: Project;
+  onProjectUpdated: (project: Project) => void;
 }) {
+  const [savingPrivacy, setSavingPrivacy] = useState<ProjectPrivacy | null>(
+    null,
+  );
+  const [creatingVouchLink, setCreatingVouchLink] = useState(false);
   const fullHref =
     href && typeof window !== "undefined"
       ? `${window.location.origin}${href}`
       : href;
+
+  const updateVisibility = useCallback(
+    async (privacy: ProjectPrivacy) => {
+      setSavingPrivacy(privacy);
+      try {
+        const token = await getIdToken();
+        if (!token) {
+          toast.error("Sign in required");
+          return;
+        }
+        const res = await fetch(`/api/builder/projects/${project.id}`, {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ privacy }),
+        });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => ({}))) as {
+            error?: string;
+          };
+          toast.error(data.error ?? "Couldn't update visibility.");
+          return;
+        }
+        const data = (await res.json()) as { project?: Project };
+        if (data.project) {
+          onProjectUpdated(data.project);
+        }
+        toast.success(
+          privacy === "private"
+            ? "Project is private."
+            : privacy === "link"
+              ? "Project is link-shareable."
+              : "Project is public.",
+        );
+      } catch {
+        toast.error("Couldn't update visibility.");
+      } finally {
+        setSavingPrivacy(null);
+      }
+    },
+    [onProjectUpdated, project.id],
+  );
+
+  const requestVouch = useCallback(async () => {
+    setCreatingVouchLink(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Sign in required");
+        return;
+      }
+      const res = await fetch("/api/builder/me/vouch-tokens", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          projectId: project.id,
+          note: `Project vouch for ${project.title}`,
+        }),
+      });
+      if (!res.ok) {
+        toast.error("Couldn't create vouch link.");
+        return;
+      }
+      const data = (await res.json()) as { url?: string };
+      if (!data.url) {
+        toast.error("Couldn't create vouch link.");
+        return;
+      }
+      await navigator.clipboard.writeText(data.url);
+      toast.success("Project vouch link copied.");
+    } catch {
+      toast.error("Couldn't create vouch link.");
+    } finally {
+      setCreatingVouchLink(false);
+    }
+  }, [project.id, project.title]);
+
   return (
     <GlassCard animated={false}>
       <h2 className="text-lg font-semibold text-[#EAEDF3]">Share</h2>
       <p className="mt-1 text-sm text-[#8B8FA5]">
         Use this link anywhere credibility matters.
       </p>
+      <div className="mt-5 grid gap-3 md:grid-cols-3">
+        {(
+          [
+            {
+              value: "private",
+              label: "Private",
+              description: "Only you can use this workspace.",
+            },
+            {
+              value: "link",
+              label: "Link-only",
+              description: "Anyone with the URL can review it.",
+            },
+            {
+              value: "public",
+              label: "Public",
+              description: "Visible from your public proof page.",
+            },
+          ] satisfies Array<{
+            value: ProjectPrivacy;
+            label: string;
+            description: string;
+          }>
+        ).map((option) => {
+          const active = project.privacy === option.value;
+          const saving = savingPrivacy === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => void updateVisibility(option.value)}
+              disabled={savingPrivacy !== null || active}
+              className={`rounded-[14px] border p-4 text-left transition-colors ${
+                active
+                  ? "border-[#3B82F6]/30 bg-[#3B82F6]/10"
+                  : "border-[#FFFFFF10] bg-[#FFFFFF05] hover:bg-[#FFFFFF08]"
+              } disabled:cursor-default disabled:opacity-80`}
+              aria-pressed={active}
+            >
+              <span className="block text-sm font-semibold text-[#EAEDF3]">
+                {saving ? "Saving..." : option.label}
+              </span>
+              <span className="mt-1 block text-xs text-[#8B8FA5]">
+                {option.description}
+              </span>
+            </button>
+          );
+        })}
+      </div>
       <div className="mt-5 rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4">
         <p className="text-sm text-[#EAEDF3]">
-          {fullHref ?? "Set your builder handle before sharing."}
+          {project.privacy === "private" || project.privacy === "encrypted"
+            ? "Set visibility to link-only or public before sharing."
+            : (fullHref ?? "Set your builder handle before sharing.")}
         </p>
       </div>
       <div className="mt-4 flex flex-wrap gap-3">
-        {href && (
-          <Button asChild variant="secondary" leftIcon={<Link2 />}>
-            <Link href={href}>Open proof page</Link>
-          </Button>
-        )}
+        {href &&
+          project.privacy !== "private" &&
+          project.privacy !== "encrypted" && (
+            <Button asChild variant="secondary" leftIcon={<Link2 />}>
+              <Link href={href}>Open proof page</Link>
+            </Button>
+          )}
         <Button
           variant="secondary"
           leftIcon={<Clipboard />}
-          disabled={!fullHref}
+          disabled={
+            !fullHref ||
+            project.privacy === "private" ||
+            project.privacy === "encrypted"
+          }
           onClick={() => {
-            if (!fullHref) {
+            if (
+              !fullHref ||
+              project.privacy === "private" ||
+              project.privacy === "encrypted"
+            ) {
               return;
             }
             void navigator.clipboard.writeText(fullHref);
@@ -838,10 +991,18 @@ function ShareSection({
         >
           Copy link
         </Button>
+        <Button
+          variant="secondary"
+          leftIcon={<MessageSquareText />}
+          disabled={creatingVouchLink}
+          onClick={() => void requestVouch()}
+        >
+          {creatingVouchLink ? "Creating..." : "Request vouch"}
+        </Button>
       </div>
       <p className="mt-4 text-xs text-[#5C6078]">
-        Visibility: {project.privacy}. Public and link-only projects render on
-        the proof page.
+        Link-only and public projects render at the proof URL. Private projects
+        stay in your workspace.
       </p>
     </GlassCard>
   );
@@ -924,7 +1085,13 @@ function SectionBody({
     return <InterviewSection interviewPack={interviewPack} />;
   }
   if (section === "share") {
-    return <ShareSection href={proofHref} project={project} />;
+    return (
+      <ShareSection
+        href={proofHref}
+        project={project}
+        onProjectUpdated={onProjectUpdated}
+      />
+    );
   }
   return <SettingsSection project={project} />;
 }

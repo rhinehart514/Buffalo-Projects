@@ -150,12 +150,11 @@ export function GitHubImportPicker({
         `Imported ${data.imported} project${data.imported !== 1 ? "s" : ""}`,
       );
       onImported(data.projects);
-      onClose();
     } else {
       toast.error("Import failed. Please try again.");
     }
     setImporting(false);
-  }, [repos, selected, onImported, onClose]);
+  }, [repos, selected, onImported]);
 
   return (
     <div className="rounded-xl border border-glass-border bg-glass-fill p-5 space-y-4">

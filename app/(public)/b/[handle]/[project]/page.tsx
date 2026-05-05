@@ -14,10 +14,15 @@ import { getSiteUrl } from "@/utils/env";
 
 interface Props {
   params: Promise<{ handle: string; project: string }>;
+  searchParams: Promise<{ token?: string }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: Props): Promise<Metadata> {
   const { handle, project: projectId } = await params;
+  const { token } = await searchParams;
 
   const builder = await getBuilderByHandle(handle, { includePrivate: true });
   if (!builder) {
@@ -26,6 +31,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const project = await getProjectById(builder.uid, projectId);
   if (!project) {
+    return { title: "Project Not Found — Buffalo Projects" };
+  }
+
+  const hasProjectToken = Boolean(token && project.shareToken === token);
+  if (project.privacy !== "public" && !hasProjectToken) {
     return { title: "Project Not Found — Buffalo Projects" };
   }
 
@@ -58,8 +68,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ProjectDetailPage({ params }: Props) {
+export default async function ProjectDetailPage({
+  params,
+  searchParams,
+}: Props) {
   const { handle, project: projectId } = await params;
+  const { token } = await searchParams;
 
   const builder = await getBuilderByHandle(handle, { includePrivate: true });
   if (!builder) {
@@ -71,8 +85,8 @@ export default async function ProjectDetailPage({ params }: Props) {
     notFound();
   }
 
-  // Only render public or link-shared projects
-  if (project.privacy === "private" || project.privacy === "encrypted") {
+  const hasProjectToken = Boolean(token && project.shareToken === token);
+  if (project.privacy !== "public" && !hasProjectToken) {
     notFound();
   }
 

@@ -136,7 +136,16 @@ export default function VouchPage() {
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as {
           error?: string;
+          reason?: "expired" | "already_submitted";
         };
+        if (data.reason === "expired") {
+          setStatus("expired");
+          return;
+        }
+        if (data.reason === "already_submitted") {
+          setStatus("already_submitted");
+          return;
+        }
         setFieldError(data.error ?? "Something went wrong. Try again.");
         setStatus("ready");
         return;

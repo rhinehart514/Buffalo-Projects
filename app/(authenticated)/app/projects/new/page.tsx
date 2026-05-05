@@ -117,8 +117,14 @@ export default function NewProjectPage() {
             ) : hasGithub ? (
               <GitHubImportPicker
                 onClose={() => router.push("/app/projects")}
-                onImported={() => {
-                  router.push("/app/projects");
+                onImported={(projects) => {
+                  if (projects.length === 1 && projects[0]) {
+                    router.push(`/app/projects/${projects[0].id}/readiness`);
+                    return;
+                  }
+                  router.push(
+                    projects.length > 1 ? "/app/proof" : "/app/projects",
+                  );
                 }}
               />
             ) : (

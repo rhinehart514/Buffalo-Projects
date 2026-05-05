@@ -1,3 +1,4 @@
+import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import {
@@ -5,11 +6,61 @@ import {
   getVouchByToken,
   completeVouch,
 } from "@/services/acceleratorService";
+import { adminDb } from "@/services/firebaseAdmin";
 import { getProject } from "@/services/projectService";
 import { logger } from "@/utils/logger";
 
 interface Params {
   params: Promise<{ token: string }>;
+}
+
+type TokenState =
+  | { state: "missing" }
+  | { state: "active" }
+  | { state: "expired" }
+  | { state: "redeemed"; redeemedVouchId?: string };
+
+async function getTokenState(token: string): Promise<TokenState> {
+  const snap = await adminDb.collection("vouchTokens").doc(token).get();
+  if (!snap.exists) {
+    return { state: "missing" };
+  }
+
+  const data = snap.data() as Record<string, unknown>;
+  const redeemedVouchId = data["redeemedVouchId"];
+  if (typeof redeemedVouchId === "string" && redeemedVouchId.length > 0) {
+    return { state: "redeemed", redeemedVouchId };
+  }
+
+  const expiresAt = data["expiresAt"] as
+    | Date
+    | string
+    | number
+    | { toDate?: () => Date }
+    | undefined;
+  const expiresAtDate =
+    expiresAt instanceof Date
+      ? expiresAt
+      : typeof expiresAt === "string" || typeof expiresAt === "number"
+        ? new Date(expiresAt)
+        : expiresAt?.toDate?.();
+
+  if (expiresAtDate && expiresAtDate.getTime() <= Date.now()) {
+    return { state: "expired" };
+  }
+
+  return { state: "active" };
+}
+
+async function markTokenRedeemed(token: string, vouchId: string) {
+  await adminDb.collection("vouchTokens").doc(token).set(
+    {
+      redeemed: true,
+      redeemedAt: FieldValue.serverTimestamp(),
+      redeemedVouchId: vouchId,
+    },
+    { merge: true },
+  );
 }
 
 export async function GET(_request: Request, { params }: Params) {
@@ -30,6 +81,19 @@ export async function GET(_request: Request, { params }: Params) {
     const publicPageUrl = builder?.handle
       ? `/b/${builder.handle}${vouch.projectId ? `/${vouch.projectId}` : ""}`
       : null;
+    const tokenState = await getTokenState(token);
+    if (tokenState.state === "expired") {
+      return NextResponse.json(
+        {
+          error: "Vouch link expired",
+          reason: "expired",
+          builderName: builder?.name ?? "a Buffalo Builder",
+          projectName: project?.title ?? null,
+          publicPageUrl,
+        },
+        { status: 410 },
+      );
+    }
     if (vouch.completedAt) {
       return NextResponse.json(
         {
@@ -69,6 +133,26 @@ export async function POST(request: Request, { params }: Params) {
     if (vouch.completedAt) {
       return NextResponse.json(
         { error: "This vouch has already been submitted" },
+        { status: 400 },
+      );
+    }
+
+    const tokenState = await getTokenState(token);
+    if (tokenState.state === "expired") {
+      return NextResponse.json(
+        {
+          error: "This vouch link has expired. Ask for a fresh link.",
+          reason: "expired",
+        },
+        { status: 410 },
+      );
+    }
+    if (tokenState.state === "redeemed") {
+      return NextResponse.json(
+        {
+          error: "This vouch has already been submitted",
+          reason: "already_submitted",
+        },
         { status: 400 },
       );
     }
@@ -129,6 +213,7 @@ export async function POST(request: Request, { params }: Params) {
       contribution,
       outcome,
     });
+    await markTokenRedeemed(token, vouch.id);
 
     const builder = await getBuilder(vouch.builderId);
     const publicPageUrl = builder?.handle

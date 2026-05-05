@@ -1,0 +1,103 @@
+# Buffalo Projects Launch Readiness
+
+Last updated: 2026-05-05
+
+## Current Status
+
+Buffalo Projects is in late beta / launch-candidate shape. The product builds around a clear core loop:
+
+```text
+signup -> onboarding -> create/import project -> strengthen proof -> publish /b/[handle] -> request/receive vouch -> view analytics -> save/apply to opportunity
+```
+
+The current patch focuses on making that loop safer and more legible rather than expanding scope.
+
+## Completed In This Pass
+
+| Requirement                        | Evidence                                                                                                                                                                                                   |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core loop audit and implementation | Signup now routes builders toward their first project readiness view; GitHub import defaults projects to private; project workspace adds visibility controls, share links, and vouch request creation.     |
+| `/b/[handle]` flagship hardening   | Public proof pages and JSON output now show public projects, plus token-matched link-only projects only. Private project metadata is not exposed.                                                          |
+| First-time builder polish          | Join flow reports builder setup failures and sends successful signups directly into readiness/proof work.                                                                                                  |
+| Data contract hardening            | Project visibility PATCH validates privacy values; builder creation returns the default project; vouch and opportunity application routes now have route-level tests.                                      |
+| Fake/placeholder production risk   | Imported GitHub projects are private by default so raw imports do not publish automatically. Remaining placeholder-like strings found by grep are mostly input placeholders or docs.                       |
+| Production readiness               | `.env.example` and `scripts/verify-env.mjs` now cover Firebase Admin, cron, OAuth state/encryption, and webhook/integration secrets.                                                                       |
+| Security review fixes              | Link-only project access now requires the exact share token. Vouch links now reject expired tokens and mark successful submissions as redeemed.                                                            |
+| Launch-critical tests              | Added/updated route tests for builder creation, GitHub import, project visibility, proof JSON visibility, project metadata privacy, vouch token creation/redeem/expiry, and opportunity apply/check flows. |
+
+## Verification Commands
+
+Use these as the minimum gate before cutting a launch candidate:
+
+```bash
+npm run check
+npm run build:skip-verify
+npx vitest run 'app/api/builder/__tests__/route.test.ts' 'app/api/builder/me/vouch-tokens/__tests__/route.test.ts' 'app/api/builder/projects/[projectId]/__tests__/route.test.ts' 'app/api/builder/projects/github-import/__tests__/route.test.ts' 'app/api/opportunities/apply/__tests__/route.test.ts' 'app/api/opportunities/apply/check/__tests__/route.test.ts' 'app/api/vouch/[token]/__tests__/route.test.ts' 'app/(public)/b/[handle]/[project]/__tests__/page.test.ts' 'app/(public)/b/[handle]/json/__tests__/route.test.ts'
+```
+
+Current verification results from 2026-05-05:
+
+- `npm run check`: passed.
+- `npm run build:skip-verify`: passed; Next.js generated 135 static pages.
+- Targeted launch-critical Vitest command above: passed, 9 files / 36 tests.
+- `npm run test -- <targeted files>`: test assertions passed, but the command is not suitable for targeted runs because global coverage thresholds fail on partial-file coverage. Use `npx vitest run` for targeted checks.
+- Playwright E2E launch subset: passed with `PLAYWRIGHT_SKIP_WEB_SERVER=1` against a running local dev server, 35 passed / 3 skipped.
+
+Run Playwright against a local dev server before a public launch:
+
+```bash
+PORT=3100 npm run dev
+PLAYWRIGHT_SKIP_WEB_SERVER=1 PORT=3100 BASE_URL=http://localhost:3100 npm run test:e2e -- --project=chromium --workers=1 --reporter=line tests/public-pages.next.spec.ts tests/navigation-and-redirects.next.spec.ts tests/auth-guard.next.spec.ts tests/builder-proof-page.next.spec.ts
+```
+
+## Required Production Configuration
+
+Required for basic app behavior:
+
+- `NEXT_PUBLIC_FIREBASE_API_KEY`
+- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
+- `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
+- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
+- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
+- `NEXT_PUBLIC_FIREBASE_APP_ID`
+- `NEXT_PUBLIC_SITE_URL`
+
+Required for production-grade server behavior:
+
+- `FIREBASE_SERVICE_ACCOUNT_BASE64`
+- `UPSTASH_REDIS_REST_URL`
+- `UPSTASH_REDIS_REST_TOKEN`
+- `SESSION_SECRET`
+- `CRON_SECRET`
+- `OAUTH_ENCRYPTION_KEY`
+- `OAUTH_STATE_SECRET`
+- `ADMIN_EMAILS`
+
+Required only when enabling those integrations:
+
+- GitHub sync: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_REDIRECT_URI`, `GITHUB_WEBHOOK_SECRET`
+- Email events: `EMAIL_PROVIDER`, `EMAIL_API_KEY`, `EMAIL_FROM_ADDRESS`, `RESEND_WEBHOOK_SECRET`, `INBOUND_EMAIL_SECRET`
+- Instagram evidence: `META_APP_ID`, `META_APP_SECRET`
+- Square evidence: `SQUARE_APP_ID`, `SQUARE_APP_SECRET`, `SQUARE_WEBHOOK_SIGNATURE_KEY`
+- Twilio SMS evidence: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`, `TWILIO_WEBHOOK_URL`, `TWILIO_STATUS_WEBHOOK_URL`
+
+## Manual QA Checklist
+
+- Create a new account and confirm a builder profile plus first project are created.
+- Confirm signup lands on the first project readiness page or proof home.
+- Import one GitHub repo and confirm it is private before manual publishing.
+- Change project visibility to link-only, copy the proof URL, and verify the tokenized URL renders.
+- Confirm the same link-only project does not render without its token and does not leak in metadata or JSON.
+- Change project visibility to public and confirm it appears on `/b/[handle]`.
+- Create a vouch link, submit it once, then confirm repeat submission is blocked.
+- Confirm expired vouch links show an expired state.
+- Open an opportunity while signed in, copy the proof page link, and confirm application tracking is saved.
+- Confirm analytics page loads view/click/application-facing signals without crashing when counts are zero.
+- Confirm admin/operator routes are not reachable by a normal builder.
+
+## Remaining A+ Risks
+
+- Full browser E2E for the complete signup-to-application loop still needs a seeded local auth/Firebase path.
+- Live production integrations need credential-backed verification: Firebase Admin, GitHub OAuth/webhooks, Resend, Twilio, Square, and cron triggers.
+- Bundle/performance has not yet been optimized beyond build validation; `/b/[handle]` remains a high-value route to profile.
+- The product surface is broad. Keep launch navigation focused on proof pages, projects, vouches, analytics, and opportunities.

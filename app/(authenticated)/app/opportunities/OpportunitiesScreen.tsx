@@ -115,16 +115,25 @@ function OpportunityCard({
 }) {
   const cat = categorize(opp);
   return (
-    <article className="flex flex-col rounded-[20px] border border-glass-border bg-glass-fill p-5 backdrop-blur-[56px] transition-colors hover:bg-glass-fill-elevated">
-      <div className="flex items-start justify-between gap-3">
+    <article className="group relative flex flex-col rounded-[20px] border border-glass-border bg-glass-fill p-5 backdrop-blur-[56px] transition-colors hover:bg-glass-fill-elevated">
+      <Link
+        href={`/opportunities/${opp.id}`}
+        className="absolute inset-0 z-10 rounded-[20px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/70"
+        aria-label={`Open ${opp.title}`}
+      />
+      <div className="relative flex items-start justify-between gap-3">
         <span className="inline-flex items-center rounded-full bg-glass-fill-elevated px-2.5 py-0.5 text-[11px] font-medium text-foreground-secondary">
           {TYPE_LABEL[cat]}
         </span>
         <button
           type="button"
           aria-label={saved ? "Remove bookmark" : "Save opportunity"}
-          onClick={onToggleSave}
-          className={`inline-flex h-8 w-8 items-center justify-center rounded-[10px] transition-colors ${
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onToggleSave();
+          }}
+          className={`relative z-20 inline-flex h-8 w-8 items-center justify-center rounded-[10px] transition-colors ${
             saved
               ? "text-primary"
               : "text-foreground-secondary hover:text-foreground"
@@ -338,9 +347,11 @@ export function OpportunitiesScreen() {
               </div>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                 {top.map(({ opp, score }) => (
-                  <div
+                  <Link
                     key={opp.id}
-                    className="rounded-[14px] border border-glass-border bg-glass-fill p-4"
+                    href={`/opportunities/${opp.id}`}
+                    className="rounded-[14px] border border-glass-border bg-glass-fill p-4 transition-colors hover:bg-glass-fill-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/70"
+                    aria-label={`Open ${opp.title}`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center rounded-full bg-glass-fill-elevated px-2 py-0.5 text-[11px] font-medium text-foreground-secondary">
@@ -357,7 +368,7 @@ export function OpportunitiesScreen() {
                       {opp.description.slice(0, 60)}
                       {opp.description.length > 60 ? "…" : ""}
                     </p>
-                  </div>
+                  </Link>
                 ))}
               </div>
             </section>

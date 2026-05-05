@@ -1,0 +1,177 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+
+const {
+  mockGetBuilder,
+  mockGetVouchByToken,
+  mockCompleteVouch,
+  mockGetProject,
+  mockTokenGet,
+  mockTokenSet,
+} = vi.hoisted(() => ({
+  mockGetBuilder: vi.fn(),
+  mockGetVouchByToken: vi.fn(),
+  mockCompleteVouch: vi.fn(),
+  mockGetProject: vi.fn(),
+  mockTokenGet: vi.fn(),
+  mockTokenSet: vi.fn(),
+}));
+
+vi.mock("@/services/acceleratorService", () => ({
+  getBuilder: mockGetBuilder,
+  getVouchByToken: mockGetVouchByToken,
+  completeVouch: mockCompleteVouch,
+}));
+
+vi.mock("@/services/projectService", () => ({
+  getProject: mockGetProject,
+}));
+
+vi.mock("@/services/firebaseAdmin", () => ({
+  adminDb: {
+    collection: vi.fn(() => ({
+      doc: vi.fn(() => ({
+        get: mockTokenGet,
+        set: mockTokenSet,
+      })),
+    })),
+  },
+}));
+
+vi.mock("firebase-admin/firestore", () => ({
+  FieldValue: {
+    serverTimestamp: vi.fn(() => "SERVER_TIMESTAMP"),
+  },
+}));
+
+vi.mock("@/utils/logger", () => ({
+  logger: {
+    error: vi.fn(),
+  },
+}));
+
+import { GET, POST } from "../route";
+
+const params = { params: Promise.resolve({ token: "vouch-token" }) };
+
+describe("/api/vouch/[token]", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetBuilder.mockResolvedValue({
+      uid: "builder-1",
+      name: "Jordan Builder",
+      handle: "jordan",
+      avatarUrl: "https://example.com/avatar.png",
+    });
+    mockGetProject.mockResolvedValue({ id: "project-1", title: "Launch Kit" });
+    mockTokenGet.mockResolvedValue({
+      exists: true,
+      data: () => ({
+        expiresAt: { toDate: () => new Date(Date.now() + 86_400_000) },
+      }),
+    });
+  });
+
+  it("returns expired when the vouch token is past its expiry", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+    mockTokenGet.mockResolvedValue({
+      exists: true,
+      data: () => ({
+        expiresAt: { toDate: () => new Date(Date.now() - 1_000) },
+      }),
+    });
+
+    const res = await GET(new Request("http://test.local"), params);
+    const body = (await res.json()) as {
+      reason?: string;
+      projectName?: string;
+    };
+
+    expect(res.status).toBe(410);
+    expect(body.reason).toBe("expired");
+    expect(body.projectName).toBe("Launch Kit");
+  });
+
+  it("blocks submission when the vouch token is expired", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+    mockTokenGet.mockResolvedValue({
+      exists: true,
+      data: () => ({
+        expiresAt: { toDate: () => new Date(Date.now() - 1_000) },
+      }),
+    });
+
+    const res = await POST(
+      new Request("http://test.local", {
+        method: "POST",
+        body: JSON.stringify({
+          authorName: "Alex",
+          authorRole: "Mentor",
+          relationship: "Mentor",
+          contribution: "Shipped a useful project.",
+          outcome: "The team could verify real progress.",
+        }),
+      }),
+      params,
+    );
+    const body = (await res.json()) as { reason?: string };
+
+    expect(res.status).toBe(410);
+    expect(body.reason).toBe("expired");
+    expect(mockCompleteVouch).not.toHaveBeenCalled();
+    expect(mockTokenSet).not.toHaveBeenCalled();
+  });
+
+  it("marks the token redeemed after a successful submission", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+    mockCompleteVouch.mockResolvedValue(undefined);
+
+    const res = await POST(
+      new Request("http://test.local", {
+        method: "POST",
+        body: JSON.stringify({
+          authorName: "Alex",
+          authorRole: "Mentor",
+          relationship: "Mentor",
+          contribution: "Shipped a useful project.",
+          outcome: "The team could verify real progress.",
+        }),
+      }),
+      params,
+    );
+    const body = (await res.json()) as { success?: boolean };
+
+    expect(res.status).toBe(200);
+    expect(body.success).toBe(true);
+    expect(mockCompleteVouch).toHaveBeenCalledWith("vouch-token", {
+      authorName: "Alex",
+      authorRole: "Mentor",
+      text: "Shipped a useful project.\n\nThe team could verify real progress.",
+      relationship: "Mentor",
+      contribution: "Shipped a useful project.",
+      outcome: "The team could verify real progress.",
+    });
+    expect(mockTokenSet).toHaveBeenCalledWith(
+      {
+        redeemed: true,
+        redeemedAt: "SERVER_TIMESTAMP",
+        redeemedVouchId: "vouch-1",
+      },
+      { merge: true },
+    );
+  });
+});

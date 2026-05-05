@@ -67,6 +67,16 @@ function serializeValue(value: unknown): unknown {
   return value;
 }
 
+function isProjectVisible(
+  project: Awaited<ReturnType<typeof getBuilderProjects>>[number],
+  token?: string,
+) {
+  if (project.privacy === "public") {
+    return true;
+  }
+  return Boolean(token && project.shareToken === token);
+}
+
 function toSerializable<T>(value: T): T {
   return serializeValue(value) as T;
 }
@@ -207,10 +217,8 @@ export default async function BuilderProofPage({
     },
   };
 
-  // Filter to public projects only (or all if link-shared)
-  const visibleProjects = projects.filter(
-    (p) => p.privacy === "public" || p.privacy === "link" || token,
-  );
+  // Filter to public projects only, plus the exact project token being shared.
+  const visibleProjects = projects.filter((p) => isProjectVisible(p, token));
   const publishedNewMilestones = newMilestones.filter((m) => m.publishedAt);
   const clientBuilder = toSerializable(builder);
   const clientLegacyMilestones = toSerializable(legacyMilestones);
@@ -263,6 +271,7 @@ export default async function BuilderProofPage({
           handle={handle}
           workEntries={clientWorkEntries}
           vouches={clientVouches}
+          shareToken={token}
         />
       ) : null,
 

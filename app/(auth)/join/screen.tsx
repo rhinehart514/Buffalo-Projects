@@ -324,8 +324,9 @@ function AccountCreationStep({
     try {
       const { getAuth } = await import("firebase/auth");
       const idToken = await getAuth().currentUser?.getIdToken();
+      let firstProjectId: string | null = null;
       if (idToken) {
-        await fetch("/api/builder", {
+        const res = await fetch("/api/builder", {
           method: "POST",
           headers: {
             Authorization: `Bearer ${idToken}`,
@@ -343,13 +344,37 @@ function AccountCreationStep({
             },
           }),
         });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => ({}))) as {
+            error?: string;
+          };
+          toast.error(
+            data.error ??
+              "Account created, but we couldn't create your project page.",
+          );
+          router.push("/app/settings");
+          return;
+        }
+        const data = (await res.json().catch(() => ({}))) as {
+          defaultProject?: { id?: string };
+        };
+        firstProjectId = data.defaultProject?.id ?? null;
       }
+
+      toast.success("Account created. Your first project page is ready.");
+      router.push(
+        firstProjectId
+          ? `/app/projects/${firstProjectId}/readiness`
+          : "/app/proof",
+      );
     } catch (err) {
       logger.error("Failed to create builder profile:", err);
+      toast.error(
+        "Account created, but profile setup had an issue. You can fix this from your dashboard.",
+      );
+      router.push("/app/settings");
+      return;
     }
-
-    toast.success("Account created. Welcome to Buffalo Projects.");
-    router.push("/app");
   };
 
   return (

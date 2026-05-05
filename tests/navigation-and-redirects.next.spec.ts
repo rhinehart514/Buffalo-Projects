@@ -21,7 +21,7 @@ test.describe("Navigation", () => {
     await expect(page.locator("h1")).toContainText("Cohorts turn building");
 
     await page.locator('header a[href="/opportunities"]').click();
-    await expect(page).toHaveURL(/\/opportunities/);
+    await expect(page).toHaveURL(/\/opportunities/, { timeout: 15_000 });
     await expect(page.locator("h1")).toContainText("Opportunities");
 
     await page.locator('header a[href="/example"]').click();

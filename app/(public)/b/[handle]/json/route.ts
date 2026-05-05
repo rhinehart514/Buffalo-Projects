@@ -12,6 +12,16 @@ interface RouteParams {
   params: Promise<{ handle: string }>;
 }
 
+function isProjectVisible(
+  project: Awaited<ReturnType<typeof getBuilderProjects>>[number],
+  token?: string,
+) {
+  if (project.privacy === "public") {
+    return true;
+  }
+  return Boolean(token && project.shareToken === token);
+}
+
 export async function GET(request: Request, { params }: RouteParams) {
   const { handle } = await params;
   const url = new URL(request.url);
@@ -30,9 +40,7 @@ export async function GET(request: Request, { params }: RouteParams) {
     getWorkEntries(builder.uid, { publicOnly: true, limit: 50 }),
   ]);
 
-  const visibleProjects = projects.filter(
-    (p) => p.privacy === "public" || p.privacy === "link" || token,
-  );
+  const visibleProjects = projects.filter((p) => isProjectVisible(p, token));
 
   const siteUrl = getSiteUrl();
 

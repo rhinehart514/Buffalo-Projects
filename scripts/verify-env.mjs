@@ -90,6 +90,10 @@ if (isProduction) {
 
   const PRODUCTION_VARS = [
     {
+      name: "FIREBASE_SERVICE_ACCOUNT_BASE64",
+      warning: "Server-side Firebase routes and cron jobs may fail.",
+    },
+    {
       name: "UPSTASH_REDIS_REST_URL",
       warning: "Rate limiting and caching will be unavailable.",
     },
@@ -105,12 +109,62 @@ if (isProduction) {
       name: "SESSION_SECRET",
       warning: "Session signing will use an insecure default.",
     },
+    {
+      name: "CRON_SECRET",
+      warning: "Cron routes and admin-triggered jobs should not be exposed.",
+    },
+    {
+      name: "OAUTH_ENCRYPTION_KEY",
+      warning: "Stored OAuth tokens may fall back to weaker shared secrets.",
+    },
+    {
+      name: "OAUTH_STATE_SECRET",
+      warning: "OAuth connection flows may have weaker state validation.",
+    },
+  ];
+
+  const OPTIONAL_INTEGRATION_VARS = [
+    {
+      name: "GITHUB_WEBHOOK_SECRET",
+      warning: "GitHub webhook evidence sync should stay disabled.",
+    },
+    {
+      name: "RESEND_WEBHOOK_SECRET",
+      warning: "Resend event webhooks should stay disabled.",
+    },
+    {
+      name: "INBOUND_EMAIL_SECRET",
+      warning: "Inbound email webhooks should stay disabled.",
+    },
+    {
+      name: "SQUARE_WEBHOOK_SIGNATURE_KEY",
+      warning: "Square webhooks should stay disabled.",
+    },
+    {
+      name: "TWILIO_AUTH_TOKEN",
+      warning: "Twilio webhook signature validation will fail.",
+    },
   ];
 
   for (const { name, warning } of PRODUCTION_VARS) {
     const value = process.env[name];
     if (!value || value.trim() === "") {
       console.log(`⚠️  Production warning: ${name} is not set. ${warning}`);
+    } else {
+      const preview =
+        value.length > 20
+          ? `${value.substring(0, 8)}...${value.substring(value.length - 4)}`
+          : "[set]";
+      console.log(`✅ ${name}: ${preview}`);
+    }
+  }
+
+  console.log("\n🔌 Optional Integration Checks\n");
+
+  for (const { name, warning } of OPTIONAL_INTEGRATION_VARS) {
+    const value = process.env[name];
+    if (!value || value.trim() === "" || value.includes("_here")) {
+      console.log(`⚠️  Integration warning: ${name} is not set. ${warning}`);
     } else {
       const preview =
         value.length > 20
