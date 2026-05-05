@@ -9,21 +9,30 @@ test.describe("Landing Page", () => {
   test("displays hero headline", async ({ page }) => {
     const h1 = page.locator("h1");
     await expect(h1).toBeVisible();
-    await expect(h1).toContainText("You built something real");
-    await expect(h1).toContainText("Make it count");
+    await expect(h1).toContainText("Your work is the resume");
+    await expect(h1).toContainText("Everything else is theater");
   });
 
   test("displays subline with value proposition", async ({ page }) => {
-    await expect(page.getByText("Connect what you build")).toBeVisible();
+    await expect(
+      page.getByText("Link repos, live URLs, and milestones"),
+    ).toBeVisible();
   });
 
   test("primary CTA navigates to signup", async ({ page }) => {
-    const cta = page.getByRole("button", { name: /Get in/i }).first();
+    const cta = page
+      .getByRole("link", {
+        name: /Start your project page/i,
+      })
+      .first();
     await expect(cta).toBeVisible();
+    await expect(cta).toHaveAttribute("href", "/join");
   });
 
   test("product mockup is visible", async ({ page }) => {
-    await expect(page.getByText("buffaloprojects.com/b/")).toBeVisible();
+    await expect(
+      page.getByText("buffaloprojects.com/b/jacob-rhinehart"),
+    ).toBeVisible();
   });
 
   test("three value props visible on scroll", async ({ page }) => {
@@ -32,20 +41,16 @@ test.describe("Landing Page", () => {
     );
     await page.waitForTimeout(500);
 
-    await expect(
-      page.getByText("Your work becomes a live page."),
-    ).toBeVisible();
-    await expect(page.getByText("Peers back your work.")).toBeVisible();
-    await expect(page.getByText("Opportunities come to you.")).toBeVisible();
+    await expect(page.getByText("Artifacts, not adjectives")).toBeVisible();
+    await expect(page.getByText("Your work gets witnessed")).toBeVisible();
+    await expect(page.getByText("Be found for what you build")).toBeVisible();
   });
 
   test("closing CTA and tagline visible", async ({ page }) => {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(500);
 
-    await expect(
-      page.getByText("Free. Open source. Built in Buffalo."),
-    ).toBeVisible();
+    await expect(page.getByText("Free. Open-source. Always.")).toBeVisible();
   });
 
   test("no console errors", async ({ page }) => {
@@ -68,7 +73,7 @@ test.describe("Landing Page — Mobile (390px)", () => {
 
     await expect(page.locator("h1")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: /Get in/i }).first(),
+      page.getByRole("link", { name: /Start your project page/i }).first(),
     ).toBeVisible();
 
     const scrollWidth = await page.evaluate(

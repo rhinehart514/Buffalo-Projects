@@ -886,9 +886,9 @@ export function IntegrationsScreen() {
             </h1>
             <p className="text-[14px] text-foreground-secondary">
               Connect GitHub or Square and everything else you want linked.
-              GitHub commits and Square orders normalize into work entries today;
-              Instagram, Substack, and GBP save credentials but automatic ingest
-              is still rolling out.
+              GitHub commits and Square orders normalize into work entries
+              today; Instagram, Substack, and GBP save credentials but automatic
+              ingest is still rolling out.
             </p>
           </div>
 

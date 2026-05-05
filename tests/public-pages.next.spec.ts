@@ -1,191 +1,96 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test.describe("Public Pages — Home", () => {
-  test("loads without errors and has correct structure", async ({ page }) => {
+  test("loads without errors and has current proof-first structure", async ({
+    page,
+  }) => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
 
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/", { waitUntil: "networkidle" });
 
-    // Has h1 heading with manifesto message
     const h1 = page.locator("h1").first();
-    await expect(h1).toBeVisible();
-    await expect(h1).toContainText("Buffalo has builders");
+    await expect(h1).toBeVisible({ timeout: 15000 });
+    await expect(h1).toContainText("Your work is the resume");
 
-    // Cohort 1 CTA present
     await expect(
-      page.getByRole("link", { name: /Sign up for Cohort 1/i }).first(),
+      page.getByRole("link", { name: /start your project page/i }).first(),
     ).toBeVisible();
-
-    // No console errors
+    await expect(
+      page.getByRole("link", { name: /see a project page/i }).first(),
+    ).toBeVisible();
     expect(errors).toEqual([]);
   });
 });
 
-test.describe("Public Pages — Program", () => {
-  test("loads with correct heading and program specs", async ({ page }) => {
-    await page.goto("/program");
-    await page.waitForLoadState("networkidle");
+test.describe("Public Pages — How It Works", () => {
+  test("loads with proof system content and CTAs", async ({ page }) => {
+    await page.goto("/how-it-works", { waitUntil: "domcontentloaded" });
 
-    // Has the main heading
-    const h1 = page.locator("h1");
-    await expect(h1).toContainText("The program is free");
-
-    // Shows program specs — use exact match to avoid strict violations
-    await expect(page.getByText("Free", { exact: true })).toBeVisible();
+    await expect(page.locator("h1")).toContainText("Start with one project");
+    await expect(page.getByText("Create proof")).toBeVisible();
+    await expect(page.getByText("Strengthen proof")).toBeVisible();
+    await expect(page.getByText("Use proof")).toBeVisible();
     await expect(
-      page.getByText("5 weeks", { exact: true }).first(),
-    ).toBeVisible();
-  });
-
-  test("track selector toggles curriculum", async ({ page }, testInfo) => {
-    testInfo.setTimeout(60000);
-    await page.goto("/program");
-    await page.waitForLoadState("networkidle");
-
-    // Builder track is default — check a builder-specific week title
-    await expect(
-      page.getByText("Orientation + Problem Selection"),
-    ).toBeVisible();
-
-    // Switch to operator track
-    const operatorButton = page
-      .getByRole("button", { name: /operator/i })
-      .first();
-    await operatorButton.click();
-
-    // Operator curriculum shows
-    await expect(
-      page.getByText("Orientation + Operator Toolkit"),
-    ).toBeVisible();
-
-    // Switch back to builder
-    const builderButton = page
-      .getByRole("button", { name: /builder/i })
-      .first();
-    await builderButton.click();
-    await expect(
-      page.getByText("Orientation + Problem Selection"),
-    ).toBeVisible();
-  });
-
-  test("all 5 weeks show with title, description, topics, and deliverable", async ({
-    page,
-  }) => {
-    await page.goto("/program");
-    await page.waitForLoadState("networkidle");
-
-    // Check all 5 weeks for builder track
-    for (let i = 1; i <= 5; i++) {
-      await expect(page.getByText(`Week ${i}`).first()).toBeVisible();
-    }
-  });
-
-  test("CTA at bottom", async ({ page }) => {
-    await page.goto("/program");
-    await page.waitForLoadState("networkidle");
-
-    // Bottom CTA section
-    await expect(page.getByText("Completely free. No catch.")).toBeVisible();
+      page.getByRole("link", { name: /create page/i }),
+    ).toHaveAttribute("href", "/join");
   });
 });
 
-test.describe("Public Pages — Builders", () => {
-  test("loads with heading and directory controls", async ({ page }) => {
-    await page.goto("/builders");
-    await page.waitForLoadState("networkidle");
+test.describe("Public Pages — Cohorts", () => {
+  test("loads with cohort proof acceleration model", async ({ page }) => {
+    await page.goto("/cohorts", { waitUntil: "domcontentloaded" });
 
-    // Has heading
-    const h1 = page.locator("h1");
-    await expect(h1).toBeVisible();
-
-    // Has search input
-    const search = page.getByRole("textbox");
-    await expect(search.first()).toBeVisible();
+    await expect(page.locator("h1")).toContainText("Cohorts turn building");
+    await expect(page.getByText("Milestones over meetings")).toBeVisible();
+    await expect(page.getByText("Accountability without noise")).toBeVisible();
+    await expect(page.getByText("Demo day becomes proof")).toBeVisible();
   });
+});
 
-  test("empty state shows helpful message when no builders", async ({
+test.describe("Public Pages — Example", () => {
+  test("loads with proof page anatomy and live example link", async ({
     page,
   }) => {
-    await page.goto("/builders");
-    await page.waitForLoadState("networkidle");
+    await page.goto("/example", { waitUntil: "domcontentloaded" });
 
-    // In dev, builder list may be empty — check that the page doesn't crash
-    // and has at minimum the heading
-    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.locator("h1")).toContainText("proof page");
+    await expect(
+      page.getByRole("heading", { name: "Builder proof home" }),
+    ).toBeVisible();
+    await expect(page.getByText("Canonical project proof")).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /open live example/i }),
+    ).toHaveAttribute("href", "/b/jacob-rhinehart");
   });
 });
 
 test.describe("Public Pages — Opportunities", () => {
-  test("loads with heading, filters, and CTA", async ({ page }) => {
-    await page.goto("/opportunities");
-    await page.waitForLoadState("networkidle");
+  test("loads with heading, filters, search, and sort controls", async ({
+    page,
+  }) => {
+    await page.goto("/opportunities", { waitUntil: "domcontentloaded" });
 
-    // Has heading
-    const h1 = page.locator("h1");
-    await expect(h1).toBeVisible();
-
-    // Has filter buttons
-    const filterButtons = page.getByRole("button");
-    expect(await filterButtons.count()).toBeGreaterThan(0);
-
-    // Has search input
-    const search = page.getByRole("textbox");
-    await expect(search.first()).toBeVisible();
+    await expect(page.locator("h1")).toContainText("Opportunities");
+    await expect(
+      page.getByRole("group", { name: /opportunity type/i }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Search opportunities")).toBeVisible();
+    await expect(page.getByLabel("Sort opportunities")).toBeVisible();
   });
 });
 
-test.describe("Public Pages — Apply", () => {
-  test("loads with track selection", async ({ page }) => {
-    await page.goto("/apply");
-    await page.waitForLoadState("networkidle");
+test.describe("Public Pages — Join", () => {
+  test("loads the account creation path", async ({ page }) => {
+    await page.goto("/join", { waitUntil: "domcontentloaded" });
 
-    // Page loads without crash
     await expect(page.locator("h1").first()).toBeVisible();
-  });
-
-  test("selecting a track shows the form", async ({ page }) => {
-    await page.goto("/apply");
-    await page.waitForLoadState("networkidle");
-
-    // Click builder track button
-    const builderOption = page
-      .locator("button", { hasText: "Builder" })
-      .first();
-    if (await builderOption.isVisible()) {
-      await builderOption.click();
-      // Wait for form to appear
-      await page.waitForTimeout(500);
-    }
-
-    // Check page has some form input (name or email)
-    const inputs = page.locator("input");
-    expect(await inputs.count()).toBeGreaterThan(0);
-  });
-});
-
-test.describe("Public Pages — Mentor", () => {
-  test("loads with heading and form fields", async ({ page }) => {
-    await page.goto("/mentor");
-    await page.waitForLoadState("networkidle");
-
-    // Has heading
-    const h1 = page.locator("h1");
-    await expect(h1).toBeVisible();
-
-    // Has input fields
-    const inputs = page.locator("input");
-    expect(await inputs.count()).toBeGreaterThanOrEqual(2); // name + email at minimum
-
-    // Has contribution type buttons
     await expect(
-      page.getByRole("button", { name: "Lead a Mentor Day" }),
+      page.getByRole("heading", { name: "What are you building?" }),
     ).toBeVisible();
-
-    // Submit button
     await expect(
-      page.getByRole("button", { name: /sign up|submit/i }).first(),
+      page.getByPlaceholder("Paste a link or describe what you're building..."),
     ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
   });
 });

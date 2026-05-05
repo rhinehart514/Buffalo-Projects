@@ -29,7 +29,10 @@ export function parseFirestoreDate(field: unknown): Date | null {
   if (field instanceof Date) {
     return field;
   }
-  if (field && typeof (field as { toDate?: () => Date }).toDate === "function") {
+  if (
+    field &&
+    typeof (field as { toDate?: () => Date }).toDate === "function"
+  ) {
     return (field as { toDate: () => Date }).toDate();
   }
   return null;
@@ -125,11 +128,7 @@ export function computeBuilderDriftWithSignals(
     nowMs,
   );
 
-  if (
-    daysSinceCohortStart >= 2 &&
-    !hasEvidenceSources &&
-    level === "green"
-  ) {
+  if (daysSinceCohortStart >= 2 && !hasEvidenceSources && level === "green") {
     level = "yellow";
   }
 

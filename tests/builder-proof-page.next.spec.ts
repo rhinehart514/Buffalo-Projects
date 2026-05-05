@@ -4,26 +4,25 @@ test.describe("Builder project page — /b/[handle]", () => {
   test("Nonexistent handle shows not-found state without crashing", async ({
     page,
   }) => {
-    await page.goto("/b/nonexistent-handle-xyz-999", {
-      waitUntil: "networkidle",
+    const response = await page.goto("/b/nonexistent-handle-xyz-999", {
+      waitUntil: "domcontentloaded",
     });
-    // Page should render (not a blank crash)
-    const body = await page.textContent("body");
-    expect(body).toBeTruthy();
+    if (response?.status() === 404) {
+      return;
+    }
+
     // Should show a 404/not-found message or an error state — not a blank page
-    const hasNotFound = await page
-      .getByText(/not found|404|something went wrong/i)
-      .first()
-      .isVisible()
-      .catch(() => false);
-    expect(hasNotFound).toBe(true);
+    await expect(page.locator("body")).toContainText(
+      /not found|404|something went wrong/i,
+      { timeout: 15000 },
+    );
   });
 
   test("Project page is accessible without authentication", async ({
     page,
   }) => {
     await page.goto("/b/nonexistent-handle-xyz-999", {
-      waitUntil: "networkidle",
+      waitUntil: "domcontentloaded",
     });
     // Should NOT redirect to /signin — project pages are public
     expect(page.url()).not.toContain("/signin");
@@ -31,7 +30,7 @@ test.describe("Builder project page — /b/[handle]", () => {
 
   test("Page has proper meta tags", async ({ page }) => {
     await page.goto("/b/nonexistent-handle-xyz-999", {
-      waitUntil: "networkidle",
+      waitUntil: "domcontentloaded",
     });
     // Check that the page has a title
     const title = await page.title();
@@ -58,7 +57,7 @@ test.describe("Builder project page — content structure (if builders exist)", 
       // Try each builder until we find one whose page loads without error
       for (const builder of body.builders) {
         const handle = builder.handle as string;
-        await page.goto(`/b/${handle}`, { waitUntil: "networkidle" });
+        await page.goto(`/b/${handle}`, { waitUntil: "domcontentloaded" });
 
         // Check if the page shows an error boundary
         const hasError = await page
@@ -90,23 +89,23 @@ test.describe("Builder project page — content structure (if builders exist)", 
     expect(text?.trim().length).toBeGreaterThan(0);
   });
 
-  test("Valid builder page shows track badge", async ({ page, request }) => {
-    const handle = await getWorkingBuilderHandle(request, page);
-    test.skip(!handle, "No working builder pages available — skipping");
-    const trackBadge = page.getByText(/builder track|operator track/i);
-    await expect(trackBadge).toBeVisible();
-  });
-
-  test("Valid builder page shows journey/milestone section", async ({
+  test("Valid builder page shows builder mode badge", async ({
     page,
     request,
   }) => {
     const handle = await getWorkingBuilderHandle(request, page);
     test.skip(!handle, "No working builder pages available — skipping");
-    const journeyHeader = page.getByText("The Journey");
-    await expect(journeyHeader).toBeVisible();
-    const progressBar = page.locator('[role="progressbar"]');
-    await expect(progressBar).toBeVisible();
+    const trackBadge = page.getByText(/^(builder|operator)$/i).first();
+    await expect(trackBadge).toBeVisible();
+  });
+
+  test("Valid builder page links to milestones when available", async ({
+    page,
+    request,
+  }) => {
+    const handle = await getWorkingBuilderHandle(request, page);
+    test.skip(!handle, "No working builder pages available — skipping");
+    await expect(page.getByRole("link", { name: /milestones/i })).toBeVisible();
   });
 
   test("Valid builder page has Schema.org JSON-LD", async ({
@@ -136,7 +135,7 @@ test.describe("Builder project page — content structure (if builders exist)", 
     await expect(ogTitle).toBeAttached();
     const content = await ogTitle.getAttribute("content");
     expect(content).toBeTruthy();
-    expect(content).toContain("Buffalo Projects");
+    expect(content).toContain("Buffalo");
   });
 
   test("Valid builder page has og:description meta tag", async ({

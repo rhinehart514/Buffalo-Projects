@@ -7,7 +7,7 @@ test.describe("Edge Cases — 404 and Error Pages", () => {
 
     // Should show 404 content
     await expect(page.getByText("404")).toBeVisible();
-    await expect(page.getByText("Page Not Found")).toBeVisible();
+    await expect(page.getByText("That page doesn't exist.")).toBeVisible();
     await expect(page.getByRole("link", { name: /go home/i })).toBeVisible();
   });
 

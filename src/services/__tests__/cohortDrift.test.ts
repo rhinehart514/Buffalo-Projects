@@ -151,7 +151,9 @@ describe("cohortDrift", () => {
       hasEvidenceSources: false,
       cohortStartDate: cohortStart,
     });
-    expect(late.some((s) => s.type === "evidence_sources_connected")).toBe(true);
+    expect(late.some((s) => s.type === "evidence_sources_connected")).toBe(
+      true,
+    );
   });
 
   it("cohortStartDateOrNow falls back when field missing", () => {

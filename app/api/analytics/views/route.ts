@@ -9,16 +9,24 @@ import { logger } from "@/utils/logger";
 // ── POST /api/analytics/views — public, no auth ────────────────────
 // Records a view on a builder's project page.
 
+type ViewRequestBody = {
+  handle?: string;
+  referrer?: string | null;
+  viewerId?: string | null;
+  viewerName?: string | null;
+  viewerRole?: string | null;
+  viewerAvatarUrl?: string | null;
+};
+
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as {
-      handle?: string;
-      referrer?: string | null;
-      viewerId?: string | null;
-      viewerName?: string | null;
-      viewerRole?: string | null;
-      viewerAvatarUrl?: string | null;
-    };
+    let body: ViewRequestBody;
+
+    try {
+      body = (await request.json()) as ViewRequestBody;
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    }
 
     if (!body.handle || typeof body.handle !== "string") {
       return NextResponse.json(

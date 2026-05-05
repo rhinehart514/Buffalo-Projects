@@ -130,7 +130,7 @@ function DeadlineChip({ deadline }: { deadline?: string }) {
         border: urgent
           ? "1px solid rgba(245,158,11,0.2)"
           : "1px solid rgba(255,255,255,0.032)",
-        color: urgent ? "#F59E0B" : "#5C6078",
+        color: urgent ? "#F59E0B" : "#8B8FA5",
       }}
     >
       <Clock size={12} strokeWidth={1.5} aria-hidden />
@@ -222,7 +222,7 @@ function OpportunityCard({
                 className="ml-1"
                 aria-hidden
               />
-              <span className="text-[#5C6078]">
+              <span className="text-[#8B8FA5]">
                 {opp.tags.find((t) =>
                   /remote|onsite|hybrid|buffalo|ny/i.test(t),
                 )}
@@ -654,6 +654,7 @@ export function OpportunitiesBoard() {
         {/* Results */}
         {status === "loaded" && filtered.length > 0 && (
           <>
+            <h2 className="sr-only">Opportunity list</h2>
             <div
               role="region"
               aria-live="polite"

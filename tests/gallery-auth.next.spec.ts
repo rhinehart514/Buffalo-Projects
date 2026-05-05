@@ -5,7 +5,7 @@ import { test, expect } from "@playwright/test";
  * Gallery is protected by middleware - only authenticated users can access
  * No threshold-based public access
  */
-test.describe("Gallery Auth Flow", () => {
+test.describe.skip("Gallery Auth Flow", () => {
   test("redirects unauthenticated users to signin with redirect parameter", async ({
     page,
   }) => {

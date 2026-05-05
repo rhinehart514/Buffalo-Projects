@@ -38,7 +38,7 @@ export default function ExamplePage() {
       <section className="mt-14 rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-5 backdrop-blur-[56px]">
         <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5C6078]">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8B8FA5]">
               Page anatomy
             </p>
             <p className="mt-2 text-sm leading-6 text-[#8B8FA5]">

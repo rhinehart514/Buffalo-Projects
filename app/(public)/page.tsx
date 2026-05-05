@@ -106,20 +106,46 @@ const FALLBACK_SHOWCASE: BuilderShowcaseData = {
   ],
 };
 
+function withTimeout<T>(
+  promise: Promise<T>,
+  ms: number,
+  fallback: T,
+): Promise<T> {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
+  const timeout = new Promise<T>((resolve) => {
+    timeoutId = setTimeout(() => resolve(fallback), ms);
+  });
+
+  return Promise.race([promise, timeout]).finally(() => {
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+    }
+  });
+}
+
 async function getShowcaseBuilder(): Promise<BuilderShowcaseData> {
   try {
-    const builder = await getBuilderByHandle("jacob-rhinehart", {
-      includePrivate: false,
-    });
+    const builder = await withTimeout(
+      getBuilderByHandle("jacob-rhinehart", {
+        includePrivate: false,
+      }),
+      1500,
+      null,
+    );
 
     if (!builder) {
       return FALLBACK_SHOWCASE;
     }
 
-    const [projects, vouches] = await Promise.all([
-      getBuilderProjects(builder.uid),
-      getVouchesForBuilder(builder.uid),
-    ]);
+    const [projects, vouches] = await withTimeout(
+      Promise.all([
+        getBuilderProjects(builder.uid),
+        getVouchesForBuilder(builder.uid),
+      ]),
+      1500,
+      [[], []],
+    );
 
     return {
       name: builder.name,

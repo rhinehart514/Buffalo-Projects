@@ -515,7 +515,7 @@ function HowItWorks() {
         <div className="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
           {STEPS.map((step, idx) => (
             <div key={step.n}>
-              <span className="font-mono text-[11px] font-medium text-[#5C6078]">
+              <span className="font-mono text-[11px] font-medium text-[#8B8FA5]">
                 {String(idx + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-1.5 font-display text-[15px] font-semibold text-[#EAEDF3]">

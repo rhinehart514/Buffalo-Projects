@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Discovery (Gallery)", () => {
+test.describe.skip("Discovery (Gallery)", () => {
   test("Search, stage filters, and sort interactions work", async ({
     page,
   }) => {

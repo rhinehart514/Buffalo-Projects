@@ -37,6 +37,40 @@ interface Props {
   searchParams: Promise<{ token?: string }>;
 }
 
+function serializeValue(value: unknown): unknown {
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+
+  if (
+    value &&
+    typeof value === "object" &&
+    "toDate" in value &&
+    typeof (value as { toDate?: unknown }).toDate === "function"
+  ) {
+    return (value as { toDate: () => Date }).toDate().toISOString();
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((item) => serializeValue(item));
+  }
+
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, nested]) => [
+        key,
+        serializeValue(nested),
+      ]),
+    );
+  }
+
+  return value;
+}
+
+function toSerializable<T>(value: T): T {
+  return serializeValue(value) as T;
+}
+
 /**
  * Builder-mode ghost CTAs shown only to the page owner when a section
  * has no content. External viewers see empty sections collapse entirely.
@@ -178,6 +212,12 @@ export default async function BuilderProofPage({
     (p) => p.privacy === "public" || p.privacy === "link" || token,
   );
   const publishedNewMilestones = newMilestones.filter((m) => m.publishedAt);
+  const clientBuilder = toSerializable(builder);
+  const clientLegacyMilestones = toSerializable(legacyMilestones);
+  const clientNewMilestones = toSerializable(publishedNewMilestones);
+  const clientVisibleProjects = toSerializable(visibleProjects);
+  const clientWorkEntries = toSerializable(workEntries);
+  const clientVouches = toSerializable(vouches);
 
   // ── Section order (with hidden section support) ──────────────────
   const rawOrder = builder.sectionOrder ?? [...PROOF_PAGE_SECTIONS];
@@ -219,10 +259,10 @@ export default async function BuilderProofPage({
     projects:
       visibleProjects.length > 0 ? (
         <ProjectGrid
-          projects={visibleProjects}
+          projects={clientVisibleProjects}
           handle={handle}
-          workEntries={workEntries}
-          vouches={vouches}
+          workEntries={clientWorkEntries}
+          vouches={clientVouches}
         />
       ) : null,
 
@@ -287,16 +327,16 @@ export default async function BuilderProofPage({
     // understand what this section is even for new builders.
     journey: (
       <ProofPageJourney
-        builder={builder}
-        milestones={legacyMilestones}
-        newMilestones={publishedNewMilestones}
-        projects={visibleProjects}
-        workEntries={workEntries}
+        builder={clientBuilder}
+        milestones={clientLegacyMilestones}
+        newMilestones={clientNewMilestones}
+        projects={clientVisibleProjects}
+        workEntries={clientWorkEntries}
         handle={handle}
         // Only pass commit activity when GitHub is connected — the
         // heatmap should not render an empty GitHub chart for
         // builders who aren't developers.
-        commitActivity={builder.githubStats?.commitActivity}
+        commitActivity={clientBuilder.githubStats?.commitActivity}
       />
     ),
 
@@ -406,7 +446,7 @@ export default async function BuilderProofPage({
       <div className="relative mx-auto px-6 md:px-8 py-20 md:py-28 max-w-[860px] space-y-12">
         {/* ── Identity (always first, not reorderable) ─────────────── */}
         <div className="space-y-5">
-          <ProofPageIdentity builder={builder} siteUrl={siteUrl} />
+          <ProofPageIdentity builder={clientBuilder} siteUrl={siteUrl} />
           <div className="flex items-center gap-3">
             <ShareButton />
             <QRButton url={`${siteUrl}/b/${handle}`} name={builder.name} />

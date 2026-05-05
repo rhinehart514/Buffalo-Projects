@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { useAuthStore } from "@/stores/authStore";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#93C5FD]";
 
 /**
  * AdaptiveNav — single nav component for the entire product.
@@ -371,7 +371,7 @@ export function AdaptiveNav() {
                 </Link>
                 <Link
                   href="/join"
-                  className={`hidden text-sm font-medium text-foreground bg-primary px-5 py-2 rounded-full hover:brightness-110 transition-all sm:inline-flex ${focusRing}`}
+                  className={`hidden rounded-full bg-[#EAEDF3] px-5 py-2 text-sm font-semibold text-[#0A0D14] transition-all hover:bg-white sm:inline-flex ${focusRing}`}
                 >
                   Get your project page
                 </Link>
