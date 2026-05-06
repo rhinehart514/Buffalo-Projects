@@ -2,8 +2,14 @@
 
 import { m } from "framer-motion";
 import Link from "next/link";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type {
+  ComponentPropsWithoutRef,
+  InputHTMLAttributes,
+  ReactNode,
+} from "react";
 
+import { Button } from "@/components/ui-next";
+import { Surface } from "@/components/ui-next/Surface";
 import { butterTransition, scaleIn } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
@@ -25,22 +31,11 @@ export function FocusShell({
   maxWidth?: number;
 }) {
   return (
-    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-background px-4 py-12">
-      {/* Ambient blue glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(59,130,246,0.09) 0%, transparent 70%)",
-          opacity: 0.35,
-        }}
-      />
-
+    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-background px-4 py-12 text-foreground">
       {/* Logo */}
       <Link
         href="/"
-        className="relative z-10 mb-6 text-[15px] font-semibold tracking-tight text-foreground hover:opacity-80 transition-opacity"
+        className="relative z-10 mb-6 text-[15px] font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
         aria-label="Buffalo Projects home"
       >
         Buffalo Projects
@@ -53,8 +48,7 @@ export function FocusShell({
         animate="animate"
         transition={butterTransition}
         className={cn(
-          "relative z-10 w-full rounded-card border border-glass-border bg-glass-fill p-8 backdrop-blur-surface",
-          "shadow-[0_8px_40px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.03)]",
+          "relative z-10 w-full rounded-card border border-glass-border bg-glass-fill p-8 shadow-2xl",
           cardClassName,
         )}
         style={{ maxWidth }}
@@ -77,12 +71,78 @@ export function FocusShell({
 export function AuthDivider({ label = "or" }: { label?: string }) {
   return (
     <div className="relative my-6 flex items-center gap-3">
-      <div className="h-px flex-1 bg-[rgba(255,255,255,0.063)]" />
+      <div className="h-px flex-1 bg-glass-border" />
       <span className="text-[12px] font-medium text-foreground-secondary">
         {label}
       </span>
-      <div className="h-px flex-1 bg-[rgba(255,255,255,0.063)]" />
+      <div className="h-px flex-1 bg-glass-border" />
     </div>
+  );
+}
+
+export function AuthTextLink({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<typeof Link>) {
+  return (
+    <Link
+      className={cn(
+        "font-medium text-blue-300 underline-offset-2 transition-colors hover:text-blue-200 hover:underline",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function AuthAlert({
+  children,
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"div">) {
+  return (
+    <Surface
+      role="alert"
+      variant="panel"
+      radius="sm"
+      padding="sm"
+      className={cn(
+        "border-destructive/30 bg-destructive/10 text-[12px] text-destructive",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </Surface>
+  );
+}
+
+interface AuthSubmitButtonProps extends ComponentPropsWithoutRef<"button"> {
+  isLoading?: boolean;
+  loadingLabel?: ReactNode;
+}
+
+export function AuthSubmitButton({
+  children,
+  isLoading = false,
+  loadingLabel,
+  className,
+  disabled,
+  ...props
+}: AuthSubmitButtonProps) {
+  return (
+    <Button
+      type="submit"
+      variant="primary"
+      size="xl"
+      block
+      isLoading={isLoading}
+      disabled={disabled}
+      className={cn("h-11 rounded-full text-[14px] font-semibold", className)}
+      {...props}
+    >
+      {isLoading ? loadingLabel : children}
+    </Button>
   );
 }
 
@@ -116,10 +176,10 @@ export function AuthInput({
       </div>
       <div
         className={cn(
-          "relative flex h-11 items-center rounded-button border bg-[rgba(255,255,255,0.024)] backdrop-blur-surface transition-colors",
+          "relative flex h-11 items-center rounded-button border bg-glass-fill transition-colors",
           error
-            ? "border-[rgba(232,93,93,0.5)]"
-            : "border-[rgba(255,255,255,0.063)] focus-within:border-[rgba(59,130,246,0.4)]",
+            ? "border-destructive/50"
+            : "border-glass-border focus-within:border-primary/40",
         )}
       >
         <input

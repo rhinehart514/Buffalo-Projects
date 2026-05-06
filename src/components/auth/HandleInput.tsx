@@ -141,11 +141,11 @@ export function HandleInput({
       </label>
       <div
         className={cn(
-          "relative flex h-11 items-center rounded-button border bg-[rgba(255,255,255,0.024)] backdrop-blur-surface",
-          "border-[rgba(255,255,255,0.063)] transition-colors",
-          "focus-within:border-[rgba(59,130,246,0.4)]",
+          "relative flex h-11 items-center rounded-button border bg-glass-fill",
+          "border-glass-border transition-colors",
+          "focus-within:border-primary/40",
           showError &&
-            "border-[rgba(232,93,93,0.5)] focus-within:border-[rgba(232,93,93,0.5)]",
+            "border-destructive/50 focus-within:border-destructive/50",
         )}
       >
         <span
@@ -201,7 +201,7 @@ export function HandleInput({
         {showAvailable && (
           <p className="text-foreground-secondary">
             buffaloprojects.com/b/
-            <span style={{ color: "rgba(59,130,246,0.85)" }}>{value}</span>
+            <span className="text-blue-300">{value}</span>
           </p>
         )}
         {showError && errorMsg && (

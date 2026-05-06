@@ -7,6 +7,7 @@ import React from "react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { Button, PageHeader, PageShell, Surface } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
@@ -121,12 +122,12 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-[20px] border border-glass-border bg-glass-fill p-6 backdrop-blur-[56px]">
+    <Surface as="section" variant="glass" radius="lg" padding="xl">
       <h2 className="text-[16px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
         {title}
       </h2>
       <div className="mt-4 space-y-4">{children}</div>
-    </section>
+    </Surface>
   );
 }
 
@@ -277,210 +278,198 @@ export function ProfileScreen() {
   }
 
   return (
-    <div className="min-h-dvh px-8 py-10 md:px-12 md:pl-24">
-      <div className="mx-auto max-w-[640px]">
-        {/* Header */}
-        <m.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0, 0, 0.58, 1] }}
-          className="mb-8"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <h1 className="text-[28px] font-bold tracking-[-0.01em] text-foreground font-[family-name:var(--font-geist)]">
-                Profile
-              </h1>
-              <p className="text-[14px] text-foreground-secondary">
-                How you appear on your public page.
-              </p>
-            </div>
+    <PageShell contentClassName="max-w-[760px]">
+      <PageHeader
+        eyebrow="Identity"
+        title="Say what the proof is about."
+        description="This is the human layer on top of the artifacts. Keep it clear, specific, and easy to verify."
+        actions={
+          <>
             {handle && (
-              <Link
-                href={`/b/${handle}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-1 inline-flex items-center gap-1.5 rounded-[12px] border border-glass-border bg-glass-fill px-3 py-2 text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-              >
-                <IconExternalLink size={14} stroke={1.75} />
-                View public page
-              </Link>
+              <Button asChild variant="secondary">
+                <Link
+                  href={`/b/${handle}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <IconExternalLink size={14} stroke={1.75} />
+                  Open page
+                </Link>
+              </Button>
             )}
-          </div>
-        </m.div>
+          </>
+        }
+      />
 
-        <m.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0, 0, 0.58, 1], delay: 0.05 }}
-          className="space-y-5"
-        >
-          {/* Identity */}
-          <SectionCard title="Identity">
-            {/* Avatar preview + URL */}
-            <div className="flex items-start gap-4">
-              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-glass-border bg-glass-fill-elevated">
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt="Avatar preview"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-[22px] font-semibold text-foreground-secondary">
-                    {(name || user?.email || "B").charAt(0).toUpperCase()}
-                  </div>
-                )}
-              </div>
-              <div className="flex-1 space-y-1.5">
-                <FieldLabel htmlFor="profile-avatar">Avatar URL</FieldLabel>
-                <GlassInput
-                  id="profile-avatar"
-                  value={avatarUrl}
-                  onChange={setAvatarUrl}
-                  placeholder="https://..."
+      <m.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0, 0, 0.58, 1], delay: 0.05 }}
+        className="space-y-5"
+      >
+        {/* Identity */}
+        <SectionCard title="Public introduction">
+          {/* Avatar preview + URL */}
+          <div className="flex items-start gap-4">
+            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-glass-border bg-glass-fill-elevated">
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt="Avatar preview"
+                  className="h-full w-full object-cover"
                 />
-                <p className="text-[12px] text-foreground-secondary">
-                  Direct image URL. Paste a LinkedIn, GitHub, or hosted photo
-                  URL.
-                </p>
-              </div>
-            </div>
-
-            {/* Name */}
-            <div className="space-y-1.5">
-              <FieldLabel htmlFor="profile-name">Display name</FieldLabel>
-              <GlassInput
-                id="profile-name"
-                value={name}
-                onChange={setName}
-                placeholder="Your name"
-              />
-            </div>
-
-            {/* Handle */}
-            <div className="space-y-1.5">
-              <FieldLabel htmlFor="profile-handle">Handle</FieldLabel>
-              <GlassInput
-                id="profile-handle"
-                value={handle}
-                onChange={setHandle}
-                placeholder="your-handle"
-                prefix="buffaloprojects.com/b/"
-              />
-              {handle.length > 0 && handle.length < 3 && (
-                <p className="text-[12px] text-warning">
-                  Handle must be at least 3 characters.
-                </p>
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-[22px] font-semibold text-foreground-secondary">
+                  {(name || user?.email || "B").charAt(0).toUpperCase()}
+                </div>
               )}
             </div>
-          </SectionCard>
-
-          {/* Bio */}
-          <SectionCard title="Bio">
-            <div className="space-y-1.5">
-              <FieldLabel htmlFor="profile-oneliner">One-liner</FieldLabel>
+            <div className="flex-1 space-y-1.5">
+              <FieldLabel htmlFor="profile-avatar">Avatar URL</FieldLabel>
               <GlassInput
-                id="profile-oneliner"
-                value={oneLiner}
-                onChange={setOneLiner}
-                placeholder="What you build, in one line."
+                id="profile-avatar"
+                value={avatarUrl}
+                onChange={setAvatarUrl}
+                placeholder="https://..."
               />
               <p className="text-[12px] text-foreground-secondary">
-                Shown under your name on the public page.
+                Direct image URL for the proof page.
               </p>
             </div>
-
-            <div className="space-y-1.5">
-              <FieldLabel htmlFor="profile-bio">Bio</FieldLabel>
-              <GlassTextarea
-                id="profile-bio"
-                value={bio}
-                onChange={setBio}
-                placeholder="A bit more about you, your background, and what you're building."
-                rows={4}
-              />
-            </div>
-          </SectionCard>
-
-          {/* Vouch settings */}
-          <SectionCard title="Vouches">
-            <p className="text-[13px] text-foreground-secondary -mt-1">
-              Who can vouch for your work on your public page.
-            </p>
-
-            <div
-              role="radiogroup"
-              aria-label="Vouch policy"
-              className="space-y-2"
-            >
-              {(
-                [
-                  {
-                    value: "anyone",
-                    label: "Anyone",
-                    description:
-                      "Any logged-in user can submit a vouch for you. Vouches are visible immediately.",
-                  },
-                  {
-                    value: "approved",
-                    label: "Approved only",
-                    description:
-                      "Vouch requests go to your inbox first. You approve before they appear publicly.",
-                  },
-                ] as const
-              ).map((opt) => {
-                const isOn = vouchPolicy === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={isOn}
-                    onClick={() => setVouchPolicy(opt.value)}
-                    className={`flex w-full items-start gap-3 rounded-[14px] border px-4 py-3 text-left transition-colors ${
-                      isOn
-                        ? "border-primary/40 bg-glass-fill-elevated"
-                        : "border-glass-border bg-glass-fill hover:bg-glass-fill-elevated"
-                    }`}
-                  >
-                    <span
-                      className={`mt-0.5 inline-block h-3.5 w-3.5 shrink-0 rounded-full border-2 ${
-                        isOn
-                          ? "border-primary bg-primary"
-                          : "border-foreground-secondary"
-                      }`}
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-[14px] font-semibold text-foreground">
-                        {opt.label}
-                      </span>
-                      <span className="mt-0.5 block text-[13px] text-foreground-secondary">
-                        {opt.description}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </SectionCard>
-
-          {/* Save */}
-          <div className="flex items-center justify-between pt-1">
-            <p className="text-[13px] text-foreground-secondary">
-              Changes are not auto-saved.
-            </p>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => void handleSave()}
-              className="inline-flex h-10 items-center rounded-[12px] bg-primary/10 border border-primary/20 px-5 text-[13px] font-semibold text-primary shadow-[0_0_16px_rgba(59,130,246,0.12)] transition-all hover:bg-primary/15 hover:shadow-[0_0_20px_rgba(59,130,246,0.2)] disabled:opacity-40"
-            >
-              {saving ? "Saving..." : "Save profile"}
-            </button>
           </div>
-        </m.div>
-      </div>
-    </div>
+
+          {/* Name */}
+          <div className="space-y-1.5">
+            <FieldLabel htmlFor="profile-name">Display name</FieldLabel>
+            <GlassInput
+              id="profile-name"
+              value={name}
+              onChange={setName}
+              placeholder="Your name"
+            />
+          </div>
+
+          {/* Handle */}
+          <div className="space-y-1.5">
+            <FieldLabel htmlFor="profile-handle">Handle</FieldLabel>
+            <GlassInput
+              id="profile-handle"
+              value={handle}
+              onChange={setHandle}
+              placeholder="your-handle"
+              prefix="buffaloprojects.com/b/"
+            />
+            {handle.length > 0 && handle.length < 3 && (
+              <p className="text-[12px] text-warning">
+                Handle must be at least 3 characters.
+              </p>
+            )}
+          </div>
+        </SectionCard>
+
+        {/* Bio */}
+        <SectionCard title="Claim">
+          <div className="space-y-1.5">
+            <FieldLabel htmlFor="profile-oneliner">One-liner</FieldLabel>
+            <GlassInput
+              id="profile-oneliner"
+              value={oneLiner}
+              onChange={setOneLiner}
+              placeholder="What your work proves, in one line."
+            />
+            <p className="text-[12px] text-foreground-secondary">
+              The first sentence people use to understand the work.
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <FieldLabel htmlFor="profile-bio">Bio</FieldLabel>
+            <GlassTextarea
+              id="profile-bio"
+              value={bio}
+              onChange={setBio}
+              placeholder="Context that makes the artifacts easier to understand."
+              rows={4}
+            />
+          </div>
+        </SectionCard>
+
+        {/* Vouch settings */}
+        <SectionCard title="Witnesses">
+          <p className="text-[13px] text-foreground-secondary -mt-1">
+            Who can add witnessed proof to your public page.
+          </p>
+
+          <div
+            role="radiogroup"
+            aria-label="Vouch policy"
+            className="space-y-2"
+          >
+            {(
+              [
+                {
+                  value: "anyone",
+                  label: "Anyone",
+                  description:
+                    "Any logged-in user can submit a vouch for you. Witnesses appear immediately.",
+                },
+                {
+                  value: "approved",
+                  label: "Approved only",
+                  description:
+                    "Witness requests wait for approval before they appear publicly.",
+                },
+              ] as const
+            ).map((opt) => {
+              const isOn = vouchPolicy === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={isOn}
+                  onClick={() => setVouchPolicy(opt.value)}
+                  className={`flex w-full items-start gap-3 rounded-[14px] border px-4 py-3 text-left transition-colors ${
+                    isOn
+                      ? "border-primary/40 bg-glass-fill-elevated"
+                      : "border-glass-border bg-glass-fill hover:bg-glass-fill-elevated"
+                  }`}
+                >
+                  <span
+                    className={`mt-0.5 inline-block h-3.5 w-3.5 shrink-0 rounded-full border-2 ${
+                      isOn
+                        ? "border-primary bg-primary"
+                        : "border-foreground-secondary"
+                    }`}
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-[14px] font-semibold text-foreground">
+                      {opt.label}
+                    </span>
+                    <span className="mt-0.5 block text-[13px] text-foreground-secondary">
+                      {opt.description}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </SectionCard>
+
+        {/* Save */}
+        <div className="flex items-center justify-between pt-1">
+          <p className="text-[13px] text-foreground-secondary">
+            Changes are not auto-saved.
+          </p>
+          <Button
+            type="button"
+            disabled={saving}
+            onClick={() => void handleSave()}
+          >
+            {saving ? "Saving..." : "Save identity"}
+          </Button>
+        </div>
+      </m.div>
+    </PageShell>
   );
 }

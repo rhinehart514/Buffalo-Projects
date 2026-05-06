@@ -220,13 +220,13 @@ export function GitHubImportPicker({
                       className={`mt-0.5 h-4 w-4 shrink-0 rounded border flex items-center justify-center transition-colors ${
                         isSelected
                           ? "border-primary bg-primary"
-                          : "border-muted-foreground/30"
+                          : "border-foreground-secondary/30"
                       }`}
                     >
                       {isSelected && (
                         <svg
                           viewBox="0 0 12 12"
-                          className="h-2.5 w-2.5 text-primary-foreground"
+                          className="h-2.5 w-2.5 text-background"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth="2"
@@ -279,7 +279,7 @@ export function GitHubImportPicker({
               <button
                 onClick={() => void handleImport()}
                 disabled={selected.size === 0 || importing}
-                className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground hover:brightness-110 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                className="rounded-full bg-foreground px-4 py-1.5 text-xs font-medium text-background hover:bg-foreground/90 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 {importing
                   ? "Importing..."

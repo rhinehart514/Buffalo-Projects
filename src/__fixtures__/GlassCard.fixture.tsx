@@ -9,7 +9,7 @@ export default {
   Default: (
     <GlassCard className="max-w-md">
       <h3 className="text-lg font-semibold mb-2">Glass Card</h3>
-      <p className="text-muted-foreground">
+      <p className="text-foreground-secondary">
         Translucent card with backdrop blur.
       </p>
     </GlassCard>

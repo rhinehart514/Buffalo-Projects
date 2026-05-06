@@ -45,20 +45,20 @@ export function EditableSection({
         onMouseLeave={() => setIsHovered(false)}
         data-section-id={id}
       >
-        <div className="flex items-center gap-2 rounded-lg border border-dashed border-border px-4 py-3">
+        <div className="flex items-center gap-2 rounded-lg border border-dashed border-glass-border bg-glass-fill px-4 py-3">
           <IconGripVertical
             size={14}
-            className="text-muted-foreground/40 cursor-grab shrink-0"
+            className="text-foreground-secondary/40 cursor-grab shrink-0"
           />
-          <span className="text-xs text-muted-foreground line-through flex-1">
+          <span className="text-xs text-foreground-secondary line-through flex-1">
             {label}
           </span>
-          <span className="text-[10px] text-muted-foreground/60">
+          <span className="text-[10px] text-foreground-secondary/60">
             Hidden from visitors
           </span>
           <button
             onClick={onToggleVisibility}
-            className="p-1 text-muted-foreground/50 hover:text-primary transition-colors"
+            className="p-1 text-foreground-secondary/50 hover:text-primary transition-colors"
             aria-label={`Show ${label}`}
           >
             <IconEyeOff size={14} />
@@ -84,19 +84,19 @@ export function EditableSection({
             </span>
             <button
               onClick={onToggleVisibility}
-              className="p-0.5 text-muted-foreground/40 hover:text-primary transition-colors"
+              className="p-0.5 text-foreground-secondary/40 hover:text-primary transition-colors"
               aria-label={`Hide ${label}`}
             >
               <IconEye size={12} />
             </button>
           </div>
         )}
-        <div className="flex items-center gap-3 rounded-lg border border-dashed border-border/60 px-4 py-6 text-center">
+        <div className="flex items-center gap-3 rounded-lg border border-dashed border-glass-border/60 bg-glass-fill px-4 py-6 text-center">
           <IconGripVertical
             size={14}
-            className="text-muted-foreground/30 cursor-grab shrink-0"
+            className="text-foreground-secondary/30 cursor-grab shrink-0"
           />
-          <div className="flex-1 flex items-center justify-center gap-2 text-muted-foreground/40">
+          <div className="flex-1 flex items-center justify-center gap-2 text-foreground-secondary/40">
             <IconPlus size={14} />
             <span className="text-xs">Add {label.toLowerCase()}</span>
           </div>
@@ -123,14 +123,14 @@ export function EditableSection({
             </span>
             <button
               onClick={onToggleVisibility}
-              className="p-0.5 text-muted-foreground/40 hover:text-primary transition-colors"
+              className="p-0.5 text-foreground-secondary/40 hover:text-primary transition-colors"
               aria-label={`Hide ${label}`}
             >
               <IconEye size={12} />
             </button>
           </div>
           {/* Drag handle */}
-          <div className="absolute -left-7 top-1/2 -translate-y-1/2 text-muted-foreground/30 cursor-grab">
+          <div className="absolute -left-7 top-1/2 -translate-y-1/2 text-foreground-secondary/30 cursor-grab">
             <IconGripVertical size={16} />
           </div>
           {/* Hover border */}

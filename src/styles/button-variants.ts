@@ -23,10 +23,10 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Primary - Vercel's signature blue
+        // Primary - inverted glass-system action
         primary: [
-          "bg-primary text-primary-foreground",
-          "hover:bg-primary-hover hover:shadow-[0_4px_12px_rgba(0,123,255,0.3)]",
+          "bg-foreground text-background",
+          "hover:bg-foreground/90 hover:shadow-[0_4px_12px_rgba(59,130,246,0.12)]",
           "active:opacity-90",
         ].join(" "),
 
@@ -74,8 +74,8 @@ export const buttonVariants = cva(
 
         // Default
         default: [
-          "bg-primary text-primary-foreground",
-          "hover:bg-primary-hover",
+          "bg-foreground text-background",
+          "hover:bg-foreground/90",
         ].join(" "),
       },
 

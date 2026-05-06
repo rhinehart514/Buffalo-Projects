@@ -61,7 +61,7 @@ export function OwnerToolbar({ builderUid }: Props) {
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
           <Link
             href={`/b/${window.location.pathname.split("/b/")[1]}/edit`}
-            className="bg-primary text-primary-foreground px-4 py-1.5 rounded-full text-xs font-medium hover:bg-primary-hover transition-colors no-underline"
+            className="rounded-full bg-foreground px-4 py-1.5 text-xs font-medium text-background transition-colors hover:bg-foreground/90 no-underline"
           >
             Edit page
           </Link>

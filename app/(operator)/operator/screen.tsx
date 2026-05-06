@@ -255,14 +255,14 @@ export function OperatorDashboard() {
               <Search
                 size={18}
                 strokeWidth={1.5}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-foreground-secondary"
               />
               <input
                 type="text"
                 placeholder="Search by name, skills, school..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-10 w-full rounded-xl border border-glass-border bg-glass-fill-elevated pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/40 focus:outline-none"
+                className="h-10 w-full rounded-xl border border-glass-border bg-glass-fill-elevated pl-10 pr-4 text-sm text-foreground placeholder:text-foreground-secondary focus:border-primary/40 focus:outline-none"
               />
             </div>
             <button
@@ -381,13 +381,13 @@ export function OperatorDashboard() {
             <Loader2
               size={24}
               strokeWidth={1.5}
-              className="animate-spin text-muted-foreground"
+              className="animate-spin text-foreground-secondary"
             />
           </div>
         ) : filteredCandidates.length === 0 ? (
           <div className="flex h-64 flex-col items-center justify-center text-center">
             <p className="text-foreground-secondary">No builders found</p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-foreground-secondary">
               Try adjusting your filters
             </p>
           </div>
@@ -438,7 +438,7 @@ function StatCard({
           : "border-glass-border bg-glass-fill"
       }`}
     >
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <p className="text-xs font-medium uppercase tracking-wide text-foreground-secondary">
         {label}
       </p>
       <p
@@ -519,7 +519,7 @@ function BuilderCard({
                 {builder.oneLiner}
               </p>
             )}
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground-secondary">
               {builder.school && <span>{builder.school}</span>}
               {builder.major && <span>{builder.major}</span>}
               {builder.gradYear && <span>Class of {builder.gradYear}</span>}

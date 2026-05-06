@@ -6,7 +6,7 @@ export const Default: Story = () => (
   <div className="grid gap-4 max-w-md">
     <GlassCard>
       <h3 className="text-lg font-semibold mb-2">Glass Card</h3>
-      <p className="text-muted-foreground">
+      <p className="text-foreground-secondary">
         A translucent card with backdrop blur and subtle border.
       </p>
     </GlassCard>
@@ -74,7 +74,7 @@ export const Vouches: Story = () => (
 export const WithActions: Story = () => (
   <GlassCard className="max-w-md">
     <h3 className="text-lg font-semibold mb-2">Card with Actions</h3>
-    <p className="text-muted-foreground mb-4">
+    <p className="text-foreground-secondary mb-4">
       Cards can contain any content including buttons and forms.
     </p>
     <div className="flex gap-2">

@@ -159,7 +159,7 @@ export function ProgressRing({
           {label && (
             <span
               className={cn(
-                "text-xs text-muted-foreground mt-1",
+                "text-xs text-foreground-secondary mt-1",
                 labelClassName,
               )}
             >

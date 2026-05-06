@@ -1,19 +1,22 @@
 "use client";
 
 import { signInWithCustomToken } from "firebase/auth";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import {
+  AuthAlert,
   AuthDivider,
   AuthInput,
+  AuthSubmitButton,
+  AuthTextLink,
   FocusShell,
 } from "@/components/auth/FocusShell";
 import { HandleInput, type HandleStatus } from "@/components/auth/HandleInput";
 import { LinkedInButton } from "@/components/auth/LinkedInButton";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
+import { Badge, Button, Surface } from "@/components/ui-next";
 import { AlertCircle, CheckCircle, Globe, Loader2 } from "@/icons";
 import type { ParsedArtifact } from "@/services/artifactParserService";
 import { auth } from "@/services/firebase";
@@ -30,34 +33,27 @@ const TYPE_LABELS: Record<string, string> = {
   text: "Description",
 };
 
-const TYPE_COLORS: Record<string, string> = {
-  github: "rgba(110,200,110,0.15)",
-  notion: "rgba(255,255,255,0.08)",
-  social: "rgba(59,130,246,0.12)",
-  url: "rgba(59,130,246,0.12)",
-  text: "rgba(180,140,255,0.12)",
-};
-
-const TYPE_TEXT_COLORS: Record<string, string> = {
-  github: "rgba(110,200,110,0.9)",
-  notion: "rgba(200,200,200,0.8)",
-  social: "rgba(100,165,255,0.9)",
-  url: "rgba(100,165,255,0.9)",
-  text: "rgba(180,140,255,0.9)",
-};
+const TYPE_VARIANTS = {
+  github: "green",
+  notion: "secondary",
+  social: "blue",
+  url: "blue",
+  text: "purple",
+} as const;
 
 function TypeBadge({ type }: { type: string }) {
+  const variant =
+    TYPE_VARIANTS[type as keyof typeof TYPE_VARIANTS] ?? "default";
+
   return (
-    <span
-      className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em]"
-      style={{
-        background: TYPE_COLORS[type] ?? "rgba(255,255,255,0.08)",
-        color: TYPE_TEXT_COLORS[type] ?? "rgba(255,255,255,0.6)",
-        border: `1px solid ${TYPE_TEXT_COLORS[type] ?? "rgba(255,255,255,0.1)"}33`,
-      }}
+    <Badge
+      variant={variant}
+      size="sm"
+      animated={false}
+      className="rounded-full font-semibold uppercase tracking-[0.06em]"
     >
       {TYPE_LABELS[type] ?? type}
-    </span>
+    </Badge>
   );
 }
 
@@ -75,12 +71,12 @@ function ArtifactPreview({
   return (
     <div className="space-y-4">
       <div className="space-y-1">
-        <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+        <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-foreground-secondary">
           Detected project
         </p>
       </div>
 
-      <div className="rounded-[14px] border border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.024)] p-4 space-y-2.5">
+      <Surface variant="panel" radius="md" padding="md" className="space-y-2.5">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-[15px] font-semibold text-foreground leading-tight">
             {artifact.title}
@@ -97,10 +93,10 @@ function ArtifactPreview({
         {artifact.sourceUrl && (
           <div className="flex items-center gap-1.5">
             <Globe
-              className="h-3 w-3 text-muted-foreground"
+              className="h-3 w-3 text-foreground-secondary"
               strokeWidth={1.5}
             />
-            <span className="text-[12px] text-muted-foreground truncate max-w-[300px]">
+            <span className="text-[12px] text-foreground-secondary truncate max-w-[300px]">
               {artifact.sourceUrl}
             </span>
           </div>
@@ -117,30 +113,28 @@ function ArtifactPreview({
               ★ {artifact.metadata.stars}
             </span>
             {artifact.metadata.topics.length > 0 && (
-              <span className="text-[12px] text-muted-foreground">
+              <span className="text-[12px] text-foreground-secondary">
                 {artifact.metadata.topics.slice(0, 3).join(", ")}
               </span>
             )}
           </div>
         )}
-      </div>
+      </Surface>
 
       <div className="flex gap-2.5 pt-1">
-        <button
+        <Button
           type="button"
           onClick={onConfirm}
-          className="flex h-10 flex-1 items-center justify-center rounded-button bg-foreground text-[13px] font-medium text-background transition-all hover:opacity-95 active:scale-[0.98]"
+          variant="primary"
+          size="lg"
+          block
+          leftIcon={<CheckCircle strokeWidth={2} />}
         >
-          <CheckCircle className="mr-1.5 h-3.5 w-3.5" strokeWidth={2} />
           Yes, that&apos;s it
-        </button>
-        <button
-          type="button"
-          onClick={onBack}
-          className="flex h-10 items-center justify-center rounded-button border border-[rgba(255,255,255,0.063)] px-4 text-[13px] text-foreground-secondary transition-all hover:border-[rgba(255,255,255,0.12)] hover:text-foreground active:scale-[0.98]"
-        >
+        </Button>
+        <Button type="button" onClick={onBack} variant="secondary" size="lg">
           Edit
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -224,59 +218,55 @@ function ProjectInputStep({
   return (
     <div className="space-y-5">
       <div className="space-y-1.5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
-          Buffalo Projects
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7C8599]">
+          Start a proof page
         </p>
-        <h1 className="text-[22px] font-bold tracking-tight text-foreground">
-          What are you building?
+        <h1 className="text-[22px] font-semibold tracking-normal text-foreground">
+          Start with one credible artifact.
         </h1>
         <p className="text-[13px] text-foreground-secondary">
-          Paste a link or describe your project. We&apos;ll figure out the rest.
+          Paste a link or describe the work. We&apos;ll turn it into the first
+          piece of inspectable proof.
         </p>
       </div>
 
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3">
-        <div className="relative rounded-[14px] border border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.024)] backdrop-blur-surface transition-colors focus-within:border-[rgba(59,130,246,0.4)]">
+        <Surface
+          variant="panel"
+          radius="md"
+          padding="none"
+          className="transition-colors focus-within:border-primary/40"
+        >
           <textarea
             ref={textareaRef}
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="Paste a link or describe what you're building..."
+            placeholder="Paste a repo, live URL, or describe the work..."
             disabled={parsing}
             rows={3}
-            className="block w-full resize-none bg-transparent px-4 py-3.5 text-[14px] text-foreground placeholder:text-muted-foreground/60 outline-none disabled:opacity-60"
+            className="block w-full resize-none bg-transparent px-4 py-3.5 text-[14px] text-foreground placeholder:text-foreground-secondary/60 outline-none disabled:opacity-60"
             style={{ minHeight: "88px" }}
           />
-        </div>
+        </Surface>
 
         {parseError && (
-          <div
-            role="alert"
-            className="flex items-start gap-2 rounded-button border border-[rgba(232,93,93,0.3)] bg-[rgba(232,93,93,0.08)] px-3.5 py-2.5"
-          >
+          <AuthAlert className="flex items-start gap-2">
             <AlertCircle
               className="mt-0.5 h-3.5 w-3.5 shrink-0 text-destructive"
               strokeWidth={1.5}
             />
-            <p className="text-[12px] text-destructive">{parseError}</p>
-          </div>
+            <p>{parseError}</p>
+          </AuthAlert>
         )}
 
-        <button
-          type="submit"
+        <AuthSubmitButton
           aria-label={parsing ? "Parsing project" : "Continue"}
           disabled={!value.trim() || parsing}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-button bg-foreground text-[14px] font-medium text-background shadow-[0_4px_16px_rgba(59,130,246,0.15)] transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+          isLoading={parsing}
+          loadingLabel={<ParsingDots />}
         >
-          {parsing ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <ParsingDots />
-            </>
-          ) : (
-            "Continue"
-          )}
-        </button>
+          Create proof
+        </AuthSubmitButton>
       </form>
     </div>
   );
@@ -380,7 +370,12 @@ function AccountCreationStep({
   return (
     <div className="space-y-5">
       {/* Project summary pill */}
-      <div className="flex items-center gap-2 rounded-[10px] border border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.024)] px-3.5 py-2.5">
+      <Surface
+        variant="panel"
+        radius="sm"
+        padding="sm"
+        className="flex items-center gap-2"
+      >
         <TypeBadge type={artifact.type} />
         <span className="truncate text-[13px] text-foreground-secondary">
           {artifact.title}
@@ -388,11 +383,11 @@ function AccountCreationStep({
         <button
           type="button"
           onClick={onBack}
-          className="ml-auto shrink-0 text-[12px] text-muted-foreground hover:text-foreground transition-colors"
+          className="ml-auto shrink-0 text-[12px] text-foreground-secondary hover:text-foreground transition-colors"
         >
           Change
         </button>
-      </div>
+      </Surface>
 
       <div className="space-y-1">
         <h2 className="text-[18px] font-semibold text-foreground">
@@ -408,12 +403,9 @@ function AccountCreationStep({
 
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
         {error && (
-          <div
-            role="alert"
-            className="rounded-button border border-[rgba(232,93,93,0.3)] bg-[rgba(232,93,93,0.08)] px-3.5 py-2.5"
-          >
-            <p className="text-[12px] text-destructive">{error}</p>
-          </div>
+          <AuthAlert>
+            <p>{error}</p>
+          </AuthAlert>
         )}
 
         <AuthInput
@@ -454,39 +446,20 @@ function AccountCreationStep({
           onStatusChange={setHandleStatus}
         />
 
-        <button
-          type="submit"
+        <AuthSubmitButton
           aria-label={
             loading ? "Creating project page" : "Create my project page"
           }
           disabled={!canSubmit}
-          className="flex h-11 w-full items-center justify-center rounded-button bg-foreground text-[14px] font-medium text-background shadow-[0_4px_16px_rgba(59,130,246,0.15)] transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+          isLoading={loading}
         >
-          {loading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            "Create my project page"
-          )}
-        </button>
+          Create my project page
+        </AuthSubmitButton>
 
-        <p className="text-center text-[12px] text-muted-foreground">
+        <p className="text-center text-[12px] text-foreground-secondary">
           By creating an account, you agree to our{" "}
-          <Link
-            href="/legal/terms"
-            className="hover:underline"
-            style={{ color: "rgba(59,130,246,0.75)" }}
-          >
-            Terms
-          </Link>{" "}
-          and{" "}
-          <Link
-            href="/legal/privacy"
-            className="hover:underline"
-            style={{ color: "rgba(59,130,246,0.75)" }}
-          >
-            Privacy Policy
-          </Link>
-          .
+          <AuthTextLink href="/legal/terms">Terms</AuthTextLink> and{" "}
+          <AuthTextLink href="/legal/privacy">Privacy Policy</AuthTextLink>.
         </p>
       </form>
     </div>
@@ -599,19 +572,15 @@ function JoinViaToken({ token }: { token: string }) {
           </div>
           <p className="text-[13px] text-foreground-secondary">{error}</p>
           <div className="flex gap-3 pt-2">
-            <Link
-              href="/join"
-              className="text-[13px] hover:underline"
-              style={{ color: "#93C5FD" }}
-            >
+            <AuthTextLink href="/join" className="text-[13px]">
               Create an account
-            </Link>
-            <Link
+            </AuthTextLink>
+            <AuthTextLink
               href="/signin"
-              className="text-[13px] text-muted-foreground hover:text-foreground"
+              className="text-[13px] text-foreground-secondary hover:text-foreground"
             >
               Sign in
-            </Link>
+            </AuthTextLink>
           </div>
         </div>
       </FocusShell>
@@ -620,9 +589,9 @@ function JoinViaToken({ token }: { token: string }) {
 
   return (
     <FocusShell
-      cardClassName="border-[rgba(59,130,246,0.094)]"
+      cardClassName="border-primary/10"
       fineprint={
-        <p className="text-[12px] text-muted-foreground">
+        <p className="text-[12px] text-foreground-secondary">
           Buffalo Projects · Free. Always.
         </p>
       }
@@ -638,12 +607,9 @@ function JoinViaToken({ token }: { token: string }) {
 
       <form onSubmit={(e) => void submit(e)} className="space-y-4">
         {error && (
-          <div
-            role="alert"
-            className="rounded-button border border-[rgba(232,93,93,0.3)] bg-[rgba(232,93,93,0.08)] px-3.5 py-2.5"
-          >
-            <p className="text-[12px] text-destructive">{error}</p>
-          </div>
+          <AuthAlert>
+            <p>{error}</p>
+          </AuthAlert>
         )}
 
         <AuthInput
@@ -670,22 +636,17 @@ function JoinViaToken({ token }: { token: string }) {
           <PasswordStrengthIndicator password={password} showRequirements />
         </div>
 
-        <button
-          type="submit"
+        <AuthSubmitButton
           aria-label={
             submitting
               ? "Creating account and joining"
               : "Create account and join"
           }
           disabled={submitting}
-          className="flex h-11 w-full items-center justify-center rounded-button bg-foreground text-[14px] font-medium text-background shadow-[0_4px_16px_rgba(59,130,246,0.15)] transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-60"
+          isLoading={submitting}
         >
-          {submitting ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            "Create account and join"
-          )}
-        </button>
+          Create account and join
+        </AuthSubmitButton>
       </form>
     </FocusShell>
   );
@@ -727,13 +688,9 @@ export function JoinScreen() {
           <p className="text-[15px] font-semibold text-foreground">
             You already have an account.
           </p>
-          <Link
-            href="/app"
-            className="block text-[13px] hover:underline"
-            style={{ color: "#93C5FD" }}
-          >
+          <AuthTextLink href="/app" className="block text-[13px]">
             Go to your dashboard &rarr;
-          </Link>
+          </AuthTextLink>
         </div>
       </FocusShell>
     );
@@ -741,17 +698,11 @@ export function JoinScreen() {
 
   return (
     <FocusShell
-      cardClassName="border-[rgba(59,130,246,0.094)] shadow-[0_8px_40px_rgba(59,130,246,0.094),inset_0_1px_0_rgba(59,130,246,0.094)]"
+      cardClassName="border-primary/10 shadow-[0_8px_40px_rgba(59,130,246,0.09),inset_0_1px_0_rgba(59,130,246,0.09)]"
       fineprint={
         <p className="text-[13px] text-foreground-secondary">
           Already have an account?{" "}
-          <Link
-            href="/signin"
-            className="hover:underline"
-            style={{ color: "#93C5FD" }}
-          >
-            Sign in &rarr;
-          </Link>
+          <AuthTextLink href="/signin">Sign in &rarr;</AuthTextLink>
         </p>
       }
     >

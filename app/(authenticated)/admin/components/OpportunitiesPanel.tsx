@@ -174,7 +174,7 @@ export function OpportunitiesPanel() {
                 "resource",
                 "collaboration",
               ].map((t) => (
-                <option key={t} value={t} className="bg-background">
+                <option key={t} value={t} className="bg-surface">
                   {t}
                 </option>
               ))}

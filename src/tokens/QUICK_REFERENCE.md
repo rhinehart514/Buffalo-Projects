@@ -171,10 +171,10 @@ Common semantic classes available in Tailwind:
 ```html
 <!-- Colors -->
 <div class="bg-background text-foreground">
-  <div class="bg-card text-card-foreground">
-    <div class="bg-primary text-primary-foreground">
+  <div class="bg-glass-fill text-foreground">
+    <div class="bg-foreground text-background">
       <!-- Borders -->
-      <div class="border border-border">
+      <div class="border border-glass-border">
         <div class="border border-primary">
           <!-- Shadows -->
           <div class="shadow-sm">

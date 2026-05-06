@@ -245,7 +245,7 @@
   *,
   *::before,
   *::after {
-    @apply m-0 border-border p-0;
+    @apply m-0 border-glass-border p-0;
     box-sizing: border-box;
   }
 
@@ -309,7 +309,7 @@
   }
 
   p {
-    @apply text-muted-foreground;
+    @apply text-foreground-secondary;
     margin: 0;
     line-height: 1.6;
   }
@@ -347,15 +347,15 @@
 
   input::placeholder,
   textarea::placeholder {
-    @apply text-muted-foreground/50;
+    @apply text-foreground-secondary/50;
   }
 
   code {
-    @apply rounded bg-muted px-1.5 py-0.5 font-mono text-sm;
+    @apply rounded bg-glass-fill-elevated px-1.5 py-0.5 font-mono text-sm;
   }
 
   pre {
-    @apply overflow-x-auto rounded-lg bg-muted p-4 text-sm;
+    @apply overflow-x-auto rounded-lg bg-glass-fill-elevated p-4 text-sm;
   }
 
   pre code {
@@ -390,7 +390,7 @@
   }
 
   .card-base {
-    @apply rounded-card border border-border bg-card transition-all duration-200;
+    @apply rounded-card border border-glass-border bg-glass-fill transition-all duration-200;
   }
 
   .card-interactive {
@@ -472,7 +472,7 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-muted transition-colors;
+    @apply rounded-full bg-glass-fill-elevated transition-colors;
   }
 
   ::selection {
@@ -524,7 +524,7 @@
 }
 
 [data-sonner-toast] {
-  @apply rounded-xl border-white/10 bg-card font-sans text-sm text-card-foreground;
+  @apply rounded-xl border border-glass-border bg-glass-fill font-sans text-sm text-foreground;
 }
 
 @keyframes shimmer {

@@ -1,7 +1,9 @@
 "use client";
 
-import { AnimatePresence, m } from "framer-motion";
-import { useEffect } from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { m } from "framer-motion";
+
+import { Button } from "./Button";
 
 import { cn } from "@/lib/utils";
 
@@ -32,83 +34,62 @@ export function ConfirmDialog({
   loading = false,
   onConfirm,
 }: ConfirmDialogProps) {
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onOpenChange(false);
-      }
-    };
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
-  }, [open, onOpenChange]);
-
   return (
-    <AnimatePresence>
-      {open && (
-        <m.div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-        >
-          <button
-            type="button"
-            aria-label="Close dialog"
-            onClick={() => onOpenChange(false)}
-            className="absolute inset-0 cursor-default backdrop-blur-[8px]"
-            style={{ background: "rgba(10,13,20,0.6)" }}
-          />
+    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay asChild>
           <m.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="confirm-dialog-title"
-            initial={{ opacity: 0, y: 8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.98 }}
+            className="fixed inset-0 z-50 bg-background/60 backdrop-blur-[8px]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: open ? 1 : 0 }}
             transition={{ duration: 0.18 }}
-            className="relative w-full max-w-sm rounded-[20px] border border-glass-border-strong bg-glass-fill-strong p-6 shadow-[0_24px_60px_rgba(0,0,0,0.4)] backdrop-blur-surface"
+          />
+        </DialogPrimitive.Overlay>
+        <DialogPrimitive.Content asChild>
+          <m.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: open ? 1 : 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-[20px] border border-glass-border-strong bg-glass-fill-strong p-6 shadow-[0_24px_60px_rgba(0,0,0,0.4)] backdrop-blur-surface"
           >
-            <h2
-              id="confirm-dialog-title"
-              className="text-base font-semibold text-foreground"
-            >
+            <DialogPrimitive.Title className="text-base font-semibold text-foreground">
               {title}
-            </h2>
+            </DialogPrimitive.Title>
             {description && (
-              <p className="mt-2 text-sm text-foreground-secondary">
+              <DialogPrimitive.Description className="mt-2 text-sm text-foreground-secondary">
                 {description}
-              </p>
+              </DialogPrimitive.Description>
             )}
             <div className="mt-6 flex justify-end gap-2">
-              <button
+              <DialogPrimitive.Close asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="md"
+                  disabled={loading}
+                  className="text-foreground-secondary hover:text-foreground"
+                >
+                  {cancelLabel}
+                </Button>
+              </DialogPrimitive.Close>
+              <Button
                 type="button"
-                onClick={() => onOpenChange(false)}
+                variant={destructive ? "danger" : "primary"}
+                size="md"
                 disabled={loading}
-                className="h-9 rounded-md px-4 text-sm font-medium text-foreground-secondary transition-colors hover:text-foreground disabled:opacity-50"
-              >
-                {cancelLabel}
-              </button>
-              <button
-                type="button"
+                isLoading={loading}
                 onClick={onConfirm}
-                disabled={loading}
                 className={cn(
-                  "h-9 rounded-md px-4 text-sm font-medium transition-colors disabled:opacity-50",
-                  destructive
-                    ? "bg-destructive/10 text-destructive hover:bg-destructive/15"
-                    : "bg-white text-black hover:bg-white/90",
+                  destructive &&
+                    "bg-destructive/10 text-destructive hover:bg-destructive/15",
                 )}
               >
-                {loading ? "Working..." : confirmLabel}
-              </button>
+                {confirmLabel}
+              </Button>
             </div>
           </m.div>
-        </m.div>
-      )}
-    </AnimatePresence>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }

@@ -449,12 +449,42 @@ export function ProofPageJourney({
 
         {/* ── Empty state (owner only — visitors see nothing) ───── */}
         {!hasAnyMilestones && !hasWorkEntries && (
-          <OwnerOnlyEmptyState
-            builderUid={builder.uid}
-            message="Your journey starts with your first milestone."
-            actionLabel="Log a milestone"
-            actionHref="/app/log"
-          />
+          <>
+            <div className="rounded-[26px] border border-white/[0.09] bg-white/[0.04] p-5 shadow-[0_22px_80px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-[64px] sm:p-6">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+                <div className="max-w-[620px]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
+                    Evidence queue
+                  </p>
+                  <h2 className="mt-2 text-[22px] font-semibold text-[#F4F7FB]">
+                    Proof in progress.
+                  </h2>
+                  <p className="mt-3 text-[14px] leading-6 text-[#9AA3B5]">
+                    This page is live before it is finished. The next useful
+                    proof will be shipped artifacts, dated work logs, and named
+                    witnesses attached here as they appear.
+                  </p>
+                </div>
+                <div className="grid min-w-[220px] gap-2 text-[12px] text-[#AAB3C4]">
+                  <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-2">
+                    Artifact links
+                  </span>
+                  <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-2">
+                    Dated progress
+                  </span>
+                  <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-2">
+                    External vouches
+                  </span>
+                </div>
+              </div>
+            </div>
+            <OwnerOnlyEmptyState
+              builderUid={builder.uid}
+              message="Your journey starts with your first milestone."
+              actionLabel="Log a milestone"
+              actionHref="/app/log"
+            />
+          </>
         )}
       </div>
     </ScrollReveal>

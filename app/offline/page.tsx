@@ -37,7 +37,7 @@ export default function OfflinePage() {
         <div className="rounded-[20px] border border-glass-border bg-glass-fill p-8 shadow-[0_8px_40px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-surface">
           <WifiOff
             aria-hidden
-            className="mx-auto h-8 w-8 text-muted-foreground"
+            className="mx-auto h-8 w-8 text-foreground-secondary"
             strokeWidth={1.5}
           />
           <h1 className="mt-5 text-center text-lg font-semibold text-foreground">
@@ -66,7 +66,7 @@ export default function OfflinePage() {
           </button>
         </div>
 
-        <p className="mt-4 text-center text-xs text-muted-foreground">
+        <p className="mt-4 text-center text-xs text-foreground-secondary">
           Buffalo Projects
         </p>
       </div>

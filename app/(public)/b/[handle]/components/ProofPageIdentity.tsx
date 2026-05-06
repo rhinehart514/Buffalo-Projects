@@ -62,6 +62,19 @@ function formatCohort(raw: string): string {
   return raw;
 }
 
+function isWeakLine(value?: string): boolean {
+  if (!value) {
+    return true;
+  }
+  const normalized = value.trim().toLowerCase();
+  return (
+    normalized.length < 18 ||
+    normalized === "building..." ||
+    normalized === "builder" ||
+    normalized === "student"
+  );
+}
+
 function toDate(v: unknown): Date {
   if (v instanceof Date) {
     return v;
@@ -79,10 +92,24 @@ function toDate(v: unknown): Date {
 interface Props {
   builder: Builder;
   siteUrl: string;
+  projectCount?: number;
+  vouchCount?: number;
+  workEntryCount?: number;
 }
 
-export function ProofPageIdentity({ builder }: Props) {
-  const displayOneLiner = builder.oneLiner;
+export function ProofPageIdentity({
+  builder,
+  projectCount = 0,
+  vouchCount = 0,
+  workEntryCount = 0,
+}: Props) {
+  const displayOneLiner = isWeakLine(builder.oneLiner)
+    ? "Turning shipped work, source signals, and outside validation into one inspectable proof page."
+    : builder.oneLiner;
+  const displayBio =
+    builder.bio && builder.bio.trim().length > 24
+      ? builder.bio
+      : "This page is built to make the work legible: what exists, what changed, who saw it, and what evidence can be inspected.";
   const uniqueTags = [...new Set(builder.tags)];
   const maxTags = 6;
   const visibleTags = uniqueTags.slice(0, maxTags);
@@ -91,164 +118,203 @@ export function ProofPageIdentity({ builder }: Props) {
   const trackLabel = builder.track === "operator" ? "Operator" : "Builder";
 
   return (
-    <m.div
+    <m.section
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="space-y-5"
+      className="overflow-hidden rounded-[30px] border border-white/[0.09] bg-white/[0.045] shadow-[0_32px_120px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-[64px]"
     >
-      {/* Avatar + Name */}
-      <m.div
-        variants={itemVariants}
-        className="flex items-center gap-3 sm:gap-5"
-      >
-        {builder.avatarUrl ? (
-          <img
-            src={builder.avatarUrl}
-            alt={builder.name}
-            width={96}
-            height={96}
-            className="h-16 w-16 sm:h-24 sm:w-24 rounded-full object-cover border border-glass-border shrink-0"
-          />
-        ) : (
-          <div className="flex h-16 w-16 sm:h-24 sm:w-24 items-center justify-center rounded-full bg-primary/15 border border-primary/20 text-2xl sm:text-3xl font-bold text-primary shrink-0">
-            {builder.name.charAt(0).toUpperCase()}
-          </div>
-        )}
-        <div className="min-w-0">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground font-display tracking-tight">
-            {builder.name}
-          </h1>
-          {displayOneLiner && (
-            <p className="mt-1 text-sm sm:text-base text-foreground-secondary">
-              {displayOneLiner}
-            </p>
-          )}
-        </div>
-      </m.div>
-
-      {/* Badges + Activity */}
-      <m.div
-        variants={itemVariants}
-        className="flex flex-wrap items-center gap-2"
-      >
-        {builder.cohort && (
-          <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[10px] font-medium text-primary">
-            {formatCohort(builder.cohort)}
+      <div className="border-b border-white/[0.06] px-5 py-4 sm:px-7">
+        <m.div
+          variants={itemVariants}
+          className="flex flex-wrap items-center gap-2"
+        >
+          <span className="rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[#7C8599]">
+            Proof page
           </span>
-        )}
-        <span className="rounded-full border border-glass-border bg-glass-fill px-2.5 py-0.5 text-[10px] font-medium text-foreground-secondary uppercase tracking-wider">
-          {trackLabel}
-        </span>
-        <span className="text-[10px] text-foreground/30">
-          {relativeTime(lastActiveDate)}
-        </span>
-      </m.div>
-
-      {/* GitHub Stats Row */}
-      {builder.githubStats && (
-        <m.div variants={itemVariants}>
-          <GitHubStatsRow stats={builder.githubStats} />
-        </m.div>
-      )}
-
-      {/* Tags */}
-      {uniqueTags.length > 0 && (
-        <m.div variants={itemVariants} className="flex flex-wrap gap-2">
-          {visibleTags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs text-primary"
-            >
-              {tag}
-            </span>
-          ))}
-          {overflowCount > 0 && (
-            <span className="rounded-full bg-glass-fill-elevated border border-glass-border px-3 py-1 text-xs text-foreground-secondary">
-              +{overflowCount} more
+          <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-1 text-[11px] text-[#9AA3B5]">
+            {trackLabel}
+          </span>
+          {builder.cohort && (
+            <span className="rounded-full border border-[#3B82F6]/20 bg-[#3B82F6]/10 px-3 py-1 text-[11px] text-[#93C5FD]">
+              {formatCohort(builder.cohort)}
             </span>
           )}
+          <span className="text-[11px] text-[#646D7E]">
+            {relativeTime(lastActiveDate)}
+          </span>
         </m.div>
-      )}
+      </div>
 
-      {/* Bio */}
-      {builder.bio && (
-        <m.div variants={itemVariants}>
-          <p className="text-sm text-foreground-secondary leading-relaxed">
-            {builder.bio}
-          </p>
-        </m.div>
-      )}
+      <div className="px-5 py-7 sm:px-7 sm:py-9">
+        <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_240px]">
+          <div className="min-w-0">
+            <m.div variants={itemVariants} className="flex items-center gap-4">
+              {builder.avatarUrl ? (
+                <img
+                  src={builder.avatarUrl}
+                  alt={builder.name}
+                  width={80}
+                  height={80}
+                  className="h-16 w-16 shrink-0 rounded-2xl border border-white/[0.09] object-cover sm:h-20 sm:w-20"
+                />
+              ) : (
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/[0.09] bg-white/[0.06] text-2xl font-semibold text-[#DDE5F2] sm:h-20 sm:w-20">
+                  {builder.name.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0">
+                <h1 className="text-[32px] font-semibold leading-[1.05] tracking-normal text-[#F4F7FB] sm:text-[44px]">
+                  {builder.name}
+                </h1>
+                {displayOneLiner && (
+                  <p className="mt-2 max-w-[680px] text-[15px] leading-6 text-[#AAB3C4] sm:text-[17px]">
+                    {displayOneLiner}
+                  </p>
+                )}
+              </div>
+            </m.div>
 
-      {/* Social Links */}
-      {builder.socialLinks &&
-        Object.values(builder.socialLinks).some(Boolean) && (
-          <m.div variants={itemVariants} className="flex flex-wrap gap-3">
-            {builder.socialLinks.website && (
-              <a
-                href={builder.socialLinks.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-border-hover transition-colors"
-              >
-                Website ↗
-              </a>
-            )}
-            {builder.socialLinks.github && (
-              <a
-                href={builder.socialLinks.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-border-hover transition-colors"
-              >
-                GitHub ↗
-              </a>
-            )}
-            {builder.socialLinks.linkedin && (
-              <a
-                href={builder.socialLinks.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-border-hover transition-colors"
-              >
-                LinkedIn ↗
-              </a>
-            )}
-            {builder.socialLinks.twitter && (
-              <a
-                href={builder.socialLinks.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-border-hover transition-colors"
-              >
-                Twitter ↗
-              </a>
-            )}
-          </m.div>
-        )}
+            <m.p
+              variants={itemVariants}
+              className="mt-6 max-w-[720px] text-[14px] leading-6 text-[#9AA3B5]"
+            >
+              {displayBio}
+            </m.p>
 
-      {/* CTA */}
-      <m.div variants={itemVariants} className="flex items-center gap-3">
-        {builder.projectUrl ? (
-          <a
-            href={builder.projectUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full bg-primary text-foreground px-6 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors"
+            {uniqueTags.length > 0 && (
+              <m.div
+                variants={itemVariants}
+                className="mt-6 flex flex-wrap gap-2"
+              >
+                {visibleTags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 text-[12px] text-[#DDE5F2]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+                {overflowCount > 0 && (
+                  <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[12px] text-[#7C8599]">
+                    +{overflowCount} more
+                  </span>
+                )}
+              </m.div>
+            )}
+
+            {builder.socialLinks &&
+              Object.values(builder.socialLinks).some(Boolean) && (
+                <m.div
+                  variants={itemVariants}
+                  className="mt-6 flex flex-wrap gap-2"
+                >
+                  {builder.socialLinks.website && (
+                    <ProofLink href={builder.socialLinks.website}>
+                      Website
+                    </ProofLink>
+                  )}
+                  {builder.socialLinks.github && (
+                    <ProofLink href={builder.socialLinks.github}>
+                      GitHub
+                    </ProofLink>
+                  )}
+                  {builder.socialLinks.linkedin && (
+                    <ProofLink href={builder.socialLinks.linkedin}>
+                      LinkedIn
+                    </ProofLink>
+                  )}
+                  {builder.socialLinks.twitter && (
+                    <ProofLink href={builder.socialLinks.twitter}>
+                      Twitter
+                    </ProofLink>
+                  )}
+                </m.div>
+              )}
+
+            <m.div
+              variants={itemVariants}
+              className="mt-7 flex flex-wrap gap-3"
+            >
+              {builder.projectUrl ? (
+                <a
+                  href={builder.projectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center rounded-full bg-[#F4F7FB] px-5 text-[13px] font-semibold text-[#07090D] transition-colors hover:bg-white"
+                >
+                  Open live work
+                </a>
+              ) : (
+                <a
+                  href="#journey"
+                  className="inline-flex h-10 items-center rounded-full bg-[#F4F7FB] px-5 text-[13px] font-semibold text-[#07090D] transition-colors hover:bg-white"
+                >
+                  Read the evidence
+                </a>
+              )}
+              <a
+                href="#projects"
+                className="inline-flex h-10 items-center rounded-full border border-white/[0.1] bg-white/[0.045] px-5 text-[13px] font-medium text-[#DDE5F2] transition-colors hover:bg-white/[0.075]"
+              >
+                Inspect artifacts
+              </a>
+            </m.div>
+          </div>
+
+          <m.aside
+            variants={itemVariants}
+            className="rounded-[22px] border border-white/[0.08] bg-[#090B11]/80 p-4"
           >
-            See live project ↗
-          </a>
-        ) : (
-          <a
-            href="#journey"
-            className="inline-flex items-center gap-1.5 rounded-full bg-primary text-foreground px-6 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors"
-          >
-            View milestones ↓
-          </a>
-        )}
-        {/* ShareButton and QRButton are client components — rendered by parent */}
-      </m.div>
-    </m.div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#7C8599]">
+              Proof signals
+            </p>
+            <p className="mt-2 text-[12px] leading-5 text-[#9AA3B5]">
+              {projectCount + workEntryCount + vouchCount > 0
+                ? "Evidence is attached and ready to inspect."
+                : "Proof is being assembled. The frame is live; artifacts and witnesses come next."}
+            </p>
+            <div className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-1">
+              <ProofSignal value={projectCount} label="Artifacts" />
+              <ProofSignal value={workEntryCount} label="Signals" />
+              <ProofSignal value={vouchCount} label="Witnesses" />
+            </div>
+            {builder.githubStats && (
+              <div className="mt-4 border-t border-white/[0.06] pt-4">
+                <GitHubStatsRow stats={builder.githubStats} />
+              </div>
+            )}
+          </m.aside>
+        </div>
+      </div>
+    </m.section>
+  );
+}
+
+function ProofSignal({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="rounded-[16px] border border-white/[0.07] bg-white/[0.035] px-3 py-3">
+      <p className="text-[24px] font-semibold leading-none text-[#F4F7FB]">
+        {value > 0 ? value : "-"}
+      </p>
+      <p className="mt-1 text-[11px] text-[#7C8599]">{label}</p>
+      {value === 0 && (
+        <p className="mt-1 text-[10px] text-[#646D7E]">Pending</p>
+      )}
+    </div>
+  );
+}
+
+function ProofLink({ href, children }: { href: string; children: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex h-9 items-center rounded-full border border-white/[0.08] bg-white/[0.035] px-3 text-[12px] text-[#AAB3C4] transition-colors hover:bg-white/[0.06] hover:text-[#F4F7FB]"
+    >
+      {children}
+    </a>
   );
 }
 

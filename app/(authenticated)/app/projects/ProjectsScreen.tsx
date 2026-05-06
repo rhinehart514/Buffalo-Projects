@@ -12,9 +12,26 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  EmptyState,
+  Filter,
+  MetricTile,
+  PageHeader,
+  PageShell,
+  StatusPill,
+  Surface,
+} from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project } from "@/types/accelerator";
@@ -64,20 +81,14 @@ function lastActiveText(d: Date | string | undefined | null): string {
   return `Last logged ${days} days ago`;
 }
 
-function StatusDot({ status }: { status: "active" | "shipped" | "archived" }) {
-  const color =
-    status === "shipped"
-      ? "#5CB85C"
-      : status === "active"
-        ? "#3B82F6"
-        : "#5C6078";
-  return (
-    <span
-      className="inline-block h-2 w-2 shrink-0 rounded-full"
-      style={{ backgroundColor: color }}
-      aria-hidden
-    />
-  );
+function projectStatusPill(status: "active" | "shipped" | "archived") {
+  if (status === "shipped") {
+    return { status: "live" as const, label: "Shipped" };
+  }
+  if (status === "archived") {
+    return { status: "archived" as const, label: "Archived" };
+  }
+  return { status: "building" as const, label: "Active" };
 }
 
 // ── Project Card ────────────────────────────────────────────────────
@@ -95,23 +106,8 @@ function ProjectCardItem({
   onRequestVouch: (p: Project) => void;
   builderHandle: string | null;
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!menuOpen) {
-      return;
-    }
-    const onClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
-  }, [menuOpen]);
-
   const status = statusOf(project);
+  const pill = projectStatusPill(status);
   const initial = project.title.charAt(0).toUpperCase();
   const publicProjectHref = builderHandle
     ? `/b/${builderHandle}/${project.id}`
@@ -119,162 +115,134 @@ function ProjectCardItem({
 
   return (
     <div className="group relative">
-      <Link
-        href={`/app/projects/${project.id}`}
-        className="block overflow-hidden rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] backdrop-blur-[56px] shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)] transition-shadow hover:border-[#FFFFFF18] hover:shadow-[0_12px_48px_rgba(0,0,0,0.15)]"
-      >
-        {/* Thumbnail */}
-        <div className="relative h-[160px] overflow-hidden bg-[rgba(255,255,255,0.03)]">
-          {project.coverImageUrl ? (
-            <img
-              src={project.coverImageUrl}
-              alt=""
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              <span
-                className="text-[48px] font-bold text-[#EAEDF3] font-[family-name:var(--font-geist)]"
-                style={{ opacity: 0.4 }}
-              >
-                {initial}
+      <Link href={`/app/projects/${project.id}`} className="block">
+        <Surface
+          variant="panel"
+          radius="lg"
+          padding="none"
+          interactive
+          className="overflow-hidden"
+        >
+          <div className="relative h-[160px] overflow-hidden bg-glass-fill">
+            {project.coverImageUrl ? (
+              <img
+                src={project.coverImageUrl}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <span className="font-[family-name:var(--font-geist)] text-[48px] font-bold text-foreground/40">
+                  {initial}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="px-5 pb-5 pt-4">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="truncate font-[family-name:var(--font-geist)] text-[18px] font-semibold text-foreground">
+                {project.title}
+              </h3>
+              <StatusPill
+                status={pill.status}
+                label={pill.label}
+                className="h-7 shrink-0 px-2.5"
+              />
+            </div>
+            <div className="mt-2 flex items-center gap-2 text-[13px] text-foreground-secondary">
+              <GitBranch size={14} strokeWidth={1.5} className="shrink-0" />
+              <span className="truncate">
+                {project.githubRepoUrl
+                  ? project.githubRepoUrl.replace(/^https?:\/\//, "")
+                  : "No repo connected"}
               </span>
             </div>
-          )}
-        </div>
+            <p className="mt-1 text-[12px] text-foreground-secondary">
+              {lastActiveText(project.lastActiveAt)}
+            </p>
 
-        {/* Content */}
-        <div className="px-5 pb-5 pt-4">
-          <h3 className="truncate text-[18px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-            {project.title}
-          </h3>
-          <div className="mt-2 flex items-center gap-2 text-[13px] text-[#5C6078]">
-            <GitBranch size={14} strokeWidth={1.5} />
-            <span className="truncate">
-              {project.githubRepoUrl
-                ? project.githubRepoUrl.replace(/^https?:\/\//, "")
-                : "no repo"}
-            </span>
-            <StatusDot status={status} />
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {(project.evidenceBindings?.customUrls ?? [])
+                .slice(0, 3)
+                .map((tag) => (
+                  <Badge
+                    key={tag}
+                    variant="secondary"
+                    size="sm"
+                    animated={false}
+                  >
+                    {tag}
+                  </Badge>
+                ))}
+            </div>
           </div>
-          <p className="mt-1 text-[12px] text-[#5C6078]">
-            {lastActiveText(project.lastActiveAt)}
-          </p>
-
-          {/* Tag row */}
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {(project.evidenceBindings?.customUrls ?? [])
-              .slice(0, 3)
-              .map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center rounded-full bg-[#FFFFFF06] px-2 py-1 text-[11px] font-medium text-[#8B8FA5]"
-                >
-                  {tag}
-                </span>
-              ))}
-          </div>
-        </div>
+        </Surface>
       </Link>
 
-      {/* Three-dot menu */}
-      <div ref={menuRef} className="absolute right-3 top-3">
-        <button
-          aria-label="Project menu"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setMenuOpen((v) => !v);
-          }}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-[rgba(10,13,20,0.6)] text-[#8B8FA5] backdrop-blur-md transition-colors hover:text-[#EAEDF3]"
-        >
-          <MoreHorizontal size={16} strokeWidth={1.5} />
-        </button>
-
-        {menuOpen && (
-          <div className="absolute right-0 top-10 z-10 min-w-[180px] rounded-[14px] border border-[#FFFFFF10] bg-[#0F1320] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.4)] backdrop-blur-[56px]">
-            <Link
-              href={`/app/projects/${project.id}`}
-              className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] text-[#EAEDF3] hover:bg-[#FFFFFF08]"
-              onClick={() => setMenuOpen(false)}
+      <div className="absolute right-3 top-3">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon-sm"
+              aria-label="Project menu"
+              className="bg-glass-fill-strong text-foreground-secondary hover:text-foreground"
             >
-              <Pencil size={14} strokeWidth={1.5} />
-              Edit
-            </Link>
+              <MoreHorizontal size={16} strokeWidth={1.5} />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem asChild>
+              <Link href={`/app/projects/${project.id}`}>
+                <Pencil size={14} strokeWidth={1.5} />
+                Edit
+              </Link>
+            </DropdownMenuItem>
             {builderHandle && (
-              <a
-                href={publicProjectHref ?? `/b/${builderHandle}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] text-[#EAEDF3] hover:bg-[#FFFFFF08]"
-                onClick={() => setMenuOpen(false)}
-              >
-                <ExternalLink size={14} strokeWidth={1.5} />
-                View project page
-              </a>
+              <DropdownMenuItem asChild>
+                <a
+                  href={publicProjectHref ?? `/b/${builderHandle}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ExternalLink size={14} strokeWidth={1.5} />
+                  View project page
+                </a>
+              </DropdownMenuItem>
             )}
-            <button
-              onClick={() => {
-                setMenuOpen(false);
+            <DropdownMenuItem
+              onSelect={() => {
                 onRequestVouch(project);
               }}
-              className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-left text-[13px] text-[#EAEDF3] hover:bg-[#FFFFFF08]"
             >
               <Send size={14} strokeWidth={1.5} />
               Request project vouch
-            </button>
-            <button
-              onClick={() => {
-                setMenuOpen(false);
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => {
                 onArchive(project);
               }}
-              className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-left text-[13px] text-[#8B8FA5] hover:bg-[#FFFFFF08]"
+              className="text-foreground-secondary"
             >
               <Archive size={14} strokeWidth={1.5} />
               Archive
-            </button>
-            <button
-              onClick={() => {
-                setMenuOpen(false);
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              destructive
+              onSelect={() => {
                 onDelete(project);
               }}
-              className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-left text-[13px] text-[#E85D5D] hover:bg-[rgba(232,93,93,0.08)]"
             >
               <Trash2 size={14} strokeWidth={1.5} />
               Delete
-            </button>
-          </div>
-        )}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
-  );
-}
-
-// ── Filter chip ─────────────────────────────────────────────────────
-
-function FilterChip({
-  active,
-  count,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  count: number;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium font-[family-name:var(--font-geist)] transition-colors ${
-        active
-          ? "border-[rgba(59,130,246,0.2)] bg-[rgba(59,130,246,0.1)] text-[#3B82F6]"
-          : "border-[rgba(255,255,255,0.032)] bg-[rgba(255,255,255,0.02)] text-[#8B8FA5] hover:border-[rgba(255,255,255,0.063)] hover:bg-[rgba(255,255,255,0.04)] hover:text-[#EAEDF3]"
-      }`}
-    >
-      {children}
-      {count > 0 && <span className="text-[11px] text-[#5C6078]">{count}</span>}
-    </button>
   );
 }
 
@@ -336,7 +304,7 @@ export function ProjectsScreen() {
 
   const filtered = useMemo(() => {
     if (filter === "all") {
-      return projects.sort((a, b) => {
+      return [...projects].sort((a, b) => {
         const ta =
           a.lastActiveAt instanceof Date
             ? a.lastActiveAt.getTime()
@@ -461,166 +429,117 @@ export function ProjectsScreen() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      {/* Ambient glows */}
-      <div
-        className="pointer-events-none absolute h-[500px] w-[600px] rounded-full opacity-40"
-        style={{
-          left: 200,
-          top: 80,
-          background:
-            "radial-gradient(ellipse at center, rgba(59,130,246,0.09) 0%, transparent 70%)",
-        }}
+    <PageShell>
+      <PageHeader
+        eyebrow="Work"
+        title="Artifacts people can inspect."
+        description="Add the projects, repos, live URLs, and shipped work that make your proof page credible."
+        actions={
+          <Button asChild size="lg">
+            <Link href="/app/projects/new">
+              <Plus size={16} strokeWidth={1.5} />
+              Add work
+            </Link>
+          </Button>
+        }
       />
 
-      <div className="relative z-10 max-w-[1100px] px-4 py-8 sm:px-8 md:pl-24">
-        {/* Block 1 — Title Row */}
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <div>
-            <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-              Projects
-            </h1>
-            {projects.length > 0 && (
-              <p className="mt-1 text-[13px] text-[#5C6078]">
-                {projects.length} project{projects.length === 1 ? "" : "s"}
-              </p>
-            )}
-          </div>
-          <Link
-            href="/app/projects/new"
-            className="inline-flex h-10 items-center gap-2 rounded-[12px] bg-[#EAEDF3] px-5 text-[13px] font-semibold text-[#0A0D14] shadow-[0_0_24px_rgba(59,130,246,0.18)] transition-colors hover:bg-white"
-          >
-            <Plus size={16} strokeWidth={1.5} />
-            New project
-          </Link>
-        </div>
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
+        <MetricTile value={projects.length} label="Artifacts" />
+        <MetricTile value={counts.shipped} label="Live or shipped" />
+        <MetricTile value={counts.active} label="In motion" />
+      </div>
 
-        {/* Block 2 — Filter Chips */}
-        <div className="mb-6 flex gap-2 overflow-x-auto">
-          {FILTERS.map((f) => (
-            <FilterChip
-              key={f.key}
-              active={filter === f.key}
-              count={counts[f.key]}
-              onClick={() => setFilter(f.key)}
+      <div className="mb-6 flex gap-2 overflow-x-auto">
+        {FILTERS.map((f) => (
+          <Filter
+            key={f.key}
+            active={filter === f.key}
+            onClick={() => setFilter(f.key)}
+            className="h-8 gap-1.5 px-3.5 text-[13px]"
+          >
+            {f.label}
+            {counts[f.key] > 0 && (
+              <span className="text-[11px] opacity-60">{counts[f.key]}</span>
+            )}
+          </Filter>
+        ))}
+      </div>
+
+      {loading ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {[1, 2].map((i) => (
+            <Surface
+              key={i}
+              variant="panel"
+              padding="none"
+              className="overflow-hidden"
             >
-              {f.label}
-            </FilterChip>
+              <div className="h-[160px] rounded-t-[16px] bg-glass-fill" />
+              <div className="space-y-2 p-5">
+                <div className="h-5 w-2/3 rounded-md bg-glass-fill" />
+                <div className="h-4 w-1/2 rounded-md bg-glass-fill" />
+                <div className="h-4 w-1/3 rounded-md bg-glass-fill" />
+              </div>
+            </Surface>
           ))}
         </div>
-
-        {/* Block 3 — Project Card Grid */}
-        {loading ? (
-          <div className="grid grid-cols-2 gap-4">
-            {[1, 2].map((i) => (
-              <div
-                key={i}
-                className="rounded-[20px] bg-[rgba(255,255,255,0.024)]"
-              >
-                <div className="h-[160px] rounded-t-[20px] bg-[rgba(255,255,255,0.03)]" />
-                <div className="space-y-2 p-5">
-                  <div className="h-5 w-2/3 rounded-md bg-[rgba(255,255,255,0.03)]" />
-                  <div className="h-4 w-1/2 rounded-md bg-[rgba(255,255,255,0.03)]" />
-                  <div className="h-4 w-1/3 rounded-md bg-[rgba(255,255,255,0.03)]" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : projects.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-[20px] border border-[rgba(59,130,246,0.18)] bg-[#FFFFFF06] p-12 text-center backdrop-blur-[56px] shadow-[0_18px_80px_rgba(59,130,246,0.08)]">
-            <FolderOpen
-              size={32}
-              strokeWidth={1.5}
-              className="text-[#3B82F6]"
-            />
-            <h2 className="max-w-[460px] text-[20px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-              Create your first credible project page.
-            </h2>
-            <p className="max-w-[520px] text-[14px] leading-6 text-[#8B8FA5]">
-              Start with a repo, live URL, or cover image so people see proof of
-              the work immediately.
-            </p>
-            <div className="mt-2 flex gap-3">
-              <Link
-                href="/app/projects/new"
-                className="inline-flex h-10 items-center gap-2 rounded-[12px] bg-[#EAEDF3] px-5 text-[13px] font-semibold text-[#0A0D14]"
-              >
-                Import from GitHub
-              </Link>
-              <Link
-                href="/app/projects/new?manual=1"
-                className="inline-flex h-10 items-center gap-2 rounded-[12px] px-5 text-[13px] font-medium text-[#8B8FA5] hover:text-[#EAEDF3]"
-              >
-                Create manually
-              </Link>
+      ) : projects.length === 0 ? (
+        <EmptyState
+          icon={<FolderOpen size={32} strokeWidth={1.5} />}
+          title="Create your first credible project page."
+          description="Start with a repo, live URL, or cover image so people see proof of the work immediately."
+          className="border-primary/20 bg-primary/[0.07]"
+          action={
+            <div className="flex flex-wrap justify-center gap-3">
+              <Button asChild size="lg">
+                <Link href="/app/projects/new">Import from GitHub</Link>
+              </Button>
+              <Button asChild variant="secondary" size="lg">
+                <Link href="/app/projects/new?manual=1">Create manually</Link>
+              </Button>
             </div>
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-10 backdrop-blur-[56px]">
-            <p className="text-[13px] text-[#8B8FA5]">
-              No {FILTERS.find((f) => f.key === filter)?.label} projects.
-            </p>
-            <button
-              onClick={() => setFilter("all")}
-              className="text-[13px] font-medium text-[#3B82F6] hover:text-[#60A5FA]"
-            >
+          }
+        />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          title={`No ${FILTERS.find((f) => f.key === filter)?.label} projects.`}
+          action={
+            <Button variant="link" size="sm" onClick={() => setFilter("all")}>
               Clear filter
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {filtered.map((p) => (
-              <ProjectCardItem
-                key={p.id}
-                project={p}
-                onArchive={handleArchive}
-                onDelete={handleDelete}
-                onRequestVouch={(project) => void handleRequestVouch(project)}
-                builderHandle={builderHandle}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-project-title"
-            className="w-full max-w-[420px] rounded-[20px] border border-[#FFFFFF10] bg-[#0F1320] p-5 shadow-[0_24px_80px_rgba(0,0,0,0.45)]"
-          >
-            <h2
-              id="delete-project-title"
-              className="text-[18px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]"
-            >
-              Delete {deleteTarget.title}?
-            </h2>
-            <p className="mt-2 text-[13px] leading-5 text-[#8B8FA5]">
-              This permanently removes the project from your dashboard and proof
-              page.
-            </p>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                disabled={deleting}
-                className="inline-flex h-10 items-center rounded-[12px] px-4 text-[13px] font-medium text-[#8B8FA5] hover:bg-[#FFFFFF08] hover:text-[#EAEDF3] disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => void confirmDelete()}
-                disabled={deleting}
-                className="inline-flex h-10 items-center rounded-[12px] bg-[#E85D5D] px-4 text-[13px] font-semibold text-white hover:bg-[#F87171] disabled:opacity-50"
-              >
-                {deleting ? "Deleting..." : "Delete"}
-              </button>
-            </div>
-          </div>
+            </Button>
+          }
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {filtered.map((p) => (
+            <ProjectCardItem
+              key={p.id}
+              project={p}
+              onArchive={handleArchive}
+              onDelete={handleDelete}
+              onRequestVouch={(project) => void handleRequestVouch(project)}
+              builderHandle={builderHandle}
+            />
+          ))}
         </div>
       )}
-    </div>
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleteTarget(null);
+          }
+        }}
+        title={
+          deleteTarget ? `Delete ${deleteTarget.title}?` : "Delete project?"
+        }
+        description="This permanently removes the project from your dashboard and proof page."
+        confirmLabel="Delete"
+        destructive
+        loading={deleting}
+        onConfirm={() => void confirmDelete()}
+      />
+    </PageShell>
   );
 }

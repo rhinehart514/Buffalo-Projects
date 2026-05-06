@@ -14,12 +14,12 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
               <h1 className="text-2xl font-bold text-foreground mb-4">
                 Authentication Error
               </h1>
-              <p className="text-muted-foreground mb-6">
+              <p className="text-foreground-secondary mb-6">
                 Something went wrong with authentication. Please try again.
               </p>
               <a
                 href="/"
-                className="inline-block px-6 py-3 bg-primary text-primary-foreground hover:bg-primary-hover rounded-lg transition-all"
+                className="inline-block rounded-lg bg-foreground px-6 py-3 text-background transition-all hover:bg-foreground/90"
               >
                 Return Home
               </a>

@@ -26,15 +26,17 @@ export function ErrorState({
   }, [error]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-4 text-center text-muted-foreground">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-4 text-center text-foreground-secondary">
       <div className="flex h-12 w-12 items-center justify-center rounded-full border border-destructive/30 bg-destructive/10 text-destructive">
         <AlertTriangle className="h-5 w-5" aria-hidden />
       </div>
       <div className="space-y-2">
         <h2 className="text-lg font-semibold text-foreground">{title}</h2>
-        <p className="max-w-md text-sm text-muted-foreground">{description}</p>
+        <p className="max-w-md text-sm text-foreground-secondary">
+          {description}
+        </p>
         {error?.digest ? (
-          <p className="text-xs text-muted-foreground/70">
+          <p className="text-xs text-foreground-secondary/70">
             Error reference: {error.digest}
           </p>
         ) : null}

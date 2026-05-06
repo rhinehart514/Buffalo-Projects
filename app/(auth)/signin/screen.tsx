@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -8,10 +7,11 @@ import { toast } from "sonner";
 import {
   AuthDivider,
   AuthInput,
+  AuthSubmitButton,
+  AuthTextLink,
   FocusShell,
 } from "@/components/auth/FocusShell";
 import { LinkedInButton } from "@/components/auth/LinkedInButton";
-import { Loader2 } from "@/icons";
 import { authService } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
@@ -102,22 +102,22 @@ export function SignInScreen() {
       fineprint={
         <p className="text-[13px] text-foreground-secondary">
           Don&apos;t have an account?{" "}
-          <Link
-            href="/join"
-            style={{ color: "#93C5FD" }}
-            className="hover:underline"
-          >
+          <AuthTextLink href="/join">
             Start your project page &rarr;
-          </Link>
+          </AuthTextLink>
         </p>
       }
     >
       <div className="mb-6 space-y-1.5">
-        <h1 className="font-sans text-2xl font-bold tracking-tight text-foreground">
-          Welcome back.
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7C8599]">
+          Proof page
+        </p>
+        <h1 className="font-sans text-2xl font-semibold tracking-normal text-foreground">
+          Return to your proof cockpit.
         </h1>
         <p className="text-[13px] text-foreground-secondary">
-          Sign in to your project page.
+          Keep turning work, sources, and witnesses into one page people can
+          trust.
         </p>
       </div>
 
@@ -151,8 +151,7 @@ export function SignInScreen() {
             <button
               type="button"
               onClick={() => void handleForgot()}
-              className="text-[12px] font-medium hover:underline"
-              style={{ color: "rgba(59,130,246,0.75)" }}
+              className="text-[12px] font-medium text-blue-300 transition-colors hover:text-blue-200 hover:underline"
             >
               {resetSent ? "Reset email sent ✓" : "Forgot password?"}
             </button>
@@ -171,14 +170,13 @@ export function SignInScreen() {
           {authError ? "Sign in failed. Incorrect email or password." : ""}
         </div>
 
-        <button
-          type="submit"
+        <AuthSubmitButton
           aria-label={loading ? "Signing in" : "Sign in"}
           disabled={loading}
-          className="flex h-11 w-full items-center justify-center rounded-button bg-foreground text-[14px] font-medium text-background shadow-[0_4px_16px_rgba(59,130,246,0.15)] transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+          isLoading={loading}
         >
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sign in"}
-        </button>
+          Sign in
+        </AuthSubmitButton>
       </form>
     </FocusShell>
   );

@@ -15,7 +15,7 @@ export default function SignInPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-background flex items-center justify-center">
-          <p className="text-muted-foreground">Loading...</p>
+          <p className="text-foreground-secondary">Loading...</p>
         </div>
       }
     >

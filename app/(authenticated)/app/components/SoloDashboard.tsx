@@ -1,16 +1,18 @@
 "use client";
 
 import {
-  Activity,
-  BookOpen,
-  Briefcase,
+  ArrowUpRight,
   Check,
-  FolderPlus,
+  Circle,
+  ExternalLink,
+  FileText,
+  Fingerprint,
   GitCommit,
-  MessageSquare,
+  Link2,
   PenLine,
   Plus,
   Send,
+  ShieldCheck,
   UserCheck,
   type LucideIcon,
 } from "lucide-react";
@@ -18,6 +20,14 @@ import Link from "next/link";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
+import {
+  Badge,
+  Button,
+  MetricTile,
+  PageHeader,
+  PageShell,
+  Surface,
+} from "@/components/ui-next";
 import type {
   Builder,
   Milestone,
@@ -26,8 +36,6 @@ import type {
   Vouch,
   WorkEntry,
 } from "@/types/accelerator";
-
-// ── Props ────────────────────────────────────────────────────────────
 
 interface SoloDashboardProps {
   builder: Builder;
@@ -40,14 +48,29 @@ interface SoloDashboardProps {
   onProjectsUpdated?: (projects: Project[]) => void;
 }
 
-// ── Helpers ──────────────────────────────────────────────────────────
+interface ReadinessItem {
+  label: string;
+  description: string;
+  done: boolean;
+  href?: string;
+  action?: "copy-vouch-link";
+}
+
+type EvidenceEvent = {
+  id: string;
+  Icon: LucideIcon;
+  label: string;
+  detail?: string;
+  time: string;
+  ts: number;
+};
 
 function relativeTime(d: Date | string | undefined | null): string {
   if (!d) {
-    return "just now";
+    return "recently";
   }
   const date = d instanceof Date ? d : new Date(d);
-  if (isNaN(date.getTime())) {
+  if (Number.isNaN(date.getTime())) {
     return "recently";
   }
   const diff = Date.now() - date.getTime();
@@ -72,157 +95,113 @@ function relativeTime(d: Date | string | undefined | null): string {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-// ── Profile Strength ─────────────────────────────────────────────────
-
-interface StrengthItem {
-  label: string;
-  done: boolean;
-  weight: number;
-  href?: string;
-  action?: "copy-vouch-link";
+function dateToTime(value: Date | string | undefined | null): number {
+  if (!value) {
+    return 0;
+  }
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? 0 : date.getTime();
 }
 
-function useProfileStrength(
-  builder: Builder,
-  projects: Project[],
-  workEntries: WorkEntry[],
-  vouches: Vouch[],
-): { score: number; items: StrengthItem[] } {
-  return useMemo(() => {
-    const items: StrengthItem[] = [
-      {
-        label: "Add a bio",
-        done: !!builder.bio,
-        weight: 20,
-        href: `/b/${builder.handle}/edit`,
-      },
-      {
-        label: "Upload a photo",
-        done: !!builder.avatarUrl,
-        weight: 20,
-        href: `/b/${builder.handle}/edit`,
-      },
-      {
-        label: "Add a project",
-        done: projects.length > 0,
-        weight: 20,
-        href: "/app/projects/new",
-      },
-      {
-        label: "Log work",
-        done: workEntries.length > 0,
-        weight: 20,
-        href: "/app/log",
-      },
-      {
-        label: "Receive a vouch",
-        done: vouches.length > 0,
-        weight: 20,
-        action: "copy-vouch-link",
-      },
-    ];
-    const score = items.reduce(
-      (acc, item) => acc + (item.done ? item.weight : 0),
-      0,
-    );
-    return { score, items };
-  }, [builder, projects, workEntries, vouches]);
+function getReadinessItems(args: {
+  builder: Builder;
+  projects: Project[];
+  workEntries: WorkEntry[];
+  vouches: Vouch[];
+}): ReadinessItem[] {
+  const { builder, projects, workEntries, vouches } = args;
+  return [
+    {
+      label: "Name the work",
+      description: "A clear identity and one-line builder claim.",
+      done: Boolean(builder.name && (builder.oneLiner || builder.bio)),
+      href: "/app/profile",
+    },
+    {
+      label: "Attach one artifact",
+      description: "A project, repo, live URL, or shipped artifact.",
+      done: projects.length > 0,
+      href: "/app/projects/new",
+    },
+    {
+      label: "Show recent motion",
+      description: "A work log entry, commit, milestone, or release.",
+      done: workEntries.length > 0,
+      href: "/app/log",
+    },
+    {
+      label: "Add a witness",
+      description: "One vouch from someone who saw the work happen.",
+      done: vouches.length > 0,
+      action: "copy-vouch-link",
+    },
+    {
+      label: "Make it sendable",
+      description: "A public or link-shareable proof page.",
+      done: builder.privacy !== "private",
+      href: "/app/settings",
+    },
+  ];
 }
 
-// ── Activity Feed ─────────────────────────────────────────────────────
-
-type FeedEntry = {
-  id: string;
-  Icon: LucideIcon;
-  text: string;
-  sub?: string;
-  time: string;
-  ts: number;
-};
-
-function buildFeed(args: {
+function buildEvidenceFeed(args: {
   workEntries: WorkEntry[];
   vouches: Vouch[];
   projects: Project[];
   milestones: Milestone[];
-}): FeedEntry[] {
-  const events: FeedEntry[] = [];
+}): EvidenceEvent[] {
+  const events: EvidenceEvent[] = [];
 
-  for (const e of args.workEntries.slice(0, 15)) {
-    const t =
-      e.createdAt instanceof Date
-        ? e.createdAt.getTime()
-        : new Date(e.createdAt as unknown as string).getTime();
-    if (e.source === "github_commit") {
-      events.push({
-        id: `we-${e.id}`,
-        Icon: GitCommit,
-        text: e.title || `Commit to ${e.githubData?.repoName ?? "repo"}`,
-        sub: e.githubData?.repoName,
-        time: relativeTime(e.createdAt),
-        ts: t,
-      });
-    } else {
-      events.push({
-        id: `we-${e.id}`,
-        Icon: PenLine,
-        text: e.title || "Work logged",
-        sub: e.annotation ?? undefined,
-        time: relativeTime(e.createdAt),
-        ts: t,
-      });
-    }
-  }
-
-  for (const v of args.vouches.slice(0, 8)) {
-    const t =
-      v.createdAt instanceof Date
-        ? v.createdAt.getTime()
-        : new Date(v.createdAt as unknown as string).getTime();
+  for (const entry of args.workEntries.slice(0, 12)) {
+    const ts = dateToTime(entry.createdAt);
     events.push({
-      id: `v-${v.id}`,
-      Icon: MessageSquare,
-      text: `${v.authorName ?? "Someone"} vouched for you`,
-      sub: v.text
-        ? `"${v.text.slice(0, 80)}${v.text.length > 80 ? "…" : ""}"`
-        : undefined,
-      time: relativeTime(v.createdAt),
-      ts: t || 0,
+      id: `work-${entry.id}`,
+      Icon: entry.source === "github_commit" ? GitCommit : PenLine,
+      label:
+        entry.title ||
+        (entry.source === "github_commit" ? "Commit captured" : "Work logged"),
+      detail:
+        entry.githubData?.repoName || entry.annotation || "Evidence attached",
+      time: relativeTime(entry.createdAt),
+      ts,
     });
   }
 
-  for (const p of args.projects.slice(0, 5)) {
-    const t =
-      p.createdAt instanceof Date
-        ? p.createdAt.getTime()
-        : new Date(p.createdAt as unknown as string).getTime();
+  for (const project of args.projects.slice(0, 6)) {
     events.push({
-      id: `p-${p.id}`,
-      Icon: FolderPlus,
-      text: `${p.title} added`,
-      time: relativeTime(p.createdAt),
-      ts: t || 0,
+      id: `project-${project.id}`,
+      Icon: FileText,
+      label: `${project.title} added`,
+      detail: project.description || "Project page source",
+      time: relativeTime(project.createdAt),
+      ts: dateToTime(project.createdAt),
     });
   }
 
-  for (const m of args.milestones.slice(0, 3)) {
-    const t =
-      m.createdAt instanceof Date
-        ? m.createdAt.getTime()
-        : new Date(m.createdAt as unknown as string).getTime();
+  for (const vouch of args.vouches.slice(0, 6)) {
     events.push({
-      id: `m-${m.id}`,
-      Icon: BookOpen,
-      text: `Milestone submitted — Week ${m.week ?? "?"}`,
-      time: relativeTime(m.createdAt),
-      ts: t || 0,
+      id: `vouch-${vouch.id}`,
+      Icon: UserCheck,
+      label: `${vouch.authorName ?? "Someone"} vouched for the work`,
+      detail: vouch.text || vouch.relationship || "Witness signal",
+      time: relativeTime(vouch.createdAt),
+      ts: dateToTime(vouch.createdAt),
     });
   }
 
-  return events.sort((a, b) => b.ts - a.ts).slice(0, 10);
+  for (const milestone of args.milestones.slice(0, 4)) {
+    events.push({
+      id: `milestone-${milestone.id}`,
+      Icon: ShieldCheck,
+      label: `Milestone submitted${milestone.week ? `, week ${milestone.week}` : ""}`,
+      detail: "Progress made explicit",
+      time: relativeTime(milestone.createdAt),
+      ts: dateToTime(milestone.createdAt),
+    });
+  }
+
+  return events.sort((a, b) => b.ts - a.ts).slice(0, 8);
 }
-
-// ── Auth Helper ──────────────────────────────────────────────────────
 
 async function getIdToken(): Promise<string | null> {
   const { getAuth } = await import("firebase/auth");
@@ -233,34 +212,41 @@ async function getIdToken(): Promise<string | null> {
   return currentUser.getIdToken();
 }
 
-// ── Main ─────────────────────────────────────────────────────────────
-
 export function SoloDashboard({
   builder,
   projects = [],
   vouches = [],
   workEntries = [],
   milestones = [],
+  opportunities = [],
 }: SoloDashboardProps) {
-  const { score, items: strengthItems } = useProfileStrength(
-    builder,
-    projects,
-    workEntries,
-    vouches,
-  );
-  const feed = useMemo(
-    () => buildFeed({ workEntries, vouches, projects, milestones }),
-    [workEntries, vouches, projects, milestones],
-  );
-
-  const recentVouches = useMemo(
-    () => vouches.filter((v) => v.text).slice(0, 4),
-    [vouches],
-  );
-
-  // Vouch link copy state
   const [vouchLinkCopied, setVouchLinkCopied] = useState(false);
   const [vouchLinkLoading, setVouchLinkLoading] = useState(false);
+
+  const readinessItems = useMemo(
+    () => getReadinessItems({ builder, projects, workEntries, vouches }),
+    [builder, projects, workEntries, vouches],
+  );
+  const readinessScore = Math.round(
+    (readinessItems.filter((item) => item.done).length /
+      readinessItems.length) *
+      100,
+  );
+  const evidenceFeed = useMemo(
+    () => buildEvidenceFeed({ workEntries, vouches, projects, milestones }),
+    [workEntries, vouches, projects, milestones],
+  );
+  const recentVouches = useMemo(
+    () => vouches.filter((vouch) => vouch.text).slice(0, 3),
+    [vouches],
+  );
+  const latestProject = useMemo(
+    () =>
+      [...projects].sort(
+        (a, b) => dateToTime(b.lastActiveAt) - dateToTime(a.lastActiveAt),
+      )[0],
+    [projects],
+  );
 
   const handleCopyVouchLink = useCallback(async () => {
     if (vouchLinkLoading) {
@@ -278,7 +264,7 @@ export function SoloDashboard({
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ note: "Dashboard quick action" }),
+        body: JSON.stringify({ note: "Proof page readiness" }),
       });
       if (!res.ok) {
         throw new Error("Failed to create vouch link");
@@ -286,7 +272,7 @@ export function SoloDashboard({
       const data = (await res.json()) as { url: string };
       await navigator.clipboard.writeText(data.url);
       setVouchLinkCopied(true);
-      setTimeout(() => setVouchLinkCopied(false), 2000);
+      setTimeout(() => setVouchLinkCopied(false), 2200);
     } catch {
       toast.error("Couldn't generate vouch link. Try again.");
     } finally {
@@ -294,353 +280,532 @@ export function SoloDashboard({
     }
   }, [vouchLinkLoading]);
 
-  // Strength bar color
-  const strengthColor =
-    score >= 80 ? "#22c55e" : score >= 40 ? "#3B82F6" : "#f59e0b";
+  const publicHref = builder.handle ? `/b/${builder.handle}` : "/app/profile";
+  const nextItem = readinessItems.find((item) => !item.done);
+  const displayName = builder.name || "Builder";
+  const statement =
+    builder.oneLiner ||
+    builder.bio ||
+    "Turn scattered work into a page people can trust.";
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      <div className="relative z-10 max-w-[1100px] px-4 py-8 sm:px-8 md:pl-24">
-        {/* Main grid: 2 columns */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
-          {/* Left column */}
-          <div className="flex flex-col gap-6">
-            {/* Quick actions */}
-            <div className="flex gap-3">
-              <Link
-                href="/app/projects/new"
-                className="inline-flex items-center gap-2 rounded-[12px] bg-[#EAEDF3] px-4 py-2.5 text-[13px] font-semibold text-[#0A0D14] shadow-[0_2px_12px_rgba(59,130,246,0.08)] transition-colors hover:bg-white"
+    <PageShell contentClassName="py-6 sm:py-10">
+      <PageHeader
+        eyebrow="Proof cockpit"
+        title="Make the work unmistakable."
+        description="Buffalo turns projects, logs, and witnesses into one dark proof page you can send without explaining yourself first."
+        actions={
+          <>
+            <PrimaryAction href="/app/projects/new" icon={<Plus />}>
+              Add work
+            </PrimaryAction>
+            <SecondaryAction href={publicHref} icon={<ExternalLink />}>
+              Open page
+            </SecondaryAction>
+          </>
+        }
+      />
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <Surface
+          as="section"
+          variant="raised"
+          radius="xl"
+          padding="md"
+          className="sm:p-5"
+        >
+          <Surface variant="solid" radius="lg" padding="none">
+            <div className="flex items-center justify-between border-b border-glass-border px-4 py-3">
+              <div className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/35" />
+                <span className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/25" />
+                <span className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/15" />
+              </div>
+              <Badge
+                variant="default"
+                size="sm"
+                animated={false}
+                className="max-w-[260px] truncate rounded-full border-glass-border bg-glass-fill text-foreground-secondary"
               >
-                <Plus size={15} strokeWidth={1.5} />
-                Add project
-              </Link>
-              <QuickAction
-                href="/app/log"
-                icon={<PenLine size={15} strokeWidth={1.5} />}
-                label="Log work"
-              />
-              <QuickAction
-                onClick={() => void handleCopyVouchLink()}
-                icon={<Send size={15} strokeWidth={1.5} />}
-                label={vouchLinkCopied ? "Link copied!" : "Request vouch"}
-              />
+                buffaloprojects.com/b/{builder.handle || "your-handle"}
+              </Badge>
             </div>
 
-            {projects.length === 0 && (
-              <div className="rounded-[20px] border border-[rgba(59,130,246,0.18)] bg-[#FFFFFF06] p-6 backdrop-blur-[56px] shadow-[0_18px_80px_rgba(59,130,246,0.08),inset_0_1px_0_rgba(255,255,255,0.03)]">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-[rgba(59,130,246,0.1)] text-[#3B82F6]">
-                    <FolderPlus size={18} strokeWidth={1.5} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h2 className="text-[17px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                      Start with one credible project page.
-                    </h2>
-                    <p className="mt-1 max-w-[560px] text-[13px] leading-5 text-[#8B8FA5]">
-                      Tie one project to repos or live URLs so your profile
-                      opens with proof visitors can verify — not an empty bio.
-                    </p>
-                    <div className="mt-4 flex flex-wrap gap-3">
-                      <Link
-                        href="/app/projects/new"
-                        className="inline-flex h-10 items-center gap-2 rounded-[12px] bg-[#EAEDF3] px-4 text-[13px] font-semibold text-[#0A0D14]"
-                      >
-                        <Plus size={15} strokeWidth={1.5} />
-                        Create project page
-                      </Link>
-                      <Link
-                        href="/app/projects/new?manual=1"
-                        className="inline-flex h-10 items-center rounded-[12px] px-4 text-[13px] font-medium text-[#8B8FA5] hover:bg-[#FFFFFF08] hover:text-[#EAEDF3]"
-                      >
-                        Enter details manually
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Activity feed */}
-            <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)]">
-              <h2 className="mb-4 text-[15px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                Activity
-              </h2>
-              {feed.length > 0 ? (
-                <ul role="list" className="flex flex-col gap-1">
-                  {feed.map((event) => (
-                    <li
-                      key={event.id}
-                      role="listitem"
-                      className="flex items-start gap-3 rounded-[14px] px-4 py-3 transition-colors hover:bg-[#FFFFFF08]"
-                    >
-                      <event.Icon
-                        size={16}
-                        strokeWidth={1.5}
-                        className="mt-0.5 shrink-0 text-[#5C6078]"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-medium text-[#EAEDF3] truncate">
-                          {event.text}
-                        </p>
-                        {event.sub && (
-                          <p className="text-[12px] text-[#5C6078] mt-0.5 truncate">
-                            {event.sub}
-                          </p>
-                        )}
-                      </div>
-                      <span className="shrink-0 text-[12px] text-[#5C6078] mt-0.5">
-                        {event.time}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="flex flex-col items-center gap-2 py-10">
-                  <Activity
-                    size={22}
-                    strokeWidth={1.5}
-                    className="text-[#5C6078]"
-                  />
-                  <p className="text-[13px] text-[#5C6078]">
-                    Activity will appear here as you build.
-                  </p>
-                  <Link
-                    href="/app/log"
-                    className="mt-1 text-[13px] font-medium text-[#3B82F6] hover:underline"
-                  >
-                    Log your first entry
-                  </Link>
-                </div>
-              )}
-            </div>
-
-            {/* Recent vouches */}
-            <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)]">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-[15px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                  Vouches
-                </h2>
-                {vouches.length > 0 && (
-                  <span className="text-[12px] text-[#5C6078]">
-                    {vouches.length} received
-                  </span>
-                )}
-              </div>
-              {recentVouches.length > 0 ? (
-                <div className="flex flex-col gap-3">
-                  {recentVouches.map((v) => (
-                    <div
-                      key={v.id}
-                      className="rounded-[14px] border border-[#FFFFFF0A] bg-[#FFFFFF05] px-4 py-3"
-                    >
-                      <p className="text-[13px] leading-relaxed text-[#EAEDF3] line-clamp-2">
-                        &ldquo;{v.text}&rdquo;
-                      </p>
-                      <div className="mt-2 flex items-center gap-2">
-                        <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#FFFFFF0F] text-[10px] font-semibold text-[#8B8FA5]">
-                          {(v.authorName ?? "?").charAt(0).toUpperCase()}
-                        </div>
-                        <span className="text-[12px] text-[#8B8FA5]">
-                          {v.authorName ?? "Anonymous"}
-                          {v.authorRole ? ` · ${v.authorRole}` : ""}
-                        </span>
-                        <span className="ml-auto text-[11px] text-[#5C6078]">
-                          {relativeTime(v.createdAt)}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="flex flex-col items-center gap-2 py-8">
-                  <UserCheck
-                    size={22}
-                    strokeWidth={1.5}
-                    className="text-[#5C6078]"
-                  />
-                  <p className="text-[13px] text-[#5C6078]">No vouches yet.</p>
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyVouchLink()}
-                    className="text-[13px] font-medium text-[#3B82F6] hover:underline"
-                  >
-                    {vouchLinkCopied
-                      ? "Link copied!"
-                      : "Send your first vouch request"}
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Right column */}
-          <div className="flex flex-col gap-6">
-            {/* Profile strength */}
-            <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)]">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-[15px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                  Profile strength
-                </h2>
-                <span
-                  className="text-[22px] font-bold leading-none font-[family-name:var(--font-geist)]"
-                  style={{ color: strengthColor }}
-                >
-                  {score}%
-                </span>
-              </div>
-
-              {/* Progress bar */}
-              <div className="mb-5 h-1.5 w-full overflow-hidden rounded-full bg-[#FFFFFF0A]">
-                <div
-                  className="h-full rounded-full transition-all duration-700"
-                  style={{ width: `${score}%`, background: strengthColor }}
-                />
-              </div>
-
-              {/* Checklist */}
-              <div className="flex flex-col gap-2">
-                {strengthItems.map((item) =>
-                  item.done ? (
-                    <div
-                      key={item.label}
-                      className="flex items-center gap-2.5 opacity-50"
-                    >
-                      <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#22c55e30]">
-                        <Check
-                          size={10}
-                          strokeWidth={2}
-                          className="text-[#22c55e]"
-                        />
-                      </div>
-                      <span className="text-[13px] text-[#5C6078]">
-                        {item.label}
-                      </span>
-                    </div>
-                  ) : item.action === "copy-vouch-link" ? (
-                    <button
-                      key={item.label}
-                      type="button"
-                      onClick={() => void handleCopyVouchLink()}
-                      disabled={vouchLinkLoading}
-                      className="flex items-center gap-2.5 group text-left"
-                    >
-                      <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-[#FFFFFF18]">
-                        {vouchLinkCopied && (
-                          <Check
-                            size={8}
-                            strokeWidth={2}
-                            className="text-[#22c55e]"
-                          />
-                        )}
-                      </div>
-                      <span className="text-[13px] text-[#8B8FA5] group-hover:text-[#EAEDF3] transition-colors">
-                        {vouchLinkCopied
-                          ? "Link copied!"
-                          : vouchLinkLoading
-                            ? "Creating link..."
-                            : item.label}
-                      </span>
-                    </button>
+            <div className="p-5 sm:p-7">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-glass-border bg-glass-fill-elevated text-xl font-semibold text-foreground">
+                  {builder.avatarUrl ? (
+                    <img
+                      src={builder.avatarUrl}
+                      alt=""
+                      className="h-full w-full object-cover"
+                    />
                   ) : (
-                    <Link
-                      key={item.label}
-                      href={item.href ?? "#"}
-                      className="flex items-center gap-2.5 group"
+                    displayName.charAt(0).toUpperCase()
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-[24px] font-semibold tracking-normal text-foreground">
+                      {displayName}
+                    </h2>
+                    <Badge
+                      variant={readinessScore >= 80 ? "green" : "blue"}
+                      size="sm"
+                      animated={false}
+                      className="rounded-full font-medium"
                     >
-                      <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-[#FFFFFF18]" />
-                      <span className="text-[13px] text-[#8B8FA5] group-hover:text-[#EAEDF3] transition-colors">
-                        {item.label}
-                      </span>
-                    </Link>
-                  ),
-                )}
+                      {readinessScore >= 80
+                        ? "Ready to send"
+                        : "Becoming credible"}
+                    </Badge>
+                  </div>
+                  <p className="mt-2 max-w-[620px] text-[15px] leading-6 text-foreground-secondary">
+                    {statement}
+                  </p>
+                  <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                    <MetricTile value={projects.length} label="Artifacts" />
+                    <MetricTile value={workEntries.length} label="Signals" />
+                    <MetricTile value={vouches.length} label="Witnesses" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-7 grid gap-4 lg:grid-cols-[1fr_280px]">
+                <Surface variant="panel" radius="md" padding="md">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-foreground-secondary">
+                        Primary artifact
+                      </p>
+                      <h3 className="mt-2 text-[18px] font-semibold text-foreground">
+                        {latestProject?.title || "No artifact attached yet"}
+                      </h3>
+                    </div>
+                    <FileText
+                      size={22}
+                      strokeWidth={1.5}
+                      className="text-foreground-secondary"
+                    />
+                  </div>
+                  <p className="mt-3 min-h-[44px] text-[13px] leading-5 text-foreground-secondary">
+                    {latestProject?.description ||
+                      "Start with one project, repo, live URL, case study, or shipped piece of work. This is the moment the page stops being a bio."}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <SecondaryAction href="/app/projects" icon={<Link2 />}>
+                      Review artifacts
+                    </SecondaryAction>
+                    <SecondaryAction href="/app/log" icon={<PenLine />}>
+                      Add evidence
+                    </SecondaryAction>
+                  </div>
+                </Surface>
+
+                <Surface variant="solid" radius="md" padding="md">
+                  <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-foreground-secondary">
+                    Send readiness
+                  </p>
+                  <div className="mt-4 flex items-end gap-2">
+                    <span className="text-[46px] font-semibold leading-none text-foreground">
+                      {readinessScore}
+                    </span>
+                    <span className="pb-1 text-[15px] text-foreground-secondary">
+                      %
+                    </span>
+                  </div>
+                  <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-glass-fill-elevated">
+                    <div
+                      className="h-full rounded-full bg-foreground transition-all duration-700"
+                      style={{ width: `${readinessScore}%` }}
+                    />
+                  </div>
+                  <p className="mt-4 text-[13px] leading-5 text-foreground-secondary">
+                    {nextItem
+                      ? `Next: ${nextItem.label.toLowerCase()}.`
+                      : "This page has enough signal to send."}
+                  </p>
+                </Surface>
               </div>
             </div>
+          </Surface>
+        </Surface>
 
-            {/* Quick nav tiles */}
-            <div className="flex flex-col gap-3">
-              <NavTile
-                href="/app/projects"
-                icon={<Briefcase size={16} strokeWidth={1.5} />}
-                label="Projects"
-                meta={`${projects.length} project${projects.length !== 1 ? "s" : ""}`}
-              />
-              <NavTile
-                href="/app/log"
-                icon={<PenLine size={16} strokeWidth={1.5} />}
-                label="Work log"
-                meta={`${workEntries.length} entr${workEntries.length !== 1 ? "ies" : "y"}`}
-              />
-              <NavTile
-                href="/app/integrations"
-                icon={<GitCommit size={16} strokeWidth={1.5} />}
-                label="Integrations"
-                meta={
-                  builder.githubUsername ? "GitHub connected" : "Not connected"
-                }
-              />
-            </div>
-          </div>
-        </div>
+        <ReadinessPanel
+          items={readinessItems}
+          copied={vouchLinkCopied}
+          loading={vouchLinkLoading}
+          onCopyVouchLink={() => void handleCopyVouchLink()}
+        />
       </div>
-    </div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <EvidenceStream events={evidenceFeed} />
+        <aside className="space-y-5">
+          <WitnessPanel
+            vouches={recentVouches}
+            copied={vouchLinkCopied}
+            loading={vouchLinkLoading}
+            onCopyVouchLink={() => void handleCopyVouchLink()}
+          />
+          <SignalCard
+            icon={<ShieldCheck />}
+            title="Opportunity signal"
+            value={opportunities.length.toString()}
+            body="Matches should feel earned by the proof page, not browsed like another job board."
+            href="/app/opportunities"
+            action="View matches"
+          />
+        </aside>
+      </div>
+    </PageShell>
   );
 }
 
-// ── Sub-components ────────────────────────────────────────────────────
-
-function QuickAction({
-  href,
-  onClick,
-  icon,
-  label,
+function ReadinessPanel({
+  items,
+  copied,
+  loading,
+  onCopyVouchLink,
 }: {
-  href?: string;
-  onClick?: () => void;
-  icon: ReactNode;
-  label: string;
+  items: ReadinessItem[];
+  copied: boolean;
+  loading: boolean;
+  onCopyVouchLink: () => void;
 }) {
-  const className =
-    "inline-flex items-center gap-2 rounded-[12px] border border-[#FFFFFF14] bg-[#FFFFFF09] px-4 py-2.5 text-[13px] font-medium text-[#EAEDF3] backdrop-blur-[56px] transition-colors hover:border-[#FFFFFF22] hover:bg-[#FFFFFF12]";
+  return (
+    <Surface as="section" variant="raised" radius="xl" padding="lg">
+      <div className="flex items-center gap-3">
+        <Surface
+          variant="solid"
+          radius="sm"
+          padding="none"
+          className="flex h-9 w-9 items-center justify-center rounded-2xl text-foreground"
+        >
+          <Fingerprint size={18} strokeWidth={1.5} />
+        </Surface>
+        <div>
+          <h2 className="text-[15px] font-semibold text-foreground">
+            Credibility checklist
+          </h2>
+          <p className="text-[12px] text-foreground-secondary">
+            What makes the page feel real.
+          </p>
+        </div>
+      </div>
 
-  if (onClick) {
+      <div className="mt-5 space-y-2">
+        {items.map((item) => (
+          <ReadinessRow
+            key={item.label}
+            item={item}
+            copied={copied}
+            loading={loading}
+            onCopyVouchLink={onCopyVouchLink}
+          />
+        ))}
+      </div>
+    </Surface>
+  );
+}
+
+function ReadinessRow({
+  item,
+  copied,
+  loading,
+  onCopyVouchLink,
+}: {
+  item: ReadinessItem;
+  copied: boolean;
+  loading: boolean;
+  onCopyVouchLink: () => void;
+}) {
+  const icon = item.done ? (
+    <Check size={13} strokeWidth={2} />
+  ) : (
+    <Circle size={13} strokeWidth={1.5} />
+  );
+  const content = (
+    <>
+      <span
+        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+          item.done
+            ? "border-emerald-300/20 bg-emerald-300/10 text-emerald-200"
+            : "border-glass-border-strong text-foreground-secondary"
+        }`}
+      >
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] font-medium text-foreground">
+          {item.action === "copy-vouch-link" && copied
+            ? "Vouch link copied"
+            : item.action === "copy-vouch-link" && loading
+              ? "Creating vouch link"
+              : item.label}
+        </span>
+        <span className="mt-0.5 block text-[12px] leading-5 text-foreground-secondary">
+          {item.description}
+        </span>
+      </span>
+      {!item.done && <ArrowUpRight size={14} strokeWidth={1.5} />}
+    </>
+  );
+
+  if (item.action === "copy-vouch-link" && !item.done) {
     return (
-      <button type="button" onClick={onClick} className={className}>
-        <span className="text-[#8B8FA5]">{icon}</span>
-        {label}
-      </button>
+      <Surface
+        as="button"
+        type="button"
+        onClick={onCopyVouchLink}
+        disabled={loading}
+        variant="solid"
+        radius="md"
+        padding="sm"
+        interactive
+        className="flex w-full items-start gap-3 text-left"
+      >
+        {content}
+      </Surface>
+    );
+  }
+
+  if (item.href && !item.done) {
+    return (
+      <Surface
+        as={Link}
+        href={item.href}
+        variant="solid"
+        radius="md"
+        padding="sm"
+        interactive
+        className="flex w-full items-start gap-3 text-left"
+      >
+        {content}
+      </Surface>
     );
   }
 
   return (
-    <Link href={href ?? "#"} className={className}>
-      <span className="text-[#8B8FA5]">{icon}</span>
-      {label}
-    </Link>
+    <Surface
+      variant="solid"
+      radius="md"
+      padding="sm"
+      className="flex w-full items-start gap-3 text-left"
+    >
+      {content}
+    </Surface>
   );
 }
 
-function NavTile({
+function EvidenceStream({ events }: { events: EvidenceEvent[] }) {
+  return (
+    <Surface as="section" variant="raised" radius="xl" padding="lg">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h2 className="text-[16px] font-semibold text-foreground">
+            Evidence stream
+          </h2>
+          <p className="mt-1 text-[13px] text-foreground-secondary">
+            The raw material that makes the page believable.
+          </p>
+        </div>
+        <SecondaryAction href="/app/log" icon={<PenLine />}>
+          Log work
+        </SecondaryAction>
+      </div>
+
+      {events.length > 0 ? (
+        <div className="mt-5 divide-y divide-glass-border">
+          {events.map((event) => (
+            <div key={event.id} className="flex items-start gap-3 py-3">
+              <Surface
+                variant="solid"
+                radius="sm"
+                padding="none"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-foreground-secondary"
+              >
+                <event.Icon size={15} strokeWidth={1.5} />
+              </Surface>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px] font-medium text-foreground">
+                  {event.label}
+                </p>
+                {event.detail && (
+                  <p className="mt-0.5 line-clamp-1 text-[12px] text-foreground-secondary">
+                    {event.detail}
+                  </p>
+                )}
+              </div>
+              <span className="shrink-0 text-[12px] text-foreground-secondary/80">
+                {event.time}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <Surface
+          variant="solid"
+          radius="md"
+          padding="lg"
+          className="mt-5 text-center"
+        >
+          <p className="text-[13px] text-foreground-secondary">
+            Nothing has been captured yet. Add one piece of work so the proof
+            page has something to prove.
+          </p>
+          <PrimaryAction href="/app/log" icon={<PenLine />} className="mt-4">
+            Log first signal
+          </PrimaryAction>
+        </Surface>
+      )}
+    </Surface>
+  );
+}
+
+function WitnessPanel({
+  vouches,
+  copied,
+  loading,
+  onCopyVouchLink,
+}: {
+  vouches: Vouch[];
+  copied: boolean;
+  loading: boolean;
+  onCopyVouchLink: () => void;
+}) {
+  return (
+    <Surface as="section" variant="raised" radius="xl" padding="lg">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h2 className="text-[16px] font-semibold text-foreground">
+            Witnesses
+          </h2>
+          <p className="mt-1 text-[13px] text-foreground-secondary">
+            Trust comes from people who saw it happen.
+          </p>
+        </div>
+        <Button
+          type="button"
+          onClick={onCopyVouchLink}
+          disabled={loading}
+          variant="secondary"
+          size="sm"
+        >
+          <Send size={14} strokeWidth={1.5} />
+          {copied ? "Copied" : loading ? "Creating" : "Request"}
+        </Button>
+      </div>
+
+      {vouches.length > 0 ? (
+        <div className="mt-4 space-y-3">
+          {vouches.map((vouch) => (
+            <Surface key={vouch.id} variant="solid" radius="md" padding="md">
+              <p className="line-clamp-3 text-[13px] leading-5 text-foreground">
+                &quot;{vouch.text}&quot;
+              </p>
+              <p className="mt-3 text-[12px] text-foreground-secondary">
+                {vouch.authorName ?? "Anonymous"}
+                {vouch.authorRole ? `, ${vouch.authorRole}` : ""}
+              </p>
+            </Surface>
+          ))}
+        </div>
+      ) : (
+        <Surface variant="solid" radius="md" padding="md" className="mt-4">
+          <p className="text-[13px] leading-5 text-foreground-secondary">
+            One specific vouch can change the page from self-reported to
+            witnessed.
+          </p>
+        </Surface>
+      )}
+    </Surface>
+  );
+}
+
+function SignalCard({
+  icon,
+  title,
+  value,
+  body,
+  href,
+  action,
+}: {
+  icon: ReactNode;
+  title: string;
+  value: string;
+  body: string;
+  href: string;
+  action: string;
+}) {
+  return (
+    <Surface as="section" variant="raised" radius="xl" padding="lg">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-[16px] font-semibold text-foreground">{title}</h2>
+          <p className="mt-3 text-[44px] font-semibold leading-none text-foreground">
+            {value}
+          </p>
+        </div>
+        <Surface
+          variant="solid"
+          radius="sm"
+          padding="none"
+          className="flex h-9 w-9 items-center justify-center rounded-2xl text-foreground-secondary [&_svg]:h-4 [&_svg]:w-4"
+        >
+          {icon}
+        </Surface>
+      </div>
+      <p className="mt-4 text-[13px] leading-5 text-foreground-secondary">
+        {body}
+      </p>
+      <Link
+        href={href}
+        className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-colors hover:text-foreground-secondary"
+      >
+        {action}
+        <ArrowUpRight size={14} strokeWidth={1.5} />
+      </Link>
+    </Surface>
+  );
+}
+
+function PrimaryAction({
   href,
   icon,
-  label,
-  meta,
+  children,
+  className = "",
 }: {
   href: string;
   icon: ReactNode;
-  label: string;
-  meta: string;
+  children: ReactNode;
+  className?: string;
 }) {
   return (
-    <Link
-      href={href}
-      className="flex items-center justify-between rounded-[14px] border border-[#FFFFFF0A] bg-[#FFFFFF05] px-4 py-3 transition-colors hover:border-[#FFFFFF18] hover:bg-[#FFFFFF0A]"
-    >
-      <div className="flex items-center gap-3">
-        <span className="text-[#5C6078]">{icon}</span>
-        <span className="text-[13px] font-medium text-[#EAEDF3]">{label}</span>
-      </div>
-      <span className="text-[12px] text-[#5C6078]">{meta}</span>
-    </Link>
+    <Button asChild className={className}>
+      <Link href={href}>
+        {icon}
+        {children}
+      </Link>
+    </Button>
+  );
+}
+
+function SecondaryAction({
+  href,
+  icon,
+  children,
+}: {
+  href: string;
+  icon: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <Button asChild variant="secondary">
+      <Link href={href}>
+        {icon}
+        {children}
+      </Link>
+    </Button>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { m } from "framer-motion";
 import {
   Activity,
@@ -23,7 +24,13 @@ import { toast } from "sonner";
 
 import { useIntegrationsData } from "./hooks/useIntegrationsData";
 
-import { Button, Skeleton } from "@/components/ui-next";
+import {
+  Button,
+  PageHeader,
+  PageShell,
+  Skeleton,
+  Surface,
+} from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
@@ -132,9 +139,14 @@ function IntegrationRow({
   const Icon = row.icon;
   const isConnected = row.status === "connected" || row.status === "stale";
   return (
-    <div
+    <Surface
+      as="div"
       role="listitem"
-      className="flex items-center gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-3 py-3 transition-colors hover:bg-glass-fill-elevated"
+      variant="panel"
+      radius="md"
+      padding="sm"
+      interactive
+      className="flex items-center gap-4"
     >
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-glass-border bg-glass-fill-elevated">
         <Icon
@@ -171,7 +183,7 @@ function IntegrationRow({
           {busy ? "Connecting..." : row.primaryAction}
         </button>
       )}
-    </div>
+    </Surface>
   );
 }
 
@@ -205,43 +217,46 @@ function SideDrawer({
     return null;
   }
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      className="fixed inset-0 z-50"
+    <DialogPrimitive.Root
+      open={open}
+      onOpenChange={(next) => !next && onClose()}
     >
-      <button
-        type="button"
-        aria-label="Close"
-        onClick={onClose}
-        className="absolute inset-0 cursor-default backdrop-blur-[4px]"
-        style={{ background: "rgba(10,13,20,0.5)" }}
-      />
-      <m.aside
-        initial={{ x: 480, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        exit={{ x: 480, opacity: 0 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
-        className="absolute right-0 top-0 flex h-full w-full max-w-[480px] flex-col border-l border-glass-border-strong bg-glass-fill-strong p-6 backdrop-blur-[56px]"
-        style={{ boxShadow: "-16px 0 48px rgba(0,0,0,0.3)" }}
-      >
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="text-[18px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
-            {title}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close drawer"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay asChild>
+          <m.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 bg-background/70"
+          />
+        </DialogPrimitive.Overlay>
+        <DialogPrimitive.Content asChild>
+          <m.aside
+            initial={{ x: 480, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="fixed right-0 top-0 z-50 flex h-full w-full max-w-[480px] flex-col border-l border-glass-border-strong bg-glass-fill-strong p-6 shadow-2xl"
           >
-            <X size={18} strokeWidth={1.5} />
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto pr-1">{children}</div>
-      </m.aside>
-    </div>
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <DialogPrimitive.Title className="text-[18px] font-semibold text-foreground">
+                {title}
+              </DialogPrimitive.Title>
+              <DialogPrimitive.Close asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Close drawer"
+                >
+                  <X size={18} strokeWidth={1.5} />
+                </Button>
+              </DialogPrimitive.Close>
+            </div>
+            <div className="flex-1 overflow-y-auto pr-1">{children}</div>
+          </m.aside>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }
 
@@ -265,7 +280,7 @@ function Switch({
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
         checked
-          ? "bg-primary shadow-[0_0_12px_rgba(59,130,246,0.35)]"
+          ? "bg-primary"
           : "bg-glass-fill-elevated border border-glass-border"
       }`}
     >
@@ -764,7 +779,7 @@ export function IntegrationsScreen() {
   if (viewState === "loading") {
     return (
       <div className="relative min-h-dvh">
-        <div className="relative z-10 px-8 py-10 md:px-12 md:pl-24">
+        <div className="relative z-10 px-4 py-8 sm:px-8 sm:py-10 md:px-12 md:pl-24">
           <div className="mx-auto max-w-[820px] space-y-3">
             {[1, 2, 3, 4].map((i) => (
               <Skeleton key={i} variant="card" className="h-16" />
@@ -871,44 +886,41 @@ export function IntegrationsScreen() {
   const nothingConnected = !hasGithub && !hasUrl;
 
   return (
-    <div className="relative min-h-dvh">
-      <div className="relative z-10 px-8 py-10 md:px-12 md:pl-24">
-        <m.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0, 0, 0.58, 1] }}
-          className="mx-auto max-w-[820px] space-y-6"
-        >
-          {/* Title */}
-          <div className="space-y-1">
-            <h1 className="text-[28px] font-bold tracking-[-0.01em] text-foreground font-[family-name:var(--font-geist)]">
-              Integrations
-            </h1>
-            <p className="text-[14px] text-foreground-secondary">
-              Connect GitHub or Square and everything else you want linked.
-              GitHub commits and Square orders normalize into work entries
-              today; Instagram, Substack, and GBP save credentials but automatic
-              ingest is still rolling out.
-            </p>
-          </div>
+    <>
+      <PageShell>
+        <div className="mx-auto max-w-[900px] space-y-6">
+          <PageHeader
+            eyebrow="Sources"
+            title="Let evidence flow in."
+            description="Connect the places where work already happens. Strong sources turn scattered activity into proof without asking you to perform."
+          />
 
           {nothingConnected && (
-            <div className="rounded-[20px] border border-dashed border-glass-border bg-glass-fill p-6 text-center backdrop-blur-[56px]">
+            <Surface
+              variant="panel"
+              radius="xl"
+              padding="xl"
+              className="border-dashed text-center"
+            >
               <Link2
                 size={24}
                 strokeWidth={1.5}
                 className="mx-auto text-foreground-secondary"
               />
               <p className="mt-3 text-[14px] font-medium text-foreground">
-                Nothing connected yet. Start with a URL or GitHub — those feed
+                Nothing connected yet. Start with a URL or GitHub. Those feed
                 proof immediately while other sources finish wiring up.
               </p>
-            </div>
+            </Surface>
           )}
 
-          <div
+          <Surface
+            as="div"
             role="list"
-            className="space-y-3 rounded-[20px] border border-glass-border bg-glass-fill p-3 backdrop-blur-[56px]"
+            variant="raised"
+            radius="xl"
+            padding="sm"
+            className="space-y-3"
           >
             <IntegrationRow
               row={urlRow}
@@ -952,9 +964,9 @@ export function IntegrationsScreen() {
               onAction={() => setOpenDrawer("gbp")}
               onManage={() => setOpenDrawer("gbp")}
             />
-          </div>
-        </m.div>
-      </div>
+          </Surface>
+        </div>
+      </PageShell>
 
       {/* GitHub Drawer */}
       <SideDrawer
@@ -1016,7 +1028,7 @@ export function IntegrationsScreen() {
           </div>
 
           {/* Repo Sync */}
-          <section className="rounded-[20px] border border-glass-border bg-glass-fill p-5 backdrop-blur-[56px]">
+          <Surface as="section" variant="panel" radius="lg" padding="lg">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-[14px] font-semibold text-foreground">
                 Repo Sync
@@ -1118,10 +1130,10 @@ export function IntegrationsScreen() {
                 })}
               </div>
             )}
-          </section>
+          </Surface>
 
           {/* Webhook health */}
-          <section className="rounded-[20px] border border-glass-border bg-glass-fill p-5 backdrop-blur-[56px]">
+          <Surface as="section" variant="panel" radius="lg" padding="lg">
             <h3 className="mb-3 text-[14px] font-semibold text-foreground">
               Webhook health
             </h3>
@@ -1180,7 +1192,7 @@ export function IntegrationsScreen() {
                 Connect GitHub to monitor webhook deliveries.
               </p>
             )}
-          </section>
+          </Surface>
 
           <div className="flex items-center justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
             <div className="min-w-0 flex-1">
@@ -1577,6 +1589,6 @@ export function IntegrationsScreen() {
       <span className="sr-only">
         <Activity />
       </span>
-    </div>
+    </>
   );
 }

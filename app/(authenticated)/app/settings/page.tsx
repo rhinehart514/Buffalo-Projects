@@ -1,7 +1,7 @@
 "use client";
 
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import { m } from "framer-motion";
 import { Camera } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -14,6 +14,13 @@ import {
 } from "react";
 import { toast } from "sonner";
 
+import {
+  Button,
+  Input,
+  PageHeader,
+  PageShell,
+  Surface,
+} from "@/components/ui-next";
 import { storage } from "@/services/firebase";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder, NotificationPreference } from "@/types/accelerator";
@@ -51,9 +58,13 @@ function Sidenav({
   onSelect: (id: SectionId) => void;
 }) {
   return (
-    <nav
+    <Surface
+      as="nav"
       aria-label="Settings sections"
-      className="sticky top-8 w-[220px] shrink-0 self-start rounded-[20px] border border-glass-border bg-glass-fill p-4 backdrop-blur-[56px]"
+      variant="glass"
+      radius="lg"
+      padding="md"
+      className="sticky top-8 w-[220px] shrink-0 self-start"
     >
       <ul className="space-y-0.5">
         {SECTIONS.map((s) => {
@@ -85,7 +96,7 @@ function Sidenav({
           );
         })}
       </ul>
-    </nav>
+    </Surface>
   );
 }
 
@@ -103,14 +114,18 @@ function SectionCard({
   children: ReactNode;
 }) {
   return (
-    <section
+    <Surface
+      as="section"
       id={id}
       aria-labelledby={`${id}-heading`}
-      className={`rounded-[20px] border bg-glass-fill p-6 backdrop-blur-[56px] ${
+      variant="glass"
+      radius="lg"
+      padding="xl"
+      className={
         danger
           ? "border-l-2 border-l-destructive/30 border-y-glass-border border-r-glass-border"
-          : "border-glass-border"
-      }`}
+          : undefined
+      }
     >
       <h2
         id={`${id}-heading`}
@@ -121,7 +136,7 @@ function SectionCard({
         {title}
       </h2>
       <div className="mt-4 space-y-3">{children}</div>
-    </section>
+    </Surface>
   );
 }
 
@@ -143,7 +158,7 @@ function Switch({
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
         checked
-          ? "bg-primary shadow-[0_0_12px_rgba(59,130,246,0.35)]"
+          ? "bg-primary"
           : "bg-glass-fill-elevated border border-glass-border"
       }`}
     >
@@ -949,647 +964,625 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="relative min-h-dvh">
-      <div
-        ref={containerRef}
-        className="relative z-10 px-8 py-10 md:px-12 md:pl-24"
-      >
-        <div className="mx-auto max-w-[1000px]">
-          {/* Title */}
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0, 0, 0.58, 1] }}
-            className="mb-8 space-y-1"
-          >
-            <h1 className="text-[28px] font-bold tracking-[-0.01em] text-foreground font-[family-name:var(--font-geist)]">
-              Settings
-            </h1>
-            <p className="text-[14px] text-foreground-secondary">
-              Account, profile, privacy, notifications, integrations.
-            </p>
-          </m.div>
+    <PageShell contentClassName="max-w-[1000px]">
+      <div ref={containerRef}>
+        <PageHeader
+          eyebrow="Settings"
+          title="Control how proof is published."
+          description="Manage account access, visibility, notifications, and the parts of your proof page that affect trust."
+          className="mb-8"
+        />
 
-          <div className="flex gap-8">
-            <Sidenav active={active} onSelect={onSelect} />
+        <div className="flex gap-8">
+          <Sidenav active={active} onSelect={onSelect} />
 
-            <div className="flex-1 max-w-[680px] space-y-6">
-              {/* Account */}
-              <SectionCard id="account" title="Account">
-                {/* Email */}
-                <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-medium text-foreground-secondary">
-                        Email
-                      </p>
-                      <p className="mt-1 truncate text-[14px] text-foreground">
-                        {user?.email ?? "—"}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setEmailEdit((v) => !v)}
-                      className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-                    >
-                      {emailEdit ? "Cancel" : "Change"}
-                    </button>
-                  </div>
-                  {emailEdit && (
-                    <div className="mt-3 space-y-2">
-                      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                        <GlassInput
-                          id="settings-new-email"
-                          type="email"
-                          value={newEmail}
-                          onChange={setNewEmail}
-                          placeholder="New email"
-                        />
-                        <GlassInput
-                          id="settings-confirm-email"
-                          type="email"
-                          value={confirmEmail}
-                          onChange={setConfirmEmail}
-                          placeholder="Confirm new email"
-                        />
-                      </div>
-                      <GlassInput
-                        id="settings-email-current-pwd"
-                        type="password"
-                        value={emailCurrentPwd}
-                        onChange={setEmailCurrentPwd}
-                        placeholder="Current password"
-                      />
-                      {emailError && (
-                        <p className="text-[12px] text-destructive">
-                          {emailError}
-                        </p>
-                      )}
-                      <div className="flex justify-end">
-                        <button
-                          type="button"
-                          disabled={savingEmail}
-                          onClick={() => void handleChangeEmail()}
-                          className="inline-flex h-9 items-center rounded-[12px] border border-glass-border bg-glass-fill-elevated px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
-                        >
-                          {savingEmail ? "Updating..." : "Update email"}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Password */}
-                <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-medium text-foreground-secondary">
-                        Password
-                      </p>
-                      <p className="mt-1 text-[14px] text-foreground">
-                        ••••••••••
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setPwdEdit((v) => !v)}
-                      className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-                    >
-                      {pwdEdit ? "Cancel" : "Update password"}
-                    </button>
-                  </div>
-                  {pwdEdit && (
-                    <div className="mt-3 space-y-2">
-                      <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
-                        <GlassInput
-                          id="settings-current-pwd"
-                          type="password"
-                          value={currentPwd}
-                          onChange={setCurrentPwd}
-                          placeholder="Current"
-                        />
-                        <GlassInput
-                          id="settings-new-pwd"
-                          type="password"
-                          value={newPwd}
-                          onChange={setNewPwd}
-                          placeholder="New"
-                        />
-                        <GlassInput
-                          id="settings-confirm-pwd"
-                          type="password"
-                          value={confirmPwd}
-                          onChange={setConfirmPwd}
-                          placeholder="Confirm"
-                        />
-                      </div>
-                      <p className="text-[12px] text-foreground-secondary">
-                        8+ characters, 1 uppercase, 1 number.
-                      </p>
-                      {pwdError && (
-                        <p className="text-[12px] text-destructive">
-                          {pwdError}
-                        </p>
-                      )}
-                      <div className="flex justify-end">
-                        <button
-                          type="button"
-                          disabled={savingPwd}
-                          onClick={() => void handleChangePassword()}
-                          className="inline-flex h-9 items-center rounded-[12px] border border-glass-border bg-glass-fill-elevated px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
-                        >
-                          {savingPwd ? "Updating..." : "Update password"}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Handle */}
-                <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-medium text-foreground-secondary">
-                        Handle
-                      </p>
-                      <p className="mt-1 truncate text-[14px] text-primary">
-                        buffaloprojects.com/b/{handle || "—"}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setHandleEdit((v) => !v)}
-                      className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-                    >
-                      {handleEdit ? "Cancel" : "Change"}
-                    </button>
-                  </div>
-                  {handleEdit && (
-                    <div className="mt-3 flex items-center gap-3">
-                      <GlassInput
-                        id="settings-handle"
-                        value={handle}
-                        onChange={setHandle}
-                        placeholder="handle"
-                      />
-                      <span
-                        className={`inline-block h-2 w-2 rounded-full ${
-                          handle.length >= 3 ? "bg-success" : "bg-warning"
-                        }`}
-                        aria-label={
-                          handle.length >= 3
-                            ? "Handle valid"
-                            : "Handle too short"
-                        }
-                      />
-                    </div>
-                  )}
-                </div>
-
-                {/* LinkedIn */}
-                <div className="flex items-center justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
-                  <div className="flex min-w-0 flex-1 items-center gap-2">
-                    <span
-                      className={`inline-block h-2 w-2 rounded-full ${
-                        linkedinConnected
-                          ? "bg-success"
-                          : "bg-foreground-secondary"
-                      }`}
-                    />
-                    <p className="text-[14px] text-foreground">LinkedIn</p>
+          <div className="flex-1 max-w-[680px] space-y-6">
+            {/* Account */}
+            <SectionCard id="account" title="Account">
+              {/* Email */}
+              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[13px] font-medium text-foreground-secondary">
+                      Email
+                    </p>
+                    <p className="mt-1 truncate text-[14px] text-foreground">
+                      {user?.email ?? "—"}
+                    </p>
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      void (async () => {
-                        if (linkedinConnected) {
-                          const ok = await persistBuilder({
-                            socialLinks: {
-                              ...(originalBuilder?.socialLinks ?? {}),
-                              linkedin: "",
-                            },
-                          });
-                          if (ok) {
-                            setLinkedinConnected(false);
-                            toast.success("LinkedIn disconnected.");
-                          }
-                        } else {
-                          window.location.href = "/api/auth/linkedin";
-                        }
-                      })();
-                    }}
+                    onClick={() => setEmailEdit((v) => !v)}
                     className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
                   >
-                    {linkedinConnected ? "Disconnect" : "Reconnect"}
+                    {emailEdit ? "Cancel" : "Change"}
                   </button>
                 </div>
+                {emailEdit && (
+                  <div className="mt-3 space-y-2">
+                    <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                      <GlassInput
+                        id="settings-new-email"
+                        type="email"
+                        value={newEmail}
+                        onChange={setNewEmail}
+                        placeholder="New email"
+                      />
+                      <GlassInput
+                        id="settings-confirm-email"
+                        type="email"
+                        value={confirmEmail}
+                        onChange={setConfirmEmail}
+                        placeholder="Confirm new email"
+                      />
+                    </div>
+                    <GlassInput
+                      id="settings-email-current-pwd"
+                      type="password"
+                      value={emailCurrentPwd}
+                      onChange={setEmailCurrentPwd}
+                      placeholder="Current password"
+                    />
+                    {emailError && (
+                      <p className="text-[12px] text-destructive">
+                        {emailError}
+                      </p>
+                    )}
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        disabled={savingEmail}
+                        onClick={() => void handleChangeEmail()}
+                        className="inline-flex h-9 items-center rounded-[12px] border border-glass-border bg-glass-fill-elevated px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
+                      >
+                        {savingEmail ? "Updating..." : "Update email"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
 
-                <div className="flex justify-end pt-1">
+              {/* Password */}
+              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[13px] font-medium text-foreground-secondary">
+                      Password
+                    </p>
+                    <p className="mt-1 text-[14px] text-foreground">
+                      ••••••••••
+                    </p>
+                  </div>
                   <button
                     type="button"
-                    disabled={!accountDirty || savingAccount}
-                    onClick={() => void handleSaveAccount()}
-                    className="inline-flex h-10 items-center rounded-[12px] border border-glass-border bg-glass-fill-elevated px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
+                    onClick={() => setPwdEdit((v) => !v)}
+                    className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
                   >
-                    {savingAccount ? "Saving..." : "Save account changes"}
+                    {pwdEdit ? "Cancel" : "Update password"}
                   </button>
                 </div>
-              </SectionCard>
-
-              {/* Profile */}
-              <SectionCard id="profile" title="Profile">
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="settings-name"
-                      className="text-[13px] font-medium text-foreground-secondary"
-                    >
-                      Name
-                    </label>
-                    <GlassInput
-                      id="settings-name"
-                      value={name}
-                      onChange={setName}
-                      placeholder="Your name"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="settings-oneliner"
-                      className="text-[13px] font-medium text-foreground-secondary"
-                    >
-                      One-liner
-                    </label>
-                    <GlassInput
-                      id="settings-oneliner"
-                      value={oneLiner}
-                      onChange={setOneLiner}
-                      placeholder="What you build, in one line."
-                    />
-                  </div>
-                </div>
-
-                {/* Track */}
-                <div className="space-y-2">
-                  <p className="text-[13px] font-medium text-foreground-secondary">
-                    Track
-                  </p>
-                  <div
-                    role="radiogroup"
-                    aria-label="Track"
-                    className="grid grid-cols-1 gap-2 md:grid-cols-2"
-                  >
-                    {(
-                      [
-                        { value: "builder", label: "Builder" },
-                        { value: "impact", label: "Impact Builder" },
-                      ] as const
-                    ).map((opt) => {
-                      const isOn = track === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          role="radio"
-                          aria-checked={isOn}
-                          onClick={() => setTrack(opt.value)}
-                          className={`flex items-center justify-between rounded-[14px] border px-4 py-3 text-left text-[14px] transition-colors ${
-                            isOn
-                              ? "border-primary/40 bg-glass-fill-elevated text-foreground"
-                              : "border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
-                          }`}
-                        >
-                          <span>{opt.label}</span>
-                          <span
-                            className={`inline-block h-3 w-3 rounded-full border ${
-                              isOn
-                                ? "border-primary bg-primary"
-                                : "border-foreground-secondary"
-                            }`}
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Skills */}
-                <div className="space-y-2">
-                  <p className="text-[13px] font-medium text-foreground-secondary">
-                    Skills
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2 rounded-[14px] border border-glass-border bg-glass-fill p-3">
-                    {skills.map((s) => (
-                      <span
-                        key={s}
-                        className="inline-flex items-center gap-1 rounded-full bg-glass-fill-elevated px-2.5 py-1 text-[12px] font-medium text-foreground"
+                {pwdEdit && (
+                  <div className="mt-3 space-y-2">
+                    <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
+                      <GlassInput
+                        id="settings-current-pwd"
+                        type="password"
+                        value={currentPwd}
+                        onChange={setCurrentPwd}
+                        placeholder="Current"
+                      />
+                      <GlassInput
+                        id="settings-new-pwd"
+                        type="password"
+                        value={newPwd}
+                        onChange={setNewPwd}
+                        placeholder="New"
+                      />
+                      <GlassInput
+                        id="settings-confirm-pwd"
+                        type="password"
+                        value={confirmPwd}
+                        onChange={setConfirmPwd}
+                        placeholder="Confirm"
+                      />
+                    </div>
+                    <p className="text-[12px] text-foreground-secondary">
+                      8+ characters, 1 uppercase, 1 number.
+                    </p>
+                    {pwdError && (
+                      <p className="text-[12px] text-destructive">{pwdError}</p>
+                    )}
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        disabled={savingPwd}
+                        onClick={() => void handleChangePassword()}
+                        className="inline-flex h-9 items-center rounded-[12px] border border-glass-border bg-glass-fill-elevated px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
                       >
-                        {s}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setSkills((arr) => arr.filter((t) => t !== s))
-                          }
-                          className="text-foreground-secondary hover:text-foreground"
-                          aria-label={`Remove ${s}`}
-                        >
-                          ×
-                        </button>
-                      </span>
-                    ))}
-                    <input
-                      value={skillDraft}
-                      onChange={(e) => setSkillDraft(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === ",") {
-                          e.preventDefault();
-                          const v = skillDraft.trim().replace(/,$/, "");
-                          if (v && !skills.includes(v)) {
-                            setSkills((arr) => [...arr, v]);
-                          }
-                          setSkillDraft("");
-                        }
-                      }}
-                      placeholder="Add a skill, press Enter"
-                      className="min-w-[160px] flex-1 bg-transparent text-[13px] text-foreground placeholder:text-foreground-secondary outline-none"
+                        {savingPwd ? "Updating..." : "Update password"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Handle */}
+              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[13px] font-medium text-foreground-secondary">
+                      Handle
+                    </p>
+                    <p className="mt-1 truncate text-[14px] text-primary">
+                      buffaloprojects.com/b/{handle || "—"}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setHandleEdit((v) => !v)}
+                    className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
+                  >
+                    {handleEdit ? "Cancel" : "Change"}
+                  </button>
+                </div>
+                {handleEdit && (
+                  <div className="mt-3 flex items-center gap-3">
+                    <GlassInput
+                      id="settings-handle"
+                      value={handle}
+                      onChange={setHandle}
+                      placeholder="handle"
+                    />
+                    <span
+                      className={`inline-block h-2 w-2 rounded-full ${
+                        handle.length >= 3 ? "bg-success" : "bg-warning"
+                      }`}
+                      aria-label={
+                        handle.length >= 3 ? "Handle valid" : "Handle too short"
+                      }
                     />
                   </div>
-                </div>
+                )}
+              </div>
 
-                {/* Avatar Upload */}
-                <div className="space-y-2">
-                  <p className="text-[13px] font-medium text-foreground-secondary">
-                    Avatar
-                  </p>
-                  <AvatarUpload
-                    userId={user?.uid ?? ""}
-                    currentAvatarUrl={avatarUrl}
-                    onUploadComplete={(url) => setAvatarUrl(url)}
+              {/* LinkedIn */}
+              <div className="flex items-center justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <span
+                    className={`inline-block h-2 w-2 rounded-full ${
+                      linkedinConnected
+                        ? "bg-success"
+                        : "bg-foreground-secondary"
+                    }`}
+                  />
+                  <p className="text-[14px] text-foreground">LinkedIn</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void (async () => {
+                      if (linkedinConnected) {
+                        const ok = await persistBuilder({
+                          socialLinks: {
+                            ...(originalBuilder?.socialLinks ?? {}),
+                            linkedin: "",
+                          },
+                        });
+                        if (ok) {
+                          setLinkedinConnected(false);
+                          toast.success("LinkedIn disconnected.");
+                        }
+                      } else {
+                        window.location.href = "/api/auth/linkedin";
+                      }
+                    })();
+                  }}
+                  className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
+                >
+                  {linkedinConnected ? "Disconnect" : "Reconnect"}
+                </button>
+              </div>
+
+              <div className="flex justify-end pt-1">
+                <button
+                  type="button"
+                  disabled={!accountDirty || savingAccount}
+                  onClick={() => void handleSaveAccount()}
+                  className="inline-flex h-10 items-center rounded-[12px] border border-glass-border bg-glass-fill-elevated px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
+                >
+                  {savingAccount ? "Saving..." : "Save account changes"}
+                </button>
+              </div>
+            </SectionCard>
+
+            {/* Profile */}
+            <SectionCard id="profile" title="Profile">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="settings-name"
+                    className="text-[13px] font-medium text-foreground-secondary"
+                  >
+                    Name
+                  </label>
+                  <GlassInput
+                    id="settings-name"
+                    value={name}
+                    onChange={setName}
+                    placeholder="Your name"
                   />
                 </div>
-
-                <div className="flex justify-end pt-1">
-                  <button
-                    type="button"
-                    disabled={savingProfile}
-                    onClick={() => void handleSaveProfile()}
-                    className="inline-flex h-10 items-center rounded-[12px] border border-glass-border bg-glass-fill-elevated px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="settings-oneliner"
+                    className="text-[13px] font-medium text-foreground-secondary"
                   >
-                    {savingProfile ? "Saving..." : "Save profile"}
-                  </button>
+                    One-liner
+                  </label>
+                  <GlassInput
+                    id="settings-oneliner"
+                    value={oneLiner}
+                    onChange={setOneLiner}
+                    placeholder="What you build, in one line."
+                  />
                 </div>
-              </SectionCard>
+              </div>
 
-              {/* Privacy */}
-              <SectionCard id="privacy" title="Privacy">
+              {/* Track */}
+              <div className="space-y-2">
+                <p className="text-[13px] font-medium text-foreground-secondary">
+                  Track
+                </p>
                 <div
                   role="radiogroup"
-                  aria-label="Project page visibility"
-                  className="space-y-2"
+                  aria-label="Track"
+                  className="grid grid-cols-1 gap-2 md:grid-cols-2"
                 >
                   {(
                     [
-                      {
-                        value: "private",
-                        label: "Private (only you)",
-                        description: "Your page is hidden from all visitors.",
-                      },
-                      {
-                        value: "link-only",
-                        label: "Link-only (anyone with the link)",
-                        description:
-                          "Anyone with your direct URL can view it. Not indexed.",
-                      },
-                      {
-                        value: "public",
-                        label: "Public (discoverable)",
-                        description:
-                          "Your page appears in search and in the Buffalo directory.",
-                      },
+                      { value: "builder", label: "Builder" },
+                      { value: "impact", label: "Impact Builder" },
                     ] as const
                   ).map((opt) => {
-                    const isOn = visibility === opt.value;
+                    const isOn = track === opt.value;
                     return (
                       <button
                         key={opt.value}
                         type="button"
                         role="radio"
                         aria-checked={isOn}
-                        onClick={() => onVisibilityChange(opt.value)}
-                        className={`flex w-full items-start gap-3 rounded-[14px] border px-4 py-3 text-left transition-colors ${
+                        onClick={() => setTrack(opt.value)}
+                        className={`flex items-center justify-between rounded-[14px] border px-4 py-3 text-left text-[14px] transition-colors ${
                           isOn
-                            ? "border-primary/40 bg-glass-fill-elevated"
-                            : "border-glass-border bg-glass-fill hover:bg-glass-fill-elevated"
+                            ? "border-primary/40 bg-glass-fill-elevated text-foreground"
+                            : "border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
                         }`}
                       >
+                        <span>{opt.label}</span>
                         <span
-                          className={`mt-1 inline-block h-3 w-3 shrink-0 rounded-full border ${
+                          className={`inline-block h-3 w-3 rounded-full border ${
                             isOn
                               ? "border-primary bg-primary"
                               : "border-foreground-secondary"
                           }`}
                         />
-                        <span className="min-w-0">
-                          <span className="block text-[14px] font-semibold text-foreground">
-                            {opt.label}
-                          </span>
-                          <span className="mt-0.5 block text-[13px] text-foreground-secondary">
-                            {opt.description}
-                          </span>
-                        </span>
                       </button>
                     );
                   })}
                 </div>
+              </div>
 
-                <ToggleRow
-                  label="Show in builders directory"
-                  description="Appear in the public builders directory at buffaloprojects.com/builders."
-                  checked={showInDirectory}
-                  onChange={(v) => onPrivacyToggle("directory", v)}
-                />
-                <ToggleRow
-                  label="Work log visibility"
-                  description="Show your work entries on your project page."
-                  checked={logVisible}
-                  onChange={(v) => onPrivacyToggle("log", v)}
-                />
-              </SectionCard>
-
-              {/* Notifications */}
-              <SectionCard id="notifications" title="Notifications">
-                <ToggleRow
-                  label="Vouch received"
-                  description="When someone vouches for your work."
-                  checked={vouchReceived}
-                  onChange={(v) => onNotifChange("vouchReceived", v)}
-                />
-                <ToggleRow
-                  label="Project page viewed"
-                  description="When your page gets a meaningful view."
-                  checked={pageViewed}
-                  onChange={(v) => onNotifChange("pageViewed", v)}
-                />
-                <ToggleRow
-                  label="Cohort session reminder"
-                  description="Before each cohort session begins."
-                  checked={sessionReminder}
-                  onChange={(v) => onNotifChange("sessionReminder", v)}
-                />
-                <ToggleRow
-                  label="New opportunity match"
-                  description="When a new opportunity matches your skills."
-                  checked={oppMatch}
-                  onChange={(v) => onNotifChange("oppMatch", v)}
-                />
-                <ToggleRow
-                  label="Pod comment"
-                  description="When someone posts in your pod thread."
-                  checked={podComment}
-                  onChange={(v) => onNotifChange("podComment", v)}
-                />
-                <ToggleRow
-                  label="Weekly digest email"
-                  description="Sent every Sunday with your weekly summary."
-                  checked={weeklyDigest}
-                  onChange={(v) => onNotifChange("weeklyDigest", v)}
-                />
-                <ToggleRow
-                  label="Marketing emails"
-                  description="Occasional product updates."
-                  checked={marketing}
-                  onChange={(v) => onNotifChange("marketing", v)}
-                />
-              </SectionCard>
-
-              {/* Integrations */}
-              <SectionCard id="integrations" title="Integrations">
-                <div className="-mt-1 mb-1 flex justify-end">
-                  <a
-                    href="/app/integrations"
-                    className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-                  >
-                    Manage in full
-                  </a>
+              {/* Skills */}
+              <div className="space-y-2">
+                <p className="text-[13px] font-medium text-foreground-secondary">
+                  Skills
+                </p>
+                <div className="flex flex-wrap items-center gap-2 rounded-[14px] border border-glass-border bg-glass-fill p-3">
+                  {skills.map((s) => (
+                    <span
+                      key={s}
+                      className="inline-flex items-center gap-1 rounded-full bg-glass-fill-elevated px-2.5 py-1 text-[12px] font-medium text-foreground"
+                    >
+                      {s}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSkills((arr) => arr.filter((t) => t !== s))
+                        }
+                        className="text-foreground-secondary hover:text-foreground"
+                        aria-label={`Remove ${s}`}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                  <input
+                    value={skillDraft}
+                    onChange={(e) => setSkillDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === ",") {
+                        e.preventDefault();
+                        const v = skillDraft.trim().replace(/,$/, "");
+                        if (v && !skills.includes(v)) {
+                          setSkills((arr) => [...arr, v]);
+                        }
+                        setSkillDraft("");
+                      }
+                    }}
+                    placeholder="Add a skill, press Enter"
+                    className="min-w-[160px] flex-1 bg-transparent text-[13px] text-foreground placeholder:text-foreground-secondary outline-none"
+                  />
                 </div>
-                {[
-                  {
-                    name: "GitHub",
-                    connected: Boolean(originalBuilder.githubUsername),
-                  },
-                  {
-                    name: "URL Monitor",
-                    connected: Boolean(originalBuilder.projectUrl),
-                  },
-                  { name: "Resend / Email", connected: true },
-                  { name: "LinkedIn", connected: linkedinConnected },
-                ].map((row) => (
-                  <div
-                    key={row.name}
-                    className="flex items-center justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3"
-                  >
-                    <div className="flex items-center gap-2">
+              </div>
+
+              {/* Avatar Upload */}
+              <div className="space-y-2">
+                <p className="text-[13px] font-medium text-foreground-secondary">
+                  Avatar
+                </p>
+                <AvatarUpload
+                  userId={user?.uid ?? ""}
+                  currentAvatarUrl={avatarUrl}
+                  onUploadComplete={(url) => setAvatarUrl(url)}
+                />
+              </div>
+
+              <div className="flex justify-end pt-1">
+                <button
+                  type="button"
+                  disabled={savingProfile}
+                  onClick={() => void handleSaveProfile()}
+                  className="inline-flex h-10 items-center rounded-[12px] border border-glass-border bg-glass-fill-elevated px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
+                >
+                  {savingProfile ? "Saving..." : "Save profile"}
+                </button>
+              </div>
+            </SectionCard>
+
+            {/* Privacy */}
+            <SectionCard id="privacy" title="Privacy">
+              <div
+                role="radiogroup"
+                aria-label="Project page visibility"
+                className="space-y-2"
+              >
+                {(
+                  [
+                    {
+                      value: "private",
+                      label: "Private (only you)",
+                      description: "Your page is hidden from all visitors.",
+                    },
+                    {
+                      value: "link-only",
+                      label: "Link-only (anyone with the link)",
+                      description:
+                        "Anyone with your direct URL can view it. Not indexed.",
+                    },
+                    {
+                      value: "public",
+                      label: "Public (discoverable)",
+                      description:
+                        "Your page appears in search and in the Buffalo directory.",
+                    },
+                  ] as const
+                ).map((opt) => {
+                  const isOn = visibility === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={isOn}
+                      onClick={() => onVisibilityChange(opt.value)}
+                      className={`flex w-full items-start gap-3 rounded-[14px] border px-4 py-3 text-left transition-colors ${
+                        isOn
+                          ? "border-primary/40 bg-glass-fill-elevated"
+                          : "border-glass-border bg-glass-fill hover:bg-glass-fill-elevated"
+                      }`}
+                    >
                       <span
-                        className={`inline-block h-2 w-2 rounded-full ${
-                          row.connected
-                            ? "bg-success"
-                            : "bg-foreground-secondary"
+                        className={`mt-1 inline-block h-3 w-3 shrink-0 rounded-full border ${
+                          isOn
+                            ? "border-primary bg-primary"
+                            : "border-foreground-secondary"
                         }`}
                       />
-                      <span className="text-[14px] text-foreground">
-                        {row.name}
+                      <span className="min-w-0">
+                        <span className="block text-[14px] font-semibold text-foreground">
+                          {opt.label}
+                        </span>
+                        <span className="mt-0.5 block text-[13px] text-foreground-secondary">
+                          {opt.description}
+                        </span>
                       </span>
-                    </div>
-                    <span className="text-[13px] text-foreground-secondary">
-                      {row.connected ? "Connected" : "Not connected"}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <ToggleRow
+                label="Show in builders directory"
+                description="Appear in the public builders directory at buffaloprojects.com/builders."
+                checked={showInDirectory}
+                onChange={(v) => onPrivacyToggle("directory", v)}
+              />
+              <ToggleRow
+                label="Work log visibility"
+                description="Show your work entries on your project page."
+                checked={logVisible}
+                onChange={(v) => onPrivacyToggle("log", v)}
+              />
+            </SectionCard>
+
+            {/* Notifications */}
+            <SectionCard id="notifications" title="Notifications">
+              <ToggleRow
+                label="Vouch received"
+                description="When someone vouches for your work."
+                checked={vouchReceived}
+                onChange={(v) => onNotifChange("vouchReceived", v)}
+              />
+              <ToggleRow
+                label="Project page viewed"
+                description="When your page gets a meaningful view."
+                checked={pageViewed}
+                onChange={(v) => onNotifChange("pageViewed", v)}
+              />
+              <ToggleRow
+                label="Cohort session reminder"
+                description="Before each cohort session begins."
+                checked={sessionReminder}
+                onChange={(v) => onNotifChange("sessionReminder", v)}
+              />
+              <ToggleRow
+                label="New opportunity match"
+                description="When a new opportunity matches your skills."
+                checked={oppMatch}
+                onChange={(v) => onNotifChange("oppMatch", v)}
+              />
+              <ToggleRow
+                label="Pod comment"
+                description="When someone posts in your pod thread."
+                checked={podComment}
+                onChange={(v) => onNotifChange("podComment", v)}
+              />
+              <ToggleRow
+                label="Weekly digest email"
+                description="Sent every Sunday with your weekly summary."
+                checked={weeklyDigest}
+                onChange={(v) => onNotifChange("weeklyDigest", v)}
+              />
+              <ToggleRow
+                label="Marketing emails"
+                description="Occasional product updates."
+                checked={marketing}
+                onChange={(v) => onNotifChange("marketing", v)}
+              />
+            </SectionCard>
+
+            {/* Integrations */}
+            <SectionCard id="integrations" title="Integrations">
+              <div className="-mt-1 mb-1 flex justify-end">
+                <a
+                  href="/app/integrations"
+                  className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
+                >
+                  Manage in full
+                </a>
+              </div>
+              {[
+                {
+                  name: "GitHub",
+                  connected: Boolean(originalBuilder.githubUsername),
+                },
+                {
+                  name: "URL Monitor",
+                  connected: Boolean(originalBuilder.projectUrl),
+                },
+                { name: "Resend / Email", connected: true },
+                { name: "LinkedIn", connected: linkedinConnected },
+              ].map((row) => (
+                <div
+                  key={row.name}
+                  className="flex items-center justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3"
+                >
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`inline-block h-2 w-2 rounded-full ${
+                        row.connected ? "bg-success" : "bg-foreground-secondary"
+                      }`}
+                    />
+                    <span className="text-[14px] text-foreground">
+                      {row.name}
                     </span>
                   </div>
-                ))}
-              </SectionCard>
-
-              {/* Danger zone */}
-              <SectionCard id="danger" title="Danger zone" danger>
-                <div className="flex items-center justify-between gap-4 rounded-[14px] border border-destructive/20 bg-glass-fill px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[14px] font-medium text-destructive">
-                      Delete account
-                    </p>
-                    <p className="mt-0.5 text-[13px] text-foreground-secondary">
-                      Permanently delete your account and all data. This cannot
-                      be undone.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteOpen(true)}
-                    className="inline-flex h-9 items-center rounded-[12px] border border-destructive/30 bg-destructive/10 px-4 text-[13px] font-medium text-destructive transition-colors hover:bg-destructive/20"
-                  >
-                    Delete account
-                  </button>
+                  <span className="text-[13px] text-foreground-secondary">
+                    {row.connected ? "Connected" : "Not connected"}
+                  </span>
                 </div>
-              </SectionCard>
-            </div>
+              ))}
+            </SectionCard>
+
+            {/* Danger zone */}
+            <SectionCard id="danger" title="Danger zone" danger>
+              <div className="flex items-center justify-between gap-4 rounded-[14px] border border-destructive/20 bg-glass-fill px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[14px] font-medium text-destructive">
+                    Delete account
+                  </p>
+                  <p className="mt-0.5 text-[13px] text-foreground-secondary">
+                    Permanently delete your account and all data. This cannot be
+                    undone.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  onClick={() => setDeleteOpen(true)}
+                  variant="danger"
+                  size="md"
+                  className="border border-destructive/30 bg-destructive/10 text-[13px] text-destructive hover:bg-destructive/20"
+                >
+                  Delete account
+                </Button>
+              </div>
+            </SectionCard>
           </div>
         </div>
       </div>
 
-      {/* Delete confirm dialog */}
-      {deleteOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-account-title"
-          className="fixed inset-0 z-50 flex items-center justify-center px-4"
-        >
-          <button
-            type="button"
-            aria-label="Close dialog"
-            onClick={() => setDeleteOpen(false)}
-            className="absolute inset-0 cursor-default backdrop-blur-[8px]"
-            style={{ background: "rgba(10,13,20,0.6)" }}
-          />
-          <div className="relative w-full max-w-[440px] rounded-[20px] border border-glass-border-strong bg-glass-fill-strong p-6 shadow-[0_24px_60px_rgba(0,0,0,0.4)] backdrop-blur-[56px]">
-            <h2
-              id="delete-account-title"
-              className="text-[18px] font-semibold text-destructive font-[family-name:var(--font-geist)]"
-            >
+      <DialogPrimitive.Root
+        open={deleteOpen}
+        onOpenChange={(open) => {
+          setDeleteOpen(open);
+          if (!open) {
+            setDeleteConfirmText("");
+          }
+        }}
+      >
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/70" />
+          <DialogPrimitive.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-[16px] border border-glass-border-strong bg-glass-fill-strong p-6 shadow-2xl">
+            <DialogPrimitive.Title className="text-[18px] font-semibold text-destructive">
               Delete account
-            </h2>
-            <p className="mt-2 text-[14px] text-foreground-secondary">
+            </DialogPrimitive.Title>
+            <DialogPrimitive.Description className="mt-2 text-[14px] text-foreground-secondary">
               This is permanent. To confirm, type your handle{" "}
               <span className="text-foreground">{originalBuilder.handle}</span>{" "}
               below.
-            </p>
-            <input
+            </DialogPrimitive.Description>
+            <Input
               type="text"
               value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)}
               placeholder={originalBuilder.handle ?? "your-handle"}
-              className="mt-4 h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-destructive/40"
+              className="mt-4 h-10 rounded-[12px] focus:border-destructive/40"
             />
             <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setDeleteOpen(false);
-                  setDeleteConfirmText("");
-                }}
-                className="inline-flex h-9 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-              >
-                Cancel
-              </button>
-              <button
+              <DialogPrimitive.Close asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="md"
+                  className="text-foreground-secondary hover:text-foreground"
+                >
+                  Cancel
+                </Button>
+              </DialogPrimitive.Close>
+              <Button
                 type="button"
                 disabled={deleteConfirmText !== originalBuilder.handle}
                 onClick={() => void handleDelete()}
-                className="inline-flex h-9 items-center rounded-[12px] bg-destructive/15 border border-destructive/30 px-4 text-[13px] font-semibold text-destructive transition-colors hover:bg-destructive/25 disabled:opacity-40"
+                variant="danger"
+                size="md"
+                className="border border-destructive/30 bg-destructive/15 text-destructive hover:bg-destructive/25"
               >
                 Delete forever
-              </button>
+              </Button>
             </div>
-          </div>
-        </div>
-      )}
-    </div>
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
+    </PageShell>
   );
 }

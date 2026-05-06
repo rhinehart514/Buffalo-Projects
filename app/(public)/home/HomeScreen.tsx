@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
+import { Badge, Button, Surface } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 
 export interface BuilderShowcaseData {
@@ -56,6 +57,68 @@ const LANG_COLORS: Record<string, string> = {
   Shell: "#89e051",
 };
 
+const DEFAULT_SHOWCASE: BuilderShowcaseData = {
+  name: "Jacob Rhinehart",
+  handle: "jacob-rhinehart",
+  oneLiner: "Building tools that connect student work to real opportunity.",
+  languages: {
+    TypeScript: 54,
+    Python: 24,
+    JavaScript: 14,
+    CSS: 8,
+  },
+  projects: [
+    {
+      name: "buffalo-platform",
+      meta: "Open accelerator for student builders, proof pages, and opportunity matching.",
+    },
+    {
+      name: "signal-board",
+      meta: "Turns artifacts, skills, and witnessed progress into visible matches.",
+    },
+  ],
+  vouches: [
+    {
+      text: "Showed up consistently and made the work easy to follow.",
+      author: "Laney F., Product",
+    },
+  ],
+};
+
+function isWeakShowcaseLine(value?: string): boolean {
+  if (!value) {
+    return true;
+  }
+  const normalized = value.trim().toLowerCase();
+  return normalized.length < 18 || normalized === "building...";
+}
+
+function normalizeShowcase(
+  showcase?: BuilderShowcaseData,
+): BuilderShowcaseData {
+  if (!showcase) {
+    return DEFAULT_SHOWCASE;
+  }
+
+  return {
+    ...DEFAULT_SHOWCASE,
+    ...showcase,
+    oneLiner: isWeakShowcaseLine(showcase.oneLiner)
+      ? DEFAULT_SHOWCASE.oneLiner
+      : showcase.oneLiner,
+    languages:
+      showcase.languages && Object.keys(showcase.languages).length > 0
+        ? showcase.languages
+        : DEFAULT_SHOWCASE.languages,
+    projects:
+      showcase.projects.length > 0
+        ? showcase.projects
+        : DEFAULT_SHOWCASE.projects,
+    vouches:
+      showcase.vouches.length > 0 ? showcase.vouches : DEFAULT_SHOWCASE.vouches,
+  };
+}
+
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // Hero
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -68,6 +131,7 @@ function Hero({
   showcase?: BuilderShowcaseData;
 }) {
   const heroRef = useRef<HTMLElement>(null);
+  const preview = normalizeShowcase(showcase);
 
   useEffect(() => {
     if (!heroRef.current) {
@@ -83,105 +147,46 @@ function Hero({
     el.classList.add("animate-in", "fade-in", "duration-700");
   }, []);
 
-  const featuredHref = showcase
-    ? `/b/${showcase.handle}`
-    : "/b/jacob-rhinehart";
+  const featuredHref = `/b/${preview.handle}`;
 
   return (
     <section
       ref={heroRef}
-      className="relative flex min-h-screen items-center overflow-hidden bg-[#0A0D14] px-5 md:px-8"
+      className="relative flex min-h-[92svh] items-center overflow-hidden bg-background px-5 md:px-8"
     >
-      {/* Ambient blue glow center-right */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute right-[-10%] top-1/2 h-[600px] w-[600px] -translate-y-1/2 rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(59,130,246,0.09) 0%, transparent 70%)",
-          opacity: 0.4,
-        }}
-      />
+      <div className="pointer-events-none absolute bottom-8 right-[-18%] hidden w-[min(760px,88vw)] opacity-55 blur-[0.2px] sm:block lg:right-[max(32px,calc((100vw-1200px)/2))] lg:w-[590px] lg:opacity-100">
+        <ShowcaseMock data={preview} />
+      </div>
 
-      <div className="relative mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center gap-12 py-20 lg:grid-cols-2 lg:gap-16">
-        {/* Copy */}
-        <div className="max-w-[560px]">
+      <div className="relative z-10 mx-auto w-full max-w-[1200px] py-20">
+        <div className="max-w-[620px]">
           <p
-            className="font-display text-[11px] font-bold uppercase text-[#8B8FA5]"
-            style={{ letterSpacing: "1px" }}
+            className="font-display text-[11px] font-semibold uppercase text-foreground-secondary"
+            style={{ letterSpacing: "0.18em" }}
           >
-            PROOF-FIRST FOR BUILDERS
+            PROOF-FIRST WORK PROFILES
           </p>
           <h1
-            className="mt-4 font-display text-[clamp(2.25rem,6vw,3rem)] font-bold text-[#EAEDF3]"
+            className="mt-4 font-display text-[clamp(2.55rem,7vw,4.6rem)] font-semibold tracking-normal text-foreground"
             style={{ lineHeight: 1.1 }}
           >
-            Your work is the resume. Everything else is theater.
+            Make your work unmistakable.
           </h1>
-          <p className="mt-4 font-body text-[16px] text-[#8B8FA5]">
-            Link repos, live URLs, and milestones so your page shows receipts —
-            what shipped and who saw it — not polished claims.
+          <p className="mt-5 max-w-[540px] font-body text-[17px] leading-7 text-foreground-secondary">
+            Buffalo turns scattered projects, logs, and witnesses into one dark
+            proof page people can inspect, trust, and share.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              href={primaryHref}
-              aria-label="Start your project page"
-              className="inline-flex h-10 items-center rounded-[12px] bg-[#EAEDF3] px-5 text-[14px] font-semibold text-[#0A0D14] shadow-[0_2px_12px_rgba(59,130,246,0.08)] transition-all hover:bg-white"
-            >
-              Start your project page
-            </Link>
-            <Link
-              href={featuredHref}
-              className="inline-flex h-10 items-center rounded-[12px] border border-[rgba(255,255,255,0.04)] px-4 text-[14px] font-medium text-[#8B8FA5] transition-colors hover:bg-[rgba(255,255,255,0.02)] hover:text-[#EAEDF3]"
-            >
-              See a project page
-            </Link>
+            <Button asChild size="lg" aria-label="Start your project page">
+              <Link href={primaryHref}>Start a proof page</Link>
+            </Button>
+            <Button asChild variant="secondary" size="lg">
+              <Link href={featuredHref}>Inspect an example</Link>
+            </Button>
           </div>
-          <p className="mt-4 font-body text-[12px] text-[#8B8FA5]">
-            Free. Always. No waitlist.
+          <p className="mt-5 font-body text-[12px] text-foreground-secondary">
+            Free. No waitlist. Built for work people can verify.
           </p>
-        </div>
-
-        {/* Mock */}
-        <div className="relative">
-          {showcase ? (
-            <ShowcaseMock data={showcase} />
-          ) : (
-            <div
-              className="overflow-hidden rounded-[20px] border border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.024)] backdrop-blur-[56px]"
-              style={{
-                boxShadow:
-                  "0 32px 80px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.03)",
-              }}
-            >
-              {/* Skeleton browser chrome */}
-              <div className="border-b border-[rgba(255,255,255,0.04)] bg-[rgba(255,255,255,0.01)] px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <div className="flex gap-1.5">
-                    <div className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.1)]" />
-                    <div className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.1)]" />
-                    <div className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.1)]" />
-                  </div>
-                  <div className="ml-3 h-5 flex-1 rounded-md bg-[rgba(255,255,255,0.03)]" />
-                </div>
-              </div>
-              {/* Skeleton content */}
-              <div className="p-5 space-y-4">
-                <div className="flex items-start gap-4">
-                  <div className="h-14 w-14 rounded-full bg-[rgba(255,255,255,0.04)] animate-pulse" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-5 w-32 rounded bg-[rgba(255,255,255,0.06)] animate-pulse" />
-                    <div className="h-4 w-48 rounded bg-[rgba(255,255,255,0.04)] animate-pulse" />
-                  </div>
-                </div>
-                <div className="h-1 w-full rounded-full bg-[rgba(255,255,255,0.04)]" />
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="h-20 rounded-[14px] bg-[rgba(255,255,255,0.02)] animate-pulse" />
-                  <div className="h-20 rounded-[14px] bg-[rgba(255,255,255,0.02)] animate-pulse" />
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </section>
@@ -212,33 +217,37 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
       >
         {/* Floating badge */}
         <div className="mb-3 flex justify-end">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(59,130,246,0.2)] bg-[rgba(59,130,246,0.1)] px-2.5 py-1 text-[11px] font-medium text-[#3B82F6]">
+          <Badge
+            variant="blue"
+            size="sm"
+            animated={false}
+            className="gap-1.5 rounded-full"
+          >
             <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#3B82F6] opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
             </span>
             Live preview
-          </span>
+          </Badge>
         </div>
-        <div
-          className="relative overflow-hidden rounded-[20px] border border-[rgba(59,130,246,0.2)] bg-[rgba(255,255,255,0.04)] backdrop-blur-[56px] transition-transform duration-300 group-hover:rotate-0"
-          style={{
-            boxShadow:
-              "0 0 80px rgba(59,130,246,0.15), 0 32px 80px rgba(0,0,0,0.4), inset 0 1px 0 rgba(59,130,246,0.08)",
-          }}
+        <Surface
+          variant="accent"
+          radius="lg"
+          padding="none"
+          className="overflow-hidden transition-transform duration-300 group-hover:rotate-0"
         >
           {/* Browser chrome */}
-          <div className="border-b border-[rgba(255,255,255,0.04)] bg-[rgba(255,255,255,0.01)] px-4 py-3">
+          <div className="border-b border-glass-border bg-glass-fill px-4 py-3">
             <div className="flex items-center gap-2">
               <div className="flex gap-1.5">
-                <div className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.1)]" />
-                <div className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.1)]" />
-                <div className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.1)]" />
+                <div className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/30" />
+                <div className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/20" />
+                <div className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/15" />
               </div>
-              <div className="ml-3 flex-1 rounded-md bg-[rgba(255,255,255,0.03)] px-3 py-1.5">
-                <span className="font-mono text-[11px] text-[#8B8FA5]">
+              <div className="ml-3 flex-1 rounded-md bg-glass-fill-elevated px-3 py-1.5">
+                <span className="font-mono text-[11px] text-foreground-secondary">
                   buffaloprojects.com/b/
-                  <span className="text-[#8B8FA5]">{data.handle}</span>
+                  <span>{data.handle}</span>
                 </span>
               </div>
             </div>
@@ -248,22 +257,22 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
             <div className="flex items-start gap-4">
               {data.avatarUrl ? (
                 <div
-                  className="h-14 w-14 shrink-0 rounded-full bg-cover bg-center ring-2 ring-[rgba(255,255,255,0.06)]"
+                  className="h-14 w-14 shrink-0 rounded-full bg-cover bg-center ring-2 ring-glass-border"
                   style={{ backgroundImage: `url(${data.avatarUrl})` }}
                 />
               ) : (
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[rgba(255,255,255,0.04)] ring-2 ring-[rgba(255,255,255,0.06)]">
-                  <span className="font-display text-lg font-semibold text-[#8B8FA5]">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-glass-fill-elevated ring-2 ring-glass-border">
+                  <span className="font-display text-lg font-semibold text-foreground-secondary">
                     {data.name.charAt(0)}
                   </span>
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <div className="font-display text-[18px] font-semibold tracking-tight text-[#EAEDF3]">
+                <div className="font-display text-[18px] font-semibold tracking-tight text-foreground">
                   {data.name}
                 </div>
                 {data.oneLiner && (
-                  <p className="mt-1 text-[13px] text-[#8B8FA5]">
+                  <p className="mt-1 text-[13px] text-foreground-secondary">
                     {data.oneLiner}
                   </p>
                 )}
@@ -272,7 +281,7 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
 
             {topLanguages.length > 0 && (
               <div className="mt-5">
-                <div className="flex h-1 overflow-hidden rounded-full bg-[rgba(255,255,255,0.04)]">
+                <div className="flex h-1 overflow-hidden rounded-full bg-glass-fill-elevated">
                   {topLanguages.map(([lang, pct]) => (
                     <div
                       key={lang}
@@ -287,7 +296,7 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
                   {topLanguages.map(([lang, pct]) => (
                     <span
                       key={lang}
-                      className="flex items-center text-[11px] text-[#8B8FA5]"
+                      className="flex items-center text-[11px] text-foreground-secondary"
                     >
                       <span
                         className="mr-1.5 inline-block h-2 w-2 rounded-full"
@@ -296,7 +305,7 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
                         }}
                       />
                       {lang}{" "}
-                      <span className="ml-1 text-[#8B8FA5]">
+                      <span className="ml-1 text-foreground-secondary">
                         {Math.round(pct)}%
                       </span>
                     </span>
@@ -309,13 +318,13 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
               {data.projects.map((project) => (
                 <div
                   key={project.name}
-                  className="rounded-[14px] border border-[rgba(255,255,255,0.032)] bg-[rgba(255,255,255,0.02)] p-3.5"
+                  className="rounded-[14px] border border-glass-border bg-glass-fill p-3.5"
                 >
-                  <span className="font-mono text-[13px] text-[#EAEDF3]">
+                  <span className="font-mono text-[13px] text-foreground">
                     {project.name}
                   </span>
                   {project.meta && (
-                    <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-[#8B8FA5]">
+                    <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-foreground-secondary">
                       {project.meta}
                     </p>
                   )}
@@ -328,12 +337,12 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
                 {data.vouches.slice(0, 1).map((vouch, i) => (
                   <div
                     key={i}
-                    className="rounded-[14px] border border-[rgba(255,255,255,0.032)] bg-[rgba(255,255,255,0.02)] p-4"
+                    className="rounded-[14px] border border-glass-border bg-glass-fill p-4"
                   >
-                    <p className="text-[13px] leading-relaxed text-[#8B8FA5]">
+                    <p className="text-[13px] leading-relaxed text-foreground-secondary">
                       &ldquo;{vouch.text}&rdquo;
                     </p>
-                    <p className="mt-3 text-[11px] font-medium text-[#8B8FA5]">
+                    <p className="mt-3 text-[11px] font-medium text-foreground-secondary">
                       {vouch.author}
                     </p>
                   </div>
@@ -341,7 +350,7 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
               </div>
             )}
           </div>
-        </div>
+        </Surface>
       </Link>
     </m.div>
   );
@@ -361,17 +370,14 @@ function ProofStrip({ stats }: { stats: ProofStat[] }) {
   }
 
   return (
-    <section
-      className="relative border-y border-[rgba(255,255,255,0.063)] py-10"
-      style={{ background: "rgba(255,255,255,0.012)" }}
-    >
+    <section className="relative border-y border-glass-border bg-glass-fill py-10">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-12 px-5 sm:justify-between md:px-8">
         {eligible.map((stat) => (
           <div key={stat.label} className="text-center">
-            <div className="font-display text-[32px] font-bold leading-none text-[#EAEDF3]">
+            <div className="font-display text-[32px] font-bold leading-none text-foreground">
               {stat.value}
             </div>
-            <div className="mt-2 text-[12px] font-medium uppercase tracking-wide text-[#8B8FA5]">
+            <div className="mt-2 text-[12px] font-medium uppercase tracking-wide text-foreground-secondary">
               {stat.label}
             </div>
           </div>
@@ -395,17 +401,17 @@ const VALUE_CARDS: ValueCard[] = [
   {
     Icon: FolderOpen,
     title: "Artifacts, not adjectives",
-    body: "Repos, live sites, Figma files, client builds — tie each project to evidence visitors can open. The profile stays honest because the proof is attached.",
+    body: "Repos, live sites, Figma files, client builds - tie each project to evidence visitors can open. The profile stays honest because the proof is attached.",
   },
   {
     Icon: Users,
-    title: "Your work gets witnessed",
+    title: "Witnesses make it credible",
     body: "Vouches come from people who saw you build, not strangers endorsing skills they've never seen. Structured. Attributed. Permanent.",
   },
   {
     Icon: Crosshair,
-    title: "Be found for what you build",
-    body: "Opportunities matched to your actual skills, not your job title. Recruiters, mentors, and collaborators find you through the work.",
+    title: "Opportunities follow the proof",
+    body: "Matches come from what your page can show: artifacts, signals, witnesses, and the skills visible in the work.",
   },
 ];
 
@@ -418,7 +424,7 @@ function ThreeUpValue({ withLabel = true }: { withLabel?: boolean }) {
       <div className="mx-auto max-w-[1200px]">
         {withLabel && (
           <h2
-            className="font-display text-[11px] font-bold uppercase text-[#8B8FA5]"
+            className="font-display text-[11px] font-bold uppercase text-foreground-secondary"
             style={{ letterSpacing: "1px" }}
           >
             WHY IT WORKS
@@ -427,52 +433,50 @@ function ThreeUpValue({ withLabel = true }: { withLabel?: boolean }) {
         {/* Asymmetric layout: large card left, two stacked right */}
         <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
           {/* Primary card — full height */}
-          <div
-            className="flex flex-col justify-between rounded-[20px] border border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.024)] p-8 backdrop-blur-[56px]"
-            style={{
-              boxShadow:
-                "0 12px 48px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.03)",
-            }}
+          <Surface
+            variant="panel"
+            radius="lg"
+            padding="xl"
+            className="flex flex-col justify-between"
           >
             <div>
               <PrimaryIcon
                 size={28}
                 strokeWidth={1.5}
-                className="text-[#3B82F6]"
+                className="text-primary"
                 aria-hidden
               />
-              <h3 className="mt-6 font-display text-[22px] font-semibold text-[#EAEDF3]">
+              <h3 className="mt-6 font-display text-[22px] font-semibold text-foreground">
                 {primaryCard.title}
               </h3>
-              <p className="mt-3 font-body text-[14px] leading-relaxed text-[#8B8FA5]">
+              <p className="mt-3 font-body text-[14px] leading-relaxed text-foreground-secondary">
                 {primaryCard.body}
               </p>
             </div>
-          </div>
+          </Surface>
           {/* Two stacked cards */}
           <div className="flex flex-col gap-5">
             {VALUE_CARDS.slice(1).map(({ Icon, title, body }) => (
-              <div
+              <Surface
                 key={title}
-                className="flex-1 rounded-[20px] border border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.024)] p-6 backdrop-blur-[56px]"
-                style={{
-                  boxShadow:
-                    "0 8px 40px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.03)",
-                }}
+                variant="panel"
+                radius="lg"
+                padding="xl"
+                className="flex-1"
               >
                 <Icon
                   size={24}
                   strokeWidth={1.5}
-                  className="text-[#3B82F6]"
+                  className="text-primary"
                   aria-hidden
                 />
-                <h3 className="mt-4 font-display text-[18px] font-semibold text-[#EAEDF3]">
+                <h3 className="mt-4 font-display text-[18px] font-semibold text-foreground">
                   {title}
                 </h3>
-                <p className="mt-2 font-body text-[13px] leading-relaxed text-[#8B8FA5]">
+                <p className="mt-2 font-body text-[13px] leading-relaxed text-foreground-secondary">
                   {body}
                 </p>
-              </div>
+              </Surface>
             ))}
           </div>
         </div>
@@ -515,13 +519,13 @@ function HowItWorks() {
         <div className="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
           {STEPS.map((step, idx) => (
             <div key={step.n}>
-              <span className="font-mono text-[11px] font-medium text-[#8B8FA5]">
+              <span className="font-mono text-[11px] font-medium text-foreground-secondary">
                 {String(idx + 1).padStart(2, "0")}
               </span>
-              <h3 className="mt-1.5 font-display text-[15px] font-semibold text-[#EAEDF3]">
+              <h3 className="mt-1.5 font-display text-[15px] font-semibold text-foreground">
                 {step.title}
               </h3>
-              <p className="mt-1.5 font-body text-[13px] leading-relaxed text-[#8B8FA5]">
+              <p className="mt-1.5 font-body text-[13px] leading-relaxed text-foreground-secondary">
                 {step.body}
               </p>
             </div>
@@ -545,14 +549,14 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
       <div className="mx-auto max-w-[1200px] px-5 md:px-8">
         <div className="mb-6 flex items-end justify-between">
           <h2
-            className="font-display text-[11px] font-bold uppercase text-[#8B8FA5]"
+            className="font-display text-[11px] font-bold uppercase text-foreground-secondary"
             style={{ letterSpacing: "1px" }}
           >
             FEATURED BUILDERS
           </h2>
           <Link
             href="/opportunities"
-            className="text-[13px] font-medium text-[#3B82F6]/75 transition-colors hover:text-[#3B82F6]"
+            className="text-[13px] font-medium text-primary/75 transition-colors hover:text-primary"
           >
             See all builders
           </Link>
@@ -566,11 +570,16 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
           style={{ width: "calc((100vw - 1200px) / 2 - 32px)" }}
         />
         {builders.map((b) => (
-          <Link
+          <Surface
+            as={Link}
             key={b.handle}
             href={`/b/${b.handle}`}
             aria-label={`View ${b.name}'s project page`}
-            className="group relative block shrink-0 snap-start overflow-hidden rounded-[20px] border border-[rgba(255,255,255,0.063)] bg-[rgba(255,255,255,0.024)] backdrop-blur-[56px] transition-all duration-200 hover:-translate-y-1 hover:border-[rgba(59,130,246,0.2)] hover:shadow-[0_24px_60px_rgba(0,0,0,0.3)]"
+            variant="panel"
+            radius="lg"
+            padding="none"
+            interactive
+            className="group relative block shrink-0 snap-start overflow-hidden transition-all duration-200 hover:-translate-y-1"
             style={{ width: "280px", aspectRatio: "3 / 4" }}
           >
             {b.imageUrl ? (
@@ -580,7 +589,7 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="font-display text-[48px] font-bold text-[rgba(255,255,255,0.08)]">
+                <span className="font-display text-[48px] font-bold text-foreground-secondary/20">
                   {b.name.charAt(0)}
                 </span>
               </div>
@@ -589,18 +598,18 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(to top, rgba(10,13,20,0.95) 0%, rgba(10,13,20,0.4) 40%, transparent 60%)",
+                  "linear-gradient(to top, hsl(var(--background)) 0%, hsl(var(--background) / 0.42) 40%, transparent 60%)",
               }}
             />
             <div className="absolute inset-x-0 bottom-0 p-5">
-              <div className="font-display text-[16px] font-semibold text-[#EAEDF3]">
+              <div className="font-display text-[16px] font-semibold text-foreground">
                 {b.name}
               </div>
-              <div className="mt-1 flex items-center gap-2 text-[13px] text-[#8B8FA5]">
+              <div className="mt-1 flex items-center gap-2 text-[13px] text-foreground-secondary">
                 <span>{b.trackTag}</span>
                 {b.projectCount && b.projectCount > 0 && (
                   <>
-                    <span className="text-[#5C6078]">·</span>
+                    <span className="text-foreground-secondary/70">·</span>
                     <span>
                       {b.projectCount} project{b.projectCount !== 1 ? "s" : ""}
                     </span>
@@ -608,12 +617,17 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
                 )}
               </div>
               {b.skill && (
-                <div className="mt-2 inline-flex rounded-full border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] px-2 py-0.5 text-[11px] font-medium text-[#8B8FA5]">
+                <Badge
+                  variant="secondary"
+                  size="sm"
+                  animated={false}
+                  className="mt-2 rounded-full"
+                >
                   {b.skill}
-                </div>
+                </Badge>
               )}
             </div>
-          </Link>
+          </Surface>
         ))}
         {/* Right spacer */}
         <div
@@ -631,31 +645,30 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
 
 function CohortCallout({ deadline }: { deadline?: CohortDeadline }) {
   return (
-    <section
-      className="relative py-16"
-      style={{ background: "rgba(10,13,20,0.6)" }}
-    >
+    <section className="relative bg-surface py-16">
       <div className="mx-auto flex max-w-[1200px] flex-col items-start gap-6 px-5 sm:flex-row sm:items-center sm:justify-between md:px-8">
         <div className="max-w-[640px]">
-          <h2 className="font-display text-[18px] font-semibold text-[#EAEDF3]">
+          <h2 className="font-display text-[18px] font-semibold text-foreground">
             Solo builders get a project page. Cohort builders get a career.
           </h2>
-          <p className="mt-2 font-body text-[13px] text-[#8B8FA5]">
+          <p className="mt-2 font-body text-[13px] text-foreground-secondary">
             5 weeks. Small pods. Ship something real. Starting in WNY, open
             everywhere.
           </p>
           {deadline && deadline.daysRemaining > 0 && (
-            <span className="mt-3 inline-flex items-center rounded-full border border-[rgba(245,158,11,0.2)] bg-[rgba(245,158,11,0.08)] px-2.5 py-1 text-[12px] font-medium text-[#F59E0B]">
+            <Badge
+              variant="amber"
+              size="md"
+              animated={false}
+              className="mt-3 rounded-full"
+            >
               Cohort closes in {deadline.daysRemaining} days
-            </span>
+            </Badge>
           )}
         </div>
-        <Link
-          href="/join"
-          className="inline-flex h-10 w-full items-center justify-center rounded-[12px] bg-[#EAEDF3] px-5 text-[14px] font-semibold text-[#0A0D14] shadow-[0_2px_12px_rgba(59,130,246,0.08)] transition-colors hover:bg-white sm:w-auto"
-        >
-          Join the cohort
-        </Link>
+        <Button asChild className="w-full sm:w-auto">
+          <Link href="/join">Join the cohort</Link>
+        </Button>
       </div>
     </section>
   );
@@ -669,25 +682,22 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
   return (
     <footer className="relative mt-auto px-5 pb-10 pt-6 md:px-8">
       <div className="mx-auto max-w-[1200px]">
-        <div
-          className="border-t pt-8"
-          style={{ borderColor: "rgba(255,255,255,0.032)" }}
-        >
+        <div className="border-t border-glass-border pt-8">
           {minimal ? (
-            <div className="flex items-center justify-between text-[12px] text-[#8B8FA5]">
-              <span className="font-display font-medium text-[#EAEDF3]">
+            <div className="flex items-center justify-between text-[12px] text-foreground-secondary">
+              <span className="font-display font-medium text-foreground">
                 Buffalo Projects
               </span>
               <div className="flex items-center gap-5">
                 <Link
                   href="/legal/privacy"
-                  className="transition-colors hover:text-[#8B8FA5]"
+                  className="transition-colors hover:text-foreground"
                 >
                   Privacy
                 </Link>
                 <Link
                   href="/legal/terms"
-                  className="transition-colors hover:text-[#8B8FA5]"
+                  className="transition-colors hover:text-foreground"
                 >
                   Terms
                 </Link>
@@ -695,16 +705,16 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-8 text-[12px] text-[#8B8FA5] sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-8 text-[12px] text-foreground-secondary sm:grid-cols-3">
                 <div>
-                  <div className="mb-3 font-display text-[11px] font-bold uppercase tracking-[1px] text-[#8B8FA5]">
+                  <div className="mb-3 font-display text-[11px] font-bold uppercase tracking-[1px] text-foreground-secondary">
                     Product
                   </div>
                   <ul className="space-y-2">
                     <li>
                       <Link
                         href="/opportunities"
-                        className="transition-colors hover:text-[#8B8FA5]"
+                        className="transition-colors hover:text-foreground"
                       >
                         Opportunities
                       </Link>
@@ -712,7 +722,7 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                     <li>
                       <Link
                         href="/join"
-                        className="transition-colors hover:text-[#8B8FA5]"
+                        className="transition-colors hover:text-foreground"
                       >
                         Cohort
                       </Link>
@@ -720,7 +730,7 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                     <li>
                       <Link
                         href="/join"
-                        className="transition-colors hover:text-[#8B8FA5]"
+                        className="transition-colors hover:text-foreground"
                       >
                         Start your project page
                       </Link>
@@ -728,14 +738,14 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                   </ul>
                 </div>
                 <div>
-                  <div className="mb-3 font-display text-[11px] font-bold uppercase tracking-[1px] text-[#8B8FA5]">
+                  <div className="mb-3 font-display text-[11px] font-bold uppercase tracking-[1px] text-foreground-secondary">
                     Legal
                   </div>
                   <ul className="space-y-2">
                     <li>
                       <Link
                         href="/legal/privacy"
-                        className="transition-colors hover:text-[#8B8FA5]"
+                        className="transition-colors hover:text-foreground"
                       >
                         Privacy
                       </Link>
@@ -743,7 +753,7 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                     <li>
                       <Link
                         href="/legal/terms"
-                        className="transition-colors hover:text-[#8B8FA5]"
+                        className="transition-colors hover:text-foreground"
                       >
                         Terms
                       </Link>
@@ -751,14 +761,14 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                   </ul>
                 </div>
                 <div>
-                  <div className="mb-3 font-display text-[11px] font-bold uppercase tracking-[1px] text-[#8B8FA5]">
+                  <div className="mb-3 font-display text-[11px] font-bold uppercase tracking-[1px] text-foreground-secondary">
                     Contact
                   </div>
                   <ul className="space-y-2">
                     <li>
                       <a
                         href="mailto:hi@buffaloprojects.com"
-                        className="transition-colors hover:text-[#8B8FA5]"
+                        className="transition-colors hover:text-foreground"
                       >
                         hi@buffaloprojects.com
                       </a>
@@ -766,8 +776,8 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                   </ul>
                 </div>
               </div>
-              <div className="mt-8 flex items-center justify-between text-[12px] text-[#8B8FA5]">
-                <span className="font-display font-medium text-[#EAEDF3]">
+              <div className="mt-8 flex items-center justify-between text-[12px] text-foreground-secondary">
+                <span className="font-display font-medium text-foreground">
                   Buffalo Projects
                 </span>
                 <span>Free. Open-source. Always.</span>
@@ -803,14 +813,14 @@ export function HomeScreen({
   }, [isAuthenticated, router]);
 
   if (loading) {
-    return <div className="min-h-screen bg-[#0A0D14]" />;
+    return <div className="min-h-screen bg-background" />;
   }
 
   const primaryHref = isAuthenticated ? "/app" : "/join";
 
   if (variant === "compressed") {
     return (
-      <div className="relative flex min-h-screen flex-col bg-[#0A0D14] text-[#EAEDF3]">
+      <div className="relative flex min-h-screen flex-col bg-background text-foreground">
         <Hero primaryHref={primaryHref} showcase={showcase} />
         <ThreeUpValue withLabel={false} />
         <PublicFooter minimal />
@@ -819,7 +829,7 @@ export function HomeScreen({
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#0A0D14] text-[#EAEDF3]">
+    <div className="relative flex min-h-screen flex-col bg-background text-foreground">
       <Hero primaryHref={primaryHref} showcase={showcase} />
       <ProofStrip stats={proofStats} />
       <ThreeUpValue />

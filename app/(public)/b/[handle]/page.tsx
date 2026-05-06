@@ -278,56 +278,68 @@ export default async function BuilderProofPage({
     vouches:
       vouches.length > 0 ? (
         <div className="space-y-3">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
-            VOUCHES
-          </p>
-          {vouches.map((v) => (
-            <div
-              key={v.id}
-              className="rounded-[18px] border border-glass-border bg-glass-fill px-5 py-4 shadow-[0_8px_40px_rgba(0,0,0,0.08)] backdrop-blur-[56px] space-y-3"
-            >
-              {v.text ? (
-                <p className="text-sm italic leading-6 text-foreground-secondary">
-                  &ldquo;{v.text}&rdquo;
-                </p>
-              ) : null}
-              <div className="grid gap-2 text-[12px] text-foreground-secondary sm:grid-cols-3">
-                {v.contribution ? (
-                  <p>
-                    <span className="block font-medium uppercase tracking-wide text-foreground-secondary">
-                      Contribution
-                    </span>
-                    {v.contribution}
-                  </p>
-                ) : null}
-                {v.outcome ? (
-                  <p>
-                    <span className="block font-medium uppercase tracking-wide text-foreground-secondary">
-                      Outcome
-                    </span>
-                    {v.outcome}
-                  </p>
-                ) : null}
-                {v.relationship ? (
-                  <p>
-                    <span className="block font-medium uppercase tracking-wide text-foreground-secondary">
-                      Relationship
-                    </span>
-                    {v.relationship}
-                  </p>
-                ) : null}
-              </div>
-              <p className="text-xs font-medium text-foreground">
-                {v.authorName}
-                {v.authorRole ? (
-                  <span className="font-normal text-foreground-secondary">
-                    {" "}
-                    / {v.authorRole}
-                  </span>
-                ) : null}
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
+                Witnessed work
               </p>
+              <h2 className="mt-2 text-[22px] font-semibold text-[#F4F7FB]">
+                People who saw the work happen.
+              </h2>
             </div>
-          ))}
+            <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-1 text-[12px] text-[#9AA3B5]">
+              {vouches.length} vouch{vouches.length === 1 ? "" : "es"}
+            </span>
+          </div>
+          <div className="grid gap-3">
+            {vouches.map((v) => (
+              <div
+                key={v.id}
+                className="rounded-[22px] border border-white/[0.09] bg-white/[0.04] px-5 py-4 shadow-[0_18px_70px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-[64px]"
+              >
+                {v.text ? (
+                  <p className="text-[15px] leading-7 text-[#DDE5F2]">
+                    &ldquo;{v.text}&rdquo;
+                  </p>
+                ) : null}
+                <div className="mt-4 grid gap-3 text-[12px] text-[#9AA3B5] sm:grid-cols-3">
+                  {v.contribution ? (
+                    <p>
+                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#646D7E]">
+                        Contribution
+                      </span>
+                      {v.contribution}
+                    </p>
+                  ) : null}
+                  {v.outcome ? (
+                    <p>
+                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#646D7E]">
+                        Outcome
+                      </span>
+                      {v.outcome}
+                    </p>
+                  ) : null}
+                  {v.relationship ? (
+                    <p>
+                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#646D7E]">
+                        Relationship
+                      </span>
+                      {v.relationship}
+                    </p>
+                  ) : null}
+                </div>
+                <p className="mt-4 text-[12px] font-medium text-[#F4F7FB]">
+                  {v.authorName}
+                  {v.authorRole ? (
+                    <span className="font-normal text-[#9AA3B5]">
+                      {" "}
+                      / {v.authorRole}
+                    </span>
+                  ) : null}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       ) : null,
 
@@ -430,39 +442,45 @@ export default async function BuilderProofPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <EvaluatorBanner />
-      {/* Ambient glows — blue radial behind identity, indigo behind vouches */}
+      {/* Ambient glows behind the proof document. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[600px] overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[780px] overflow-hidden"
       >
         <div
-          className="absolute left-1/2 top-[120px] h-[600px] w-[600px] -translate-x-1/2 rounded-full"
+          className="absolute left-1/2 top-[-120px] h-[760px] w-[920px] -translate-x-1/2 rounded-full"
           style={{
             background:
-              "radial-gradient(circle, rgba(59,130,246,0.09) 0%, transparent 60%)",
-            opacity: 0.4,
+              "radial-gradient(circle, rgba(59,130,246,0.16) 0%, rgba(59,130,246,0.05) 36%, transparent 70%)",
+            opacity: 0.72,
           }}
         />
         <div
-          className="absolute left-1/2 top-[700px] h-[700px] w-[700px] -translate-x-1/2 rounded-full"
+          className="absolute right-[-200px] top-[420px] h-[620px] w-[620px] rounded-full"
           style={{
             background:
-              "radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 60%)",
-            opacity: 0.3,
+              "radial-gradient(circle, rgba(148,163,184,0.12) 0%, transparent 64%)",
+            opacity: 0.55,
           }}
         />
       </div>
-      <div className="relative mx-auto px-6 md:px-8 py-20 md:py-28 max-w-[860px] space-y-12">
-        {/* ── Identity (always first, not reorderable) ─────────────── */}
+      <div className="relative mx-auto max-w-[1000px] space-y-12 px-5 py-20 md:px-8 md:py-28">
+        {/* Identity is always first and not reorderable. */}
         <div className="space-y-5">
-          <ProofPageIdentity builder={clientBuilder} siteUrl={siteUrl} />
+          <ProofPageIdentity
+            builder={clientBuilder}
+            siteUrl={siteUrl}
+            projectCount={visibleProjects.length}
+            vouchCount={vouches.length}
+            workEntryCount={workEntries.length}
+          />
           <div className="flex items-center gap-3">
             <ShareButton />
             <QRButton url={`${siteUrl}/b/${handle}`} name={builder.name} />
           </div>
         </div>
 
-        {/* ── Ordered sections ──────────────────────────────────────── */}
+        {/* Ordered sections. */}
         {sectionOrder.map((sectionId) => {
           const node = sectionRegistry[sectionId];
           if (!node) {
@@ -480,10 +498,17 @@ export default async function BuilderProofPage({
               />
             );
           }
-          return <div key={sectionId}>{node}</div>;
+          return (
+            <div
+              key={sectionId}
+              id={sectionId === "projects" ? "projects" : undefined}
+            >
+              {node}
+            </div>
+          );
         })}
 
-        {/* ── Footer ─────────────────────────────────── */}
+        {/* Footer. */}
         <div className="pt-10 text-center">
           <p className="text-xs text-foreground-secondary/60">
             Built on Buffalo Projects ·{" "}

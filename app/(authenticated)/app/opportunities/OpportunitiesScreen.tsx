@@ -1,12 +1,18 @@
 "use client";
 
-import { m } from "framer-motion";
 import { Bookmark } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { EmptyState, Skeleton } from "@/components/ui-next";
+import {
+  Button,
+  EmptyState,
+  PageHeader,
+  PageShell,
+  Skeleton,
+  Surface,
+} from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 import type { Opportunity } from "@/types/accelerator";
 
@@ -115,10 +121,17 @@ function OpportunityCard({
 }) {
   const cat = categorize(opp);
   return (
-    <article className="group relative flex flex-col rounded-[20px] border border-glass-border bg-glass-fill p-5 backdrop-blur-[56px] transition-colors hover:bg-glass-fill-elevated">
+    <Surface
+      as="article"
+      variant="glass"
+      radius="lg"
+      padding="lg"
+      interactive
+      className="group relative flex flex-col"
+    >
       <Link
         href={`/opportunities/${opp.id}`}
-        className="absolute inset-0 z-10 rounded-[20px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/70"
+        className="absolute inset-0 z-10 rounded-[16px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/70"
         aria-label={`Open ${opp.title}`}
       />
       <div className="relative flex items-start justify-between gap-3">
@@ -157,7 +170,7 @@ function OpportunityCard({
           Deadline {new Date(opp.deadline).toLocaleDateString()}
         </p>
       )}
-    </article>
+    </Surface>
   );
 }
 
@@ -300,148 +313,134 @@ export function OpportunitiesScreen() {
   };
 
   return (
-    <div className="relative min-h-dvh">
-      <div className="relative z-10 px-8 py-10 md:px-12 md:pl-24">
-        <div className="mx-auto max-w-[1100px] space-y-6">
-          {/* Title */}
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0, 0, 0.58, 1] }}
-            className="space-y-1"
-          >
-            <h1 className="text-[28px] font-bold tracking-[-0.01em] text-foreground font-[family-name:var(--font-geist)]">
-              Opportunities
-            </h1>
-            <p className="text-[14px] text-foreground-secondary">
-              Matched to your skills. Updated daily.
+    <PageShell>
+      <div className="mx-auto max-w-[1100px] space-y-6">
+        <PageHeader
+          eyebrow="Opportunities"
+          title="Matches that follow the proof."
+          description="Browse grants, programs, and partnerships through the lens of what your page can already prove."
+        />
+
+        {/* Matched for you */}
+        {skills.length === 0 ? (
+          <Surface className="flex items-center justify-between gap-4">
+            <p className="text-[14px] text-foreground">
+              Add skills to your identity so matching has a stronger signal.
             </p>
-          </m.div>
-
-          {/* Matched for you */}
-          {skills.length === 0 ? (
-            <div className="flex items-center justify-between gap-4 rounded-[20px] border border-primary/20 bg-glass-fill p-5 backdrop-blur-[56px]">
-              <p className="text-[14px] text-foreground">
-                Add skills to your profile to unlock matching.
+            <Button asChild>
+              <Link href="/app/settings#profile">Add skills</Link>
+            </Button>
+          </Surface>
+        ) : top.length > 0 ? (
+          <Surface as="section" variant="raised" radius="xl" padding="xl">
+            <div className="mb-4 flex items-center justify-between">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
+                Strongest matches
               </p>
-              <Link
-                href="/app/settings#profile"
-                className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background"
+              <button
+                type="button"
+                className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
+                onClick={() => setFilter("all")}
               >
-                Add skills
-              </Link>
+                View all matches
+              </button>
             </div>
-          ) : top.length > 0 ? (
-            <section className="rounded-[20px] border border-primary/15 bg-glass-fill p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(59,130,246,0.08)]">
-              <div className="mb-4 flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-[1px] text-primary font-[family-name:var(--font-geist)]">
-                  Matched for you
-                </p>
-                <button
-                  type="button"
-                  className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-                  onClick={() => setFilter("all")}
-                >
-                  View all matches
-                </button>
-              </div>
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                {top.map(({ opp, score }) => (
-                  <Link
-                    key={opp.id}
-                    href={`/opportunities/${opp.id}`}
-                    className="rounded-[14px] border border-glass-border bg-glass-fill p-4 transition-colors hover:bg-glass-fill-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/70"
-                    aria-label={`Open ${opp.title}`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center rounded-full bg-glass-fill-elevated px-2 py-0.5 text-[11px] font-medium text-foreground-secondary">
-                        {TYPE_LABEL[categorize(opp)]}
-                      </span>
-                      <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
-                        {score}% match
-                      </span>
-                    </div>
-                    <p className="mt-2 text-[14px] font-semibold text-foreground line-clamp-2">
-                      {opp.title}
-                    </p>
-                    <p className="mt-1 text-[13px] text-foreground-secondary">
-                      {opp.description.slice(0, 60)}
-                      {opp.description.length > 60 ? "…" : ""}
-                    </p>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ) : null}
-
-          {/* Filters */}
-          <div className="flex flex-wrap gap-2">
-            {FILTERS.map((f) => {
-              const isActive = filter === f.key;
-              return (
-                <button
-                  key={f.key}
-                  type="button"
-                  onClick={() => setFilter(f.key)}
-                  className={`inline-flex h-9 items-center rounded-full px-4 text-[13px] font-medium transition-colors ${
-                    isActive
-                      ? "bg-glass-fill-elevated border border-primary/30 text-foreground"
-                      : "border border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
-                  }`}
-                >
-                  {f.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Grid */}
-          {loading ? (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} variant="card" className="h-44" />
-              ))}
-            </div>
-          ) : filtered.length === 0 ? (
-            filter === "saved" ? (
-              <EmptyState
-                icon={<Bookmark size={20} strokeWidth={1.5} />}
-                title="Bookmark opportunities to find them fast."
-              />
-            ) : opps.length === 0 ? (
-              <EmptyState
-                icon={<Bookmark size={20} strokeWidth={1.5} />}
-                title="No opportunities yet"
-                description="Check back soon for grants, programs, and partnerships."
-              />
-            ) : (
-              <div className="rounded-[20px] border border-glass-border bg-glass-fill p-6 text-center backdrop-blur-[56px]">
-                <p className="text-[14px] text-foreground-secondary">
-                  No matches for that filter. Try removing one.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setFilter("all")}
-                  className="mt-3 text-[13px] font-medium text-primary"
-                >
-                  Reset filter
-                </button>
-              </div>
-            )
-          ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {filtered.map((opp) => (
-                <OpportunityCard
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              {top.map(({ opp, score }) => (
+                <Link
                   key={opp.id}
-                  opp={opp}
-                  saved={saved.has(opp.id)}
-                  onToggleSave={() => toggleSave(opp.id)}
-                />
+                  href={`/opportunities/${opp.id}`}
+                  className="rounded-[14px] border border-glass-border bg-glass-fill p-4 transition-colors hover:bg-glass-fill-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/70"
+                  aria-label={`Open ${opp.title}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center rounded-full bg-glass-fill-elevated px-2 py-0.5 text-[11px] font-medium text-foreground-secondary">
+                      {TYPE_LABEL[categorize(opp)]}
+                    </span>
+                    <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                      {score}% match
+                    </span>
+                  </div>
+                  <p className="mt-2 text-[14px] font-semibold text-foreground line-clamp-2">
+                    {opp.title}
+                  </p>
+                  <p className="mt-1 text-[13px] text-foreground-secondary">
+                    {opp.description.slice(0, 60)}
+                    {opp.description.length > 60 ? "…" : ""}
+                  </p>
+                </Link>
               ))}
             </div>
-          )}
+          </Surface>
+        ) : null}
+
+        {/* Filters */}
+        <div className="flex flex-wrap gap-2">
+          {FILTERS.map((f) => {
+            const isActive = filter === f.key;
+            return (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => setFilter(f.key)}
+                className={`inline-flex h-9 items-center rounded-full px-4 text-[13px] font-medium transition-colors ${
+                  isActive
+                    ? "bg-glass-fill-elevated border border-primary/30 text-foreground"
+                    : "border border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
+                }`}
+              >
+                {f.label}
+              </button>
+            );
+          })}
         </div>
+
+        {/* Grid */}
+        {loading ? (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} variant="card" className="h-44" />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
+          filter === "saved" ? (
+            <EmptyState
+              icon={<Bookmark size={20} strokeWidth={1.5} />}
+              title="Bookmark opportunities to find them fast."
+            />
+          ) : opps.length === 0 ? (
+            <EmptyState
+              icon={<Bookmark size={20} strokeWidth={1.5} />}
+              title="No opportunities yet"
+              description="Check back soon for grants, programs, and partnerships."
+            />
+          ) : (
+            <Surface className="text-center">
+              <p className="text-[14px] text-foreground-secondary">
+                No matches for that filter. Try removing one.
+              </p>
+              <button
+                type="button"
+                onClick={() => setFilter("all")}
+                className="mt-3 text-[13px] font-medium text-primary"
+              >
+                Reset filter
+              </button>
+            </Surface>
+          )
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {filtered.map((opp) => (
+              <OpportunityCard
+                key={opp.id}
+                opp={opp}
+                saved={saved.has(opp.id)}
+                onToggleSave={() => toggleSave(opp.id)}
+              />
+            ))}
+          </div>
+        )}
       </div>
-    </div>
+    </PageShell>
   );
 }

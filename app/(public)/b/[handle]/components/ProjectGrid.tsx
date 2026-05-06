@@ -219,9 +219,19 @@ export function ProjectGrid({
 
   return (
     <div className="space-y-3">
-      <p className="text-[10px] font-mono uppercase tracking-wider text-[#5C6078]">
-        {projects.length === 1 ? "PROJECT" : "PROJECTS"}
-      </p>
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
+            Artifacts
+          </p>
+          <h2 className="mt-2 text-[22px] font-semibold text-[#F4F7FB]">
+            Work people can inspect.
+          </h2>
+        </div>
+        <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-1 text-[12px] text-[#9AA3B5]">
+          {projects.length} project{projects.length === 1 ? "" : "s"}
+        </span>
+      </div>
       <m.div
         ref={ref}
         initial="hidden"

@@ -53,7 +53,7 @@ export default function OperatorLayout({ children }: { children: ReactNode }) {
           <h1 className="text-2xl font-semibold text-foreground">
             Operator access required
           </h1>
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-3 text-sm text-foreground-secondary">
             Your account is not registered as an operator. Contact us to get
             access to the builder pipeline.
           </p>

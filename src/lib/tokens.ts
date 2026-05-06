@@ -100,13 +100,13 @@ export const TYPOGRAPHY = {
   },
   /** Muted text - for secondary information */
   muted: {
-    lg: "text-base leading-7 text-muted-foreground",
-    md: "text-sm leading-6 text-muted-foreground",
-    sm: "text-xs leading-5 text-muted-foreground",
+    lg: "text-base leading-7 text-foreground-secondary",
+    md: "text-sm leading-6 text-foreground-secondary",
+    sm: "text-xs leading-5 text-foreground-secondary",
   },
   /** Labels - for form labels and metadata */
   label: {
-    default: "text-xs uppercase tracking-[0.24em] text-muted-foreground/70",
+    default: "text-xs uppercase tracking-[0.24em] text-foreground-secondary/70",
     emphasized: "text-xs uppercase tracking-[0.24em] text-foreground",
   },
   /** Code - for technical content */

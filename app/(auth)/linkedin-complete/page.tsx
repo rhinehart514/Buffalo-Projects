@@ -1,13 +1,18 @@
 "use client";
 
 import { getAuth, signInWithCustomToken } from "firebase/auth";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { AuthInput, FocusShell } from "@/components/auth/FocusShell";
+import {
+  AuthInput,
+  AuthSubmitButton,
+  AuthTextLink,
+  FocusShell,
+} from "@/components/auth/FocusShell";
 import { HandleInput, type HandleStatus } from "@/components/auth/HandleInput";
+import { Button } from "@/components/ui-next";
 import { Loader2, Lock } from "@/icons";
 import { suggestHandle } from "@/lib/handle";
 import { auth } from "@/services/firebase";
@@ -176,13 +181,9 @@ function LinkedInCompleteInner() {
             Sign-in failed.
           </h1>
           <p className="text-[13px] text-foreground-secondary">{error}</p>
-          <Link
-            href="/signin"
-            className="inline-block text-[13px] hover:underline"
-            style={{ color: "rgba(59,130,246,0.85)" }}
-          >
+          <AuthTextLink href="/signin" className="inline-block text-[13px]">
             Back to sign in &rarr;
-          </Link>
+          </AuthTextLink>
         </div>
       </FocusShell>
     );
@@ -204,7 +205,7 @@ function LinkedInCompleteInner() {
   return (
     <FocusShell
       fineprint={
-        <p className="text-[12px] text-muted-foreground">
+        <p className="text-[12px] text-foreground-secondary">
           You can change any of this in settings.
         </p>
       }
@@ -233,7 +234,7 @@ function LinkedInCompleteInner() {
         )}
         <button
           type="button"
-          className="text-[12px] text-muted-foreground hover:text-foreground transition-colors"
+          className="text-[12px] text-foreground-secondary hover:text-foreground transition-colors"
           aria-label="Change profile photo"
           onClick={() =>
             toast.info("Photo change coming soon — for now, edit in settings.")
@@ -274,58 +275,42 @@ function LinkedInCompleteInner() {
           {suggestions.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {suggestions.map((s) => (
-                <button
+                <Button
                   key={s}
                   type="button"
-                  role="button"
                   onClick={() => setHandle(s)}
-                  className="rounded-full border border-glass-border bg-glass-fill px-2.5 py-1 text-[11px] font-medium text-foreground-secondary transition-colors hover:border-glass-border-hover hover:text-foreground"
+                  variant="secondary"
+                  size="xs"
+                  className="rounded-full text-[11px] text-foreground-secondary hover:text-foreground"
                 >
                   {s}
-                </button>
+                </Button>
               ))}
             </div>
           )}
         </div>
 
-        <div className="space-y-1.5">
-          <label
-            htmlFor="email"
-            className="block text-[13px] font-medium text-foreground-secondary"
-          >
-            Email
-          </label>
-          <div
-            className="relative flex h-11 items-center rounded-button border border-glass-border bg-[rgba(255,255,255,0.04)] backdrop-blur-surface"
-            title="Email comes from your LinkedIn account."
-          >
-            <input
-              id="email"
-              type="email"
-              value={email}
-              readOnly
-              aria-readonly="true"
-              className="h-full w-full bg-transparent px-3.5 pr-10 text-[14px] text-foreground-secondary outline-none cursor-not-allowed"
-            />
+        <AuthInput
+          id="email"
+          type="email"
+          label="Email"
+          value={email}
+          readOnly
+          aria-readonly="true"
+          disabled
+          title="Email comes from your LinkedIn account."
+          rightSlot={
             <Lock
-              className="absolute right-3 h-3.5 w-3.5 text-muted-foreground"
+              className="h-3.5 w-3.5 text-foreground-secondary"
               strokeWidth={1.5}
               aria-hidden="true"
             />
-          </div>
-        </div>
+          }
+        />
 
-        <button
-          type="submit"
-          disabled={!canSubmit}
-          className="flex h-11 w-full items-center justify-center rounded-button bg-foreground text-[14px] font-medium text-background shadow-[0_4px_16px_rgba(59,130,246,0.15)] transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          {submitting ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            "Claim my project page"
-          )}
-        </button>
+        <AuthSubmitButton disabled={!canSubmit} isLoading={submitting}>
+          Claim my project page
+        </AuthSubmitButton>
       </form>
     </FocusShell>
   );

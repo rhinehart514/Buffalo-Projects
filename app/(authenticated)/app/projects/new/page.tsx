@@ -10,6 +10,15 @@ import { toast } from "sonner";
 
 import { GitHubImportPicker } from "../../components/GitHubImportPicker";
 
+import {
+  Badge,
+  Button,
+  Input,
+  PageHeader,
+  PageShell,
+  Surface,
+  Textarea,
+} from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 import { storage } from "@/services/firebase";
 import { useAuthStore } from "@/stores/authStore";
@@ -58,103 +67,90 @@ export default function NewProjectPage() {
   }, [user, authLoading, params]);
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      <div
-        className="pointer-events-none absolute h-[500px] w-[600px] rounded-full opacity-50"
-        style={{
-          left: "50%",
-          top: 100,
-          transform: "translateX(-50%)",
-          background:
-            "radial-gradient(ellipse at center, rgba(59,130,246,0.12) 0%, transparent 70%)",
-        }}
+    <PageShell contentClassName="max-w-[1100px]">
+      <Button
+        asChild
+        variant="link"
+        size="sm"
+        className="mb-6 text-foreground-secondary hover:text-foreground"
+      >
+        <Link href="/app/projects">
+          <ArrowLeft size={16} strokeWidth={1.5} />
+          Back to Work
+        </Link>
+      </Button>
+
+      <PageHeader
+        eyebrow="Add work"
+        title="Start with one credible artifact."
+        description="Import a repo or describe the work manually. The goal is not a perfect portfolio entry. The goal is evidence people can inspect."
       />
 
-      <div className="relative z-10 max-w-[1100px] px-4 py-8 sm:px-8 md:pl-24">
-        <div className="mb-6">
-          <Link
-            href="/app/projects"
-            className="inline-flex items-center gap-2 text-[13px] text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
-          >
-            <ArrowLeft size={16} strokeWidth={1.5} />
-            Back to Projects
-          </Link>
-        </div>
-
-        {/* Block 1 — Title Row */}
-        <div className="mb-8">
-          <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.01em] text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-            New project
-          </h1>
-          <p className="mt-1 text-[13px] text-[#8B8FA5]">
-            Add a project to your page
-          </p>
-        </div>
-
-        {/* Block 2 — Path Picker */}
-        <div className="mx-auto mb-6 grid max-w-[640px] grid-cols-2 gap-4">
-          <PathTile
-            active={path === "github"}
-            icon={<GitBranch size={24} strokeWidth={1.5} />}
-            title="Import from GitHub"
-            description="Pull in repos you've already built."
-            onClick={() => setPath("github")}
-          />
-          <PathTile
-            active={path === "manual"}
-            icon={<FilePlus size={24} strokeWidth={1.5} />}
-            title="Create manually"
-            description="Name it, describe it, link it."
-            onClick={() => setPath("manual")}
-          />
-        </div>
-
-        {/* Block 3/4 — Form */}
-        <div className="mx-auto max-w-[640px]">
-          {path === "github" ? (
-            hasGithub === null ? (
-              <div className="h-[200px] animate-pulse rounded-[20px] bg-[rgba(255,255,255,0.024)]" />
-            ) : hasGithub ? (
-              <GitHubImportPicker
-                onClose={() => router.push("/app/projects")}
-                onImported={(projects) => {
-                  if (projects.length === 1 && projects[0]) {
-                    router.push(`/app/projects/${projects[0].id}/readiness`);
-                    return;
-                  }
-                  router.push(
-                    projects.length > 1 ? "/app/proof" : "/app/projects",
-                  );
-                }}
-              />
-            ) : (
-              <div className="rounded-[20px] border border-[rgba(59,130,246,0.18)] bg-[#FFFFFF09] p-6 backdrop-blur-[56px]">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <h3 className="text-[16px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                      Connect GitHub to import
-                    </h3>
-                    <p className="mt-1 text-[13px] text-[#8B8FA5]">
-                      Connect once and your repos appear here.
-                    </p>
-                  </div>
-                  <Link
-                    href="/app/integrations"
-                    className="inline-flex h-10 items-center rounded-[12px] bg-[#EAEDF3] px-5 text-[13px] font-semibold text-[#0A0D14]"
-                  >
-                    Connect
-                  </Link>
-                </div>
-              </div>
-            )
-          ) : (
-            <ManualCreateForm
-              onCreated={(p) => router.push(`/app/projects/${p.id}`)}
-            />
-          )}
-        </div>
+      <div className="mx-auto mb-6 grid max-w-[640px] grid-cols-1 gap-3 sm:grid-cols-2">
+        <PathTile
+          active={path === "github"}
+          icon={<GitBranch size={24} strokeWidth={1.5} />}
+          title="Import from GitHub"
+          description="Turn existing repos into proof artifacts."
+          onClick={() => setPath("github")}
+        />
+        <PathTile
+          active={path === "manual"}
+          icon={<FilePlus size={24} strokeWidth={1.5} />}
+          title="Create manually"
+          description="Describe work and attach inspectable evidence."
+          onClick={() => setPath("manual")}
+        />
       </div>
-    </div>
+
+      <div className="mx-auto max-w-[640px]">
+        {path === "github" ? (
+          hasGithub === null ? (
+            <Surface
+              variant="panel"
+              radius="lg"
+              className="h-[200px] animate-pulse"
+            />
+          ) : hasGithub ? (
+            <GitHubImportPicker
+              onClose={() => router.push("/app/projects")}
+              onImported={(projects) => {
+                if (projects.length === 1 && projects[0]) {
+                  router.push(`/app/projects/${projects[0].id}/readiness`);
+                  return;
+                }
+                router.push(
+                  projects.length > 1 ? "/app/proof" : "/app/projects",
+                );
+              }}
+            />
+          ) : (
+            <Surface
+              variant="accent"
+              radius="lg"
+              padding="xl"
+              className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div>
+                <h3 className="font-[family-name:var(--font-geist)] text-[16px] font-semibold text-foreground">
+                  Connect GitHub to attach evidence
+                </h3>
+                <p className="mt-1 text-[13px] text-foreground-secondary">
+                  Connect once and your repos can become proof artifacts.
+                </p>
+              </div>
+              <Button asChild size="lg" className="shrink-0">
+                <Link href="/app/integrations">Connect</Link>
+              </Button>
+            </Surface>
+          )
+        ) : (
+          <ManualCreateForm
+            onCreated={(p) => router.push(`/app/projects/${p.id}`)}
+          />
+        )}
+      </div>
+    </PageShell>
   );
 }
 
@@ -172,20 +168,25 @@ function PathTile({
   onClick: () => void;
 }) {
   return (
-    <button
+    <Surface
+      as="button"
+      variant={active ? "accent" : "panel"}
+      radius="lg"
+      padding="lg"
+      interactive={!active}
       onClick={onClick}
-      className={`rounded-[20px] border bg-[#FFFFFF09] p-5 text-left backdrop-blur-[56px] transition-all ${
-        active
-          ? "border-[rgba(59,130,246,0.25)] shadow-[0_0_0_2px_rgba(59,130,246,0.15)]"
-          : "border-[#FFFFFF10] opacity-60 hover:opacity-100"
-      }`}
+      className={
+        active ? "text-left" : "text-left opacity-70 hover:opacity-100"
+      }
     >
-      <div className="text-[#3B82F6]">{icon}</div>
-      <h3 className="mt-3 text-[16px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+      <div className="text-primary">{icon}</div>
+      <h3 className="mt-3 font-[family-name:var(--font-geist)] text-[16px] font-semibold text-foreground">
         {title}
       </h3>
-      <p className="mt-1 text-[13px] text-[#8B8FA5]">{description}</p>
-    </button>
+      <p className="mt-1 text-[13px] text-foreground-secondary">
+        {description}
+      </p>
+    </Surface>
   );
 }
 
@@ -264,41 +265,41 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
   ]);
 
   return (
-    <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)]">
+    <Surface variant="raised" radius="lg" padding="xl">
       <div className="flex flex-col gap-4">
         <Field label="Project name">
-          <input
+          <Input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="What are you building?"
-            className="h-10 w-full rounded-[12px] border border-[#FFFFFF10] bg-[rgba(255,255,255,0.03)] px-3 text-[14px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none focus:border-[rgba(59,130,246,0.2)]"
+            className="h-10 rounded-[12px] text-[14px]"
           />
         </Field>
         <Field label="What does it do?">
-          <textarea
+          <Textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="One or two sentences. Be direct."
-            className="h-[96px] w-full resize-y rounded-[12px] border border-[#FFFFFF10] bg-[rgba(255,255,255,0.03)] px-3 py-2.5 text-[14px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none focus:border-[rgba(59,130,246,0.2)]"
+            className="h-[96px] resize-y rounded-[12px] text-[14px]"
           />
         </Field>
         <Field label="Repo URL" requiredHint>
-          <input
+          <Input
             type="url"
             value={repoUrl}
             onChange={(e) => setRepoUrl(e.target.value)}
             placeholder="github.com/you/project"
-            className="h-10 w-full rounded-[12px] border border-[#FFFFFF10] bg-[rgba(255,255,255,0.03)] px-3 text-[14px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none focus:border-[rgba(59,130,246,0.2)]"
+            className="h-10 rounded-[12px] text-[14px]"
           />
         </Field>
         <Field label="Live URL" requiredHint>
-          <input
+          <Input
             type="url"
             value={liveUrl}
             onChange={(e) => setLiveUrl(e.target.value)}
             placeholder="yourproject.com"
-            className="h-10 w-full rounded-[12px] border border-[#FFFFFF10] bg-[rgba(255,255,255,0.03)] px-3 text-[14px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none focus:border-[rgba(59,130,246,0.2)]"
+            className="h-10 rounded-[12px] text-[14px]"
           />
         </Field>
         <Field label="Cover image" requiredHint>
@@ -310,19 +311,22 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
         <Field label="Tags" optional>
           <div className="flex flex-wrap gap-1.5">
             {tags.map((t) => (
-              <span
+              <Badge
                 key={t}
-                className="inline-flex items-center gap-1 rounded-full bg-[#FFFFFF06] px-2.5 py-1 text-[12px] font-medium text-[#EAEDF3]"
+                variant="secondary"
+                size="md"
+                animated={false}
+                className="gap-1 rounded-full"
               >
                 {t}
                 <button
                   onClick={() => setTags(tags.filter((x) => x !== t))}
-                  className="text-[#5C6078] hover:text-[#EAEDF3]"
+                  className="text-foreground-secondary hover:text-foreground"
                   aria-label={`Remove ${t}`}
                 >
                   ×
                 </button>
-              </span>
+              </Badge>
             ))}
             {tags.length < 5 && (
               <input
@@ -336,27 +340,30 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
                   }
                 }}
                 placeholder="Add tag and press Enter"
-                className="h-7 flex-1 min-w-[120px] rounded-[10px] bg-transparent px-2 text-[13px] text-[#EAEDF3] placeholder:text-[#5C6078] outline-none"
+                className="h-7 min-w-[120px] flex-1 rounded-[10px] bg-transparent px-2 text-[13px] text-foreground placeholder:text-foreground-secondary/60 outline-none"
               />
             )}
           </div>
         </Field>
 
-        <button
+        <Button
           onClick={() => void handleSubmit()}
           disabled={!title.trim() || !hasCredibilityArtifact || submitting}
-          className="mt-2 inline-flex h-10 w-full items-center justify-center rounded-[12px] bg-[#EAEDF3] text-[13px] font-semibold text-[#0A0D14] shadow-[0_0_24px_rgba(59,130,246,0.18)] transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+          isLoading={submitting}
+          size="lg"
+          block
+          className="mt-2 rounded-full text-[13px] font-semibold"
         >
-          {submitting ? "Creating..." : "Create project"}
-        </button>
+          Add artifact
+        </Button>
         {!hasCredibilityArtifact && (
-          <p className="text-center text-[12px] text-[#8B8FA5]">
+          <p className="text-center text-[12px] text-foreground-secondary">
             Add a repo, live URL, or cover image so the page has evidence on day
             one.
           </p>
         )}
       </div>
-    </div>
+    </Surface>
   );
 }
 
@@ -425,7 +432,12 @@ function NewProjectCoverUpload({
   );
 
   return (
-    <div className="overflow-hidden rounded-[14px] border border-[#FFFFFF10] bg-[rgba(255,255,255,0.03)]">
+    <Surface
+      variant="panel"
+      radius="md"
+      padding="none"
+      className="overflow-hidden"
+    >
       {coverImageUrl ? (
         <img
           src={coverImageUrl}
@@ -433,20 +445,19 @@ function NewProjectCoverUpload({
           className="aspect-[16/7] w-full object-cover"
         />
       ) : (
-        <div className="flex aspect-[16/7] items-center justify-center text-[13px] text-[#5C6078]">
+        <div className="flex aspect-[16/7] items-center justify-center text-[13px] text-foreground-secondary">
           No cover selected
         </div>
       )}
       <div className="flex items-center justify-between gap-3 px-3 py-2">
-        <p className="text-[12px] text-[#8B8FA5]">
+        <p className="text-[12px] text-foreground-secondary">
           {uploading ? `${progress}% uploaded` : "JPG, PNG, or WebP under 5MB"}
         </p>
-        <label
-          htmlFor={inputId}
-          className="inline-flex h-8 cursor-pointer items-center rounded-[10px] bg-[#EAEDF3] px-3 text-[12px] font-semibold text-[#0A0D14]"
-        >
-          {uploading ? "Uploading..." : "Upload"}
-        </label>
+        <Button asChild size="sm" isLoading={uploading}>
+          <label htmlFor={inputId} className="cursor-pointer">
+            {uploading ? "Uploading..." : "Upload"}
+          </label>
+        </Button>
         <input
           id={inputId}
           type="file"
@@ -462,7 +473,7 @@ function NewProjectCoverUpload({
           className="sr-only"
         />
       </div>
-    </div>
+    </Surface>
   );
 }
 
@@ -479,17 +490,27 @@ function Field({
 }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="flex items-center gap-1.5 text-[13px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+      <span className="flex items-center gap-1.5 font-[family-name:var(--font-geist)] text-[13px] font-semibold text-foreground">
         {label}
         {optional && (
-          <span className="rounded-full bg-[#FFFFFF06] px-1.5 py-0.5 text-[10px] font-medium text-[#5C6078]">
+          <Badge
+            variant="secondary"
+            size="sm"
+            animated={false}
+            className="rounded-full px-1.5 py-0.5 text-[10px]"
+          >
             optional
-          </span>
+          </Badge>
         )}
         {requiredHint && (
-          <span className="rounded-full bg-[rgba(59,130,246,0.1)] px-1.5 py-0.5 text-[10px] font-medium text-[#8B8FA5]">
+          <Badge
+            variant="blue"
+            size="sm"
+            animated={false}
+            className="rounded-full px-1.5 py-0.5 text-[10px]"
+          >
             one required
-          </span>
+          </Badge>
         )}
       </span>
       {children}

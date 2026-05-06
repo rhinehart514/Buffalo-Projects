@@ -5,7 +5,14 @@ import { useEffect, useState } from "react";
 
 import { useDashboardData } from "../hooks/useDashboardData";
 
-import { Button, GlassCard, Skeleton } from "@/components/ui-next";
+import {
+  Button,
+  MetricTile,
+  PageHeader,
+  PageShell,
+  Skeleton,
+  Surface,
+} from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 
 interface ClickStats {
@@ -80,9 +87,9 @@ export default function AppAnalyticsPage() {
 
   if (viewState === "loading") {
     return (
-      <div className="px-4 py-8 sm:px-8 md:pl-24">
+      <PageShell contentClassName="max-w-[1100px]">
         <Skeleton variant="card" className="h-[360px] max-w-[1100px]" />
-      </div>
+      </PageShell>
     );
   }
 
@@ -100,68 +107,77 @@ export default function AppAnalyticsPage() {
     viewTrend && viewTrend.trend !== "neutral"
       ? `${viewTrend.trend === "up" ? "+" : "-"}${viewTrend.trendPercent}% vs last week`
       : "No weekly change yet";
+  const metrics: Array<{ label: string; value: string | number }> = [
+    { label: "Page views", value: totalViews },
+    { label: "Views this week", value: thisWeekViews },
+    { label: "Projects shareable", value: publicProjects.length },
+    { label: "Evidence entries", value: workEntries.length },
+    { label: "Vouches", value: vouches.length },
+    { label: "Demo clicks", value: demoClicks },
+    { label: "GitHub clicks", value: githubClicks },
+  ];
 
   return (
-    <div className="min-h-screen px-4 py-8 sm:px-8 md:pl-24">
-      <div className="mx-auto max-w-[1100px]">
-        <h1 className="text-[28px] font-bold text-[#EAEDF3]">Analytics</h1>
-        <p className="mt-1 text-sm text-[#8B8FA5]">
-          Signals that show whether your proof is working.
-        </p>
-        <div className="mt-6 grid gap-4 md:grid-cols-3 lg:grid-cols-6">
-          {[
-            ["Page views", totalViews],
-            ["Views this week", thisWeekViews],
-            ["Projects shareable", publicProjects.length],
-            ["Evidence entries", workEntries.length],
-            ["Vouches", vouches.length],
-            ["Demo clicks", demoClicks],
-            ["GitHub clicks", githubClicks],
-          ].map(([label, value]) => (
-            <GlassCard key={label} animated={false}>
-              <p className="text-3xl font-bold text-[#EAEDF3]">{value}</p>
-              <p className="mt-1 text-sm text-[#8B8FA5]">{label}</p>
-            </GlassCard>
-          ))}
-        </div>
-        <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_1fr]">
-          <GlassCard animated={false}>
-            <h2 className="text-lg font-semibold text-[#EAEDF3]">
-              Proof reach
-            </h2>
-            <div className="mt-4 space-y-3">
-              <div className="flex items-center justify-between gap-4 rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] px-4 py-3">
-                <span className="text-sm text-[#8B8FA5]">Weekly trend</span>
-                <span className="text-sm font-semibold text-[#EAEDF3]">
-                  {trendLabel}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-4 rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] px-4 py-3">
-                <span className="text-sm text-[#8B8FA5]">Top referrer</span>
-                <span className="max-w-[220px] truncate text-sm font-semibold text-[#EAEDF3]">
-                  {topReferrerLabel}
-                </span>
-              </div>
-            </div>
-          </GlassCard>
-
-          <GlassCard animated={false}>
-            <h2 className="text-lg font-semibold text-[#EAEDF3]">Suggestion</h2>
-            <p className="mt-2 text-sm text-[#8B8FA5]">
-              {publicProjects.length === 0
-                ? "Publish or link-share one project before sending applications."
-                : totalViews === 0
-                  ? "Share your strongest project page with one real reviewer, then come back here to see what they opened."
-                  : "Use the referrer and click signals to decide which proof link to lead with in applications."}
-            </p>
-            {builder?.handle && (
-              <Button asChild variant="secondary" className="mt-4">
-                <Link href={`/b/${builder.handle}`}>Open public page</Link>
-              </Button>
-            )}
-          </GlassCard>
-        </div>
+    <PageShell contentClassName="max-w-[1100px]">
+      <PageHeader
+        eyebrow="Analytics"
+        title="See whether proof is converting."
+        description="Signals that show whether your proof is working."
+      />
+      <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
+        {metrics.map(({ label, value }) => (
+          <MetricTile key={label} value={value} label={label} />
+        ))}
       </div>
-    </div>
+      <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_1fr]">
+        <Surface variant="panel" radius="lg" padding="lg">
+          <h2 className="text-lg font-semibold text-foreground">Proof reach</h2>
+          <div className="mt-4 space-y-3">
+            <Surface
+              variant="solid"
+              radius="sm"
+              padding="md"
+              className="flex items-center justify-between gap-4"
+            >
+              <span className="text-sm text-foreground-secondary">
+                Weekly trend
+              </span>
+              <span className="text-sm font-semibold text-foreground">
+                {trendLabel}
+              </span>
+            </Surface>
+            <Surface
+              variant="solid"
+              radius="sm"
+              padding="md"
+              className="flex items-center justify-between gap-4"
+            >
+              <span className="text-sm text-foreground-secondary">
+                Top referrer
+              </span>
+              <span className="max-w-[220px] truncate text-sm font-semibold text-foreground">
+                {topReferrerLabel}
+              </span>
+            </Surface>
+          </div>
+        </Surface>
+
+        <Surface variant="panel" radius="lg" padding="lg">
+          <h2 className="text-lg font-semibold text-foreground">Suggestion</h2>
+          <p className="mt-2 text-sm text-foreground-secondary">
+            {publicProjects.length === 0
+              ? "Publish or link-share one project before sending applications."
+              : totalViews === 0
+                ? "Share your strongest project page with one real reviewer, then come back here to see what they opened."
+                : "Use the referrer and click signals to decide which proof link to lead with in applications."}
+          </p>
+          {builder?.handle && (
+            <Button asChild variant="secondary" className="mt-4">
+              <Link href={`/b/${builder.handle}`}>Open public page</Link>
+            </Button>
+          )}
+        </Surface>
+      </div>
+    </PageShell>
   );
 }

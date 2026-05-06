@@ -21,9 +21,24 @@ export { Input, Textarea } from "./Input";
 export { Badge, Dot } from "./Badge";
 
 export { Section } from "./Section";
+export { MetricTile, PageHeader, PageShell, Surface } from "./Surface";
 export { EmptyState } from "./EmptyState";
 export { Drawer } from "./Drawer";
 export { ConfirmDialog } from "./Dialog";
+export {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "./DropdownMenu";
 
 // Glass card variants (from .pen)
 export {

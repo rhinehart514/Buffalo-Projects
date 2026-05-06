@@ -38,7 +38,16 @@ import {
   type ReadinessItem,
 } from "./proof-model";
 
-import { Button, GlassCard, Skeleton } from "@/components/ui-next";
+import {
+  Badge,
+  Button,
+  Input,
+  PageHeader,
+  PageShell,
+  Skeleton,
+  Surface,
+  Textarea,
+} from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 import type { Project, ProjectPrivacy } from "@/types/accelerator";
 
@@ -119,14 +128,14 @@ function dateText(value: Date | string | undefined) {
   });
 }
 
-function readinessTone(level: ReadinessItem["level"]) {
+function readinessVariant(level: ReadinessItem["level"]) {
   if (level === "Strong") {
-    return "text-emerald-300 bg-emerald-400/10 border-emerald-300/15";
+    return "green";
   }
   if (level === "Medium") {
-    return "text-amber-300 bg-amber-400/10 border-amber-300/15";
+    return "amber";
   }
-  return "text-[#E85D5D] bg-[#E85D5D]/10 border-[#E85D5D]/15";
+  return "red";
 }
 
 function proofPageHref(handle: string | undefined, project: Project) {
@@ -151,25 +160,23 @@ function WorkspaceInput({
   onChange: (value: string) => void;
   multiline?: boolean;
 }) {
-  const className =
-    "mt-2 w-full rounded-[12px] border border-[#FFFFFF10] bg-[#FFFFFF06] px-3 py-2 text-sm text-[#EAEDF3] outline-none transition-colors placeholder:text-[#5C6078] focus:border-[#3B82F6]/40";
   return (
     <label className="block">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5C6078]">
+      <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
         {label}
       </span>
       {multiline ? (
-        <textarea
+        <Textarea
           value={value}
           onChange={(event) => onChange(event.target.value)}
           rows={5}
-          className={className}
+          className="mt-2 rounded-[12px] text-sm"
         />
       ) : (
-        <input
+        <Input
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className={className}
+          className="mt-2 rounded-[12px] text-sm"
         />
       )}
     </label>
@@ -238,10 +245,10 @@ function OverviewSection({
   }
 
   return (
-    <GlassCard className="space-y-5" animated={false}>
+    <Surface variant="raised" radius="lg" padding="xl" className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-[#EAEDF3]">Basic truth</h2>
-        <p className="mt-1 text-sm text-[#8B8FA5]">
+        <h2 className="text-lg font-semibold text-foreground">Basic truth</h2>
+        <p className="mt-1 text-sm text-foreground-secondary">
           Concrete facts recruiters and cohort organizers inherit everywhere
           else — keep URLs and asks specific.
         </p>
@@ -311,7 +318,7 @@ function OverviewSection({
       >
         Save overview
       </Button>
-    </GlassCard>
+    </Surface>
   );
 }
 
@@ -343,45 +350,52 @@ function ProofSection({
 
   return (
     <div className="space-y-5">
-      <GlassCard animated={false}>
-        <h2 className="text-lg font-semibold text-[#EAEDF3]">
+      <Surface variant="panel" radius="lg" padding="lg">
+        <h2 className="text-lg font-semibold text-foreground">
           What this proves
         </h2>
         <div className="mt-4 space-y-3">
           {proofStatements.map((statement) => (
-            <div
+            <Surface
               key={statement}
-              className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4 text-sm text-[#EAEDF3]"
+              variant="solid"
+              radius="sm"
+              padding="md"
+              className="text-sm"
             >
               {statement}
-            </div>
+            </Surface>
           ))}
         </div>
-      </GlassCard>
-      <GlassCard animated={false}>
-        <h2 className="text-lg font-semibold text-[#EAEDF3]">Evidence strip</h2>
+      </Surface>
+      <Surface variant="panel" radius="lg" padding="lg">
+        <h2 className="text-lg font-semibold text-foreground">
+          Evidence strip
+        </h2>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           {evidence.length > 0 ? (
             evidence.map((item) => (
-              <div
+              <Surface
                 key={`${item.label}-${item.value}`}
-                className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4"
+                variant="solid"
+                radius="sm"
+                padding="md"
               >
-                <p className="text-[11px] uppercase tracking-[0.08em] text-[#5C6078]">
+                <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
                   {item.label}
                 </p>
-                <p className="mt-1 truncate text-sm text-[#EAEDF3]">
+                <p className="mt-1 truncate text-sm text-foreground">
                   {item.value}
                 </p>
-              </div>
+              </Surface>
             ))
           ) : (
-            <p className="text-sm text-[#8B8FA5]">
+            <p className="text-sm text-foreground-secondary">
               Add a demo, repo, metric, screenshot, milestone, or work entry.
             </p>
           )}
         </div>
-      </GlassCard>
+      </Surface>
     </div>
   );
 }
@@ -392,38 +406,40 @@ function MilestonesSection({
   milestones: ReturnType<typeof milestonesForProject>;
 }) {
   return (
-    <GlassCard animated={false}>
-      <h2 className="text-lg font-semibold text-[#EAEDF3]">
+    <Surface variant="panel" radius="lg" padding="lg">
+      <h2 className="text-lg font-semibold text-foreground">
         Milestone timeline
       </h2>
       <div className="mt-5 space-y-3">
         {milestones.length > 0 ? (
           milestones.map((milestone) => (
-            <div
+            <Surface
               key={milestone.id}
-              className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4"
+              variant="solid"
+              radius="sm"
+              padding="md"
             >
-              <p className="text-sm font-semibold text-[#EAEDF3]">
+              <p className="text-sm font-semibold text-foreground">
                 {milestone.shipped}
               </p>
-              <p className="mt-2 text-sm text-[#8B8FA5]">
+              <p className="mt-2 text-sm text-foreground-secondary">
                 Learned: {milestone.learned || "No learning note yet."}
               </p>
-              <p className="mt-1 text-sm text-[#8B8FA5]">
+              <p className="mt-1 text-sm text-foreground-secondary">
                 Next: {milestone.next || "No next step yet."}
               </p>
-              <p className="mt-3 text-xs text-[#5C6078]">
+              <p className="mt-3 text-xs text-foreground-secondary/75">
                 {dateText(milestone.createdAt)}
               </p>
-            </div>
+            </Surface>
           ))
         ) : (
-          <p className="text-sm text-[#8B8FA5]">
+          <p className="text-sm text-foreground-secondary">
             Add milestones from the dashboard log or from GitHub drafts.
           </p>
         )}
       </div>
-    </GlassCard>
+    </Surface>
   );
 }
 
@@ -438,73 +454,79 @@ function GitHubSection({
     entry.source.startsWith("github"),
   );
   return (
-    <GlassCard animated={false}>
-      <h2 className="text-lg font-semibold text-[#EAEDF3]">
+    <Surface variant="panel" radius="lg" padding="lg">
+      <h2 className="text-lg font-semibold text-foreground">
         GitHub translator
       </h2>
-      <p className="mt-1 text-sm text-[#8B8FA5]">
+      <p className="mt-1 text-sm text-foreground-secondary">
         Repo activity becomes human-readable proof before it appears publicly.
       </p>
       <div className="mt-5 space-y-3">
         {project.githubRepoUrl ? (
-          <a
-            href={project.githubRepoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-[12px] border border-[#FFFFFF10] bg-[#FFFFFF05] px-4 py-2 text-sm text-[#EAEDF3]"
-          >
-            <Github size={16} />
-            {project.githubRepoUrl}
-            <ArrowUpRight size={14} />
-          </a>
+          <Button asChild variant="secondary" size="sm">
+            <a
+              href={project.githubRepoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Github size={16} />
+              {project.githubRepoUrl}
+              <ArrowUpRight size={14} />
+            </a>
+          </Button>
         ) : (
-          <p className="text-sm text-[#8B8FA5]">
+          <p className="text-sm text-foreground-secondary">
             Add a GitHub URL on Overview to activate repo proof.
           </p>
         )}
         {githubEntries.map((entry) => (
-          <div
-            key={entry.id}
-            className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4"
-          >
-            <p className="text-sm text-[#EAEDF3]">{entry.title}</p>
+          <Surface key={entry.id} variant="solid" radius="sm" padding="md">
+            <p className="text-sm text-foreground">{entry.title}</p>
             {entry.annotation && (
-              <p className="mt-1 text-sm text-[#8B8FA5]">{entry.annotation}</p>
+              <p className="mt-1 text-sm text-foreground-secondary">
+                {entry.annotation}
+              </p>
             )}
-          </div>
+          </Surface>
         ))}
       </div>
-    </GlassCard>
+    </Surface>
   );
 }
 
 function ReadinessSection({ items }: { items: ReadinessItem[] }) {
   return (
-    <GlassCard animated={false}>
-      <h2 className="text-lg font-semibold text-[#EAEDF3]">Proof readiness</h2>
+    <Surface variant="panel" radius="lg" padding="lg">
+      <h2 className="text-lg font-semibold text-foreground">Proof readiness</h2>
       <div className="mt-5 space-y-3">
         {items.map((item) => (
-          <div
+          <Surface
             key={item.label}
-            className="flex gap-4 rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4"
+            variant="solid"
+            radius="sm"
+            padding="md"
+            className="flex gap-4"
           >
-            <span
-              className={`h-fit rounded-full border px-2.5 py-1 text-xs font-semibold ${readinessTone(
-                item.level,
-              )}`}
+            <Badge
+              variant={readinessVariant(item.level)}
+              size="md"
+              animated={false}
+              className="h-fit rounded-full font-semibold"
             >
               {item.level}
-            </span>
+            </Badge>
             <div>
-              <p className="text-sm font-semibold text-[#EAEDF3]">
+              <p className="text-sm font-semibold text-foreground">
                 {item.label}
               </p>
-              <p className="mt-1 text-sm text-[#8B8FA5]">{item.detail}</p>
+              <p className="mt-1 text-sm text-foreground-secondary">
+                {item.detail}
+              </p>
             </div>
-          </div>
+          </Surface>
         ))}
       </div>
-    </GlassCard>
+    </Surface>
   );
 }
 
@@ -526,37 +548,37 @@ function ApplicationKitRow({
   }, [value, label]);
 
   return (
-    <div className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4">
+    <Surface variant="solid" radius="sm" padding="md">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] uppercase tracking-[0.08em] text-[#5C6078]">
+        <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
           {label}
         </p>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="xs"
           onClick={() => void handleCopy()}
-          className="flex items-center gap-1.5 rounded-[8px] px-2 py-1 text-xs text-[#8B8FA5] transition-colors hover:bg-[#FFFFFF08] hover:text-[#EAEDF3]"
           aria-label={`Copy ${label}`}
         >
           {copied ? (
             <>
-              <Check size={12} strokeWidth={1.5} />
+              <Check />
               Copied
             </>
           ) : (
             <>
-              <Copy size={12} strokeWidth={1.5} />
+              <Copy />
               Copy
             </>
           )}
-        </button>
+        </Button>
       </div>
-      <textarea
+      <Textarea
         value={value}
         onChange={(e) => setValue(e.target.value)}
         rows={3}
-        className="mt-2 w-full resize-none rounded-[8px] border border-transparent bg-transparent px-0 py-1 text-sm text-[#EAEDF3] outline-none transition-colors placeholder:text-[#5C6078] focus:border-[#FFFFFF10] focus:bg-[#FFFFFF03]"
+        className="mt-2 min-h-[92px] resize-none rounded-[10px] border-transparent bg-transparent px-0 py-1 text-sm focus:bg-glass-fill"
       />
-    </div>
+    </Surface>
   );
 }
 
@@ -658,13 +680,13 @@ function ApplicationKitSection({
   }, [rows]);
 
   return (
-    <GlassCard animated={false}>
+    <Surface variant="panel" radius="lg" padding="lg">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-[#EAEDF3]">
+          <h2 className="text-lg font-semibold text-foreground">
             Application kit
           </h2>
-          <p className="mt-1 text-sm text-[#8B8FA5]">
+          <p className="mt-1 text-sm text-foreground-secondary">
             Edit any field, then copy or export as PDF.
           </p>
         </div>
@@ -692,21 +714,22 @@ function ApplicationKitSection({
           <ApplicationKitRow key={label} label={label} initialValue={value} />
         ))}
       </div>
-    </GlassCard>
+    </Surface>
   );
 }
 
 function InterviewCard({ label, content }: { label: string; content: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4">
+    <Surface variant="solid" radius="sm" padding="md">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[11px] uppercase tracking-[0.08em] text-[#5C6078]">
+        <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
           {label}
         </p>
-        <button
+        <Button
           type="button"
-          className="text-[#5C6078] transition-colors hover:text-[#8B8FA5]"
+          variant="ghost"
+          size="icon-sm"
           onClick={() => {
             void navigator.clipboard.writeText(content);
             setCopied(true);
@@ -718,10 +741,10 @@ function InterviewCard({ label, content }: { label: string; content: string }) {
           ) : (
             <Copy className="h-3.5 w-3.5" />
           )}
-        </button>
+        </Button>
       </div>
-      <p className="mt-2 text-sm text-[#EAEDF3]">{content}</p>
-    </div>
+      <p className="mt-2 text-sm text-foreground">{content}</p>
+    </Surface>
   );
 }
 
@@ -731,11 +754,11 @@ function InterviewSection({
   interviewPack: InterviewDefensePack;
 }) {
   return (
-    <GlassCard animated={false}>
-      <h2 className="text-lg font-semibold text-[#EAEDF3]">
+    <Surface variant="panel" radius="lg" padding="lg">
+      <h2 className="text-lg font-semibold text-foreground">
         Interview defense pack
       </h2>
-      <p className="mt-1 text-sm text-[#8B8FA5]">
+      <p className="mt-1 text-sm text-foreground-secondary">
         Answers derived from your project evidence. Copy and adapt for
         interviews.
       </p>
@@ -765,38 +788,41 @@ function InterviewSection({
           content={interviewPack.whatWouldYouDoDifferently}
         />
 
-        <div className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4">
-          <p className="text-[11px] uppercase tracking-[0.08em] text-[#5C6078]">
+        <Surface variant="solid" radius="sm" padding="md">
+          <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
             STAR stories
           </p>
           <div className="mt-3 space-y-2">
             {interviewPack.starStories.map((story: string, idx: number) => (
-              <div
+              <Surface
                 key={idx}
-                className="rounded-[10px] bg-[#FFFFFF05] px-3 py-2 text-sm text-[#EAEDF3]"
+                variant="panel"
+                radius="sm"
+                padding="sm"
+                className="text-sm text-foreground"
               >
                 {story}
-              </div>
+              </Surface>
             ))}
           </div>
-        </div>
+        </Surface>
 
-        <div className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4">
-          <p className="text-[11px] uppercase tracking-[0.08em] text-[#5C6078]">
+        <Surface variant="solid" radius="sm" padding="md">
+          <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
             Likely reviewer questions
           </p>
           <ul className="mt-3 space-y-1.5">
             {interviewPack.likelyReviewerQuestions.map(
               (question: string, idx: number) => (
-                <li key={idx} className="text-sm text-[#EAEDF3]">
+                <li key={idx} className="text-sm text-foreground">
                   {question}
                 </li>
               ),
             )}
           </ul>
-        </div>
+        </Surface>
       </div>
-    </GlassCard>
+    </Surface>
   );
 }
 
@@ -900,9 +926,9 @@ function ShareSection({
   }, [project.id, project.title]);
 
   return (
-    <GlassCard animated={false}>
-      <h2 className="text-lg font-semibold text-[#EAEDF3]">Share</h2>
-      <p className="mt-1 text-sm text-[#8B8FA5]">
+    <Surface variant="panel" radius="lg" padding="lg">
+      <h2 className="text-lg font-semibold text-foreground">Share</h2>
+      <p className="mt-1 text-sm text-foreground-secondary">
         Use this link anywhere credibility matters.
       </p>
       <div className="mt-5 grid gap-3 md:grid-cols-3">
@@ -932,35 +958,40 @@ function ShareSection({
           const active = project.privacy === option.value;
           const saving = savingPrivacy === option.value;
           return (
-            <button
+            <Surface
+              as="button"
               key={option.value}
               type="button"
               onClick={() => void updateVisibility(option.value)}
               disabled={savingPrivacy !== null || active}
-              className={`rounded-[14px] border p-4 text-left transition-colors ${
+              variant={active ? "accent" : "solid"}
+              radius="sm"
+              padding="md"
+              interactive={!active}
+              className={`text-left disabled:cursor-default disabled:opacity-80 ${
                 active
-                  ? "border-[#3B82F6]/30 bg-[#3B82F6]/10"
-                  : "border-[#FFFFFF10] bg-[#FFFFFF05] hover:bg-[#FFFFFF08]"
-              } disabled:cursor-default disabled:opacity-80`}
+                  ? "ring-1 ring-primary/20"
+                  : "hover:border-glass-border-hover"
+              }`}
               aria-pressed={active}
             >
-              <span className="block text-sm font-semibold text-[#EAEDF3]">
+              <span className="block text-sm font-semibold text-foreground">
                 {saving ? "Saving..." : option.label}
               </span>
-              <span className="mt-1 block text-xs text-[#8B8FA5]">
+              <span className="mt-1 block text-xs text-foreground-secondary">
                 {option.description}
               </span>
-            </button>
+            </Surface>
           );
         })}
       </div>
-      <div className="mt-5 rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4">
-        <p className="text-sm text-[#EAEDF3]">
+      <Surface variant="solid" radius="sm" padding="md" className="mt-5">
+        <p className="text-sm text-foreground">
           {project.privacy === "private" || project.privacy === "encrypted"
             ? "Set visibility to link-only or public before sharing."
             : (fullHref ?? "Set your builder handle before sharing.")}
         </p>
-      </div>
+      </Surface>
       <div className="mt-4 flex flex-wrap gap-3">
         {href &&
           project.privacy !== "private" &&
@@ -1000,35 +1031,37 @@ function ShareSection({
           {creatingVouchLink ? "Creating..." : "Request vouch"}
         </Button>
       </div>
-      <p className="mt-4 text-xs text-[#5C6078]">
+      <p className="mt-4 text-xs text-foreground-secondary">
         Link-only and public projects render at the proof URL. Private projects
         stay in your workspace.
       </p>
-    </GlassCard>
+    </Surface>
   );
 }
 
 function SettingsSection({ project }: { project: Project }) {
   return (
-    <GlassCard animated={false}>
-      <h2 className="text-lg font-semibold text-[#EAEDF3]">Project settings</h2>
+    <Surface variant="panel" radius="lg" padding="lg">
+      <h2 className="text-lg font-semibold text-foreground">
+        Project settings
+      </h2>
       <div className="mt-5 grid gap-3 md:grid-cols-2">
-        <div className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4">
-          <p className="text-[11px] uppercase tracking-[0.08em] text-[#5C6078]">
+        <Surface variant="solid" radius="sm" padding="md">
+          <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
             Visibility
           </p>
-          <p className="mt-2 text-sm text-[#EAEDF3]">{project.privacy}</p>
-        </div>
-        <div className="rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4">
-          <p className="text-[11px] uppercase tracking-[0.08em] text-[#5C6078]">
+          <p className="mt-2 text-sm text-foreground">{project.privacy}</p>
+        </Surface>
+        <Surface variant="solid" radius="sm" padding="md">
+          <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
             Project ID
           </p>
-          <p className="mt-2 truncate font-mono text-sm text-[#EAEDF3]">
+          <p className="mt-2 truncate font-mono text-sm text-foreground">
             {project.id}
           </p>
-        </div>
+        </Surface>
       </div>
-    </GlassCard>
+    </Surface>
   );
 }
 
@@ -1162,55 +1195,50 @@ export function ProjectWorkspace({
 
   if (viewState === "loading") {
     return (
-      <div className="px-4 py-8 sm:px-8 md:pl-24">
+      <PageShell contentClassName="max-w-[1280px]">
         <Skeleton variant="card" className="h-[520px] max-w-[1180px]" />
-      </div>
+      </PageShell>
     );
   }
 
   if (!builder || !project || !derived) {
     return (
-      <div className="px-4 py-20 sm:px-8 md:pl-24">
-        <GlassCard className="max-w-xl" animated={false}>
-          <FileQuestion className="text-[#5C6078]" />
-          <h1 className="mt-4 text-xl font-semibold text-[#EAEDF3]">
+      <PageShell contentClassName="max-w-[1280px]">
+        <Surface variant="raised" radius="lg" padding="xl" className="max-w-xl">
+          <FileQuestion className="text-foreground-secondary" />
+          <h1 className="mt-4 text-xl font-semibold text-foreground">
             Project unavailable
           </h1>
-          <p className="mt-2 text-sm text-[#8B8FA5]">
+          <p className="mt-2 text-sm text-foreground-secondary">
             This project could not be loaded. It may have been deleted or you
             may need to refresh your session.
           </p>
           <Button className="mt-5" onClick={() => void fetchData()}>
             Retry
           </Button>
-        </GlassCard>
-      </div>
+        </Surface>
+      </PageShell>
     );
   }
 
   return (
-    <div className="min-h-screen px-4 py-8 text-[#EAEDF3] sm:px-8 md:pl-24">
-      <div className="mx-auto max-w-[1280px]">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5C6078]">
-              Project workspace
-            </p>
-            <Link
-              href="/app/projects"
-              className="mt-2 inline-flex text-xs text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
-            >
-              Projects
-            </Link>
-            <h1 className="mt-2 text-[28px] font-bold leading-tight">
-              {project.title}
-            </h1>
-            <p className="mt-1 text-sm text-[#8B8FA5]">
-              {project.stage || "Draft"} · Updated{" "}
-              {dateText(project.lastActiveAt)}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
+    <PageShell contentClassName="max-w-[1280px]">
+      <Button
+        asChild
+        variant="link"
+        size="sm"
+        className="mb-5 text-foreground-secondary hover:text-foreground"
+      >
+        <Link href="/app/projects">Projects</Link>
+      </Button>
+      <PageHeader
+        eyebrow="Project workspace"
+        title={project.title}
+        description={`${project.stage || "Draft"} · Updated ${dateText(
+          project.lastActiveAt,
+        )}`}
+        actions={
+          <>
             {derived.proofHref && (
               <Button asChild variant="secondary" leftIcon={<ArrowUpRight />}>
                 <Link href={derived.proofHref}>Preview</Link>
@@ -1219,94 +1247,110 @@ export function ProjectWorkspace({
             <Button asChild leftIcon={<Share2 />}>
               <Link href={`/app/projects/${project.id}/share`}>Share</Link>
             </Button>
-          </div>
-        </div>
+          </>
+        }
+      />
 
-        <div className="grid gap-5 lg:grid-cols-[200px_minmax(0,1fr)_320px]">
-          <GlassCard animated={false} className="h-fit p-2 lg:sticky lg:top-24">
-            <nav className="space-y-4" aria-label="Project sections">
-              {SECTION_GROUPS.map((group) => (
-                <div key={group} className="space-y-1">
-                  <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#5C6078]">
-                    {group}
-                  </p>
-                  {SECTIONS.filter((item) => item.group === group).map(
-                    (item) => {
-                      const Icon = item.icon;
-                      const active = item.key === activeSection;
-                      return (
-                        <Link
-                          key={item.key}
-                          href={`/app/projects/${project.id}/${item.key}`}
-                          className={`flex items-center gap-2 rounded-[12px] px-3 py-2 text-sm transition-colors ${
-                            active
-                              ? "bg-[#3B82F6]/15 text-[#EAEDF3] ring-1 ring-[#3B82F6]/20"
-                              : "text-[#8B8FA5] hover:bg-[#FFFFFF08] hover:text-[#EAEDF3]"
-                          }`}
-                        >
-                          <Icon size={15} strokeWidth={1.5} />
-                          {item.label}
-                        </Link>
-                      );
-                    },
-                  )}
-                </div>
-              ))}
-            </nav>
-          </GlassCard>
+      <div className="grid gap-5 lg:grid-cols-[200px_minmax(0,1fr)_320px]">
+        <Surface
+          variant="glass"
+          radius="lg"
+          padding="sm"
+          className="h-fit lg:sticky lg:top-24"
+        >
+          <nav className="space-y-4" aria-label="Project sections">
+            {SECTION_GROUPS.map((group) => (
+              <div key={group} className="space-y-1">
+                <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+                  {group}
+                </p>
+                {SECTIONS.filter((item) => item.group === group).map((item) => {
+                  const Icon = item.icon;
+                  const active = item.key === activeSection;
+                  return (
+                    <Link
+                      key={item.key}
+                      href={`/app/projects/${project.id}/${item.key}`}
+                      className={`flex items-center gap-2 rounded-[12px] px-3 py-2 text-sm transition-colors ${
+                        active
+                          ? "bg-primary/15 text-foreground ring-1 ring-primary/20"
+                          : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground"
+                      }`}
+                    >
+                      <Icon size={15} strokeWidth={1.5} />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+        </Surface>
 
-          <SectionBody
-            section={activeSection}
-            project={project}
-            proofStatements={derived.proofStatements}
-            readiness={derived.readiness}
-            projectEntries={derived.projectEntries}
-            projectMilestones={derived.projectMilestones}
-            assets={derived.assets}
-            interviewPack={derived.interviewPack}
-            proofHref={derived.proofHref}
-            onProjectUpdated={(updated) =>
-              setProjects((prev) =>
-                prev.map((item) => (item.id === updated.id ? updated : item)),
-              )
-            }
-          />
+        <SectionBody
+          section={activeSection}
+          project={project}
+          proofStatements={derived.proofStatements}
+          readiness={derived.readiness}
+          projectEntries={derived.projectEntries}
+          projectMilestones={derived.projectMilestones}
+          assets={derived.assets}
+          interviewPack={derived.interviewPack}
+          proofHref={derived.proofHref}
+          onProjectUpdated={(updated) =>
+            setProjects((prev) =>
+              prev.map((item) => (item.id === updated.id ? updated : item)),
+            )
+          }
+        />
 
-          <GlassCard animated={false} className="h-fit lg:sticky lg:top-8">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5C6078]">
-              Proof inspector
-            </p>
-            <h2 className="mt-3 text-base font-semibold text-[#EAEDF3]">
-              Next best action
-            </h2>
-            <p className="mt-2 text-sm text-[#8B8FA5]">{derived.action}</p>
-            <div className="mt-5 space-y-2">
-              {derived.readiness.map((item) => (
-                <div
-                  key={item.label}
-                  className="flex items-center justify-between gap-3 rounded-[12px] bg-[#FFFFFF05] px-3 py-2"
+        <Surface
+          variant="glass"
+          radius="lg"
+          padding="lg"
+          className="h-fit lg:sticky lg:top-8"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+            Proof inspector
+          </p>
+          <h2 className="mt-3 text-base font-semibold text-foreground">
+            Next best action
+          </h2>
+          <p className="mt-2 text-sm text-foreground-secondary">
+            {derived.action}
+          </p>
+          <div className="mt-5 space-y-2">
+            {derived.readiness.map((item) => (
+              <Surface
+                key={item.label}
+                variant="solid"
+                radius="sm"
+                padding="sm"
+                className="flex items-center justify-between gap-3"
+              >
+                <span className="text-xs text-foreground-secondary">
+                  {item.label}
+                </span>
+                <Badge
+                  variant={readinessVariant(item.level)}
+                  size="sm"
+                  animated={false}
+                  className="rounded-full"
                 >
-                  <span className="text-xs text-[#8B8FA5]">{item.label}</span>
-                  <span
-                    className={`rounded-full border px-2 py-0.5 text-[11px] ${readinessTone(
-                      item.level,
-                    )}`}
-                  >
-                    {item.level}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <div className="mt-5 rounded-[14px] border border-[#FFFFFF10] bg-[#FFFFFF05] p-4">
-              <Code2 size={16} className="text-[#3B82F6]" />
-              <p className="mt-2 text-sm text-[#EAEDF3]">Proof graph</p>
-              <p className="mt-1 text-xs text-[#8B8FA5]">
-                Builder → Project → Milestones → Evidence → Skills → Outcomes
-              </p>
-            </div>
-          </GlassCard>
-        </div>
+                  {item.level}
+                </Badge>
+              </Surface>
+            ))}
+          </div>
+          <Surface variant="solid" radius="sm" padding="md" className="mt-5">
+            <Code2 size={16} className="text-primary" />
+            <p className="mt-2 text-sm text-foreground">Proof graph</p>
+            <p className="mt-1 text-xs text-foreground-secondary">
+              Builder → Project → Milestones → Evidence → Skills → Outcomes
+            </p>
+          </Surface>
+        </Surface>
       </div>
-    </div>
+    </PageShell>
   );
 }

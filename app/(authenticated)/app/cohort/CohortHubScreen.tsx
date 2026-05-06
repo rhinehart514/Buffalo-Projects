@@ -5,7 +5,6 @@ import {
   BookOpen,
   Calendar,
   DollarSign,
-  Loader2,
   MapPin,
   MessageSquare,
   Users,
@@ -14,7 +13,13 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { EmptyState } from "@/components/ui-next";
+import {
+  Button,
+  EmptyState,
+  PageHeader,
+  PageShell,
+  Surface,
+} from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder } from "@/types/accelerator";
 
@@ -82,10 +87,14 @@ function TabBar({
   onChange: (k: TabKey) => void;
 }) {
   return (
-    <div
+    <Surface
+      as="div"
       role="tablist"
       aria-label="Cohort sections"
-      className="flex w-full items-center gap-1 rounded-[20px] border border-glass-border bg-glass-fill p-2 backdrop-blur-[56px]"
+      variant="glass"
+      radius="lg"
+      padding="sm"
+      className="flex w-full items-center gap-1"
     >
       {TABS.map((t) => {
         const isActive = t.key === active;
@@ -108,6 +117,108 @@ function TabBar({
           </button>
         );
       })}
+    </Surface>
+  );
+}
+
+function SkeletonBlock({ className = "" }: { className?: string }) {
+  return (
+    <div
+      className={`animate-pulse rounded-[14px] bg-glass-fill-elevated ${className}`}
+    />
+  );
+}
+
+function CohortPanelSkeleton({ active }: { active: TabKey }) {
+  if (active === "events") {
+    return (
+      <div className="space-y-6" aria-label="Loading events">
+        <Surface as="section" variant="panel" radius="lg" padding="xl">
+          <SkeletonBlock className="h-4 w-20" />
+          <SkeletonBlock className="mt-4 h-7 w-64 max-w-full" />
+          <SkeletonBlock className="mt-3 h-4 w-44" />
+          <div className="mt-6 flex gap-3">
+            <SkeletonBlock className="h-10 w-24" />
+            <SkeletonBlock className="h-10 w-32" />
+          </div>
+        </Surface>
+        <Surface as="section" variant="panel" radius="lg" padding="xl">
+          <SkeletonBlock className="h-5 w-32" />
+          <div className="mt-4 space-y-2">
+            {[1, 2, 3].map((i) => (
+              <SkeletonBlock key={i} className="h-14 w-full" />
+            ))}
+          </div>
+        </Surface>
+      </div>
+    );
+  }
+
+  if (active === "content") {
+    return (
+      <div className="space-y-6" aria-label="Loading content">
+        {[1, 2].map((section) => (
+          <Surface
+            as="section"
+            key={section}
+            variant="panel"
+            radius="lg"
+            padding="xl"
+          >
+            <SkeletonBlock className="h-5 w-28" />
+            <div className="mt-4 space-y-2">
+              {[1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="flex items-center gap-4 rounded-[14px] border border-glass-border bg-glass-fill p-3"
+                >
+                  <SkeletonBlock className="h-12 w-12 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <SkeletonBlock className="h-4 w-48 max-w-full" />
+                    <SkeletonBlock className="mt-2 h-3 w-24" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Surface>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6" aria-label="Loading people">
+      <Surface as="section" variant="panel" radius="lg" padding="xl">
+        <SkeletonBlock className="h-5 w-24" />
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+          {[1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className="flex items-center gap-3 rounded-[14px] border border-glass-border bg-glass-fill p-3"
+            >
+              <SkeletonBlock className="h-10 w-10 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1">
+                <SkeletonBlock className="h-4 w-32" />
+                <SkeletonBlock className="mt-2 h-3 w-20" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </Surface>
+      <Surface as="section" variant="panel" radius="lg" padding="xl">
+        <SkeletonBlock className="h-5 w-28" />
+        <div className="mt-5 space-y-4">
+          {[1, 2].map((i) => (
+            <div key={i} className="flex gap-3">
+              <SkeletonBlock className="h-8 w-8 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1">
+                <SkeletonBlock className="h-4 w-36" />
+                <SkeletonBlock className="mt-2 h-4 w-full" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </Surface>
     </div>
   );
 }
@@ -128,7 +239,7 @@ function PeoplePanel({
   return (
     <div className="space-y-6">
       {/* Pod section */}
-      <section className="rounded-[20px] border border-primary/15 bg-glass-fill p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(59,130,246,0.08)]">
+      <Surface as="section" variant="accent" radius="lg" padding="xl">
         <div className="mb-4 flex items-baseline justify-between">
           <h2 className="text-[16px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
             Your Pod
@@ -170,10 +281,10 @@ function PeoplePanel({
             title="Your pod will appear here once your cohort kicks off."
           />
         )}
-      </section>
+      </Surface>
 
       {/* Pod thread */}
-      <section className="rounded-[20px] border border-glass-border bg-glass-fill backdrop-blur-[56px]">
+      <Surface as="section" variant="panel" radius="lg" padding="none">
         <div className="border-b border-glass-border px-6 py-5">
           <h2 className="text-[16px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
             Pod thread
@@ -278,7 +389,7 @@ function PeoplePanel({
             Post
           </button>
         </form>
-      </section>
+      </Surface>
     </div>
   );
 }
@@ -306,7 +417,7 @@ function EventsPanel({
     <div className="space-y-6">
       {/* Next session */}
       {next ? (
-        <section className="rounded-[20px] border border-primary/15 bg-glass-fill p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(59,130,246,0.08)]">
+        <Surface as="section" variant="accent" radius="lg" padding="xl">
           <div className="flex items-start justify-between gap-6">
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-bold uppercase tracking-[1px] text-primary font-[family-name:var(--font-geist)]">
@@ -366,20 +477,20 @@ function EventsPanel({
               </span>
             </div>
           </div>
-        </section>
+        </Surface>
       ) : (
-        <section className="rounded-[20px] border border-glass-border bg-glass-fill p-6 backdrop-blur-[56px]">
+        <Surface as="section" variant="panel" radius="lg" padding="xl">
           <EmptyState
             icon={<Calendar size={20} strokeWidth={1.5} />}
             title="No upcoming sessions"
             description="Your next session will appear here once it's scheduled."
           />
-        </section>
+        </Surface>
       )}
 
       {/* Demo Day countdown */}
       {demoActive && demoDay && (
-        <section className="rounded-[20px] border border-primary/25 bg-glass-fill p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(59,130,246,0.18)]">
+        <Surface as="section" variant="accent" radius="lg" padding="xl">
           <p className="text-[11px] font-bold uppercase tracking-[1px] text-primary font-[family-name:var(--font-geist)]">
             Demo Day
           </p>
@@ -399,11 +510,11 @@ function EventsPanel({
               Invite your network
             </button>
           </div>
-        </section>
+        </Surface>
       )}
 
       {/* Past sessions */}
-      <section className="rounded-[20px] border border-glass-border bg-glass-fill p-6 backdrop-blur-[56px]">
+      <Surface as="section" variant="panel" radius="lg" padding="xl">
         <div className="mb-4 flex items-baseline justify-between">
           <h2 className="text-[16px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
             Past sessions
@@ -453,7 +564,7 @@ function EventsPanel({
             ))}
           </div>
         )}
-      </section>
+      </Surface>
     </div>
   );
 }
@@ -481,7 +592,7 @@ function ContentPanel({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-[20px] border border-glass-border bg-glass-fill p-6 backdrop-blur-[56px]">
+      <Surface as="section" variant="panel" radius="lg" padding="xl">
         <div className="mb-4 flex items-baseline justify-between">
           <h2 className="text-[16px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
             AI tools
@@ -520,9 +631,9 @@ function ContentPanel({
             ))}
           </div>
         )}
-      </section>
+      </Surface>
 
-      <section className="rounded-[20px] border border-glass-border bg-glass-fill p-6 backdrop-blur-[56px]">
+      <Surface as="section" variant="panel" radius="lg" padding="xl">
         <div className="mb-4">
           <h2 className="text-[16px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
             Resources
@@ -566,7 +677,7 @@ function ContentPanel({
             ))}
           </div>
         )}
-      </section>
+      </Surface>
 
       {/* Video Dialog */}
       {active && (
@@ -577,9 +688,9 @@ function ContentPanel({
           className="fixed inset-0 z-50 flex items-center justify-center px-6"
           onClick={() => setActive(null)}
         >
-          <div className="absolute inset-0 bg-[rgba(10,13,20,0.6)] backdrop-blur-[8px]" />
+          <div className="absolute inset-0 bg-background/70" />
           <div
-            className="relative w-full max-w-[720px] rounded-[20px] border border-glass-border-strong bg-glass-fill-strong p-6 backdrop-blur-[56px]"
+            className="relative w-full max-w-[720px] rounded-[16px] border border-glass-border-strong bg-glass-fill-strong p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-[18px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
@@ -598,13 +709,14 @@ function ContentPanel({
               {active.description}
             </p>
             <div className="mt-5 flex justify-end">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setActive(null)}
-                className="inline-flex h-9 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
               >
                 Close
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -671,6 +783,7 @@ export function CohortHubScreen() {
       }
 
       setDataLoading(true);
+      setFetchError(false);
       try {
         const fetches: Promise<Response>[] = [
           fetch(`/api/cohort/${cohortId}/sessions`, {
@@ -696,6 +809,15 @@ export function CohortHubScreen() {
         const resourcesRes = results[1]!;
         const membersRes = results[2]!;
         const commentsRes = results[3];
+
+        if (
+          !sessionsRes.ok ||
+          !resourcesRes.ok ||
+          !membersRes.ok ||
+          (commentsRes && !commentsRes.ok)
+        ) {
+          setFetchError(true);
+        }
 
         if (sessionsRes.ok) {
           const sessionsData = (await sessionsRes.json()) as Array<{
@@ -896,14 +1018,17 @@ export function CohortHubScreen() {
           },
           body: JSON.stringify({ body: text }),
         });
-        if (res.ok) {
-          const created = (await res.json()) as { id: string };
-          // Replace temp ID with real ID
-          setComments((prev) =>
-            prev.map((c) => (c.id === tempId ? { ...c, id: created.id } : c)),
-          );
+        if (!res.ok) {
+          throw new Error("Failed to post pod comment");
         }
+
+        const created = (await res.json()) as { id: string };
+        // Replace temp ID with real ID
+        setComments((prev) =>
+          prev.map((c) => (c.id === tempId ? { ...c, id: created.id } : c)),
+        );
       } catch {
+        setComments((prev) => prev.filter((c) => c.id !== tempId));
         toast.error("Failed to post comment. Please try again.");
       }
     },
@@ -911,116 +1036,119 @@ export function CohortHubScreen() {
   );
 
   return (
-    <div className="relative min-h-dvh">
-      <div className="relative z-10 px-8 py-10 md:px-12 md:pl-24">
-        <div className="mx-auto max-w-[1200px]">
-          {/* Title */}
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0, 0, 0.58, 1] }}
-            className="mb-8 space-y-2"
-          >
-            <h1 className="text-[28px] font-bold tracking-[-0.01em] text-foreground font-[family-name:var(--font-geist)]">
-              Cohort
-            </h1>
-            <p className="text-[14px] text-foreground-secondary">
-              Tools, your pod, sessions, and resources — all in one place.
-            </p>
-          </m.div>
+    <PageShell contentClassName="max-w-[1200px]">
+      <m.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0, 0, 0.58, 1] }}
+      >
+        <PageHeader
+          eyebrow="Cohort"
+          title="Build where people can see the work."
+          description="Pods, sessions, and resources exist to create shipped artifacts, stronger signals, and witnessed progress."
+        />
+      </m.div>
 
-          {loading ? (
-            <div className="rounded-[20px] border border-glass-border bg-glass-fill p-8 backdrop-blur-[56px]">
-              <div className="h-6 w-40 animate-pulse rounded bg-glass-fill-elevated" />
-              <div className="mt-4 h-4 w-64 animate-pulse rounded bg-glass-fill-elevated" />
+      {loading ? (
+        <Surface variant="panel" radius="lg" padding="xl">
+          <div className="h-6 w-40 animate-pulse rounded bg-glass-fill-elevated" />
+          <div className="mt-4 h-4 w-64 animate-pulse rounded bg-glass-fill-elevated" />
+        </Surface>
+      ) : !inCohort ? (
+        <Surface
+          variant="panel"
+          radius="lg"
+          padding="xl"
+          className="text-center"
+        >
+          <h2 className="text-lg font-semibold text-foreground">
+            Not enrolled in a cohort
+          </h2>
+          <p className="mt-2 text-[14px] text-foreground-secondary">
+            Join a cohort to connect with your pod, attend sessions, and access
+            resources.
+          </p>
+          <Button asChild className="mt-6">
+            <a href="/opportunities">Browse cohorts</a>
+          </Button>
+        </Surface>
+      ) : (
+        <>
+          <TabBar active={active} onChange={setActive} />
+          {dataLoading && (
+            <div className="mt-6">
+              <CohortPanelSkeleton active={active} />
             </div>
-          ) : !inCohort ? (
-            <div className="rounded-[20px] border border-glass-border bg-glass-fill p-8 backdrop-blur-[56px] text-center">
-              <h2 className="text-lg font-semibold text-foreground">
-                Not enrolled in a cohort
-              </h2>
-              <p className="mt-2 text-[14px] text-foreground-secondary">
-                Join a cohort to connect with your pod, attend sessions, and
-                access resources.
-              </p>
-              <a
-                href="/opportunities"
-                className="mt-6 inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary-hover transition-colors"
-              >
-                Browse cohorts
-              </a>
-            </div>
-          ) : (
-            <>
-              <TabBar active={active} onChange={setActive} />
-              {dataLoading && (
-                <div className="mt-6 flex items-center justify-center gap-2 text-foreground-secondary">
-                  <Loader2 size={16} className="animate-spin" />
-                  <span className="text-[14px]">Loading cohort data...</span>
-                </div>
-              )}
-              {fetchError && !dataLoading && (
-                <div className="mt-6 rounded-[20px] border border-destructive/20 bg-glass-fill p-6 text-center">
-                  <p className="text-sm text-foreground">
-                    Failed to load cohort data
-                  </p>
-                  <p className="mt-1 text-xs text-foreground-secondary">
-                    Please try refreshing the page.
-                  </p>
-                  <button
-                    onClick={() => {
-                      setFetchError(false);
-                      if (builder?.cohortId) {
-                        void fetchCohortData(builder.cohortId, builder.podId);
-                      }
-                    }}
-                    className="mt-4 inline-flex items-center justify-center rounded-xl border border-glass-border bg-glass-fill-elevated px-4 py-2 text-sm font-medium text-foreground hover:bg-glass-fill-strong transition-colors"
-                  >
-                    Retry
-                  </button>
-                </div>
-              )}
-              <div className="mt-6">
-                {/* Each panel */}
-                <div
-                  role="tabpanel"
-                  id="cohort-panel-people"
-                  aria-labelledby="cohort-tab-people"
-                  hidden={active !== "people"}
-                >
-                  {active === "people" && (
-                    <PeoplePanel
-                      pod={pod}
-                      comments={comments}
-                      onPost={handlePost}
-                    />
-                  )}
-                </div>
-                <div
-                  role="tabpanel"
-                  id="cohort-panel-events"
-                  aria-labelledby="cohort-tab-events"
-                  hidden={active !== "events"}
-                >
-                  {active === "events" && (
-                    <EventsPanel next={next} past={past} demoDay={null} />
-                  )}
-                </div>
-                <div
-                  role="tabpanel"
-                  id="cohort-panel-content"
-                  aria-labelledby="cohort-tab-content"
-                  hidden={active !== "content"}
-                >
-                  {active === "content" && (
-                    <ContentPanel videos={videos} resources={resources} />
-                  )}
-                </div>
-              </div>
-            </>
           )}
-        </div>
-      </div>
-    </div>
+          {fetchError && !dataLoading && (
+            <Surface
+              variant="panel"
+              radius="lg"
+              padding="xl"
+              className="mt-6 border-destructive/20 text-center"
+            >
+              <p className="text-sm text-foreground">
+                Failed to load cohort data
+              </p>
+              <p className="mt-1 text-xs text-foreground-secondary">
+                Please try refreshing the page.
+              </p>
+              <Button
+                type="button"
+                variant="secondary"
+                className="mt-4"
+                onClick={() => {
+                  setFetchError(false);
+                  if (builder?.cohortId) {
+                    void fetchCohortData(builder.cohortId, builder.podId);
+                  }
+                }}
+              >
+                Retry
+              </Button>
+            </Surface>
+          )}
+          {!dataLoading && (
+            <div className="mt-6">
+              {/* Each panel */}
+              <div
+                role="tabpanel"
+                id="cohort-panel-people"
+                aria-labelledby="cohort-tab-people"
+                hidden={active !== "people"}
+              >
+                {active === "people" && (
+                  <PeoplePanel
+                    pod={pod}
+                    comments={comments}
+                    onPost={handlePost}
+                  />
+                )}
+              </div>
+              <div
+                role="tabpanel"
+                id="cohort-panel-events"
+                aria-labelledby="cohort-tab-events"
+                hidden={active !== "events"}
+              >
+                {active === "events" && (
+                  <EventsPanel next={next} past={past} demoDay={null} />
+                )}
+              </div>
+              <div
+                role="tabpanel"
+                id="cohort-panel-content"
+                aria-labelledby="cohort-tab-content"
+                hidden={active !== "content"}
+              >
+                {active === "content" && (
+                  <ContentPanel videos={videos} resources={resources} />
+                )}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </PageShell>
   );
 }

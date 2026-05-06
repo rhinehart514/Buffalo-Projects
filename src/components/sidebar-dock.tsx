@@ -36,12 +36,12 @@ interface DockItem {
 const PRIMARY_NAV_ITEMS: DockItem[] = [
   {
     href: "/app",
-    label: "Home",
+    label: "Proof cockpit",
     icon: IconLayoutDashboard,
     exact: true,
   },
-  { href: "/app/projects", label: "Projects", icon: IconFolderFilled },
-  { href: "/app/proof", label: "Proof", icon: IconTargetArrow },
+  { href: "/app/proof", label: "Proof page", icon: IconTargetArrow },
+  { href: "/app/projects", label: "Work", icon: IconFolderFilled },
   { href: "/app/opportunities", label: "Opportunities", icon: IconWorld },
 ];
 
@@ -49,10 +49,10 @@ const SECONDARY_NAV_ITEMS: DockItem[] = [
   { href: "/app/analytics", label: "Analytics", icon: IconChartBar },
   {
     href: "/app/integrations",
-    label: "Integrations",
+    label: "Sources",
     icon: IconPuzzle,
   },
-  { href: "/app/profile", label: "Profile", icon: IconUser },
+  { href: "/app/profile", label: "Identity", icon: IconUser },
   { href: "/app/settings", label: "Settings", icon: IconSettings },
 ];
 

@@ -81,7 +81,7 @@ export function PasswordStrengthIndicator({
       return "bg-warning";
     }
     if (strength === 3) {
-      return "bg-[rgba(59,130,246,0.5)]";
+      return "bg-primary/60";
     }
     return "bg-success";
   }, [strength]);
@@ -94,7 +94,7 @@ export function PasswordStrengthIndicator({
       return "text-warning";
     }
     if (strength === 3) {
-      return "text-[rgba(59,130,246,0.85)]";
+      return "text-blue-300";
     }
     return "text-success";
   }, [strength]);

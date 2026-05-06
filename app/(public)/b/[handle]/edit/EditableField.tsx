@@ -154,7 +154,7 @@ export function EditableField({
           ${!disabled ? "cursor-text" : ""}
           ${isEditing ? "outline-none ring-1 ring-primary/30 rounded-md px-1 -mx-1" : ""}
           ${!disabled && isHovered && !isEditing ? "ring-1 ring-primary/15 ring-dashed rounded-md px-1 -mx-1" : ""}
-          ${isEmpty && !isEditing ? "text-muted-foreground/40 italic" : ""}
+          ${isEmpty && !isEditing ? "text-foreground-secondary/40 italic" : ""}
           transition-shadow duration-150
         `}
         role={!disabled ? "textbox" : undefined}

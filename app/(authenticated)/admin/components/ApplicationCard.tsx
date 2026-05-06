@@ -14,17 +14,17 @@ export function ApplicationCard({ app, onDecision }: ApplicationCardProps) {
   ].filter(Boolean).length;
 
   return (
-    <div className="border border-border p-6">
+    <div className="rounded-[20px] border border-glass-border bg-glass-fill p-6 backdrop-blur-[56px]">
       <div className="flex items-start justify-between">
         <div>
           <h3 className="text-lg font-semibold text-foreground">{app.name}</h3>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-foreground-secondary">
             {app.email} · {app.school || "no school"} ·{" "}
             <span className="text-[#3B82F6]">{app.track}</span>
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-foreground-secondary">
             diag: {diagScore}/4
           </span>
           {app.status === "pending" ? (
@@ -68,35 +68,35 @@ export function ApplicationCard({ app, onDecision }: ApplicationCardProps) {
       <div className="mt-4 space-y-3">
         {app.track === "builder" && app.whatToBuild && (
           <div>
-            <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
+            <p className="text-xs uppercase tracking-[0.15em] text-foreground-secondary">
               wants to build
             </p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-foreground-secondary">
               {app.whatToBuild}
             </p>
           </div>
         )}
         {app.track === "operator" && app.startupStatus && (
           <div>
-            <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
+            <p className="text-xs uppercase tracking-[0.15em] text-foreground-secondary">
               startup status
             </p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-foreground-secondary">
               {app.startupStatus}
             </p>
           </div>
         )}
         <div>
-          <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
+          <p className="text-xs uppercase tracking-[0.15em] text-foreground-secondary">
             why buffalo projects
           </p>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-foreground-secondary">
             {app.whyBuffaloProjects}
           </p>
         </div>
       </div>
 
-      <div className="mt-4 flex gap-4 text-xs text-muted-foreground">
+      <div className="mt-4 flex gap-4 text-xs text-foreground-secondary">
         <span>idea: {app.diagnostics.hasIdea ? "\u2713" : "\u2717"}</span>
         <span>
           users: {app.diagnostics.talkedToUsers ? "\u2713" : "\u2717"}
