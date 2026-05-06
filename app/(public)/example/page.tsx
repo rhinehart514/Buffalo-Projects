@@ -16,20 +16,21 @@ export default function ExamplePage() {
       title="A proof page should make the work easier to trust."
       body="Use this as the product model: identity, project, what it proves, evidence, timeline, skills, validation, and a clear next step."
       primaryCta={{ href: "/b/jacob-rhinehart", label: "Open live example" }}
-      secondaryCta={{ href: "/signup", label: "Create your page" }}
+      secondaryCta={{ href: "/join", label: "Create your page" }}
+      variant="example"
       blocks={[
         {
-          label: "Public layer",
+          label: "Identity",
           title: "Builder proof home",
           body: "A reviewer can quickly understand who the builder is and what proof they have across projects.",
         },
         {
-          label: "Project layer",
+          label: "Artifacts",
           title: "Canonical project proof",
           body: "Each project gets a focused page with artifacts, milestones, GitHub activity, and skills demonstrated.",
         },
         {
-          label: "Use layer",
+          label: "Use",
           title: "Application-ready link",
           body: "The page is the link a builder can send with internships, grants, cohorts, and collaborator outreach.",
         },

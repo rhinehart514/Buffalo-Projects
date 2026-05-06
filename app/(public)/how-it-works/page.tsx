@@ -14,23 +14,24 @@ export default function HowItWorksPage() {
       eyebrow="Proof system"
       title="Start with one project. Leave with a proof page."
       body="Buffalo Projects organizes scattered work into a public record: project context, evidence, milestones, skills, readiness, and materials the builder can actually send."
-      primaryCta={{ href: "/join", label: "Create page" }}
-      secondaryCta={{ href: "/example", label: "View example" }}
+      primaryCta={{ href: "/join", label: "Start with an artifact" }}
+      secondaryCta={{ href: "/example", label: "Inspect an example" }}
+      variant="system"
       blocks={[
         {
           label: "01",
-          title: "Create proof",
-          body: "Add a project, one-line description, role, stage, links, and the first artifact a reviewer can inspect.",
+          title: "Name the work",
+          body: "Start with a repo, live URL, case study, document, or plain description. The page begins from a thing someone can inspect.",
         },
         {
           label: "02",
-          title: "Strengthen proof",
-          body: "Attach evidence, milestones, GitHub activity, vouches, and skill mappings until the project is credible.",
+          title: "Attach signals",
+          body: "Add logs, milestones, source links, GitHub activity, and skills so the work has a dated trail instead of a static bio.",
         },
         {
           label: "03",
-          title: "Use proof",
-          body: "Turn the proof page into application copy, interview notes, share links, and opportunity readiness signals.",
+          title: "Send the page",
+          body: "Use the proof page for applications, collaborator outreach, cohort review, and opportunity matching without explaining from scratch.",
         },
       ]}
     />

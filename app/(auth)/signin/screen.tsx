@@ -110,6 +110,7 @@ export function SignInScreen() {
     redirect && redirect.startsWith("/") && !redirect.startsWith("//")
       ? `/signup?redirect=${encodeURIComponent(redirect)}`
       : "/signup";
+  const canSubmit = email.trim().length > 0 && password.length > 0;
 
   return (
     <FocusShell
@@ -168,7 +169,7 @@ export function SignInScreen() {
               {resetSent ? "Reset email sent ✓" : "Forgot password?"}
             </button>
           }
-          placeholder="••••••••"
+          placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
@@ -184,7 +185,7 @@ export function SignInScreen() {
 
         <AuthSubmitButton
           aria-label={submitting ? "Signing in" : "Sign in"}
-          disabled={submitting}
+          disabled={submitting || !canSubmit}
           isLoading={submitting}
           loadingLabel="Signing in"
         >

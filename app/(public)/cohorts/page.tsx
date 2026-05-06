@@ -16,21 +16,22 @@ export default function CohortsPage() {
       body="The cohort layer is not a separate community feed. It is a structured sprint that helps builders ship, document, defend, and share stronger proof."
       primaryCta={{ href: "/join", label: "Join a cohort" }}
       secondaryCta={{ href: "/how-it-works", label: "How proof works" }}
+      variant="program"
       blocks={[
         {
-          label: "Week flow",
-          title: "Milestones over meetings",
-          body: "Each week produces a concrete project update, evidence link, learning note, and next action.",
+          label: "Week 1",
+          title: "Pick the artifact that will carry the page.",
+          body: "Each builder starts with one inspectable piece of work and a clear claim about what it proves.",
         },
         {
-          label: "Pods",
-          title: "Accountability without noise",
-          body: "Small groups help builders keep momentum while the product turns progress into public proof.",
+          label: "Weeks 2-4",
+          title: "Ship, log, and tighten the evidence trail.",
+          body: "Pods keep momentum high while the product captures dated updates, source links, decisions, and proof gaps.",
         },
         {
-          label: "Demo",
-          title: "Demo day becomes proof",
-          body: "Final demos, vouches, and application materials flow back into each builder's proof page.",
+          label: "Week 5",
+          title: "Turn demo day into a page worth sending.",
+          body: "Final reviews, vouches, and application materials flow back into the builder's proof page.",
         },
       ]}
     />

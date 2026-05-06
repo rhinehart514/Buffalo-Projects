@@ -297,7 +297,7 @@ export function SoloDashboard({
         actions={
           <>
             <PrimaryAction href="/app/projects/new" icon={<Plus />}>
-              Add work
+              Add artifact
             </PrimaryAction>
             <SecondaryAction href={publicHref} icon={<ExternalLink />}>
               Open page
@@ -397,7 +397,7 @@ export function SoloDashboard({
                       Review artifacts
                     </SecondaryAction>
                     <SecondaryAction href="/app/log" icon={<PenLine />}>
-                      Add evidence
+                      Log work
                     </SecondaryAction>
                   </div>
                 </Surface>

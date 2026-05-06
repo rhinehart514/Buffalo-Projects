@@ -20,13 +20,18 @@ export function SmoothScroll() {
       smoothWheel: true,
     });
 
+    let frame = 0;
+
     function raf(time: number) {
       lenis.raf(time);
-      window.requestAnimationFrame(raf);
+      frame = window.requestAnimationFrame(raf);
     }
-    window.requestAnimationFrame(raf);
+    frame = window.requestAnimationFrame(raf);
 
     return () => {
+      if (frame !== 0) {
+        window.cancelAnimationFrame(frame);
+      }
       lenis.destroy();
     };
   }, []);

@@ -3,7 +3,8 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { Camera } from "lucide-react";
-import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -429,6 +430,7 @@ type Visibility = "private" | "link-only" | "public";
 
 export default function SettingsPage() {
   const { user } = useAuthStore();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [active, setActive] = useState<SectionId>("account");
 
@@ -934,7 +936,7 @@ export default function SettingsPage() {
       // Sign out and redirect to home
       const { getAuth, signOut } = await import("firebase/auth");
       await signOut(getAuth());
-      window.location.href = "/";
+      router.replace("/");
     } catch (err) {
       logger.error("Account deletion error", err);
       toast.error("Failed to delete account. Please contact support.");
@@ -1464,12 +1466,12 @@ export default function SettingsPage() {
             {/* Integrations */}
             <SectionCard id="integrations" title="Integrations">
               <div className="-mt-1 mb-1 flex justify-end">
-                <a
+                <Link
                   href="/app/integrations"
                   className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
                 >
                   Manage in full
-                </a>
+                </Link>
               </div>
               {[
                 {

@@ -1,36 +1,11 @@
 "use client";
 
-import { AnimatePresence, m } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { SidebarDock } from "@/components/sidebar-dock";
 import { AdaptiveNav } from "@/components/unified/AdaptiveNav";
-import { slideUp, smoothTransition } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
-
-function PageTransition({
-  children,
-  pathname,
-}: {
-  children: ReactNode;
-  pathname: string;
-}) {
-  return (
-    <AnimatePresence mode="wait">
-      <m.div
-        key={pathname}
-        variants={slideUp}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        transition={smoothTransition}
-      >
-        {children}
-      </m.div>
-    </AnimatePresence>
-  );
-}
 
 export default function AuthenticatedLayout({
   children,
@@ -78,28 +53,46 @@ export default function AuthenticatedLayout({
   }, [user, loading, initialized, pathname, router]);
 
   // Show nothing while auth resolves or redirecting
-  if (loading || !initialized || !user) {
+  if (loading || !initialized) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        {timedOut ? (
-          <div className="text-center">
-            <p className="text-sm text-foreground-secondary">
-              Taking too long to load. Try refreshing.
-            </p>
-            <button
-              onClick={() => window.location.reload()}
-              className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-foreground hover:brightness-110 transition-all"
-            >
-              Refresh
-            </button>
-          </div>
-        ) : (
-          <div
-            role="status"
-            aria-label="Loading"
-            className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-primary"
-          />
-        )}
+      <>
+        <SidebarDock />
+        <main
+          id="main-content"
+          className="flex min-h-dvh items-center justify-center"
+        >
+          {timedOut ? (
+            <div className="text-center">
+              <p className="text-sm text-foreground-secondary">
+                Taking too long to load. Try refreshing.
+              </p>
+              <button
+                onClick={() => window.location.reload()}
+                className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-foreground hover:brightness-110 transition-all"
+              >
+                Refresh
+              </button>
+            </div>
+          ) : (
+            <div
+              role="status"
+              aria-label="Loading"
+              className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-primary"
+            />
+          )}
+        </main>
+      </>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-background">
+        <div
+          role="status"
+          aria-label="Redirecting to sign in"
+          className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-primary"
+        />
       </div>
     );
   }
@@ -119,7 +112,7 @@ export default function AuthenticatedLayout({
     <>
       <SidebarDock />
       <main id="main-content" className="min-h-dvh">
-        <PageTransition pathname={pathname}>{children}</PageTransition>
+        {children}
       </main>
     </>
   );

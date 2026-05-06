@@ -19,6 +19,30 @@ export function ServiceWorkerRegistration() {
       return;
     }
 
+    if (process.env.NODE_ENV !== "production") {
+      void navigator.serviceWorker
+        .getRegistrations()
+        .then((registrations) =>
+          Promise.all(
+            registrations.map((registration) => registration.unregister()),
+          ),
+        )
+        .then(() => {
+          if ("caches" in window) {
+            return window.caches
+              .keys()
+              .then((keys) =>
+                Promise.all(keys.map((key) => window.caches.delete(key))),
+              );
+          }
+          return undefined;
+        })
+        .catch((error: unknown) => {
+          logger.warn("[PWA] Dev service worker cleanup failed:", error);
+        });
+      return;
+    }
+
     // Register service worker
     const registerSW = async () => {
       try {

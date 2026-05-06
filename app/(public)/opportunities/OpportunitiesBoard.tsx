@@ -9,6 +9,7 @@ import {
   Search,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -136,6 +137,27 @@ function DeadlineChip({ deadline }: { deadline?: string }) {
       <Clock size={12} strokeWidth={1.5} aria-hidden />
       {text}
     </span>
+  );
+}
+
+function OpportunitySkeleton() {
+  return (
+    <div
+      className="h-[180px] rounded-[20px] p-6"
+      style={{
+        background: "rgba(255,255,255,0.02)",
+        border: "1px solid rgba(255,255,255,0.04)",
+      }}
+    >
+      <div className="h-5 w-20 animate-pulse rounded-full bg-white/[0.05]" />
+      <div className="mt-8 h-5 w-4/5 animate-pulse rounded bg-white/[0.055]" />
+      <div className="mt-3 h-4 w-1/2 animate-pulse rounded bg-white/[0.04]" />
+      <div className="mt-5 flex gap-2">
+        <div className="h-6 w-20 animate-pulse rounded-full bg-white/[0.045]" />
+        <div className="h-6 w-16 animate-pulse rounded-full bg-white/[0.045]" />
+        <div className="h-6 w-24 animate-pulse rounded-full bg-white/[0.045]" />
+      </div>
+    </div>
   );
 }
 
@@ -323,6 +345,7 @@ function EmptyContent() {
 const PAGE_SIZE = 12;
 
 export function OpportunitiesBoard() {
+  const router = useRouter();
   const [status, setStatus] = useState<FetchStatus>("loading");
   const [opportunities, setOpportunities] = useState<PublicOpportunity[]>([]);
   const [activeTypes, setActiveTypes] = useState<string[]>([]); // empty = all
@@ -455,62 +478,65 @@ export function OpportunitiesBoard() {
     setSearch("");
   }, []);
 
-  const handleToggleSave = useCallback((id: string) => {
-    const user = auth?.currentUser;
-    if (!user) {
-      toast("Sign in to save opportunities", {
-        action: {
-          label: "Sign in",
-          onClick: () => {
-            window.location.href = "/signin";
+  const handleToggleSave = useCallback(
+    (id: string) => {
+      const user = auth?.currentUser;
+      if (!user) {
+        toast("Sign in to save opportunities", {
+          action: {
+            label: "Sign in",
+            onClick: () => {
+              router.push("/signin?redirect=/opportunities");
+            },
           },
-        },
-      });
-      return;
-    }
-    // Optimistic update.
-    let willSave = false;
-    setSavedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-        willSave = false;
-      } else {
-        next.add(id);
-        willSave = true;
-      }
-      return next;
-    });
-    void (async () => {
-      try {
-        const token = await user.getIdToken();
-        const res = await fetch(`/api/opportunities/${id}/save`, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ saved: willSave }),
         });
-        if (!res.ok) {
-          throw new Error(`save failed (${res.status})`);
+        return;
+      }
+      // Optimistic update.
+      let willSave = false;
+      setSavedIds((prev) => {
+        const next = new Set(prev);
+        if (next.has(id)) {
+          next.delete(id);
+          willSave = false;
+        } else {
+          next.add(id);
+          willSave = true;
         }
-      } catch (err) {
-        logger.warn("save toggle failed; reverting", err);
-        // Revert on failure.
-        setSavedIds((prev) => {
-          const next = new Set(prev);
-          if (willSave) {
-            next.delete(id);
-          } else {
-            next.add(id);
+        return next;
+      });
+      void (async () => {
+        try {
+          const token = await user.getIdToken();
+          const res = await fetch(`/api/opportunities/${id}/save`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ saved: willSave }),
+          });
+          if (!res.ok) {
+            throw new Error(`save failed (${res.status})`);
           }
-          return next;
-        });
-        toast.error("Couldn't save. Try again.");
-      }
-    })();
-  }, []);
+        } catch (err) {
+          logger.warn("save toggle failed; reverting", err);
+          // Revert on failure.
+          setSavedIds((prev) => {
+            const next = new Set(prev);
+            if (willSave) {
+              next.delete(id);
+            } else {
+              next.add(id);
+            }
+            return next;
+          });
+          toast.error("Couldn't save. Try again.");
+        }
+      })();
+    },
+    [router],
+  );
 
   const hasFilter = activeTypes.length > 0 || debouncedSearch.length > 0;
   const visibleResults = filtered.slice(0, visible);
@@ -530,17 +556,36 @@ export function OpportunitiesBoard() {
 
       <div className="relative mx-auto max-w-[1200px]">
         {/* Header */}
-        <header className="mb-6">
-          <h1 className="font-sans text-[28px] font-bold tracking-tight text-[#EAEDF3]">
-            Opportunities
-          </h1>
-          <p className="mt-1 text-[14px] text-[#8B8FA5]">
-            {status === "loaded"
-              ? `${opportunities.length} ${
-                  opportunities.length === 1 ? "opportunity" : "opportunities"
-                } · updated daily`
-              : "Updated daily"}
-          </p>
+        <header className="mb-7 grid gap-5 lg:grid-cols-[minmax(0,620px)_minmax(300px,1fr)] lg:items-end">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8B8FA5]">
+              Proof-matched opportunities
+            </p>
+            <h1 className="mt-3 font-sans text-[34px] font-semibold leading-[1.05] tracking-normal text-[#EAEDF3] sm:text-[46px]">
+              Find places where the proof can travel.
+            </h1>
+            <p className="mt-3 max-w-[620px] text-[15px] leading-6 text-[#8B8FA5]">
+              Browse the board, then make the application stronger by sending a
+              proof page with artifacts, signals, and witnesses attached.
+            </p>
+          </div>
+          <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-4 backdrop-blur-[56px]">
+            <p className="text-[13px] leading-5 text-[#AAB3C4]">
+              {status === "loaded"
+                ? `${opportunities.length} ${
+                    opportunities.length === 1 ? "opportunity" : "opportunities"
+                  } updated daily.`
+                : "Updated daily."}{" "}
+              Matches are clearer once your page has one artifact and one dated
+              signal.
+            </p>
+            <Link
+              href="/join"
+              className="mt-4 inline-flex h-9 items-center rounded-[12px] bg-[#EAEDF3] px-4 text-[13px] font-semibold text-[#0A0D14] transition-colors hover:bg-white"
+            >
+              Start proof page
+            </Link>
+          </div>
         </header>
 
         {/* Filter row */}
@@ -621,14 +666,7 @@ export function OpportunitiesBoard() {
         {status === "loading" && (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-[180px] animate-pulse rounded-[20px]"
-                style={{
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.04)",
-                }}
-              />
+              <OpportunitySkeleton key={i} />
             ))}
           </div>
         )}
@@ -671,17 +709,16 @@ export function OpportunitiesBoard() {
               ))}
             </div>
             {visible < filtered.length && (
-              <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-                {Array.from({ length: 2 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="h-[180px] animate-pulse rounded-[20px]"
-                    style={{
-                      background: "rgba(255,255,255,0.02)",
-                      border: "1px solid rgba(255,255,255,0.04)",
-                    }}
-                  />
-                ))}
+              <div className="mt-8 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVisible((v) => Math.min(v + PAGE_SIZE, filtered.length))
+                  }
+                  className="h-10 rounded-full border border-white/[0.08] bg-white/[0.03] px-4 text-[13px] font-medium text-[#EAEDF3] transition-colors hover:bg-white/[0.06]"
+                >
+                  Show more opportunities
+                </button>
               </div>
             )}
           </>

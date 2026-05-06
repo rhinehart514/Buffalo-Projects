@@ -154,11 +154,7 @@ function Hero({
       ref={heroRef}
       className="relative flex min-h-[92svh] items-center overflow-hidden bg-background px-5 md:px-8"
     >
-      <div className="pointer-events-none absolute bottom-8 right-[-18%] hidden w-[min(760px,88vw)] opacity-55 blur-[0.2px] sm:block lg:right-[max(32px,calc((100vw-1200px)/2))] lg:w-[590px] lg:opacity-100">
-        <ShowcaseMock data={preview} />
-      </div>
-
-      <div className="relative z-10 mx-auto w-full max-w-[1200px] py-20">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-10 py-20 lg:grid-cols-[minmax(0,560px)_minmax(420px,1fr)] lg:gap-12">
         <div className="max-w-[620px]">
           <p
             className="font-display text-[11px] font-semibold uppercase text-foreground-secondary"
@@ -192,6 +188,11 @@ function Hero({
           <p className="mt-5 font-body text-[12px] text-foreground-secondary">
             Free. No waitlist. Built for work people can verify.
           </p>
+        </div>
+        <div className="pointer-events-none hidden min-w-0 sm:block">
+          <div className="ml-auto w-full max-w-[590px] opacity-90 lg:opacity-100">
+            <ShowcaseMock data={preview} />
+          </div>
         </div>
       </div>
     </section>

@@ -219,14 +219,14 @@ function ProjectInputStep({
     <div className="space-y-5">
       <div className="space-y-1.5">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7C8599]">
-          Start a proof page
+          Step 1 of 2 · Start a proof page
         </p>
         <h1 className="text-[22px] font-semibold tracking-normal text-foreground">
           Start with one credible artifact.
         </h1>
         <p className="text-[13px] text-foreground-secondary">
-          Paste a link or describe the work. We&apos;ll turn it into the first
-          piece of inspectable proof.
+          Paste a repo, live URL, doc, or plain description. Buffalo will use it
+          as the first inspectable object on your page.
         </p>
       </div>
 
@@ -260,18 +260,18 @@ function ProjectInputStep({
         )}
 
         <AuthSubmitButton
-          aria-label={parsing ? "Parsing project" : "Continue"}
+          aria-label={parsing ? "Parsing project" : "Preview artifact"}
           disabled={!value.trim() || parsing}
           isLoading={parsing}
           loadingLabel={<ParsingDots />}
         >
-          Create proof
+          Preview artifact
         </AuthSubmitButton>
       </form>
 
       <div className="text-center">
         <AuthTextLink href="/signup" className="text-[13px]">
-          Sign up without an artifact &rarr;
+          I do not have a link yet &rarr;
         </AuthTextLink>
       </div>
     </div>
@@ -399,11 +399,15 @@ function AccountCreationStep({
       </Surface>
 
       <div className="space-y-1">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7C8599]">
+          Step 2 of 2 · Claim the page
+        </p>
         <h2 className="text-[18px] font-semibold text-foreground">
-          Create your account
+          Create the account that owns this proof.
         </h2>
         <p className="text-[13px] text-foreground-secondary">
-          Your project page builds itself from your work.
+          Your handle becomes the public route. The artifact above becomes the
+          first project on the page.
         </p>
       </div>
 

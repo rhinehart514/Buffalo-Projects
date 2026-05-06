@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -300,6 +301,7 @@ function Switch({
 export function IntegrationsScreen() {
   const { viewState, builder, refetch } = useIntegrationsData();
   const { user, loading: authLoading } = useAuthStore();
+  const router = useRouter();
   const [connecting, setConnecting] = useState<string | null>(null);
   const [openDrawer, setOpenDrawer] = useState<IntegrationKey | null>(null);
 
@@ -1013,7 +1015,9 @@ export function IntegrationsScreen() {
                       }
                       toast.success("GitHub disconnected.");
                       setOpenDrawer(null);
-                      window.location.reload();
+                      setSyncSelected(new Set());
+                      await refetch();
+                      router.refresh();
                     } catch (err) {
                       logger.error("Failed to disconnect GitHub", err);
                       toast.error("Failed to disconnect GitHub.");
@@ -1286,7 +1290,8 @@ export function IntegrationsScreen() {
                       toast.success("URL monitoring removed.");
                       setOpenDrawer(null);
                       setUrlInput("");
-                      window.location.reload();
+                      await refetch();
+                      router.refresh();
                     } catch (err) {
                       logger.error("Failed to remove URL", err);
                       toast.error("Failed to remove URL.");

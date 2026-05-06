@@ -6,6 +6,7 @@ import {
   IconLink,
   IconLayoutDashboard,
   IconLogout,
+  IconPencil,
   IconPuzzle,
   IconSettings,
   IconTargetArrow,
@@ -41,8 +42,9 @@ const PRIMARY_NAV_ITEMS: DockItem[] = [
     exact: true,
   },
   { href: "/app/proof", label: "Proof page", icon: IconTargetArrow },
-  { href: "/app/projects", label: "Work", icon: IconFolderFilled },
-  { href: "/app/opportunities", label: "Opportunities", icon: IconWorld },
+  { href: "/app/projects", label: "Artifacts", icon: IconFolderFilled },
+  { href: "/app/log", label: "Log work", icon: IconPencil },
+  { href: "/app/opportunities", label: "Matches", icon: IconWorld },
 ];
 
 const SECONDARY_NAV_ITEMS: DockItem[] = [

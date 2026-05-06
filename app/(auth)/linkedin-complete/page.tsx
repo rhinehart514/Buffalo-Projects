@@ -1,7 +1,7 @@
 "use client";
 
 import { getAuth, signInWithCustomToken } from "firebase/auth";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -28,6 +28,7 @@ interface BuilderProfile {
 
 function LinkedInCompleteInner() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const { user } = useAuthStore();
   const [error, setError] = useState<string | null>(null);
   const [tokenExchangeDone, setTokenExchangeDone] = useState(false);
@@ -85,7 +86,7 @@ function LinkedInCompleteInner() {
         if (res.ok) {
           const data = (await res.json()) as { builder: BuilderProfile | null };
           if (data.builder?.handle) {
-            window.location.href = "/app";
+            router.replace("/app");
             return;
           }
           setProfile(data.builder ?? null);
@@ -105,7 +106,7 @@ function LinkedInCompleteInner() {
     return () => {
       cancelled = true;
     };
-  }, [tokenExchangeDone, user]);
+  }, [router, tokenExchangeDone, user]);
 
   const suggestions = useMemo(() => {
     const source = name || user?.displayName || "";
@@ -165,7 +166,7 @@ function LinkedInCompleteInner() {
         setSubmitting(false);
         return;
       }
-      window.location.href = "/app";
+      router.replace("/app");
     } catch (err) {
       logger.error("Failed to claim handle:", err);
       toast.error("Something went wrong. Please try again.");

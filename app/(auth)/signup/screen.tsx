@@ -137,14 +137,14 @@ export function SignUpScreen() {
     >
       <div className="mb-6 space-y-1.5">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7C8599]">
-          Start a proof page
+          Blank proof page
         </p>
         <h1 className="font-sans text-2xl font-semibold tracking-normal text-foreground">
-          Make your work unmistakable.
+          Claim the page. Add the first artifact next.
         </h1>
         <p className="text-[13px] text-foreground-secondary">
-          Claim a page where artifacts, signals, and witnesses can become
-          inspectable proof.
+          Use this path if the work is not ready to paste yet. You will land in
+          the cockpit with a blank proof page and clear next steps.
         </p>
       </div>
 
@@ -234,7 +234,7 @@ export function SignUpScreen() {
           isLoading={submitting}
           loadingLabel="Creating project page"
         >
-          Create my project page
+          Claim blank proof page
         </AuthSubmitButton>
 
         <p className="text-center text-[12px] text-foreground-secondary">
