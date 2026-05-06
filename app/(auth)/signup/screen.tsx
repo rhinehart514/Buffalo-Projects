@@ -1,7 +1,7 @@
 "use client";
 
 import { getAuth } from "firebase/auth";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -53,7 +53,8 @@ function passwordStrength(password: string): number {
 
 export function SignUpScreen() {
   const router = useRouter();
-  const { signUp, loading, error, clearError } = useAuthStore();
+  const searchParams = useSearchParams();
+  const { signUp, error, clearError } = useAuthStore();
 
   const [email, setEmail] = useState("");
   const [emailBlurred, setEmailBlurred] = useState(false);
@@ -61,6 +62,15 @@ export function SignUpScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [handle, setHandle] = useState("");
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
+  const [submitting, setSubmitting] = useState(false);
+  const redirect = searchParams.get("redirect");
+  const safeRedirect =
+    redirect && redirect.startsWith("/") && !redirect.startsWith("//")
+      ? redirect
+      : null;
+  const signInHref = safeRedirect
+    ? `/signin?redirect=${encodeURIComponent(safeRedirect)}`
+    : "/signin";
 
   const emailError =
     emailBlurred && email.length > 0 && !EMAIL_REGEX.test(email)
@@ -70,7 +80,7 @@ export function SignUpScreen() {
   const strength = passwordStrength(password);
   const handleAvailable = handleStatus === "available";
   const canSubmit =
-    EMAIL_REGEX.test(email) && strength >= 2 && handleAvailable && !loading;
+    EMAIL_REGEX.test(email) && strength >= 2 && handleAvailable && !submitting;
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -79,11 +89,13 @@ export function SignUpScreen() {
     if (!canSubmit) {
       return;
     }
+    setSubmitting(true);
 
     // Step 1: Create Firebase Auth user
     try {
       await signUp(email, password, {});
     } catch (_err) {
+      setSubmitting(false);
       return; // error handled by store
     }
 
@@ -111,7 +123,7 @@ export function SignUpScreen() {
       );
     }
 
-    router.push("/app");
+    router.push(safeRedirect ?? "/app");
   };
 
   return (
@@ -119,7 +131,7 @@ export function SignUpScreen() {
       fineprint={
         <p className="text-[13px] text-foreground-secondary">
           Already have an account?{" "}
-          <AuthTextLink href="/signin">Sign in &rarr;</AuthTextLink>
+          <AuthTextLink href={signInHref}>Sign in &rarr;</AuthTextLink>
         </p>
       }
     >
@@ -150,7 +162,10 @@ export function SignUpScreen() {
           <AuthAlert>
             <p>{error}</p>
             {error.includes("already has an account") && (
-              <AuthTextLink href="/signin" className="mt-1 block text-[12px]">
+              <AuthTextLink
+                href={signInHref}
+                className="mt-1 block text-[12px]"
+              >
                 Go to sign in &rarr;
               </AuthTextLink>
             )}
@@ -167,7 +182,7 @@ export function SignUpScreen() {
           onBlur={() => setEmailBlurred(true)}
           required
           autoComplete="email"
-          disabled={loading}
+          disabled={submitting}
           error={emailError}
         />
 
@@ -181,7 +196,7 @@ export function SignUpScreen() {
             onChange={(e) => setPassword(e.target.value)}
             required
             autoComplete="new-password"
-            disabled={loading}
+            disabled={submitting}
             rightSlot={
               <button
                 type="button"
@@ -213,10 +228,11 @@ export function SignUpScreen() {
 
         <AuthSubmitButton
           aria-label={
-            loading ? "Creating project page" : "Create my project page"
+            submitting ? "Creating project page" : "Create my project page"
           }
           disabled={!canSubmit}
-          isLoading={loading}
+          isLoading={submitting}
+          loadingLabel="Creating project page"
         >
           Create my project page
         </AuthSubmitButton>

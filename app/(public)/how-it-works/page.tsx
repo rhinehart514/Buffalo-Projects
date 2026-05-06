@@ -14,7 +14,7 @@ export default function HowItWorksPage() {
       eyebrow="Proof system"
       title="Start with one project. Leave with a proof page."
       body="Buffalo Projects organizes scattered work into a public record: project context, evidence, milestones, skills, readiness, and materials the builder can actually send."
-      primaryCta={{ href: "/join", label: "Create page" }}
+      primaryCta={{ href: "/signup", label: "Create page" }}
       secondaryCta={{ href: "/example", label: "View example" }}
       blocks={[
         {

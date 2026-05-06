@@ -16,7 +16,7 @@ export default function ExamplePage() {
       title="A proof page should make the work easier to trust."
       body="Use this as the product model: identity, project, what it proves, evidence, timeline, skills, validation, and a clear next step."
       primaryCta={{ href: "/b/jacob-rhinehart", label: "Open live example" }}
-      secondaryCta={{ href: "/join", label: "Create your page" }}
+      secondaryCta={{ href: "/signup", label: "Create your page" }}
       blocks={[
         {
           label: "Public layer",

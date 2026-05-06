@@ -268,6 +268,12 @@ function ProjectInputStep({
           Create proof
         </AuthSubmitButton>
       </form>
+
+      <div className="text-center">
+        <AuthTextLink href="/signup" className="text-[13px]">
+          Sign up without an artifact &rarr;
+        </AuthTextLink>
+      </div>
     </div>
   );
 }
@@ -284,11 +290,12 @@ function AccountCreationStep({
   onBack: () => void;
 }) {
   const router = useRouter();
-  const { signUp, error, clearError, loading } = useAuthStore();
+  const { signUp, error, clearError } = useAuthStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [handle, setHandle] = useState("");
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
+  const [submitting, setSubmitting] = useState(false);
 
   const canSubmit =
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
@@ -296,7 +303,7 @@ function AccountCreationStep({
     /[A-Z]/.test(password) &&
     /\d/.test(password) &&
     handleStatus === "available" &&
-    !loading;
+    !submitting;
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -304,10 +311,12 @@ function AccountCreationStep({
     if (!canSubmit) {
       return;
     }
+    setSubmitting(true);
 
     try {
       await signUp(email, password, {});
     } catch {
+      setSubmitting(false);
       return;
     }
 
@@ -417,7 +426,7 @@ function AccountCreationStep({
           onChange={(e) => setEmail(e.target.value)}
           required
           autoComplete="email"
-          disabled={loading}
+          disabled={submitting}
         />
 
         <div className="space-y-2">
@@ -430,7 +439,7 @@ function AccountCreationStep({
             onChange={(e) => setPassword(e.target.value)}
             required
             autoComplete="new-password"
-            disabled={loading}
+            disabled={submitting}
           />
           <PasswordStrengthIndicator
             password={password}
@@ -448,10 +457,11 @@ function AccountCreationStep({
 
         <AuthSubmitButton
           aria-label={
-            loading ? "Creating project page" : "Create my project page"
+            submitting ? "Creating project page" : "Create my project page"
           }
           disabled={!canSubmit}
-          isLoading={loading}
+          isLoading={submitting}
+          loadingLabel="Creating project page"
         >
           Create my project page
         </AuthSubmitButton>
@@ -572,7 +582,7 @@ function JoinViaToken({ token }: { token: string }) {
           </div>
           <p className="text-[13px] text-foreground-secondary">{error}</p>
           <div className="flex gap-3 pt-2">
-            <AuthTextLink href="/join" className="text-[13px]">
+            <AuthTextLink href="/signup" className="text-[13px]">
               Create an account
             </AuthTextLink>
             <AuthTextLink
@@ -659,7 +669,7 @@ type Step = "input" | "preview" | "account";
 export function JoinScreen() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
-  const { user, loading: authLoading } = useAuthStore();
+  const { user } = useAuthStore();
 
   const [step, setStep] = useState<Step>("input");
   const [artifact, setArtifact] = useState<ParsedArtifact | null>(null);
@@ -668,17 +678,6 @@ export function JoinScreen() {
   // Token invite flow is preserved unchanged
   if (token) {
     return <JoinViaToken token={token} />;
-  }
-
-  // Already signed in — redirect handled by middleware, but show loader
-  if (authLoading) {
-    return (
-      <FocusShell>
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="h-5 w-5 animate-spin text-foreground-secondary" />
-        </div>
-      </FocusShell>
-    );
   }
 
   if (user) {

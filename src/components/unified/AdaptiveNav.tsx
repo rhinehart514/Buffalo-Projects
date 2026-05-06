@@ -370,7 +370,7 @@ export function AdaptiveNav() {
                   Sign in
                 </Link>
                 <Link
-                  href="/join"
+                  href="/signup"
                   className={`hidden rounded-full bg-[#EAEDF3] px-5 py-2 text-sm font-semibold text-[#0A0D14] transition-all hover:bg-white sm:inline-flex ${focusRing}`}
                 >
                   Get your project page
@@ -521,7 +521,7 @@ export function AdaptiveNav() {
               Sign in
             </Link>
             <Link
-              href="/join"
+              href="/signup"
               className={`text-sm font-medium text-primary hover:text-primary transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >

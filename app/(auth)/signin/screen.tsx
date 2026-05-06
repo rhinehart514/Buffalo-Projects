@@ -19,12 +19,19 @@ import { logger } from "@/utils/logger";
 export function SignInScreen() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, signIn, loading, error, clearError } = useAuthStore();
+  const {
+    user,
+    signIn,
+    loading: authLoading,
+    error,
+    clearError,
+  } = useAuthStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [resetSent, setResetSent] = useState(false);
   const [timeoutError, setTimeoutError] = useState<string | null>(null);
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   // Show LinkedIn OAuth errors via toast
   const oauthError = searchParams.get("error");
@@ -35,7 +42,7 @@ export function SignInScreen() {
   }, [oauthError]);
 
   useEffect(() => {
-    if (user && !loading) {
+    if (user && !authLoading) {
       const redirect = searchParams.get("redirect");
       const destination =
         redirect && redirect.startsWith("/") && !redirect.startsWith("//")
@@ -43,10 +50,10 @@ export function SignInScreen() {
           : "/app";
       router.push(destination);
     }
-  }, [user, loading, searchParams, router]);
+  }, [user, authLoading, searchParams, router]);
 
   useEffect(() => {
-    if (loading && hasSubmitted) {
+    if (submitting && hasSubmitted) {
       const timeout = setTimeout(() => {
         setTimeoutError(
           "Authentication is taking longer than expected. Please check your internet connection and try again.",
@@ -57,13 +64,14 @@ export function SignInScreen() {
       setTimeoutError(null);
       return undefined;
     }
-  }, [loading, hasSubmitted]);
+  }, [submitting, hasSubmitted]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     clearError();
     setTimeoutError(null);
     setHasSubmitted(true);
+    setSubmitting(true);
 
     try {
       await signIn(email, password);
@@ -73,6 +81,7 @@ export function SignInScreen() {
       router.push(destination);
     } catch (_err) {
       // handled by store
+      setSubmitting(false);
     }
   };
 
@@ -96,15 +105,18 @@ export function SignInScreen() {
   const authError = error || timeoutError;
   // PAGES.md: never reveal which field failed
   const passwordError = authError ? "Incorrect email or password." : null;
+  const redirect = searchParams.get("redirect");
+  const signUpHref =
+    redirect && redirect.startsWith("/") && !redirect.startsWith("//")
+      ? `/signup?redirect=${encodeURIComponent(redirect)}`
+      : "/signup";
 
   return (
     <FocusShell
       fineprint={
         <p className="text-[13px] text-foreground-secondary">
           Don&apos;t have an account?{" "}
-          <AuthTextLink href="/join">
-            Start your project page &rarr;
-          </AuthTextLink>
+          <AuthTextLink href={signUpHref}>Sign up &rarr;</AuthTextLink>
         </p>
       }
     >
@@ -140,7 +152,7 @@ export function SignInScreen() {
           onChange={(e) => setEmail(e.target.value)}
           required
           autoComplete="email"
-          disabled={loading}
+          disabled={submitting}
         />
 
         <AuthInput
@@ -161,7 +173,7 @@ export function SignInScreen() {
           onChange={(e) => setPassword(e.target.value)}
           required
           autoComplete="current-password"
-          disabled={loading}
+          disabled={submitting}
           error={passwordError}
         />
 
@@ -171,9 +183,10 @@ export function SignInScreen() {
         </div>
 
         <AuthSubmitButton
-          aria-label={loading ? "Signing in" : "Sign in"}
-          disabled={loading}
-          isLoading={loading}
+          aria-label={submitting ? "Signing in" : "Sign in"}
+          disabled={submitting}
+          isLoading={submitting}
+          loadingLabel="Signing in"
         >
           Sign in
         </AuthSubmitButton>

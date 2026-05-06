@@ -729,7 +729,7 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                     </li>
                     <li>
                       <Link
-                        href="/join"
+                        href="/signup"
                         className="transition-colors hover:text-foreground"
                       >
                         Start your project page
@@ -816,7 +816,7 @@ export function HomeScreen({
     return <div className="min-h-screen bg-background" />;
   }
 
-  const primaryHref = isAuthenticated ? "/app" : "/join";
+  const primaryHref = isAuthenticated ? "/app" : "/signup";
 
   if (variant === "compressed") {
     return (
