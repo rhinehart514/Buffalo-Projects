@@ -164,24 +164,29 @@ function Hero({
             className="font-display text-[11px] font-semibold uppercase text-foreground-secondary"
             style={{ letterSpacing: "0.18em" }}
           >
-            PROOF-FIRST WORK PROFILES
+            OPEN-SOURCE ACCELERATOR · PROOF-FIRST WORK PROFILES
           </p>
           <h1
             className="mt-4 font-display text-[clamp(2.55rem,7vw,4.6rem)] font-semibold tracking-normal text-foreground"
             style={{ lineHeight: 1.1 }}
           >
-            Make your work unmistakable.
+            Your work is the resume. Everything else is theater.
           </h1>
           <p className="mt-5 max-w-[540px] font-body text-[17px] leading-7 text-foreground-secondary">
-            Buffalo turns scattered projects, logs, and witnesses into one dark
-            proof page people can inspect, trust, and share.
+            Buffalo turns scattered projects, logs, and witnesses into one proof
+            page people can inspect, trust, and share. No stale portfolio. No
+            performance theater.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button asChild size="lg" aria-label="Start your project page">
-              <Link href={primaryHref}>Start a proof page</Link>
+            <Button
+              asChild
+              size="lg"
+              aria-label="Start building your proof page"
+            >
+              <Link href={primaryHref}>Start your project page</Link>
             </Button>
             <Button asChild variant="secondary" size="lg">
-              <Link href={featuredHref}>Inspect an example</Link>
+              <Link href={featuredHref}>See a project page</Link>
             </Button>
           </div>
           <p className="mt-5 font-body text-[12px] text-foreground-secondary">
@@ -400,18 +405,18 @@ interface ValueCard {
 const VALUE_CARDS: ValueCard[] = [
   {
     Icon: FolderOpen,
-    title: "Artifacts, not adjectives",
-    body: "Repos, live sites, Figma files, client builds - tie each project to evidence visitors can open. The profile stays honest because the proof is attached.",
+    title: "Your page builds itself",
+    body: "Connect GitHub, paste a live URL, or add the artifact manually. Every project, milestone, and evidence link makes the proof page harder to ignore.",
   },
   {
     Icon: Users,
-    title: "Witnesses make it credible",
+    title: "Your work gets witnessed",
     body: "Vouches come from people who saw you build, not strangers endorsing skills they've never seen. Structured. Attributed. Permanent.",
   },
   {
     Icon: Crosshair,
-    title: "Opportunities follow the proof",
-    body: "Matches come from what your page can show: artifacts, signals, witnesses, and the skills visible in the work.",
+    title: "Be found for what you build",
+    body: "Opportunities match to the skills and signals visible in your actual work, not your job title, school, or how polished your resume sounds.",
   },
 ];
 
@@ -492,13 +497,13 @@ function ThreeUpValue({ withLabel = true }: { withLabel?: boolean }) {
 const STEPS = [
   {
     n: "STEP 01",
-    title: "Sign up",
-    body: "One click with LinkedIn or email. No waitlist, no application.",
+    title: "Start with one artifact",
+    body: "Paste a repo, live URL, or plain-language description. No waitlist, no application.",
   },
   {
     n: "STEP 02",
-    title: "Start your project page",
-    body: "Paste a link, describe what you built, or connect a source. Any evidence of work counts.",
+    title: "Claim your page",
+    body: "Create the account and handle that turn that artifact into a public proof page.",
   },
   {
     n: "STEP 03",
@@ -555,10 +560,10 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
             FEATURED BUILDERS
           </h2>
           <Link
-            href="/opportunities"
+            href="/example"
             className="text-[13px] font-medium text-primary/75 transition-colors hover:text-primary"
           >
-            See all builders
+            View example
           </Link>
         </div>
       </div>
@@ -816,7 +821,7 @@ export function HomeScreen({
     return <div className="min-h-screen bg-background" />;
   }
 
-  const primaryHref = isAuthenticated ? "/app" : "/signup";
+  const primaryHref = isAuthenticated ? "/app" : "/join";
 
   if (variant === "compressed") {
     return (

@@ -86,10 +86,10 @@ test.describe("Public Pages — Join", () => {
 
     await expect(page.locator("h1").first()).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "What are you building?" }),
+      page.getByRole("heading", { name: "Start with one credible artifact." }),
     ).toBeVisible();
     await expect(
-      page.getByPlaceholder("Paste a link or describe what you're building..."),
+      page.getByPlaceholder("Paste a repo, live URL, or describe the work..."),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
   });

@@ -15,7 +15,7 @@ test.describe("Landing Page", () => {
 
   test("displays subline with value proposition", async ({ page }) => {
     await expect(
-      page.getByText("Link repos, live URLs, and milestones"),
+      page.getByText("Buffalo turns scattered projects"),
     ).toBeVisible();
   });
 
@@ -41,7 +41,7 @@ test.describe("Landing Page", () => {
     );
     await page.waitForTimeout(500);
 
-    await expect(page.getByText("Artifacts, not adjectives")).toBeVisible();
+    await expect(page.getByText("Your page builds itself")).toBeVisible();
     await expect(page.getByText("Your work gets witnessed")).toBeVisible();
     await expect(page.getByText("Be found for what you build")).toBeVisible();
   });

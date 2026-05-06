@@ -282,7 +282,7 @@ export function PublicNav() {
                   Example
                 </Link>
                 <Link
-                  href="/signup"
+                  href="/join"
                   className={`hidden text-sm font-medium text-[#0A0D14] bg-[#EAEDF3] px-4 py-2 rounded-[12px] hover:bg-white transition-all shadow-[0_2px_12px_rgba(59,130,246,0.08)] sm:inline-flex ${focusRing}`}
                 >
                   Start your project page
@@ -426,7 +426,7 @@ export function PublicNav() {
                   Sign in
                 </Link>
                 <Link
-                  href="/signup"
+                  href="/join"
                   className={`text-sm text-primary font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >

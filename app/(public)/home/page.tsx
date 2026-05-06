@@ -16,7 +16,7 @@ const SITE_URL = "https://buffaloprojects.com";
 export const metadata: Metadata = {
   title: "Buffalo Projects",
   description:
-    "Your work is the resume. Everything else is theater. Paste a URL, describe what you shipped — no repo required. Buffalo Projects is your project page for everything you build.",
+    "Your work is the resume. Everything else is theater. Buffalo Projects turns scattered projects, logs, and witnesses into one proof page people can inspect.",
   alternates: { canonical: `${SITE_URL}/home` },
 };
 
