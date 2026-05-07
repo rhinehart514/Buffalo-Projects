@@ -16,7 +16,7 @@ const SITE_URL = "https://buffaloprojects.com";
 export const metadata: Metadata = {
   title: "Buffalo Projects",
   description:
-    "Your work is the resume. Everything else is theater. Buffalo Projects turns scattered projects, logs, and witnesses into one proof page people can inspect.",
+    "Get seen for what you build. Buffalo Projects turns student projects, GitHub activity, milestones, demos, and progress into a living page built for visibility.",
   alternates: { canonical: `${SITE_URL}/home` },
 };
 
@@ -27,7 +27,7 @@ const FALLBACK_SHOWCASE: BuilderShowcaseData = {
   languages: { TypeScript: 52, Python: 24, JavaScript: 14, CSS: 10 },
   projects: [
     { name: "buffalo-platform", meta: "Open accelerator for student builders" },
-    { name: "signal-board", meta: "Match opportunities to proof of work" },
+    { name: "signal-board", meta: "Make shipped work easier to see" },
   ],
   vouches: [
     {

@@ -85,7 +85,7 @@ export function ProductInfoPage({
               <div className="rounded-[18px] border border-[#FFFFFF10] bg-[#07090D] p-4">
                 <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-[#8B8FA5]">
                   <span className="h-2 w-2 rounded-full bg-[#3B82F6]" />
-                  Live proof page
+                  Live builder page
                 </div>
                 <div className="mt-5 flex items-start gap-3">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] border border-[#FFFFFF12] bg-[#FFFFFF08] text-[18px] font-semibold text-[#EAEDF3]">
@@ -96,13 +96,13 @@ export function ProductInfoPage({
                       jacob rhinehart
                     </p>
                     <p className="mt-1 text-[13px] leading-5 text-[#8B8FA5]">
-                      Artifacts, signals, and witnesses in one inspectable
-                      record.
+                      Public work, recent progress, and proof in one
+                      inspectable page.
                     </p>
                   </div>
                 </div>
                 <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-                  {["Artifacts", "Signals", "Witnesses"].map((label) => (
+                  {["Work", "Updates", "Vouches"].map((label) => (
                     <div
                       key={label}
                       className="rounded-[14px] border border-[#FFFFFF0D] bg-[#FFFFFF05] px-2 py-3"

@@ -83,7 +83,7 @@ describe("POST /api/opportunities/apply", () => {
       makePostRequest({
         opportunityId: "opp-1",
         message:
-          "Applied with Buffalo proof page: https://buffalo.test/b/jordan",
+          "Applied with Buffalo page: https://buffalo.test/b/jordan",
       }),
     );
     const data = (await res.json()) as {
@@ -96,7 +96,7 @@ describe("POST /api/opportunities/apply", () => {
     expect(data.id).toBe("application-1");
     expect(data.builderHandle).toBe("jordan");
     expect(data.message).toBe(
-      "Applied with Buffalo proof page: https://buffalo.test/b/jordan",
+      "Applied with Buffalo page: https://buffalo.test/b/jordan",
     );
     expect(mockApplicationAdd).toHaveBeenCalledWith(
       expect.objectContaining({

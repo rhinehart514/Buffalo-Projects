@@ -222,7 +222,7 @@ export function ProjectGrid({
       <div className="flex items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
-            Artifacts
+            Work
           </p>
           <h2 className="mt-2 text-[22px] font-semibold text-[#F4F7FB]">
             Work people can inspect.

@@ -108,10 +108,10 @@ export default function AppAnalyticsPage() {
       ? `${viewTrend.trend === "up" ? "+" : "-"}${viewTrend.trendPercent}% vs last week`
       : "No weekly change yet";
   const metrics: Array<{ label: string; value: string | number }> = [
-    { label: "Page views", value: totalViews },
-    { label: "Views this week", value: thisWeekViews },
-    { label: "Projects shareable", value: publicProjects.length },
-    { label: "Evidence entries", value: workEntries.length },
+    { label: "Work seen", value: totalViews },
+    { label: "Seen this week", value: thisWeekViews },
+    { label: "Live projects", value: publicProjects.length },
+    { label: "Recent updates", value: workEntries.length },
     { label: "Vouches", value: vouches.length },
     { label: "Demo clicks", value: demoClicks },
     { label: "GitHub clicks", value: githubClicks },
@@ -121,8 +121,8 @@ export default function AppAnalyticsPage() {
     <PageShell contentClassName="max-w-[1100px]">
       <PageHeader
         eyebrow="Analytics"
-        title="See whether proof is converting."
-        description="Signals that show whether your proof is working."
+        title="See who cared."
+        description="Visibility signals that show whether your work is being opened, clicked, and remembered."
       />
       <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
         {metrics.map(({ label, value }) => (
@@ -131,7 +131,7 @@ export default function AppAnalyticsPage() {
       </div>
       <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_1fr]">
         <Surface variant="panel" radius="lg" padding="lg">
-          <h2 className="text-lg font-semibold text-foreground">Proof reach</h2>
+          <h2 className="text-lg font-semibold text-foreground">Visibility</h2>
           <div className="mt-4 space-y-3">
             <Surface
               variant="solid"
@@ -169,7 +169,7 @@ export default function AppAnalyticsPage() {
               ? "Publish or link-share one project before sending applications."
               : totalViews === 0
                 ? "Share your strongest project page with one real reviewer, then come back here to see what they opened."
-                : "Use the referrer and click signals to decide which proof link to lead with in applications."}
+                : "Use referrer and click signals to decide which page to lead with in applications."}
           </p>
           {builder?.handle && (
             <Button asChild variant="secondary" className="mt-4">

@@ -70,11 +70,11 @@ const DEFAULT_SHOWCASE: BuilderShowcaseData = {
   projects: [
     {
       name: "buffalo-platform",
-      meta: "Open accelerator for student builders, proof pages, and opportunity matching.",
+      meta: "Visibility layer for student builders, launch pages, and opportunity matching.",
     },
     {
       name: "signal-board",
-      meta: "Turns artifacts, skills, and witnessed progress into visible matches.",
+      meta: "Turns shipped work, skills, and witnessed progress into visible matches.",
     },
   ],
   vouches: [
@@ -160,33 +160,33 @@ function Hero({
             className="font-display text-[11px] font-semibold uppercase text-foreground-secondary"
             style={{ letterSpacing: "0.18em" }}
           >
-            OPEN-SOURCE ACCELERATOR · PROOF-FIRST WORK PROFILES
+            VISIBILITY LAYER FOR STUDENT BUILDERS
           </p>
           <h1
             className="mt-4 font-display text-[clamp(2.55rem,7vw,4.6rem)] font-semibold tracking-normal text-foreground"
             style={{ lineHeight: 1.1 }}
           >
-            Your work is the resume. Everything else is theater.
+            Get seen for what you build.
           </h1>
           <p className="mt-5 max-w-[540px] font-body text-[17px] leading-7 text-foreground-secondary">
-            Buffalo turns scattered projects, logs, and witnesses into one proof
-            page people can inspect, trust, and share. No stale portfolio. No
-            performance theater.
+            Buffalo Projects turns your projects, GitHub activity, milestones,
+            demos, and progress into a living page people actually want to
+            open.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button
               asChild
               size="lg"
-              aria-label="Start building your proof page"
+              aria-label="Create your page"
             >
-              <Link href={primaryHref}>Start your project page</Link>
+              <Link href={primaryHref}>Create your page</Link>
             </Button>
             <Button asChild variant="secondary" size="lg">
-              <Link href={featuredHref}>See a project page</Link>
+              <Link href={featuredHref}>View example</Link>
             </Button>
           </div>
           <p className="mt-5 font-body text-[12px] text-foreground-secondary">
-            Free. No waitlist. Built for work people can verify.
+            Free. No waitlist. Built so your work can travel.
           </p>
         </div>
         <div className="pointer-events-none hidden min-w-0 sm:block">
@@ -406,18 +406,18 @@ interface ValueCard {
 const VALUE_CARDS: ValueCard[] = [
   {
     Icon: FolderOpen,
-    title: "Your page builds itself",
-    body: "Connect GitHub, paste a live URL, or add the artifact manually. Every project, milestone, and evidence link makes the proof page harder to ignore.",
+    title: "Create a page people open",
+    body: "Connect GitHub, paste a live URL, or add the work manually. Every project, milestone, and demo makes the page easier to inspect and remember.",
   },
   {
     Icon: Users,
-    title: "Your work gets witnessed",
-    body: "Vouches come from people who saw you build, not strangers endorsing skills they've never seen. Structured. Attributed. Permanent.",
+    title: "Show proof behind the work",
+    body: "Vouches, commits, links, and updates sit behind the story so the page feels real without turning into a static portfolio.",
   },
   {
     Icon: Crosshair,
-    title: "Be found for what you build",
-    body: "Opportunities match to the skills and signals visible in your actual work, not your job title, school, or how polished your resume sounds.",
+    title: "Turn visibility into opportunity",
+    body: "Send one living page to mentors, collaborators, internships, grants, accelerators, and founder programs.",
   },
 ];
 
@@ -433,7 +433,7 @@ function ThreeUpValue({ withLabel = true }: { withLabel?: boolean }) {
             className="font-display text-[11px] font-bold uppercase text-foreground-secondary"
             style={{ letterSpacing: "1px" }}
           >
-            WHY IT WORKS
+            HOW WORK GETS SEEN
           </h2>
         )}
         {/* Asymmetric layout: large card left, two stacked right */}
@@ -498,23 +498,23 @@ function ThreeUpValue({ withLabel = true }: { withLabel?: boolean }) {
 const STEPS = [
   {
     n: "STEP 01",
-    title: "Start with one artifact",
-    body: "Paste a repo, live URL, or plain-language description. No waitlist, no application.",
+    title: "Build",
+    body: "Start with a repo, live URL, screenshot, demo, or plain-language project description.",
   },
   {
     n: "STEP 02",
-    title: "Claim your page",
-    body: "Create the account and handle that turn that artifact into a public proof page.",
+    title: "Publish",
+    body: "Claim a handle and turn real progress into a living public page.",
   },
   {
     n: "STEP 03",
-    title: "Log your work",
-    body: "Publish milestones and weekly notes so momentum shows up as history — cohort organizers use the same signals as hiring loops.",
+    title: "Get seen",
+    body: "Send the page anywhere your work should travel: mentors, programs, collaborators, and opportunities.",
   },
   {
     n: "STEP 04",
-    title: "Send your link",
-    body: "Share buffaloprojects.com/b/[handle] instead of a resume.",
+    title: "Launch again",
+    body: "Use attention and proof gaps to strengthen the page before the next share.",
   },
 ];
 
@@ -558,7 +558,7 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
             className="font-display text-[11px] font-bold uppercase text-foreground-secondary"
             style={{ letterSpacing: "1px" }}
           >
-            FEATURED BUILDERS
+            BUILDERS IN MOTION
           </h2>
           <Link
             href="/example"
@@ -655,11 +655,11 @@ function CohortCallout({ deadline }: { deadline?: CohortDeadline }) {
       <div className="mx-auto flex max-w-[1200px] flex-col items-start gap-6 px-5 sm:flex-row sm:items-center sm:justify-between md:px-8">
         <div className="max-w-[640px]">
           <h2 className="font-display text-[18px] font-semibold text-foreground">
-            Solo builders get a project page. Cohort builders get a career.
+            Five weeks to ship something people can see.
           </h2>
           <p className="mt-2 font-body text-[13px] text-foreground-secondary">
-            5 weeks. Small pods. Ship something real. Starting in WNY, open
-            everywhere.
+            Cohorts add small pods, weekly shipping, and public launch pages at
+            the end.
           </p>
           {deadline && deadline.daysRemaining > 0 && (
             <Badge
@@ -673,7 +673,7 @@ function CohortCallout({ deadline }: { deadline?: CohortDeadline }) {
           )}
         </div>
         <Button asChild className="w-full sm:w-auto">
-          <Link href="/join">Join the cohort</Link>
+          <Link href="/join">Join a cohort</Link>
         </Button>
       </div>
     </section>
@@ -735,10 +735,10 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                     </li>
                     <li>
                       <Link
-                        href="/signup"
+                        href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew"
                         className="transition-colors hover:text-foreground"
                       >
-                        Start your project page
+                        Create page
                       </Link>
                     </li>
                   </ul>
@@ -822,7 +822,9 @@ export function HomeScreen({
     return <div className="min-h-screen bg-background" />;
   }
 
-  const primaryHref = isAuthenticated ? "/app" : "/join";
+  const primaryHref = isAuthenticated
+    ? "/app/projects/new"
+    : "/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew";
 
   if (variant === "compressed") {
     return (
@@ -846,3 +848,4 @@ export function HomeScreen({
     </div>
   );
 }
+

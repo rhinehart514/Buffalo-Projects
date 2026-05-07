@@ -5,7 +5,7 @@ import { SignUpScreen } from "./screen";
 export const metadata = {
   title: "Join Buffalo Projects",
   description:
-    "Create your page. Add what you're working on. Start getting found by people and opportunities in WNY.",
+    "Create your page. Add what you're building. Start getting seen by people and opportunities in WNY.",
 };
 
 export default function SignUpPage() {

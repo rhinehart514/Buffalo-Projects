@@ -472,7 +472,7 @@ function ComposeCard({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h2 className="text-[16px] font-semibold text-foreground">
-            Log work
+            Update
           </h2>
           {/* Project picker inline */}
           <ProjectPicker
@@ -654,7 +654,7 @@ function ComposeCard({
           disabled={!canSubmit || submitting}
           isLoading={submitting}
         >
-          Log work
+          Publish update
         </Button>
       </div>
     </Surface>

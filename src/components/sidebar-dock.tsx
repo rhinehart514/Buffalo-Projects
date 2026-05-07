@@ -6,9 +6,12 @@ import {
   IconLink,
   IconLayoutDashboard,
   IconLogout,
+  IconMenu2,
   IconPencil,
+  IconPlus,
   IconPuzzle,
   IconSettings,
+  IconShare3,
   IconTargetArrow,
   IconUsersGroup,
   IconUser,
@@ -37,21 +40,21 @@ interface DockItem {
 const PRIMARY_NAV_ITEMS: DockItem[] = [
   {
     href: "/app",
-    label: "Proof cockpit",
+    label: "Home",
     icon: IconLayoutDashboard,
     exact: true,
   },
-  { href: "/app/proof", label: "Proof page", icon: IconTargetArrow },
-  { href: "/app/projects", label: "Artifacts", icon: IconFolderFilled },
-  { href: "/app/log", label: "Log work", icon: IconPencil },
-  { href: "/app/opportunities", label: "Matches", icon: IconWorld },
+  { href: "/app/proof", label: "My Page", icon: IconTargetArrow },
+  { href: "/app/projects", label: "Work", icon: IconFolderFilled },
+  { href: "/app/log", label: "Update", icon: IconPencil },
+  { href: "/app/opportunities", label: "Opportunities", icon: IconWorld },
 ];
 
 const SECONDARY_NAV_ITEMS: DockItem[] = [
   { href: "/app/analytics", label: "Analytics", icon: IconChartBar },
   {
     href: "/app/integrations",
-    label: "Sources",
+    label: "Integrations",
     icon: IconPuzzle,
   },
   { href: "/app/profile", label: "Identity", icon: IconUser },
@@ -305,5 +308,57 @@ export function SidebarDock() {
         <ProfileButton />
       </div>
     </m.aside>
+  );
+}
+
+export function MobileCommandBar() {
+  const pathname = usePathname();
+  const { builderHandle } = useAuthStore();
+  const shareHref = builderHandle ? `/b/${builderHandle}` : "/app/proof";
+  const items: DockItem[] = [
+    {
+      href: "/app",
+      label: "Home",
+      icon: IconLayoutDashboard,
+      exact: true,
+    },
+    { href: "/app/proof", label: "Proof", icon: IconTargetArrow },
+    { href: "/app/projects/new", label: "Add", icon: IconPlus },
+    { href: shareHref, label: "Share", icon: IconShare3 },
+    { href: "/app/settings", label: "Menu", icon: IconMenu2 },
+  ];
+
+  return (
+    <nav
+      aria-label="Mobile commands"
+      className={cn(
+        "fixed inset-x-3 bottom-3 z-50 grid grid-cols-5 gap-1 rounded-[22px] p-1 md:hidden",
+        "bg-[var(--pen-surface-elevated,#1A1C1F)] ring-1 ring-inset ring-white/[0.08]",
+        "shadow-[0_8px_40px_rgba(0,0,0,0.38)] backdrop-blur-xl",
+      )}
+    >
+      {items.map((item) => {
+        const Icon = item.icon;
+        const active = isActive(pathname, item);
+        return (
+          <Link
+            key={`${item.href}-${item.label}`}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[10px] font-medium transition-colors",
+              item.label === "Add"
+                ? "bg-primary text-primary-foreground"
+                : active
+                  ? "bg-[var(--pen-accent-muted,#6BB8FF1A)] text-[var(--pen-accent,#6BB8FF)]"
+                  : "text-[var(--pen-text-tertiary,#6B6F76)] hover:bg-white/[0.04] hover:text-foreground",
+            )}
+          >
+            <Icon size={18} stroke={1.75} />
+            <span>{item.label}</span>
+          </Link>
+        );
+      })}
+    </nav>
   );
 }

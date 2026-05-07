@@ -81,6 +81,28 @@ function toSerializable<T>(value: T): T {
   return serializeValue(value) as T;
 }
 
+async function withPublicLookupTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs = 5000,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error("Public builder lookup timed out"));
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer) {
+      clearTimeout(timer);
+    }
+  }
+}
+
 /**
  * Builder-mode ghost CTAs shown only to the page owner when a section
  * has no content. External viewers see empty sections collapse entirely.
@@ -106,13 +128,21 @@ const SECTION_EMPTY_COPY: Partial<
   },
   "github-activity": {
     message: "No recent activity yet.",
-    actionLabel: "Log work",
+    actionLabel: "Update work",
   },
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { handle } = await params;
-  const builder = await getBuilderByHandle(handle, { includePrivate: true });
+  let builder: Awaited<ReturnType<typeof getBuilderByHandle>> = null;
+
+  try {
+    builder = await withPublicLookupTimeout(
+      getBuilderByHandle(handle, { includePrivate: true }),
+    );
+  } catch (_err) {
+    return { title: "Profile Not Found - Buffalo" };
+  }
 
   if (!builder) {
     return { title: "Profile Not Found — Buffalo" };
@@ -153,10 +183,18 @@ export default async function BuilderProofPage({
 
   // Always load builder data — privacy is enforced client-side so owners
   // can view their own page. A true 404 (handle doesn't exist) still 404s.
-  const builder = await getBuilderByHandle(handle, {
-    includePrivate: true,
-    shareToken: token,
-  });
+  let builder: Awaited<ReturnType<typeof getBuilderByHandle>> = null;
+
+  try {
+    builder = await withPublicLookupTimeout(
+      getBuilderByHandle(handle, {
+        includePrivate: true,
+        shareToken: token,
+      }),
+    );
+  } catch (_err) {
+    notFound();
+  }
 
   if (!builder) {
     notFound();

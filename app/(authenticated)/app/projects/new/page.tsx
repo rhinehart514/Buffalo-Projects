@@ -81,9 +81,9 @@ export default function NewProjectPage() {
       </Button>
 
       <PageHeader
-        eyebrow="Add work"
-        title="Start with one credible artifact."
-        description="Import a repo or describe the work manually. The goal is not a perfect portfolio entry. The goal is evidence people can inspect."
+        eyebrow="Create page"
+        title="Start with one project people can see."
+        description="Import a repo or describe the work manually. The goal is not a perfect portfolio entry. The goal is one living page people can inspect, share, and remember."
       />
 
       <div className="mx-auto mb-6 grid max-w-[640px] grid-cols-1 gap-3 sm:grid-cols-2">
@@ -91,7 +91,7 @@ export default function NewProjectPage() {
           active={path === "github"}
           icon={<GitBranch size={24} strokeWidth={1.5} />}
           title="Import from GitHub"
-          description="Turn existing repos into proof artifacts."
+          description="Turn an existing repo into a project page people can inspect."
           onClick={() => setPath("github")}
         />
         <PathTile
@@ -136,7 +136,7 @@ export default function NewProjectPage() {
                   Connect GitHub to attach evidence
                 </h3>
                 <p className="mt-1 text-[13px] text-foreground-secondary">
-                  Connect once and your repos can become proof artifacts.
+                  Connect once and your repos can become inspectable project pages.
                 </p>
               </div>
               <Button asChild size="lg" className="shrink-0">
@@ -193,6 +193,7 @@ function PathTile({
 function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [proofClaim, setProofClaim] = useState("");
   const [repoUrl, setRepoUrl] = useState("");
   const [liveUrl, setLiveUrl] = useState("");
   const [coverImageUrl, setCoverImageUrl] = useState("");
@@ -238,6 +239,7 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
         body: JSON.stringify({
           title: title.trim(),
           description: description.trim() || undefined,
+          proofStatements: proofClaim.trim() ? [proofClaim.trim()] : undefined,
           githubRepoUrl: repoUrl.trim() || undefined,
           projectUrl: liveUrl.trim() || undefined,
           coverImageUrl: coverImageUrl || undefined,
@@ -256,6 +258,7 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
   }, [
     title,
     description,
+    proofClaim,
     repoUrl,
     liveUrl,
     coverImageUrl,
@@ -282,6 +285,14 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
             onChange={(e) => setDescription(e.target.value)}
             placeholder="One or two sentences. Be direct."
             className="h-[96px] resize-y rounded-[12px] text-[14px]"
+          />
+        </Field>
+        <Field label="What should people notice?" optional>
+          <Textarea
+            value={proofClaim}
+            onChange={(e) => setProofClaim(e.target.value)}
+            placeholder="Example: I turned a vague problem into a shipped tool people can test."
+            className="h-[88px] resize-y rounded-[12px] text-[14px]"
           />
         </Field>
         <Field label="Repo URL" requiredHint>
@@ -354,7 +365,7 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
           block
           className="mt-2 rounded-full text-[13px] font-semibold"
         >
-          Add artifact
+          Create page
         </Button>
         {!hasCredibilityArtifact && (
           <p className="text-center text-[12px] text-foreground-secondary">

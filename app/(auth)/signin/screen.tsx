@@ -123,14 +123,14 @@ export function SignInScreen() {
     >
       <div className="mb-6 space-y-1.5">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7C8599]">
-          Proof page
+          My page
         </p>
         <h1 className="font-sans text-2xl font-semibold tracking-normal text-foreground">
-          Return to your proof cockpit.
+          Return to your page.
         </h1>
         <p className="text-[13px] text-foreground-secondary">
-          Keep turning work, sources, and witnesses into one page people can
-          trust.
+          Keep turning work, integrations, and vouches into one page people
+          actually want to open.
         </p>
       </div>
 

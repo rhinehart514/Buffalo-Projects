@@ -118,8 +118,8 @@ function getReadinessItems(args: {
       href: "/app/profile",
     },
     {
-      label: "Attach one artifact",
-      description: "A project, repo, live URL, or shipped artifact.",
+      label: "Add one project",
+      description: "A project, repo, live URL, or shipped piece of work.",
       done: projects.length > 0,
       href: "/app/projects/new",
     },
@@ -136,8 +136,8 @@ function getReadinessItems(args: {
       action: "copy-vouch-link",
     },
     {
-      label: "Make it sendable",
-      description: "A public or link-shareable proof page.",
+      label: "Make it visible",
+      description: "A public or link-shareable page.",
       done: builder.privacy !== "private",
       href: "/app/settings",
     },
@@ -264,7 +264,7 @@ export function SoloDashboard({
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ note: "Proof page readiness" }),
+        body: JSON.stringify({ note: "Page send readiness" }),
       });
       if (!res.ok) {
         throw new Error("Failed to create vouch link");
@@ -286,18 +286,18 @@ export function SoloDashboard({
   const statement =
     builder.oneLiner ||
     builder.bio ||
-    "Turn scattered work into a page people can trust.";
+    "Turn scattered work into a page people actually open.";
 
   return (
     <PageShell contentClassName="py-6 sm:py-10">
       <PageHeader
-        eyebrow="Proof cockpit"
-        title="Make the work unmistakable."
-        description="Buffalo turns projects, logs, and witnesses into one dark proof page you can send without explaining yourself first."
+        eyebrow="Home"
+        title="Your page is live. Now get it seen."
+        description="Buffalo turns projects, logs, and vouches into one living page you can send without explaining yourself first."
         actions={
           <>
             <PrimaryAction href="/app/projects/new" icon={<Plus />}>
-              Add artifact
+              Add work
             </PrimaryAction>
             <SecondaryAction href={publicHref} icon={<ExternalLink />}>
               Open page
@@ -355,18 +355,16 @@ export function SoloDashboard({
                       animated={false}
                       className="rounded-full font-medium"
                     >
-                      {readinessScore >= 80
-                        ? "Ready to send"
-                        : "Becoming credible"}
+                      {readinessScore >= 80 ? "Ready to send" : "Getting seen"}
                     </Badge>
                   </div>
                   <p className="mt-2 max-w-[620px] text-[15px] leading-6 text-foreground-secondary">
                     {statement}
                   </p>
                   <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                    <MetricTile value={projects.length} label="Artifacts" />
-                    <MetricTile value={workEntries.length} label="Signals" />
-                    <MetricTile value={vouches.length} label="Witnesses" />
+                    <MetricTile value={projects.length} label="Work" />
+                    <MetricTile value={workEntries.length} label="Updates" />
+                    <MetricTile value={vouches.length} label="Vouches" />
                   </div>
                 </div>
               </div>
@@ -376,10 +374,10 @@ export function SoloDashboard({
                   <div className="flex items-center justify-between gap-4">
                     <div>
                       <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-foreground-secondary">
-                        Primary artifact
+                        Recent work
                       </p>
                       <h3 className="mt-2 text-[18px] font-semibold text-foreground">
-                        {latestProject?.title || "No artifact attached yet"}
+                        {latestProject?.title || "No work attached yet"}
                       </h3>
                     </div>
                     <FileText
@@ -394,17 +392,17 @@ export function SoloDashboard({
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <SecondaryAction href="/app/projects" icon={<Link2 />}>
-                      Review artifacts
+                      Review work
                     </SecondaryAction>
                     <SecondaryAction href="/app/log" icon={<PenLine />}>
-                      Log work
+                      Update
                     </SecondaryAction>
                   </div>
                 </Surface>
 
                 <Surface variant="solid" radius="md" padding="md">
                   <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-foreground-secondary">
-                    Send readiness
+                    Visibility strength
                   </p>
                   <div className="mt-4 flex items-end gap-2">
                     <span className="text-[46px] font-semibold leading-none text-foreground">
@@ -452,9 +450,9 @@ export function SoloDashboard({
             icon={<ShieldCheck />}
             title="Opportunity signal"
             value={opportunities.length.toString()}
-            body="Matches should feel earned by the proof page, not browsed like another job board."
+            body="Opportunities should feel earned by the work on your page, not browsed like another job board."
             href="/app/opportunities"
-            action="View matches"
+            action="View opportunities"
           />
         </aside>
       </div>
@@ -486,10 +484,10 @@ function ReadinessPanel({
         </Surface>
         <div>
           <h2 className="text-[15px] font-semibold text-foreground">
-            Credibility checklist
+            Visibility checklist
           </h2>
           <p className="text-[12px] text-foreground-secondary">
-            What makes the page feel real.
+            What makes the page worth sending.
           </p>
         </div>
       </div>
@@ -604,14 +602,14 @@ function EvidenceStream({ events }: { events: EvidenceEvent[] }) {
       <div className="flex items-end justify-between gap-4">
         <div>
           <h2 className="text-[16px] font-semibold text-foreground">
-            Evidence stream
+            Recent proof
           </h2>
           <p className="mt-1 text-[13px] text-foreground-secondary">
-            The raw material that makes the page believable.
+            The updates and proof behind the page.
           </p>
         </div>
         <SecondaryAction href="/app/log" icon={<PenLine />}>
-          Log work
+          Update
         </SecondaryAction>
       </div>
 
@@ -651,11 +649,11 @@ function EvidenceStream({ events }: { events: EvidenceEvent[] }) {
           className="mt-5 text-center"
         >
           <p className="text-[13px] text-foreground-secondary">
-            Nothing has been captured yet. Add one piece of work so the proof
-            page has something to prove.
+            Nothing has been captured yet. Add one piece of work so the page
+            has something to show.
           </p>
           <PrimaryAction href="/app/log" icon={<PenLine />} className="mt-4">
-            Log first signal
+            Add first update
           </PrimaryAction>
         </Surface>
       )}
@@ -679,10 +677,10 @@ function WitnessPanel({
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-[16px] font-semibold text-foreground">
-            Witnesses
+            Vouches
           </h2>
           <p className="mt-1 text-[13px] text-foreground-secondary">
-            Trust comes from people who saw it happen.
+            Trust comes from people who saw the work happen.
           </p>
         </div>
         <Button
@@ -714,8 +712,8 @@ function WitnessPanel({
       ) : (
         <Surface variant="solid" radius="md" padding="md" className="mt-4">
           <p className="text-[13px] leading-5 text-foreground-secondary">
-            One specific vouch can change the page from self-reported to
-            witnessed.
+            One specific vouch can change the page from self-reported to seen
+            by someone real.
           </p>
         </Surface>
       )}

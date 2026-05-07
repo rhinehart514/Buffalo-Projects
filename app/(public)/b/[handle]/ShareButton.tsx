@@ -60,7 +60,7 @@ export function ShareButton() {
   const handleTwitterShare = useCallback(() => {
     const url = encodeURIComponent(window.location.href);
     const text = encodeURIComponent(
-      "Check out my project page — your work is the resume.",
+      "Check out my project page - get seen for what you build.",
     );
     window.open(
       `https://twitter.com/intent/tweet?url=${url}&text=${text}`,

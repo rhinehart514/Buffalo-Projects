@@ -114,7 +114,7 @@ function ApplyPanelRoot({ id, link, disabled }: ApplyPanelProps) {
         body: JSON.stringify({
           opportunityId: id,
           message: proofUrl
-            ? `Applied with Buffalo proof page: ${proofUrl}`
+            ? `Applied with Buffalo page: ${proofUrl}`
             : "Applied from Buffalo Projects.",
         }),
       });
@@ -172,7 +172,7 @@ function ApplyPanelRoot({ id, link, disabled }: ApplyPanelProps) {
                 ? "Checking application status..."
                 : applied
                   ? "Application tracked"
-                  : "Use your proof page when you apply"}
+                  : "Use your page when you apply"}
             </p>
             {applied && (
               <span className="rounded-full bg-[#22c55e]/10 px-2 py-0.5 text-[10px] font-semibold text-[#22c55e]">
@@ -185,11 +185,11 @@ function ApplyPanelRoot({ id, link, disabled }: ApplyPanelProps) {
               type="button"
               onClick={() => {
                 void navigator.clipboard.writeText(proofHref);
-                toast.success("Proof page link copied.");
+                toast.success("Page link copied.");
               }}
               className="mt-2 text-left text-[12px] font-medium text-[#3B82F6] transition-colors hover:text-[#60A5FA]"
             >
-              Copy proof page link
+              Copy page link
             </button>
           )}
         </div>

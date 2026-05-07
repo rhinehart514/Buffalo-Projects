@@ -431,21 +431,21 @@ export function ProjectsScreen() {
   return (
     <PageShell>
       <PageHeader
-        eyebrow="Artifacts"
-        title="Artifacts people can inspect."
-        description="Add the projects, repos, live URLs, and shipped work that make your proof page credible."
+        eyebrow="Work"
+        title="Work people can inspect."
+        description="Add the projects, repos, live URLs, and shipped work that make your page worth opening."
         actions={
           <Button asChild size="lg">
             <Link href="/app/projects/new">
               <Plus size={16} strokeWidth={1.5} />
-              Add artifact
+              Add work
             </Link>
           </Button>
         }
       />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <MetricTile value={projects.length} label="Artifacts" />
+        <MetricTile value={projects.length} label="Projects" />
         <MetricTile value={counts.shipped} label="Live or shipped" />
         <MetricTile value={counts.active} label="In motion" />
       </div>
@@ -488,7 +488,7 @@ export function ProjectsScreen() {
         <EmptyState
           icon={<FolderOpen size={32} strokeWidth={1.5} />}
           title="Create your first credible project page."
-          description="Start with a repo, live URL, or cover image so people see proof of the work immediately."
+          description="Start with a repo, live URL, or cover image so people can see the work immediately."
           className="border-primary/20 bg-primary/[0.07]"
           action={
             <div className="flex flex-wrap justify-center gap-3">
@@ -534,7 +534,7 @@ export function ProjectsScreen() {
         title={
           deleteTarget ? `Delete ${deleteTarget.title}?` : "Delete project?"
         }
-        description="This permanently removes the project from your dashboard and proof page."
+        description="This permanently removes the project from your dashboard and public page."
         confirmLabel="Delete"
         destructive
         loading={deleting}

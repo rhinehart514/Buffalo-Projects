@@ -91,7 +91,7 @@ export function OwnerToolbar({ builderUid }: Props) {
             href="/app/log"
             className="text-xs text-foreground-secondary hover:text-foreground transition-colors no-underline py-1"
           >
-            Log work
+            Update
           </Link>
         </div>
         {/* Use your page row */}

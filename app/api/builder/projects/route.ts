@@ -39,6 +39,7 @@ export async function POST(request: Request) {
       builderRole?: string;
       category?: string;
       primarySkills?: string[];
+      proofStatements?: string[];
       currentAsk?: string;
       projectUrl?: string;
       githubRepoUrl?: string;
@@ -76,6 +77,13 @@ export async function POST(request: Request) {
     // Validate openRoles if provided
     const validRoles = ["lead", "developer", "designer", "business", "other"];
     const openRoles = body.openRoles?.filter((r) => validRoles.includes(r));
+    const proofStatements = Array.isArray(body.proofStatements)
+      ? body.proofStatements
+          .filter((statement): statement is string => typeof statement === "string")
+          .map((statement) => statement.trim().slice(0, 240))
+          .filter(Boolean)
+          .slice(0, 4)
+      : [];
     const tags = Array.isArray(body.evidenceBindings?.customUrls)
       ? body.evidenceBindings.customUrls
           .filter((tag): tag is string => typeof tag === "string")
@@ -97,6 +105,7 @@ export async function POST(request: Request) {
             .filter(Boolean)
             .slice(0, 8)
         : [],
+      proofStatements,
       currentAsk: body.currentAsk?.trim(),
       privacy,
       projectUrl: body.projectUrl?.trim(),

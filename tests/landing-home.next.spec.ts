@@ -9,24 +9,26 @@ test.describe("Landing Page", () => {
   test("displays hero headline", async ({ page }) => {
     const h1 = page.locator("h1");
     await expect(h1).toBeVisible();
-    await expect(h1).toContainText("Your work is the resume");
-    await expect(h1).toContainText("Everything else is theater");
+    await expect(h1).toContainText("Get seen for what you build");
   });
 
   test("displays subline with value proposition", async ({ page }) => {
     await expect(
-      page.getByText("Buffalo turns scattered projects"),
+      page.getByText("Buffalo Projects turns your projects"),
     ).toBeVisible();
   });
 
   test("primary CTA navigates to signup", async ({ page }) => {
     const cta = page
       .getByRole("link", {
-        name: /Start your project page/i,
+        name: /Create your page/i,
       })
       .first();
     await expect(cta).toBeVisible();
-    await expect(cta).toHaveAttribute("href", "/join");
+    await expect(cta).toHaveAttribute(
+      "href",
+      "/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew",
+    );
   });
 
   test("product mockup is visible", async ({ page }) => {
@@ -41,9 +43,11 @@ test.describe("Landing Page", () => {
     );
     await page.waitForTimeout(500);
 
-    await expect(page.getByText("Your page builds itself")).toBeVisible();
-    await expect(page.getByText("Your work gets witnessed")).toBeVisible();
-    await expect(page.getByText("Be found for what you build")).toBeVisible();
+    await expect(page.getByText("Create a page people open")).toBeVisible();
+    await expect(page.getByText("Show proof behind the work")).toBeVisible();
+    await expect(
+      page.getByText("Turn visibility into opportunity"),
+    ).toBeVisible();
   });
 
   test("closing CTA and tagline visible", async ({ page }) => {
@@ -73,7 +77,7 @@ test.describe("Landing Page — Mobile (390px)", () => {
 
     await expect(page.locator("h1")).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /Start your project page/i }).first(),
+      page.getByRole("link", { name: /Create your page/i }).first(),
     ).toBeVisible();
 
     const scrollWidth = await page.evaluate(

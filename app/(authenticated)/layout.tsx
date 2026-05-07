@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { SidebarDock } from "@/components/sidebar-dock";
+import { MobileCommandBar, SidebarDock } from "@/components/sidebar-dock";
 import { AdaptiveNav } from "@/components/unified/AdaptiveNav";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -57,6 +57,7 @@ export default function AuthenticatedLayout({
     return (
       <>
         <SidebarDock />
+        <MobileCommandBar />
         <main
           id="main-content"
           className="flex min-h-dvh items-center justify-center"
@@ -109,9 +110,10 @@ export default function AuthenticatedLayout({
 
   // Standard authenticated mode: floating dock + content
   return (
-    <>
-      <SidebarDock />
-      <main id="main-content" className="min-h-dvh">
+      <>
+        <SidebarDock />
+        <MobileCommandBar />
+        <main id="main-content" className="min-h-dvh">
         {children}
       </main>
     </>

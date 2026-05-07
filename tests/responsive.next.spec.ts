@@ -13,7 +13,7 @@ test.describe("Responsive — Mobile Viewport", () => {
 
     // Primary CTA accessible
     await expect(
-      page.getByRole("link", { name: /Start your project page/i }).first(),
+      page.getByRole("link", { name: /Create your page/i }).first(),
     ).toBeVisible();
 
     // No horizontal overflow
@@ -26,15 +26,15 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
 
-  test("proof page content is readable on mobile", async ({ page }) => {
+  test("visibility page content is readable on mobile", async ({ page }) => {
     await page.goto("/how-it-works");
     await page.waitForLoadState("networkidle");
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible();
-    await expect(h1).toContainText("Start with one project");
+    await expect(h1).toContainText("Build, publish");
 
-    const proofText = page.getByText("Create proof").first();
+    const proofText = page.getByText("Show the work").first();
     await expect(proofText).toBeVisible();
     const box = await proofText.boundingBox();
     expect(box?.x).toBeGreaterThanOrEqual(0);
@@ -56,7 +56,7 @@ test.describe("Responsive — Mobile Viewport", () => {
 
     // Mobile menu links visible
     await expect(
-      page.getByRole("link", { name: /proof/i }).first(),
+      page.getByRole("link", { name: /create page/i }).first(),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: /cohorts/i }).first(),
@@ -103,7 +103,7 @@ test.describe("Responsive — Mobile Viewport", () => {
     }
 
     const primaryCta = page
-      .getByRole("link", { name: /Start your project page/i })
+      .getByRole("link", { name: /Create your page/i })
       .first();
     const ctaBox = await primaryCta.boundingBox();
     expect(ctaBox?.height).toBeGreaterThanOrEqual(40);

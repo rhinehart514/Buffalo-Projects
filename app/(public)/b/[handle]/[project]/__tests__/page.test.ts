@@ -25,7 +25,7 @@ const baseProps = {
   searchParams: Promise.resolve({}),
 };
 
-describe("project proof page metadata", () => {
+describe("project page metadata", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(getBuilderByHandle).mockResolvedValue({

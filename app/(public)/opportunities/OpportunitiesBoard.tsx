@@ -559,14 +559,14 @@ export function OpportunitiesBoard() {
         <header className="mb-7 grid gap-5 lg:grid-cols-[minmax(0,620px)_minmax(300px,1fr)] lg:items-end">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8B8FA5]">
-              Proof-matched opportunities
+              Visibility to opportunity
             </p>
             <h1 className="mt-3 font-sans text-[34px] font-semibold leading-[1.05] tracking-normal text-[#EAEDF3] sm:text-[46px]">
-              Find places where the proof can travel.
+              Turn visibility into opportunity.
             </h1>
             <p className="mt-3 max-w-[620px] text-[15px] leading-6 text-[#8B8FA5]">
               Browse the board, then make the application stronger by sending a
-              proof page with artifacts, signals, and witnesses attached.
+              living page with projects, progress, proof, and vouches attached.
             </p>
           </div>
           <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-4 backdrop-blur-[56px]">
@@ -576,14 +576,14 @@ export function OpportunitiesBoard() {
                     opportunities.length === 1 ? "opportunity" : "opportunities"
                   } updated daily.`
                 : "Updated daily."}{" "}
-              Matches are clearer once your page has one artifact and one dated
-              signal.
+              Opportunities get clearer once your page has one project and one
+              dated update.
             </p>
             <Link
-              href="/join"
+              href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew"
               className="mt-4 inline-flex h-9 items-center rounded-[12px] bg-[#EAEDF3] px-4 text-[13px] font-semibold text-[#0A0D14] transition-colors hover:bg-white"
             >
-              Start proof page
+              Create page
             </Link>
           </div>
         </header>

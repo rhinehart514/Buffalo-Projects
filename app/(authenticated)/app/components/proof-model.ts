@@ -12,6 +12,9 @@ export interface ReadinessItem {
   label: string;
   level: ReadinessLevel;
   detail: string;
+  why: string;
+  evidence: string[];
+  nextAction: string;
 }
 
 export function entriesForProject(entries: WorkEntry[], projectId: string) {
@@ -89,6 +92,14 @@ export function deriveReadiness({
   entries: WorkEntry[];
   vouches: Vouch[];
 }): ReadinessItem[] {
+  const githubEntryCount = entries.filter((entry) =>
+    entry.source.startsWith("github"),
+  ).length;
+  const hasGitHubEvidence = Boolean(project.githubRepoUrl || githubEntryCount);
+  const hasDemo = Boolean(project.projectUrl);
+  const hasEvidence = hasDemo || hasGitHubEvidence || entries.length > 0;
+  const isShareable = project.privacy === "public" || project.privacy === "link";
+
   return [
     {
       label: "Clarity",
@@ -96,17 +107,31 @@ export function deriveReadiness({
       detail: project.description
         ? "The page explains what is being built."
         : "Add a short description so reviewers understand the project quickly.",
+      why: "Reviewers need the project, role, and purpose before they can trust the evidence.",
+      evidence: [
+        project.title ? `Name: ${project.title}` : "Name present",
+        project.description ? "Description present" : "",
+        project.builderRole ? `Role: ${project.builderRole}` : "",
+      ].filter(Boolean),
+      nextAction: project.description
+        ? "Tighten the description around the problem, user, and outcome."
+        : "Write one direct sentence explaining what the project does.",
     },
     {
       label: "Evidence",
-      level:
-        project.projectUrl || project.githubRepoUrl || entries.length > 0
-          ? "Strong"
-          : "Missing",
-      detail:
-        project.projectUrl || project.githubRepoUrl || entries.length > 0
-          ? "At least one inspectable artifact is linked."
-          : "Add a demo, repo, screenshot, metric, or work entry.",
+      level: hasEvidence ? "Strong" : "Missing",
+      detail: hasEvidence
+        ? "At least one inspectable proof item is linked."
+        : "Add a demo, repo, screenshot, metric, or work entry.",
+      why: "Claims become credible when another person can inspect the underlying work.",
+      evidence: [
+        hasDemo ? "Live demo linked" : "",
+        project.githubRepoUrl ? "GitHub repo linked" : "",
+        entries.length > 0 ? `${entries.length} evidence item${entries.length === 1 ? "" : "s"}` : "",
+      ].filter(Boolean),
+      nextAction: hasEvidence
+        ? "Add a second proof item so the page is not dependent on one link."
+        : "Attach the strongest inspectable artifact: demo, repo, screenshot, or work note.",
     },
     {
       label: "Recency",
@@ -118,19 +143,32 @@ export function deriveReadiness({
           : project.lastActiveAt
             ? "The project has an activity timestamp."
             : "Add a recent milestone or evidence item.",
+      why: "Recent motion tells reviewers this is live work, not an abandoned profile entry.",
+      evidence: [
+        milestones.length > 0 ? `${milestones.length} milestone${milestones.length === 1 ? "" : "s"}` : "",
+        project.lastActiveAt
+          ? `Updated ${new Date(project.lastActiveAt).toLocaleDateString("en-US")}`
+          : "",
+      ].filter(Boolean),
+      nextAction:
+        milestones.length > 0 || project.lastActiveAt
+          ? "Add one milestone that explains what changed and what comes next."
+          : "Log the most recent shipped change or decision.",
     },
     {
       label: "Technical proof",
-      level:
-        project.githubRepoUrl ||
-        entries.some((entry) => entry.source.startsWith("github"))
-          ? "Strong"
-          : "Missing",
-      detail:
-        project.githubRepoUrl ||
-        entries.some((entry) => entry.source.startsWith("github"))
-          ? "GitHub evidence is available for reviewers."
-          : "Connect a repo or explain the technical implementation.",
+      level: hasGitHubEvidence ? "Strong" : "Missing",
+      detail: hasGitHubEvidence
+        ? "GitHub evidence is available for reviewers."
+        : "Connect a repo or explain the technical implementation.",
+      why: "Technical reviewers need implementation evidence, not only product screenshots.",
+      evidence: [
+        project.githubRepoUrl ? "Repo URL present" : "",
+        githubEntryCount > 0 ? `${githubEntryCount} GitHub signal${githubEntryCount === 1 ? "" : "s"}` : "",
+      ].filter(Boolean),
+      nextAction: hasGitHubEvidence
+        ? "Translate one important technical decision into plain language."
+        : "Connect GitHub, upload an architecture screenshot, or write an implementation note.",
     },
     {
       label: "External validation",
@@ -139,17 +177,27 @@ export function deriveReadiness({
         vouches.length > 0
           ? "The project has a vouch or validation signal."
           : "Ask a user, mentor, classmate, or collaborator to vouch.",
+      why: "A vouch makes the page feel less self-reported.",
+      evidence:
+        vouches.length > 0
+          ? [`${vouches.length} witness${vouches.length === 1 ? "" : "es"}`]
+          : [],
+      nextAction:
+        vouches.length > 0
+          ? "Add context on what the witness saw you do."
+          : "Request one vouch from someone who saw the work happen.",
     },
     {
       label: "Application readiness",
-      level:
-        project.privacy === "public" || project.privacy === "link"
-          ? "Medium"
-          : "Missing",
-      detail:
-        project.privacy === "public" || project.privacy === "link"
-          ? "The page can be shared outside the app."
-          : "Publish the project or set it to link-only before sending.",
+      level: isShareable ? "Medium" : "Missing",
+      detail: isShareable
+        ? "The page can be shared outside the app."
+        : "Publish the project or set it to link-only before sending.",
+      why: "The page only creates leverage when it can travel with an application or intro.",
+      evidence: isShareable ? [`Visibility: ${project.privacy}`] : [],
+      nextAction: isShareable
+        ? "Send the link with an application paragraph tied to this evidence."
+        : "Set visibility to link-only or public when the page is ready.",
     },
   ];
 }
@@ -157,10 +205,12 @@ export function deriveReadiness({
 export function nextBestAction(items: ReadinessItem[]) {
   const missing = items.find((item) => item.level === "Missing");
   if (missing) {
-    return missing.detail;
+    return missing.nextAction;
   }
   const medium = items.find((item) => item.level === "Medium");
-  return medium?.detail ?? "Share the proof page and watch for useful signals.";
+  return (
+    medium?.nextAction ?? "Share the page and watch for useful signals."
+  );
 }
 
 export function deriveApplicationAssets({
@@ -187,13 +237,13 @@ export function deriveApplicationAssets({
       `I would use ${projectName} as proof of my ability to move from idea to artifact. ${firstProof}`,
     grantSummary:
       project.applicationAssets?.grantSummary ??
-      `${projectName} is an active project with documented evidence, milestones, and a public proof page.`,
+      `${projectName} is an active project with documented evidence, milestones, and a public page.`,
     founderProgramBlurb:
       project.applicationAssets?.founderProgramBlurb ??
       `${projectName} shows the builder can ship, document progress, and expose work to review.`,
     coldEmailSnippet:
       project.applicationAssets?.coldEmailSnippet ??
-      `I am building ${projectName} and put together a short proof page showing what has shipped and what the work proves.`,
+      `I am building ${projectName} and put together a short page showing what has shipped and what the work proves.`,
     interviewTalkingPoints: project.applicationAssets
       ?.interviewTalkingPoints ?? [
       `What problem ${projectName} solves`,
@@ -323,7 +373,7 @@ export function deriveInterviewDefensePack({
   }
   if (starStories.length === 0) {
     starStories.push(
-      `Situation: I wanted to build something real. Task: Ship a documented project. Action: I created ${projectName} and documented my progress. Result: A proof page showing what I actually built.`,
+      `Situation: I wanted to build something real. Task: Ship a documented project. Action: I created ${projectName} and documented my progress. Result: A page showing what I actually built.`,
     );
   }
 

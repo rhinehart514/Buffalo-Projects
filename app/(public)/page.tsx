@@ -15,7 +15,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "Your work is the resume. Buffalo Projects turns student projects, logs, and vouches into one proof page that stays current.";
+  "Get seen for what you build. Buffalo Projects turns student projects, GitHub activity, milestones, demos, and progress into a living page built for visibility.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -42,10 +42,10 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: "Buffalo Projects — Your work is the resume",
+  title: "Buffalo Projects - Get seen for what you build",
   description: DESCRIPTION,
   openGraph: {
-    title: "Buffalo Projects — Your work is the resume",
+    title: "Buffalo Projects - Get seen for what you build",
     description: DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og.png`,
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — Your work is the resume",
+        alt: "Buffalo Projects - Get seen for what you build",
       },
     ],
     type: "website",
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — Your work is the resume",
+    title: "Buffalo Projects - Get seen for what you build",
     description: DESCRIPTION,
     images: [`${SITE_URL}/og.png`],
   },
@@ -89,7 +89,7 @@ const FALLBACK_SHOWCASE: BuilderShowcaseData = {
   languages: { TypeScript: 52, Python: 24, JavaScript: 14, CSS: 10 },
   projects: [
     { name: "buffalo-platform", meta: "Open accelerator for student builders" },
-    { name: "signal-board", meta: "Match opportunities to proof of work" },
+    { name: "signal-board", meta: "Make shipped work easier to see" },
   ],
   vouches: [
     {
@@ -183,3 +183,4 @@ export default async function LandingPage() {
     </>
   );
 }
+

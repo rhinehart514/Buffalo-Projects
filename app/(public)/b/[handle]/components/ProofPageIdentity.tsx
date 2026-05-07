@@ -104,12 +104,12 @@ export function ProofPageIdentity({
   workEntryCount = 0,
 }: Props) {
   const displayOneLiner = isWeakLine(builder.oneLiner)
-    ? "Turning shipped work, source signals, and outside validation into one inspectable proof page."
+    ? "Turning shipped work, source signals, and outside validation into one page built to travel."
     : builder.oneLiner;
   const displayBio =
     builder.bio && builder.bio.trim().length > 24
       ? builder.bio
-      : "This page is built to make the work legible: what exists, what changed, who saw it, and what evidence can be inspected.";
+      : "This page is built to make the work visible: what exists, what changed, who saw it, and what proof can be inspected.";
   const uniqueTags = [...new Set(builder.tags)];
   const maxTags = 6;
   const visibleTags = uniqueTags.slice(0, maxTags);
@@ -130,7 +130,7 @@ export function ProofPageIdentity({
           className="flex flex-wrap items-center gap-2"
         >
           <span className="rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[#7C8599]">
-            Proof page
+            Live page
           </span>
           <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-1 text-[11px] text-[#9AA3B5]">
             {trackLabel}
@@ -250,14 +250,14 @@ export function ProofPageIdentity({
                   href="#journey"
                   className="inline-flex h-10 items-center rounded-full bg-[#F4F7FB] px-5 text-[13px] font-semibold text-[#07090D] transition-colors hover:bg-white"
                 >
-                  Read the evidence
+                  Read the proof
                 </a>
               )}
               <a
                 href="#projects"
                 className="inline-flex h-10 items-center rounded-full border border-white/[0.1] bg-white/[0.045] px-5 text-[13px] font-medium text-[#DDE5F2] transition-colors hover:bg-white/[0.075]"
               >
-                Inspect artifacts
+                Inspect work
               </a>
             </m.div>
           </div>
@@ -267,17 +267,17 @@ export function ProofPageIdentity({
             className="rounded-[22px] border border-white/[0.08] bg-[#090B11]/80 p-4"
           >
             <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#7C8599]">
-              Proof signals
+              Visibility signals
             </p>
             <p className="mt-2 text-[12px] leading-5 text-[#9AA3B5]">
               {projectCount + workEntryCount + vouchCount > 0
-                ? "Evidence is attached and ready to inspect."
-                : "Proof is being assembled. The frame is live; artifacts and witnesses come next."}
+                ? "Proof is attached and ready to inspect."
+                : "The page is live; work, updates, and vouches come next."}
             </p>
             <div className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-1">
-              <ProofSignal value={projectCount} label="Artifacts" />
-              <ProofSignal value={workEntryCount} label="Signals" />
-              <ProofSignal value={vouchCount} label="Witnesses" />
+              <ProofSignal value={projectCount} label="Work" />
+              <ProofSignal value={workEntryCount} label="Updates" />
+              <ProofSignal value={vouchCount} label="Vouches" />
             </div>
             {builder.githubStats && (
               <div className="mt-4 border-t border-white/[0.06] pt-4">

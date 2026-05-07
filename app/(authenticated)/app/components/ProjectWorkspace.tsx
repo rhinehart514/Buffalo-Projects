@@ -495,9 +495,36 @@ function GitHubSection({
 }
 
 function ReadinessSection({ items }: { items: ReadinessItem[] }) {
+  const blockerCount = items.filter((item) => item.level === "Missing").length;
+  const mediumCount = items.filter((item) => item.level === "Medium").length;
+  const sendReadiness =
+    blockerCount > 0 ? "Missing proof" : mediumCount > 0 ? "Medium" : "Strong";
+
   return (
     <Surface variant="panel" radius="lg" padding="lg">
-      <h2 className="text-lg font-semibold text-foreground">Proof readiness</h2>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold text-foreground">
+            Proof readiness
+          </h2>
+          <p className="mt-1 text-sm text-foreground-secondary">
+            Send readiness: {sendReadiness}.{" "}
+            {blockerCount > 0
+              ? `${blockerCount} blocker${blockerCount === 1 ? "" : "s"} before sending.`
+              : "No blockers before sending."}
+          </p>
+        </div>
+        <Badge
+          variant={
+            blockerCount > 0 ? "red" : mediumCount > 0 ? "amber" : "green"
+          }
+          size="md"
+          animated={false}
+          className="rounded-full font-semibold"
+        >
+          {sendReadiness}
+        </Badge>
+      </div>
       <div className="mt-5 space-y-3">
         {items.map((item) => (
           <Surface
@@ -505,22 +532,44 @@ function ReadinessSection({ items }: { items: ReadinessItem[] }) {
             variant="solid"
             radius="sm"
             padding="md"
-            className="flex gap-4"
+            className="grid gap-3 md:grid-cols-[140px_minmax(0,1fr)]"
           >
-            <Badge
-              variant={readinessVariant(item.level)}
-              size="md"
-              animated={false}
-              className="h-fit rounded-full font-semibold"
-            >
-              {item.level}
-            </Badge>
             <div>
+              <Badge
+                variant={readinessVariant(item.level)}
+                size="md"
+                animated={false}
+                className="h-fit rounded-full font-semibold"
+              >
+                {item.level}
+              </Badge>
               <p className="text-sm font-semibold text-foreground">
                 {item.label}
               </p>
+            </div>
+            <div>
               <p className="mt-1 text-sm text-foreground-secondary">
                 {item.detail}
+              </p>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+                Why it matters
+              </p>
+              <p className="mt-1 text-sm text-foreground-secondary">
+                {item.why}
+              </p>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+                Evidence used
+              </p>
+              <p className="mt-1 text-sm text-foreground-secondary">
+                {item.evidence.length > 0
+                  ? item.evidence.join(", ")
+                  : "No evidence yet."}
+              </p>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+                Next action
+              </p>
+              <p className="mt-1 text-sm text-foreground">
+                {item.nextAction}
               </p>
             </div>
           </Surface>
@@ -584,10 +633,16 @@ function ApplicationKitRow({
 
 function ApplicationKitSection({
   assets,
+  readiness,
 }: {
   assets: ReturnType<typeof deriveApplicationAssets>;
+  readiness: ReadinessItem[];
 }) {
   const printRef = useRef<HTMLDivElement>(null);
+  const evidenceUsed = readiness.flatMap((item) => item.evidence).slice(0, 6);
+  const missingEvidence = readiness
+    .filter((item) => item.level === "Missing")
+    .map((item) => item.label.toLowerCase());
 
   const rows = useMemo<Array<[string, string]>>(
     () => [
@@ -680,7 +735,8 @@ function ApplicationKitSection({
   }, [rows]);
 
   return (
-    <Surface variant="panel" radius="lg" padding="lg">
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_260px]">
+      <Surface variant="panel" radius="lg" padding="lg">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold text-foreground">
@@ -714,7 +770,42 @@ function ApplicationKitSection({
           <ApplicationKitRow key={label} label={label} initialValue={value} />
         ))}
       </div>
-    </Surface>
+      </Surface>
+      <Surface variant="panel" radius="lg" padding="lg" className="h-fit">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+          Using evidence
+        </p>
+        <div className="mt-4 space-y-2">
+          {evidenceUsed.length > 0 ? (
+            evidenceUsed.map((item) => (
+              <div
+                key={item}
+                className="flex items-start gap-2 text-sm text-foreground-secondary"
+              >
+                <CheckCircle2
+                  size={15}
+                  strokeWidth={1.5}
+                  className="mt-0.5 shrink-0 text-primary"
+                />
+                <span>{item}</span>
+              </div>
+            ))
+          ) : (
+            <p className="text-sm text-foreground-secondary">
+              Add inspectable evidence before using these assets externally.
+            </p>
+          )}
+        </div>
+        <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+          Missing
+        </p>
+        <p className="mt-2 text-sm text-foreground-secondary">
+          {missingEvidence.length > 0
+            ? missingEvidence.join(", ")
+            : "No major evidence gaps."}
+        </p>
+      </Surface>
+    </div>
   );
 }
 
@@ -947,7 +1038,7 @@ function ShareSection({
             {
               value: "public",
               label: "Public",
-              description: "Visible from your public proof page.",
+              description: "Visible from your public page.",
             },
           ] satisfies Array<{
             value: ProjectPrivacy;
@@ -997,7 +1088,7 @@ function ShareSection({
           project.privacy !== "private" &&
           project.privacy !== "encrypted" && (
             <Button asChild variant="secondary" leftIcon={<Link2 />}>
-              <Link href={href}>Open proof page</Link>
+              <Link href={href}>Open page</Link>
             </Button>
           )}
         <Button
@@ -1032,7 +1123,7 @@ function ShareSection({
         </Button>
       </div>
       <p className="mt-4 text-xs text-foreground-secondary">
-        Link-only and public projects render at the proof URL. Private projects
+        Link-only and public projects render at the public URL. Private projects
         stay in your workspace.
       </p>
     </Surface>
@@ -1112,7 +1203,7 @@ function SectionBody({
     return <ReadinessSection items={readiness} />;
   }
   if (section === "application-kit") {
-    return <ApplicationKitSection assets={assets} />;
+    return <ApplicationKitSection assets={assets} readiness={readiness} />;
   }
   if (section === "interview") {
     return <InterviewSection interviewPack={interviewPack} />;
@@ -1314,11 +1405,35 @@ export function ProjectWorkspace({
             Proof inspector
           </p>
           <h2 className="mt-3 text-base font-semibold text-foreground">
-            Next best action
+            What would make this project more credible?
           </h2>
           <p className="mt-2 text-sm text-foreground-secondary">
             {derived.action}
           </p>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <Surface variant="solid" radius="sm" padding="sm">
+              <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
+                Strong
+              </p>
+              <p className="mt-1 text-xl font-semibold text-foreground">
+                {
+                  derived.readiness.filter((item) => item.level === "Strong")
+                    .length
+                }
+              </p>
+            </Surface>
+            <Surface variant="solid" radius="sm" padding="sm">
+              <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
+                Missing
+              </p>
+              <p className="mt-1 text-xl font-semibold text-foreground">
+                {
+                  derived.readiness.filter((item) => item.level === "Missing")
+                    .length
+                }
+              </p>
+            </Surface>
+          </div>
           <div className="mt-5 space-y-2">
             {derived.readiness.map((item) => (
               <Surface
@@ -1326,7 +1441,7 @@ export function ProjectWorkspace({
                 variant="solid"
                 radius="sm"
                 padding="sm"
-                className="flex items-center justify-between gap-3"
+                className="flex flex-wrap items-center justify-between gap-3"
               >
                 <span className="text-xs text-foreground-secondary">
                   {item.label}
@@ -1339,9 +1454,25 @@ export function ProjectWorkspace({
                 >
                   {item.level}
                 </Badge>
+                {item.level !== "Strong" && (
+                  <p className="col-span-full text-xs text-foreground-secondary">
+                    {item.nextAction}
+                  </p>
+                )}
               </Surface>
             ))}
           </div>
+          {derived.proofHref && (
+            <Button
+              asChild
+              variant="secondary"
+              size="sm"
+              className="mt-5 w-full"
+              leftIcon={<ArrowUpRight />}
+            >
+              <Link href={derived.proofHref}>Preview public page</Link>
+            </Button>
+          )}
           <Surface variant="solid" radius="sm" padding="md" className="mt-5">
             <Code2 size={16} className="text-primary" />
             <p className="mt-2 text-sm text-foreground">Proof graph</p>

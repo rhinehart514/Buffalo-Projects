@@ -64,6 +64,7 @@ export function SignUpScreen() {
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
   const [submitting, setSubmitting] = useState(false);
   const redirect = searchParams.get("redirect");
+  const proofPageIntent = searchParams.get("intent") === "proof-page";
   const safeRedirect =
     redirect && redirect.startsWith("/") && !redirect.startsWith("//")
       ? redirect
@@ -137,14 +138,17 @@ export function SignUpScreen() {
     >
       <div className="mb-6 space-y-1.5">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7C8599]">
-          Blank proof page
+          {proofPageIntent ? "Create page" : "Blank page"}
         </p>
         <h1 className="font-sans text-2xl font-semibold tracking-normal text-foreground">
-          Claim the page. Add the first artifact next.
+          {proofPageIntent
+            ? "Claim your handle. Add the first project next."
+            : "Claim the page. Add the first project next."}
         </h1>
         <p className="text-[13px] text-foreground-secondary">
-          Use this path if the work is not ready to paste yet. You will land in
-          the cockpit with a blank proof page and clear next steps.
+          {proofPageIntent
+            ? "You will land on project creation so one real piece of work becomes an inspectable page."
+            : "Use this path if the work is not ready to paste yet. You will land at home with a blank page and clear next steps."}
         </p>
       </div>
 
@@ -228,13 +232,13 @@ export function SignUpScreen() {
 
         <AuthSubmitButton
           aria-label={
-            submitting ? "Creating project page" : "Create my project page"
+            submitting ? "Creating page" : "Create my page"
           }
           disabled={!canSubmit}
           isLoading={submitting}
-          loadingLabel="Creating project page"
+          loadingLabel="Creating page"
         >
-          Claim blank proof page
+          {proofPageIntent ? "Create page" : "Claim blank page"}
         </AuthSubmitButton>
 
         <p className="text-center text-[12px] text-foreground-secondary">

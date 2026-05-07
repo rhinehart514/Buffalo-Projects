@@ -281,8 +281,8 @@ export function ProfileScreen() {
     <PageShell contentClassName="max-w-[760px]">
       <PageHeader
         eyebrow="Identity"
-        title="Say what the proof is about."
-        description="This is the human layer on top of the artifacts. Keep it clear, specific, and easy to verify."
+        title="Say what people should see."
+        description="This is the human layer on top of the work. Keep it clear, specific, and easy to verify."
         actions={
           <>
             {handle && (
@@ -333,7 +333,7 @@ export function ProfileScreen() {
                 placeholder="https://..."
               />
               <p className="text-[12px] text-foreground-secondary">
-                Direct image URL for the proof page.
+                Direct image URL for your public page.
               </p>
             </div>
           </div>
@@ -388,7 +388,7 @@ export function ProfileScreen() {
               id="profile-bio"
               value={bio}
               onChange={setBio}
-              placeholder="Context that makes the artifacts easier to understand."
+              placeholder="Context that makes the work easier to understand."
               rows={4}
             />
           </div>

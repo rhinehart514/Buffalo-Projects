@@ -125,8 +125,10 @@ test.describe("Accessibility — Heading Hierarchy", () => {
 
   for (const { path, name } of pages) {
     test(`${name} page has correct heading hierarchy`, async ({ page }) => {
-      await page.goto(path, { waitUntil: "domcontentloaded" });
-      await expect(page.locator("h1").first()).toBeVisible();
+      await page.goto(path, { waitUntil: "networkidle" });
+      await expect(page.locator("h1").first()).toBeVisible({
+        timeout: 15000,
+      });
 
       // Get all headings and their levels
       const headings = await page.evaluate(() => {

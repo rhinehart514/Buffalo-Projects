@@ -308,14 +308,14 @@ export default function VouchPage() {
                     color: "rgba(59,130,246,0.7)",
                   }}
                 >
-                  Your work is the resume
+                  Get seen for what you build
                 </p>
                 <h2 className="mt-2 font-sans text-[16px] font-semibold text-[#EAEDF3]">
-                  Build your own project page. It builds itself.
+                  Build your own page. Make the work visible.
                 </h2>
                 <p className="mt-1.5 text-[13px] leading-relaxed text-[#8B8FA5]">
-                  Log your work, collect vouches, and show what you&rsquo;ve
-                  built.
+                  Log your work, collect vouches, and send a page people can
+                  inspect.
                 </p>
                 <Button asChild block size="md" className="mt-4">
                   <Link href="/signup">Start building</Link>

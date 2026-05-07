@@ -4,35 +4,38 @@ import Link from "next/link";
 import { ProductInfoPage } from "../_components/ProductInfoPage";
 
 export const metadata: Metadata = {
-  title: "Example Proof Page - Buffalo Projects",
+  title: "Example Page - Buffalo Projects",
   description:
-    "A complete example of the proof page model for student builders.",
+    "A complete example of how student builders get seen on Buffalo Projects.",
 };
 
 export default function ExamplePage() {
   return (
     <ProductInfoPage
       eyebrow="Example"
-      title="A proof page should make the work easier to trust."
-      body="Use this as the product model: identity, project, what it proves, evidence, timeline, skills, validation, and a clear next step."
+      title="A page should make the work easier to see."
+      body="Use this as the product model: identity, project, what changed recently, proof behind the work, skills, vouches, and a clear next step."
       primaryCta={{ href: "/b/jacob-rhinehart", label: "Open live example" }}
-      secondaryCta={{ href: "/join", label: "Create your page" }}
+      secondaryCta={{
+        href: "/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew",
+        label: "Create your page",
+      }}
       variant="example"
       blocks={[
         {
           label: "Identity",
-          title: "Builder proof home",
-          body: "A reviewer can quickly understand who the builder is and what proof they have across projects.",
+          title: "Builder page",
+          body: "A reviewer can quickly understand who the builder is, what they are making, and why it is worth opening.",
         },
         {
-          label: "Artifacts",
-          title: "Canonical project proof",
-          body: "Each project gets a focused page with artifacts, milestones, GitHub activity, and skills demonstrated.",
+          label: "Work",
+          title: "Project launch page",
+          body: "Each project gets a focused page with demos, milestones, GitHub activity, skills, and proof behind the claims.",
         },
         {
           label: "Use",
-          title: "Application-ready link",
-          body: "The page is the link a builder can send with internships, grants, cohorts, and collaborator outreach.",
+          title: "Sendable link",
+          body: "The page is the link a builder can send with internships, grants, cohorts, accelerators, and collaborator outreach.",
         },
       ]}
     >
@@ -43,8 +46,8 @@ export default function ExamplePage() {
               Page anatomy
             </p>
             <p className="mt-2 text-sm leading-6 text-[#8B8FA5]">
-              The canonical route is /b/[handle] for the builder proof home and
-              /b/[handle]/[projectSlug] for project proof.
+              The canonical route is /b/[handle] for the builder page and
+              /b/[handle]/[projectSlug] for a project launch page.
             </p>
           </div>
           <Link

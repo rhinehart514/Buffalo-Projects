@@ -481,7 +481,7 @@ export function ProofPageJourney({
             <OwnerOnlyEmptyState
               builderUid={builder.uid}
               message="Your journey starts with your first milestone."
-              actionLabel="Log a milestone"
+              actionLabel="Add a milestone"
               actionHref="/app/log"
             />
           </>

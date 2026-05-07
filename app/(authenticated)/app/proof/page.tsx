@@ -73,10 +73,10 @@ export default function AppProofPage() {
       <PageShell>
         <Surface variant="raised" radius="lg" padding="xl" className="max-w-xl">
           <h1 className="text-xl font-semibold text-foreground">
-            Proof home unavailable
+            Page home unavailable
           </h1>
           <p className="mt-2 text-sm text-foreground-secondary">
-            We could not load your builder profile and proof data. Refresh your
+            We could not load your builder profile and page data. Refresh your
             session, then come back here to strengthen your public page.
           </p>
           <Button asChild className="mt-5">
@@ -130,9 +130,9 @@ export default function AppProofPage() {
   return (
     <PageShell contentClassName="max-w-[1100px]">
       <PageHeader
-        eyebrow="Proof"
-        title="Proof home"
-        description="See which projects are ready to share, what proof is missing, and the next action that makes your work easier to trust."
+        eyebrow="My Page"
+        title="Make the page worth sending."
+        description="See which projects are ready to share, what proof is missing, and the next action that helps your work get seen."
         actions={
           builder.handle ? (
             <Button asChild variant="secondary">
@@ -143,14 +143,14 @@ export default function AppProofPage() {
       />
 
       <div className="grid gap-3 md:grid-cols-3">
-        <MetricTile value={projects.length} label="Projects in proof loop" />
+        <MetricTile value={projects.length} label="Projects on page" />
         <MetricTile
           value={shareableCount}
           label="Published or link-shareable"
         />
         <MetricTile
           value={`${averageScore}%`}
-          label="Average proof readiness"
+          label="Average send readiness"
           className={readinessText(averageScore)}
         />
       </div>
@@ -184,7 +184,7 @@ export default function AppProofPage() {
                 <div className="flex flex-wrap gap-2">
                   <Button asChild variant="secondary">
                     <Link href={`/app/projects/${project.id}/readiness`}>
-                      Strengthen proof
+                      Strengthen page
                     </Link>
                   </Button>
                   <Button asChild variant="secondary">
@@ -199,7 +199,7 @@ export default function AppProofPage() {
         )}
         {projects.length === 0 && (
           <EmptyState
-            title="Add one project to start turning your work into proof."
+            title="Add one project to start getting your work seen."
             action={{ label: "Add project", href: "/app/projects/new" }}
           />
         )}
@@ -208,7 +208,7 @@ export default function AppProofPage() {
         <p className="mt-4 text-sm text-foreground-secondary">
           {projectsNeedingProof} project
           {projectsNeedingProof === 1 ? "" : "s"} still need stronger proof
-          before you use them in applications.
+          before you send them.
         </p>
       )}
     </PageShell>

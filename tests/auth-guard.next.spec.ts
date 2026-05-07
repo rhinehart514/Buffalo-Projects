@@ -41,7 +41,7 @@ test.describe("Auth guard — signin page behavior after redirect", () => {
     });
     // The signin form should be visible
     await expect(
-      page.getByRole("heading", { name: /welcome back/i }),
+      page.getByRole("heading", { name: /return to your page/i }),
     ).toBeVisible();
     // The redirect param should be in the URL
     expect(page.url()).toContain("redirect=");
@@ -63,7 +63,7 @@ test.describe("Auth guard — signup page password strength", () => {
   test("Signup page has password strength indicator", async ({ page }) => {
     await page.goto("/signup", { waitUntil: "networkidle" });
     await expect(
-      page.getByRole("heading", { name: /your work is the resume/i }),
+      page.getByRole("heading", { name: /claim the page/i }),
     ).toBeVisible();
 
     // Type a password character-by-character to trigger React onChange

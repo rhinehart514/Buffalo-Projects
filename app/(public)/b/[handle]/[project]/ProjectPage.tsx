@@ -332,7 +332,7 @@ export function ProjectPage({
                 ? project.skillEvidence
                 : (project.primarySkills ?? []).map((skill) => ({
                     skill,
-                    evidence: "Linked to this project proof page.",
+                    evidence: "Linked to this project page.",
                   }))
               ).map((item) => (
                 <div

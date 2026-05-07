@@ -970,8 +970,8 @@ export default function SettingsPage() {
       <div ref={containerRef}>
         <PageHeader
           eyebrow="Settings"
-          title="Control how proof is published."
-          description="Manage account access, visibility, notifications, and the parts of your proof page that affect trust."
+          title="Control how your page is published."
+          description="Manage account access, visibility, notifications, and the parts of your page that affect trust."
           className="mb-8"
         />
 

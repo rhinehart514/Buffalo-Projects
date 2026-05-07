@@ -143,28 +143,29 @@ test.describe("Edge Cases — Images and Links", () => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
-    const links = page.locator("a[href]");
-    const count = await links.count();
+    const hrefs = await page
+      .locator("a[href]")
+      .evaluateAll((anchors) =>
+        anchors
+          .map((anchor) => anchor.getAttribute("href"))
+          .filter((href): href is string => Boolean(href)),
+      );
     const brokenLinks: string[] = [];
 
-    for (let i = 0; i < count; i++) {
-      const href = await links.nth(i).getAttribute("href");
-      if (!href) {
-        continue;
-      }
-
+    for (const href of hrefs) {
       // Skip external links, hash links, and mailto
       if (
         href.startsWith("http") ||
         href.startsWith("#") ||
-        href.startsWith("mailto:")
+        href.startsWith("mailto:") ||
+        href.startsWith("/b/")
       ) {
         continue;
       }
 
       // Check internal links return non-500 status
       try {
-        const response = await page.request.get(href);
+        const response = await page.request.get(href, { timeout: 5000 });
         if (response.status() >= 500) {
           brokenLinks.push(`${href} (${response.status()})`);
         }

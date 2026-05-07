@@ -12,7 +12,7 @@ const focusRing =
 
 export function PublicNav() {
   const pathname = usePathname();
-  const { user, loading, signOut, builderHandle, builderMode } = useAuthStore();
+  const { user, signOut, builderHandle, builderMode } = useAuthStore();
   const isEditor = pathname.startsWith("/edit/");
   const isAuthenticated = !!user;
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -112,27 +112,6 @@ export function PublicNav() {
     signOut().catch(() => toast.error("Couldn't sign out. Please try again."));
   }, [signOut]);
 
-  // Loading
-  if (loading) {
-    return (
-      <nav className="fixed left-0 right-0 top-0 z-50 border-b border-glass-border/50 bg-glass-fill/80 backdrop-blur-md">
-        <div className="flex items-center justify-between px-6 md:px-10 h-[60px]">
-          <Link href="/" className={`flex items-center gap-2 ${focusRing}`}>
-            <span
-              aria-hidden="true"
-              className="h-[22px] w-[22px] rounded bg-cover bg-center"
-              style={{ backgroundImage: "url('/logo.png')" }}
-            />
-            <span className="text-sm font-medium text-foreground tracking-tight">
-              Buffalo Projects
-            </span>
-          </Link>
-          <div className="h-3 w-16 animate-pulse rounded bg-glass-fill-elevated" />
-        </div>
-      </nav>
-    );
-  }
-
   // Editor — floating pill
   if (isEditor) {
     return (
@@ -209,31 +188,31 @@ export function PublicNav() {
                   href="/app"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors sm:block ${focusRing}`}
                 >
-                  Cockpit
+                  Home
                 </Link>
                 <Link
                   href="/app/projects"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors md:block ${focusRing}`}
                 >
-                  Artifacts
+                  Work
                 </Link>
                 <Link
                   href="/app/log"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
                 >
-                  Log work
+                  Update
                 </Link>
                 <Link
                   href="/app/proof"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
                 >
-                  Proof page
+                  My Page
                 </Link>
                 <Link
                   href="/app/opportunities"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
                 >
-                  Matches
+                  Opportunities
                 </Link>
                 {builderMode === "cohort" && (
                   <Link
@@ -259,8 +238,14 @@ export function PublicNav() {
                   How it works
                 </Link>
                 <Link
-                  href="/example"
+                  href="/opportunities"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors md:block ${focusRing}`}
+                >
+                  Opportunities
+                </Link>
+                <Link
+                  href="/example"
+                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
                 >
                   Example
                 </Link>
@@ -277,10 +262,10 @@ export function PublicNav() {
                   Sign in
                 </Link>
                 <Link
-                  href="/join"
+                  href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew"
                   className={`hidden text-sm font-medium text-[#0A0D14] bg-[#EAEDF3] px-4 py-2 rounded-[12px] hover:bg-white transition-all shadow-[0_2px_12px_rgba(59,130,246,0.08)] sm:inline-flex ${focusRing}`}
                 >
-                  Start proof page
+                  Create page
                 </Link>
               </>
             )}
@@ -313,42 +298,42 @@ export function PublicNav() {
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Cockpit
+                  Home
                 </Link>
                 <Link
                   href="/app/projects"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Artifacts
+                  Work
                 </Link>
                 <Link
                   href="/app/log"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Log work
+                  Update
                 </Link>
                 <Link
                   href="/app/proof"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Proof page
+                  My Page
                 </Link>
                 <Link
                   href="/app/opportunities"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Matches
+                  Opportunities
                 </Link>
                 <Link
                   href={builderHandle ? `/b/${builderHandle}` : "/app"}
                   className={`text-sm text-foreground font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Open proof page
+                  Open page
                 </Link>
                 <Link
                   href="/app/profile"
@@ -362,7 +347,7 @@ export function PublicNav() {
                   className={`text-sm text-foreground-secondary/70 hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Sources
+                  Integrations
                 </Link>
                 {builderMode === "cohort" && (
                   <Link
@@ -402,6 +387,13 @@ export function PublicNav() {
                   How it works
                 </Link>
                 <Link
+                  href="/opportunities"
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  onClick={closeMobile}
+                >
+                  Opportunities
+                </Link>
+                <Link
                   href="/example"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
@@ -423,11 +415,11 @@ export function PublicNav() {
                   Sign in
                 </Link>
                 <Link
-                  href="/join"
+                  href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew"
                   className={`text-sm text-primary font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Start proof page &rarr;
+                  Create page &rarr;
                 </Link>
               </>
             )}

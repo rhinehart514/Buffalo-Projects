@@ -14,19 +14,21 @@ test.describe("Navigation", () => {
 
     await page.locator('header a[href="/how-it-works"]').click();
     await expect(page).toHaveURL(/\/how-it-works/);
-    await expect(page.locator("h1")).toContainText("Start with one project");
+    await expect(page.locator("h1")).toContainText("Build, publish");
 
     await page.locator('header a[href="/cohorts"]').click();
     await expect(page).toHaveURL(/\/cohorts/);
-    await expect(page.locator("h1")).toContainText("Cohorts turn building");
+    await expect(page.locator("h1")).toContainText("Five weeks");
 
     await page.locator('header a[href="/opportunities"]').click();
     await expect(page).toHaveURL(/\/opportunities/, { timeout: 15_000 });
-    await expect(page.locator("h1")).toContainText("Opportunities");
+    await expect(page.locator("h1")).toContainText(
+      "Turn visibility into opportunity",
+    );
 
     await page.locator('header a[href="/example"]').click();
     await expect(page).toHaveURL(/\/example/);
-    await expect(page.locator("h1")).toContainText("proof page");
+    await expect(page.locator("h1")).toContainText("easier to see");
   });
 });
 
@@ -56,11 +58,13 @@ test.describe("Legacy Redirects", () => {
   }) => {
     await page.goto("/employer", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/opportunities/);
-    await expect(page.locator("h1")).toContainText("Opportunities");
+    await expect(page.locator("h1")).toContainText(
+      "Turn visibility into opportunity",
+    );
 
     await page.goto("/university", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/cohorts/);
-    await expect(page.locator("h1")).toContainText("Cohorts turn building");
+    await expect(page.locator("h1")).toContainText("Five weeks");
   });
 
   test("/profile and /gallery end at sign in for anonymous visitors", async ({
@@ -127,27 +131,36 @@ test.describe("Mobile Navigation", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("hamburger menu opens and closes", async ({ page }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "networkidle" });
 
     const menuButton = page.getByRole("button", { name: /menu/i });
     await expect(menuButton).toBeVisible();
 
     await menuButton.click();
 
-    await expect(page.locator('a[href="/how-it-works"]').last()).toBeVisible();
-    await expect(page.locator('a[href="/opportunities"]').last()).toBeVisible();
+    const mobileMenu = page.locator("#public-mobile-menu");
+    await expect(mobileMenu).toBeVisible();
+    await expect(
+      mobileMenu.getByRole("link", { name: /how it works/i }),
+    ).toBeVisible();
+    await expect(
+      mobileMenu.getByRole("link", { name: /opportunities/i }),
+    ).toBeVisible();
   });
 
   test("escape closes mobile menu", async ({ page }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "networkidle" });
 
     const menuButton = page.getByRole("button", { name: /menu/i });
     await menuButton.click();
 
-    await expect(page.locator('a[href="/signin"]').last()).toBeVisible();
+    const mobileMenu = page.locator("#public-mobile-menu");
+    await expect(
+      mobileMenu.getByRole("link", { name: /sign in/i }),
+    ).toBeVisible();
     await page.keyboard.press("Escape");
 
-    await expect(page.locator('a[href="/signin"]').last()).toBeHidden();
+    await expect(mobileMenu).toBeHidden();
     await expect(menuButton).toBeVisible();
   });
 });

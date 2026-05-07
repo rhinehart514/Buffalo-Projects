@@ -324,7 +324,7 @@ export interface Builder {
   privacy: ProjectPrivacy;
   /** Show profile in public directory. Defaults to true. */
   showInDirectory?: boolean;
-  /** Show work log on public proof page. Defaults to true. */
+  /** Show work log on the public page. Defaults to true. */
   logVisible?: boolean;
   sectionOrder?: string[];
   shareToken?: string;

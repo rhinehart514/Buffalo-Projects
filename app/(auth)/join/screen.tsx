@@ -219,14 +219,14 @@ function ProjectInputStep({
     <div className="space-y-5">
       <div className="space-y-1.5">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7C8599]">
-          Step 1 of 2 · Start a proof page
+          Step 1 of 2 · Create a page
         </p>
         <h1 className="text-[22px] font-semibold tracking-normal text-foreground">
-          Start with one credible artifact.
+          Start with one project people can see.
         </h1>
         <p className="text-[13px] text-foreground-secondary">
-          Paste a repo, live URL, doc, or plain description. Buffalo will use it
-          as the first inspectable object on your page.
+          Paste a repo, live URL, doc, or plain description. Buffalo will turn
+          it into the first inspectable piece of work on your page.
         </p>
       </div>
 
@@ -260,12 +260,12 @@ function ProjectInputStep({
         )}
 
         <AuthSubmitButton
-          aria-label={parsing ? "Parsing project" : "Preview artifact"}
+          aria-label={parsing ? "Parsing project" : "Preview work"}
           disabled={!value.trim() || parsing}
           isLoading={parsing}
           loadingLabel={<ParsingDots />}
         >
-          Preview artifact
+          Preview work
         </AuthSubmitButton>
       </form>
 
