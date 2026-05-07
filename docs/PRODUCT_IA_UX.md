@@ -33,13 +33,13 @@ The proof graph is the asset.
 
 ## 2. Product Layers
 
-| Layer | Purpose | Primary user question |
-|---|---|---|
-| Public layer | Explain and display proof | “What is this builder/project?” |
-| Builder layer | Create and strengthen proof | “What should I update next?” |
-| Proof intelligence layer | Audit, package, translate, prepare | “Is this good enough to send?” |
-| Momentum layer | Cohorts, opportunities, collaborators | “What can this proof unlock?” |
-| Trust/admin layer | Moderation, quality, partners | “Is this signal credible?” |
+| Layer                    | Purpose                               | Primary user question           |
+| ------------------------ | ------------------------------------- | ------------------------------- |
+| Public layer             | Explain and display proof             | “What is this builder/project?” |
+| Builder layer            | Create and strengthen proof           | “What should I update next?”    |
+| Proof intelligence layer | Audit, package, translate, prepare    | “Is this good enough to send?”  |
+| Momentum layer           | Cohorts, opportunities, collaborators | “What can this proof unlock?”   |
+| Trust/admin layer        | Moderation, quality, partners         | “Is this signal credible?”      |
 
 The experience should feel like **Vercel for personal proof infrastructure**: dark, precise, structured, evidence-forward.
 
@@ -200,17 +200,17 @@ Settings
 
 Visual priority should not be equal across all items.
 
-| Tier | Nav item | Role |
-|---|---|---|
-| Primary | Home | Command center |
-| Primary | Projects | Core work object |
-| Primary | Proof | Cross-project proof graph |
-| Primary | Opportunities | Use proof externally |
-| Conditional | Cohort | Appears if enrolled or eligible |
-| Secondary | Analytics | Performance layer |
-| Secondary | Integrations | Evidence sources |
-| Secondary | Profile | Builder identity |
-| Secondary | Settings | Account/privacy |
+| Tier        | Nav item      | Role                            |
+| ----------- | ------------- | ------------------------------- |
+| Primary     | Home          | Command center                  |
+| Primary     | Projects      | Core work object                |
+| Primary     | Proof         | Cross-project proof graph       |
+| Primary     | Opportunities | Use proof externally            |
+| Conditional | Cohort        | Appears if enrolled or eligible |
+| Secondary   | Analytics     | Performance layer               |
+| Secondary   | Integrations  | Evidence sources                |
+| Secondary   | Profile       | Builder identity                |
+| Secondary   | Settings      | Account/privacy                 |
 
 Cohort should be visible enough to signal the startup path, but it should not dominate the first-run product.
 
@@ -972,11 +972,11 @@ Support the proof page, but never dominate it.
 
 Use three visual modes across the product.
 
-| Mode | Where used | Feel |
-|---|---|---|
-| Artifact | Public pages, previews, share cards | polished, cinematic |
-| Console | App shell, project workspace | technical, precise |
-| Audit | Readiness, application kit, review modes | diagnostic, calm |
+| Mode     | Where used                               | Feel                |
+| -------- | ---------------------------------------- | ------------------- |
+| Artifact | Public pages, previews, share cards      | polished, cinematic |
+| Console  | App shell, project workspace             | technical, precise  |
+| Audit    | Readiness, application kit, review modes | diagnostic, calm    |
 
 ### Visual Rule
 
@@ -1014,13 +1014,13 @@ Midnight Proof Infrastructure
 
 ## 12.4 Visual Influences
 
-| Influence | Borrow |
-|---|---|
-| OpenAI | restraint, calm intelligence, sparse hierarchy |
-| Vercel | infrastructure feel, black/white contrast, developer credibility |
-| GitHub | evidence density, source credibility, activity signals |
-| Apple | polish, spacing, motion restraint |
-| Linear | hierarchy, command-center clarity |
+| Influence | Borrow                                                           |
+| --------- | ---------------------------------------------------------------- |
+| OpenAI    | restraint, calm intelligence, sparse hierarchy                   |
+| Vercel    | infrastructure feel, black/white contrast, developer credibility |
+| GitHub    | evidence density, source credibility, activity signals           |
+| Apple     | polish, spacing, motion restraint                                |
+| Linear    | hierarchy, command-center clarity                                |
 
 ## 12.5 Avoid
 
@@ -1051,10 +1051,10 @@ Accent:     #5AA9FF / #7CC4FF / #9FD8FF
 
 ## 13.2 Material Layers
 
-| Layer | Use |
-|---|---|
-| Matte background | App and public page base |
-| Soft dark cards | Standard product surfaces |
+| Layer               | Use                                                  |
+| ------------------- | ---------------------------------------------------- |
+| Matte background    | App and public page base                             |
+| Soft dark cards     | Standard product surfaces                            |
 | Blue glass emphasis | Active proof, live states, selected states, key CTAs |
 
 Blue glass should be restrained:
@@ -1104,23 +1104,23 @@ Type should feel:
 
 Core components should map directly to product meaning.
 
-| Component | Used in | Purpose |
-|---|---|---|
-| `ProofPageHero` | public project page | Top-level project credibility |
-| `ProofCard` | evidence manager/public page | Show one piece of evidence |
-| `SourceBadge` | proof cards | Show provenance |
-| `MilestoneTimeline` | public/project/cohort | Show progress |
-| `ReadinessPanel` | dashboard/project | Audit proof quality |
-| `NextBestAction` | dashboard/right rail | Focus the user |
-| `SkillEvidenceMap` | public/readiness | Connect skill to proof |
-| `GitHubSummaryCard` | GitHub/public page | Translate technical activity |
-| `ApplicationAssetCard` | app kit | Generated usable copy |
-| `LaunchCardPreview` | share | Shareable proof artifact |
-| `CohortProgressRail` | cohort | Weekly proof production |
-| `OpportunityFitCard` | opportunities | Match proof to opportunity |
-| `PagePreviewFrame` | dashboard/share | Preview public page |
-| `PublishState` | project workspace | Draft/public/changes pending state |
-| `ProofInspector` | project workspace | Right rail with missing proof and next action |
+| Component              | Used in                      | Purpose                                       |
+| ---------------------- | ---------------------------- | --------------------------------------------- |
+| `ProofPageHero`        | public project page          | Top-level project credibility                 |
+| `ProofCard`            | evidence manager/public page | Show one piece of evidence                    |
+| `SourceBadge`          | proof cards                  | Show provenance                               |
+| `MilestoneTimeline`    | public/project/cohort        | Show progress                                 |
+| `ReadinessPanel`       | dashboard/project            | Audit proof quality                           |
+| `NextBestAction`       | dashboard/right rail         | Focus the user                                |
+| `SkillEvidenceMap`     | public/readiness             | Connect skill to proof                        |
+| `GitHubSummaryCard`    | GitHub/public page           | Translate technical activity                  |
+| `ApplicationAssetCard` | app kit                      | Generated usable copy                         |
+| `LaunchCardPreview`    | share                        | Shareable proof artifact                      |
+| `CohortProgressRail`   | cohort                       | Weekly proof production                       |
+| `OpportunityFitCard`   | opportunities                | Match proof to opportunity                    |
+| `PagePreviewFrame`     | dashboard/share              | Preview public page                           |
+| `PublishState`         | project workspace            | Draft/public/changes pending state            |
+| `ProofInspector`       | project workspace            | Right rail with missing proof and next action |
 
 Every card should answer one of:
 
@@ -1324,6 +1324,6 @@ Momentum layer turns proof into cohorts/opportunities.
 Admin layer protects proof quality.
 ```
 
-Everything should support the core thesis:
+Everything should support the external promise:
 
-> **Your work is the resume.**
+> **Get seen for what you build.**

@@ -47,9 +47,6 @@ test.describe.skip("Profile Quick Edit Feature", () => {
       .first();
     await expect(projectCard).toBeVisible();
 
-    const projectName = await projectCard.getAttribute("aria-label");
-    console.log(`Clicking project: ${projectName}`);
-
     await projectCard.click();
 
     // Modal should appear with backdrop

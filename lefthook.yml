@@ -3,15 +3,15 @@ pre-commit:
   commands:
     eslint:
       glob: "*.{ts,tsx}"
-      run: pnpm eslint --no-error-on-unmatched-pattern --max-warnings=150 {staged_files}
+      run: npx eslint --no-error-on-unmatched-pattern --no-warn-ignored --max-warnings=150 {staged_files}
     prettier:
-      run: pnpm prettier --write --ignore-unknown {staged_files}
+      run: npx prettier --write --ignore-unknown {staged_files}
 pre-push:
   commands:
     typecheck:
-      run: pnpm run typecheck
+      run: npm run typecheck
     tests:
-      run: pnpm run test
+      run: npm run test
 commit-msg:
   commands:
     no-emoji:

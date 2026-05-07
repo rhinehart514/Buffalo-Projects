@@ -26,6 +26,23 @@ const requiredRedirects = [
 
 const failures = [];
 
+const launchCopyFiles = [
+  "app",
+  "src",
+  "README.md",
+  "PRD.md",
+  "LAUNCH_READINESS.md",
+];
+
+const forbiddenLaunchCopy = [
+  "Proof cockpit",
+  "Create proof page",
+  "Your work is the resume",
+  "Everything else is theater",
+  "Your projects, your vouches",
+  "open-source accelerator for student entrepreneurs",
+];
+
 function listFiles(path) {
   const absolutePath = join(root, path);
   if (!existsSync(absolutePath)) {
@@ -62,6 +79,22 @@ for (const { source, destination } of requiredRedirects) {
   if (!sourcePattern.test(nextConfig) || !destinationPattern.test(nextConfig)) {
     failures.push(`Missing legacy redirect: ${source} -> ${destination}`);
   }
+}
+
+for (const path of launchCopyFiles) {
+  for (const file of listFiles(path)) {
+    const contents = readFileSync(join(root, file), "utf8");
+    for (const phrase of forbiddenLaunchCopy) {
+      if (contents.includes(phrase)) {
+        failures.push(`Stale launch copy in ${file}: "${phrase}"`);
+      }
+    }
+  }
+}
+
+const lefthookConfig = readFileSync(join(root, "lefthook.yml"), "utf8");
+if (lefthookConfig.includes("pnpm ")) {
+  failures.push("lefthook.yml still references pnpm, but this repo uses npm.");
 }
 
 if (failures.length > 0) {

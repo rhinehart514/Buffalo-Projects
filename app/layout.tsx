@@ -18,17 +18,16 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
   title: {
-    default:
-      "Buffalo Projects — The open-source accelerator for student entrepreneurs",
+    default: "Buffalo Projects - Get seen for what you build",
     template: "%s | Buffalo Projects",
   },
   description:
-    "An open-source accelerator for student entrepreneurs and differentiators. Your projects, your vouches, your opportunities — one page that stays current. Open to any student.",
+    "Buffalo Projects helps student builders turn projects, GitHub activity, milestones, demos, and vouches into a living page people actually want to open.",
   keywords: [
-    "student accelerator",
+    "student builders",
     "Buffalo NY",
     "college opportunities",
-    "student portfolio",
+    "student project page",
     "WNY internships",
     "project showcase",
     "peer vouches",
@@ -51,24 +50,23 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://buffaloprojects.com",
     siteName: "Buffalo Projects",
-    title: "Buffalo Projects — Where students who build get found",
+    title: "Buffalo Projects - Get seen for what you build",
     description:
-      "Your projects, your vouches, your opportunities — one page that stays current. WNY's open accelerator for students who make things.",
+      "Turn projects, GitHub activity, milestones, demos, and vouches into a living page built for visibility.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — The open-source accelerator for student entrepreneurs",
+        alt: "Buffalo Projects - Get seen for what you build",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title:
-      "Buffalo Projects — The open-source accelerator for student entrepreneurs",
+    title: "Buffalo Projects - Get seen for what you build",
     description:
-      "An open-source accelerator for student entrepreneurs and differentiators. Your projects, your vouches, your opportunities — one page that stays current. Open to any student.",
+      "Create a living page that helps the right people see what you are building.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },

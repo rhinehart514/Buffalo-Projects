@@ -1,19 +1,19 @@
-# Buffalo Projects — Product Requirements Document
+# Buffalo Projects - Product Requirements Document
 
 **Version:** 2.0  
 **Last updated:** 2026-05-01  
 **Status:** Product strategy reset  
-**Primary wedge:** Single-user proof-of-work utility  
+**Primary wedge:** Visibility layer for student builders
 
 ---
 
 ## 1. Executive Summary
 
-Buffalo Projects turns student projects into proof.
+Buffalo Projects helps student builders get seen for what they are building.
 
 The first product should not depend on a network, cohort, employer marketplace, public directory, or institutional partnership. It must be valuable for one student on day one.
 
-The core product is a living proof page that helps a builder show what they actually built, how the work changed over time, what evidence exists, what skills were demonstrated, and how the project can be used in applications, interviews, grants, accelerators, or collaborator outreach.
+The core product is a living page that helps a builder show what they actually built, how the work changed over time, what evidence exists, what skills were demonstrated, and how the project can be used in applications, interviews, grants, accelerators, or collaborator outreach.
 
 The long-term opportunity is larger than a page builder. Buffalo Projects can become the structured proof layer for early talent: a system that maps builders, projects, milestones, evidence, skills, applications, and opportunity readiness.
 
@@ -23,13 +23,13 @@ The page is the surface. The proof graph is the asset.
 
 ## 2. Core Thesis
 
-**Your work is the resume. Everything else is theater.**
+**Get seen for what you build.**
 
 In 2026, claims are cheap. Resumes can be inflated. LinkedIn summaries can be generated. Portfolio copy can be polished without substance. Credentials can be broad and slow to reflect actual capability.
 
-The scarce signal is proof.
+The scarce signal is visible proof.
 
-Buffalo Projects exists to help students convert real project work into credible, structured, portable proof.
+Buffalo Projects exists to help students convert real project work into credible, structured, portable proof that can travel.
 
 ---
 
@@ -37,11 +37,11 @@ Buffalo Projects exists to help students convert real project work into credible
 
 ### Primary Positioning
 
-> **Buffalo Projects turns student projects into proof.**
+> **Buffalo Projects helps student builders get seen for what they are building.**
 
 ### Student-Facing Line
 
-> **Create a living proof page for what you are actually building.**
+> **Create a living page that gets your work seen.**
 
 ### Product Category
 
@@ -85,7 +85,7 @@ No network effects required.
 No cohort required.  
 No employer marketplace required.  
 No vouches required.  
-No partner relationships required.  
+No partner relationships required.
 
 The user should get immediate value from creating one high-quality proof page for one project.
 
@@ -191,7 +191,7 @@ The dashboard exists to strengthen the public page.
 The integrations exist to feed the public page.  
 The milestone system exists to make progress legible.  
 The analytics exist to show whether the page is working.  
-The share tools exist to distribute the page.  
+The share tools exist to distribute the page.
 
 Everything serves the proof page.
 
@@ -468,15 +468,15 @@ Do not frame this as a game score. It should feel like a serious review checklis
 
 ### Dimensions
 
-| Dimension | Meaning |
-|---|---|
-| Clarity | Can someone understand the project quickly? |
-| Evidence | Is there real proof of work? |
-| Recency | Has the project been updated recently? |
-| Technical proof | Is implementation visible or explainable? |
-| Specificity | Are claims concrete? |
-| External validation | Is there feedback, usage, or a witness? |
-| Application readiness | Is the project usable in an application? |
+| Dimension             | Meaning                                     |
+| --------------------- | ------------------------------------------- |
+| Clarity               | Can someone understand the project quickly? |
+| Evidence              | Is there real proof of work?                |
+| Recency               | Has the project been updated recently?      |
+| Technical proof       | Is implementation visible or explainable?   |
+| Specificity           | Are claims concrete?                        |
+| External validation   | Is there feedback, usage, or a witness?     |
+| Application readiness | Is the project usable in an application?    |
 
 ### Acceptance Criteria
 
@@ -626,13 +626,13 @@ Every claimed skill should connect to proof.
 
 ### Example
 
-| Skill | Evidence |
-|---|---|
-| React | Built dashboard and milestone editor |
-| Firebase | Implemented auth and Firestore schema |
-| UX research | Interviewed 8 students and changed onboarding |
-| Product strategy | Repositioned project after user feedback |
-| Shipping | Logged 5 milestones over 4 weeks |
+| Skill            | Evidence                                      |
+| ---------------- | --------------------------------------------- |
+| React            | Built dashboard and milestone editor          |
+| Firebase         | Implemented auth and Firestore schema         |
+| UX research      | Interviewed 8 students and changed onboarding |
+| Product strategy | Repositioned project after user feedback      |
+| Shipping         | Logged 5 milestones over 4 weeks              |
 
 ### Acceptance Criteria
 
@@ -734,14 +734,14 @@ Buffalo Projects should not start as a generic job board. It should tell users w
 
 ### Match Output
 
-| Field | Description |
-|---|---|
-| Opportunity | Name of opportunity |
-| Fit | High / medium / low |
-| Why | Why this project matches |
-| Missing proof | What the student should add |
+| Field           | Description                                |
+| --------------- | ------------------------------------------ |
+| Opportunity     | Name of opportunity                        |
+| Fit             | High / medium / low                        |
+| Why             | Why this project matches                   |
+| Missing proof   | What the student should add                |
 | Suggested asset | Application paragraph, resume bullet, etc. |
-| Action | Save, apply, improve proof first |
+| Action          | Save, apply, improve proof first           |
 
 ### Acceptance Criteria
 
@@ -884,129 +884,129 @@ The first session should end with:
 
 ## Builder
 
-| Field | Type | Notes |
-|---|---|---|
-| `uid` | string | Firebase Auth UID |
-| `handle` | string | Unique, URL-safe |
-| `name` | string | Display name |
-| `email` | string | Private |
-| `avatarUrl` | string? | Profile image |
-| `oneLiner` | string? | Short builder description |
-| `location` | string? | Optional |
-| `school` | string? | Optional |
-| `privacy` | `public` \| `link` \| `private` | Default visibility |
-| `goals` | string[] | Internship, grant, collaborator, etc. |
-| `createdAt` | timestamp | |
-| `lastActiveAt` | timestamp | |
+| Field          | Type                            | Notes                                 |
+| -------------- | ------------------------------- | ------------------------------------- |
+| `uid`          | string                          | Firebase Auth UID                     |
+| `handle`       | string                          | Unique, URL-safe                      |
+| `name`         | string                          | Display name                          |
+| `email`        | string                          | Private                               |
+| `avatarUrl`    | string?                         | Profile image                         |
+| `oneLiner`     | string?                         | Short builder description             |
+| `location`     | string?                         | Optional                              |
+| `school`       | string?                         | Optional                              |
+| `privacy`      | `public` \| `link` \| `private` | Default visibility                    |
+| `goals`        | string[]                        | Internship, grant, collaborator, etc. |
+| `createdAt`    | timestamp                       |                                       |
+| `lastActiveAt` | timestamp                       |                                       |
 
 ## Project
 
-| Field | Type | Notes |
-|---|---|---|
-| `id` | string | Auto-generated |
-| `builderId` | string | Owner UID |
-| `slug` | string | URL-safe |
-| `title` | string | Project name |
-| `oneLiner` | string | Short description |
-| `description` | string | Full description |
-| `stage` | enum | idea, building, prototype, live, paused, archived |
-| `category` | string | App, research, open-source, etc. |
-| `role` | string | Founder, engineer, designer, operator, etc. |
-| `liveUrl` | string? | Demo URL |
-| `githubRepoUrl` | string? | Source repo |
-| `coverImageUrl` | string? | Hero media |
-| `privacy` | `public` \| `link` \| `private` | |
-| `currentAsk` | string? | Feedback, users, internship, collaborators |
-| `lastUpdatedAt` | timestamp | |
-| `createdAt` | timestamp | |
+| Field           | Type                            | Notes                                             |
+| --------------- | ------------------------------- | ------------------------------------------------- |
+| `id`            | string                          | Auto-generated                                    |
+| `builderId`     | string                          | Owner UID                                         |
+| `slug`          | string                          | URL-safe                                          |
+| `title`         | string                          | Project name                                      |
+| `oneLiner`      | string                          | Short description                                 |
+| `description`   | string                          | Full description                                  |
+| `stage`         | enum                            | idea, building, prototype, live, paused, archived |
+| `category`      | string                          | App, research, open-source, etc.                  |
+| `role`          | string                          | Founder, engineer, designer, operator, etc.       |
+| `liveUrl`       | string?                         | Demo URL                                          |
+| `githubRepoUrl` | string?                         | Source repo                                       |
+| `coverImageUrl` | string?                         | Hero media                                        |
+| `privacy`       | `public` \| `link` \| `private` |                                                   |
+| `currentAsk`    | string?                         | Feedback, users, internship, collaborators        |
+| `lastUpdatedAt` | timestamp                       |                                                   |
+| `createdAt`     | timestamp                       |                                                   |
 
 ## EvidenceItem
 
-| Field | Type | Notes |
-|---|---|---|
-| `id` | string | |
-| `builderId` | string | |
-| `projectId` | string | |
-| `type` | enum | github_commit, release, screenshot, demo, metric, note, feedback, link |
-| `title` | string | Evidence title |
-| `description` | string? | Human explanation |
-| `url` | string? | External link |
-| `mediaUrl` | string? | Stored file |
-| `source` | enum | manual, github, mcp, import |
-| `visibility` | public/private | |
-| `occurredAt` | timestamp | When evidence happened |
-| `createdAt` | timestamp | |
+| Field         | Type           | Notes                                                                  |
+| ------------- | -------------- | ---------------------------------------------------------------------- |
+| `id`          | string         |                                                                        |
+| `builderId`   | string         |                                                                        |
+| `projectId`   | string         |                                                                        |
+| `type`        | enum           | github_commit, release, screenshot, demo, metric, note, feedback, link |
+| `title`       | string         | Evidence title                                                         |
+| `description` | string?        | Human explanation                                                      |
+| `url`         | string?        | External link                                                          |
+| `mediaUrl`    | string?        | Stored file                                                            |
+| `source`      | enum           | manual, github, mcp, import                                            |
+| `visibility`  | public/private |                                                                        |
+| `occurredAt`  | timestamp      | When evidence happened                                                 |
+| `createdAt`   | timestamp      |                                                                        |
 
 ## Milestone
 
-| Field | Type | Notes |
-|---|---|---|
-| `id` | string | |
-| `builderId` | string | |
-| `projectId` | string | |
-| `type` | enum | shipped, learned, launched, validated, fixed, pivoted, applied |
-| `title` | string | |
-| `description` | string | |
-| `evidenceIds` | string[] | Linked evidence |
-| `skillsDemonstrated` | string[] | Linked skills |
-| `source` | enum | manual, github, mcp, agent-draft |
-| `status` | draft/published | |
-| `occurredAt` | timestamp | |
-| `createdAt` | timestamp | |
+| Field                | Type            | Notes                                                          |
+| -------------------- | --------------- | -------------------------------------------------------------- |
+| `id`                 | string          |                                                                |
+| `builderId`          | string          |                                                                |
+| `projectId`          | string          |                                                                |
+| `type`               | enum            | shipped, learned, launched, validated, fixed, pivoted, applied |
+| `title`              | string          |                                                                |
+| `description`        | string          |                                                                |
+| `evidenceIds`        | string[]        | Linked evidence                                                |
+| `skillsDemonstrated` | string[]        | Linked skills                                                  |
+| `source`             | enum            | manual, github, mcp, agent-draft                               |
+| `status`             | draft/published |                                                                |
+| `occurredAt`         | timestamp       |                                                                |
+| `createdAt`          | timestamp       |                                                                |
 
 ## SkillEvidence
 
-| Field | Type | Notes |
-|---|---|---|
-| `id` | string | |
-| `builderId` | string | |
-| `projectId` | string | |
-| `skill` | string | React, Firebase, UX research, etc. |
-| `evidenceIds` | string[] | Supporting evidence |
-| `confidence` | low/medium/high | System-estimated support |
-| `summary` | string | Human-readable proof |
+| Field         | Type            | Notes                              |
+| ------------- | --------------- | ---------------------------------- |
+| `id`          | string          |                                    |
+| `builderId`   | string          |                                    |
+| `projectId`   | string          |                                    |
+| `skill`       | string          | React, Firebase, UX research, etc. |
+| `evidenceIds` | string[]        | Supporting evidence                |
+| `confidence`  | low/medium/high | System-estimated support           |
+| `summary`     | string          | Human-readable proof               |
 
 ## ApplicationAsset
 
-| Field | Type | Notes |
-|---|---|---|
-| `id` | string | |
-| `builderId` | string | |
-| `projectId` | string | |
-| `type` | enum | resume_bullet, grant_summary, email, interview_answer, pdf |
-| `content` | string | Generated/editable content |
-| `sourceEvidenceIds` | string[] | Evidence used |
-| `createdAt` | timestamp | |
+| Field               | Type      | Notes                                                      |
+| ------------------- | --------- | ---------------------------------------------------------- |
+| `id`                | string    |                                                            |
+| `builderId`         | string    |                                                            |
+| `projectId`         | string    |                                                            |
+| `type`              | enum      | resume_bullet, grant_summary, email, interview_answer, pdf |
+| `content`           | string    | Generated/editable content                                 |
+| `sourceEvidenceIds` | string[]  | Evidence used                                              |
+| `createdAt`         | timestamp |                                                            |
 
 ## Opportunity
 
-| Field | Type | Notes |
-|---|---|---|
-| `id` | string | |
-| `title` | string | |
-| `organization` | string | |
-| `type` | enum | internship, grant, fellowship, research, founder_program, hackathon |
-| `description` | string | |
-| `url` | string | Apply/info URL |
-| `deadline` | timestamp? | Optional |
-| `location` | string? | Optional |
-| `tags` | string[] | Skills/categories |
-| `proofRequirements` | string[] | Required/desired proof |
-| `active` | boolean | |
+| Field               | Type       | Notes                                                               |
+| ------------------- | ---------- | ------------------------------------------------------------------- |
+| `id`                | string     |                                                                     |
+| `title`             | string     |                                                                     |
+| `organization`      | string     |                                                                     |
+| `type`              | enum       | internship, grant, fellowship, research, founder_program, hackathon |
+| `description`       | string     |                                                                     |
+| `url`               | string     | Apply/info URL                                                      |
+| `deadline`          | timestamp? | Optional                                                            |
+| `location`          | string?    | Optional                                                            |
+| `tags`              | string[]   | Skills/categories                                                   |
+| `proofRequirements` | string[]   | Required/desired proof                                              |
+| `active`            | boolean    |                                                                     |
 
 ## OpportunityMatch
 
-| Field | Type | Notes |
-|---|---|---|
-| `id` | string | |
-| `builderId` | string | |
-| `projectId` | string | |
-| `opportunityId` | string | |
-| `fit` | low/medium/high | |
-| `fitReasons` | string[] | Why it matches |
-| `missingProof` | string[] | What to add |
-| `recommendedAssetType` | string | Suggested output |
-| `status` | saved/applied/dismissed | |
+| Field                  | Type                    | Notes            |
+| ---------------------- | ----------------------- | ---------------- |
+| `id`                   | string                  |                  |
+| `builderId`            | string                  |                  |
+| `projectId`            | string                  |                  |
+| `opportunityId`        | string                  |                  |
+| `fit`                  | low/medium/high         |                  |
+| `fitReasons`           | string[]                | Why it matches   |
+| `missingProof`         | string[]                | What to add      |
+| `recommendedAssetType` | string                  | Suggested output |
+| `status`               | saved/applied/dismissed |                  |
 
 ---
 
@@ -1014,23 +1014,23 @@ The first session should end with:
 
 ### V1
 
-| Source | Purpose |
-|---|---|
-| GitHub | Commits, repos, languages, releases |
+| Source          | Purpose                              |
+| --------------- | ------------------------------------ |
+| GitHub          | Commits, repos, languages, releases  |
 | Manual evidence | Screenshots, notes, links, demo URLs |
-| MCP server | Draft updates from build context |
+| MCP server      | Draft updates from build context     |
 
 ### Later
 
-| Source | Purpose |
-|---|---|
-| Vercel | Deployment events |
-| Figma | Design artifacts |
-| Notion | Research/project notes |
-| Devpost | Hackathon imports |
-| Replit | Student coding projects |
-| Google Drive | Docs/decks/screenshots |
-| LinkedIn | Share/export, not source of truth |
+| Source       | Purpose                           |
+| ------------ | --------------------------------- |
+| Vercel       | Deployment events                 |
+| Figma        | Design artifacts                  |
+| Notion       | Research/project notes            |
+| Devpost      | Hackathon imports                 |
+| Replit       | Student coding projects           |
+| Google Drive | Docs/decks/screenshots            |
+| LinkedIn     | Share/export, not source of truth |
 
 ---
 
@@ -1038,11 +1038,11 @@ The first session should end with:
 
 ### Visibility Levels
 
-| Setting | Meaning |
-|---|---|
-| Public | Searchable/shareable |
+| Setting   | Meaning                |
+| --------- | ---------------------- |
+| Public    | Searchable/shareable   |
 | Link-only | Accessible by URL only |
-| Private | Owner only |
+| Private   | Owner only             |
 
 ### Trust Principles
 
@@ -1059,19 +1059,19 @@ The first session should end with:
 
 Use current stack unless there is a clear reason to change.
 
-| Layer | Tooling |
-|---|---|
-| Framework | Next.js 15 App Router |
-| UI | React, TypeScript |
-| Styling | Tailwind CSS, custom design system |
-| Backend | Firebase Auth, Firestore, Storage, Next.js API routes |
-| Deployment | Vercel |
-| State | Zustand |
-| Testing | Vitest, Playwright |
-| Animation | Framer Motion; use GSAP/Lenis selectively |
-| Analytics | PostHog or equivalent |
-| Email | Resend or equivalent |
-| Rate limiting | Upstash Redis or equivalent |
+| Layer         | Tooling                                               |
+| ------------- | ----------------------------------------------------- |
+| Framework     | Next.js 15 App Router                                 |
+| UI            | React, TypeScript                                     |
+| Styling       | Tailwind CSS, custom design system                    |
+| Backend       | Firebase Auth, Firestore, Storage, Next.js API routes |
+| Deployment    | Vercel                                                |
+| State         | Zustand                                               |
+| Testing       | Vitest, Playwright                                    |
+| Animation     | Framer Motion; use GSAP/Lenis selectively             |
+| Analytics     | PostHog or equivalent                                 |
+| Email         | Resend or equivalent                                  |
+| Rate limiting | Upstash Redis or equivalent                           |
 
 ---
 
@@ -1106,38 +1106,38 @@ Use current stack unless there is a clear reason to change.
 
 ### Activation
 
-| Metric | Target |
-|---|---:|
-| Time to first project | < 2 minutes |
-| Time to first live proof page | < 3 minutes |
-| Published projects with at least one proof item | > 70% |
-| GitHub connect rate among technical users | > 50% |
+| Metric                                          |      Target |
+| ----------------------------------------------- | ----------: |
+| Time to first project                           | < 2 minutes |
+| Time to first live proof page                   | < 3 minutes |
+| Published projects with at least one proof item |       > 70% |
+| GitHub connect rate among technical users       |       > 50% |
 
 ### Engagement
 
-| Metric | Target |
-|---|---:|
-| Users logging second milestone within 14 days | > 35% |
-| Users improving Proof Readiness after first audit | > 40% |
-| Users generating application assets | > 30% |
-| Users returning after external page view | > 25% |
+| Metric                                            | Target |
+| ------------------------------------------------- | -----: |
+| Users logging second milestone within 14 days     |  > 35% |
+| Users improving Proof Readiness after first audit |  > 40% |
+| Users generating application assets               |  > 30% |
+| Users returning after external page view          |  > 25% |
 
 ### Utility
 
-| Metric | Target |
-|---|---:|
-| Proof pages shared at least once | > 50% |
-| Generated assets copied/exported | > 35% |
-| Demo/GitHub/contact click-through | Track baseline |
+| Metric                                                |             Target |
+| ----------------------------------------------------- | -----------------: |
+| Proof pages shared at least once                      |              > 50% |
+| Generated assets copied/exported                      |              > 35% |
+| Demo/GitHub/contact click-through                     |     Track baseline |
 | Users who say page is better than resume/GitHub alone | Qualitative target |
 
 ### Quality
 
-| Metric | Target |
-|---|---:|
-| Published pages with clear one-liner | > 90% |
-| Published pages with milestone timeline | > 60% |
-| Published pages with evidence artifact | > 70% |
+| Metric                                          |             Target |
+| ----------------------------------------------- | -----------------: |
+| Published pages with clear one-liner            |              > 90% |
+| Published pages with milestone timeline         |              > 60% |
+| Published pages with evidence artifact          |              > 70% |
 | Published pages with last updated under 30 days | > 50% active users |
 
 ---
@@ -1283,11 +1283,11 @@ If a component cannot answer one of these, it is probably noise.
 
 ### Hero Option A
 
-**Your work is the resume.**
+**Get seen for what you build.**
 
-Buffalo Projects helps student builders turn real projects, GitHub activity, milestones, demos, and screenshots into public proof pages.
+Buffalo Projects helps student builders turn real projects, GitHub activity, milestones, demos, and screenshots into public pages people actually want to open.
 
-CTA: **Create your proof page**  
+CTA: **Create your page**  
 Secondary CTA: **View example**
 
 ### Hero Option B

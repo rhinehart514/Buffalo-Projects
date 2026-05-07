@@ -22,6 +22,17 @@ function initAdmin() {
 
   const base64 = process.env["FIREBASE_SERVICE_ACCOUNT_BASE64"];
   if (!base64) {
+    if (
+      process.env["VITEST"] === "true" ||
+      process.env["NODE_ENV"] === "test"
+    ) {
+      initializeApp({
+        projectId:
+          process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] ?? "demo-buffalo",
+      });
+      return { auth: getAuth(), db: getFirestore() };
+    }
+
     throw new Error("FIREBASE_SERVICE_ACCOUNT_BASE64 env var is not set");
   }
 

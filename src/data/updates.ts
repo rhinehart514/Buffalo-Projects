@@ -78,7 +78,7 @@ export const PLATFORM_UPDATES: PlatformUpdate[] = [
     type: "announcement",
     title: "Buffalo Launch",
     description:
-      "Welcome to Buffalo — an open-source accelerator for student entrepreneurs and differentiators. Ship real projects, stand out, and get connected to opportunities. Open to any student.",
+      "Welcome to Buffalo Projects - a visibility layer for student builders. Ship real projects, publish a live page, and make your work easier for collaborators, mentors, and opportunities to see.",
     date: "2025-11-15T00:00:00Z",
   },
 ];
@@ -110,25 +110,25 @@ export function getUpdateTypeInfo(type: UpdateType): {
       return {
         label: "New Feature",
         color: "#0070f3", // Buffalo Blue
-        icon: "✨",
+        icon: "*",
       };
     case "improvement":
       return {
         label: "Improvement",
         color: "#10b981", // Green
-        icon: "📈",
+        icon: "+",
       };
     case "bugfix":
       return {
         label: "Bug Fix",
         color: "#f59e0b", // Amber
-        icon: "🐛",
+        icon: "!",
       };
     case "announcement":
       return {
         label: "Announcement",
         color: "#8b5cf6", // Purple
-        icon: "📢",
+        icon: ">",
       };
   }
 }

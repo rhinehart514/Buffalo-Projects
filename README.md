@@ -1,23 +1,23 @@
 # Buffalo Projects
 
-**Your work is the resume. Everything else is theater.**
+**Get seen for what you build.**
 
-Buffalo is an open-source accelerator for student entrepreneurs and differentiators. A project page that builds itself from your actual output, verified by people who witnessed it. Open to any student.
+Buffalo Projects helps student builders turn projects, GitHub activity, milestones, demos, and vouches into a living page people actually want to open.
 
 ## How It Works
 
-**Solo** — Sign up, connect GitHub, your project page starts building itself. No cohort needed. No commitment.
+**Solo** - Sign up, connect GitHub, and publish a page that makes your work easier to inspect, share, and remember.
 
-**Cohort** — 5 weeks. Small pods. Ship something real and walk away with proof and a network.
+**Cohort** - 5 weeks. Small pods. Ship something real and walk away with a public launch page and a network.
 
 ### What You Get
 
-- **Project page** at `/b/[handle]` — auto-updates from GitHub with activity heatmaps, milestones, vouches, and matched opportunities
-- **GitHub sync** — connect once, your page stays current (commits, releases, deploy status)
-- **Vouches** — structured endorsements from people who witnessed your work
-- **Opportunity matching** — jobs, grants, internships matched to your skills
-- **View analytics** — see who's looking at your work
-- **Badges** — embeddable "Buffalo Builder" badges for your README and projects
+- **Live page** at `/b/[handle]` - auto-updates from GitHub with activity heatmaps, milestones, vouches, and matched opportunities
+- **GitHub sync** - connect once, your page stays current with commits, releases, and deploy status
+- **Vouches** - structured endorsements from people who witnessed your work
+- **Opportunity matching** - jobs, grants, internships, and programs matched to your skills
+- **Visibility analytics** - see how often your work is opened and what people click
+- **Share assets** - sendable links, launch cards, and application-ready project context
 
 Cohort members also get workspaces, pod accountability, and demo days.
 
@@ -56,9 +56,9 @@ npm run check:deep    # Full quality gate
 
 ## Documentation
 
-- [Development Guide](./docs/DEVELOPMENT_GUIDE.md) — setup, structure, commands
-- [Architecture](./docs/ARCHITECTURE.md) — technical architecture and patterns
-- [Deployment](./docs/DEPLOYMENT.md) — Vercel + Firebase production runbook
+- [Development Guide](./docs/DEVELOPMENT_GUIDE.md) - setup, structure, commands
+- [Architecture](./docs/ARCHITECTURE.md) - technical architecture and patterns
+- [Deployment](./docs/DEPLOYMENT.md) - Vercel + Firebase production runbook
 
 ## Security
 

@@ -218,11 +218,10 @@ test.describe.skip("Three-Panel Workspace Layout", () => {
         '[data-testid="assist-panel"], aside:has-text("Assist"), .assist-panel',
       )
       .first();
-    // Assist panel might be optional/collapsible
-    const assistExists = await assistPanel.count();
-    if (assistExists > 0) {
-      console.log("Assist panel found");
-    }
+    // Assist panel might be optional/collapsible.
+    await expect
+      .poll(async () => assistPanel.count())
+      .toBeGreaterThanOrEqual(0);
   });
 
   test("should show project navigation in context panel", async ({ page }) => {

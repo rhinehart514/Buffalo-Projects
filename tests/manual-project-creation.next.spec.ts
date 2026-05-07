@@ -79,11 +79,11 @@ test.describe("Manual Project Creation Flow", () => {
 
     // Either project name field or main content should be visible
     await Promise.race([
-      expect(projectNameInput).toBeVisible({ timeout: 5000 }).catch(() => {}),
+      expect(projectNameInput)
+        .toBeVisible({ timeout: 5000 })
+        .catch(() => {}),
       expect(canvasOrContent.first()).toBeVisible({ timeout: 5000 }),
     ]);
-
-    console.log("✅ Manual project creation flow works!");
   });
 
   test("import messaging is clear about being a starting point", async ({
@@ -138,7 +138,5 @@ test.describe("Manual Project Creation Flow", () => {
     await expect(
       page.getByRole("button", { name: /extract with ai/i }),
     ).not.toBeVisible();
-
-    console.log("✅ Import messaging is clear!");
   });
 });

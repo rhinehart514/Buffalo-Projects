@@ -733,12 +733,12 @@ const TEMPLATE_RENDERERS: Record<
     text: `${raw(data, "inviterName")} invited you to join ${raw(data, "orgName")}: ${raw(data, "acceptUrl")}`,
   }),
 
-  // ── Vouch ────────────────────────────────────────────────────────
+  // Vouch
   "vouch.thankYou": (data) => ({
     subject: `Thanks for vouching for ${get(data, "builderName")}`,
     html: emailWrapper(`
       <h1 style="color: #EAEDF3; margin: 0 0 16px;">Thank you for your vouch</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">Your vouch for ${get(data, "builderName")} means a lot. Vouches help builders stand out to employers and collaborators.</p>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">Your vouch for ${get(data, "builderName")} means a lot. Vouches help builders get seen by employers and collaborators.</p>
       <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View ${get(data, "builderName")}'s Profile</a>
     `),
     text: `Thanks for vouching for ${raw(data, "builderName")}. View their profile: ${raw(data, "profileUrl")}`,

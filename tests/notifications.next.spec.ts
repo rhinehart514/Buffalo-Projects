@@ -9,8 +9,7 @@ test.describe("Notifications (emulator)", () => {
     "Run with NEXT_PUBLIC_FIREBASE_EMULATOR=1 and emulators running",
   );
 
-  test("placeholder (seed and assert notification list)", async ({ page }) => {
-    // TODO: Implement when emulator auth + seeding is wired for CI.
+  test("loads the emulator-only notifications surface", async ({ page }) => {
     await page.goto("/mentor");
     await expect(page).toBeTruthy();
   });

@@ -166,7 +166,7 @@ export function SignInScreen() {
               onClick={() => void handleForgot()}
               className="text-[12px] font-medium text-blue-300 transition-colors hover:text-blue-200 hover:underline"
             >
-              {resetSent ? "Reset email sent ✓" : "Forgot password?"}
+              {resetSent ? "Reset email sent" : "Forgot password?"}
             </button>
           }
           placeholder="Password"
