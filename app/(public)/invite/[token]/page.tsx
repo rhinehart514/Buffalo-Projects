@@ -130,27 +130,21 @@ function ExpiredInviteScreen() {
     <div className="relative -mt-14 flex min-h-screen items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
       <div className="relative z-10 w-full max-w-[440px]">
         <div
-          className="rounded-[20px] p-8 text-center"
+          className="rounded-[20px] border border-glass-border bg-glass-fill p-8 text-center shadow-2xl backdrop-blur-surface"
           style={{
-            background: "rgba(255,255,255,0.024)",
-            border: "1px solid rgba(255,255,255,0.063)",
-            backdropFilter: "blur(56px)",
             WebkitBackdropFilter: "blur(56px)",
-            boxShadow:
-              "0 8px 40px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.03)",
           }}
         >
-          <h1 className="font-sans text-[18px] font-semibold text-[#EAEDF3]">
+          <h1 className="font-sans text-[18px] font-semibold text-foreground">
             This invite has expired.
           </h1>
-          <p className="mx-auto mt-2 max-w-sm text-[14px] leading-relaxed text-[#8B8FA5]">
+          <p className="mx-auto mt-2 max-w-sm text-[14px] leading-relaxed text-foreground-secondary">
             Invite links expire after 7 days. Ask whoever sent it for a fresh
             link.
           </p>
           <Link
             href="/"
-            className="mt-6 inline-flex h-10 items-center justify-center rounded-xl px-4 font-sans text-[13px] font-medium text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
-            style={{ border: "1px solid rgba(255,255,255,0.04)" }}
+            className="mt-6 inline-flex h-10 items-center justify-center rounded-xl border border-glass-border px-4 font-sans text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
           >
             Back to Buffalo Projects
           </Link>

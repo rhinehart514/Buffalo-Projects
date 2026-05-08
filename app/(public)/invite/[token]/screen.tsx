@@ -92,27 +92,16 @@ export function InviteScreen({
 
   return (
     <div className="relative -mt-14 flex min-h-screen items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
-      {/* Ambient blue glow */}
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/3 h-[500px] w-[500px] -translate-x-1/2 rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(59,130,246,0.09) 0%, transparent 70%)",
-          opacity: 0.35,
-        }}
+        className="pointer-events-none absolute left-1/2 top-1/3 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-primary-subtle opacity-35 blur-3xl"
       />
 
       <div className="relative z-10 w-full max-w-[440px]">
         <div
-          className="rounded-[20px] p-8"
+          className="rounded-[20px] border border-glass-border bg-glass-fill p-8 shadow-2xl backdrop-blur-surface"
           style={{
-            background: "rgba(255,255,255,0.024)",
-            border: "1px solid rgba(255,255,255,0.063)",
-            backdropFilter: "blur(56px)",
             WebkitBackdropFilter: "blur(56px)",
-            boxShadow:
-              "0 8px 40px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.03)",
           }}
         >
           {/* Block 1 — Inviter row */}
@@ -123,26 +112,21 @@ export function InviteScreen({
                 alt=""
                 width={48}
                 height={48}
-                className="h-12 w-12 rounded-full object-cover"
-                style={{ border: "1px solid rgba(255,255,255,0.063)" }}
+                className="h-12 w-12 rounded-full border border-glass-border object-cover"
               />
             ) : (
               <div
-                className="flex h-12 w-12 items-center justify-center rounded-full font-sans text-[18px] font-semibold text-[#8B8FA5]"
-                style={{
-                  background: "rgba(255,255,255,0.04)",
-                  border: "1px solid rgba(255,255,255,0.063)",
-                }}
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-glass-border bg-glass-fill-elevated font-sans text-[18px] font-semibold text-foreground-secondary"
                 aria-hidden
               >
                 {inviter.name.charAt(0).toUpperCase()}
               </div>
             )}
             <div className="flex flex-col">
-              <span className="font-sans text-[15px] font-semibold text-[#EAEDF3]">
+              <span className="font-sans text-[15px] font-semibold text-foreground">
                 {inviter.name}
               </span>
-              <span className="font-sans text-[13px] text-[#8B8FA5]">
+              <span className="font-sans text-[13px] text-foreground-secondary">
                 Invited you to a project
               </span>
             </div>
@@ -150,38 +134,29 @@ export function InviteScreen({
 
           {/* Block 2 — Invite context */}
           <span
-            className="inline-flex items-center rounded-full px-2 py-0.5 font-sans text-[11px] font-bold uppercase"
+            className="inline-flex items-center rounded-full border border-glass-border bg-glass-fill-elevated px-2 py-0.5 font-sans text-[11px] font-bold uppercase text-foreground-secondary"
             style={{
               letterSpacing: "1px",
-              background: "rgba(255,255,255,0.02)",
-              border: "1px solid rgba(255,255,255,0.032)",
-              color: "#8B8FA5",
             }}
           >
             Project invite
           </span>
 
-          <h1 className="mb-1 mt-2 font-sans text-[22px] font-bold leading-tight text-[#EAEDF3]">
+          <h1 className="mb-1 mt-2 font-sans text-[22px] font-bold leading-tight text-foreground">
             {inviter.name} invited you to {project.title}
           </h1>
-          <p className="mb-6 text-[14px] leading-relaxed text-[#8B8FA5]">
+          <p className="mb-6 text-[14px] leading-relaxed text-foreground-secondary">
             {project.description ||
               `Join as ${roleLabel.toLowerCase()} and help ship this.`}
           </p>
 
           {/* Unauth: signup nudge */}
           {isLoggedIn === false && (
-            <div
-              className="mb-5 rounded-xl p-4"
-              style={{
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(59,130,246,0.094)",
-              }}
-            >
-              <p className="font-sans text-[13px] font-semibold text-[#EAEDF3]">
+            <div className="mb-5 rounded-xl border border-primary/10 bg-glass-fill-elevated p-4">
+              <p className="font-sans text-[13px] font-semibold text-foreground">
                 Create a free account to accept
               </p>
-              <p className="mt-1 text-[12px] text-[#8B8FA5]">
+              <p className="mt-1 text-[12px] text-foreground-secondary">
                 We&rsquo;ll create your account and process the invite in one
                 step.
               </p>
@@ -194,7 +169,7 @@ export function InviteScreen({
               <Loader2
                 size={20}
                 strokeWidth={1.5}
-                className="animate-spin text-[#5C6078]"
+                className="animate-spin text-foreground-tertiary"
               />
             </div>
           ) : (
@@ -215,16 +190,14 @@ export function InviteScreen({
                   type="button"
                   onClick={() => void respond(false)}
                   disabled={responding}
-                  className="block w-full rounded-xl py-2.5 text-center font-sans text-[14px] text-[#8B8FA5] transition-colors hover:text-[#EAEDF3] disabled:opacity-50"
-                  style={{ border: "1px solid rgba(255,255,255,0.04)" }}
+                  className="block w-full rounded-xl border border-glass-border py-2.5 text-center font-sans text-[14px] text-foreground-secondary transition-colors hover:text-foreground disabled:opacity-50"
                 >
                   No thanks
                 </button>
               ) : (
                 <Link
                   href={`/signin?redirect=/invite/${token}`}
-                  className="block w-full rounded-xl py-2.5 text-center font-sans text-[14px] text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
-                  style={{ border: "1px solid rgba(255,255,255,0.04)" }}
+                  className="block w-full rounded-xl border border-glass-border py-2.5 text-center font-sans text-[14px] text-foreground-secondary transition-colors hover:text-foreground"
                 >
                   Sign in instead
                 </Link>
@@ -233,7 +206,7 @@ export function InviteScreen({
           )}
         </div>
 
-        <p className="mt-4 text-center text-[12px] text-[#5C6078]">
+        <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
           Buffalo Projects · Invite links expire after 7 days
         </p>
       </div>
