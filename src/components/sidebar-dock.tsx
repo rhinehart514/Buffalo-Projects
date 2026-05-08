@@ -253,55 +253,57 @@ export function SidebarDock() {
       transition={ANIMATIONS.transition.butter}
       aria-label="Primary navigation"
       className={cn(
-        "fixed left-5 top-1/2 z-40 hidden w-[60px] -translate-y-1/2 flex-col items-center rounded-[28px] md:flex",
+        "fixed inset-y-0 left-0 z-40 hidden w-20 flex-col items-center md:flex",
         "bg-surface-elevated/95 py-4",
-        "ring-1 ring-inset ring-glass-border",
+        "border-r border-glass-border",
         "shadow-2xl backdrop-blur-surface",
       )}
     >
-      <Link
-        href="/app"
-        aria-label="Buffalo Projects"
-        className="flex h-14 w-14 items-center justify-center"
-      >
-        <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30">
-          B
-        </span>
-      </Link>
+      <div className="flex min-h-0 flex-1 flex-col items-center">
+        <Link
+          href="/app"
+          aria-label="Buffalo Projects"
+          className="flex h-14 w-14 shrink-0 items-center justify-center"
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30">
+            B
+          </span>
+        </Link>
 
-      <span className="my-0 h-px w-8 bg-divider" aria-hidden />
+        <span className="my-0 h-px w-8 shrink-0 bg-divider" aria-hidden />
 
-      <nav className="flex flex-col items-center gap-0.5 py-1">
-        {primaryItems.map((item) => (
-          <DockButton
-            key={item.href}
-            item={item}
-            active={isActive(pathname, item)}
-          />
-        ))}
-        {cohortItems.length > 0 && (
-          <span className="my-1 h-px w-8 bg-divider" aria-hidden />
-        )}
-        {cohortItems.map((item) => (
-          <DockButton
-            key={item.href}
-            item={item}
-            active={isActive(pathname, item)}
-          />
-        ))}
-        <span className="my-1 h-px w-8 bg-divider" aria-hidden />
-        {secondaryItems.map((item) => (
-          <DockButton
-            key={item.href}
-            item={item}
-            active={isActive(pathname, item)}
-          />
-        ))}
-      </nav>
+        <nav className="scrollbar-hide flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto py-1">
+          {primaryItems.map((item) => (
+            <DockButton
+              key={item.href}
+              item={item}
+              active={isActive(pathname, item)}
+            />
+          ))}
+          {cohortItems.length > 0 && (
+            <span className="my-1 h-px w-8 shrink-0 bg-divider" aria-hidden />
+          )}
+          {cohortItems.map((item) => (
+            <DockButton
+              key={item.href}
+              item={item}
+              active={isActive(pathname, item)}
+            />
+          ))}
+          <span className="my-1 h-px w-8 shrink-0 bg-divider" aria-hidden />
+          {secondaryItems.map((item) => (
+            <DockButton
+              key={item.href}
+              item={item}
+              active={isActive(pathname, item)}
+            />
+          ))}
+        </nav>
+      </div>
 
-      <span className="my-0 h-px w-8 bg-divider" aria-hidden />
+      <span className="my-0 h-px w-8 shrink-0 bg-divider" aria-hidden />
 
-      <div className="flex h-14 w-14 items-center justify-center">
+      <div className="flex h-14 w-14 shrink-0 items-center justify-center">
         <ProfileButton />
       </div>
     </m.aside>

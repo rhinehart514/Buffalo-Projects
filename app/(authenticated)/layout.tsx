@@ -55,34 +55,30 @@ export default function AuthenticatedLayout({
   // Show nothing while auth resolves or redirecting
   if (loading || !initialized) {
     return (
-      <>
-        <SidebarDock />
-        <MobileCommandBar />
-        <main
-          id="main-content"
-          className="flex min-h-dvh items-center justify-center"
-        >
-          {timedOut ? (
-            <div className="text-center">
-              <p className="text-sm text-foreground-secondary">
-                Taking too long to load. Try refreshing.
-              </p>
-              <button
-                onClick={() => window.location.reload()}
-                className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-foreground hover:brightness-110 transition-all"
-              >
-                Refresh
-              </button>
-            </div>
-          ) : (
-            <div
-              role="status"
-              aria-label="Loading"
-              className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-primary"
-            />
-          )}
-        </main>
-      </>
+      <main
+        id="main-content"
+        className="flex min-h-dvh items-center justify-center"
+      >
+        {timedOut ? (
+          <div className="text-center">
+            <p className="text-sm text-foreground-secondary">
+              Taking too long to load. Try refreshing.
+            </p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-foreground transition-all hover:brightness-110"
+            >
+              Refresh
+            </button>
+          </div>
+        ) : (
+          <div
+            role="status"
+            aria-label="Loading"
+            className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-primary"
+          />
+        )}
+      </main>
     );
   }
 
@@ -108,12 +104,12 @@ export default function AuthenticatedLayout({
     );
   }
 
-  // Standard authenticated mode: floating dock + content
+  // Standard authenticated mode: full-height sidebar rail + content
   return (
-      <>
-        <SidebarDock />
-        <MobileCommandBar />
-        <main id="main-content" className="min-h-dvh">
+    <>
+      <SidebarDock />
+      <MobileCommandBar />
+      <main id="main-content" className="min-h-dvh">
         {children}
       </main>
     </>

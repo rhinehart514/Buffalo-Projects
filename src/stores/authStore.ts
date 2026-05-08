@@ -66,6 +66,7 @@ const createAuthStore = () => {
         if (!isFirebaseConfigured) {
           set({
             loading: false,
+            initialized: true,
             error: "Authentication is not configured. Running in local mode.",
           });
           return;
@@ -90,33 +91,30 @@ const createAuthStore = () => {
         }
         set({ user, loading: false, initialized: true });
 
-        // Track whether we've seen a real auth resolution after init.
-        // Firebase's onAuthStateChange fires null briefly before resolving
-        // the persisted session — clearing the cookie on that transient null
-        // causes a redirect loop (middleware sees no cookie → sends to signin).
-        let initialAuthResolved = false;
-
         authService.onAuthStateChange((freshUser) => {
-          if (!initialAuthResolved) {
-            initialAuthResolved = true;
-            // Skip the first callback — waitForAuthInit already gave us
-            // the real state above. Don't redundantly set state (which
-            // can flash the layout with a stale value).
-            return;
-          }
+          const currentState = useAuthStore.getState();
 
           // After init, clear cookie only on genuine sign-out (user → null)
-          if (!freshUser && typeof document !== "undefined") {
+          if (
+            !freshUser &&
+            currentState.user &&
+            typeof document !== "undefined"
+          ) {
             // Clear httpOnly cookie via API (fire-and-forget, no await in callback)
             fetch("/api/auth/session", { method: "DELETE" }).catch(
               () => undefined,
             );
           }
-          set({ user: freshUser, loading: false });
+
+          set({ user: freshUser, loading: false, initialized: true });
         });
       } catch (error) {
         logger.error("Auth initialization error:", error);
-        set({ loading: false, error: "Failed to initialize authentication" });
+        set({
+          loading: false,
+          initialized: true,
+          error: "Failed to initialize authentication",
+        });
       }
     },
 

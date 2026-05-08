@@ -88,6 +88,22 @@ describe("authStore", () => {
     expect(useAuthStore.getState().loading).toBe(false);
   });
 
+  it("applies the first auth subscription update after initialization", async () => {
+    let authHandler: ((user: typeof mockUser | null) => void) | undefined;
+    mocks.waitForAuthInit.mockResolvedValueOnce(null);
+    mocks.onAuthStateChange.mockImplementationOnce((handler) => {
+      authHandler = handler as (user: typeof mockUser | null) => void;
+      return () => undefined;
+    });
+
+    await useAuthStore.getState().initialize();
+    authHandler?.(mockUser);
+
+    expect(useAuthStore.getState().user?.uid).toBe("user-abc");
+    expect(useAuthStore.getState().initialized).toBe(true);
+    expect(useAuthStore.getState().loading).toBe(false);
+  });
+
   // ─── Sign In ────────────────────────────────────────────────────
 
   it("signs in and updates state", async () => {
