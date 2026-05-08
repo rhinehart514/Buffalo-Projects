@@ -234,7 +234,9 @@ export function OpportunitiesPanel() {
                   {opp.type}
                 </span>
                 {!opp.active && (
-                  <span className="text-[10px] text-red-400">inactive</span>
+                  <span className="text-[10px] text-destructive">
+                    inactive
+                  </span>
                 )}
               </div>
               <p className="text-xs text-foreground-secondary mt-0.5">
@@ -256,7 +258,7 @@ export function OpportunitiesPanel() {
             </div>
             <button
               onClick={() => void handleDelete(opp.id)}
-              className={`text-xs transition-colors ml-4 ${pendingDelete === opp.id ? "text-red-400 font-medium" : "text-red-400/50 hover:text-red-400"}`}
+              className={`ml-4 text-xs transition-colors ${pendingDelete === opp.id ? "font-medium text-destructive" : "text-destructive/50 hover:text-destructive"}`}
             >
               {pendingDelete === opp.id ? "Confirm delete" : "Delete"}
             </button>

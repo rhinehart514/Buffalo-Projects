@@ -20,7 +20,7 @@ export function ApplicationCard({ app, onDecision }: ApplicationCardProps) {
           <h3 className="text-lg font-semibold text-foreground">{app.name}</h3>
           <p className="text-sm text-foreground-secondary">
             {app.email} · {app.school || "no school"} ·{" "}
-            <span className="text-[#3B82F6]">{app.track}</span>
+            <span className="text-primary">{app.track}</span>
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -31,13 +31,13 @@ export function ApplicationCard({ app, onDecision }: ApplicationCardProps) {
             <>
               <button
                 onClick={() => onDecision(app.id, "accepted")}
-                className="rounded bg-green-600 px-3 py-1 text-xs text-foreground hover:bg-green-500"
+                className="rounded bg-success px-3 py-1 text-xs text-success-foreground hover:bg-success/90"
               >
                 accept
               </button>
               <button
                 onClick={() => onDecision(app.id, "rejected")}
-                className="rounded bg-red-600/50 px-3 py-1 text-xs text-foreground hover:bg-red-500"
+                className="rounded bg-destructive/50 px-3 py-1 text-xs text-destructive-foreground hover:bg-destructive"
               >
                 reject
               </button>
@@ -45,7 +45,7 @@ export function ApplicationCard({ app, onDecision }: ApplicationCardProps) {
           ) : (
             <div className="flex items-center gap-2">
               <span
-                className={`text-xs ${app.status === "accepted" ? "text-green-400" : "text-red-400"}`}
+                className={`text-xs ${app.status === "accepted" ? "text-success" : "text-destructive"}`}
               >
                 {app.status}
               </span>
@@ -54,7 +54,7 @@ export function ApplicationCard({ app, onDecision }: ApplicationCardProps) {
                   className={`text-xs px-2 py-0.5 rounded ${
                     app.inviteStatus === "claimed"
                       ? "bg-primary/20 text-primary"
-                      : "bg-yellow-500/20 text-yellow-400"
+                      : "bg-warning-muted text-warning"
                   }`}
                 >
                   {app.inviteStatus === "claimed" ? "joined" : "invite sent"}
