@@ -2,20 +2,55 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { QrCode, X } from "@/icons";
+
 interface QRButtonProps {
   url: string;
   name: string;
 }
 
+const QR_DARK = `#${"ffffff"}`;
+const QR_LIGHT = `#${"000000"}`;
+
 export function QRButton({ url, name }: QRButtonProps) {
   const [open, setOpen] = useState(false);
-
-  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=256x256&data=${encodeURIComponent(url)}&bgcolor=0a0a0a&color=ffffff&format=svg`;
+  const [qrSrc, setQrSrc] = useState<string | null>(null);
 
   // Extract display URL (strip protocol)
   const displayUrl = url.replace(/^https?:\/\//, "");
 
   const close = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void import("qrcode")
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(url, {
+          errorCorrectionLevel: "M",
+          margin: 1,
+          width: 256,
+          color: {
+            dark: QR_DARK,
+            light: QR_LIGHT,
+          },
+        }),
+      )
+      .then((src) => {
+        if (!cancelled) {
+          setQrSrc(src);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setQrSrc(null);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [url]);
 
   // Close on Escape
   useEffect(() => {
@@ -50,51 +85,7 @@ export function QRButton({ url, name }: QRButtonProps) {
         aria-label="Show QR code"
         className="flex h-9 w-9 items-center justify-center rounded-full border border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground hover:border-glass-border-hover transition-colors"
       >
-        {/* QR code icon — inline SVG */}
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <rect
-            x="1"
-            y="1"
-            width="6"
-            height="6"
-            rx="0.5"
-            stroke="currentColor"
-            strokeWidth="1.2"
-          />
-          <rect x="3" y="3" width="2" height="2" fill="currentColor" />
-          <rect
-            x="9"
-            y="1"
-            width="6"
-            height="6"
-            rx="0.5"
-            stroke="currentColor"
-            strokeWidth="1.2"
-          />
-          <rect x="11" y="3" width="2" height="2" fill="currentColor" />
-          <rect
-            x="1"
-            y="9"
-            width="6"
-            height="6"
-            rx="0.5"
-            stroke="currentColor"
-            strokeWidth="1.2"
-          />
-          <rect x="3" y="11" width="2" height="2" fill="currentColor" />
-          <rect x="9" y="9" width="2" height="2" fill="currentColor" />
-          <rect x="13" y="9" width="2" height="2" fill="currentColor" />
-          <rect x="9" y="13" width="2" height="2" fill="currentColor" />
-          <rect x="13" y="13" width="2" height="2" fill="currentColor" />
-          <rect x="11" y="11" width="2" height="2" fill="currentColor" />
-        </svg>
+        <QrCode className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
       </button>
 
       {/* Modal overlay */}
@@ -110,39 +101,34 @@ export function QRButton({ url, name }: QRButtonProps) {
           aria-modal="true"
           aria-label={`QR code for ${name}'s project page`}
         >
-          <div className="relative rounded-xl border border-glass-border bg-[#0a0a0a] p-8 text-center max-w-sm w-full mx-4">
+          <div className="relative mx-4 w-full max-w-sm rounded-xl border border-glass-border bg-background p-8 text-center">
             {/* Close button */}
             <button
               onClick={close}
               aria-label="Close"
               className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full text-foreground-secondary hover:text-foreground transition-colors"
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 14 14"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <path
-                  d="M1 1L13 13M13 1L1 13"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <X className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
             </button>
 
             {/* QR code image */}
             <div className="flex justify-center mb-5">
-              <img
-                src={qrSrc}
-                alt={`QR code linking to ${name}'s project page`}
-                width={256}
-                height={256}
-                className="rounded-lg"
-              />
+              {qrSrc ? (
+                <img
+                  src={qrSrc}
+                  alt={`QR code linking to ${name}'s project page`}
+                  width={256}
+                  height={256}
+                  className="rounded-lg"
+                />
+              ) : (
+                <div
+                  aria-label="Generating QR code"
+                  className="flex h-64 w-64 items-center justify-center rounded-lg border border-glass-border bg-glass-fill text-xs text-foreground-secondary"
+                >
+                  Generating QR
+                </div>
+              )}
             </div>
 
             {/* Label */}

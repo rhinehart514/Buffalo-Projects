@@ -79,7 +79,7 @@ export function ShareButton() {
       </button>
       <button
         onClick={handleLinkedInShare}
-        className="inline-flex items-center gap-1.5 rounded-full border border-[#0A66C2]/20 bg-[#0A66C2]/5 px-4 py-1.5 text-xs text-[#0A66C2]/70 hover:text-[#0A66C2] hover:border-[#0A66C2]/30 transition-colors"
+        className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs text-primary/70 transition-colors hover:border-primary/30 hover:text-primary"
       >
         LinkedIn
       </button>

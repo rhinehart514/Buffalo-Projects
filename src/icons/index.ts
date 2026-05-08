@@ -71,6 +71,7 @@ export {
   Book,
   BookOpen,
   ClipboardList,
+  QrCode,
 } from "lucide-react";
 
 // User & Account
