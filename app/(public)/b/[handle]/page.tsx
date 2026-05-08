@@ -242,16 +242,16 @@ function ProofSummary({
   }
 
   return (
-    <section className="rounded-[28px] border border-white/[0.08] bg-[#080A10]/75 p-5 shadow-[0_24px_90px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-[64px] sm:p-6">
+    <section className="rounded-[28px] border border-glass-border bg-glass-fill p-5 shadow-xl backdrop-blur-surface sm:p-6">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:items-start">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
             What this proves
           </p>
-          <h2 className="mt-2 text-[24px] font-semibold leading-tight text-[#F4F7FB] sm:text-[28px]">
+          <h2 className="mt-2 text-[24px] font-semibold leading-tight text-foreground sm:text-[28px]">
             A compact evidence packet for {builder.name}.
           </h2>
-          <p className="mt-3 max-w-[560px] text-[14px] leading-6 text-[#9AA3B5]">
+          <p className="mt-3 max-w-[560px] text-[14px] leading-6 text-foreground-secondary">
             The page is organized around inspectable work, dated progress,
             source signals, and third-party validation, so reviewers can scan
             proof before asking for a resume.
@@ -259,7 +259,7 @@ function ProofSummary({
           <div className="mt-5 flex flex-wrap gap-2">
             <a
               href="#projects"
-              className="inline-flex h-10 items-center rounded-full bg-[#F4F7FB] px-5 text-[13px] font-semibold text-[#07090D] transition-colors hover:bg-white"
+              className="inline-flex h-10 items-center rounded-full bg-foreground px-5 text-[13px] font-semibold text-background transition-colors hover:bg-foreground/90"
             >
               Inspect work
             </a>
@@ -268,7 +268,7 @@ function ProofSummary({
                 href={contactLink.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center rounded-full border border-white/[0.1] bg-white/[0.045] px-5 text-[13px] font-medium text-[#DDE5F2] transition-colors hover:bg-white/[0.075]"
+                className="inline-flex h-10 items-center rounded-full border border-glass-border bg-glass-fill-elevated px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong"
               >
                 {contactLink.label}
               </a>
@@ -280,15 +280,15 @@ function ProofSummary({
           {highlights.map((highlight) => (
             <div
               key={`${highlight.label}-${highlight.value}`}
-              className="rounded-[20px] border border-white/[0.08] bg-white/[0.035] p-4"
+              className="rounded-[20px] border border-glass-border bg-glass-fill-elevated p-4"
             >
-              <p className="text-[28px] font-semibold leading-none text-[#F4F7FB]">
+              <p className="text-[28px] font-semibold leading-none text-foreground">
                 {highlight.value}
               </p>
-              <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7C8599]">
+              <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
                 {highlight.label}
               </p>
-              <p className="mt-2 text-[12px] leading-5 text-[#9AA3B5]">
+              <p className="mt-2 text-[12px] leading-5 text-foreground-secondary">
                 {highlight.detail}
               </p>
             </div>
@@ -493,14 +493,14 @@ export default async function BuilderProofPage({
         <div className="space-y-3">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
                 Witnessed work
               </p>
-              <h2 className="mt-2 text-[22px] font-semibold text-[#F4F7FB]">
+              <h2 className="mt-2 text-[22px] font-semibold text-foreground">
                 People who saw the work happen.
               </h2>
             </div>
-            <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-1 text-[12px] text-[#9AA3B5]">
+            <span className="rounded-full border border-glass-border bg-glass-fill-elevated px-3 py-1 text-[12px] text-foreground-secondary">
               {vouches.length} vouch{vouches.length === 1 ? "" : "es"}
             </span>
           </div>
@@ -508,17 +508,17 @@ export default async function BuilderProofPage({
             {vouches.map((v) => (
               <div
                 key={v.id}
-                className="rounded-[22px] border border-white/[0.09] bg-white/[0.04] px-5 py-4 shadow-[0_18px_70px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-[64px]"
+                className="rounded-[22px] border border-glass-border bg-glass-fill-elevated px-5 py-4 shadow-xl backdrop-blur-surface"
               >
                 {v.text ? (
-                  <p className="text-[15px] leading-7 text-[#DDE5F2]">
+                  <p className="text-[15px] leading-7 text-foreground">
                     &ldquo;{v.text}&rdquo;
                   </p>
                 ) : null}
-                <div className="mt-4 grid gap-3 text-[12px] text-[#9AA3B5] sm:grid-cols-3">
+                <div className="mt-4 grid gap-3 text-[12px] text-foreground-secondary sm:grid-cols-3">
                   {v.contribution ? (
                     <p>
-                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#646D7E]">
+                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
                         Contribution
                       </span>
                       {v.contribution}
@@ -526,7 +526,7 @@ export default async function BuilderProofPage({
                   ) : null}
                   {v.outcome ? (
                     <p>
-                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#646D7E]">
+                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
                         Outcome
                       </span>
                       {v.outcome}
@@ -534,17 +534,17 @@ export default async function BuilderProofPage({
                   ) : null}
                   {v.relationship ? (
                     <p>
-                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#646D7E]">
+                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
                         Relationship
                       </span>
                       {v.relationship}
                     </p>
                   ) : null}
                 </div>
-                <p className="mt-4 text-[12px] font-medium text-[#F4F7FB]">
+                <p className="mt-4 text-[12px] font-medium text-foreground">
                   {v.authorName}
                   {v.authorRole ? (
-                    <span className="font-normal text-[#9AA3B5]">
+                    <span className="font-normal text-foreground-secondary">
                       {" "}
                       / {v.authorRole}
                     </span>
@@ -664,7 +664,7 @@ export default async function BuilderProofPage({
           className="absolute left-1/2 top-[-120px] h-[760px] w-[920px] -translate-x-1/2 rounded-full"
           style={{
             background:
-              "radial-gradient(circle, rgba(59,130,246,0.16) 0%, rgba(59,130,246,0.05) 36%, transparent 70%)",
+              "radial-gradient(circle, hsl(var(--primary) / 0.16) 0%, hsl(var(--primary) / 0.05) 36%, transparent 70%)",
             opacity: 0.72,
           }}
         />
@@ -672,7 +672,7 @@ export default async function BuilderProofPage({
           className="absolute right-[-200px] top-[420px] h-[620px] w-[620px] rounded-full"
           style={{
             background:
-              "radial-gradient(circle, rgba(148,163,184,0.12) 0%, transparent 64%)",
+              "radial-gradient(circle, hsl(var(--muted-foreground) / 0.12) 0%, transparent 64%)",
             opacity: 0.55,
           }}
         />
@@ -696,7 +696,7 @@ export default async function BuilderProofPage({
                   href={contactLink.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center rounded-full border border-white/[0.08] bg-white/[0.035] px-4 py-1.5 text-xs text-[#AAB3C4] transition-colors hover:bg-white/[0.06] hover:text-[#F4F7FB]"
+                  className="inline-flex items-center rounded-full border border-glass-border bg-glass-fill-elevated px-4 py-1.5 text-xs text-foreground-secondary transition-colors hover:bg-glass-fill-strong hover:text-foreground"
                 >
                   {contactLink.label}
                 </a>
