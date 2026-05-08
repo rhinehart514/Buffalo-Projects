@@ -97,7 +97,7 @@ function ProjectCard({
 
   const inner = (
     <div
-      className={`group rounded-[22px] border border-white/[0.073] bg-white/[0.03] backdrop-blur-[56px] overflow-hidden transition-colors hover:border-white/[0.13] hover:bg-white/[0.04] ${
+      className={`group overflow-hidden rounded-[22px] border border-glass-border bg-glass-fill backdrop-blur-surface transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated ${
         compact ? "h-full" : ""
       }`}
     >
@@ -128,7 +128,7 @@ function ProjectCard({
         {/* Header row: title + artifact badge */}
         <div className="flex items-start justify-between gap-2">
           <h3
-            className={`font-semibold text-[#EAEDF3] leading-tight ${
+            className={`font-semibold leading-tight text-foreground ${
               compact ? "text-sm" : "text-base"
             }`}
           >
@@ -142,7 +142,7 @@ function ProjectCard({
         {/* Description */}
         {project.description && (
           <p
-            className={`text-[#9AA3B5] leading-5 line-clamp-2 ${
+            className={`line-clamp-2 leading-5 text-foreground-secondary ${
               compact ? "text-xs" : "text-sm"
             }`}
           >
@@ -151,11 +151,11 @@ function ProjectCard({
         )}
 
         {proofLine && (
-          <div className="rounded-[16px] border border-white/[0.07] bg-[#090B11]/70 px-3 py-3">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#646D7E]">
+          <div className="rounded-[16px] border border-glass-border bg-glass-fill-elevated px-3 py-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
               Proves
             </p>
-            <p className="mt-1 text-[12px] leading-5 text-[#DDE5F2]">
+            <p className="mt-1 text-[12px] leading-5 text-foreground">
               {proofLine}
             </p>
           </div>
@@ -163,7 +163,7 @@ function ProjectCard({
 
         {/* URL display for URL-based projects */}
         {!project.githubRepoUrl && project.projectUrl && (
-          <p className="text-[10px] font-mono text-[#5C6078] truncate">
+          <p className="truncate font-mono text-[10px] text-foreground-tertiary">
             {project.projectUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}
           </p>
         )}
@@ -173,7 +173,7 @@ function ProjectCard({
           {signals.map((signal) => (
             <span
               key={signal}
-              className="rounded-full border border-white/[0.07] bg-white/[0.035] px-2.5 py-1 text-[10px] font-medium text-[#8B8FA5]"
+              className="rounded-full border border-glass-border bg-glass-fill px-2.5 py-1 text-[10px] font-medium text-foreground-secondary"
             >
               {signal}
             </span>
@@ -181,8 +181,8 @@ function ProjectCard({
         </div>
 
         {/* External link (not shown when the whole card is already linked) */}
-        <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
-          <span className="text-[11px] font-medium text-[#DDE5F2]">
+        <div className="flex items-center justify-between gap-3 border-t border-glass-border pt-3">
+          <span className="text-[11px] font-medium text-foreground">
             Inspect proof
           </span>
           {!compact && hasLink && (
@@ -193,7 +193,7 @@ function ProjectCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="text-xs text-[#3B82F6]/70 hover:text-[#3B82F6] transition-colors"
+                  className="text-xs text-primary/70 transition-colors hover:text-primary"
                 >
                   View ↗
                 </a>
@@ -204,7 +204,7 @@ function ProjectCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="text-xs text-[#3B82F6]/70 hover:text-[#3B82F6] transition-colors"
+                  className="text-xs text-primary/70 transition-colors hover:text-primary"
                 >
                   GitHub ↗
                 </a>
@@ -268,18 +268,18 @@ export function ProjectGrid({
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
             Work
           </p>
-          <h2 className="mt-2 text-[22px] font-semibold text-[#F4F7FB]">
+          <h2 className="mt-2 text-[22px] font-semibold text-foreground">
             Work people can inspect.
           </h2>
-          <p className="mt-2 max-w-[620px] text-[13px] leading-5 text-[#9AA3B5]">
+          <p className="mt-2 max-w-[620px] text-[13px] leading-5 text-foreground-secondary">
             Each project card prioritizes the artifact, the attached evidence,
             and the strongest claim it supports.
           </p>
         </div>
-        <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-1 text-[12px] text-[#9AA3B5]">
+        <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[12px] text-foreground-secondary">
           {projects.length} project{projects.length === 1 ? "" : "s"}
         </span>
       </div>

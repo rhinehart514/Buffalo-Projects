@@ -232,9 +232,7 @@ export function SignUpScreen() {
         />
 
         <AuthSubmitButton
-          aria-label={
-            submitting ? "Creating page" : "Create my page"
-          }
+          aria-label={submitting ? "Creating page" : "Create my page"}
           disabled={!canSubmit}
           isLoading={submitting}
           loadingLabel="Creating page"

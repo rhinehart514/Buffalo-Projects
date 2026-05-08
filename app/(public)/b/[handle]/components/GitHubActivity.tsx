@@ -86,10 +86,10 @@ export function GitHubActivity({
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
             GitHub summary
           </p>
-          <h2 className="mt-2 text-[22px] font-semibold text-[#F4F7FB]">
+          <h2 className="mt-2 text-[22px] font-semibold text-foreground">
             Source signals reviewers can follow.
           </h2>
         </div>
@@ -101,22 +101,22 @@ export function GitHubActivity({
       </div>
 
       {latest ? (
-        <div className="rounded-[20px] border border-white/[0.08] bg-[#090B11]/75 px-4 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#646D7E]">
+        <div className="rounded-[20px] border border-glass-border bg-glass-fill-elevated px-4 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
             Latest
           </p>
-          <p className="mt-1 truncate text-[13px] text-[#DDE5F2]">
+          <p className="mt-1 truncate text-[13px] text-foreground">
             {latest.type === "commit"
               ? latest.message
               : latest.name || latest.tag}
           </p>
-          <p className="mt-1 text-[11px] text-[#7C8599]">
+          <p className="mt-1 text-[11px] text-foreground-tertiary">
             {latest.repo} · {relativeTime(latest.date)}
           </p>
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-[20px] border border-white/[0.08] bg-white/[0.03] divide-y divide-white/[0.06]">
+      <div className="divide-y divide-glass-border overflow-hidden rounded-[20px] border border-glass-border bg-glass-fill">
         {items.map((item, i) => (
           <div key={i} className="px-4 py-3 flex items-start gap-3">
             {item.type === "release" ? (
@@ -168,8 +168,8 @@ export function GitHubActivity({
 
 function SummaryPill({ value, label }: { value: number; label: string }) {
   return (
-    <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-1 text-[12px] text-[#9AA3B5]">
-      <span className="font-semibold text-[#F4F7FB]">{value}</span> {label}
+    <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[12px] text-foreground-secondary">
+      <span className="font-semibold text-foreground">{value}</span> {label}
     </span>
   );
 }
