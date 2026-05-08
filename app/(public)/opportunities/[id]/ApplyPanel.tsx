@@ -143,8 +143,7 @@ function ApplyPanelRoot({ id, link, disabled }: ApplyPanelProps) {
       <button
         type="button"
         disabled
-        className="flex h-10 w-full items-center justify-center rounded-xl font-sans text-[14px] font-medium opacity-50"
-        style={{ background: "#EAEDF3", color: "#0A0D14" }}
+        className="flex h-10 w-full items-center justify-center rounded-xl bg-foreground font-sans text-[14px] font-medium text-background opacity-50"
       >
         {disabled ? "Closed" : "No link"}
       </button>
@@ -159,15 +158,9 @@ function ApplyPanelRoot({ id, link, disabled }: ApplyPanelProps) {
   return (
     <div className="space-y-3">
       {user && (
-        <div
-          className="rounded-[14px] px-3 py-2.5"
-          style={{
-            background: "rgba(255,255,255,0.02)",
-            border: "1px solid rgba(255,255,255,0.032)",
-          }}
-        >
+        <div className="rounded-[14px] border border-glass-border bg-glass-fill-elevated px-3 py-2.5">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[12px] font-medium text-[#EAEDF3]">
+            <p className="text-[12px] font-medium text-foreground">
               {checkingApplied
                 ? "Checking application status..."
                 : applied
@@ -175,7 +168,7 @@ function ApplyPanelRoot({ id, link, disabled }: ApplyPanelProps) {
                   : "Use your page when you apply"}
             </p>
             {applied && (
-              <span className="rounded-full bg-[#22c55e]/10 px-2 py-0.5 text-[10px] font-semibold text-[#22c55e]">
+              <span className="rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">
                 Saved
               </span>
             )}
@@ -187,7 +180,7 @@ function ApplyPanelRoot({ id, link, disabled }: ApplyPanelProps) {
                 void navigator.clipboard.writeText(proofHref);
                 toast.success("Page link copied.");
               }}
-              className="mt-2 text-left text-[12px] font-medium text-[#3B82F6] transition-colors hover:text-[#60A5FA]"
+              className="mt-2 text-left text-[12px] font-medium text-primary transition-colors hover:text-primary-hover"
             >
               Copy page link
             </button>
@@ -200,12 +193,7 @@ function ApplyPanelRoot({ id, link, disabled }: ApplyPanelProps) {
         rel="noopener noreferrer"
         onClick={handleClick}
         aria-label="Apply now (opens external site)"
-        className="apply-cta flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 font-sans text-[14px] font-medium transition-all"
-        style={{
-          background: "#EAEDF3",
-          color: "#0A0D14",
-          boxShadow: "0 2px 12px rgba(59,130,246,0.08)",
-        }}
+        className="apply-cta flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-foreground px-4 font-sans text-[14px] font-medium text-background shadow-lg shadow-primary/10 transition-all hover:bg-foreground-secondary"
       >
         {trackingApply
           ? "Tracking..."
@@ -309,14 +297,11 @@ function SaveButton({ id }: { id: string }) {
       onClick={() => void onClick()}
       disabled={loading || initialLoading}
       aria-pressed={saved}
-      className="flex h-11 w-full items-center justify-center gap-2 rounded-xl font-sans text-[13px] font-medium transition-colors disabled:opacity-50"
-      style={{
-        background: "transparent",
-        border: saved
-          ? "1px solid rgba(59,130,246,0.3)"
-          : "1px solid rgba(255,255,255,0.04)",
-        color: saved ? "#3B82F6" : "#8B8FA5",
-      }}
+      className={`flex h-11 w-full items-center justify-center gap-2 rounded-xl border bg-transparent font-sans text-[13px] font-medium transition-colors disabled:opacity-50 ${
+        saved
+          ? "border-primary/30 text-primary"
+          : "border-glass-border text-foreground-secondary hover:text-foreground"
+      }`}
     >
       {loading || initialLoading ? (
         <Loader2 size={14} strokeWidth={1.5} className="animate-spin" />
@@ -359,8 +344,7 @@ function ShareButton({ title, org }: { title: string; org: string }) {
     <button
       type="button"
       onClick={() => void onClick()}
-      className="flex h-11 w-full items-center justify-center gap-2 rounded-xl font-sans text-[13px] font-medium text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
-      style={{ border: "1px solid rgba(255,255,255,0.04)" }}
+      className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-glass-border font-sans text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
     >
       <Share2 size={14} strokeWidth={1.5} aria-hidden />
       Share
