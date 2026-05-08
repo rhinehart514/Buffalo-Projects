@@ -77,7 +77,7 @@ External shared links land here before users hit the dashboard. First impression
 
 ### 5. Residual forms and icons
 
-- [ ] `app/(auth)/signin/screen.tsx` + `signup/screen.tsx` — retire `--pen-*` vars, apply glass + `@/tokens`
+- [x] `app/(auth)/signin/screen.tsx` + `signup/screen.tsx` — retire `--pen-*` vars, apply glass + `@/tokens`
 - [ ] Settings: persist 2FA + login-notification toggles; flesh out Billing tab or cut it
 - [ ] Settings: fix duplicate `/dashboard/integrations` vs settings `integrations` tab — pick one canonical
 - [ ] Messages: remove or wire Video/Pencil/Attachment button handlers

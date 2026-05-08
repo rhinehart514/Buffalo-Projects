@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import {
   AuthDivider,
+  AuthEyebrow,
   AuthInput,
   AuthSubmitButton,
   AuthTextLink,
@@ -122,9 +123,7 @@ export function SignInScreen() {
       }
     >
       <div className="mb-6 space-y-1.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7C8599]">
-          My page
-        </p>
+        <AuthEyebrow>My page</AuthEyebrow>
         <h1 className="font-sans text-2xl font-semibold tracking-normal text-foreground">
           Return to your page.
         </h1>

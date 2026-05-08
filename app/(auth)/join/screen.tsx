@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import {
   AuthAlert,
   AuthDivider,
+  AuthEyebrow,
   AuthInput,
   AuthSubmitButton,
   AuthTextLink,
@@ -258,9 +259,7 @@ function ProjectInputStep({
   return (
     <div className="space-y-5">
       <div className="space-y-1.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7C8599]">
-          Step 1 of 2 · Create a page
-        </p>
+        <AuthEyebrow>Step 1 of 2 · Create a page</AuthEyebrow>
         <h1 className="text-[22px] font-semibold tracking-normal text-foreground">
           Start with one project people can see.
         </h1>
@@ -478,9 +477,7 @@ function AccountCreationStep({
       </Surface>
 
       <div className="space-y-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7C8599]">
-          Step 2 of 2 · Claim the page
-        </p>
+        <AuthEyebrow>Step 2 of 2 · Claim the page</AuthEyebrow>
         <h2 className="text-[18px] font-semibold text-foreground">
           Create the account that owns this proof.
         </h2>
@@ -886,7 +883,7 @@ export function JoinScreen() {
   return (
     <FocusShell
       align={step === "input" ? "center" : "top"}
-      cardClassName="border-primary/10 shadow-[0_8px_40px_rgba(59,130,246,0.09),inset_0_1px_0_rgba(59,130,246,0.09)]"
+      cardClassName="border-primary/10 shadow-2xl shadow-primary/10"
       fineprint={
         <p className="text-[13px] text-foreground-secondary">
           Already have an account?{" "}

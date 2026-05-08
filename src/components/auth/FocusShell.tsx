@@ -87,6 +87,24 @@ export function AuthDivider({ label = "or" }: { label?: string }) {
   );
 }
 
+export function AuthEyebrow({
+  children,
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"p">) {
+  return (
+    <p
+      className={cn(
+        "text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-tertiary",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </p>
+  );
+}
+
 export function AuthTextLink({
   className,
   ...props

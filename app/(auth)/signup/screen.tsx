@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import {
   AuthAlert,
   AuthDivider,
+  AuthEyebrow,
   AuthInput,
   AuthSubmitButton,
   AuthTextLink,
@@ -137,9 +138,9 @@ export function SignUpScreen() {
       }
     >
       <div className="mb-6 space-y-1.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7C8599]">
+        <AuthEyebrow>
           {proofPageIntent ? "Create page" : "Blank page"}
-        </p>
+        </AuthEyebrow>
         <h1 className="font-sans text-2xl font-semibold tracking-normal text-foreground">
           {proofPageIntent
             ? "Claim your handle. Add the first project next."
