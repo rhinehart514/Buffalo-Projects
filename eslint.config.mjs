@@ -9,6 +9,11 @@ import unusedImports from "eslint-plugin-unused-imports";
 
 const tsRecommended = typescript.configs.recommended ?? {};
 const tsTypeChecked = typescript.configs["recommended-type-checked"] ?? {};
+const colorLiteralRestriction = {
+  selector: "Literal[value=/^#[0-9A-Fa-f]{3,8}$/], Literal[value=/^rgba?\\(/]",
+  message:
+    "Avoid hardcoded colors. Import from @/tokens instead for design consistency.",
+};
 
 export default [
   { ignores: ["packages/**"] },
@@ -115,6 +120,19 @@ export default [
       "jsx-a11y/anchor-is-valid": "warn",
     },
   }, // Test overrides
+  {
+    files: ["app/**/*.{ts,tsx}", "src/**/*.{ts,tsx}"],
+    ignores: [
+      "src/tokens/**",
+      "src/styles/design-system.ts",
+      "src/styles/theme.ts",
+      "src/styles/typography.ts",
+      "src/styles/animation-variants.ts",
+    ],
+    rules: {
+      "no-restricted-syntax": ["error", colorLiteralRestriction],
+    },
+  }, // Product color token guardrail
   {
     files: ["tests/**/*.{ts,tsx}"],
     languageOptions: {
