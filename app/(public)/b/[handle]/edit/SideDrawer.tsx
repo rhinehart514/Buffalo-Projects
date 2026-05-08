@@ -8,7 +8,7 @@
  * /edit page — every editable region opens a form here.
  */
 
-import { IconPencil, IconX } from "@tabler/icons-react";
+import { Pencil, X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
 interface SideDrawerProps {
@@ -102,7 +102,7 @@ export function SideDrawer({
             aria-label="Close"
             className="inline-flex h-8 w-8 items-center justify-center rounded-full text-foreground-secondary transition-colors hover:bg-white/[0.04] hover:text-foreground"
           >
-            <IconX size={20} />
+            <X size={20} strokeWidth={1.5} />
           </button>
         </header>
 
@@ -146,7 +146,7 @@ function EditChip({ onClick, label = "Edit" }: EditChipProps) {
       onClick={onClick}
       className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-glass-border-strong bg-glass-fill-strong px-2.5 py-1 font-display text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary opacity-0 backdrop-blur-surface transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100"
     >
-      <IconPencil size={12} />
+      <Pencil size={12} strokeWidth={1.5} />
       {label}
     </button>
   );

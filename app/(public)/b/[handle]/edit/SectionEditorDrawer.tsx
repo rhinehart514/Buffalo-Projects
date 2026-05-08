@@ -8,12 +8,7 @@
  * editable section opens a tailored form here.
  */
 
-import {
-  IconBrandGithub,
-  IconBrandLinkedin,
-  IconBrandTwitter,
-  IconWorld,
-} from "@tabler/icons-react";
+import { Github, Globe, Linkedin, Twitter } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { SideDrawer } from "./SideDrawer";
@@ -141,8 +136,7 @@ export function SectionEditorDrawer({
           <button
             type="button"
             onClick={commitAll}
-            className="rounded-xl bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
-            style={{ boxShadow: "0 4px 16px rgba(59,130,246,0.15)" }}
+            className="rounded-xl bg-foreground px-5 py-2.5 text-sm font-medium text-background shadow-lg shadow-primary/15 transition-opacity hover:opacity-90"
           >
             Save changes
           </button>
@@ -211,7 +205,7 @@ export function SectionEditorDrawer({
           <SocialField
             id="github"
             label="GitHub"
-            icon={<IconBrandGithub size={16} />}
+            icon={<Github size={16} strokeWidth={1.5} />}
             value={github}
             onChange={setGithub}
             placeholder="https://github.com/you"
@@ -219,7 +213,7 @@ export function SectionEditorDrawer({
           <SocialField
             id="linkedin"
             label="LinkedIn"
-            icon={<IconBrandLinkedin size={16} />}
+            icon={<Linkedin size={16} strokeWidth={1.5} />}
             value={linkedin}
             onChange={setLinkedin}
             placeholder="https://linkedin.com/in/you"
@@ -227,7 +221,7 @@ export function SectionEditorDrawer({
           <SocialField
             id="website"
             label="Website"
-            icon={<IconWorld size={16} />}
+            icon={<Globe size={16} strokeWidth={1.5} />}
             value={website}
             onChange={setWebsite}
             placeholder="https://yoursite.com"
@@ -235,7 +229,7 @@ export function SectionEditorDrawer({
           <SocialField
             id="twitter"
             label="Twitter / X"
-            icon={<IconBrandTwitter size={16} />}
+            icon={<Twitter size={16} strokeWidth={1.5} />}
             value={twitter}
             onChange={setTwitter}
             placeholder="https://twitter.com/you"

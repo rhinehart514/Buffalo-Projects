@@ -1,6 +1,6 @@
 "use client";
 
-import { IconPencil, IconPlus } from "@tabler/icons-react";
+import { Pencil, Plus } from "lucide-react";
 import {
   type KeyboardEvent,
   type FocusEvent,
@@ -137,7 +137,11 @@ export function EditableField({
       {/* Edit indicator */}
       {!disabled && isHovered && !isEditing && (
         <div className="absolute -left-7 top-1/2 -translate-y-1/2 text-primary/40 pointer-events-none">
-          {isEmpty ? <IconPlus size={14} /> : <IconPencil size={14} />}
+          {isEmpty ? (
+            <Plus size={14} strokeWidth={1.5} />
+          ) : (
+            <Pencil size={14} strokeWidth={1.5} />
+          )}
         </div>
       )}
 

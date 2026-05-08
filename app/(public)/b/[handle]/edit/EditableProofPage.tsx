@@ -1,7 +1,7 @@
 "use client";
 
-import { IconLoader2 } from "@tabler/icons-react";
 import { Reorder } from "framer-motion";
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
@@ -68,7 +68,7 @@ export function EditableProofPage({ handle }: Props) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex items-center gap-3 text-foreground-secondary">
-          <IconLoader2 size={20} className="animate-spin" />
+          <Loader2 size={20} strokeWidth={1.5} className="animate-spin" />
           <span className="text-sm">Loading editor...</span>
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { IconPlus, IconX } from "@tabler/icons-react";
+import { Plus, X } from "lucide-react";
 import { type KeyboardEvent, useCallback, useRef, useState } from "react";
 
 interface EditableTagsProps {
@@ -78,7 +78,7 @@ export function EditableTags({
               className="ml-1 inline-flex opacity-0 group-hover/tag:opacity-100 transition-opacity text-primary/50 hover:text-primary"
               aria-label={`Remove ${tag}`}
             >
-              <IconX size={12} />
+              <X size={12} strokeWidth={1.5} />
             </button>
           )}
         </span>
@@ -106,7 +106,7 @@ export function EditableTags({
               className="inline-flex items-center gap-1 rounded-full border border-dashed border-primary/20 bg-transparent px-3 py-1 text-xs text-primary/40 hover:text-primary/70 hover:border-primary/40 transition-colors"
               aria-label="Add tag"
             >
-              <IconPlus size={12} />
+              <Plus size={12} strokeWidth={1.5} />
               Add
             </button>
           )}

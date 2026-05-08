@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  IconCheck,
-  IconExternalLink,
-  IconLoader2,
-  IconAlertCircle,
-  IconCircleDot,
-} from "@tabler/icons-react";
+  AlertCircle,
+  Check,
+  CircleDot,
+  ExternalLink,
+  Loader2,
+} from "lucide-react";
 import Link from "next/link";
 
 type SaveStatus = "saved" | "saving" | "unsaved" | "error";
@@ -24,28 +24,28 @@ function SaveIndicator({ status }: { status: SaveStatus }) {
     case "saved":
       return (
         <span className="flex items-center gap-1.5 text-[11px] text-green-500">
-          <IconCheck size={12} />
+          <Check size={12} strokeWidth={1.5} />
           Saved
         </span>
       );
     case "saving":
       return (
         <span className="flex items-center gap-1.5 text-[11px] text-foreground-secondary">
-          <IconLoader2 size={12} className="animate-spin" />
+          <Loader2 size={12} strokeWidth={1.5} className="animate-spin" />
           Saving...
         </span>
       );
     case "unsaved":
       return (
         <span className="flex items-center gap-1.5 text-[11px] text-yellow-500">
-          <IconCircleDot size={12} />
+          <CircleDot size={12} strokeWidth={1.5} />
           Unsaved
         </span>
       );
     case "error":
       return (
         <span className="flex items-center gap-1.5 text-[11px] text-red-500">
-          <IconAlertCircle size={12} />
+          <AlertCircle size={12} strokeWidth={1.5} />
           Error
         </span>
       );
@@ -100,7 +100,7 @@ export function EditToolbar({
           rel="noopener noreferrer"
           className="flex items-center gap-1 text-[11px] text-foreground-secondary hover:text-foreground transition-colors"
         >
-          <IconExternalLink size={12} />
+          <ExternalLink size={12} strokeWidth={1.5} />
           View live
         </a>
 
