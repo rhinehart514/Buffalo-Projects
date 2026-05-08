@@ -167,12 +167,7 @@ export default function VouchPage() {
   const ambientGlow = (
     <div
       aria-hidden
-      className="pointer-events-none absolute left-1/2 top-1/3 h-[500px] w-[500px] -translate-x-1/2 rounded-full"
-      style={{
-        background:
-          "radial-gradient(circle, rgba(59,130,246,0.09) 0%, transparent 70%)",
-        opacity: 0.35,
-      }}
+      className="pointer-events-none absolute left-1/2 top-1/3 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-primary-subtle opacity-35 blur-3xl"
     />
   );
 
@@ -181,16 +176,16 @@ export default function VouchPage() {
     return (
       <Shell glow={ambientGlow}>
         <div className="mb-6 flex flex-col items-center">
-          <div className="h-[72px] w-[72px] animate-pulse rounded-full bg-[rgba(255,255,255,0.04)]" />
-          <div className="mt-3 h-4 w-32 animate-pulse rounded-full bg-[rgba(255,255,255,0.04)]" />
+          <div className="h-[72px] w-[72px] animate-pulse rounded-full bg-glass-fill-elevated" />
+          <div className="mt-3 h-4 w-32 animate-pulse rounded-full bg-glass-fill-elevated" />
         </div>
         <Card>
           <div className="space-y-5">
-            <div className="h-5 w-2/3 animate-pulse rounded bg-[rgba(255,255,255,0.04)]" />
-            <div className="h-3 w-full animate-pulse rounded bg-[rgba(255,255,255,0.03)]" />
-            <div className="h-24 animate-pulse rounded-xl bg-[rgba(255,255,255,0.03)]" />
-            <div className="h-24 animate-pulse rounded-xl bg-[rgba(255,255,255,0.03)]" />
-            <div className="h-10 animate-pulse rounded-xl bg-[rgba(255,255,255,0.04)]" />
+            <div className="h-5 w-2/3 animate-pulse rounded bg-glass-fill-elevated" />
+            <div className="h-3 w-full animate-pulse rounded bg-glass-fill" />
+            <div className="h-24 animate-pulse rounded-xl bg-glass-fill" />
+            <div className="h-24 animate-pulse rounded-xl bg-glass-fill" />
+            <div className="h-10 animate-pulse rounded-xl bg-glass-fill-elevated" />
           </div>
         </Card>
       </Shell>
@@ -206,19 +201,19 @@ export default function VouchPage() {
             <Link2Off
               size={24}
               strokeWidth={1.5}
-              className="text-[#5C6078]"
+              className="text-foreground-tertiary"
               aria-hidden
             />
-            <h1 className="mt-4 font-sans text-[18px] font-semibold text-[#EAEDF3]">
+            <h1 className="mt-4 font-sans text-[18px] font-semibold text-foreground">
               This link has expired.
             </h1>
-            <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-[#8B8FA5]">
+            <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-foreground-secondary">
               Vouch links are single-use. If you&rsquo;re trying to vouch for
               someone, ask them to send you a fresh link.
             </p>
             <a
               href="mailto:?subject=Your%20vouch%20link%20expired&body=Hey%20%E2%80%94%20the%20vouch%20link%20you%20sent%20me%20expired.%20Could%20you%20send%20a%20new%20one%3F"
-              className="mt-6 inline-flex h-10 items-center justify-center rounded-xl border border-[rgba(255,255,255,0.04)] px-4 text-[13px] font-medium text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
+              className="mt-6 inline-flex h-10 items-center justify-center rounded-xl border border-glass-border px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
             >
               Tell them it expired
             </a>
@@ -237,13 +232,13 @@ export default function VouchPage() {
             <Link2Off
               size={24}
               strokeWidth={1.5}
-              className="text-[#5C6078]"
+              className="text-foreground-tertiary"
               aria-hidden
             />
-            <h1 className="mt-4 font-sans text-[18px] font-semibold text-[#EAEDF3]">
+            <h1 className="mt-4 font-sans text-[18px] font-semibold text-foreground">
               You already vouched for them.
             </h1>
-            <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-[#8B8FA5]">
+            <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-foreground-secondary">
               We only accept one vouch per link. If you want to say more, reach
               out directly.
             </p>
@@ -267,13 +262,13 @@ export default function VouchPage() {
               <CheckCircle2
                 size={24}
                 strokeWidth={1.5}
-                className="text-[#5CB85C]"
+                className="text-success"
                 aria-hidden
               />
-              <h1 className="mt-4 font-sans text-[22px] font-bold text-[#EAEDF3]">
+              <h1 className="mt-4 font-sans text-[22px] font-bold text-foreground">
                 Your vouch is on their page.
               </h1>
-              <p className="mt-2 text-[14px] leading-relaxed text-[#8B8FA5]">
+              <p className="mt-2 text-[14px] leading-relaxed text-foreground-secondary">
                 {builderName
                   ? `${builderName} will see it the next time they open Buffalo Projects.`
                   : "They will see it the next time they open Buffalo Projects."}
@@ -286,41 +281,29 @@ export default function VouchPage() {
                 </Button>
               )}
 
-              <div
-                className="my-6 h-px w-full"
-                style={{ background: "rgba(255,255,255,0.063)" }}
-              />
+              <div className="my-6 h-px w-full bg-glass-border" />
 
               {/* Conversion block — only path to convert voucher → user. */}
-              <div
-                className="rounded-2xl p-5"
-                style={{
-                  background: "rgba(255,255,255,0.04)",
-                  border: "1px solid rgba(59,130,246,0.094)",
-                  boxShadow:
-                    "0 8px 40px rgba(59,130,246,0.05), inset 0 1px 0 rgba(59,130,246,0.06)",
-                }}
-              >
+              <div className="rounded-2xl border border-primary/10 bg-glass-fill-elevated p-5 shadow-2xl shadow-primary/5">
                 <p
-                  className="font-sans text-[11px] font-bold uppercase"
+                  className="font-sans text-[11px] font-bold uppercase text-primary"
                   style={{
                     letterSpacing: "1px",
-                    color: "rgba(59,130,246,0.7)",
                   }}
                 >
                   Get seen for what you build
                 </p>
-                <h2 className="mt-2 font-sans text-[16px] font-semibold text-[#EAEDF3]">
+                <h2 className="mt-2 font-sans text-[16px] font-semibold text-foreground">
                   Build your own page. Make the work visible.
                 </h2>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-[#8B8FA5]">
+                <p className="mt-1.5 text-[13px] leading-relaxed text-foreground-secondary">
                   Log your work, collect vouches, and send a page people can
                   inspect.
                 </p>
                 <Button asChild block size="md" className="mt-4">
                   <Link href="/signup">Start building</Link>
                 </Button>
-                <p className="mt-3 text-center text-[12px] text-[#5C6078]">
+                <p className="mt-3 text-center text-[12px] text-foreground-tertiary">
                   Free. No credit card.
                 </p>
               </div>
@@ -328,7 +311,7 @@ export default function VouchPage() {
           </Card>
         </div>
 
-        <p className="mt-4 text-center text-[12px] text-[#5C6078]">
+        <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
           Buffalo Projects · Vouches are visible on their project page
         </p>
       </Shell>
@@ -351,25 +334,20 @@ export default function VouchPage() {
             alt=""
             width={72}
             height={72}
-            className="h-[72px] w-[72px] rounded-full object-cover"
-            style={{ border: "1px solid rgba(255,255,255,0.063)" }}
+            className="h-[72px] w-[72px] rounded-full border border-glass-border object-cover"
           />
         ) : (
           <div
-            className="flex h-[72px] w-[72px] items-center justify-center rounded-full font-sans text-[24px] font-semibold text-[#8B8FA5]"
-            style={{
-              background: "rgba(255,255,255,0.04)",
-              border: "1px solid rgba(255,255,255,0.063)",
-            }}
+            className="flex h-[72px] w-[72px] items-center justify-center rounded-full border border-glass-border bg-glass-fill-elevated font-sans text-[24px] font-semibold text-foreground-secondary"
             aria-hidden
           >
             {builderName.charAt(0).toUpperCase() || "·"}
           </div>
         )}
-        <p className="mt-2 font-sans text-[18px] font-semibold text-[#EAEDF3]">
+        <p className="mt-2 font-sans text-[18px] font-semibold text-foreground">
           {builderName || "Buffalo Builder"}
         </p>
-        <p className="mt-1 font-sans text-[13px] font-medium text-[#8B8FA5]">
+        <p className="mt-1 font-sans text-[13px] font-medium text-foreground-secondary">
           {projectName
             ? `vouching for ${projectName}`
             : "vouched by you on Buffalo Projects"}
@@ -387,11 +365,11 @@ export default function VouchPage() {
           {/* Block 1 — Instruction */}
           <h1
             id={headingId}
-            className="font-sans text-[18px] font-semibold text-[#EAEDF3]"
+            className="font-sans text-[18px] font-semibold text-foreground"
           >
             What did they actually do?
           </h1>
-          <p className="mt-1.5 mb-6 text-[13px] leading-relaxed text-[#8B8FA5]">
+          <p className="mt-1.5 mb-6 text-[13px] leading-relaxed text-foreground-secondary">
             {projectName ? (
               `This vouch will be attached to ${projectName}.`
             ) : (
@@ -406,7 +384,7 @@ export default function VouchPage() {
           <div className="mb-5">
             <label
               htmlFor={relId}
-              className="mb-1.5 block font-sans text-[13px] font-medium text-[#8B8FA5]"
+              className="mb-1.5 block font-sans text-[13px] font-medium text-foreground-secondary"
             >
               How do you know them
             </label>
@@ -415,7 +393,7 @@ export default function VouchPage() {
               value={relationship}
               onChange={(e) => setRelationship(e.target.value)}
               required
-              className="vouch-input h-10 w-full appearance-none rounded-xl px-3.5 font-sans text-[14px] text-[#EAEDF3]"
+              className="vouch-input h-10 w-full appearance-none rounded-xl px-3.5 font-sans text-[14px] text-foreground"
             >
               <option value="" disabled>
                 — select one —
@@ -432,7 +410,7 @@ export default function VouchPage() {
           <div className="mb-5">
             <label
               htmlFor={contribId}
-              className="mb-1.5 block font-sans text-[13px] font-medium text-[#8B8FA5]"
+              className="mb-1.5 block font-sans text-[13px] font-medium text-foreground-secondary"
             >
               What did they contribute or build?
             </label>
@@ -451,21 +429,20 @@ export default function VouchPage() {
               rows={4}
               required
               aria-describedby={contribCounterId}
-              className="vouch-input min-h-[80px] w-full resize-y rounded-xl px-3.5 py-2.5 text-[14px] leading-relaxed text-[#EAEDF3]"
+              className="vouch-input min-h-[80px] w-full resize-y rounded-xl px-3.5 py-2.5 text-[14px] leading-relaxed text-foreground"
               style={{ maxHeight: 200 }}
             />
             <p
               id={contribCounterId}
               aria-live="polite"
               aria-atomic="true"
-              className="mt-1 text-right text-[12px]"
-              style={{
-                color: contributionDanger
-                  ? "#E85D5D"
+              className={`mt-1 text-right text-[12px] ${
+                contributionDanger
+                  ? "text-destructive"
                   : contributionWarn
-                    ? "#F59E0B"
-                    : "#5C6078",
-              }}
+                    ? "text-warning"
+                    : "text-foreground-tertiary"
+              }`}
             >
               {contribution.length} / {CONTRIBUTION_MAX}
             </p>
@@ -475,7 +452,7 @@ export default function VouchPage() {
           <div className="mb-5">
             <label
               htmlFor={outcomeId}
-              className="mb-1.5 block font-sans text-[13px] font-medium text-[#8B8FA5]"
+              className="mb-1.5 block font-sans text-[13px] font-medium text-foreground-secondary"
             >
               Why did it matter?
             </label>
@@ -494,21 +471,20 @@ export default function VouchPage() {
               rows={5}
               required
               aria-describedby={outcomeCounterId}
-              className="vouch-input min-h-[80px] w-full resize-y rounded-xl px-3.5 py-2.5 text-[14px] leading-relaxed text-[#EAEDF3]"
+              className="vouch-input min-h-[80px] w-full resize-y rounded-xl px-3.5 py-2.5 text-[14px] leading-relaxed text-foreground"
               style={{ maxHeight: 240 }}
             />
             <p
               id={outcomeCounterId}
               aria-live="polite"
               aria-atomic="true"
-              className="mt-1 text-right text-[12px]"
-              style={{
-                color: outcomeDanger
-                  ? "#E85D5D"
+              className={`mt-1 text-right text-[12px] ${
+                outcomeDanger
+                  ? "text-destructive"
                   : outcomeWarn
-                    ? "#F59E0B"
-                    : "#5C6078",
-              }}
+                    ? "text-warning"
+                    : "text-foreground-tertiary"
+              }`}
             >
               {outcome.length} / {OUTCOME_MAX}
             </p>
@@ -519,7 +495,7 @@ export default function VouchPage() {
             <div>
               <label
                 htmlFor={nameId}
-                className="mb-1.5 block font-sans text-[13px] font-medium text-[#8B8FA5]"
+                className="mb-1.5 block font-sans text-[13px] font-medium text-foreground-secondary"
               >
                 Your name
               </label>
@@ -530,13 +506,13 @@ export default function VouchPage() {
                 onChange={(e) => setAuthorName(e.target.value)}
                 placeholder="Alex Rivera"
                 required
-                className="vouch-input h-10 w-full rounded-xl px-3.5 text-[14px] text-[#EAEDF3]"
+                className="vouch-input h-10 w-full rounded-xl px-3.5 text-[14px] text-foreground"
               />
             </div>
             <div>
               <label
                 htmlFor={roleId}
-                className="mb-1.5 block font-sans text-[13px] font-medium text-[#8B8FA5]"
+                className="mb-1.5 block font-sans text-[13px] font-medium text-foreground-secondary"
               >
                 Your role or relationship
               </label>
@@ -547,17 +523,13 @@ export default function VouchPage() {
                 onChange={(e) => setAuthorRole(e.target.value)}
                 placeholder="Mentor at UB"
                 required
-                className="vouch-input h-10 w-full rounded-xl px-3.5 text-[14px] text-[#EAEDF3]"
+                className="vouch-input h-10 w-full rounded-xl px-3.5 text-[14px] text-foreground"
               />
             </div>
           </div>
 
           {fieldError && (
-            <p
-              role="alert"
-              className="mb-3 text-[13px]"
-              style={{ color: "#E85D5D" }}
-            >
+            <p role="alert" className="mb-3 text-[13px] text-destructive">
               {fieldError}
             </p>
           )}
@@ -567,11 +539,8 @@ export default function VouchPage() {
             type="submit"
             aria-disabled={!isComplete || status === "submitting"}
             disabled={status === "submitting"}
-            className="vouch-submit flex h-10 w-full items-center justify-center rounded-xl px-4 font-sans text-[14px] font-medium transition-all"
+            className="vouch-submit flex h-10 w-full items-center justify-center rounded-xl bg-foreground px-4 font-sans text-[14px] font-medium text-background shadow-lg shadow-primary/10 transition-all"
             style={{
-              background: "#EAEDF3",
-              color: "#0A0D14",
-              boxShadow: "0 2px 12px rgba(59,130,246,0.08)",
               opacity: !isComplete || status === "submitting" ? 0.5 : 1,
             }}
           >
@@ -584,7 +553,7 @@ export default function VouchPage() {
         </form>
       </Card>
 
-      <p className="mt-4 text-center text-[12px] text-[#5C6078]">
+      <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
         Buffalo Projects · Vouches are visible on their project page
       </p>
     </Shell>
@@ -608,14 +577,9 @@ function Shell({ children, glow }: { children: ReactNode; glow?: ReactNode }) {
 function Card({ children }: { children: ReactNode }) {
   return (
     <div
-      className="rounded-[20px] p-8"
+      className="rounded-[20px] border border-glass-border bg-glass-fill p-8 shadow-2xl backdrop-blur-surface"
       style={{
-        background: "rgba(255,255,255,0.024)",
-        border: "1px solid rgba(255,255,255,0.063)",
-        backdropFilter: "blur(56px)",
         WebkitBackdropFilter: "blur(56px)",
-        boxShadow:
-          "0 8px 40px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.03)",
       }}
     >
       {children}
