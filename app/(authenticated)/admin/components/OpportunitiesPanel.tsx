@@ -234,9 +234,7 @@ export function OpportunitiesPanel() {
                   {opp.type}
                 </span>
                 {!opp.active && (
-                  <span className="text-[10px] text-destructive">
-                    inactive
-                  </span>
+                  <span className="text-[10px] text-destructive">inactive</span>
                 )}
               </div>
               <p className="text-xs text-foreground-secondary mt-0.5">
