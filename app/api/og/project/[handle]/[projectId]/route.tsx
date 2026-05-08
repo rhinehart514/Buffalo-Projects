@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 
+import { OG_THEME } from "@/lib/ogTheme";
 import {
   getBuilderByHandle,
   getProjectById,
@@ -27,9 +28,8 @@ export async function GET(
             flexDirection: "column",
             justifyContent: "center",
             alignItems: "center",
-            background:
-              "linear-gradient(135deg, #10121A 0%, #11192D 55%, #10121A 100%)",
-            color: "#F8FAFC",
+            background: OG_THEME.background.fallback,
+            color: OG_THEME.text.primary,
             fontFamily: "Inter, system-ui, sans-serif",
           }}
         >
@@ -39,7 +39,7 @@ export async function GET(
           <span
             style={{
               fontSize: 24,
-              color: "rgba(241,245,249,0.6)",
+              color: OG_THEME.text.secondary,
               marginTop: 16,
             }}
           >
@@ -75,9 +75,8 @@ export async function GET(
             flexDirection: "column",
             justifyContent: "space-between",
             padding: "60px",
-            background:
-              "linear-gradient(135deg, #10121A 0%, #11192D 55%, #10121A 100%)",
-            color: "#F8FAFC",
+            background: OG_THEME.background.fallback,
+            color: OG_THEME.text.primary,
             fontFamily: "Inter, system-ui, sans-serif",
           }}
         >
@@ -88,7 +87,7 @@ export async function GET(
                 display: "inline-flex",
                 padding: "10px 20px",
                 borderRadius: "999px",
-                backgroundColor: "rgba(255,255,255,0.08)",
+                backgroundColor: OG_THEME.surface.glassStrong,
                 fontSize: 24,
                 letterSpacing: "0.28em",
                 textTransform: "uppercase",
@@ -102,7 +101,7 @@ export async function GET(
                   display: "inline-flex",
                   padding: "10px 20px",
                   borderRadius: "999px",
-                  backgroundColor: "rgba(59, 130, 246, 0.18)",
+                  backgroundColor: OG_THEME.surface.accent,
                   fontSize: 20,
                 }}
               >
@@ -129,7 +128,7 @@ export async function GET(
               <p
                 style={{
                   fontSize: 28,
-                  color: "rgba(241,245,249,0.7)",
+                  color: OG_THEME.text.secondary,
                   margin: 0,
                   lineHeight: 1.4,
                 }}
@@ -144,9 +143,9 @@ export async function GET(
                 style={{
                   padding: "8px 18px",
                   borderRadius: "999px",
-                  backgroundColor: "rgba(59, 130, 246, 0.15)",
+                  backgroundColor: OG_THEME.surface.accent,
                   fontSize: 22,
-                  color: "rgba(96, 165, 250, 1)",
+                  color: OG_THEME.surface.accentText,
                 }}
               >
                 by {builder.name}
@@ -156,7 +155,7 @@ export async function GET(
                   style={{
                     padding: "8px 18px",
                     borderRadius: "999px",
-                    backgroundColor: "rgba(255,255,255,0.08)",
+                    backgroundColor: OG_THEME.surface.glassStrong,
                     fontSize: 22,
                   }}
                 >
@@ -168,7 +167,7 @@ export async function GET(
                   style={{
                     padding: "8px 18px",
                     borderRadius: "999px",
-                    backgroundColor: "rgba(255,255,255,0.08)",
+                    backgroundColor: OG_THEME.surface.glassStrong,
                     fontSize: 22,
                   }}
                 >
@@ -184,7 +183,7 @@ export async function GET(
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
-              color: "rgba(241,245,249,0.78)",
+              color: OG_THEME.text.secondary,
               fontSize: 24,
             }}
           >

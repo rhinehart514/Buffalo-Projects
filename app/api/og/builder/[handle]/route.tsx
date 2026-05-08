@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 
+import { OG_THEME } from "@/lib/ogTheme";
 import {
   getBuilderByHandle,
   getBuilderProjects,
@@ -28,9 +29,8 @@ export async function GET(
             flexDirection: "column",
             justifyContent: "center",
             alignItems: "center",
-            background:
-              "linear-gradient(135deg, #10121A 0%, #11192D 55%, #10121A 100%)",
-            color: "#F8FAFC",
+            background: OG_THEME.background.fallback,
+            color: OG_THEME.text.primary,
             fontFamily: "Inter, system-ui, sans-serif",
           }}
         >
@@ -38,7 +38,7 @@ export async function GET(
           <span
             style={{
               fontSize: 24,
-              color: "rgba(241,245,249,0.6)",
+              color: OG_THEME.text.secondary,
               marginTop: 16,
             }}
           >
@@ -113,9 +113,8 @@ export async function GET(
             flexDirection: "column",
             justifyContent: "space-between",
             padding: "56px 64px",
-            background:
-              "linear-gradient(135deg, #0A0D14 0%, #111827 50%, #0A0D14 100%)",
-            color: "#EAEDF3",
+            background: OG_THEME.background.profile,
+            color: OG_THEME.text.primary,
             fontFamily: "Inter, system-ui, sans-serif",
           }}
         >
@@ -132,12 +131,12 @@ export async function GET(
                 display: "inline-flex",
                 padding: "10px 20px",
                 borderRadius: "999px",
-                backgroundColor: "rgba(255,255,255,0.06)",
-                border: "1px solid rgba(255,255,255,0.1)",
+                backgroundColor: OG_THEME.surface.glassStrong,
+                border: `1px solid ${OG_THEME.surface.borderStrong}`,
                 fontSize: 20,
                 letterSpacing: "0.2em",
                 textTransform: "uppercase",
-                color: "#8B8FA5",
+                color: OG_THEME.text.secondary,
               }}
             >
               Buffalo Projects
@@ -147,11 +146,11 @@ export async function GET(
                 display: "inline-flex",
                 padding: "10px 20px",
                 borderRadius: "999px",
-                backgroundColor: "rgba(59, 130, 246, 0.12)",
-                border: "1px solid rgba(59, 130, 246, 0.25)",
+                backgroundColor: OG_THEME.surface.accent,
+                border: `1px solid ${OG_THEME.surface.accentBorder}`,
                 fontSize: 18,
                 textTransform: "uppercase",
-                color: "#60A5FA",
+                color: OG_THEME.surface.accentText,
               }}
             >
               {trackLabel}
@@ -163,12 +162,13 @@ export async function GET(
             {/* Avatar */}
             {builder.avatarUrl ? (
               <img
+                alt={`${builder.name} avatar`}
                 src={builder.avatarUrl}
                 width={140}
                 height={140}
                 style={{
                   borderRadius: "20px",
-                  border: "2px solid rgba(255,255,255,0.1)",
+                  border: `2px solid ${OG_THEME.surface.borderStrong}`,
                   objectFit: "cover",
                 }}
               />
@@ -178,14 +178,14 @@ export async function GET(
                   width: 140,
                   height: 140,
                   borderRadius: "20px",
-                  backgroundColor: "rgba(59, 130, 246, 0.15)",
-                  border: "2px solid rgba(59, 130, 246, 0.25)",
+                  backgroundColor: OG_THEME.surface.accent,
+                  border: `2px solid ${OG_THEME.surface.accentBorder}`,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   fontSize: 56,
                   fontWeight: 700,
-                  color: "#60A5FA",
+                  color: OG_THEME.surface.accentText,
                 }}
               >
                 {builder.name.charAt(0).toUpperCase()}
@@ -207,7 +207,7 @@ export async function GET(
                   fontWeight: 700,
                   margin: 0,
                   lineHeight: 1.1,
-                  color: "#EAEDF3",
+                  color: OG_THEME.text.primary,
                 }}
               >
                 {builder.name.slice(0, 28)}
@@ -216,7 +216,7 @@ export async function GET(
                 <p
                   style={{
                     fontSize: 26,
-                    color: "#8B8FA5",
+                    color: OG_THEME.text.secondary,
                     margin: 0,
                     lineHeight: 1.3,
                   }}
@@ -239,9 +239,9 @@ export async function GET(
                   style={{
                     padding: "6px 14px",
                     borderRadius: "999px",
-                    backgroundColor: "rgba(59, 130, 246, 0.12)",
+                    backgroundColor: OG_THEME.surface.accent,
                     fontSize: 18,
-                    color: "#60A5FA",
+                    color: OG_THEME.surface.accentText,
                   }}
                 >
                   {cohortText}
@@ -252,9 +252,9 @@ export async function GET(
                     style={{
                       padding: "6px 14px",
                       borderRadius: "999px",
-                      backgroundColor: "rgba(255,255,255,0.06)",
+                      backgroundColor: OG_THEME.surface.glassStrong,
                       fontSize: 18,
-                      color: "#8B8FA5",
+                      color: OG_THEME.text.secondary,
                     }}
                   >
                     #{tag}
@@ -286,12 +286,14 @@ export async function GET(
                       style={{
                         fontSize: 36,
                         fontWeight: 700,
-                        color: "#EAEDF3",
+                        color: OG_THEME.text.primary,
                       }}
                     >
                       {stat.value}
                     </span>
-                    <span style={{ fontSize: 16, color: "#5C6078" }}>
+                    <span
+                      style={{ fontSize: 16, color: OG_THEME.text.tertiary }}
+                    >
                       {stat.label}
                     </span>
                   </div>
@@ -308,8 +310,8 @@ export async function GET(
                 flexDirection: "column",
                 padding: "20px 24px",
                 borderRadius: "16px",
-                backgroundColor: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.08)",
+                backgroundColor: OG_THEME.surface.glassElevated,
+                border: `1px solid ${OG_THEME.card.border}`,
               }}
             >
               <span
@@ -317,7 +319,7 @@ export async function GET(
                   display: "flex",
                   flexWrap: "wrap",
                   fontSize: 22,
-                  color: "#8B8FA5",
+                  color: OG_THEME.text.secondary,
                   fontStyle: "italic",
                   lineHeight: 1.4,
                 }}
@@ -326,7 +328,13 @@ export async function GET(
                 {completedVouch.text.length > 140 ? "..." : ""}&rdquo;
               </span>
               {completedVouch.authorName && (
-                <span style={{ color: "#5C6078", fontSize: 18, marginTop: 8 }}>
+                <span
+                  style={{
+                    color: OG_THEME.text.tertiary,
+                    fontSize: 18,
+                    marginTop: 8,
+                  }}
+                >
                   — {completedVouch.authorName}
                 </span>
               )}
@@ -339,7 +347,7 @@ export async function GET(
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
-              color: "#5C6078",
+              color: OG_THEME.text.tertiary,
               fontSize: 20,
             }}
           >
