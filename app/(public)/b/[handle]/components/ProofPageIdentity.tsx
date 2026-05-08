@@ -122,25 +122,25 @@ export function ProofPageIdentity({
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="overflow-hidden rounded-[30px] border border-white/[0.09] bg-white/[0.045] shadow-[0_32px_120px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-[64px]"
+      className="overflow-hidden rounded-[30px] border border-glass-border bg-glass-fill shadow-2xl shadow-background/35 backdrop-blur-surface"
     >
-      <div className="border-b border-white/[0.06] px-5 py-4 sm:px-7">
+      <div className="border-b border-glass-border px-5 py-4 sm:px-7">
         <m.div
           variants={itemVariants}
           className="flex flex-wrap items-center gap-2"
         >
-          <span className="rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[#7C8599]">
+          <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-foreground-tertiary">
             Live page
           </span>
-          <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-1 text-[11px] text-[#9AA3B5]">
+          <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[11px] text-foreground-secondary">
             {trackLabel}
           </span>
           {builder.cohort && (
-            <span className="rounded-full border border-[#3B82F6]/20 bg-[#3B82F6]/10 px-3 py-1 text-[11px] text-[#93C5FD]">
+            <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] text-primary">
               {formatCohort(builder.cohort)}
             </span>
           )}
-          <span className="text-[11px] text-[#646D7E]">
+          <span className="text-[11px] text-foreground-tertiary">
             {relativeTime(lastActiveDate)}
           </span>
         </m.div>
@@ -156,19 +156,19 @@ export function ProofPageIdentity({
                   alt={builder.name}
                   width={80}
                   height={80}
-                  className="h-16 w-16 shrink-0 rounded-2xl border border-white/[0.09] object-cover sm:h-20 sm:w-20"
+                  className="h-16 w-16 shrink-0 rounded-2xl border border-glass-border object-cover sm:h-20 sm:w-20"
                 />
               ) : (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/[0.09] bg-white/[0.06] text-2xl font-semibold text-[#DDE5F2] sm:h-20 sm:w-20">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-glass-border bg-glass-fill-elevated text-2xl font-semibold text-foreground sm:h-20 sm:w-20">
                   {builder.name.charAt(0).toUpperCase()}
                 </div>
               )}
               <div className="min-w-0">
-                <h1 className="text-[32px] font-semibold leading-[1.05] tracking-normal text-[#F4F7FB] sm:text-[44px]">
+                <h1 className="text-[32px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[44px]">
                   {builder.name}
                 </h1>
                 {displayOneLiner && (
-                  <p className="mt-2 max-w-[680px] text-[15px] leading-6 text-[#AAB3C4] sm:text-[17px]">
+                  <p className="mt-2 max-w-[680px] text-[15px] leading-6 text-foreground-secondary sm:text-[17px]">
                     {displayOneLiner}
                   </p>
                 )}
@@ -177,7 +177,7 @@ export function ProofPageIdentity({
 
             <m.p
               variants={itemVariants}
-              className="mt-6 max-w-[720px] text-[14px] leading-6 text-[#9AA3B5]"
+              className="mt-6 max-w-[720px] text-[14px] leading-6 text-foreground-secondary"
             >
               {displayBio}
             </m.p>
@@ -190,13 +190,13 @@ export function ProofPageIdentity({
                 {visibleTags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-1.5 text-[12px] text-[#DDE5F2]"
+                    className="rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-[12px] text-foreground"
                   >
                     {tag}
                   </span>
                 ))}
                 {overflowCount > 0 && (
-                  <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[12px] text-[#7C8599]">
+                  <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-[12px] text-foreground-tertiary">
                     +{overflowCount} more
                   </span>
                 )}
@@ -241,21 +241,21 @@ export function ProofPageIdentity({
                   href={builder.projectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center rounded-full bg-[#F4F7FB] px-5 text-[13px] font-semibold text-[#07090D] transition-colors hover:bg-white"
+                  className="inline-flex h-10 items-center rounded-full bg-foreground px-5 text-[13px] font-semibold text-background transition-colors hover:bg-foreground-secondary"
                 >
                   Open live work
                 </a>
               ) : (
                 <a
                   href="#journey"
-                  className="inline-flex h-10 items-center rounded-full bg-[#F4F7FB] px-5 text-[13px] font-semibold text-[#07090D] transition-colors hover:bg-white"
+                  className="inline-flex h-10 items-center rounded-full bg-foreground px-5 text-[13px] font-semibold text-background transition-colors hover:bg-foreground-secondary"
                 >
                   Read the proof
                 </a>
               )}
               <a
                 href="#projects"
-                className="inline-flex h-10 items-center rounded-full border border-white/[0.1] bg-white/[0.045] px-5 text-[13px] font-medium text-[#DDE5F2] transition-colors hover:bg-white/[0.075]"
+                className="inline-flex h-10 items-center rounded-full border border-glass-border bg-glass-fill px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-elevated"
               >
                 Inspect work
               </a>
@@ -264,12 +264,12 @@ export function ProofPageIdentity({
 
           <m.aside
             variants={itemVariants}
-            className="rounded-[22px] border border-white/[0.08] bg-[#090B11]/80 p-4"
+            className="rounded-[22px] border border-glass-border bg-glass-fill-elevated p-4"
           >
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#7C8599]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-foreground-tertiary">
               Visibility signals
             </p>
-            <p className="mt-2 text-[12px] leading-5 text-[#9AA3B5]">
+            <p className="mt-2 text-[12px] leading-5 text-foreground-secondary">
               {projectCount + workEntryCount + vouchCount > 0
                 ? "Proof is attached and ready to inspect."
                 : "The page is live; work, updates, and vouches come next."}
@@ -280,7 +280,7 @@ export function ProofPageIdentity({
               <ProofSignal value={vouchCount} label="Vouches" />
             </div>
             {builder.githubStats && (
-              <div className="mt-4 border-t border-white/[0.06] pt-4">
+              <div className="mt-4 border-t border-glass-border pt-4">
                 <GitHubStatsRow stats={builder.githubStats} />
               </div>
             )}
@@ -293,13 +293,13 @@ export function ProofPageIdentity({
 
 function ProofSignal({ value, label }: { value: number; label: string }) {
   return (
-    <div className="rounded-[16px] border border-white/[0.07] bg-white/[0.035] px-3 py-3">
-      <p className="text-[24px] font-semibold leading-none text-[#F4F7FB]">
+    <div className="rounded-[16px] border border-glass-border bg-glass-fill px-3 py-3">
+      <p className="text-[24px] font-semibold leading-none text-foreground">
         {value > 0 ? value : "-"}
       </p>
-      <p className="mt-1 text-[11px] text-[#7C8599]">{label}</p>
+      <p className="mt-1 text-[11px] text-foreground-tertiary">{label}</p>
       {value === 0 && (
-        <p className="mt-1 text-[10px] text-[#646D7E]">Pending</p>
+        <p className="mt-1 text-[10px] text-foreground-tertiary">Pending</p>
       )}
     </div>
   );
@@ -311,7 +311,7 @@ function ProofLink({ href, children }: { href: string; children: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex h-9 items-center rounded-full border border-white/[0.08] bg-white/[0.035] px-3 text-[12px] text-[#AAB3C4] transition-colors hover:bg-white/[0.06] hover:text-[#F4F7FB]"
+      className="inline-flex h-9 items-center rounded-full border border-glass-border bg-glass-fill px-3 text-[12px] text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
     >
       {children}
     </a>
