@@ -4,29 +4,7 @@ import { m, useInView } from "framer-motion";
 import { useRef } from "react";
 
 import { butterTransition } from "@/lib/animations";
-
-const LANGUAGE_COLORS: Record<string, string> = {
-  TypeScript: "#3178c6",
-  JavaScript: "#f1e05a",
-  Python: "#3572A5",
-  Java: "#b07219",
-  Go: "#00ADD8",
-  Rust: "#dea584",
-  Ruby: "#701516",
-  PHP: "#4F5D95",
-  "C++": "#f34b7d",
-  C: "#555555",
-  "C#": "#178600",
-  Swift: "#F05138",
-  Kotlin: "#A97BFF",
-  Dart: "#00B4AB",
-  Shell: "#89e051",
-  HTML: "#e34c26",
-  CSS: "#563d7c",
-  SCSS: "#c6538c",
-  Vue: "#41b883",
-  Svelte: "#ff3e00",
-};
+import { LANGUAGE_COLORS, LANGUAGE_FALLBACK_COLOR } from "@/tokens/languages";
 
 interface Props {
   languages: Record<string, number>;
@@ -69,7 +47,7 @@ export function LanguageBar({ languages }: Props) {
             }
             transition={{ ...butterTransition, delay: i * 0.05 }}
             style={{
-              backgroundColor: LANGUAGE_COLORS[lang] ?? "#8b8b8b",
+              backgroundColor: LANGUAGE_COLORS[lang] ?? LANGUAGE_FALLBACK_COLOR,
               minWidth: isInView ? "2px" : "0px",
             }}
             title={`${lang}: ${((bytes / total) * 100).toFixed(1)}%`}
@@ -85,7 +63,7 @@ export function LanguageBar({ languages }: Props) {
             }
             transition={{ ...butterTransition, delay: top.length * 0.05 }}
             style={{
-              backgroundColor: "#8b8b8b",
+              backgroundColor: LANGUAGE_FALLBACK_COLOR,
               minWidth: isInView ? "2px" : "0px",
             }}
             title={`Other: ${((otherBytes / total) * 100).toFixed(1)}%`}
@@ -103,7 +81,7 @@ export function LanguageBar({ languages }: Props) {
             <span
               className="inline-block h-2 w-2 rounded-full"
               style={{
-                backgroundColor: LANGUAGE_COLORS[lang] ?? "#8b8b8b",
+                backgroundColor: LANGUAGE_COLORS[lang] ?? LANGUAGE_FALLBACK_COLOR,
               }}
             />
             {lang}{" "}
@@ -116,7 +94,7 @@ export function LanguageBar({ languages }: Props) {
           <span className="inline-flex items-center gap-1.5 text-xs text-foreground-secondary">
             <span
               className="inline-block h-2 w-2 rounded-full"
-              style={{ backgroundColor: "#8b8b8b" }}
+              style={{ backgroundColor: LANGUAGE_FALLBACK_COLOR }}
             />
             Other{" "}
             <span className="text-foreground/30">

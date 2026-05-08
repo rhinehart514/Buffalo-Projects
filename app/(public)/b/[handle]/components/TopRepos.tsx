@@ -3,29 +3,7 @@
 import { m } from "framer-motion";
 
 import { staggerContainer, staggerItem } from "@/lib/animations";
-
-const LANGUAGE_COLORS: Record<string, string> = {
-  TypeScript: "#3178c6",
-  JavaScript: "#f1e05a",
-  Python: "#3572A5",
-  Java: "#b07219",
-  Go: "#00ADD8",
-  Rust: "#dea584",
-  Ruby: "#701516",
-  PHP: "#4F5D95",
-  "C++": "#f34b7d",
-  C: "#555555",
-  "C#": "#178600",
-  Swift: "#F05138",
-  Kotlin: "#A97BFF",
-  Dart: "#00B4AB",
-  Shell: "#89e051",
-  HTML: "#e34c26",
-  CSS: "#563d7c",
-  SCSS: "#c6538c",
-  Vue: "#41b883",
-  Svelte: "#ff3e00",
-};
+import { LANGUAGE_COLORS, LANGUAGE_FALLBACK_COLOR } from "@/tokens/languages";
 
 function relativeTime(dateStr: string): string {
   const now = Date.now();
@@ -110,7 +88,8 @@ export function TopRepos({ topRepos }: Props) {
                     className="inline-block h-2 w-2 rounded-full"
                     style={{
                       backgroundColor:
-                        LANGUAGE_COLORS[repo.language] ?? "#8b8b8b",
+                        LANGUAGE_COLORS[repo.language] ??
+                        LANGUAGE_FALLBACK_COLOR,
                     }}
                   />
                   {repo.language}

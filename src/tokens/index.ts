@@ -81,6 +81,8 @@ export {
   type BuffaloStatus,
 } from "./brand";
 
+export { LANGUAGE_COLORS, LANGUAGE_FALLBACK_COLOR } from "./languages";
+
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // SEMANTIC TOKENS (USE THESE)
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

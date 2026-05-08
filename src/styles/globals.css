@@ -77,6 +77,30 @@
     --radius-badge: 0.25rem;
     --radius-dialog: 0.75rem;
     --radius-sheet: 0;
+
+    /* GitHub language colors used by public proof widgets. */
+    --language-typescript: #3178c6;
+    --language-javascript: #f1e05a;
+    --language-python: #3572a5;
+    --language-java: #b07219;
+    --language-go: #00add8;
+    --language-rust: #dea584;
+    --language-ruby: #701516;
+    --language-php: #4f5d95;
+    --language-cpp: #f34b7d;
+    --language-c: #555555;
+    --language-csharp: #178600;
+    --language-swift: #f05138;
+    --language-kotlin: #a97bff;
+    --language-dart: #00b4ab;
+    --language-shell: #89e051;
+    --language-html: #e34c26;
+    --language-css: #563d7c;
+    --language-scss: #c6538c;
+    --language-vue: #41b883;
+    --language-svelte: #ff3e00;
+    --language-other: #8b8b8b;
+
     --sidebar-background: 0 0% 97%;
     --sidebar-foreground: 0 0% 10%;
     --sidebar-primary: 217 91% 50%;
