@@ -8,7 +8,7 @@ import type {
 } from "@/types/accelerator";
 
 type ReadinessLevel = "Strong" | "Medium" | "Missing";
-export type GoalReadinessLevel = "Strong" | "Medium" | "Weak";
+type GoalReadinessLevel = "Strong" | "Medium" | "Weak";
 
 export interface ReadinessItem {
   label: string;

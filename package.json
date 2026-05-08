@@ -30,7 +30,7 @@
     "//1": "—— Dead code / deps / cycles ——",
     "knip": "knip",
     "depcheck": "depcheck --skip-missing=true --ignores=\"@types/react-dom,@vitest/coverage-v8,autoprefixer,eslint-import-resolver-typescript,postcss,postcss-load-config\"",
-    "cycles": "madge --extensions ts,tsx src",
+    "cycles": "madge --circular --extensions ts,tsx src",
     "//2": "—— Tests ——",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
