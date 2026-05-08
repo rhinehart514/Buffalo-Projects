@@ -137,7 +137,7 @@ export async function readCohortContext(
           targetRoles: b.targetRoles,
           aiTools: b.aiTools,
           availability: b.availability,
-          timezone: undefined, // TODO: add timezone to Builder type if needed
+          timezone: b.timezone,
           priorPodMemberships: b.alumniOf,
           strengthsHint: deriveStrengthsHint(b),
         });

@@ -442,6 +442,8 @@ export interface Builder {
   targetRoles?: string[];
   aiTools?: AITool[];
   availability?: Availability;
+  /** IANA timezone used for scheduling, reminders, and operator context. */
+  timezone?: string;
   podId?: string;
   cohort?: string; // "spring-2026"
   currentWeek?: Week;
