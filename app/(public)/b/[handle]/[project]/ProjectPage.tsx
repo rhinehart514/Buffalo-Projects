@@ -203,20 +203,20 @@ function SectionHeader({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-pen-text-tertiary">
           {label}
         </p>
-        <h2 className="mt-2 text-[22px] font-semibold text-[#F4F7FB]">
+        <h2 className="mt-2 text-[22px] font-semibold text-foreground">
           {title}
         </h2>
         {detail ? (
-          <p className="mt-2 max-w-[640px] text-[13px] leading-5 text-[#9AA3B5]">
+          <p className="mt-2 max-w-[640px] text-[13px] leading-5 text-foreground-secondary">
             {detail}
           </p>
         ) : null}
       </div>
       {count ? (
-        <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-1 text-[12px] text-[#9AA3B5]">
+        <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[12px] text-foreground-secondary">
           {count}
         </span>
       ) : null}
@@ -227,10 +227,10 @@ function SectionHeader({
 function ProofStat({ value, label }: { value: string; label: string }) {
   return (
     <div className="rounded-[18px] border border-white/[0.07] bg-white/[0.035] px-4 py-3">
-      <p className="text-[24px] font-semibold leading-none text-[#F4F7FB]">
+      <p className="text-[24px] font-semibold leading-none text-foreground">
         {value}
       </p>
-      <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-[#7C8599]">
+      <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-pen-text-tertiary">
         {label}
       </p>
     </div>
@@ -303,14 +303,7 @@ export function ProjectPage({
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[500px] overflow-hidden"
       >
-        <div
-          className="absolute left-1/2 top-[100px] h-[500px] w-[500px] -translate-x-1/2 rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 60%)",
-            opacity: 0.5,
-          }}
-        />
+        <div className="absolute left-1/2 top-[100px] h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-glow-accent opacity-50 blur-3xl" />
       </div>
 
       <div className="relative mx-auto max-w-[1120px] space-y-12 px-5 py-16 sm:px-6 md:px-8 md:py-24">
@@ -323,7 +316,7 @@ export function ProjectPage({
         </Link>
 
         {/* ── Project hero ──────────────────────────────────────── */}
-        <section className="overflow-hidden rounded-[30px] border border-white/[0.09] bg-white/[0.045] shadow-[0_32px_120px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-[64px]">
+        <section className="overflow-hidden rounded-[30px] border border-glass-border-strong bg-glass-fill shadow-2xl shadow-black/30 backdrop-blur-surface">
           {/* Cover / preview */}
           <div
             className={`grid gap-0 ${
@@ -333,7 +326,7 @@ export function ProjectPage({
             }`}
           >
             {hasPreview && (
-              <div className="border-b border-white/[0.06] bg-[#05070B] lg:border-b-0 lg:border-r">
+              <div className="border-b border-glass-border bg-background lg:border-b-0 lg:border-r">
                 {project.coverImageUrl && !project.projectUrl ? (
                   <div className="aspect-video h-full min-h-[260px] overflow-hidden lg:aspect-auto">
                     <img
@@ -344,13 +337,7 @@ export function ProjectPage({
                   </div>
                 ) : null}
                 {project.projectUrl ? (
-                  <div
-                    className="relative aspect-video h-full min-h-[260px] overflow-hidden lg:aspect-auto"
-                    style={{
-                      background: "rgba(255,255,255,0.024)",
-                      backdropFilter: "blur(56px)",
-                    }}
-                  >
+                  <div className="relative aspect-video h-full min-h-[260px] overflow-hidden bg-glass-fill backdrop-blur-surface lg:aspect-auto">
                     <iframe
                       src={project.projectUrl}
                       title={`${project.title} preview`}
@@ -372,7 +359,7 @@ export function ProjectPage({
                   {labels.map((label) => (
                     <span
                       key={label}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-1 text-xs text-[#AAB3C4]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-xs text-foreground-secondary"
                     >
                       {label}
                     </span>
@@ -381,11 +368,11 @@ export function ProjectPage({
               )}
 
               <div>
-                <h1 className="text-[32px] font-semibold leading-[1.05] text-[#F4F7FB] sm:text-[44px]">
+                <h1 className="text-[32px] font-semibold leading-[1.05] text-foreground sm:text-[44px]">
                   {project.title}
                 </h1>
                 {project.description && (
-                  <p className="mt-4 max-w-prose text-[15px] leading-7 text-[#AAB3C4]">
+                  <p className="mt-4 max-w-prose text-[15px] leading-7 text-foreground-secondary">
                     {project.description}
                   </p>
                 )}
@@ -416,7 +403,7 @@ export function ProjectPage({
                     href={contactLink.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 w-fit items-center rounded-full border border-white/[0.1] bg-white/[0.045] px-5 text-[13px] font-medium text-[#DDE5F2] transition-colors hover:bg-white/[0.075]"
+                    className="inline-flex h-10 w-fit items-center rounded-full border border-glass-border-strong bg-glass-fill px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-elevated"
                   >
                     {contactLink.label}
                   </a>
@@ -438,11 +425,7 @@ export function ProjectPage({
               {proofStatements.map((statement) => (
                 <div
                   key={statement}
-                  className="rounded-[20px] border px-4 py-4 text-sm leading-6 text-[#DDE5F2]"
-                  style={{
-                    background: "rgba(255,255,255,0.03)",
-                    borderColor: "rgba(255,255,255,0.073)",
-                  }}
+                  className="rounded-[20px] border border-glass-border bg-glass-fill px-4 py-4 text-sm leading-6 text-foreground"
                 >
                   {statement}
                 </div>
@@ -470,16 +453,12 @@ export function ProjectPage({
               ).map((item) => (
                 <div
                   key={`${item.skill}-${item.evidence}`}
-                  className="rounded-[18px] border px-4 py-4"
-                  style={{
-                    background: "rgba(255,255,255,0.03)",
-                    borderColor: "rgba(255,255,255,0.073)",
-                  }}
+                  className="rounded-[18px] border border-glass-border bg-glass-fill px-4 py-4"
                 >
-                  <p className="text-sm font-medium text-[#F4F7FB]">
+                  <p className="text-sm font-medium text-foreground">
                     {item.skill}
                   </p>
-                  <p className="mt-2 text-xs leading-5 text-[#9AA3B5]">
+                  <p className="mt-2 text-xs leading-5 text-foreground-secondary">
                     {item.evidence}
                   </p>
                 </div>
@@ -490,16 +469,8 @@ export function ProjectPage({
 
         {/* ── Metric ────────────────────────────────────────────── */}
         {hasMetric && (
-          <div
-            className="rounded-[24px] border p-6"
-            style={{
-              background: "rgba(59,130,246,0.04)",
-              borderColor: "rgba(59,130,246,0.094)",
-              boxShadow:
-                "0 8px 40px rgba(59,130,246,0.05), inset 0 1px 0 rgba(59,130,246,0.06)",
-            }}
-          >
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
+          <div className="rounded-[24px] border border-glass-accent-border bg-primary-subtle p-6 shadow-xl shadow-primary/5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-pen-text-tertiary">
               Outcome metric
             </p>
             <p className="text-3xl font-bold text-foreground">
@@ -520,13 +491,7 @@ export function ProjectPage({
               detail="Recent commits and releases are filtered to this project's repository."
               count={`${githubItems.length} event${githubItems.length === 1 ? "" : "s"}`}
             />
-            <div
-              className="overflow-hidden rounded-[20px] border divide-y"
-              style={{
-                background: "rgba(255,255,255,0.03)",
-                borderColor: "rgba(255,255,255,0.073)",
-              }}
-            >
+            <div className="divide-y divide-glass-border overflow-hidden rounded-[20px] border border-glass-border bg-glass-fill">
               {githubItems.map((item) =>
                 item.type === "release" ? (
                   <div
@@ -537,13 +502,16 @@ export function ProjectPage({
                       tag
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm text-[#DDE5F2]">
+                      <p className="truncate text-sm text-foreground">
                         <span className="font-medium">{item.tag}</span>
                         {item.name && item.name !== item.tag ? (
-                          <span className="text-[#7C8599]"> / {item.name}</span>
+                          <span className="text-pen-text-tertiary">
+                            {" "}
+                            / {item.name}
+                          </span>
                         ) : null}
                       </p>
-                      <p className="text-[10px] text-[#7C8599]">
+                      <p className="text-[10px] text-pen-text-tertiary">
                         {item.repo} / {formatGitHubDate(item.date)}
                       </p>
                     </div>
@@ -557,7 +525,7 @@ export function ProjectPage({
                       C
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm text-[#AAB3C4]">
+                      <p className="truncate text-sm text-foreground-secondary">
                         {builder.githubUsername ? (
                           <a
                             href={`https://github.com/${builder.githubUsername}/${item.repo}/commit/${item.sha}`}
@@ -571,7 +539,7 @@ export function ProjectPage({
                           item.message
                         )}
                       </p>
-                      <p className="text-[10px] text-[#7C8599]">
+                      <p className="text-[10px] text-pen-text-tertiary">
                         {item.repo} / {formatGitHubDate(item.date)}
                       </p>
                     </div>
@@ -596,33 +564,26 @@ export function ProjectPage({
                 return (
                   <div
                     key={entry.id}
-                    className="relative flex flex-col gap-3 rounded-[20px] border px-4 py-3.5 sm:flex-row sm:items-start"
-                    style={{
-                      background: "rgba(255,255,255,0.03)",
-                      borderColor: "rgba(255,255,255,0.073)",
-                    }}
+                    className="relative flex flex-col gap-3 rounded-[20px] border border-glass-border bg-glass-fill px-4 py-3.5 sm:flex-row sm:items-start"
                   >
-                    <span className="absolute -left-[21px] top-5 h-2.5 w-2.5 rounded-full border border-[#93C5FD]/50 bg-[#3B82F6] shadow-[0_0_0_5px_rgba(59,130,246,0.1)] sm:-left-[25px]" />
+                    <span className="absolute -left-[21px] top-5 h-2.5 w-2.5 rounded-full border border-primary/50 bg-primary shadow-[0_0_0_5px_hsl(var(--primary-subtle))] sm:-left-[25px]" />
                     {/* Source badge */}
-                    <span
-                      className="w-fit shrink-0 rounded-full border px-2 py-1 text-[9px] font-mono uppercase tracking-wide text-foreground-secondary"
-                      style={{ borderColor: "rgba(255,255,255,0.063)" }}
-                    >
+                    <span className="w-fit shrink-0 rounded-full border border-glass-border px-2 py-1 text-[9px] font-mono uppercase tracking-wide text-foreground-secondary">
                       {sourceIcon(entry)}
                     </span>
                     <div className="min-w-0 flex-1 space-y-0.5">
-                      <p className="text-sm text-[#DDE5F2]">{entry.title}</p>
+                      <p className="text-sm text-foreground">{entry.title}</p>
                       {entry.annotation && (
-                        <p className="text-xs leading-5 text-[#9AA3B5]">
+                        <p className="text-xs leading-5 text-foreground-secondary">
                           {entry.annotation}
                         </p>
                       )}
                     </div>
                     <div className="shrink-0 space-y-0.5 text-left sm:text-right">
-                      <p className="text-[10px] text-[#9AA3B5]">
+                      <p className="text-[10px] text-foreground-secondary">
                         {formatRelativeDate(d)}
                       </p>
-                      <p className="text-[9px] font-mono uppercase tracking-wide text-[#646D7E]">
+                      <p className="text-[9px] font-mono uppercase tracking-wide text-pen-text-tertiary">
                         {sourceLabel(entry)}
                       </p>
                     </div>
@@ -646,25 +607,22 @@ export function ProjectPage({
               {projectVouches.map((v) => (
                 <div
                   key={v.id}
-                  className="rounded-[20px] border px-5 py-4 space-y-2"
-                  style={{
-                    background: "rgba(255,255,255,0.035)",
-                    borderColor: "rgba(255,255,255,0.08)",
-                    backdropFilter: "blur(56px)",
-                  }}
+                  className="space-y-2 rounded-[20px] border border-glass-border bg-glass-fill px-5 py-4 backdrop-blur-surface"
                 >
                   {v.text && (
-                    <p className="text-[15px] leading-7 text-[#DDE5F2]">
+                    <p className="text-[15px] leading-7 text-foreground">
                       &ldquo;{v.text}&rdquo;
                     </p>
                   )}
                   {v.contribution && (
-                    <p className="text-xs text-[#9AA3B5]">{v.contribution}</p>
+                    <p className="text-xs text-foreground-secondary">
+                      {v.contribution}
+                    </p>
                   )}
                   {v.outcome && (
                     <p className="text-xs text-primary/80">{v.outcome}</p>
                   )}
-                  <p className="text-xs font-medium text-[#F4F7FB]">
+                  <p className="text-xs font-medium text-foreground">
                     {v.authorName ? v.authorName : "Anonymous"}
                     {v.authorRole ? `, ${v.authorRole}` : ""}
                     {v.relationship ? ` · ${v.relationship}` : ""}
@@ -677,20 +635,13 @@ export function ProjectPage({
 
         {/* ── Current ask ───────────────────────────────────────── */}
         {project.currentAsk && (
-          <div
-            className="rounded-[26px] border p-6"
-            style={{
-              background: "rgba(255,255,255,0.035)",
-              borderColor: "rgba(255,255,255,0.08)",
-              backdropFilter: "blur(56px)",
-            }}
-          >
+          <div className="rounded-[26px] border border-glass-border bg-glass-fill p-6 backdrop-blur-surface">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-pen-text-tertiary">
                   Current ask
                 </p>
-                <p className="mt-2 text-sm leading-6 text-[#DDE5F2]">
+                <p className="mt-2 text-sm leading-6 text-foreground">
                   {project.currentAsk}
                 </p>
               </div>
@@ -699,7 +650,7 @@ export function ProjectPage({
                   href={contactLink.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 w-fit shrink-0 items-center rounded-full bg-[#F4F7FB] px-5 text-[13px] font-semibold text-[#07090D] transition-colors hover:bg-white"
+                  className="inline-flex h-10 w-fit shrink-0 items-center rounded-full bg-foreground px-5 text-[13px] font-semibold text-background transition-colors hover:bg-foreground/90"
                 >
                   Respond
                 </a>
