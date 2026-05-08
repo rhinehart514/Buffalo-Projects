@@ -36,6 +36,32 @@ function getVouchCountForProject(project: Project, vouches: Vouch[]): number {
   return vouches.filter((v) => v.projectId === project.id).length;
 }
 
+function firstProofLine(
+  project: Project,
+  entryCount: number,
+  vouchCount: number,
+): string | null {
+  if (project.proofStatements?.[0]) {
+    return project.proofStatements[0];
+  }
+  if (project.metricValue && project.metricLabel) {
+    return `Outcome attached: ${project.metricValue} ${project.metricLabel}.`;
+  }
+  if (entryCount > 0) {
+    return "Dated work entries show how this moved from idea to shipped work.";
+  }
+  if (vouchCount > 0) {
+    return "External validation is tied directly to this project.";
+  }
+  if (project.githubRepoUrl) {
+    return "Source code is linked for reviewers to inspect.";
+  }
+  if (project.projectUrl) {
+    return "A live artifact is available to open and evaluate.";
+  }
+  return null;
+}
+
 interface ProjectCardProps {
   project: Project;
   handle: string;
@@ -55,10 +81,23 @@ function ProjectCard({
   shareToken,
 }: ProjectCardProps) {
   const hasLink = !!(project.projectUrl || project.githubRepoUrl);
+  const proofLine = firstProofLine(project, entryCount, vouchCount);
+  const signals = [
+    entryCount > 0
+      ? `${entryCount} ${entryCount === 1 ? "entry" : "entries"}`
+      : null,
+    vouchCount > 0
+      ? `${vouchCount} ${vouchCount === 1 ? "vouch" : "vouches"}`
+      : null,
+    project.metricValue && project.metricLabel
+      ? `${project.metricValue} ${project.metricLabel}`
+      : null,
+    project.stage,
+  ].filter((signal): signal is string => Boolean(signal));
 
   const inner = (
     <div
-      className={`group rounded-[20px] border border-white/[0.063] bg-white/[0.024] backdrop-blur-[56px] overflow-hidden transition-colors hover:border-white/[0.1] ${
+      className={`group rounded-[22px] border border-white/[0.073] bg-white/[0.03] backdrop-blur-[56px] overflow-hidden transition-colors hover:border-white/[0.13] hover:bg-white/[0.04] ${
         compact ? "h-full" : ""
       }`}
     >
@@ -85,7 +124,7 @@ function ProjectCard({
         </div>
       )}
 
-      <div className={`p-4 space-y-3 ${compact ? "space-y-2" : ""}`}>
+      <div className={`p-4 ${compact ? "space-y-3" : "space-y-4 sm:p-5"}`}>
         {/* Header row: title + artifact badge */}
         <div className="flex items-start justify-between gap-2">
           <h3
@@ -103,12 +142,23 @@ function ProjectCard({
         {/* Description */}
         {project.description && (
           <p
-            className={`text-[#8B8FA5] line-clamp-2 ${
+            className={`text-[#9AA3B5] leading-5 line-clamp-2 ${
               compact ? "text-xs" : "text-sm"
             }`}
           >
             {project.description}
           </p>
+        )}
+
+        {proofLine && (
+          <div className="rounded-[16px] border border-white/[0.07] bg-[#090B11]/70 px-3 py-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#646D7E]">
+              Proves
+            </p>
+            <p className="mt-1 text-[12px] leading-5 text-[#DDE5F2]">
+              {proofLine}
+            </p>
+          </div>
         )}
 
         {/* URL display for URL-based projects */}
@@ -119,52 +169,49 @@ function ProjectCard({
         )}
 
         {/* Stats row */}
-        <div className="flex items-center gap-3 pt-0.5">
-          {entryCount > 0 && (
-            <span className="text-[10px] font-mono text-[#5C6078]">
-              {entryCount} {entryCount === 1 ? "entry" : "entries"}
+        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+          {signals.map((signal) => (
+            <span
+              key={signal}
+              className="rounded-full border border-white/[0.07] bg-white/[0.035] px-2.5 py-1 text-[10px] font-medium text-[#8B8FA5]"
+            >
+              {signal}
             </span>
-          )}
-          {vouchCount > 0 && (
-            <span className="text-[10px] font-mono text-[#5C6078]">
-              {vouchCount} {vouchCount === 1 ? "vouch" : "vouches"}
-            </span>
-          )}
-          {/* Metric value */}
-          {project.metricValue && project.metricLabel && (
-            <span className="text-[10px] font-mono text-[#5C6078]">
-              {project.metricValue} {project.metricLabel}
-            </span>
-          )}
+          ))}
         </div>
 
         {/* External link (not shown when the whole card is already linked) */}
-        {!compact && hasLink && (
-          <div className="flex items-center gap-3 pt-1">
-            {project.projectUrl && (
-              <a
-                href={project.projectUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="text-xs text-[#3B82F6]/70 hover:text-[#3B82F6] transition-colors"
-              >
-                View ↗
-              </a>
-            )}
-            {project.githubRepoUrl && (
-              <a
-                href={project.githubRepoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="text-xs text-[#3B82F6]/70 hover:text-[#3B82F6] transition-colors"
-              >
-                GitHub ↗
-              </a>
-            )}
-          </div>
-        )}
+        <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
+          <span className="text-[11px] font-medium text-[#DDE5F2]">
+            Inspect proof
+          </span>
+          {!compact && hasLink && (
+            <div className="flex items-center gap-3">
+              {project.projectUrl && (
+                <a
+                  href={project.projectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-xs text-[#3B82F6]/70 hover:text-[#3B82F6] transition-colors"
+                >
+                  View ↗
+                </a>
+              )}
+              {project.githubRepoUrl && (
+                <a
+                  href={project.githubRepoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-xs text-[#3B82F6]/70 hover:text-[#3B82F6] transition-colors"
+                >
+                  GitHub ↗
+                </a>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -218,8 +265,8 @@ export function ProjectGrid({
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-end justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
             Work
@@ -227,6 +274,10 @@ export function ProjectGrid({
           <h2 className="mt-2 text-[22px] font-semibold text-[#F4F7FB]">
             Work people can inspect.
           </h2>
+          <p className="mt-2 max-w-[620px] text-[13px] leading-5 text-[#9AA3B5]">
+            Each project card prioritizes the artifact, the attached evidence,
+            and the strongest claim it supports.
+          </p>
         </div>
         <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-1 text-[12px] text-[#9AA3B5]">
           {projects.length} project{projects.length === 1 ? "" : "s"}

@@ -24,6 +24,7 @@ export type Tab =
   | "users"
   | "cohorts"
   | "opportunities"
+  | "access"
   | "vouches"
   | "logs"
   | "crons";
@@ -41,6 +42,12 @@ export interface BuilderItem {
   status?: string;
   tags: string[];
   oneLiner?: string;
+  privacy?: "private" | "link" | "public" | "encrypted";
+  showInDirectory?: boolean;
+  logVisible?: boolean;
+  openTo?: Array<"hiring" | "collab" | "mentoring" | "feedback">;
+  createdAt?: string | Date | { seconds?: number; _seconds?: number };
+  lastActiveAt?: string | Date | { seconds?: number; _seconds?: number };
 }
 
 export interface OpportunityItem {

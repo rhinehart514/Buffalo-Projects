@@ -5,6 +5,8 @@ import {
   Ban,
   Eye,
   EyeOff,
+  KeyRound,
+  LockKeyhole,
   Play,
   ScrollText,
   ShieldCheck,
@@ -45,6 +47,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "users", label: "Users" },
   { key: "cohorts", label: "Cohorts" },
   { key: "opportunities", label: "Opportunities" },
+  { key: "access", label: "Access" },
   { key: "vouches", label: "Vouches" },
   { key: "logs", label: "Logs" },
   { key: "crons", label: "Crons" },
@@ -157,7 +160,7 @@ export function AdminDashboard() {
     void load();
   }, [filter, user]);
 
-  // Load builders when on Users tab
+  // Load builders when admin views account or access boundaries.
   const reloadBuilders = useCallback(async () => {
     if (!user) {
       return;
@@ -183,7 +186,7 @@ export function AdminDashboard() {
   }, [user]);
 
   useEffect(() => {
-    if (tab !== "users" || !user) {
+    if ((tab !== "users" && tab !== "access") || !user) {
       return;
     }
     void reloadBuilders();
@@ -444,6 +447,13 @@ export function AdminDashboard() {
 
           {tab === "opportunities" && <OpportunitiesPanel />}
 
+          {tab === "access" && (
+            <AccessBoundariesTab
+              builders={builders}
+              buildersLoading={buildersLoading}
+            />
+          )}
+
           {tab === "vouches" && <VouchesTab />}
 
           {tab === "logs" && <LogsTab />}
@@ -535,13 +545,15 @@ function UsersTab({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-[920px] text-left text-sm">
               <thead>
                 <tr className="text-[11px] font-bold uppercase tracking-[1px] text-foreground-secondary">
                   <th className="py-2 pr-4">Handle</th>
                   <th className="py-2 pr-4">Name</th>
                   <th className="py-2 pr-4">Email</th>
                   <th className="py-2 pr-4">Track</th>
+                  <th className="py-2 pr-4">Visibility</th>
+                  <th className="py-2 pr-4">Vouches</th>
                   <th className="py-2 pr-4">Status</th>
                   <th className="py-2 pr-0 text-right">Actions</th>
                 </tr>
@@ -571,6 +583,18 @@ function UsersTab({
                     <td className="py-3 pr-4">
                       <span className="inline-flex rounded-full bg-glass-fill-elevated px-2 py-0.5 text-[11px] font-medium text-foreground-secondary">
                         {b.track}
+                      </span>
+                    </td>
+                    <td className="py-3 pr-4 text-[12px] text-foreground-secondary">
+                      <span className="inline-flex items-center gap-1.5">
+                        <LockKeyhole size={13} strokeWidth={1.5} />
+                        {builderVisibilityLabel(b)}
+                      </span>
+                    </td>
+                    <td className="py-3 pr-4 text-[12px] text-foreground-secondary">
+                      <span className="inline-flex items-center gap-1.5">
+                        <KeyRound size={13} strokeWidth={1.5} />
+                        {builderVouchPolicy(b)}
                       </span>
                     </td>
                     <td className="py-3 pr-4 text-[12px] text-foreground-secondary">
@@ -678,6 +702,23 @@ function CountTile({
   );
 }
 
+function builderVisibilityLabel(builder: BuilderItem): string {
+  if (builder.privacy === "link") {
+    return "Link-only";
+  }
+  if (builder.privacy === "public") {
+    return builder.showInDirectory === false ? "Public, unlisted" : "Public";
+  }
+  if (builder.privacy === "encrypted") {
+    return "Encrypted";
+  }
+  return "Private";
+}
+
+function builderVouchPolicy(builder: BuilderItem): string {
+  return builder.openTo?.includes("feedback") ? "Open" : "Approved only";
+}
+
 function IconAction({
   label,
   onClick,
@@ -738,6 +779,158 @@ function CohortsTab() {
       title="Cohort tools coming online"
       body="The split-view cohort manager is scoped but not wired yet. Existing cohort data is still readable through Firestore."
     />
+  );
+}
+
+// ─── Access boundaries tab ───────────────────────────────────────────
+
+function AccessBoundariesTab({
+  builders,
+  buildersLoading,
+}: {
+  builders: BuilderItem[];
+  buildersLoading: boolean;
+}) {
+  const stats = useMemo(
+    () => ({
+      publicProfiles: builders.filter((b) => b.privacy === "public").length,
+      linkOnlyProfiles: builders.filter((b) => b.privacy === "link").length,
+      privateProfiles: builders.filter(
+        (b) =>
+          !b.privacy || b.privacy === "private" || b.privacy === "encrypted",
+      ).length,
+      openVouches: builders.filter((b) => b.openTo?.includes("feedback"))
+        .length,
+    }),
+    [builders],
+  );
+
+  const boundaryRows = [
+    {
+      title: "Owner",
+      icon: <UserCheck size={18} strokeWidth={1.5} />,
+      detail:
+        "Can edit their account, profile, visibility, vouch policy, collaborator invites, integrations, and deletion flow.",
+    },
+    {
+      title: "Collaborator",
+      icon: <Users size={18} strokeWidth={1.5} />,
+      detail:
+        "Project-scoped access only. Collaborators do not receive account ownership or settings access.",
+    },
+    {
+      title: "Public viewer",
+      icon: <Eye size={18} strokeWidth={1.5} />,
+      detail:
+        "Can view published public or link-only proof according to the builder and project visibility settings.",
+    },
+    {
+      title: "Admin operator",
+      icon: <ShieldCheck size={18} strokeWidth={1.5} />,
+      detail:
+        "Can review applications, moderate builders and vouches, inspect logs, and run operational jobs from this admin surface.",
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <CountTile label="Public" value={stats.publicProfiles} tone="success" />
+        <CountTile
+          label="Link-only"
+          value={stats.linkOnlyProfiles}
+          tone="warning"
+        />
+        <CountTile
+          label="Private"
+          value={stats.privateProfiles}
+          tone="destructive"
+        />
+        <CountTile
+          label="Open vouches"
+          value={stats.openVouches}
+          tone="success"
+        />
+      </div>
+
+      <section className="rounded-2xl border border-glass-border bg-glass-fill p-5 backdrop-blur-surface">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-base font-semibold text-foreground">
+            Access boundaries
+          </h2>
+          <span className="text-xs text-foreground-secondary">
+            Explicit role limits
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {boundaryRows.map((row) => (
+            <div
+              key={row.title}
+              className="rounded-xl border border-glass-border bg-glass-fill-elevated p-4"
+            >
+              <div className="flex items-center gap-2 text-foreground">
+                <span className="text-foreground-secondary">{row.icon}</span>
+                <h3 className="text-sm font-semibold">{row.title}</h3>
+              </div>
+              <p className="mt-2 text-sm leading-6 text-foreground-secondary">
+                {row.detail}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-glass-border bg-glass-fill p-5 backdrop-blur-surface">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-base font-semibold text-foreground">
+            Builder access states
+          </h2>
+          <span className="text-xs text-foreground-secondary">
+            {buildersLoading ? "Loading..." : `${builders.length} builders`}
+          </span>
+        </div>
+        {buildersLoading ? (
+          <p className="py-8 text-center text-sm text-foreground-secondary">
+            Loading...
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+            {builders.map((builder) => (
+              <div
+                key={builder.uid}
+                className="rounded-xl border border-glass-border bg-glass-fill-elevated px-4 py-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-foreground">
+                      @{builder.handle}
+                    </p>
+                    <p className="mt-0.5 text-xs text-foreground-secondary">
+                      {builder.email}
+                    </p>
+                  </div>
+                  <Chip variant="default" size="sm" animated={false}>
+                    {builder.status ?? "active"}
+                  </Chip>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2 text-xs text-foreground-secondary">
+                  <span className="rounded-md bg-glass-fill px-2 py-1">
+                    {builderVisibilityLabel(builder)}
+                  </span>
+                  <span className="rounded-md bg-glass-fill px-2 py-1">
+                    Vouches: {builderVouchPolicy(builder)}
+                  </span>
+                  <span className="rounded-md bg-glass-fill px-2 py-1">
+                    Work log{" "}
+                    {builder.logVisible === false ? "hidden" : "visible"}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
   );
 }
 
@@ -1031,7 +1224,9 @@ function LogsTab() {
   return (
     <section className="rounded-2xl border border-glass-border bg-glass-fill p-5 backdrop-blur-surface">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-foreground">System logs</h2>
+        <h2 className="text-base font-semibold text-foreground">
+          Admin activity log
+        </h2>
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setCategory(null)}

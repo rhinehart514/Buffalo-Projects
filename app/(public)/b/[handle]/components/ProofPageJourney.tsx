@@ -204,16 +204,33 @@ export function ProofPageJourney({
   const hasAnyMilestones = hasNewMilestones || hasLegacyMilestones;
   const hasCommitActivity = commitActivity && commitActivity.some((c) => c > 0);
   const hasAnyContent = hasAnyMilestones || hasWorkEntries || hasCommitActivity;
+  const evidenceCount =
+    workEntries.length + newMilestones.length + milestones.length;
 
   return (
     <ScrollReveal>
-      <div id="journey" className="space-y-4">
+      <div id="journey" className="space-y-5">
         {/* Only show header when there's content or for owners (handled by OwnerOnlyEmptyState) */}
         {hasAnyContent && (
-          <div className="flex items-center justify-between mb-4">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
-              THE JOURNEY
-            </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
+                Timeline
+              </p>
+              <h2 className="mt-2 text-[22px] font-semibold text-[#F4F7FB]">
+                Dated proof, newest first.
+              </h2>
+              <p className="mt-2 max-w-[620px] text-[13px] leading-5 text-[#9AA3B5]">
+                Milestones, source imports, and logged updates are grouped by
+                when the work happened.
+              </p>
+            </div>
+            {evidenceCount > 0 && (
+              <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-1 text-[12px] text-[#9AA3B5]">
+                {evidenceCount} evidence item
+                {evidenceCount === 1 ? "" : "s"}
+              </span>
+            )}
           </div>
         )}
 
@@ -239,7 +256,7 @@ export function ProofPageJourney({
         {/* ── Work Entries (auto-logged activity) ────────────────── */}
         {hasWorkEntries && (
           <m.div
-            className="space-y-3"
+            className="relative space-y-3 pl-4 before:absolute before:bottom-3 before:left-[7px] before:top-3 before:w-px before:bg-white/[0.08] sm:pl-5 sm:before:left-[9px]"
             variants={staggerContainerInView}
             initial="hidden"
             whileInView="show"
@@ -260,29 +277,33 @@ export function ProofPageJourney({
                 <m.div
                   key={dateKey}
                   variants={staggerItemInView}
-                  className="rounded-lg border border-glass-border bg-glass-fill p-4 space-y-2"
+                  className="relative rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-4 shadow-[0_18px_64px_rgba(0,0,0,0.18)] backdrop-blur-[56px]"
                 >
-                  <div className="flex items-center gap-2">
-                    <p className="text-xs font-mono text-primary/50 uppercase">
+                  <span className="absolute -left-[21px] top-5 h-2.5 w-2.5 rounded-full border border-[#93C5FD]/50 bg-[#3B82F6] shadow-[0_0_0_5px_rgba(59,130,246,0.1)] sm:-left-[25px]" />
+                  <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#93C5FD]">
                       {formatDateKey(dateKey)}
                     </p>
                     {commitCount > 0 && (
-                      <span className="text-[10px] text-foreground/30">
+                      <span className="text-[11px] text-[#7C8599]">
                         {commitCount} commit{commitCount !== 1 ? "s" : ""}
                         {repoSet.size > 0 && ` to ${[...repoSet].join(", ")}`}
                       </span>
                     )}
                   </div>
-                  <div className="space-y-1">
+                  <div className="mt-3 space-y-2">
                     {dayEntries.map((entry) => (
-                      <div key={entry.id} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-foreground/20 shrink-0" />
+                      <div
+                        key={entry.id}
+                        className="flex items-start gap-3 rounded-[14px] border border-white/[0.06] bg-[#090B11]/70 px-3 py-2.5"
+                      >
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#93C5FD]/70" />
                         <div className="min-w-0">
-                          <p className="text-sm text-foreground-secondary leading-snug">
+                          <p className="text-sm leading-snug text-[#DDE5F2]">
                             {entry.title}
                           </p>
                           {entry.annotation && (
-                            <p className="text-xs text-foreground-secondary/60 italic mt-0.5">
+                            <p className="mt-1 text-xs leading-5 text-[#9AA3B5]">
                               {entry.annotation}
                             </p>
                           )}

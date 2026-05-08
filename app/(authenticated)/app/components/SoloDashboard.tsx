@@ -11,6 +11,8 @@ import {
   Link2,
   PenLine,
   Plus,
+  RadioTower,
+  Rocket,
   Send,
   ShieldCheck,
   UserCheck,
@@ -30,9 +32,13 @@ import {
 } from "@/components/ui-next";
 import type {
   Builder,
+  Campaign,
+  Launch,
   Milestone,
   Opportunity,
+  ProjectUpdate,
   Project,
+  ResponseEvent,
   Vouch,
   WorkEntry,
 } from "@/types/accelerator";
@@ -42,6 +48,10 @@ interface SoloDashboardProps {
   milestones: Milestone[];
   opportunities: Opportunity[];
   projects?: Project[];
+  launches?: Launch[];
+  campaigns?: Campaign[];
+  responseEvents?: ResponseEvent[];
+  projectUpdates?: ProjectUpdate[];
   vouches?: Vouch[];
   workEntries?: WorkEntry[];
   justConnectedGithub?: boolean;
@@ -215,6 +225,10 @@ async function getIdToken(): Promise<string | null> {
 export function SoloDashboard({
   builder,
   projects = [],
+  launches = [],
+  campaigns = [],
+  responseEvents = [],
+  projectUpdates = [],
   vouches = [],
   workEntries = [],
   milestones = [],
@@ -247,6 +261,28 @@ export function SoloDashboard({
       )[0],
     [projects],
   );
+  const activeLaunch = useMemo(
+    () =>
+      launches.find(
+        (launch) =>
+          launch.status === "launched" ||
+          launch.status === "ready" ||
+          launch.status === "draft",
+      ) ?? null,
+    [launches],
+  );
+  const activeProject =
+    projects.find((project) => project.id === activeLaunch?.projectId) ??
+    latestProject;
+  const activeCampaigns = activeLaunch
+    ? campaigns.filter((campaign) => campaign.launchId === activeLaunch.id)
+    : [];
+  const recentResponses = activeProject
+    ? responseEvents.filter((event) => event.projectId === activeProject.id)
+    : responseEvents;
+  const latestUpdate = activeProject
+    ? projectUpdates.find((update) => update.projectId === activeProject.id)
+    : projectUpdates[0];
 
   const handleCopyVouchLink = useCallback(async () => {
     if (vouchLinkLoading) {
@@ -282,19 +318,22 @@ export function SoloDashboard({
 
   const publicHref = builder.handle ? `/b/${builder.handle}` : "/app/profile";
   const nextItem = readinessItems.find((item) => !item.done);
-  const completedReadiness = readinessItems.filter((item) => item.done).length;
   const commandTitle =
     projects.length === 0
       ? "Create your first proof object."
-      : readinessScore >= 80
-        ? "Your proof page is ready to move."
-        : "Strengthen the proof behind your page.";
+      : activeLaunch
+        ? `${activeProject?.title ?? "Project"} is in launch control.`
+        : readinessScore >= 80
+          ? "Your project is ready to launch."
+          : "Strengthen the launch path behind your project.";
   const commandDescription =
     projects.length === 0
       ? "Start with one real project, attach one artifact, and Buffalo can turn it into a link worth sending."
-      : readinessScore >= 80
-        ? "The artifact has enough signal to send. Use the next session to distribute it and watch what gets opened."
-        : "The page exists. The next step is making the evidence sharper, easier to inspect, and harder to dismiss.";
+      : activeLaunch
+        ? "Track the goal, campaign links, response events, and next update from the same control plane."
+        : readinessScore >= 80
+          ? "The artifact has enough signal to send. Create a launch, distribute it, and watch what gets opened."
+          : "The page exists. The next step is making the evidence sharper and turning it into a sendable launch.";
   const primaryCommand =
     projects.length === 0
       ? {
@@ -303,7 +342,13 @@ export function SoloDashboard({
           icon: <Plus />,
         }
       : readinessScore >= 80
-        ? { href: "/app/share", label: "Share page", icon: <Send /> }
+        ? {
+            href: activeProject
+              ? `/app/projects/${activeProject.id}/launch`
+              : "/app/share",
+            label: activeLaunch ? "Open launch" : "Create launch",
+            icon: <Send />,
+          }
         : { href: "/app/log", label: "Capture proof", icon: <PenLine /> };
   const displayName = builder.name || "Builder";
   const statement =
@@ -314,7 +359,7 @@ export function SoloDashboard({
   return (
     <PageShell contentClassName="py-6 sm:py-10">
       <PageHeader
-        eyebrow="Proof command center"
+        eyebrow="Launch command center"
         title={commandTitle}
         description={commandDescription}
         actions={
@@ -347,37 +392,40 @@ export function SoloDashboard({
               animated={false}
               className="rounded-full"
             >
-              {readinessScore >= 80 ? "Ready to send" : "Proof in progress"}
+              {readinessScore >= 80 ? "Ready to launch" : "Launch in progress"}
             </Badge>
             <h2 className="mt-3 text-[22px] font-semibold tracking-normal text-foreground">
-              Fastest path to value: make one project inspectable, then send it.
+              Fastest path to value: make one project launchable, then send it.
             </h2>
             <p className="mt-2 text-[14px] leading-6 text-foreground-secondary">
-              The console should keep answering four questions: what proof
-              exists, what is missing, what to do next, and where this proof can
-              create momentum.
+              The console should keep answering four questions: what to send,
+              where to send it, what happened, and what update should go next.
             </p>
           </div>
           <div className="grid min-w-0 gap-2 sm:grid-cols-2 lg:w-[430px]">
             <CommandSignal
               icon={<FileText />}
-              label="Proof exists"
-              value={`${projects.length} project${projects.length === 1 ? "" : "s"}`}
+              label="Active project"
+              value={activeProject?.title ?? `${projects.length} projects`}
             />
             <CommandSignal
-              icon={<Fingerprint />}
-              label="Audit complete"
-              value={`${completedReadiness}/${readinessItems.length}`}
+              icon={<Rocket />}
+              label="Launch status"
+              value={activeLaunch?.status ?? "No launch"}
+            />
+            <CommandSignal
+              icon={<RadioTower />}
+              label="Distribution"
+              value={`${activeCampaigns.length} send${activeCampaigns.length === 1 ? "" : "s"}`}
             />
             <CommandSignal
               icon={<ArrowUpRight />}
-              label="Next action"
-              value={nextItem?.label || "Share page"}
-            />
-            <CommandSignal
-              icon={<ShieldCheck />}
-              label="Use proof"
-              value={`${opportunities.length} signal${opportunities.length === 1 ? "" : "s"}`}
+              label="Response"
+              value={
+                recentResponses.length > 0
+                  ? `${recentResponses.length} event${recentResponses.length === 1 ? "" : "s"}`
+                  : nextItem?.label || "Create signal"
+              }
             />
           </div>
         </div>
@@ -432,7 +480,11 @@ export function SoloDashboard({
                       animated={false}
                       className="rounded-full font-medium"
                     >
-                      {readinessScore >= 80 ? "Ready to send" : "Getting seen"}
+                      {activeLaunch
+                        ? "Launch active"
+                        : readinessScore >= 80
+                          ? "Ready to launch"
+                          : "Getting seen"}
                     </Badge>
                   </div>
                   <p className="mt-2 max-w-[620px] text-[15px] leading-6 text-foreground-secondary">
@@ -440,11 +492,8 @@ export function SoloDashboard({
                   </p>
                   <div className="mt-5 grid gap-3 sm:grid-cols-3">
                     <MetricTile value={projects.length} label="Projects" />
-                    <MetricTile
-                      value={workEntries.length}
-                      label="Proof captured"
-                    />
-                    <MetricTile value={vouches.length} label="Vouches" />
+                    <MetricTile value={launches.length} label="Launches" />
+                    <MetricTile value={campaigns.length} label="Campaigns" />
                   </div>
                 </div>
               </div>
@@ -457,7 +506,7 @@ export function SoloDashboard({
                         Recent work
                       </p>
                       <h3 className="mt-2 text-[18px] font-semibold text-foreground">
-                        {latestProject?.title || "No work attached yet"}
+                        {activeProject?.title || "No work attached yet"}
                       </h3>
                     </div>
                     <FileText
@@ -467,12 +516,12 @@ export function SoloDashboard({
                     />
                   </div>
                   <p className="mt-3 min-h-[44px] text-[13px] leading-5 text-foreground-secondary">
-                    {latestProject?.description ||
+                    {activeProject?.description ||
                       "Start with one project, repo, live URL, case study, or shipped piece of work. This is the moment the page stops being a bio."}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <SecondaryAction href="/app/projects" icon={<Link2 />}>
-                      Review work
+                      Review project
                     </SecondaryAction>
                     <SecondaryAction href="/app/log" icon={<PenLine />}>
                       Capture
@@ -482,7 +531,7 @@ export function SoloDashboard({
 
                 <Surface variant="solid" radius="md" padding="md">
                   <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-foreground-secondary">
-                    Visibility strength
+                    Launch readiness
                   </p>
                   <div className="mt-4 flex items-end gap-2">
                     <span className="text-[46px] font-semibold leading-none text-foreground">
@@ -501,7 +550,9 @@ export function SoloDashboard({
                   <p className="mt-4 text-[13px] leading-5 text-foreground-secondary">
                     {nextItem
                       ? `Next: ${nextItem.label.toLowerCase()}.`
-                      : "This page has enough signal to send."}
+                      : activeLaunch
+                        ? `Next update: ${latestUpdate?.title ?? "publish a launch update"}.`
+                        : "This project has enough signal to launch."}
                   </p>
                 </Surface>
               </div>
@@ -588,10 +639,10 @@ function ReadinessPanel({
         </Surface>
         <div>
           <h2 className="text-[15px] font-semibold text-foreground">
-            Proof readiness
+            Launch readiness
           </h2>
           <p className="text-[12px] text-foreground-secondary">
-            What exists, what is missing, and why it matters.
+            What exists, what is missing, and what should move next.
           </p>
         </div>
       </div>

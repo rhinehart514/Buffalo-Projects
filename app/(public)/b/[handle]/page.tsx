@@ -132,6 +132,173 @@ const SECTION_EMPTY_COPY: Partial<
   },
 };
 
+type PublicBuilder = NonNullable<
+  Awaited<ReturnType<typeof getBuilderByHandle>>
+>;
+type PublicProject = Awaited<ReturnType<typeof getBuilderProjects>>[number];
+type PublicVouch = Awaited<ReturnType<typeof getVouchesForBuilder>>[number];
+
+function getContactLink(builder: PublicBuilder) {
+  const links = builder.socialLinks;
+  if (links?.linkedin) {
+    return { href: links.linkedin, label: "Contact on LinkedIn" };
+  }
+  if (links?.website) {
+    return { href: links.website, label: "Contact / collaborate" };
+  }
+  if (links?.github) {
+    return { href: links.github, label: "View GitHub" };
+  }
+  if (links?.twitter) {
+    return { href: links.twitter, label: "Contact on X" };
+  }
+  if (builder.projectUrl) {
+    return { href: builder.projectUrl, label: "Open live work" };
+  }
+  return null;
+}
+
+function getProofHighlights({
+  builder,
+  projects,
+  workEntries,
+  vouches,
+  milestones,
+}: {
+  builder: PublicBuilder;
+  projects: PublicProject[];
+  workEntries: WorkEntry[];
+  vouches: PublicVouch[];
+  milestones: Milestone[];
+}) {
+  const highlights: Array<{ value: string; label: string; detail: string }> =
+    [];
+  const githubCommits =
+    builder.githubStats?.recentCommits?.length ??
+    builder.githubStats?.commitActivity?.reduce(
+      (sum, count) => sum + count,
+      0,
+    ) ??
+    0;
+  const githubReleases = builder.githubStats?.releases?.length ?? 0;
+  const evidenceEvents = workEntries.length + milestones.length;
+
+  if (projects.length > 0) {
+    highlights.push({
+      value: projects.length.toString(),
+      label: "Inspectable project",
+      detail:
+        "Live links, repos, screenshots, and project notes in one proof trail.",
+    });
+  }
+
+  if (evidenceEvents > 0) {
+    highlights.push({
+      value: evidenceEvents.toString(),
+      label: "Dated evidence",
+      detail: "Work logs and milestones show when progress happened.",
+    });
+  }
+
+  if (githubCommits + githubReleases > 0) {
+    highlights.push({
+      value: (githubCommits + githubReleases).toString(),
+      label: "GitHub signals",
+      detail:
+        "Recent commits and releases connect source activity to the page.",
+    });
+  }
+
+  if (vouches.length > 0) {
+    highlights.push({
+      value: vouches.length.toString(),
+      label: "Named vouch",
+      detail: "People who saw the work can validate contribution and outcome.",
+    });
+  }
+
+  if (builder.metricLabel && builder.metricValue) {
+    highlights.push({
+      value: builder.metricValue,
+      label: builder.metricLabel,
+      detail: "A concrete outcome is attached to the public profile.",
+    });
+  }
+
+  return highlights.slice(0, 4);
+}
+
+function ProofSummary({
+  builder,
+  highlights,
+  contactLink,
+}: {
+  builder: PublicBuilder;
+  highlights: Array<{ value: string; label: string; detail: string }>;
+  contactLink: { href: string; label: string } | null;
+}) {
+  if (highlights.length === 0) {
+    return null;
+  }
+
+  return (
+    <section className="rounded-[28px] border border-white/[0.08] bg-[#080A10]/75 p-5 shadow-[0_24px_90px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-[64px] sm:p-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:items-start">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
+            What this proves
+          </p>
+          <h2 className="mt-2 text-[24px] font-semibold leading-tight text-[#F4F7FB] sm:text-[28px]">
+            A compact evidence packet for {builder.name}.
+          </h2>
+          <p className="mt-3 max-w-[560px] text-[14px] leading-6 text-[#9AA3B5]">
+            The page is organized around inspectable work, dated progress,
+            source signals, and third-party validation, so reviewers can scan
+            proof before asking for a resume.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <a
+              href="#projects"
+              className="inline-flex h-10 items-center rounded-full bg-[#F4F7FB] px-5 text-[13px] font-semibold text-[#07090D] transition-colors hover:bg-white"
+            >
+              Inspect work
+            </a>
+            {contactLink ? (
+              <a
+                href={contactLink.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center rounded-full border border-white/[0.1] bg-white/[0.045] px-5 text-[13px] font-medium text-[#DDE5F2] transition-colors hover:bg-white/[0.075]"
+              >
+                {contactLink.label}
+              </a>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          {highlights.map((highlight) => (
+            <div
+              key={`${highlight.label}-${highlight.value}`}
+              className="rounded-[20px] border border-white/[0.08] bg-white/[0.035] p-4"
+            >
+              <p className="text-[28px] font-semibold leading-none text-[#F4F7FB]">
+                {highlight.value}
+              </p>
+              <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7C8599]">
+                {highlight.label}
+              </p>
+              <p className="mt-2 text-[12px] leading-5 text-[#9AA3B5]">
+                {highlight.detail}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { handle } = await params;
   let builder: Awaited<ReturnType<typeof getBuilderByHandle>> = null;
@@ -258,6 +425,14 @@ export default async function BuilderProofPage({
   // Filter to public projects only, plus the exact project token being shared.
   const visibleProjects = projects.filter((p) => isProjectVisible(p, token));
   const publishedNewMilestones = newMilestones.filter((m) => m.publishedAt);
+  const contactLink = getContactLink(builder);
+  const proofHighlights = getProofHighlights({
+    builder,
+    projects: visibleProjects,
+    workEntries,
+    vouches,
+    milestones: publishedNewMilestones,
+  });
   const clientBuilder = toSerializable(builder);
   const clientLegacyMilestones = toSerializable(legacyMilestones);
   const clientNewMilestones = toSerializable(publishedNewMilestones);
@@ -512,11 +687,29 @@ export default async function BuilderProofPage({
             vouchCount={vouches.length}
             workEntryCount={workEntries.length}
           />
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <ShareButton />
-            <QRButton url={`${siteUrl}/b/${handle}`} name={builder.name} />
+            <div className="flex flex-wrap items-center gap-2">
+              <QRButton url={`${siteUrl}/b/${handle}`} name={builder.name} />
+              {contactLink ? (
+                <a
+                  href={contactLink.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center rounded-full border border-white/[0.08] bg-white/[0.035] px-4 py-1.5 text-xs text-[#AAB3C4] transition-colors hover:bg-white/[0.06] hover:text-[#F4F7FB]"
+                >
+                  {contactLink.label}
+                </a>
+              ) : null}
+            </div>
           </div>
         </div>
+
+        <ProofSummary
+          builder={builder}
+          highlights={proofHighlights}
+          contactLink={contactLink}
+        />
 
         {/* Ordered sections. */}
         {sectionOrder.map((sectionId) => {

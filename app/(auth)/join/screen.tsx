@@ -61,11 +61,15 @@ function TypeBadge({ type }: { type: string }) {
 
 function ArtifactPreview({
   artifact,
+  visibilityIntent,
+  onVisibilityIntent,
   onConfirm,
   onBack,
 }: {
   artifact: ParsedArtifact;
-  onConfirm: () => void;
+  visibilityIntent: VisibilityIntent;
+  onVisibilityIntent: (intent: VisibilityIntent) => void;
+  onConfirm: (intent: VisibilityIntent) => void;
   onBack: () => void;
 }) {
   return (
@@ -121,16 +125,52 @@ function ArtifactPreview({
         )}
       </Surface>
 
+      <GeneratedPagePreview
+        artifact={artifact}
+        visibilityIntent={visibilityIntent}
+      />
+
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => onVisibilityIntent("publish")}
+          className={`rounded-[12px] border px-3 py-2 text-left text-[12px] transition-colors ${
+            visibilityIntent === "publish"
+              ? "border-primary/40 bg-primary/10 text-foreground"
+              : "border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
+          }`}
+        >
+          <span className="block font-semibold">Publish page</span>
+          <span className="mt-0.5 block leading-snug">
+            Visible after account creation.
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onVisibilityIntent("draft")}
+          className={`rounded-[12px] border px-3 py-2 text-left text-[12px] transition-colors ${
+            visibilityIntent === "draft"
+              ? "border-primary/40 bg-primary/10 text-foreground"
+              : "border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
+          }`}
+        >
+          <span className="block font-semibold">Save draft</span>
+          <span className="mt-0.5 block leading-snug">
+            Private until you publish.
+          </span>
+        </button>
+      </div>
+
       <div className="flex gap-2.5 pt-1">
         <Button
           type="button"
-          onClick={onConfirm}
+          onClick={() => onConfirm(visibilityIntent)}
           variant="primary"
           size="lg"
           block
           leftIcon={<CheckCircle strokeWidth={2} />}
         >
-          Yes, that&apos;s it
+          Continue
         </Button>
         <Button type="button" onClick={onBack} variant="secondary" size="lg">
           Edit
@@ -283,10 +323,12 @@ function ProjectInputStep({
 function AccountCreationStep({
   artifact,
   rawInput,
+  visibilityIntent,
   onBack,
 }: {
   artifact: ParsedArtifact;
   rawInput: string;
+  visibilityIntent: VisibilityIntent;
   onBack: () => void;
 }) {
   const router = useRouter();
@@ -358,9 +400,46 @@ function AccountCreationStep({
           defaultProject?: { id?: string };
         };
         firstProjectId = data.defaultProject?.id ?? null;
+        if (firstProjectId && visibilityIntent === "publish") {
+          await fetch(`/api/builder/projects/${firstProjectId}`, {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${idToken}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ privacy: "public" }),
+          });
+        }
+        if (firstProjectId) {
+          const vouchRes = await fetch("/api/builder/me/vouch-tokens", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${idToken}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              projectId: firstProjectId,
+              note: `Project vouch for ${artifact.title}`,
+            }),
+          });
+          if (vouchRes.ok && typeof navigator !== "undefined") {
+            const vouchData = (await vouchRes.json().catch(() => ({}))) as {
+              url?: string;
+            };
+            if (vouchData.url && navigator.clipboard) {
+              await navigator.clipboard.writeText(vouchData.url).catch(() => {
+                /* Clipboard can be unavailable after async account creation. */
+              });
+            }
+          }
+        }
       }
 
-      toast.success("Account created. Your first project page is ready.");
+      toast.success(
+        visibilityIntent === "publish"
+          ? "Project page published. Next: request one vouch."
+          : "Project draft saved. Next: request one vouch when it is ready.",
+      );
       router.push(
         firstProjectId
           ? `/app/projects/${firstProjectId}/readiness`
@@ -410,6 +489,11 @@ function AccountCreationStep({
           first project on the page.
         </p>
       </div>
+
+      <GeneratedPagePreview
+        artifact={artifact}
+        visibilityIntent={visibilityIntent}
+      />
 
       <LinkedInButton label="Sign up with LinkedIn" />
       <AuthDivider />
@@ -669,6 +753,104 @@ function JoinViaToken({ token }: { token: string }) {
 // ── Main screen ────────────────────────────────────────────────────────
 
 type Step = "input" | "preview" | "account";
+type VisibilityIntent = "publish" | "draft";
+
+function artifactEvidence(artifact: ParsedArtifact) {
+  const evidence: string[] = [];
+  if (artifact.sourceUrl) {
+    evidence.push(artifact.type === "github" ? "Repo linked" : "Source linked");
+  }
+  if (artifact.metadata?.language) {
+    evidence.push(artifact.metadata.language);
+  }
+  if (artifact.metadata?.stars) {
+    evidence.push(`${artifact.metadata.stars} stars`);
+  }
+  if (artifact.metadata?.topics?.length) {
+    evidence.push(...artifact.metadata.topics.slice(0, 2));
+  }
+  return evidence.slice(0, 4);
+}
+
+function nextProofAction(artifact: ParsedArtifact) {
+  if (!artifact.description) {
+    return "Add one sentence about what changed because of the work.";
+  }
+  if (!artifact.sourceUrl) {
+    return "Attach a repo, live URL, screenshot, or doc people can inspect.";
+  }
+  return "Ask one user, teammate, mentor, or classmate to vouch for what they saw.";
+}
+
+function GeneratedPagePreview({
+  artifact,
+  visibilityIntent,
+}: {
+  artifact: ParsedArtifact;
+  visibilityIntent: VisibilityIntent;
+}) {
+  const evidence = artifactEvidence(artifact);
+
+  return (
+    <Surface variant="panel" radius="md" padding="md" className="space-y-3">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-foreground-secondary">
+            Generated page preview
+          </p>
+          <h3 className="mt-2 text-[16px] font-semibold leading-tight text-foreground">
+            {artifact.title}
+          </h3>
+        </div>
+        <Badge
+          variant={visibilityIntent === "publish" ? "green" : "secondary"}
+          size="sm"
+          animated={false}
+          className="rounded-full"
+        >
+          {visibilityIntent === "publish" ? "Public" : "Draft"}
+        </Badge>
+      </div>
+
+      <p className="text-[13px] leading-relaxed text-foreground-secondary">
+        {artifact.description ||
+          "A focused proof page with the first artifact attached."}
+      </p>
+
+      {evidence.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {evidence.map((item) => (
+            <Badge
+              key={item}
+              variant="secondary"
+              size="sm"
+              animated={false}
+              className="rounded-full"
+            >
+              {item}
+            </Badge>
+          ))}
+        </div>
+      )}
+
+      <div className="rounded-[12px] border border-glass-border bg-glass-fill px-3 py-2">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+          Next proof action
+        </p>
+        <p className="mt-1 text-[13px] text-foreground">
+          {nextProofAction(artifact)}
+        </p>
+      </div>
+
+      <div className="rounded-[12px] border border-primary/20 bg-primary/5 px-3 py-2">
+        <p className="text-[13px] text-foreground">
+          After the page is created, Buffalo will prompt you to request one
+          vouch for this project.
+        </p>
+      </div>
+    </Surface>
+  );
+}
 
 export function JoinScreen() {
   const searchParams = useSearchParams();
@@ -678,6 +860,8 @@ export function JoinScreen() {
   const [step, setStep] = useState<Step>("input");
   const [artifact, setArtifact] = useState<ParsedArtifact | null>(null);
   const [rawInput, setRawInput] = useState("");
+  const [visibilityIntent, setVisibilityIntent] =
+    useState<VisibilityIntent>("publish");
 
   // Token invite flow is preserved unchanged
   if (token) {
@@ -701,6 +885,7 @@ export function JoinScreen() {
 
   return (
     <FocusShell
+      align={step === "input" ? "center" : "top"}
       cardClassName="border-primary/10 shadow-[0_8px_40px_rgba(59,130,246,0.09),inset_0_1px_0_rgba(59,130,246,0.09)]"
       fineprint={
         <p className="text-[13px] text-foreground-secondary">
@@ -722,7 +907,12 @@ export function JoinScreen() {
       {step === "preview" && artifact && (
         <ArtifactPreview
           artifact={artifact}
-          onConfirm={() => setStep("account")}
+          visibilityIntent={visibilityIntent}
+          onVisibilityIntent={setVisibilityIntent}
+          onConfirm={(intent) => {
+            setVisibilityIntent(intent);
+            setStep("account");
+          }}
           onBack={() => setStep("input")}
         />
       )}
@@ -731,6 +921,7 @@ export function JoinScreen() {
         <AccountCreationStep
           artifact={artifact}
           rawInput={rawInput}
+          visibilityIntent={visibilityIntent}
           onBack={() => setStep("input")}
         />
       )}

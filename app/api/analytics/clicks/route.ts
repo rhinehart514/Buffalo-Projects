@@ -3,17 +3,22 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { adminDb } from "@/services/firebaseAdmin";
+import { recordResponseEvent } from "@/services/launchControlService";
+import type { CampaignChannel, ResponseEventType } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
 // ── POST /api/analytics/clicks — public, no auth ────────────────────
 // Records a click event (demo or github) for analytics.
 
-export type ClickType = "demo" | "github";
+export type ClickType = "demo" | "github" | "contact" | "share";
 
 interface ClickPayload {
   type: ClickType;
   handle: string;
   projectId?: string;
+  launchId?: string;
+  campaignId?: string;
+  channel?: string;
   projectTitle?: string;
   targetUrl?: string;
 }
@@ -21,16 +26,34 @@ interface ClickPayload {
 const EMPTY_CLICK_STATS = {
   demoClicks: 0,
   githubClicks: 0,
+  contactClicks: 0,
+  shareClicks: 0,
   total: 0,
+};
+
+const CLICK_TYPES: ClickType[] = ["demo", "github", "contact", "share"];
+
+const CLICK_COUNTER_FIELDS: Record<ClickType, string> = {
+  demo: "demoClicks",
+  github: "githubClicks",
+  contact: "contactClicks",
+  share: "shareClicks",
+};
+
+const RESPONSE_EVENT_TYPES: Record<ClickType, ResponseEventType> = {
+  demo: "demo_click",
+  github: "github_click",
+  contact: "contact_click",
+  share: "share_click",
 };
 
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as ClickPayload;
 
-    if (!body.type || !["demo", "github"].includes(body.type)) {
+    if (!body.type || !CLICK_TYPES.includes(body.type)) {
       return NextResponse.json(
-        { error: "type must be 'demo' or 'github'" },
+        { error: "type must be 'demo', 'github', 'contact', or 'share'" },
         { status: 400 },
       );
     }
@@ -55,6 +78,9 @@ export async function POST(request: Request) {
       type: body.type,
       handle,
       projectId: body.projectId || null,
+      launchId: body.launchId || null,
+      campaignId: body.campaignId || null,
+      channel: body.channel || null,
       projectTitle: body.projectTitle || null,
       targetUrl: body.targetUrl || null,
       date,
@@ -69,9 +95,23 @@ export async function POST(request: Request) {
       .get();
 
     if (!builderSnap.empty) {
-      const field = body.type === "demo" ? "demoClicks" : "githubClicks";
-      await builderSnap.docs[0]!.ref.update({
+      const builderDoc = builderSnap.docs[0]!;
+      const field = CLICK_COUNTER_FIELDS[body.type];
+      await builderDoc.ref.update({
         [field]: FieldValue.increment(1),
+      });
+      await recordResponseEvent(builderDoc.id, {
+        projectId: body.projectId,
+        launchId: body.launchId,
+        campaignId: body.campaignId,
+        type: RESPONSE_EVENT_TYPES[body.type],
+        channel: body.channel as CampaignChannel | undefined,
+        targetUrl: body.targetUrl,
+        metadata: {
+          handle,
+          projectTitle: body.projectTitle || null,
+          clickType: body.type,
+        },
       });
     }
 
@@ -134,6 +174,8 @@ export async function GET(request: Request) {
 
     let demoClicks = 0;
     let githubClicks = 0;
+    let contactClicks = 0;
+    let shareClicks = 0;
 
     for (const doc of clicksSnap.docs) {
       const data = doc.data() as { type: ClickType };
@@ -141,13 +183,19 @@ export async function GET(request: Request) {
         demoClicks++;
       } else if (data.type === "github") {
         githubClicks++;
+      } else if (data.type === "contact") {
+        contactClicks++;
+      } else if (data.type === "share") {
+        shareClicks++;
       }
     }
 
     return NextResponse.json({
       demoClicks,
       githubClicks,
-      total: demoClicks + githubClicks,
+      contactClicks,
+      shareClicks,
+      total: demoClicks + githubClicks + contactClicks + shareClicks,
     });
   } catch (err) {
     logger.error("Error fetching click stats:", err);

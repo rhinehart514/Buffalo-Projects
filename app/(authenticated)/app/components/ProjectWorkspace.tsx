@@ -15,13 +15,16 @@ import {
   FileQuestion,
   Gauge,
   Github,
+  Globe2,
   Layers3,
   Link2,
+  LockKeyhole,
   MessageSquareText,
   Milestone as MilestoneIcon,
   Radio,
   Rocket,
   Save,
+  Send,
   Share2,
   ShieldCheck,
   Sparkles,
@@ -34,6 +37,7 @@ import { useDashboardData } from "../hooks/useDashboardData";
 
 import {
   deriveApplicationAssets,
+  deriveGoalReadiness,
   deriveInterviewDefensePack,
   deriveProofStatements,
   deriveReadiness,
@@ -41,6 +45,7 @@ import {
   milestonesForProject,
   nextBestAction,
   vouchesForProject,
+  type GoalReadiness,
   type InterviewDefensePack,
   type ReadinessItem,
 } from "./proof-model";
@@ -56,7 +61,16 @@ import {
   Textarea,
 } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
-import type { Project, ProjectPrivacy } from "@/types/accelerator";
+import type {
+  Campaign,
+  CampaignChannel,
+  Launch,
+  LaunchGoal,
+  Project,
+  ProjectPrivacy,
+  ProjectUpdate,
+  ResponseEvent,
+} from "@/types/accelerator";
 
 type SectionKey =
   | "overview"
@@ -64,16 +78,17 @@ type SectionKey =
   | "milestones"
   | "github"
   | "readiness"
+  | "launch"
+  | "distribution"
   | "application-kit"
   | "interview"
-  | "share"
   | "settings";
 
 const SECTIONS: Array<{
   key: SectionKey;
   label: string;
   icon: typeof Clipboard;
-  group: "Create" | "Strengthen" | "Use";
+  group: "Create" | "Strengthen" | "Launch" | "Use";
 }> = [
   { key: "overview", label: "Overview", icon: Clipboard, group: "Create" },
   { key: "proof", label: "Proof", icon: ShieldCheck, group: "Strengthen" },
@@ -90,6 +105,13 @@ const SECTIONS: Array<{
     icon: CheckCircle2,
     group: "Strengthen",
   },
+  { key: "launch", label: "Launch", icon: Rocket, group: "Launch" },
+  {
+    key: "distribution",
+    label: "Distribution",
+    icon: Send,
+    group: "Launch",
+  },
   {
     key: "application-kit",
     label: "Application kit",
@@ -102,19 +124,72 @@ const SECTIONS: Array<{
     icon: MessageSquareText,
     group: "Use",
   },
-  { key: "share", label: "Share", icon: Share2, group: "Use" },
   { key: "settings", label: "Settings", icon: Radio, group: "Use" },
 ];
 
 const SECTION_GROUPS: Array<(typeof SECTIONS)[number]["group"]> = [
   "Create",
   "Strengthen",
+  "Launch",
   "Use",
 ];
+
+const PRIVACY_OPTIONS = [
+  {
+    value: "private",
+    label: "Private",
+    icon: LockKeyhole,
+    description: "Only you can use this workspace.",
+  },
+  {
+    value: "link",
+    label: "Link-only",
+    icon: Link2,
+    description: "Anyone with the exact URL can review it.",
+  },
+  {
+    value: "public",
+    label: "Public",
+    icon: Globe2,
+    description: "Visible from your public builder page.",
+  },
+] satisfies Array<{
+  value: ProjectPrivacy;
+  label: string;
+  icon: typeof Clipboard;
+  description: string;
+}>;
+
+const LAUNCH_GOALS = [
+  { value: "mentor", label: "Mentor", audience: "mentor" },
+  { value: "internship", label: "Internship", audience: "recruiter" },
+  { value: "grant", label: "Grant", audience: "grant reviewer" },
+  { value: "accelerator", label: "Founder program", audience: "operator" },
+  { value: "users", label: "Users", audience: "early user" },
+  { value: "collaborators", label: "Collaborators", audience: "collaborator" },
+  { value: "demo_day", label: "Demo day", audience: "demo-day reviewer" },
+] satisfies Array<{
+  value: LaunchGoal;
+  label: string;
+  audience: string;
+}>;
+
+const CAMPAIGN_CHANNELS = [
+  { value: "direct", label: "Direct" },
+  { value: "email", label: "Email" },
+  { value: "linkedin", label: "LinkedIn" },
+  { value: "mentor", label: "Mentor" },
+  { value: "application", label: "Application" },
+  { value: "resume", label: "Resume" },
+  { value: "qr", label: "QR" },
+] satisfies Array<{ value: CampaignChannel; label: string }>;
 
 const VALID_SECTIONS = new Set(SECTIONS.map((section) => section.key));
 
 function normalizeSection(section: string): SectionKey {
+  if (section === "share") {
+    return "distribution";
+  }
   return VALID_SECTIONS.has(section as SectionKey)
     ? (section as SectionKey)
     : "overview";
@@ -189,9 +264,38 @@ function visibilityLabel(project: Project) {
     return "Public";
   }
   if (project.privacy === "link") {
-    return "Link-ready";
+    return "Link-only";
+  }
+  if (project.privacy === "encrypted") {
+    return "Encrypted";
   }
   return "Private";
+}
+
+function visibilityDescription(project: Project) {
+  if (project.privacy === "public") {
+    return "Listed on your public builder page and open to reviewers.";
+  }
+  if (project.privacy === "link") {
+    return "Not listed publicly; anyone with the link can inspect it.";
+  }
+  if (project.privacy === "encrypted") {
+    return "Locked down with encrypted project details.";
+  }
+  return "Only visible inside your authenticated workspace.";
+}
+
+function visibilityBadgeVariant(project: Project) {
+  if (project.privacy === "public") {
+    return "green";
+  }
+  if (project.privacy === "link") {
+    return "blue";
+  }
+  if (project.privacy === "encrypted") {
+    return "purple";
+  }
+  return "secondary";
 }
 
 function proofPageHref(handle: string | undefined, project: Project) {
@@ -203,6 +307,25 @@ function proofPageHref(handle: string | undefined, project: Project) {
     return `${path}?token=${encodeURIComponent(project.shareToken)}`;
   }
   return path;
+}
+
+function getShareableHref(href: string | null, project: Project) {
+  if (
+    !href ||
+    project.privacy === "private" ||
+    project.privacy === "encrypted"
+  ) {
+    return null;
+  }
+  if (typeof window === "undefined") {
+    return href;
+  }
+  return `${window.location.origin}${href}`;
+}
+
+async function copyText(value: string, successMessage: string) {
+  await navigator.clipboard.writeText(value);
+  toast.success(successMessage);
 }
 
 function WorkspaceInput({
@@ -236,6 +359,150 @@ function WorkspaceInput({
         />
       )}
     </label>
+  );
+}
+
+function ProjectTopBar({
+  project,
+  proofHref,
+  readinessScoreValue,
+  readinessLabelText,
+  missingCount,
+  savingPrivacy,
+  onPrivacyChange,
+}: {
+  project: Project;
+  proofHref: string | null;
+  readinessScoreValue: number;
+  readinessLabelText: string;
+  missingCount: number;
+  savingPrivacy: ProjectPrivacy | null;
+  onPrivacyChange: (privacy: ProjectPrivacy) => void;
+}) {
+  const shareableHref = getShareableHref(proofHref, project);
+  const activeOption =
+    PRIVACY_OPTIONS.find((option) => option.value === project.privacy) ??
+    PRIVACY_OPTIONS[0];
+  const ActiveIcon = activeOption?.icon ?? LockKeyhole;
+
+  return (
+    <Surface
+      variant="raised"
+      radius="lg"
+      padding="md"
+      className="mb-5 lg:sticky lg:top-3 lg:z-30"
+    >
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge
+              variant={visibilityBadgeVariant(project)}
+              size="md"
+              animated={false}
+              className="rounded-full"
+            >
+              <ActiveIcon className="mr-1 h-3.5 w-3.5" />
+              {visibilityLabel(project)}
+            </Badge>
+            <Badge
+              variant={readinessBadgeVariant(readinessScoreValue)}
+              size="md"
+              animated={false}
+              className="rounded-full"
+            >
+              {readinessLabelText} - {readinessScoreValue}/100
+            </Badge>
+            {missingCount > 0 && (
+              <Badge
+                variant="amber"
+                size="md"
+                animated={false}
+                className="rounded-full"
+              >
+                {missingCount} gap{missingCount === 1 ? "" : "s"}
+              </Badge>
+            )}
+          </div>
+          <p className="mt-2 truncate text-sm font-medium text-foreground">
+            {project.title}
+          </p>
+          <p className="mt-1 text-xs leading-5 text-foreground-secondary">
+            {visibilityDescription(project)}
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-3 xl:items-end">
+          <div className="flex flex-wrap gap-2">
+            <Button
+              asChild
+              variant="secondary"
+              size="sm"
+              leftIcon={<ArrowUpRight />}
+              className={
+                shareableHref ? undefined : "pointer-events-none opacity-50"
+              }
+              aria-disabled={!shareableHref}
+            >
+              <Link
+                href={proofHref ?? `/app/projects/${project.id}/distribution`}
+              >
+                Preview
+              </Link>
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              leftIcon={<Copy />}
+              disabled={!shareableHref}
+              onClick={() => {
+                if (!shareableHref) {
+                  return;
+                }
+                void copyText(shareableHref, "Project link copied.");
+              }}
+            >
+              Copy link
+            </Button>
+            <Button asChild size="sm" leftIcon={<Share2 />}>
+              <Link href={`/app/projects/${project.id}/distribution`}>
+                Distribute
+              </Link>
+            </Button>
+          </div>
+
+          <div
+            className="grid grid-cols-3 gap-1 rounded-[14px] border border-glass-border bg-glass-fill p-1"
+            aria-label="Publish state"
+          >
+            {PRIVACY_OPTIONS.map((option) => {
+              const active = project.privacy === option.value;
+              const Icon = option.icon;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  disabled={savingPrivacy !== null || active}
+                  onClick={() => onPrivacyChange(option.value)}
+                  className={`flex min-h-8 items-center justify-center gap-1.5 rounded-[10px] px-2 text-xs font-medium transition-colors disabled:cursor-default ${
+                    active
+                      ? "bg-white text-black"
+                      : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground disabled:opacity-60"
+                  }`}
+                  aria-pressed={active}
+                  title={option.description}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">
+                    {savingPrivacy === option.value ? "Saving" : option.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </Surface>
   );
 }
 
@@ -561,7 +828,7 @@ function ReadinessSection({ items }: { items: ReadinessItem[] }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-foreground">
-            Proof readiness
+            Launch readiness
           </h2>
           <p className="mt-1 text-sm text-foreground-secondary">
             Send readiness: {sendReadiness}.{" "}
@@ -971,23 +1238,255 @@ function InterviewSection({
   );
 }
 
-function ShareSection({
+function goalVariant(level: GoalReadiness["level"]) {
+  if (level === "Strong") {
+    return "green";
+  }
+  if (level === "Medium") {
+    return "amber";
+  }
+  return "red";
+}
+
+function LaunchSection({
+  project,
+  proofHref,
+  readiness,
+  goalReadiness,
+  launches,
+  campaigns,
+  onLaunchCreated,
+}: {
+  project: Project;
+  proofHref: string | null;
+  readiness: ReadinessItem[];
+  goalReadiness: GoalReadiness[];
+  launches: Launch[];
+  campaigns: Campaign[];
+  onLaunchCreated: (launch: Launch) => void;
+}) {
+  const [selectedGoal, setSelectedGoal] = useState<LaunchGoal>(
+    goalReadiness[0]?.goal ?? "mentor",
+  );
+  const [creating, setCreating] = useState(false);
+  const activeGoal = goalReadiness.find((item) => item.goal === selectedGoal);
+  const existingLaunch = launches.find(
+    (launch) => launch.projectId === project.id && launch.goal === selectedGoal,
+  );
+  const launchCampaigns = existingLaunch
+    ? campaigns.filter((campaign) => campaign.launchId === existingLaunch.id)
+    : [];
+  const missing = readiness.filter((item) => item.level === "Missing");
+  const strong = readiness.filter((item) => item.level === "Strong");
+  const artifactUrl = getShareableHref(proofHref, project);
+
+  const createSelectedLaunch = useCallback(async () => {
+    if (!artifactUrl || creating) {
+      return;
+    }
+    setCreating(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Sign in required");
+        return;
+      }
+      const goal = LAUNCH_GOALS.find((item) => item.value === selectedGoal);
+      const res = await fetch("/api/builder/launches", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          projectId: project.id,
+          goal: selectedGoal,
+          status: missing.length === 0 ? "ready" : "draft",
+          artifactUrl,
+          targetAudience: goal ? [goal.audience] : [],
+          readinessSnapshot: {
+            score: readinessScore(readiness),
+            label: readinessLabel(readinessScore(readiness)),
+            strengths: strong.map((item) => item.label),
+            gaps: missing.map((item) => item.label),
+            nextAction: activeGoal?.nextAction ?? nextBestAction(readiness),
+          },
+        }),
+      });
+      if (!res.ok) {
+        toast.error("Couldn't create launch.");
+        return;
+      }
+      const data = (await res.json()) as { launch: Launch };
+      onLaunchCreated(data.launch);
+      toast.success("Launch created.");
+    } finally {
+      setCreating(false);
+    }
+  }, [
+    activeGoal?.nextAction,
+    artifactUrl,
+    creating,
+    missing,
+    onLaunchCreated,
+    project.id,
+    readiness,
+    selectedGoal,
+    strong,
+  ]);
+
+  return (
+    <div className="space-y-5">
+      <Surface variant="panel" radius="lg" padding="lg">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">
+              Launch pipeline
+            </h2>
+            <p className="mt-1 text-sm text-foreground-secondary">
+              Choose the outcome this project is being sent toward, then create
+              the launch object that distribution and response can attach to.
+            </p>
+          </div>
+          <Button
+            type="button"
+            leftIcon={<Rocket />}
+            disabled={!artifactUrl || Boolean(existingLaunch)}
+            isLoading={creating}
+            onClick={() => void createSelectedLaunch()}
+          >
+            {existingLaunch ? "Launch exists" : "Create launch"}
+          </Button>
+        </div>
+
+        <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {goalReadiness.map((item) => {
+            const active = item.goal === selectedGoal;
+            return (
+              <Surface
+                as="button"
+                key={item.goal}
+                type="button"
+                onClick={() => setSelectedGoal(item.goal)}
+                variant={active ? "accent" : "solid"}
+                radius="md"
+                padding="md"
+                interactive
+                className="text-left"
+                aria-pressed={active}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span className="text-sm font-semibold text-foreground">
+                    {item.label}
+                  </span>
+                  <Badge
+                    variant={goalVariant(item.level)}
+                    size="sm"
+                    animated={false}
+                    className="rounded-full"
+                  >
+                    {item.level}
+                  </Badge>
+                </div>
+                <p className="mt-2 text-xs leading-5 text-foreground-secondary">
+                  {item.detail}
+                </p>
+                <p className="mt-3 text-xs leading-5 text-foreground">
+                  {item.nextAction}
+                </p>
+              </Surface>
+            );
+          })}
+        </div>
+      </Surface>
+
+      <Surface variant="panel" radius="lg" padding="lg">
+        <h2 className="text-lg font-semibold text-foreground">
+          Active launch record
+        </h2>
+        {existingLaunch ? (
+          <div className="mt-4 grid gap-3 md:grid-cols-4">
+            <Surface variant="solid" radius="sm" padding="md">
+              <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
+                Goal
+              </p>
+              <p className="mt-2 text-sm font-semibold text-foreground">
+                {LAUNCH_GOALS.find((item) => item.value === existingLaunch.goal)
+                  ?.label ?? existingLaunch.goal}
+              </p>
+            </Surface>
+            <Surface variant="solid" radius="sm" padding="md">
+              <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
+                Status
+              </p>
+              <p className="mt-2 text-sm font-semibold text-foreground">
+                {existingLaunch.status}
+              </p>
+            </Surface>
+            <Surface variant="solid" radius="sm" padding="md">
+              <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
+                Campaigns
+              </p>
+              <p className="mt-2 text-sm font-semibold text-foreground">
+                {launchCampaigns.length}
+              </p>
+            </Surface>
+            <Surface variant="solid" radius="sm" padding="md">
+              <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
+                Next
+              </p>
+              <Link
+                href={`/app/projects/${project.id}/distribution`}
+                className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary"
+              >
+                Create campaign <ArrowUpRight size={14} />
+              </Link>
+            </Surface>
+          </div>
+        ) : (
+          <p className="mt-3 text-sm text-foreground-secondary">
+            No launch exists for this goal yet. Create one when the project is
+            ready to move through a send, response, update, and resend loop.
+          </p>
+        )}
+      </Surface>
+    </div>
+  );
+}
+
+function DistributionSection({
   href,
   project,
+  launches,
+  campaigns,
   onProjectUpdated,
+  onCampaignCreated,
 }: {
   href: string | null;
   project: Project;
+  launches: Launch[];
+  campaigns: Campaign[];
   onProjectUpdated: (project: Project) => void;
+  onCampaignCreated: (campaign: Campaign) => void;
 }) {
   const [savingPrivacy, setSavingPrivacy] = useState<ProjectPrivacy | null>(
     null,
   );
   const [creatingVouchLink, setCreatingVouchLink] = useState(false);
+  const [creatingCampaign, setCreatingCampaign] = useState(false);
+  const [channel, setChannel] = useState<CampaignChannel>("direct");
+  const [target, setTarget] = useState("first reviewer");
   const fullHref =
     href && typeof window !== "undefined"
       ? `${window.location.origin}${href}`
       : href;
+  const activeLaunch = launches.find(
+    (launch) => launch.projectId === project.id,
+  );
+  const projectCampaigns = campaigns.filter(
+    (campaign) => campaign.projectId === project.id,
+  );
+  const defaultMessage = `I am launching ${project.title}. Here is the project page with the artifact, proof, and current ask: ${fullHref ?? ""}`;
 
   const updateVisibility = useCallback(
     async (privacy: ProjectPrivacy) => {
@@ -1070,38 +1569,65 @@ function ShareSection({
     }
   }, [project.id, project.title]);
 
+  const createTrackedCampaign = useCallback(async () => {
+    if (!activeLaunch || !fullHref || creatingCampaign) {
+      return;
+    }
+    setCreatingCampaign(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Sign in required");
+        return;
+      }
+      const res = await fetch("/api/builder/campaigns", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          launchId: activeLaunch.id,
+          projectId: project.id,
+          channel,
+          target,
+          artifactUrl: fullHref,
+          message: defaultMessage,
+        }),
+      });
+      if (!res.ok) {
+        toast.error("Couldn't create campaign.");
+        return;
+      }
+      const data = (await res.json()) as { campaign: Campaign };
+      onCampaignCreated(data.campaign);
+      await navigator.clipboard.writeText(data.campaign.trackingUrl);
+      toast.success("Tracked campaign link copied.");
+    } finally {
+      setCreatingCampaign(false);
+    }
+  }, [
+    activeLaunch,
+    channel,
+    creatingCampaign,
+    defaultMessage,
+    fullHref,
+    onCampaignCreated,
+    project.id,
+    target,
+  ]);
+
   return (
     <Surface variant="panel" radius="lg" padding="lg">
-      <h2 className="text-lg font-semibold text-foreground">Share</h2>
+      <h2 className="text-lg font-semibold text-foreground">Distribution</h2>
       <p className="mt-1 text-sm text-foreground-secondary">
-        Use this link anywhere credibility matters.
+        Create tracked sends instead of passing around an unmeasured proof link.
       </p>
       <div className="mt-5 grid gap-3 md:grid-cols-3">
-        {(
-          [
-            {
-              value: "private",
-              label: "Private",
-              description: "Only you can use this workspace.",
-            },
-            {
-              value: "link",
-              label: "Link-only",
-              description: "Anyone with the URL can review it.",
-            },
-            {
-              value: "public",
-              label: "Public",
-              description: "Visible from your public page.",
-            },
-          ] satisfies Array<{
-            value: ProjectPrivacy;
-            label: string;
-            description: string;
-          }>
-        ).map((option) => {
+        {PRIVACY_OPTIONS.map((option) => {
           const active = project.privacy === option.value;
           const saving = savingPrivacy === option.value;
+          const Icon = option.icon;
           return (
             <Surface
               as="button"
@@ -1120,7 +1646,8 @@ function ShareSection({
               }`}
               aria-pressed={active}
             >
-              <span className="block text-sm font-semibold text-foreground">
+              <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <Icon size={15} strokeWidth={1.5} />
                 {saving ? "Saving..." : option.label}
               </span>
               <span className="mt-1 block text-xs text-foreground-secondary">
@@ -1176,15 +1703,100 @@ function ShareSection({
           {creatingVouchLink ? "Creating..." : "Request vouch"}
         </Button>
       </div>
-      <p className="mt-4 text-xs text-foreground-secondary">
-        Link-only and public projects render at the public URL. Private projects
-        stay in your workspace.
-      </p>
+
+      <Surface variant="solid" radius="md" padding="md" className="mt-6">
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="min-w-[170px] flex-1">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+              Channel
+            </span>
+            <select
+              value={channel}
+              onChange={(event) =>
+                setChannel(event.target.value as CampaignChannel)
+              }
+              className="mt-2 h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-sm text-foreground"
+            >
+              {CAMPAIGN_CHANNELS.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <WorkspaceInput label="Target" value={target} onChange={setTarget} />
+          <Button
+            type="button"
+            leftIcon={<Send />}
+            disabled={!activeLaunch || !fullHref || creatingCampaign}
+            isLoading={creatingCampaign}
+            onClick={() => void createTrackedCampaign()}
+          >
+            Create tracked link
+          </Button>
+        </div>
+        {!activeLaunch && (
+          <p className="mt-3 text-xs text-foreground-secondary">
+            Create a launch first so response events can attach to a goal.
+          </p>
+        )}
+      </Surface>
+
+      <div className="mt-6 space-y-2">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+          Send history
+        </p>
+        {projectCampaigns.length > 0 ? (
+          projectCampaigns.slice(0, 5).map((campaign) => (
+            <Surface
+              key={campaign.id}
+              variant="solid"
+              radius="sm"
+              padding="md"
+              className="grid gap-3 md:grid-cols-[1fr_120px_120px]"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-foreground">
+                  {campaign.target}
+                </p>
+                <p className="mt-1 truncate font-mono text-xs text-foreground-secondary">
+                  {campaign.trackingUrl}
+                </p>
+              </div>
+              <p className="text-sm text-foreground-secondary">
+                {campaign.channel}
+              </p>
+              <p className="text-sm text-foreground-secondary">
+                {campaign.opens} open{campaign.opens === 1 ? "" : "s"} /{" "}
+                {campaign.clicks} click{campaign.clicks === 1 ? "" : "s"}
+              </p>
+            </Surface>
+          ))
+        ) : (
+          <p className="text-sm text-foreground-secondary">
+            No tracked sends yet.
+          </p>
+        )}
+      </div>
     </Surface>
   );
 }
 
-function SettingsSection({ project }: { project: Project }) {
+function SettingsSection({
+  project,
+  responseEvents,
+  projectUpdates,
+}: {
+  project: Project;
+  responseEvents: ResponseEvent[];
+  projectUpdates: ProjectUpdate[];
+}) {
+  const projectResponses = responseEvents.filter(
+    (event) => event.projectId === project.id,
+  );
+  const updates = projectUpdates.filter(
+    (update) => update.projectId === project.id,
+  );
   return (
     <Surface variant="panel" radius="lg" padding="lg">
       <h2 className="text-lg font-semibold text-foreground">
@@ -1205,6 +1817,20 @@ function SettingsSection({ project }: { project: Project }) {
             {project.id}
           </p>
         </Surface>
+        <Surface variant="solid" radius="sm" padding="md">
+          <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
+            Response events
+          </p>
+          <p className="mt-2 text-sm text-foreground">
+            {projectResponses.length}
+          </p>
+        </Surface>
+        <Surface variant="solid" radius="sm" padding="md">
+          <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
+            Updates
+          </p>
+          <p className="mt-2 text-sm text-foreground">{updates.length}</p>
+        </Surface>
       </div>
     </Surface>
   );
@@ -1215,23 +1841,37 @@ function SectionBody({
   project,
   proofStatements,
   readiness,
+  goalReadiness,
   projectEntries,
   projectMilestones,
+  launches,
+  campaigns,
+  responseEvents,
+  projectUpdates,
   assets,
   interviewPack,
   proofHref,
   onProjectUpdated,
+  onLaunchCreated,
+  onCampaignCreated,
 }: {
   section: SectionKey;
   project: Project;
   proofStatements: string[];
   readiness: ReadinessItem[];
+  goalReadiness: GoalReadiness[];
   projectEntries: ReturnType<typeof entriesForProject>;
   projectMilestones: ReturnType<typeof milestonesForProject>;
+  launches: Launch[];
+  campaigns: Campaign[];
+  responseEvents: ResponseEvent[];
+  projectUpdates: ProjectUpdate[];
   assets: ReturnType<typeof deriveApplicationAssets>;
   interviewPack: InterviewDefensePack;
   proofHref: string | null;
   onProjectUpdated: (project: Project) => void;
+  onLaunchCreated: (launch: Launch) => void;
+  onCampaignCreated: (campaign: Campaign) => void;
 }) {
   if (section === "overview") {
     return (
@@ -1256,22 +1896,44 @@ function SectionBody({
   if (section === "readiness") {
     return <ReadinessSection items={readiness} />;
   }
+  if (section === "launch") {
+    return (
+      <LaunchSection
+        project={project}
+        proofHref={proofHref}
+        readiness={readiness}
+        goalReadiness={goalReadiness}
+        launches={launches}
+        campaigns={campaigns}
+        onLaunchCreated={onLaunchCreated}
+      />
+    );
+  }
+  if (section === "distribution") {
+    return (
+      <DistributionSection
+        href={proofHref}
+        project={project}
+        launches={launches}
+        campaigns={campaigns}
+        onProjectUpdated={onProjectUpdated}
+        onCampaignCreated={onCampaignCreated}
+      />
+    );
+  }
   if (section === "application-kit") {
     return <ApplicationKitSection assets={assets} readiness={readiness} />;
   }
   if (section === "interview") {
     return <InterviewSection interviewPack={interviewPack} />;
   }
-  if (section === "share") {
-    return (
-      <ShareSection
-        href={proofHref}
-        project={project}
-        onProjectUpdated={onProjectUpdated}
-      />
-    );
-  }
-  return <SettingsSection project={project} />;
+  return (
+    <SettingsSection
+      project={project}
+      responseEvents={responseEvents}
+      projectUpdates={projectUpdates}
+    />
+  );
 }
 
 export function ProjectWorkspace({
@@ -1286,6 +1948,12 @@ export function ProjectWorkspace({
     builder,
     projects,
     setProjects,
+    launches,
+    setLaunches,
+    campaigns,
+    setCampaigns,
+    responseEvents,
+    projectUpdates,
     milestones,
     vouches,
     workEntries,
@@ -1293,6 +1961,79 @@ export function ProjectWorkspace({
   } = useDashboardData();
   const activeSection = normalizeSection(section);
   const project = projects.find((item) => item.id === projectId);
+  const [savingPrivacy, setSavingPrivacy] = useState<ProjectPrivacy | null>(
+    null,
+  );
+
+  const handleProjectUpdated = useCallback(
+    (updated: Project) => {
+      setProjects((prev) =>
+        prev.map((item) => (item.id === updated.id ? updated : item)),
+      );
+    },
+    [setProjects],
+  );
+
+  const handleLaunchCreated = useCallback(
+    (launch: Launch) => {
+      setLaunches((prev) => [launch, ...prev]);
+    },
+    [setLaunches],
+  );
+
+  const handleCampaignCreated = useCallback(
+    (campaign: Campaign) => {
+      setCampaigns((prev) => [campaign, ...prev]);
+    },
+    [setCampaigns],
+  );
+
+  const updateVisibility = useCallback(
+    async (privacy: ProjectPrivacy) => {
+      if (!project || privacy === project.privacy) {
+        return;
+      }
+      setSavingPrivacy(privacy);
+      try {
+        const token = await getIdToken();
+        if (!token) {
+          toast.error("Sign in required");
+          return;
+        }
+        const res = await fetch(`/api/builder/projects/${project.id}`, {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ privacy }),
+        });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => ({}))) as {
+            error?: string;
+          };
+          toast.error(data.error ?? "Couldn't update visibility.");
+          return;
+        }
+        const data = (await res.json()) as { project?: Project };
+        if (data.project) {
+          handleProjectUpdated(data.project);
+        }
+        toast.success(
+          privacy === "private"
+            ? "Project is private."
+            : privacy === "link"
+              ? "Project is link-only."
+              : "Project is public.",
+        );
+      } catch {
+        toast.error("Couldn't update visibility.");
+      } finally {
+        setSavingPrivacy(null);
+      }
+    },
+    [handleProjectUpdated, project],
+  );
 
   const derived = useMemo(() => {
     if (!builder || !project) {
@@ -1309,6 +2050,13 @@ export function ProjectWorkspace({
     });
     const readiness = deriveReadiness({
       project,
+      milestones: projectMilestones,
+      entries: projectEntries,
+      vouches: projectVouches,
+    });
+    const goalReadiness = deriveGoalReadiness({
+      project,
+      readiness,
       milestones: projectMilestones,
       entries: projectEntries,
       vouches: projectVouches,
@@ -1334,6 +2082,7 @@ export function ProjectWorkspace({
       projectVouches,
       proofStatements,
       readiness,
+      goalReadiness,
       score,
       label: readinessLabel(score),
       missingItems,
@@ -1383,23 +2132,25 @@ export function ProjectWorkspace({
       >
         <Link href="/app/projects">Projects</Link>
       </Button>
+      <ProjectTopBar
+        project={project}
+        proofHref={derived.proofHref}
+        readinessScoreValue={derived.score}
+        readinessLabelText={derived.label}
+        missingCount={derived.missingItems.length}
+        savingPrivacy={savingPrivacy}
+        onPrivacyChange={(privacy) => void updateVisibility(privacy)}
+      />
       <PageHeader
-        eyebrow="Project workspace"
+        eyebrow="Project launch console"
         title={project.title}
         description={`${project.stage || "Draft"} - Updated ${dateText(
           project.lastActiveAt,
         )}`}
         actions={
-          <>
-            {derived.proofHref && (
-              <Button asChild variant="secondary" leftIcon={<ArrowUpRight />}>
-                <Link href={derived.proofHref}>Preview</Link>
-              </Button>
-            )}
-            <Button asChild leftIcon={<Share2 />}>
-              <Link href={`/app/projects/${project.id}/share`}>Share</Link>
-            </Button>
-          </>
+          <Button asChild variant="secondary" leftIcon={<Activity />}>
+            <Link href="/app/log">Capture evidence</Link>
+          </Button>
         }
       />
 
@@ -1416,13 +2167,7 @@ export function ProjectWorkspace({
                 {derived.label}
               </Badge>
               <Badge
-                variant={
-                  project.privacy === "public"
-                    ? "green"
-                    : project.privacy === "link"
-                      ? "blue"
-                      : "secondary"
-                }
+                variant={visibilityBadgeVariant(project)}
                 size="md"
                 animated={false}
                 className="rounded-full"
@@ -1431,26 +2176,42 @@ export function ProjectWorkspace({
               </Badge>
             </div>
             <h2 className="mt-4 max-w-[720px] text-[22px] font-semibold tracking-normal text-foreground">
-              A living proof record, not a project form.
+              Launch control plane
             </h2>
             <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-foreground-secondary">
-              Every section should make this project more inspectable,
-              defensible, and useful outside Buffalo.
+              Review the proof graph, choose the launch goal, distribute a
+              tracked link, and use response to decide the next update.
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {derived.proofHref && (
-                <Button asChild variant="secondary" leftIcon={<ArrowUpRight />}>
-                  <Link href={derived.proofHref}>Preview artifact</Link>
-                </Button>
-              )}
-              <Button asChild leftIcon={<Share2 />}>
-                <Link href={`/app/projects/${project.id}/share`}>
-                  Share proof
-                </Link>
-              </Button>
-              <Button asChild variant="secondary" leftIcon={<Activity />}>
-                <Link href="/app/log">Capture evidence</Link>
-              </Button>
+            <div className="mt-5 grid gap-3 md:grid-cols-3">
+              {PRIVACY_OPTIONS.map((option) => {
+                const active = project.privacy === option.value;
+                const Icon = option.icon;
+                return (
+                  <Surface
+                    key={option.value}
+                    variant={active ? "accent" : "panel"}
+                    radius="md"
+                    padding="md"
+                    className={active ? "ring-1 ring-primary/20" : undefined}
+                  >
+                    <div className="flex items-center gap-2">
+                      <Icon
+                        size={16}
+                        strokeWidth={1.5}
+                        className={
+                          active ? "text-primary" : "text-foreground-secondary"
+                        }
+                      />
+                      <p className="text-sm font-semibold text-foreground">
+                        {option.label}
+                      </p>
+                    </div>
+                    <p className="mt-2 text-xs leading-5 text-foreground-secondary">
+                      {option.description}
+                    </p>
+                  </Surface>
+                );
+              })}
             </div>
           </div>
 
@@ -1458,7 +2219,7 @@ export function ProjectWorkspace({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
-                  Proof readiness
+                  Launch readiness
                 </p>
                 <div className="mt-3 flex items-end gap-2">
                   <span className="text-[52px] font-semibold leading-none text-foreground">
@@ -1480,6 +2241,30 @@ export function ProjectWorkspace({
             <p className="mt-4 text-[13px] leading-5 text-foreground-secondary">
               {derived.action}
             </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Button
+                asChild
+                variant="secondary"
+                size="sm"
+                leftIcon={<Link2 />}
+              >
+                <Link href={`/app/projects/${project.id}/distribution`}>
+                  Distribution
+                </Link>
+              </Button>
+              {derived.proofHref &&
+                project.privacy !== "private" &&
+                project.privacy !== "encrypted" && (
+                  <Button
+                    asChild
+                    variant="secondary"
+                    size="sm"
+                    leftIcon={<ArrowUpRight />}
+                  >
+                    <Link href={derived.proofHref}>Preview page</Link>
+                  </Button>
+                )}
+            </div>
           </Surface>
         </div>
 
@@ -1537,6 +2322,7 @@ export function ProjectWorkspace({
                     <Link
                       key={item.key}
                       href={`/app/projects/${project.id}/${item.key}`}
+                      aria-current={active ? "page" : undefined}
                       className={`flex items-center gap-2 rounded-[12px] px-3 py-2 text-sm transition-colors ${
                         active
                           ? "bg-primary/15 text-foreground ring-1 ring-primary/20"
@@ -1558,23 +2344,26 @@ export function ProjectWorkspace({
           project={project}
           proofStatements={derived.proofStatements}
           readiness={derived.readiness}
+          goalReadiness={derived.goalReadiness}
           projectEntries={derived.projectEntries}
           projectMilestones={derived.projectMilestones}
+          launches={launches}
+          campaigns={campaigns}
+          responseEvents={responseEvents}
+          projectUpdates={projectUpdates}
           assets={derived.assets}
           interviewPack={derived.interviewPack}
           proofHref={derived.proofHref}
-          onProjectUpdated={(updated) =>
-            setProjects((prev) =>
-              prev.map((item) => (item.id === updated.id ? updated : item)),
-            )
-          }
+          onProjectUpdated={handleProjectUpdated}
+          onLaunchCreated={handleLaunchCreated}
+          onCampaignCreated={handleCampaignCreated}
         />
 
         <Surface
           variant="glass"
           radius="lg"
           padding="lg"
-          className="h-fit lg:sticky lg:top-8"
+          className="h-fit lg:sticky lg:top-28"
         >
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -1596,6 +2385,53 @@ export function ProjectWorkspace({
               Buffalo should always push the proof object toward something more
               inspectable or more useful.
             </p>
+          </Surface>
+          <Surface variant="solid" radius="md" padding="md" className="mt-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
+                  Publish state
+                </p>
+                <p className="mt-2 text-sm font-semibold text-foreground">
+                  {visibilityLabel(project)}
+                </p>
+              </div>
+              <Badge
+                variant={visibilityBadgeVariant(project)}
+                size="sm"
+                animated={false}
+                className="rounded-full"
+              >
+                {project.privacy === "public"
+                  ? "Live"
+                  : project.privacy === "link"
+                    ? "Link"
+                    : "Locked"}
+              </Badge>
+            </div>
+            <p className="mt-2 text-xs leading-5 text-foreground-secondary">
+              {visibilityDescription(project)}
+            </p>
+            <div className="mt-3 grid grid-cols-3 gap-1">
+              {PRIVACY_OPTIONS.map((option) => {
+                const active = project.privacy === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    disabled={savingPrivacy !== null || active}
+                    onClick={() => void updateVisibility(option.value)}
+                    className={`rounded-[9px] px-2 py-1.5 text-[11px] font-medium transition-colors disabled:cursor-default ${
+                      active
+                        ? "bg-white text-black"
+                        : "bg-glass-fill text-foreground-secondary hover:text-foreground disabled:opacity-60"
+                    }`}
+                  >
+                    {savingPrivacy === option.value ? "Saving" : option.label}
+                  </button>
+                );
+              })}
+            </div>
           </Surface>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <Surface variant="solid" radius="sm" padding="sm">

@@ -78,6 +78,12 @@ function toProject(doc: DocumentSnapshot, builderId: string): Project {
     evidenceBindings: data["evidenceBindings"] as
       | Project["evidenceBindings"]
       | undefined,
+    pageConfig: data["pageConfig"] as Project["pageConfig"] | undefined,
+    collaborators:
+      (data["collaborators"] as Project["collaborators"] | undefined) ?? [],
+    collaboratorIds:
+      (data["collaboratorIds"] as Project["collaboratorIds"] | undefined) ?? [],
+    openRoles: (data["openRoles"] as Project["openRoles"] | undefined) ?? [],
   };
 }
 

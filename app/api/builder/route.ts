@@ -36,6 +36,7 @@ const AI_TOOL_VALUES: readonly AITool[] = [
 
 const MAX_TAGS = 10;
 const MAX_SEEKING = 7;
+const OPEN_TO_VALUES = ["hiring", "collab", "mentoring", "feedback"] as const;
 const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
 const RESERVED_HANDLES = new Set([
   "admin",
@@ -582,6 +583,25 @@ export async function PUT(request: Request) {
         );
       }
       updates["githubAutoLog"] = body["githubAutoLog"];
+    }
+
+    // ── Open-to flags (hiring, collaboration, mentoring, feedback) ──
+    if ("openTo" in body) {
+      if (!Array.isArray(body["openTo"])) {
+        return NextResponse.json(
+          { error: "openTo must be an array" },
+          { status: 400 },
+        );
+      }
+      updates["openTo"] = Array.from(
+        new Set(
+          (body["openTo"] as unknown[]).filter(
+            (value): value is (typeof OPEN_TO_VALUES)[number] =>
+              typeof value === "string" &&
+              OPEN_TO_VALUES.includes(value as (typeof OPEN_TO_VALUES)[number]),
+          ),
+        ),
+      );
     }
 
     // ── Privacy toggles (directory / log visibility) ────────────────

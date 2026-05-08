@@ -46,6 +46,10 @@ export function DashboardScreen() {
     builder,
     projects,
     setProjects,
+    launches,
+    campaigns,
+    responseEvents,
+    projectUpdates,
     milestones,
     opportunities,
     vouches,
@@ -183,6 +187,10 @@ export function DashboardScreen() {
           milestones={milestones}
           opportunities={opportunities}
           projects={projects}
+          launches={launches}
+          campaigns={campaigns}
+          responseEvents={responseEvents}
+          projectUpdates={projectUpdates}
           vouches={vouches}
           workEntries={workEntries}
           justConnectedGithub={searchParams.get("github") === "connected"}

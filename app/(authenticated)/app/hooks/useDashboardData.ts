@@ -7,8 +7,12 @@ import { celebrateMilestone } from "@/lib/celebrate";
 import { useAuthStore } from "@/stores/authStore";
 import type {
   Builder,
+  Campaign,
+  Launch,
   Milestone,
   Project,
+  ProjectUpdate,
+  ResponseEvent,
   Vouch,
   Week,
   WorkEntry,
@@ -28,6 +32,10 @@ export function useDashboardData() {
   const [viewState, setViewState] = useState<ViewState>("loading");
   const [builder, setBuilder] = useState<Builder | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [launches, setLaunches] = useState<Launch[]>([]);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [responseEvents, setResponseEvents] = useState<ResponseEvent[]>([]);
+  const [projectUpdates, setProjectUpdates] = useState<ProjectUpdate[]>([]);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [vouches, setVouches] = useState<Vouch[]>([]);
@@ -107,14 +115,29 @@ export function useDashboardData() {
         fetch("/api/builder/milestones", { headers, signal }).catch(() => null),
         fetch("/api/opportunities", { headers, signal }).catch(() => null),
         fetch("/api/builder/projects", { headers, signal }).catch(() => null),
+        fetch("/api/builder/launches", { headers, signal }).catch(() => null),
+        fetch("/api/builder/campaigns", { headers, signal }).catch(() => null),
+        fetch("/api/builder/response-events", { headers, signal }).catch(
+          () => null,
+        ),
+        fetch("/api/builder/updates", { headers, signal }).catch(() => null),
         fetch("/api/builder/vouches", { headers, signal }).catch(() => null),
         fetch("/api/builder/work-entries?limit=50", { headers, signal }).catch(
           () => null,
         ),
       ];
 
-      const [milestonesRes, oppsRes, projectsRes, vouchesRes, workEntriesRes] =
-        await Promise.all(parallelFetches);
+      const [
+        milestonesRes,
+        oppsRes,
+        projectsRes,
+        launchesRes,
+        campaignsRes,
+        responseEventsRes,
+        projectUpdatesRes,
+        vouchesRes,
+        workEntriesRes,
+      ] = await Promise.all(parallelFetches);
 
       if (milestonesRes?.ok) {
         const milestonesData = (await milestonesRes.json()) as {
@@ -139,6 +162,34 @@ export function useDashboardData() {
           projects: Project[];
         };
         setProjects(projectsData.projects ?? []);
+      }
+
+      if (launchesRes?.ok) {
+        const launchesData = (await launchesRes.json()) as {
+          launches: Launch[];
+        };
+        setLaunches(launchesData.launches ?? []);
+      }
+
+      if (campaignsRes?.ok) {
+        const campaignsData = (await campaignsRes.json()) as {
+          campaigns: Campaign[];
+        };
+        setCampaigns(campaignsData.campaigns ?? []);
+      }
+
+      if (responseEventsRes?.ok) {
+        const responseEventsData = (await responseEventsRes.json()) as {
+          responseEvents: ResponseEvent[];
+        };
+        setResponseEvents(responseEventsData.responseEvents ?? []);
+      }
+
+      if (projectUpdatesRes?.ok) {
+        const projectUpdatesData = (await projectUpdatesRes.json()) as {
+          updates: ProjectUpdate[];
+        };
+        setProjectUpdates(projectUpdatesData.updates ?? []);
       }
 
       if (vouchesRes?.ok) {
@@ -350,6 +401,14 @@ export function useDashboardData() {
     setBuilder,
     projects,
     setProjects,
+    launches,
+    setLaunches,
+    campaigns,
+    setCampaigns,
+    responseEvents,
+    setResponseEvents,
+    projectUpdates,
+    setProjectUpdates,
     milestones,
     setMilestones,
     opportunities,

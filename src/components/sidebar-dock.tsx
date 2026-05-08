@@ -48,7 +48,7 @@ const PRIMARY_NAV_ITEMS: DockItem[] = [
 ];
 
 const SECONDARY_NAV_ITEMS: DockItem[] = [
-  { href: "/app/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/app/analytics", label: "Response", icon: BarChart3 },
   {
     href: "/app/integrations",
     label: "Sources",

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { ViewTracker } from "../ViewTracker";
+
 import { ProjectPage } from "./ProjectPage";
 
 import {
@@ -172,6 +174,7 @@ export default async function ProjectDetailPage({
         handle={handle}
         gitHubActivity={projectGitHubActivity}
       />
+      <ViewTracker handle={handle} projectId={project.id} />
     </>
   );
 }

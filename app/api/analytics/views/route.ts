@@ -3,7 +3,9 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { adminDb } from "@/services/firebaseAdmin";
+import { recordResponseEvent } from "@/services/launchControlService";
 import { createViewNotification } from "@/services/profileViewService";
+import type { CampaignChannel } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
 // ── POST /api/analytics/views — public, no auth ────────────────────
@@ -11,11 +13,14 @@ import { logger } from "@/utils/logger";
 
 type ViewRequestBody = {
   handle?: string;
+  projectId?: string | null;
   referrer?: string | null;
   viewerId?: string | null;
   viewerName?: string | null;
   viewerRole?: string | null;
   viewerAvatarUrl?: string | null;
+  campaignId?: string | null;
+  channel?: string | null;
 };
 
 const EMPTY_VIEW_STATS = {
@@ -76,9 +81,12 @@ export async function POST(request: Request) {
     // Build page view record with optional viewer info
     const viewData: Record<string, unknown> = {
       handle,
+      projectId: typeof body.projectId === "string" ? body.projectId : null,
       referrerDomain,
       viewedAt: FieldValue.serverTimestamp(),
       date,
+      campaignId: typeof body.campaignId === "string" ? body.campaignId : null,
+      channel: typeof body.channel === "string" ? body.channel : null,
     };
 
     // Add viewer info if authenticated
@@ -104,6 +112,23 @@ export async function POST(request: Request) {
 
       await builderDoc.ref.update({
         profileViews: FieldValue.increment(1),
+      });
+
+      await recordResponseEvent(builderId, {
+        campaignId:
+          typeof body.campaignId === "string" ? body.campaignId : undefined,
+        projectId:
+          typeof body.projectId === "string" ? body.projectId : undefined,
+        type: "page_view",
+        channel:
+          typeof body.channel === "string"
+            ? (body.channel as CampaignChannel)
+            : undefined,
+        metadata: {
+          handle,
+          referrerDomain,
+          viewerRole: body.viewerRole || null,
+        },
       });
 
       // Don't notify builders of their own views

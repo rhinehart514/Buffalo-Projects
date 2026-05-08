@@ -66,6 +66,8 @@ export function GitHubActivity({
   ]
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 8);
+  const repoCount = new Set(items.map((item) => item.repo)).size;
+  const latest = items[0];
 
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, amount: 0.2 });
@@ -80,14 +82,43 @@ export function GitHubActivity({
       initial={{ opacity: 0, y: 20 }}
       animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
       transition={butterTransition}
-      className="space-y-3"
+      className="space-y-4"
     >
-      <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
-        RECENT ACTIVITY
-      </p>
-      <div className="rounded-lg border border-glass-border bg-glass-fill divide-y divide-glass-border">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
+            GitHub summary
+          </p>
+          <h2 className="mt-2 text-[22px] font-semibold text-[#F4F7FB]">
+            Source signals reviewers can follow.
+          </h2>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <SummaryPill value={recentCommits.length} label="commits" />
+          <SummaryPill value={releases.length} label="releases" />
+          <SummaryPill value={repoCount} label="repos" />
+        </div>
+      </div>
+
+      {latest ? (
+        <div className="rounded-[20px] border border-white/[0.08] bg-[#090B11]/75 px-4 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#646D7E]">
+            Latest
+          </p>
+          <p className="mt-1 truncate text-[13px] text-[#DDE5F2]">
+            {latest.type === "commit"
+              ? latest.message
+              : latest.name || latest.tag}
+          </p>
+          <p className="mt-1 text-[11px] text-[#7C8599]">
+            {latest.repo} · {relativeTime(latest.date)}
+          </p>
+        </div>
+      ) : null}
+
+      <div className="overflow-hidden rounded-[20px] border border-white/[0.08] bg-white/[0.03] divide-y divide-white/[0.06]">
         {items.map((item, i) => (
-          <div key={i} className="px-4 py-2.5 flex items-start gap-3">
+          <div key={i} className="px-4 py-3 flex items-start gap-3">
             {item.type === "release" ? (
               <span className="mt-0.5 shrink-0 rounded-full border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[9px] font-mono text-primary">
                 tag
@@ -132,5 +163,13 @@ export function GitHubActivity({
         ))}
       </div>
     </m.div>
+  );
+}
+
+function SummaryPill({ value, label }: { value: number; label: string }) {
+  return (
+    <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-1 text-[12px] text-[#9AA3B5]">
+      <span className="font-semibold text-[#F4F7FB]">{value}</span> {label}
+    </span>
   );
 }

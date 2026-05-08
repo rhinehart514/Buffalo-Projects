@@ -2,10 +2,27 @@
 
 import { getAuth } from "firebase/auth";
 import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
-import { ArrowLeft, FilePlus, GitBranch } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Clipboard,
+  ExternalLink,
+  Eye,
+  FilePlus,
+  GitBranch,
+  Send,
+  ShieldCheck,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { toast } from "sonner";
 
 import { GitHubImportPicker } from "../../components/GitHubImportPicker";
@@ -25,15 +42,26 @@ import { useAuthStore } from "@/stores/authStore";
 import type { Project } from "@/types/accelerator";
 
 type Path = "github" | "manual";
+type ProjectVisibility = "public" | "private";
+type CreatedProjectResult = {
+  projects: Project[];
+  visibility: ProjectVisibility;
+  source: Path;
+};
+
 const COVER_MAX_BYTES = 5 * 1024 * 1024;
 const COVER_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export default function NewProjectPage() {
   const router = useRouter();
   const params = useSearchParams();
-  const { user, loading: authLoading } = useAuthStore();
+  const { user, loading: authLoading, builderHandle } = useAuthStore();
   const [hasGithub, setHasGithub] = useState<boolean | null>(null);
   const [path, setPath] = useState<Path>("manual");
+  const [importVisibility, setImportVisibility] =
+    useState<ProjectVisibility>("private");
+  const [createdResult, setCreatedResult] =
+    useState<CreatedProjectResult | null>(null);
 
   // Default path: github if connected, else manual. Override via ?manual=1.
   useEffect(() => {
@@ -65,6 +93,100 @@ export default function NewProjectPage() {
       }
     })();
   }, [user, authLoading, params]);
+
+  const publishImportedProjects = useCallback(
+    async (projects: Project[], visibility: ProjectVisibility) => {
+      if (visibility !== "public" || projects.length === 0) {
+        return projects;
+      }
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Imported as drafts. Sign in again to publish.");
+        return projects;
+      }
+      const updatedProjects = await Promise.all(
+        projects.map(async (project) => {
+          const res = await fetch(`/api/builder/projects/${project.id}`, {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ privacy: "public" }),
+          });
+          if (!res.ok) {
+            return project;
+          }
+          const data = (await res.json().catch(() => ({}))) as {
+            project?: Project;
+          };
+          return data.project ?? { ...project, privacy: "public" as const };
+        }),
+      );
+      return updatedProjects;
+    },
+    [],
+  );
+
+  const publishCreatedProject = useCallback(async (project: Project) => {
+    const token = await getIdToken();
+    if (!token) {
+      return;
+    }
+    const res = await fetch(`/api/builder/projects/${project.id}`, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ privacy: "public" }),
+    });
+    if (!res.ok) {
+      toast.error("Couldn't publish project.");
+      return;
+    }
+    const data = (await res.json().catch(() => ({}))) as {
+      project?: Project;
+    };
+    const published = data.project ?? {
+      ...project,
+      privacy: "public" as const,
+    };
+    setCreatedResult((prev) =>
+      prev
+        ? {
+            ...prev,
+            visibility: "public",
+            projects: prev.projects.map((item) =>
+              item.id === project.id ? published : item,
+            ),
+          }
+        : prev,
+    );
+    toast.success("Project published.");
+  }, []);
+
+  if (createdResult) {
+    return (
+      <PageShell contentClassName="max-w-[1100px]">
+        <Button
+          variant="link"
+          size="sm"
+          className="mb-6 text-foreground-secondary hover:text-foreground"
+          onClick={() => setCreatedResult(null)}
+        >
+          <ArrowLeft size={16} strokeWidth={1.5} />
+          Add another project
+        </Button>
+        <CreatedProjectLaunch
+          projects={createdResult.projects}
+          source={createdResult.source}
+          builderHandle={builderHandle}
+          onPublish={(project) => void publishCreatedProject(project)}
+        />
+      </PageShell>
+    );
+  }
 
   return (
     <PageShell contentClassName="max-w-[1100px]">
@@ -103,7 +225,7 @@ export default function NewProjectPage() {
         />
       </div>
 
-      <div className="mx-auto max-w-[640px]">
+      <div className="mx-auto max-w-[980px]">
         {path === "github" ? (
           hasGithub === null ? (
             <Surface
@@ -112,18 +234,53 @@ export default function NewProjectPage() {
               className="h-[200px] animate-pulse"
             />
           ) : hasGithub ? (
-            <GitHubImportPicker
-              onClose={() => router.push("/app/projects")}
-              onImported={(projects) => {
-                if (projects.length === 1 && projects[0]) {
-                  router.push(`/app/projects/${projects[0].id}/readiness`);
-                  return;
-                }
-                router.push(
-                  projects.length > 1 ? "/app/proof" : "/app/projects",
-                );
-              }}
-            />
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]">
+              <div className="space-y-4">
+                <VisibilityChoice
+                  value={importVisibility}
+                  onChange={setImportVisibility}
+                />
+                <GitHubImportPicker
+                  onClose={() => router.push("/app/projects")}
+                  onImported={(projects) => {
+                    void (async () => {
+                      if (projects.length === 0) {
+                        router.push("/app/projects");
+                        return;
+                      }
+                      const finalized = await publishImportedProjects(
+                        projects,
+                        importVisibility,
+                      );
+                      setCreatedResult({
+                        projects: finalized,
+                        visibility: importVisibility,
+                        source: "github",
+                      });
+                    })();
+                  }}
+                />
+              </div>
+              <div className="space-y-4">
+                <ProjectPagePreview
+                  title="Imported repo"
+                  description="Select a repo and Buffalo will turn its README, repo URL, and language signal into a project page."
+                  repoUrl="github.com/you/repo"
+                  liveUrl=""
+                  coverImageUrl=""
+                  proofClaim="Generated from GitHub evidence."
+                  tags={["repo", "source"]}
+                  visibility={importVisibility}
+                />
+                <ProofActionPanel
+                  action={
+                    importVisibility === "public"
+                      ? "After import, request one vouch from someone who saw the project in progress."
+                      : "Save the repo as a draft, then publish when the proof claim is specific."
+                  }
+                />
+              </div>
+            </div>
           ) : (
             <Surface
               variant="accent"
@@ -147,11 +304,62 @@ export default function NewProjectPage() {
           )
         ) : (
           <ManualCreateForm
-            onCreated={(p) => router.push(`/app/projects/${p.id}`)}
+            onCreated={(project, visibility) => {
+              setCreatedResult({
+                projects: [project],
+                visibility,
+                source: "manual",
+              });
+            }}
           />
         )}
       </div>
     </PageShell>
+  );
+}
+
+function VisibilityChoice({
+  value,
+  onChange,
+}: {
+  value: ProjectVisibility;
+  onChange: (value: ProjectVisibility) => void;
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-2 rounded-[16px] border border-glass-border bg-glass-fill p-1">
+      <button
+        type="button"
+        onClick={() => onChange("private")}
+        className={`rounded-[12px] px-3 py-2 text-left text-[12px] transition-colors ${
+          value === "private"
+            ? "bg-white/10 text-foreground"
+            : "text-foreground-secondary hover:text-foreground"
+        }`}
+      >
+        <span className="flex items-center gap-1.5 font-semibold">
+          <ShieldCheck size={14} strokeWidth={1.5} />
+          Save draft
+        </span>
+        <span className="mt-0.5 block leading-snug">Private project page.</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange("public")}
+        className={`rounded-[12px] px-3 py-2 text-left text-[12px] transition-colors ${
+          value === "public"
+            ? "bg-white/10 text-foreground"
+            : "text-foreground-secondary hover:text-foreground"
+        }`}
+      >
+        <span className="flex items-center gap-1.5 font-semibold">
+          <Eye size={14} strokeWidth={1.5} />
+          Publish
+        </span>
+        <span className="mt-0.5 block leading-snug">
+          Visible on your proof page.
+        </span>
+      </button>
+    </div>
   );
 }
 
@@ -191,7 +399,11 @@ function PathTile({
   );
 }
 
-function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
+function ManualCreateForm({
+  onCreated,
+}: {
+  onCreated: (project: Project, visibility: ProjectVisibility) => void;
+}) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [proofClaim, setProofClaim] = useState("");
@@ -200,9 +412,21 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
   const [coverImageUrl, setCoverImageUrl] = useState("");
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState<string[]>([]);
-  const [submitting, setSubmitting] = useState(false);
+  const [submitting, setSubmitting] = useState<ProjectVisibility | null>(null);
   const hasCredibilityArtifact = Boolean(
     repoUrl.trim() || liveUrl.trim() || coverImageUrl,
+  );
+  const canCreate = Boolean(title.trim() && hasCredibilityArtifact);
+  const previewAction = useMemo(
+    () =>
+      getNextProofAction({
+        description,
+        proofClaim,
+        repoUrl,
+        liveUrl,
+        coverImageUrl,
+      }),
+    [description, proofClaim, repoUrl, liveUrl, coverImageUrl],
   );
 
   const addTag = useCallback(() => {
@@ -215,167 +439,542 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
     setTagInput("");
   }, [tagInput, tags]);
 
-  const handleSubmit = useCallback(async () => {
-    if (!title.trim()) {
+  const handleSubmit = useCallback(
+    async (privacy: ProjectVisibility) => {
+      if (!title.trim()) {
+        return;
+      }
+      if (!hasCredibilityArtifact) {
+        toast.error("Add at least one credibility artifact.");
+        return;
+      }
+      setSubmitting(privacy);
+      try {
+        const token = await getIdToken();
+        if (!token) {
+          toast.error("Sign in required");
+          setSubmitting(null);
+          return;
+        }
+        const res = await fetch("/api/builder/projects", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            title: title.trim(),
+            description: description.trim() || undefined,
+            privacy,
+            proofStatements: proofClaim.trim()
+              ? [proofClaim.trim()]
+              : undefined,
+            githubRepoUrl: repoUrl.trim() || undefined,
+            projectUrl: liveUrl.trim() || undefined,
+            coverImageUrl: coverImageUrl || undefined,
+            evidenceBindings:
+              tags.length > 0 ? { customUrls: tags } : undefined,
+          }),
+        });
+        if (!res.ok) {
+          toast.error("Couldn't create project. Try again.");
+          return;
+        }
+        const data = (await res.json()) as { project: Project };
+        onCreated(data.project, privacy);
+      } finally {
+        setSubmitting(null);
+      }
+    },
+    [
+      title,
+      description,
+      proofClaim,
+      repoUrl,
+      liveUrl,
+      coverImageUrl,
+      tags,
+      hasCredibilityArtifact,
+      onCreated,
+    ],
+  );
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]">
+      <Surface variant="raised" radius="lg" padding="xl">
+        <div className="flex flex-col gap-4">
+          <Field label="Project name">
+            <Input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="What are you building?"
+              className="h-10 rounded-[12px] text-[14px]"
+            />
+          </Field>
+          <Field label="What does it do?">
+            <Textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="One or two sentences. Be direct."
+              className="h-[96px] resize-y rounded-[12px] text-[14px]"
+            />
+          </Field>
+          <Field label="What should people notice?" optional>
+            <Textarea
+              value={proofClaim}
+              onChange={(e) => setProofClaim(e.target.value)}
+              placeholder="Example: I turned a vague problem into a shipped tool people can test."
+              className="h-[88px] resize-y rounded-[12px] text-[14px]"
+            />
+          </Field>
+          <Field label="Repo URL" requiredHint>
+            <Input
+              type="url"
+              value={repoUrl}
+              onChange={(e) => setRepoUrl(e.target.value)}
+              placeholder="github.com/you/project"
+              className="h-10 rounded-[12px] text-[14px]"
+            />
+          </Field>
+          <Field label="Live URL" requiredHint>
+            <Input
+              type="url"
+              value={liveUrl}
+              onChange={(e) => setLiveUrl(e.target.value)}
+              placeholder="yourproject.com"
+              className="h-10 rounded-[12px] text-[14px]"
+            />
+          </Field>
+          <Field label="Cover image" requiredHint>
+            <NewProjectCoverUpload
+              coverImageUrl={coverImageUrl}
+              onUploaded={setCoverImageUrl}
+            />
+          </Field>
+          <Field label="Tags" optional>
+            <div className="flex flex-wrap gap-1.5">
+              {tags.map((t) => (
+                <Badge
+                  key={t}
+                  variant="secondary"
+                  size="md"
+                  animated={false}
+                  className="gap-1 rounded-full"
+                >
+                  {t}
+                  <button
+                    onClick={() => setTags(tags.filter((x) => x !== t))}
+                    className="text-foreground-secondary hover:text-foreground"
+                    aria-label={`Remove ${t}`}
+                  >
+                    ×
+                  </button>
+                </Badge>
+              ))}
+              {tags.length < 5 && (
+                <input
+                  type="text"
+                  value={tagInput}
+                  onChange={(e) => setTagInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addTag();
+                    }
+                  }}
+                  placeholder="Add tag and press Enter"
+                  className="h-7 min-w-[120px] flex-1 rounded-[10px] bg-transparent px-2 text-[13px] text-foreground placeholder:text-foreground-secondary/60 outline-none"
+                />
+              )}
+            </div>
+          </Field>
+
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <Button
+              onClick={() => void handleSubmit("private")}
+              disabled={!canCreate || submitting !== null}
+              isLoading={submitting === "private"}
+              size="lg"
+              variant="secondary"
+              block
+              className="rounded-full text-[13px] font-semibold"
+            >
+              Save draft
+            </Button>
+            <Button
+              onClick={() => void handleSubmit("public")}
+              disabled={!canCreate || submitting !== null}
+              isLoading={submitting === "public"}
+              size="lg"
+              block
+              className="rounded-full text-[13px] font-semibold"
+            >
+              Publish page
+            </Button>
+          </div>
+          {!hasCredibilityArtifact && (
+            <p className="text-center text-[12px] text-foreground-secondary">
+              Add a repo, live URL, or cover image so the page has evidence on
+              day one.
+            </p>
+          )}
+        </div>
+      </Surface>
+
+      <div className="space-y-4">
+        <ProjectPagePreview
+          title={title}
+          description={description}
+          repoUrl={repoUrl}
+          liveUrl={liveUrl}
+          coverImageUrl={coverImageUrl}
+          proofClaim={proofClaim}
+          tags={tags}
+          visibility="private"
+        />
+        <ProofActionPanel action={previewAction} />
+        <Surface
+          variant="accent"
+          radius="md"
+          padding="md"
+          className="space-y-2"
+        >
+          <div className="flex items-center gap-2">
+            <Send size={15} strokeWidth={1.5} className="text-primary" />
+            <h3 className="text-[13px] font-semibold text-foreground">
+              Vouch request prompt
+            </h3>
+          </div>
+          <p className="text-[13px] leading-relaxed text-foreground-secondary">
+            Once this project exists, Buffalo will create a project-specific
+            vouch request link you can send to someone who saw the work happen.
+          </p>
+        </Surface>
+      </div>
+    </div>
+  );
+}
+
+function getNextProofAction({
+  description,
+  proofClaim,
+  repoUrl,
+  liveUrl,
+  coverImageUrl,
+}: {
+  description: string;
+  proofClaim: string;
+  repoUrl: string;
+  liveUrl: string;
+  coverImageUrl: string;
+}) {
+  if (!repoUrl.trim() && !liveUrl.trim() && !coverImageUrl) {
+    return "Attach one inspectable artifact: a repo, live URL, or screenshot.";
+  }
+  if (!description.trim()) {
+    return "Add a direct one-sentence summary of what this project does.";
+  }
+  if (!proofClaim.trim()) {
+    return "Write the proof claim people should remember after scanning the page.";
+  }
+  return "Request one vouch from someone who saw the work happen.";
+}
+
+function ProjectPagePreview({
+  title,
+  description,
+  repoUrl,
+  liveUrl,
+  coverImageUrl,
+  proofClaim,
+  tags,
+  visibility,
+}: {
+  title: string;
+  description: string;
+  repoUrl: string;
+  liveUrl: string;
+  coverImageUrl: string;
+  proofClaim: string;
+  tags: string[];
+  visibility: ProjectVisibility;
+}) {
+  const evidence = [
+    repoUrl.trim() ? "Repo" : null,
+    liveUrl.trim() ? "Live URL" : null,
+    coverImageUrl ? "Cover" : null,
+    ...tags.slice(0, 3),
+  ].filter((item): item is string => Boolean(item));
+
+  return (
+    <Surface variant="panel" radius="lg" padding="lg" className="space-y-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
+            Generated page preview
+          </p>
+          <h2 className="mt-2 text-[22px] font-semibold leading-tight text-foreground">
+            {title.trim() || "Untitled project"}
+          </h2>
+        </div>
+        <Badge
+          variant={visibility === "public" ? "green" : "secondary"}
+          size="sm"
+          animated={false}
+          className="rounded-full"
+        >
+          {visibility === "public" ? "Public" : "Draft"}
+        </Badge>
+      </div>
+
+      {coverImageUrl ? (
+        <img
+          src={coverImageUrl}
+          alt=""
+          className="aspect-[16/7] w-full rounded-[12px] object-cover"
+        />
+      ) : (
+        <div className="flex aspect-[16/7] items-center justify-center rounded-[12px] border border-glass-border bg-glass-fill text-[13px] text-foreground-secondary">
+          Cover preview appears here
+        </div>
+      )}
+
+      <p className="text-[14px] leading-relaxed text-foreground-secondary">
+        {description.trim() ||
+          "Buffalo will turn the fields on the left into a focused proof page."}
+      </p>
+
+      <div className="rounded-[12px] border border-glass-border bg-glass-fill px-3 py-2">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+          Proof claim
+        </p>
+        <p className="mt-1 text-[13px] text-foreground">
+          {proofClaim.trim() ||
+            "Add the specific thing people should notice about the work."}
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {evidence.length > 0 ? (
+          evidence.map((item) => (
+            <Badge
+              key={item}
+              variant="secondary"
+              size="sm"
+              animated={false}
+              className="rounded-full"
+            >
+              {item}
+            </Badge>
+          ))
+        ) : (
+          <Badge
+            variant="amber"
+            size="sm"
+            animated={false}
+            className="rounded-full"
+          >
+            Evidence needed
+          </Badge>
+        )}
+      </div>
+    </Surface>
+  );
+}
+
+function ProofActionPanel({ action }: { action: string }) {
+  return (
+    <Surface variant="panel" radius="md" padding="md" className="space-y-2">
+      <div className="flex items-center gap-2">
+        <CheckCircle2 size={15} strokeWidth={1.5} className="text-green-400" />
+        <h3 className="text-[13px] font-semibold text-foreground">
+          Next-best proof action
+        </h3>
+      </div>
+      <p className="text-[13px] leading-relaxed text-foreground-secondary">
+        {action}
+      </p>
+    </Surface>
+  );
+}
+
+function CreatedProjectLaunch({
+  projects,
+  source,
+  builderHandle,
+  onPublish,
+}: {
+  projects: Project[];
+  source: Path;
+  builderHandle: string | null;
+  onPublish: (project: Project) => void;
+}) {
+  const primaryProject = projects[0];
+  const [copyingVouch, setCopyingVouch] = useState(false);
+  const projectCountLabel =
+    projects.length === 1
+      ? "1 project created"
+      : `${projects.length} projects created`;
+
+  const copyVouchRequest = useCallback(async () => {
+    if (!primaryProject || copyingVouch) {
       return;
     }
-    if (!hasCredibilityArtifact) {
-      toast.error("Add at least one credibility artifact.");
-      return;
-    }
-    setSubmitting(true);
+    setCopyingVouch(true);
     try {
       const token = await getIdToken();
       if (!token) {
-        toast.error("Sign in required");
-        setSubmitting(false);
         return;
       }
-      const res = await fetch("/api/builder/projects", {
+      const res = await fetch("/api/builder/me/vouch-tokens", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          title: title.trim(),
-          description: description.trim() || undefined,
-          proofStatements: proofClaim.trim() ? [proofClaim.trim()] : undefined,
-          githubRepoUrl: repoUrl.trim() || undefined,
-          projectUrl: liveUrl.trim() || undefined,
-          coverImageUrl: coverImageUrl || undefined,
-          evidenceBindings: tags.length > 0 ? { customUrls: tags } : undefined,
+          projectId: primaryProject.id,
+          note: `Project vouch for ${primaryProject.title}`,
         }),
       });
       if (!res.ok) {
-        toast.error("Couldn't create project. Try again.");
-        return;
+        throw new Error("Unable to create vouch request");
       }
-      const data = (await res.json()) as { project: Project };
-      onCreated(data.project);
+      const data = (await res.json()) as { url: string };
+      await navigator.clipboard.writeText(data.url);
+      toast.success("Vouch request link copied");
+    } catch {
+      toast.error("Couldn't create vouch request.");
     } finally {
-      setSubmitting(false);
+      setCopyingVouch(false);
     }
-  }, [
-    title,
-    description,
-    proofClaim,
-    repoUrl,
-    liveUrl,
-    coverImageUrl,
-    tags,
-    hasCredibilityArtifact,
-    onCreated,
-  ]);
+  }, [copyingVouch, primaryProject]);
+
+  if (!primaryProject) {
+    return null;
+  }
+
+  const publicHref =
+    builderHandle && primaryProject.privacy !== "private"
+      ? `/b/${builderHandle}/${primaryProject.id}`
+      : null;
+  const nextAction = getNextProofAction({
+    description: primaryProject.description ?? "",
+    proofClaim: primaryProject.proofStatements?.[0] ?? "",
+    repoUrl: primaryProject.githubRepoUrl ?? "",
+    liveUrl: primaryProject.projectUrl ?? "",
+    coverImageUrl: primaryProject.coverImageUrl ?? "",
+  });
 
   return (
-    <Surface variant="raised" radius="lg" padding="xl">
-      <div className="flex flex-col gap-4">
-        <Field label="Project name">
-          <Input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="What are you building?"
-            className="h-10 rounded-[12px] text-[14px]"
-          />
-        </Field>
-        <Field label="What does it do?">
-          <Textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="One or two sentences. Be direct."
-            className="h-[96px] resize-y rounded-[12px] text-[14px]"
-          />
-        </Field>
-        <Field label="What should people notice?" optional>
-          <Textarea
-            value={proofClaim}
-            onChange={(e) => setProofClaim(e.target.value)}
-            placeholder="Example: I turned a vague problem into a shipped tool people can test."
-            className="h-[88px] resize-y rounded-[12px] text-[14px]"
-          />
-        </Field>
-        <Field label="Repo URL" requiredHint>
-          <Input
-            type="url"
-            value={repoUrl}
-            onChange={(e) => setRepoUrl(e.target.value)}
-            placeholder="github.com/you/project"
-            className="h-10 rounded-[12px] text-[14px]"
-          />
-        </Field>
-        <Field label="Live URL" requiredHint>
-          <Input
-            type="url"
-            value={liveUrl}
-            onChange={(e) => setLiveUrl(e.target.value)}
-            placeholder="yourproject.com"
-            className="h-10 rounded-[12px] text-[14px]"
-          />
-        </Field>
-        <Field label="Cover image" requiredHint>
-          <NewProjectCoverUpload
-            coverImageUrl={coverImageUrl}
-            onUploaded={setCoverImageUrl}
-          />
-        </Field>
-        <Field label="Tags" optional>
-          <div className="flex flex-wrap gap-1.5">
-            {tags.map((t) => (
-              <Badge
-                key={t}
-                variant="secondary"
-                size="md"
-                animated={false}
-                className="gap-1 rounded-full"
-              >
-                {t}
-                <button
-                  onClick={() => setTags(tags.filter((x) => x !== t))}
-                  className="text-foreground-secondary hover:text-foreground"
-                  aria-label={`Remove ${t}`}
-                >
-                  ×
-                </button>
-              </Badge>
-            ))}
-            {tags.length < 5 && (
-              <input
-                type="text"
-                value={tagInput}
-                onChange={(e) => setTagInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addTag();
-                  }
-                }}
-                placeholder="Add tag and press Enter"
-                className="h-7 min-w-[120px] flex-1 rounded-[10px] bg-transparent px-2 text-[13px] text-foreground placeholder:text-foreground-secondary/60 outline-none"
-              />
-            )}
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]">
+      <Surface variant="raised" radius="lg" padding="xl" className="space-y-5">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <Badge
+              variant={
+                primaryProject.privacy === "private" ? "secondary" : "green"
+              }
+              size="sm"
+              animated={false}
+              className="rounded-full"
+            >
+              {primaryProject.privacy === "private"
+                ? "Draft saved"
+                : "Published"}
+            </Badge>
+            <h1 className="mt-3 text-[28px] font-semibold leading-tight text-foreground">
+              {projectCountLabel}
+            </h1>
+            <p className="mt-2 text-[14px] leading-relaxed text-foreground-secondary">
+              {source === "github"
+                ? "The imported repo is now a real Buffalo project page."
+                : "Your project page now exists with the evidence you added."}
+            </p>
           </div>
-        </Field>
+          <CheckCircle2
+            size={26}
+            strokeWidth={1.5}
+            className="text-green-400"
+          />
+        </div>
 
-        <Button
-          onClick={() => void handleSubmit()}
-          disabled={!title.trim() || !hasCredibilityArtifact || submitting}
-          isLoading={submitting}
-          size="lg"
-          block
-          className="mt-2 rounded-full text-[13px] font-semibold"
-        >
-          Create project
-        </Button>
-        {!hasCredibilityArtifact && (
-          <p className="text-center text-[12px] text-foreground-secondary">
-            Add a repo, live URL, or cover image so the page has evidence on day
-            one.
-          </p>
+        <ProjectPagePreview
+          title={primaryProject.title}
+          description={primaryProject.description ?? ""}
+          repoUrl={primaryProject.githubRepoUrl ?? ""}
+          liveUrl={primaryProject.projectUrl ?? ""}
+          coverImageUrl={primaryProject.coverImageUrl ?? ""}
+          proofClaim={primaryProject.proofStatements?.[0] ?? ""}
+          tags={primaryProject.evidenceBindings?.customUrls ?? []}
+          visibility={
+            primaryProject.privacy === "private" ? "private" : "public"
+          }
+        />
+
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <Button asChild size="lg" variant="secondary" block>
+            <Link href={`/app/projects/${primaryProject.id}`}>
+              <ExternalLink size={16} strokeWidth={1.5} />
+              Open project
+            </Link>
+          </Button>
+          <Button asChild size="lg" block>
+            <Link href={`/app/projects/${primaryProject.id}/readiness`}>
+              <Eye size={16} strokeWidth={1.5} />
+              Proof readiness
+            </Link>
+          </Button>
+        </div>
+
+        {primaryProject.privacy === "private" && (
+          <Button
+            onClick={() => onPublish(primaryProject)}
+            variant="secondary"
+            size="lg"
+            block
+          >
+            Publish this page
+          </Button>
         )}
+
+        {publicHref && (
+          <Button asChild variant="link">
+            <Link href={publicHref}>View public page</Link>
+          </Button>
+        )}
+      </Surface>
+
+      <div className="space-y-4">
+        <ProofActionPanel action={nextAction} />
+        <Surface
+          variant="accent"
+          radius="lg"
+          padding="lg"
+          className="space-y-4"
+        >
+          <div className="flex items-center gap-2">
+            <Send size={16} strokeWidth={1.5} className="text-primary" />
+            <h2 className="text-[15px] font-semibold text-foreground">
+              Request a vouch
+            </h2>
+          </div>
+          <p className="text-[13px] leading-relaxed text-foreground-secondary">
+            Send this to one person who watched you build, test, use, or ship
+            the project. The link is tied to this project.
+          </p>
+          <Button
+            onClick={() => void copyVouchRequest()}
+            isLoading={copyingVouch}
+            leftIcon={<Clipboard size={16} strokeWidth={1.5} />}
+            block
+          >
+            Copy vouch request
+          </Button>
+        </Surface>
       </div>
-    </Surface>
+    </div>
   );
 }
 

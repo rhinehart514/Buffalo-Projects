@@ -47,7 +47,7 @@ function publicProjectPath(handle: string, project: Project) {
 }
 
 export default function AppSharePage() {
-  const { viewState, builder, projects, workEntries, vouches } =
+  const { viewState, builder, projects, launches, campaigns, workEntries } =
     useDashboardData();
   const [vouchLoading, setVouchLoading] = useState(false);
   const [origin, setOrigin] = useState("https://buffaloprojects.com");
@@ -117,8 +117,8 @@ export default function AppSharePage() {
     return (
       <PageShell contentClassName="max-w-[760px]">
         <EmptyState
-          title="Share kit unavailable"
-          description="We could not load your builder profile. Refresh your session, then come back to distribute your proof page."
+          title="Distribution unavailable"
+          description="We could not load your builder profile. Refresh your session, then come back to distribute your launch links."
           action={{ label: "Review settings", href: "/app/settings" }}
         />
       </PageShell>
@@ -141,9 +141,9 @@ export default function AppSharePage() {
   return (
     <PageShell contentClassName="max-w-[1100px]">
       <PageHeader
-        eyebrow="Share"
-        title="Send the proof, not an explanation."
-        description="A distribution kit for the page, project links, vouch requests, and application snippets that make the work travel cleanly."
+        eyebrow="Distribution"
+        title="Send tracked project launches."
+        description="A distribution kit for launch links, project messages, vouch requests, and application snippets that make response measurable."
         actions={
           <Button asChild variant="secondary" leftIcon={<ExternalLink />}>
             <Link href={`/b/${builder.handle}`}>Open public page</Link>
@@ -157,11 +157,8 @@ export default function AppSharePage() {
           label="Shareable projects"
         />
         <MetricTile value={workEntries.length} label="Captured proof" />
-        <MetricTile value={vouches.length} label="Vouches" />
-        <MetricTile
-          value={strongestProject ? "Ready" : "Needs project"}
-          label="Send state"
-        />
+        <MetricTile value={launches.length} label="Launches" />
+        <MetricTile value={campaigns.length} label="Tracked sends" />
       </div>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -174,14 +171,14 @@ export default function AppSharePage() {
                 animated={false}
                 className="rounded-full"
               >
-                Primary link
+                Primary launch link
               </Badge>
               <h2 className="mt-3 text-[22px] font-semibold tracking-normal text-foreground">
                 {builder.name}&apos;s proof page
               </h2>
               <p className="mt-2 max-w-[620px] text-sm leading-6 text-foreground-secondary">
                 Lead with this when someone needs the full context: identity,
-                projects, evidence, vouches, and current ask.
+                projects, evidence, vouches, launch goal, and current ask.
               </p>
             </div>
             <Button
@@ -241,7 +238,7 @@ export default function AppSharePage() {
               {[
                 "Send the strongest project link first.",
                 "Ask for one specific vouch after they review it.",
-                "Use Analytics to see whether they opened the page.",
+                "Use Response to see whether they opened or clicked.",
               ].map((item, index) => (
                 <div key={item} className="flex gap-3">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-glass-border bg-glass-fill text-xs text-foreground">

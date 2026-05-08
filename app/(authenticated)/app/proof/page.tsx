@@ -188,8 +188,8 @@ export default function AppProofPage() {
                     </Link>
                   </Button>
                   <Button asChild variant="secondary">
-                    <Link href={`/app/projects/${project.id}/share`}>
-                      Share
+                    <Link href={`/app/projects/${project.id}/distribution`}>
+                      Distribute
                     </Link>
                   </Button>
                 </div>

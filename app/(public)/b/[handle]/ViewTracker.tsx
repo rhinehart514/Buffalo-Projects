@@ -4,7 +4,13 @@ import { useEffect } from "react";
 
 import { useAuthStore } from "@/stores/authStore";
 
-export function ViewTracker({ handle }: { handle: string }) {
+export function ViewTracker({
+  handle,
+  projectId,
+}: {
+  handle: string;
+  projectId?: string;
+}) {
   const { user, builderMode } = useAuthStore();
 
   useEffect(() => {
@@ -14,7 +20,12 @@ export function ViewTracker({ handle }: { handle: string }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         handle,
+        projectId: projectId ?? null,
         referrer: document.referrer || null,
+        campaignId: new URLSearchParams(window.location.search).get(
+          "bp_campaign",
+        ),
+        channel: new URLSearchParams(window.location.search).get("bp_channel"),
         // Include viewer info if authenticated
         viewerId: user?.uid || null,
         viewerName: user?.displayName || null,
@@ -26,7 +37,7 @@ export function ViewTracker({ handle }: { handle: string }) {
     }).catch(() => {
       /* analytics fire-and-forget */
     });
-  }, [handle, user, builderMode]);
+  }, [handle, projectId, user, builderMode]);
 
   return null; // Renders nothing
 }

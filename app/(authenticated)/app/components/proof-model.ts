@@ -1,5 +1,6 @@
 import type {
   Builder,
+  LaunchGoal,
   Milestone,
   Project,
   Vouch,
@@ -7,6 +8,7 @@ import type {
 } from "@/types/accelerator";
 
 type ReadinessLevel = "Strong" | "Medium" | "Missing";
+export type GoalReadinessLevel = "Strong" | "Medium" | "Weak";
 
 export interface ReadinessItem {
   label: string;
@@ -14,6 +16,14 @@ export interface ReadinessItem {
   detail: string;
   why: string;
   evidence: string[];
+  nextAction: string;
+}
+
+export interface GoalReadiness {
+  goal: LaunchGoal;
+  label: string;
+  level: GoalReadinessLevel;
+  detail: string;
   nextAction: string;
 }
 
@@ -98,7 +108,8 @@ export function deriveReadiness({
   const hasGitHubEvidence = Boolean(project.githubRepoUrl || githubEntryCount);
   const hasDemo = Boolean(project.projectUrl);
   const hasEvidence = hasDemo || hasGitHubEvidence || entries.length > 0;
-  const isShareable = project.privacy === "public" || project.privacy === "link";
+  const isShareable =
+    project.privacy === "public" || project.privacy === "link";
 
   return [
     {
@@ -127,7 +138,9 @@ export function deriveReadiness({
       evidence: [
         hasDemo ? "Live demo linked" : "",
         project.githubRepoUrl ? "GitHub repo linked" : "",
-        entries.length > 0 ? `${entries.length} evidence item${entries.length === 1 ? "" : "s"}` : "",
+        entries.length > 0
+          ? `${entries.length} evidence item${entries.length === 1 ? "" : "s"}`
+          : "",
       ].filter(Boolean),
       nextAction: hasEvidence
         ? "Add a second proof item so the page is not dependent on one link."
@@ -145,7 +158,9 @@ export function deriveReadiness({
             : "Add a recent milestone or evidence item.",
       why: "Recent motion tells reviewers this is live work, not an abandoned profile entry.",
       evidence: [
-        milestones.length > 0 ? `${milestones.length} milestone${milestones.length === 1 ? "" : "s"}` : "",
+        milestones.length > 0
+          ? `${milestones.length} milestone${milestones.length === 1 ? "" : "s"}`
+          : "",
         project.lastActiveAt
           ? `Updated ${new Date(project.lastActiveAt).toLocaleDateString("en-US")}`
           : "",
@@ -164,7 +179,9 @@ export function deriveReadiness({
       why: "Technical reviewers need implementation evidence, not only product screenshots.",
       evidence: [
         project.githubRepoUrl ? "Repo URL present" : "",
-        githubEntryCount > 0 ? `${githubEntryCount} GitHub signal${githubEntryCount === 1 ? "" : "s"}` : "",
+        githubEntryCount > 0
+          ? `${githubEntryCount} GitHub signal${githubEntryCount === 1 ? "" : "s"}`
+          : "",
       ].filter(Boolean),
       nextAction: hasGitHubEvidence
         ? "Translate one important technical decision into plain language."
@@ -208,9 +225,132 @@ export function nextBestAction(items: ReadinessItem[]) {
     return missing.nextAction;
   }
   const medium = items.find((item) => item.level === "Medium");
-  return (
-    medium?.nextAction ?? "Share the page and watch for useful signals."
+  return medium?.nextAction ?? "Share the page and watch for useful signals.";
+}
+
+function hasStrong(items: ReadinessItem[], label: string) {
+  return items.some((item) => item.label === label && item.level === "Strong");
+}
+
+function hasMediumOrStrong(items: ReadinessItem[], label: string) {
+  return items.some(
+    (item) =>
+      item.label === label &&
+      (item.level === "Strong" || item.level === "Medium"),
   );
+}
+
+function levelFromScore(score: number): GoalReadinessLevel {
+  if (score >= 4) {
+    return "Strong";
+  }
+  if (score >= 2) {
+    return "Medium";
+  }
+  return "Weak";
+}
+
+export function deriveGoalReadiness({
+  project,
+  readiness,
+  milestones,
+  entries,
+  vouches,
+}: {
+  project: Project;
+  readiness: ReadinessItem[];
+  milestones: Milestone[];
+  entries: WorkEntry[];
+  vouches: Vouch[];
+}): GoalReadiness[] {
+  const hasDemo = Boolean(project.projectUrl);
+  const hasRepo = Boolean(project.githubRepoUrl);
+  const hasMetric = Boolean(project.metricLabel && project.metricValue);
+  const hasAsk = Boolean(project.currentAsk?.trim());
+  const isShareable =
+    project.privacy === "public" || project.privacy === "link";
+  const hasRecentMotion =
+    milestones.length > 0 ||
+    entries.length > 0 ||
+    Boolean(project.lastActiveAt);
+
+  const baseScore =
+    (hasMediumOrStrong(readiness, "Clarity") ? 1 : 0) +
+    (hasStrong(readiness, "Evidence") ? 1 : 0) +
+    (isShareable ? 1 : 0);
+
+  return [
+    {
+      goal: "mentor",
+      label: "Mentor outreach",
+      level: levelFromScore(baseScore + (hasRecentMotion ? 1 : 0)),
+      detail: "Needs a clear ask, visible artifact, and recent motion.",
+      nextAction: hasAsk
+        ? "Generate a mentor message and send a tracked direct link."
+        : "Add a specific mentor ask before sending.",
+    },
+    {
+      goal: "internship",
+      label: "Internship application",
+      level: levelFromScore(
+        baseScore + (hasRepo ? 1 : 0) + (vouches.length > 0 ? 1 : 0),
+      ),
+      detail: "Needs technical proof, reviewer-friendly context, and trust.",
+      nextAction: hasRepo
+        ? "Attach the application paragraph to a tracked project link."
+        : "Add repo proof or an implementation note before outreach.",
+    },
+    {
+      goal: "grant",
+      label: "Grant application",
+      level: levelFromScore(
+        baseScore + (hasMetric ? 1 : 0) + (milestones.length > 0 ? 1 : 0),
+      ),
+      detail:
+        "Needs outcome evidence, progress, and a concrete public artifact.",
+      nextAction: hasMetric
+        ? "Package the grant summary with a tracked application link."
+        : "Add one outcome metric before grant distribution.",
+    },
+    {
+      goal: "accelerator",
+      label: "Founder program",
+      level: levelFromScore(
+        baseScore +
+          (hasDemo ? 1 : 0) +
+          (hasMetric || vouches.length > 0 ? 1 : 0),
+      ),
+      detail: "Needs a demo, proof of motion, and a reason to believe.",
+      nextAction: hasDemo
+        ? "Send the founder-program blurb with the demo link first."
+        : "Add a working demo or traction artifact before applying.",
+    },
+    {
+      goal: "users",
+      label: "User launch",
+      level: levelFromScore(
+        (hasDemo ? 2 : 0) + (isShareable ? 1 : 0) + (hasAsk ? 1 : 0),
+      ),
+      detail: "Needs a demo, clear audience, and a next action.",
+      nextAction: hasDemo
+        ? "Create a user campaign and watch demo clicks."
+        : "Add a live URL before user distribution.",
+    },
+    {
+      goal: "collaborators",
+      label: "Collaborators",
+      level: levelFromScore(
+        baseScore +
+          (hasAsk ? 1 : 0) +
+          ((project.openRoles?.length ?? 0) > 0 ? 1 : 0),
+      ),
+      detail: "Needs a visible project, clear ask, and role-shaped needs.",
+      nextAction:
+        (project.openRoles?.length ?? 0) > 0
+          ? "Send a collaborator campaign to one specific role."
+          : "Add the role or help you want before sending.",
+    },
+  ];
 }
 
 export function deriveApplicationAssets({

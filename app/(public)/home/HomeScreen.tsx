@@ -1,7 +1,15 @@
 "use client";
 
-import { m } from "framer-motion";
-import { Crosshair, FolderOpen, Users, type LucideIcon } from "lucide-react";
+import { m, useReducedMotion } from "framer-motion";
+import {
+  CheckCircle2,
+  Crosshair,
+  FolderOpen,
+  GitBranch,
+  Link2,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -154,7 +162,18 @@ function Hero({
       ref={heroRef}
       className="relative flex min-h-[92svh] items-center overflow-hidden bg-background px-5 md:px-8"
     >
-      <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-10 py-20 lg:grid-cols-[minmax(0,560px)_minmax(420px,1fr)] lg:gap-12">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-70"
+        style={{
+          background:
+            "radial-gradient(circle at 72% 36%, hsl(var(--primary) / 0.14), transparent 30%), linear-gradient(90deg, hsl(var(--glass-border)) 1px, transparent 1px), linear-gradient(0deg, hsl(var(--glass-border)) 1px, transparent 1px)",
+          backgroundSize: "auto, 88px 88px, 88px 88px",
+          maskImage:
+            "linear-gradient(to bottom, transparent 0%, black 12%, black 72%, transparent 100%)",
+        }}
+      />
+      <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-8 py-14 lg:grid-cols-[minmax(0,540px)_minmax(440px,1fr)] lg:gap-14 lg:py-20">
         <div className="max-w-[620px]">
           <p
             className="font-display text-[11px] font-semibold uppercase text-foreground-secondary"
@@ -184,7 +203,7 @@ function Hero({
             Free. No waitlist. Built so your proof can travel.
           </p>
         </div>
-        <div className="pointer-events-none hidden min-w-0 sm:block">
+        <div className="min-w-0">
           <div className="ml-auto w-full max-w-[590px] opacity-90 lg:opacity-100">
             <ShowcaseMock data={preview} />
           </div>
@@ -199,45 +218,89 @@ function Hero({
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
+  const prefersReducedMotion = useReducedMotion();
   const topLanguages = data.languages
     ? Object.entries(data.languages)
         .sort(([, a], [, b]) => b - a)
         .slice(0, 4)
     : [];
+  const primaryProject = data.projects[0];
+  const secondaryProject = data.projects[1];
+  const primaryVouch = data.vouches[0];
+
+  const ease = [0.25, 0.46, 0.45, 0.94] as const;
+  const container = {
+    hidden: { opacity: 0, y: 18, rotate: -1.5 },
+    show: {
+      opacity: 1,
+      y: 0,
+      rotate: -1,
+      transition: {
+        duration: 0.55,
+        ease,
+        staggerChildren: 0.1,
+        delayChildren: 0.18,
+      },
+    },
+  };
+  const item = {
+    hidden: { opacity: 0, y: 12, filter: "blur(4px)" },
+    show: {
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+      transition: { duration: 0.42, ease },
+    },
+  };
+  const lineItem = {
+    hidden: { opacity: 0, x: 18 },
+    show: {
+      opacity: 1,
+      x: 0,
+      transition: { duration: 0.42, ease },
+    },
+  };
+  const initial = prefersReducedMotion ? false : "hidden";
+  const animate = prefersReducedMotion ? undefined : "show";
 
   return (
     <m.div
-      initial={{ opacity: 0, x: 24 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.2 }}
+      initial={initial}
+      animate={animate}
+      variants={container}
     >
       <Link
         href={`/b/${data.handle}`}
-        className="group block lg:rotate-[-1deg]"
+        className="group block"
         style={{ transformOrigin: "center" }}
       >
-        {/* Floating badge */}
-        <div className="mb-3 flex justify-end">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <m.div
+            variants={lineItem}
+            className="hidden items-center gap-2 text-[11px] text-foreground-secondary sm:flex"
+          >
+            <span className="h-px w-10 bg-primary/60" />
+            <span className="font-mono">proof sync</span>
+          </m.div>
           <Badge
             variant="blue"
             size="sm"
             animated={false}
-            className="gap-1.5 rounded-full"
+            className="ml-auto gap-1.5 rounded-full"
           >
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
             </span>
-            Live preview
+            Building live
           </Badge>
         </div>
         <Surface
           variant="accent"
           radius="lg"
           padding="none"
-          className="overflow-hidden transition-transform duration-300 group-hover:rotate-0"
+          className="overflow-hidden transition-transform duration-300 group-hover:rotate-0 group-hover:scale-[1.01]"
         >
-          {/* Browser chrome */}
           <div className="border-b border-glass-border bg-glass-fill px-4 py-3">
             <div className="flex items-center gap-2">
               <div className="flex gap-1.5">
@@ -254,102 +317,245 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
             </div>
           </div>
 
-          <div className="p-5">
-            <div className="flex items-start gap-4">
-              {data.avatarUrl ? (
-                <div
-                  className="h-14 w-14 shrink-0 rounded-full bg-cover bg-center ring-2 ring-glass-border"
-                  style={{ backgroundImage: `url(${data.avatarUrl})` }}
-                />
-              ) : (
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-glass-fill-elevated ring-2 ring-glass-border">
-                  <span className="font-display text-lg font-semibold text-foreground-secondary">
-                    {data.name.charAt(0)}
-                  </span>
+          <div className="grid gap-5 p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_minmax(190px,0.72fr)]">
+            <div className="min-w-0">
+              <m.div variants={item} className="flex items-start gap-4">
+                {data.avatarUrl ? (
+                  <div
+                    className="h-14 w-14 shrink-0 rounded-full bg-cover bg-center ring-2 ring-glass-border"
+                    style={{ backgroundImage: `url(${data.avatarUrl})` }}
+                  />
+                ) : (
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-glass-fill-elevated ring-2 ring-glass-border">
+                    <span className="font-display text-lg font-semibold text-foreground-secondary">
+                      {data.name.charAt(0)}
+                    </span>
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="font-display text-[18px] font-semibold tracking-tight text-foreground">
+                      {data.name}
+                    </div>
+                    <Badge
+                      variant="green"
+                      size="sm"
+                      animated={false}
+                      className="gap-1 rounded-full"
+                    >
+                      <CheckCircle2 size={12} strokeWidth={2} />
+                      Synced
+                    </Badge>
+                  </div>
+                  {data.oneLiner && (
+                    <p className="mt-1 text-[13px] text-foreground-secondary">
+                      {data.oneLiner}
+                    </p>
+                  )}
                 </div>
+              </m.div>
+
+              {topLanguages.length > 0 && (
+                <m.div variants={item} className="mt-5">
+                  <div className="flex h-1.5 overflow-hidden rounded-full bg-glass-fill-elevated">
+                    {topLanguages.map(([lang, pct], index) => (
+                      <m.div
+                        key={lang}
+                        initial={
+                          prefersReducedMotion
+                            ? false
+                            : { width: 0, opacity: 0.4 }
+                        }
+                        animate={
+                          prefersReducedMotion
+                            ? undefined
+                            : { width: `${pct}%`, opacity: 1 }
+                        }
+                        transition={{
+                          duration: 0.7,
+                          delay: 0.55 + index * 0.08,
+                          ease,
+                        }}
+                        style={{
+                          width: prefersReducedMotion ? `${pct}%` : undefined,
+                          backgroundColor: LANG_COLORS[lang] ?? "#6366f1",
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-3">
+                    {topLanguages.map(([lang, pct]) => (
+                      <span
+                        key={lang}
+                        className="flex items-center text-[11px] text-foreground-secondary"
+                      >
+                        <span
+                          className="mr-1.5 inline-block h-2 w-2 rounded-full"
+                          style={{
+                            backgroundColor: LANG_COLORS[lang] ?? "#6366f1",
+                          }}
+                        />
+                        {lang}{" "}
+                        <span className="ml-1 text-foreground-secondary">
+                          {Math.round(pct)}%
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                </m.div>
               )}
-              <div className="min-w-0 flex-1">
-                <div className="font-display text-[18px] font-semibold tracking-tight text-foreground">
-                  {data.name}
-                </div>
-                {data.oneLiner && (
-                  <p className="mt-1 text-[13px] text-foreground-secondary">
-                    {data.oneLiner}
-                  </p>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {data.projects.slice(0, 2).map((project, index) => (
+                  <m.div
+                    key={project.name}
+                    variants={item}
+                    className="relative overflow-hidden rounded-[14px] border border-glass-border bg-glass-fill p-3.5"
+                  >
+                    <div
+                      aria-hidden
+                      className="absolute inset-x-0 top-0 h-px bg-primary/35"
+                    />
+                    <div className="flex items-center gap-2">
+                      {index === 0 ? (
+                        <GitBranch
+                          size={14}
+                          strokeWidth={1.8}
+                          className="text-primary"
+                        />
+                      ) : (
+                        <Link2
+                          size={14}
+                          strokeWidth={1.8}
+                          className="text-primary"
+                        />
+                      )}
+                      <span className="min-w-0 truncate font-mono text-[13px] text-foreground">
+                        {project.name}
+                      </span>
+                    </div>
+                    {project.meta && (
+                      <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-foreground-secondary">
+                        {project.meta}
+                      </p>
+                    )}
+                  </m.div>
+                ))}
+                {data.projects.length === 1 && primaryProject && (
+                  <m.div
+                    variants={item}
+                    className="rounded-[14px] border border-dashed border-glass-border bg-glass-fill p-3.5"
+                  >
+                    <span className="font-mono text-[13px] text-foreground-secondary">
+                      next demo ready
+                    </span>
+                    <p className="mt-2 text-[12px] leading-relaxed text-foreground-secondary">
+                      Add another shipped artifact when it is ready.
+                    </p>
+                  </m.div>
                 )}
               </div>
             </div>
 
-            {topLanguages.length > 0 && (
-              <div className="mt-5">
-                <div className="flex h-1 overflow-hidden rounded-full bg-glass-fill-elevated">
-                  {topLanguages.map(([lang, pct]) => (
-                    <div
-                      key={lang}
-                      style={{
-                        width: `${pct}%`,
-                        backgroundColor: LANG_COLORS[lang] ?? "#6366f1",
-                      }}
-                    />
-                  ))}
+            <div className="grid content-start gap-3">
+              <m.div
+                variants={lineItem}
+                className="rounded-[14px] border border-glass-border bg-glass-fill p-4"
+              >
+                <div className="mb-3 font-display text-[11px] font-semibold uppercase text-foreground-secondary">
+                  Proof events
                 </div>
-                <div className="mt-2 flex flex-wrap gap-3">
-                  {topLanguages.map(([lang, pct]) => (
-                    <span
-                      key={lang}
-                      className="flex items-center text-[11px] text-foreground-secondary"
-                    >
-                      <span
-                        className="mr-1.5 inline-block h-2 w-2 rounded-full"
-                        style={{
-                          backgroundColor: LANG_COLORS[lang] ?? "#6366f1",
-                        }}
-                      />
-                      {lang}{" "}
-                      <span className="ml-1 text-foreground-secondary">
-                        {Math.round(pct)}%
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              {data.projects.map((project) => (
-                <div
-                  key={project.name}
-                  className="rounded-[14px] border border-glass-border bg-glass-fill p-3.5"
-                >
-                  <span className="font-mono text-[13px] text-foreground">
-                    {project.name}
-                  </span>
-                  {project.meta && (
-                    <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-foreground-secondary">
-                      {project.meta}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {data.vouches.length > 0 && (
-              <div className="mt-5">
-                {data.vouches.slice(0, 1).map((vouch, i) => (
-                  <div
-                    key={i}
-                    className="rounded-[14px] border border-glass-border bg-glass-fill p-4"
-                  >
-                    <p className="text-[13px] leading-relaxed text-foreground-secondary">
-                      &ldquo;{vouch.text}&rdquo;
-                    </p>
-                    <p className="mt-3 text-[11px] font-medium text-foreground-secondary">
-                      {vouch.author}
+                <div className="space-y-3">
+                  <div className="flex items-start gap-2">
+                    <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
+                    <p className="text-[12px] leading-relaxed text-foreground-secondary">
+                      {primaryProject?.name ?? "Project"} added as public work.
                     </p>
                   </div>
-                ))}
-              </div>
-            )}
+                  <div className="flex items-start gap-2">
+                    <span className="mt-1 h-1.5 w-1.5 rounded-full bg-green-400" />
+                    <p className="text-[12px] leading-relaxed text-foreground-secondary">
+                      {secondaryProject?.name ?? "Demo"} linked to builder
+                      progress.
+                    </p>
+                  </div>
+                </div>
+              </m.div>
+
+              {primaryVouch && (
+                <m.div
+                  variants={lineItem}
+                  className="rounded-[14px] border border-glass-border bg-glass-fill p-4"
+                >
+                  <div className="mb-2 font-display text-[11px] font-semibold uppercase text-foreground-secondary">
+                    Vouch attached
+                  </div>
+                  <p className="text-[13px] leading-relaxed text-foreground-secondary">
+                    &ldquo;{primaryVouch.text}&rdquo;
+                  </p>
+                  <p className="mt-3 text-[11px] font-medium text-foreground-secondary">
+                    {primaryVouch.author}
+                  </p>
+                </m.div>
+              )}
+
+              <m.div
+                variants={lineItem}
+                className="relative overflow-hidden rounded-[14px] border border-primary/25 bg-primary/10 p-4"
+              >
+                <m.div
+                  aria-hidden
+                  className="absolute inset-y-0 left-0 w-1 bg-primary"
+                  initial={prefersReducedMotion ? false : { scaleY: 0 }}
+                  animate={prefersReducedMotion ? undefined : { scaleY: 1 }}
+                  transition={{ duration: 0.45, delay: 1.25, ease }}
+                  style={{ transformOrigin: "top" }}
+                />
+                <div className="font-display text-[11px] font-semibold uppercase text-blue-300">
+                  Matched opportunity
+                </div>
+                <h3 className="mt-2 text-[14px] font-semibold tracking-normal text-foreground">
+                  Based on what you build
+                </h3>
+                <p className="mt-2 text-[12px] leading-relaxed text-foreground-secondary">
+                  Internships, grants, and collaborators surface when your work
+                  matches what someone needs.
+                </p>
+              </m.div>
+
+              <m.div
+                variants={lineItem}
+                className="hidden items-center gap-2 rounded-full border border-glass-border bg-glass-fill px-3 py-2 text-[11px] text-foreground-secondary md:flex"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                <span className="font-mono">
+                  page updated without portfolio maintenance
+                </span>
+              </m.div>
+            </div>
+          </div>
+
+          <div className="border-t border-glass-border bg-glass-fill px-4 py-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-foreground-secondary">
+              {[
+                "GitHub activity",
+                "Milestones",
+                "Demos",
+                "Vouches",
+              ].map((label) => (
+                <m.span
+                  key={label}
+                  variants={item}
+                  className="inline-flex items-center gap-1.5"
+                >
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-primary/80"
+                    aria-hidden
+                  />
+                  {label}
+                </m.span>
+              ))}
+            </div>
           </div>
         </Surface>
       </Link>

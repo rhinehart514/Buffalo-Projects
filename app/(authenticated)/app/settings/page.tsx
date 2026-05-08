@@ -2,12 +2,24 @@
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import { Camera } from "lucide-react";
+import {
+  Activity,
+  Camera,
+  Copy,
+  KeyRound,
+  Link2,
+  LockKeyhole,
+  Shield,
+  User,
+  UserPlus,
+  UsersRound,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -24,7 +36,12 @@ import {
 } from "@/components/ui-next";
 import { storage } from "@/services/firebase";
 import { useAuthStore } from "@/stores/authStore";
-import type { Builder, NotificationPreference } from "@/types/accelerator";
+import type {
+  Builder,
+  NotificationPreference,
+  Project,
+  ProjectRole,
+} from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
 // ─── Helpers ─────────────────────────────────────────────────────────
@@ -42,10 +59,12 @@ async function getIdToken(): Promise<string | null> {
 
 const SECTIONS = [
   { id: "account", label: "Account" },
+  { id: "ownership", label: "Ownership" },
   { id: "profile", label: "Profile" },
   { id: "privacy", label: "Privacy" },
   { id: "notifications", label: "Notifications" },
   { id: "integrations", label: "Integrations" },
+  { id: "activity", label: "Activity log" },
   { id: "danger", label: "Danger zone" },
 ] as const;
 
@@ -194,6 +213,33 @@ function ToggleRow({
         </p>
       </div>
       <Switch checked={checked} onChange={onChange} label={label} />
+    </div>
+  );
+}
+
+function InfoRow({
+  icon,
+  label,
+  value,
+  detail,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+  detail?: string;
+}) {
+  return (
+    <div className="flex items-start gap-3 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+      <div className="mt-0.5 text-foreground-secondary">{icon}</div>
+      <div className="min-w-0 flex-1">
+        <p className="text-[13px] font-medium text-foreground-secondary">
+          {label}
+        </p>
+        <p className="mt-1 break-words text-[14px] text-foreground">{value}</p>
+        {detail && (
+          <p className="mt-1 text-[12px] text-foreground-secondary">{detail}</p>
+        )}
+      </div>
     </div>
   );
 }
@@ -426,7 +472,90 @@ function AvatarUpload({
 
 // ─── Page ────────────────────────────────────────────────────────────
 
-type Visibility = "private" | "link-only" | "public";
+type Visibility = "private" | "link" | "public";
+type VouchPolicy = "anyone" | "approved";
+
+interface BuilderProfileSummary {
+  uid: string;
+  name: string;
+  handle: string;
+  avatarUrl: string | null;
+  oneLiner: string | null;
+}
+
+interface SettingsProjectInvite {
+  id: string;
+  projectId: string;
+  inviterId: string;
+  inviteeEmail?: string;
+  role: ProjectRole;
+  status: string;
+  createdAt: string | null;
+}
+
+interface SettingsVouchToken {
+  id: string;
+  token: string;
+  projectId: string | null;
+  note: string | null;
+  createdAt: string | null;
+  expiresAt: string | null;
+  redeemed: boolean;
+  redeemedAt: string | null;
+}
+
+function toDate(value: unknown): Date | null {
+  if (!value) {
+    return null;
+  }
+  if (value instanceof Date) {
+    return value;
+  }
+  if (typeof value === "string") {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+  if (typeof value === "object") {
+    const maybeTimestamp = value as {
+      toDate?: () => Date;
+      seconds?: number;
+      _seconds?: number;
+    };
+    if (typeof maybeTimestamp.toDate === "function") {
+      return maybeTimestamp.toDate();
+    }
+    const seconds = maybeTimestamp.seconds ?? maybeTimestamp._seconds;
+    if (typeof seconds === "number") {
+      return new Date(seconds * 1000);
+    }
+  }
+  return null;
+}
+
+function formatActivityDate(value: unknown): string {
+  const date = toDate(value);
+  if (!date) {
+    return "Not recorded";
+  }
+  return date.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function roleLabel(role: ProjectRole): string {
+  const labels: Record<ProjectRole, string> = {
+    lead: "Lead",
+    developer: "Developer",
+    designer: "Designer",
+    business: "Business",
+    other: "Contributor",
+  };
+  return labels[role] ?? role;
+}
 
 export default function SettingsPage() {
   const { user } = useAuthStore();
@@ -438,6 +567,14 @@ export default function SettingsPage() {
   const [savingAccount, setSavingAccount] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [originalBuilder, setOriginalBuilder] = useState<Builder | null>(null);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [projectInvites, setProjectInvites] = useState<
+    Record<string, SettingsProjectInvite[]>
+  >({});
+  const [vouchTokens, setVouchTokens] = useState<SettingsVouchToken[]>([]);
+  const [collaboratorProfiles, setCollaboratorProfiles] = useState<
+    Record<string, BuilderProfileSummary>
+  >({});
 
   // Account
   const [emailEdit, setEmailEdit] = useState(false);
@@ -465,9 +602,14 @@ export default function SettingsPage() {
   const [avatarUrl, setAvatarUrl] = useState("");
 
   // Privacy (immediate save)
-  const [visibility, setVisibility] = useState<Visibility>("link-only");
+  const [visibility, setVisibility] = useState<Visibility>("link");
   const [showInDirectory, setShowInDirectory] = useState(true);
   const [logVisible, setLogVisible] = useState(true);
+  const [vouchPolicy, setVouchPolicy] = useState<VouchPolicy>("anyone");
+  const [inviteProjectId, setInviteProjectId] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<ProjectRole>("developer");
+  const [sendingInvite, setSendingInvite] = useState(false);
 
   // Notifications (immediate save)
   const [vouchReceived, setVouchReceived] = useState(true);
@@ -509,10 +651,15 @@ export default function SettingsPage() {
       ((b as unknown as { profilePublic?: boolean }).profilePublic === false
         ? "private"
         : "public");
-    setVisibility(privacy === "public" ? "public" : "private");
+    setVisibility(
+      privacy === "link" ? "link" : privacy === "public" ? "public" : "private",
+    );
     // Privacy toggles default to true if not set
     setShowInDirectory(b.showInDirectory ?? true);
     setLogVisible(b.logVisible ?? true);
+    setVouchPolicy(
+      (b.openTo?.includes("feedback") ?? true) ? "anyone" : "approved",
+    );
   }, []);
 
   useEffect(() => {
@@ -559,6 +706,61 @@ export default function SettingsPage() {
             setMarketing(prefs.marketing ?? false);
           }
         }
+
+        const [projectsRes, tokensRes] = await Promise.all([
+          fetch("/api/builder/projects", {
+            headers: { Authorization: `Bearer ${token}` },
+            signal: controller.signal,
+          }).catch(() => null),
+          fetch("/api/builder/me/vouch-tokens", {
+            headers: { Authorization: `Bearer ${token}` },
+            signal: controller.signal,
+          }).catch(() => null),
+        ]);
+
+        if (projectsRes?.ok) {
+          const projectsData = (await projectsRes.json()) as {
+            projects?: Project[];
+          };
+          const nextProjects = projectsData.projects ?? [];
+          setProjects(nextProjects);
+          if (nextProjects.length > 0) {
+            const inviteEntries = await Promise.all(
+              nextProjects.map(async (project) => {
+                const res = await fetch(
+                  `/api/builder/projects/invites?projectId=${encodeURIComponent(
+                    project.id,
+                  )}`,
+                  {
+                    headers: { Authorization: `Bearer ${token}` },
+                    signal: controller.signal,
+                  },
+                ).catch(() => null);
+                if (!res?.ok) {
+                  return [project.id, [] as SettingsProjectInvite[]] as const;
+                }
+                const data = (await res.json()) as {
+                  invites?: SettingsProjectInvite[];
+                };
+                return [project.id, data.invites ?? []] as const;
+              }),
+            );
+            const nextInvites = inviteEntries.reduce<
+              Record<string, SettingsProjectInvite[]>
+            >((acc, [projectId, invites]) => {
+              acc[projectId] = invites;
+              return acc;
+            }, {});
+            setProjectInvites(nextInvites);
+          }
+        }
+
+        if (tokensRes?.ok) {
+          const tokensData = (await tokensRes.json()) as {
+            tokens?: SettingsVouchToken[];
+          };
+          setVouchTokens(tokensData.tokens ?? []);
+        }
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
           toast.error("Failed to load your profile.");
@@ -569,6 +771,47 @@ export default function SettingsPage() {
     })();
     return () => controller.abort();
   }, [user, populateForm]);
+
+  useEffect(() => {
+    const collaboratorIds = Array.from(
+      new Set(
+        projects.flatMap((project) =>
+          (project.collaborators ?? []).map((collab) => collab.builderId),
+        ),
+      ),
+    );
+
+    if (collaboratorIds.length === 0) {
+      setCollaboratorProfiles({});
+      return;
+    }
+
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/builders/batch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ uids: collaboratorIds }),
+        });
+        if (!res.ok || cancelled) {
+          return;
+        }
+        const data = (await res.json()) as {
+          builders?: Record<string, BuilderProfileSummary>;
+        };
+        if (!cancelled) {
+          setCollaboratorProfiles(data.builders ?? {});
+        }
+      } catch (err) {
+        logger.error("Failed to load collaborator profiles", err);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [projects]);
 
   // ── Smooth-scroll sidenav ──
   const onSelect = (id: SectionId) => {
@@ -829,7 +1072,7 @@ export default function SettingsPage() {
   const onVisibilityChange = (next: Visibility) => {
     setVisibility(next);
     void persistBuilder({
-      privacy: next === "public" ? "public" : "private",
+      privacy: next,
     }).then((ok) => {
       if (ok) {
         toast.success("Privacy updated");
@@ -857,6 +1100,92 @@ export default function SettingsPage() {
         }
       }
     });
+  };
+
+  const onVouchPolicyChange = (next: VouchPolicy) => {
+    const previous = vouchPolicy;
+    setVouchPolicy(next);
+    const existingOpenTo = originalBuilder?.openTo ?? [];
+    const nextOpenTo =
+      next === "anyone"
+        ? Array.from(new Set([...existingOpenTo, "feedback" as const]))
+        : existingOpenTo.filter((value) => value !== "feedback");
+
+    void persistBuilder({ openTo: nextOpenTo }).then((ok) => {
+      if (ok) {
+        toast.success("Vouch policy updated.");
+      } else {
+        setVouchPolicy(previous);
+      }
+    });
+  };
+
+  const reloadProjectInvites = useCallback(async (projectId: string) => {
+    const token = await getIdToken();
+    if (!token) {
+      return;
+    }
+    const res = await fetch(
+      `/api/builder/projects/invites?projectId=${encodeURIComponent(
+        projectId,
+      )}`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    );
+    if (!res.ok) {
+      return;
+    }
+    const data = (await res.json()) as { invites?: SettingsProjectInvite[] };
+    setProjectInvites((prev) => ({
+      ...prev,
+      [projectId]: data.invites ?? [],
+    }));
+  }, []);
+
+  const sendCollaboratorInvite = async () => {
+    const projectId = inviteProjectId || projects[0]?.id;
+    if (!projectId) {
+      toast.error("Create a project before inviting collaborators.");
+      return;
+    }
+    if (!inviteEmail.trim() || !inviteEmail.includes("@")) {
+      toast.error("Enter a valid collaborator email.");
+      return;
+    }
+
+    const token = await getIdToken();
+    if (!token) {
+      toast.error("Not authenticated.");
+      return;
+    }
+
+    setSendingInvite(true);
+    try {
+      const res = await fetch("/api/builder/projects/invites", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          projectId,
+          role: inviteRole,
+          email: inviteEmail.trim().toLowerCase(),
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        toast.error(data.error ?? "Failed to send invite.");
+        return;
+      }
+      toast.success("Collaborator invite sent.");
+      setInviteEmail("");
+      setInviteProjectId(projectId);
+      await reloadProjectInvites(projectId);
+    } finally {
+      setSendingInvite(false);
+    }
   };
 
   type NotifKey =
@@ -942,6 +1271,97 @@ export default function SettingsPage() {
       toast.error("Failed to delete account. Please contact support.");
     }
   };
+
+  const collaboratorRows = useMemo(
+    () =>
+      projects.flatMap((project) =>
+        (project.collaborators ?? []).map((collaborator) => ({
+          key: `${project.id}-${collaborator.builderId}`,
+          projectTitle: project.title,
+          builderId: collaborator.builderId,
+          role: collaborator.role,
+          profile: collaboratorProfiles[collaborator.builderId],
+        })),
+      ),
+    [projects, collaboratorProfiles],
+  );
+
+  const pendingInviteRows = useMemo(
+    () =>
+      projects.flatMap((project) =>
+        (projectInvites[project.id] ?? []).map((invite) => ({
+          ...invite,
+          projectTitle: project.title,
+        })),
+      ),
+    [projects, projectInvites],
+  );
+
+  const activityRows = useMemo(() => {
+    const rows: Array<{
+      id: string;
+      label: string;
+      detail: string;
+      at: unknown;
+      icon: ReactNode;
+    }> = [
+      {
+        id: "owner-created",
+        label: "Owner record created",
+        detail: `${originalBuilder?.email ?? user?.email ?? "Account"} owns @${
+          originalBuilder?.handle ?? handle
+        }`,
+        at: originalBuilder?.createdAt,
+        icon: <User size={16} strokeWidth={1.5} />,
+      },
+      {
+        id: "builder-updated",
+        label: "Profile or access settings updated",
+        detail: "Builder profile last changed",
+        at: originalBuilder?.lastActiveAt,
+        icon: <Shield size={16} strokeWidth={1.5} />,
+      },
+    ];
+
+    for (const project of projects.slice(0, 4)) {
+      rows.push({
+        id: `project-${project.id}`,
+        label: `${project.title} updated`,
+        detail: `Visibility: ${project.privacy}`,
+        at: project.lastActiveAt,
+        icon: <UsersRound size={16} strokeWidth={1.5} />,
+      });
+    }
+
+    for (const token of vouchTokens.slice(0, 3)) {
+      rows.push({
+        id: `vouch-${token.id}`,
+        label: token.redeemed ? "Vouch link redeemed" : "Vouch link created",
+        detail: token.note ?? "Witness request",
+        at: token.redeemedAt ?? token.createdAt,
+        icon: <KeyRound size={16} strokeWidth={1.5} />,
+      });
+    }
+
+    if (originalBuilder?.githubStats?.syncedAt) {
+      rows.push({
+        id: "github-synced",
+        label: "GitHub activity synced",
+        detail: "Connected implementation activity refreshed",
+        at: originalBuilder.githubStats.syncedAt,
+        icon: <Activity size={16} strokeWidth={1.5} />,
+      });
+    }
+
+    return rows
+      .filter((row) => toDate(row.at))
+      .sort((a, b) => {
+        const aTime = toDate(a.at)?.getTime() ?? 0;
+        const bTime = toDate(b.at)?.getTime() ?? 0;
+        return bTime - aTime;
+      })
+      .slice(0, 8);
+  }, [handle, originalBuilder, projects, user?.email, vouchTokens]);
 
   if (loading) {
     return (
@@ -1197,6 +1617,177 @@ export default function SettingsPage() {
               </div>
             </SectionCard>
 
+            {/* Ownership */}
+            <SectionCard id="ownership" title="Ownership and access">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <InfoRow
+                  icon={<User size={16} strokeWidth={1.5} />}
+                  label="Owner"
+                  value={name || originalBuilder.name || "Unnamed owner"}
+                  detail={user?.email ?? originalBuilder.email}
+                />
+                <InfoRow
+                  icon={<Shield size={16} strokeWidth={1.5} />}
+                  label="Access boundary"
+                  value="Only the owner can edit account, profile, visibility, and deletion settings."
+                  detail={`UID: ${originalBuilder.uid}`}
+                />
+              </div>
+
+              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[14px] font-medium text-foreground">
+                      Collaborators
+                    </p>
+                    <p className="mt-1 text-[12px] text-foreground-secondary">
+                      Project contributors can be invited to work on a project,
+                      but they do not inherit account ownership.
+                    </p>
+                  </div>
+                  <span className="rounded-full border border-glass-border bg-glass-fill-elevated px-2.5 py-1 text-[12px] text-foreground-secondary">
+                    {collaboratorRows.length} active
+                  </span>
+                </div>
+
+                {collaboratorRows.length === 0 ? (
+                  <p className="mt-4 rounded-[12px] border border-dashed border-glass-border px-3 py-3 text-[13px] text-foreground-secondary">
+                    No collaborators have accepted an invite yet.
+                  </p>
+                ) : (
+                  <div className="mt-3 space-y-2">
+                    {collaboratorRows.map((row) => (
+                      <div
+                        key={row.key}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-glass-fill-elevated px-3 py-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-[13px] font-medium text-foreground">
+                            {row.profile?.name ??
+                              row.profile?.handle ??
+                              row.builderId}
+                          </p>
+                          <p className="mt-0.5 text-[12px] text-foreground-secondary">
+                            {roleLabel(row.role)} on {row.projectTitle}
+                          </p>
+                        </div>
+                        {row.profile?.handle && (
+                          <Link
+                            href={`/b/${row.profile.handle}`}
+                            className="text-[12px] font-medium text-primary hover:underline"
+                          >
+                            View profile
+                          </Link>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                <div className="flex items-start gap-3">
+                  <UserPlus
+                    size={16}
+                    strokeWidth={1.5}
+                    className="mt-1 text-foreground-secondary"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[14px] font-medium text-foreground">
+                      Invite collaborator
+                    </p>
+                    <p className="mt-1 text-[12px] text-foreground-secondary">
+                      Invites are project-scoped. Accepted collaborators can
+                      contribute to that project, not your account.
+                    </p>
+                    <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-[1fr_150px]">
+                      <select
+                        value={inviteProjectId || projects[0]?.id || ""}
+                        onChange={(e) => setInviteProjectId(e.target.value)}
+                        className="h-10 rounded-[12px] border border-glass-border bg-glass-fill-elevated px-3 text-[13px] text-foreground outline-none focus:border-primary/40"
+                      >
+                        {projects.length === 0 ? (
+                          <option value="">No projects yet</option>
+                        ) : (
+                          projects.map((project) => (
+                            <option key={project.id} value={project.id}>
+                              {project.title}
+                            </option>
+                          ))
+                        )}
+                      </select>
+                      <select
+                        value={inviteRole}
+                        onChange={(e) =>
+                          setInviteRole(e.target.value as ProjectRole)
+                        }
+                        className="h-10 rounded-[12px] border border-glass-border bg-glass-fill-elevated px-3 text-[13px] text-foreground outline-none focus:border-primary/40"
+                      >
+                        {(
+                          [
+                            "developer",
+                            "designer",
+                            "business",
+                            "other",
+                          ] as ProjectRole[]
+                        ).map((role) => (
+                          <option key={role} value={role}>
+                            {roleLabel(role)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="mt-2 flex flex-col gap-2 md:flex-row">
+                      <GlassInput
+                        id="settings-collaborator-email"
+                        type="email"
+                        value={inviteEmail}
+                        onChange={setInviteEmail}
+                        placeholder="collaborator@example.com"
+                      />
+                      <Button
+                        type="button"
+                        size="md"
+                        disabled={sendingInvite || projects.length === 0}
+                        onClick={() => void sendCollaboratorInvite()}
+                        className="h-10 shrink-0"
+                      >
+                        {sendingInvite ? "Sending..." : "Send invite"}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {pendingInviteRows.length > 0 && (
+                <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                  <p className="text-[14px] font-medium text-foreground">
+                    Pending invitations
+                  </p>
+                  <div className="mt-3 space-y-2">
+                    {pendingInviteRows.map((invite) => (
+                      <div
+                        key={invite.id}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-glass-fill-elevated px-3 py-2"
+                      >
+                        <div>
+                          <p className="text-[13px] text-foreground">
+                            {invite.inviteeEmail ?? "Invite link"}
+                          </p>
+                          <p className="mt-0.5 text-[12px] text-foreground-secondary">
+                            {roleLabel(invite.role)} on {invite.projectTitle}
+                          </p>
+                        </div>
+                        <span className="text-[12px] text-foreground-secondary">
+                          {invite.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </SectionCard>
+
             {/* Profile */}
             <SectionCard id="profile" title="Profile">
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -1356,7 +1947,7 @@ export default function SettingsPage() {
                       description: "Your page is hidden from all visitors.",
                     },
                     {
-                      value: "link-only",
+                      value: "link",
                       label: "Link-only (anyone with the link)",
                       description:
                         "Anyone with your direct URL can view it. Not indexed.",
@@ -1415,6 +2006,90 @@ export default function SettingsPage() {
                 checked={logVisible}
                 onChange={(v) => onPrivacyToggle("log", v)}
               />
+
+              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                <div className="flex items-start gap-3">
+                  <LockKeyhole
+                    size={16}
+                    strokeWidth={1.5}
+                    className="mt-1 text-foreground-secondary"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[14px] font-medium text-foreground">
+                      Access boundaries
+                    </p>
+                    <div className="mt-2 grid grid-cols-1 gap-2 text-[12px] text-foreground-secondary md:grid-cols-3">
+                      <span className="rounded-[10px] bg-glass-fill-elevated px-3 py-2">
+                        Owner: edit everything
+                      </span>
+                      <span className="rounded-[10px] bg-glass-fill-elevated px-3 py-2">
+                        Collaborators: project-scoped
+                      </span>
+                      <span className="rounded-[10px] bg-glass-fill-elevated px-3 py-2">
+                        Public: view published proof
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                role="radiogroup"
+                aria-label="Vouch policy"
+                className="space-y-2"
+              >
+                <p className="text-[13px] font-medium text-foreground-secondary">
+                  Vouch policy
+                </p>
+                {(
+                  [
+                    {
+                      value: "anyone",
+                      label: "Open vouches",
+                      description:
+                        "People with a vouch link can submit witnessed proof.",
+                    },
+                    {
+                      value: "approved",
+                      label: "Approved vouches only",
+                      description:
+                        "Vouch collection is closed unless you explicitly request one.",
+                    },
+                  ] as const
+                ).map((opt) => {
+                  const isOn = vouchPolicy === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={isOn}
+                      onClick={() => onVouchPolicyChange(opt.value)}
+                      className={`flex w-full items-start gap-3 rounded-[14px] border px-4 py-3 text-left transition-colors ${
+                        isOn
+                          ? "border-primary/40 bg-glass-fill-elevated"
+                          : "border-glass-border bg-glass-fill hover:bg-glass-fill-elevated"
+                      }`}
+                    >
+                      <span
+                        className={`mt-1 inline-block h-3 w-3 shrink-0 rounded-full border ${
+                          isOn
+                            ? "border-primary bg-primary"
+                            : "border-foreground-secondary"
+                        }`}
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-[14px] font-semibold text-foreground">
+                          {opt.label}
+                        </span>
+                        <span className="mt-0.5 block text-[13px] text-foreground-secondary">
+                          {opt.description}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </SectionCard>
 
             {/* Notifications */}
@@ -1504,6 +2179,100 @@ export default function SettingsPage() {
                   </span>
                 </div>
               ))}
+            </SectionCard>
+
+            {/* Activity */}
+            <SectionCard id="activity" title="Activity log">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <InfoRow
+                  icon={<Link2 size={16} strokeWidth={1.5} />}
+                  label="Public page"
+                  value={`/b/${handle || originalBuilder.handle}`}
+                  detail={`Visibility: ${visibility === "link" ? "link-only" : visibility}`}
+                />
+                <InfoRow
+                  icon={<KeyRound size={16} strokeWidth={1.5} />}
+                  label="Active vouch links"
+                  value={`${vouchTokens.filter((token) => !token.redeemed).length}`}
+                  detail={`${vouchTokens.filter((token) => token.redeemed).length} redeemed`}
+                />
+              </div>
+
+              {vouchTokens.length > 0 && (
+                <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-[14px] font-medium text-foreground">
+                      Recent vouch requests
+                    </p>
+                    <span className="text-[12px] text-foreground-secondary">
+                      {vouchPolicy === "anyone" ? "Open" : "Approved only"}
+                    </span>
+                  </div>
+                  <div className="mt-3 space-y-2">
+                    {vouchTokens.slice(0, 4).map((token) => (
+                      <div
+                        key={token.id}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-glass-fill-elevated px-3 py-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-[13px] text-foreground">
+                            {token.note ?? "General vouch request"}
+                          </p>
+                          <p className="mt-0.5 text-[12px] text-foreground-secondary">
+                            {token.redeemed ? "Redeemed" : "Open"} · Expires{" "}
+                            {formatActivityDate(token.expiresAt)}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label="Copy vouch link"
+                          title="Copy vouch link"
+                          onClick={() => {
+                            const url = `${window.location.origin}/vouch/${token.token}`;
+                            void navigator.clipboard.writeText(url);
+                            toast.success("Vouch link copied.");
+                          }}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-foreground-secondary transition-colors hover:bg-glass-fill hover:text-foreground"
+                        >
+                          <Copy size={15} strokeWidth={1.5} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                <p className="text-[14px] font-medium text-foreground">
+                  Recent owner activity
+                </p>
+                {activityRows.length === 0 ? (
+                  <p className="mt-3 text-[13px] text-foreground-secondary">
+                    No activity has been recorded yet.
+                  </p>
+                ) : (
+                  <ul className="mt-3 divide-y divide-glass-border/60">
+                    {activityRows.map((row) => (
+                      <li key={row.id} className="flex items-start gap-3 py-3">
+                        <span className="mt-0.5 text-foreground-secondary">
+                          {row.icon}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[13px] font-medium text-foreground">
+                            {row.label}
+                          </span>
+                          <span className="mt-0.5 block text-[12px] text-foreground-secondary">
+                            {row.detail}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-[12px] text-foreground-secondary">
+                          {formatActivityDate(row.at)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </SectionCard>
 
             {/* Danger zone */}

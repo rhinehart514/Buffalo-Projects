@@ -23,15 +23,22 @@ export function FocusShell({
   children,
   fineprint,
   cardClassName,
+  align = "center",
   maxWidth = 440,
 }: {
   children: ReactNode;
   fineprint?: ReactNode;
   cardClassName?: string;
+  align?: "center" | "top";
   maxWidth?: number;
 }) {
   return (
-    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-background px-4 py-12 text-foreground">
+    <div
+      className={cn(
+        "relative flex min-h-[100dvh] flex-col items-center overflow-x-hidden bg-background px-4 text-foreground",
+        align === "top" ? "justify-start pb-12 pt-24" : "justify-center py-12",
+      )}
+    >
       {/* Logo */}
       <Link
         href="/"
