@@ -148,15 +148,9 @@ export default async function OpportunityDetailPage({ params }: Props) {
       />
 
       <main className="relative px-5 py-12 md:px-8 md:py-16 lg:px-10">
-        {/* Ambient blue glow behind title */}
         <div
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-0 h-[500px] w-[500px] -translate-x-1/2 rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(59,130,246,0.09) 0%, transparent 70%)",
-            opacity: 0.35,
-          }}
+          className="pointer-events-none absolute left-1/2 top-0 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-primary-subtle opacity-35 blur-3xl"
         />
 
         <div className="relative mx-auto grid max-w-[1200px] grid-cols-1 gap-8 lg:grid-cols-[2fr_1fr]">
@@ -165,16 +159,16 @@ export default async function OpportunityDetailPage({ params }: Props) {
             {/* Breadcrumb */}
             <nav
               aria-label="Breadcrumb"
-              className="mb-4 flex items-center gap-1 text-[12px] text-[#5C6078]"
+              className="mb-4 flex items-center gap-1 text-[12px] text-foreground-tertiary"
             >
               <Link
                 href="/opportunities"
-                className="transition-colors hover:text-[#EAEDF3]"
+                className="transition-colors hover:text-foreground"
               >
                 Opportunities
               </Link>
               <ChevronRight size={12} strokeWidth={1.5} aria-hidden />
-              <span className="truncate text-[#8B8FA5]">
+              <span className="truncate text-foreground-secondary">
                 {opportunity.title}
               </span>
             </nav>
@@ -182,20 +176,17 @@ export default async function OpportunityDetailPage({ params }: Props) {
             {/* Header */}
             <div className="mb-8">
               <span
-                className="inline-flex items-center rounded-full px-2 py-0.5 font-sans text-[11px] font-medium uppercase"
+                className="inline-flex items-center rounded-full border border-glass-border bg-glass-fill-elevated px-2 py-0.5 font-sans text-[11px] font-medium uppercase text-foreground-secondary"
                 style={{
                   letterSpacing: "0.5px",
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.032)",
-                  color: "#8B8FA5",
                 }}
               >
                 {TYPE_LABEL[opportunity.type] ?? opportunity.type}
               </span>
-              <h1 className="mt-2 font-sans text-[28px] font-bold leading-tight tracking-tight text-[#EAEDF3]">
+              <h1 className="mt-2 font-sans text-[28px] font-bold leading-tight tracking-tight text-foreground">
                 {opportunity.title}
               </h1>
-              <p className="mt-2 text-[16px] font-medium text-[#EAEDF3]">
+              <p className="mt-2 text-[16px] font-medium text-foreground">
                 {opportunity.organization}
               </p>
               {opportunity.tags.length > 0 && (
@@ -203,12 +194,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
                   {opportunity.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full px-2 py-0.5 text-[12px] font-medium"
-                      style={{
-                        background: "rgba(255,255,255,0.02)",
-                        border: "1px solid rgba(255,255,255,0.032)",
-                        color: "#8B8FA5",
-                      }}
+                      className="rounded-full border border-glass-border bg-glass-fill-elevated px-2 py-0.5 text-[12px] font-medium text-foreground-secondary"
                     >
                       {tag}
                     </span>
@@ -219,20 +205,15 @@ export default async function OpportunityDetailPage({ params }: Props) {
 
             {/* About card */}
             <section
-              className="rounded-[20px] p-6"
+              className="rounded-[20px] border border-glass-border bg-glass-fill p-6 shadow-2xl backdrop-blur-surface"
               style={{
-                background: "rgba(255,255,255,0.024)",
-                border: "1px solid rgba(255,255,255,0.063)",
-                backdropFilter: "blur(56px)",
                 WebkitBackdropFilter: "blur(56px)",
-                boxShadow:
-                  "0 8px 40px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.03)",
               }}
             >
-              <h2 className="font-sans text-[16px] font-semibold text-[#EAEDF3]">
+              <h2 className="font-sans text-[16px] font-semibold text-foreground">
                 About this opportunity
               </h2>
-              <p className="mt-3 whitespace-pre-wrap text-[14px] leading-relaxed text-[#8B8FA5]">
+              <p className="mt-3 whitespace-pre-wrap text-[14px] leading-relaxed text-foreground-secondary">
                 {opportunity.description}
               </p>
             </section>
@@ -241,12 +222,12 @@ export default async function OpportunityDetailPage({ params }: Props) {
             {related.length > 0 && (
               <section className="mt-10">
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="font-sans text-[16px] font-semibold text-[#EAEDF3]">
+                  <h2 className="font-sans text-[16px] font-semibold text-foreground">
                     More opportunities
                   </h2>
                   <Link
                     href="/opportunities"
-                    className="text-[13px] font-medium text-[#3B82F6]/80 transition-colors hover:text-[#3B82F6]"
+                    className="text-[13px] font-medium text-primary transition-colors hover:text-primary-hover"
                   >
                     Browse all
                   </Link>
@@ -258,37 +239,31 @@ export default async function OpportunityDetailPage({ params }: Props) {
                       <Link
                         key={r.id}
                         href={`/opportunities/${r.id}`}
-                        className="group flex items-center gap-3 rounded-[14px] px-4 py-3 transition-colors"
-                        style={{
-                          background: "rgba(255,255,255,0.02)",
-                          border: "1px solid rgba(255,255,255,0.032)",
-                        }}
+                        className="group flex items-center gap-3 rounded-[14px] border border-glass-border bg-glass-fill-elevated px-4 py-3 transition-colors hover:bg-glass-fill-strong"
                       >
                         <span
-                          className="rounded-full px-2 py-0.5 font-sans text-[11px] font-medium uppercase"
+                          className="rounded-full border border-glass-border bg-glass-fill px-2 py-0.5 font-sans text-[11px] font-medium uppercase text-foreground-secondary"
                           style={{
                             letterSpacing: "0.5px",
-                            background: "rgba(255,255,255,0.02)",
-                            border: "1px solid rgba(255,255,255,0.032)",
-                            color: "#8B8FA5",
                           }}
                         >
                           {TYPE_LABEL[r.type] ?? r.type}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate font-sans text-[14px] font-medium text-[#EAEDF3]">
+                          <p className="truncate font-sans text-[14px] font-medium text-foreground">
                             {r.title}
                           </p>
-                          <p className="truncate text-[13px] text-[#8B8FA5]">
+                          <p className="truncate text-[13px] text-foreground-secondary">
                             {r.organization}
                           </p>
                         </div>
                         {rd && (
                           <span
-                            className="shrink-0 text-[12px] font-medium"
-                            style={{
-                              color: rd.urgent ? "#F59E0B" : "#5C6078",
-                            }}
+                            className={`shrink-0 text-[12px] font-medium ${
+                              rd.urgent
+                                ? "text-warning"
+                                : "text-foreground-tertiary"
+                            }`}
                           >
                             {rd.short}
                           </span>
@@ -307,14 +282,9 @@ export default async function OpportunityDetailPage({ params }: Props) {
             className="lg:sticky lg:top-8 lg:self-start"
           >
             <div
-              className="rounded-[20px] p-6"
+              className="rounded-[20px] border border-primary/10 bg-glass-fill-elevated p-6 shadow-2xl shadow-primary/5 backdrop-blur-surface"
               style={{
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(59,130,246,0.094)",
-                backdropFilter: "blur(56px)",
                 WebkitBackdropFilter: "blur(56px)",
-                boxShadow:
-                  "0 8px 40px rgba(59,130,246,0.05), inset 0 1px 0 rgba(59,130,246,0.06)",
               }}
             >
               {deadline && (
@@ -324,19 +294,22 @@ export default async function OpportunityDetailPage({ params }: Props) {
                       size={16}
                       strokeWidth={1.5}
                       className={
-                        deadline.urgent ? "text-[#F59E0B]" : "text-[#8B8FA5]"
+                        deadline.urgent
+                          ? "text-warning"
+                          : "text-foreground-secondary"
                       }
                       aria-hidden
                     />
-                    <p className="font-sans text-[14px] font-semibold text-[#EAEDF3]">
+                    <p className="font-sans text-[14px] font-semibold text-foreground">
                       {deadline.text}
                     </p>
                   </div>
                   <p
-                    className="mt-1 text-[13px]"
-                    style={{
-                      color: deadline.urgent ? "#F59E0B" : "#8B8FA5",
-                    }}
+                    className={`mt-1 text-[13px] ${
+                      deadline.urgent
+                        ? "text-warning"
+                        : "text-foreground-secondary"
+                    }`}
                   >
                     {deadline.short}
                   </p>
@@ -345,20 +318,14 @@ export default async function OpportunityDetailPage({ params }: Props) {
 
               {/* Metadata: type only — type is the only structured field
                   available without inventing data. */}
-              <div
-                className="mb-5 flex items-center gap-2 rounded-[14px] px-3 py-2.5"
-                style={{
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.032)",
-                }}
-              >
+              <div className="mb-5 flex items-center gap-2 rounded-[14px] border border-glass-border bg-glass-fill px-3 py-2.5">
                 <Briefcase
                   size={14}
                   strokeWidth={1.5}
-                  className="text-[#8B8FA5]"
+                  className="text-foreground-secondary"
                   aria-hidden
                 />
-                <span className="text-[13px] text-[#8B8FA5]">
+                <span className="text-[13px] text-foreground-secondary">
                   {TYPE_LABEL[opportunity.type] ?? opportunity.type}
                 </span>
               </div>
@@ -388,30 +355,26 @@ function NotFoundCard() {
   return (
     <main className="relative flex min-h-[60vh] items-center justify-center px-5 py-16">
       <div
-        className="w-full max-w-[440px] rounded-[20px] p-8 text-center"
+        className="w-full max-w-[440px] rounded-[20px] border border-glass-border bg-glass-fill p-8 text-center backdrop-blur-surface"
         style={{
-          background: "rgba(255,255,255,0.024)",
-          border: "1px solid rgba(255,255,255,0.063)",
-          backdropFilter: "blur(56px)",
           WebkitBackdropFilter: "blur(56px)",
         }}
       >
         <ExternalLink
           size={20}
           strokeWidth={1.5}
-          className="mx-auto text-[#E85D5D]"
+          className="mx-auto text-destructive"
           aria-hidden
         />
-        <h1 className="mt-3 font-sans text-[16px] font-semibold text-[#EAEDF3]">
+        <h1 className="mt-3 font-sans text-[16px] font-semibold text-foreground">
           Couldn&rsquo;t load this opportunity
         </h1>
-        <p className="mt-1 text-[14px] text-[#8B8FA5]">
+        <p className="mt-1 text-[14px] text-foreground-secondary">
           It may have been removed or the link is broken.
         </p>
         <Link
           href="/opportunities"
-          className="mt-5 inline-flex h-10 items-center justify-center rounded-xl px-4 font-sans text-[13px] font-medium text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
-          style={{ border: "1px solid rgba(255,255,255,0.04)" }}
+          className="mt-5 inline-flex h-10 items-center justify-center rounded-xl border border-glass-border px-4 font-sans text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
         >
           <Bookmark size={14} strokeWidth={1.5} className="mr-2" aria-hidden />
           Back to opportunities
