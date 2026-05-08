@@ -11,13 +11,19 @@ const focusRing = "focus-visible:outline-none focus-visible:ring-0";
 
 export function PublicNav() {
   const pathname = usePathname();
-  const { user, signOut, builderHandle, builderMode } = useAuthStore();
+  const { user, initialized, signOut, builderHandle, builderMode } =
+    useAuthStore();
   const isEditor = pathname.startsWith("/edit/");
-  const isAuthenticated = !!user;
+  const [mounted, setMounted] = useState(false);
+  const isAuthenticated = mounted && initialized && !!user;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Scroll-glass: transparent at top, .glass after 40px (rAF-throttled)
   useEffect(() => {

@@ -18,9 +18,11 @@ const focusRing = "focus-visible:outline-none focus-visible:ring-0";
  */
 export function AdaptiveNav() {
   const pathname = usePathname();
-  const { user, loading, signOut, builderHandle, builderMode } = useAuthStore();
+  const { user, loading, initialized, signOut, builderHandle, builderMode } =
+    useAuthStore();
   const isEditor = pathname.startsWith("/edit/");
-  const isAuthenticated = !!user;
+  const [mounted, setMounted] = useState(false);
+  const isAuthenticated = mounted && initialized && !!user;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -28,6 +30,10 @@ export function AdaptiveNav() {
   const hamburgerAuthRef = useRef<HTMLButtonElement>(null);
   const hamburgerPublicRef = useRef<HTMLButtonElement>(null);
   const userButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Close mobile menu on Escape key
   useEffect(() => {
@@ -143,9 +149,12 @@ export function AdaptiveNav() {
   const userInitial = user?.email?.charAt(0).toUpperCase() ?? "?";
 
   // Loading state — minimal nav
-  if (loading) {
+  if (!mounted || loading || !initialized) {
     return (
-      <nav className="fixed left-0 right-0 top-0 z-50 border-b border-glass-border/50 bg-glass-fill/80 backdrop-blur-md">
+      <nav
+        aria-label="Main navigation"
+        className="fixed left-0 right-0 top-0 z-50 border-b border-glass-border/50 bg-glass-fill/80 backdrop-blur-md"
+      >
         <div className="flex items-center justify-between px-6 md:px-12 py-5">
           <Link
             href="/"
@@ -153,7 +162,11 @@ export function AdaptiveNav() {
           >
             Buffalo
           </Link>
-          <div className="h-4 w-20 animate-pulse rounded bg-glass-fill-elevated" />
+          <div
+            className="h-4 w-20 animate-pulse rounded bg-glass-fill-elevated"
+            role="status"
+            aria-label="Checking account status"
+          />
         </div>
       </nav>
     );

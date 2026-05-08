@@ -18,6 +18,12 @@ interface ClickPayload {
   targetUrl?: string;
 }
 
+const EMPTY_CLICK_STATS = {
+  demoClicks: 0,
+  githubClicks: 0,
+  total: 0,
+};
+
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as ClickPayload;
@@ -99,29 +105,31 @@ export async function GET(request: Request) {
       );
     }
 
-    // Verify the requesting user owns this handle
-    const builderSnap = await adminDb
+    const requestedHandle = handle.trim().toLowerCase();
+    const builderDoc = await adminDb
       .collection("builders")
-      .where("handle", "==", handle)
-      .limit(1)
+      .doc(decoded.uid)
       .get();
 
-    if (builderSnap.empty) {
-      return NextResponse.json({ error: "Builder not found" }, { status: 404 });
+    if (!builderDoc.exists) {
+      return NextResponse.json(EMPTY_CLICK_STATS);
     }
 
-    const builderDoc = builderSnap.docs[0]!;
-    if (builderDoc.id !== decoded.uid) {
-      return NextResponse.json(
-        { error: "Not authorized to view these stats" },
-        { status: 403 },
-      );
+    const builderHandle = String(builderDoc.data()?.["handle"] ?? "")
+      .trim()
+      .toLowerCase();
+    if (!builderHandle || builderHandle !== requestedHandle) {
+      logger.warn("Returning empty click stats for non-owned handle request", {
+        uid: decoded.uid,
+        requestedHandle,
+      });
+      return NextResponse.json(EMPTY_CLICK_STATS);
     }
 
     // Query all clicks for this handle
     const clicksSnap = await adminDb
       .collection("proof_clicks")
-      .where("handle", "==", handle)
+      .where("handle", "==", requestedHandle)
       .get();
 
     let demoClicks = 0;

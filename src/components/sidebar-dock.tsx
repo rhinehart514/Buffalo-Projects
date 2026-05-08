@@ -84,14 +84,17 @@ function DockButton({ item, active }: { item: DockItem; active: boolean }) {
       onHoverEnd={() => setHovered(false)}
       whileTap={{ scale: 0.92 }}
       className={cn(
-        "relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors",
+        "relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors xl:w-full xl:justify-start xl:px-3",
         active
           ? "bg-primary-subtle text-primary ring-1 ring-primary/20"
           : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground",
       )}
       aria-current={active ? "page" : undefined}
     >
-      <Icon size={20} strokeWidth={1.75} />
+      <Icon className="shrink-0" size={20} strokeWidth={1.75} />
+      <span className="ml-3 hidden min-w-0 truncate text-sm font-medium opacity-0 transition-opacity xl:inline xl:group-hover/sidebar:opacity-100 xl:group-focus-within/sidebar:opacity-100">
+        {item.label}
+      </span>
       <AnimatePresence>
         {hovered && (
           <m.span
@@ -253,7 +256,7 @@ export function SidebarDock() {
       transition={ANIMATIONS.transition.butter}
       aria-label="Primary navigation"
       className={cn(
-        "fixed inset-y-0 left-0 z-40 hidden w-20 flex-col items-center md:flex",
+        "group/sidebar fixed inset-y-0 left-0 z-40 hidden w-20 flex-col items-center transition-[width] duration-200 md:flex xl:hover:w-56 xl:focus-within:w-56",
         "bg-surface-elevated/95 py-4",
         "border-r border-glass-border",
         "shadow-2xl backdrop-blur-surface",
@@ -274,29 +277,23 @@ export function SidebarDock() {
 
         <nav className="scrollbar-hide flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto py-1">
           {primaryItems.map((item) => (
-            <DockButton
-              key={item.href}
-              item={item}
-              active={isActive(pathname, item)}
-            />
+            <div key={item.href} className="w-10 xl:w-full xl:px-2">
+              <DockButton item={item} active={isActive(pathname, item)} />
+            </div>
           ))}
           {cohortItems.length > 0 && (
             <span className="my-1 h-px w-8 shrink-0 bg-divider" aria-hidden />
           )}
           {cohortItems.map((item) => (
-            <DockButton
-              key={item.href}
-              item={item}
-              active={isActive(pathname, item)}
-            />
+            <div key={item.href} className="w-10 xl:w-full xl:px-2">
+              <DockButton item={item} active={isActive(pathname, item)} />
+            </div>
           ))}
           <span className="my-1 h-px w-8 shrink-0 bg-divider" aria-hidden />
           {secondaryItems.map((item) => (
-            <DockButton
-              key={item.href}
-              item={item}
-              active={isActive(pathname, item)}
-            />
+            <div key={item.href} className="w-10 xl:w-full xl:px-2">
+              <DockButton item={item} active={isActive(pathname, item)} />
+            </div>
           ))}
         </nav>
       </div>

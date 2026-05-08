@@ -38,6 +38,19 @@ const NOTIFICATIONS_COLLECTION = "notifications";
 // This prevents spam while still keeping builders informed
 const NOTIFICATION_THRESHOLDS = [1, 3, 5, 10, 25, 50, 100];
 
+function isMissingFirestoreIndex(error: unknown): boolean {
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === "string"
+        ? error
+        : "";
+  return (
+    message.includes("FAILED_PRECONDITION") &&
+    message.toLowerCase().includes("index")
+  );
+}
+
 // ── Profile view notification aggregation ──────────────────────────
 
 /**
@@ -254,6 +267,14 @@ export async function getRecentViewAggregations(
 
     return snap.docs.map((doc) => doc.data() as ViewAggregation);
   } catch (error) {
+    if (isMissingFirestoreIndex(error)) {
+      logger.warn(
+        "Profile view aggregations index is missing; returning empty trend data",
+        error,
+      );
+      return [];
+    }
+
     logger.error("Failed to get recent view aggregations", error);
     return [];
   }

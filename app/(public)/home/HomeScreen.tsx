@@ -4,7 +4,7 @@ import { m } from "framer-motion";
 import { Crosshair, FolderOpen, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Badge, Button, Surface } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
@@ -802,9 +802,14 @@ export function HomeScreen({
   cohortDeadline,
   variant = "landing",
 }: HomeScreenProps) {
-  const { user, loading } = useAuthStore();
+  const { user, loading, initialized } = useAuthStore();
   const router = useRouter();
-  const isAuthenticated = !loading && !!user;
+  const [mounted, setMounted] = useState(false);
+  const isAuthenticated = mounted && initialized && !loading && !!user;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Prefetch dashboard for authenticated visitors landing on the page
   useEffect(() => {
@@ -812,10 +817,6 @@ export function HomeScreen({
       router.prefetch("/app");
     }
   }, [isAuthenticated, router]);
-
-  if (loading) {
-    return <div className="min-h-screen bg-background" />;
-  }
 
   const primaryHref = isAuthenticated
     ? "/app/projects/new"

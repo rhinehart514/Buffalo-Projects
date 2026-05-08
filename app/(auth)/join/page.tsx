@@ -14,8 +14,15 @@ export default function JoinPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-background flex items-center justify-center">
-          <p className="text-foreground-secondary">Loading...</p>
+        <div
+          className="min-h-screen bg-background flex items-center justify-center px-4"
+          role="status"
+          aria-live="polite"
+          aria-label="Loading project creation form"
+        >
+          <p className="text-foreground-secondary">
+            Loading project creation form...
+          </p>
         </div>
       }
     >

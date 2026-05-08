@@ -1,8 +1,8 @@
 "use client";
 
-import { Bookmark } from "lucide-react";
+import { AlertTriangle, Bookmark, RotateCcw } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -18,6 +18,8 @@ import type { Opportunity } from "@/types/accelerator";
 
 // ─── Helpers ─────────────────────────────────────────────────────────
 
+const LOAD_TIMEOUT_MS = 15000;
+
 async function getIdToken(): Promise<string | null> {
   const { getAuth } = await import("firebase/auth");
   const currentUser = getAuth().currentUser;
@@ -25,6 +27,21 @@ async function getIdToken(): Promise<string | null> {
     return null;
   }
   return currentUser.getIdToken();
+}
+
+async function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit,
+  timeoutMs = LOAD_TIMEOUT_MS,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 type FilterKey = "all" | "grants" | "programs" | "partnerships" | "saved";
@@ -189,59 +206,87 @@ export function OpportunitiesScreen() {
   const [opps, setOpps] = useState<Opportunity[]>([]);
   const [skills, setSkills] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterKey>("all");
   const [saved, setSaved] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
+  const loadOpportunities = useCallback(async () => {
     if (authLoading || !user) {
       setLoading(false);
       return;
     }
-    void (async () => {
-      try {
-        const token = await getIdToken();
-        if (!token) {
-          return;
-        }
-        const [oppsRes, builderRes] = await Promise.all([
-          fetch("/api/opportunities", {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
-          fetch("/api/builder", {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
-        ]);
-        if (oppsRes.ok) {
-          const data = (await oppsRes.json()) as {
-            opportunities: Opportunity[];
-          };
-          setOpps(data.opportunities ?? []);
-        }
-        if (builderRes.ok) {
-          const data = (await builderRes.json()) as {
-            builder: { tags?: string[] } | null;
-          };
-          setSkills(data.builder?.tags ?? []);
-        }
-        // Hydrate saved IDs.
-        const savedRes = await fetch("/api/opportunities/saved", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (savedRes.ok) {
+
+    setLoading(true);
+    setLoadError(null);
+
+    try {
+      const token = await Promise.race([
+        getIdToken(),
+        new Promise<null>((resolve) =>
+          setTimeout(() => resolve(null), LOAD_TIMEOUT_MS),
+        ),
+      ]);
+      if (!token) {
+        throw new Error(
+          "Your session could not be verified. Try signing in again.",
+        );
+      }
+
+      const headers = { Authorization: `Bearer ${token}` };
+      const [oppsRes, builderRes] = await Promise.all([
+        fetchWithTimeout("/api/opportunities", { headers }),
+        fetchWithTimeout("/api/builder", { headers }),
+      ]);
+
+      if (!oppsRes.ok) {
+        throw new Error(`Opportunities request failed (${oppsRes.status})`);
+      }
+
+      const oppsData = (await oppsRes.json()) as {
+        opportunities: Opportunity[];
+      };
+      setOpps(oppsData.opportunities ?? []);
+
+      if (builderRes.ok) {
+        const data = (await builderRes.json()) as {
+          builder: { tags?: string[] } | null;
+        };
+        setSkills(data.builder?.tags ?? []);
+      } else {
+        setSkills([]);
+      }
+
+      // Saved IDs are useful but non-critical; do not block the page on them.
+      fetchWithTimeout("/api/opportunities/saved", { headers })
+        .then(async (savedRes) => {
+          if (!savedRes.ok) {
+            return;
+          }
           const data = (await savedRes.json()) as {
             savedOpportunities?: string[];
           };
           if (Array.isArray(data.savedOpportunities)) {
             setSaved(new Set(data.savedOpportunities));
           }
-        }
-      } catch {
-        toast.error("Failed to load opportunities.");
-      } finally {
-        setLoading(false);
-      }
-    })();
+        })
+        .catch(() => undefined);
+    } catch (err) {
+      const timedOut = err instanceof DOMException && err.name === "AbortError";
+      const message = timedOut
+        ? "Opportunities took too long to load. Check your connection and try again."
+        : err instanceof Error
+          ? err.message
+          : "Failed to load opportunities.";
+      setLoadError(message);
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
   }, [user, authLoading]);
+
+  useEffect(() => {
+    void loadOpportunities();
+  }, [loadOpportunities]);
 
   const top = useMemo(() => {
     if (!skills.length || !opps.length) {
@@ -265,6 +310,63 @@ export function OpportunitiesScreen() {
     });
   }, [opps, filter, saved]);
 
+  if (!authLoading && !user) {
+    return (
+      <PageShell>
+        <div className="flex items-center justify-center px-6 py-32">
+          <div className="max-w-md text-center">
+            <h1 className="text-2xl font-bold text-foreground">
+              Sign in required
+            </h1>
+            <p className="mt-3 text-sm text-foreground-secondary">
+              You need to be signed in to view matched opportunities.
+            </p>
+            <Button asChild className="mt-6" size="lg">
+              <Link href="/signin">Sign in</Link>
+            </Button>
+          </div>
+        </div>
+      </PageShell>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <PageShell>
+        <div className="mx-auto flex max-w-[720px] items-center justify-center px-6 py-24">
+          <Surface
+            variant="panel"
+            radius="xl"
+            padding="xl"
+            className="w-full text-center"
+          >
+            <AlertTriangle
+              size={28}
+              strokeWidth={1.5}
+              className="mx-auto text-destructive"
+            />
+            <h1 className="mt-4 text-2xl font-bold text-foreground">
+              Couldn&apos;t load opportunities
+            </h1>
+            <p className="mx-auto mt-3 max-w-md text-sm text-foreground-secondary">
+              {loadError}
+            </p>
+            <Button
+              onClick={() => {
+                void loadOpportunities();
+              }}
+              className="mt-6"
+              size="lg"
+              leftIcon={<RotateCcw size={16} strokeWidth={1.5} />}
+            >
+              Retry
+            </Button>
+          </Surface>
+        </div>
+      </PageShell>
+    );
+  }
+
   const toggleSave = (id: string) => {
     let willSave = false;
     setSaved((prev) => {
@@ -285,7 +387,7 @@ export function OpportunitiesScreen() {
         if (!token) {
           return;
         }
-        const res = await fetch(`/api/opportunities/${id}/save`, {
+        const res = await fetchWithTimeout(`/api/opportunities/${id}/save`, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,

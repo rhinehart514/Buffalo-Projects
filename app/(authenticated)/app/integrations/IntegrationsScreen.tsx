@@ -4,6 +4,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { m } from "framer-motion";
 import {
   Activity,
+  AlertTriangle,
   Clipboard,
   Github,
   Globe,
@@ -13,6 +14,7 @@ import {
   Mail,
   MapPin,
   Newspaper,
+  RotateCcw,
   Store,
   Webhook,
   X,
@@ -73,6 +75,23 @@ interface RowDef {
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────
+
+const ACTION_TIMEOUT_MS = 15000;
+
+async function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit = {},
+  timeoutMs = ACTION_TIMEOUT_MS,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 function formatRelativeShort(date: Date): string {
   const diffMs = Date.now() - date.getTime();
@@ -299,7 +318,7 @@ function Switch({
 // ─── Main ────────────────────────────────────────────────────────────
 
 export function IntegrationsScreen() {
-  const { viewState, builder, refetch } = useIntegrationsData();
+  const { viewState, builder, errorMessage, refetch } = useIntegrationsData();
   const { user, loading: authLoading } = useAuthStore();
   const router = useRouter();
   const [connecting, setConnecting] = useState<string | null>(null);
@@ -323,6 +342,7 @@ export function IntegrationsScreen() {
   const [reposError, setReposError] = useState<
     null | "disconnected" | "rate_limited" | "error"
   >(null);
+  const [reposLoadNonce, setReposLoadNonce] = useState(0);
   const [syncSelected, setSyncSelected] = useState<Set<string>>(new Set());
   const [syncSavedAt, setSyncSavedAt] = useState<number | null>(null);
   const [webhookDeliveries, setWebhookDeliveries] = useState<
@@ -370,7 +390,7 @@ export function IntegrationsScreen() {
           return;
         }
         const token = await currentUser.getIdToken();
-        const res = await fetch("/api/builder/me/notifications", {
+        const res = await fetchWithTimeout("/api/builder/me/notifications", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) {
@@ -408,7 +428,7 @@ export function IntegrationsScreen() {
           return;
         }
         const token = await currentUser.getIdToken();
-        const res = await fetch("/api/evidence/sources", {
+        const res = await fetchWithTimeout("/api/evidence/sources", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) {
@@ -440,7 +460,7 @@ export function IntegrationsScreen() {
           return;
         }
         const token = await currentUser.getIdToken();
-        const res = await fetch("/api/github/repos", {
+        const res = await fetchWithTimeout("/api/github/repos", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) {
@@ -483,7 +503,7 @@ export function IntegrationsScreen() {
     return () => {
       cancelled = true;
     };
-  }, [openDrawer, builder?.githubUsername]);
+  }, [openDrawer, builder?.githubUsername, reposLoadNonce]);
 
   useEffect(() => {
     if (openDrawer !== "github" || !builder?.githubUsername) {
@@ -497,7 +517,7 @@ export function IntegrationsScreen() {
           return;
         }
         const token = await currentUser.getIdToken();
-        const res = await fetch("/api/github/webhook-deliveries", {
+        const res = await fetchWithTimeout("/api/github/webhook-deliveries", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) {
@@ -539,7 +559,7 @@ export function IntegrationsScreen() {
         return;
       }
       const token = await currentUser.getIdToken();
-      const res = await fetch("/api/builder", {
+      const res = await fetchWithTimeout("/api/builder", {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -576,7 +596,7 @@ export function IntegrationsScreen() {
           emailPatch["vouchRequests"] = patch.notificationEmails;
           emailPatch["viewNotifications"] = patch.notificationEmails;
         }
-        const res = await fetch("/api/builder/me/notifications", {
+        const res = await fetchWithTimeout("/api/builder/me/notifications", {
           method: "PATCH",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -608,7 +628,7 @@ export function IntegrationsScreen() {
         return false;
       }
       const token = await currentUser.getIdToken();
-      const res = await fetch("/api/builder", {
+      const res = await fetchWithTimeout("/api/builder", {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -642,7 +662,7 @@ export function IntegrationsScreen() {
             return;
           }
           const token = await currentUser.getIdToken();
-          const res = await fetch(`/api/oauth/${provider}/start`, {
+          const res = await fetchWithTimeout(`/api/oauth/${provider}/start`, {
             headers: {
               Authorization: `Bearer ${token}`,
               Accept: "application/json",
@@ -687,7 +707,7 @@ export function IntegrationsScreen() {
         return;
       }
       const token = await currentUser.getIdToken();
-      const res = await fetch("/api/evidence/substack/connect", {
+      const res = await fetchWithTimeout("/api/evidence/substack/connect", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -703,7 +723,7 @@ export function IntegrationsScreen() {
       toast.success("Substack connected.");
       setOpenDrawer(null);
       setSubstackFeedUrl("");
-      const refreshed = await fetch("/api/evidence/sources", {
+      const refreshed = await fetchWithTimeout("/api/evidence/sources", {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (refreshed.ok) {
@@ -732,7 +752,7 @@ export function IntegrationsScreen() {
           return;
         }
         const token = await currentUser.getIdToken();
-        const res = await fetch("/api/github/connect", {
+        const res = await fetchWithTimeout("/api/github/connect", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) {
@@ -789,6 +809,85 @@ export function IntegrationsScreen() {
           </div>
         </div>
       </div>
+    );
+  }
+
+  if (viewState === "error") {
+    return (
+      <PageShell>
+        <div className="mx-auto flex max-w-[720px] items-center justify-center px-6 py-24">
+          <Surface
+            variant="panel"
+            radius="xl"
+            padding="xl"
+            className="w-full text-center"
+          >
+            <AlertTriangle
+              size={28}
+              strokeWidth={1.5}
+              className="mx-auto text-destructive"
+            />
+            <h1 className="mt-4 text-2xl font-bold text-foreground">
+              Couldn&apos;t load integrations
+            </h1>
+            <p className="mx-auto mt-3 max-w-md text-sm text-foreground-secondary">
+              {errorMessage ??
+                "Something went wrong loading your integration settings."}
+            </p>
+            <Button
+              onClick={() => {
+                void refetch();
+              }}
+              className="mt-6"
+              size="lg"
+              leftIcon={<RotateCcw size={16} strokeWidth={1.5} />}
+            >
+              Retry
+            </Button>
+          </Surface>
+        </div>
+      </PageShell>
+    );
+  }
+
+  if (viewState === "not-signed-in") {
+    return (
+      <PageShell>
+        <div className="flex items-center justify-center px-6 py-32">
+          <div className="max-w-md text-center">
+            <h1 className="text-2xl font-bold text-foreground">
+              Sign in required
+            </h1>
+            <p className="mt-3 text-sm text-foreground-secondary">
+              You need to be signed in to connect accounts.
+            </p>
+            <Button asChild className="mt-6" size="lg">
+              <Link href="/signin">Sign in</Link>
+            </Button>
+          </div>
+        </div>
+      </PageShell>
+    );
+  }
+
+  if (viewState === "not-builder" || !builder) {
+    return (
+      <PageShell>
+        <div className="flex items-center justify-center px-6 py-32">
+          <div className="max-w-md text-center">
+            <h1 className="text-2xl font-bold text-foreground">
+              Finish setting up your builder profile
+            </h1>
+            <p className="mt-3 text-sm text-foreground-secondary">
+              Head to settings to complete your profile before connecting
+              integrations.
+            </p>
+            <Button asChild className="mt-6" size="lg">
+              <Link href="/app/settings">Go to settings</Link>
+            </Button>
+          </div>
+        </div>
+      </PageShell>
     );
   }
 
@@ -997,7 +1096,7 @@ export function IntegrationsScreen() {
                         return;
                       }
                       const token = await currentUser.getIdToken();
-                      const res = await fetch("/api/builder", {
+                      const res = await fetchWithTimeout("/api/builder", {
                         method: "PUT",
                         headers: {
                           Authorization: `Bearer ${token}`,
@@ -1072,15 +1171,33 @@ export function IntegrationsScreen() {
             )}
 
             {hasGithub && !reposLoading && reposError === "rate_limited" && (
-              <p className="text-[13px] text-foreground-secondary">
-                GitHub rate limit hit. Try again in a minute.
-              </p>
+              <div className="rounded-[14px] border border-dashed border-glass-border bg-glass-fill p-4">
+                <p className="text-[13px] text-foreground-secondary">
+                  GitHub rate limit hit. Try again in a minute.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setReposLoadNonce((value) => value + 1)}
+                  className="mt-3 inline-flex h-9 items-center rounded-[12px] bg-foreground px-4 text-[12px] font-semibold text-background"
+                >
+                  Retry
+                </button>
+              </div>
             )}
 
             {hasGithub && !reposLoading && reposError === "error" && (
-              <p className="text-[13px] text-foreground-secondary">
-                Couldn&apos;t load repos. Try again shortly.
-              </p>
+              <div className="rounded-[14px] border border-dashed border-glass-border bg-glass-fill p-4">
+                <p className="text-[13px] text-foreground-secondary">
+                  Couldn&apos;t load repos. Try again shortly.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setReposLoadNonce((value) => value + 1)}
+                  className="mt-3 inline-flex h-9 items-center rounded-[12px] bg-foreground px-4 text-[12px] font-semibold text-background"
+                >
+                  Retry
+                </button>
+              </div>
             )}
 
             {hasGithub &&
@@ -1275,7 +1392,7 @@ export function IntegrationsScreen() {
                         return;
                       }
                       const token = await currentUser.getIdToken();
-                      const res = await fetch("/api/builder", {
+                      const res = await fetchWithTimeout("/api/builder", {
                         method: "PUT",
                         headers: {
                           Authorization: `Bearer ${token}`,
@@ -1335,7 +1452,7 @@ export function IntegrationsScreen() {
                         return;
                       }
                       const token = await currentUser.getIdToken();
-                      const res = await fetch("/api/builder", {
+                      const res = await fetchWithTimeout("/api/builder", {
                         method: "PUT",
                         headers: {
                           Authorization: `Bearer ${token}`,

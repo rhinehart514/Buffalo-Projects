@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+const HYDRATION_PATTERN =
+  /hydration|hydrating|did not match|text content does not match|server rendered html/i;
+
 test.describe("Public Pages — Home", () => {
   test("loads without errors and has current visibility-first structure", async ({
     page,
@@ -20,6 +23,49 @@ test.describe("Public Pages — Home", () => {
       page.getByRole("link", { name: /view example/i }).first(),
     ).toBeVisible();
     expect(errors).toEqual([]);
+  });
+
+  test("does not blank or hydrate mismatch with persisted auth state", async ({
+    page,
+  }) => {
+    const hydrationMessages: string[] = [];
+    page.on("console", (message) => {
+      const text = message.text();
+      if (HYDRATION_PATTERN.test(text)) {
+        hydrationMessages.push(text);
+      }
+    });
+    page.on("pageerror", (error) => {
+      if (HYDRATION_PATTERN.test(error.message)) {
+        hydrationMessages.push(error.message);
+      }
+    });
+
+    await page.goto("/offline", { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => {
+      localStorage.setItem(
+        "auth-storage",
+        JSON.stringify({
+          state: {
+            user: { uid: "test-user", email: "builder@example.com" },
+            builderHandle: "test-builder",
+            builderMode: "cohort",
+            mentorMode: false,
+          },
+          version: 0,
+        }),
+      );
+    });
+
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+
+    await expect(page.locator("h1").first()).toContainText(
+      "Get seen for what you build",
+    );
+    await expect(
+      page.getByRole("link", { name: /create your page/i }).first(),
+    ).toBeVisible();
+    expect(hydrationMessages).toEqual([]);
   });
 });
 
@@ -58,9 +104,7 @@ test.describe("Public Pages — Cohorts", () => {
 });
 
 test.describe("Public Pages — Example", () => {
-  test("loads with page anatomy and live example link", async ({
-    page,
-  }) => {
+  test("loads with page anatomy and live example link", async ({ page }) => {
     await page.goto("/example", { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("h1")).toContainText("easier to see");

@@ -18,6 +18,25 @@ type ViewRequestBody = {
   viewerAvatarUrl?: string | null;
 };
 
+const EMPTY_VIEW_STATS = {
+  totalViews: 0,
+  viewsByDay: {},
+  topReferrers: {},
+};
+
+function isMissingFirestoreIndex(error: unknown): boolean {
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === "string"
+        ? error
+        : "";
+  return (
+    message.includes("FAILED_PRECONDITION") &&
+    message.toLowerCase().includes("index")
+  );
+}
+
 export async function POST(request: Request) {
   try {
     let body: ViewRequestBody;
@@ -131,23 +150,25 @@ export async function GET(request: Request) {
       );
     }
 
-    // Verify the requesting user owns this handle
-    const builderSnap = await adminDb
+    const requestedHandle = handle.trim().toLowerCase();
+    const builderDoc = await adminDb
       .collection("builders")
-      .where("handle", "==", handle)
-      .limit(1)
+      .doc(decoded.uid)
       .get();
 
-    if (builderSnap.empty) {
-      return NextResponse.json({ error: "Builder not found" }, { status: 404 });
+    if (!builderDoc.exists) {
+      return NextResponse.json(EMPTY_VIEW_STATS);
     }
 
-    const builderDoc = builderSnap.docs[0]!;
-    if (builderDoc.id !== decoded.uid) {
-      return NextResponse.json(
-        { error: "Not authorized to view these stats" },
-        { status: 403 },
-      );
+    const builderHandle = String(builderDoc.data()?.["handle"] ?? "")
+      .trim()
+      .toLowerCase();
+    if (!builderHandle || builderHandle !== requestedHandle) {
+      logger.warn("Returning empty view stats for non-owned handle request", {
+        uid: decoded.uid,
+        requestedHandle,
+      });
+      return NextResponse.json(EMPTY_VIEW_STATS);
     }
 
     // Query views from the last 7 days
@@ -158,7 +179,7 @@ export async function GET(request: Request) {
 
     const viewsSnap = await adminDb
       .collection("page_views")
-      .where("handle", "==", handle)
+      .where("handle", "==", requestedHandle)
       .where("date", ">=", startDate)
       .orderBy("date", "desc")
       .get();
@@ -196,6 +217,14 @@ export async function GET(request: Request) {
       topReferrers,
     });
   } catch (err) {
+    if (isMissingFirestoreIndex(err)) {
+      logger.warn(
+        "Returning empty view stats while Firestore index is missing",
+        err,
+      );
+      return NextResponse.json(EMPTY_VIEW_STATS);
+    }
+
     logger.error("Error fetching view stats:", err);
     return NextResponse.json(
       { error: "Failed to fetch view stats" },
