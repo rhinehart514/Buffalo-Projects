@@ -81,7 +81,8 @@ export function LanguageBar({ languages }: Props) {
             <span
               className="inline-block h-2 w-2 rounded-full"
               style={{
-                backgroundColor: LANGUAGE_COLORS[lang] ?? LANGUAGE_FALLBACK_COLOR,
+                backgroundColor:
+                  LANGUAGE_COLORS[lang] ?? LANGUAGE_FALLBACK_COLOR,
               }}
             />
             {lang}{" "}
