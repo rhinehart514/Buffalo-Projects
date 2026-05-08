@@ -7,6 +7,8 @@
  * Add new updates to the top of the array (most recent first).
  */
 
+import { BACKGROUND, COLOR_PRIMITIVES } from "@/tokens";
+
 export type UpdateType = "feature" | "improvement" | "bugfix" | "announcement";
 
 export interface PlatformUpdate {
@@ -109,25 +111,25 @@ export function getUpdateTypeInfo(type: UpdateType): {
     case "feature":
       return {
         label: "New Feature",
-        color: "#0070f3", // Buffalo Blue
+        color: BACKGROUND.info.default,
         icon: "*",
       };
     case "improvement":
       return {
         label: "Improvement",
-        color: "#10b981", // Green
+        color: BACKGROUND.success.default,
         icon: "+",
       };
     case "bugfix":
       return {
         label: "Bug Fix",
-        color: "#f59e0b", // Amber
+        color: BACKGROUND.warning.default,
         icon: "!",
       };
     case "announcement":
       return {
         label: "Announcement",
-        color: "#8b5cf6", // Purple
+        color: COLOR_PRIMITIVES.purple[500],
         icon: ">",
       };
   }

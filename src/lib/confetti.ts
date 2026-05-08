@@ -5,6 +5,16 @@
 
 import confetti from "canvas-confetti";
 
+import { COLOR_PRIMITIVES } from "@/tokens";
+
+const CONFETTI_COLORS = [
+  COLOR_PRIMITIVES.blue[500],
+  COLOR_PRIMITIVES.green[500],
+  COLOR_PRIMITIVES.amber[500],
+  COLOR_PRIMITIVES.red[500],
+  COLOR_PRIMITIVES.purple[500],
+];
+
 export function fireConfetti() {
   const duration = 2500;
   const end = Date.now() + duration;
@@ -15,14 +25,14 @@ export function fireConfetti() {
       angle: 60,
       spread: 55,
       origin: { x: 0, y: 0.6 },
-      colors: ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6"],
+      colors: CONFETTI_COLORS,
     });
     void confetti({
       particleCount: 3,
       angle: 120,
       spread: 55,
       origin: { x: 1, y: 0.6 },
-      colors: ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6"],
+      colors: CONFETTI_COLORS,
     });
 
     if (Date.now() < end) {
@@ -38,6 +48,6 @@ export function fireBurst() {
     particleCount: 80,
     spread: 70,
     origin: { y: 0.6 },
-    colors: ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6"],
+    colors: CONFETTI_COLORS,
   });
 }

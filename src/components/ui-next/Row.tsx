@@ -20,6 +20,7 @@ import { SkillChip } from "./Chip";
 
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
+import { BACKGROUND } from "@/tokens";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // OPPORTUNITY ROW
@@ -58,7 +59,7 @@ export function OpportunityRow({
         whileInView: { opacity: 1, y: 0 },
         viewport: { once: true },
         transition: ANIMATIONS.transition.butter,
-        whileHover: { backgroundColor: "rgba(255, 255, 255, 0.03)" },
+        whileHover: { backgroundColor: BACKGROUND.glass.fillElevated },
       }
     : {};
 

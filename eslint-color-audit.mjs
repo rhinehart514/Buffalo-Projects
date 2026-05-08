@@ -5,12 +5,17 @@
  */
 import baseConfig from "./eslint.config.mjs";
 
-const mainConfig = baseConfig.find(
-  (c) => c.files?.includes("**/*.{ts,tsx}") && c.rules,
-);
-
 export default [
   ...baseConfig,
+  {
+    ignores: [
+      "src/tokens/**",
+      "src/styles/design-system.ts",
+      "src/styles/theme.ts",
+      "src/styles/typography.ts",
+      "src/styles/animation-variants.ts",
+    ],
+  },
   {
     files: ["**/*.{ts,tsx}"],
     rules: {

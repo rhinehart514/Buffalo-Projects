@@ -14,6 +14,7 @@ import { Providers } from "./providers";
 
 import "@/styles/globals.css";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import { BUFFALO_BRAND } from "@/tokens";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
@@ -87,7 +88,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`dark bg-glass-fill ${clashDisplay.variable}`}>
       <head>
-        <meta name="theme-color" content="#1a1a1a" />
+        <meta name="theme-color" content={BUFFALO_BRAND.surface.secondary} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta
           name="apple-mobile-web-app-status-bar-style"
