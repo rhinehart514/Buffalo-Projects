@@ -103,12 +103,9 @@ function formatDeadline(dateStr?: string): string | null {
 function TypeTag({ type }: { type: string }) {
   return (
     <span
-      className="inline-flex items-center rounded-full px-2 py-0.5 font-sans text-[11px] font-medium uppercase"
+      className="inline-flex items-center rounded-full border border-glass-border bg-glass-fill-elevated px-2 py-0.5 font-sans text-[11px] font-medium uppercase text-foreground-secondary"
       style={{
         letterSpacing: "0.5px",
-        background: "rgba(255,255,255,0.02)",
-        border: "1px solid rgba(255,255,255,0.032)",
-        color: "#8B8FA5",
       }}
     >
       {TYPE_LABEL[type] ?? type}
@@ -125,14 +122,11 @@ function DeadlineChip({ deadline }: { deadline?: string }) {
   const urgent = days >= 0 && days <= 7;
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-sans text-[12px] font-medium"
-      style={{
-        background: "rgba(255,255,255,0.02)",
-        border: urgent
-          ? "1px solid rgba(245,158,11,0.2)"
-          : "1px solid rgba(255,255,255,0.032)",
-        color: urgent ? "#F59E0B" : "#8B8FA5",
-      }}
+      className={`inline-flex items-center gap-1 rounded-lg border bg-glass-fill-elevated px-2 py-1 font-sans text-[12px] font-medium ${
+        urgent
+          ? "border-warning/20 text-warning"
+          : "border-glass-border text-foreground-secondary"
+      }`}
     >
       <Clock size={12} strokeWidth={1.5} aria-hidden />
       {text}
@@ -142,20 +136,14 @@ function DeadlineChip({ deadline }: { deadline?: string }) {
 
 function OpportunitySkeleton() {
   return (
-    <div
-      className="h-[180px] rounded-[20px] p-6"
-      style={{
-        background: "rgba(255,255,255,0.02)",
-        border: "1px solid rgba(255,255,255,0.04)",
-      }}
-    >
-      <div className="h-5 w-20 animate-pulse rounded-full bg-white/[0.05]" />
-      <div className="mt-8 h-5 w-4/5 animate-pulse rounded bg-white/[0.055]" />
-      <div className="mt-3 h-4 w-1/2 animate-pulse rounded bg-white/[0.04]" />
+    <div className="h-[180px] rounded-[20px] border border-glass-border bg-glass-fill-elevated p-6">
+      <div className="h-5 w-20 animate-pulse rounded-full bg-glass-fill-strong" />
+      <div className="mt-8 h-5 w-4/5 animate-pulse rounded bg-glass-fill-strong" />
+      <div className="mt-3 h-4 w-1/2 animate-pulse rounded bg-glass-fill" />
       <div className="mt-5 flex gap-2">
-        <div className="h-6 w-20 animate-pulse rounded-full bg-white/[0.045]" />
-        <div className="h-6 w-16 animate-pulse rounded-full bg-white/[0.045]" />
-        <div className="h-6 w-24 animate-pulse rounded-full bg-white/[0.045]" />
+        <div className="h-6 w-20 animate-pulse rounded-full bg-glass-fill" />
+        <div className="h-6 w-16 animate-pulse rounded-full bg-glass-fill" />
+        <div className="h-6 w-24 animate-pulse rounded-full bg-glass-fill" />
       </div>
     </div>
   );
@@ -181,14 +169,11 @@ function SaveButton({
       aria-label={saved ? "Remove bookmark" : "Save opportunity"}
       aria-pressed={saved}
       data-opp-id={oppId}
-      className="flex h-11 w-11 items-center justify-center rounded-xl transition-colors"
-      style={{
-        background: "transparent",
-        border: saved
-          ? "1px solid rgba(59,130,246,0.3)"
-          : "1px solid rgba(255,255,255,0.04)",
-        color: saved ? "#3B82F6" : "#8B8FA5",
-      }}
+      className={`flex h-11 w-11 items-center justify-center rounded-xl border bg-transparent transition-colors ${
+        saved
+          ? "border-primary/30 text-primary"
+          : "border-glass-border text-foreground-secondary hover:text-foreground"
+      }`}
     >
       <Bookmark
         size={16}
@@ -210,14 +195,9 @@ function OpportunityCard({
 }) {
   return (
     <article
-      className="group relative rounded-[20px] p-6 transition-all duration-150 hover:-translate-y-0.5"
+      className="group relative rounded-[20px] border border-glass-border bg-glass-fill p-6 shadow-2xl backdrop-blur-surface transition-all duration-150 hover:-translate-y-0.5"
       style={{
-        background: "rgba(255,255,255,0.024)",
-        border: "1px solid rgba(255,255,255,0.063)",
-        backdropFilter: "blur(56px)",
         WebkitBackdropFilter: "blur(56px)",
-        boxShadow:
-          "0 8px 40px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.03)",
       }}
     >
       <Link
@@ -231,10 +211,10 @@ function OpportunityCard({
           <SaveButton oppId={opp.id} saved={saved} onToggle={onToggleSave} />
         </div>
 
-        <h3 className="mt-2 font-sans text-[18px] font-semibold leading-snug text-[#EAEDF3]">
+        <h3 className="mt-2 font-sans text-[18px] font-semibold leading-snug text-foreground">
           {opp.title}
         </h3>
-        <p className="mt-1 flex items-center gap-1.5 text-[13px] text-[#8B8FA5]">
+        <p className="mt-1 flex items-center gap-1.5 text-[13px] text-foreground-secondary">
           <span>{opp.organization}</span>
           {opp.tags.find((t) => /remote|onsite|hybrid|buffalo|ny/i.test(t)) && (
             <>
@@ -244,7 +224,7 @@ function OpportunityCard({
                 className="ml-1"
                 aria-hidden
               />
-              <span className="text-[#8B8FA5]">
+              <span className="text-foreground-secondary">
                 {opp.tags.find((t) =>
                   /remote|onsite|hybrid|buffalo|ny/i.test(t),
                 )}
@@ -258,12 +238,7 @@ function OpportunityCard({
             {opp.tags.slice(0, 4).map((tag) => (
               <span
                 key={tag}
-                className="rounded-full px-2 py-0.5 text-[12px] font-medium"
-                style={{
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.032)",
-                  color: "#8B8FA5",
-                }}
+                className="rounded-full border border-glass-border bg-glass-fill-elevated px-2 py-0.5 text-[12px] font-medium text-foreground-secondary"
               >
                 {tag}
               </span>
@@ -285,29 +260,22 @@ function OpportunityCard({
 
 function EmptyFilter({ onClear }: { onClear: () => void }) {
   return (
-    <div
-      className="rounded-[20px] py-16 text-center"
-      style={{
-        background: "rgba(255,255,255,0.024)",
-        border: "1px solid rgba(255,255,255,0.063)",
-      }}
-    >
+    <div className="rounded-[20px] border border-glass-border bg-glass-fill py-16 text-center">
       <FilterX
         size={20}
         strokeWidth={1.5}
-        className="mx-auto text-[#5C6078]"
+        className="mx-auto text-foreground-tertiary"
         aria-hidden
       />
-      <p className="mt-3 font-sans text-[14px] font-medium text-[#EAEDF3]">
+      <p className="mt-3 font-sans text-[14px] font-medium text-foreground">
         No matches for those filters.
       </p>
-      <p className="mt-1 text-[13px] text-[#8B8FA5]">
+      <p className="mt-1 text-[13px] text-foreground-secondary">
         Try removing a type or clearing search.
       </p>
       <button
         onClick={onClear}
-        className="mt-4 inline-flex h-9 items-center rounded-xl px-3 font-sans text-[13px] font-medium text-[#8B8FA5] transition-colors hover:text-[#EAEDF3]"
-        style={{ border: "1px solid rgba(255,255,255,0.04)" }}
+        className="mt-4 inline-flex h-9 items-center rounded-xl border border-glass-border px-3 font-sans text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
       >
         Clear filters
       </button>
@@ -317,23 +285,17 @@ function EmptyFilter({ onClear }: { onClear: () => void }) {
 
 function EmptyContent() {
   return (
-    <div
-      className="rounded-[20px] py-16 text-center"
-      style={{
-        background: "rgba(255,255,255,0.024)",
-        border: "1px solid rgba(255,255,255,0.063)",
-      }}
-    >
+    <div className="rounded-[20px] border border-glass-border bg-glass-fill py-16 text-center">
       <Briefcase
         size={20}
         strokeWidth={1.5}
-        className="mx-auto text-[#5C6078]"
+        className="mx-auto text-foreground-tertiary"
         aria-hidden
       />
-      <p className="mt-3 font-sans text-[14px] font-medium text-[#EAEDF3]">
+      <p className="mt-3 font-sans text-[14px] font-medium text-foreground">
         Opportunities are coming.
       </p>
-      <p className="mt-1 text-[13px] text-[#8B8FA5]">
+      <p className="mt-1 text-[13px] text-foreground-secondary">
         We add new ones regularly. Check back soon.
       </p>
     </div>
@@ -543,35 +505,29 @@ export function OpportunitiesBoard() {
 
   return (
     <div className="relative px-5 py-12 md:px-8 md:py-16 lg:px-10">
-      {/* Ambient indigo glow behind title */}
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-0 h-[600px] w-[600px] -translate-x-1/2 rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 70%)",
-          opacity: 0.3,
-        }}
+        className="pointer-events-none absolute left-1/2 top-0 h-[600px] w-[600px] -translate-x-1/2 rounded-full bg-primary-subtle opacity-30 blur-3xl"
       />
 
       <div className="relative mx-auto max-w-[1200px]">
         {/* Header */}
         <header className="mb-7 grid gap-5 lg:grid-cols-[minmax(0,620px)_minmax(300px,1fr)] lg:items-end">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8B8FA5]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
               Visibility to opportunity
             </p>
-            <h1 className="mt-3 font-sans text-[34px] font-semibold leading-[1.05] tracking-normal text-[#EAEDF3] sm:text-[46px]">
+            <h1 className="mt-3 font-sans text-[34px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[46px]">
               Turn visibility into opportunity.
             </h1>
-            <p className="mt-3 max-w-[620px] text-[15px] leading-6 text-[#8B8FA5]">
+            <p className="mt-3 max-w-[620px] text-[15px] leading-6 text-foreground-secondary">
               Browse the board, then make the application stronger by sending a
               proof page with projects, progress, evidence, and vouches
               attached.
             </p>
           </div>
-          <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-4 backdrop-blur-[56px]">
-            <p className="text-[13px] leading-5 text-[#AAB3C4]">
+          <div className="rounded-[20px] border border-glass-border bg-glass-fill p-4 backdrop-blur-surface">
+            <p className="text-[13px] leading-5 text-foreground-secondary">
               {status === "loaded"
                 ? `${opportunities.length} ${
                     opportunities.length === 1 ? "opportunity" : "opportunities"
@@ -582,7 +538,7 @@ export function OpportunitiesBoard() {
             </p>
             <Link
               href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew"
-              className="mt-4 inline-flex h-9 items-center rounded-[12px] bg-[#EAEDF3] px-4 text-[13px] font-semibold text-[#0A0D14] transition-colors hover:bg-white"
+              className="mt-4 inline-flex h-9 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background transition-colors hover:bg-foreground-secondary"
             >
               Create page
             </Link>
@@ -613,20 +569,11 @@ export function OpportunitiesBoard() {
                       toggleType(t.value);
                     }
                   }}
-                  className="h-8 rounded-full px-3 font-sans text-[13px] font-medium transition-all duration-150 active:scale-[0.97]"
-                  style={
+                  className={`h-8 rounded-full border px-3 font-sans text-[13px] font-medium transition-all duration-150 active:scale-[0.97] ${
                     active
-                      ? {
-                          background: "rgba(59,130,246,0.06)",
-                          border: "1px solid rgba(59,130,246,0.094)",
-                          color: "#3B82F6",
-                        }
-                      : {
-                          background: "rgba(255,255,255,0.02)",
-                          border: "1px solid rgba(255,255,255,0.032)",
-                          color: "#8B8FA5",
-                        }
-                  }
+                      ? "border-primary/10 bg-primary-subtle text-primary"
+                      : "border-glass-border bg-glass-fill-elevated text-foreground-secondary hover:text-foreground"
+                  }`}
                 >
                   {t.label}
                 </button>
@@ -638,7 +585,7 @@ export function OpportunitiesBoard() {
             <Search
               size={16}
               strokeWidth={1.5}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#5C6078]"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-foreground-tertiary"
               aria-hidden
             />
             <input
@@ -647,7 +594,7 @@ export function OpportunitiesBoard() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by role, skill, or org"
               aria-label="Search opportunities"
-              className="opps-input h-10 w-full rounded-xl pl-9 pr-3 text-[14px] text-[#EAEDF3]"
+              className="opps-input h-10 w-full rounded-xl pl-9 pr-3 text-[14px] text-foreground"
             />
           </div>
 
@@ -655,7 +602,7 @@ export function OpportunitiesBoard() {
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
             aria-label="Sort opportunities"
-            className="opps-input h-10 appearance-none rounded-xl px-3 font-sans text-[13px] font-medium text-[#EAEDF3]"
+            className="opps-input h-10 appearance-none rounded-xl px-3 font-sans text-[13px] font-medium text-foreground"
           >
             <option value="newest">Newest</option>
             <option value="deadline">Deadline: soonest</option>
@@ -674,17 +621,11 @@ export function OpportunitiesBoard() {
 
         {/* Error */}
         {status === "error" && (
-          <div
-            className="rounded-[20px] p-8 text-center"
-            style={{
-              background: "rgba(255,255,255,0.024)",
-              border: "1px solid rgba(232,93,93,0.2)",
-            }}
-          >
-            <p className="font-sans text-[14px] font-medium text-[#EAEDF3]">
+          <div className="rounded-[20px] border border-destructive/20 bg-glass-fill p-8 text-center">
+            <p className="font-sans text-[14px] font-medium text-foreground">
               Couldn&rsquo;t load opportunities.
             </p>
-            <p className="mt-1 text-[13px] text-[#8B8FA5]">
+            <p className="mt-1 text-[13px] text-foreground-secondary">
               Try refreshing the page.
             </p>
           </div>
@@ -716,7 +657,7 @@ export function OpportunitiesBoard() {
                   onClick={() =>
                     setVisible((v) => Math.min(v + PAGE_SIZE, filtered.length))
                   }
-                  className="h-10 rounded-full border border-white/[0.08] bg-white/[0.03] px-4 text-[13px] font-medium text-[#EAEDF3] transition-colors hover:bg-white/[0.06]"
+                  className="h-10 rounded-full border border-glass-border bg-glass-fill-elevated px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong"
                 >
                   Show more opportunities
                 </button>
