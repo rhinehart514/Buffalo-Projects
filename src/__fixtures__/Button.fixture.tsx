@@ -1,4 +1,4 @@
-import { IconPlus, IconArrowRight } from "@tabler/icons-react";
+import { ArrowRight, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui-next/Button";
 
@@ -26,12 +26,12 @@ export default {
   WithIcon: (
     <div className="flex gap-4">
       <Button>
-        <IconPlus className="w-4 h-4 mr-2" />
+        <Plus className="w-4 h-4 mr-2" strokeWidth={1.5} />
         Add Item
       </Button>
       <Button variant="outline">
         Continue
-        <IconArrowRight className="w-4 h-4 ml-2" />
+        <ArrowRight className="w-4 h-4 ml-2" strokeWidth={1.5} />
       </Button>
     </div>
   ),

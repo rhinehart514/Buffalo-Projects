@@ -1,7 +1,7 @@
 "use client";
 
-import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { m, AnimatePresence } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useCallback } from "react";
 import { toast } from "sonner";
 
@@ -152,7 +152,7 @@ export function CreateProjectWithTeam({
               <Button
                 variant="primary"
                 size="md"
-                rightIcon={<IconChevronRight size={16} />}
+                rightIcon={<ChevronRight size={16} strokeWidth={1.5} />}
                 onClick={() => setStep("team")}
                 disabled={!canProceedToTeam}
               >
@@ -240,7 +240,7 @@ export function CreateProjectWithTeam({
                 }}
                 className="flex items-center gap-1 text-sm text-[#5C6078] transition-colors hover:text-[#8B8FA5]"
               >
-                <IconChevronLeft size={16} />
+                <ChevronLeft size={16} strokeWidth={1.5} />
                 Back
               </button>
 

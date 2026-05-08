@@ -1,12 +1,13 @@
 "use client";
 
-import {
-  IconCode,
-  IconPalette,
-  IconBriefcase,
-  IconDots,
-} from "@tabler/icons-react";
 import { m, AnimatePresence } from "framer-motion";
+import {
+  Briefcase,
+  Code,
+  Ellipsis,
+  Palette,
+  type LucideIcon,
+} from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
 
 import { ANIMATIONS } from "@/lib/animations";
@@ -17,7 +18,7 @@ interface RoleOption {
   value: ProjectRole;
   label: string;
   description: string;
-  icon: typeof IconCode;
+  icon: LucideIcon;
 }
 
 const ROLES: RoleOption[] = [
@@ -25,25 +26,25 @@ const ROLES: RoleOption[] = [
     value: "developer",
     label: "Developer",
     description: "Build the product",
-    icon: IconCode,
+    icon: Code,
   },
   {
     value: "designer",
     label: "Designer",
     description: "Shape the experience",
-    icon: IconPalette,
+    icon: Palette,
   },
   {
     value: "business",
     label: "Business",
     description: "Drive growth and strategy",
-    icon: IconBriefcase,
+    icon: Briefcase,
   },
   {
     value: "other",
     label: "Other",
     description: "Something else",
-    icon: IconDots,
+    icon: Ellipsis,
   },
 ];
 
@@ -98,6 +99,7 @@ export function TeamRolePicker({
             >
               <role.icon
                 size={24}
+                strokeWidth={1.5}
                 className={cn(
                   "transition-colors",
                   isSelected ? "text-primary" : "text-[#8B8FA5]",

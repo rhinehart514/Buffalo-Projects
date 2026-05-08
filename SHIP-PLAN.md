@@ -82,7 +82,7 @@ External shared links land here before users hit the dashboard. First impression
 - [ ] Settings: fix duplicate `/dashboard/integrations` vs settings `integrations` tab — pick one canonical
 - [ ] Messages: remove or wire Video/Pencil/Attachment button handlers
 - [ ] Admin: apply glass treatment to `AdminDashboard.tsx` count cards (currently bare `text-yellow-400`/`-green-400`/`-red-400`)
-- [ ] Full `grep @tabler/icons-react` → replace with `lucide-react` (1.5px stroke)
+- [x] Replace the former Tabler icon package with `lucide-react` (1.5px stroke)
 - [ ] Full `grep` for `IconSparkles` → delete per global no-AI-slop rule
 
 ### 6. Landing polish

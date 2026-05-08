@@ -1,6 +1,7 @@
 import type { Story } from "@ladle/react";
+import { ArrowRight, Check, Plus } from "lucide-react";
+
 import { Button } from "./Button";
-import { IconPlus, IconArrowRight, IconCheck } from "@tabler/icons-react";
 
 export const Primary: Story = () => (
   <div className="flex gap-4 flex-wrap">
@@ -23,15 +24,15 @@ export const Sizes: Story = () => (
 export const WithIcons: Story = () => (
   <div className="flex gap-4 flex-wrap">
     <Button>
-      <IconPlus className="w-4 h-4 mr-2" />
+      <Plus className="w-4 h-4 mr-2" strokeWidth={1.5} />
       Add Item
     </Button>
     <Button variant="outline">
       Continue
-      <IconArrowRight className="w-4 h-4 ml-2" />
+      <ArrowRight className="w-4 h-4 ml-2" strokeWidth={1.5} />
     </Button>
     <Button variant="secondary">
-      <IconCheck className="w-4 h-4" />
+      <Check className="w-4 h-4" strokeWidth={1.5} />
     </Button>
   </div>
 );

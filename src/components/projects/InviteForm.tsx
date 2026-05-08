@@ -1,12 +1,7 @@
 "use client";
 
-import {
-  IconMail,
-  IconLink,
-  IconCheck,
-  IconLoader2,
-} from "@tabler/icons-react";
 import { m, AnimatePresence } from "framer-motion";
+import { Check, Link, Loader2, Mail } from "lucide-react";
 import { useState, useCallback } from "react";
 import { toast } from "sonner";
 
@@ -161,7 +156,7 @@ export function InviteForm({
               : "text-[#5C6078] hover:text-[#8B8FA5]",
           )}
         >
-          <IconMail size={16} />
+          <Mail size={16} strokeWidth={1.5} />
           Email
         </button>
         <button
@@ -174,7 +169,7 @@ export function InviteForm({
               : "text-[#5C6078] hover:text-[#8B8FA5]",
           )}
         >
-          <IconLink size={16} />
+          <Link size={16} strokeWidth={1.5} />
           Copy link
         </button>
       </div>
@@ -220,7 +215,7 @@ export function InviteForm({
               whileTap={{ scale: 0.98 }}
             >
               {submitting ? (
-                <IconLoader2 size={18} className="animate-spin" />
+                <Loader2 size={18} strokeWidth={1.5} className="animate-spin" />
               ) : (
                 "Send"
               )}
@@ -249,15 +244,19 @@ export function InviteForm({
               whileTap={{ scale: 0.99 }}
             >
               {generatingLink ? (
-                <IconLoader2 size={16} className="animate-spin" />
+                <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
               ) : linkCopied ? (
                 <>
-                  <IconCheck size={16} className="text-green-400" />
+                  <Check
+                    size={16}
+                    strokeWidth={1.5}
+                    className="text-green-400"
+                  />
                   Copied!
                 </>
               ) : (
                 <>
-                  <IconLink size={16} />
+                  <Link size={16} strokeWidth={1.5} />
                   {inviteLink ? "Copy invite link" : "Generate invite link"}
                 </>
               )}

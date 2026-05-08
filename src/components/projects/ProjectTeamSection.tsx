@@ -1,12 +1,7 @@
 "use client";
 
-import {
-  IconPlus,
-  IconX,
-  IconClock,
-  IconChevronDown,
-} from "@tabler/icons-react";
 import { m, AnimatePresence } from "framer-motion";
+import { ChevronDown, Clock, Plus, X } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 
 import { InviteForm } from "./InviteForm";
@@ -129,7 +124,7 @@ function MemberRow({
           onClick={onRemove}
           className="rounded-lg p-1.5 text-[#5C6078] transition-colors hover:bg-[#FFFFFF08] hover:text-[#8B8FA5]"
         >
-          <IconX size={14} />
+          <X size={14} strokeWidth={1.5} />
         </button>
       )}
     </div>
@@ -147,7 +142,7 @@ function PendingInviteRow({
     <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-[#FFFFFF14] px-3 py-2.5">
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFFFFF08]">
-          <IconClock size={18} className="text-[#5C6078]" />
+          <Clock size={18} strokeWidth={1.5} className="text-[#5C6078]" />
         </div>
         <div>
           <p className="text-sm text-[#8B8FA5]">
@@ -164,7 +159,7 @@ function PendingInviteRow({
           onClick={onCancel}
           className="rounded-lg p-1.5 text-[#5C6078] transition-colors hover:bg-[#FFFFFF08] hover:text-[#8B8FA5]"
         >
-          <IconX size={14} />
+          <X size={14} strokeWidth={1.5} />
         </button>
       )}
     </div>
@@ -277,7 +272,7 @@ export function ProjectTeamSection({
                   "text-sm text-primary transition-colors hover:bg-primary/10",
                 )}
               >
-                <IconPlus size={14} />
+                <Plus size={14} strokeWidth={1.5} />
                 Invite
               </button>
             )}
@@ -332,7 +327,7 @@ export function ProjectTeamSection({
                       "hover:border-primary/50 hover:bg-primary/10",
                     )}
                   >
-                    <IconPlus size={12} />
+                    <Plus size={12} strokeWidth={1.5} />
                     {getRoleLabel(role)}
                   </button>
                 ))}
@@ -377,7 +372,11 @@ export function ProjectTeamSection({
                         )}
                       >
                         {getRoleLabel(inviteRole)}
-                        <IconChevronDown size={16} className="text-[#5C6078]" />
+                        <ChevronDown
+                          size={16}
+                          strokeWidth={1.5}
+                          className="text-[#5C6078]"
+                        />
                       </button>
                     )}
                   </div>
