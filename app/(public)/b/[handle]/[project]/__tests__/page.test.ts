@@ -10,8 +10,13 @@ vi.mock("@/services/workEntryService", () => ({
   getWorkEntries: vi.fn(),
 }));
 
+vi.mock("../../ViewTracker", () => ({
+  ViewTracker: () => null,
+}));
+
 vi.mock("@/utils/env", () => ({
   getSiteUrl: vi.fn(() => "https://buffalo.test"),
+  isDevelopment: vi.fn(() => false),
 }));
 
 import { generateMetadata } from "../page";
