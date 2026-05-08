@@ -43,24 +43,21 @@ const SECTIONS: { heading: string; body: string }[] = [
 export default function TermsPage() {
   return (
     <div className="mx-auto max-w-[720px] px-5 py-20 md:px-8">
-      <h1 className="font-display text-[28px] font-bold leading-tight text-[#EAEDF3]">
+      <h1 className="font-display text-[28px] font-bold leading-tight text-foreground">
         Terms of Service
       </h1>
-      <p className="mt-2 font-body text-[12px] text-[#5C6078]">
+      <p className="mt-2 font-body text-[12px] text-foreground-tertiary">
         Last updated April 1, 2026
       </p>
-      <div
-        className="mt-6 border-t"
-        style={{ borderColor: "rgba(255,255,255,0.032)" }}
-      />
+      <div className="mt-6 border-t border-glass-border" />
       <div className="mt-6 space-y-8">
         {SECTIONS.map((section) => (
           <section key={section.heading}>
-            <h2 className="font-display text-[18px] font-semibold text-[#EAEDF3]">
+            <h2 className="font-display text-[18px] font-semibold text-foreground">
               {section.heading}
             </h2>
             <p
-              className="mt-3 font-body text-[14px] text-[#8B8FA5]"
+              className="mt-3 font-body text-[14px] text-foreground-secondary"
               style={{ lineHeight: 1.7 }}
             >
               {section.body}
