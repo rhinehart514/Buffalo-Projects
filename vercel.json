@@ -1,6 +1,6 @@
 {
   "buildCommand": "node scripts/verify-env.mjs && NODE_OPTIONS='--max-old-space-size=4096' NEXT_PRIVATE_DISABLE_TURBO=1 next build",
-  "installCommand": "npm install",
+  "installCommand": "npm ci --include=dev",
   "devCommand": "next dev",
   "headers": [
     {
