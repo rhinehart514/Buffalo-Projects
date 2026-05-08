@@ -264,11 +264,7 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
   const animate = prefersReducedMotion ? undefined : "show";
 
   return (
-    <m.div
-      initial={initial}
-      animate={animate}
-      variants={container}
-    >
+    <m.div initial={initial} animate={animate} variants={container}>
       <Link
         href={`/b/${data.handle}`}
         className="group block"
@@ -537,24 +533,21 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
 
           <div className="border-t border-glass-border bg-glass-fill px-4 py-3">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-foreground-secondary">
-              {[
-                "GitHub activity",
-                "Milestones",
-                "Demos",
-                "Vouches",
-              ].map((label) => (
-                <m.span
-                  key={label}
-                  variants={item}
-                  className="inline-flex items-center gap-1.5"
-                >
-                  <span
-                    className="h-1.5 w-1.5 rounded-full bg-primary/80"
-                    aria-hidden
-                  />
-                  {label}
-                </m.span>
-              ))}
+              {["GitHub activity", "Milestones", "Demos", "Vouches"].map(
+                (label) => (
+                  <m.span
+                    key={label}
+                    variants={item}
+                    className="inline-flex items-center gap-1.5"
+                  >
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-primary/80"
+                      aria-hidden
+                    />
+                    {label}
+                  </m.span>
+                ),
+              )}
             </div>
           </div>
         </Surface>
