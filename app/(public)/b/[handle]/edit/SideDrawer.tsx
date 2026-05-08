@@ -74,7 +74,7 @@ export function SideDrawer({
         type="button"
         aria-label="Close drawer"
         onClick={onClose}
-        className="fixed inset-0 z-40 bg-[rgba(10,13,20,0.6)] backdrop-blur-[8px] transition-opacity duration-200"
+        className="fixed inset-0 z-40 bg-background/60 backdrop-blur-sm transition-opacity duration-200"
       />
 
       {/* Drawer surface */}
@@ -83,22 +83,13 @@ export function SideDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[480px] flex-col md:w-[480px]"
+        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[480px] animate-[drawer-slide-in_200ms_ease-out] flex-col border-l border-glass-border-strong bg-glass-fill-strong shadow-2xl shadow-black/40 backdrop-blur-surface md:w-[480px]"
         style={{
-          background: "rgba(255,255,255,0.05)",
-          borderLeft: "1px solid rgba(255,255,255,0.094)",
-          backdropFilter: "blur(56px)",
           WebkitBackdropFilter: "blur(56px)",
-          boxShadow:
-            "inset 0 1px 0 rgba(255,255,255,0.04), 0 0 80px rgba(0,0,0,0.4)",
-          animation: "drawer-slide-in 200ms ease-out",
         }}
       >
         {/* Header */}
-        <header
-          className="flex items-center justify-between px-8 pb-4 pt-8"
-          style={{ borderBottom: "1px solid rgba(255,255,255,0.063)" }}
-        >
+        <header className="flex items-center justify-between border-b border-glass-border px-8 pb-4 pt-8">
           <h2
             id={titleId}
             className="font-display text-base font-semibold text-foreground"
@@ -120,10 +111,7 @@ export function SideDrawer({
 
         {/* Footer */}
         {footer && (
-          <footer
-            className="px-8 py-6"
-            style={{ borderTop: "1px solid rgba(255,255,255,0.063)" }}
-          >
+          <footer className="border-t border-glass-border px-8 py-6">
             {footer}
           </footer>
         )}
@@ -156,12 +144,7 @@ function EditChip({ onClick, label = "Edit" }: EditChipProps) {
     <button
       type="button"
       onClick={onClick}
-      className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-display text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100"
-      style={{
-        background: "rgba(255,255,255,0.05)",
-        border: "1px solid rgba(255,255,255,0.094)",
-        backdropFilter: "blur(56px)",
-      }}
+      className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-glass-border-strong bg-glass-fill-strong px-2.5 py-1 font-display text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary opacity-0 backdrop-blur-surface transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100"
     >
       <IconPencil size={12} />
       {label}
@@ -188,7 +171,7 @@ export function EditRegion({
 }: EditRegionProps) {
   return (
     <div
-      className={`group relative -m-3 rounded-2xl border border-transparent bg-transparent p-3 transition-colors duration-150 hover:border-[rgba(59,130,246,0.25)] hover:bg-[rgba(59,130,246,0.03)] ${className}`}
+      className={`group relative -m-3 rounded-2xl border border-transparent bg-transparent p-3 transition-colors duration-150 hover:border-primary/25 hover:bg-primary-subtle ${className}`}
     >
       <EditChip onClick={onEdit} label={label} />
       {children}
