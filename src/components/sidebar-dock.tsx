@@ -1,28 +1,25 @@
 "use client";
 
-import {
-  IconChartBar,
-  IconFolderFilled,
-  IconLink,
-  IconLayoutDashboard,
-  IconLogout,
-  IconMenu2,
-  IconPencil,
-  IconPlus,
-  IconPuzzle,
-  IconSettings,
-  IconShare3,
-  IconTargetArrow,
-  IconUsersGroup,
-  IconUser,
-  IconWorld,
-  type IconProps,
-} from "@tabler/icons-react";
 import { AnimatePresence, m } from "framer-motion";
+import {
+  BarChart3,
+  FolderKanban,
+  Globe2,
+  LayoutDashboard,
+  Link2,
+  LogOut,
+  PencilLine,
+  Plug,
+  Settings,
+  Target,
+  UserRound,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ComponentType, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { ANIMATIONS } from "@/lib/animations";
@@ -32,7 +29,7 @@ import { useAuthStore } from "@/stores/authStore";
 interface DockItem {
   href: string;
   label: string;
-  icon: ComponentType<IconProps>;
+  icon: LucideIcon;
   exact?: boolean;
   external?: boolean;
 }
@@ -41,30 +38,30 @@ const PRIMARY_NAV_ITEMS: DockItem[] = [
   {
     href: "/app",
     label: "Home",
-    icon: IconLayoutDashboard,
+    icon: LayoutDashboard,
     exact: true,
   },
-  { href: "/app/proof", label: "My Page", icon: IconTargetArrow },
-  { href: "/app/projects", label: "Work", icon: IconFolderFilled },
-  { href: "/app/log", label: "Update", icon: IconPencil },
-  { href: "/app/opportunities", label: "Opportunities", icon: IconWorld },
+  { href: "/app/projects", label: "Projects", icon: FolderKanban },
+  { href: "/app/proof", label: "Proof", icon: Target },
+  { href: "/app/log", label: "Capture", icon: PencilLine },
+  { href: "/app/opportunities", label: "Opportunities", icon: Globe2 },
 ];
 
 const SECONDARY_NAV_ITEMS: DockItem[] = [
-  { href: "/app/analytics", label: "Analytics", icon: IconChartBar },
+  { href: "/app/analytics", label: "Analytics", icon: BarChart3 },
   {
     href: "/app/integrations",
-    label: "Integrations",
-    icon: IconPuzzle,
+    label: "Sources",
+    icon: Plug,
   },
-  { href: "/app/profile", label: "Identity", icon: IconUser },
-  { href: "/app/settings", label: "Settings", icon: IconSettings },
+  { href: "/app/profile", label: "Profile", icon: UserRound },
+  { href: "/app/settings", label: "Settings", icon: Settings },
 ];
 
 const COHORT_NAV_ITEM: DockItem = {
   href: "/app/cohort",
   label: "Cohort",
-  icon: IconUsersGroup,
+  icon: UsersRound,
 };
 
 function isActive(pathname: string, item: DockItem): boolean {
@@ -89,12 +86,12 @@ function DockButton({ item, active }: { item: DockItem; active: boolean }) {
       className={cn(
         "relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors",
         active
-          ? "bg-[var(--pen-accent-muted,#6BB8FF1A)] text-[var(--pen-accent,#6BB8FF)] ring-1 ring-[var(--pen-accent,#6BB8FF)]/20"
-          : "text-[var(--pen-text-tertiary,#6B6F76)] hover:bg-white/[0.04] hover:text-foreground",
+          ? "bg-primary-subtle text-primary ring-1 ring-primary/20"
+          : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground",
       )}
       aria-current={active ? "page" : undefined}
     >
-      <Icon size={20} stroke={1.75} />
+      <Icon size={20} strokeWidth={1.75} />
       <AnimatePresence>
         {hovered && (
           <m.span
@@ -102,7 +99,7 @@ function DockButton({ item, active }: { item: DockItem; active: boolean }) {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -4 }}
             transition={ANIMATIONS.transition.micro}
-            className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-md bg-[#141A2CE8] px-2.5 py-1.5 text-xs font-medium text-foreground shadow-[0_4px_24px_rgba(0,0,0,0.3)] ring-1 ring-white/[0.08] backdrop-blur-xl"
+            className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-md bg-surface-elevated/95 px-2.5 py-1.5 text-xs font-medium text-foreground shadow-xl ring-1 ring-glass-border backdrop-blur-xl"
           >
             {item.label}
           </m.span>
@@ -156,7 +153,7 @@ function ProfileButton() {
         aria-expanded={open}
         className={cn(
           "flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-white/[0.08] text-xs font-semibold text-foreground ring-1 ring-inset ring-white/[0.1] transition-colors",
-          "hover:bg-white/[0.12]",
+          "hover:bg-glass-fill-strong",
         )}
       >
         {user?.photoURL ? (
@@ -187,9 +184,9 @@ function ProfileButton() {
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: -8, scale: 0.98 }}
               transition={ANIMATIONS.transition.micro}
-              className="absolute bottom-0 left-full z-50 ml-3 w-64 rounded-xl bg-[#141A2CF0] p-3 shadow-[0_12px_48px_rgba(0,0,0,0.45)] ring-1 ring-white/[0.08] backdrop-blur-xl"
+              className="absolute bottom-0 left-full z-50 ml-3 w-64 rounded-xl bg-surface-elevated/95 p-3 shadow-2xl ring-1 ring-glass-border backdrop-blur-xl"
             >
-              <div className="border-b border-white/[0.06] pb-3">
+              <div className="border-b border-glass-border pb-3">
                 <p className="truncate text-sm font-medium text-foreground">
                   {user?.displayName || user?.email?.split("@")[0] || "Builder"}
                 </p>
@@ -206,20 +203,20 @@ function ProfileButton() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setOpen(false)}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-white/[0.04] hover:text-foreground"
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
                   >
-                    <IconWorld size={16} stroke={1.75} />
-                    Your public page
+                    <Globe2 size={16} strokeWidth={1.75} />
+                    Open proof page
                   </a>
                 )}
                 {builderHandle && (
                   <Link
                     href={`/b/${builderHandle}/edit`}
                     onClick={() => setOpen(false)}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-white/[0.04] hover:text-foreground"
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
                   >
-                    <IconLink size={16} stroke={1.75} />
-                    Edit public page
+                    <Link2 size={16} strokeWidth={1.75} />
+                    Edit proof page
                   </Link>
                 )}
                 <button
@@ -228,9 +225,9 @@ function ProfileButton() {
                     setOpen(false);
                     void handleSignOut();
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-white/[0.04] hover:text-foreground"
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
                 >
-                  <IconLogout size={16} stroke={1.75} />
+                  <LogOut size={16} strokeWidth={1.75} />
                   Sign out
                 </button>
               </div>
@@ -257,9 +254,9 @@ export function SidebarDock() {
       aria-label="Primary navigation"
       className={cn(
         "fixed left-5 top-1/2 z-40 hidden w-[60px] -translate-y-1/2 flex-col items-center rounded-[28px] md:flex",
-        "bg-[var(--pen-surface-elevated,#1A1C1F)] py-4",
-        "ring-1 ring-inset ring-white/[0.08]",
-        "shadow-[0_4px_48px_4px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.06)]",
+        "bg-surface-elevated/95 py-4",
+        "ring-1 ring-inset ring-glass-border",
+        "shadow-2xl backdrop-blur-surface",
       )}
     >
       <Link
@@ -267,12 +264,12 @@ export function SidebarDock() {
         aria-label="Buffalo Projects"
         className="flex h-14 w-14 items-center justify-center"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#3B82F6] to-[#60A5FA] text-sm font-bold text-white shadow-[0_2px_12px_rgba(59,130,246,0.45)]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30">
           B
         </span>
       </Link>
 
-      <span className="my-0 h-px w-8 bg-white/[0.04]" aria-hidden />
+      <span className="my-0 h-px w-8 bg-divider" aria-hidden />
 
       <nav className="flex flex-col items-center gap-0.5 py-1">
         {primaryItems.map((item) => (
@@ -283,7 +280,7 @@ export function SidebarDock() {
           />
         ))}
         {cohortItems.length > 0 && (
-          <span className="my-1 h-px w-8 bg-white/[0.04]" aria-hidden />
+          <span className="my-1 h-px w-8 bg-divider" aria-hidden />
         )}
         {cohortItems.map((item) => (
           <DockButton
@@ -292,7 +289,7 @@ export function SidebarDock() {
             active={isActive(pathname, item)}
           />
         ))}
-        <span className="my-1 h-px w-8 bg-white/[0.04]" aria-hidden />
+        <span className="my-1 h-px w-8 bg-divider" aria-hidden />
         {secondaryItems.map((item) => (
           <DockButton
             key={item.href}
@@ -302,7 +299,7 @@ export function SidebarDock() {
         ))}
       </nav>
 
-      <span className="my-0 h-px w-8 bg-white/[0.04]" aria-hidden />
+      <span className="my-0 h-px w-8 bg-divider" aria-hidden />
 
       <div className="flex h-14 w-14 items-center justify-center">
         <ProfileButton />
@@ -313,19 +310,17 @@ export function SidebarDock() {
 
 export function MobileCommandBar() {
   const pathname = usePathname();
-  const { builderHandle } = useAuthStore();
-  const shareHref = builderHandle ? `/b/${builderHandle}` : "/app/proof";
   const items: DockItem[] = [
     {
       href: "/app",
       label: "Home",
-      icon: IconLayoutDashboard,
+      icon: LayoutDashboard,
       exact: true,
     },
-    { href: "/app/proof", label: "Proof", icon: IconTargetArrow },
-    { href: "/app/projects/new", label: "Add", icon: IconPlus },
-    { href: shareHref, label: "Share", icon: IconShare3 },
-    { href: "/app/settings", label: "Menu", icon: IconMenu2 },
+    { href: "/app/projects", label: "Projects", icon: FolderKanban },
+    { href: "/app/proof", label: "Proof", icon: Target },
+    { href: "/app/log", label: "Capture", icon: PencilLine },
+    { href: "/app/opportunities", label: "Opportunities", icon: Globe2 },
   ];
 
   return (
@@ -333,8 +328,8 @@ export function MobileCommandBar() {
       aria-label="Mobile commands"
       className={cn(
         "fixed inset-x-3 bottom-3 z-50 grid grid-cols-5 gap-1 rounded-[22px] p-1 md:hidden",
-        "bg-[var(--pen-surface-elevated,#1A1C1F)] ring-1 ring-inset ring-white/[0.08]",
-        "shadow-[0_8px_40px_rgba(0,0,0,0.38)] backdrop-blur-xl",
+        "bg-surface-elevated/95 ring-1 ring-inset ring-glass-border",
+        "shadow-2xl backdrop-blur-xl",
       )}
     >
       {items.map((item) => {
@@ -347,14 +342,12 @@ export function MobileCommandBar() {
             aria-current={active ? "page" : undefined}
             className={cn(
               "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[10px] font-medium transition-colors",
-              item.label === "Add"
-                ? "bg-primary text-primary-foreground"
-                : active
-                  ? "bg-[var(--pen-accent-muted,#6BB8FF1A)] text-[var(--pen-accent,#6BB8FF)]"
-                  : "text-[var(--pen-text-tertiary,#6B6F76)] hover:bg-white/[0.04] hover:text-foreground",
+              active
+                ? "bg-primary-subtle text-primary"
+                : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground",
             )}
           >
-            <Icon size={18} stroke={1.75} />
+            <Icon size={18} strokeWidth={1.75} />
             <span>{item.label}</span>
           </Link>
         );

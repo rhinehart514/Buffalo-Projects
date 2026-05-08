@@ -76,14 +76,14 @@ export default function NewProjectPage() {
       >
         <Link href="/app/projects">
           <ArrowLeft size={16} strokeWidth={1.5} />
-          Back to Work
+          Back to Projects
         </Link>
       </Button>
 
       <PageHeader
-        eyebrow="Create page"
+        eyebrow="Create proof object"
         title="Start with one project people can see."
-        description="Import a repo or describe the work manually. The goal is not a perfect portfolio entry. The goal is one living page people can inspect, share, and remember."
+        description="Import a repo or describe the work manually. The goal is not a perfect portfolio entry. The goal is one proof page people can inspect, share, and remember."
       />
 
       <div className="mx-auto mb-6 grid max-w-[640px] grid-cols-1 gap-3 sm:grid-cols-2">
@@ -136,7 +136,8 @@ export default function NewProjectPage() {
                   Connect GitHub to attach evidence
                 </h3>
                 <p className="mt-1 text-[13px] text-foreground-secondary">
-                  Connect once and your repos can become inspectable project pages.
+                  Connect once and your repos can become inspectable project
+                  pages.
                 </p>
               </div>
               <Button asChild size="lg" className="shrink-0">
@@ -365,7 +366,7 @@ function ManualCreateForm({ onCreated }: { onCreated: (p: Project) => void }) {
           block
           className="mt-2 rounded-full text-[13px] font-semibold"
         >
-          Create page
+          Create project
         </Button>
         {!hasCredibilityArtifact && (
           <p className="text-center text-[12px] text-foreground-secondary">

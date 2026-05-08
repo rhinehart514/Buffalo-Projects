@@ -179,7 +179,7 @@ export function AuthInput({
           "relative flex h-11 items-center rounded-button border bg-glass-fill transition-colors",
           error
             ? "border-destructive/50"
-            : "border-glass-border focus-within:border-primary/40",
+            : "border-glass-border focus-within:border-glass-border-hover",
         )}
       >
         <input

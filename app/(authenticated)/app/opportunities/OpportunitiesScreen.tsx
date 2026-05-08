@@ -131,7 +131,7 @@ function OpportunityCard({
     >
       <Link
         href={`/opportunities/${opp.id}`}
-        className="absolute inset-0 z-10 rounded-[16px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/70"
+        className="absolute inset-0 z-10 rounded-[16px] focus-visible:outline-none focus-visible:ring-0"
         aria-label={`Open ${opp.title}`}
       />
       <div className="relative flex items-start justify-between gap-3">
@@ -350,7 +350,7 @@ export function OpportunitiesScreen() {
                 <Link
                   key={opp.id}
                   href={`/opportunities/${opp.id}`}
-                  className="rounded-[14px] border border-glass-border bg-glass-fill p-4 transition-colors hover:bg-glass-fill-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/70"
+                  className="rounded-[14px] border border-glass-border bg-glass-fill p-4 transition-colors hover:bg-glass-fill-elevated focus-visible:outline-none focus-visible:ring-0"
                   aria-label={`Open ${opp.title}`}
                 >
                   <div className="flex items-center justify-between gap-2">

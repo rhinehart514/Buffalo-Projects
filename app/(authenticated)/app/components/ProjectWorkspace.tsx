@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  Activity,
   ArrowUpRight,
+  BarChart3,
   BriefcaseBusiness,
   Check,
   CheckCircle2,
@@ -9,15 +11,20 @@ import {
   Code2,
   Copy,
   Download,
+  Eye,
   FileQuestion,
+  Gauge,
   Github,
+  Layers3,
   Link2,
   MessageSquareText,
   Milestone as MilestoneIcon,
   Radio,
+  Rocket,
   Save,
   Share2,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -136,6 +143,55 @@ function readinessVariant(level: ReadinessItem["level"]) {
     return "amber";
   }
   return "red";
+}
+
+function readinessScore(items: ReadinessItem[]) {
+  const points = items.reduce((total, item) => {
+    if (item.level === "Strong") {
+      return total + 2;
+    }
+    if (item.level === "Medium") {
+      return total + 1;
+    }
+    return total;
+  }, 0);
+  return Math.round((points / (items.length * 2)) * 100);
+}
+
+function readinessLabel(score: number) {
+  if (score >= 86) {
+    return "Application-ready";
+  }
+  if (score >= 68) {
+    return "Ready";
+  }
+  if (score >= 42) {
+    return "Developing";
+  }
+  return "Weak";
+}
+
+function readinessBadgeVariant(score: number) {
+  if (score >= 86) {
+    return "green";
+  }
+  if (score >= 68) {
+    return "blue";
+  }
+  if (score >= 42) {
+    return "amber";
+  }
+  return "red";
+}
+
+function visibilityLabel(project: Project) {
+  if (project.privacy === "public") {
+    return "Public";
+  }
+  if (project.privacy === "link") {
+    return "Link-ready";
+  }
+  return "Private";
 }
 
 function proofPageHref(handle: string | undefined, project: Project) {
@@ -568,9 +624,7 @@ function ReadinessSection({ items }: { items: ReadinessItem[] }) {
               <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
                 Next action
               </p>
-              <p className="mt-1 text-sm text-foreground">
-                {item.nextAction}
-              </p>
+              <p className="mt-1 text-sm text-foreground">{item.nextAction}</p>
             </div>
           </Surface>
         ))}
@@ -679,7 +733,7 @@ function ApplicationKitSection({
               max-width: 800px;
               margin: 40px auto;
               padding: 20px;
-              color: #1a1a1a;
+              color: CanvasText;
               line-height: 1.6;
             }
             h1 { font-size: 24px; margin-bottom: 32px; }
@@ -688,12 +742,12 @@ function ApplicationKitSection({
               font-size: 11px;
               text-transform: uppercase;
               letter-spacing: 0.08em;
-              color: #666;
+              color: color-mix(in srgb, CanvasText 55%, Canvas 45%);
               margin-bottom: 8px;
             }
             .content {
               font-size: 14px;
-              background: #f5f5f5;
+              background: color-mix(in srgb, Canvas 94%, CanvasText 6%);
               padding: 16px;
               border-radius: 8px;
               white-space: pre-wrap;
@@ -737,39 +791,39 @@ function ApplicationKitSection({
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_260px]">
       <Surface variant="panel" radius="lg" padding="lg">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-semibold text-foreground">
-            Application kit
-          </h2>
-          <p className="mt-1 text-sm text-foreground-secondary">
-            Edit any field, then copy or export as PDF.
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">
+              Application kit
+            </h2>
+            <p className="mt-1 text-sm text-foreground-secondary">
+              Edit any field, then copy or export as PDF.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={<Copy size={14} />}
+              onClick={() => void handleCopyAll()}
+            >
+              Copy all
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={<Download size={14} />}
+              onClick={handleExportPdf}
+            >
+              Export PDF
+            </Button>
+          </div>
         </div>
-        <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            leftIcon={<Copy size={14} />}
-            onClick={() => void handleCopyAll()}
-          >
-            Copy all
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            leftIcon={<Download size={14} />}
-            onClick={handleExportPdf}
-          >
-            Export PDF
-          </Button>
+        <div ref={printRef} className="mt-5 space-y-3">
+          {rows.map(([label, value]) => (
+            <ApplicationKitRow key={label} label={label} initialValue={value} />
+          ))}
         </div>
-      </div>
-      <div ref={printRef} className="mt-5 space-y-3">
-        {rows.map(([label, value]) => (
-          <ApplicationKitRow key={label} label={label} initialValue={value} />
-        ))}
-      </div>
       </Surface>
       <Surface variant="panel" radius="lg" padding="lg" className="h-fit">
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
@@ -1259,6 +1313,9 @@ export function ProjectWorkspace({
       entries: projectEntries,
       vouches: projectVouches,
     });
+    const score = readinessScore(readiness);
+    const missingItems = readiness.filter((item) => item.level === "Missing");
+    const strongItems = readiness.filter((item) => item.level === "Strong");
     const assets = deriveApplicationAssets({
       builder,
       project,
@@ -1277,6 +1334,10 @@ export function ProjectWorkspace({
       projectVouches,
       proofStatements,
       readiness,
+      score,
+      label: readinessLabel(score),
+      missingItems,
+      strongItems,
       assets,
       interviewPack,
       action: nextBestAction(readiness),
@@ -1325,7 +1386,7 @@ export function ProjectWorkspace({
       <PageHeader
         eyebrow="Project workspace"
         title={project.title}
-        description={`${project.stage || "Draft"} · Updated ${dateText(
+        description={`${project.stage || "Draft"} - Updated ${dateText(
           project.lastActiveAt,
         )}`}
         actions={
@@ -1341,6 +1402,120 @@ export function ProjectWorkspace({
           </>
         }
       />
+
+      <Surface variant="raised" radius="xl" padding="xl" className="mb-5">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge
+                variant={readinessBadgeVariant(derived.score)}
+                size="md"
+                animated={false}
+                className="rounded-full"
+              >
+                {derived.label}
+              </Badge>
+              <Badge
+                variant={
+                  project.privacy === "public"
+                    ? "green"
+                    : project.privacy === "link"
+                      ? "blue"
+                      : "secondary"
+                }
+                size="md"
+                animated={false}
+                className="rounded-full"
+              >
+                {visibilityLabel(project)}
+              </Badge>
+            </div>
+            <h2 className="mt-4 max-w-[720px] text-[22px] font-semibold tracking-normal text-foreground">
+              A living proof record, not a project form.
+            </h2>
+            <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-foreground-secondary">
+              Every section should make this project more inspectable,
+              defensible, and useful outside Buffalo.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {derived.proofHref && (
+                <Button asChild variant="secondary" leftIcon={<ArrowUpRight />}>
+                  <Link href={derived.proofHref}>Preview artifact</Link>
+                </Button>
+              )}
+              <Button asChild leftIcon={<Share2 />}>
+                <Link href={`/app/projects/${project.id}/share`}>
+                  Share proof
+                </Link>
+              </Button>
+              <Button asChild variant="secondary" leftIcon={<Activity />}>
+                <Link href="/app/log">Capture evidence</Link>
+              </Button>
+            </div>
+          </div>
+
+          <Surface variant="solid" radius="lg" padding="lg">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
+                  Proof readiness
+                </p>
+                <div className="mt-3 flex items-end gap-2">
+                  <span className="text-[52px] font-semibold leading-none text-foreground">
+                    {derived.score}
+                  </span>
+                  <span className="pb-1 text-sm text-foreground-secondary">
+                    /100
+                  </span>
+                </div>
+              </div>
+              <Gauge size={22} strokeWidth={1.5} className="text-primary" />
+            </div>
+            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-glass-fill-elevated">
+              <div
+                className="h-full rounded-full bg-foreground transition-all duration-700"
+                style={{ width: `${derived.score}%` }}
+              />
+            </div>
+            <p className="mt-4 text-[13px] leading-5 text-foreground-secondary">
+              {derived.action}
+            </p>
+          </Surface>
+        </div>
+
+        <div className="mt-6 grid gap-3 md:grid-cols-4">
+          <Surface variant="panel" radius="md" padding="md">
+            <Eye size={16} className="text-foreground-secondary" />
+            <p className="mt-3 text-[22px] font-semibold text-foreground">
+              {visibilityLabel(project)}
+            </p>
+            <p className="text-xs text-foreground-secondary">Publish state</p>
+          </Surface>
+          <Surface variant="panel" radius="md" padding="md">
+            <Layers3 size={16} className="text-foreground-secondary" />
+            <p className="mt-3 text-[22px] font-semibold text-foreground">
+              {derived.projectEntries.length +
+                derived.projectMilestones.length +
+                derived.projectVouches.length}
+            </p>
+            <p className="text-xs text-foreground-secondary">Evidence nodes</p>
+          </Surface>
+          <Surface variant="panel" radius="md" padding="md">
+            <Sparkles size={16} className="text-foreground-secondary" />
+            <p className="mt-3 text-[22px] font-semibold text-foreground">
+              {derived.strongItems.length}
+            </p>
+            <p className="text-xs text-foreground-secondary">Strong signals</p>
+          </Surface>
+          <Surface variant="panel" radius="md" padding="md">
+            <BarChart3 size={16} className="text-foreground-secondary" />
+            <p className="mt-3 text-[22px] font-semibold text-foreground">
+              {derived.missingItems.length}
+            </p>
+            <p className="text-xs text-foreground-secondary">Proof gaps</p>
+          </Surface>
+        </div>
+      </Surface>
 
       <div className="grid gap-5 lg:grid-cols-[200px_minmax(0,1fr)_320px]">
         <Surface
@@ -1401,25 +1576,34 @@ export function ProjectWorkspace({
           padding="lg"
           className="h-fit lg:sticky lg:top-8"
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-            Proof inspector
-          </p>
-          <h2 className="mt-3 text-base font-semibold text-foreground">
-            What would make this project more credible?
-          </h2>
-          <p className="mt-2 text-sm text-foreground-secondary">
-            {derived.action}
-          </p>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
+                Proof inspector
+              </p>
+              <h2 className="mt-3 text-base font-semibold text-foreground">
+                Next best action
+              </h2>
+            </div>
+            <Rocket size={18} strokeWidth={1.5} className="text-primary" />
+          </div>
+
+          <Surface variant="accent" radius="md" padding="md" className="mt-4">
+            <p className="text-sm font-medium leading-5 text-foreground">
+              {derived.action}
+            </p>
+            <p className="mt-2 text-xs leading-5 text-foreground-secondary">
+              Buffalo should always push the proof object toward something more
+              inspectable or more useful.
+            </p>
+          </Surface>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <Surface variant="solid" radius="sm" padding="sm">
               <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
                 Strong
               </p>
               <p className="mt-1 text-xl font-semibold text-foreground">
-                {
-                  derived.readiness.filter((item) => item.level === "Strong")
-                    .length
-                }
+                {derived.strongItems.length}
               </p>
             </Surface>
             <Surface variant="solid" radius="sm" padding="sm">
@@ -1427,40 +1611,81 @@ export function ProjectWorkspace({
                 Missing
               </p>
               <p className="mt-1 text-xl font-semibold text-foreground">
-                {
-                  derived.readiness.filter((item) => item.level === "Missing")
-                    .length
-                }
+                {derived.missingItems.length}
               </p>
             </Surface>
           </div>
-          <div className="mt-5 space-y-2">
-            {derived.readiness.map((item) => (
-              <Surface
-                key={item.label}
-                variant="solid"
-                radius="sm"
-                padding="sm"
-                className="flex flex-wrap items-center justify-between gap-3"
-              >
-                <span className="text-xs text-foreground-secondary">
-                  {item.label}
-                </span>
-                <Badge
-                  variant={readinessVariant(item.level)}
-                  size="sm"
-                  animated={false}
-                  className="rounded-full"
-                >
-                  {item.level}
-                </Badge>
-                {item.level !== "Strong" && (
-                  <p className="col-span-full text-xs text-foreground-secondary">
-                    {item.nextAction}
+          <div className="mt-5 space-y-3">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
+                Missing proof
+              </p>
+              <div className="mt-2 space-y-2">
+                {(derived.missingItems.length > 0
+                  ? derived.missingItems
+                  : derived.readiness.filter((item) => item.level === "Medium")
+                )
+                  .slice(0, 3)
+                  .map((item) => (
+                    <Surface
+                      key={item.label}
+                      variant="solid"
+                      radius="sm"
+                      padding="sm"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-foreground">
+                          {item.label}
+                        </span>
+                        <Badge
+                          variant={readinessVariant(item.level)}
+                          size="sm"
+                          animated={false}
+                          className="rounded-full"
+                        >
+                          {item.level}
+                        </Badge>
+                      </div>
+                      <p className="mt-2 text-xs leading-5 text-foreground-secondary">
+                        {item.nextAction}
+                      </p>
+                    </Surface>
+                  ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
+                Strongest signals
+              </p>
+              <div className="mt-2 space-y-2">
+                {derived.strongItems.length > 0 ? (
+                  derived.strongItems.slice(0, 3).map((item) => (
+                    <Surface
+                      key={item.label}
+                      variant="solid"
+                      radius="sm"
+                      padding="sm"
+                      className="flex items-center gap-2"
+                    >
+                      <CheckCircle2
+                        size={14}
+                        strokeWidth={1.5}
+                        className="text-success"
+                      />
+                      <span className="text-xs text-foreground-secondary">
+                        {item.label}
+                      </span>
+                    </Surface>
+                  ))
+                ) : (
+                  <p className="text-xs leading-5 text-foreground-secondary">
+                    Add one inspectable artifact to create your first strong
+                    signal.
                   </p>
                 )}
-              </Surface>
-            ))}
+              </div>
+            </div>
           </div>
           {derived.proofHref && (
             <Button
@@ -1477,7 +1702,7 @@ export function ProjectWorkspace({
             <Code2 size={16} className="text-primary" />
             <p className="mt-2 text-sm text-foreground">Proof graph</p>
             <p className="mt-1 text-xs text-foreground-secondary">
-              Builder → Project → Milestones → Evidence → Skills → Outcomes
+              Builder - Project - Milestones - Evidence - Skills - Outcomes
             </p>
           </Surface>
         </Surface>

@@ -222,7 +222,7 @@ function OpportunityCard({
     >
       <Link
         href={`/opportunities/${opp.id}`}
-        className="absolute inset-0 rounded-[20px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgba(59,130,246,0.6)]"
+        className="absolute inset-0 rounded-[20px] focus-visible:outline-none focus-visible:ring-0"
         aria-label={`${opp.title} at ${opp.organization}`}
       />
       <div className="relative">
@@ -566,7 +566,8 @@ export function OpportunitiesBoard() {
             </h1>
             <p className="mt-3 max-w-[620px] text-[15px] leading-6 text-[#8B8FA5]">
               Browse the board, then make the application stronger by sending a
-              living page with projects, progress, proof, and vouches attached.
+              proof page with projects, progress, evidence, and vouches
+              attached.
             </p>
           </div>
           <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-4 backdrop-blur-[56px]">

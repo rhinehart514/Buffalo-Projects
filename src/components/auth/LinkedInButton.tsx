@@ -45,7 +45,7 @@ export function LinkedInButton({
       onClick={handleClick}
       disabled={loading}
       className={cn(
-        "h-11 border-info/40 bg-glass-fill text-[14px] font-medium text-foreground hover:border-info/60 focus-visible:ring-info/50",
+        "h-11 border-glass-border bg-glass-fill text-[14px] font-medium text-foreground hover:border-glass-border-hover focus-visible:border-glass-border-hover",
         className,
       )}
       aria-label={label}

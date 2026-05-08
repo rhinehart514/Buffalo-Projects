@@ -325,7 +325,7 @@
   }
 
   a:focus-visible {
-    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+    @apply outline-none;
   }
 
   button,
@@ -442,7 +442,7 @@
   }
 
   .focus-ring {
-    @apply focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+    @apply focus-visible:outline-none focus-visible:ring-0;
   }
 
   .animate-in {
@@ -480,8 +480,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid hsl(var(--ring));
-    outline-offset: 2px;
+    outline: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

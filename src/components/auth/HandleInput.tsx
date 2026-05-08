@@ -143,7 +143,7 @@ export function HandleInput({
         className={cn(
           "relative flex h-11 items-center rounded-button border bg-glass-fill",
           "border-glass-border transition-colors",
-          "focus-within:border-primary/40",
+          "focus-within:border-glass-border-hover",
           showError &&
             "border-destructive/50 focus-within:border-destructive/50",
         )}

@@ -160,7 +160,7 @@ function Hero({
             className="font-display text-[11px] font-semibold uppercase text-foreground-secondary"
             style={{ letterSpacing: "0.18em" }}
           >
-            VISIBILITY LAYER FOR STUDENT BUILDERS
+            PROOF INFRASTRUCTURE FOR STUDENT BUILDERS
           </p>
           <h1
             className="mt-4 font-display text-[clamp(2.55rem,7vw,4.6rem)] font-semibold tracking-normal text-foreground"
@@ -170,15 +170,10 @@ function Hero({
           </h1>
           <p className="mt-5 max-w-[540px] font-body text-[17px] leading-7 text-foreground-secondary">
             Buffalo Projects turns your projects, GitHub activity, milestones,
-            demos, and progress into a living page people actually want to
-            open.
+            demos, and progress into a proof page people actually want to open.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button
-              asChild
-              size="lg"
-              aria-label="Create your page"
-            >
+            <Button asChild size="lg" aria-label="Create your page">
               <Link href={primaryHref}>Create your page</Link>
             </Button>
             <Button asChild variant="secondary" size="lg">
@@ -186,7 +181,7 @@ function Hero({
             </Button>
           </div>
           <p className="mt-5 font-body text-[12px] text-foreground-secondary">
-            Free. No waitlist. Built so your work can travel.
+            Free. No waitlist. Built so your proof can travel.
           </p>
         </div>
         <div className="pointer-events-none hidden min-w-0 sm:block">
@@ -417,7 +412,7 @@ const VALUE_CARDS: ValueCard[] = [
   {
     Icon: Crosshair,
     title: "Turn visibility into opportunity",
-    body: "Send one living page to mentors, collaborators, internships, grants, accelerators, and founder programs.",
+    body: "Send one proof page to mentors, collaborators, internships, grants, accelerators, and founder programs.",
   },
 ];
 
@@ -848,4 +843,3 @@ export function HomeScreen({
     </div>
   );
 }
-

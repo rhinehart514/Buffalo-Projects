@@ -130,7 +130,7 @@ export default function AppProofPage() {
   return (
     <PageShell contentClassName="max-w-[1100px]">
       <PageHeader
-        eyebrow="My Page"
+        eyebrow="Proof"
         title="Make the page worth sending."
         description="See which projects are ready to share, what proof is missing, and the next action that helps your work get seen."
         actions={

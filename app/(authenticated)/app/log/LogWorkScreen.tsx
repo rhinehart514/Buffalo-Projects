@@ -471,9 +471,7 @@ function ComposeCard({
       {/* Header row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h2 className="text-[16px] font-semibold text-foreground">
-            Update
-          </h2>
+          <h2 className="text-[16px] font-semibold text-foreground">Capture</h2>
           {/* Project picker inline */}
           <ProjectPicker
             projects={projects}
@@ -654,7 +652,7 @@ function ComposeCard({
           disabled={!canSubmit || submitting}
           isLoading={submitting}
         >
-          Publish update
+          Capture proof
         </Button>
       </div>
     </Surface>
@@ -800,7 +798,7 @@ function PastEntryRow({
               }).then(() => setEditing(false))
             }
           >
-            Update
+            Save
           </Button>
         </div>
       </Surface>
@@ -1050,7 +1048,7 @@ export function LogWorkScreen() {
   return (
     <PageShell contentClassName="max-w-[980px]">
       <PageHeader
-        eyebrow="Work log"
+        eyebrow="Capture"
         title="Capture the work while it is still fresh."
         description={`Today, ${todaySubtitle()}.`}
       />

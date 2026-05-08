@@ -1,7 +1,7 @@
 "use client";
 
-import { IconExternalLink } from "@tabler/icons-react";
 import { m } from "framer-motion";
+import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import { useCallback, useEffect, useState } from "react";
@@ -280,7 +280,7 @@ export function ProfileScreen() {
   return (
     <PageShell contentClassName="max-w-[760px]">
       <PageHeader
-        eyebrow="Identity"
+        eyebrow="Profile"
         title="Say what people should see."
         description="This is the human layer on top of the work. Keep it clear, specific, and easy to verify."
         actions={
@@ -292,7 +292,7 @@ export function ProfileScreen() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <IconExternalLink size={14} stroke={1.75} />
+                  <ExternalLink size={14} strokeWidth={1.75} />
                   Open page
                 </Link>
               </Button>
@@ -466,7 +466,7 @@ export function ProfileScreen() {
             disabled={saving}
             onClick={() => void handleSave()}
           >
-            {saving ? "Saving..." : "Save identity"}
+            {saving ? "Saving..." : "Save profile"}
           </Button>
         </div>
       </m.div>

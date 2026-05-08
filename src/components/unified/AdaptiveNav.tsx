@@ -7,8 +7,7 @@ import { toast } from "sonner";
 
 import { useAuthStore } from "@/stores/authStore";
 
-const focusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#93C5FD]";
+const focusRing = "focus-visible:outline-none focus-visible:ring-0";
 
 /**
  * AdaptiveNav — single nav component for the entire product.

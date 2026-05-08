@@ -13,7 +13,7 @@ export default function HowItWorksPage() {
     <ProductInfoPage
       eyebrow="How it works"
       title="Build, publish, get seen."
-      body="Buffalo Projects turns scattered work into a living page built for visibility: what you built, what changed recently, proof behind the work, and the next step you want."
+      body="Buffalo Projects turns scattered work into a proof page built for visibility: what you built, what changed recently, proof behind the work, and the next step you want."
       primaryCta={{
         href: "/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew",
         label: "Create page",
@@ -34,7 +34,7 @@ export default function HowItWorksPage() {
         {
           label: "03",
           title: "Send the page",
-          body: "Use the page for internships, grants, accelerators, collaborators, cold emails, interviews, and founder programs.",
+          body: "Use the proof page for internships, grants, accelerators, collaborators, cold emails, interviews, and founder programs.",
         },
       ]}
     />

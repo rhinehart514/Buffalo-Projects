@@ -235,7 +235,7 @@ function ProjectInputStep({
           variant="panel"
           radius="md"
           padding="none"
-          className="transition-colors focus-within:border-primary/40"
+          className="transition-colors focus-within:border-glass-border-hover"
         >
           <textarea
             ref={textareaRef}

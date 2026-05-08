@@ -282,6 +282,29 @@ export function SoloDashboard({
 
   const publicHref = builder.handle ? `/b/${builder.handle}` : "/app/profile";
   const nextItem = readinessItems.find((item) => !item.done);
+  const completedReadiness = readinessItems.filter((item) => item.done).length;
+  const commandTitle =
+    projects.length === 0
+      ? "Create your first proof object."
+      : readinessScore >= 80
+        ? "Your proof page is ready to move."
+        : "Strengthen the proof behind your page.";
+  const commandDescription =
+    projects.length === 0
+      ? "Start with one real project, attach one artifact, and Buffalo can turn it into a link worth sending."
+      : readinessScore >= 80
+        ? "The artifact has enough signal to send. Use the next session to distribute it and watch what gets opened."
+        : "The page exists. The next step is making the evidence sharper, easier to inspect, and harder to dismiss.";
+  const primaryCommand =
+    projects.length === 0
+      ? {
+          href: "/app/projects/new",
+          label: "Add first project",
+          icon: <Plus />,
+        }
+      : readinessScore >= 80
+        ? { href: "/app/share", label: "Share page", icon: <Send /> }
+        : { href: "/app/log", label: "Capture proof", icon: <PenLine /> };
   const displayName = builder.name || "Builder";
   const statement =
     builder.oneLiner ||
@@ -291,13 +314,16 @@ export function SoloDashboard({
   return (
     <PageShell contentClassName="py-6 sm:py-10">
       <PageHeader
-        eyebrow="Home"
-        title="Your page is live. Now get it seen."
-        description="Buffalo turns projects, logs, and vouches into one living page you can send without explaining yourself first."
+        eyebrow="Proof command center"
+        title={commandTitle}
+        description={commandDescription}
         actions={
           <>
-            <PrimaryAction href="/app/projects/new" icon={<Plus />}>
-              Add work
+            <PrimaryAction
+              href={primaryCommand.href}
+              icon={primaryCommand.icon}
+            >
+              {primaryCommand.label}
             </PrimaryAction>
             <SecondaryAction href={publicHref} icon={<ExternalLink />}>
               Open page
@@ -305,6 +331,57 @@ export function SoloDashboard({
           </>
         }
       />
+
+      <Surface
+        as="section"
+        variant="raised"
+        radius="xl"
+        padding="lg"
+        className="mb-5 animate-slide-up"
+      >
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-[680px]">
+            <Badge
+              variant={readinessScore >= 80 ? "green" : "blue"}
+              size="sm"
+              animated={false}
+              className="rounded-full"
+            >
+              {readinessScore >= 80 ? "Ready to send" : "Proof in progress"}
+            </Badge>
+            <h2 className="mt-3 text-[22px] font-semibold tracking-normal text-foreground">
+              Fastest path to value: make one project inspectable, then send it.
+            </h2>
+            <p className="mt-2 text-[14px] leading-6 text-foreground-secondary">
+              The console should keep answering four questions: what proof
+              exists, what is missing, what to do next, and where this proof can
+              create momentum.
+            </p>
+          </div>
+          <div className="grid min-w-0 gap-2 sm:grid-cols-2 lg:w-[430px]">
+            <CommandSignal
+              icon={<FileText />}
+              label="Proof exists"
+              value={`${projects.length} project${projects.length === 1 ? "" : "s"}`}
+            />
+            <CommandSignal
+              icon={<Fingerprint />}
+              label="Audit complete"
+              value={`${completedReadiness}/${readinessItems.length}`}
+            />
+            <CommandSignal
+              icon={<ArrowUpRight />}
+              label="Next action"
+              value={nextItem?.label || "Share page"}
+            />
+            <CommandSignal
+              icon={<ShieldCheck />}
+              label="Use proof"
+              value={`${opportunities.length} signal${opportunities.length === 1 ? "" : "s"}`}
+            />
+          </div>
+        </div>
+      </Surface>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Surface
@@ -362,8 +439,11 @@ export function SoloDashboard({
                     {statement}
                   </p>
                   <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                    <MetricTile value={projects.length} label="Work" />
-                    <MetricTile value={workEntries.length} label="Updates" />
+                    <MetricTile value={projects.length} label="Projects" />
+                    <MetricTile
+                      value={workEntries.length}
+                      label="Proof captured"
+                    />
                     <MetricTile value={vouches.length} label="Vouches" />
                   </div>
                 </div>
@@ -395,7 +475,7 @@ export function SoloDashboard({
                       Review work
                     </SecondaryAction>
                     <SecondaryAction href="/app/log" icon={<PenLine />}>
-                      Update
+                      Capture
                     </SecondaryAction>
                   </div>
                 </Surface>
@@ -450,13 +530,37 @@ export function SoloDashboard({
             icon={<ShieldCheck />}
             title="Opportunity signal"
             value={opportunities.length.toString()}
-            body="Opportunities should feel earned by the work on your page, not browsed like another job board."
+            body="Opportunities should feel unlocked by credible proof, not browsed like another job board."
             href="/app/opportunities"
             action="View opportunities"
           />
         </aside>
       </div>
     </PageShell>
+  );
+}
+
+function CommandSignal({
+  icon,
+  label,
+  value,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="rounded-[14px] border border-glass-border bg-glass-fill px-3 py-3 transition-colors hover:border-glass-border-hover">
+      <div className="flex items-center gap-2 text-foreground-secondary [&_svg]:h-3.5 [&_svg]:w-3.5">
+        {icon}
+        <span className="text-[11px] font-medium uppercase tracking-[0.1em]">
+          {label}
+        </span>
+      </div>
+      <p className="mt-2 truncate text-[14px] font-medium text-foreground">
+        {value}
+      </p>
+    </div>
   );
 }
 
@@ -484,10 +588,10 @@ function ReadinessPanel({
         </Surface>
         <div>
           <h2 className="text-[15px] font-semibold text-foreground">
-            Visibility checklist
+            Proof readiness
           </h2>
           <p className="text-[12px] text-foreground-secondary">
-            What makes the page worth sending.
+            What exists, what is missing, and why it matters.
           </p>
         </div>
       </div>
@@ -609,7 +713,7 @@ function EvidenceStream({ events }: { events: EvidenceEvent[] }) {
           </p>
         </div>
         <SecondaryAction href="/app/log" icon={<PenLine />}>
-          Update
+          Capture
         </SecondaryAction>
       </div>
 
@@ -649,8 +753,8 @@ function EvidenceStream({ events }: { events: EvidenceEvent[] }) {
           className="mt-5 text-center"
         >
           <p className="text-[13px] text-foreground-secondary">
-            Nothing has been captured yet. Add one piece of work so the page
-            has something to show.
+            Nothing has been captured yet. Add one piece of work so the page has
+            something to show.
           </p>
           <PrimaryAction href="/app/log" icon={<PenLine />} className="mt-4">
             Add first update
@@ -676,9 +780,7 @@ function WitnessPanel({
     <Surface as="section" variant="raised" radius="xl" padding="lg">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-[16px] font-semibold text-foreground">
-            Vouches
-          </h2>
+          <h2 className="text-[16px] font-semibold text-foreground">Vouches</h2>
           <p className="mt-1 text-[13px] text-foreground-secondary">
             Trust comes from people who saw the work happen.
           </p>
@@ -712,8 +814,8 @@ function WitnessPanel({
       ) : (
         <Surface variant="solid" radius="md" padding="md" className="mt-4">
           <p className="text-[13px] leading-5 text-foreground-secondary">
-            One specific vouch can change the page from self-reported to seen
-            by someone real.
+            One specific vouch can change the page from self-reported to seen by
+            someone real.
           </p>
         </Surface>
       )}

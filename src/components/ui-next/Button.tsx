@@ -140,7 +140,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       "group relative inline-flex items-center justify-center whitespace-nowrap",
       "rounded-button font-medium",
       "transition-all duration-150",
-      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
+      "focus-visible:outline-none focus-visible:ring-0",
       "disabled:cursor-not-allowed disabled:opacity-50",
       // SVG handling - ensures icons stay inline
       "[&_svg]:shrink-0",

@@ -10,15 +10,13 @@ const surfaceVariants = cva(
     variants: {
       variant: {
         glass:
-          "border-glass-border bg-glass-fill shadow-[0_18px_70px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-surface",
-        panel:
-          "border-white/[0.08] bg-white/[0.035] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]",
+          "border-glass-border bg-glass-fill shadow-2xl shadow-black/20 backdrop-blur-surface",
+        panel: "border-glass-border bg-glass-fill-elevated shadow-inner",
         raised:
-          "border-white/[0.09] bg-white/[0.045] shadow-[0_24px_90px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-surface",
-        solid:
-          "border-white/[0.07] bg-[#090B11] shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]",
+          "border-glass-border-strong bg-glass-fill-strong shadow-2xl shadow-black/25 backdrop-blur-surface",
+        solid: "border-glass-border bg-surface-elevated shadow-inner",
         accent:
-          "border-primary/20 bg-primary/[0.07] shadow-[0_18px_70px_rgba(59,130,246,0.08),inset_0_1px_0_rgba(59,130,246,0.08)] backdrop-blur-surface",
+          "border-glass-accent-border bg-primary-subtle shadow-xl shadow-primary/10 backdrop-blur-surface",
         ghost: "border-transparent bg-transparent shadow-none",
       },
       radius: {
@@ -35,7 +33,7 @@ const surfaceVariants = cva(
         xl: "p-6",
       },
       interactive: {
-        true: "hover:border-white/[0.14] hover:bg-white/[0.055]",
+        true: "hover:border-glass-border-hover hover:bg-glass-fill-strong",
       },
     },
     defaultVariants: {
@@ -97,7 +95,7 @@ export function PageShell({
   return (
     <div
       className={cn(
-        "relative min-h-screen overflow-hidden bg-[#07090D] text-[#F4F7FB]",
+        "relative min-h-screen overflow-hidden bg-background text-foreground",
         className,
       )}
       {...props}
@@ -109,7 +107,7 @@ export function PageShell({
             className="pointer-events-none absolute left-1/2 top-[-280px] h-[680px] w-[900px] -translate-x-1/2 rounded-full"
             style={{
               background:
-                "radial-gradient(circle, rgba(59,130,246,0.13) 0%, rgba(59,130,246,0.04) 38%, transparent 70%)",
+                "radial-gradient(circle, hsl(var(--glow-accent)) 0%, hsl(var(--primary-subtle)) 38%, transparent 70%)",
             }}
           />
           <div
@@ -117,7 +115,7 @@ export function PageShell({
             className="pointer-events-none absolute bottom-[-420px] right-[-220px] h-[760px] w-[760px] rounded-full"
             style={{
               background:
-                "radial-gradient(circle, rgba(148,163,184,0.09) 0%, transparent 64%)",
+                "radial-gradient(circle, hsl(var(--glass-fill-strong)) 0%, transparent 64%)",
             }}
           />
         </>
@@ -158,14 +156,14 @@ export function PageHeader({
       {...props}
     >
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8A94A8]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
           {eyebrow}
         </p>
-        <h1 className="mt-3 max-w-[780px] text-[34px] font-semibold leading-[1.05] tracking-normal text-[#F4F7FB] sm:text-[44px]">
+        <h1 className="mt-3 max-w-[780px] text-[34px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[44px]">
           {title}
         </h1>
         {description && (
-          <p className="mt-3 max-w-[660px] text-[15px] leading-6 text-[#AAB3C4]">
+          <p className="mt-3 max-w-[660px] text-[15px] leading-6 text-foreground-secondary">
             {description}
           </p>
         )}
@@ -194,10 +192,10 @@ export function MetricTile({
       className={className}
       {...props}
     >
-      <p className="text-[24px] font-semibold leading-none text-[#F4F7FB]">
+      <p className="text-[24px] font-semibold leading-none text-foreground">
         {value}
       </p>
-      <p className="mt-1 text-[12px] text-[#8A94A8]">{label}</p>
+      <p className="mt-1 text-[12px] text-foreground-secondary">{label}</p>
     </Surface>
   );
 }

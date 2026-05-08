@@ -3,19 +3,13 @@ import type { Metadata } from "next";
 import { HomeScreen } from "./home/HomeScreen";
 import type { BuilderShowcaseData } from "./home/HomeScreen";
 
-import {
-  getBuilderByHandle,
-  getBuilderProjects,
-  getVouchesForBuilder,
-} from "@/services/acceleratorService";
-
 export const revalidate = 300;
 
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "Get seen for what you build. Buffalo Projects turns student projects, GitHub activity, milestones, demos, and progress into a living page built for visibility.";
+  "Get seen for what you build. Buffalo Projects turns student projects, GitHub activity, milestones, demos, and progress into a proof page built for visibility.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -123,6 +117,9 @@ function withTimeout<T>(
 
 async function getShowcaseBuilder(): Promise<BuilderShowcaseData> {
   try {
+    const { getBuilderByHandle, getBuilderProjects, getVouchesForBuilder } =
+      await import("@/services/acceleratorService");
+
     const builder = await withTimeout(
       getBuilderByHandle("jacob-rhinehart", {
         includePrivate: false,
@@ -183,4 +180,3 @@ export default async function LandingPage() {
     </>
   );
 }
-

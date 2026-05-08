@@ -892,9 +892,9 @@ export function IntegrationsScreen() {
       <PageShell>
         <div className="mx-auto max-w-[900px] space-y-6">
           <PageHeader
-            eyebrow="Integrations"
-            title="Let the work flow in."
-            description="Connect the places where work already happens. Strong integrations turn scattered activity into public proof without asking you to perform."
+            eyebrow="Sources"
+            title="Let evidence flow in."
+            description="Connect the places where work already happens. Strong sources turn scattered activity into public proof without asking you to perform."
           />
 
           {nothingConnected && (

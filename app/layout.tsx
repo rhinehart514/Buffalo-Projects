@@ -22,14 +22,14 @@ export const metadata: Metadata = {
     template: "%s | Buffalo Projects",
   },
   description:
-    "Buffalo Projects helps student builders turn projects, GitHub activity, milestones, demos, and vouches into a living page people actually want to open.",
+    "Buffalo Projects helps student builders turn real projects, GitHub activity, milestones, demos, and vouches into proof pages people actually want to open.",
   keywords: [
     "student builders",
     "Buffalo NY",
     "college opportunities",
-    "student project page",
+    "student proof page",
     "WNY internships",
-    "project showcase",
+    "proof infrastructure",
     "peer vouches",
   ],
   authors: [{ name: "Buffalo Projects" }],
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     siteName: "Buffalo Projects",
     title: "Buffalo Projects - Get seen for what you build",
     description:
-      "Turn projects, GitHub activity, milestones, demos, and vouches into a living page built for visibility.",
+      "Turn projects, GitHub activity, milestones, demos, and vouches into a proof page built for visibility.",
     images: [
       {
         url: "/og-image.png",
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Buffalo Projects - Get seen for what you build",
     description:
-      "Create a living page that helps the right people see what you are building.",
+      "Create a proof page that helps the right people see what you are building.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },

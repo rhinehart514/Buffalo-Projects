@@ -3,12 +3,6 @@ import type { Metadata } from "next";
 import { HomeScreen } from "./HomeScreen";
 import type { BuilderShowcaseData } from "./HomeScreen";
 
-import {
-  getBuilderByHandle,
-  getBuilderProjects,
-  getVouchesForBuilder,
-} from "@/services/acceleratorService";
-
 export const revalidate = 300;
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -16,7 +10,7 @@ const SITE_URL = "https://buffaloprojects.com";
 export const metadata: Metadata = {
   title: "Buffalo Projects",
   description:
-    "Get seen for what you build. Buffalo Projects turns student projects, GitHub activity, milestones, demos, and progress into a living page built for visibility.",
+    "Get seen for what you build. Buffalo Projects turns student projects, GitHub activity, milestones, demos, and progress into a proof page built for visibility.",
   alternates: { canonical: `${SITE_URL}/home` },
 };
 
@@ -39,6 +33,9 @@ const FALLBACK_SHOWCASE: BuilderShowcaseData = {
 
 async function getShowcase(): Promise<BuilderShowcaseData> {
   try {
+    const { getBuilderByHandle, getBuilderProjects, getVouchesForBuilder } =
+      await import("@/services/acceleratorService");
+
     const builder = await getBuilderByHandle("jacob-rhinehart", {
       includePrivate: false,
     });

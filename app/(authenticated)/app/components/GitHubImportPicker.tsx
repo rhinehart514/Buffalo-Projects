@@ -1,6 +1,6 @@
 "use client";
 
-import { IconBrandGithub, IconLock, IconX } from "@tabler/icons-react";
+import { Check, Github, Lock, X } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 
@@ -74,7 +74,7 @@ export function GitHubImportPicker({
         const data = (await res.json()) as GitHubReposResponse;
         if (data.ok === false) {
           if (data.code === "RECONNECT_GITHUB") {
-            toast.error("GitHub disconnected. Reconnect from Integrations.");
+            toast.error("GitHub disconnected. Reconnect from Sources.");
           } else if (data.error === "rate_limited") {
             toast.error("GitHub rate limit hit. Try again shortly.");
           }
@@ -160,7 +160,11 @@ export function GitHubImportPicker({
     <div className="rounded-xl border border-glass-border bg-glass-fill p-5 space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <IconBrandGithub size={18} className="text-foreground-secondary" />
+          <Github
+            size={18}
+            strokeWidth={1.5}
+            className="text-foreground-secondary"
+          />
           <h3 className="text-sm font-semibold text-foreground">
             Import from GitHub
           </h3>
@@ -169,7 +173,7 @@ export function GitHubImportPicker({
           onClick={onClose}
           className="rounded p-1 text-foreground-secondary hover:text-foreground hover:bg-secondary transition-colors"
         >
-          <IconX size={16} />
+          <X size={16} strokeWidth={1.5} />
         </button>
       </div>
 
@@ -224,15 +228,11 @@ export function GitHubImportPicker({
                       }`}
                     >
                       {isSelected && (
-                        <svg
-                          viewBox="0 0 12 12"
-                          className="h-2.5 w-2.5 text-background"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <path d="M2 6l3 3 5-5" />
-                        </svg>
+                        <Check
+                          size={10}
+                          strokeWidth={2}
+                          className="text-background"
+                        />
                       )}
                     </div>
 
@@ -243,7 +243,7 @@ export function GitHubImportPicker({
                         </p>
                         {repo.private && (
                           <span className="flex items-center gap-0.5 rounded-full border border-glass-border px-1.5 py-0.5 text-[10px] text-foreground-secondary shrink-0">
-                            <IconLock size={10} />
+                            <Lock size={10} strokeWidth={1.5} />
                             Private
                           </span>
                         )}

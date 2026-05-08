@@ -431,14 +431,14 @@ export function ProjectsScreen() {
   return (
     <PageShell>
       <PageHeader
-        eyebrow="Work"
-        title="Work people can inspect."
+        eyebrow="Projects"
+        title="Proof objects people can inspect."
         description="Add the projects, repos, live URLs, and shipped work that make your page worth opening."
         actions={
           <Button asChild size="lg">
             <Link href="/app/projects/new">
               <Plus size={16} strokeWidth={1.5} />
-              Add work
+              Add project
             </Link>
           </Button>
         }

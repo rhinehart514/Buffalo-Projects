@@ -7,8 +7,7 @@ import { toast } from "sonner";
 
 import { useAuthStore } from "@/stores/authStore";
 
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+const focusRing = "focus-visible:outline-none focus-visible:ring-0";
 
 export function PublicNav() {
   const pathname = usePathname();
