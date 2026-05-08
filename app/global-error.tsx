@@ -3,6 +3,7 @@
 import { AlertCircle } from "lucide-react";
 import { useEffect } from "react";
 
+import { BACKGROUND, BORDER, BUTTON, CARD, ICON, TEXT } from "@/tokens";
 import { logger } from "@/utils/logger";
 
 interface GlobalErrorProps {
@@ -36,8 +37,8 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
         style={{
           margin: 0,
           minHeight: "100vh",
-          background: "#0A0D14",
-          color: "#EAEDF3",
+          background: BACKGROUND.surface.base,
+          color: TEXT.primary,
           fontFamily:
             "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
         }}
@@ -65,8 +66,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               height: 500,
               transform: "translate(-50%, -50%)",
               borderRadius: "9999px",
-              background:
-                "radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 70%)",
+              background: `radial-gradient(circle, ${BACKGROUND.info.glow} 0%, transparent 70%)`,
               opacity: 0.35,
               pointerEvents: "none",
             }}
@@ -76,12 +76,11 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             <div
               style={{
                 borderRadius: 20,
-                border: "1px solid rgba(255,255,255,0.063)",
-                background: "rgba(255,255,255,0.024)",
+                border: `1px solid ${BORDER.glass.default}`,
+                background: BACKGROUND.glass.fill,
                 padding: 32,
                 textAlign: "center",
-                boxShadow:
-                  "0 8px 40px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.03)",
+                boxShadow: `${CARD.glass.shadow}, ${CARD.glass.innerHighlight}`,
                 backdropFilter: "blur(56px)",
                 WebkitBackdropFilter: "blur(56px)",
               }}
@@ -90,14 +89,14 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                 aria-hidden
                 size={24}
                 strokeWidth={1.5}
-                style={{ margin: "0 auto", color: "#E85D5D" }}
+                style={{ margin: "0 auto", color: ICON.error }}
               />
               <h1
                 style={{
                   marginTop: 16,
                   fontSize: 18,
                   fontWeight: 600,
-                  color: "#EAEDF3",
+                  color: TEXT.primary,
                 }}
               >
                 Something broke.
@@ -106,7 +105,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                 style={{
                   marginTop: 8,
                   fontSize: 13,
-                  color: "#8B8FA5",
+                  color: TEXT.secondary,
                   lineHeight: 1.5,
                 }}
               >
@@ -134,9 +133,9 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                   style={{
                     height: 40,
                     borderRadius: 12,
-                    border: "1px solid rgba(255,255,255,0.063)",
-                    background: "rgba(255,255,255,0.04)",
-                    color: "#EAEDF3",
+                    border: `1px solid ${BUTTON.secondary.border}`,
+                    background: BUTTON.secondary.background.default,
+                    color: BUTTON.secondary.text.default,
                     fontSize: 14,
                     fontWeight: 500,
                     cursor: "pointer",
@@ -151,7 +150,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                     display: "inline-flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    color: "#8B8FA5",
+                    color: TEXT.secondary,
                     fontSize: 14,
                     fontWeight: 500,
                     textDecoration: "none",
@@ -166,7 +165,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                 marginTop: 16,
                 textAlign: "center",
                 fontSize: 12,
-                color: "#5C6078",
+                color: TEXT.tertiary,
               }}
             >
               Buffalo Projects
