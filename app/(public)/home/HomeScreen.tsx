@@ -16,6 +16,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Badge, Button, Surface } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
+import { LANGUAGE_COLORS, LANGUAGE_FALLBACK_COLOR } from "@/tokens/languages";
 
 export interface BuilderShowcaseData {
   name: string;
@@ -53,17 +54,6 @@ interface HomeScreenProps {
   /** Compressed alt-landing for /home: hero + 3-up value + footer only. */
   variant?: "landing" | "compressed";
 }
-
-const LANG_COLORS: Record<string, string> = {
-  TypeScript: "#3178c6",
-  JavaScript: "#f1e05a",
-  Python: "#3572A5",
-  HTML: "#e34c26",
-  CSS: "#563d7c",
-  Go: "#00ADD8",
-  Rust: "#dea584",
-  Shell: "#89e051",
-};
 
 const DEFAULT_SHOWCASE: BuilderShowcaseData = {
   name: "Jacob Rhinehart",
@@ -374,7 +364,8 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
                         }}
                         style={{
                           width: prefersReducedMotion ? `${pct}%` : undefined,
-                          backgroundColor: LANG_COLORS[lang] ?? "#6366f1",
+                          backgroundColor:
+                            LANGUAGE_COLORS[lang] ?? LANGUAGE_FALLBACK_COLOR,
                         }}
                       />
                     ))}
@@ -388,7 +379,8 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
                         <span
                           className="mr-1.5 inline-block h-2 w-2 rounded-full"
                           style={{
-                            backgroundColor: LANG_COLORS[lang] ?? "#6366f1",
+                            backgroundColor:
+                              LANGUAGE_COLORS[lang] ?? LANGUAGE_FALLBACK_COLOR,
                           }}
                         />
                         {lang}{" "}
