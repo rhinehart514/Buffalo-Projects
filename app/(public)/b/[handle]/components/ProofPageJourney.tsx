@@ -214,19 +214,19 @@ export function ProofPageJourney({
         {hasAnyContent && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
                 Timeline
               </p>
-              <h2 className="mt-2 text-[22px] font-semibold text-[#F4F7FB]">
+              <h2 className="mt-2 text-[22px] font-semibold text-foreground">
                 Dated proof, newest first.
               </h2>
-              <p className="mt-2 max-w-[620px] text-[13px] leading-5 text-[#9AA3B5]">
+              <p className="mt-2 max-w-[620px] text-[13px] leading-5 text-foreground-secondary">
                 Milestones, source imports, and logged updates are grouped by
                 when the work happened.
               </p>
             </div>
             {evidenceCount > 0 && (
-              <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-1 text-[12px] text-[#9AA3B5]">
+              <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[12px] text-foreground-secondary">
                 {evidenceCount} evidence item
                 {evidenceCount === 1 ? "" : "s"}
               </span>
@@ -277,15 +277,15 @@ export function ProofPageJourney({
                 <m.div
                   key={dateKey}
                   variants={staggerItemInView}
-                  className="relative rounded-[20px] border border-white/[0.08] bg-white/[0.03] p-4 shadow-[0_18px_64px_rgba(0,0,0,0.18)] backdrop-blur-[56px]"
+                  className="relative rounded-[20px] border border-glass-border bg-glass-fill p-4 shadow-xl shadow-background/20 backdrop-blur-surface"
                 >
-                  <span className="absolute -left-[21px] top-5 h-2.5 w-2.5 rounded-full border border-[#93C5FD]/50 bg-[#3B82F6] shadow-[0_0_0_5px_rgba(59,130,246,0.1)] sm:-left-[25px]" />
+                  <span className="absolute -left-[21px] top-5 h-2.5 w-2.5 rounded-full border border-primary/50 bg-primary shadow-lg shadow-primary/20 sm:-left-[25px]" />
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#93C5FD]">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
                       {formatDateKey(dateKey)}
                     </p>
                     {commitCount > 0 && (
-                      <span className="text-[11px] text-[#7C8599]">
+                      <span className="text-[11px] text-foreground-tertiary">
                         {commitCount} commit{commitCount !== 1 ? "s" : ""}
                         {repoSet.size > 0 && ` to ${[...repoSet].join(", ")}`}
                       </span>
@@ -295,15 +295,15 @@ export function ProofPageJourney({
                     {dayEntries.map((entry) => (
                       <div
                         key={entry.id}
-                        className="flex items-start gap-3 rounded-[14px] border border-white/[0.06] bg-[#090B11]/70 px-3 py-2.5"
+                        className="flex items-start gap-3 rounded-[14px] border border-glass-border bg-glass-fill-elevated px-3 py-2.5"
                       >
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#93C5FD]/70" />
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/70" />
                         <div className="min-w-0">
-                          <p className="text-sm leading-snug text-[#DDE5F2]">
+                          <p className="text-sm leading-snug text-foreground">
                             {entry.title}
                           </p>
                           {entry.annotation && (
-                            <p className="mt-1 text-xs leading-5 text-[#9AA3B5]">
+                            <p className="mt-1 text-xs leading-5 text-foreground-secondary">
                               {entry.annotation}
                             </p>
                           )}
@@ -471,29 +471,29 @@ export function ProofPageJourney({
         {/* ── Empty state (owner only — visitors see nothing) ───── */}
         {!hasAnyMilestones && !hasWorkEntries && (
           <>
-            <div className="rounded-[26px] border border-white/[0.09] bg-white/[0.04] p-5 shadow-[0_22px_80px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-[64px] sm:p-6">
+            <div className="rounded-[26px] border border-glass-border bg-glass-fill p-5 shadow-2xl shadow-background/25 backdrop-blur-surface sm:p-6">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                 <div className="max-w-[620px]">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7C8599]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
                     Evidence queue
                   </p>
-                  <h2 className="mt-2 text-[22px] font-semibold text-[#F4F7FB]">
+                  <h2 className="mt-2 text-[22px] font-semibold text-foreground">
                     Proof in progress.
                   </h2>
-                  <p className="mt-3 text-[14px] leading-6 text-[#9AA3B5]">
+                  <p className="mt-3 text-[14px] leading-6 text-foreground-secondary">
                     This page is live before it is finished. The next useful
                     proof will be shipped artifacts, dated work logs, and named
                     witnesses attached here as they appear.
                   </p>
                 </div>
-                <div className="grid min-w-[220px] gap-2 text-[12px] text-[#AAB3C4]">
-                  <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-2">
+                <div className="grid min-w-[220px] gap-2 text-[12px] text-foreground-secondary">
+                  <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-2">
                     Artifact links
                   </span>
-                  <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-2">
+                  <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-2">
                     Dated progress
                   </span>
-                  <span className="rounded-full border border-white/[0.08] bg-white/[0.035] px-3 py-2">
+                  <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-2">
                     External vouches
                   </span>
                 </div>
