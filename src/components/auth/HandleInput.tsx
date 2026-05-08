@@ -201,7 +201,7 @@ export function HandleInput({
         {showAvailable && (
           <p className="text-foreground-secondary">
             buffaloprojects.com/b/
-            <span className="text-blue-300">{value}</span>
+            <span className="text-primary">{value}</span>
           </p>
         )}
         {showError && errorMsg && (

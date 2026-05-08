@@ -94,7 +94,7 @@ export function PasswordStrengthIndicator({
       return "text-warning";
     }
     if (strength === 3) {
-      return "text-blue-300";
+      return "text-primary";
     }
     return "text-success";
   }, [strength]);

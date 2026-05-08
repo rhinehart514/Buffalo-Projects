@@ -112,7 +112,7 @@ export function AuthTextLink({
   return (
     <Link
       className={cn(
-        "font-medium text-blue-300 underline-offset-2 transition-colors hover:text-blue-200 hover:underline",
+        "font-medium text-primary underline-offset-2 transition-colors hover:text-primary/80 hover:underline",
         className,
       )}
       {...props}
