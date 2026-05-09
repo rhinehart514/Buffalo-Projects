@@ -109,9 +109,13 @@ function ProjectCardItem({
   const status = statusOf(project);
   const pill = projectStatusPill(status);
   const initial = project.title.charAt(0).toUpperCase();
-  const publicProjectHref = builderHandle
-    ? `/b/${builderHandle}/${project.id}`
+  const publicProjectPath = builderHandle
+    ? `/b/${builderHandle}/${project.slug || project.id}`
     : null;
+  const publicProjectHref =
+    publicProjectPath && project.privacy === "link" && project.shareToken
+      ? `${publicProjectPath}?token=${encodeURIComponent(project.shareToken)}`
+      : publicProjectPath;
 
   return (
     <div className="group relative">

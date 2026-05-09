@@ -152,6 +152,7 @@ export async function createProject(
   const ref = projectsRef(builderId).doc();
   const now = FieldValue.serverTimestamp();
   const privacy = data.privacy ?? "private";
+  const shareToken = privacy === "link" ? nanoid(21) : undefined;
 
   // Encrypt description if privacy is "encrypted"
   const description = data.description ?? "";
@@ -173,6 +174,7 @@ export async function createProject(
     proofStatements: data.proofStatements ?? [],
     skillEvidence: data.skillEvidence ?? [],
     applicationAssets: data.applicationAssets ?? {},
+    ...(shareToken ? { shareToken } : {}),
     projectUrl: data.projectUrl ?? null,
     githubRepoUrl: data.githubRepoUrl ?? null,
     coverImageUrl: data.coverImageUrl ?? null,
@@ -201,6 +203,7 @@ export async function createProject(
     proofStatements: data.proofStatements ?? [],
     skillEvidence: data.skillEvidence ?? [],
     applicationAssets: data.applicationAssets ?? {},
+    ...(shareToken ? { shareToken } : {}),
     projectUrl: data.projectUrl,
     githubRepoUrl: data.githubRepoUrl,
     coverImageUrl: data.coverImageUrl,

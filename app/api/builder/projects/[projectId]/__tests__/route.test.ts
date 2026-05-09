@@ -16,6 +16,16 @@ vi.mock("@/utils/logger", () => ({
   },
 }));
 
+vi.mock("@/utils/slugGenerator", () => ({
+  createSlug: vi.fn((value: string) =>
+    value
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)+/g, ""),
+  ),
+}));
+
 import { PATCH } from "../route";
 import { verifyAuth } from "@/lib/auth";
 import { getProject, updateProject } from "@/services/projectService";
@@ -78,5 +88,17 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
       "privacy must be private, link, public, or encrypted",
     );
     expect(updateProject).not.toHaveBeenCalled();
+  });
+
+  it("normalizes slug updates before persisting", async () => {
+    const res = await PATCH(
+      makePatchRequest({ slug: " My Proof Project! " }),
+      context,
+    );
+
+    expect(res.status).toBe(200);
+    expect(updateProject).toHaveBeenCalledWith("builder-1", "project-1", {
+      slug: "my-proof-project",
+    });
   });
 });

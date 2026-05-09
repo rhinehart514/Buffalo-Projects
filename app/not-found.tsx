@@ -48,10 +48,10 @@ export default function NotFound() {
               Go home
             </Link>
             <Link
-              href="/opportunities"
+              href="/example"
               className="inline-flex h-10 items-center justify-center rounded-xl text-sm font-medium text-foreground-secondary transition-colors hover:text-foreground"
             >
-              Browse opportunities
+              View example profile
             </Link>
           </div>
         </div>

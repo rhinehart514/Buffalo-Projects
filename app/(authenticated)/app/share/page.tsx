@@ -43,7 +43,11 @@ function dateToTime(value: Date | string | undefined | null) {
 }
 
 function publicProjectPath(handle: string, project: Project) {
-  return `/b/${handle}/${project.slug || project.id}`;
+  const path = `/b/${handle}/${project.slug || project.id}`;
+  if (project.privacy === "link" && project.shareToken) {
+    return `${path}?token=${encodeURIComponent(project.shareToken)}`;
+  }
+  return path;
 }
 
 export default function AppSharePage() {

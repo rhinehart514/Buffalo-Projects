@@ -859,8 +859,10 @@ function CohortCallout({ deadline }: { deadline?: CohortDeadline }) {
             </Badge>
           )}
         </div>
-        <Button asChild className="w-full sm:w-auto">
-          <Link href="/cohorts">Explore proof sprint</Link>
+        <Button asChild variant="secondary" className="w-full sm:w-auto">
+          <Link href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew">
+            Create proof profile
+          </Link>
         </Button>
       </div>
     </section>
@@ -906,18 +908,18 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                   <ul className="space-y-2">
                     <li>
                       <Link
-                        href="/opportunities"
+                        href="/example"
                         className="transition-colors hover:text-foreground"
                       >
-                        Opportunities
+                        Example
                       </Link>
                     </li>
                     <li>
                       <Link
-                        href="/join"
+                        href="/how-it-works"
                         className="transition-colors hover:text-foreground"
                       >
-                        Cohort
+                        How it works
                       </Link>
                     </li>
                     <li>

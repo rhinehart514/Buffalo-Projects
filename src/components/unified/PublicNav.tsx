@@ -214,10 +214,10 @@ export function PublicNav() {
                   My Page
                 </Link>
                 <Link
-                  href="/app/opportunities"
+                  href="/app/share"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
                 >
-                  Opportunities
+                  Share
                 </Link>
                 {builderMode === "cohort" && (
                   <Link
@@ -243,22 +243,10 @@ export function PublicNav() {
                   How it works
                 </Link>
                 <Link
-                  href="/opportunities"
+                  href="/example"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors md:block ${focusRing}`}
                 >
-                  Opportunities
-                </Link>
-                <Link
-                  href="/example"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
-                >
                   Example
-                </Link>
-                <Link
-                  href="/cohorts"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
-                >
-                  Cohorts
                 </Link>
                 <Link
                   href="/signin"
@@ -327,11 +315,11 @@ export function PublicNav() {
                   My Page
                 </Link>
                 <Link
-                  href="/app/opportunities"
+                  href="/app/share"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Opportunities
+                  Share
                 </Link>
                 <Link
                   href={builderHandle ? `/b/${builderHandle}` : "/app"}
@@ -392,25 +380,11 @@ export function PublicNav() {
                   How it works
                 </Link>
                 <Link
-                  href="/opportunities"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  Opportunities
-                </Link>
-                <Link
                   href="/example"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   Example
-                </Link>
-                <Link
-                  href="/cohorts"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  Cohorts
                 </Link>
                 <Link
                   href="/signin"

@@ -55,7 +55,12 @@ const COVER_TYPES = ["image/jpeg", "image/png", "image/webp"];
 export default function NewProjectPage() {
   const router = useRouter();
   const params = useSearchParams();
-  const { user, loading: authLoading, builderHandle } = useAuthStore();
+  const {
+    user,
+    loading: authLoading,
+    builderHandle,
+    setBuilderHandle,
+  } = useAuthStore();
   const [hasGithub, setHasGithub] = useState<boolean | null>(null);
   const [path, setPath] = useState<Path>("manual");
   const [importVisibility, setImportVisibility] =
@@ -79,8 +84,11 @@ export default function NewProjectPage() {
       });
       if (res.ok) {
         const data = (await res.json()) as {
-          builder: { githubUsername?: string } | null;
+          builder: { githubUsername?: string; handle?: string } | null;
         };
+        if (data.builder?.handle) {
+          setBuilderHandle(data.builder.handle);
+        }
         const connected = !!data.builder?.githubUsername;
         setHasGithub(connected);
         if (params.get("manual") === "1") {
@@ -92,7 +100,7 @@ export default function NewProjectPage() {
         setHasGithub(false);
       }
     })();
-  }, [user, authLoading, params]);
+  }, [user, authLoading, params, setBuilderHandle]);
 
   const publishImportedProjects = useCallback(
     async (projects: Project[], visibility: ProjectVisibility) => {
@@ -859,7 +867,7 @@ function CreatedProjectLaunch({
 
   const publicHref =
     builderHandle && primaryProject.privacy !== "private"
-      ? `/b/${builderHandle}/${primaryProject.id}`
+      ? `/b/${builderHandle}/${primaryProject.slug || primaryProject.id}`
       : null;
   const nextAction = getNextProofAction({
     description: primaryProject.description ?? "",

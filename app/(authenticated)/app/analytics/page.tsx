@@ -103,7 +103,11 @@ function getLastSevenDays(viewsByDay: Record<string, number>) {
 }
 
 function publicProjectPath(handle: string, project: Project) {
-  return `/b/${handle}/${project.slug || project.id}`;
+  const path = `/b/${handle}/${project.slug || project.id}`;
+  if (project.privacy === "link" && project.shareToken) {
+    return `${path}?token=${encodeURIComponent(project.shareToken)}`;
+  }
+  return path;
 }
 
 function getShareFeedback({

@@ -70,6 +70,7 @@ const {
   _q.get = _getSpy;
   _q.add = _addSpy;
   _q.doc = _docSpy;
+  _mockDocRef.collection = (..._args: any[]) => _q;
 
   const _collectionSpy = (..._args: any[]) => {
     _collectionSpy._calls.push(_args);
@@ -111,6 +112,7 @@ vi.mock("@/services/firebaseAdmin", () => ({
 import {
   getBuilder,
   getBuilderByHandle,
+  getProjectById,
   createBuilder,
   updateBuilder,
   listBuilders,
@@ -126,6 +128,10 @@ import {
 // ── Helpers ──────────────────────────────────────────────────────────
 function makeDocSnap(id: string, data: Record<string, any>) {
   return { id, data: () => data };
+}
+
+function makeExistingDocSnap(id: string, data: Record<string, any>) {
+  return { id, exists: true, data: () => data };
 }
 
 function wasCalledWith(spy: { _calls: any[][] }, ...expected: any[]) {
@@ -244,6 +250,60 @@ describe("getBuilderByHandle", () => {
     setSnap({ empty: true, docs: [] });
     const result = await getBuilderByHandle("nonexistent");
     expect(result).toBeNull();
+  });
+});
+
+// =====================================================================
+// getProjectById
+// =====================================================================
+describe("getProjectById", () => {
+  it("returns a project by document id", async () => {
+    mockDocRef.get = vi.fn(async () =>
+      makeExistingDocSnap("project-1", {
+        title: "Proof Profile",
+        description: "A project-backed proof profile.",
+        privacy: "public",
+        createdAt: { toDate: () => new Date("2026-05-01") },
+        lastActiveAt: { toDate: () => new Date("2026-05-02") },
+      }),
+    );
+
+    const result = await getProjectById("builder-1", "project-1");
+
+    expect(result).toMatchObject({
+      id: "project-1",
+      builderId: "builder-1",
+      title: "Proof Profile",
+      privacy: "public",
+    });
+  });
+
+  it("falls back to slug lookup for public proof URLs", async () => {
+    mockDocRef.get = vi.fn(async () => ({ exists: false }));
+    setSnap({
+      empty: false,
+      docs: [
+        makeExistingDocSnap("project-1", {
+          slug: "proof-profile",
+          title: "Proof Profile",
+          description: "A project-backed proof profile.",
+          privacy: "public",
+          createdAt: { toDate: () => new Date("2026-05-01") },
+          lastActiveAt: { toDate: () => new Date("2026-05-02") },
+        }),
+      ],
+    });
+
+    const result = await getProjectById("builder-1", "proof-profile");
+
+    expect(result).toMatchObject({
+      id: "project-1",
+      builderId: "builder-1",
+      slug: "proof-profile",
+      title: "Proof Profile",
+    });
+    expect(wasCalledWith(whereSpy, "slug", "==", "proof-profile")).toBe(true);
+    expect(wasCalledWith(limitSpy, 1)).toBe(true);
   });
 });
 

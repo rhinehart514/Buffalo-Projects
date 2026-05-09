@@ -4,6 +4,7 @@ import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
 import { getProjects, createProject } from "@/services/projectService";
 import { logger } from "@/utils/logger";
+import { createSlug, withRandomSuffix } from "@/utils/slugGenerator";
 
 export async function GET(request: Request) {
   const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
@@ -79,7 +80,9 @@ export async function POST(request: Request) {
     const openRoles = body.openRoles?.filter((r) => validRoles.includes(r));
     const proofStatements = Array.isArray(body.proofStatements)
       ? body.proofStatements
-          .filter((statement): statement is string => typeof statement === "string")
+          .filter(
+            (statement): statement is string => typeof statement === "string",
+          )
           .map((statement) => statement.trim().slice(0, 240))
           .filter(Boolean)
           .slice(0, 4)
@@ -94,7 +97,7 @@ export async function POST(request: Request) {
     const project = await createProject(decoded.uid, {
       title: body.title.trim(),
       description: body.description?.trim(),
-      slug: body.slug?.trim(),
+      slug: withRandomSuffix(createSlug(body.slug || body.title)),
       stage: body.stage as never,
       builderRole: body.builderRole,
       category: body.category as never,

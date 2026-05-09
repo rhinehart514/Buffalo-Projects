@@ -199,7 +199,7 @@ class FirebaseAuthService {
 
       // Return basic user immediately — don't block on Firestore profile read
       // or lastLoginAt. The full profile will be picked up by onAuthStateChanged.
-      // Session cookie MUST be awaited — middleware needs it before /dashboard loads.
+      // Session cookie MUST be awaited because middleware needs it before /app loads.
       const basicUser: User = {
         uid: firebaseUser.uid,
         email: firebaseUser.email,

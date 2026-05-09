@@ -18,7 +18,7 @@ interface Props {
 }
 
 function projectHref(handle: string, project: Project, shareToken?: string) {
-  const path = `/b/${handle}/${project.id}`;
+  const path = `/b/${handle}/${project.slug || project.id}`;
   if (shareToken && project.shareToken === shareToken) {
     return `${path}?token=${encodeURIComponent(shareToken)}`;
   }

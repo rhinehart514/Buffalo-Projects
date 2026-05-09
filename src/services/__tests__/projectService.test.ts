@@ -390,6 +390,21 @@ describe("createProject", () => {
     });
   });
 
+  it("creates share token for link-only projects", async () => {
+    const result = await createProject("builder-1", {
+      title: "Link Project",
+      privacy: "link",
+    });
+
+    expect(result.shareToken).toBe("test-share-token-21ch");
+    expect(mockDocRef.set).toHaveBeenCalledWith(
+      expect.objectContaining({
+        privacy: "link",
+        shareToken: "test-share-token-21ch",
+      }),
+    );
+  });
+
   it("encrypts description for encrypted privacy", async () => {
     await createProject("builder-1", {
       title: "Secret Project",

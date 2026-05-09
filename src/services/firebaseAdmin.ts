@@ -11,12 +11,28 @@ import { getFirestore } from "firebase-admin/firestore";
 // connects to production Firestore instead of a non-running local emulator.
 if (process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] !== "1") {
   delete process.env["FIRESTORE_EMULATOR_HOST"];
+  delete process.env["FIREBASE_AUTH_EMULATOR_HOST"];
   delete process.env["FIREBASE_AUTH_EMULATOR_URL"];
   delete process.env["FIREBASE_STORAGE_EMULATOR_HOST"];
+} else if (
+  !process.env["FIREBASE_AUTH_EMULATOR_HOST"] &&
+  process.env["FIREBASE_AUTH_EMULATOR_URL"]
+) {
+  process.env["FIREBASE_AUTH_EMULATOR_HOST"] = new URL(
+    process.env["FIREBASE_AUTH_EMULATOR_URL"],
+  ).host;
 }
 
 function initAdmin() {
   if (getApps().length > 0) {
+    return { auth: getAuth(), db: getFirestore() };
+  }
+
+  if (process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] === "1") {
+    initializeApp({
+      projectId:
+        process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] ?? "demo-buffalo",
+    });
     return { auth: getAuth(), db: getFirestore() };
   }
 

@@ -27,7 +27,6 @@ import {
   Send,
   Share2,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -308,7 +307,7 @@ function proofPageHref(handle: string | undefined, project: Project) {
   if (!handle) {
     return null;
   }
-  const path = `/b/${handle}/${project.id}`;
+  const path = `/b/${handle}/${project.slug || project.id}`;
   if (project.privacy === "link" && project.shareToken) {
     return `${path}?token=${encodeURIComponent(project.shareToken)}`;
   }
@@ -2342,7 +2341,7 @@ export function ProjectWorkspace({
             <p className="text-xs text-foreground-secondary">Evidence nodes</p>
           </Surface>
           <Surface variant="panel" radius="md" padding="md">
-            <Sparkles size={16} className="text-foreground-secondary" />
+            <ShieldCheck size={16} className="text-foreground-secondary" />
             <p className="mt-3 text-[22px] font-semibold text-foreground">
               {derived.strongItems.length}
             </p>

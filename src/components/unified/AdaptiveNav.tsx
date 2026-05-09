@@ -257,10 +257,10 @@ export function AdaptiveNav() {
                   My Page
                 </Link>
                 <Link
-                  href="/app/opportunities"
-                  className={`text-sm transition-colors ${isActive("/app/opportunities")} hidden lg:block ${focusRing}`}
+                  href="/app/share"
+                  className={`text-sm transition-colors ${isActive("/app/share")} hidden lg:block ${focusRing}`}
                 >
-                  Opportunities
+                  Share
                 </Link>
                 {builderMode === "cohort" && (
                   <Link
@@ -298,6 +298,12 @@ export function AdaptiveNav() {
                         className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated transition-colors ${focusRing}`}
                       >
                         My Page
+                      </Link>
+                      <Link
+                        href="/app/share"
+                        className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated transition-colors ${focusRing}`}
+                      >
+                        Share/export
                       </Link>
                       <Link
                         href="/app/opportunities"
@@ -364,22 +370,10 @@ export function AdaptiveNav() {
                   How it works
                 </Link>
                 <Link
-                  href="/opportunities"
+                  href="/example"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 md:block ${focusRing}`}
                 >
-                  Opportunities
-                </Link>
-                <Link
-                  href="/example"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 lg:block ${focusRing}`}
-                >
                   Example
-                </Link>
-                <Link
-                  href="/cohorts"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 lg:block ${focusRing}`}
-                >
-                  Cohorts
                 </Link>
                 <Link
                   href="/signin"
@@ -451,11 +445,11 @@ export function AdaptiveNav() {
               My Page
             </Link>
             <Link
-              href="/app/opportunities"
+              href="/app/share"
               className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              Opportunities
+              Share
             </Link>
             {builderMode === "cohort" && (
               <Link
@@ -518,25 +512,11 @@ export function AdaptiveNav() {
               How it works
             </Link>
             <Link
-              href="/opportunities"
-              className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
-              onClick={closeMobileMenu}
-            >
-              Opportunities
-            </Link>
-            <Link
               href="/example"
               className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
               Example
-            </Link>
-            <Link
-              href="/cohorts"
-              className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
-              onClick={closeMobileMenu}
-            >
-              Cohorts
             </Link>
             <Link
               href="/signin"

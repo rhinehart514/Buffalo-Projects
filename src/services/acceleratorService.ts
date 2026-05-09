@@ -123,12 +123,20 @@ export async function getProjectById(
   builderId: string,
   projectId: string,
 ): Promise<Project | null> {
-  const snap = await adminDb
+  const projects = adminDb
     .collection("builders")
     .doc(builderId)
-    .collection("projects")
-    .doc(projectId)
-    .get();
+    .collection("projects");
+
+  let snap = await projects.doc(projectId).get();
+  if (!snap.exists) {
+    const slugSnap = await projects
+      .where("slug", "==", projectId)
+      .limit(1)
+      .get();
+    snap = slugSnap.docs[0] ?? snap;
+  }
+
   if (!snap.exists) {
     return null;
   }

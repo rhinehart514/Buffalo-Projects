@@ -7,6 +7,7 @@ import {
   deleteProject,
 } from "@/services/projectService";
 import { logger } from "@/utils/logger";
+import { createSlug } from "@/utils/slugGenerator";
 
 interface RouteContext {
   params: Promise<{ projectId: string }>;
@@ -194,6 +195,8 @@ export async function PUT(request: Request, context: RouteContext) {
             );
           }
           updates[field] = val;
+        } else if (field === "slug" && typeof val === "string") {
+          updates[field] = createSlug(val);
         } else if (typeof val === "string") {
           updates[field] = val.trim().slice(0, 500);
         }

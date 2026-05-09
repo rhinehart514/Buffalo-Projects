@@ -14,21 +14,23 @@ test.describe("Navigation", () => {
 
     await page.locator('header a[href="/how-it-works"]').click();
     await expect(page).toHaveURL(/\/how-it-works/);
-    await expect(page.locator("h1")).toContainText("Build, publish");
-
-    await page.locator('header a[href="/cohorts"]').click();
-    await expect(page).toHaveURL(/\/cohorts/);
-    await expect(page.locator("h1")).toContainText("Five weeks");
-
-    await page.locator('header a[href="/opportunities"]').click();
-    await expect(page).toHaveURL(/\/opportunities/, { timeout: 15_000 });
     await expect(page.locator("h1")).toContainText(
-      "Turn visibility into opportunity",
+      "Create profile. Add projects. Prove the work.",
     );
+
+    await page.goto("/", { waitUntil: "domcontentloaded" });
 
     await page.locator('header a[href="/example"]').click();
     await expect(page).toHaveURL(/\/example/);
-    await expect(page.locator("h1")).toContainText("easier to see");
+    await expect(page.locator("h1")).toContainText(
+      "A profile should prove what was built.",
+    );
+
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('header a[href="/cohorts"]')).toHaveCount(0);
+    await expect(page.locator('header a[href="/opportunities"]')).toHaveCount(
+      0,
+    );
   });
 });
 
@@ -59,7 +61,7 @@ test.describe("Legacy Redirects", () => {
     await page.goto("/employer", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/opportunities/);
     await expect(page.locator("h1")).toContainText(
-      "Turn visibility into opportunity",
+      "Use your proof where it matters.",
     );
 
     await page.goto("/university", { waitUntil: "domcontentloaded" });
@@ -144,8 +146,11 @@ test.describe("Mobile Navigation", () => {
       mobileMenu.getByRole("link", { name: /how it works/i }),
     ).toBeVisible();
     await expect(
-      mobileMenu.getByRole("link", { name: /opportunities/i }),
+      mobileMenu.getByRole("link", { name: /example/i }),
     ).toBeVisible();
+    await expect(
+      mobileMenu.getByRole("link", { name: /opportunities/i }),
+    ).toHaveCount(0);
   });
 
   test("escape closes mobile menu", async ({ page }) => {

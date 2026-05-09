@@ -46,8 +46,9 @@ export async function generateMetadata({
     project.description || `${builder.name}'s project on Buffalo Projects`;
 
   const siteUrl = getSiteUrl();
+  const projectPath = project.slug || project.id;
 
-  const ogImage = `${siteUrl}/api/og/project/${handle}/${projectId}`;
+  const ogImage = `${siteUrl}/api/og/project/${handle}/${projectPath}`;
 
   return {
     title,
@@ -56,7 +57,7 @@ export async function generateMetadata({
       title,
       description,
       images: [ogImage],
-      url: `${siteUrl}/b/${handle}/${projectId}`,
+      url: `${siteUrl}/b/${handle}/${projectPath}`,
     },
     twitter: {
       card: "summary_large_image",
@@ -65,7 +66,7 @@ export async function generateMetadata({
       images: [ogImage],
     },
     alternates: {
-      canonical: `${siteUrl}/b/${handle}/${projectId}`,
+      canonical: `${siteUrl}/b/${handle}/${projectPath}`,
     },
   };
 }
@@ -100,7 +101,7 @@ export default async function ProjectDetailPage({
       getVouchesForBuilder(builder.uid),
       getWorkEntries(builder.uid, {
         publicOnly: true,
-        projectId,
+        projectId: project.id,
         limit: 30,
       }),
     ]);

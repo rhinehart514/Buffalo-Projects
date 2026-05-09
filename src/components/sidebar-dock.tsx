@@ -11,6 +11,7 @@ import {
   PencilLine,
   Plug,
   Settings,
+  Send,
   Target,
   UserRound,
   UsersRound,
@@ -44,11 +45,12 @@ const PRIMARY_NAV_ITEMS: DockItem[] = [
   { href: "/app/projects", label: "Projects", icon: FolderKanban },
   { href: "/app/proof", label: "Proof", icon: Target },
   { href: "/app/log", label: "Capture", icon: PencilLine },
-  { href: "/app/opportunities", label: "Opportunities", icon: Globe2 },
+  { href: "/app/share", label: "Share", icon: Send },
 ];
 
 const SECONDARY_NAV_ITEMS: DockItem[] = [
   { href: "/app/analytics", label: "Response", icon: BarChart3 },
+  { href: "/app/opportunities", label: "Opportunities", icon: Globe2 },
   {
     href: "/app/integrations",
     label: "Sources",
@@ -319,7 +321,7 @@ export function MobileCommandBar() {
     { href: "/app/projects", label: "Projects", icon: FolderKanban },
     { href: "/app/proof", label: "Proof", icon: Target },
     { href: "/app/log", label: "Capture", icon: PencilLine },
-    { href: "/app/opportunities", label: "Opportunities", icon: Globe2 },
+    { href: "/app/share", label: "Share", icon: Send },
   ];
 
   return (

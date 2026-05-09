@@ -44,7 +44,7 @@ interface ButtonProps
    * Enables semantic HTML while maintaining button styles
    * @example
    * <Button asChild>
-   *   <Link href="/dashboard">Dashboard</Link>
+   *   <Link href="/app">Dashboard</Link>
    * </Button>
    */
   asChild?: boolean;
