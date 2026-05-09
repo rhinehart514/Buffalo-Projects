@@ -93,13 +93,13 @@ export function ProgressRing({
             }
             if (value < 70) {
               return {
-                color: "text-yellow-500",
-                glow: "drop-shadow(0 0 4px rgba(234, 179, 8, 0.6))",
+                color: "text-warning",
+                glow: "drop-shadow(0 0 4px hsl(var(--warning) / 0.6))",
               };
             }
             return {
-              color: "text-green-500",
-              glow: "drop-shadow(0 0 4px rgba(34, 197, 94, 0.6))",
+              color: "text-success",
+              glow: "drop-shadow(0 0 4px hsl(var(--success) / 0.6))",
             };
           };
 

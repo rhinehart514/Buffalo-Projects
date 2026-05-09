@@ -41,8 +41,8 @@ interface BadgeProps
 const VARIANT_STYLES: Record<CoreBadgeVariant, string> = {
   default: "bg-white/10 text-white/80 border-white/10",
   secondary: "bg-white/5 text-white/60 border-white/5",
-  blue: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-  green: "bg-green-500/10 text-green-400 border-green-500/20",
+  blue: "bg-primary/10 text-primary border-primary/20",
+  green: "bg-success/10 text-success border-success/20",
   red: "bg-destructive/10 text-destructive border-destructive/20",
   amber: "bg-amber-500/10 text-amber-400 border-amber-500/20",
   purple: "bg-purple-500/10 text-purple-400 border-purple-500/20",
@@ -115,8 +115,8 @@ export function Dot({
   const DOT_COLORS: Record<CoreBadgeVariant, string> = {
     default: "bg-white/60",
     secondary: "bg-white/40",
-    blue: "bg-blue-400",
-    green: "bg-green-400",
+    blue: "bg-primary",
+    green: "bg-success",
     red: "bg-destructive",
     amber: "bg-amber-400",
     purple: "bg-purple-400",

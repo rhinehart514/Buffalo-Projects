@@ -43,16 +43,16 @@ class ErrorBoundary extends Component<Props, State> {
 
       // Default fallback - don't expose error details in production
       return (
-        <div className="min-h-screen bg-black text-white flex items-center justify-center p-4">
+        <div className="flex min-h-screen items-center justify-center bg-background p-4 text-foreground">
           <div className="text-center max-w-md">
             <h1 className="text-4xl font-bold mb-4">Something went wrong</h1>
-            <p className="text-gray-400 mb-6">
+            <p className="mb-6 text-foreground-secondary">
               We&apos;re sorry, but something unexpected happened. Please try
               refreshing the page.
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="px-6 py-3 bg-blue-500 hover:bg-blue-600 rounded-lg transition-colors"
+              className="rounded-lg bg-primary px-6 py-3 text-primary-foreground transition-colors hover:bg-primary-hover"
             >
               Refresh Page
             </button>
