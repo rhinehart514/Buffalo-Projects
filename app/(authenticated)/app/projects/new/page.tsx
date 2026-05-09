@@ -787,7 +787,7 @@ function ProofActionPanel({ action }: { action: string }) {
   return (
     <Surface variant="panel" radius="md" padding="md" className="space-y-2">
       <div className="flex items-center gap-2">
-        <CheckCircle2 size={15} strokeWidth={1.5} className="text-green-400" />
+        <CheckCircle2 size={15} strokeWidth={1.5} className="text-success" />
         <h3 className="text-[13px] font-semibold text-foreground">
           Next-best proof action
         </h3>
@@ -896,7 +896,7 @@ function CreatedProjectLaunch({
           <CheckCircle2
             size={26}
             strokeWidth={1.5}
-            className="text-green-400"
+            className="text-success"
           />
         </div>
 
