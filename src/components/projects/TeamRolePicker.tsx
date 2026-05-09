@@ -90,7 +90,7 @@ export function TeamRolePicker({
                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
                 isSelected
                   ? "border-primary/40 bg-primary/10"
-                  : "border-[#FFFFFF14] bg-[#FFFFFF06] hover:border-[#FFFFFF20] hover:bg-[#FFFFFF08]",
+                  : "border-glass-border bg-glass-fill hover:border-glass-border-hover hover:bg-glass-fill-elevated",
                 disabled && "cursor-not-allowed opacity-50",
               )}
               whileHover={!disabled ? { scale: 1.02 } : undefined}
@@ -102,19 +102,21 @@ export function TeamRolePicker({
                 strokeWidth={1.5}
                 className={cn(
                   "transition-colors",
-                  isSelected ? "text-primary" : "text-[#8B8FA5]",
+                  isSelected ? "text-primary" : "text-foreground-secondary",
                 )}
               />
               <div className="text-center">
                 <p
                   className={cn(
                     "text-sm font-medium",
-                    isSelected ? "text-[#EAEDF3]" : "text-[#8B8FA5]",
+                    isSelected ? "text-foreground" : "text-foreground-secondary",
                   )}
                 >
                   {role.label}
                 </p>
-                <p className="text-[11px] text-[#5C6078]">{role.description}</p>
+                <p className="text-[11px] text-foreground-secondary/70">
+                  {role.description}
+                </p>
               </div>
               <AnimatePresence>
                 {isSelected && (
@@ -129,7 +131,7 @@ export function TeamRolePicker({
                       height="8"
                       viewBox="0 0 10 8"
                       fill="none"
-                      className="text-white"
+                      className="text-primary-foreground"
                     >
                       <path
                         d="M1 4L3.5 6.5L9 1"
