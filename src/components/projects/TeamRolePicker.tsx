@@ -109,7 +109,9 @@ export function TeamRolePicker({
                 <p
                   className={cn(
                     "text-sm font-medium",
-                    isSelected ? "text-foreground" : "text-foreground-secondary",
+                    isSelected
+                      ? "text-foreground"
+                      : "text-foreground-secondary",
                   )}
                 >
                   {role.label}
