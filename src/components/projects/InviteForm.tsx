@@ -138,9 +138,9 @@ export function InviteForm({
   return (
     <div className={cn("space-y-4", className)}>
       <div className="flex items-center gap-2">
-        <p className="text-sm text-[#8B8FA5]">
+        <p className="text-sm text-foreground-secondary">
           Invite a{" "}
-          <span className="text-[#EAEDF3] font-medium">{roleLabel}</span>
+          <span className="font-medium text-foreground">{roleLabel}</span>
         </p>
       </div>
 
@@ -152,8 +152,8 @@ export function InviteForm({
           className={cn(
             "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
             mode === "email"
-              ? "bg-[#FFFFFF10] text-[#EAEDF3]"
-              : "text-[#5C6078] hover:text-[#8B8FA5]",
+              ? "bg-glass-fill text-foreground"
+              : "text-muted-foreground hover:text-foreground-secondary",
           )}
         >
           <Mail size={16} strokeWidth={1.5} />
@@ -165,8 +165,8 @@ export function InviteForm({
           className={cn(
             "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
             mode === "link"
-              ? "bg-[#FFFFFF10] text-[#EAEDF3]"
-              : "text-[#5C6078] hover:text-[#8B8FA5]",
+              ? "bg-glass-fill text-foreground"
+              : "text-muted-foreground hover:text-foreground-secondary",
           )}
         >
           <Link size={16} strokeWidth={1.5} />
@@ -191,9 +191,9 @@ export function InviteForm({
               placeholder="teammate@example.com"
               disabled={submitting}
               className={cn(
-                "h-11 flex-1 rounded-xl border border-[#FFFFFF14] bg-[#FFFFFF06] px-4",
-                "text-sm text-[#EAEDF3] placeholder:text-[#5C6078]",
-                "outline-none transition-colors focus:border-[#3B82F640]",
+                "h-11 flex-1 rounded-xl border border-glass-border bg-glass-fill px-4",
+                "text-sm text-foreground placeholder:text-muted-foreground",
+                "outline-none transition-colors focus:border-primary/40",
                 "disabled:opacity-50",
               )}
               onKeyDown={(e) => {
@@ -207,7 +207,7 @@ export function InviteForm({
               onClick={() => void sendEmailInvite()}
               disabled={submitting || !email.trim()}
               className={cn(
-                "h-11 rounded-xl bg-primary px-5 text-sm font-medium text-white",
+                "h-11 rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground",
                 "transition-colors hover:bg-primary/90",
                 "disabled:opacity-40 disabled:cursor-not-allowed",
               )}
@@ -235,9 +235,9 @@ export function InviteForm({
               disabled={generatingLink}
               className={cn(
                 "flex h-11 w-full items-center justify-center gap-2 rounded-xl",
-                "border border-[#FFFFFF14] bg-[#FFFFFF06]",
-                "text-sm text-[#EAEDF3] transition-colors",
-                "hover:bg-[#FFFFFF08] hover:border-[#FFFFFF20]",
+                "border border-glass-border bg-glass-fill",
+                "text-sm text-foreground transition-colors",
+                "hover:border-glass-border-hover hover:bg-glass-fill-elevated",
                 "disabled:opacity-50",
               )}
               whileHover={{ scale: 1.01 }}
@@ -250,7 +250,7 @@ export function InviteForm({
                   <Check
                     size={16}
                     strokeWidth={1.5}
-                    className="text-green-400"
+                    className="text-success"
                   />
                   Copied!
                 </>
@@ -262,7 +262,7 @@ export function InviteForm({
               )}
             </m.button>
             {inviteLink && (
-              <p className="mt-2 truncate text-xs text-[#5C6078]">
+              <p className="mt-2 truncate text-xs text-muted-foreground">
                 {inviteLink}
               </p>
             )}
