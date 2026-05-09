@@ -40,7 +40,7 @@ export function ShareButton() {
 
   const handleApplication = useCallback(async () => {
     const url = window.location.href;
-    const snippet = `Here's my project page instead of a resume: ${url}\n\nIt includes my live project, GitHub activity, weekly milestones, and peer endorsements — all verified.`;
+    const snippet = `Here is my Buffalo Projects profile with projects and proof: ${url}\n\nIt includes project evidence, milestones, skills, and vouches tied to real work.`;
     const ok = await copy(snippet);
     if (ok) {
       setAppCopied(true);
@@ -60,7 +60,7 @@ export function ShareButton() {
   const handleTwitterShare = useCallback(() => {
     const url = encodeURIComponent(window.location.href);
     const text = encodeURIComponent(
-      "Check out my project page - get seen for what you build.",
+      "Check out my project-backed profile on Buffalo Projects.",
     );
     window.open(
       `https://twitter.com/intent/tweet?url=${url}&text=${text}`,

@@ -12,7 +12,7 @@ const SECTIONS: { heading: string; body: string }[] = [
   },
   {
     heading: "What you can do",
-    body: "Create a project page, log your work, collect vouches, and share your link. Build in public or keep it private. Use the platform for any legitimate builder, operator, or student work.",
+    body: "Create a project-backed profile, log your work, collect vouches, and share your link. Build in public or keep it private. Use the platform for any legitimate builder, operator, or student work.",
   },
   {
     heading: "What you can't do",
@@ -20,7 +20,7 @@ const SECTIONS: { heading: string; body: string }[] = [
   },
   {
     heading: "Your content",
-    body: "You own everything you post. By using Buffalo Projects you grant us a license to display it on your public project page. We don't claim ownership.",
+    body: "You own everything you post. By using Buffalo Projects you grant us a license to display it on your public profile and project pages. We don't claim ownership.",
   },
   {
     heading: "Account termination",

@@ -52,7 +52,7 @@ export function OwnerToolbar({ builderUid }: Props) {
   }
 
   const pageUrl = window.location.href;
-  const applicationSnippet = `Here's my project page instead of a resume: ${pageUrl}\n\nIt includes my live project, GitHub activity, weekly milestones, and peer endorsements — all verified.`;
+  const applicationSnippet = `Here is my Buffalo Projects profile with projects and proof: ${pageUrl}\n\nIt includes project evidence, milestones, skills, and vouches tied to real work.`;
 
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-lg sm:w-auto">
@@ -63,7 +63,7 @@ export function OwnerToolbar({ builderUid }: Props) {
             href={`/b/${window.location.pathname.split("/b/")[1]}/edit`}
             className="rounded-full bg-foreground px-4 py-1.5 text-xs font-medium text-background transition-colors hover:bg-foreground/90 no-underline"
           >
-            Edit page
+            Edit profile
           </Link>
           <span className="text-border hidden sm:inline">|</span>
           <Link

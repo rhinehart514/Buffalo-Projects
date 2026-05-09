@@ -82,10 +82,10 @@ function buildViewEmailHtml(
   return `
     <div style="font-family: 'Geist Sans', system-ui, -apple-system, sans-serif; color: #0b0d0f; line-height: 1.6;">
       <p>${salutation}</p>
-      <p>Your project page was viewed <strong>${viewCount}</strong> ${timesWord} today.</p>
+      <p>Your Buffalo profile was viewed <strong>${viewCount}</strong> ${timesWord} today.</p>
       <p>Keep building — your work is getting seen.</p>
       <p>
-        <a href="${profileUrl}" style="display: inline-block; padding: 10px 18px; background: #7c3aed; color: #fff; border-radius: 999px; text-decoration: none;">View your page &rarr;</a>
+        <a href="${profileUrl}" style="display: inline-block; padding: 10px 18px; background: #7c3aed; color: #fff; border-radius: 999px; text-decoration: none;">View your profile &rarr;</a>
       </p>
       <p style="margin-top: 24px; font-size: 13px; color: #475569;">
         You're receiving this because view notifications are enabled in your Buffalo settings.

@@ -204,8 +204,8 @@ export default function NewProjectPage() {
 
       <PageHeader
         eyebrow="Create proof object"
-        title="Start with one project people can see."
-        description="Import a repo or describe the work manually. The goal is not a perfect portfolio entry. The goal is one proof page people can inspect, share, and remember."
+        title="What did you build?"
+        description="Import a repo or describe the work manually, then add one thing that proves it. The goal is one project-backed profile people can inspect, share, and remember."
       />
 
       <div className="mx-auto mb-6 grid max-w-[640px] grid-cols-1 gap-3 sm:grid-cols-2">
@@ -213,14 +213,14 @@ export default function NewProjectPage() {
           active={path === "github"}
           icon={<GitBranch size={24} strokeWidth={1.5} />}
           title="Import from GitHub"
-          description="Turn an existing repo into a project page people can inspect."
+          description="Turn an existing repo into project proof people can inspect."
           onClick={() => setPath("github")}
         />
         <PathTile
           active={path === "manual"}
           icon={<FilePlus size={24} strokeWidth={1.5} />}
           title="Create manually"
-          description="Describe work and attach inspectable evidence."
+          description="Describe the project and attach one proof item."
           onClick={() => setPath("manual")}
         />
       </div>
@@ -264,7 +264,7 @@ export default function NewProjectPage() {
               <div className="space-y-4">
                 <ProjectPagePreview
                   title="Imported repo"
-                  description="Select a repo and Buffalo will turn its README, repo URL, and language signal into a project page."
+                  description="Select a repo and Buffalo will turn its README, repo URL, and language signal into project proof."
                   repoUrl="github.com/you/repo"
                   liveUrl=""
                   coverImageUrl=""
@@ -275,7 +275,7 @@ export default function NewProjectPage() {
                 <ProofActionPanel
                   action={
                     importVisibility === "public"
-                      ? "After import, request one vouch from someone who saw the project in progress."
+                      ? "After import, add one what-this-proves statement and request one vouch."
                       : "Save the repo as a draft, then publish when the proof claim is specific."
                   }
                 />
@@ -340,7 +340,9 @@ function VisibilityChoice({
           <ShieldCheck size={14} strokeWidth={1.5} />
           Save draft
         </span>
-        <span className="mt-0.5 block leading-snug">Private project page.</span>
+        <span className="mt-0.5 block leading-snug">
+          Private project proof.
+        </span>
       </button>
       <button
         type="button"
@@ -356,7 +358,7 @@ function VisibilityChoice({
           Publish
         </span>
         <span className="mt-0.5 block leading-snug">
-          Visible on your proof page.
+          Visible on your profile.
         </span>
       </button>
     </div>
@@ -520,7 +522,7 @@ function ManualCreateForm({
               className="h-[96px] resize-y rounded-[12px] text-[14px]"
             />
           </Field>
-          <Field label="What should people notice?" optional>
+          <Field label="What this proves" optional>
             <Textarea
               value={proofClaim}
               onChange={(e) => setProofClaim(e.target.value)}
@@ -615,8 +617,8 @@ function ManualCreateForm({
           </div>
           {!hasCredibilityArtifact && (
             <p className="text-center text-[12px] text-foreground-secondary">
-              Add a repo, live URL, or cover image so the page has evidence on
-              day one.
+              Add a repo, live URL, or cover image so the project has evidence
+              on day one.
             </p>
           )}
         </div>
@@ -676,7 +678,7 @@ function getNextProofAction({
     return "Add a direct one-sentence summary of what this project does.";
   }
   if (!proofClaim.trim()) {
-    return "Write the proof claim people should remember after scanning the page.";
+    return "Write the what-this-proves statement people should remember after scanning the project.";
   }
   return "Request one vouch from someone who saw the work happen.";
 }
@@ -712,7 +714,7 @@ function ProjectPagePreview({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
-            Generated page preview
+            Generated profile preview
           </p>
           <h2 className="mt-2 text-[22px] font-semibold leading-tight text-foreground">
             {title.trim() || "Untitled project"}
@@ -742,16 +744,16 @@ function ProjectPagePreview({
 
       <p className="text-[14px] leading-relaxed text-foreground-secondary">
         {description.trim() ||
-          "Buffalo will turn the fields on the left into a focused proof page."}
+          "Buffalo will turn the fields on the left into a focused project-backed profile."}
       </p>
 
       <div className="rounded-[12px] border border-glass-border bg-glass-fill px-3 py-2">
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-          Proof claim
+          What this proves
         </p>
         <p className="mt-1 text-[13px] text-foreground">
           {proofClaim.trim() ||
-            "Add the specific thing people should notice about the work."}
+            "Add the specific thing this project proves about your work."}
         </p>
       </div>
 
@@ -889,8 +891,8 @@ function CreatedProjectLaunch({
             </h1>
             <p className="mt-2 text-[14px] leading-relaxed text-foreground-secondary">
               {source === "github"
-                ? "The imported repo is now a real Buffalo project page."
-                : "Your project page now exists with the evidence you added."}
+                ? "The imported repo is now part of your Buffalo profile."
+                : "Your profile now includes this project and the evidence you added."}
             </p>
           </div>
           <CheckCircle2 size={26} strokeWidth={1.5} className="text-success" />
@@ -931,7 +933,7 @@ function CreatedProjectLaunch({
             size="lg"
             block
           >
-            Publish this page
+            Publish this profile
           </Button>
         )}
 

@@ -762,10 +762,10 @@ const TEMPLATE_RENDERERS: Record<
     subject: "Someone viewed your work on Buffalo",
     html: emailWrapper(`
       <h1 style="color: #EAEDF3; margin: 0 0 16px;">Your work is getting seen</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">Your project page was viewed ${get(data, "viewCount")} time${num(data, "viewCount") === 1 ? "" : "s"} today.</p>
-      <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View Your Page</a>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">Your Buffalo profile was viewed ${get(data, "viewCount")} time${num(data, "viewCount") === 1 ? "" : "s"} today.</p>
+      <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View Your Profile</a>
     `),
-    text: `Your project page was viewed ${raw(data, "viewCount")} times today: ${raw(data, "profileUrl")}`,
+    text: `Your Buffalo profile was viewed ${raw(data, "viewCount")} times today: ${raw(data, "profileUrl")}`,
   }),
 
   // ── Coach ────────────────────────────────────────────────────────
@@ -805,7 +805,7 @@ const TEMPLATE_RENDERERS: Record<
     subject: `Demo day ${get(data, "timeUntil")}`,
     html: emailWrapper(`
       <h1 style="color: #EAEDF3; margin: 0 0 16px;">Demo day is ${get(data, "timeUntil")}</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">Time to show what you've built. Make sure your project page is updated and your demo is ready.</p>
+      <p style="color: #8B8FA5; margin: 0 0 24px;">Time to show what you've built. Make sure your profile proof is updated and your demo is ready.</p>
       <a href="${get(data, "projectUrl")}" style="${buttonStyle}">Update Your Project</a>
     `),
     text: `Demo day is ${raw(data, "timeUntil")}. Update your project: ${raw(data, "projectUrl")}`,

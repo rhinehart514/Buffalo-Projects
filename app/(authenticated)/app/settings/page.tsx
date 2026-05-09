@@ -2002,7 +2002,7 @@ export default function SettingsPage() {
               />
               <ToggleRow
                 label="Work log visibility"
-                description="Show your work entries on your project page."
+                description="Show your work entries on your profile."
                 checked={logVisible}
                 onChange={(v) => onPrivacyToggle("log", v)}
               />

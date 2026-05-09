@@ -108,13 +108,34 @@ export function deriveReadiness({
   const hasGitHubEvidence = Boolean(project.githubRepoUrl || githubEntryCount);
   const hasDemo = Boolean(project.projectUrl);
   const hasEvidence = hasDemo || hasGitHubEvidence || entries.length > 0;
+  const hasSpecificContribution = Boolean(
+    project.builderRole ||
+      project.proofStatements?.some((statement) => statement.length >= 48) ||
+      project.description?.length >= 80,
+  );
+  const skillEvidenceCount = project.skillEvidence?.length ?? 0;
+  const primarySkillCount = project.primarySkills?.length ?? 0;
+  const hasSkillProof = skillEvidenceCount > 0;
+  const hasOutcome = Boolean(
+    (project.metricLabel && project.metricValue) ||
+      entries.some(
+        (entry) =>
+          (entry.annotation?.length ?? 0) >= 80 || entry.title.length >= 80,
+      ) ||
+      milestones.some(
+        (milestone) =>
+          Boolean(milestone.metric) ||
+          milestone.shipped.length > 0 ||
+          milestone.learned.length > 0,
+      ),
+  );
   const isShareable =
     project.privacy === "public" || project.privacy === "link";
 
   return [
     {
       label: "Clarity",
-      level: project.title && project.description ? "Strong" : "Medium",
+      level: project.title && project.description ? "Strong" : "Missing",
       detail: project.description
         ? "The page explains what is being built."
         : "Add a short description so reviewers understand the project quickly.",
@@ -147,6 +168,25 @@ export function deriveReadiness({
         : "Attach the strongest inspectable artifact: demo, repo, screenshot, or work note.",
     },
     {
+      label: "Specificity",
+      level: hasSpecificContribution ? "Strong" : "Missing",
+      detail: hasSpecificContribution
+        ? "The project includes a concrete contribution or role signal."
+        : "Replace broad claims with specific actions, decisions, constraints, or outcomes.",
+      why: "Specific proof tells reviewers what the student actually did instead of asking them to infer it.",
+      evidence: [
+        project.builderRole ? `Role: ${project.builderRole}` : "",
+        project.proofStatements?.[0]
+          ? "What-this-proves statement present"
+          : "",
+        project.description && project.description.length >= 80
+          ? "Detailed description present"
+          : "",
+      ].filter(Boolean),
+      nextAction:
+        "Add one concrete contribution: what you did, what changed, and how you know.",
+    },
+    {
       label: "Recency",
       level:
         milestones.length > 0 || project.lastActiveAt ? "Medium" : "Missing",
@@ -171,21 +211,50 @@ export function deriveReadiness({
           : "Log the most recent shipped change or decision.",
     },
     {
-      label: "Technical proof",
-      level: hasGitHubEvidence ? "Strong" : "Missing",
-      detail: hasGitHubEvidence
-        ? "GitHub evidence is available for reviewers."
-        : "Connect a repo or explain the technical implementation.",
-      why: "Technical reviewers need implementation evidence, not only product screenshots.",
+      label: "Skill proof",
+      level: hasSkillProof
+        ? "Strong"
+        : primarySkillCount > 0
+          ? "Medium"
+          : "Missing",
+      detail: hasSkillProof
+        ? "Skills are backed by specific evidence."
+        : primarySkillCount > 0
+          ? "Skills are listed, but they need evidence."
+          : "Add skills and connect each one to project evidence.",
+      why: "Skills are more credible when each one maps to an artifact, contribution, or decision.",
       evidence: [
-        project.githubRepoUrl ? "Repo URL present" : "",
-        githubEntryCount > 0
-          ? `${githubEntryCount} GitHub signal${githubEntryCount === 1 ? "" : "s"}`
+        hasSkillProof
+          ? `${skillEvidenceCount} backed skill${skillEvidenceCount === 1 ? "" : "s"}`
+          : "",
+        !hasSkillProof && primarySkillCount > 0
+          ? `${primarySkillCount} skill tag${primarySkillCount === 1 ? "" : "s"}`
           : "",
       ].filter(Boolean),
-      nextAction: hasGitHubEvidence
-        ? "Translate one important technical decision into plain language."
-        : "Connect GitHub, upload an architecture screenshot, or write an implementation note.",
+      nextAction: hasSkillProof
+        ? "Attach each remaining skill to a project action or artifact."
+        : "For one skill, add the project action or artifact that proves it.",
+    },
+    {
+      label: "Outcome proof",
+      level: hasOutcome ? "Strong" : "Missing",
+      detail: hasOutcome
+        ? "The project includes an outcome, signal, or learning."
+        : "Add one outcome, even if small.",
+      why: "A project is stronger when reviewers can see what changed because the work happened.",
+      evidence: [
+        project.metricValue && project.metricLabel
+          ? `${project.metricValue} ${project.metricLabel}`
+          : "",
+        entries.some((entry) => entry.annotation)
+          ? "Work entry annotation present"
+          : "",
+        milestones.some((milestone) => milestone.metric)
+          ? "Milestone metric present"
+          : "",
+      ].filter(Boolean),
+      nextAction:
+        "Add one signal: first user, demo shown, feedback received, issue solved, time saved, or lesson learned.",
     },
     {
       label: "External validation",
@@ -208,12 +277,12 @@ export function deriveReadiness({
       label: "Application readiness",
       level: isShareable ? "Medium" : "Missing",
       detail: isShareable
-        ? "The page can be shared outside the app."
+        ? "The profile can be shared outside the app."
         : "Publish the project or set it to link-only before sending.",
-      why: "The page only creates leverage when it can travel with an application or intro.",
+      why: "Proof only creates leverage when it can travel with an application or intro.",
       evidence: isShareable ? [`Visibility: ${project.privacy}`] : [],
       nextAction: isShareable
-        ? "Send the link with an application paragraph tied to this evidence."
+        ? "Send the profile link with a paragraph tied to this evidence."
         : "Set visibility to link-only or public when the page is ready.",
     },
   ];
@@ -310,7 +379,7 @@ export function deriveGoalReadiness({
         "Needs outcome evidence, progress, and a concrete public artifact.",
       nextAction: hasMetric
         ? "Package the grant summary with a tracked application link."
-        : "Add one outcome metric before grant distribution.",
+        : "Add one outcome metric before sharing with grant reviewers.",
     },
     {
       goal: "accelerator",
@@ -327,14 +396,14 @@ export function deriveGoalReadiness({
     },
     {
       goal: "users",
-      label: "User launch",
+      label: "User share",
       level: levelFromScore(
         (hasDemo ? 2 : 0) + (isShareable ? 1 : 0) + (hasAsk ? 1 : 0),
       ),
       detail: "Needs a demo, clear audience, and a next action.",
       nextAction: hasDemo
-        ? "Create a user campaign and watch demo clicks."
-        : "Add a live URL before user distribution.",
+        ? "Share the demo link and watch demo clicks."
+        : "Add a live URL before sharing with users.",
     },
     {
       goal: "collaborators",
@@ -347,7 +416,7 @@ export function deriveGoalReadiness({
       detail: "Needs a visible project, clear ask, and role-shaped needs.",
       nextAction:
         (project.openRoles?.length ?? 0) > 0
-          ? "Send a collaborator campaign to one specific role."
+          ? "Send the project link to one specific collaborator role."
           : "Add the role or help you want before sending.",
     },
   ];

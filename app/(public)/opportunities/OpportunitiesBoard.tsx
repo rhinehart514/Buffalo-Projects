@@ -515,14 +515,14 @@ export function OpportunitiesBoard() {
         <header className="mb-7 grid gap-5 lg:grid-cols-[minmax(0,620px)_minmax(300px,1fr)] lg:items-end">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
-              Visibility to opportunity
+              Proof to opportunity
             </p>
             <h1 className="mt-3 font-sans text-[34px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[46px]">
-              Turn visibility into opportunity.
+              Use your proof where it matters.
             </h1>
             <p className="mt-3 max-w-[620px] text-[15px] leading-6 text-foreground-secondary">
               Browse the board, then make the application stronger by sending a
-              proof page with projects, progress, evidence, and vouches
+              project-backed profile with progress, evidence, and vouches
               attached.
             </p>
           </div>

@@ -259,13 +259,13 @@ function ProjectInputStep({
   return (
     <div className="space-y-5">
       <div className="space-y-1.5">
-        <AuthEyebrow>Step 1 of 2 · Create a page</AuthEyebrow>
+        <AuthEyebrow>Step 1 of 2 · Create profile</AuthEyebrow>
         <h1 className="text-[22px] font-semibold tracking-normal text-foreground">
-          Start with one project people can see.
+          What did you build?
         </h1>
         <p className="text-[13px] text-foreground-secondary">
-          Paste a repo, live URL, doc, or plain description. Buffalo will turn
-          it into the first inspectable piece of work on your page.
+          Paste a repo, live URL, doc, workflow, or plain description. Then add
+          one thing that proves the work exists.
         </p>
       </div>
 
@@ -280,7 +280,7 @@ function ProjectInputStep({
             ref={textareaRef}
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="Paste a repo, live URL, or describe the work..."
+            placeholder="Paste a repo, live URL, doc, or describe the project..."
             disabled={parsing}
             rows={3}
             className="block w-full resize-none bg-transparent px-4 py-3.5 text-[14px] text-foreground placeholder:text-foreground-secondary/60 outline-none disabled:opacity-60"
@@ -299,18 +299,18 @@ function ProjectInputStep({
         )}
 
         <AuthSubmitButton
-          aria-label={parsing ? "Parsing project" : "Preview work"}
+          aria-label={parsing ? "Parsing project" : "Preview proof"}
           disabled={!value.trim() || parsing}
           isLoading={parsing}
           loadingLabel={<ParsingDots />}
         >
-          Preview work
+          Preview proof
         </AuthSubmitButton>
       </form>
 
       <div className="text-center">
         <AuthTextLink href="/signup" className="text-[13px]">
-          I do not have a link yet &rarr;
+          I need to describe it manually &rarr;
         </AuthTextLink>
       </div>
     </div>
@@ -390,7 +390,7 @@ function AccountCreationStep({
           };
           toast.error(
             data.error ??
-              "Account created, but we couldn't create your project page.",
+              "Account created, but we couldn't create your project-backed profile.",
           );
           router.push("/app/settings");
           return;
@@ -477,13 +477,13 @@ function AccountCreationStep({
       </Surface>
 
       <div className="space-y-1">
-        <AuthEyebrow>Step 2 of 2 · Claim the page</AuthEyebrow>
+        <AuthEyebrow>Step 2 of 2 · Claim the profile</AuthEyebrow>
         <h2 className="text-[18px] font-semibold text-foreground">
-          Create the account that owns this proof.
+          Create the account that owns this profile.
         </h2>
         <p className="text-[13px] text-foreground-secondary">
           Your handle becomes the public route. The artifact above becomes the
-          first project on the page.
+          first proof item on the profile.
         </p>
       </div>
 
@@ -541,14 +541,12 @@ function AccountCreationStep({
         />
 
         <AuthSubmitButton
-          aria-label={
-            submitting ? "Creating project page" : "Create my project page"
-          }
+          aria-label={submitting ? "Creating profile" : "Create my profile"}
           disabled={!canSubmit}
           isLoading={submitting}
-          loadingLabel="Creating project page"
+          loadingLabel="Creating profile"
         >
-          Create my project page
+          Create my profile
         </AuthSubmitButton>
 
         <p className="text-center text-[12px] text-foreground-secondary">
@@ -811,7 +809,7 @@ function GeneratedPagePreview({
 
       <p className="text-[13px] leading-relaxed text-foreground-secondary">
         {artifact.description ||
-          "A focused proof page with the first artifact attached."}
+          "A focused profile with the first proof item attached."}
       </p>
 
       {evidence.length > 0 && (

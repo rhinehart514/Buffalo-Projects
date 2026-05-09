@@ -276,7 +276,7 @@ export default function VouchPage() {
               {publicPageUrl && (
                 <Button asChild block size="md" className="mt-5">
                   <Link href={publicPageUrl}>
-                    View {projectName ? "the project page" : "their page"}
+                    View {projectName ? "the project proof" : "their profile"}
                   </Link>
                 </Button>
               )}
@@ -291,13 +291,13 @@ export default function VouchPage() {
                     letterSpacing: "1px",
                   }}
                 >
-                  Get seen for what you build
+                  A profile that proves what you built
                 </p>
                 <h2 className="mt-2 font-sans text-[16px] font-semibold text-foreground">
-                  Build your own page. Make the work visible.
+                  Build your own profile. Make the work credible.
                 </h2>
                 <p className="mt-1.5 text-[13px] leading-relaxed text-foreground-secondary">
-                  Log your work, collect vouches, and send a page people can
+                  Log your work, collect vouches, and send a profile people can
                   inspect.
                 </p>
                 <Button asChild block size="md" className="mt-4">
@@ -312,7 +312,7 @@ export default function VouchPage() {
         </div>
 
         <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
-          Buffalo Projects · Vouches are visible on their project page
+          Buffalo Projects · Vouches are visible on their project-backed profile
         </p>
       </Shell>
     );
@@ -554,7 +554,7 @@ export default function VouchPage() {
       </Card>
 
       <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
-        Buffalo Projects · Vouches are visible on their project page
+        Buffalo Projects · Vouches are visible on their project-backed profile
       </p>
     </Shell>
   );

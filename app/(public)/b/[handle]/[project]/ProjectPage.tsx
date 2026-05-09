@@ -448,7 +448,7 @@ export function ProjectPage({
                 ? project.skillEvidence
                 : (project.primarySkills ?? []).map((skill) => ({
                     skill,
-                    evidence: "Linked to this project page.",
+                    evidence: "Linked to this project proof.",
                   }))
               ).map((item) => (
                 <div
@@ -674,7 +674,8 @@ export function ProjectPage({
               className="text-foreground-secondary/60 hover:text-primary transition-colors"
             >
               Buffalo Projects
-            </Link>
+            </Link>{" "}
+            · Create your own project-backed profile
           </p>
         </div>
       </div>

@@ -747,7 +747,7 @@ export default async function BuilderProofPage({
               href="/"
               className="text-foreground-secondary/60 hover:text-primary transition-colors"
             >
-              buffaloprojects.com
+              Create your own project-backed profile
             </Link>
           </p>
         </div>

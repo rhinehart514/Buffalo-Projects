@@ -419,8 +419,8 @@ export function OpportunitiesScreen() {
       <div className="mx-auto max-w-[1100px] space-y-6">
         <PageHeader
           eyebrow="Opportunities"
-          title="Turn visibility into opportunity."
-          description="Browse grants, programs, and partnerships through the lens of what your page already makes visible."
+          title="Use your proof where it matters."
+          description="Browse grants, programs, and partnerships through the lens of what your profile already proves."
         />
 
         {/* Matched for you */}

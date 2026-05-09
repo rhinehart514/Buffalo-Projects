@@ -1065,11 +1065,11 @@ export function CohortHubScreen() {
             Not enrolled in a cohort
           </h2>
           <p className="mt-2 text-[14px] text-foreground-secondary">
-            Join a cohort to connect with your pod, attend sessions, and access
-            resources.
+            Cohorts are optional proof acceleration. Get the profile ready
+            first, then use a cohort if you want structure.
           </p>
           <Button asChild className="mt-6">
-            <a href="/opportunities">Browse cohorts</a>
+            <a href="/cohorts">Explore proof sprints</a>
           </Button>
         </Surface>
       ) : (

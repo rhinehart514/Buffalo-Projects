@@ -209,7 +209,7 @@ function ProfileButton() {
                     className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
                   >
                     <Globe2 size={16} strokeWidth={1.75} />
-                    Open proof page
+                    Open profile
                   </a>
                 )}
                 {builderHandle && (
@@ -219,7 +219,7 @@ function ProfileButton() {
                     className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
                   >
                     <Link2 size={16} strokeWidth={1.75} />
-                    Edit proof page
+                    Edit profile
                   </Link>
                 )}
                 <button

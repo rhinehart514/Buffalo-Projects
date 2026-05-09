@@ -99,7 +99,7 @@ export function QRButton({ url, name }: QRButtonProps) {
           }}
           role="dialog"
           aria-modal="true"
-          aria-label={`QR code for ${name}'s project page`}
+          aria-label={`QR code for ${name}'s profile`}
         >
           <div className="relative mx-4 w-full max-w-sm rounded-xl border border-glass-border bg-background p-8 text-center">
             {/* Close button */}
@@ -116,7 +116,7 @@ export function QRButton({ url, name }: QRButtonProps) {
               {qrSrc ? (
                 <img
                   src={qrSrc}
-                  alt={`QR code linking to ${name}'s project page`}
+                  alt={`QR code linking to ${name}'s profile`}
                   width={256}
                   height={256}
                   className="rounded-lg"
@@ -133,7 +133,7 @@ export function QRButton({ url, name }: QRButtonProps) {
 
             {/* Label */}
             <p className="text-sm text-foreground-secondary mb-1">
-              Scan to view {name}&apos;s project page
+              Scan to view {name}&apos;s project-backed profile
             </p>
             <p className="text-xs text-foreground/30 font-mono">{displayUrl}</p>
           </div>

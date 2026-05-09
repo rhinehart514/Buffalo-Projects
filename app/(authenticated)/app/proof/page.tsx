@@ -73,11 +73,11 @@ export default function AppProofPage() {
       <PageShell>
         <Surface variant="raised" radius="lg" padding="xl" className="max-w-xl">
           <h1 className="text-xl font-semibold text-foreground">
-            Page home unavailable
+            Proof home unavailable
           </h1>
           <p className="mt-2 text-sm text-foreground-secondary">
-            We could not load your builder profile and page data. Refresh your
-            session, then come back here to strengthen your public page.
+            We could not load your profile and project data. Refresh your
+            session, then come back here to strengthen your proof.
           </p>
           <Button asChild className="mt-5">
             <Link href="/app/settings">Review account settings</Link>
@@ -131,8 +131,8 @@ export default function AppProofPage() {
     <PageShell contentClassName="max-w-[1100px]">
       <PageHeader
         eyebrow="Proof"
-        title="Make the page worth sending."
-        description="See which projects are ready to share, what proof is missing, and the next action that helps your work get seen."
+        title="Make the profile worth sending."
+        description="See which projects are ready to share, what proof is missing, and the next action that makes your work more credible."
         actions={
           builder.handle ? (
             <Button asChild variant="secondary">
@@ -143,7 +143,7 @@ export default function AppProofPage() {
       />
 
       <div className="grid gap-3 md:grid-cols-3">
-        <MetricTile value={projects.length} label="Projects on page" />
+        <MetricTile value={projects.length} label="Projects on profile" />
         <MetricTile
           value={shareableCount}
           label="Published or link-shareable"
@@ -184,7 +184,7 @@ export default function AppProofPage() {
                 <div className="flex flex-wrap gap-2">
                   <Button asChild variant="secondary">
                     <Link href={`/app/projects/${project.id}/readiness`}>
-                      Strengthen page
+                      Strengthen proof
                     </Link>
                   </Button>
                   <Button asChild variant="secondary">

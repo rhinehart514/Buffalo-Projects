@@ -269,14 +269,14 @@ export function ProjectGrid({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
-            Work
+            Projects
           </p>
           <h2 className="mt-2 text-[22px] font-semibold text-foreground">
-            Work people can inspect.
+            Projects people can inspect.
           </h2>
           <p className="mt-2 max-w-[620px] text-[13px] leading-5 text-foreground-secondary">
-            Each project card prioritizes the artifact, the attached evidence,
-            and the strongest claim it supports.
+            Each project card shows what was built, what proves it, and what a
+            reviewer should inspect first.
           </p>
         </div>
         <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[12px] text-foreground-secondary">

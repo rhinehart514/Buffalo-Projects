@@ -310,7 +310,7 @@ function LinkedInCompleteInner() {
         />
 
         <AuthSubmitButton disabled={!canSubmit} isLoading={submitting}>
-          Claim my project page
+          Claim my profile
         </AuthSubmitButton>
       </form>
     </FocusShell>

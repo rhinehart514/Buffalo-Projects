@@ -120,7 +120,7 @@ function getShareFeedback({
   if (totalViews === 0) {
     return {
       title: "No opens after sharing yet",
-      body: "Send the proof page to one specific reviewer, then use this panel to see whether they opened, clicked, or reached out.",
+      body: "Send the profile to one specific reviewer, then use this panel to see whether they opened, clicked, or reached out.",
       tone: "neutral",
     };
   }
@@ -145,7 +145,7 @@ function getShareFeedback({
     title: "Contact intent is showing",
     body:
       shareClicks > 0
-        ? "The page is getting shared and contact clicks are coming through. Keep sending the same page while the signal is fresh."
+        ? "The profile is getting shared and contact clicks are coming through. Keep sending the same link while the signal is fresh."
         : "Someone moved from proof to contact. Follow up with the project or referrer that created the spike.",
     tone: "positive",
   };
@@ -181,7 +181,7 @@ function getImprovementItems({
   if (publicProjects.length === 0) {
     items.push({
       title: "Publish one inspectable project",
-      body: "Response gets useful once a reviewer can open a real project, not only a profile shell.",
+      body: "Analytics gets useful once a reviewer can open a real project, not only a profile shell.",
       href: "/app/projects/new",
       action: "Add project",
     });
@@ -190,7 +190,7 @@ function getImprovementItems({
   if (totalViews === 0) {
     items.push({
       title: "Create the first signal",
-      body: "Send the proof page to a real reviewer and check back for opens, referrers, and clicks.",
+      body: "Send the profile to a real reviewer and check back for opens, referrers, and clicks.",
       href: "/app/share",
       action: "Open share kit",
     });
@@ -231,7 +231,7 @@ function getImprovementItems({
   } else if (totalViews > 0 && githubClicks === 0) {
     items.push({
       title: "Put repo proof in the path",
-      body: "Technical proof exists, but no one has clicked it. Mention the repo when you share the page.",
+      body: "Repo evidence exists, but no one has clicked it. Mention the repo when you share the project.",
       href: "/app/share",
       action: "Copy snippet",
     });
@@ -367,8 +367,8 @@ export default function AppAnalyticsPage() {
     return (
       <PageShell contentClassName="max-w-[760px]">
         <EmptyState
-          title="Response unavailable"
-          description="We could not load your builder profile. Refresh your session, then come back to inspect launch response signals."
+          title="Proof analytics unavailable"
+          description="We could not load your profile. Refresh your session, then come back to inspect profile views and proof clicks."
           action={{ label: "Back to app", href: "/app" }}
         />
       </PageShell>
@@ -462,7 +462,7 @@ export default function AppAnalyticsPage() {
       detail: `${demoReadyCount} demo, ${githubReadyCount} repo`,
     },
     {
-      label: "Campaigns",
+      label: "Tracked shares",
       value: campaigns.length,
       detail: `${responseEvents.length} response events`,
     },
@@ -502,16 +502,16 @@ export default function AppAnalyticsPage() {
   return (
     <PageShell contentClassName="max-w-[1100px]">
       <PageHeader
-        eyebrow="Response"
-        title="Turn launch response into the next move."
-        description="Campaign opens, proof clicks, referrers, and recommendations that show what to improve before sending again."
+        eyebrow="Proof analytics"
+        title="See whether the profile is working."
+        description="Profile views, proof clicks, referrers, and recommendations that show what to improve before sharing again."
         actions={
           <>
             <Button asChild variant="secondary" leftIcon={<Send />}>
-              <Link href="/app/share">Open distribution</Link>
+              <Link href="/app/share">Open share kit</Link>
             </Button>
             <Button asChild variant="secondary" leftIcon={<ExternalLink />}>
-              <Link href={`/b/${builder.handle}`}>Public page</Link>
+              <Link href={`/b/${builder.handle}`}>Public profile</Link>
             </Button>
           </>
         }
@@ -525,7 +525,7 @@ export default function AppAnalyticsPage() {
           className="mb-5 border-amber-400/20 bg-amber-400/5"
         >
           <p className="text-sm text-amber-100">
-            Response could not refresh. Showing safe defaults and any profile
+            Analytics could not refresh. Showing safe defaults and any profile
             data already loaded.
           </p>
         </Surface>

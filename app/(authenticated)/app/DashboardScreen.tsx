@@ -172,7 +172,7 @@ export function DashboardScreen() {
     );
   }
 
-  // Everyone gets the same dashboard — project page cockpit.
+  // Everyone gets the same dashboard: profile and project-proof cockpit.
   // Cohort-specific features (pods, curriculum) show as cards within it.
   return (
     <AnimatePresence mode="wait">

@@ -10,18 +10,24 @@ const SITE_URL = "https://buffaloprojects.com";
 export const metadata: Metadata = {
   title: "Buffalo Projects",
   description:
-    "Get seen for what you build. Buffalo Projects turns student projects, GitHub activity, milestones, demos, and progress into a proof page built for visibility.",
+    "Buffalo Projects helps students turn projects, progress, evidence, and outcomes into a profile people can inspect and share.",
   alternates: { canonical: `${SITE_URL}/home` },
 };
 
 const FALLBACK_SHOWCASE: BuilderShowcaseData = {
   name: "Jacob Rhinehart",
   handle: "jacob-rhinehart",
-  oneLiner: "Building tools that connect student work to real opportunity.",
+  oneLiner: "Building inspectable proof from real student projects.",
   languages: { TypeScript: 52, Python: 24, JavaScript: 14, CSS: 10 },
   projects: [
-    { name: "buffalo-platform", meta: "Open accelerator for student builders" },
-    { name: "signal-board", meta: "Make shipped work easier to see" },
+    {
+      name: "buffalo-platform",
+      meta: "Project-backed profiles with evidence, milestones, and share links.",
+    },
+    {
+      name: "signal-board",
+      meta: "Turns shipped work into clear proof a reviewer can inspect.",
+    },
   ],
   vouches: [
     {

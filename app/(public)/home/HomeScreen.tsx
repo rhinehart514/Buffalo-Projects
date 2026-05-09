@@ -58,7 +58,7 @@ interface HomeScreenProps {
 const DEFAULT_SHOWCASE: BuilderShowcaseData = {
   name: "Jacob Rhinehart",
   handle: "jacob-rhinehart",
-  oneLiner: "Building tools that connect student work to real opportunity.",
+  oneLiner: "Building inspectable proof from real student projects.",
   languages: {
     TypeScript: 54,
     Python: 24,
@@ -68,11 +68,11 @@ const DEFAULT_SHOWCASE: BuilderShowcaseData = {
   projects: [
     {
       name: "buffalo-platform",
-      meta: "Visibility layer for student builders, launch pages, and opportunity matching.",
+      meta: "Project-backed profiles with evidence, milestones, and share links.",
     },
     {
       name: "signal-board",
-      meta: "Turns shipped work, skills, and witnessed progress into visible matches.",
+      meta: "Turns shipped work into clear proof a reviewer can inspect.",
     },
   ],
   vouches: [
@@ -169,28 +169,28 @@ function Hero({
             className="font-display text-[11px] font-semibold uppercase text-foreground-secondary"
             style={{ letterSpacing: "0.18em" }}
           >
-            PROOF INFRASTRUCTURE FOR STUDENT BUILDERS
+            PROJECT-BACKED PROFILES FOR STUDENTS
           </p>
           <h1
             className="mt-4 font-display text-[clamp(2.55rem,7vw,4.6rem)] font-semibold tracking-normal text-foreground"
             style={{ lineHeight: 1.1 }}
           >
-            Get seen for what you build.
+            A profile that proves what you built.
           </h1>
           <p className="mt-5 max-w-[540px] font-body text-[17px] leading-7 text-foreground-secondary">
-            Buffalo Projects turns your projects, GitHub activity, milestones,
-            demos, and progress into a proof page people actually want to open.
+            Buffalo Projects helps students turn projects, progress, evidence,
+            and outcomes into a profile people can inspect and share.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button asChild size="lg" aria-label="Create your page">
-              <Link href={primaryHref}>Create your page</Link>
+            <Button asChild size="lg" aria-label="Create your profile">
+              <Link href={primaryHref}>Create your profile</Link>
             </Button>
             <Button asChild variant="secondary" size="lg">
               <Link href={featuredHref}>View example</Link>
             </Button>
           </div>
           <p className="mt-5 font-body text-[12px] text-foreground-secondary">
-            Free. No waitlist. Built so your proof can travel.
+            Free. No waitlist. Built so your proof can travel anywhere.
           </p>
         </div>
         <div className="min-w-0">
@@ -266,7 +266,7 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
             className="hidden items-center gap-2 text-[11px] text-foreground-secondary sm:flex"
           >
             <span className="h-px w-10 bg-primary/60" />
-            <span className="font-mono">proof sync</span>
+            <span className="font-mono">profile proof</span>
           </m.div>
           <Badge
             variant="blue"
@@ -451,19 +451,20 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
                 className="rounded-[14px] border border-glass-border bg-glass-fill p-4"
               >
                 <div className="mb-3 font-display text-[11px] font-semibold uppercase text-foreground-secondary">
-                  Proof events
+                  Evidence
                 </div>
                 <div className="space-y-3">
                   <div className="flex items-start gap-2">
                     <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
                     <p className="text-[12px] leading-relaxed text-foreground-secondary">
-                      {primaryProject?.name ?? "Project"} added as public work.
+                      {primaryProject?.name ?? "Project"} added with inspectable
+                      proof.
                     </p>
                   </div>
                   <div className="flex items-start gap-2">
                     <span className="mt-1 h-1.5 w-1.5 rounded-full bg-success" />
                     <p className="text-[12px] leading-relaxed text-foreground-secondary">
-                      {secondaryProject?.name ?? "Demo"} linked to builder
+                      {secondaryProject?.name ?? "Demo"} linked to project
                       progress.
                     </p>
                   </div>
@@ -500,14 +501,14 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
                   style={{ transformOrigin: "top" }}
                 />
                 <div className="font-display text-[11px] font-semibold uppercase text-primary">
-                  Matched opportunity
+                  What this proves
                 </div>
                 <h3 className="mt-2 text-[14px] font-semibold tracking-normal text-foreground">
-                  Based on what you build
+                  Work made legible
                 </h3>
                 <p className="mt-2 text-[12px] leading-relaxed text-foreground-secondary">
-                  Internships, grants, and collaborators surface when your work
-                  matches what someone needs.
+                  The profile explains what was built, what changed, and why the
+                  evidence matters.
                 </p>
               </m.div>
 
@@ -517,7 +518,7 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                 <span className="font-mono">
-                  page updated without portfolio maintenance
+                  project-backed profile stays current
                 </span>
               </m.div>
             </div>
@@ -525,7 +526,7 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
 
           <div className="border-t border-glass-border bg-glass-fill px-4 py-3">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-foreground-secondary">
-              {["GitHub activity", "Milestones", "Demos", "Vouches"].map(
+              {["Evidence", "Milestones", "What this proves", "Vouches"].map(
                 (label) => (
                   <m.span
                     key={label}
@@ -592,18 +593,18 @@ interface ValueCard {
 const VALUE_CARDS: ValueCard[] = [
   {
     Icon: FolderOpen,
-    title: "Create a page people open",
-    body: "Connect GitHub, paste a live URL, or add the work manually. Every project, milestone, and demo makes the page easier to inspect and remember.",
+    title: "Create a profile",
+    body: "Start with one project. Add the repo, live URL, screenshot, doc, or metric that proves the work exists.",
   },
   {
     Icon: Users,
-    title: "Show proof behind the work",
-    body: "Vouches, commits, links, and updates sit behind the story so the page feels real without turning into a static portfolio.",
+    title: "Prove the work",
+    body: "Every project can show what it proves, the evidence behind it, the milestones over time, and skills backed by real artifacts.",
   },
   {
     Icon: Crosshair,
-    title: "Turn visibility into opportunity",
-    body: "Send one proof page to mentors, collaborators, internships, grants, accelerators, and founder programs.",
+    title: "Share anywhere",
+    body: "Send the profile or a project-specific link to mentors, collaborators, internships, grants, accelerators, and founder programs.",
   },
 ];
 
@@ -619,7 +620,7 @@ function ThreeUpValue({ withLabel = true }: { withLabel?: boolean }) {
             className="font-display text-[11px] font-bold uppercase text-foreground-secondary"
             style={{ letterSpacing: "1px" }}
           >
-            HOW WORK GETS SEEN
+            CREATE PROFILE. ADD PROJECTS. PROVE THE WORK.
           </h2>
         )}
         {/* Asymmetric layout: large card left, two stacked right */}
@@ -684,23 +685,23 @@ function ThreeUpValue({ withLabel = true }: { withLabel?: boolean }) {
 const STEPS = [
   {
     n: "STEP 01",
-    title: "Build",
-    body: "Start with a repo, live URL, screenshot, demo, or plain-language project description.",
+    title: "Add project",
+    body: "Start with one thing you built: a repo, live URL, screenshot, demo, doc, workflow, or plain-language description.",
   },
   {
     n: "STEP 02",
-    title: "Publish",
-    body: "Claim a handle and turn real progress into a living public page.",
+    title: "Add proof",
+    body: "Attach one artifact and describe what the project proves.",
   },
   {
     n: "STEP 03",
-    title: "Get seen",
-    body: "Send the page anywhere your work should travel: mentors, programs, collaborators, and opportunities.",
+    title: "Publish profile",
+    body: "Claim a handle and turn the project into a public or link-only profile people can inspect.",
   },
   {
     n: "STEP 04",
-    title: "Launch again",
-    body: "Use attention and proof gaps to strengthen the page before the next share.",
+    title: "Strengthen over time",
+    body: "Use missing-proof prompts and view signals to add better evidence before the next share.",
   },
 ];
 
@@ -766,7 +767,7 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
             as={Link}
             key={b.handle}
             href={`/b/${b.handle}`}
-            aria-label={`View ${b.name}'s project page`}
+            aria-label={`View ${b.name}'s project-backed profile`}
             variant="panel"
             radius="lg"
             padding="none"
@@ -841,10 +842,10 @@ function CohortCallout({ deadline }: { deadline?: CohortDeadline }) {
       <div className="mx-auto flex max-w-[1200px] flex-col items-start gap-6 px-5 sm:flex-row sm:items-center sm:justify-between md:px-8">
         <div className="max-w-[640px]">
           <h2 className="font-display text-[18px] font-semibold text-foreground">
-            Five weeks to ship something people can see.
+            Five weeks to create proof people can inspect.
           </h2>
           <p className="mt-2 font-body text-[13px] text-foreground-secondary">
-            Cohorts add small pods, weekly shipping, and public launch pages at
+            Cohorts add small pods, weekly shipping, and public project proof at
             the end.
           </p>
           {deadline && deadline.daysRemaining > 0 && (
@@ -859,7 +860,7 @@ function CohortCallout({ deadline }: { deadline?: CohortDeadline }) {
           )}
         </div>
         <Button asChild className="w-full sm:w-auto">
-          <Link href="/join">Join a cohort</Link>
+          <Link href="/cohorts">Explore proof sprint</Link>
         </Button>
       </div>
     </section>
@@ -924,7 +925,7 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                         href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew"
                         className="transition-colors hover:text-foreground"
                       >
-                        Create page
+                        Create profile
                       </Link>
                     </li>
                   </ul>
@@ -972,7 +973,10 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                 <span className="font-display font-medium text-foreground">
                   Buffalo Projects
                 </span>
-                <span>Free. Open-source. Always.</span>
+                <span>
+                  Built on Buffalo Projects · Create your own project-backed
+                  profile
+                </span>
               </div>
             </>
           )}

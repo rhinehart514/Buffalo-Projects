@@ -320,20 +320,16 @@ export function SoloDashboard({
   const nextItem = readinessItems.find((item) => !item.done);
   const commandTitle =
     projects.length === 0
-      ? "Create your first proof object."
-      : activeLaunch
-        ? `${activeProject?.title ?? "Project"} is in launch control.`
-        : readinessScore >= 80
-          ? "Your project is ready to launch."
-          : "Strengthen the launch path behind your project.";
+      ? "Create your first project proof."
+      : readinessScore >= 80
+        ? "Your profile is ready to share."
+        : "Strengthen the proof behind your profile.";
   const commandDescription =
     projects.length === 0
       ? "Start with one real project, attach one artifact, and Buffalo can turn it into a link worth sending."
-      : activeLaunch
-        ? "Track the goal, campaign links, response events, and next update from the same control plane."
-        : readinessScore >= 80
-          ? "The artifact has enough signal to send. Create a launch, distribute it, and watch what gets opened."
-          : "The page exists. The next step is making the evidence sharper and turning it into a sendable launch.";
+      : readinessScore >= 80
+        ? "The profile has enough evidence to send. Copy the profile link, share the strongest project, and watch what gets inspected."
+        : "The profile exists. The next step is making the evidence sharper so every project says what it proves.";
   const primaryCommand =
     projects.length === 0
       ? {
@@ -343,23 +339,27 @@ export function SoloDashboard({
         }
       : readinessScore >= 80
         ? {
-            href: activeProject
-              ? `/app/projects/${activeProject.id}/launch`
-              : "/app/share",
-            label: activeLaunch ? "Open launch" : "Create launch",
+            href: "/app/share",
+            label: "Share profile",
             icon: <Send />,
           }
-        : { href: "/app/log", label: "Capture proof", icon: <PenLine /> };
+        : {
+            href: activeProject
+              ? `/app/projects/${activeProject.id}/readiness`
+              : "/app/proof",
+            label: "Strengthen proof",
+            icon: <PenLine />,
+          };
   const displayName = builder.name || "Builder";
   const statement =
     builder.oneLiner ||
     builder.bio ||
-    "Turn scattered work into a page people actually open.";
+    "Turn scattered work into a profile people can inspect.";
 
   return (
     <PageShell contentClassName="py-6 sm:py-10">
       <PageHeader
-        eyebrow="Launch command center"
+        eyebrow="Proof command center"
         title={commandTitle}
         description={commandDescription}
         actions={
@@ -392,14 +392,14 @@ export function SoloDashboard({
               animated={false}
               className="rounded-full"
             >
-              {readinessScore >= 80 ? "Ready to launch" : "Launch in progress"}
+              {readinessScore >= 80 ? "Ready to send" : "Proof in progress"}
             </Badge>
             <h2 className="mt-3 text-[22px] font-semibold tracking-normal text-foreground">
-              Fastest path to value: make one project launchable, then send it.
+              Fastest path to value: make one project credible, then share it.
             </h2>
             <p className="mt-2 text-[14px] leading-6 text-foreground-secondary">
-              The console should keep answering four questions: what to send,
-              where to send it, what happened, and what update should go next.
+              The console should keep answering four questions: what was built,
+              what proves it, what is missing, and where the proof should go.
             </p>
           </div>
           <div className="grid min-w-0 gap-2 sm:grid-cols-2 lg:w-[430px]">
@@ -410,17 +410,17 @@ export function SoloDashboard({
             />
             <CommandSignal
               icon={<Rocket />}
-              label="Launch status"
-              value={activeLaunch?.status ?? "No launch"}
+              label="Share goal"
+              value={activeLaunch?.status ?? "No goal"}
             />
             <CommandSignal
               icon={<RadioTower />}
-              label="Distribution"
-              value={`${activeCampaigns.length} send${activeCampaigns.length === 1 ? "" : "s"}`}
+              label="Shares"
+              value={`${activeCampaigns.length} share${activeCampaigns.length === 1 ? "" : "s"}`}
             />
             <CommandSignal
               icon={<ArrowUpRight />}
-              label="Response"
+              label="Signals"
               value={
                 recentResponses.length > 0
                   ? `${recentResponses.length} event${recentResponses.length === 1 ? "" : "s"}`
@@ -481,10 +481,10 @@ export function SoloDashboard({
                       className="rounded-full font-medium"
                     >
                       {activeLaunch
-                        ? "Launch active"
+                        ? "Advanced share goal"
                         : readinessScore >= 80
-                          ? "Ready to launch"
-                          : "Getting seen"}
+                          ? "Ready to send"
+                          : "Proof in progress"}
                     </Badge>
                   </div>
                   <p className="mt-2 max-w-[620px] text-[15px] leading-6 text-foreground-secondary">
@@ -492,8 +492,11 @@ export function SoloDashboard({
                   </p>
                   <div className="mt-5 grid gap-3 sm:grid-cols-3">
                     <MetricTile value={projects.length} label="Projects" />
-                    <MetricTile value={launches.length} label="Launches" />
-                    <MetricTile value={campaigns.length} label="Campaigns" />
+                    <MetricTile value={launches.length} label="Share goals" />
+                    <MetricTile
+                      value={campaigns.length}
+                      label="Tracked shares"
+                    />
                   </div>
                 </div>
               </div>
@@ -531,7 +534,7 @@ export function SoloDashboard({
 
                 <Surface variant="solid" radius="md" padding="md">
                   <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-foreground-secondary">
-                    Launch readiness
+                    Proof readiness
                   </p>
                   <div className="mt-4 flex items-end gap-2">
                     <span className="text-[46px] font-semibold leading-none text-foreground">
@@ -551,8 +554,8 @@ export function SoloDashboard({
                     {nextItem
                       ? `Next: ${nextItem.label.toLowerCase()}.`
                       : activeLaunch
-                        ? `Next update: ${latestUpdate?.title ?? "publish a launch update"}.`
-                        : "This project has enough signal to launch."}
+                        ? `Next update: ${latestUpdate?.title ?? "add a proof update"}.`
+                        : "This profile has enough proof to share."}
                   </p>
                 </Surface>
               </div>
@@ -579,11 +582,11 @@ export function SoloDashboard({
           />
           <SignalCard
             icon={<ShieldCheck />}
-            title="Opportunity signal"
+            title="Proof reuse"
             value={opportunities.length.toString()}
-            body="Opportunities should feel unlocked by credible proof, not browsed like another job board."
+            body="Secondary surface: opportunities can reuse credible proof after the profile is ready."
             href="/app/opportunities"
-            action="View opportunities"
+            action="Explore later"
           />
         </aside>
       </div>
@@ -639,7 +642,7 @@ function ReadinessPanel({
         </Surface>
         <div>
           <h2 className="text-[15px] font-semibold text-foreground">
-            Launch readiness
+            Proof readiness
           </h2>
           <p className="text-[12px] text-foreground-secondary">
             What exists, what is missing, and what should move next.

@@ -208,7 +208,7 @@ function ProjectCardItem({
                   rel="noopener noreferrer"
                 >
                   <ExternalLink size={14} strokeWidth={1.5} />
-                  View project page
+                  View project proof
                 </a>
               </DropdownMenuItem>
             )}
@@ -321,7 +321,7 @@ export function ProjectsScreen() {
 
   const handleArchive = (p: Project) => {
     toast(`Archive ${p.title}?`, {
-      description: "Archived projects are hidden from your project page.",
+      description: "Archived projects are hidden from your public profile.",
       action: {
         label: "Archive",
         onClick: () => {
@@ -487,8 +487,8 @@ export function ProjectsScreen() {
       ) : projects.length === 0 ? (
         <EmptyState
           icon={<FolderOpen size={32} strokeWidth={1.5} />}
-          title="Create your first credible project page."
-          description="Start with a repo, live URL, or cover image so people can see the work immediately."
+          title="Add your first project proof."
+          description="Start with a repo, live URL, or cover image so people can inspect the work immediately."
           className="border-primary/20 bg-primary/[0.07]"
           action={
             <div className="flex flex-wrap justify-center gap-3">

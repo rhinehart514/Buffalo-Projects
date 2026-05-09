@@ -317,7 +317,7 @@ export function computeProductJudgment(
 
   const nextBestAction =
     gaps[0] ??
-    "Package the strongest evidence into a public milestone and link it from the project page.";
+    "Package the strongest evidence into a public milestone and link it from the profile.";
 
   return {
     stage,

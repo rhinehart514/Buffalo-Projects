@@ -112,11 +112,11 @@ export function EditableProofPage({ handle }: Props) {
   return (
     <>
       <div className="mx-auto px-6 md:px-8 py-12 md:py-16 max-w-[860px] space-y-10">
-        {/* Page title row — "Editing your project page" + Done */}
+        {/* Page title row. */}
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h1 className="font-display text-lg font-semibold text-foreground">
-              Editing your project page
+              Editing your profile
             </h1>
             <p className="mt-1 text-[13px] text-foreground-secondary">
               Changes visible to anyone with your link · buffaloprojects.com/b/

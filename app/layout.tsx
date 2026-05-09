@@ -19,16 +19,16 @@ import { BUFFALO_BRAND } from "@/tokens";
 export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
   title: {
-    default: "Buffalo Projects - Get seen for what you build",
+    default: "Buffalo Projects - A profile that proves what you built",
     template: "%s | Buffalo Projects",
   },
   description:
-    "Buffalo Projects helps student builders turn real projects, GitHub activity, milestones, demos, and vouches into proof pages people actually want to open.",
+    "Buffalo Projects helps students turn projects, progress, evidence, and outcomes into a profile people can inspect and share.",
   keywords: [
     "student builders",
     "Buffalo NY",
     "college opportunities",
-    "student proof page",
+    "student project profile",
     "WNY internships",
     "proof infrastructure",
     "peer vouches",
@@ -51,23 +51,22 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://buffaloprojects.com",
     siteName: "Buffalo Projects",
-    title: "Buffalo Projects - Get seen for what you build",
+    title: "Buffalo Projects - A profile that proves what you built",
     description:
-      "Turn projects, GitHub activity, milestones, demos, and vouches into a proof page built for visibility.",
+      "Turn projects, progress, evidence, and outcomes into a profile people can inspect and share.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects - Get seen for what you build",
+        alt: "Buffalo Projects - A profile that proves what you built",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects - Get seen for what you build",
-    description:
-      "Create a proof page that helps the right people see what you are building.",
+    title: "Buffalo Projects - A profile that proves what you built",
+    description: "Create a profile that proves what you built.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },

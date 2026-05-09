@@ -1,25 +1,26 @@
 # Buffalo Projects
 
-**Get seen for what you build.**
+**A profile that proves what you built.**
 
-Buffalo Projects helps student builders turn projects, GitHub activity, milestones, demos, and vouches into a living page people actually want to open.
+Buffalo Projects helps students turn projects, progress, evidence, and outcomes into a profile people can inspect and share.
 
 ## How It Works
 
-**Solo** - Sign up, connect GitHub, and publish a page that makes your work easier to inspect, share, and remember.
+**Profile** - Create a profile, add projects, attach proof, and share one link that makes the work easier to inspect.
 
-**Cohort** - 5 weeks. Small pods. Ship something real and walk away with a public launch page and a network.
+**Proof acceleration** - Cohorts, advanced share goals, and opportunity workflows can strengthen or reuse the proof after the profile exists.
 
 ### What You Get
 
-- **Live page** at `/b/[handle]` - auto-updates from GitHub with activity heatmaps, milestones, vouches, and matched opportunities
-- **GitHub sync** - connect once, your page stays current with commits, releases, and deploy status
+- **Project-backed profile** at `/b/[handle]` with projects, evidence, milestones, vouches, and subtle Buffalo attribution
+- **Project proof views** at `/b/[handle]/[project]` that answer what was built, what proves it, and what a reviewer should inspect
+- **GitHub sync** - connect once, and repos can become inspectable evidence
 - **Vouches** - structured endorsements from people who witnessed your work
-- **Opportunity matching** - jobs, grants, internships, and programs matched to your skills
-- **Visibility analytics** - see how often your work is opened and what people click
-- **Share assets** - sendable links, launch cards, and application-ready project context
+- **Proof readiness** - see missing clarity, evidence, specificity, recency, skill proof, outcome proof, validation, and application readiness
+- **Proof analytics** - see how often your profile is opened and what people click
+- **Share/export assets** - profile links, project links, vouch requests, and copyable `proof.md`
 
-Cohort members also get workspaces, pod accountability, and demo days.
+Cohorts are teased as proof acceleration, not the core product wedge.
 
 ## Tech Stack
 
@@ -59,6 +60,9 @@ npm run check:deep    # Full quality gate
 - [Development Guide](./docs/DEVELOPMENT_GUIDE.md) - setup, structure, commands
 - [Architecture](./docs/ARCHITECTURE.md) - technical architecture and patterns
 - [Deployment](./docs/DEPLOYMENT.md) - Vercel + Firebase production runbook
+- [Wedge Strategy](./docs/WEDGES.md) - product wedge source of truth
+- [Wedge Implementation Map](./docs/WEDGE_IMPLEMENTATION_MAP.md) - route/component/API alignment
+- [Proof Rubric](./docs/proof-rubric.md) - readiness rubric
 
 ## Security
 

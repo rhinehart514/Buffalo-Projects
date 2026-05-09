@@ -88,7 +88,7 @@ const SECTIONS: Array<{
   key: SectionKey;
   label: string;
   icon: typeof Clipboard;
-  group: "Create" | "Strengthen" | "Launch" | "Use";
+  group: "Create" | "Strengthen" | "Share" | "Use" | "Advanced";
 }> = [
   { key: "overview", label: "Overview", icon: Clipboard, group: "Create" },
   { key: "proof", label: "Proof", icon: ShieldCheck, group: "Strengthen" },
@@ -105,12 +105,17 @@ const SECTIONS: Array<{
     icon: CheckCircle2,
     group: "Strengthen",
   },
-  { key: "launch", label: "Launch", icon: Rocket, group: "Launch" },
   {
     key: "distribution",
-    label: "Distribution",
+    label: "Share/export",
     icon: Send,
-    group: "Launch",
+    group: "Share",
+  },
+  {
+    key: "launch",
+    label: "Advanced send",
+    icon: Rocket,
+    group: "Advanced",
   },
   {
     key: "application-kit",
@@ -130,8 +135,9 @@ const SECTIONS: Array<{
 const SECTION_GROUPS: Array<(typeof SECTIONS)[number]["group"]> = [
   "Create",
   "Strengthen",
-  "Launch",
+  "Share",
   "Use",
+  "Advanced",
 ];
 
 const PRIVACY_OPTIONS = [
@@ -235,15 +241,15 @@ function readinessScore(items: ReadinessItem[]) {
 
 function readinessLabel(score: number) {
   if (score >= 86) {
-    return "Application-ready";
+    return "Ready to send";
   }
   if (score >= 68) {
-    return "Ready";
+    return "Strong";
   }
   if (score >= 42) {
-    return "Developing";
+    return "Medium";
   }
-  return "Weak";
+  return "Needs evidence";
 }
 
 function readinessBadgeVariant(score: number) {
@@ -326,6 +332,45 @@ function getShareableHref(href: string | null, project: Project) {
 async function copyText(value: string, successMessage: string) {
   await navigator.clipboard.writeText(value);
   toast.success(successMessage);
+}
+
+function proofMarkdown(project: Project, href: string | null) {
+  const evidence = [
+    project.projectUrl ? `- Live artifact: ${project.projectUrl}` : null,
+    project.githubRepoUrl ? `- Repository: ${project.githubRepoUrl}` : null,
+    project.coverImageUrl ? `- Visual proof: ${project.coverImageUrl}` : null,
+    href ? `- Buffalo profile proof: ${href}` : null,
+  ].filter((item): item is string => Boolean(item));
+  const proofStatements =
+    project.proofStatements && project.proofStatements.length > 0
+      ? project.proofStatements
+      : ["Add one statement explaining what this project proves."];
+  const skills =
+    project.skillEvidence && project.skillEvidence.length > 0
+      ? project.skillEvidence.map((item) => `- ${item.skill}: ${item.evidence}`)
+      : (project.primarySkills ?? []).map((skill) => `- ${skill}`);
+
+  return [
+    `# ${project.title}`,
+    "",
+    "## Summary",
+    project.description || "Add a direct summary of what this project does.",
+    "",
+    "## What this proves",
+    ...proofStatements.map((statement) => `- ${statement}`),
+    "",
+    "## Evidence",
+    ...(evidence.length > 0
+      ? evidence
+      : ["- Add a demo, repo, screenshot, doc, or metric."]),
+    "",
+    "## Skills demonstrated",
+    ...(skills.length > 0 ? skills : ["- Add skills backed by evidence."]),
+    "",
+    "## Current ask",
+    project.currentAsk || "Add the next action you want from a reviewer.",
+    "",
+  ].join("\n");
 }
 
 function WorkspaceInput({
@@ -572,8 +617,8 @@ function OverviewSection({
       <div>
         <h2 className="text-lg font-semibold text-foreground">Basic truth</h2>
         <p className="mt-1 text-sm text-foreground-secondary">
-          Concrete facts recruiters and cohort organizers inherit everywhere
-          else — keep URLs and asks specific.
+          Concrete facts reviewers inherit everywhere else — keep URLs and asks
+          specific.
         </p>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
@@ -828,7 +873,7 @@ function ReadinessSection({ items }: { items: ReadinessItem[] }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-foreground">
-            Launch readiness
+            Proof readiness
           </h2>
           <p className="mt-1 text-sm text-foreground-secondary">
             Send readiness: {sendReadiness}.{" "}
@@ -967,7 +1012,7 @@ function ApplicationKitSection({
 
   const rows = useMemo<Array<[string, string]>>(
     () => [
-      ["Resume bullet", assets.resumeBullet],
+      ["Application bullet", assets.resumeBullet],
       ["LinkedIn description", assets.linkedinDescription],
       ["Internship paragraph", assets.internshipParagraph],
       ["Grant summary", assets.grantSummary],
@@ -1314,12 +1359,12 @@ function LaunchSection({
         }),
       });
       if (!res.ok) {
-        toast.error("Couldn't create launch.");
+        toast.error("Couldn't create share goal.");
         return;
       }
       const data = (await res.json()) as { launch: Launch };
       onLaunchCreated(data.launch);
-      toast.success("Launch created.");
+      toast.success("Share goal created.");
     } finally {
       setCreating(false);
     }
@@ -1341,11 +1386,11 @@ function LaunchSection({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold text-foreground">
-              Launch pipeline
+              Advanced share goals
             </h2>
             <p className="mt-1 text-sm text-foreground-secondary">
-              Choose the outcome this project is being sent toward, then create
-              the launch object that distribution and response can attach to.
+              Optional: choose where this proof is going and track the send
+              after the project already has a strong profile link.
             </p>
           </div>
           <Button
@@ -1355,7 +1400,7 @@ function LaunchSection({
             isLoading={creating}
             onClick={() => void createSelectedLaunch()}
           >
-            {existingLaunch ? "Launch exists" : "Create launch"}
+            {existingLaunch ? "Goal exists" : "Create share goal"}
           </Button>
         </div>
 
@@ -1402,7 +1447,7 @@ function LaunchSection({
 
       <Surface variant="panel" radius="lg" padding="lg">
         <h2 className="text-lg font-semibold text-foreground">
-          Active launch record
+          Active share goal
         </h2>
         {existingLaunch ? (
           <div className="mt-4 grid gap-3 md:grid-cols-4">
@@ -1425,7 +1470,7 @@ function LaunchSection({
             </Surface>
             <Surface variant="solid" radius="sm" padding="md">
               <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
-                Campaigns
+                Tracked shares
               </p>
               <p className="mt-2 text-sm font-semibold text-foreground">
                 {launchCampaigns.length}
@@ -1439,14 +1484,14 @@ function LaunchSection({
                 href={`/app/projects/${project.id}/distribution`}
                 className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary"
               >
-                Create campaign <ArrowUpRight size={14} />
+                Create tracked share <ArrowUpRight size={14} />
               </Link>
             </Surface>
           </div>
         ) : (
           <p className="mt-3 text-sm text-foreground-secondary">
-            No launch exists for this goal yet. Create one when the project is
-            ready to move through a send, response, update, and resend loop.
+            No advanced share goal exists yet. Create one only after the profile
+            proof is ready to send.
           </p>
         )}
       </Surface>
@@ -1486,7 +1531,7 @@ function DistributionSection({
   const projectCampaigns = campaigns.filter(
     (campaign) => campaign.projectId === project.id,
   );
-  const defaultMessage = `I am launching ${project.title}. Here is the project page with the artifact, proof, and current ask: ${fullHref ?? ""}`;
+  const defaultMessage = `Here is the project proof for ${project.title}: ${fullHref ?? ""}`;
 
   const updateVisibility = useCallback(
     async (privacy: ProjectPrivacy) => {
@@ -1596,13 +1641,13 @@ function DistributionSection({
         }),
       });
       if (!res.ok) {
-        toast.error("Couldn't create campaign.");
+        toast.error("Couldn't create tracked share.");
         return;
       }
       const data = (await res.json()) as { campaign: Campaign };
       onCampaignCreated(data.campaign);
       await navigator.clipboard.writeText(data.campaign.trackingUrl);
-      toast.success("Tracked campaign link copied.");
+      toast.success("Tracked share link copied.");
     } finally {
       setCreatingCampaign(false);
     }
@@ -1619,9 +1664,10 @@ function DistributionSection({
 
   return (
     <Surface variant="panel" radius="lg" padding="lg">
-      <h2 className="text-lg font-semibold text-foreground">Distribution</h2>
+      <h2 className="text-lg font-semibold text-foreground">Share/export</h2>
       <p className="mt-1 text-sm text-foreground-secondary">
-        Create tracked sends instead of passing around an unmeasured proof link.
+        Copy the project link, request a vouch, or create a tracked share once
+        the proof is ready to send.
       </p>
       <div className="mt-5 grid gap-3 md:grid-cols-3">
         {PRIVACY_OPTIONS.map((option) => {
@@ -1696,6 +1742,15 @@ function DistributionSection({
         </Button>
         <Button
           variant="secondary"
+          leftIcon={<Download />}
+          onClick={() => {
+            void copyText(proofMarkdown(project, fullHref), "proof.md copied.");
+          }}
+        >
+          Copy proof.md
+        </Button>
+        <Button
+          variant="secondary"
           leftIcon={<MessageSquareText />}
           disabled={creatingVouchLink}
           onClick={() => void requestVouch()}
@@ -1737,14 +1792,15 @@ function DistributionSection({
         </div>
         {!activeLaunch && (
           <p className="mt-3 text-xs text-foreground-secondary">
-            Create a launch first so response events can attach to a goal.
+            Create an advanced share goal first if you want response events
+            attached to a specific outcome.
           </p>
         )}
       </Surface>
 
       <div className="mt-6 space-y-2">
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-          Send history
+          Share history
         </p>
         {projectCampaigns.length > 0 ? (
           projectCampaigns.slice(0, 5).map((campaign) => (
@@ -1774,7 +1830,7 @@ function DistributionSection({
           ))
         ) : (
           <p className="text-sm text-foreground-secondary">
-            No tracked sends yet.
+            No tracked shares yet.
           </p>
         )}
       </div>
@@ -1819,7 +1875,7 @@ function SettingsSection({
         </Surface>
         <Surface variant="solid" radius="sm" padding="md">
           <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
-            Response events
+            Share signals
           </p>
           <p className="mt-2 text-sm text-foreground">
             {projectResponses.length}
@@ -2142,7 +2198,7 @@ export function ProjectWorkspace({
         onPrivacyChange={(privacy) => void updateVisibility(privacy)}
       />
       <PageHeader
-        eyebrow="Project launch console"
+        eyebrow="Project proof workspace"
         title={project.title}
         description={`${project.stage || "Draft"} - Updated ${dateText(
           project.lastActiveAt,
@@ -2176,11 +2232,11 @@ export function ProjectWorkspace({
               </Badge>
             </div>
             <h2 className="mt-4 max-w-[720px] text-[22px] font-semibold tracking-normal text-foreground">
-              Launch control plane
+              Build proof people can inspect.
             </h2>
             <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-foreground-secondary">
-              Review the proof graph, choose the launch goal, distribute a
-              tracked link, and use response to decide the next update.
+              Review what this project proves, add evidence, set visibility, and
+              share or export the proof when it is ready.
             </p>
             <div className="mt-5 grid gap-3 md:grid-cols-3">
               {PRIVACY_OPTIONS.map((option) => {
@@ -2219,7 +2275,7 @@ export function ProjectWorkspace({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
-                  Launch readiness
+                  Proof readiness
                 </p>
                 <div className="mt-3 flex items-end gap-2">
                   <span className="text-[52px] font-semibold leading-none text-foreground">
@@ -2249,7 +2305,7 @@ export function ProjectWorkspace({
                 leftIcon={<Link2 />}
               >
                 <Link href={`/app/projects/${project.id}/distribution`}>
-                  Distribution
+                  Share/export
                 </Link>
               </Button>
               {derived.proofHref &&
@@ -2261,7 +2317,7 @@ export function ProjectWorkspace({
                     size="sm"
                     leftIcon={<ArrowUpRight />}
                   >
-                    <Link href={derived.proofHref}>Preview page</Link>
+                    <Link href={derived.proofHref}>Preview proof</Link>
                   </Button>
                 )}
             </div>

@@ -5,26 +5,26 @@ import { ProductInfoPage } from "../_components/ProductInfoPage";
 export const metadata: Metadata = {
   title: "How It Works - Buffalo Projects",
   description:
-    "How Buffalo Projects helps student builders turn real work into public visibility.",
+    "How Buffalo Projects helps students turn real work into project-backed profiles.",
 };
 
 export default function HowItWorksPage() {
   return (
     <ProductInfoPage
       eyebrow="How it works"
-      title="Build, publish, get seen."
-      body="Buffalo Projects turns scattered work into a proof page built for visibility: what you built, what changed recently, proof behind the work, and the next step you want."
+      title="Create profile. Add projects. Prove the work."
+      body="Buffalo Projects turns scattered work into a project-backed profile: what you built, what proves it, what changed recently, and the next step you want."
       primaryCta={{
         href: "/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew",
-        label: "Create page",
+        label: "Create profile",
       }}
       secondaryCta={{ href: "/example", label: "See an example" }}
       variant="system"
       blocks={[
         {
           label: "01",
-          title: "Show the work",
-          body: "Start with a repo, live URL, case study, document, or plain description. The page begins from something real.",
+          title: "Add one project",
+          body: "Start with a repo, live URL, case study, document, workflow, or plain description. The profile begins from something real.",
         },
         {
           label: "02",
@@ -33,8 +33,8 @@ export default function HowItWorksPage() {
         },
         {
           label: "03",
-          title: "Send the page",
-          body: "Use the proof page for internships, grants, accelerators, collaborators, cold emails, interviews, and founder programs.",
+          title: "Share the profile",
+          body: "Use the profile for internships, grants, accelerators, collaborators, cold emails, interviews, and founder programs.",
         },
       ]}
     />

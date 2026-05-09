@@ -12,11 +12,11 @@ const SECTIONS: { heading: string; body: string }[] = [
   },
   {
     heading: "How we use it",
-    body: "To build and display your project page. To send you a weekly digest if you opt in. To match you with relevant opportunities.",
+    body: "To build and display your project-backed profile. To send you a weekly digest if you opt in. To match you with relevant opportunities.",
   },
   {
     heading: "What's public",
-    body: "Your project page at /b/[handle] is public by default. You can set it to link-only or private in settings.",
+    body: "Your profile at /b/[handle] can be public, link-only, or private. Project proof and exports should follow the visibility you choose.",
   },
   {
     heading: "Third parties",

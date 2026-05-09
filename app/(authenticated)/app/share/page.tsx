@@ -117,8 +117,8 @@ export default function AppSharePage() {
     return (
       <PageShell contentClassName="max-w-[760px]">
         <EmptyState
-          title="Distribution unavailable"
-          description="We could not load your builder profile. Refresh your session, then come back to distribute your launch links."
+          title="Share kit unavailable"
+          description="We could not load your profile. Refresh your session, then come back to copy profile links, project links, and proof snippets."
           action={{ label: "Review settings", href: "/app/settings" }}
         />
       </PageShell>
@@ -130,20 +130,20 @@ export default function AppSharePage() {
     strongestProject && builder.handle
       ? `${origin}${publicProjectPath(builder.handle, strongestProject)}`
       : publicUrl;
-  const emailSnippet = `Here is my Buffalo Projects proof page: ${publicUrl}`;
+  const emailSnippet = `Here is my Buffalo Projects profile with projects and proof: ${publicUrl}`;
   const socialSnippet = strongestProject
-    ? `I put together a proof page for ${strongestProject.title}: ${projectUrl}`
-    : `I put together my Buffalo Projects proof page: ${publicUrl}`;
+    ? `I added proof for ${strongestProject.title}: ${projectUrl}`
+    : `I put together my Buffalo Projects profile: ${publicUrl}`;
   const mailtoHref = `mailto:?subject=${encodeURIComponent(
-    `${builder.name}'s proof page`,
+    `${builder.name}'s project-backed profile`,
   )}&body=${encodeURIComponent(emailSnippet)}`;
 
   return (
     <PageShell contentClassName="max-w-[1100px]">
       <PageHeader
-        eyebrow="Distribution"
-        title="Send tracked project launches."
-        description="A distribution kit for launch links, project messages, vouch requests, and application snippets that make response measurable."
+        eyebrow="Share/export"
+        title="Share proof that travels."
+        description="Copy profile links, project links, vouch requests, and application snippets after the profile has enough proof to inspect."
         actions={
           <Button asChild variant="secondary" leftIcon={<ExternalLink />}>
             <Link href={`/b/${builder.handle}`}>Open public page</Link>
@@ -157,8 +157,8 @@ export default function AppSharePage() {
           label="Shareable projects"
         />
         <MetricTile value={workEntries.length} label="Captured proof" />
-        <MetricTile value={launches.length} label="Launches" />
-        <MetricTile value={campaigns.length} label="Tracked sends" />
+        <MetricTile value={launches.length} label="Share goals" />
+        <MetricTile value={campaigns.length} label="Tracked shares" />
       </div>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -171,14 +171,14 @@ export default function AppSharePage() {
                 animated={false}
                 className="rounded-full"
               >
-                Primary launch link
+                Primary profile link
               </Badge>
               <h2 className="mt-3 text-[22px] font-semibold tracking-normal text-foreground">
-                {builder.name}&apos;s proof page
+                {builder.name}&apos;s project-backed profile
               </h2>
               <p className="mt-2 max-w-[620px] text-sm leading-6 text-foreground-secondary">
                 Lead with this when someone needs the full context: identity,
-                projects, evidence, vouches, launch goal, and current ask.
+                projects, evidence, vouches, and current ask.
               </p>
             </div>
             <Button
@@ -209,7 +209,7 @@ export default function AppSharePage() {
             />
             <ShareAction
               icon={<Send />}
-              title="Copy social snippet"
+              title="Copy share snippet"
               body="Short enough for LinkedIn, email, or a warm intro."
               onClick={() => void copyText("Share snippet", socialSnippet)}
             />
@@ -238,7 +238,7 @@ export default function AppSharePage() {
               {[
                 "Send the strongest project link first.",
                 "Ask for one specific vouch after they review it.",
-                "Use Response to see whether they opened or clicked.",
+                "Use analytics to see whether they opened or clicked.",
               ].map((item, index) => (
                 <div key={item} className="flex gap-3">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-glass-border bg-glass-fill text-xs text-foreground">
@@ -277,7 +277,7 @@ export default function AppSharePage() {
               ) : (
                 <p className="text-sm leading-6 text-foreground-secondary">
                   Publish or link-share one project to unlock project-specific
-                  distribution.
+                  sharing.
                 </p>
               )}
             </div>

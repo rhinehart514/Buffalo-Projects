@@ -451,7 +451,7 @@ function ComposeCard({
 
   const shippedPlaceholder = isImpactBuilder
     ? "What did you finish, deliver, or move forward?"
-    : "What did you build, launch, or complete?";
+    : "What did you build, prove, or complete?";
   const nextPlaceholder = isImpactBuilder
     ? "What's the next concrete action?"
     : "What are you building next?";
@@ -756,7 +756,7 @@ function PastEntryRow({
           placeholder={
             isImpactBuilder
               ? "What did you finish, deliver, or move forward?"
-              : "What did you build, launch, or complete?"
+              : "What did you build, prove, or complete?"
           }
         />
         <div className="mt-3">

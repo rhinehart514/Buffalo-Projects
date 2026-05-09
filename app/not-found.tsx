@@ -51,7 +51,7 @@ export default function NotFound() {
               href="/opportunities"
               className="inline-flex h-10 items-center justify-center rounded-xl text-sm font-medium text-foreground-secondary transition-colors hover:text-foreground"
             >
-              Browse project pages
+              Browse opportunities
             </Link>
           </div>
         </div>
