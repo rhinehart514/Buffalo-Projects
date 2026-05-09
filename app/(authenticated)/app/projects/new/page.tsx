@@ -893,11 +893,7 @@ function CreatedProjectLaunch({
                 : "Your project page now exists with the evidence you added."}
             </p>
           </div>
-          <CheckCircle2
-            size={26}
-            strokeWidth={1.5}
-            className="text-success"
-          />
+          <CheckCircle2 size={26} strokeWidth={1.5} className="text-success" />
         </div>
 
         <ProjectPagePreview
