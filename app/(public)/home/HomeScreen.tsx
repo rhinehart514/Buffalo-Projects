@@ -461,7 +461,7 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
                     </p>
                   </div>
                   <div className="flex items-start gap-2">
-                    <span className="mt-1 h-1.5 w-1.5 rounded-full bg-green-400" />
+                    <span className="mt-1 h-1.5 w-1.5 rounded-full bg-success" />
                     <p className="text-[12px] leading-relaxed text-foreground-secondary">
                       {secondaryProject?.name ?? "Demo"} linked to builder
                       progress.
@@ -499,7 +499,7 @@ function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
                   transition={{ duration: 0.45, delay: 1.25, ease }}
                   style={{ transformOrigin: "top" }}
                 />
-                <div className="font-display text-[11px] font-semibold uppercase text-blue-300">
+                <div className="font-display text-[11px] font-semibold uppercase text-primary">
                   Matched opportunity
                 </div>
                 <h3 className="mt-2 text-[14px] font-semibold tracking-normal text-foreground">
