@@ -23,7 +23,7 @@ function SaveIndicator({ status }: { status: SaveStatus }) {
   switch (status) {
     case "saved":
       return (
-        <span className="flex items-center gap-1.5 text-[11px] text-green-500">
+        <span className="flex items-center gap-1.5 text-[11px] text-success">
           <Check size={12} strokeWidth={1.5} />
           Saved
         </span>
@@ -37,14 +37,14 @@ function SaveIndicator({ status }: { status: SaveStatus }) {
       );
     case "unsaved":
       return (
-        <span className="flex items-center gap-1.5 text-[11px] text-yellow-500">
+        <span className="flex items-center gap-1.5 text-[11px] text-warning">
           <CircleDot size={12} strokeWidth={1.5} />
           Unsaved
         </span>
       );
     case "error":
       return (
-        <span className="flex items-center gap-1.5 text-[11px] text-red-500">
+        <span className="flex items-center gap-1.5 text-[11px] text-destructive">
           <AlertCircle size={12} strokeWidth={1.5} />
           Error
         </span>
