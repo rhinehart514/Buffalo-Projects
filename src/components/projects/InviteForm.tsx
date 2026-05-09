@@ -247,11 +247,7 @@ export function InviteForm({
                 <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
               ) : linkCopied ? (
                 <>
-                  <Check
-                    size={16}
-                    strokeWidth={1.5}
-                    className="text-success"
-                  />
+                  <Check size={16} strokeWidth={1.5} className="text-success" />
                   Copied!
                 </>
               ) : (
