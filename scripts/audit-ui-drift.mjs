@@ -61,7 +61,10 @@ function walk(dir, files = []) {
 
     const ext = path.slice(path.lastIndexOf("."));
     const rel = relative(ROOT, path);
-    if (!EXTENSIONS.has(ext) || IGNORED_PATHS.some((ignored) => rel.startsWith(ignored))) {
+    if (
+      !EXTENSIONS.has(ext) ||
+      IGNORED_PATHS.some((ignored) => rel.startsWith(ignored))
+    ) {
       continue;
     }
     files.push(path);

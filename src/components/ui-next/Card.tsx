@@ -171,7 +171,10 @@ export function CardDescription({
 }: ComponentPropsWithoutRef<"p">) {
   return (
     <p
-      className={cn("text-sm text-foreground-secondary leading-relaxed", className)}
+      className={cn(
+        "text-sm text-foreground-secondary leading-relaxed",
+        className,
+      )}
       {...props}
     >
       {children}
