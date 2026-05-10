@@ -1,7 +1,5 @@
 /**
- * Input - Unified Design System
- * YC/SF clean borders + OpenAI smooth focus
- * Perfect balance of minimal and delightful
+ * Input - compact text fields aligned with the Composer surface.
  */
 
 "use client";
@@ -60,7 +58,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             </div>
           )}
 
-          {/* Input field - YC/SF style base */}
+          {/* Input field */}
           <input
             ref={ref}
             id={inputId}
@@ -70,11 +68,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               "bg-glass-fill text-foreground",
               "text-[0.9375rem]", // 15px - YC standard
               "placeholder:text-foreground-secondary/40",
-              "transition-all duration-200",
-              // Border - YC/SF minimal using design tokens
+              "transition-[background-color,border-color,color,box-shadow,opacity] duration-200",
+              // Border
               "border border-glass-border",
               "hover:border-glass-border/60",
-              // Focus - OpenAI smooth
+              // Focus
               "focus:border-primary/50 focus:outline-none",
               // Error state
               hasError && "border-destructive/50 focus:border-destructive",
@@ -179,7 +177,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               "text-[0.9375rem]",
               "placeholder:text-foreground-secondary/40",
               "resize-none",
-              "transition-all duration-200",
+              "transition-[background-color,border-color,color,box-shadow,opacity] duration-200",
               "border border-glass-border",
               "hover:border-glass-border/60",
               "focus:border-primary/50 focus:outline-none",

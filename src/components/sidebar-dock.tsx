@@ -5,11 +5,12 @@ import {
   BarChart3,
   FolderOpen,
   Globe2,
-  LayoutDashboard,
   Link2,
   LogOut,
+  MessageSquareText,
+  Plug,
+  Send,
   Settings,
-  UserRound,
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
@@ -33,17 +34,17 @@ interface DockItem {
 const PRIMARY_NAV_ITEMS: DockItem[] = [
   {
     href: "/app",
-    label: "Proof Studio",
-    icon: LayoutDashboard,
+    label: "Now",
+    icon: MessageSquareText,
     exact: true,
   },
   { href: "/app/projects", label: "Projects", icon: FolderOpen },
-  { href: "/app/share", label: "Share", icon: Link2 },
+  { href: "/app/sources", label: "Sources", icon: Plug },
+  { href: "/app/use", label: "Use", icon: Send },
+  { href: "/app/signals", label: "Signals", icon: BarChart3 },
 ];
 
 const SECONDARY_NAV_ITEMS: DockItem[] = [
-  { href: "/app/profile", label: "Profile", icon: UserRound },
-  { href: "/app/signals", label: "Signals", icon: BarChart3 },
   { href: "/app/settings", label: "Settings", icon: Settings },
 ];
 
@@ -189,7 +190,7 @@ function ProfileButton() {
                     className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
                   >
                     <Globe2 size={16} strokeWidth={1.75} />
-                    Open profile
+                    Open proof page
                   </a>
                 )}
                 {builderHandle && (
@@ -199,9 +200,33 @@ function ProfileButton() {
                     className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
                   >
                     <Link2 size={16} strokeWidth={1.75} />
-                    Edit profile
+                    Edit proof page
                   </Link>
                 )}
+                <Link
+                  href="/app/sources"
+                  onClick={() => setOpen(false)}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+                >
+                  <Plug size={16} strokeWidth={1.75} />
+                  Sources
+                </Link>
+                <Link
+                  href="/app/use"
+                  onClick={() => setOpen(false)}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+                >
+                  <Send size={16} strokeWidth={1.75} />
+                  Use proof
+                </Link>
+                <Link
+                  href="/app/settings"
+                  onClick={() => setOpen(false)}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+                >
+                  <Settings size={16} strokeWidth={1.75} />
+                  Settings
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
@@ -287,14 +312,14 @@ export function MobileCommandBar() {
   const items: DockItem[] = [
     {
       href: "/app",
-      label: "Studio",
-      icon: LayoutDashboard,
+      label: "Now",
+      icon: MessageSquareText,
       exact: true,
     },
     { href: "/app/projects", label: "Projects", icon: FolderOpen },
-    { href: "/app/share", label: "Share", icon: Link2 },
+    { href: "/app/sources", label: "Sources", icon: Plug },
+    { href: "/app/use", label: "Use", icon: Send },
     { href: "/app/signals", label: "Signals", icon: BarChart3 },
-    { href: "/app/profile", label: "Profile", icon: UserRound },
   ];
 
   return (

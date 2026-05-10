@@ -121,7 +121,7 @@ export function SignUpScreen() {
     } catch (err) {
       logger.error("Failed to create builder profile:", err);
       toast.error(
-        "Account created, but profile setup had an issue. You can fix this from your dashboard.",
+        "Account created, but profile setup had an issue. You can fix this from Now.",
       );
     }
 

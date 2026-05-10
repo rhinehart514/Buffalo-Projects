@@ -66,7 +66,7 @@ export default function AuthenticatedLayout({
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-foreground transition-all hover:brightness-110"
+              className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-foreground transition-[filter,opacity,transform] hover:brightness-110"
             >
               Refresh
             </button>

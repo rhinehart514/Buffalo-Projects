@@ -16,7 +16,7 @@ test.describe("Manual Project Creation Flow", () => {
     await page.fill('input[type="email"]', process.env.E2E_EMAIL);
     await page.fill('input[type="password"]', process.env.E2E_PASSWORD);
     await page.click('button[type="submit"]');
-    await page.waitForURL(/\/(profile|dashboard|$)/, { timeout: 10000 });
+    await page.waitForURL(/\/(profile|app|$)/, { timeout: 10000 });
 
     // Navigate to profile
     await page.goto("/profile");
@@ -101,7 +101,7 @@ test.describe("Manual Project Creation Flow", () => {
     await page.fill('input[type="email"]', process.env.E2E_EMAIL);
     await page.fill('input[type="password"]', process.env.E2E_PASSWORD);
     await page.click('button[type="submit"]');
-    await page.waitForURL(/\/(profile|dashboard|$)/, { timeout: 10000 });
+    await page.waitForURL(/\/(profile|app|$)/, { timeout: 10000 });
 
     // Navigate to profile
     await page.goto("/profile");

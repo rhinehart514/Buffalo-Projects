@@ -25,7 +25,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import { useIntegrationsData } from "./hooks/useIntegrationsData";
+import { useSourcesData } from "./hooks/useSourcesData";
 
 import {
   Button,
@@ -40,7 +40,7 @@ import { logger } from "@/utils/logger";
 
 // ─── Types ───────────────────────────────────────────────────────────
 
-type IntegrationKey =
+type SourceKey =
   | "github"
   | "url"
   | "resend"
@@ -57,7 +57,7 @@ type EvidenceSourceSummary = {
   lastSyncedAt?: string;
 };
 
-function integrationStatus(
+function sourceStatus(
   status?: EvidenceSourceSummary["status"],
 ): RowDef["status"] {
   if (status === "connected" || status === "stale") {
@@ -67,7 +67,7 @@ function integrationStatus(
 }
 
 interface RowDef {
-  key: IntegrationKey;
+  key: SourceKey;
   name: string;
   icon: LucideIcon;
   status: "connected" | "stale" | "disconnected" | "always-available";
@@ -146,7 +146,7 @@ function StatusDot({
 
 // ─── Row ─────────────────────────────────────────────────────────────
 
-function IntegrationRow({
+function SourceRow({
   row,
   onAction,
   onManage,
@@ -297,12 +297,12 @@ function Switch({
 
 // ─── Main ────────────────────────────────────────────────────────────
 
-export function IntegrationsScreen() {
-  const { viewState, builder, errorMessage, refetch } = useIntegrationsData();
+export function SourcesScreen() {
+  const { viewState, builder, errorMessage, refetch } = useSourcesData();
   const { user, loading: authLoading } = useAuthStore();
   const router = useRouter();
   const [connecting, setConnecting] = useState<string | null>(null);
-  const [openDrawer, setOpenDrawer] = useState<IntegrationKey | null>(null);
+  const [openDrawer, setOpenDrawer] = useState<SourceKey | null>(null);
 
   // GitHub Manage state
   const [autoLog, setAutoLog] = useState(true);
@@ -629,49 +629,46 @@ export function IntegrationsScreen() {
     }
   }, []);
 
-  const startOAuthIntegration = useCallback(
-    (provider: "square" | "instagram") => {
-      setConnecting(provider);
-      void (async () => {
-        try {
-          const { getAuth } = await import("firebase/auth");
-          const currentUser = getAuth().currentUser;
-          if (!currentUser) {
-            toast.error("Please sign in.");
-            setConnecting(null);
-            return;
-          }
-          const token = await currentUser.getIdToken();
-          const res = await fetchWithTimeout(`/api/oauth/${provider}/start`, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: "application/json",
-            },
-          });
-          if (!res.ok) {
-            const err = (await res.json().catch(() => ({}))) as {
-              error?: string;
-            };
-            toast.error(err.error ?? `Couldn't connect ${provider}.`);
-            setConnecting(null);
-            return;
-          }
-          const data = (await res.json()) as { url?: string };
-          if (data.url) {
-            window.location.href = data.url;
-            return;
-          }
-          toast.error(`Couldn't connect ${provider}.`);
+  const startOAuthSource = useCallback((provider: "square" | "instagram") => {
+    setConnecting(provider);
+    void (async () => {
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          toast.error("Please sign in.");
           setConnecting(null);
-        } catch (err) {
-          logger.error(`${provider} connect failed`, err);
-          toast.error(`Couldn't connect ${provider}.`);
-          setConnecting(null);
+          return;
         }
-      })();
-    },
-    [],
-  );
+        const token = await currentUser.getIdToken();
+        const res = await fetchWithTimeout(`/api/oauth/${provider}/start`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+          },
+        });
+        if (!res.ok) {
+          const err = (await res.json().catch(() => ({}))) as {
+            error?: string;
+          };
+          toast.error(err.error ?? `Couldn't connect ${provider}.`);
+          setConnecting(null);
+          return;
+        }
+        const data = (await res.json()) as { url?: string };
+        if (data.url) {
+          window.location.href = data.url;
+          return;
+        }
+        toast.error(`Couldn't connect ${provider}.`);
+        setConnecting(null);
+      } catch (err) {
+        logger.error(`${provider} connect failed`, err);
+        toast.error(`Couldn't connect ${provider}.`);
+        setConnecting(null);
+      }
+    })();
+  }, []);
 
   const connectSubstack = useCallback(async () => {
     if (!substackFeedUrl.trim()) {
@@ -808,11 +805,11 @@ export function IntegrationsScreen() {
               className="mx-auto text-destructive"
             />
             <h1 className="mt-4 text-2xl font-bold text-foreground">
-              Couldn&apos;t load integrations
+              Couldn&apos;t load sources
             </h1>
             <p className="mx-auto mt-3 max-w-md text-sm text-foreground-secondary">
               {errorMessage ??
-                "Something went wrong loading your integration settings."}
+                "Something went wrong loading your source settings."}
             </p>
             <Button
               onClick={() => {
@@ -856,11 +853,11 @@ export function IntegrationsScreen() {
         <div className="flex items-center justify-center px-6 py-32">
           <div className="max-w-md text-center">
             <h1 className="text-2xl font-bold text-foreground">
-              Finish setting up your builder profile
+              Finish setting up your proof identity
             </h1>
             <p className="mt-3 text-sm text-foreground-secondary">
-              Head to settings to complete your profile before connecting
-              integrations.
+              Head to settings to complete your identity before connecting work
+              sources.
             </p>
             <Button asChild className="mt-6" size="lg">
               <Link href="/app/settings">Go to settings</Link>
@@ -924,7 +921,7 @@ export function IntegrationsScreen() {
     key: "square",
     name: "Square",
     icon: Store,
-    status: integrationStatus(squareSource?.status),
+    status: sourceStatus(squareSource?.status),
     statusLabel: squareSource
       ? squareSource.externalHandle || "Square connected"
       : "Webhook ingest for catalog & orders when connected.",
@@ -935,7 +932,7 @@ export function IntegrationsScreen() {
     key: "instagram",
     name: "Instagram",
     icon: Instagram,
-    status: integrationStatus(instagramSource?.status),
+    status: sourceStatus(instagramSource?.status),
     statusLabel: instagramSource
       ? instagramSource.externalHandle || "Instagram connected"
       : "Account links save; posts → work entries not enabled yet.",
@@ -946,7 +943,7 @@ export function IntegrationsScreen() {
     key: "substack",
     name: "Substack",
     icon: Newspaper,
-    status: integrationStatus(substackSource?.status),
+    status: sourceStatus(substackSource?.status),
     statusLabel: substackSource
       ? substackSource.externalHandle || "Substack connected"
       : "RSS saves; automatic ingest not wired yet.",
@@ -957,7 +954,7 @@ export function IntegrationsScreen() {
     key: "gbp",
     name: "Google Business Profile",
     icon: MapPin,
-    status: integrationStatus(gbpSource?.status),
+    status: sourceStatus(gbpSource?.status),
     statusLabel: gbpSource
       ? gbpSource.externalHandle || "Business Profile connected"
       : "Links your listing; reviews → work entries not enabled yet.",
@@ -1003,44 +1000,41 @@ export function IntegrationsScreen() {
             padding="sm"
             className="space-y-3"
           >
-            <IntegrationRow
+            <SourceRow
               row={urlRow}
               onAction={() => setOpenDrawer("url")}
               onManage={() => setOpenDrawer("url")}
             />
-            <IntegrationRow
+            <SourceRow
               row={resendRow}
               onManage={() => setOpenDrawer("resend")}
             />
-            <IntegrationRow
-              row={badgeRow}
-              onManage={() => setOpenDrawer("badge")}
-            />
-            <IntegrationRow
+            <SourceRow row={badgeRow} onManage={() => setOpenDrawer("badge")} />
+            <SourceRow
               row={githubRow}
               onAction={handleGitHubConnect}
               onManage={() => setOpenDrawer("github")}
               busy={connecting === "github"}
             />
-            <IntegrationRow
+            <SourceRow
               row={squareRow}
-              onAction={() => startOAuthIntegration("square")}
+              onAction={() => startOAuthSource("square")}
               onManage={() => setOpenDrawer("square")}
               busy={connecting === "square"}
             />
-            <IntegrationRow
+            <SourceRow
               row={instagramRow}
-              onAction={() => startOAuthIntegration("instagram")}
+              onAction={() => startOAuthSource("instagram")}
               onManage={() => setOpenDrawer("instagram")}
               busy={connecting === "instagram"}
             />
-            <IntegrationRow
+            <SourceRow
               row={substackRow}
               onAction={() => setOpenDrawer("substack")}
               onManage={() => setOpenDrawer("substack")}
               busy={connecting === "substack"}
             />
-            <IntegrationRow
+            <SourceRow
               row={gbpRow}
               onAction={() => setOpenDrawer("gbp")}
               onManage={() => setOpenDrawer("gbp")}
@@ -1543,7 +1537,7 @@ export function IntegrationsScreen() {
           </div>
           <button
             type="button"
-            onClick={() => startOAuthIntegration("square")}
+            onClick={() => startOAuthSource("square")}
             disabled={connecting === "square"}
             className="inline-flex h-10 items-center rounded-input bg-foreground px-4 text-[13px] font-semibold text-background disabled:opacity-50"
           >
@@ -1570,7 +1564,7 @@ export function IntegrationsScreen() {
           </div>
           <button
             type="button"
-            onClick={() => startOAuthIntegration("instagram")}
+            onClick={() => startOAuthSource("instagram")}
             disabled={connecting === "instagram"}
             className="inline-flex h-10 items-center rounded-input bg-foreground px-4 text-[13px] font-semibold text-background disabled:opacity-50"
           >

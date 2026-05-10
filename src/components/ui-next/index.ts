@@ -1,11 +1,19 @@
 /**
- * UI Next - Buffalo Design System
- * Dark glassmorphism from .pen design kit
- * Translucent surfaces, backdrop blur, subtle blue accents
+ * UI Next - Buffalo component system
+ * Composer-centered, soft surfaces, compact controls, and calm motion.
  */
 
 // Core components
+export { ActionButton } from "./ActionButton";
 export { Button } from "./Button";
+export {
+  Composer,
+  DEFAULT_COMPOSER_MODELS,
+  useAutoResizeTextarea,
+  type ComposerModel,
+} from "./Composer";
+export { Gravity, MatterBody, type GravityRef } from "./Gravity";
+export { IconGrid, type IconGridItem } from "./IconGrid";
 
 export {
   Card,
@@ -41,7 +49,7 @@ export {
   DropdownMenuTrigger,
 } from "./DropdownMenu";
 
-// Glass card variants (from .pen)
+// Proof and workspace card variants
 export {
   GlassCard,
   StatCard,
@@ -50,13 +58,13 @@ export {
   ProjectCard,
 } from "./GlassCard";
 
-// Chips (from .pen)
+// Chips
 export { Chip, SkillChip, TagChip, AvatarChip } from "./Chip";
 
-// Filters (from .pen)
+// Filters
 export { Filter, FilterGroup } from "./Filter";
 
-// Row components (from .pen)
+// Row components
 export {
   OpportunityRow,
   ActivityRow,
@@ -64,7 +72,7 @@ export {
   MilestoneRow,
 } from "./Row";
 
-// Status indicators (from .pen)
+// Status indicators
 export { StatusDot, InlineBadge, StatusPill, StatBadge } from "./StatusBadge";
 
 // Loading states

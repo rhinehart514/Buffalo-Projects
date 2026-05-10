@@ -1,0 +1,64 @@
+# Buffalo Projects IA Audit
+
+## Current Decision
+
+The authenticated app has been reset to the v1 proof workspace IA:
+
+```txt
+Now -> Projects -> Sources -> Use -> Signals
+```
+
+This replaces the prior feature-split app across capture, proof, share, signals, sources, profile, opportunities, and cohort.
+
+## Why
+
+The old IA made the product feel like many feature destinations. The v1 product needs to feel like an intelligent proof workspace:
+
+```txt
+Add raw work
+-> Extract proof
+-> Review/approve
+-> Publish
+-> Use
+-> Learn from signals
+```
+
+## Canonical Authenticated Routes
+
+```txt
+/app
+/app/projects
+/app/projects/new
+/app/projects/[projectId]
+/app/projects/[projectId]/[section]
+/app/sources
+/app/use
+/app/signals
+/app/settings
+```
+
+## Deleted Authenticated Routes
+
+Standalone capture, audit, share, signal, source, profile, opportunity,
+and cohort app routes were removed from the authenticated IA.
+
+## Migration Map
+
+| Previous surface | V1 surface                     |
+| ---------------- | ------------------------------ |
+| Raw work intake  | Now composer                   |
+| Proof audit      | Now queue + project workshop   |
+| Proof packaging  | Use                            |
+| Analytics        | Signals                        |
+| Source settings  | Sources                        |
+| Profile          | Settings + public proof editor |
+| Opportunities    | Use + public opportunities     |
+| Cohort           | Use + public cohorts           |
+
+## Regression Risks
+
+- If Now becomes a passive grid of cards, the command-surface problem returns.
+- If Sources feels like settings, MCP will feel bolted on.
+- If Use only copies links, Buffalo loses external leverage.
+- If Signals is chart-first, it stops helping the builder decide what to do next.
+- If deleted routes reappear, the IA will drift again.

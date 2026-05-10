@@ -610,8 +610,7 @@ function SectionContent({
             Journey timeline is rendered from milestones and work entries.
             <br />
             <span className="text-[10px] text-foreground-secondary/50">
-              Add milestones and log work from the dashboard to populate this
-              section.
+              Add milestones and raw work from Now to populate this section.
             </span>
           </div>
         </div>
@@ -654,7 +653,7 @@ function SectionContent({
                 PROJECTS
               </p>
               <div className="rounded-lg border border-glass-border bg-glass-fill p-4 text-sm text-foreground-secondary/50">
-                Add projects in the dashboard to show your work here.
+                Add projects in the app to show your work here.
               </div>
             </>
           )}

@@ -2,18 +2,18 @@
 
 import { ErrorState } from "@/components/status/ErrorState";
 
-interface CohortErrorProps {
+interface SourcesErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
 }
 
-export default function CohortError({ error, reset }: CohortErrorProps) {
+export default function SourcesError({ error, reset }: SourcesErrorProps) {
   return (
     <ErrorState
       error={error}
       onRetry={reset}
-      title="Couldn't load cohort"
-      description="Something went wrong loading your cohort data."
+      title="Couldn't load sources"
+      description="Something went wrong loading your work sources."
     />
   );
 }

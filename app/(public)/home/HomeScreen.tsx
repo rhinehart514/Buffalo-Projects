@@ -12,7 +12,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { Badge, Button, Surface } from "@/components/ui-next";
+import {
+  Badge,
+  Button,
+  Gravity,
+  MatterBody,
+  Surface,
+} from "@/components/ui-next";
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
 export interface BuilderShowcaseData {
@@ -154,6 +161,7 @@ function Hero({
             "linear-gradient(to bottom, transparent 0%, black 12%, black 72%, transparent 100%)",
         }}
       />
+      <HeroPhysicsChips />
       <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-12 py-14 lg:grid-cols-[minmax(0,520px)_minmax(420px,1fr)] lg:gap-16 lg:py-20">
         <div className="max-w-[620px]">
           <h1
@@ -181,6 +189,60 @@ function Hero({
         </div>
       </div>
     </section>
+  );
+}
+
+function HeroPhysicsChips() {
+  const [shouldRender, setShouldRender] = useState(false);
+
+  useEffect(() => {
+    setShouldRender(
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    );
+  }, []);
+
+  if (!shouldRender) {
+    return null;
+  }
+
+  const chips = [
+    { label: "repo", x: "63%", y: "12%", tone: "bg-[#1356ff] text-white" },
+    { label: "demo", x: "78%", y: "18%", tone: "bg-[#f2cf35] text-[#17130a]" },
+    { label: "metric", x: "70%", y: "6%", tone: "bg-[#1f464d] text-white" },
+    { label: "vouch", x: "88%", y: "28%", tone: "bg-[#df6a4f] text-white" },
+    { label: "proof", x: "58%", y: "22%", tone: "bg-[#e897d2] text-[#211022]" },
+  ];
+
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 z-0 hidden lg:block"
+    >
+      <Gravity
+        addTopWall={false}
+        className="pointer-events-auto"
+        gravity={{ x: 0, y: 0.72 }}
+      >
+        {chips.map((chip, index) => (
+          <MatterBody
+            key={chip.label}
+            x={chip.x}
+            y={chip.y}
+            angle={index % 2 === 0 ? -8 : 9}
+            matterBodyOptions={{ friction: 0.45, restitution: 0.28 }}
+          >
+            <span
+              className={cn(
+                "block select-none rounded-full px-6 py-3 font-display text-[22px] font-semibold shadow-xl shadow-black/10",
+                chip.tone,
+              )}
+            >
+              {chip.label}
+            </span>
+          </MatterBody>
+        ))}
+      </Gravity>
+    </div>
   );
 }
 
@@ -525,7 +587,7 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
             radius="lg"
             padding="none"
             interactive
-            className="group relative block shrink-0 snap-start overflow-hidden transition-all duration-200 hover:-translate-y-1"
+            className="group relative block shrink-0 snap-start overflow-hidden transition-[box-shadow,opacity,transform] duration-200 hover:-translate-y-1"
             style={{ width: "280px", aspectRatio: "3 / 4" }}
           >
             {b.imageUrl ? (
@@ -711,7 +773,7 @@ export function HomeScreen({
     setMounted(true);
   }, []);
 
-  // Prefetch dashboard for authenticated visitors landing on the page
+  // Prefetch Now for authenticated visitors landing on the page
   useEffect(() => {
     if (isAuthenticated) {
       router.prefetch("/app");

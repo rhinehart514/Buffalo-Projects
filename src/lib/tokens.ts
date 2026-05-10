@@ -186,9 +186,10 @@ export const BACKGROUND = {
  * Transition presets for consistent animations
  */
 export const TRANSITION = {
-  fast: "transition-all duration-150 ease-out",
-  default: "transition-all duration-200 ease-out",
-  slow: "transition-all duration-300 ease-out",
+  fast: "transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150 ease-out",
+  default:
+    "transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-200 ease-out",
+  slow: "transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-300 ease-out",
   colors: "transition-colors duration-200",
 } as const;
 

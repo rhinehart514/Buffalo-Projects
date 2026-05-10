@@ -15,7 +15,7 @@ import { persist } from "zustand/middleware";
 import type { CanvasBlockId } from "@/types/accelerator";
 
 interface OnboardingState {
-  /** Whether user has seen the welcome modal on dashboard */
+  /** Whether user has seen the welcome modal in Now */
   hasSeenWelcomeModal: boolean;
 
   /** Whether user has seen the canvas introduction modal */

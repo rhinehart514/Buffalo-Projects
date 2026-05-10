@@ -25,7 +25,7 @@ function rejectOnAbort(signal: AbortSignal): Promise<never> {
   });
 }
 
-export function useIntegrationsData() {
+export function useSourcesData() {
   const { user, loading: authLoading } = useAuthStore();
 
   const [viewState, setViewState] = useState<ViewState>("loading");
@@ -67,7 +67,7 @@ export function useIntegrationsData() {
       if (!builderRes.ok) {
         if (isCurrent()) {
           if (builderRes.status >= 500) {
-            setErrorMessage("Your integration data could not be loaded.");
+            setErrorMessage("Your source data could not be loaded.");
             setViewState("error");
           } else {
             setViewState("not-builder");
@@ -97,11 +97,11 @@ export function useIntegrationsData() {
       }
       if (err instanceof DOMException && err.name === "AbortError") {
         const message =
-          "Integrations took too long to load. Check your connection and try again.";
+          "Sources took too long to load. Check your connection and try again.";
         setErrorMessage(message);
         toast.error(message);
       } else {
-        setErrorMessage("Your integration data could not be loaded.");
+        setErrorMessage("Your source data could not be loaded.");
       }
       setViewState("error");
     } finally {

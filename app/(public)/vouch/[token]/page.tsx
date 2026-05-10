@@ -539,7 +539,7 @@ export default function VouchPage() {
             type="submit"
             aria-disabled={!isComplete || status === "submitting"}
             disabled={status === "submitting"}
-            className="vouch-submit flex h-10 w-full items-center justify-center rounded-xl bg-foreground px-4 font-sans text-[14px] font-medium text-background shadow-lg shadow-primary/10 transition-all"
+            className="vouch-submit flex h-10 w-full items-center justify-center rounded-xl bg-foreground px-4 font-sans text-[14px] font-medium text-background shadow-lg shadow-primary/10 transition-[background-color,box-shadow,opacity,transform]"
             style={{
               opacity: !isComplete || status === "submitting" ? 0.5 : 1,
             }}

@@ -1,6 +1,5 @@
 /**
- * Badge - Unified Design System
- * YC/SF minimal + OpenAI smooth entrance
+ * Badge - compact metadata and proof/status labels.
  */
 
 "use client";
@@ -87,7 +86,7 @@ export function Badge({
       className={cn(
         "inline-flex items-center",
         "rounded border font-medium",
-        "transition-all duration-150",
+        "transition-[background-color,border-color,color,opacity,transform] duration-150",
         VARIANT_STYLES[resolveVariant(variant)],
         SIZE_STYLES[size],
         className,

@@ -577,7 +577,7 @@ export function getWeekCurriculum(
         description:
           "Use feedback and data to improve retention and set up repeatable growth.",
         deliverable:
-          "Updated product + clear growth dashboard and next-step plan",
+          "Updated product + clear growth readout and next-step plan",
       },
       operator: {
         title: "Portfolio Build Sprint",

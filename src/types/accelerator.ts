@@ -828,6 +828,34 @@ export interface WorkEntry {
 
 // ── Extended Curriculum Data ──────────────────────────────────────
 
+export type ProofSuggestionStatus = "pending" | "approved" | "rejected";
+export type ProofSuggestionKind = "milestone" | "evidence" | "claim" | "use";
+export type ProofSuggestionSource =
+  | "now_input"
+  | "github"
+  | "url"
+  | "mcp"
+  | "manual";
+
+export interface ProofSuggestion {
+  id: string;
+  builderId: string;
+  projectId?: string;
+  kind: ProofSuggestionKind;
+  source: ProofSuggestionSource;
+  status: ProofSuggestionStatus;
+  title: string;
+  claim: string;
+  evidenceUrls: string[];
+  skills: string[];
+  confidence: "low" | "medium" | "high";
+  provenance: string;
+  rawInput?: string;
+  approvedWorkEntryId?: string;
+  createdAt: Date;
+  reviewedAt?: Date;
+}
+
 export interface WeekCurriculumEntry {
   title: string;
   description: string;
@@ -942,8 +970,7 @@ export const WEEK_CURRICULUM: Record<
         "Pivot-or-persevere decisions",
         "Automation for repeatable growth",
       ],
-      deliverable:
-        "Updated product + clear growth dashboard and next-step plan",
+      deliverable: "Updated product + clear growth readout and next-step plan",
       fresh:
         "Prioritize retention signals over vanity metrics and iterate quickly.",
       building:
@@ -1050,8 +1077,7 @@ export const WEEK_PROMPTS: Record<
       title: "Iterate + Growth Systems",
       prompt:
         "Use feedback and data to improve retention and set up repeatable growth.",
-      deliverable:
-        "Updated product + clear growth dashboard and next-step plan",
+      deliverable: "Updated product + clear growth readout and next-step plan",
     },
     operator: {
       title: "Portfolio Build Sprint",

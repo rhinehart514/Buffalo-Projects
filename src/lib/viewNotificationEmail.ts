@@ -125,7 +125,7 @@ export function generateViewNotificationEmail(
               <p style="margin: 0; font-size: 12px; color: ${EMAIL.text.tertiary}; line-height: 1.5;">
                 You are receiving this email because someone viewed your Buffalo profile.
                 To unsubscribe from view notifications, update your notification preferences in your
-                <a href="${siteUrl}/app/settings" style="color: ${EMAIL.text.tertiary}; text-decoration: underline;">dashboard settings</a>.
+                <a href="${siteUrl}/app/settings" style="color: ${EMAIL.text.tertiary}; text-decoration: underline;">settings</a>.
               </p>
             </td>
           </tr>

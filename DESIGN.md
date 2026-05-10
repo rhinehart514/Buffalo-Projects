@@ -1,239 +1,416 @@
-# Buffalo Projects — Design System
+---
+version: alpha
+name: Buffalo Projects
+description: Light editorial proof-system UI with monochrome confidence, translucent white glass, black primary actions, restrained blue utility accents, and large display typography.
+colors:
+  primary: "#000000"
+  on-primary: "#FFFFFF"
+  primary-hover: "#222222"
+  secondary: "#777777"
+  tertiary: "#999999"
+  accent: "#0057FF"
+  accent-hover: "#0046CC"
+  accent-muted: "#0057FF14"
+  background: "#FFFFFF"
+  background-soft: "#FAFAFA"
+  surface: "#FFFFFF"
+  surface-subtle: "#F7F7F7"
+  surface-elevated: "#FFFFFF"
+  surface-hover: "#F0F0F0"
+  glass-fill: "#FFFFFFB8"
+  glass-fill-elevated: "#FFFFFFE0"
+  glass-fill-strong: "#FFFFFFF5"
+  glass-border: "#00000014"
+  glass-border-hover: "#00000024"
+  glass-border-strong: "#0000001F"
+  divider: "#00000014"
+  divider-strong: "#00000029"
+  foreground: "#000000"
+  foreground-soft: "#242424"
+  foreground-secondary: "#666666"
+  foreground-tertiary: "#8F8F8F"
+  foreground-disabled: "#A3A3A3"
+  inverse-surface: "#000000"
+  inverse-foreground: "#FFFFFF"
+  focus: "#0057FF"
+  success: "#22A35A"
+  success-muted: "#22A35A1A"
+  warning: "#F59E0B"
+  warning-muted: "#F59E0B1A"
+  error: "#EF4444"
+  error-muted: "#EF44441A"
+  dark-background: "#0A0D14"
+  dark-surface: "#0E1119"
+  dark-glass-fill: "#FFFFFF06"
+  dark-glass-border: "#FFFFFF10"
+  dark-foreground: "#EAEDF3"
+  dark-foreground-secondary: "#8B8FA5"
+typography:
+  display-xl:
+    fontFamily: Clash Display
+    fontSize: 91px
+    fontWeight: 600
+    lineHeight: 89px
+    letterSpacing: 0em
+  display-lg:
+    fontFamily: Clash Display
+    fontSize: 72px
+    fontWeight: 600
+    lineHeight: 72px
+    letterSpacing: 0em
+  display-md:
+    fontFamily: Clash Display
+    fontSize: 48px
+    fontWeight: 600
+    lineHeight: 53px
+    letterSpacing: 0em
+  display-sm:
+    fontFamily: Clash Display
+    fontSize: 34px
+    fontWeight: 600
+    lineHeight: 40px
+    letterSpacing: 0em
+  headline-lg:
+    fontFamily: Geist Sans
+    fontSize: 28px
+    fontWeight: 600
+    lineHeight: 34px
+    letterSpacing: -0.02em
+  headline-md:
+    fontFamily: Geist Sans
+    fontSize: 24px
+    fontWeight: 600
+    lineHeight: 30px
+    letterSpacing: 0em
+  headline-sm:
+    fontFamily: Geist Sans
+    fontSize: 18px
+    fontWeight: 600
+    lineHeight: 24px
+    letterSpacing: 0em
+  body-lg:
+    fontFamily: Geist Sans
+    fontSize: 18px
+    fontWeight: 400
+    lineHeight: 32px
+    letterSpacing: 0em
+  body-md:
+    fontFamily: Geist Sans
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 24px
+    letterSpacing: 0em
+  body-sm:
+    fontFamily: Geist Sans
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 22px
+    letterSpacing: 0em
+  body-xs:
+    fontFamily: Geist Sans
+    fontSize: 13px
+    fontWeight: 400
+    lineHeight: 20px
+    letterSpacing: 0em
+  label-lg:
+    fontFamily: Geist Sans
+    fontSize: 14px
+    fontWeight: 600
+    lineHeight: 20px
+    letterSpacing: 0em
+  label-md:
+    fontFamily: Geist Sans
+    fontSize: 13px
+    fontWeight: 500
+    lineHeight: 18px
+    letterSpacing: 0em
+  label-sm:
+    fontFamily: Geist Sans
+    fontSize: 12px
+    fontWeight: 500
+    lineHeight: 16px
+    letterSpacing: 0em
+  overline:
+    fontFamily: Geist Sans
+    fontSize: 11px
+    fontWeight: 700
+    lineHeight: 16px
+    letterSpacing: 0.16em
+  metric:
+    fontFamily: Geist Sans
+    fontSize: 32px
+    fontWeight: 700
+    lineHeight: 32px
+    letterSpacing: -0.02em
+  code:
+    fontFamily: Geist Mono
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 20px
+    letterSpacing: 0em
+spacing:
+  none: 0px
+  hairline: 1px
+  micro: 2px
+  xs: 4px
+  sm: 8px
+  md: 12px
+  lg: 16px
+  xl: 20px
+  2xl: 24px
+  3xl: 32px
+  4xl: 40px
+  5xl: 48px
+  6xl: 64px
+  7xl: 80px
+  8xl: 96px
+  card-padding-sm: 16px
+  card-padding: 24px
+  form-card-padding: 32px
+  section-y: 96px
+  page-gutter-mobile: 20px
+  page-gutter-desktop: 32px
+  nav-height: 60px
+  auth-card-width: 440px
+rounded:
+  none: 0px
+  xs: 4px
+  sm: 6px
+  md: 8px
+  control: 10px
+  button: 12px
+  card: 12px
+  row: 14px
+  panel: 18px
+  composer: 22px
+  proof-card: 26px
+  display-card: 34px
+  full: 9999px
+elevation:
+  flat: 0
+  surface: 1
+  raised: 2
+  floating: 3
+  overlay: 4
+shadows:
+  none: none
+  subtle: 0 1px 2px rgba(0, 0, 0, 0.05)
+  card: 0 8px 24px rgba(0, 0, 0, 0.08)
+  card-soft: 0 16px 48px rgba(0, 0, 0, 0.10)
+  auth-card: 0 28px 70px rgba(0, 0, 0, 0.10)
+  hero-object: 0 24px 70px rgba(0, 0, 0, 0.10)
+  nav-glass: 0 8px 32px rgba(0, 0, 0, 0.08)
+  button-primary: 0 1px 2px rgba(0, 0, 0, 0.12)
+  focus-ring: 0 0 0 3px rgba(0, 87, 255, 0.15)
+  dark-glass: 0 8px 40px rgba(0, 0, 0, 0.10)
+blur:
+  none: 0px
+  sm: 8px
+  md: 12px
+  glass: 16px
+  nav: 20px
+  soft-glow: 48px
+motion:
+  duration-instant: 0ms
+  duration-micro: 100ms
+  duration-fast: 150ms
+  duration-standard: 200ms
+  duration-enter: 300ms
+  duration-modal: 350ms
+  easing-out: cubic-bezier(0, 0, 0.58, 1)
+  easing-in: cubic-bezier(0.42, 0, 1, 1)
+  easing-in-out: cubic-bezier(0.42, 0, 0.58, 1)
+  easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1)
+  page-enter: fade 300ms cubic-bezier(0, 0, 0.58, 1), translate-y 8px
+  card-enter: fade 300ms cubic-bezier(0, 0, 0.58, 1), translate-y 12px
+  hover-lift: translate-y -1px
+  press-scale: scale 0.98
+components:
+  page:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.body-md}"
+  public-nav:
+    backgroundColor: "#FFFFFFB8"
+    textColor: "{colors.foreground}"
+    typography: "{typography.label-lg}"
+    height: 60px
+    padding: 0 40px
+  public-nav-scrolled:
+    backgroundColor: "{colors.glass-fill}"
+    textColor: "{colors.foreground}"
+    height: 60px
+  hero-title:
+    textColor: "{colors.foreground-soft}"
+    typography: "{typography.display-xl}"
+  hero-body:
+    textColor: "{colors.foreground-secondary}"
+    typography: "{typography.body-lg}"
+  proof-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.display-card}"
+    padding: "{spacing.md}"
+  proof-card-inner:
+    backgroundColor: "{colors.surface-elevated}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.proof-card}"
+    padding: 0px
+  glass-card:
+    backgroundColor: "{colors.glass-fill}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.card}"
+    padding: "{spacing.card-padding}"
+  glass-card-elevated:
+    backgroundColor: "{colors.glass-fill-elevated}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.card}"
+    padding: "{spacing.card-padding}"
+  form-card:
+    backgroundColor: "{colors.glass-fill-elevated}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.card}"
+    padding: "{spacing.form-card-padding}"
+    width: 440px
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.button}"
+    height: 40px
+    padding: 0 20px
+  button-primary-hover:
+    backgroundColor: "{colors.primary-hover}"
+  button-secondary:
+    backgroundColor: "{colors.glass-fill-elevated}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.button}"
+    height: 40px
+    padding: 0 20px
+  button-ghost:
+    backgroundColor: "#00000000"
+    textColor: "{colors.foreground-secondary}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.button}"
+    height: 40px
+    padding: 0 20px
+  button-pill:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.full}"
+    height: 44px
+    padding: 0 24px
+  input:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.button}"
+    height: 44px
+    padding: 0 14px
+  input-focus:
+    backgroundColor: "{colors.surface}"
+  composer:
+    backgroundColor: "{colors.glass-fill-elevated}"
+    textColor: "{colors.foreground-secondary}"
+    rounded: "{rounded.composer}"
+    height: 58px
+    padding: 12px 16px
+  badge-success:
+    backgroundColor: "{colors.success-muted}"
+    textColor: "{colors.success}"
+    typography: "{typography.label-sm}"
+    rounded: "{rounded.full}"
+    padding: 4px 12px
+  status-chip:
+    backgroundColor: "{colors.surface-subtle}"
+    textColor: "{colors.foreground-secondary}"
+    typography: "{typography.label-sm}"
+    rounded: "{rounded.full}"
+    padding: 4px 10px
+  dark-glass-card:
+    backgroundColor: "{colors.dark-glass-fill}"
+    textColor: "{colors.dark-foreground}"
+    rounded: "{rounded.panel}"
+    padding: "{spacing.card-padding}"
+---
 
-Dark glassmorphism. Futuristic. Blue is subtle.
+## Overview
 
-## Aesthetic
+Buffalo Projects currently reads as a light, editorial proof product: mostly white space, black type, thin rules, translucent white glass, and confident black calls to action. The interface should feel like a credible portfolio object and a practical workspace at the same time. It is not playful, colorful, or decorative; it is direct, inspectable, and calm.
 
-Every surface is a frosted glass panel floating over a dark void. Translucent fills, backdrop blur, and faint white top-edge highlights create depth without opacity. Blue is ambient — it glows behind things, tints borders on featured content, and appears in active states at low opacity. It never fills a large surface at full saturation.
+The product uses a restrained "proof packet" visual metaphor. Cards should feel like clean documents or panels a reviewer can inspect. Public pages are spacious and almost print-like, while auth and app surfaces become more compact and functional. A secondary dark glass mode exists in the token language, but the rendered default identity is light monochrome.
 
 ## Colors
 
-| Token                    | Value     | Usage                                     |
-| ------------------------ | --------- | ----------------------------------------- |
-| `--background`           | `#0A0D14` | App background, deepest layer             |
-| `--surface`              | `#0E1119` | Base surface                              |
-| `--foreground`           | `#EAEDF3` | Headlines, primary text                   |
-| `--foreground-secondary` | `#8B8FA5` | Supporting text, labels                   |
-| `--muted-foreground`     | `#5C6078` | De-emphasized, timestamps, metadata       |
-| `--primary`              | `#3B82F6` | Blue accent — links, active states, icons |
-| `--success`              | `#5CB85C` | Success states                            |
-| `--warning`              | `#F59E0B` | Warning states                            |
-| `--destructive`          | `#E85D5D` | Error/destructive states                  |
+The default canvas is white. Primary content is black or near-black, with gray text used to create hierarchy rather than separate color families. Borders are hairline black at low opacity, usually around 8-14%. The system relies on edge definition and spacing more than filled color.
 
-### Text Hierarchy
+Primary actions are black with white text. This is the strongest brand gesture and should remain the default for main CTAs. Blue is a utility accent, not the brand's dominant surface color. Use blue for links, focus rings, small active details, and technical affordances; do not turn large cards or hero regions blue.
 
-- **Primary** `#EAEDF3` — headings, stat values, names
-- **Secondary** `#8B8FA5` — descriptions, body text, labels
-- **Tertiary** `#5C6078` — timestamps, metadata, inactive nav icons
-- **Blue accent** `#3B82F6` at reduced opacity — links, active labels, "View all"
-
-## Glass Surfaces
-
-Every card, panel, and container uses glass treatment. No opaque card backgrounds.
-
-### Default Glass Card
-
-```css
-background: rgba(255, 255, 255, 0.024); /* .glass */
-border: 1px solid rgba(255, 255, 255, 0.063);
-backdrop-filter: blur(56px);
-box-shadow:
-  0 8px 40px rgba(0, 0, 0, 0.1),
-  inset 0 1px 0 rgba(255, 255, 255, 0.03);
-border-radius: 20px;
-```
-
-### Elevated Glass (stat cards, modals)
-
-```css
-background: rgba(255, 255, 255, 0.05); /* .glass-strong */
-border: 1px solid rgba(255, 255, 255, 0.094);
-```
-
-### Accent Glass (featured content, session cards)
-
-```css
-background: rgba(255, 255, 255, 0.04); /* .glass-accent */
-border: 1px solid rgba(59, 130, 246, 0.094);
-box-shadow:
-  0 8px 40px rgba(59, 130, 246, 0.05),
-  inset 0 1px 0 rgba(59, 130, 246, 0.06);
-```
-
-### Glass Row Items (list items, opportunity rows)
-
-```css
-background: rgba(255, 255, 255, 0.02);
-border: 1px solid rgba(255, 255, 255, 0.032);
-border-radius: 14px;
-```
-
-### CSS Utility Classes
-
-| Class             | Fill    | Border       | Usage                        |
-| ----------------- | ------- | ------------ | ---------------------------- |
-| `.glass`          | `0.024` | `0.063`      | Default cards, panels        |
-| `.glass-elevated` | `0.04`  | `0.075`      | Prominent elements           |
-| `.glass-strong`   | `0.05`  | `0.094`      | Stat cards, modals           |
-| `.glass-accent`   | `0.04`  | blue `0.094` | Featured/highlighted content |
-
-## Corner Radii
-
-| Radius   | CSS Variable                         | Usage                                 |
-| -------- | ------------------------------------ | ------------------------------------- |
-| `8px`    | `--radius-sm`                        | Small inputs, tags                    |
-| `12px`   | `--radius-button` / `--radius-input` | Buttons, form inputs                  |
-| `14px`   | —                                    | Row items, list items                 |
-| `20px`   | `--radius-card`                      | Cards, panels, modals                 |
-| `28px`   | —                                    | Dock, large containers                |
-| `9999px` | `--radius-full`                      | Badges, pills, progress bars, avatars |
-
-## Spacing
-
-8px grid. Base unit 4px.
-
-Common values: `4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 60`
-
-| Context                       | Value    |
-| ----------------------------- | -------- |
-| Card padding                  | `24px`   |
-| Section gap                   | `24px`   |
-| Row gap within cards          | `8-12px` |
-| Content padding from edges    | `32px`   |
-| Dock clearance (left padding) | `96px`   |
+Glass is light: translucent white fills over a white or very soft background, with subtle blur and thin gray-black borders. Dark glass tokens are reserved for high-contrast proof-studio surfaces or future dark contexts, but new default screens should begin from the light system.
 
 ## Typography
 
-Two font families. Geist for UI, Inter for body.
+Clash Display carries the public brand voice. It is used for oversized hero headlines with tight vertical rhythm and no negative tracking. The public landing hero can run around 90px on desktop with a line height just under the font size, creating a bold editorial block.
 
-| Style         | Font  | Size                 | Weight  | Usage                                  |
-| ------------- | ----- | -------------------- | ------- | -------------------------------------- |
-| Page title    | Geist | 28px                 | 700     | "Welcome back, Laney"                  |
-| Card heading  | Geist | 16-18px              | 600     | Section headers                        |
-| Stat value    | Geist | 36px                 | 700     | "2,847", "14 days"                     |
-| Body text     | Inter | 13-14px              | 400     | Descriptions, list content             |
-| Label         | Geist | 13px                 | 500     | Form labels, metadata                  |
-| Section label | Geist | 13px, 1.2px tracking | 600     | Design kit section headers (uppercase) |
-| Timestamp     | Inter | 12px                 | 400-500 | "1h ago", "Tue, Apr 22"                |
-| Overline      | Geist | 11px, 1px tracking   | 700     | "UPCOMING" labels                      |
+Geist Sans is the everyday product typeface. It handles navigation, cards, forms, labels, body copy, buttons, and metadata. Text should stay crisp and modest in product surfaces: 13-14px for dense labels and descriptions, 16-18px for public body copy, and 24-34px for section headings.
 
-## Navigation — Floating Glass Dock
+Use uppercase overlines sparingly for proof categories such as "WHAT THIS PROVES" or small auth context labels. They need wide tracking, but they should feel like document metadata rather than loud branding.
 
-macOS-style vertical glass dock, floating over content.
+## Layout & Spacing
 
-```
-Position: absolute, left 16px, vertically centered
-Width: 56px pill, corner-radius 28px
-Background: rgba(255,255,255,0.078) + rgba(14,20,36,0.82)
-Border: 1px solid rgba(255,255,255,0.125)
-Backdrop blur: 64px
-Shadow: 0 48px spread:4 rgba(0,0,0,0.3)
-```
+The layout uses a 4px base and an 8px visual grid. Public pages use broad centered containers around 1200px, large side gutters, and generous vertical rhythm. Hero sections may occupy most of the first viewport, pairing a large left-aligned headline with a right-side product object.
 
-- Icon-only navigation (20px Lucide icons, 1.5px stroke)
-- Active state: subtle blue bg `rgba(59,130,246,0.094)` + blue border + blue icon
-- Inactive icons: `#8B8FA5` at ~75% opacity
-- Layout: logo top → nav icons center → avatar bottom, with 1px glass dividers
-- Content area uses `96px` left padding to clear the dock
+Forms are narrow and centered, with a canonical card width around 440px and 32px internal padding. Product cards are organized for inspection: header, proof claim, supporting details, status, and next action. Prefer clear columns, dividers, and document-like panels over decorative card stacks.
 
-## Buttons
+Mobile should preserve the editorial hierarchy but reduce the hero to a single flow. Keep 20px page gutters, full-width cards, and touch targets of at least 44px.
 
-| Variant   | Fill                  | Text      | Border                   | Radius |
-| --------- | --------------------- | --------- | ------------------------ | ------ |
-| Primary   | `#EAEDF3` (inverted)  | `#0A0D14` | none                     | 12px   |
-| Secondary | glass fill            | `#EAEDF3` | glass border strong      | 12px   |
-| Ghost     | transparent           | `#8B8FA5` | `rgba(255,255,255,0.04)` | 12px   |
-| Danger    | `rgba(232,93,93,0.1)` | `#E85D5D` | `rgba(248,113,113,0.15)` | 12px   |
+## Elevation & Depth
 
-All buttons: 40px height default. Primary gets subtle blue shadow `0 2px 12px rgba(59,130,246,0.08)`.
+Depth is intentionally quiet. The UI uses faint shadows, translucent surfaces, and hairline borders to lift cards from the page. Shadows should be broad and low-opacity; avoid heavy gray drop shadows that make surfaces feel muddy.
 
-## Ambient Background Glows
+Nav and card glass should use subtle blur only when it helps separate content during scroll or overlay states. The public hero object may have a soft shadow to feel like a tangible proof packet, but most panels should remain close to the page.
 
-Background depth comes from radial gradient ellipses behind content:
+## Shapes
 
-```
-Blue glow:   rgba(59,130,246,0.09)  radial, 500-600px wide, opacity 0.35-0.5
-Indigo glow: rgba(99,102,241,0.06)  radial, 600-700px wide, opacity 0.3-0.4
-```
+The shape language is controlled and modern. Standard cards and buttons use 12px radii, proof objects can use larger radii from 26px to 34px, and pill CTAs or badges use full rounding. Inputs use the same 12px radius as buttons to keep forms calm and sturdy.
 
-Positioned absolutely within clipped parent. Barely perceptible — adding depth without calling attention.
+Avoid overly bubbly surfaces. Large radii are appropriate for hero mockups and command-style composer bars; dense product rows should use smaller radii so the interface stays sharp.
 
-## Token Architecture
+## Components
 
-```
-src/tokens/
-├── primitives/
-│   ├── colors.ts      ← raw scales, glass RGBA values
-│   ├── effects.ts     ← radius, shadow, blur, z-index
-│   ├── spacing.ts     ← 8px grid, rem scale
-│   ├── typography.ts  ← Geist + Inter, sizes, weights
-│   └── motion.ts      ← duration, easing, keyframes
-├── semantic/
-│   ├── colors.ts      ← BACKGROUND, TEXT, BORDER, ICON, OVERLAY
-│   ├── components.ts  ← BUTTON, CARD, INPUT, BADGE, DIALOG, WORKSPACE
-│   └── motion.ts      ← component animation patterns
-├── brand.ts           ← BUFFALO_BRAND quick-access + guidelines
-└── index.ts           ← barrel export
-```
+Primary buttons are black, compact, and confident. Public CTAs often use 40-44px height; form submit buttons may be full-width pills. Secondary and ghost actions should be visually quiet, with gray text and subtle hover fills.
 
-**Rule: never use primitives directly.** Always go through semantic tokens or `BUFFALO_BRAND`.
+Cards are clean white or translucent white panels with thin borders. The product proof card is the signature component: a rounded outer shell, inner bordered document surface, clear header, status chip, proof claim, checklist, and assistant/sidebar metadata.
 
-## CSS Custom Properties (Dark Mode)
+Inputs are white fields with thin borders, muted placeholders, and blue focus treatment. Error states use red borders and red helper text without adding large tinted backgrounds.
 
-```css
---background: 222 31% 6%; /* #0A0D14 */
---foreground: 225 22% 93%; /* #EAEDF3 */
---primary: 217 91% 60%; /* #3B82F6 */
---glass-fill: 0 0% 100% / 0.024;
---glass-border: 0 0% 100% / 0.063;
---glass-accent-border: 217 91% 60% / 0.094;
---blur: 56px;
---radius-card: 1.25rem; /* 20px */
---radius-button: 0.75rem; /* 12px */
-```
+Navigation is minimal. Public navigation is a fixed top bar with a compact logo, gray secondary links, and a black CTA. On scroll it becomes lightly glassy. Avoid filling the nav with brand color.
 
-## Design Kit (.pen)
+## Component System Direction
 
-The design kit lives at `Desktop/untitled.pen`:
+Future app components should adapt to the AI-native workspace language introduced by `Composer`, `ActionButton`, and `IconGrid`. The public product can stay editorial and proof-led, while the signed-in workspace should feel command-capable: soft translucent surfaces, compact controls, icon-first actions, calm motion, and optional model/tool context.
 
-1. **Foundations** — color swatches, glass card specs, spacing scale, corner radii reference
-2. **Components** — 186 reusable components across 21 categories
-3. **Screens** — Dashboard, Public Profile, Edit Profile, Landing Page, Messages
+`Composer` is the anchor surface. New work logging, coach prompts, project search, proof import, and drafting flows should extend the shared composer with controlled props and slots before creating route-local input variants.
 
-When building new screens, reference the Dashboard (`kZHQ1`) as the canonical glassmorphism example.
+`ActionButton` is the expressive CTA. It is for public, onboarding, and high-intent moments where a button should feel alive. Ordinary product actions should still use `Button`.
 
-## Rules
+`IconGrid` is the selection pattern for tools, integrations, templates, evidence sources, project types, and AI actions. It should replace one-off grids that only differ by copy or icons.
 
-1. No opaque card backgrounds. Everything is glass.
-2. Blue is ambient. If you can see a big blue rectangle, it's wrong.
-3. Backdrop blur is 56px minimum. Never lower than 32px.
-4. Inner top-edge highlight on every glass card: `inset 0 1px 0 rgba(255,255,255,0.03)`.
-5. Text always has hierarchy — primary/secondary/tertiary, never one level.
-6. Icons use Lucide, 1.5px stroke weight.
-7. Geist for UI text, Inter for body copy.
-8. Minimum touch target 44px.
-9. WCAG AA contrast minimum on all text.
-10. Primary button is inverted (light fill, dark text) — not blue.
+New components should prefer controlled APIs, slot-friendly composition, accessible icon controls, `scale: 0.96` press feedback, and short interruptible transitions. Avoid adding a new surface, card, or button style unless it clearly replaces or extends one of the shared primitives.
 
-## Agent Quick Reference
+## Do's and Don'ts
 
-```
-Background:          #0A0D14
-Card fill:           rgba(255,255,255,0.024)
-Card border:         rgba(255,255,255,0.063)
-Accent border:       rgba(59,130,246,0.094)
-Backdrop blur:       56px
-Primary text:        #EAEDF3
-Secondary text:      #8B8FA5
-Tertiary text:       #5C6078
-Accent:              #3B82F6 (blue, used subtly)
-Success:             #5CB85C
-Warning:             #F59E0B
-Danger:              #E85D5D
-Card radius:         20px
-Button radius:       12px
-Row radius:          14px
-Dock width:          56px pill
-Content left pad:    96px (dock clearance)
-Glass inner shadow:  inset 0 1px 0 rgba(255,255,255,0.03)
-```
+- Do start from white, black, gray, and thin borders.
+- Do use black for the primary action, not blue.
+- Do reserve blue for links, focus, active details, and small utility signals.
+- Do make proof cards feel inspectable, like clean documents.
+- Do use large Clash Display headlines on public hero screens.
+- Do keep product text compact, crisp, and scan-friendly.
+- Don't make the default UI dark unless the surface is explicitly high-contrast.
+- Don't use saturated blue as a large block or card fill.
+- Don't add decorative gradients or glow blobs to light pages.
+- Don't make shadows heavy; prefer borders and spacing.
+- Don't over-round dense product rows or form controls.
+- Don't mix too many semantic colors on one screen.

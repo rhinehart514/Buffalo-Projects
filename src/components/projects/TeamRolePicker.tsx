@@ -86,7 +86,7 @@ export function TeamRolePicker({
               disabled={disabled}
               className={cn(
                 "relative flex flex-col items-center gap-2 rounded-xl p-4",
-                "border transition-all duration-150",
+                "border transition-[background-color,border-color,box-shadow,transform] duration-150",
                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
                 isSelected
                   ? "border-primary/40 bg-primary/10"

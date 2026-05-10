@@ -113,7 +113,7 @@ export function PasswordStrengthIndicator({
               <div
                 key={level}
                 className={cn(
-                  "h-1.5 flex-1 rounded-full transition-all duration-300",
+                  "h-1.5 flex-1 rounded-full transition-[background-color,opacity] duration-300",
                   level <= strength ? strengthColor : "bg-glass-fill-elevated",
                 )}
               />
@@ -138,11 +138,11 @@ export function PasswordStrengthIndicator({
             return (
               <div
                 key={index}
-                className="flex items-center gap-2 text-xs transition-all duration-200"
+                className="flex items-center gap-2 text-xs transition-colors duration-200"
               >
                 <div
                   className={cn(
-                    "flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center transition-all duration-200",
+                    "flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center transition-[background-color,color,opacity] duration-200",
                     passed
                       ? "bg-success/20 text-success"
                       : "bg-glass-fill-elevated text-foreground-secondary",

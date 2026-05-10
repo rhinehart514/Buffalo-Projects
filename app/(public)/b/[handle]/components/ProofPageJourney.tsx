@@ -503,7 +503,7 @@ export function ProofPageJourney({
               builderUid={builder.uid}
               message="Your journey starts with your first milestone."
               actionLabel="Add a milestone"
-              actionHref="/app/log"
+              actionHref="/app"
             />
           </>
         )}

@@ -1,4 +1,4 @@
-export default function IntegrationsLoading() {
+export default function SourcesLoading() {
   return (
     <div className="mx-auto max-w-2xl space-y-6 p-6 md:p-8 animate-pulse">
       <div className="h-8 w-40 rounded bg-glass-fill-elevated" />

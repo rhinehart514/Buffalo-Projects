@@ -12,6 +12,7 @@ import type {
   Milestone,
   Project,
   ProjectUpdate,
+  ProofSuggestion,
   ResponseEvent,
   Vouch,
   Week,
@@ -23,10 +24,10 @@ type ViewState =
   | "loading"
   | "not-signed-in"
   | "not-builder"
-  | "dashboard"
+  | "ready"
   | "error";
 
-export function useDashboardData() {
+export function useAppData() {
   const { user, loading: authLoading } = useAuthStore();
 
   const [viewState, setViewState] = useState<ViewState>("loading");
@@ -40,6 +41,9 @@ export function useDashboardData() {
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [vouches, setVouches] = useState<Vouch[]>([]);
   const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
+  const [proofSuggestions, setProofSuggestions] = useState<ProofSuggestion[]>(
+    [],
+  );
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
     null,
   );
@@ -125,6 +129,10 @@ export function useDashboardData() {
         fetch("/api/builder/work-entries?limit=50", { headers, signal }).catch(
           () => null,
         ),
+        fetch("/api/builder/proof-suggestions?status=pending&limit=20", {
+          headers,
+          signal,
+        }).catch(() => null),
       ];
 
       const [
@@ -137,6 +145,7 @@ export function useDashboardData() {
         projectUpdatesRes,
         vouchesRes,
         workEntriesRes,
+        proofSuggestionsRes,
       ] = await Promise.all(parallelFetches);
 
       if (milestonesRes?.ok) {
@@ -155,7 +164,7 @@ export function useDashboardData() {
         setOpportunities(oppsData.opportunities ?? []);
       }
       // Opportunities is non-critical — fail silently instead of toasting
-      // on every dashboard load when the collection/index doesn't exist yet.
+      // on every app load when the collection/index doesn't exist yet.
 
       if (projectsRes?.ok) {
         const projectsData = (await projectsRes.json()) as {
@@ -206,11 +215,18 @@ export function useDashboardData() {
         setWorkEntries(workEntriesData.entries ?? []);
       }
 
-      setViewState("dashboard");
+      if (proofSuggestionsRes?.ok) {
+        const proofSuggestionsData = (await proofSuggestionsRes.json()) as {
+          suggestions: ProofSuggestion[];
+        };
+        setProofSuggestions(proofSuggestionsData.suggestions ?? []);
+      }
+
+      setViewState("ready");
       setLastRefreshed(new Date());
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
-        toast.error("Dashboard took too long to load. Please try again.");
+        toast.error("The workspace took too long to load. Please try again.");
       }
       setViewState("error");
     } finally {
@@ -231,7 +247,7 @@ export function useDashboardData() {
 
   // Periodic 60-second silent refresh
   useEffect(() => {
-    if (viewState !== "dashboard") {
+    if (viewState !== "ready") {
       return;
     }
 
@@ -414,6 +430,8 @@ export function useDashboardData() {
     opportunities,
     vouches,
     workEntries,
+    proofSuggestions,
+    setProofSuggestions,
     refreshAgo,
     fetchData,
     handleSubmitMilestone,

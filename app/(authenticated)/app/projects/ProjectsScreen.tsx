@@ -531,7 +531,7 @@ export function ProjectsScreen() {
         title={
           deleteTarget ? `Delete ${deleteTarget.title}?` : "Delete project?"
         }
-        description="This permanently removes the project from your dashboard and public page."
+        description="This permanently removes the project from the app and public page."
         confirmLabel="Delete"
         destructive
         loading={deleting}

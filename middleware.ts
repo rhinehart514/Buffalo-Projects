@@ -84,18 +84,10 @@ export function middleware(request: NextRequest) {
     );
   }
 
-  // Legacy dashboard → Canonical /app hub
-  if (pathname === "/dashboard" || pathname === "/profile") {
+  // Legacy profile route -> canonical /app hub
+  if (pathname === "/profile") {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/app", request.url), 301),
-    );
-  }
-
-  // Legacy dashboard sub-routes → /app equivalents
-  if (pathname.startsWith("/dashboard/")) {
-    const subPath = pathname.replace("/dashboard", "/app");
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL(subPath, request.url), 301),
     );
   }
 
@@ -113,7 +105,7 @@ export function middleware(request: NextRequest) {
     );
   }
 
-  // Legacy creation routes → existing dashboard project routes
+  // Legacy creation routes -> existing project routes
   if (
     pathname === "/workspace" ||
     pathname === "/showcase" ||
@@ -177,12 +169,11 @@ export function middleware(request: NextRequest) {
   // NORMAL AUTH MIDDLEWARE (disabled when COMING_SOON_MODE = true)
   // ============================================
   const PROTECTED_PATHS = [
-    "/app", // Canonical authenticated hub (post-refactor)
-    "/dashboard", // Legacy redirect → /app
+    "/app", // Canonical authenticated hub
     "/workspace", // Builder workspace
     "/showcase", // Creation flow + legacy redirects
     "/project", // Legacy redirects only
-    "/admin", // Admin dashboard
+    "/admin", // Admin surface
     "/edit", // Legacy edit routes
     "/pod", // Legacy cohort pod route
     "/operator", // Operator surface

@@ -23,7 +23,7 @@ export default function PublicError({
         </p>
         <button
           onClick={reset}
-          className="mt-8 bg-primary text-foreground px-6 py-2.5 rounded-full text-sm font-medium hover:brightness-110 transition-all"
+          className="mt-8 bg-primary text-foreground px-6 py-2.5 rounded-full text-sm font-medium transition-[background-color,filter,opacity,transform] hover:brightness-110"
         >
           Try again
         </button>

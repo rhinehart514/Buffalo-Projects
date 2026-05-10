@@ -44,10 +44,10 @@ The internal product is denser: each project should collect summary, evidence, m
 - First-session prompt: `What did you build?`
 - Public profile at `/b/[handle]`.
 - Project proof view at `/b/[handle]/[project]`.
-- Authenticated proof dashboard.
+- Authenticated Now surface for proof intake, review, and next action.
 - Project workspace for summary, evidence, readiness, privacy, and share/export.
-- Share kit with profile link, project link, vouch request, and `proof.md` copy.
-- Basic proof analytics: profile views, proof clicks, referrers, and next proof recommendations.
+- Use surface with profile link, project link, vouch request, opportunity/cohort routing, and `proof.md` copy.
+- Basic proof signals: profile views, proof clicks, referrers, and next proof recommendations.
 
 ---
 
@@ -100,7 +100,7 @@ Secondary metrics:
 
 - Vouch requested/completed.
 - `proof.md` copied.
-- Analytics viewed.
+- Signals viewed.
 - Opportunity saved/applied.
 - Cohort interest.
 

@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Auth guard — middleware redirects", () => {
-  test("GET /dashboard without auth redirects to /signin with redirect param", async ({
+  test("GET /app without auth redirects to /signin with redirect param", async ({
     page,
   }) => {
-    await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
+    await page.goto("/app", { waitUntil: "domcontentloaded" });
     expect(page.url()).toContain("/signin");
     expect(page.url()).toContain("redirect=");
     expect(page.url()).toContain("source=middleware");
@@ -36,7 +36,7 @@ test.describe("Auth guard — signin page behavior after redirect", () => {
   test("Signin page renders with redirect query param preserved", async ({
     page,
   }) => {
-    await page.goto("/signin?redirect=/dashboard&source=middleware", {
+    await page.goto("/signin?redirect=/app&source=middleware", {
       waitUntil: "domcontentloaded",
     });
     // The signin form should be visible
@@ -45,11 +45,11 @@ test.describe("Auth guard — signin page behavior after redirect", () => {
     ).toBeVisible();
     // The redirect param should be in the URL
     expect(page.url()).toContain("redirect=");
-    expect(page.url()).toContain("dashboard");
+    expect(page.url()).toContain("%2Fapp");
   });
 
   test("Signin page has email and password fields", async ({ page }) => {
-    await page.goto("/signin?redirect=/dashboard", {
+    await page.goto("/signin?redirect=/app", {
       waitUntil: "domcontentloaded",
     });
     const email = page.locator('input[type="email"]');

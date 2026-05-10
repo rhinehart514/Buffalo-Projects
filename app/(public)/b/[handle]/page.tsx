@@ -123,7 +123,7 @@ const SECTION_EMPTY_COPY: Partial<
   },
   "github-activity": {
     message: "No recent activity yet.",
-    actionLabel: "Update work",
+    actionLabel: "Add proof",
   },
 };
 
@@ -216,7 +216,7 @@ function getProofHighlights({
     highlights.push({
       value: builder.metricValue,
       label: builder.metricLabel,
-      detail: "A concrete outcome is attached to the public profile.",
+      detail: "A concrete outcome is attached to the proof page.",
     });
   }
 

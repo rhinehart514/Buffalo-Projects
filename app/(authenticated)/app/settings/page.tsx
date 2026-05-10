@@ -42,7 +42,7 @@ async function getIdToken(): Promise<string | null> {
 
 const SECTIONS = [
   { id: "account", label: "Account" },
-  { id: "profile", label: "Profile" },
+  { id: "profile", label: "Identity" },
   { id: "privacy", label: "Privacy" },
   { id: "notifications", label: "Notifications" },
   { id: "danger", label: "Danger zone" },
@@ -308,7 +308,7 @@ function AvatarUpload({
                 URL.revokeObjectURL(previewUrl);
               }
               setPreviewUrl(null);
-              toast.success("Avatar uploaded. Save profile to apply.");
+              toast.success("Avatar uploaded. Save identity to apply.");
             } catch (err) {
               logger.error("Failed to get download URL:", err);
               toast.error("Upload failed. Please try again.");
@@ -348,7 +348,7 @@ function AvatarUpload({
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
-        className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-glass-border bg-glass-fill transition-all hover:border-primary/40 disabled:cursor-not-allowed"
+        className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-glass-border bg-glass-fill transition-[border-color,opacity,transform] hover:border-primary/40 disabled:cursor-not-allowed"
         aria-label="Click to upload avatar"
       >
         {displayUrl ? (
@@ -516,7 +516,7 @@ export default function SettingsPage() {
           signal: controller.signal,
         });
         if (!res.ok) {
-          toast.error("Failed to load your profile.");
+          toast.error("Failed to load your identity.");
           return;
         }
         const data = (await res.json()) as { builder: Builder | null };
@@ -546,7 +546,7 @@ export default function SettingsPage() {
         }
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
-          toast.error("Failed to load your profile.");
+          toast.error("Failed to load your identity.");
         }
       } finally {
         setLoading(false);
@@ -802,7 +802,7 @@ export default function SettingsPage() {
         track,
       });
       if (ok) {
-        toast.success("Profile saved.");
+        toast.success("Identity saved.");
       }
     } finally {
       setSavingProfile(false);
@@ -961,7 +961,7 @@ export default function SettingsPage() {
     return (
       <div className="flex min-h-dvh items-center justify-center px-6">
         <p className="text-[14px] text-foreground-secondary">
-          No builder profile found.
+          No proof identity found.
         </p>
       </div>
     );
@@ -973,7 +973,7 @@ export default function SettingsPage() {
         <PageHeader
           eyebrow="Settings"
           title="Account and page settings."
-          description="Edit the basics: account, profile, visibility, and notifications."
+          description="Edit the basics: account, identity, visibility, and notifications."
           className="mb-8"
         />
 
@@ -1199,8 +1199,8 @@ export default function SettingsPage() {
               </div>
             </SectionCard>
 
-            {/* Profile */}
-            <SectionCard id="profile" title="Profile">
+            {/* Identity */}
+            <SectionCard id="profile" title="Identity">
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div className="space-y-1.5">
                   <label
@@ -1338,7 +1338,7 @@ export default function SettingsPage() {
                   onClick={() => void handleSaveProfile()}
                   className="inline-flex h-10 items-center rounded-input border border-glass-border bg-glass-fill-elevated px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
                 >
-                  {savingProfile ? "Saving..." : "Save profile"}
+                  {savingProfile ? "Saving..." : "Save identity"}
                 </button>
               </div>
             </SectionCard>
@@ -1413,7 +1413,7 @@ export default function SettingsPage() {
               />
               <ToggleRow
                 label="Work log visibility"
-                description="Show your work entries on your profile."
+                description="Show approved proof entries on your public page."
                 checked={logVisible}
                 onChange={(v) => onPrivacyToggle("log", v)}
               />

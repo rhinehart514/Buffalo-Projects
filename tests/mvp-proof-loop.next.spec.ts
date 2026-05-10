@@ -142,7 +142,7 @@ test.describe("MVP++ proof profile loop", () => {
       timeout: 15000,
     });
 
-    await page.goto("/app/share", { waitUntil: "domcontentloaded" });
+    await page.goto("/app/use", { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("heading", { name: "Share proof that travels." }),
     ).toBeVisible({ timeout: 15000 });

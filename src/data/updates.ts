@@ -62,7 +62,7 @@ export const PLATFORM_UPDATES: PlatformUpdate[] = [
     type: "feature",
     title: "Group Sharing",
     description:
-      "Share your projects with course instructors via a group code. Built for UB School of Management classes and programs. Instructors get a dashboard to track progress across all student projects. Your work stays private - only you and your instructor can view it.",
+      "Share your projects with course instructors via a group code. Built for UB School of Management classes and programs. Instructors get a workspace to track progress across all student projects. Your work stays private - only you and your instructor can view it.",
     date: "2025-11-20T00:00:00Z",
   },
   {

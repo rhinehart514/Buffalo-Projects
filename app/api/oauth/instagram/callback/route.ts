@@ -132,7 +132,7 @@ export async function GET(request: Request) {
     });
 
     return NextResponse.redirect(
-      `${getSiteUrl()}/app/integrations?connected=instagram`,
+      `${getSiteUrl()}/app/sources?connected=instagram`,
     );
   } catch (err) {
     logger.error("instagram oauth callback error", err);

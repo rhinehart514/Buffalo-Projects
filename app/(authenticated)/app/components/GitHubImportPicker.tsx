@@ -212,7 +212,7 @@ export function GitHubImportPicker({
                 <button
                   key={repo.url}
                   onClick={() => toggleRepo(repo.url)}
-                  className={`w-full text-left rounded-lg border p-3 transition-all ${
+                  className={`w-full text-left rounded-lg border p-3 transition-[background-color,border-color,opacity,transform] ${
                     isSelected
                       ? "border-primary/40 bg-primary/[0.04]"
                       : "border-glass-border hover:border-foreground/10"
@@ -279,7 +279,7 @@ export function GitHubImportPicker({
               <button
                 onClick={() => void handleImport()}
                 disabled={selected.size === 0 || importing}
-                className="rounded-full bg-foreground px-4 py-1.5 text-xs font-medium text-background hover:bg-foreground/90 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                className="rounded-full bg-foreground px-4 py-1.5 text-xs font-medium text-background hover:bg-foreground/90 transition-[background-color,opacity,transform] disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 {importing
                   ? "Importing..."

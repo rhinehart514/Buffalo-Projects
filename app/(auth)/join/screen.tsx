@@ -442,12 +442,12 @@ function AccountCreationStep({
       router.push(
         firstProjectId
           ? `/app/projects/${firstProjectId}/readiness`
-          : "/app/proof",
+          : "/app/projects",
       );
     } catch (err) {
       logger.error("Failed to create builder profile:", err);
       toast.error(
-        "Account created, but profile setup had an issue. You can fix this from your dashboard.",
+        "Account created, but profile setup had an issue. You can fix this from Now.",
       );
       router.push("/app/settings");
       return;
@@ -871,7 +871,7 @@ export function JoinScreen() {
             You already have an account.
           </p>
           <AuthTextLink href="/app" className="block text-[13px]">
-            Go to your dashboard &rarr;
+            Go to Now &rarr;
           </AuthTextLink>
         </div>
       </FocusShell>

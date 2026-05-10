@@ -1,7 +1,5 @@
 /**
- * StatusBadge - Buffalo Design System
- * Status indicators from .pen design kit
- * Online/Offline dots, inline badges, status pills
+ * StatusBadge - status indicators for proof, workflow, and system state.
  */
 
 "use client";
@@ -32,7 +30,7 @@ interface StatusDotProps extends ComponentPropsWithoutRef<"span"> {
 
 const DOT_COLORS = {
   online: "bg-success",
-  offline: "bg-foreground-secondary", // text-tertiary from .pen
+  offline: "bg-foreground-secondary",
   away: "bg-warning",
   busy: "bg-destructive",
 };

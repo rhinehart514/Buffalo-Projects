@@ -101,24 +101,10 @@ export function PageShell({
       {...props}
     >
       {ambient === "proof" && (
-        <>
-          <div
-            aria-hidden
-            className="pointer-events-none absolute left-1/2 top-[-280px] h-[680px] w-[900px] -translate-x-1/2 rounded-full"
-            style={{
-              background:
-                "radial-gradient(circle, hsl(var(--glow-accent)) 0%, hsl(var(--primary-subtle)) 38%, transparent 70%)",
-            }}
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute bottom-[-420px] right-[-220px] h-[760px] w-[760px] rounded-full"
-            style={{
-              background:
-                "radial-gradient(circle, hsl(var(--glass-fill-strong)) 0%, transparent 64%)",
-            }}
-          />
-        </>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,hsl(var(--glass-fill))_0%,transparent_42%)]"
+        />
       )}
       <div
         className={cn(
@@ -159,11 +145,11 @@ export function PageHeader({
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
           {eyebrow}
         </p>
-        <h1 className="mt-3 max-w-[780px] text-[34px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[44px]">
+        <h1 className="mt-3 max-w-[780px] text-[34px] font-semibold leading-[1.05] tracking-normal text-foreground [text-wrap:balance] sm:text-[44px]">
           {title}
         </h1>
         {description && (
-          <p className="mt-3 max-w-[660px] text-[15px] leading-6 text-foreground-secondary">
+          <p className="mt-3 max-w-[660px] text-[15px] leading-6 text-foreground-secondary [text-wrap:pretty]">
             {description}
           </p>
         )}
@@ -192,7 +178,7 @@ export function MetricTile({
       className={className}
       {...props}
     >
-      <p className="text-[24px] font-semibold leading-none text-foreground">
+      <p className="text-[24px] font-semibold leading-none text-foreground tabular-nums">
         {value}
       </p>
       <p className="mt-1 text-[12px] text-foreground-secondary">{label}</p>

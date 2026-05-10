@@ -306,7 +306,7 @@ export default function NewProjectPage() {
                 </p>
               </div>
               <Button asChild size="lg" className="shrink-0">
-                <Link href="/app/integrations">Connect</Link>
+                <Link href="/app/sources">Connect</Link>
               </Button>
             </Surface>
           )

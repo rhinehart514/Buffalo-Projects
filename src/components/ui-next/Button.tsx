@@ -1,7 +1,6 @@
 /**
- * Button - Unified Design System
- * YC/SF minimalism + OpenAI buttery smooth animations
- * Best of both worlds: Fast, clear, AND delightful
+ * Button - ordinary product actions and icon controls.
+ * Use ActionButton for expressive hero or onboarding CTAs.
  */
 
 "use client";
@@ -44,7 +43,7 @@ interface ButtonProps
    * Enables semantic HTML while maintaining button styles
    * @example
    * <Button asChild>
-   *   <Link href="/app">Dashboard</Link>
+   *   <Link href="/app">Now</Link>
    * </Button>
    */
   asChild?: boolean;
@@ -135,10 +134,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           };
 
     const baseClassName = cn(
-      // Base styles - YC/SF minimalism
+      // Base styles
       "group relative inline-flex items-center justify-center whitespace-nowrap",
       "rounded-button font-medium",
-      "transition-all duration-150",
+      "transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       "disabled:cursor-not-allowed disabled:opacity-50",
       // SVG handling - ensures icons stay inline

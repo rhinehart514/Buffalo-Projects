@@ -1,5 +1,5 @@
-import { DashboardScreen } from "./DashboardScreen";
+import { NowScreen } from "./NowScreen";
 
 export default function AppHomePage() {
-  return <DashboardScreen />;
+  return <NowScreen />;
 }

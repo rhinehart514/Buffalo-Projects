@@ -193,7 +193,7 @@ function ApplyPanelRoot({ id, link, disabled }: ApplyPanelProps) {
         rel="noopener noreferrer"
         onClick={handleClick}
         aria-label="Apply now (opens external site)"
-        className="apply-cta flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-foreground px-4 font-sans text-[14px] font-medium text-background shadow-lg shadow-primary/10 transition-all hover:bg-foreground-secondary"
+        className="apply-cta flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-foreground px-4 font-sans text-[14px] font-medium text-background shadow-lg shadow-primary/10 transition-[background-color,box-shadow,opacity,transform] hover:bg-foreground-secondary"
       >
         {trackingApply
           ? "Tracking..."

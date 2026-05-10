@@ -1,7 +1,5 @@
 /**
- * Filter - Buffalo Design System
- * Active/Inactive filter pills from .pen design kit
- * Used in opportunity listings, project filters, etc.
+ * Filter - active and inactive filter pills for dense workspace views.
  */
 
 "use client";
@@ -43,7 +41,7 @@ export function Filter({
     <Component
       className={cn(
         "inline-flex h-9 items-center justify-center rounded-full px-4",
-        "text-sm font-medium transition-all duration-150",
+        "text-sm font-medium transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150",
         active
           ? "bg-primary text-foreground-primary shadow-[0_0_8px_hsl(var(--glow-accent))]"
           : "bg-glass-fill text-foreground border border-glass-border hover:bg-glass-fill-elevated hover:border-glass-border-hover",

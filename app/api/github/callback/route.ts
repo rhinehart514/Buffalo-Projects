@@ -153,7 +153,7 @@ export async function GET(request: Request) {
       updates["tags"] = Array.from(detectedTags).slice(0, 10);
     }
 
-    // Fetch full GitHub stats before redirecting so dashboard has data on load
+    // Fetch full GitHub stats before redirecting so Now has data on load
     try {
       const stats = await fetchGitHubStats(accessToken, githubUser.login);
       updates["githubStats"] = stats;

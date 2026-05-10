@@ -103,29 +103,24 @@ If a surface does not answer one of these, it is secondary, hidden, or out of sc
 | Route / file                                        | Current role              | Wedge-aligned job             | Required behavior                                                                  | Priority |
 | --------------------------------------------------- | ------------------------- | ----------------------------- | ---------------------------------------------------------------------------------- | -------- |
 | `/join` / `app/(auth)/join/page.tsx` + `screen.tsx` | Artifact-first onboarding | First wedge activation        | First prompt should be “What did you build?” Then ask for one thing that proves it | P0       |
-| `/signup`                                           | Account creation          | Secondary direct account path | Should route toward first project/profile creation, not an empty dashboard         | P0       |
+| `/signup`                                           | Account creation          | Secondary direct account path | Should route toward Now or first project creation, not an empty surface            | P0       |
 | `/signin`                                           | Existing-user entry       | Return to proof workbench     | Respect redirect params and return to project/profile work                         | P1       |
 | `/linkedin-complete`                                | OAuth completion          | Identity support              | Should be optional; identity should not dominate over project proof                | P2       |
 
 ### Authenticated app routes
 
-| Route / file                                                    | Current role             | Wedge-aligned job             | Required behavior                                                                          | Priority |
-| --------------------------------------------------------------- | ------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------ | -------- |
-| `/app` / `DashboardScreen.tsx` + `components/SoloDashboard.tsx` | Command center           | Next proof action             | Home should show active profile/project and the highest-leverage proof action              | P0       |
-| `/app/projects`                                                 | Project list             | Manage proof units            | Show which project is strongest/weakest, not just a list                                   | P0       |
-| `/app/projects/new`                                             | Project creation         | Add first proof unit          | Ask what built + one proof item. Avoid complex goals on first pass                         | P0       |
-| `/app/projects/[projectId]` / `ProjectWorkspace.tsx`            | Project workbench        | Strengthen one project        | Must expose summary, evidence, milestone, what-this-proves, share/publish state            | P0       |
-| `/app/proof`                                                    | Cross-project proof view | Diagnostic layer              | Show missing proof across profile/projects and next best action                            | P1       |
-| `/app/log`                                                      | Progress capture         | Retention mechanic            | Turn progress updates into proof/milestones                                                | P1       |
-| `/app/profile`                                                  | Identity editing         | Support the proof profile     | Profile identity should support project proof, not replace it                              | P1       |
-| `/app/analytics`                                                | Feedback                 | Improve profile after sharing | Analytics should recommend proof improvements, not just show counts                        | P1       |
-| `/app/share`                                                    | Share/export workbench   | Make proof travel             | Should expose profile/project links, share copy, QR, and export actions after proof exists | P1       |
-| `/app/integrations`                                             | Evidence sources         | Add proof sources             | Frame integrations as evidence sources                                                     | P2       |
-| `/app/opportunities`                                            | Downstream outcome       | Use proof externally          | Only valuable after profile/project proof exists                                           | P2       |
-| `/app/cohort`                                                   | Proof acceleration       | Structured proof production   | Should create milestones and public proof artifacts                                        | P2       |
-| `/app/settings`                                                 | Account/privacy          | Trust and control             | Must clearly expose public/link/private controls                                           | P1       |
-| `/admin`                                                        | Internal ops             | Trust/admin layer             | Must remain role-gated and hidden from normal wedge                                        | P1       |
-| `/operator`                                                     | Partner/operator surface | Later-stage review            | Hidden/gated; do not market in first wedge                                                 | P3       |
+| Route / file                                         | Current role             | Wedge-aligned job       | Required behavior                                                                          | Priority |
+| ---------------------------------------------------- | ------------------------ | ----------------------- | ------------------------------------------------------------------------------------------ | -------- |
+| `/app` / `NowScreen.tsx`                             | Command surface          | Next proof action       | Home should center proof input, suggestions, sources, and the highest-leverage next action | P0       |
+| `/app/projects`                                      | Project list             | Manage proof units      | Show which project is strongest/weakest, not just a list                                   | P0       |
+| `/app/projects/new`                                  | Project creation         | Add first proof unit    | Ask what built + one proof item. Avoid complex goals on first pass                         | P0       |
+| `/app/projects/[projectId]` / `ProjectWorkspace.tsx` | Project workbench        | Strengthen one project  | Must expose summary, evidence, milestone, what-this-proves, share/publish state            | P0       |
+| `/app/sources`                                       | Sources                  | Add proof sources       | Frame MCP and integrations as evidence sources that feed Now                               | P1       |
+| `/app/use`                                           | Use proof                | Make proof travel       | Package profile/project proof for vouches, opportunities, cohorts, and direct sends        | P1       |
+| `/app/signals`                                       | Signals                  | Improve proof after use | Signals should recommend proof improvements, not just show counts                          | P1       |
+| `/app/settings`                                      | Account/privacy          | Trust and control       | Must clearly expose public/link/private controls                                           | P1       |
+| `/admin`                                             | Internal ops             | Trust/admin layer       | Must remain role-gated and hidden from normal wedge                                        | P1       |
+| `/operator`                                          | Partner/operator surface | Later-stage review      | Hidden/gated; do not market in first wedge                                                 | P3       |
 
 ---
 
@@ -145,10 +140,9 @@ If a surface does not answer one of these, it is secondary, hidden, or out of sc
 | `app/(auth)/join/screen.tsx`                              | First-session “what did you build?” experience                                   |
 | `app/(public)/b/[handle]/page.tsx`                        | Public profile artifact                                                          |
 | `app/(public)/b/[handle]/[project]/page.tsx`              | Public project proof artifact                                                    |
-| `app/(authenticated)/app/DashboardScreen.tsx`             | Authenticated app shell and dashboard routing                                    |
+| `app/(authenticated)/app/NowScreen.tsx`                   | Authenticated command surface and proof intake                                   |
 | `app/(authenticated)/app/components/proof-model.ts`       | Readiness, proof statements, application assets, interview defense               |
 | `app/(authenticated)/app/components/ProjectWorkspace.tsx` | Project proof workbench                                                          |
-| `app/(authenticated)/app/components/SoloDashboard.tsx`    | Next proof action command center                                                 |
 | `src/types/accelerator.ts`                                | Current domain model; should gradually gain proof-domain clarity                 |
 | `src/services/projectService.ts`                          | Project CRUD, privacy, share token, proof fields                                 |
 | `src/services/vouchService.ts`                            | Trust multiplier logic                                                           |

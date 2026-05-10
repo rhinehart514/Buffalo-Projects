@@ -104,7 +104,7 @@ export async function GET(request: Request) {
     });
 
     return NextResponse.redirect(
-      `${getSiteUrl()}/app/integrations?connected=square`,
+      `${getSiteUrl()}/app/sources?connected=square`,
     );
   } catch (err) {
     logger.error("square oauth callback error", err);

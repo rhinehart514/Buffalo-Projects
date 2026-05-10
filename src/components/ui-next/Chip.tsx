@@ -1,7 +1,5 @@
 /**
- * Chip - Buffalo Design System
- * Tag, Skill, Avatar chips from .pen design kit
- * Glass fill, rounded pill shapes, subtle borders
+ * Chip - compact labels for skills, tags, avatars, and tool context.
  */
 
 "use client";
@@ -90,7 +88,7 @@ export function Chip({
     <Component
       className={cn(
         "inline-flex items-center rounded-full backdrop-blur-surface",
-        "font-medium transition-all duration-150",
+        "font-medium transition-[background-color,border-color,color,opacity,transform] duration-150",
         VARIANT_STYLES[variant],
         SIZE_STYLES[size],
         variant === "avatar" && "pl-1",

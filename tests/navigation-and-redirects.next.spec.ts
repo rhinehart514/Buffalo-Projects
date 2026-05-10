@@ -27,14 +27,23 @@ test.describe("Navigation", () => {
     );
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.locator('header a[href="/cohorts"]')).toHaveCount(0);
-    await expect(page.locator('header a[href="/opportunities"]')).toHaveCount(
-      0,
-    );
+    await expect(
+      page.locator('header a[href="/cohorts"]').first(),
+    ).toBeVisible();
+    await expect(
+      page.locator('header a[href="/opportunities"]').first(),
+    ).toBeVisible();
   });
 });
 
 test.describe("Legacy Redirects", () => {
+  test("removed dashboard route is not silently redirected", async ({
+    request,
+  }) => {
+    const response = await request.get("/dashboard", { maxRedirects: 0 });
+    expect(response.status()).toBe(404);
+  });
+
   test("/curriculum redirects to /how-it-works", async ({ page }) => {
     await page.goto("/curriculum", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/how-it-works/);
@@ -83,10 +92,8 @@ test.describe("Legacy Redirects", () => {
 });
 
 test.describe("Protected Route Redirects", () => {
-  test("/dashboard redirects through canonical /app guard", async ({
-    page,
-  }) => {
-    await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
+  test("/app redirects through auth guard", async ({ page }) => {
+    await page.goto("/app", { waitUntil: "domcontentloaded" });
 
     await expect(page).toHaveURL(/\/signin/);
     expect(new URL(page.url()).searchParams.get("redirect")).toBe("/app");
@@ -150,7 +157,7 @@ test.describe("Mobile Navigation", () => {
     ).toBeVisible();
     await expect(
       mobileMenu.getByRole("link", { name: /opportunities/i }),
-    ).toHaveCount(0);
+    ).toBeVisible();
   });
 
   test("escape closes mobile menu", async ({ page }) => {

@@ -1,7 +1,5 @@
 /**
- * GlassCard - Buffalo Design System
- * Dark glassmorphism cards from .pen design kit
- * Translucent fills, backdrop blur, subtle borders
+ * GlassCard - soft translucent cards for proof and workspace surfaces.
  */
 
 "use client";
@@ -73,7 +71,7 @@ const SIZE_STYLES: Record<GlassCardSize, string> = {
 
 const INTERACTIVE_STYLES = `
   cursor-pointer
-  transition-all duration-200
+  transition-[background-color,border-color,box-shadow,opacity,transform] duration-200
   hover:bg-glass-fill-elevated
   hover:border-glass-border-hover
   hover:shadow-xl
@@ -122,7 +120,7 @@ export function GlassCard({
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// STAT CARD — for dashboard stats
+// STAT CARD - for compact product stats
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 interface StatCardProps extends Omit<GlassCardProps, "variant" | "size"> {

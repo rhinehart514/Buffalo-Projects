@@ -1,7 +1,5 @@
 /**
- * Card - Unified Design System
- * YC/SF minimalism + OpenAI smooth animations
- * Clean borders, glass effects, buttery interactions
+ * Card - reusable proof and workspace content container.
  */
 
 "use client";
@@ -109,7 +107,7 @@ export function Card({
     <Component
       className={cn(
         "group relative rounded-card",
-        "transition-all duration-200",
+        "transition-[background-color,border-color,box-shadow,opacity,transform] duration-200",
         VARIANT_STYLES[variant],
         PADDING_STYLES[padding],
         className,

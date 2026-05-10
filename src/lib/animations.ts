@@ -168,7 +168,7 @@ export const staggerContainer: Variants = {
   },
 };
 
-export const dashboardStagger: Variants = {
+export const workspaceStagger: Variants = {
   initial: {},
   animate: {
     transition: {
@@ -399,7 +399,7 @@ export const ANIMATIONS = {
     staggerContainerInView,
     staggerItem,
     staggerItemInView,
-    dashboardStagger,
+    workspaceStagger,
     numberFlip,
     pulse,
     shimmer,

@@ -195,7 +195,7 @@ function OpportunityCard({
 }) {
   return (
     <article
-      className="group relative rounded-card border border-glass-border bg-glass-fill p-6 shadow-2xl backdrop-blur-surface transition-all duration-150 hover:-translate-y-0.5"
+      className="group relative rounded-card border border-glass-border bg-glass-fill p-6 shadow-2xl backdrop-blur-surface transition-[background-color,border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5"
       style={{
         WebkitBackdropFilter: "blur(56px)",
       }}
@@ -569,7 +569,7 @@ export function OpportunitiesBoard() {
                       toggleType(t.value);
                     }
                   }}
-                  className={`h-8 rounded-full border px-3 font-sans text-[13px] font-medium transition-all duration-150 active:scale-[0.97] ${
+                  className={`h-8 rounded-full border px-3 font-sans text-[13px] font-medium transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] ${
                     active
                       ? "border-primary/10 bg-primary-subtle text-primary"
                       : "border-glass-border bg-glass-fill-elevated text-foreground-secondary hover:text-foreground"

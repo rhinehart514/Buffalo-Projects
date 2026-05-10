@@ -157,7 +157,7 @@ export function PublicNav() {
 
   return (
     <header
-      className={`fixed left-0 right-0 top-0 z-50 transition-all duration-200 ease-out ${
+      className={`fixed left-0 right-0 top-0 z-50 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-200 ease-out ${
         scrolled ? "glass" : "bg-transparent"
       }`}
     >
@@ -186,14 +186,14 @@ export function PublicNav() {
           </Link>
 
           {/* Right side */}
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-4">
             {isAuthenticated ? (
               <>
                 <Link
                   href="/app"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors sm:block ${focusRing}`}
                 >
-                  Proof Studio
+                  Now
                 </Link>
                 <Link
                   href="/app/projects"
@@ -202,10 +202,16 @@ export function PublicNav() {
                   Projects
                 </Link>
                 <Link
-                  href="/app/share"
+                  href="/app/sources"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
                 >
-                  Share
+                  Sources
+                </Link>
+                <Link
+                  href="/app/use"
+                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
+                >
+                  Use
                 </Link>
                 <Link
                   href={builderHandle ? `/b/${builderHandle}` : "/app"}
@@ -218,15 +224,27 @@ export function PublicNav() {
               <>
                 <Link
                   href="/example"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors sm:block ${focusRing}`}
+                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors md:block ${focusRing}`}
                 >
                   Example
                 </Link>
                 <Link
-                  href="/join"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors md:block ${focusRing}`}
+                  href="/how-it-works"
+                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
                 >
-                  Join
+                  How it works
+                </Link>
+                <Link
+                  href="/opportunities"
+                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
+                >
+                  Opportunities
+                </Link>
+                <Link
+                  href="/cohorts"
+                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors xl:block ${focusRing}`}
+                >
+                  Cohorts
                 </Link>
                 <Link
                   href="/signin"
@@ -236,7 +254,7 @@ export function PublicNav() {
                 </Link>
                 <Link
                   href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew"
-                  className={`hidden rounded-button bg-foreground px-4 py-2 text-sm font-medium text-background shadow-sm transition-all hover:bg-foreground/90 sm:inline-flex ${focusRing}`}
+                  className={`hidden rounded-button bg-foreground px-4 py-2 text-sm font-medium text-background shadow-sm transition-[background-color,opacity,transform] hover:bg-foreground/90 sm:inline-flex ${focusRing}`}
                 >
                   Start with one project
                 </Link>
@@ -271,7 +289,7 @@ export function PublicNav() {
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Proof Studio
+                  Now
                 </Link>
                 <Link
                   href="/app/projects"
@@ -281,11 +299,25 @@ export function PublicNav() {
                   Projects
                 </Link>
                 <Link
-                  href="/app/share"
+                  href="/app/sources"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Share
+                  Sources
+                </Link>
+                <Link
+                  href="/app/use"
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  onClick={closeMobile}
+                >
+                  Use
+                </Link>
+                <Link
+                  href="/app/signals"
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  onClick={closeMobile}
+                >
+                  Signals
                 </Link>
                 <Link
                   href={builderHandle ? `/b/${builderHandle}` : "/app"}
@@ -293,13 +325,6 @@ export function PublicNav() {
                   onClick={closeMobile}
                 >
                   Open page
-                </Link>
-                <Link
-                  href="/app/profile"
-                  className={`text-sm text-foreground-secondary/70 hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  Identity
                 </Link>
                 <Link
                   href="/app/settings"
@@ -330,11 +355,25 @@ export function PublicNav() {
                   Example
                 </Link>
                 <Link
-                  href="/join"
+                  href="/how-it-works"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Join
+                  How it works
+                </Link>
+                <Link
+                  href="/opportunities"
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  onClick={closeMobile}
+                >
+                  Opportunities
+                </Link>
+                <Link
+                  href="/cohorts"
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  onClick={closeMobile}
+                >
+                  Cohorts
                 </Link>
                 <Link
                   href="/signin"

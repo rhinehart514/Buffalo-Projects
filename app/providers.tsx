@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeProvider } from "next-themes";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
@@ -25,16 +26,23 @@ export function Providers({ children }: ProvidersProps) {
 
   return (
     <NuqsAdapter>
-      <AccessibilityProvider>
-        <LazyMotionProvider>
-          <MotionProvider>
-            <ServiceWorkerRegistration />
-            <ConsentBanner />
-            {children}
-            <Toaster />
-          </MotionProvider>
-        </LazyMotionProvider>
-      </AccessibilityProvider>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="dark"
+        enableSystem={false}
+        storageKey="buffalo-theme"
+      >
+        <AccessibilityProvider>
+          <LazyMotionProvider>
+            <MotionProvider>
+              <ServiceWorkerRegistration />
+              <ConsentBanner />
+              {children}
+              <Toaster />
+            </MotionProvider>
+          </LazyMotionProvider>
+        </AccessibilityProvider>
+      </ThemeProvider>
     </NuqsAdapter>
   );
 }

@@ -118,16 +118,6 @@ const nextConfig = {
         destination: "/cohorts",
         permanent: false,
       },
-      {
-        source: "/dashboard",
-        destination: "/app",
-        permanent: false,
-      },
-      {
-        source: "/dashboard/:path*",
-        destination: "/app/:path*",
-        permanent: false,
-      },
     ];
   },
 };

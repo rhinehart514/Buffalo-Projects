@@ -1,7 +1,5 @@
 /**
- * Row - Buffalo Design System
- * Row components from .pen design kit
- * Opportunity, Activity, ActionItem, Milestone variants
+ * Row - dense components for opportunities, activity, actions, and milestones.
  */
 
 "use client";
@@ -69,7 +67,7 @@ export function OpportunityRow({
       className={cn(
         "flex items-center justify-between gap-4 rounded-2xl p-5",
         "bg-glass-fill border border-glass-border",
-        "backdrop-blur-surface cursor-pointer transition-all duration-200",
+        "backdrop-blur-surface cursor-pointer transition-[background-color,border-color,box-shadow,opacity,transform] duration-200",
         "shadow-lg",
         className,
       )}

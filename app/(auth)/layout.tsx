@@ -19,7 +19,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
               </p>
               <a
                 href="/"
-                className="inline-block rounded-lg bg-foreground px-6 py-3 text-background transition-all hover:bg-foreground/90"
+                className="inline-block rounded-lg bg-foreground px-6 py-3 text-background transition-[background-color,opacity,transform] hover:bg-foreground/90"
               >
                 Return Home
               </a>

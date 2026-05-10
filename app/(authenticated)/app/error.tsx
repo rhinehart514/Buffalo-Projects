@@ -2,7 +2,7 @@
 
 import { ErrorState } from "@/components/status/ErrorState";
 
-export default function DashboardError({
+export default function AppError({
   error,
   reset,
 }: {
@@ -15,7 +15,7 @@ export default function DashboardError({
       onRetry={reset}
       title="Something went wrong"
       description={
-        error.message || "The dashboard couldn't load. Please try again."
+        error.message || "The workspace couldn't load. Please try again."
       }
     />
   );
