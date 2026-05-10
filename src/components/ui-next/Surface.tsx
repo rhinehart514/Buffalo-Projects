@@ -20,10 +20,10 @@ const surfaceVariants = cva(
         ghost: "border-transparent bg-transparent shadow-none",
       },
       radius: {
-        sm: "rounded-[12px]",
-        md: "rounded-[16px]",
-        lg: "rounded-[20px]",
-        xl: "rounded-[24px]",
+        sm: "rounded-input",
+        md: "rounded-overlay",
+        lg: "rounded-card",
+        xl: "rounded-3xl",
       },
       padding: {
         none: "p-0",

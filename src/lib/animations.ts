@@ -238,7 +238,7 @@ export const scaleHover = {
 
 export const glowHover = {
   whileHover: {
-    boxShadow: "0 0 24px rgba(255, 255, 255, 0.08)",
+    boxShadow: "0 0 24px hsl(var(--glass-border-hover))",
     transition: hoverTransition,
   },
 };

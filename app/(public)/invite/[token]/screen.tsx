@@ -99,7 +99,7 @@ export function InviteScreen({
 
       <div className="relative z-10 w-full max-w-[440px]">
         <div
-          className="rounded-[20px] border border-glass-border bg-glass-fill p-8 shadow-2xl backdrop-blur-surface"
+          className="rounded-card border border-glass-border bg-glass-fill p-8 shadow-2xl backdrop-blur-surface"
           style={{
             WebkitBackdropFilter: "blur(56px)",
           }}

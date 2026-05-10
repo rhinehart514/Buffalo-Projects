@@ -136,7 +136,7 @@ function DeadlineChip({ deadline }: { deadline?: string }) {
 
 function OpportunitySkeleton() {
   return (
-    <div className="h-[180px] rounded-[20px] border border-glass-border bg-glass-fill-elevated p-6">
+    <div className="h-[180px] rounded-card border border-glass-border bg-glass-fill-elevated p-6">
       <div className="h-5 w-20 animate-pulse rounded-full bg-glass-fill-strong" />
       <div className="mt-8 h-5 w-4/5 animate-pulse rounded bg-glass-fill-strong" />
       <div className="mt-3 h-4 w-1/2 animate-pulse rounded bg-glass-fill" />
@@ -195,14 +195,14 @@ function OpportunityCard({
 }) {
   return (
     <article
-      className="group relative rounded-[20px] border border-glass-border bg-glass-fill p-6 shadow-2xl backdrop-blur-surface transition-all duration-150 hover:-translate-y-0.5"
+      className="group relative rounded-card border border-glass-border bg-glass-fill p-6 shadow-2xl backdrop-blur-surface transition-all duration-150 hover:-translate-y-0.5"
       style={{
         WebkitBackdropFilter: "blur(56px)",
       }}
     >
       <Link
         href={`/opportunities/${opp.id}`}
-        className="absolute inset-0 rounded-[20px] focus-visible:outline-none focus-visible:ring-0"
+        className="absolute inset-0 rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         aria-label={`${opp.title} at ${opp.organization}`}
       />
       <div className="relative">
@@ -260,7 +260,7 @@ function OpportunityCard({
 
 function EmptyFilter({ onClear }: { onClear: () => void }) {
   return (
-    <div className="rounded-[20px] border border-glass-border bg-glass-fill py-16 text-center">
+    <div className="rounded-card border border-glass-border bg-glass-fill py-16 text-center">
       <FilterX
         size={20}
         strokeWidth={1.5}
@@ -285,7 +285,7 @@ function EmptyFilter({ onClear }: { onClear: () => void }) {
 
 function EmptyContent() {
   return (
-    <div className="rounded-[20px] border border-glass-border bg-glass-fill py-16 text-center">
+    <div className="rounded-card border border-glass-border bg-glass-fill py-16 text-center">
       <Briefcase
         size={20}
         strokeWidth={1.5}
@@ -526,7 +526,7 @@ export function OpportunitiesBoard() {
               attached.
             </p>
           </div>
-          <div className="rounded-[20px] border border-glass-border bg-glass-fill p-4 backdrop-blur-surface">
+          <div className="rounded-card border border-glass-border bg-glass-fill p-4 backdrop-blur-surface">
             <p className="text-[13px] leading-5 text-foreground-secondary">
               {status === "loaded"
                 ? `${opportunities.length} ${
@@ -538,7 +538,7 @@ export function OpportunitiesBoard() {
             </p>
             <Link
               href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew"
-              className="mt-4 inline-flex h-9 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background transition-colors hover:bg-foreground-secondary"
+              className="mt-4 inline-flex h-9 items-center rounded-input bg-foreground px-4 text-[13px] font-semibold text-background transition-colors hover:bg-foreground-secondary"
             >
               Create page
             </Link>
@@ -621,7 +621,7 @@ export function OpportunitiesBoard() {
 
         {/* Error */}
         {status === "error" && (
-          <div className="rounded-[20px] border border-destructive/20 bg-glass-fill p-8 text-center">
+          <div className="rounded-card border border-destructive/20 bg-glass-fill p-8 text-center">
             <p className="font-sans text-[14px] font-medium text-foreground">
               Couldn&rsquo;t load opportunities.
             </p>

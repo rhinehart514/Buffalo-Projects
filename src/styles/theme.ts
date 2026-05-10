@@ -1,79 +1,80 @@
-// Buffalo Projects - Earthy Builder Theme
-// Warm cream, forest green, burnt orange
+// Buffalo Projects - compatibility theme export
+// Canonical UI tokens live in globals.css, tailwind.config.ts, and src/tokens.
+// This object stays aligned with the dark glassmorphism system for older imports.
 
 export const theme = {
   colors: {
-    // Background layers - Warm cream hierarchy
+    // Background layers - dark glass hierarchy
     background: {
-      primary: "#FEFDF8", // Cream base
-      secondary: "#F5F0E8", // Cards, elevated surfaces
-      tertiary: "#EDE7DB", // Hover states
+      primary: "#0A0D14",
+      secondary: "#0E1119",
+      tertiary: "#141824",
       overlay: "#1a1a1a66", // Modal backgrounds
     },
 
-    // Forest Green System - Grounded & Natural
+    // Buffalo blue system
     buffalo: {
-      50: "#f0fdf0",
-      100: "#dcfcdc",
-      200: "#b8f5b8",
-      300: "#86e086",
-      400: "#4ec24e",
-      500: "#2D5016", // Primary forest green
-      600: "#1e3a0f",
-      700: "#152b0a",
-      800: "#0f1f07",
-      900: "#0a1505",
-      950: "#060d03",
+      50: "#EFF6FF",
+      100: "#DBEAFE",
+      200: "#BFDBFE",
+      300: "#93C5FD",
+      400: "#60A5FA",
+      500: "#3B82F6",
+      600: "#2563EB",
+      700: "#1D4ED8",
+      800: "#1E40AF",
+      900: "#1E3A8A",
+      950: "#172554",
     },
 
-    // Text hierarchy - Warm, readable contrast
+    // Text hierarchy
     text: {
-      primary: "#1a1a1a", // Headings, primary content
-      secondary: "#52525b", // Subheadings, descriptions
-      tertiary: "#71717a", // Labels, meta information
-      inverse: "#FEFDF8", // Text on dark backgrounds
-      accent: "#2D5016", // Links, interactive text
+      primary: "#EAEDF3",
+      secondary: "#8B8FA5",
+      tertiary: "#5C6078",
+      inverse: "#0A0D14",
+      accent: "#3B82F6",
     },
 
-    // Borders & Dividers - Warm gray
+    // Borders & Dividers
     border: {
-      primary: "#d6d0c4", // Main borders
-      secondary: "#e8e2d6", // Subtle dividers
-      accent: "#2D5016", // Focus, active borders
-      error: "#ef4444", // Error states
-      success: "#22c55e", // Success states
+      primary: "rgba(255,255,255,0.063)",
+      secondary: "rgba(255,255,255,0.04)",
+      accent: "#3B82F6",
+      error: "#E85D5D",
+      success: "#5CB85C",
     },
 
     // Status colors
     status: {
       success: {
-        background: "#f0fdf4",
-        border: "#86efac",
-        text: "#166534",
+        background: "rgba(92,184,92,0.1)",
+        border: "rgba(92,184,92,0.3)",
+        text: "#5CB85C",
       },
       warning: {
-        background: "#fffbeb",
-        border: "#fcd34d",
-        text: "#92400e",
+        background: "rgba(245,158,11,0.1)",
+        border: "rgba(245,158,11,0.3)",
+        text: "#F59E0B",
       },
       error: {
-        background: "#fef2f2",
-        border: "#fca5a5",
-        text: "#991b1b",
+        background: "rgba(232,93,93,0.1)",
+        border: "rgba(232,93,93,0.3)",
+        text: "#E85D5D",
       },
       info: {
-        background: "#f0fdf0",
-        border: "#86e086",
-        text: "#1e3a0f",
+        background: "rgba(59,130,246,0.1)",
+        border: "rgba(59,130,246,0.3)",
+        text: "#3B82F6",
       },
     },
 
     // Workspace-specific colors
     workspace: {
-      canvas: "#F5F0E8", // BMC background
-      block: "#FEFDF8", // Individual BMC blocks
-      blockHover: "#EDE7DB", // BMC block hover
-      accent: "#2D5016", // Interactive elements
+      canvas: "#0A0D14",
+      block: "rgba(255,255,255,0.024)",
+      blockHover: "rgba(255,255,255,0.04)",
+      accent: "#3B82F6",
     },
   },
 
@@ -145,7 +146,7 @@ export const theme = {
     full: "9999px",
   },
 
-  // Shadows - Softer for light theme
+  // Shadows
   shadows: {
     sm: "0 1px 2px 0 rgb(0 0 0 / 0.05)",
     default: "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
@@ -153,7 +154,7 @@ export const theme = {
     lg: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
     xl: "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
     inner: "inset 0 2px 4px 0 rgb(0 0 0 / 0.06)",
-    glow: "0 0 20px rgb(45 80 22 / 0.15)", // Forest green glow
+    glow: "0 0 20px rgb(59 130 246 / 0.15)",
   },
 
   // Animation

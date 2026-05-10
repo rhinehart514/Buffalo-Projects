@@ -37,12 +37,12 @@ const VARIANT_STYLES: Record<GlassCardVariant, string> = {
   default: `
     bg-glass-fill
     border border-glass-border
-    shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)]
+    shadow-lg
   `,
   elevated: `
     bg-glass-fill-elevated
     border border-glass-border-hover
-    shadow-[0_8px_40px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.04)]
+    shadow-xl
   `,
   accent: `
     bg-glass-fill-elevated
@@ -52,7 +52,7 @@ const VARIANT_STYLES: Record<GlassCardVariant, string> = {
   stat: `
     bg-glass-fill-strong
     border border-glass-border-strong
-    shadow-[0_6px_32px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.04)]
+    shadow-lg
   `,
   row: `
     bg-glass-fill/50
@@ -76,7 +76,7 @@ const INTERACTIVE_STYLES = `
   transition-all duration-200
   hover:bg-glass-fill-elevated
   hover:border-glass-border-hover
-  hover:shadow-[0_12px_48px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.05)]
+  hover:shadow-xl
 `;
 
 export function GlassCard({

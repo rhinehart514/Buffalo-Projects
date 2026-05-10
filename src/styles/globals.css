@@ -77,6 +77,10 @@
     --radius-badge: 0.25rem;
     --radius-dialog: 0.75rem;
     --radius-sheet: 0;
+    --radius-control: 0.625rem;
+    --radius-panel: 0.875rem;
+    --radius-overlay: 1rem;
+    --radius-shell: 1.375rem;
 
     /* GitHub language colors used by public proof widgets. */
     --language-typescript: #3178c6;
@@ -201,6 +205,10 @@
     --radius-card: 1.25rem;
     --radius-input: 0.75rem;
     --radius-badge: 9999px;
+    --radius-control: 0.625rem;
+    --radius-panel: 0.875rem;
+    --radius-overlay: 1rem;
+    --radius-shell: 1.375rem;
 
     /* Sidebar / dock (glass) */
     --sidebar-background: 0 0% 100% / 0.04;
@@ -349,7 +357,7 @@
   }
 
   a:focus-visible {
-    @apply outline-none;
+    @apply rounded-sm outline-none ring-2 ring-primary/45 ring-offset-2 ring-offset-background;
   }
 
   button,
@@ -466,7 +474,7 @@
   }
 
   .focus-ring {
-    @apply focus-visible:outline-none focus-visible:ring-0;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 
   .animate-in {
@@ -504,7 +512,8 @@
   }
 
   :focus-visible {
-    outline: none;
+    outline: 2px solid hsl(var(--ring) / 0.45);
+    outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {

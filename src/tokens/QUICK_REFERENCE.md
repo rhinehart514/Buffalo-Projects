@@ -2,7 +2,7 @@
 
 **Quick lookup for Buffalo Projects branded design tokens**
 
-Primary Brand Color: **Buffalo Blue (#0070f3)**
+Primary Brand Color: **Buffalo Blue (#3B82F6)**
 
 ## 🎨 Buffalo Brand Colors
 
@@ -10,20 +10,20 @@ Primary Brand Color: **Buffalo Blue (#0070f3)**
 import { BUFFALO_BRAND, BUFFALO_BLUE } from "@/tokens/brand";
 
 // Buffalo Blue (Primary Brand Color)
-BUFFALO_BLUE; // #0070f3 - Quick access
-BUFFALO_BRAND.blue.primary; // #0070f3 - Main brand blue
-BUFFALO_BRAND.blue.hover; // #0061d5 - Hover state
-BUFFALO_BRAND.blue.active; // #004fb7 - Active state
+BUFFALO_BLUE; // #3B82F6 - Quick access
+BUFFALO_BRAND.accent.primary; // #3B82F6 - Main brand blue
+BUFFALO_BRAND.accent.hover; // #2563EB - Hover state
+BUFFALO_BRAND.accent.active; // #1D4ED8 - Active state
 
 // Buffalo Dark Theme
-BUFFALO_BRAND.dark.canvas; // #000000 - Pure black background
-BUFFALO_BRAND.dark.surface; // #0a0a0a - Cards, containers
-BUFFALO_BRAND.dark.elevated; // #111111 - Elevated elements
+BUFFALO_BRAND.surface.primary; // #0A0D14 - App background
+BUFFALO_BRAND.surface.secondary; // #0E1119 - Cards, containers
+BUFFALO_BRAND.surface.elevated; // translucent elevated glass
 
 // Buffalo Text
-BUFFALO_BRAND.text.primary; // #ffffff - Main text
-BUFFALO_BRAND.text.secondary; // #a3a3a3 - Supporting text
-BUFFALO_BRAND.text.tertiary; // #737373 - De-emphasized text
+BUFFALO_BRAND.text.primary; // #EAEDF3 - Main text
+BUFFALO_BRAND.text.secondary; // #8B8FA5 - Supporting text
+BUFFALO_BRAND.text.tertiary; // #5C6078 - De-emphasized text
 ```
 
 ## 🎨 Semantic Colors
@@ -32,22 +32,22 @@ BUFFALO_BRAND.text.tertiary; // #737373 - De-emphasized text
 import { BACKGROUND, TEXT, BORDER } from "@/tokens";
 
 // Backgrounds
-BACKGROUND.canvas; // #000000 (pure black)
-BACKGROUND.surface.base; // #0a0a0a (cards, containers)
-BACKGROUND.surface.elevated; // #111111 (elevated cards)
-BACKGROUND.interactive.hover; // rgba(255,255,255,0.05)
-BACKGROUND.primary.default; // #0070f3 (Buffalo blue)
+BACKGROUND.canvas; // #000000 fallback canvas
+BACKGROUND.surface.base; // #0A0D14 (app background)
+BACKGROUND.surface.secondary; // #0E1119 (cards, containers)
+BACKGROUND.interactive.hover; // glass hover fill
+BACKGROUND.primary.default; // #3B82F6 (Buffalo blue)
 
 // Text
-TEXT.primary; // #ffffff (main text)
-TEXT.secondary; // #a3a3a3 (secondary text)
-TEXT.tertiary; // #737373 (muted text)
-TEXT.link.default; // #0070f3 (Buffalo blue links)
+TEXT.primary; // #EAEDF3 (main text)
+TEXT.secondary; // #8B8FA5 (secondary text)
+TEXT.tertiary; // #5C6078 (muted text)
+TEXT.link.default; // #3B82F6 (Buffalo blue links)
 
 // Borders
-BORDER.default; // rgba(255,255,255,0.08)
-BORDER.interactive.focus; // #0070f3 (Buffalo blue focus)
-BORDER.primary; // #0070f3 (Buffalo blue borders)
+BORDER.default; // glass border
+BORDER.interactive.focus; // #3B82F6 (Buffalo blue focus)
+BORDER.primary; // #3B82F6 (Buffalo blue borders)
 ```
 
 ## 📝 Typography
@@ -233,9 +233,9 @@ import { BUTTON, BUFFALO_BRAND } from '@/tokens';
 
 // Or using brand tokens directly
 {
-  backgroundColor: BUFFALO_BRAND.blue.primary,  // #0070f3
+  backgroundColor: BUFFALO_BRAND.accent.primary,  // #3B82F6
   '&:hover': {
-    backgroundColor: BUFFALO_BRAND.blue.hover,  // #0061d5
+    backgroundColor: BUFFALO_BRAND.accent.hover,  // #2563EB
   }
 }
 ```
@@ -256,7 +256,7 @@ const [focused, setFocused] = useState(false);
   transition: TRANSITION.all.fast,
 }
 
-// Focus state uses Buffalo blue (#0070f3) automatically
+// Focus state uses Buffalo blue (#3B82F6) automatically
 ```
 
 ---

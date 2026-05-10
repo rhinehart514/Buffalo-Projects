@@ -8,6 +8,7 @@ import { nanoid } from "nanoid";
 
 import { adminDb } from "@/services/firebaseAdmin";
 import { trackInviteEvent } from "@/services/inviteAnalyticsService";
+import { EMAIL_THEME as EMAIL } from "@/tokens/email";
 import type {
   ProjectInvite,
   ProjectInviteStatus,
@@ -76,13 +77,13 @@ function buildInviteEmailHtml(params: {
   const roleName = role === "other" ? "contributor" : role;
 
   return `
-    <div style="font-family: 'Geist Sans', system-ui, -apple-system, sans-serif; color: #0b0d0f; line-height: 1.6;">
+    <div style="font-family: 'Geist Sans', system-ui, -apple-system, sans-serif; color: ${EMAIL.text.primary}; line-height: 1.6;">
       <p>Hi,</p>
       <p><strong>${escapeHtml(inviterName)}</strong> invited you to join <strong>${escapeHtml(projectTitle)}</strong> as a ${escapeHtml(roleName)}.</p>
       <p>
-        <a href="${escapeHtml(inviteUrl)}" style="display: inline-block; padding: 10px 18px; background: #3B82F6; color: #fff; border-radius: 12px; text-decoration: none;">View Invite &rarr;</a>
+        <a href="${escapeHtml(inviteUrl)}" style="display: inline-block; padding: 10px 18px; background: ${EMAIL.primary}; color: ${EMAIL.text.onPrimary}; border-radius: 12px; text-decoration: none;">View Invite &rarr;</a>
       </p>
-      <p style="margin-top: 24px; font-size: 13px; color: #475569;">
+      <p style="margin-top: 24px; font-size: 13px; color: ${EMAIL.text.tertiary};">
         This invite expires in ${INVITE_EXPIRY_DAYS} days.
       </p>
     </div>

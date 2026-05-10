@@ -1,22 +1,13 @@
 "use client";
 
-import { m, useReducedMotion } from "framer-motion";
-import {
-  CheckCircle2,
-  Crosshair,
-  FolderOpen,
-  GitBranch,
-  Link2,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+import { Crosshair, FolderOpen, Link2, type LucideIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { Badge, Button, Surface } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
-import { LANGUAGE_COLORS, LANGUAGE_FALLBACK_COLOR } from "@/tokens/languages";
 
 export interface BuilderShowcaseData {
   name: string;
@@ -150,7 +141,7 @@ function Hero({
   return (
     <section
       ref={heroRef}
-      className="relative flex min-h-[92svh] items-center overflow-hidden bg-background px-5 md:px-8"
+      className="relative flex min-h-[86svh] items-center overflow-hidden bg-background px-5 md:px-8"
     >
       <div
         aria-hidden
@@ -163,7 +154,7 @@ function Hero({
             "linear-gradient(to bottom, transparent 0%, black 12%, black 72%, transparent 100%)",
         }}
       />
-      <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-8 py-14 lg:grid-cols-[minmax(0,540px)_minmax(440px,1fr)] lg:gap-14 lg:py-20">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-10 py-14 lg:grid-cols-[minmax(0,560px)_minmax(360px,1fr)] lg:gap-14 lg:py-20">
         <div className="max-w-[620px]">
           <p
             className="font-display text-[11px] font-semibold uppercase text-foreground-secondary"
@@ -183,7 +174,7 @@ function Hero({
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button asChild size="lg" aria-label="Create your profile">
-              <Link href={primaryHref}>Create your profile</Link>
+              <Link href={primaryHref}>Start with one project</Link>
             </Button>
             <Button asChild variant="secondary" size="lg">
               <Link href={featuredHref}>View example</Link>
@@ -194,358 +185,30 @@ function Hero({
           </p>
         </div>
         <div className="min-w-0">
-          <div className="ml-auto w-full max-w-[590px] opacity-90 lg:opacity-100">
-            <ShowcaseMock data={preview} />
-          </div>
+          <Link
+            href={featuredHref}
+            className="group relative ml-auto block aspect-[4/3] w-full max-w-[560px] overflow-hidden rounded-overlay border border-glass-border bg-surface"
+            aria-label={`View ${preview.name}'s example profile`}
+          >
+            <Image
+              src="/og-image.png"
+              alt=""
+              fill
+              priority
+              className="object-cover opacity-95 transition-transform duration-300 group-hover:scale-[1.02]"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-background/82 px-5 py-4 backdrop-blur-md">
+              <p className="font-display text-[15px] font-semibold text-foreground">
+                {preview.name}
+              </p>
+              <p className="mt-1 line-clamp-1 text-[13px] text-foreground-secondary">
+                {preview.oneLiner}
+              </p>
+            </div>
+          </Link>
         </div>
       </div>
     </section>
-  );
-}
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Showcase Mock — accent glass framed builder preview
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-function ShowcaseMock({ data }: { data: BuilderShowcaseData }) {
-  const prefersReducedMotion = useReducedMotion();
-  const topLanguages = data.languages
-    ? Object.entries(data.languages)
-        .sort(([, a], [, b]) => b - a)
-        .slice(0, 4)
-    : [];
-  const primaryProject = data.projects[0];
-  const secondaryProject = data.projects[1];
-  const primaryVouch = data.vouches[0];
-
-  const ease = [0.25, 0.46, 0.45, 0.94] as const;
-  const container = {
-    hidden: { opacity: 0, y: 18, rotate: -1.5 },
-    show: {
-      opacity: 1,
-      y: 0,
-      rotate: -1,
-      transition: {
-        duration: 0.55,
-        ease,
-        staggerChildren: 0.1,
-        delayChildren: 0.18,
-      },
-    },
-  };
-  const item = {
-    hidden: { opacity: 0, y: 12, filter: "blur(4px)" },
-    show: {
-      opacity: 1,
-      y: 0,
-      filter: "blur(0px)",
-      transition: { duration: 0.42, ease },
-    },
-  };
-  const lineItem = {
-    hidden: { opacity: 0, x: 18 },
-    show: {
-      opacity: 1,
-      x: 0,
-      transition: { duration: 0.42, ease },
-    },
-  };
-  const initial = prefersReducedMotion ? false : "hidden";
-  const animate = prefersReducedMotion ? undefined : "show";
-
-  return (
-    <m.div initial={initial} animate={animate} variants={container}>
-      <Link
-        href={`/b/${data.handle}`}
-        className="group block"
-        style={{ transformOrigin: "center" }}
-      >
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <m.div
-            variants={lineItem}
-            className="hidden items-center gap-2 text-[11px] text-foreground-secondary sm:flex"
-          >
-            <span className="h-px w-10 bg-primary/60" />
-            <span className="font-mono">profile proof</span>
-          </m.div>
-          <Badge
-            variant="blue"
-            size="sm"
-            animated={false}
-            className="ml-auto gap-1.5 rounded-full"
-          >
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
-            </span>
-            Building live
-          </Badge>
-        </div>
-        <Surface
-          variant="accent"
-          radius="lg"
-          padding="none"
-          className="overflow-hidden transition-transform duration-300 group-hover:rotate-0 group-hover:scale-[1.01]"
-        >
-          <div className="border-b border-glass-border bg-glass-fill px-4 py-3">
-            <div className="flex items-center gap-2">
-              <div className="flex gap-1.5">
-                <div className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/30" />
-                <div className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/20" />
-                <div className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/15" />
-              </div>
-              <div className="ml-3 flex-1 rounded-md bg-glass-fill-elevated px-3 py-1.5">
-                <span className="font-mono text-[11px] text-foreground-secondary">
-                  buffaloprojects.com/b/
-                  <span>{data.handle}</span>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid gap-5 p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_minmax(190px,0.72fr)]">
-            <div className="min-w-0">
-              <m.div variants={item} className="flex items-start gap-4">
-                {data.avatarUrl ? (
-                  <div
-                    className="h-14 w-14 shrink-0 rounded-full bg-cover bg-center ring-2 ring-glass-border"
-                    style={{ backgroundImage: `url(${data.avatarUrl})` }}
-                  />
-                ) : (
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-glass-fill-elevated ring-2 ring-glass-border">
-                    <span className="font-display text-lg font-semibold text-foreground-secondary">
-                      {data.name.charAt(0)}
-                    </span>
-                  </div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="font-display text-[18px] font-semibold tracking-tight text-foreground">
-                      {data.name}
-                    </div>
-                    <Badge
-                      variant="green"
-                      size="sm"
-                      animated={false}
-                      className="gap-1 rounded-full"
-                    >
-                      <CheckCircle2 size={12} strokeWidth={2} />
-                      Synced
-                    </Badge>
-                  </div>
-                  {data.oneLiner && (
-                    <p className="mt-1 text-[13px] text-foreground-secondary">
-                      {data.oneLiner}
-                    </p>
-                  )}
-                </div>
-              </m.div>
-
-              {topLanguages.length > 0 && (
-                <m.div variants={item} className="mt-5">
-                  <div className="flex h-1.5 overflow-hidden rounded-full bg-glass-fill-elevated">
-                    {topLanguages.map(([lang, pct], index) => (
-                      <m.div
-                        key={lang}
-                        initial={
-                          prefersReducedMotion
-                            ? false
-                            : { width: 0, opacity: 0.4 }
-                        }
-                        animate={
-                          prefersReducedMotion
-                            ? undefined
-                            : { width: `${pct}%`, opacity: 1 }
-                        }
-                        transition={{
-                          duration: 0.7,
-                          delay: 0.55 + index * 0.08,
-                          ease,
-                        }}
-                        style={{
-                          width: prefersReducedMotion ? `${pct}%` : undefined,
-                          backgroundColor:
-                            LANGUAGE_COLORS[lang] ?? LANGUAGE_FALLBACK_COLOR,
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-3">
-                    {topLanguages.map(([lang, pct]) => (
-                      <span
-                        key={lang}
-                        className="flex items-center text-[11px] text-foreground-secondary"
-                      >
-                        <span
-                          className="mr-1.5 inline-block h-2 w-2 rounded-full"
-                          style={{
-                            backgroundColor:
-                              LANGUAGE_COLORS[lang] ?? LANGUAGE_FALLBACK_COLOR,
-                          }}
-                        />
-                        {lang}{" "}
-                        <span className="ml-1 text-foreground-secondary">
-                          {Math.round(pct)}%
-                        </span>
-                      </span>
-                    ))}
-                  </div>
-                </m.div>
-              )}
-
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                {data.projects.slice(0, 2).map((project, index) => (
-                  <m.div
-                    key={project.name}
-                    variants={item}
-                    className="relative overflow-hidden rounded-[14px] border border-glass-border bg-glass-fill p-3.5"
-                  >
-                    <div
-                      aria-hidden
-                      className="absolute inset-x-0 top-0 h-px bg-primary/35"
-                    />
-                    <div className="flex items-center gap-2">
-                      {index === 0 ? (
-                        <GitBranch
-                          size={14}
-                          strokeWidth={1.8}
-                          className="text-primary"
-                        />
-                      ) : (
-                        <Link2
-                          size={14}
-                          strokeWidth={1.8}
-                          className="text-primary"
-                        />
-                      )}
-                      <span className="min-w-0 truncate font-mono text-[13px] text-foreground">
-                        {project.name}
-                      </span>
-                    </div>
-                    {project.meta && (
-                      <p className="mt-2 line-clamp-2 text-[12px] leading-relaxed text-foreground-secondary">
-                        {project.meta}
-                      </p>
-                    )}
-                  </m.div>
-                ))}
-                {data.projects.length === 1 && primaryProject && (
-                  <m.div
-                    variants={item}
-                    className="rounded-[14px] border border-dashed border-glass-border bg-glass-fill p-3.5"
-                  >
-                    <span className="font-mono text-[13px] text-foreground-secondary">
-                      next demo ready
-                    </span>
-                    <p className="mt-2 text-[12px] leading-relaxed text-foreground-secondary">
-                      Add another shipped artifact when it is ready.
-                    </p>
-                  </m.div>
-                )}
-              </div>
-            </div>
-
-            <div className="grid content-start gap-3">
-              <m.div
-                variants={lineItem}
-                className="rounded-[14px] border border-glass-border bg-glass-fill p-4"
-              >
-                <div className="mb-3 font-display text-[11px] font-semibold uppercase text-foreground-secondary">
-                  Evidence
-                </div>
-                <div className="space-y-3">
-                  <div className="flex items-start gap-2">
-                    <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary" />
-                    <p className="text-[12px] leading-relaxed text-foreground-secondary">
-                      {primaryProject?.name ?? "Project"} added with inspectable
-                      proof.
-                    </p>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <span className="mt-1 h-1.5 w-1.5 rounded-full bg-success" />
-                    <p className="text-[12px] leading-relaxed text-foreground-secondary">
-                      {secondaryProject?.name ?? "Demo"} linked to project
-                      progress.
-                    </p>
-                  </div>
-                </div>
-              </m.div>
-
-              {primaryVouch && (
-                <m.div
-                  variants={lineItem}
-                  className="rounded-[14px] border border-glass-border bg-glass-fill p-4"
-                >
-                  <div className="mb-2 font-display text-[11px] font-semibold uppercase text-foreground-secondary">
-                    Vouch attached
-                  </div>
-                  <p className="text-[13px] leading-relaxed text-foreground-secondary">
-                    &ldquo;{primaryVouch.text}&rdquo;
-                  </p>
-                  <p className="mt-3 text-[11px] font-medium text-foreground-secondary">
-                    {primaryVouch.author}
-                  </p>
-                </m.div>
-              )}
-
-              <m.div
-                variants={lineItem}
-                className="relative overflow-hidden rounded-[14px] border border-primary/25 bg-primary/10 p-4"
-              >
-                <m.div
-                  aria-hidden
-                  className="absolute inset-y-0 left-0 w-1 bg-primary"
-                  initial={prefersReducedMotion ? false : { scaleY: 0 }}
-                  animate={prefersReducedMotion ? undefined : { scaleY: 1 }}
-                  transition={{ duration: 0.45, delay: 1.25, ease }}
-                  style={{ transformOrigin: "top" }}
-                />
-                <div className="font-display text-[11px] font-semibold uppercase text-primary">
-                  What this proves
-                </div>
-                <h3 className="mt-2 text-[14px] font-semibold tracking-normal text-foreground">
-                  Work made legible
-                </h3>
-                <p className="mt-2 text-[12px] leading-relaxed text-foreground-secondary">
-                  The profile explains what was built, what changed, and why the
-                  evidence matters.
-                </p>
-              </m.div>
-
-              <m.div
-                variants={lineItem}
-                className="hidden items-center gap-2 rounded-full border border-glass-border bg-glass-fill px-3 py-2 text-[11px] text-foreground-secondary md:flex"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                <span className="font-mono">
-                  project-backed profile stays current
-                </span>
-              </m.div>
-            </div>
-          </div>
-
-          <div className="border-t border-glass-border bg-glass-fill px-4 py-3">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-foreground-secondary">
-              {["Evidence", "Milestones", "What this proves", "Vouches"].map(
-                (label) => (
-                  <m.span
-                    key={label}
-                    variants={item}
-                    className="inline-flex items-center gap-1.5"
-                  >
-                    <span
-                      className="h-1.5 w-1.5 rounded-full bg-primary/80"
-                      aria-hidden
-                    />
-                    {label}
-                  </m.span>
-                ),
-              )}
-            </div>
-          </div>
-        </Surface>
-      </Link>
-    </m.div>
   );
 }
 
@@ -597,14 +260,14 @@ const VALUE_CARDS: ValueCard[] = [
     body: "Start with one project. Add the repo, live URL, screenshot, doc, or metric that proves the work exists.",
   },
   {
-    Icon: Users,
-    title: "Prove the work",
-    body: "Every project can show what it proves, the evidence behind it, the milestones over time, and skills backed by real artifacts.",
+    Icon: Link2,
+    title: "Attach one proof point",
+    body: "Use the repo, live URL, screenshot, doc, commit, or vouch that lets someone inspect the work without a meeting.",
   },
   {
     Icon: Crosshair,
-    title: "Share anywhere",
-    body: "Send the profile or a project-specific link to mentors, collaborators, internships, grants, accelerators, and founder programs.",
+    title: "Send the page",
+    body: "Share the public profile when the project has enough context for a reviewer to understand what you made and why it matters.",
   },
 ];
 
@@ -679,58 +342,7 @@ function ThreeUpValue({ withLabel = true }: { withLabel?: boolean }) {
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Block 4 — How It Works
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-const STEPS = [
-  {
-    n: "STEP 01",
-    title: "Add project",
-    body: "Start with one thing you built: a repo, live URL, screenshot, demo, doc, workflow, or plain-language description.",
-  },
-  {
-    n: "STEP 02",
-    title: "Add proof",
-    body: "Attach one artifact and describe what the project proves.",
-  },
-  {
-    n: "STEP 03",
-    title: "Publish profile",
-    body: "Claim a handle and turn the project into a public or link-only profile people can inspect.",
-  },
-  {
-    n: "STEP 04",
-    title: "Strengthen over time",
-    body: "Use missing-proof prompts and view signals to add better evidence before the next share.",
-  },
-];
-
-function HowItWorks() {
-  return (
-    <section className="relative px-5 py-16 md:px-8">
-      <div className="mx-auto max-w-[1200px]">
-        <div className="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
-          {STEPS.map((step, idx) => (
-            <div key={step.n}>
-              <span className="font-mono text-[11px] font-medium text-foreground-secondary">
-                {String(idx + 1).padStart(2, "0")}
-              </span>
-              <h3 className="mt-1.5 font-display text-[15px] font-semibold text-foreground">
-                {step.title}
-              </h3>
-              <p className="mt-1.5 font-body text-[13px] leading-relaxed text-foreground-secondary">
-                {step.body}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Block 5 — Featured Project Pages
+// Block 4 — Featured Project Pages
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
@@ -833,7 +445,7 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Block 6 — Cohort Callout
+// Block 5 — Cohort Callout
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 function CohortCallout({ deadline }: { deadline?: CohortDeadline }) {
@@ -1034,7 +646,6 @@ export function HomeScreen({
       <Hero primaryHref={primaryHref} showcase={showcase} />
       <ProofStrip stats={proofStats} />
       <ThreeUpValue />
-      <HowItWorks />
       <FeaturedBuilders builders={featuredBuilders} />
       <CohortCallout deadline={cohortDeadline} />
       <PublicFooter />

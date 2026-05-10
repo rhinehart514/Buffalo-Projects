@@ -1,13 +1,13 @@
 import { cva, type VariantProps } from "class-variance-authority";
 
 /**
- * Vercel/OpenAI-inspired button system
- * Clean, minimal, precise interactions
+ * Buffalo Projects button system
+ * Token-backed, minimal, precise interactions
  */
 export const buttonVariants = cva(
   [
     "inline-flex items-center justify-center gap-2 whitespace-nowrap",
-    "font-medium tracking-[-0.01em]",
+    "font-medium",
     "transition-all duration-200",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "disabled:pointer-events-none disabled:opacity-50",
@@ -26,26 +26,26 @@ export const buttonVariants = cva(
         // Primary - inverted glass-system action
         primary: [
           "bg-foreground text-background",
-          "hover:bg-foreground/90 hover:shadow-[0_4px_12px_rgba(59,130,246,0.12)]",
+          "hover:bg-foreground/90 hover:shadow-md",
           "active:opacity-90",
         ].join(" "),
 
-        // Secondary - Subtle borders like Vercel
+        // Secondary - Subtle glass border
         secondary: [
-          "border border-white/[0.12] bg-transparent text-foreground",
-          "hover:bg-white/[0.05] hover:border-white/[0.16] hover:shadow-[0_2px_8px_rgba(255,255,255,0.08)]",
+          "border border-glass-border bg-transparent text-foreground",
+          "hover:border-glass-border-strong hover:bg-glass-fill hover:shadow-sm",
         ].join(" "),
 
         // Outline - Clean and minimal
         outline: [
-          "border border-white/[0.12] bg-transparent text-foreground",
-          "hover:bg-white/[0.05]",
+          "border border-glass-border bg-transparent text-foreground",
+          "hover:bg-glass-fill",
         ].join(" "),
 
         // Ghost - Invisible until hover
         ghost: [
           "bg-transparent text-foreground-secondary",
-          "hover:bg-white/[0.05] hover:text-foreground",
+          "hover:bg-glass-fill hover:text-foreground",
         ].join(" "),
 
         // Link - Text-only interaction
@@ -68,7 +68,7 @@ export const buttonVariants = cva(
         // Tertiary - Extra subtle action
         tertiary: [
           "bg-transparent text-foreground-secondary",
-          "hover:bg-white/[0.04] hover:text-foreground",
+          "hover:bg-glass-fill hover:text-foreground",
           "border border-transparent",
         ].join(" "),
 

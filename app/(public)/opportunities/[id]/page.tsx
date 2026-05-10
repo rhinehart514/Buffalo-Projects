@@ -205,7 +205,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
 
             {/* About card */}
             <section
-              className="rounded-[20px] border border-glass-border bg-glass-fill p-6 shadow-2xl backdrop-blur-surface"
+              className="rounded-card border border-glass-border bg-glass-fill p-6 shadow-2xl backdrop-blur-surface"
               style={{
                 WebkitBackdropFilter: "blur(56px)",
               }}
@@ -239,7 +239,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
                       <Link
                         key={r.id}
                         href={`/opportunities/${r.id}`}
-                        className="group flex items-center gap-3 rounded-[14px] border border-glass-border bg-glass-fill-elevated px-4 py-3 transition-colors hover:bg-glass-fill-strong"
+                        className="group flex items-center gap-3 rounded-panel border border-glass-border bg-glass-fill-elevated px-4 py-3 transition-colors hover:bg-glass-fill-strong"
                       >
                         <span
                           className="rounded-full border border-glass-border bg-glass-fill px-2 py-0.5 font-sans text-[11px] font-medium uppercase text-foreground-secondary"
@@ -282,7 +282,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
             className="lg:sticky lg:top-8 lg:self-start"
           >
             <div
-              className="rounded-[20px] border border-primary/10 bg-glass-fill-elevated p-6 shadow-2xl shadow-primary/5 backdrop-blur-surface"
+              className="rounded-card border border-primary/10 bg-glass-fill-elevated p-6 shadow-2xl shadow-primary/5 backdrop-blur-surface"
               style={{
                 WebkitBackdropFilter: "blur(56px)",
               }}
@@ -318,7 +318,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
 
               {/* Metadata: type only — type is the only structured field
                   available without inventing data. */}
-              <div className="mb-5 flex items-center gap-2 rounded-[14px] border border-glass-border bg-glass-fill px-3 py-2.5">
+              <div className="mb-5 flex items-center gap-2 rounded-panel border border-glass-border bg-glass-fill px-3 py-2.5">
                 <Briefcase
                   size={14}
                   strokeWidth={1.5}
@@ -355,7 +355,7 @@ function NotFoundCard() {
   return (
     <main className="relative flex min-h-[60vh] items-center justify-center px-5 py-16">
       <div
-        className="w-full max-w-[440px] rounded-[20px] border border-glass-border bg-glass-fill p-8 text-center backdrop-blur-surface"
+        className="w-full max-w-[440px] rounded-card border border-glass-border bg-glass-fill p-8 text-center backdrop-blur-surface"
         style={{
           WebkitBackdropFilter: "blur(56px)",
         }}

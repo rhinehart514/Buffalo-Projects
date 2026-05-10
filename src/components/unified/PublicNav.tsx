@@ -7,7 +7,8 @@ import { toast } from "sonner";
 
 import { useAuthStore } from "@/stores/authStore";
 
-const focusRing = "focus-visible:outline-none focus-visible:ring-0";
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 export function PublicNav() {
   const pathname = usePathname();
@@ -193,31 +194,19 @@ export function PublicNav() {
                   href="/app"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors sm:block ${focusRing}`}
                 >
-                  Home
-                </Link>
-                <Link
-                  href="/app/projects"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors md:block ${focusRing}`}
-                >
-                  Work
+                  Overview
                 </Link>
                 <Link
                   href="/app/log"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
+                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors md:block ${focusRing}`}
                 >
-                  Update
+                  Add update
                 </Link>
                 <Link
-                  href="/app/proof"
+                  href="/app/analytics"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
                 >
-                  My Page
-                </Link>
-                <Link
-                  href="/app/share"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
-                >
-                  Share
+                  Responses
                 </Link>
                 {builderMode === "cohort" && (
                   <Link
@@ -256,7 +245,7 @@ export function PublicNav() {
                 </Link>
                 <Link
                   href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew"
-                  className={`hidden text-sm font-medium text-[#0A0D14] bg-[#EAEDF3] px-4 py-2 rounded-[12px] hover:bg-white transition-all shadow-[0_2px_12px_rgba(59,130,246,0.08)] sm:inline-flex ${focusRing}`}
+                  className={`hidden rounded-button bg-foreground px-4 py-2 text-sm font-medium text-background shadow-sm transition-all hover:bg-foreground/90 sm:inline-flex ${focusRing}`}
                 >
                   Create page
                 </Link>
@@ -291,35 +280,21 @@ export function PublicNav() {
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Home
-                </Link>
-                <Link
-                  href="/app/projects"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  Work
+                  Overview
                 </Link>
                 <Link
                   href="/app/log"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Update
+                  Add update
                 </Link>
                 <Link
-                  href="/app/proof"
+                  href="/app/analytics"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  My Page
-                </Link>
-                <Link
-                  href="/app/share"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  Share
+                  Responses
                 </Link>
                 <Link
                   href={builderHandle ? `/b/${builderHandle}` : "/app"}

@@ -31,10 +31,10 @@ interface StatusDotProps extends ComponentPropsWithoutRef<"span"> {
 }
 
 const DOT_COLORS = {
-  online: "bg-success", // #5CB85C from .pen
+  online: "bg-success",
   offline: "bg-foreground-secondary", // text-tertiary from .pen
-  away: "bg-warning", // #F59E0B from .pen
-  busy: "bg-destructive", // #E85D5D from .pen
+  away: "bg-warning",
+  busy: "bg-destructive",
 };
 
 const DOT_SIZES = {

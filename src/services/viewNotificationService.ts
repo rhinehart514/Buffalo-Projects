@@ -1,6 +1,7 @@
 import { FieldValue } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
+import { EMAIL_THEME as EMAIL } from "@/tokens/email";
 import { getEmailConfig, getSiteUrl, isEmailConfigured } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
@@ -80,14 +81,14 @@ function buildViewEmailHtml(
   const timesWord = viewCount === 1 ? "time" : "times";
 
   return `
-    <div style="font-family: 'Geist Sans', system-ui, -apple-system, sans-serif; color: #0b0d0f; line-height: 1.6;">
+    <div style="font-family: 'Geist Sans', system-ui, -apple-system, sans-serif; color: ${EMAIL.text.primary}; line-height: 1.6;">
       <p>${salutation}</p>
       <p>Your Buffalo profile was viewed <strong>${viewCount}</strong> ${timesWord} today.</p>
       <p>Keep building — your work is getting seen.</p>
       <p>
-        <a href="${profileUrl}" style="display: inline-block; padding: 10px 18px; background: #7c3aed; color: #fff; border-radius: 999px; text-decoration: none;">View your profile &rarr;</a>
+        <a href="${profileUrl}" style="display: inline-block; padding: 10px 18px; background: ${EMAIL.primary}; color: ${EMAIL.text.onPrimary}; border-radius: 999px; text-decoration: none;">View your profile &rarr;</a>
       </p>
-      <p style="margin-top: 24px; font-size: 13px; color: #475569;">
+      <p style="margin-top: 24px; font-size: 13px; color: ${EMAIL.text.tertiary};">
         You're receiving this because view notifications are enabled in your Buffalo settings.
       </p>
     </div>

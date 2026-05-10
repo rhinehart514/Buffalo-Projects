@@ -18,13 +18,13 @@ export default function NotFound() {
         className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full"
         style={{
           background:
-            "radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 70%)",
+            "radial-gradient(circle, hsl(var(--glow-accent)) 0%, transparent 70%)",
           opacity: 0.35,
         }}
       />
 
       <div className="relative w-full max-w-[440px]">
-        <div className="rounded-[20px] border border-glass-border bg-glass-fill p-8 text-center shadow-[0_8px_40px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-surface">
+        <div className="rounded-dialog border border-glass-border bg-glass-fill p-8 text-center shadow-2xl backdrop-blur-surface">
           <MapPin
             aria-hidden
             className="mx-auto h-6 w-6 text-foreground-secondary"
@@ -43,7 +43,7 @@ export default function NotFound() {
           <div className="mt-6 flex flex-col gap-3">
             <Link
               href="/"
-              className="inline-flex h-10 items-center justify-center rounded-xl bg-white px-5 text-sm font-medium text-black transition-colors hover:bg-white/90"
+              className="inline-flex h-10 items-center justify-center rounded-button bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-foreground/90"
             >
               Go home
             </Link>

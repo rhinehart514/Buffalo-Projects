@@ -2,24 +2,11 @@
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import {
-  Activity,
-  Camera,
-  Copy,
-  KeyRound,
-  Link2,
-  LockKeyhole,
-  Shield,
-  User,
-  UserPlus,
-  UsersRound,
-} from "lucide-react";
-import Link from "next/link";
+import { Camera, LockKeyhole } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -33,15 +20,11 @@ import {
   PageHeader,
   PageShell,
   Surface,
+  Switch as ToggleSwitch,
 } from "@/components/ui-next";
 import { storage } from "@/services/firebase";
 import { useAuthStore } from "@/stores/authStore";
-import type {
-  Builder,
-  NotificationPreference,
-  Project,
-  ProjectRole,
-} from "@/types/accelerator";
+import type { Builder, NotificationPreference } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
 // ─── Helpers ─────────────────────────────────────────────────────────
@@ -59,12 +42,9 @@ async function getIdToken(): Promise<string | null> {
 
 const SECTIONS = [
   { id: "account", label: "Account" },
-  { id: "ownership", label: "Ownership" },
   { id: "profile", label: "Profile" },
   { id: "privacy", label: "Privacy" },
   { id: "notifications", label: "Notifications" },
-  { id: "integrations", label: "Integrations" },
-  { id: "activity", label: "Activity log" },
   { id: "danger", label: "Danger zone" },
 ] as const;
 
@@ -96,7 +76,7 @@ function Sidenav({
                 type="button"
                 onClick={() => onSelect(s.id)}
                 aria-current={isActive ? "true" : undefined}
-                className={`flex w-full items-center rounded-[14px] px-3 py-3 text-left text-[14px] transition-colors font-[family-name:var(--font-geist)] ${
+                className={`flex w-full items-center rounded-panel px-3 py-3 text-left text-[14px] transition-colors font-[family-name:var(--font-geist)] ${
                   isActive
                     ? `bg-glass-fill-elevated font-semibold border-l-2 ${
                         isDanger
@@ -169,28 +149,7 @@ function Switch({
   onChange: (next: boolean) => void;
   label: string;
 }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
-        checked
-          ? "bg-primary"
-          : "bg-glass-fill-elevated border border-glass-border"
-      }`}
-    >
-      <span
-        className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-foreground shadow-sm transition-transform ${
-          checked
-            ? "translate-x-[22px] translate-y-[1px]"
-            : "translate-x-[2px] translate-y-[1px]"
-        }`}
-      />
-    </button>
-  );
+  return <ToggleSwitch checked={checked} onChange={onChange} label={label} />;
 }
 
 function ToggleRow({
@@ -205,7 +164,7 @@ function ToggleRow({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-6 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+    <div className="flex items-start justify-between gap-6 rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-medium text-foreground">{label}</p>
         <p className="mt-1 text-[12px] text-foreground-secondary">
@@ -213,33 +172,6 @@ function ToggleRow({
         </p>
       </div>
       <Switch checked={checked} onChange={onChange} label={label} />
-    </div>
-  );
-}
-
-function InfoRow({
-  icon,
-  label,
-  value,
-  detail,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-  detail?: string;
-}) {
-  return (
-    <div className="flex items-start gap-3 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
-      <div className="mt-0.5 text-foreground-secondary">{icon}</div>
-      <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-medium text-foreground-secondary">
-          {label}
-        </p>
-        <p className="mt-1 break-words text-[14px] text-foreground">{value}</p>
-        {detail && (
-          <p className="mt-1 text-[12px] text-foreground-secondary">{detail}</p>
-        )}
-      </div>
     </div>
   );
 }
@@ -267,7 +199,7 @@ function GlassInput({
       placeholder={placeholder}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className="h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40 disabled:opacity-60"
+      className="h-10 w-full rounded-input border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40 disabled:opacity-60"
     />
   );
 }
@@ -475,88 +407,6 @@ function AvatarUpload({
 type Visibility = "private" | "link" | "public";
 type VouchPolicy = "anyone" | "approved";
 
-interface BuilderProfileSummary {
-  uid: string;
-  name: string;
-  handle: string;
-  avatarUrl: string | null;
-  oneLiner: string | null;
-}
-
-interface SettingsProjectInvite {
-  id: string;
-  projectId: string;
-  inviterId: string;
-  inviteeEmail?: string;
-  role: ProjectRole;
-  status: string;
-  createdAt: string | null;
-}
-
-interface SettingsVouchToken {
-  id: string;
-  token: string;
-  projectId: string | null;
-  note: string | null;
-  createdAt: string | null;
-  expiresAt: string | null;
-  redeemed: boolean;
-  redeemedAt: string | null;
-}
-
-function toDate(value: unknown): Date | null {
-  if (!value) {
-    return null;
-  }
-  if (value instanceof Date) {
-    return value;
-  }
-  if (typeof value === "string") {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? null : date;
-  }
-  if (typeof value === "object") {
-    const maybeTimestamp = value as {
-      toDate?: () => Date;
-      seconds?: number;
-      _seconds?: number;
-    };
-    if (typeof maybeTimestamp.toDate === "function") {
-      return maybeTimestamp.toDate();
-    }
-    const seconds = maybeTimestamp.seconds ?? maybeTimestamp._seconds;
-    if (typeof seconds === "number") {
-      return new Date(seconds * 1000);
-    }
-  }
-  return null;
-}
-
-function formatActivityDate(value: unknown): string {
-  const date = toDate(value);
-  if (!date) {
-    return "Not recorded";
-  }
-  return date.toLocaleString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
-
-function roleLabel(role: ProjectRole): string {
-  const labels: Record<ProjectRole, string> = {
-    lead: "Lead",
-    developer: "Developer",
-    designer: "Designer",
-    business: "Business",
-    other: "Contributor",
-  };
-  return labels[role] ?? role;
-}
-
 export default function SettingsPage() {
   const { user } = useAuthStore();
   const router = useRouter();
@@ -567,14 +417,6 @@ export default function SettingsPage() {
   const [savingAccount, setSavingAccount] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [originalBuilder, setOriginalBuilder] = useState<Builder | null>(null);
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [projectInvites, setProjectInvites] = useState<
-    Record<string, SettingsProjectInvite[]>
-  >({});
-  const [vouchTokens, setVouchTokens] = useState<SettingsVouchToken[]>([]);
-  const [collaboratorProfiles, setCollaboratorProfiles] = useState<
-    Record<string, BuilderProfileSummary>
-  >({});
 
   // Account
   const [emailEdit, setEmailEdit] = useState(false);
@@ -606,10 +448,6 @@ export default function SettingsPage() {
   const [showInDirectory, setShowInDirectory] = useState(true);
   const [logVisible, setLogVisible] = useState(true);
   const [vouchPolicy, setVouchPolicy] = useState<VouchPolicy>("anyone");
-  const [inviteProjectId, setInviteProjectId] = useState("");
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState<ProjectRole>("developer");
-  const [sendingInvite, setSendingInvite] = useState(false);
 
   // Notifications (immediate save)
   const [vouchReceived, setVouchReceived] = useState(true);
@@ -706,61 +544,6 @@ export default function SettingsPage() {
             setMarketing(prefs.marketing ?? false);
           }
         }
-
-        const [projectsRes, tokensRes] = await Promise.all([
-          fetch("/api/builder/projects", {
-            headers: { Authorization: `Bearer ${token}` },
-            signal: controller.signal,
-          }).catch(() => null),
-          fetch("/api/builder/me/vouch-tokens", {
-            headers: { Authorization: `Bearer ${token}` },
-            signal: controller.signal,
-          }).catch(() => null),
-        ]);
-
-        if (projectsRes?.ok) {
-          const projectsData = (await projectsRes.json()) as {
-            projects?: Project[];
-          };
-          const nextProjects = projectsData.projects ?? [];
-          setProjects(nextProjects);
-          if (nextProjects.length > 0) {
-            const inviteEntries = await Promise.all(
-              nextProjects.map(async (project) => {
-                const res = await fetch(
-                  `/api/builder/projects/invites?projectId=${encodeURIComponent(
-                    project.id,
-                  )}`,
-                  {
-                    headers: { Authorization: `Bearer ${token}` },
-                    signal: controller.signal,
-                  },
-                ).catch(() => null);
-                if (!res?.ok) {
-                  return [project.id, [] as SettingsProjectInvite[]] as const;
-                }
-                const data = (await res.json()) as {
-                  invites?: SettingsProjectInvite[];
-                };
-                return [project.id, data.invites ?? []] as const;
-              }),
-            );
-            const nextInvites = inviteEntries.reduce<
-              Record<string, SettingsProjectInvite[]>
-            >((acc, [projectId, invites]) => {
-              acc[projectId] = invites;
-              return acc;
-            }, {});
-            setProjectInvites(nextInvites);
-          }
-        }
-
-        if (tokensRes?.ok) {
-          const tokensData = (await tokensRes.json()) as {
-            tokens?: SettingsVouchToken[];
-          };
-          setVouchTokens(tokensData.tokens ?? []);
-        }
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
           toast.error("Failed to load your profile.");
@@ -772,47 +555,6 @@ export default function SettingsPage() {
     return () => controller.abort();
   }, [user, populateForm]);
 
-  useEffect(() => {
-    const collaboratorIds = Array.from(
-      new Set(
-        projects.flatMap((project) =>
-          (project.collaborators ?? []).map((collab) => collab.builderId),
-        ),
-      ),
-    );
-
-    if (collaboratorIds.length === 0) {
-      setCollaboratorProfiles({});
-      return;
-    }
-
-    let cancelled = false;
-    void (async () => {
-      try {
-        const res = await fetch("/api/builders/batch", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ uids: collaboratorIds }),
-        });
-        if (!res.ok || cancelled) {
-          return;
-        }
-        const data = (await res.json()) as {
-          builders?: Record<string, BuilderProfileSummary>;
-        };
-        if (!cancelled) {
-          setCollaboratorProfiles(data.builders ?? {});
-        }
-      } catch (err) {
-        logger.error("Failed to load collaborator profiles", err);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [projects]);
-
   // ── Smooth-scroll sidenav ──
   const onSelect = (id: SectionId) => {
     setActive(id);
@@ -823,7 +565,6 @@ export default function SettingsPage() {
   };
 
   // Highlight active section on scroll using IntersectionObserver
-  const containerRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (loading) {
       return;
@@ -1120,74 +861,6 @@ export default function SettingsPage() {
     });
   };
 
-  const reloadProjectInvites = useCallback(async (projectId: string) => {
-    const token = await getIdToken();
-    if (!token) {
-      return;
-    }
-    const res = await fetch(
-      `/api/builder/projects/invites?projectId=${encodeURIComponent(
-        projectId,
-      )}`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      },
-    );
-    if (!res.ok) {
-      return;
-    }
-    const data = (await res.json()) as { invites?: SettingsProjectInvite[] };
-    setProjectInvites((prev) => ({
-      ...prev,
-      [projectId]: data.invites ?? [],
-    }));
-  }, []);
-
-  const sendCollaboratorInvite = async () => {
-    const projectId = inviteProjectId || projects[0]?.id;
-    if (!projectId) {
-      toast.error("Create a project before inviting collaborators.");
-      return;
-    }
-    if (!inviteEmail.trim() || !inviteEmail.includes("@")) {
-      toast.error("Enter a valid collaborator email.");
-      return;
-    }
-
-    const token = await getIdToken();
-    if (!token) {
-      toast.error("Not authenticated.");
-      return;
-    }
-
-    setSendingInvite(true);
-    try {
-      const res = await fetch("/api/builder/projects/invites", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          projectId,
-          role: inviteRole,
-          email: inviteEmail.trim().toLowerCase(),
-        }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) {
-        toast.error(data.error ?? "Failed to send invite.");
-        return;
-      }
-      toast.success("Collaborator invite sent.");
-      setInviteEmail("");
-      setInviteProjectId(projectId);
-      await reloadProjectInvites(projectId);
-    } finally {
-      setSendingInvite(false);
-    }
-  };
-
   type NotifKey =
     | "vouchReceived"
     | "pageViewed"
@@ -1272,97 +945,6 @@ export default function SettingsPage() {
     }
   };
 
-  const collaboratorRows = useMemo(
-    () =>
-      projects.flatMap((project) =>
-        (project.collaborators ?? []).map((collaborator) => ({
-          key: `${project.id}-${collaborator.builderId}`,
-          projectTitle: project.title,
-          builderId: collaborator.builderId,
-          role: collaborator.role,
-          profile: collaboratorProfiles[collaborator.builderId],
-        })),
-      ),
-    [projects, collaboratorProfiles],
-  );
-
-  const pendingInviteRows = useMemo(
-    () =>
-      projects.flatMap((project) =>
-        (projectInvites[project.id] ?? []).map((invite) => ({
-          ...invite,
-          projectTitle: project.title,
-        })),
-      ),
-    [projects, projectInvites],
-  );
-
-  const activityRows = useMemo(() => {
-    const rows: Array<{
-      id: string;
-      label: string;
-      detail: string;
-      at: unknown;
-      icon: ReactNode;
-    }> = [
-      {
-        id: "owner-created",
-        label: "Owner record created",
-        detail: `${originalBuilder?.email ?? user?.email ?? "Account"} owns @${
-          originalBuilder?.handle ?? handle
-        }`,
-        at: originalBuilder?.createdAt,
-        icon: <User size={16} strokeWidth={1.5} />,
-      },
-      {
-        id: "builder-updated",
-        label: "Profile or access settings updated",
-        detail: "Builder profile last changed",
-        at: originalBuilder?.lastActiveAt,
-        icon: <Shield size={16} strokeWidth={1.5} />,
-      },
-    ];
-
-    for (const project of projects.slice(0, 4)) {
-      rows.push({
-        id: `project-${project.id}`,
-        label: `${project.title} updated`,
-        detail: `Visibility: ${project.privacy}`,
-        at: project.lastActiveAt,
-        icon: <UsersRound size={16} strokeWidth={1.5} />,
-      });
-    }
-
-    for (const token of vouchTokens.slice(0, 3)) {
-      rows.push({
-        id: `vouch-${token.id}`,
-        label: token.redeemed ? "Vouch link redeemed" : "Vouch link created",
-        detail: token.note ?? "Witness request",
-        at: token.redeemedAt ?? token.createdAt,
-        icon: <KeyRound size={16} strokeWidth={1.5} />,
-      });
-    }
-
-    if (originalBuilder?.githubStats?.syncedAt) {
-      rows.push({
-        id: "github-synced",
-        label: "GitHub activity synced",
-        detail: "Connected implementation activity refreshed",
-        at: originalBuilder.githubStats.syncedAt,
-        icon: <Activity size={16} strokeWidth={1.5} />,
-      });
-    }
-
-    return rows
-      .filter((row) => toDate(row.at))
-      .sort((a, b) => {
-        const aTime = toDate(a.at)?.getTime() ?? 0;
-        const bTime = toDate(b.at)?.getTime() ?? 0;
-        return bTime - aTime;
-      })
-      .slice(0, 8);
-  }, [handle, originalBuilder, projects, user?.email, vouchTokens]);
-
   if (loading) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
@@ -1387,22 +969,22 @@ export default function SettingsPage() {
 
   return (
     <PageShell contentClassName="max-w-[1000px]">
-      <div ref={containerRef}>
+      <div>
         <PageHeader
           eyebrow="Settings"
-          title="Control how your page is published."
-          description="Manage account access, visibility, notifications, and the parts of your page that affect trust."
+          title="Account and page settings."
+          description="Edit the basics: account, profile, visibility, and notifications."
           className="mb-8"
         />
 
-        <div className="flex gap-8">
+        <div className="flex gap-6">
           <Sidenav active={active} onSelect={onSelect} />
 
-          <div className="flex-1 max-w-[680px] space-y-6">
+          <div className="max-w-[680px] flex-1 space-y-6">
             {/* Account */}
             <SectionCard id="account" title="Account">
               {/* Email */}
-              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
                 <div className="flex items-center justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-medium text-foreground-secondary">
@@ -1455,7 +1037,7 @@ export default function SettingsPage() {
                         type="button"
                         disabled={savingEmail}
                         onClick={() => void handleChangeEmail()}
-                        className="inline-flex h-9 items-center rounded-[12px] border border-glass-border bg-glass-fill-elevated px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
+                        className="inline-flex h-9 items-center rounded-input border border-glass-border bg-glass-fill-elevated px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
                       >
                         {savingEmail ? "Updating..." : "Update email"}
                       </button>
@@ -1465,7 +1047,7 @@ export default function SettingsPage() {
               </div>
 
               {/* Password */}
-              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
                 <div className="flex items-center justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-medium text-foreground-secondary">
@@ -1519,7 +1101,7 @@ export default function SettingsPage() {
                         type="button"
                         disabled={savingPwd}
                         onClick={() => void handleChangePassword()}
-                        className="inline-flex h-9 items-center rounded-[12px] border border-glass-border bg-glass-fill-elevated px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
+                        className="inline-flex h-9 items-center rounded-input border border-glass-border bg-glass-fill-elevated px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
                       >
                         {savingPwd ? "Updating..." : "Update password"}
                       </button>
@@ -1529,7 +1111,7 @@ export default function SettingsPage() {
               </div>
 
               {/* Handle */}
-              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
                 <div className="flex items-center justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-medium text-foreground-secondary">
@@ -1568,7 +1150,7 @@ export default function SettingsPage() {
               </div>
 
               {/* LinkedIn */}
-              <div className="flex items-center justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+              <div className="flex items-center justify-between gap-4 rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
                 <div className="flex min-w-0 flex-1 items-center gap-2">
                   <span
                     className={`inline-block h-2 w-2 rounded-full ${
@@ -1610,182 +1192,11 @@ export default function SettingsPage() {
                   type="button"
                   disabled={!accountDirty || savingAccount}
                   onClick={() => void handleSaveAccount()}
-                  className="inline-flex h-10 items-center rounded-[12px] border border-glass-border bg-glass-fill-elevated px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
+                  className="inline-flex h-10 items-center rounded-input border border-glass-border bg-glass-fill-elevated px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
                 >
                   {savingAccount ? "Saving..." : "Save account changes"}
                 </button>
               </div>
-            </SectionCard>
-
-            {/* Ownership */}
-            <SectionCard id="ownership" title="Ownership and access">
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <InfoRow
-                  icon={<User size={16} strokeWidth={1.5} />}
-                  label="Owner"
-                  value={name || originalBuilder.name || "Unnamed owner"}
-                  detail={user?.email ?? originalBuilder.email}
-                />
-                <InfoRow
-                  icon={<Shield size={16} strokeWidth={1.5} />}
-                  label="Access boundary"
-                  value="Only the owner can edit account, profile, visibility, and deletion settings."
-                  detail={`UID: ${originalBuilder.uid}`}
-                />
-              </div>
-
-              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="text-[14px] font-medium text-foreground">
-                      Collaborators
-                    </p>
-                    <p className="mt-1 text-[12px] text-foreground-secondary">
-                      Project contributors can be invited to work on a project,
-                      but they do not inherit account ownership.
-                    </p>
-                  </div>
-                  <span className="rounded-full border border-glass-border bg-glass-fill-elevated px-2.5 py-1 text-[12px] text-foreground-secondary">
-                    {collaboratorRows.length} active
-                  </span>
-                </div>
-
-                {collaboratorRows.length === 0 ? (
-                  <p className="mt-4 rounded-[12px] border border-dashed border-glass-border px-3 py-3 text-[13px] text-foreground-secondary">
-                    No collaborators have accepted an invite yet.
-                  </p>
-                ) : (
-                  <div className="mt-3 space-y-2">
-                    {collaboratorRows.map((row) => (
-                      <div
-                        key={row.key}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-glass-fill-elevated px-3 py-2"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-[13px] font-medium text-foreground">
-                            {row.profile?.name ??
-                              row.profile?.handle ??
-                              row.builderId}
-                          </p>
-                          <p className="mt-0.5 text-[12px] text-foreground-secondary">
-                            {roleLabel(row.role)} on {row.projectTitle}
-                          </p>
-                        </div>
-                        {row.profile?.handle && (
-                          <Link
-                            href={`/b/${row.profile.handle}`}
-                            className="text-[12px] font-medium text-primary hover:underline"
-                          >
-                            View profile
-                          </Link>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
-                <div className="flex items-start gap-3">
-                  <UserPlus
-                    size={16}
-                    strokeWidth={1.5}
-                    className="mt-1 text-foreground-secondary"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[14px] font-medium text-foreground">
-                      Invite collaborator
-                    </p>
-                    <p className="mt-1 text-[12px] text-foreground-secondary">
-                      Invites are project-scoped. Accepted collaborators can
-                      contribute to that project, not your account.
-                    </p>
-                    <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-[1fr_150px]">
-                      <select
-                        value={inviteProjectId || projects[0]?.id || ""}
-                        onChange={(e) => setInviteProjectId(e.target.value)}
-                        className="h-10 rounded-[12px] border border-glass-border bg-glass-fill-elevated px-3 text-[13px] text-foreground outline-none focus:border-primary/40"
-                      >
-                        {projects.length === 0 ? (
-                          <option value="">No projects yet</option>
-                        ) : (
-                          projects.map((project) => (
-                            <option key={project.id} value={project.id}>
-                              {project.title}
-                            </option>
-                          ))
-                        )}
-                      </select>
-                      <select
-                        value={inviteRole}
-                        onChange={(e) =>
-                          setInviteRole(e.target.value as ProjectRole)
-                        }
-                        className="h-10 rounded-[12px] border border-glass-border bg-glass-fill-elevated px-3 text-[13px] text-foreground outline-none focus:border-primary/40"
-                      >
-                        {(
-                          [
-                            "developer",
-                            "designer",
-                            "business",
-                            "other",
-                          ] as ProjectRole[]
-                        ).map((role) => (
-                          <option key={role} value={role}>
-                            {roleLabel(role)}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="mt-2 flex flex-col gap-2 md:flex-row">
-                      <GlassInput
-                        id="settings-collaborator-email"
-                        type="email"
-                        value={inviteEmail}
-                        onChange={setInviteEmail}
-                        placeholder="collaborator@example.com"
-                      />
-                      <Button
-                        type="button"
-                        size="md"
-                        disabled={sendingInvite || projects.length === 0}
-                        onClick={() => void sendCollaboratorInvite()}
-                        className="h-10 shrink-0"
-                      >
-                        {sendingInvite ? "Sending..." : "Send invite"}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {pendingInviteRows.length > 0 && (
-                <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
-                  <p className="text-[14px] font-medium text-foreground">
-                    Pending invitations
-                  </p>
-                  <div className="mt-3 space-y-2">
-                    {pendingInviteRows.map((invite) => (
-                      <div
-                        key={invite.id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-glass-fill-elevated px-3 py-2"
-                      >
-                        <div>
-                          <p className="text-[13px] text-foreground">
-                            {invite.inviteeEmail ?? "Invite link"}
-                          </p>
-                          <p className="mt-0.5 text-[12px] text-foreground-secondary">
-                            {roleLabel(invite.role)} on {invite.projectTitle}
-                          </p>
-                        </div>
-                        <span className="text-[12px] text-foreground-secondary">
-                          {invite.status}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </SectionCard>
 
             {/* Profile */}
@@ -1845,7 +1256,7 @@ export default function SettingsPage() {
                         role="radio"
                         aria-checked={isOn}
                         onClick={() => setTrack(opt.value)}
-                        className={`flex items-center justify-between rounded-[14px] border px-4 py-3 text-left text-[14px] transition-colors ${
+                        className={`flex items-center justify-between rounded-panel border px-4 py-3 text-left text-[14px] transition-colors ${
                           isOn
                             ? "border-primary/40 bg-glass-fill-elevated text-foreground"
                             : "border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
@@ -1870,7 +1281,7 @@ export default function SettingsPage() {
                 <p className="text-[13px] font-medium text-foreground-secondary">
                   Skills
                 </p>
-                <div className="flex flex-wrap items-center gap-2 rounded-[14px] border border-glass-border bg-glass-fill p-3">
+                <div className="flex flex-wrap items-center gap-2 rounded-panel border border-glass-border bg-glass-fill p-3">
                   {skills.map((s) => (
                     <span
                       key={s}
@@ -1925,7 +1336,7 @@ export default function SettingsPage() {
                   type="button"
                   disabled={savingProfile}
                   onClick={() => void handleSaveProfile()}
-                  className="inline-flex h-10 items-center rounded-[12px] border border-glass-border bg-glass-fill-elevated px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
+                  className="inline-flex h-10 items-center rounded-input border border-glass-border bg-glass-fill-elevated px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
                 >
                   {savingProfile ? "Saving..." : "Save profile"}
                 </button>
@@ -1968,7 +1379,7 @@ export default function SettingsPage() {
                       role="radio"
                       aria-checked={isOn}
                       onClick={() => onVisibilityChange(opt.value)}
-                      className={`flex w-full items-start gap-3 rounded-[14px] border px-4 py-3 text-left transition-colors ${
+                      className={`flex w-full items-start gap-3 rounded-panel border px-4 py-3 text-left transition-colors ${
                         isOn
                           ? "border-primary/40 bg-glass-fill-elevated"
                           : "border-glass-border bg-glass-fill hover:bg-glass-fill-elevated"
@@ -2007,7 +1418,7 @@ export default function SettingsPage() {
                 onChange={(v) => onPrivacyToggle("log", v)}
               />
 
-              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
                 <div className="flex items-start gap-3">
                   <LockKeyhole
                     size={16}
@@ -2019,13 +1430,13 @@ export default function SettingsPage() {
                       Access boundaries
                     </p>
                     <div className="mt-2 grid grid-cols-1 gap-2 text-[12px] text-foreground-secondary md:grid-cols-3">
-                      <span className="rounded-[10px] bg-glass-fill-elevated px-3 py-2">
+                      <span className="rounded-control bg-glass-fill-elevated px-3 py-2">
                         Owner: edit everything
                       </span>
-                      <span className="rounded-[10px] bg-glass-fill-elevated px-3 py-2">
+                      <span className="rounded-control bg-glass-fill-elevated px-3 py-2">
                         Collaborators: project-scoped
                       </span>
-                      <span className="rounded-[10px] bg-glass-fill-elevated px-3 py-2">
+                      <span className="rounded-control bg-glass-fill-elevated px-3 py-2">
                         Public: view published proof
                       </span>
                     </div>
@@ -2065,7 +1476,7 @@ export default function SettingsPage() {
                       role="radio"
                       aria-checked={isOn}
                       onClick={() => onVouchPolicyChange(opt.value)}
-                      className={`flex w-full items-start gap-3 rounded-[14px] border px-4 py-3 text-left transition-colors ${
+                      className={`flex w-full items-start gap-3 rounded-panel border px-4 py-3 text-left transition-colors ${
                         isOn
                           ? "border-primary/40 bg-glass-fill-elevated"
                           : "border-glass-border bg-glass-fill hover:bg-glass-fill-elevated"
@@ -2138,146 +1549,9 @@ export default function SettingsPage() {
               />
             </SectionCard>
 
-            {/* Integrations */}
-            <SectionCard id="integrations" title="Integrations">
-              <div className="-mt-1 mb-1 flex justify-end">
-                <Link
-                  href="/app/integrations"
-                  className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-                >
-                  Manage in full
-                </Link>
-              </div>
-              {[
-                {
-                  name: "GitHub",
-                  connected: Boolean(originalBuilder.githubUsername),
-                },
-                {
-                  name: "URL Monitor",
-                  connected: Boolean(originalBuilder.projectUrl),
-                },
-                { name: "Resend / Email", connected: true },
-                { name: "LinkedIn", connected: linkedinConnected },
-              ].map((row) => (
-                <div
-                  key={row.name}
-                  className="flex items-center justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3"
-                >
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`inline-block h-2 w-2 rounded-full ${
-                        row.connected ? "bg-success" : "bg-foreground-secondary"
-                      }`}
-                    />
-                    <span className="text-[14px] text-foreground">
-                      {row.name}
-                    </span>
-                  </div>
-                  <span className="text-[13px] text-foreground-secondary">
-                    {row.connected ? "Connected" : "Not connected"}
-                  </span>
-                </div>
-              ))}
-            </SectionCard>
-
-            {/* Activity */}
-            <SectionCard id="activity" title="Activity log">
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <InfoRow
-                  icon={<Link2 size={16} strokeWidth={1.5} />}
-                  label="Public page"
-                  value={`/b/${handle || originalBuilder.handle}`}
-                  detail={`Visibility: ${visibility === "link" ? "link-only" : visibility}`}
-                />
-                <InfoRow
-                  icon={<KeyRound size={16} strokeWidth={1.5} />}
-                  label="Active vouch links"
-                  value={`${vouchTokens.filter((token) => !token.redeemed).length}`}
-                  detail={`${vouchTokens.filter((token) => token.redeemed).length} redeemed`}
-                />
-              </div>
-
-              {vouchTokens.length > 0 && (
-                <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="text-[14px] font-medium text-foreground">
-                      Recent vouch requests
-                    </p>
-                    <span className="text-[12px] text-foreground-secondary">
-                      {vouchPolicy === "anyone" ? "Open" : "Approved only"}
-                    </span>
-                  </div>
-                  <div className="mt-3 space-y-2">
-                    {vouchTokens.slice(0, 4).map((token) => (
-                      <div
-                        key={token.id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-glass-fill-elevated px-3 py-2"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-[13px] text-foreground">
-                            {token.note ?? "General vouch request"}
-                          </p>
-                          <p className="mt-0.5 text-[12px] text-foreground-secondary">
-                            {token.redeemed ? "Redeemed" : "Open"} · Expires{" "}
-                            {formatActivityDate(token.expiresAt)}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          aria-label="Copy vouch link"
-                          title="Copy vouch link"
-                          onClick={() => {
-                            const url = `${window.location.origin}/vouch/${token.token}`;
-                            void navigator.clipboard.writeText(url);
-                            toast.success("Vouch link copied.");
-                          }}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-foreground-secondary transition-colors hover:bg-glass-fill hover:text-foreground"
-                        >
-                          <Copy size={15} strokeWidth={1.5} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
-                <p className="text-[14px] font-medium text-foreground">
-                  Recent owner activity
-                </p>
-                {activityRows.length === 0 ? (
-                  <p className="mt-3 text-[13px] text-foreground-secondary">
-                    No activity has been recorded yet.
-                  </p>
-                ) : (
-                  <ul className="mt-3 divide-y divide-glass-border/60">
-                    {activityRows.map((row) => (
-                      <li key={row.id} className="flex items-start gap-3 py-3">
-                        <span className="mt-0.5 text-foreground-secondary">
-                          {row.icon}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-[13px] font-medium text-foreground">
-                            {row.label}
-                          </span>
-                          <span className="mt-0.5 block text-[12px] text-foreground-secondary">
-                            {row.detail}
-                          </span>
-                        </span>
-                        <span className="shrink-0 text-[12px] text-foreground-secondary">
-                          {formatActivityDate(row.at)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </SectionCard>
-
             {/* Danger zone */}
             <SectionCard id="danger" title="Danger zone" danger>
-              <div className="flex items-center justify-between gap-4 rounded-[14px] border border-destructive/20 bg-glass-fill px-4 py-3">
+              <div className="flex items-center justify-between gap-4 rounded-panel border border-destructive/20 bg-glass-fill px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-medium text-destructive">
                     Delete account
@@ -2313,7 +1587,7 @@ export default function SettingsPage() {
       >
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/70" />
-          <DialogPrimitive.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-[16px] border border-glass-border-strong bg-glass-fill-strong p-6 shadow-2xl">
+          <DialogPrimitive.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-overlay border border-glass-border-strong bg-glass-fill-strong p-6 shadow-2xl">
             <DialogPrimitive.Title className="text-[18px] font-semibold text-destructive">
               Delete account
             </DialogPrimitive.Title>
@@ -2327,7 +1601,7 @@ export default function SettingsPage() {
               value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)}
               placeholder={originalBuilder.handle ?? "your-handle"}
-              className="mt-4 h-10 rounded-[12px] focus:border-destructive/40"
+              className="mt-4 h-10 rounded-input focus:border-destructive/40"
             />
             <div className="mt-5 flex justify-end gap-2">
               <DialogPrimitive.Close asChild>

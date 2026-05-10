@@ -14,7 +14,7 @@ export function ApplicationCard({ app, onDecision }: ApplicationCardProps) {
   ].filter(Boolean).length;
 
   return (
-    <div className="rounded-[20px] border border-glass-border bg-glass-fill p-6 backdrop-blur-[56px]">
+    <div className="rounded-card border border-glass-border bg-glass-fill p-6 backdrop-blur-[56px]">
       <div className="flex items-start justify-between">
         <div>
           <h3 className="text-lg font-semibold text-foreground">{app.name}</h3>

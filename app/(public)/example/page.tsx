@@ -39,20 +39,20 @@ export default function ExamplePage() {
         },
       ]}
     >
-      <section className="mt-14 rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-5 backdrop-blur-[56px]">
+      <section className="mt-14 rounded-card border border-glass-border bg-glass-fill p-5 backdrop-blur-surface">
         <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8B8FA5]">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
               Profile anatomy
             </p>
-            <p className="mt-2 text-sm leading-6 text-[#8B8FA5]">
+            <p className="mt-2 text-sm leading-6 text-foreground-secondary">
               The canonical route is /b/[handle] for the profile and
               /b/[handle]/[projectSlug] for a project proof view.
             </p>
           </div>
           <Link
             href="/how-it-works"
-            className="inline-flex h-10 items-center rounded-[12px] px-5 text-[13px] font-medium text-[#8B8FA5] transition-colors hover:bg-[#FFFFFF08] hover:text-[#EAEDF3]"
+            className="inline-flex h-10 items-center rounded-button px-5 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
           >
             See the system
           </Link>

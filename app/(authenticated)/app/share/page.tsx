@@ -25,7 +25,6 @@ import {
   Badge,
   Button,
   EmptyState,
-  MetricTile,
   PageHeader,
   PageShell,
   Skeleton,
@@ -51,8 +50,7 @@ function publicProjectPath(handle: string, project: Project) {
 }
 
 export default function AppSharePage() {
-  const { viewState, builder, projects, launches, campaigns, workEntries } =
-    useDashboardData();
+  const { viewState, builder, projects } = useDashboardData();
   const [vouchLoading, setVouchLoading] = useState(false);
   const [origin, setOrigin] = useState("https://buffaloprojects.com");
 
@@ -145,25 +143,15 @@ export default function AppSharePage() {
   return (
     <PageShell contentClassName="max-w-[1100px]">
       <PageHeader
-        eyebrow="Share/export"
-        title="Share proof that travels."
-        description="Copy profile links, project links, vouch requests, and application snippets after the profile has enough proof to inspect."
+        eyebrow="Share"
+        title="Copy the link when the page is ready."
+        description="This page is only for sending: profile link, strongest project link, a short note, or a vouch request."
         actions={
           <Button asChild variant="secondary" leftIcon={<ExternalLink />}>
             <Link href={`/b/${builder.handle}`}>Open public page</Link>
           </Button>
         }
       />
-
-      <div className="grid gap-3 md:grid-cols-4">
-        <MetricTile
-          value={shareableProjects.length}
-          label="Shareable projects"
-        />
-        <MetricTile value={workEntries.length} label="Captured proof" />
-        <MetricTile value={launches.length} label="Share goals" />
-        <MetricTile value={campaigns.length} label="Tracked shares" />
-      </div>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Surface variant="raised" radius="xl" padding="xl">
@@ -266,7 +254,7 @@ export default function AppSharePage() {
                   <Link
                     key={project.id}
                     href={publicProjectPath(builder.handle, project)}
-                    className="flex items-center justify-between gap-3 rounded-[14px] border border-glass-border bg-glass-fill px-3 py-2 text-sm transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
+                    className="flex items-center justify-between gap-3 rounded-panel border border-glass-border bg-glass-fill px-3 py-2 text-sm transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
                   >
                     <span className="truncate text-foreground">
                       {project.title}
@@ -326,7 +314,7 @@ function ShareAction({
   );
 
   const className =
-    "block rounded-[16px] border border-glass-border bg-glass-fill p-4 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated disabled:cursor-not-allowed disabled:opacity-50";
+    "block rounded-overlay border border-glass-border bg-glass-fill p-4 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated disabled:cursor-not-allowed disabled:opacity-50";
 
   if (href) {
     return (

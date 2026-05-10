@@ -2,9 +2,9 @@
 
 **Official design token system for Buffalo Projects brand identity**
 
-🎨 **Primary Brand Color:** Buffalo Blue (#0070f3)
-🌑 **Theme:** Professional dark theme with pure black (#000000)
-✨ **Inspired by:** Vercel, OpenAI, and modern design systems
+Primary brand color: Buffalo Blue (`#3B82F6`)
+Theme: dark glassmorphism on near-black surfaces
+Surface model: translucent glass fills, subtle borders, restrained blue accents
 
 ---
 
@@ -53,25 +53,25 @@ import { BUTTON, TEXT, BACKGROUND } from '@/tokens';
 ### Primary Brand Color
 
 ```typescript
-Buffalo Blue: #0070f3
+Buffalo Blue: #3B82F6
 ```
 
-Use for all CTAs, links, focus states, and interactive elements.
+Use for interactive accents, links, focus states, and low-opacity active states. Avoid large saturated blue fills unless the component is explicitly semantic.
 
 ### Dark Theme
 
 ```typescript
-Canvas:   #000000  // Pure black
-Surface:  #0a0a0a  // Cards, containers
-Elevated: #111111  // Raised elements
+Canvas:   #0A0D14  // App background
+Surface:  #0E1119  // Primary elevated surface
+Glass:    rgba(255,255,255,0.024)  // Default glass fill
 ```
 
 ### Typography
 
 ```typescript
-Primary:   #ffffff  // Main text
-Secondary: #a3a3a3  // Supporting text
-Tertiary:  #737373  // De-emphasized text
+Primary:   #EAEDF3  // Main text
+Secondary: #8B8FA5  // Supporting text
+Tertiary:  #5C6078  // De-emphasized text
 ```
 
 ---
@@ -112,10 +112,10 @@ import { BUFFALO_BRAND } from "@/tokens/brand";
 
 <button
   style={{
-    backgroundColor: BUFFALO_BRAND.blue.primary,
+    backgroundColor: BUFFALO_BRAND.accent.primary,
     color: BUFFALO_BRAND.text.primary,
     padding: "0.625rem 1rem",
-    borderRadius: "0.375rem",
+    borderRadius: "0.75rem",
   }}
 >
   Buffalo CTA
@@ -163,19 +163,19 @@ import { CARD, TEXT } from "@/tokens";
 
 ### DO
 
-- ✅ Use Buffalo blue (#0070f3) for all primary CTAs
+- ✅ Use Buffalo blue (#3B82F6) for interactive accents and focus states
 - ✅ Use semantic tokens from `@/tokens`
-- ✅ Maintain pure black background (#000000)
+- ✅ Maintain dark glass surfaces from `globals.css` / semantic tokens
 - ✅ Follow text hierarchy (primary, secondary, tertiary)
-- ✅ Use Buffalo blue for focus states
+- ✅ Use visible Buffalo blue focus states
 - ✅ Test accessibility (4.5:1 minimum contrast)
 
 ### DON'T
 
 - ❌ Use primitives directly in components
-- ❌ Mix Buffalo blue with other blues
-- ❌ Use light backgrounds (maintain dark theme)
-- ❌ Override Buffalo blue focus states
+- ❌ Mix Buffalo blue with unrelated accent blues
+- ❌ Introduce light or earthy route themes without an explicit product reason
+- ❌ Remove visible focus states
 - ❌ Hardcode color values
 
 ---

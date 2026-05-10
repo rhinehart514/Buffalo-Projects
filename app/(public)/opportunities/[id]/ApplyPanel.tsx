@@ -158,7 +158,7 @@ function ApplyPanelRoot({ id, link, disabled }: ApplyPanelProps) {
   return (
     <div className="space-y-3">
       {user && (
-        <div className="rounded-[14px] border border-glass-border bg-glass-fill-elevated px-3 py-2.5">
+        <div className="rounded-panel border border-glass-border bg-glass-fill-elevated px-3 py-2.5">
           <div className="flex items-center justify-between gap-3">
             <p className="text-[12px] font-medium text-foreground">
               {checkingApplied

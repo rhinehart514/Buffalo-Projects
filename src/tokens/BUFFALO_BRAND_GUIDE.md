@@ -7,14 +7,14 @@
 ### Primary Brand Color
 
 ```
-Buffalo Blue: #0070f3
-RGB: (0, 112, 243)
-HSL: (213, 100%, 48%)
+Buffalo Blue: #3B82F6
+RGB: (59, 130, 246)
+HSL: (217, 91%, 60%)
 ```
 
-Buffalo blue is our **primary brand color** and should be used for:
+Buffalo blue is our **primary accent color** and should be used for:
 
-- ✅ All primary CTAs (call-to-action buttons)
+- ✅ Interactive accents and selected states
 - ✅ Links and interactive text
 - ✅ Focus states on all interactive elements
 - ✅ Primary navigation highlights
@@ -26,34 +26,34 @@ Buffalo blue is our **primary brand color** and should be used for:
 ```typescript
 import { BUFFALO_BRAND } from "@/tokens/brand";
 
-BUFFALO_BRAND.blue.primary; // #0070f3 - Main brand color
-BUFFALO_BRAND.blue.hover; // #0061d5 - Hover states
-BUFFALO_BRAND.blue.active; // #004fb7 - Active/pressed states
-BUFFALO_BRAND.blue.light; // #4096ff - Light accents
-BUFFALO_BRAND.blue.dark; // #003d99 - Dark accents
-BUFFALO_BRAND.blue.subtle; // rgba(0, 112, 243, 0.1) - Background tints
+BUFFALO_BRAND.accent.primary; // #3B82F6 - Main brand color
+BUFFALO_BRAND.accent.hover; // #2563EB - Hover states
+BUFFALO_BRAND.accent.active; // #1D4ED8 - Active/pressed states
+BUFFALO_BRAND.accent.light; // #60A5FA - Light accents
+BUFFALO_BRAND.accent.dark; // #1E40AF - Dark accents
+BUFFALO_BRAND.accent.subtle; // rgba(59, 130, 246, 0.06) - Background tints
 ```
 
 ## 🌑 Buffalo Dark - Our Theme
 
 ### Background System
 
-Buffalo Projects uses a **pure black dark theme** for sophistication:
+Buffalo Projects uses a **dark glassmorphism theme** for product surfaces:
 
 ```typescript
 import { BUFFALO_BRAND } from "@/tokens/brand";
 
-BUFFALO_BRAND.dark.canvas; // #000000 - Page background (pure black)
-BUFFALO_BRAND.dark.surface; // #0a0a0a - Cards, containers
-BUFFALO_BRAND.dark.elevated; // #111111 - Raised elements
-BUFFALO_BRAND.dark.hover; // #1a1a1a - Hover states
+BUFFALO_BRAND.surface.primary; // #0A0D14 - Page background
+BUFFALO_BRAND.surface.secondary; // #0E1119 - Cards, containers
+BUFFALO_BRAND.surface.elevated; // rgba(20, 24, 36, 0.25) - Raised glass
+BUFFALO_BRAND.surface.hover; // #252838 - Hover states
 ```
 
-### Why Pure Black?
+### Why Dark Glass?
 
 - **Professional**: Sophisticated, premium aesthetic
-- **Vercel-inspired**: Following industry-leading design
-- **Performance**: True black saves power on OLED screens
+- **Inspectability**: Subtle glass layers separate dense proof surfaces
+- **Consistency**: One surface model works across marketing, app, and profile UI
 - **Contrast**: Creates clear visual hierarchy
 
 ## 📝 Typography Colors
@@ -63,10 +63,10 @@ BUFFALO_BRAND.dark.hover; // #1a1a1a - Hover states
 ```typescript
 import { BUFFALO_BRAND } from "@/tokens/brand";
 
-BUFFALO_BRAND.text.primary; // #ffffff - Headlines, primary content
-BUFFALO_BRAND.text.secondary; // #a3a3a3 - Supporting text (64% opacity)
-BUFFALO_BRAND.text.tertiary; // #737373 - De-emphasized (45% opacity)
-BUFFALO_BRAND.text.inverse; // #000000 - Text on light backgrounds
+BUFFALO_BRAND.text.primary; // #EAEDF3 - Headlines, primary content
+BUFFALO_BRAND.text.secondary; // #8B8FA5 - Supporting text
+BUFFALO_BRAND.text.tertiary; // #5C6078 - De-emphasized
+BUFFALO_BRAND.text.inverse; // #0A0D14 - Text on light foreground fills
 ```
 
 ### Usage Guidelines
@@ -85,8 +85,8 @@ import { BUFFALO_BRAND } from "@/tokens/brand";
 
 <button
   style={{
-    backgroundColor: BUFFALO_BRAND.blue.primary, // Buffalo blue
-    color: BUFFALO_BRAND.text.primary, // White text
+    backgroundColor: BUFFALO_BRAND.accent.primary, // Buffalo blue
+    color: BUFFALO_BRAND.text.primary,
     padding: "0.625rem 1rem",
     borderRadius: "0.375rem",
     transition: "all 0.2s ease",
@@ -96,7 +96,7 @@ import { BUFFALO_BRAND } from "@/tokens/brand";
 </button>;
 
 // On hover:
-// backgroundColor: BUFFALO_BRAND.blue.hover
+// backgroundColor: BUFFALO_BRAND.accent.hover
 ```
 
 ### Buffalo Link
@@ -106,7 +106,7 @@ import { BUFFALO_BRAND } from "@/tokens/brand";
 
 <a
   style={{
-    color: BUFFALO_BRAND.blue.primary, // Buffalo blue
+    color: BUFFALO_BRAND.accent.primary, // Buffalo blue
     textDecoration: "underline",
     textUnderlineOffset: "4px",
   }}
@@ -122,7 +122,7 @@ import { BUFFALO_BRAND } from "@/tokens/brand";
 
 <div
   style={{
-    backgroundColor: BUFFALO_BRAND.dark.surface, // Dark surface
+    backgroundColor: BUFFALO_BRAND.glass.fill, // Glass surface
     border: `1px solid ${BUFFALO_BRAND.border.default}`, // Subtle border
     borderRadius: "0.75rem",
     padding: "1.5rem",
@@ -142,12 +142,12 @@ import { BUFFALO_BRAND } from "@/tokens/brand";
 
 <input
   style={{
-    backgroundColor: BUFFALO_BRAND.dark.surface,
-    border: `1px solid ${focused ? BUFFALO_BRAND.blue.primary : BUFFALO_BRAND.border.default}`,
+    backgroundColor: BUFFALO_BRAND.glass.fill,
+    border: `1px solid ${focused ? BUFFALO_BRAND.accent.primary : BUFFALO_BRAND.border.default}`,
     color: BUFFALO_BRAND.text.primary,
     borderRadius: "0.5rem",
     padding: "0.625rem 0.75rem",
-    boxShadow: focused ? `0 0 0 3px ${BUFFALO_BRAND.blue.subtle}` : "none",
+    boxShadow: focused ? `0 0 0 3px ${BUFFALO_BRAND.accent.subtle}` : "none",
   }}
 />;
 ```
@@ -181,7 +181,7 @@ import { BUFFALO_BRAND } from "@/tokens/brand";
 ### DON'T:
 
 - ❌ Mix Buffalo blue with other blues (stay consistent)
-- ❌ Use light backgrounds (maintain dark theme)
+- ❌ Use light or earthy backgrounds without an explicit product reason
 - ❌ Override Buffalo blue focus states
 - ❌ Use gradients on Buffalo blue (keep it pure)
 - ❌ Change opacity of Buffalo blue (use the scale)
@@ -191,8 +191,8 @@ import { BUFFALO_BRAND } from "@/tokens/brand";
 
 ```typescript
 import {
-  BUFFALO_BLUE,    // Quick access to #0070f3
-  BUFFALO_DARK,    // Quick access to #000000
+  BUFFALO_BLUE,    // Quick access to #3B82F6
+  BUFFALO_DARK,    // Quick access to #0A0D14
   BUFFALO_TEXT,    // Quick access to text colors
 } from '@/tokens/brand';
 
@@ -206,10 +206,10 @@ import {
 
 Before shipping any component, verify:
 
-- [ ] Primary CTAs use Buffalo blue (#0070f3)
+- [ ] Primary accents use Buffalo blue (#3B82F6)
 - [ ] Focus states use Buffalo blue
 - [ ] Links use Buffalo blue
-- [ ] Background is pure black (#000000)
+- [ ] Background and surfaces use dark glass tokens
 - [ ] Text meets contrast requirements
 - [ ] Interactive states use Buffalo blue scale
 - [ ] No custom blues outside the token system

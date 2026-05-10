@@ -33,6 +33,7 @@ import {
   PageShell,
   Skeleton,
   Surface,
+  Switch as ToggleSwitch,
 } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
@@ -168,7 +169,7 @@ function IntegrationRow({
       interactive
       className="flex items-center gap-4"
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-glass-border bg-glass-fill-elevated">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-input border border-glass-border bg-glass-fill-elevated">
         <Icon
           size={20}
           strokeWidth={1.5}
@@ -189,7 +190,7 @@ function IntegrationRow({
           type="button"
           onClick={onManage}
           disabled={busy}
-          className="inline-flex h-10 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground disabled:opacity-50"
+          className="inline-flex h-10 items-center rounded-input px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground disabled:opacity-50"
         >
           Manage
         </button>
@@ -198,7 +199,7 @@ function IntegrationRow({
           type="button"
           onClick={onAction}
           disabled={busy}
-          className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="inline-flex h-10 items-center rounded-input bg-foreground px-4 text-[13px] font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {busy ? "Connecting..." : row.primaryAction}
         </button>
@@ -291,28 +292,7 @@ function Switch({
   onChange: (next: boolean) => void;
   label: string;
 }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
-        checked
-          ? "bg-primary"
-          : "bg-glass-fill-elevated border border-glass-border"
-      }`}
-    >
-      <span
-        className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-foreground shadow-sm transition-transform ${
-          checked
-            ? "translate-x-[22px] translate-y-[1px]"
-            : "translate-x-[2px] translate-y-[1px]"
-        }`}
-      />
-    </button>
-  );
+  return <ToggleSwitch checked={checked} onChange={onChange} label={label} />;
 }
 
 // ─── Main ────────────────────────────────────────────────────────────
@@ -1076,7 +1056,7 @@ export function IntegrationsScreen() {
         title="GitHub"
       >
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+          <div className="flex items-center justify-between gap-4 rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
             <div className="flex items-center gap-2">
               <StatusDot state={hasGithub ? "connected" : "disconnected"} />
               <p className="text-[13px] text-foreground-secondary">
@@ -1156,14 +1136,14 @@ export function IntegrationsScreen() {
             )}
 
             {hasGithub && !reposLoading && reposError === "disconnected" && (
-              <div className="rounded-[14px] border border-dashed border-glass-border bg-glass-fill p-4">
+              <div className="rounded-panel border border-dashed border-glass-border bg-glass-fill p-4">
                 <p className="text-[13px] text-foreground">
                   GitHub session expired. Reconnect to choose repos.
                 </p>
                 <button
                   type="button"
                   onClick={handleGitHubConnect}
-                  className="mt-3 inline-flex h-9 items-center rounded-[12px] bg-foreground px-4 text-[12px] font-semibold text-background"
+                  className="mt-3 inline-flex h-9 items-center rounded-input bg-foreground px-4 text-[12px] font-semibold text-background"
                 >
                   Reconnect GitHub
                 </button>
@@ -1171,14 +1151,14 @@ export function IntegrationsScreen() {
             )}
 
             {hasGithub && !reposLoading && reposError === "rate_limited" && (
-              <div className="rounded-[14px] border border-dashed border-glass-border bg-glass-fill p-4">
+              <div className="rounded-panel border border-dashed border-glass-border bg-glass-fill p-4">
                 <p className="text-[13px] text-foreground-secondary">
                   GitHub rate limit hit. Try again in a minute.
                 </p>
                 <button
                   type="button"
                   onClick={() => setReposLoadNonce((value) => value + 1)}
-                  className="mt-3 inline-flex h-9 items-center rounded-[12px] bg-foreground px-4 text-[12px] font-semibold text-background"
+                  className="mt-3 inline-flex h-9 items-center rounded-input bg-foreground px-4 text-[12px] font-semibold text-background"
                 >
                   Retry
                 </button>
@@ -1186,14 +1166,14 @@ export function IntegrationsScreen() {
             )}
 
             {hasGithub && !reposLoading && reposError === "error" && (
-              <div className="rounded-[14px] border border-dashed border-glass-border bg-glass-fill p-4">
+              <div className="rounded-panel border border-dashed border-glass-border bg-glass-fill p-4">
                 <p className="text-[13px] text-foreground-secondary">
                   Couldn&apos;t load repos. Try again shortly.
                 </p>
                 <button
                   type="button"
                   onClick={() => setReposLoadNonce((value) => value + 1)}
-                  className="mt-3 inline-flex h-9 items-center rounded-[12px] bg-foreground px-4 text-[12px] font-semibold text-background"
+                  className="mt-3 inline-flex h-9 items-center rounded-input bg-foreground px-4 text-[12px] font-semibold text-background"
                 >
                   Retry
                 </button>
@@ -1218,7 +1198,7 @@ export function IntegrationsScreen() {
                   return (
                     <div
                       key={repo.id}
-                      className="flex items-center gap-3 rounded-[14px] border border-glass-border bg-glass-fill px-3 py-2.5"
+                      className="flex items-center gap-3 rounded-panel border border-glass-border bg-glass-fill px-3 py-2.5"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
@@ -1263,7 +1243,7 @@ export function IntegrationsScreen() {
                 {webhookDeliveries.slice(0, 5).map((delivery) => (
                   <div
                     key={delivery.id}
-                    className="rounded-[14px] border border-glass-border bg-glass-fill px-3 py-2.5"
+                    className="rounded-panel border border-glass-border bg-glass-fill px-3 py-2.5"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <p className="truncate text-[13px] font-medium text-foreground">
@@ -1298,7 +1278,7 @@ export function IntegrationsScreen() {
                 ))}
               </div>
             ) : hasGithub ? (
-              <div className="rounded-[14px] border border-dashed border-glass-border bg-glass-fill p-6 text-center">
+              <div className="rounded-panel border border-dashed border-glass-border bg-glass-fill p-6 text-center">
                 <Webhook
                   size={20}
                   strokeWidth={1.5}
@@ -1315,7 +1295,7 @@ export function IntegrationsScreen() {
             )}
           </Surface>
 
-          <div className="flex items-center justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+          <div className="flex items-center justify-between gap-4 rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-medium text-foreground">
                 Auto-log commits as work entries
@@ -1350,7 +1330,7 @@ export function IntegrationsScreen() {
         <div className="space-y-4">
           {hasUrl ? (
             <>
-              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
                 <p className="text-[12px] font-medium text-foreground-secondary">
                   Current URL
                 </p>
@@ -1359,7 +1339,7 @@ export function IntegrationsScreen() {
                 </p>
               </div>
 
-              <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
                 <label
                   htmlFor="check-frequency"
                   className="text-[12px] font-medium text-foreground-secondary"
@@ -1372,7 +1352,7 @@ export function IntegrationsScreen() {
                   onChange={(e) =>
                     setCheckFrequency(e.target.value as "1h" | "6h" | "24h")
                   }
-                  className="mt-2 h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground outline-none focus:border-primary/40"
+                  className="mt-2 h-10 w-full rounded-input border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground outline-none focus:border-primary/40"
                 >
                   <option value="1h">Every hour</option>
                   <option value="6h">Every 6 hours</option>
@@ -1434,7 +1414,7 @@ export function IntegrationsScreen() {
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="https://your-project.com"
-                className="h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
+                className="h-10 w-full rounded-input border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
               />
               <button
                 type="button"
@@ -1475,7 +1455,7 @@ export function IntegrationsScreen() {
                     }
                   })();
                 }}
-                className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background"
+                className="inline-flex h-10 items-center rounded-input bg-foreground px-4 text-[13px] font-semibold text-background"
               >
                 Start monitoring
               </button>
@@ -1491,7 +1471,7 @@ export function IntegrationsScreen() {
         title="Resend / Email"
       >
         <div className="space-y-3">
-          <div className="flex items-start justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+          <div className="flex items-start justify-between gap-4 rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-medium text-foreground">
                 Weekly digest emails
@@ -1517,7 +1497,7 @@ export function IntegrationsScreen() {
               label="Weekly digest emails"
             />
           </div>
-          <div className="flex items-start justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+          <div className="flex items-start justify-between gap-4 rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-medium text-foreground">
                 Notification emails
@@ -1551,7 +1531,7 @@ export function IntegrationsScreen() {
         title="Square"
       >
         <div className="space-y-4">
-          <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+          <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
             <p className="text-[13px] text-foreground-secondary">
               Sync catalog items, orders, and payments into project evidence.
             </p>
@@ -1565,7 +1545,7 @@ export function IntegrationsScreen() {
             type="button"
             onClick={() => startOAuthIntegration("square")}
             disabled={connecting === "square"}
-            className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background disabled:opacity-50"
+            className="inline-flex h-10 items-center rounded-input bg-foreground px-4 text-[13px] font-semibold text-background disabled:opacity-50"
           >
             {squareSource ? "Reconnect Square" : "Connect Square"}
           </button>
@@ -1578,7 +1558,7 @@ export function IntegrationsScreen() {
         title="Instagram"
       >
         <div className="space-y-4">
-          <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+          <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
             <p className="text-[13px] text-foreground-secondary">
               Sync Instagram posts and engagement metrics as creator evidence.
             </p>
@@ -1592,7 +1572,7 @@ export function IntegrationsScreen() {
             type="button"
             onClick={() => startOAuthIntegration("instagram")}
             disabled={connecting === "instagram"}
-            className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background disabled:opacity-50"
+            className="inline-flex h-10 items-center rounded-input bg-foreground px-4 text-[13px] font-semibold text-background disabled:opacity-50"
           >
             {instagramSource ? "Reconnect Instagram" : "Connect Instagram"}
           </button>
@@ -1617,7 +1597,7 @@ export function IntegrationsScreen() {
             value={substackFeedUrl}
             onChange={(e) => setSubstackFeedUrl(e.target.value)}
             placeholder="https://yourname.substack.com/feed"
-            className="h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
+            className="h-10 w-full rounded-input border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
           />
           {substackSource && (
             <p className="text-[12px] text-foreground-secondary">
@@ -1628,7 +1608,7 @@ export function IntegrationsScreen() {
             type="button"
             onClick={() => void connectSubstack()}
             disabled={connecting === "substack"}
-            className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background disabled:opacity-50"
+            className="inline-flex h-10 items-center rounded-input bg-foreground px-4 text-[13px] font-semibold text-background disabled:opacity-50"
           >
             {substackSource ? "Reconnect Substack" : "Connect Substack"}
           </button>
@@ -1641,7 +1621,7 @@ export function IntegrationsScreen() {
         title="Google Business Profile"
       >
         <div className="space-y-4">
-          <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+          <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
             <p className="text-[13px] text-foreground-secondary">
               Google Business Profile evidence is supported by the data model,
               but the OAuth start route is not configured in this build.
@@ -1654,7 +1634,7 @@ export function IntegrationsScreen() {
           </div>
           <Link
             href="/app/settings"
-            className="inline-flex h-10 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+            className="inline-flex h-10 items-center rounded-input px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
           >
             Review account settings
           </Link>
@@ -1680,7 +1660,7 @@ export function IntegrationsScreen() {
           ].map((b) => (
             <div
               key={b.label}
-              className="rounded-[14px] border border-glass-border bg-glass-fill p-4"
+              className="rounded-panel border border-glass-border bg-glass-fill p-4"
             >
               <div className="flex items-center justify-between">
                 <p className="text-[14px] font-semibold text-foreground">
@@ -1693,13 +1673,13 @@ export function IntegrationsScreen() {
                       .writeText(b.code)
                       .then(() => toast.success("Copied to clipboard"));
                   }}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-control px-3 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
                 >
                   <Clipboard size={14} strokeWidth={1.5} />
                   Copy
                 </button>
               </div>
-              <pre className="mt-3 overflow-x-auto rounded-[10px] border border-glass-border bg-glass-fill-elevated p-3 text-[12px] text-foreground-secondary">
+              <pre className="mt-3 overflow-x-auto rounded-control border border-glass-border bg-glass-fill-elevated p-3 text-[12px] text-foreground-secondary">
                 <code>{b.code}</code>
               </pre>
             </div>

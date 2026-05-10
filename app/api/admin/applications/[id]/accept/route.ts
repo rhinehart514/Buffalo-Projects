@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
 import { adminDb } from "@/services/firebaseAdmin";
+import { EMAIL_THEME as EMAIL } from "@/tokens/email";
 import { getEmailConfig, getSiteUrl, isEmailConfigured } from "@/utils/env";
 
 async function sendAcceptanceEmail(
@@ -34,16 +35,16 @@ async function sendAcceptanceEmail(
         to: [email],
         subject: "You're in — Buffalo Cohort 1",
         html: `
-          <div style="font-family: system-ui, sans-serif; color: #0b0d0f; line-height: 1.6;">
+          <div style="font-family: system-ui, sans-serif; color: ${EMAIL.text.primary}; line-height: 1.6;">
             <p>Hey ${name},</p>
             <p><strong>You've been accepted into Buffalo Cohort 1.</strong></p>
             <p>Click the link below to set up your account and get started:</p>
             <p>
-              <a href="${joinUrl}" style="display: inline-block; padding: 12px 24px; background: #3B82F6; color: #fff; border-radius: 6px; text-decoration: none; font-weight: 600;">
+              <a href="${joinUrl}" style="display: inline-block; padding: 12px 24px; background: ${EMAIL.primary}; color: ${EMAIL.text.onPrimary}; border-radius: 6px; text-decoration: none; font-weight: 600;">
                 Join Buffalo
               </a>
             </p>
-            <p style="font-size: 13px; color: #475569; margin-top: 24px;">
+            <p style="font-size: 13px; color: ${EMAIL.text.tertiary}; margin-top: 24px;">
               This link is unique to you. Don't share it.
             </p>
             <p>— The Buffalo Team</p>

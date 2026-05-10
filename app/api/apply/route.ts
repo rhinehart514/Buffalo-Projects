@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { transporter, SMTP_FROM } from "@/services/emailTransport";
 import { adminDb } from "@/services/firebaseAdmin";
+import { EMAIL_THEME as EMAIL } from "@/tokens/email";
 import { logger } from "@/utils/logger";
 
 const VALID_TRACKS = ["builder", "operator"] as const;
@@ -47,25 +48,25 @@ async function sendConfirmationEmail(
 <!DOCTYPE html>
 <html>
 <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /></head>
-<body style="margin:0;padding:0;background:#000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#fff;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#000;padding:48px 24px;">
+<body style="margin:0;padding:0;background:${EMAIL.background};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:${EMAIL.text.primary};">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:${EMAIL.background};padding:48px 24px;">
     <tr><td>
       <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;">
         <tr><td style="padding-bottom:8px;">
-          <span style="font-family:monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:rgba(96,165,250,0.7);">Buffalo</span>
+          <span style="font-family:monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:${EMAIL.primarySoft};">Buffalo</span>
         </td></tr>
-        <tr><td style="padding-bottom:32px;border-bottom:1px solid rgba(255,255,255,0.06);">
-          <h1 style="margin:0;font-size:32px;font-weight:700;letter-spacing:-0.5px;color:#fff;">
+        <tr><td style="padding-bottom:32px;border-bottom:1px solid ${EMAIL.divider};">
+          <h1 style="margin:0;font-size:32px;font-weight:700;letter-spacing:-0.5px;color:${EMAIL.text.primary};">
             Got it, ${name}.
           </h1>
         </td></tr>
         <tr><td style="padding-top:32px;padding-bottom:32px;">
-          <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:rgba(255,255,255,0.6);">
-            Your application for the <strong style="color:#fff;">${trackLabel} Track</strong> is in. We'll reach out with next steps soon.
+          <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${EMAIL.text.secondary};">
+            Your application for the <strong style="color:${EMAIL.text.primary};">${trackLabel} Track</strong> is in. We'll reach out with next steps soon.
           </p>
         </td></tr>
-        <tr><td style="border-top:1px solid rgba(255,255,255,0.06);padding-top:32px;">
-          <p style="margin:0;font-size:14px;color:rgba(255,255,255,0.3);">— Laney, Buffalo</p>
+        <tr><td style="border-top:1px solid ${EMAIL.divider};padding-top:32px;">
+          <p style="margin:0;font-size:14px;color:${EMAIL.text.tertiary};">— Laney, Buffalo</p>
         </td></tr>
       </table>
     </td></tr>

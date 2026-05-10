@@ -171,7 +171,7 @@ export const BORDER = {
  * Background styles for cards and surfaces
  */
 export const BACKGROUND = {
-  base: "bg-[#0b0d0f]",
+  base: "bg-background",
   elevated: "bg-white/5",
   interactive: "bg-white/3 hover:bg-white/5",
   primary: "bg-primary/15",

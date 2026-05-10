@@ -168,7 +168,7 @@ function ModeTab({
       onClick={onClick}
       variant={active ? "secondary" : "ghost"}
       size="sm"
-      className="rounded-[10px]"
+      className="rounded-control"
     >
       {children}
     </Button>
@@ -450,11 +450,8 @@ function ComposeCard({
   };
 
   const shippedPlaceholder = isImpactBuilder
-    ? "What did you finish, deliver, or move forward?"
-    : "What did you build, prove, or complete?";
-  const nextPlaceholder = isImpactBuilder
-    ? "What's the next concrete action?"
-    : "What are you building next?";
+    ? "What changed? Paste the link or write one sentence."
+    : "What did you make, fix, ship, or learn? One sentence is enough.";
 
   return (
     <Surface
@@ -484,8 +481,7 @@ function ComposeCard({
 
       {/* No GitHub notice */}
       <p className="mt-2.5 text-[12px] text-foreground-secondary">
-        Any progress counts — writing, research, calls, shipping code, whatever
-        moved things forward. No GitHub required.
+        Add the smallest useful update. A sentence plus a link is enough.
       </p>
 
       {/* Mode tabs */}
@@ -511,22 +507,10 @@ function ComposeCard({
         {mode === "describe" && (
           <div className="flex flex-col gap-4">
             <ComposeField
-              label="Shipped"
+              label="Update"
               value={shipped}
               onChange={setShipped}
               placeholder={shippedPlaceholder}
-            />
-            <ComposeField
-              label="Learned"
-              value={learned}
-              onChange={setLearned}
-              placeholder="What changed your thinking or surprised you?"
-            />
-            <ComposeField
-              label="Next"
-              value={next}
-              onChange={setNext}
-              placeholder={nextPlaceholder}
             />
             {/* Evidence chip row */}
             <div className="flex flex-wrap items-center gap-1.5">
@@ -577,7 +561,7 @@ function ComposeCard({
                   }}
                   autoFocus
                   placeholder="https://..."
-                  className="h-7 rounded-[10px] px-2 text-[12px]"
+                  className="h-7 rounded-control px-2 text-[12px]"
                 />
               ) : evidence.length < 5 ? (
                 <Button
@@ -605,7 +589,7 @@ function ComposeCard({
                 value={linkUrl}
                 onChange={(e) => setLinkUrl(e.target.value)}
                 placeholder="https://..."
-                className="h-10 rounded-[12px] text-[14px]"
+                className="h-10 rounded-input text-[14px]"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -620,7 +604,7 @@ function ComposeCard({
                 value={linkNote}
                 onChange={(e) => setLinkNote(e.target.value)}
                 placeholder="What is this? What did it unlock?"
-                className="h-10 rounded-[12px] text-[14px]"
+                className="h-10 rounded-input text-[14px]"
               />
             </div>
           </div>
@@ -636,7 +620,7 @@ function ComposeCard({
               value={manualTitle}
               onChange={(e) => setManualTitle(e.target.value)}
               placeholder="Finished onboarding flow, fixed pricing bug, wrote 3 cold emails..."
-              className="min-h-[80px] resize-y rounded-[12px] text-[14px]"
+              className="min-h-[80px] resize-y rounded-input text-[14px]"
             />
           </div>
         )}
@@ -680,7 +664,7 @@ function ComposeField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="min-h-[72px] resize-y rounded-[12px] text-[14px]"
+        className="min-h-[72px] resize-y rounded-input text-[14px]"
       />
     </div>
   );
@@ -1048,8 +1032,8 @@ export function LogWorkScreen() {
   return (
     <PageShell contentClassName="max-w-[980px]">
       <PageHeader
-        eyebrow="Capture"
-        title="Capture the work while it is still fresh."
+        eyebrow="Update"
+        title="Add one thing worth showing."
         description={`Today, ${todaySubtitle()}.`}
       />
 
@@ -1104,7 +1088,7 @@ export function LogWorkScreen() {
       {loading ? (
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
-            <Skeleton key={i} variant="card" className="h-24 rounded-[14px]" />
+            <Skeleton key={i} variant="card" className="h-24 rounded-panel" />
           ))}
         </div>
       ) : entries.length === 0 ? (

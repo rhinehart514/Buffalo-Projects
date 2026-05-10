@@ -17,6 +17,7 @@ export {
 } from "./Card";
 
 export { Input, Textarea } from "./Input";
+export { Switch } from "./Switch";
 
 export { Badge, Dot } from "./Badge";
 

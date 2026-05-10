@@ -130,7 +130,7 @@ function ExpiredInviteScreen() {
     <div className="relative -mt-14 flex min-h-screen items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
       <div className="relative z-10 w-full max-w-[440px]">
         <div
-          className="rounded-[20px] border border-glass-border bg-glass-fill p-8 text-center shadow-2xl backdrop-blur-surface"
+          className="rounded-card border border-glass-border bg-glass-fill p-8 text-center shadow-2xl backdrop-blur-surface"
           style={{
             WebkitBackdropFilter: "blur(56px)",
           }}

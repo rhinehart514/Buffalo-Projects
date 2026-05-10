@@ -107,7 +107,7 @@ function TabBar({
             aria-controls={`cohort-panel-${t.key}`}
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(t.key)}
-            className={`flex-1 h-10 rounded-[12px] text-[14px] transition-colors font-[family-name:var(--font-geist)] ${
+            className={`flex-1 h-10 rounded-input text-[14px] transition-colors font-[family-name:var(--font-geist)] ${
               isActive
                 ? "bg-glass-fill-elevated text-foreground font-semibold"
                 : "text-foreground-secondary hover:text-foreground font-medium"
@@ -124,7 +124,7 @@ function TabBar({
 function SkeletonBlock({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`animate-pulse rounded-[14px] bg-glass-fill-elevated ${className}`}
+      className={`animate-pulse rounded-panel bg-glass-fill-elevated ${className}`}
     />
   );
 }
@@ -170,7 +170,7 @@ function CohortPanelSkeleton({ active }: { active: TabKey }) {
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="flex items-center gap-4 rounded-[14px] border border-glass-border bg-glass-fill p-3"
+                  className="flex items-center gap-4 rounded-panel border border-glass-border bg-glass-fill p-3"
                 >
                   <SkeletonBlock className="h-12 w-12 shrink-0" />
                   <div className="min-w-0 flex-1">
@@ -194,7 +194,7 @@ function CohortPanelSkeleton({ active }: { active: TabKey }) {
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="flex items-center gap-3 rounded-[14px] border border-glass-border bg-glass-fill p-3"
+              className="flex items-center gap-3 rounded-panel border border-glass-border bg-glass-fill p-3"
             >
               <SkeletonBlock className="h-10 w-10 shrink-0 rounded-full" />
               <div className="min-w-0 flex-1">
@@ -256,7 +256,7 @@ function PeoplePanel({
                 href={`/b/${m.handle}`}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-3 rounded-[14px] border border-glass-border bg-glass-fill p-3 transition-colors hover:bg-glass-fill-elevated"
+                className="flex items-center gap-3 rounded-panel border border-glass-border bg-glass-fill p-3 transition-colors hover:bg-glass-fill-elevated"
               >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
                   {m.name.charAt(0).toUpperCase()}
@@ -379,12 +379,12 @@ function PeoplePanel({
               }
             }}
             rows={1}
-            className="min-h-10 max-h-[120px] flex-1 resize-none rounded-[14px] border border-glass-border bg-glass-fill px-4 py-2.5 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
+            className="min-h-10 max-h-[120px] flex-1 resize-none rounded-panel border border-glass-border bg-glass-fill px-4 py-2.5 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
           />
           <button
             type="submit"
             disabled={!draft.trim()}
-            className="inline-flex h-10 items-center gap-1.5 rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background transition-opacity disabled:opacity-30"
+            className="inline-flex h-10 items-center gap-1.5 rounded-input bg-foreground px-4 text-[13px] font-semibold text-background transition-opacity disabled:opacity-30"
           >
             Post
           </button>
@@ -447,7 +447,7 @@ function EventsPanel({
                 {next.rsvpd ? (
                   <button
                     type="button"
-                    className="inline-flex h-10 items-center gap-2 rounded-[12px] border border-glass-border bg-glass-fill-elevated px-4 text-[13px] font-medium text-foreground"
+                    className="inline-flex h-10 items-center gap-2 rounded-input border border-glass-border bg-glass-fill-elevated px-4 text-[13px] font-medium text-foreground"
                   >
                     <span className="inline-block h-2 w-2 rounded-full bg-success" />
                     RSVP&apos;d
@@ -455,20 +455,20 @@ function EventsPanel({
                 ) : (
                   <button
                     type="button"
-                    className="inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background"
+                    className="inline-flex h-10 items-center rounded-input bg-foreground px-4 text-[13px] font-semibold text-background"
                   >
                     RSVP
                   </button>
                 )}
                 <button
                   type="button"
-                  className="inline-flex h-10 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+                  className="inline-flex h-10 items-center rounded-input px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
                 >
                   Add to calendar
                 </button>
               </div>
             </div>
-            <div className="flex shrink-0 flex-col items-center rounded-[14px] border border-glass-border bg-glass-fill px-5 py-4">
+            <div className="flex shrink-0 flex-col items-center rounded-panel border border-glass-border bg-glass-fill px-5 py-4">
               <span className="text-[36px] font-bold text-foreground font-[family-name:var(--font-geist)] leading-none">
                 {daysUntil(next.startsAt)}
               </span>
@@ -505,7 +505,7 @@ function EventsPanel({
           <div className="mt-5 flex justify-center">
             <button
               type="button"
-              className="inline-flex h-10 items-center rounded-[12px] px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+              className="inline-flex h-10 items-center rounded-input px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
             >
               Invite your network
             </button>
@@ -536,7 +536,7 @@ function EventsPanel({
             {past.map((s) => (
               <div
                 key={s.id}
-                className="flex items-center justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3"
+                className="flex items-center justify-between gap-4 rounded-panel border border-glass-border bg-glass-fill px-4 py-3"
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-semibold text-foreground">
@@ -613,9 +613,9 @@ function ContentPanel({
                 key={v.id}
                 type="button"
                 onClick={() => setActive(v)}
-                className="flex w-full items-center gap-4 rounded-[14px] border border-glass-border bg-glass-fill p-3 text-left transition-colors hover:bg-glass-fill-elevated"
+                className="flex w-full items-center gap-4 rounded-panel border border-glass-border bg-glass-fill p-3 text-left transition-colors hover:bg-glass-fill-elevated"
               >
-                <div className="h-12 w-12 shrink-0 rounded-[12px] bg-glass-fill-elevated" />
+                <div className="h-12 w-12 shrink-0 rounded-input bg-glass-fill-elevated" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-semibold text-foreground">
                     {v.title}
@@ -649,9 +649,9 @@ function ContentPanel({
             {resources.map((r) => (
               <div
                 key={r.id}
-                className="flex items-center gap-4 rounded-[14px] border border-glass-border bg-glass-fill p-3"
+                className="flex items-center gap-4 rounded-panel border border-glass-border bg-glass-fill p-3"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-glass-fill-elevated text-foreground-secondary">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-input bg-glass-fill-elevated text-foreground-secondary">
                   {resourceIcon(r.icon)}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -690,13 +690,13 @@ function ContentPanel({
         >
           <div className="absolute inset-0 bg-background/70" />
           <div
-            className="relative w-full max-w-[720px] rounded-[16px] border border-glass-border-strong bg-glass-fill-strong p-6 shadow-2xl"
+            className="relative w-full max-w-[720px] rounded-overlay border border-glass-border-strong bg-glass-fill-strong p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-[18px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
               {active.title}
             </h3>
-            <div className="mt-4 aspect-video w-full overflow-hidden rounded-[14px] border border-glass-border bg-black">
+            <div className="mt-4 aspect-video w-full overflow-hidden rounded-panel border border-glass-border bg-black">
               <iframe
                 src={active.embedUrl}
                 title={active.title}

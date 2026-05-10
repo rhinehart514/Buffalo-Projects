@@ -39,14 +39,14 @@ interface BadgeProps
 }
 
 const VARIANT_STYLES: Record<CoreBadgeVariant, string> = {
-  default: "bg-white/10 text-white/80 border-white/10",
-  secondary: "bg-white/5 text-white/60 border-white/5",
+  default: "bg-glass-fill-elevated text-foreground border-glass-border",
+  secondary: "bg-glass-fill text-foreground-secondary border-glass-border",
   blue: "bg-primary/10 text-primary border-primary/20",
   green: "bg-success/10 text-success border-success/20",
   red: "bg-destructive/10 text-destructive border-destructive/20",
-  amber: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-  purple: "bg-purple-500/10 text-purple-400 border-purple-500/20",
-  pink: "bg-pink-500/10 text-pink-400 border-pink-500/20",
+  amber: "bg-warning/10 text-warning border-warning/20",
+  purple: "bg-primary/10 text-primary border-primary/20",
+  pink: "bg-primary/10 text-primary border-primary/20",
 };
 
 const resolveVariant = (variant: BadgeVariant): CoreBadgeVariant => {
@@ -113,14 +113,14 @@ export function Dot({
   ...props
 }: DotProps) {
   const DOT_COLORS: Record<CoreBadgeVariant, string> = {
-    default: "bg-white/60",
-    secondary: "bg-white/40",
+    default: "bg-foreground-secondary",
+    secondary: "bg-foreground-secondary/60",
     blue: "bg-primary",
     green: "bg-success",
     red: "bg-destructive",
-    amber: "bg-amber-400",
-    purple: "bg-purple-400",
-    pink: "bg-pink-400",
+    amber: "bg-warning",
+    purple: "bg-primary",
+    pink: "bg-primary",
   };
 
   const resolvedVariant = resolveVariant(variant);

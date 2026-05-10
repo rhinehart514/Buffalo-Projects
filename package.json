@@ -25,7 +25,7 @@
     "type-check": "npm run typecheck",
     "lint": "eslint --max-warnings=0 app src",
     "lint:fix": "eslint --fix app src",
-    "lint:colors": "eslint -c eslint-color-audit.mjs app src 2>&1 | grep -E '(warning|error).*no-restricted-syntax' | wc -l && eslint -c eslint-color-audit.mjs app src --format stylish | head -100",
+    "lint:colors": "node scripts/audit-ui-drift.mjs",
     "lint:watch": "eslint --watch --ext .ts,.tsx,.js,.jsx,.cjs,.mjs app src",
     "//1": "—— Dead code / deps / cycles ——",
     "knip": "knip",

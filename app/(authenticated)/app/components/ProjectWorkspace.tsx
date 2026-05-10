@@ -393,13 +393,13 @@ function WorkspaceInput({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           rows={5}
-          className="mt-2 rounded-[12px] text-sm"
+          className="mt-2 rounded-input text-sm"
         />
       ) : (
         <Input
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="mt-2 rounded-[12px] text-sm"
+          className="mt-2 rounded-input text-sm"
         />
       )}
     </label>
@@ -516,7 +516,7 @@ function ProjectTopBar({
           </div>
 
           <div
-            className="grid grid-cols-3 gap-1 rounded-[14px] border border-glass-border bg-glass-fill p-1"
+            className="grid grid-cols-3 gap-1 rounded-panel border border-glass-border bg-glass-fill p-1"
             aria-label="Publish state"
           >
             {PRIVACY_OPTIONS.map((option) => {
@@ -528,7 +528,7 @@ function ProjectTopBar({
                   type="button"
                   disabled={savingPrivacy !== null || active}
                   onClick={() => onPrivacyChange(option.value)}
-                  className={`flex min-h-8 items-center justify-center gap-1.5 rounded-[10px] px-2 text-xs font-medium transition-colors disabled:cursor-default ${
+                  className={`flex min-h-8 items-center justify-center gap-1.5 rounded-control px-2 text-xs font-medium transition-colors disabled:cursor-default ${
                     active
                       ? "bg-white text-black"
                       : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground disabled:opacity-60"
@@ -990,7 +990,7 @@ function ApplicationKitRow({
         value={value}
         onChange={(e) => setValue(e.target.value)}
         rows={3}
-        className="mt-2 min-h-[92px] resize-none rounded-[10px] border-transparent bg-transparent px-0 py-1 text-sm focus:bg-glass-fill"
+        className="mt-2 min-h-[92px] resize-none rounded-control border-transparent bg-transparent px-0 py-1 text-sm focus:bg-glass-fill"
       />
     </Surface>
   );
@@ -1769,7 +1769,7 @@ function DistributionSection({
               onChange={(event) =>
                 setChannel(event.target.value as CampaignChannel)
               }
-              className="mt-2 h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-sm text-foreground"
+              className="mt-2 h-10 w-full rounded-input border border-glass-border bg-glass-fill px-3 text-sm text-foreground"
             >
               {CAMPAIGN_CHANNELS.map((item) => (
                 <option key={item.value} value={item.value}>
@@ -2378,7 +2378,7 @@ export function ProjectWorkspace({
                       key={item.key}
                       href={`/app/projects/${project.id}/${item.key}`}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-2 rounded-[12px] px-3 py-2 text-sm transition-colors ${
+                      className={`flex items-center gap-2 rounded-input px-3 py-2 text-sm transition-colors ${
                         active
                           ? "bg-primary/15 text-foreground ring-1 ring-primary/20"
                           : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground"
@@ -2476,7 +2476,7 @@ export function ProjectWorkspace({
                     type="button"
                     disabled={savingPrivacy !== null || active}
                     onClick={() => void updateVisibility(option.value)}
-                    className={`rounded-[9px] px-2 py-1.5 text-[11px] font-medium transition-colors disabled:cursor-default ${
+                    className={`rounded-control px-2 py-1.5 text-[11px] font-medium transition-colors disabled:cursor-default ${
                       active
                         ? "bg-white text-black"
                         : "bg-glass-fill text-foreground-secondary hover:text-foreground disabled:opacity-60"

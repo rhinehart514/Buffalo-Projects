@@ -1,50 +1,50 @@
-// Buffalo Projects Design System
-// Official UI/UX Guidelines and Design Tokens
+// Buffalo Projects compatibility design system export.
+// Canonical values live in globals.css, tailwind.config.ts, and src/tokens.
 
 export const designSystem = {
-  // Vercel-inspired Colors
+  // Dark glassmorphism colors
   colors: {
     // Background layers (dark theme)
     background: {
-      primary: "#000000", // Pure black background
-      secondary: "#0a0a0a", // Slightly elevated
-      tertiary: "#111111", // Cards, modals
-      elevated: "#1a1a1a", // Hover states
+      primary: "#0A0D14",
+      secondary: "#0E1119",
+      tertiary: "#141824",
+      elevated: "rgba(255, 255, 255, 0.04)",
     },
 
     // Border colors
     border: {
-      primary: "#262626", // Default borders
-      secondary: "#404040", // Hover/focus states
-      accent: "#525252", // Interactive elements
+      primary: "rgba(255, 255, 255, 0.063)",
+      secondary: "rgba(255, 255, 255, 0.075)",
+      accent: "rgba(59, 130, 246, 0.3)",
     },
 
     // Text colors
     text: {
-      primary: "#ffffff", // Primary text
-      secondary: "#a3a3a3", // Secondary text
-      tertiary: "#737373", // Muted text
-      inverse: "#000000", // Text on light backgrounds
+      primary: "#EAEDF3",
+      secondary: "#8B8FA5",
+      tertiary: "#5C6078",
+      inverse: "#0A0D14",
     },
 
     // Accent colors
     accent: {
-      blue: "#0070f3", // Vercel blue
-      purple: "#7c3aed", // Purple accent
-      green: "#00d924", // Success green
-      orange: "#ff6b35", // Warning orange
-      red: "#ee0a24", // Error red
-      yellow: "#f5a623", // Caution yellow
+      blue: "#3B82F6",
+      purple: "#8B5CF6",
+      green: "#5CB85C",
+      orange: "#F59E0B",
+      red: "#E85D5D",
+      yellow: "#F59E0B",
     },
 
     // Interactive states
     interactive: {
-      primary: "#0070f3",
-      "primary-hover": "#0061d5",
-      "primary-active": "#004fb7",
-      secondary: "#262626",
-      "secondary-hover": "#404040",
-      "secondary-active": "#525252",
+      primary: "#3B82F6",
+      "primary-hover": "#2563EB",
+      "primary-active": "#1D4ED8",
+      secondary: "rgba(255, 255, 255, 0.024)",
+      "secondary-hover": "rgba(255, 255, 255, 0.04)",
+      "secondary-active": "rgba(255, 255, 255, 0.05)",
     },
 
     // Legacy neutral scale for compatibility
@@ -79,26 +79,26 @@ export const designSystem = {
 
     // Semantic colors
     semantic: {
-      success: "#00d924",
-      warning: "#ff6b35",
-      error: "#ee0a24",
-      info: "#0070f3",
+      success: "#5CB85C",
+      warning: "#F59E0B",
+      error: "#E85D5D",
+      info: "#3B82F6",
     },
 
     // Environment colors
     environment: {
-      sunrise: "#f5a623",
-      sunset: "#ff6b35",
-      ocean: "#0070f3",
-      forest: "#00d924",
+      sunrise: "#F59E0B",
+      sunset: "#E85D5D",
+      ocean: "#3B82F6",
+      forest: "#5CB85C",
     },
 
     // Performance colors
     performance: {
-      excellent: "#00d924",
-      good: "#f5a623",
-      poor: "#ff6b35",
-      critical: "#ee0a24",
+      excellent: "#5CB85C",
+      good: "#F59E0B",
+      poor: "#F59E0B",
+      critical: "#E85D5D",
     },
   },
 

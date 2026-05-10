@@ -126,8 +126,7 @@ export function EditableProofPage({ handle }: Props) {
           <button
             type="button"
             onClick={() => router.push(`/b/${handle}`)}
-            className="shrink-0 rounded-xl bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
-            style={{ boxShadow: "0 4px 16px rgba(59,130,246,0.15)" }}
+            className="shrink-0 rounded-button bg-foreground px-5 py-2.5 text-sm font-medium text-background shadow-sm transition-opacity hover:opacity-90"
           >
             Done editing
           </button>

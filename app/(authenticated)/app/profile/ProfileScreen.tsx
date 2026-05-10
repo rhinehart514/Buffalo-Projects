@@ -42,7 +42,7 @@ function GlassInput({
 }) {
   if (prefix) {
     return (
-      <div className="flex h-10 w-full overflow-hidden rounded-[12px] border border-glass-border bg-glass-fill focus-within:border-primary/40">
+      <div className="flex h-10 w-full overflow-hidden rounded-input border border-glass-border bg-glass-fill focus-within:border-primary/40">
         <span className="flex items-center border-r border-glass-border px-3 text-[13px] text-foreground-secondary">
           {prefix}
         </span>
@@ -67,7 +67,7 @@ function GlassInput({
       placeholder={placeholder}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className="h-10 w-full rounded-[12px] border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40 disabled:opacity-60"
+      className="h-10 w-full rounded-input border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40 disabled:opacity-60"
     />
   );
 }
@@ -92,7 +92,7 @@ function GlassTextarea({
       rows={rows}
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full resize-none rounded-[12px] border border-glass-border bg-glass-fill px-3 py-2.5 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
+      className="w-full resize-none rounded-input border border-glass-border bg-glass-fill px-3 py-2.5 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
     />
   );
 }
@@ -429,7 +429,7 @@ export function ProfileScreen() {
                   role="radio"
                   aria-checked={isOn}
                   onClick={() => setVouchPolicy(opt.value)}
-                  className={`flex w-full items-start gap-3 rounded-[14px] border px-4 py-3 text-left transition-colors ${
+                  className={`flex w-full items-start gap-3 rounded-panel border px-4 py-3 text-left transition-colors ${
                     isOn
                       ? "border-primary/40 bg-glass-fill-elevated"
                       : "border-glass-border bg-glass-fill hover:bg-glass-fill-elevated"

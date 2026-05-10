@@ -65,7 +65,7 @@ const VARIANT_STYLES = {
   feature: `
     border border-glass-border-hover
     bg-glass-fill-elevated
-    hover:border-[rgba(255,255,255,0.12)]
+    hover:border-glass-border-strong
   `,
   light: `
     border border-glass-border
@@ -108,7 +108,7 @@ export function Card({
     // @ts-expect-error - Framer Motion types conflict with React HTMLAttributes for drag events
     <Component
       className={cn(
-        "group relative rounded-lg",
+        "group relative rounded-card",
         "transition-all duration-200",
         VARIANT_STYLES[variant],
         PADDING_STYLES[padding],
@@ -118,7 +118,7 @@ export function Card({
       {...props}
     >
       {/* Glass overlay on hover */}
-      <div className="pointer-events-none absolute inset-0 rounded-lg bg-gradient-to-br from-white/[0.02] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+      <div className="pointer-events-none absolute inset-0 rounded-card bg-gradient-to-br from-foreground/[0.02] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
       {/* Content */}
       <div className="relative z-10">{children}</div>
@@ -154,7 +154,7 @@ export function CardTitle({
   return (
     <h3
       className={cn(
-        "text-lg font-semibold tracking-tight text-white",
+        "text-lg font-semibold tracking-tight text-foreground",
         className,
       )}
       {...props}
@@ -171,7 +171,7 @@ export function CardDescription({
 }: ComponentPropsWithoutRef<"p">) {
   return (
     <p
-      className={cn("text-sm text-white/60 leading-relaxed", className)}
+      className={cn("text-sm text-foreground-secondary leading-relaxed", className)}
       {...props}
     >
       {children}

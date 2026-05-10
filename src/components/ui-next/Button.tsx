@@ -52,29 +52,28 @@ interface ButtonProps
 
 const VARIANT_STYLES = {
   primary: `
-    bg-white text-black
-    hover:bg-white/90
-    shadow-[0_1px_2px_rgba(0,0,0,0.25)]
-    hover:shadow-[0_2px_8px_rgba(0,0,0,0.3)]
+    bg-foreground text-background
+    hover:bg-foreground/90
+    shadow-sm
   `,
   secondary: `
-    bg-white/10 text-white
-    border border-white/10
-    hover:bg-white/15 hover:border-white/20
-    backdrop-blur-sm
+    bg-glass-fill-elevated text-foreground
+    border border-glass-border
+    hover:bg-glass-fill-strong hover:border-glass-border-hover
+    backdrop-blur-surface
   `,
   ghost: `
-    text-white/60
-    hover:text-white hover:bg-white/5
+    text-foreground-secondary
+    hover:text-foreground hover:bg-glass-fill-elevated
   `,
   danger: `
     bg-destructive text-destructive-foreground
     hover:bg-destructive/90
-    shadow-[0_1px_2px_rgba(0,0,0,0.25)]
+    shadow-sm
   `,
   link: `
-    bg-transparent text-white/80 underline underline-offset-4 decoration-white/30
-    hover:text-white hover:decoration-white/60
+    bg-transparent text-foreground-secondary underline underline-offset-4 decoration-foreground-secondary/30
+    hover:text-foreground hover:decoration-foreground/50
     shadow-none border-none px-0
   `,
 } as const satisfies Record<CoreButtonVariant, string>;
@@ -140,7 +139,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       "group relative inline-flex items-center justify-center whitespace-nowrap",
       "rounded-button font-medium",
       "transition-all duration-150",
-      "focus-visible:outline-none focus-visible:ring-0",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       "disabled:cursor-not-allowed disabled:opacity-50",
       // SVG handling - ensures icons stay inline
       "[&_svg]:shrink-0",

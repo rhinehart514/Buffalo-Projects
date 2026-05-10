@@ -148,7 +148,7 @@ function OpportunityCard({
     >
       <Link
         href={`/opportunities/${opp.id}`}
-        className="absolute inset-0 z-10 rounded-[16px] focus-visible:outline-none focus-visible:ring-0"
+        className="absolute inset-0 z-10 rounded-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         aria-label={`Open ${opp.title}`}
       />
       <div className="relative flex items-start justify-between gap-3">
@@ -163,7 +163,7 @@ function OpportunityCard({
             event.stopPropagation();
             onToggleSave();
           }}
-          className={`relative z-20 inline-flex h-8 w-8 items-center justify-center rounded-[10px] transition-colors ${
+          className={`relative z-20 inline-flex h-8 w-8 items-center justify-center rounded-control transition-colors ${
             saved
               ? "text-primary"
               : "text-foreground-secondary hover:text-foreground"
@@ -452,7 +452,7 @@ export function OpportunitiesScreen() {
                 <Link
                   key={opp.id}
                   href={`/opportunities/${opp.id}`}
-                  className="rounded-[14px] border border-glass-border bg-glass-fill p-4 transition-colors hover:bg-glass-fill-elevated focus-visible:outline-none focus-visible:ring-0"
+                  className="rounded-panel border border-glass-border bg-glass-fill p-4 transition-colors hover:bg-glass-fill-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   aria-label={`Open ${opp.title}`}
                 >
                   <div className="flex items-center justify-between gap-2">

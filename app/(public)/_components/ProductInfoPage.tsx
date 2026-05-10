@@ -36,7 +36,7 @@ export function ProductInfoPage({
         className="pointer-events-none absolute left-1/2 top-0 h-[520px] w-[720px] -translate-x-1/2 rounded-full opacity-40"
         style={{
           background:
-            "radial-gradient(ellipse at center, rgba(59,130,246,0.13) 0%, transparent 68%)",
+            "radial-gradient(ellipse at center, hsl(var(--glow-accent)) 0%, transparent 68%)",
         }}
       />
 
@@ -49,13 +49,13 @@ export function ProductInfoPage({
           }
         >
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8B8FA5]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
               {eyebrow}
             </p>
-            <h1 className="mt-4 text-[42px] font-bold leading-[1.05] text-[#EAEDF3] sm:text-[56px]">
+            <h1 className="mt-4 text-[42px] font-bold leading-[1.05] text-foreground sm:text-[56px]">
               {title}
             </h1>
-            <p className="mt-5 max-w-[640px] text-base leading-7 text-[#8B8FA5]">
+            <p className="mt-5 max-w-[640px] text-base leading-7 text-foreground-secondary">
               {body}
             </p>
             {(primaryCta || secondaryCta) && (
@@ -63,7 +63,7 @@ export function ProductInfoPage({
                 {primaryCta && (
                   <Link
                     href={primaryCta.href}
-                    className="inline-flex h-10 items-center rounded-[12px] bg-[#EAEDF3] px-5 text-[13px] font-semibold text-[#0A0D14] transition-colors hover:bg-white"
+                    className="inline-flex h-10 items-center rounded-button bg-foreground px-5 text-[13px] font-semibold text-background transition-colors hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {primaryCta.label}
                   </Link>
@@ -71,7 +71,7 @@ export function ProductInfoPage({
                 {secondaryCta && (
                   <Link
                     href={secondaryCta.href}
-                    className="inline-flex h-10 items-center rounded-[12px] px-5 text-[13px] font-medium text-[#8B8FA5] transition-colors hover:bg-[#FFFFFF08] hover:text-[#EAEDF3]"
+                    className="inline-flex h-10 items-center rounded-button px-5 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {secondaryCta.label}
                   </Link>
@@ -81,21 +81,21 @@ export function ProductInfoPage({
           </div>
 
           {isExample && (
-            <div className="rounded-[24px] border border-[#FFFFFF12] bg-[#FFFFFF06] p-4 shadow-[0_24px_80px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-[56px]">
-              <div className="rounded-[18px] border border-[#FFFFFF10] bg-[#07090D] p-4">
-                <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-[#8B8FA5]">
-                  <span className="h-2 w-2 rounded-full bg-[#3B82F6]" />
+            <div className="rounded-card border border-glass-border bg-glass-fill p-4 shadow-xl backdrop-blur-surface">
+              <div className="rounded-dialog border border-glass-border bg-background p-4">
+                <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-foreground-secondary">
+                  <span className="h-2 w-2 rounded-full bg-primary" />
                   Live builder page
                 </div>
                 <div className="mt-5 flex items-start gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] border border-[#FFFFFF12] bg-[#FFFFFF08] text-[18px] font-semibold text-[#EAEDF3]">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-dialog border border-glass-border bg-glass-fill-elevated text-[18px] font-semibold text-foreground">
                     J
                   </div>
                   <div>
-                    <p className="text-[22px] font-semibold leading-tight text-[#EAEDF3]">
+                    <p className="text-[22px] font-semibold leading-tight text-foreground">
                       jacob rhinehart
                     </p>
-                    <p className="mt-1 text-[13px] leading-5 text-[#8B8FA5]">
+                    <p className="mt-1 text-[13px] leading-5 text-foreground-secondary">
                       Public work, recent progress, and proof in one
                       inspectable page.
                     </p>
@@ -105,12 +105,14 @@ export function ProductInfoPage({
                   {["Work", "Updates", "Vouches"].map((label) => (
                     <div
                       key={label}
-                      className="rounded-[14px] border border-[#FFFFFF0D] bg-[#FFFFFF05] px-2 py-3"
+                      className="rounded-input border border-glass-border bg-glass-fill px-2 py-3"
                     >
-                      <p className="text-[18px] font-semibold text-[#EAEDF3]">
+                      <p className="text-[18px] font-semibold text-foreground">
                         -
                       </p>
-                      <p className="mt-1 text-[10px] text-[#8B8FA5]">{label}</p>
+                      <p className="mt-1 text-[10px] text-foreground-secondary">
+                        {label}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -133,24 +135,24 @@ export function ProductInfoPage({
               key={block.title}
               className={
                 isProgram
-                  ? "grid gap-4 rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-5 backdrop-blur-[56px] sm:grid-cols-[128px_1fr]"
-                  : "rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-5 backdrop-blur-[56px]"
+                  ? "grid gap-4 rounded-card border border-glass-border bg-glass-fill p-5 backdrop-blur-surface sm:grid-cols-[128px_1fr]"
+                  : "rounded-card border border-glass-border bg-glass-fill p-5 backdrop-blur-surface"
               }
             >
               <p
                 className={
                   isProgram
-                    ? "text-[12px] font-semibold uppercase tracking-[0.14em] text-[#8B8FA5]"
-                    : "text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8B8FA5]"
+                    ? "text-[12px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary"
+                    : "text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary"
                 }
               >
                 {block.label}
               </p>
               <div>
-                <h2 className="text-[16px] font-semibold text-[#EAEDF3]">
+                <h2 className="text-[16px] font-semibold text-foreground">
                   {block.title}
                 </h2>
-                <p className="mt-2 text-sm leading-6 text-[#8B8FA5]">
+                <p className="mt-2 text-sm leading-6 text-foreground-secondary">
                   {block.body}
                 </p>
               </div>

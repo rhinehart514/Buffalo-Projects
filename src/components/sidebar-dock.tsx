@@ -3,7 +3,6 @@
 import { AnimatePresence, m } from "framer-motion";
 import {
   BarChart3,
-  FolderKanban,
   Globe2,
   LayoutDashboard,
   Link2,
@@ -11,8 +10,6 @@ import {
   PencilLine,
   Plug,
   Settings,
-  Send,
-  Target,
   UserRound,
   UsersRound,
   type LucideIcon,
@@ -38,18 +35,15 @@ interface DockItem {
 const PRIMARY_NAV_ITEMS: DockItem[] = [
   {
     href: "/app",
-    label: "Home",
+    label: "Overview",
     icon: LayoutDashboard,
     exact: true,
   },
-  { href: "/app/projects", label: "Projects", icon: FolderKanban },
-  { href: "/app/proof", label: "Proof", icon: Target },
-  { href: "/app/log", label: "Capture", icon: PencilLine },
-  { href: "/app/share", label: "Share", icon: Send },
+  { href: "/app/log", label: "Add update", icon: PencilLine },
+  { href: "/app/analytics", label: "Responses", icon: BarChart3 },
 ];
 
 const SECONDARY_NAV_ITEMS: DockItem[] = [
-  { href: "/app/analytics", label: "Response", icon: BarChart3 },
   { href: "/app/opportunities", label: "Opportunities", icon: Globe2 },
   {
     href: "/app/integrations",
@@ -86,7 +80,7 @@ function DockButton({ item, active }: { item: DockItem; active: boolean }) {
       onHoverEnd={() => setHovered(false)}
       whileTap={{ scale: 0.92 }}
       className={cn(
-        "relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors xl:w-full xl:justify-start xl:px-3",
+        "relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors",
         active
           ? "bg-primary-subtle text-primary ring-1 ring-primary/20"
           : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground",
@@ -94,9 +88,6 @@ function DockButton({ item, active }: { item: DockItem; active: boolean }) {
       aria-current={active ? "page" : undefined}
     >
       <Icon className="shrink-0" size={20} strokeWidth={1.75} />
-      <span className="ml-3 hidden min-w-0 truncate text-sm font-medium opacity-0 transition-opacity xl:inline xl:group-hover/sidebar:opacity-100 xl:group-focus-within/sidebar:opacity-100">
-        {item.label}
-      </span>
       <AnimatePresence>
         {hovered && (
           <m.span
@@ -258,7 +249,7 @@ export function SidebarDock() {
       transition={ANIMATIONS.transition.butter}
       aria-label="Primary navigation"
       className={cn(
-        "group/sidebar fixed inset-y-0 left-0 z-40 hidden w-20 flex-col items-center transition-[width] duration-200 md:flex xl:hover:w-56 xl:focus-within:w-56",
+        "group/sidebar fixed inset-y-0 left-0 z-40 hidden w-20 flex-col items-center md:flex",
         "bg-surface-elevated/95 py-4",
         "border-r border-glass-border",
         "shadow-2xl backdrop-blur-surface",
@@ -270,16 +261,21 @@ export function SidebarDock() {
           aria-label="Buffalo Projects"
           className="flex h-14 w-14 shrink-0 items-center justify-center"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30">
-            B
-          </span>
+          <Image
+            src="/logo.png"
+            alt=""
+            width={34}
+            height={34}
+            className="h-8 w-8 rounded-control"
+            priority
+          />
         </Link>
 
         <span className="my-0 h-px w-8 shrink-0 bg-divider" aria-hidden />
 
         <nav className="scrollbar-hide flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto py-1">
           {primaryItems.map((item) => (
-            <div key={item.href} className="w-10 xl:w-full xl:px-2">
+            <div key={item.href} className="w-10">
               <DockButton item={item} active={isActive(pathname, item)} />
             </div>
           ))}
@@ -287,13 +283,13 @@ export function SidebarDock() {
             <span className="my-1 h-px w-8 shrink-0 bg-divider" aria-hidden />
           )}
           {cohortItems.map((item) => (
-            <div key={item.href} className="w-10 xl:w-full xl:px-2">
+            <div key={item.href} className="w-10">
               <DockButton item={item} active={isActive(pathname, item)} />
             </div>
           ))}
           <span className="my-1 h-px w-8 shrink-0 bg-divider" aria-hidden />
           {secondaryItems.map((item) => (
-            <div key={item.href} className="w-10 xl:w-full xl:px-2">
+            <div key={item.href} className="w-10">
               <DockButton item={item} active={isActive(pathname, item)} />
             </div>
           ))}
@@ -314,21 +310,21 @@ export function MobileCommandBar() {
   const items: DockItem[] = [
     {
       href: "/app",
-      label: "Home",
+      label: "Overview",
       icon: LayoutDashboard,
       exact: true,
     },
-    { href: "/app/projects", label: "Projects", icon: FolderKanban },
-    { href: "/app/proof", label: "Proof", icon: Target },
-    { href: "/app/log", label: "Capture", icon: PencilLine },
-    { href: "/app/share", label: "Share", icon: Send },
+    { href: "/app/log", label: "Update", icon: PencilLine },
+    { href: "/app/analytics", label: "Signals", icon: BarChart3 },
+    { href: "/app/profile", label: "Profile", icon: UserRound },
+    { href: "/app/settings", label: "Settings", icon: Settings },
   ];
 
   return (
     <nav
       aria-label="Mobile commands"
       className={cn(
-        "fixed inset-x-3 bottom-3 z-50 grid grid-cols-5 gap-1 rounded-[22px] p-1 md:hidden",
+        "fixed inset-x-3 bottom-3 z-50 grid grid-cols-5 gap-1 rounded-shell p-1 md:hidden",
         "bg-surface-elevated/95 ring-1 ring-inset ring-glass-border",
         "shadow-2xl backdrop-blur-xl",
       )}
@@ -342,7 +338,7 @@ export function MobileCommandBar() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[10px] font-medium transition-colors",
+              "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-overlay text-[10px] font-medium transition-colors",
               active
                 ? "bg-primary-subtle text-primary"
                 : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground",

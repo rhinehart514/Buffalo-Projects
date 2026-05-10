@@ -577,7 +577,7 @@ function Shell({ children, glow }: { children: ReactNode; glow?: ReactNode }) {
 function Card({ children }: { children: ReactNode }) {
   return (
     <div
-      className="rounded-[20px] border border-glass-border bg-glass-fill p-8 shadow-2xl backdrop-blur-surface"
+      className="rounded-card border border-glass-border bg-glass-fill p-8 shadow-2xl backdrop-blur-surface"
       style={{
         WebkitBackdropFilter: "blur(56px)",
       }}

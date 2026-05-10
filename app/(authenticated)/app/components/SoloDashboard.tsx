@@ -11,8 +11,6 @@ import {
   Link2,
   PenLine,
   Plus,
-  RadioTower,
-  Rocket,
   Send,
   ShieldCheck,
   UserCheck,
@@ -23,7 +21,6 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import {
-  Badge,
   Button,
   MetricTile,
   PageHeader,
@@ -227,7 +224,6 @@ export function SoloDashboard({
   projects = [],
   launches = [],
   campaigns = [],
-  responseEvents = [],
   projectUpdates = [],
   vouches = [],
   workEntries = [],
@@ -274,12 +270,6 @@ export function SoloDashboard({
   const activeProject =
     projects.find((project) => project.id === activeLaunch?.projectId) ??
     latestProject;
-  const activeCampaigns = activeLaunch
-    ? campaigns.filter((campaign) => campaign.launchId === activeLaunch.id)
-    : [];
-  const recentResponses = activeProject
-    ? responseEvents.filter((event) => event.projectId === activeProject.id)
-    : responseEvents;
   const latestUpdate = activeProject
     ? projectUpdates.find((update) => update.projectId === activeProject.id)
     : projectUpdates[0];
@@ -384,49 +374,23 @@ export function SoloDashboard({
         padding="lg"
         className="mb-5 animate-slide-up"
       >
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-[680px]">
-            <Badge
-              variant={readinessScore >= 80 ? "green" : "blue"}
-              size="sm"
-              animated={false}
-              className="rounded-full"
-            >
-              {readinessScore >= 80 ? "Ready to send" : "Proof in progress"}
-            </Badge>
-            <h2 className="mt-3 text-[22px] font-semibold tracking-normal text-foreground">
-              Fastest path to value: make one project credible, then share it.
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-[700px]">
+            <h2 className="text-[22px] font-semibold tracking-normal text-foreground">
+              Start here: make one project easy to inspect.
             </h2>
             <p className="mt-2 text-[14px] leading-6 text-foreground-secondary">
-              The console should keep answering four questions: what was built,
-              what proves it, what is missing, and where the proof should go.
+              Pick the strongest project, add the missing evidence, then open
+              the public page and send that link.
             </p>
           </div>
-          <div className="grid min-w-0 gap-2 sm:grid-cols-2 lg:w-[430px]">
-            <CommandSignal
-              icon={<FileText />}
-              label="Active project"
-              value={activeProject?.title ?? `${projects.length} projects`}
-            />
-            <CommandSignal
-              icon={<Rocket />}
-              label="Share goal"
-              value={activeLaunch?.status ?? "No goal"}
-            />
-            <CommandSignal
-              icon={<RadioTower />}
-              label="Shares"
-              value={`${activeCampaigns.length} share${activeCampaigns.length === 1 ? "" : "s"}`}
-            />
-            <CommandSignal
-              icon={<ArrowUpRight />}
-              label="Signals"
-              value={
-                recentResponses.length > 0
-                  ? `${recentResponses.length} event${recentResponses.length === 1 ? "" : "s"}`
-                  : nextItem?.label || "Create signal"
-              }
-            />
+          <div className="flex flex-wrap gap-2">
+            <SecondaryAction href="/app/projects" icon={<FileText />}>
+              Pick project
+            </SecondaryAction>
+            <SecondaryAction href="/app/log" icon={<PenLine />}>
+              Add evidence
+            </SecondaryAction>
           </div>
         </div>
       </Surface>
@@ -446,14 +410,9 @@ export function SoloDashboard({
                 <span className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/25" />
                 <span className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/15" />
               </div>
-              <Badge
-                variant="default"
-                size="sm"
-                animated={false}
-                className="max-w-[260px] truncate rounded-full border-glass-border bg-glass-fill text-foreground-secondary"
-              >
+              <span className="max-w-[260px] truncate font-mono text-[12px] text-foreground-secondary">
                 buffaloprojects.com/b/{builder.handle || "your-handle"}
-              </Badge>
+              </span>
             </div>
 
             <div className="p-5 sm:p-7">
@@ -474,18 +433,13 @@ export function SoloDashboard({
                     <h2 className="text-[24px] font-semibold tracking-normal text-foreground">
                       {displayName}
                     </h2>
-                    <Badge
-                      variant={readinessScore >= 80 ? "green" : "blue"}
-                      size="sm"
-                      animated={false}
-                      className="rounded-full font-medium"
-                    >
+                    <span className="text-[13px] font-medium text-foreground-secondary">
                       {activeLaunch
                         ? "Advanced share goal"
                         : readinessScore >= 80
                           ? "Ready to send"
                           : "Proof in progress"}
-                    </Badge>
+                    </span>
                   </div>
                   <p className="mt-2 max-w-[620px] text-[15px] leading-6 text-foreground-secondary">
                     {statement}
@@ -594,30 +548,6 @@ export function SoloDashboard({
   );
 }
 
-function CommandSignal({
-  icon,
-  label,
-  value,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-[14px] border border-glass-border bg-glass-fill px-3 py-3 transition-colors hover:border-glass-border-hover">
-      <div className="flex items-center gap-2 text-foreground-secondary [&_svg]:h-3.5 [&_svg]:w-3.5">
-        {icon}
-        <span className="text-[11px] font-medium uppercase tracking-[0.1em]">
-          {label}
-        </span>
-      </div>
-      <p className="mt-2 truncate text-[14px] font-medium text-foreground">
-        {value}
-      </p>
-    </div>
-  );
-}
-
 function ReadinessPanel({
   items,
   copied,
@@ -686,7 +616,7 @@ function ReadinessRow({
       <span
         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
           item.done
-            ? "border-emerald-300/20 bg-emerald-300/10 text-emerald-200"
+            ? "border-success/20 bg-success/10 text-success"
             : "border-glass-border-strong text-foreground-secondary"
         }`}
       >

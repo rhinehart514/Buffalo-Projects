@@ -26,7 +26,6 @@ import {
   DropdownMenuTrigger,
   EmptyState,
   Filter,
-  MetricTile,
   PageHeader,
   PageShell,
   StatusPill,
@@ -436,8 +435,8 @@ export function ProjectsScreen() {
     <PageShell>
       <PageHeader
         eyebrow="Projects"
-        title="Proof objects people can inspect."
-        description="Add the projects, repos, live URLs, and shipped work that make your page worth opening."
+        title="Pick the work your page should lead with."
+        description="Keep this list tight. One credible project beats a full shelf of unfinished work."
         actions={
           <Button asChild size="lg">
             <Link href="/app/projects/new">
@@ -447,12 +446,6 @@ export function ProjectsScreen() {
           </Button>
         }
       />
-
-      <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <MetricTile value={projects.length} label="Projects" />
-        <MetricTile value={counts.shipped} label="Live or shipped" />
-        <MetricTile value={counts.active} label="In motion" />
-      </div>
 
       <div className="mb-6 flex gap-2 overflow-x-auto">
         {FILTERS.map((f) => (

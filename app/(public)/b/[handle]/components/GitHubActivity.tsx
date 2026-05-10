@@ -101,7 +101,7 @@ export function GitHubActivity({
       </div>
 
       {latest ? (
-        <div className="rounded-[20px] border border-glass-border bg-glass-fill-elevated px-4 py-3">
+        <div className="rounded-card border border-glass-border bg-glass-fill-elevated px-4 py-3">
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
             Latest
           </p>
@@ -116,7 +116,7 @@ export function GitHubActivity({
         </div>
       ) : null}
 
-      <div className="divide-y divide-glass-border overflow-hidden rounded-[20px] border border-glass-border bg-glass-fill">
+      <div className="divide-y divide-glass-border overflow-hidden rounded-card border border-glass-border bg-glass-fill">
         {items.map((item, i) => (
           <div key={i} className="px-4 py-3 flex items-start gap-3">
             {item.type === "release" ? (

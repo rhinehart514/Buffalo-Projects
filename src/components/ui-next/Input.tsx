@@ -66,7 +66,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             className={cn(
               // Base styles
-              "w-full rounded-md px-4 py-2.5",
+              "w-full rounded-input px-4 py-2.5",
               "bg-glass-fill text-foreground",
               "text-[0.9375rem]", // 15px - YC standard
               "placeholder:text-foreground-secondary/40",
@@ -104,13 +104,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <AnimatePresence>
             {isFocused && !hasError && (
               <m.div
-                className="pointer-events-none absolute inset-0 rounded-md"
+                className="pointer-events-none absolute inset-0 rounded-input"
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
                 transition={ANIMATIONS.transition.butter}
               >
-                <div className="absolute inset-0 rounded-md ring-2 ring-primary/20 ring-offset-2 ring-offset-background" />
+                <div className="absolute inset-0 rounded-input ring-2 ring-primary/25 ring-offset-2 ring-offset-background" />
               </m.div>
             )}
           </AnimatePresence>
@@ -174,7 +174,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             ref={ref}
             id={textareaId}
             className={cn(
-              "w-full rounded-md px-4 py-3",
+              "w-full rounded-input px-4 py-3",
               "bg-glass-fill text-foreground",
               "text-[0.9375rem]",
               "placeholder:text-foreground-secondary/40",
@@ -194,13 +194,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           <AnimatePresence>
             {isFocused && !hasError && (
               <m.div
-                className="pointer-events-none absolute inset-0 rounded-md"
+                className="pointer-events-none absolute inset-0 rounded-input"
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
                 transition={ANIMATIONS.transition.butter}
               >
-                <div className="absolute inset-0 rounded-md ring-2 ring-primary/20 ring-offset-2 ring-offset-background" />
+                <div className="absolute inset-0 rounded-input ring-2 ring-primary/25 ring-offset-2 ring-offset-background" />
               </m.div>
             )}
           </AnimatePresence>

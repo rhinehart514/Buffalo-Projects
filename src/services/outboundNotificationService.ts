@@ -8,6 +8,7 @@ import { FieldValue } from "firebase-admin/firestore";
 
 import { transporter, SMTP_FROM } from "@/services/emailTransport";
 import { adminDb } from "@/services/firebaseAdmin";
+import { EMAIL_THEME as EMAIL } from "@/tokens/email";
 import type { NotificationPreference } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
@@ -646,11 +647,11 @@ const emailWrapper = (content: string): string => `
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Buffalo Projects</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #0A0D14; font-family: 'Geist Sans', system-ui, -apple-system, sans-serif;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #0A0D14;">
+<body style="margin: 0; padding: 0; background-color: ${EMAIL.background}; font-family: 'Geist Sans', system-ui, -apple-system, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: ${EMAIL.background};">
     <tr>
       <td align="center" style="padding: 40px 20px;">
-        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: rgba(255,255,255,0.024); border: 1px solid rgba(255,255,255,0.063); border-radius: 20px;">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: ${EMAIL.surface}; border: 1px solid ${EMAIL.border}; border-radius: 20px;">
           <tr>
             <td style="padding: 32px;">
               ${content}
@@ -659,9 +660,9 @@ const emailWrapper = (content: string): string => `
         </table>
         <table role="presentation" width="600" cellspacing="0" cellpadding="0">
           <tr>
-            <td style="padding: 24px 0; text-align: center; color: #5C6078; font-size: 12px;">
+            <td style="padding: 24px 0; text-align: center; color: ${EMAIL.text.tertiary}; font-size: 12px;">
               Buffalo Projects &bull; Build in public<br>
-              <a href="https://buffaloprojects.com/settings/notifications" style="color: #5C6078;">Manage notification preferences</a>
+              <a href="https://buffaloprojects.com/settings/notifications" style="color: ${EMAIL.text.tertiary};">Manage notification preferences</a>
             </td>
           </tr>
         </table>
@@ -672,7 +673,7 @@ const emailWrapper = (content: string): string => `
 </html>`;
 
 const buttonStyle =
-  "display: inline-block; padding: 12px 24px; background-color: #3B82F6; color: #fff; text-decoration: none; border-radius: 12px; font-weight: 500;";
+  "display: inline-block; padding: 12px 24px; background-color: ${EMAIL.primary}; color: ${EMAIL.text.onPrimary}; text-decoration: none; border-radius: 12px; font-weight: 500;";
 
 /** Safe accessor for template data - returns escaped string or empty */
 const get = (data: Record<string, unknown>, key: string): string =>
@@ -694,10 +695,10 @@ const TEMPLATE_RENDERERS: Record<
   "transactional.emailVerify": (data) => ({
     subject: "Verify your email for Buffalo Projects",
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Verify your email</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">Click below to verify your email address and get started.</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Verify your email</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Click below to verify your email address and get started.</p>
       <a href="${get(data, "verifyUrl")}" style="${buttonStyle}">Verify Email</a>
-      <p style="color: #5C6078; margin: 24px 0 0; font-size: 13px;">If you didn't create an account, you can ignore this email.</p>
+      <p style="color: ${EMAIL.text.tertiary}; margin: 24px 0 0; font-size: 13px;">If you didn't create an account, you can ignore this email.</p>
     `),
     text: `Verify your email for Buffalo Projects: ${raw(data, "verifyUrl")}`,
   }),
@@ -705,10 +706,10 @@ const TEMPLATE_RENDERERS: Record<
   "transactional.passwordReset": (data) => ({
     subject: "Reset your Buffalo Projects password",
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Reset your password</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">Click below to set a new password. This link expires in 1 hour.</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Reset your password</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Click below to set a new password. This link expires in 1 hour.</p>
       <a href="${get(data, "resetUrl")}" style="${buttonStyle}">Reset Password</a>
-      <p style="color: #5C6078; margin: 24px 0 0; font-size: 13px;">If you didn't request this, you can ignore this email.</p>
+      <p style="color: ${EMAIL.text.tertiary}; margin: 24px 0 0; font-size: 13px;">If you didn't request this, you can ignore this email.</p>
     `),
     text: `Reset your Buffalo Projects password: ${raw(data, "resetUrl")}`,
   }),
@@ -716,8 +717,8 @@ const TEMPLATE_RENDERERS: Record<
   "transactional.inviteCohort": (data) => ({
     subject: `You're invited to join ${get(data, "cohortName")} on Buffalo`,
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">You're invited to join ${get(data, "cohortName")}</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "inviterName")} invited you to join the cohort. Accept to start building.</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">You're invited to join ${get(data, "cohortName")}</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">${get(data, "inviterName")} invited you to join the cohort. Accept to start building.</p>
       <a href="${get(data, "acceptUrl")}" style="${buttonStyle}">Accept Invite</a>
     `),
     text: `${raw(data, "inviterName")} invited you to join ${raw(data, "cohortName")}: ${raw(data, "acceptUrl")}`,
@@ -726,8 +727,8 @@ const TEMPLATE_RENDERERS: Record<
   "transactional.inviteOrg": (data) => ({
     subject: `You're invited to join ${get(data, "orgName")} on Buffalo`,
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">You're invited to ${get(data, "orgName")}</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "inviterName")} invited you to join their organization on Buffalo Projects.</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">You're invited to ${get(data, "orgName")}</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">${get(data, "inviterName")} invited you to join their organization on Buffalo Projects.</p>
       <a href="${get(data, "acceptUrl")}" style="${buttonStyle}">Accept Invite</a>
     `),
     text: `${raw(data, "inviterName")} invited you to join ${raw(data, "orgName")}: ${raw(data, "acceptUrl")}`,
@@ -737,8 +738,8 @@ const TEMPLATE_RENDERERS: Record<
   "vouch.thankYou": (data) => ({
     subject: `Thanks for vouching for ${get(data, "builderName")}`,
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Thank you for your vouch</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">Your vouch for ${get(data, "builderName")} means a lot. Vouches help builders get seen by employers and collaborators.</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Thank you for your vouch</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Your vouch for ${get(data, "builderName")} means a lot. Vouches help builders get seen by employers and collaborators.</p>
       <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View ${get(data, "builderName")}'s Profile</a>
     `),
     text: `Thanks for vouching for ${raw(data, "builderName")}. View their profile: ${raw(data, "profileUrl")}`,
@@ -747,9 +748,9 @@ const TEMPLATE_RENDERERS: Record<
   "vouch.received": (data) => ({
     subject: `${get(data, "voucherName")} vouched for you`,
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">You received a vouch</h1>
-      <p style="color: #8B8FA5; margin: 0 0 8px;">${get(data, "voucherName")} vouched for your work:</p>
-      <blockquote style="margin: 0 0 24px; padding: 16px; background: rgba(255,255,255,0.04); border-left: 3px solid #3B82F6; border-radius: 8px; color: #EAEDF3; font-style: italic;">
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">You received a vouch</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 8px;">${get(data, "voucherName")} vouched for your work:</p>
+      <blockquote style="margin: 0 0 24px; padding: 16px; background: ${EMAIL.surfaceElevated}; border-left: 3px solid ${EMAIL.primary}; border-radius: 8px; color: ${EMAIL.text.primary}; font-style: italic;">
         "${get(data, "vouchMessage")}"
       </blockquote>
       <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View Your Profile</a>
@@ -761,8 +762,8 @@ const TEMPLATE_RENDERERS: Record<
   "view.notification": (data) => ({
     subject: "Someone viewed your work on Buffalo",
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Your work is getting seen</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">Your Buffalo profile was viewed ${get(data, "viewCount")} time${num(data, "viewCount") === 1 ? "" : "s"} today.</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Your work is getting seen</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Your Buffalo profile was viewed ${get(data, "viewCount")} time${num(data, "viewCount") === 1 ? "" : "s"} today.</p>
       <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View Your Profile</a>
     `),
     text: `Your Buffalo profile was viewed ${raw(data, "viewCount")} times today: ${raw(data, "profileUrl")}`,
@@ -772,8 +773,8 @@ const TEMPLATE_RENDERERS: Record<
   "coach.draftsPending": (data) => ({
     subject: `${get(data, "draftCount")} draft${num(data, "draftCount") === 1 ? "" : "s"} ready for review`,
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Drafts ready for review</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">Your AI coach prepared ${get(data, "draftCount")} communication draft${num(data, "draftCount") === 1 ? "" : "s"} for your review.</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Drafts ready for review</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Your AI coach prepared ${get(data, "draftCount")} communication draft${num(data, "draftCount") === 1 ? "" : "s"} for your review.</p>
       <a href="${get(data, "dashboardUrl")}" style="${buttonStyle}">Review Drafts</a>
     `),
     text: `${raw(data, "draftCount")} drafts ready for review: ${raw(data, "dashboardUrl")}`,
@@ -783,9 +784,9 @@ const TEMPLATE_RENDERERS: Record<
   "cohortComm.weekKickoff": (data) => ({
     subject: `Week ${get(data, "weekNumber")} kickoff`,
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Week ${get(data, "weekNumber")} is here</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "message")}</p>
-      ${data["focusAreas"] ? `<p style="color: #8B8FA5; margin: 0 0 24px;"><strong style="color: #EAEDF3;">Focus:</strong> ${get(data, "focusAreas")}</p>` : ""}
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Week ${get(data, "weekNumber")} is here</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">${get(data, "message")}</p>
+      ${data["focusAreas"] ? `<p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;"><strong style="color: ${EMAIL.text.primary};">Focus:</strong> ${get(data, "focusAreas")}</p>` : ""}
       <a href="${get(data, "dashboardUrl")}" style="${buttonStyle}">Go to Dashboard</a>
     `),
     text: `Week ${raw(data, "weekNumber")} kickoff: ${raw(data, "message")}`,
@@ -794,8 +795,8 @@ const TEMPLATE_RENDERERS: Record<
   "cohortComm.midWeekCheckin": (data) => ({
     subject: "Mid-week check-in",
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">How's the week going?</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "message")}</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">How's the week going?</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">${get(data, "message")}</p>
       <a href="${get(data, "updateUrl")}" style="${buttonStyle}">Post an Update</a>
     `),
     text: `Mid-week check-in: ${raw(data, "message")}`,
@@ -804,8 +805,8 @@ const TEMPLATE_RENDERERS: Record<
   "cohortComm.demoReminder": (data) => ({
     subject: `Demo day ${get(data, "timeUntil")}`,
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Demo day is ${get(data, "timeUntil")}</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">Time to show what you've built. Make sure your profile proof is updated and your demo is ready.</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Demo day is ${get(data, "timeUntil")}</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Time to show what you've built. Make sure your profile proof is updated and your demo is ready.</p>
       <a href="${get(data, "projectUrl")}" style="${buttonStyle}">Update Your Project</a>
     `),
     text: `Demo day is ${raw(data, "timeUntil")}. Update your project: ${raw(data, "projectUrl")}`,
@@ -815,9 +816,9 @@ const TEMPLATE_RENDERERS: Record<
   "cohortComm.postCohortThanks": (data) => ({
     subject: "Congrats on finishing the cohort",
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">You did it</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">Congrats on completing ${get(data, "cohortName")}. You're now part of the Buffalo alumni network.</p>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "message")}</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">You did it</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Congrats on completing ${get(data, "cohortName")}. You're now part of the Buffalo alumni network.</p>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">${get(data, "message")}</p>
       <a href="${get(data, "alumniUrl")}" style="${buttonStyle}">Explore Alumni Network</a>
     `),
     text: `Congrats on completing ${raw(data, "cohortName")}! ${raw(data, "message")}`,
@@ -827,8 +828,8 @@ const TEMPLATE_RENDERERS: Record<
   "sponsorComm.initial": (data) => ({
     subject: `${get(data, "chapterName")} sponsorship opportunity`,
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Partner with ${get(data, "chapterName")}</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "message")}</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Partner with ${get(data, "chapterName")}</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">${get(data, "message")}</p>
       <a href="${get(data, "learnMoreUrl")}" style="${buttonStyle}">Learn More</a>
     `),
     text: `${raw(data, "chapterName")} sponsorship: ${raw(data, "message")}`,
@@ -837,8 +838,8 @@ const TEMPLATE_RENDERERS: Record<
   "sponsorComm.reminder": (data) => ({
     subject: `Following up: ${get(data, "chapterName")} sponsorship`,
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Quick follow-up</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "message")}</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Quick follow-up</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">${get(data, "message")}</p>
       <a href="${get(data, "learnMoreUrl")}" style="${buttonStyle}">View Details</a>
     `),
     text: `Following up on ${raw(data, "chapterName")} sponsorship: ${raw(data, "message")}`,
@@ -847,8 +848,8 @@ const TEMPLATE_RENDERERS: Record<
   "sponsorComm.closeAsk": (data) => ({
     subject: `${get(data, "chapterName")} partnership decision`,
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Ready to partner?</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "message")}</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Ready to partner?</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">${get(data, "message")}</p>
       <a href="${get(data, "commitUrl")}" style="${buttonStyle}">Confirm Partnership</a>
     `),
     text: `${raw(data, "chapterName")} partnership: ${raw(data, "message")}`,
@@ -857,8 +858,8 @@ const TEMPLATE_RENDERERS: Record<
   "sponsorComm.thankYou": (data) => ({
     subject: `Thank you for sponsoring ${get(data, "chapterName")}`,
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Thank you</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">Your sponsorship of ${get(data, "chapterName")} makes a real difference for builders. ${get(data, "message")}</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Thank you</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Your sponsorship of ${get(data, "chapterName")} makes a real difference for builders. ${get(data, "message")}</p>
       <a href="${get(data, "sponsorPortalUrl")}" style="${buttonStyle}">Sponsor Portal</a>
     `),
     text: `Thank you for sponsoring ${raw(data, "chapterName")}. ${raw(data, "message")}`,
@@ -868,8 +869,8 @@ const TEMPLATE_RENDERERS: Record<
   "partner.rosterUpdate": (data) => ({
     subject: "Builder roster updated",
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Roster update</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "newBuilderCount")} new builder${num(data, "newBuilderCount") === 1 ? "" : "s"} added to the roster this week.</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Roster update</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">${get(data, "newBuilderCount")} new builder${num(data, "newBuilderCount") === 1 ? "" : "s"} added to the roster this week.</p>
       <a href="${get(data, "rosterUrl")}" style="${buttonStyle}">View Roster</a>
     `),
     text: `${raw(data, "newBuilderCount")} new builders added to the roster: ${raw(data, "rosterUrl")}`,
@@ -878,8 +879,8 @@ const TEMPLATE_RENDERERS: Record<
   "partner.savedSearchDigest": (data) => ({
     subject: `${get(data, "matchCount")} new matches for your saved search`,
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">New matches found</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">Your saved search "${get(data, "searchName")}" found ${get(data, "matchCount")} new match${num(data, "matchCount") === 1 ? "" : "es"}.</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">New matches found</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Your saved search "${get(data, "searchName")}" found ${get(data, "matchCount")} new match${num(data, "matchCount") === 1 ? "" : "es"}.</p>
       <a href="${get(data, "searchUrl")}" style="${buttonStyle}">View Matches</a>
     `),
     text: `${raw(data, "matchCount")} new matches for "${raw(data, "searchName")}": ${raw(data, "searchUrl")}`,
@@ -891,22 +892,22 @@ const TEMPLATE_RENDERERS: Record<
     const vouchCount = num(data, "vouchCount");
     const viewSection =
       viewCount > 0
-        ? `<p style="color: #EAEDF3; margin: 0 0 8px;"><strong>${get(data, "viewCount")}</strong> <span style="color: #8B8FA5;">profile view${viewCount === 1 ? "" : "s"}</span></p>`
+        ? `<p style="color: ${EMAIL.text.primary}; margin: 0 0 8px;"><strong>${get(data, "viewCount")}</strong> <span style="color: ${EMAIL.text.secondary};">profile view${viewCount === 1 ? "" : "s"}</span></p>`
         : "";
     const vouchSection =
       vouchCount > 0
-        ? `<p style="color: #EAEDF3; margin: 0 0 8px;"><strong>${get(data, "vouchCount")}</strong> <span style="color: #8B8FA5;">new vouch${vouchCount === 1 ? "" : "es"}</span></p>`
+        ? `<p style="color: ${EMAIL.text.primary}; margin: 0 0 8px;"><strong>${get(data, "vouchCount")}</strong> <span style="color: ${EMAIL.text.secondary};">new vouch${vouchCount === 1 ? "" : "es"}</span></p>`
         : "";
 
     return {
       subject: `Your week in review`,
       html: emailWrapper(`
-        <h1 style="color: #EAEDF3; margin: 0 0 16px;">Hi ${get(data, "builderName")},</h1>
-        <p style="color: #8B8FA5; margin: 0 0 24px;">Here's your Buffalo weekly summary:</p>
-        <div style="padding: 16px; background: rgba(255,255,255,0.04); border-radius: 12px; margin: 0 0 24px;">
+        <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Hi ${get(data, "builderName")},</h1>
+        <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Here's your Buffalo weekly summary:</p>
+        <div style="padding: 16px; background: ${EMAIL.surfaceElevated}; border-radius: 12px; margin: 0 0 24px;">
           ${viewSection}
           ${vouchSection}
-          ${!viewSection && !vouchSection ? '<p style="color: #8B8FA5; margin: 0;">Keep building — your work will get noticed.</p>' : ""}
+          ${!viewSection && !vouchSection ? '<p style="color: ${EMAIL.text.secondary}; margin: 0;">Keep building — your work will get noticed.</p>' : ""}
         </div>
         <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View Your Profile</a>
       `),
@@ -927,9 +928,9 @@ const TEMPLATE_RENDERERS: Record<
           .slice(0, 5)
           .map(
             (a) => `
-            <div style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06);">
-              <p style="color: #EAEDF3; margin: 0; font-weight: 500;">${escapeHtml(a.name)}</p>
-              ${a.oneLiner ? `<p style="color: #8B8FA5; margin: 4px 0 0; font-size: 14px;">${escapeHtml(a.oneLiner)}</p>` : ""}
+            <div style="padding: 12px 0; border-bottom: 1px solid ${EMAIL.divider};">
+              <p style="color: ${EMAIL.text.primary}; margin: 0; font-weight: 500;">${escapeHtml(a.name)}</p>
+              ${a.oneLiner ? `<p style="color: ${EMAIL.text.secondary}; margin: 4px 0 0; font-size: 14px;">${escapeHtml(a.oneLiner)}</p>` : ""}
             </div>
           `,
           )
@@ -939,8 +940,8 @@ const TEMPLATE_RENDERERS: Record<
     return {
       subject: `${get(data, "newAlumniCount")} new builders open to opportunities`,
       html: emailWrapper(`
-        <h1 style="color: #EAEDF3; margin: 0 0 16px;">Weekly talent digest</h1>
-        <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "newAlumniCount")} new Buffalo alumni are open to hiring opportunities.</p>
+        <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Weekly talent digest</h1>
+        <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">${get(data, "newAlumniCount")} new Buffalo alumni are open to hiring opportunities.</p>
         ${alumniList ? `<div style="margin: 0 0 24px;">${alumniList}</div>` : ""}
         <a href="https://buffaloprojects.com/talent" style="${buttonStyle}">View All Talent</a>
       `),
@@ -951,19 +952,19 @@ const TEMPLATE_RENDERERS: Record<
   "digest.weeklyOrganizer": (data) => {
     const driftWarning =
       num(data, "driftRate") > 30
-        ? `<p style="color: #F59E0B; margin: 0 0 8px;">Drift rate is high — yellow/red builders match your roster scorecard. Reach out with milestones or evidence gaps in mind.</p>`
+        ? `<p style="color: ${EMAIL.warning}; margin: 0 0 8px;">Drift rate is high — yellow/red builders match your roster scorecard. Reach out with milestones or evidence gaps in mind.</p>`
         : "";
 
     return {
       subject: `${get(data, "chapterName")} weekly organizer digest`,
       html: emailWrapper(`
-        <h1 style="color: #EAEDF3; margin: 0 0 16px;">${get(data, "chapterName")} this week</h1>
-        <div style="padding: 16px; background: rgba(255,255,255,0.04); border-radius: 12px; margin: 0 0 24px;">
-          <p style="color: #EAEDF3; margin: 0 0 8px;"><strong>${get(data, "totalBuilders")}</strong> <span style="color: #8B8FA5;">builders on active cohort rosters</span></p>
-          <p style="color: #EAEDF3; margin: 0 0 8px;"><strong>${get(data, "driftingBuilders")}</strong> <span style="color: #8B8FA5;">yellow or red drift (${get(data, "driftRate")}%)</span></p>
+        <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">${get(data, "chapterName")} this week</h1>
+        <div style="padding: 16px; background: ${EMAIL.surfaceElevated}; border-radius: 12px; margin: 0 0 24px;">
+          <p style="color: ${EMAIL.text.primary}; margin: 0 0 8px;"><strong>${get(data, "totalBuilders")}</strong> <span style="color: ${EMAIL.text.secondary};">builders on active cohort rosters</span></p>
+          <p style="color: ${EMAIL.text.primary}; margin: 0 0 8px;"><strong>${get(data, "driftingBuilders")}</strong> <span style="color: ${EMAIL.text.secondary};">yellow or red drift (${get(data, "driftRate")}%)</span></p>
           ${driftWarning}
-          <p style="color: #EAEDF3; margin: 0 0 8px;"><strong>${get(data, "pendingComms")}</strong> <span style="color: #8B8FA5;">pending comms</span></p>
-          <p style="color: #EAEDF3; margin: 0;"><strong>${get(data, "pendingSponsors")}</strong> <span style="color: #8B8FA5;">sponsor follow-ups</span></p>
+          <p style="color: ${EMAIL.text.primary}; margin: 0 0 8px;"><strong>${get(data, "pendingComms")}</strong> <span style="color: ${EMAIL.text.secondary};">pending comms</span></p>
+          <p style="color: ${EMAIL.text.primary}; margin: 0;"><strong>${get(data, "pendingSponsors")}</strong> <span style="color: ${EMAIL.text.secondary};">sponsor follow-ups</span></p>
         </div>
         <a href="${get(data, "dashboardUrl")}" style="${buttonStyle}">Open Dashboard</a>
       `),
@@ -975,8 +976,8 @@ const TEMPLATE_RENDERERS: Record<
   "drift.nudgeBuilder": (data) => ({
     subject: "We miss you on Buffalo",
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Hey ${get(data, "builderName")},</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">It's been a bit since you posted an update. Even small progress counts — share what you're working on.</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Hey ${get(data, "builderName")},</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">It's been a bit since you posted an update. Even small progress counts — share what you're working on.</p>
       <a href="${get(data, "updateUrl")}" style="${buttonStyle}">Post an Update</a>
     `),
     text: `Hey ${raw(data, "builderName")}, we miss you! Post an update: ${raw(data, "updateUrl")}`,
@@ -987,8 +988,8 @@ const TEMPLATE_RENDERERS: Record<
   "employment.introSent": (data) => ({
     subject: `Intro sent to ${get(data, "employerName")}`,
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Intro sent</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">We sent an introduction to ${get(data, "employerName")} on your behalf. They'll reach out if interested.</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Intro sent</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">We sent an introduction to ${get(data, "employerName")} on your behalf. They'll reach out if interested.</p>
       <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View Your Profile</a>
     `),
     text: `Intro sent to ${raw(data, "employerName")}. They'll reach out if interested.`,
@@ -997,9 +998,9 @@ const TEMPLATE_RENDERERS: Record<
   "employment.introReceived": (data) => ({
     subject: `${get(data, "builderName")} is interested in opportunities`,
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">New candidate intro</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">${get(data, "builderName")} is a Buffalo builder interested in opportunities at ${get(data, "companyName")}.</p>
-      ${data["oneLiner"] ? `<p style="color: #EAEDF3; margin: 0 0 24px;">"${get(data, "oneLiner")}"</p>` : ""}
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">New candidate intro</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">${get(data, "builderName")} is a Buffalo builder interested in opportunities at ${get(data, "companyName")}.</p>
+      ${data["oneLiner"] ? `<p style="color: ${EMAIL.text.primary}; margin: 0 0 24px;">"${get(data, "oneLiner")}"</p>` : ""}
       <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View Profile</a>
     `),
     text: `${raw(data, "builderName")} is interested in opportunities at ${raw(data, "companyName")}. View profile: ${raw(data, "profileUrl")}`,
@@ -1009,8 +1010,8 @@ const TEMPLATE_RENDERERS: Record<
   "demoDay.reminder": (data) => ({
     subject: "Demo day reminder",
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Demo day is ${get(data, "timeUntil")}</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">Make sure your demo is ready!</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Demo day is ${get(data, "timeUntil")}</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Make sure your demo is ready!</p>
     `),
     text: `Demo day is ${raw(data, "timeUntil")}. Make sure your demo is ready!`,
     smsBody: `Buffalo Demo Day is ${raw(data, "timeUntil")}! Make sure you're ready to present.`,
@@ -1019,8 +1020,8 @@ const TEMPLATE_RENDERERS: Record<
   "inbound.ack": (_data) => ({
     subject: "We got your message",
     html: emailWrapper(`
-      <h1 style="color: #EAEDF3; margin: 0 0 16px;">Message received</h1>
-      <p style="color: #8B8FA5; margin: 0 0 24px;">Thanks for reaching out. We'll get back to you soon.</p>
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Message received</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Thanks for reaching out. We'll get back to you soon.</p>
     `),
     text: `Thanks for your message. We'll get back to you soon.`,
     smsBody: `Got your message! We'll follow up soon. - Buffalo`,

@@ -277,7 +277,7 @@ export function ProofPageJourney({
                 <m.div
                   key={dateKey}
                   variants={staggerItemInView}
-                  className="relative rounded-[20px] border border-glass-border bg-glass-fill p-4 shadow-xl shadow-background/20 backdrop-blur-surface"
+                  className="relative rounded-card border border-glass-border bg-glass-fill p-4 shadow-xl shadow-background/20 backdrop-blur-surface"
                 >
                   <span className="absolute -left-[21px] top-5 h-2.5 w-2.5 rounded-full border border-primary/50 bg-primary shadow-lg shadow-primary/20 sm:-left-[25px]" />
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -295,7 +295,7 @@ export function ProofPageJourney({
                     {dayEntries.map((entry) => (
                       <div
                         key={entry.id}
-                        className="flex items-start gap-3 rounded-[14px] border border-glass-border bg-glass-fill-elevated px-3 py-2.5"
+                        className="flex items-start gap-3 rounded-panel border border-glass-border bg-glass-fill-elevated px-3 py-2.5"
                       >
                         <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/70" />
                         <div className="min-w-0">
@@ -471,7 +471,7 @@ export function ProofPageJourney({
         {/* ── Empty state (owner only — visitors see nothing) ───── */}
         {!hasAnyMilestones && !hasWorkEntries && (
           <>
-            <div className="rounded-[26px] border border-glass-border bg-glass-fill p-5 shadow-2xl shadow-background/25 backdrop-blur-surface sm:p-6">
+            <div className="rounded-3xl border border-glass-border bg-glass-fill p-5 shadow-2xl shadow-background/25 backdrop-blur-surface sm:p-6">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                 <div className="max-w-[620px]">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">

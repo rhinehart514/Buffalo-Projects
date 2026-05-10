@@ -70,7 +70,7 @@ export function OpportunityRow({
         "flex items-center justify-between gap-4 rounded-2xl p-5",
         "bg-glass-fill border border-glass-border",
         "backdrop-blur-surface cursor-pointer transition-all duration-200",
-        "shadow-[0_4px_16px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.02)]",
+        "shadow-lg",
         className,
       )}
       onClick={onClick}

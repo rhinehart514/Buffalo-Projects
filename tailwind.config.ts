@@ -161,6 +161,10 @@ const config = {
         badge: "var(--radius-badge)",
         dialog: "var(--radius-dialog)",
         sheet: "var(--radius-sheet)",
+        control: "var(--radius-control)",
+        panel: "var(--radius-panel)",
+        overlay: "var(--radius-overlay)",
+        shell: "var(--radius-shell)",
       },
       backdropBlur: {
         surface: "var(--blur)",

@@ -97,7 +97,7 @@ function ProjectCard({
 
   const inner = (
     <div
-      className={`group overflow-hidden rounded-[22px] border border-glass-border bg-glass-fill backdrop-blur-surface transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated ${
+      className={`group overflow-hidden rounded-shell border border-glass-border bg-glass-fill backdrop-blur-surface transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated ${
         compact ? "h-full" : ""
       }`}
     >
@@ -151,7 +151,7 @@ function ProjectCard({
         )}
 
         {proofLine && (
-          <div className="rounded-[16px] border border-glass-border bg-glass-fill-elevated px-3 py-3">
+          <div className="rounded-overlay border border-glass-border bg-glass-fill-elevated px-3 py-3">
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
               Proves
             </p>

@@ -122,7 +122,7 @@ export function ProofPageIdentity({
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="overflow-hidden rounded-[30px] border border-glass-border bg-glass-fill shadow-2xl shadow-background/35 backdrop-blur-surface"
+      className="overflow-hidden rounded-3xl border border-glass-border bg-glass-fill shadow-2xl shadow-background/35 backdrop-blur-surface"
     >
       <div className="border-b border-glass-border px-5 py-4 sm:px-7">
         <m.div
@@ -264,7 +264,7 @@ export function ProofPageIdentity({
 
           <m.aside
             variants={itemVariants}
-            className="rounded-[22px] border border-glass-border bg-glass-fill-elevated p-4"
+            className="rounded-shell border border-glass-border bg-glass-fill-elevated p-4"
           >
             <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-foreground-tertiary">
               Visibility signals
@@ -293,7 +293,7 @@ export function ProofPageIdentity({
 
 function ProofSignal({ value, label }: { value: number; label: string }) {
   return (
-    <div className="rounded-[16px] border border-glass-border bg-glass-fill px-3 py-3">
+    <div className="rounded-overlay border border-glass-border bg-glass-fill px-3 py-3">
       <p className="text-[24px] font-semibold leading-none text-foreground">
         {value > 0 ? value : "-"}
       </p>

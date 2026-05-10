@@ -526,9 +526,9 @@ export default function AppAnalyticsPage() {
           variant="panel"
           radius="md"
           padding="md"
-          className="mb-5 border-amber-400/20 bg-amber-400/5"
+          className="mb-5 border-warning/20 bg-warning/10"
         >
-          <p className="text-sm text-amber-100">
+          <p className="text-sm text-warning">
             Analytics could not refresh. Showing safe defaults and any profile
             data already loaded.
           </p>
@@ -571,9 +571,9 @@ export default function AppAnalyticsPage() {
                   key={day.key}
                   className="flex min-w-0 flex-1 flex-col items-center gap-2"
                 >
-                  <div className="flex h-32 w-full items-end rounded-[10px] bg-white/[0.035] px-1">
+                  <div className="flex h-32 w-full items-end rounded-control bg-white/[0.035] px-1">
                     <div
-                      className="w-full rounded-[8px] bg-white/75"
+                      className="w-full rounded-lg bg-white/75"
                       style={{
                         height:
                           day.value === 0
@@ -708,7 +708,7 @@ export default function AppAnalyticsPage() {
                 <Link
                   key={item.title}
                   href={item.href}
-                  className="group block rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
+                  className="group block rounded-panel border border-glass-border bg-glass-fill px-4 py-3 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
                 >
                   <div className="flex items-start gap-3">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-glass-border bg-background text-xs font-semibold text-foreground-secondary">
@@ -824,7 +824,7 @@ function ClickIntentTile({
   max: number;
 }) {
   return (
-    <div className="rounded-[14px] border border-glass-border bg-glass-fill p-4">
+    <div className="rounded-panel border border-glass-border bg-glass-fill p-4">
       <div className="flex items-center justify-between gap-3">
         <span className="text-foreground-secondary [&_svg]:h-4 [&_svg]:w-4">
           {icon}
@@ -857,7 +857,7 @@ function ReferrerRow({
   max: number;
 }) {
   return (
-    <div className="rounded-[14px] border border-glass-border bg-glass-fill p-4">
+    <div className="rounded-panel border border-glass-border bg-glass-fill p-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">
@@ -883,7 +883,7 @@ function ReferrerRow({
 
 function EmptyPanel({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-[14px] border border-dashed border-glass-border bg-glass-fill px-4 py-5">
+    <div className="rounded-panel border border-dashed border-glass-border bg-glass-fill px-4 py-5">
       <p className="text-sm font-semibold text-foreground">{title}</p>
       <p className="mt-2 text-sm leading-6 text-foreground-secondary">{body}</p>
     </div>

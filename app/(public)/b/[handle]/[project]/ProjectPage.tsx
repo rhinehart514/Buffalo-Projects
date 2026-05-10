@@ -226,7 +226,7 @@ function SectionHeader({
 
 function ProofStat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="rounded-[18px] border border-white/[0.07] bg-white/[0.035] px-4 py-3">
+    <div className="rounded-overlay border border-white/[0.07] bg-white/[0.035] px-4 py-3">
       <p className="text-[24px] font-semibold leading-none text-foreground">
         {value}
       </p>
@@ -316,7 +316,7 @@ export function ProjectPage({
         </Link>
 
         {/* ── Project hero ──────────────────────────────────────── */}
-        <section className="overflow-hidden rounded-[30px] border border-glass-border-strong bg-glass-fill shadow-2xl shadow-black/30 backdrop-blur-surface">
+        <section className="overflow-hidden rounded-3xl border border-glass-border-strong bg-glass-fill shadow-2xl shadow-black/30 backdrop-blur-surface">
           {/* Cover / preview */}
           <div
             className={`grid gap-0 ${
@@ -425,7 +425,7 @@ export function ProjectPage({
               {proofStatements.map((statement) => (
                 <div
                   key={statement}
-                  className="rounded-[20px] border border-glass-border bg-glass-fill px-4 py-4 text-sm leading-6 text-foreground"
+                  className="rounded-card border border-glass-border bg-glass-fill px-4 py-4 text-sm leading-6 text-foreground"
                 >
                   {statement}
                 </div>
@@ -453,7 +453,7 @@ export function ProjectPage({
               ).map((item) => (
                 <div
                   key={`${item.skill}-${item.evidence}`}
-                  className="rounded-[18px] border border-glass-border bg-glass-fill px-4 py-4"
+                  className="rounded-overlay border border-glass-border bg-glass-fill px-4 py-4"
                 >
                   <p className="text-sm font-medium text-foreground">
                     {item.skill}
@@ -469,7 +469,7 @@ export function ProjectPage({
 
         {/* ── Metric ────────────────────────────────────────────── */}
         {hasMetric && (
-          <div className="rounded-[24px] border border-glass-accent-border bg-primary-subtle p-6 shadow-xl shadow-primary/5">
+          <div className="rounded-3xl border border-glass-accent-border bg-primary-subtle p-6 shadow-xl shadow-primary/5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-pen-text-tertiary">
               Outcome metric
             </p>
@@ -491,7 +491,7 @@ export function ProjectPage({
               detail="Recent commits and releases are filtered to this project's repository."
               count={`${githubItems.length} event${githubItems.length === 1 ? "" : "s"}`}
             />
-            <div className="divide-y divide-glass-border overflow-hidden rounded-[20px] border border-glass-border bg-glass-fill">
+            <div className="divide-y divide-glass-border overflow-hidden rounded-card border border-glass-border bg-glass-fill">
               {githubItems.map((item) =>
                 item.type === "release" ? (
                   <div
@@ -564,7 +564,7 @@ export function ProjectPage({
                 return (
                   <div
                     key={entry.id}
-                    className="relative flex flex-col gap-3 rounded-[20px] border border-glass-border bg-glass-fill px-4 py-3.5 sm:flex-row sm:items-start"
+                    className="relative flex flex-col gap-3 rounded-card border border-glass-border bg-glass-fill px-4 py-3.5 sm:flex-row sm:items-start"
                   >
                     <span className="absolute -left-[21px] top-5 h-2.5 w-2.5 rounded-full border border-primary/50 bg-primary shadow-[0_0_0_5px_hsl(var(--primary-subtle))] sm:-left-[25px]" />
                     {/* Source badge */}
@@ -607,7 +607,7 @@ export function ProjectPage({
               {projectVouches.map((v) => (
                 <div
                   key={v.id}
-                  className="space-y-2 rounded-[20px] border border-glass-border bg-glass-fill px-5 py-4 backdrop-blur-surface"
+                  className="space-y-2 rounded-card border border-glass-border bg-glass-fill px-5 py-4 backdrop-blur-surface"
                 >
                   {v.text && (
                     <p className="text-[15px] leading-7 text-foreground">
@@ -635,7 +635,7 @@ export function ProjectPage({
 
         {/* ── Current ask ───────────────────────────────────────── */}
         {project.currentAsk && (
-          <div className="rounded-[26px] border border-glass-border bg-glass-fill p-6 backdrop-blur-surface">
+          <div className="rounded-3xl border border-glass-border bg-glass-fill p-6 backdrop-blur-surface">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-pen-text-tertiary">

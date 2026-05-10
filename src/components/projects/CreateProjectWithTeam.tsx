@@ -102,7 +102,7 @@ export function CreateProjectWithTeam({
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0 }}
-      className="overflow-hidden rounded-2xl border border-[#FFFFFF14] bg-[#FFFFFF06] p-6"
+      className="overflow-hidden rounded-card border border-glass-border bg-glass-fill p-6"
     >
       <AnimatePresence mode="wait">
         {step === "info" ? (
@@ -115,10 +115,12 @@ export function CreateProjectWithTeam({
             className="space-y-5"
           >
             <div>
-              <h3 className="text-lg font-semibold text-[#EAEDF3]">
+              <h3 className="text-lg font-semibold text-foreground">
                 New Project
               </h3>
-              <p className="text-sm text-[#5C6078]">What are you building?</p>
+              <p className="text-sm text-foreground-secondary">
+                What are you building?
+              </p>
             </div>
 
             <div className="space-y-4">
@@ -128,7 +130,7 @@ export function CreateProjectWithTeam({
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="My awesome project"
                 autoFocus
-                className="bg-[#FFFFFF06] border-[#FFFFFF14]"
+                className="border-glass-border bg-glass-fill"
               />
 
               <Textarea
@@ -137,7 +139,7 @@ export function CreateProjectWithTeam({
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="What problem does it solve? (optional)"
                 rows={3}
-                className="bg-[#FFFFFF06] border-[#FFFFFF14]"
+                className="border-glass-border bg-glass-fill"
               />
             </div>
 
@@ -145,7 +147,7 @@ export function CreateProjectWithTeam({
               <button
                 type="button"
                 onClick={onCancel}
-                className="text-sm text-[#5C6078] transition-colors hover:text-[#8B8FA5]"
+                className="text-sm text-foreground-secondary transition-colors hover:text-foreground"
               >
                 Cancel
               </button>
@@ -170,10 +172,10 @@ export function CreateProjectWithTeam({
             className="space-y-5"
           >
             <div>
-              <h3 className="text-lg font-semibold text-[#EAEDF3]">
+              <h3 className="text-lg font-semibold text-foreground">
                 Who&apos;s on your team?
               </h3>
-              <p className="text-sm text-[#5C6078]">
+              <p className="text-sm text-foreground-secondary">
                 Select roles you need or skip to create solo
               </p>
             </div>
@@ -186,8 +188,8 @@ export function CreateProjectWithTeam({
 
             {/* Invite section for selected roles */}
             {createdProject && selectedRoles.length > 0 && (
-              <div className="space-y-4 border-t border-[#FFFFFF14] pt-4">
-                <p className="text-sm text-[#8B8FA5]">
+              <div className="space-y-4 border-t border-glass-border pt-4">
+                <p className="text-sm text-foreground-secondary">
                   Invite teammates now or later
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -201,8 +203,8 @@ export function CreateProjectWithTeam({
                       className={cn(
                         "rounded-full px-3 py-1.5 text-sm transition-colors",
                         invitingRole === role
-                          ? "bg-primary text-white"
-                          : "border border-[#FFFFFF14] text-[#8B8FA5] hover:bg-[#FFFFFF08]",
+                          ? "bg-primary text-primary-foreground"
+                          : "border border-glass-border text-foreground-secondary hover:bg-glass-fill-elevated",
                       )}
                     >
                       {ROLES.find((r) => r.value === role)?.label}
@@ -238,7 +240,7 @@ export function CreateProjectWithTeam({
                     setStep("info");
                   }
                 }}
-                className="flex items-center gap-1 text-sm text-[#5C6078] transition-colors hover:text-[#8B8FA5]"
+                className="flex items-center gap-1 text-sm text-foreground-secondary transition-colors hover:text-foreground"
               >
                 <ChevronLeft size={16} strokeWidth={1.5} />
                 Back
@@ -257,7 +259,7 @@ export function CreateProjectWithTeam({
                       void handleCreateProject();
                     }}
                     disabled={submitting}
-                    className="text-sm text-[#5C6078] transition-colors hover:text-[#8B8FA5]"
+                    className="text-sm text-foreground-secondary transition-colors hover:text-foreground"
                   >
                     Skip, create solo
                   </button>

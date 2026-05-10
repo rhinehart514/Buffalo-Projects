@@ -242,7 +242,7 @@ function ProofSummary({
   }
 
   return (
-    <section className="rounded-[28px] border border-glass-border bg-glass-fill p-5 shadow-xl backdrop-blur-surface sm:p-6">
+    <section className="rounded-3xl border border-glass-border bg-glass-fill p-5 shadow-xl backdrop-blur-surface sm:p-6">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:items-start">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
@@ -280,7 +280,7 @@ function ProofSummary({
           {highlights.map((highlight) => (
             <div
               key={`${highlight.label}-${highlight.value}`}
-              className="rounded-[20px] border border-glass-border bg-glass-fill-elevated p-4"
+              className="rounded-card border border-glass-border bg-glass-fill-elevated p-4"
             >
               <p className="text-[28px] font-semibold leading-none text-foreground">
                 {highlight.value}
@@ -508,7 +508,7 @@ export default async function BuilderProofPage({
             {vouches.map((v) => (
               <div
                 key={v.id}
-                className="rounded-[22px] border border-glass-border bg-glass-fill-elevated px-5 py-4 shadow-xl backdrop-blur-surface"
+                className="rounded-shell border border-glass-border bg-glass-fill-elevated px-5 py-4 shadow-xl backdrop-blur-surface"
               >
                 {v.text ? (
                   <p className="text-[15px] leading-7 text-foreground">

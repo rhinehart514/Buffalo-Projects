@@ -135,7 +135,7 @@ function ArtifactPreview({
         <button
           type="button"
           onClick={() => onVisibilityIntent("publish")}
-          className={`rounded-[12px] border px-3 py-2 text-left text-[12px] transition-colors ${
+          className={`rounded-input border px-3 py-2 text-left text-[12px] transition-colors ${
             visibilityIntent === "publish"
               ? "border-primary/40 bg-primary/10 text-foreground"
               : "border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
@@ -149,7 +149,7 @@ function ArtifactPreview({
         <button
           type="button"
           onClick={() => onVisibilityIntent("draft")}
-          className={`rounded-[12px] border px-3 py-2 text-left text-[12px] transition-colors ${
+          className={`rounded-input border px-3 py-2 text-left text-[12px] transition-colors ${
             visibilityIntent === "draft"
               ? "border-primary/40 bg-primary/10 text-foreground"
               : "border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
@@ -828,7 +828,7 @@ function GeneratedPagePreview({
         </div>
       )}
 
-      <div className="rounded-[12px] border border-glass-border bg-glass-fill px-3 py-2">
+      <div className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
           Next proof action
         </p>
@@ -837,7 +837,7 @@ function GeneratedPagePreview({
         </p>
       </div>
 
-      <div className="rounded-[12px] border border-primary/20 bg-primary/5 px-3 py-2">
+      <div className="rounded-input border border-primary/20 bg-primary/5 px-3 py-2">
         <p className="text-[13px] text-foreground">
           After the page is created, Buffalo will prompt you to request one
           vouch for this project.

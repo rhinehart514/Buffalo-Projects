@@ -334,11 +334,11 @@ function VisibilityChoice({
   onChange: (value: ProjectVisibility) => void;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-2 rounded-[16px] border border-glass-border bg-glass-fill p-1">
+    <div className="grid grid-cols-2 gap-2 rounded-overlay border border-glass-border bg-glass-fill p-1">
       <button
         type="button"
         onClick={() => onChange("private")}
-        className={`rounded-[12px] px-3 py-2 text-left text-[12px] transition-colors ${
+        className={`rounded-input px-3 py-2 text-left text-[12px] transition-colors ${
           value === "private"
             ? "bg-white/10 text-foreground"
             : "text-foreground-secondary hover:text-foreground"
@@ -355,7 +355,7 @@ function VisibilityChoice({
       <button
         type="button"
         onClick={() => onChange("public")}
-        className={`rounded-[12px] px-3 py-2 text-left text-[12px] transition-colors ${
+        className={`rounded-input px-3 py-2 text-left text-[12px] transition-colors ${
           value === "public"
             ? "bg-white/10 text-foreground"
             : "text-foreground-secondary hover:text-foreground"
@@ -519,7 +519,7 @@ function ManualCreateForm({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="What are you building?"
-              className="h-10 rounded-[12px] text-[14px]"
+              className="h-10 rounded-input text-[14px]"
             />
           </Field>
           <Field label="What does it do?">
@@ -527,7 +527,7 @@ function ManualCreateForm({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="One or two sentences. Be direct."
-              className="h-[96px] resize-y rounded-[12px] text-[14px]"
+              className="h-[96px] resize-y rounded-input text-[14px]"
             />
           </Field>
           <Field label="What this proves" optional>
@@ -535,7 +535,7 @@ function ManualCreateForm({
               value={proofClaim}
               onChange={(e) => setProofClaim(e.target.value)}
               placeholder="Example: I turned a vague problem into a shipped tool people can test."
-              className="h-[88px] resize-y rounded-[12px] text-[14px]"
+              className="h-[88px] resize-y rounded-input text-[14px]"
             />
           </Field>
           <Field label="Repo URL" requiredHint>
@@ -544,7 +544,7 @@ function ManualCreateForm({
               value={repoUrl}
               onChange={(e) => setRepoUrl(e.target.value)}
               placeholder="github.com/you/project"
-              className="h-10 rounded-[12px] text-[14px]"
+              className="h-10 rounded-input text-[14px]"
             />
           </Field>
           <Field label="Live URL" requiredHint>
@@ -553,7 +553,7 @@ function ManualCreateForm({
               value={liveUrl}
               onChange={(e) => setLiveUrl(e.target.value)}
               placeholder="yourproject.com"
-              className="h-10 rounded-[12px] text-[14px]"
+              className="h-10 rounded-input text-[14px]"
             />
           </Field>
           <Field label="Cover image" requiredHint>
@@ -594,7 +594,7 @@ function ManualCreateForm({
                     }
                   }}
                   placeholder="Add tag and press Enter"
-                  className="h-7 min-w-[120px] flex-1 rounded-[10px] bg-transparent px-2 text-[13px] text-foreground placeholder:text-foreground-secondary/60 outline-none"
+                  className="h-7 min-w-[120px] flex-1 rounded-control bg-transparent px-2 text-[13px] text-foreground placeholder:text-foreground-secondary/60 outline-none"
                 />
               )}
             </div>
@@ -742,10 +742,10 @@ function ProjectPagePreview({
         <img
           src={coverImageUrl}
           alt=""
-          className="aspect-[16/7] w-full rounded-[12px] object-cover"
+          className="aspect-[16/7] w-full rounded-input object-cover"
         />
       ) : (
-        <div className="flex aspect-[16/7] items-center justify-center rounded-[12px] border border-glass-border bg-glass-fill text-[13px] text-foreground-secondary">
+        <div className="flex aspect-[16/7] items-center justify-center rounded-input border border-glass-border bg-glass-fill text-[13px] text-foreground-secondary">
           Cover preview appears here
         </div>
       )}
@@ -755,7 +755,7 @@ function ProjectPagePreview({
           "Buffalo will turn the fields on the left into a focused project-backed profile."}
       </p>
 
-      <div className="rounded-[12px] border border-glass-border bg-glass-fill px-3 py-2">
+      <div className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
           What this proves
         </p>

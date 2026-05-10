@@ -130,9 +130,9 @@ export default function AppProofPage() {
   return (
     <PageShell contentClassName="max-w-[1100px]">
       <PageHeader
-        eyebrow="Proof"
-        title="Make the profile worth sending."
-        description="See which projects are ready to share, what proof is missing, and the next action that makes your work more credible."
+        eyebrow="Before you send"
+        title="Fix the weakest project first."
+        description="Use this only as a checklist for what would make a reviewer trust the project faster."
         actions={
           builder.handle ? (
             <Button asChild variant="secondary">

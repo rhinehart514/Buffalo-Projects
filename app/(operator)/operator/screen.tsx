@@ -224,7 +224,7 @@ export function OperatorDashboard() {
         className="pointer-events-none fixed left-1/2 top-0 h-[600px] w-[800px] -translate-x-1/2 rounded-full"
         style={{
           background:
-            "radial-gradient(ellipse, rgba(59,130,246,0.08) 0%, transparent 70%)",
+            "radial-gradient(ellipse, hsl(var(--glow-accent)) 0%, transparent 70%)",
         }}
       />
 
@@ -248,7 +248,7 @@ export function OperatorDashboard() {
         </div>
 
         {/* Filters */}
-        <div className="mb-6 rounded-[20px] border border-glass-border bg-glass-fill p-4 backdrop-blur-surface">
+        <div className="mb-6 rounded-card border border-glass-border bg-glass-fill p-4 backdrop-blur-surface">
           {/* Search + filter toggle */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
@@ -432,7 +432,7 @@ function StatCard({
 }) {
   return (
     <div
-      className={`rounded-[20px] border p-4 backdrop-blur-surface ${
+      className={`rounded-card border p-4 backdrop-blur-surface ${
         accent
           ? "border-primary/20 bg-primary/5"
           : "border-glass-border bg-glass-fill"
@@ -472,7 +472,7 @@ function BuilderCard({
   const profileUrl = `/b/${builder.handle}`;
 
   return (
-    <div className="group rounded-[20px] border border-glass-border bg-glass-fill p-5 backdrop-blur-surface transition-colors hover:border-glass-border-strong">
+    <div className="group rounded-card border border-glass-border bg-glass-fill p-5 backdrop-blur-surface transition-colors hover:border-glass-border-strong">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         {/* Left: Avatar + info */}
         <div className="flex gap-4">
