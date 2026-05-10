@@ -53,13 +53,29 @@
     --warning-foreground: 0 0% 0%;
 
     --foreground-secondary: 0 0% 40%;
+    --foreground-tertiary: 0 0% 56%;
+    --text-tertiary: 0 0% 56%;
     --surface: 0 0% 98%;
+    --surface-elevated: 0 0% 100%;
     --surface-hover: 0 0% 95%;
 
     --border: 0 0% 92%;
     --border-hover: 217 91% 50%;
     --input: 0 0% 96%;
     --ring: 217 91% 50%;
+    --divider: 0 0% 90%;
+    --divider-strong: 0 0% 84%;
+    --border-light: 0 0% 94%;
+    --glass-fill: 0 0% 100% / 0.72;
+    --glass-fill-elevated: 0 0% 100% / 0.88;
+    --glass-fill-strong: 0 0% 100% / 0.96;
+    --glass-border: 0 0% 0% / 0.08;
+    --glass-border-hover: 0 0% 0% / 0.14;
+    --glass-border-strong: 0 0% 0% / 0.12;
+    --glass-accent-border: 217 91% 50% / 0.18;
+    --primary-subtle: 217 91% 50% / 0.08;
+    --success-muted: 142 76% 36% / 0.1;
+    --glow-accent: 217 91% 50% / 0.08;
 
     --blur: 12px;
 

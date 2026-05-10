@@ -310,16 +310,16 @@ export function SoloDashboard({
   const nextItem = readinessItems.find((item) => !item.done);
   const commandTitle =
     projects.length === 0
-      ? "Create your first project proof."
+      ? "Start with one project."
       : readinessScore >= 80
-        ? "Your profile is ready to share."
-        : "Strengthen the proof behind your profile.";
+        ? "Your proof page is ready to share."
+        : "Improve the proof behind your profile.";
   const commandDescription =
     projects.length === 0
-      ? "Start with one real project, attach one artifact, and Buffalo can turn it into a link worth sending."
+      ? "Tell Buffalo what you built, attach one artifact, and generate a proof page worth sending."
       : readinessScore >= 80
-        ? "The profile has enough evidence to send. Copy the profile link, share the strongest project, and watch what gets inspected."
-        : "The profile exists. The next step is making the evidence sharper so every project says what it proves.";
+        ? "The artifact has enough evidence to send. Share the profile, then improve it from incoming signals."
+        : "The artifact exists. Buffalo will keep explaining what is missing and what should move next.";
   const primaryCommand =
     projects.length === 0
       ? {
@@ -337,7 +337,7 @@ export function SoloDashboard({
             href: activeProject
               ? `/app/projects/${activeProject.id}/readiness`
               : "/app/proof",
-            label: "Strengthen proof",
+            label: "Improve proof",
             icon: <PenLine />,
           };
   const displayName = builder.name || "Builder";
@@ -347,9 +347,9 @@ export function SoloDashboard({
     "Turn scattered work into a profile people can inspect.";
 
   return (
-    <PageShell contentClassName="py-6 sm:py-10">
+    <PageShell contentClassName="max-w-[1320px] pb-28 pt-6 sm:pt-10">
       <PageHeader
-        eyebrow="Proof command center"
+        eyebrow="Proof Studio"
         title={commandTitle}
         description={commandDescription}
         actions={
@@ -367,161 +367,34 @@ export function SoloDashboard({
         }
       />
 
-      <Surface
-        as="section"
-        variant="raised"
-        radius="xl"
-        padding="lg"
-        className="mb-5 animate-slide-up"
-      >
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-[700px]">
-            <h2 className="text-[22px] font-semibold tracking-normal text-foreground">
-              Start here: make one project easy to inspect.
-            </h2>
-            <p className="mt-2 text-[14px] leading-6 text-foreground-secondary">
-              Pick the strongest project, add the missing evidence, then open
-              the public page and send that link.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <SecondaryAction href="/app/projects" icon={<FileText />}>
-              Pick project
-            </SecondaryAction>
-            <SecondaryAction href="/app/log" icon={<PenLine />}>
-              Add evidence
-            </SecondaryAction>
-          </div>
-        </div>
-      </Surface>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <ArtifactFrame
+          builder={builder}
+          displayName={displayName}
+          statement={statement}
+          publicHref={publicHref}
+          activeProject={activeProject}
+          projectsCount={projects.length}
+          launchesCount={launches.length}
+          campaignsCount={campaigns.length}
+          readinessScore={readinessScore}
+          nextText={
+            nextItem
+              ? `Next: ${nextItem.label.toLowerCase()}.`
+              : activeLaunch
+                ? `Next update: ${latestUpdate?.title ?? "add a proof update"}.`
+                : "This profile has enough proof to share."
+          }
+        />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <Surface
-          as="section"
-          variant="raised"
-          radius="xl"
-          padding="md"
-          className="sm:p-5"
-        >
-          <Surface variant="solid" radius="lg" padding="none">
-            <div className="flex items-center justify-between border-b border-glass-border px-4 py-3">
-              <div className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/35" />
-                <span className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/25" />
-                <span className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/15" />
-              </div>
-              <span className="max-w-[260px] truncate font-mono text-[12px] text-foreground-secondary">
-                buffaloprojects.com/b/{builder.handle || "your-handle"}
-              </span>
-            </div>
-
-            <div className="p-5 sm:p-7">
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-glass-border bg-glass-fill-elevated text-xl font-semibold text-foreground">
-                  {builder.avatarUrl ? (
-                    <img
-                      src={builder.avatarUrl}
-                      alt=""
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    displayName.charAt(0).toUpperCase()
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-[24px] font-semibold tracking-normal text-foreground">
-                      {displayName}
-                    </h2>
-                    <span className="text-[13px] font-medium text-foreground-secondary">
-                      {activeLaunch
-                        ? "Advanced share goal"
-                        : readinessScore >= 80
-                          ? "Ready to send"
-                          : "Proof in progress"}
-                    </span>
-                  </div>
-                  <p className="mt-2 max-w-[620px] text-[15px] leading-6 text-foreground-secondary">
-                    {statement}
-                  </p>
-                  <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                    <MetricTile value={projects.length} label="Projects" />
-                    <MetricTile value={launches.length} label="Share goals" />
-                    <MetricTile
-                      value={campaigns.length}
-                      label="Tracked shares"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-7 grid gap-4 lg:grid-cols-[1fr_280px]">
-                <Surface variant="panel" radius="md" padding="md">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-foreground-secondary">
-                        Recent work
-                      </p>
-                      <h3 className="mt-2 text-[18px] font-semibold text-foreground">
-                        {activeProject?.title || "No work attached yet"}
-                      </h3>
-                    </div>
-                    <FileText
-                      size={22}
-                      strokeWidth={1.5}
-                      className="text-foreground-secondary"
-                    />
-                  </div>
-                  <p className="mt-3 min-h-[44px] text-[13px] leading-5 text-foreground-secondary">
-                    {activeProject?.description ||
-                      "Start with one project, repo, live URL, case study, or shipped piece of work. This is the moment the page stops being a bio."}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <SecondaryAction href="/app/projects" icon={<Link2 />}>
-                      Review project
-                    </SecondaryAction>
-                    <SecondaryAction href="/app/log" icon={<PenLine />}>
-                      Capture
-                    </SecondaryAction>
-                  </div>
-                </Surface>
-
-                <Surface variant="solid" radius="md" padding="md">
-                  <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-foreground-secondary">
-                    Proof readiness
-                  </p>
-                  <div className="mt-4 flex items-end gap-2">
-                    <span className="text-[46px] font-semibold leading-none text-foreground">
-                      {readinessScore}
-                    </span>
-                    <span className="pb-1 text-[15px] text-foreground-secondary">
-                      %
-                    </span>
-                  </div>
-                  <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-glass-fill-elevated">
-                    <div
-                      className="h-full rounded-full bg-foreground transition-all duration-700"
-                      style={{ width: `${readinessScore}%` }}
-                    />
-                  </div>
-                  <p className="mt-4 text-[13px] leading-5 text-foreground-secondary">
-                    {nextItem
-                      ? `Next: ${nextItem.label.toLowerCase()}.`
-                      : activeLaunch
-                        ? `Next update: ${latestUpdate?.title ?? "add a proof update"}.`
-                        : "This profile has enough proof to share."}
-                  </p>
-                </Surface>
-              </div>
-            </div>
-          </Surface>
-        </Surface>
-
-        <ReadinessPanel
+        <AssistantRail
           items={readinessItems}
           copied={vouchLinkCopied}
           loading={vouchLinkLoading}
           onCopyVouchLink={() => void handleCopyVouchLink()}
+          score={readinessScore}
+          publishState={builder.privacy === "private" ? "Private" : "Shareable"}
+          nextAction={nextItem?.label ?? "Share profile"}
         />
       </div>
 
@@ -536,31 +409,175 @@ export function SoloDashboard({
           />
           <SignalCard
             icon={<ShieldCheck />}
-            title="Proof reuse"
+            title="Share signals"
             value={opportunities.length.toString()}
-            body="Secondary surface: opportunities can reuse credible proof after the profile is ready."
-            href="/app/opportunities"
-            action="Explore later"
+            body="Views, clicks, vouches, and feedback belong here after the profile starts traveling."
+            href="/app/signals"
+            action="Review signals"
           />
         </aside>
       </div>
+      <ComposerBar href={primaryCommand.href} label={primaryCommand.label} />
     </PageShell>
   );
 }
 
-function ReadinessPanel({
+function ArtifactFrame({
+  builder,
+  displayName,
+  statement,
+  publicHref,
+  activeProject,
+  projectsCount,
+  launchesCount,
+  campaignsCount,
+  readinessScore,
+  nextText,
+}: {
+  builder: Builder;
+  displayName: string;
+  statement: string;
+  publicHref: string;
+  activeProject?: Project;
+  projectsCount: number;
+  launchesCount: number;
+  campaignsCount: number;
+  readinessScore: number;
+  nextText: string;
+}) {
+  return (
+    <Surface as="section" variant="raised" radius="xl" padding="md">
+      <div className="overflow-hidden rounded-[28px] border border-glass-border bg-background">
+        <div className="flex items-center justify-between border-b border-glass-border px-4 py-3">
+          <div className="flex items-center gap-1.5" aria-hidden>
+            <span className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/35" />
+            <span className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/25" />
+            <span className="h-2.5 w-2.5 rounded-full bg-foreground-secondary/15" />
+          </div>
+          <span className="max-w-[280px] truncate font-mono text-[12px] text-foreground-secondary">
+            buffaloprojects.com/b/{builder.handle || "your-handle"}
+          </span>
+        </div>
+        <div className="p-5 sm:p-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[20px] border border-glass-border bg-glass-fill-elevated text-xl font-semibold text-foreground">
+              {builder.avatarUrl ? (
+                <img
+                  src={builder.avatarUrl}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                displayName.charAt(0).toUpperCase()
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-[28px] font-semibold tracking-normal text-foreground">
+                  {displayName}
+                </h2>
+                <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[12px] font-medium text-foreground-secondary">
+                  {readinessScore >= 80
+                    ? "Ready to share"
+                    : "Proof in progress"}
+                </span>
+              </div>
+              <p className="mt-2 max-w-[680px] text-[16px] leading-7 text-foreground-secondary">
+                {statement}
+              </p>
+              <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                <MetricTile value={projectsCount} label="Projects" />
+                <MetricTile value={launchesCount} label="Share states" />
+                <MetricTile value={campaignsCount} label="Signals" />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+            <Surface
+              variant="ghost"
+              radius="lg"
+              padding="lg"
+              className="border-glass-border bg-surface-elevated"
+            >
+              <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-foreground-secondary">
+                Featured proof packet
+              </p>
+              <h3 className="mt-3 text-[24px] font-semibold text-foreground">
+                {activeProject?.title || "No project attached yet"}
+              </h3>
+              <p className="mt-3 min-h-[52px] text-[14px] leading-6 text-foreground-secondary">
+                {activeProject?.description ||
+                  "Start with one project, repo, live URL, case study, or shipped piece of work. This is the moment the page stops being a bio."}
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <SecondaryAction href="/app/projects" icon={<Link2 />}>
+                  Review project
+                </SecondaryAction>
+                <SecondaryAction href="/app/log" icon={<PenLine />}>
+                  Add proof
+                </SecondaryAction>
+                <SecondaryAction href={publicHref} icon={<ExternalLink />}>
+                  Preview
+                </SecondaryAction>
+              </div>
+            </Surface>
+
+            <Surface variant="solid" radius="lg" padding="lg">
+              <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-foreground-secondary">
+                Readiness
+              </p>
+              <div className="mt-4 flex items-end gap-2">
+                <span className="text-[52px] font-semibold leading-none text-foreground">
+                  {readinessScore}
+                </span>
+                <span className="pb-1 text-[15px] text-foreground-secondary">
+                  %
+                </span>
+              </div>
+              <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-glass-fill-elevated">
+                <div
+                  className="h-full rounded-full bg-foreground transition-all duration-700"
+                  style={{ width: `${readinessScore}%` }}
+                />
+              </div>
+              <p className="mt-4 text-[13px] leading-5 text-foreground-secondary">
+                {nextText}
+              </p>
+            </Surface>
+          </div>
+        </div>
+      </div>
+    </Surface>
+  );
+}
+
+function AssistantRail({
   items,
   copied,
   loading,
   onCopyVouchLink,
+  score,
+  publishState,
+  nextAction,
 }: {
   items: ReadinessItem[];
   copied: boolean;
   loading: boolean;
   onCopyVouchLink: () => void;
+  score: number;
+  publishState: string;
+  nextAction: string;
 }) {
+  const missing = items.filter((item) => !item.done);
   return (
-    <Surface as="section" variant="raised" radius="xl" padding="lg">
+    <Surface
+      as="aside"
+      variant="glass"
+      radius="xl"
+      padding="lg"
+      className="h-fit xl:sticky xl:top-24"
+    >
       <div className="flex items-center gap-3">
         <Surface
           variant="solid"
@@ -572,26 +589,67 @@ function ReadinessPanel({
         </Surface>
         <div>
           <h2 className="text-[15px] font-semibold text-foreground">
-            Proof readiness
+            Buffalo Assistant
           </h2>
           <p className="text-[12px] text-foreground-secondary">
-            What exists, what is missing, and what should move next.
+            What is missing and what to do next.
           </p>
         </div>
       </div>
-
-      <div className="mt-5 space-y-2">
-        {items.map((item) => (
-          <ReadinessRow
-            key={item.label}
-            item={item}
-            copied={copied}
-            loading={loading}
-            onCopyVouchLink={onCopyVouchLink}
-          />
-        ))}
+      <div className="mt-5 grid gap-2">
+        <AssistantLine label="Readiness" value={`${score}%`} />
+        <AssistantLine label="Publish state" value={publishState} />
+        <AssistantLine label="Suggested next action" value={nextAction} />
+      </div>
+      <div className="mt-5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
+          Missing proof
+        </p>
+        <div className="mt-2 space-y-2">
+          {(missing.length > 0 ? missing : items.slice(0, 2)).map((item) => (
+            <ReadinessRow
+              key={item.label}
+              item={item}
+              copied={copied}
+              loading={loading}
+              onCopyVouchLink={onCopyVouchLink}
+            />
+          ))}
+        </div>
       </div>
     </Surface>
+  );
+}
+
+function AssistantLine({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-[18px] border border-glass-border bg-background/60 px-4 py-3">
+      <p className="text-[11px] uppercase tracking-[0.12em] text-foreground-secondary">
+        {label}
+      </p>
+      <p className="mt-1 text-[13px] font-medium text-foreground">{value}</p>
+    </div>
+  );
+}
+
+function ComposerBar({ href, label }: { href: string; label: string }) {
+  return (
+    <div className="fixed inset-x-0 bottom-4 z-40 px-4 md:left-24">
+      <Link
+        href={href}
+        className="mx-auto flex min-h-[58px] max-w-[760px] items-center gap-3 rounded-[24px] border border-glass-border-strong bg-background/90 px-4 py-3 shadow-2xl shadow-black/15 backdrop-blur-xl transition-colors hover:border-foreground/20"
+      >
+        <span className="min-w-0 flex-1 text-[14px] text-foreground-secondary">
+          Add proof, paste an update, or ask Buffalo to improve this artifact.
+        </span>
+        <span className="hidden shrink-0 text-[13px] font-medium text-foreground sm:inline">
+          {label}
+        </span>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
+          <Send size={16} strokeWidth={1.8} />
+        </span>
+      </Link>
+    </div>
   );
 }
 

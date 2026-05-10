@@ -3,15 +3,13 @@
 import { AnimatePresence, m } from "framer-motion";
 import {
   BarChart3,
+  FolderOpen,
   Globe2,
   LayoutDashboard,
   Link2,
   LogOut,
-  PencilLine,
-  Plug,
   Settings,
   UserRound,
-  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
@@ -35,30 +33,19 @@ interface DockItem {
 const PRIMARY_NAV_ITEMS: DockItem[] = [
   {
     href: "/app",
-    label: "Overview",
+    label: "Proof Studio",
     icon: LayoutDashboard,
     exact: true,
   },
-  { href: "/app/log", label: "Add update", icon: PencilLine },
-  { href: "/app/analytics", label: "Responses", icon: BarChart3 },
+  { href: "/app/projects", label: "Projects", icon: FolderOpen },
+  { href: "/app/share", label: "Share", icon: Link2 },
 ];
 
 const SECONDARY_NAV_ITEMS: DockItem[] = [
-  { href: "/app/opportunities", label: "Opportunities", icon: Globe2 },
-  {
-    href: "/app/integrations",
-    label: "Sources",
-    icon: Plug,
-  },
   { href: "/app/profile", label: "Profile", icon: UserRound },
+  { href: "/app/signals", label: "Signals", icon: BarChart3 },
   { href: "/app/settings", label: "Settings", icon: Settings },
 ];
-
-const COHORT_NAV_ITEM: DockItem = {
-  href: "/app/cohort",
-  label: "Cohort",
-  icon: UsersRound,
-};
 
 function isActive(pathname: string, item: DockItem): boolean {
   if (item.external) {
@@ -237,9 +224,7 @@ function ProfileButton() {
 
 export function SidebarDock() {
   const pathname = usePathname();
-  const { builderMode } = useAuthStore();
   const primaryItems = PRIMARY_NAV_ITEMS;
-  const cohortItems = builderMode === "cohort" ? [COHORT_NAV_ITEM] : [];
   const secondaryItems = SECONDARY_NAV_ITEMS;
 
   return (
@@ -279,14 +264,6 @@ export function SidebarDock() {
               <DockButton item={item} active={isActive(pathname, item)} />
             </div>
           ))}
-          {cohortItems.length > 0 && (
-            <span className="my-1 h-px w-8 shrink-0 bg-divider" aria-hidden />
-          )}
-          {cohortItems.map((item) => (
-            <div key={item.href} className="w-10">
-              <DockButton item={item} active={isActive(pathname, item)} />
-            </div>
-          ))}
           <span className="my-1 h-px w-8 shrink-0 bg-divider" aria-hidden />
           {secondaryItems.map((item) => (
             <div key={item.href} className="w-10">
@@ -310,14 +287,14 @@ export function MobileCommandBar() {
   const items: DockItem[] = [
     {
       href: "/app",
-      label: "Overview",
+      label: "Studio",
       icon: LayoutDashboard,
       exact: true,
     },
-    { href: "/app/log", label: "Update", icon: PencilLine },
-    { href: "/app/analytics", label: "Signals", icon: BarChart3 },
+    { href: "/app/projects", label: "Projects", icon: FolderOpen },
+    { href: "/app/share", label: "Share", icon: Link2 },
+    { href: "/app/signals", label: "Signals", icon: BarChart3 },
     { href: "/app/profile", label: "Profile", icon: UserRound },
-    { href: "/app/settings", label: "Settings", icon: Settings },
   ];
 
   return (

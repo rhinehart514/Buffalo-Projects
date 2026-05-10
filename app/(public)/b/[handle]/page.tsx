@@ -23,7 +23,6 @@ import type { ProofPageSection } from "@/constants/proofPageSections";
 import {
   getBuilderByHandle,
   getBuilderProjects,
-  getMatchedOpportunities,
   getMilestones as getLegacyMilestones,
   getVouchesForBuilder,
 } from "@/services/acceleratorService";
@@ -121,10 +120,6 @@ const SECTION_EMPTY_COPY: Partial<
   metrics: {
     message: "No impact metrics yet.",
     actionLabel: "Add impact metrics",
-  },
-  opportunities: {
-    message: "Your tags haven't matched anything yet.",
-    actionLabel: "Add skills",
   },
   "github-activity": {
     message: "No recent activity yet.",
@@ -299,6 +294,104 @@ function ProofSummary({
   );
 }
 
+function FeaturedProofPacket({
+  handle,
+  project,
+  token,
+}: {
+  handle: string;
+  project: PublicProject | undefined;
+  token?: string;
+}) {
+  if (!project) {
+    return null;
+  }
+
+  const href = `/b/${handle}/${project.slug || project.id}${
+    token ? `?token=${encodeURIComponent(token)}` : ""
+  }`;
+  const proofClaims =
+    project.proofStatements && project.proofStatements.length > 0
+      ? project.proofStatements.slice(0, 2)
+      : [
+          project.description ||
+            "This project turns shipped work into an inspectable proof packet.",
+        ];
+  const evidence = [
+    project.projectUrl ? "Live artifact" : null,
+    project.githubRepoUrl ? "Repository" : null,
+    project.metricLabel && project.metricValue
+      ? `${project.metricValue} ${project.metricLabel}`
+      : null,
+    ...(project.primarySkills ?? []).slice(0, 2),
+  ].filter((item): item is string => Boolean(item));
+
+  return (
+    <section className="rounded-[2rem] border border-glass-border bg-surface-elevated p-5 shadow-2xl shadow-black/5 sm:p-7">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+        <div className="max-w-[640px]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
+            Featured proof packet
+          </p>
+          <h2 className="mt-3 text-[30px] font-semibold leading-tight text-foreground sm:text-[38px]">
+            {project.title}
+          </h2>
+          {project.description ? (
+            <p className="mt-3 text-[15px] leading-7 text-foreground-secondary">
+              {project.description}
+            </p>
+          ) : null}
+        </div>
+        <Link
+          href={href}
+          className="inline-flex h-11 w-fit shrink-0 items-center rounded-full bg-foreground px-5 text-[13px] font-semibold text-background transition-colors hover:bg-foreground/90"
+        >
+          Open proof packet
+        </Link>
+      </div>
+      <div className="mt-7 grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
+            What this proves
+          </p>
+          <div className="mt-3 space-y-3">
+            {proofClaims.map((claim) => (
+              <p
+                key={claim}
+                className="border-l border-foreground/20 pl-4 text-[15px] leading-7 text-foreground"
+              >
+                {claim}
+              </p>
+            ))}
+          </div>
+        </div>
+        <aside className="rounded-[1.5rem] border border-glass-border bg-background px-4 py-4">
+          <p className="text-[12px] font-medium text-foreground">Evidence</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {(evidence.length > 0
+              ? evidence
+              : ["Add demo, repo, or vouch"]
+            ).map((item) => (
+              <span
+                key={item}
+                className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[12px] text-foreground-secondary"
+              >
+                {item}
+              </span>
+            ))}
+          </div>
+          <p className="mt-5 text-[12px] font-medium text-foreground">
+            Current ask
+          </p>
+          <p className="mt-2 text-[13px] leading-5 text-foreground-secondary">
+            {project.currentAsk || "Inspect the work and validate the proof."}
+          </p>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { handle } = await params;
   let builder: Awaited<ReturnType<typeof getBuilderByHandle>> = null;
@@ -378,27 +471,19 @@ export default async function BuilderProofPage({
 
   let legacyMilestones: Milestone[] = [];
   let newMilestones: Milestone[] = [];
-  let opportunities: Awaited<ReturnType<typeof getMatchedOpportunities>> = [];
   let vouches: Awaited<ReturnType<typeof getVouchesForBuilder>> = [];
   let projects: Awaited<ReturnType<typeof getBuilderProjects>> = [];
   let workEntries: WorkEntry[] = [];
 
   try {
-    [
-      legacyMilestones,
-      newMilestones,
-      opportunities,
-      vouches,
-      projects,
-      workEntries,
-    ] = await Promise.all([
-      getLegacyMilestones(builder.uid),
-      getNewMilestones(builder.uid),
-      getMatchedOpportunities(builder.tags),
-      getVouchesForBuilder(builder.uid),
-      getBuilderProjects(builder.uid),
-      getWorkEntries(builder.uid, { publicOnly: true, limit: 50 }),
-    ]);
+    [legacyMilestones, newMilestones, vouches, projects, workEntries] =
+      await Promise.all([
+        getLegacyMilestones(builder.uid),
+        getNewMilestones(builder.uid),
+        getVouchesForBuilder(builder.uid),
+        getBuilderProjects(builder.uid),
+        getWorkEntries(builder.uid, { publicOnly: true, limit: 50 }),
+      ]);
   } catch (_err) {
     // Firestore indexes may not be ready yet — degrade gracefully
   }
@@ -602,50 +687,7 @@ export default async function BuilderProofPage({
         </ScrollReveal>
       ) : null,
 
-    opportunities:
-      opportunities.length > 0 ? (
-        <ScrollReveal>
-          <div>
-            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary mb-3">
-              Matched Opportunities
-            </p>
-            <div className="space-y-2">
-              {opportunities.map((opp) => (
-                <div
-                  key={opp.id}
-                  className="flex items-center justify-between rounded-lg border border-glass-border bg-glass-fill px-4 py-3"
-                >
-                  <div className="min-w-0 flex-1">
-                    {opp.link ? (
-                      <a
-                        href={opp.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-foreground/70 hover:text-primary transition-colors truncate block"
-                      >
-                        {opp.title}{" "}
-                        <span className="text-foreground/30">↗</span>
-                      </a>
-                    ) : (
-                      <p className="text-sm text-foreground/70 truncate">
-                        {opp.title}
-                      </p>
-                    )}
-                    {opp.organization && (
-                      <p className="text-xs text-foreground-secondary mt-0.5">
-                        {opp.organization}
-                      </p>
-                    )}
-                  </div>
-                  <span className="ml-3 shrink-0 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[10px] text-primary capitalize">
-                    {opp.type}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </ScrollReveal>
-      ) : null,
+    opportunities: null,
   };
 
   const pageContent = (
@@ -703,6 +745,11 @@ export default async function BuilderProofPage({
               ) : null}
             </div>
           </div>
+          <FeaturedProofPacket
+            handle={handle}
+            project={clientVisibleProjects[0]}
+            token={token}
+          />
         </div>
 
         <ProofSummary

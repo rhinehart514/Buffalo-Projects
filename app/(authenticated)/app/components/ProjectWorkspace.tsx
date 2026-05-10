@@ -4,7 +4,6 @@ import {
   Activity,
   ArrowUpRight,
   BarChart3,
-  BriefcaseBusiness,
   Check,
   CheckCircle2,
   Clipboard,
@@ -20,8 +19,6 @@ import {
   Link2,
   LockKeyhole,
   MessageSquareText,
-  Milestone as MilestoneIcon,
-  Radio,
   Rocket,
   Save,
   Send,
@@ -87,56 +84,27 @@ const SECTIONS: Array<{
   key: SectionKey;
   label: string;
   icon: typeof Clipboard;
-  group: "Create" | "Strengthen" | "Share" | "Use" | "Advanced";
+  hrefKey: "build" | "proof" | "share" | "improve";
 }> = [
-  { key: "overview", label: "Overview", icon: Clipboard, group: "Create" },
-  { key: "proof", label: "Proof", icon: ShieldCheck, group: "Strengthen" },
   {
-    key: "milestones",
-    label: "Milestones",
-    icon: MilestoneIcon,
-    group: "Strengthen",
+    key: "overview",
+    label: "Build",
+    icon: Clipboard,
+    hrefKey: "build",
   },
-  { key: "github", label: "GitHub", icon: Github, group: "Strengthen" },
-  {
-    key: "readiness",
-    label: "Readiness",
-    icon: CheckCircle2,
-    group: "Strengthen",
-  },
+  { key: "proof", label: "Proof", icon: ShieldCheck, hrefKey: "proof" },
   {
     key: "distribution",
-    label: "Share/export",
+    label: "Share",
     icon: Send,
-    group: "Share",
+    hrefKey: "share",
   },
   {
-    key: "launch",
-    label: "Advanced send",
-    icon: Rocket,
-    group: "Advanced",
+    key: "readiness",
+    label: "Improve",
+    icon: CheckCircle2,
+    hrefKey: "improve",
   },
-  {
-    key: "application-kit",
-    label: "Application kit",
-    icon: BriefcaseBusiness,
-    group: "Use",
-  },
-  {
-    key: "interview",
-    label: "Interview",
-    icon: MessageSquareText,
-    group: "Use",
-  },
-  { key: "settings", label: "Settings", icon: Radio, group: "Use" },
-];
-
-const SECTION_GROUPS: Array<(typeof SECTIONS)[number]["group"]> = [
-  "Create",
-  "Strengthen",
-  "Share",
-  "Use",
-  "Advanced",
 ];
 
 const PRIVACY_OPTIONS = [
@@ -192,8 +160,14 @@ const CAMPAIGN_CHANNELS = [
 const VALID_SECTIONS = new Set(SECTIONS.map((section) => section.key));
 
 function normalizeSection(section: string): SectionKey {
+  if (section === "build") {
+    return "overview";
+  }
   if (section === "share") {
     return "distribution";
+  }
+  if (section === "improve") {
+    return "readiness";
   }
   return VALID_SECTIONS.has(section as SectionKey)
     ? (section as SectionKey)
@@ -2178,7 +2152,7 @@ export function ProjectWorkspace({
   }
 
   return (
-    <PageShell contentClassName="max-w-[1280px]">
+    <PageShell contentClassName="max-w-[1320px] pb-28">
       <Button
         asChild
         variant="link"
@@ -2197,11 +2171,11 @@ export function ProjectWorkspace({
         onPrivacyChange={(privacy) => void updateVisibility(privacy)}
       />
       <PageHeader
-        eyebrow="Project proof workspace"
+        eyebrow="Project Studio"
         title={project.title}
         description={`${project.stage || "Draft"} - Updated ${dateText(
           project.lastActiveAt,
-        )}`}
+        )}. Build, prove, share, and improve the same artifact.`}
         actions={
           <Button asChild variant="secondary" leftIcon={<Activity />}>
             <Link href="/app/log">Capture evidence</Link>
@@ -2231,11 +2205,11 @@ export function ProjectWorkspace({
               </Badge>
             </div>
             <h2 className="mt-4 max-w-[720px] text-[22px] font-semibold tracking-normal text-foreground">
-              Build proof people can inspect.
+              One proof artifact, four studio modes.
             </h2>
             <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-foreground-secondary">
-              Review what this project proves, add evidence, set visibility, and
-              share or export the proof when it is ready.
+              Keep the case file visible while Buffalo explains the missing
+              proof, suggested next action, and publish state.
             </p>
             <div className="mt-5 grid gap-3 md:grid-cols-3">
               {PRIVACY_OPTIONS.map((option) => {
@@ -2357,40 +2331,36 @@ export function ProjectWorkspace({
         </div>
       </Surface>
 
-      <div className="grid gap-5 lg:grid-cols-[200px_minmax(0,1fr)_320px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Surface
           variant="glass"
           radius="lg"
           padding="sm"
-          className="h-fit lg:sticky lg:top-24"
+          className="lg:col-span-2"
         >
-          <nav className="space-y-4" aria-label="Project sections">
-            {SECTION_GROUPS.map((group) => (
-              <div key={group} className="space-y-1">
-                <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-                  {group}
-                </p>
-                {SECTIONS.filter((item) => item.group === group).map((item) => {
-                  const Icon = item.icon;
-                  const active = item.key === activeSection;
-                  return (
-                    <Link
-                      key={item.key}
-                      href={`/app/projects/${project.id}/${item.key}`}
-                      aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-2 rounded-input px-3 py-2 text-sm transition-colors ${
-                        active
-                          ? "bg-primary/15 text-foreground ring-1 ring-primary/20"
-                          : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground"
-                      }`}
-                    >
-                      <Icon size={15} strokeWidth={1.5} />
-                      {item.label}
-                    </Link>
-                  );
-                })}
-              </div>
-            ))}
+          <nav
+            className="grid gap-1 sm:grid-cols-4"
+            aria-label="Project studio modes"
+          >
+            {SECTIONS.map((item) => {
+              const Icon = item.icon;
+              const active = item.key === activeSection;
+              return (
+                <Link
+                  key={item.key}
+                  href={`/app/projects/${project.id}/${item.hrefKey}`}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-11 items-center justify-center gap-2 rounded-input px-3 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-white text-black shadow-sm"
+                      : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground"
+                  }`}
+                >
+                  <Icon size={15} strokeWidth={1.5} />
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
         </Surface>
 
@@ -2423,7 +2393,7 @@ export function ProjectWorkspace({
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
-                Proof inspector
+                Buffalo Assistant
               </p>
               <h2 className="mt-3 text-base font-semibold text-foreground">
                 Next best action
@@ -2437,8 +2407,8 @@ export function ProjectWorkspace({
               {derived.action}
             </p>
             <p className="mt-2 text-xs leading-5 text-foreground-secondary">
-              Buffalo should always push the proof object toward something more
-              inspectable or more useful.
+              The assistant keeps the artifact moving toward a credible page
+              someone can inspect, share, and validate.
             </p>
           </Surface>
           <Surface variant="solid" radius="md" padding="md" className="mt-4">
@@ -2597,6 +2567,22 @@ export function ProjectWorkspace({
             </p>
           </Surface>
         </Surface>
+      </div>
+      <div className="fixed inset-x-0 bottom-4 z-40 px-4 md:left-24">
+        <Link
+          href={`/app/projects/${project.id}/${derived.missingItems.length > 0 ? "improve" : "share"}`}
+          className="mx-auto flex min-h-[58px] max-w-[760px] items-center gap-3 rounded-[24px] border border-glass-border-strong bg-background/90 px-4 py-3 shadow-2xl shadow-black/15 backdrop-blur-xl transition-colors hover:border-foreground/20"
+        >
+          <span className="min-w-0 flex-1 text-[14px] text-foreground-secondary">
+            Add proof, paste an update, or ask Buffalo to improve this project.
+          </span>
+          <span className="hidden shrink-0 text-[13px] font-medium text-foreground sm:inline">
+            {derived.missingItems.length > 0 ? "Improve proof" : "Share proof"}
+          </span>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
+            <Send size={16} strokeWidth={1.8} />
+          </span>
+        </Link>
       </div>
     </PageShell>
   );

@@ -35,7 +35,7 @@ export default function ExamplePage() {
         {
           label: "Use",
           title: "Sendable link",
-          body: "The profile is the link a builder can send with internships, grants, cohorts, accelerators, and collaborator outreach.",
+          body: "The profile is the link a builder can send with internships, grants, collaborators, reviewers, and people who can validate the work.",
         },
       ]}
     >

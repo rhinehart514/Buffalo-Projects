@@ -506,8 +506,8 @@ export default function AppAnalyticsPage() {
   return (
     <PageShell contentClassName="max-w-[1100px]">
       <PageHeader
-        eyebrow="Proof analytics"
-        title="See whether the profile is working."
+        eyebrow="Signals"
+        title="Views, clicks, vouches, and feedback."
         description="Profile views, proof clicks, referrers, and recommendations that show what to improve before sharing again."
         actions={
           <>

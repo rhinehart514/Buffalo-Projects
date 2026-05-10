@@ -1,7 +1,13 @@
 "use client";
 
-import { Crosshair, FolderOpen, Link2, type LucideIcon } from "lucide-react";
-import Image from "next/image";
+import {
+  CheckCircle2,
+  Crosshair,
+  FolderOpen,
+  Link2,
+  Send,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -33,15 +39,10 @@ interface FeaturedBuilder {
   skill?: string;
 }
 
-interface CohortDeadline {
-  daysRemaining: number;
-}
-
 interface HomeScreenProps {
   showcase?: BuilderShowcaseData;
   proofStats?: ProofStat[];
   featuredBuilders?: FeaturedBuilder[];
-  cohortDeadline?: CohortDeadline;
   /** Compressed alt-landing for /home: hero + 3-up value + footer only. */
   variant?: "landing" | "compressed";
 }
@@ -58,7 +59,7 @@ const DEFAULT_SHOWCASE: BuilderShowcaseData = {
   },
   projects: [
     {
-      name: "buffalo-platform",
+      name: "buffalo-proof-studio",
       meta: "Project-backed profiles with evidence, milestones, and share links.",
     },
     {
@@ -141,74 +142,148 @@ function Hero({
   return (
     <section
       ref={heroRef}
-      className="relative flex min-h-[86svh] items-center overflow-hidden bg-background px-5 md:px-8"
+      className="relative flex min-h-[92svh] items-center overflow-hidden bg-background px-5 pt-16 md:px-8"
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-70"
+        className="pointer-events-none absolute inset-0 opacity-60"
         style={{
           background:
-            "radial-gradient(circle at 72% 36%, hsl(var(--primary) / 0.14), transparent 30%), linear-gradient(90deg, hsl(var(--glass-border)) 1px, transparent 1px), linear-gradient(0deg, hsl(var(--glass-border)) 1px, transparent 1px)",
-          backgroundSize: "auto, 88px 88px, 88px 88px",
+            "radial-gradient(circle at 74% 30%, hsl(var(--primary) / 0.10), transparent 28%), linear-gradient(180deg, transparent 0%, hsl(var(--surface) / 0.7) 100%)",
           maskImage:
             "linear-gradient(to bottom, transparent 0%, black 12%, black 72%, transparent 100%)",
         }}
       />
-      <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-10 py-14 lg:grid-cols-[minmax(0,560px)_minmax(360px,1fr)] lg:gap-14 lg:py-20">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-12 py-14 lg:grid-cols-[minmax(0,520px)_minmax(420px,1fr)] lg:gap-16 lg:py-20">
         <div className="max-w-[620px]">
-          <p
-            className="font-display text-[11px] font-semibold uppercase text-foreground-secondary"
-            style={{ letterSpacing: "0.18em" }}
-          >
-            PROJECT-BACKED PROFILES FOR STUDENTS
-          </p>
           <h1
-            className="mt-4 font-display text-[clamp(2.55rem,7vw,4.6rem)] font-semibold tracking-normal text-foreground"
-            style={{ lineHeight: 1.1 }}
+            className="font-display text-[clamp(3rem,7vw,5.7rem)] font-semibold tracking-normal text-foreground"
+            style={{ lineHeight: 0.98 }}
           >
             A profile that proves what you built.
           </h1>
-          <p className="mt-5 max-w-[540px] font-body text-[17px] leading-7 text-foreground-secondary">
-            Buffalo Projects helps students turn projects, progress, evidence,
-            and outcomes into a profile people can inspect and share.
+          <p className="mt-6 max-w-[540px] font-body text-[18px] leading-8 text-foreground-secondary">
+            Tell Buffalo what you built. Get a credible proof page with claims,
+            evidence, skills, validation, and a clear ask.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button asChild size="lg" aria-label="Create your profile">
               <Link href={primaryHref}>Start with one project</Link>
             </Button>
-            <Button asChild variant="secondary" size="lg">
+            <Button asChild variant="ghost" size="lg">
               <Link href={featuredHref}>View example</Link>
             </Button>
           </div>
-          <p className="mt-5 font-body text-[12px] text-foreground-secondary">
-            Free. No waitlist. Built so your proof can travel anywhere.
-          </p>
+          <ComposerPrompt primaryHref={primaryHref} />
         </div>
         <div className="min-w-0">
-          <Link
-            href={featuredHref}
-            className="group relative ml-auto block aspect-[4/3] w-full max-w-[560px] overflow-hidden rounded-overlay border border-glass-border bg-surface"
-            aria-label={`View ${preview.name}'s example profile`}
-          >
-            <Image
-              src="/og-image.png"
-              alt=""
-              fill
-              priority
-              className="object-cover opacity-95 transition-transform duration-300 group-hover:scale-[1.02]"
-            />
-            <div className="absolute inset-x-0 bottom-0 bg-background/82 px-5 py-4 backdrop-blur-md">
-              <p className="font-display text-[15px] font-semibold text-foreground">
-                {preview.name}
-              </p>
-              <p className="mt-1 line-clamp-1 text-[13px] text-foreground-secondary">
-                {preview.oneLiner}
-              </p>
-            </div>
-          </Link>
+          <ProofPacketMockup preview={preview} href={featuredHref} />
         </div>
       </div>
     </section>
+  );
+}
+
+function ComposerPrompt({ primaryHref }: { primaryHref: string }) {
+  return (
+    <Link
+      href={primaryHref}
+      className="mt-8 flex min-h-[58px] max-w-[520px] items-center gap-3 rounded-[22px] border border-glass-border bg-background/86 px-4 py-3 shadow-2xl shadow-black/10 backdrop-blur-md transition-colors hover:border-foreground/20"
+    >
+      <span className="min-w-0 flex-1 text-left text-[15px] text-foreground-secondary">
+        What did you build?
+      </span>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
+        <Send size={16} strokeWidth={1.8} />
+      </span>
+    </Link>
+  );
+}
+
+function ProofPacketMockup({
+  preview,
+  href,
+}: {
+  preview: BuilderShowcaseData;
+  href: string;
+}) {
+  const project = preview.projects[0] ?? DEFAULT_SHOWCASE.projects[0]!;
+  return (
+    <Link
+      href={href}
+      className="group ml-auto block w-full max-w-[590px]"
+      aria-label={`View ${preview.name}'s example proof packet`}
+    >
+      <div className="rounded-[34px] border border-glass-border-strong bg-background p-3 shadow-2xl shadow-black/10">
+        <div className="overflow-hidden rounded-[26px] border border-glass-border bg-surface-elevated">
+          <div className="flex items-center justify-between border-b border-glass-border bg-background/82 px-5 py-4">
+            <div>
+              <p className="font-display text-[15px] font-semibold text-foreground">
+                {project.name}
+              </p>
+              <p className="mt-1 text-[12px] text-foreground-secondary">
+                Proof packet by {preview.name}
+              </p>
+            </div>
+            <span className="rounded-full bg-success/10 px-3 py-1 text-[12px] font-medium text-success">
+              Ready to share
+            </span>
+          </div>
+          <div className="grid gap-0 lg:grid-cols-[1fr_210px]">
+            <div className="p-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
+                What this proves
+              </p>
+              <h2 className="mt-3 max-w-[390px] text-[28px] font-semibold leading-tight text-foreground">
+                Shipped a working product, not just a claim.
+              </h2>
+              <p className="mt-4 text-[14px] leading-6 text-foreground-secondary">
+                {project.meta}
+              </p>
+              <div className="mt-6 space-y-3">
+                {[
+                  "Live artifact and repository attached",
+                  "Skills mapped to evidence",
+                  "Current ask is explicit",
+                ].map((item) => (
+                  <div key={item} className="flex items-center gap-3">
+                    <CheckCircle2
+                      size={17}
+                      strokeWidth={1.8}
+                      className="text-success"
+                    />
+                    <span className="text-[14px] text-foreground">{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <aside className="border-t border-glass-border bg-background/72 p-5 lg:border-l lg:border-t-0">
+              <p className="text-[12px] font-medium text-foreground">
+                Buffalo Assistant
+              </p>
+              <div className="mt-4 space-y-3">
+                <ReadinessLine label="Readiness" value="84%" />
+                <ReadinessLine label="Missing" value="1 witness" />
+                <ReadinessLine label="Next" value="Ask for a vouch" />
+              </div>
+              <div className="mt-5 rounded-[18px] border border-glass-border bg-glass-fill px-4 py-3 text-[13px] leading-5 text-foreground-secondary">
+                Add one outside validation and this packet is credible enough to
+                send.
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+function ReadinessLine({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 border-b border-glass-border pb-2 last:border-b-0">
+      <span className="text-[12px] text-foreground-secondary">{label}</span>
+      <span className="text-[12px] font-medium text-foreground">{value}</span>
+    </div>
   );
 }
 
@@ -341,6 +416,72 @@ function ThreeUpValue({ withLabel = true }: { withLabel?: boolean }) {
   );
 }
 
+function BeforeAfterProof() {
+  return (
+    <section className="relative px-5 py-24 md:px-8">
+      <div className="mx-auto grid max-w-[1200px] gap-6 lg:grid-cols-[0.78fr_1.22fr]">
+        <div>
+          <h2 className="font-display text-[34px] font-semibold leading-tight text-foreground md:text-[48px]">
+            From vague update to proof packet.
+          </h2>
+          <p className="mt-4 max-w-[430px] text-[15px] leading-7 text-foreground-secondary">
+            Buffalo keeps the artifact visible, explains what is missing, and
+            gives the user one next action.
+          </p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-[0.78fr_1.22fr]">
+          <Surface
+            variant="ghost"
+            radius="xl"
+            padding="lg"
+            className="border-glass-border bg-background"
+          >
+            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
+              Before
+            </p>
+            <p className="mt-5 text-[24px] font-semibold leading-snug text-foreground-secondary">
+              &ldquo;Built an app with React.&rdquo;
+            </p>
+          </Surface>
+          <Surface
+            variant="solid"
+            radius="xl"
+            padding="lg"
+            className="bg-surface-elevated"
+          >
+            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
+              After
+            </p>
+            <h3 className="mt-4 text-[24px] font-semibold text-foreground">
+              Project proof packet
+            </h3>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              {[
+                ["What this proves", "Auth, data model, shipped interface"],
+                ["Evidence", "Repo, live link, work log, screenshot"],
+                ["Skills", "React, Firebase, product judgment"],
+                ["Current ask", "Review, vouch, collaborate"],
+              ].map(([label, body]) => (
+                <div
+                  key={label}
+                  className="rounded-[18px] border border-glass-border bg-background px-4 py-3"
+                >
+                  <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-foreground-secondary">
+                    {label}
+                  </p>
+                  <p className="mt-2 text-[13px] leading-5 text-foreground">
+                    {body}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </Surface>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // Block 4 — Featured Project Pages
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -444,47 +585,6 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
   );
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Block 5 — Cohort Callout
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-function CohortCallout({ deadline }: { deadline?: CohortDeadline }) {
-  return (
-    <section className="relative bg-surface py-16">
-      <div className="mx-auto flex max-w-[1200px] flex-col items-start gap-6 px-5 sm:flex-row sm:items-center sm:justify-between md:px-8">
-        <div className="max-w-[640px]">
-          <h2 className="font-display text-[18px] font-semibold text-foreground">
-            Five weeks to create proof people can inspect.
-          </h2>
-          <p className="mt-2 font-body text-[13px] text-foreground-secondary">
-            Cohorts add small pods, weekly shipping, and public project proof at
-            the end.
-          </p>
-          {deadline && deadline.daysRemaining > 0 && (
-            <Badge
-              variant="amber"
-              size="md"
-              animated={false}
-              className="mt-3 rounded-full"
-            >
-              Cohort closes in {deadline.daysRemaining} days
-            </Badge>
-          )}
-        </div>
-        <Button asChild variant="secondary" className="w-full sm:w-auto">
-          <Link href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew">
-            Create proof profile
-          </Link>
-        </Button>
-      </div>
-    </section>
-  );
-}
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Footer
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 function PublicFooter({ minimal = false }: { minimal?: boolean }) {
   return (
     <footer className="relative mt-auto px-5 pb-10 pt-6 md:px-8">
@@ -524,14 +624,6 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                         className="transition-colors hover:text-foreground"
                       >
                         Example
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        href="/how-it-works"
-                        className="transition-colors hover:text-foreground"
-                      >
-                        How it works
                       </Link>
                     </li>
                     <li>
@@ -608,7 +700,6 @@ export function HomeScreen({
   showcase,
   proofStats = [],
   featuredBuilders = [],
-  cohortDeadline,
   variant = "landing",
 }: HomeScreenProps) {
   const { user, loading, initialized } = useAuthStore();
@@ -645,9 +736,9 @@ export function HomeScreen({
     <div className="relative flex min-h-screen flex-col bg-background text-foreground">
       <Hero primaryHref={primaryHref} showcase={showcase} />
       <ProofStrip stats={proofStats} />
+      <BeforeAfterProof />
       <ThreeUpValue />
       <FeaturedBuilders builders={featuredBuilders} />
-      <CohortCallout deadline={cohortDeadline} />
       <PublicFooter />
     </div>
   );

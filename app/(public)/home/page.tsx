@@ -21,7 +21,7 @@ const FALLBACK_SHOWCASE: BuilderShowcaseData = {
   languages: { TypeScript: 52, Python: 24, JavaScript: 14, CSS: 10 },
   projects: [
     {
-      name: "buffalo-platform",
+      name: "buffalo-proof-studio",
       meta: "Project-backed profiles with evidence, milestones, and share links.",
     },
     {
