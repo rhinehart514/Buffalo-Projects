@@ -1,8 +1,8 @@
 # Buffalo Projects — Wedge Strategy
 
 **Status:** Product strategy source of truth
-**Last updated:** 2026-05-09
-**Primary wedge:** A profile that proves what you built
+**Last updated:** 2026-05-11
+**Primary wedge:** Turn real work into proof you can send
 **Audience:** Differentiator students doing real work
 
 ---
@@ -11,35 +11,36 @@
 
 ### User-facing wedge
 
-> **A profile that proves what you built.**
+> **Turn real work into proof you can send.**
 
-Buffalo Projects should present a familiar surface — a profile — but make it more valuable than a normal student profile because it is organized around projects, evidence, milestones, and proof.
+Buffalo Projects should present a familiar artifact — a profile — but the product is the compressed workflow around it: capture work, structure proof, diagnose gaps, publish the page, send it toward a goal, and improve from signals.
 
 The external product should stay simple:
 
 ```text
-Create profile.
-Add projects.
-Prove the work.
-Share anywhere.
+Paste what you built.
+Get a proof packet.
+Fix what is missing.
+Send the strongest link.
 ```
 
 The internal system can be much denser:
 
 ```text
-Profile
-└── Projects
-    └── Proof Object
-        ├── summary
-        ├── evidence
-        ├── milestones
-        ├── what this proves
-        ├── skills demonstrated
-        ├── outcomes
-        ├── vouches
-        ├── readiness
-        ├── application assets
-        └── share/export assets
+Proof workflow
+├── capture
+├── structure
+├── evidence
+├── milestones
+├── what this proves
+├── skills demonstrated
+├── outcomes
+├── vouches
+├── readiness
+├── publish state
+├── share/export assets
+├── goal-based sends
+└── analytics and signals
 ```
 
 ---
@@ -48,7 +49,7 @@ Profile
 
 ### Full strategic version
 
-> **Buffalo Projects helps differentiator students turn real work into a project-backed profile that makes their projects legible, credible, and shareable.**
+> **Buffalo Projects helps differentiator students turn real work into proof they can inspect, improve, publish, and send.**
 
 ### Internal company version
 
@@ -60,12 +61,12 @@ Profile
 
 Use different language at different levels:
 
-| Level             | Language                                            |
-| ----------------- | --------------------------------------------------- |
-| User-facing       | A profile that proves what you built.               |
-| Product strategy  | Project-backed profile with dense proof generation. |
-| Company strategy  | Proof infrastructure for differentiator students.   |
-| Platform strategy | The proof graph for early talent.                   |
+| Level             | Language                                           |
+| ----------------- | -------------------------------------------------- |
+| User-facing       | Turn real work into proof you can send.            |
+| Product strategy  | Compressed proof workflow with sendable artifacts. |
+| Company strategy  | Proof infrastructure for differentiator students.  |
+| Platform strategy | The proof graph for early talent.                  |
 
 Do **not** put platform language in the user’s face during first activation.
 
@@ -147,9 +148,9 @@ MCP = hidden capture infrastructure later
 The user should see:
 
 ```text
-Create profile.
-Add projects.
-Share it.
+Paste what you built.
+Fix what is missing.
+Send the strongest link.
 ```
 
 The product should make the profile feel denser than LinkedIn, GitHub, a resume, or a static portfolio.
@@ -451,7 +452,7 @@ example profile
 Attribution should be subtle:
 
 ```text
-Built on Buffalo Projects · Create your own project-backed profile
+Built on Buffalo Projects · Create proof you can send
 ```
 
 Not loud. Not spammy.
@@ -639,13 +640,13 @@ Partner/reviewer tools
 ### Landing headline
 
 ```text
-A profile that proves what you built.
+Turn real work into proof you can send.
 ```
 
 ### Landing subhead
 
 ```text
-Buffalo Projects helps students turn projects, progress, evidence, and outcomes into a profile people can inspect and share.
+Buffalo Projects helps students turn scattered projects, evidence, milestones, and outcomes into proof pages they can inspect, share, and improve.
 ```
 
 ### CTA
@@ -822,19 +823,19 @@ Do not over-optimize for GitHub stars. Optimize for published profiles and proof
 ### Short version
 
 ```text
-A profile that proves what you built.
+Turn real work into proof you can send.
 ```
 
 ### Full version
 
 ```text
-Buffalo Projects helps differentiator students turn real work into a project-backed profile that makes their projects legible, credible, and shareable.
+Buffalo Projects helps differentiator students turn real work into proof they can inspect, improve, publish, and send.
 ```
 
 ### Operating principle
 
 ```text
-Keep the external product simple.
+Keep the first workflow simple.
 Make every project internally dense.
 Use open source to make the proof more trusted, reusable, and organic.
 ```
@@ -842,8 +843,8 @@ Use open source to make the proof more trusted, reusable, and organic.
 ### Product mantra
 
 ```text
-Create profile.
-Add projects.
-Prove the work.
-Share anywhere.
+Capture work.
+Compress proof.
+Send the link.
+Improve from signals.
 ```

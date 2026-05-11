@@ -521,9 +521,8 @@ export function OpportunitiesBoard() {
               Use your proof where it matters.
             </h1>
             <p className="mt-3 max-w-[620px] text-[15px] leading-6 text-foreground-secondary">
-              Browse the board, then make the application stronger by sending a
-              project-backed profile with progress, evidence, and vouches
-              attached.
+              Browse the board, then make the application stronger by sending
+              proof with progress, evidence, and vouches attached.
             </p>
           </div>
           <div className="rounded-card border border-glass-border bg-glass-fill p-4 backdrop-blur-surface">

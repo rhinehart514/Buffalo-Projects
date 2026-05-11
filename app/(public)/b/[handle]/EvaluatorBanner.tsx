@@ -35,8 +35,8 @@ export default function EvaluatorBanner() {
     <div className="border-b border-glass-border bg-glass-fill/50 px-4 sm:px-6 py-3">
       <div className="mx-auto max-w-2xl flex items-center justify-between gap-3">
         <p className="text-xs text-foreground-secondary">
-          You&apos;re viewing a project-backed profile. Projects, milestones,
-          and endorsements are tied to inspectable evidence.
+          You&apos;re viewing sendable proof. Projects, milestones, and
+          endorsements are tied to inspectable evidence.
         </p>
         <button
           onClick={dismiss}

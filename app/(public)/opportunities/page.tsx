@@ -5,11 +5,11 @@ import { OpportunitiesBoard } from "./OpportunitiesBoard";
 export const metadata: Metadata = {
   title: "Opportunities — Buffalo",
   description:
-    "Internships, jobs, grants, mentorships, and more from the Buffalo community. Find opportunities that match what you're building.",
+    "Proof-aware internships, grants, mentorships, and programs where students can route the work they have already proven.",
   openGraph: {
     title: "Opportunities — Buffalo",
     description:
-      "Internships, jobs, grants, mentorships, and more from the Buffalo community.",
+      "Proof-aware opportunities for students with work they can show.",
   },
 };
 
@@ -19,7 +19,7 @@ export default function OpportunitiesPage() {
     "@type": "ItemList",
     name: "Buffalo Opportunities",
     description:
-      "Internships, jobs, grants, mentorships, and more from the Buffalo community.",
+      "Proof-aware opportunities for students with work they can show.",
   };
 
   return (

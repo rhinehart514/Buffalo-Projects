@@ -1,11 +1,11 @@
 # Buffalo Projects — Wedge Implementation Map
 
 **Status:** Implementation planning source of truth
-**Last updated:** 2026-05-09
+**Last updated:** 2026-05-11
 **Companion doc:** `docs/WEDGES.md`
-**Primary wedge:** A profile that proves what you built
-**Core product surface:** project-backed profile
-**Core implementation principle:** keep the external surface simple; make every project internally dense
+**Primary wedge:** Turn real work into proof you can send
+**Core product surface:** compressed proof workflow
+**Core implementation principle:** keep the first workflow simple; make every project internally dense
 
 ---
 
@@ -41,7 +41,7 @@ open-source protocol too early
 The codebase should instead converge toward:
 
 ```text
-A profile that proves what you built.
+Capture work → compress proof → send the strongest link → improve from signals.
 ```
 
 ---
@@ -55,7 +55,8 @@ What did the student build?
 What proves it?
 What does it say about the student?
 What is missing?
-How can the student share or reuse it?
+Where should the proof be sent?
+What signal should improve it next?
 ```
 
 If a surface does not answer one of these, it is secondary, hidden, or out of scope for the first wedge.
@@ -64,19 +65,19 @@ If a surface does not answer one of these, it is secondary, hidden, or out of sc
 
 ## 3. Product surface taxonomy
 
-| Surface type      | Product role         | Wedge-aligned job                          |
-| ----------------- | -------------------- | ------------------------------------------ |
-| Public profile    | Primary artifact     | Prove the student through projects         |
-| Project page/card | Primary content unit | Show what one project proves               |
-| Authenticated app | Workbench            | Help the student strengthen proof          |
-| Readiness         | Diagnostic layer     | Show missing proof and next action         |
-| Share/export      | Distribution layer   | Make proof travel                          |
-| Vouches           | Trust multiplier     | Validate specific contribution/outcome     |
-| Analytics         | Feedback layer       | Show whether proof is working              |
-| Opportunities     | Downstream utility   | Use proof after profile exists             |
-| Cohorts           | Expansion layer      | Accelerate proof production                |
-| Open source       | Trust/reuse layer    | Make proof credible, copyable, and organic |
-| MCP/integrations  | Hidden capture layer | Draft proof from where work happens        |
+| Surface type      | Product role         | Wedge-aligned job                              |
+| ----------------- | -------------------- | ---------------------------------------------- |
+| Public profile    | Primary artifact     | Prove the student through projects             |
+| Project page/card | Primary content unit | Show what one project proves                   |
+| Authenticated app | Proof workflow       | Capture, strengthen, publish, and send proof   |
+| Readiness         | Compression layer    | Show missing proof and next action             |
+| Share/export      | Distribution layer   | Route proof toward a concrete goal             |
+| Vouches           | Trust multiplier     | Validate specific contribution/outcome         |
+| Analytics         | Feedback layer       | Show whether proof is working                  |
+| Opportunities     | Proof routing        | Use proof after profile exists                 |
+| Cohorts           | Proof acceleration   | Create milestones, vouches, and proof velocity |
+| Open source       | Trust/reuse layer    | Make proof credible, copyable, and organic     |
+| MCP/integrations  | Hidden capture layer | Draft proof from where work happens            |
 
 ---
 
@@ -84,19 +85,19 @@ If a surface does not answer one of these, it is secondary, hidden, or out of sc
 
 ### Public routes
 
-| Route / file                                                           | Current role                 | Wedge-aligned job                                  | Required behavior                                                                                        | Priority |
-| ---------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------- |
-| `app/(public)/page.tsx`                                                | Landing metadata + entry     | Sell the profile wedge                             | Metadata and hero should communicate “profile that proves what you built” or an equivalent simple phrase | P0       |
-| `app/(public)/home/HomeScreen.tsx`                                     | Landing UI                   | Make the wedge visible in 8 seconds                | Above the fold: familiar object + clear outcome. CTA creates profile, not abstract “platform”            | P0       |
-| `/example` / `app/(public)/example/page.tsx`                           | Example surface              | Show the product better than copy                  | Example must show projects, evidence, what-this-proves, milestones, and shareability                     | P0       |
-| `/how-it-works`                                                        | Explanation                  | Explain profile → project → proof                  | Should not expand into broad platform language                                                           | P1       |
-| `/b/[handle]` / `app/(public)/b/[handle]/page.tsx`                     | Public profile               | Canonical artifact for the wedge                   | Identity should be project-backed. Projects must show proof density. Subtle attribution required         | P0       |
-| `/b/[handle]/[project]` / `app/(public)/b/[handle]/[project]/page.tsx` | Public project page          | Canonical project proof page                       | Must answer: what built, evidence, what proves, skills, current ask, source trust                        | P0       |
-| `/vouch/[token]`                                                       | Witness form                 | Trust multiplier                                   | Vouch copy must ask about specific contribution/outcome, not generic praise                              | P1       |
-| `/opportunities`                                                       | Public opportunity discovery | Downstream use of proof                            | Should frame opportunities as proof-aware. Do not present as generic job board                           | P2       |
-| `/cohorts`                                                             | Cohort marketing             | Proof acceleration                                 | Position cohorts as proof sprint, not separate student community                                         | P2       |
-| `/legal/privacy`                                                       | Trust surface                | Explain data/privacy expectations                  | Must include how public/private/link-only proof and exports behave                                       | P1       |
-| `/legal/terms`                                                         | Trust surface                | Explain user ownership and platform display rights | Keep readable and non-marketing                                                                          | P1       |
+| Route / file                                                           | Current role                 | Wedge-aligned job                                  | Required behavior                                                                                            | Priority |
+| ---------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------- |
+| `app/(public)/page.tsx`                                                | Landing metadata + entry     | Sell the proof workflow                            | Metadata and hero should communicate “turn real work into proof you can send” or an equivalent simple phrase | P0       |
+| `app/(public)/home/HomeScreen.tsx`                                     | Landing UI                   | Make the workflow visible in 8 seconds             | Above the fold: familiar artifact + clear workflow outcome. CTA starts proof capture                         | P0       |
+| `/example` / `app/(public)/example/page.tsx`                           | Example surface              | Show the product better than copy                  | Example must show projects, evidence, what-this-proves, milestones, and shareability                         | P0       |
+| `/how-it-works`                                                        | Explanation                  | Explain capture → proof → send                     | Should present the platform as one compressed workflow                                                       | P1       |
+| `/b/[handle]` / `app/(public)/b/[handle]/page.tsx`                     | Public profile               | Canonical artifact for the wedge                   | Identity should be project-backed. Projects must show proof density. Subtle attribution required             | P0       |
+| `/b/[handle]/[project]` / `app/(public)/b/[handle]/[project]/page.tsx` | Public project page          | Canonical project proof page                       | Must answer: what built, evidence, what proves, skills, current ask, source trust                            | P0       |
+| `/vouch/[token]`                                                       | Witness form                 | Trust multiplier                                   | Vouch copy must ask about specific contribution/outcome, not generic praise                                  | P1       |
+| `/opportunities`                                                       | Public opportunity discovery | Downstream use of proof                            | Should frame opportunities as proof-aware. Do not present as generic job board                               | P2       |
+| `/cohorts`                                                             | Cohort marketing             | Proof acceleration                                 | Position cohorts as proof sprint, not separate student community                                             | P2       |
+| `/legal/privacy`                                                       | Trust surface                | Explain data/privacy expectations                  | Must include how public/private/link-only proof and exports behave                                           | P1       |
+| `/legal/terms`                                                         | Trust surface                | Explain user ownership and platform display rights | Keep readable and non-marketing                                                                              | P1       |
 
 ### Auth and first-session routes
 
@@ -128,33 +129,34 @@ If a surface does not answer one of these, it is secondary, hidden, or out of sc
 
 ### Core files to align
 
-| File / area                                               | Wedge responsibility                                                             |
-| --------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `README.md`                                               | Present repo/product as a project-backed profile that proves what students built |
-| `docs/WEDGES.md`                                          | Strategic wedge source of truth                                                  |
-| `docs/WEDGE_IMPLEMENTATION_MAP.md`                        | Codebase implementation map                                                      |
-| `docs/proof-rubric.md`                                    | Open-source/readiness rubric                                                     |
-| `examples/*.md`                                           | Copyable proof examples across project types                                     |
-| `app/(public)/page.tsx`                                   | Homepage metadata and canonical copy                                             |
-| `app/(public)/home/HomeScreen.tsx`                        | Landing UI and CTA behavior                                                      |
-| `app/(auth)/join/screen.tsx`                              | First-session “what did you build?” experience                                   |
-| `app/(public)/b/[handle]/page.tsx`                        | Public profile artifact                                                          |
-| `app/(public)/b/[handle]/[project]/page.tsx`              | Public project proof artifact                                                    |
-| `app/(authenticated)/app/NowScreen.tsx`                   | Authenticated command surface and proof intake                                   |
-| `app/(authenticated)/app/components/proof-model.ts`       | Readiness, proof statements, application assets, interview defense               |
-| `app/(authenticated)/app/components/ProjectWorkspace.tsx` | Project proof workbench                                                          |
-| `src/types/accelerator.ts`                                | Current domain model; should gradually gain proof-domain clarity                 |
-| `src/services/projectService.ts`                          | Project CRUD, privacy, share token, proof fields                                 |
-| `src/services/vouchService.ts`                            | Trust multiplier logic                                                           |
-| `src/services/workEntryService.ts`                        | Evidence/progress capture                                                        |
-| `src/services/milestoneService.ts`                        | Progress timeline/proof timeline                                                 |
-| `app/api/builder/projects/route.ts`                       | Authenticated project create/list API                                            |
-| `app/api/builder/projects/[projectId]/route.ts`           | Authenticated project read/update/delete API                                     |
-| `app/api/builder/projects/github-import/route.ts`         | GitHub import as evidence/project capture                                        |
-| `app/api/github/repos/route.ts`                           | GitHub as evidence source, not the wedge                                         |
-| `app/api/analytics/views/route.ts`                        | Profile/project view signal collection                                           |
-| `app/api/analytics/clicks/route.ts`                       | Share/click signal collection                                                    |
-| `scripts/assert-launch-surface.mjs`                       | Guard against premature B2B/placeholder launch surfaces                          |
+| File / area                                               | Wedge responsibility                                                              |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `README.md`                                               | Present repo/product as a compressed proof workflow with project-backed artifacts |
+| `docs/WEDGES.md`                                          | Strategic wedge source of truth                                                   |
+| `docs/WEDGE_IMPLEMENTATION_MAP.md`                        | Codebase implementation map                                                       |
+| `docs/proof-rubric.md`                                    | Open-source/readiness rubric                                                      |
+| `examples/*.md`                                           | Copyable proof examples across project types                                      |
+| `app/(public)/page.tsx`                                   | Homepage metadata and canonical copy                                              |
+| `app/(public)/home/HomeScreen.tsx`                        | Landing UI and CTA behavior                                                       |
+| `app/(auth)/join/screen.tsx`                              | First-session “what did you build?” experience                                    |
+| `app/(public)/b/[handle]/page.tsx`                        | Public profile artifact                                                           |
+| `app/(public)/b/[handle]/[project]/page.tsx`              | Public project proof artifact                                                     |
+| `app/(authenticated)/app/DashboardScreen.tsx`             | Authenticated app shell and dashboard routing                                     |
+| `app/(authenticated)/app/components/proof-model.ts`       | Readiness, proof statements, application assets, interview defense                |
+| `app/(authenticated)/app/components/ProjectWorkspace.tsx` | Project proof workbench                                                           |
+| `app/(authenticated)/app/components/SoloDashboard.tsx`    | Next proof action command center                                                  |
+| `src/types/accelerator.ts`                                | Current domain model; should gradually gain proof-domain clarity                  |
+| `src/services/projectService.ts`                          | Project CRUD, privacy, share token, proof fields                                  |
+| `src/services/vouchService.ts`                            | Trust multiplier logic                                                            |
+| `src/services/workEntryService.ts`                        | Evidence/progress capture                                                         |
+| `src/services/milestoneService.ts`                        | Progress timeline/proof timeline                                                  |
+| `app/api/builder/projects/route.ts`                       | Authenticated project create/list API                                             |
+| `app/api/builder/projects/[projectId]/route.ts`           | Authenticated project read/update/delete API                                      |
+| `app/api/builder/projects/github-import/route.ts`         | GitHub import as evidence/project capture                                         |
+| `app/api/github/repos/route.ts`                           | GitHub as evidence source, not the wedge                                          |
+| `app/api/analytics/views/route.ts`                        | Profile/project view signal collection                                            |
+| `app/api/analytics/clicks/route.ts`                       | Share/click signal collection                                                     |
+| `scripts/assert-launch-surface.mjs`                       | Guard against premature B2B/placeholder launch surfaces                           |
 
 ### Naming guidance
 
@@ -179,16 +181,16 @@ Accept legacy names where migration would be distracting.
 
 ### Primary public copy
 
-| Surface            | Copy                                                                                                                           |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| Landing headline   | `A profile that proves what you built.`                                                                                        |
-| Landing subhead    | `Buffalo Projects helps students turn projects, progress, evidence, and outcomes into a profile people can inspect and share.` |
-| Primary CTA        | `Create your profile`                                                                                                          |
-| Secondary CTA      | `View example`                                                                                                                 |
-| Product prompt     | `What did you build?`                                                                                                          |
-| Proof prompt       | `Add one thing that proves it.`                                                                                                |
-| Post-publish       | `Your profile is live. Add one more proof item to make it stronger.`                                                           |
-| Footer attribution | `Built on Buffalo Projects · Create your own project-backed profile`                                                           |
+| Surface            | Copy                                                                                                                                                 |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Landing headline   | `Turn real work into proof you can send.`                                                                                                            |
+| Landing subhead    | `Buffalo Projects helps students turn scattered projects, evidence, milestones, and outcomes into proof pages they can inspect, share, and improve.` |
+| Primary CTA        | `Start proof workflow`                                                                                                                               |
+| Secondary CTA      | `View example`                                                                                                                                       |
+| Product prompt     | `What did you build?`                                                                                                                                |
+| Proof prompt       | `Add one thing that proves it.`                                                                                                                      |
+| Post-publish       | `Your proof page is live. Send the strongest link or add one more proof item.`                                                                       |
+| Footer attribution | `Built on Buffalo Projects · Create proof you can send`                                                                                              |
 
 ### Copy rules
 

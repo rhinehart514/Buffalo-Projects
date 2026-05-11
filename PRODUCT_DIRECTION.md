@@ -2,23 +2,28 @@
 
 **Status:** Active
 **Last updated:** 2026-05-09
-**Primary wedge:** A profile that proves what you built
+**Primary wedge:** Turn real work into proof you can send
 **Canonical docs:** `docs/WEDGES.md`, `docs/WEDGE_IMPLEMENTATION_MAP.md`, `PRD.md`
 
 ---
 
 ## One-Liner
 
-Buffalo Projects helps differentiator students turn real work into a project-backed profile that makes their projects legible, credible, and shareable.
+Buffalo Projects helps differentiator students turn scattered real work into proof they can inspect, improve, publish, and send.
 
 ## Operating Thesis
 
 Students are doing real work, but the proof is scattered across repos, docs, screenshots, demos, milestones, class artifacts, workflows, research notes, and people who saw the work happen.
 
-The first product is not a social network, job board, cohort platform, or resume replacement. The first product is one strong link:
+The product is not a social network, job board, cohort platform, or resume replacement. The product is a compressed proof workflow:
 
 ```text
-A profile that proves what you built.
+Capture work.
+Structure proof.
+Diagnose gaps.
+Publish the page.
+Send it toward a goal.
+Improve from signals.
 ```
 
 ## Product Mental Model
@@ -26,10 +31,10 @@ A profile that proves what you built.
 The student sees:
 
 ```text
-Create profile.
-Add projects.
-Prove the work.
-Share anywhere.
+Paste what you built.
+Get a proof packet.
+Fix what is missing.
+Send the strongest link.
 ```
 
 The product stores and improves:
@@ -53,12 +58,12 @@ Analytics
 
 Every launch-critical surface should help one student do at least one of:
 
-- Create a profile.
-- Add a project.
-- Attach proof.
+- Capture one real project.
+- Attach or generate inspectable proof.
 - Understand what proof is missing.
-- Share or export proof.
-- Make a reviewer understand the work quickly.
+- Publish a profile or project page.
+- Send proof toward a concrete goal.
+- Learn from opens, clicks, vouches, or replies.
 
 If a feature does not help that loop, it should be hidden, secondary, or framed as advanced.
 
@@ -82,4 +87,4 @@ Open source supports trust and reuse through proof rubrics, example profiles, an
 
 ## Product Rule
 
-Keep the external product simple. Make every project internally dense.
+Keep the first workflow simple. Make every project internally dense. Treat cohorts, opportunities, analytics, and operator tools as proof workflow extensions, not separate products.

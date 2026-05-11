@@ -259,13 +259,13 @@ function ProjectInputStep({
   return (
     <div className="space-y-5">
       <div className="space-y-1.5">
-        <AuthEyebrow>Step 1 of 2 · Create profile</AuthEyebrow>
+        <AuthEyebrow>Step 1 of 2 · Start proof workflow</AuthEyebrow>
         <h1 className="text-[22px] font-semibold tracking-normal text-foreground">
           What did you build?
         </h1>
         <p className="text-[13px] text-foreground-secondary">
-          Paste a repo, live URL, doc, workflow, or plain description. Then add
-          one thing that proves the work exists.
+          Paste a repo, live URL, doc, workflow, or plain description. Buffalo
+          will structure it into proof you can inspect, publish, and send.
         </p>
       </div>
 
@@ -436,8 +436,8 @@ function AccountCreationStep({
 
       toast.success(
         visibilityIntent === "publish"
-          ? "Project page published. Next: request one vouch."
-          : "Project draft saved. Next: request one vouch when it is ready.",
+          ? "Proof page published. Next: send the strongest link or request one vouch."
+          : "Proof draft saved. Next: fix the biggest proof gap, then send it.",
       );
       router.push(
         firstProjectId
@@ -477,13 +477,13 @@ function AccountCreationStep({
       </Surface>
 
       <div className="space-y-1">
-        <AuthEyebrow>Step 2 of 2 · Claim the profile</AuthEyebrow>
+        <AuthEyebrow>Step 2 of 2 · Claim the proof workflow</AuthEyebrow>
         <h2 className="text-[18px] font-semibold text-foreground">
           Create the account that owns this profile.
         </h2>
         <p className="text-[13px] text-foreground-secondary">
           Your handle becomes the public route. The artifact above becomes the
-          first proof item on the profile.
+          first proof packet in your workflow.
         </p>
       </div>
 

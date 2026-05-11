@@ -2,41 +2,43 @@
 
 **Version:** 3.0
 **Last updated:** 2026-05-09
-**Status:** MVP++ launch alignment
-**Primary wedge:** A profile that proves what you built
+**Status:** Platform release alignment
+**Primary wedge:** Turn real work into proof you can send
 **Canonical strategy docs:** `docs/WEDGES.md`, `docs/WEDGE_IMPLEMENTATION_MAP.md`
 
 ---
 
 ## 1. Executive Summary
 
-Buffalo Projects helps students turn real work into a project-backed profile that makes their projects legible, credible, and shareable.
+Buffalo Projects helps students turn scattered real work into proof they can inspect, improve, publish, send, and strengthen from signals.
 
-The first product must be valuable for one student on day one. It should not require a cohort, network, employer marketplace, public directory, or institutional partnership.
+The first workflow must be valuable for one student on day one. It should not require a cohort, network, employer marketplace, public directory, or institutional partnership.
 
-The product surface is familiar:
+The product surface is a compressed proof workflow:
 
 ```text
-Create profile.
-Add projects.
-Prove the work.
-Share anywhere.
+Capture work.
+Structure proof.
+Diagnose gaps.
+Publish.
+Send.
+Improve.
 ```
 
-The internal product is denser: each project should collect summary, evidence, milestones, what-this-proves statements, skills demonstrated, outcomes, vouches, readiness, share links, and reusable application assets.
+The public artifact is still the project-backed profile. The platform is the workflow around it: each project should collect summary, evidence, milestones, what-this-proves statements, skills demonstrated, outcomes, vouches, readiness, share links, reusable application assets, and signals from where the proof travels.
 
 ---
 
-## 2. MVP++ Scope
+## 2. Platform Release Scope
 
-### P0 launch loop
+### P0 platform release loop
 
-1. A student creates a profile.
-2. They add one project.
-3. They attach at least one proof item: repo, live URL, screenshot, doc, metric, or progress note.
-4. Buffalo shows what the project proves and what proof is missing.
-5. The student publishes or link-shares the profile.
-6. A reviewer can inspect the profile and understand the work in under 30 seconds.
+1. A student pastes or describes one real thing they built.
+2. Buffalo creates a proof packet with project facts, evidence, and an initial what-this-proves claim.
+3. The student fixes the most important missing proof.
+4. Buffalo shows readiness, publish state, and the best next action.
+5. The student sends a profile or project link toward a goal.
+6. Analytics, vouches, and responses point to what proof should improve next.
 
 ### P0 product surfaces
 
@@ -48,6 +50,7 @@ The internal product is denser: each project should collect summary, evidence, m
 - Project workspace for summary, evidence, readiness, privacy, and share/export.
 - Use surface with profile link, project link, vouch request, opportunity/cohort routing, and `proof.md` copy.
 - Basic proof signals: profile views, proof clicks, referrers, and next proof recommendations.
+- Goal-based distribution: mentor, internship, grant, collaborator, user, or demo-day sends.
 
 ---
 
@@ -57,15 +60,15 @@ These can exist at launch, but they must not compete with the wedge.
 
 ### Advanced send goals
 
-Launch/campaign mechanics are advanced share goals. They are useful after proof exists, but they are not the first product promise.
+Launch/campaign mechanics are proof distribution. They are useful after proof exists, but they should stay attached to a specific project, goal, and share link.
 
 ### Cohorts
 
-Cohorts should be teased as proof acceleration: a structured way to create more milestones, evidence, and public proof. They are not the main wedge.
+Cohorts are proof acceleration: a structured way to create more milestones, evidence, vouches, and public proof. They should feel like a workflow accelerator, not a separate community product.
 
 ### Opportunities
 
-Opportunities are downstream utility. They should be framed as places to use proof, not as a generic job board.
+Opportunities are proof routing. They should be framed as places to use proof, not as a generic job board.
 
 ### Open source
 
@@ -93,6 +96,7 @@ Primary metrics:
 - Profile published or link-shared.
 - Profile link copied.
 - Project link copied.
+- Goal send created.
 - Evidence clicked by viewer.
 - Readiness improved.
 
@@ -120,4 +124,4 @@ Buffalo Projects should not launch as:
 - A public proof protocol.
 - An MCP product.
 
-Those may become adjacent later. The launch product is a project-backed profile that proves what a student built.
+Those may become adjacent later. The platform release is a compressed proof workflow whose public artifact is a project-backed profile.

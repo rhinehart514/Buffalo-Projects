@@ -213,7 +213,7 @@ export default function NewProjectPage() {
       <PageHeader
         eyebrow="Create proof object"
         title="What did you build?"
-        description="Import a repo or describe the work manually, then add one thing that proves it. The goal is one project-backed profile people can inspect, share, and remember."
+        description="Import a repo or describe the work manually. Buffalo turns it into a proof packet with evidence, readiness, publish state, and a next send action."
       />
 
       <div className="mx-auto mb-6 grid max-w-[640px] grid-cols-1 gap-3 sm:grid-cols-2">
@@ -283,8 +283,8 @@ export default function NewProjectPage() {
                 <ProofActionPanel
                   action={
                     importVisibility === "public"
-                      ? "After import, add one what-this-proves statement and request one vouch."
-                      : "Save the repo as a draft, then publish when the proof claim is specific."
+                      ? "After import, tighten the what-this-proves claim, then send the strongest link or request one vouch."
+                      : "Save the repo as a draft, fix the biggest proof gap, then publish when the claim is specific."
                   }
                 />
               </div>
@@ -752,7 +752,7 @@ function ProjectPagePreview({
 
       <p className="text-[14px] leading-relaxed text-foreground-secondary">
         {description.trim() ||
-          "Buffalo will turn the fields on the left into a focused project-backed profile."}
+          "Buffalo will turn the fields on the left into a focused proof packet you can publish and send."}
       </p>
 
       <div className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">

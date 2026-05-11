@@ -1,19 +1,20 @@
 # Buffalo Projects
 
-**A profile that proves what you built.**
+**Turn real work into proof you can send.**
 
-Buffalo Projects helps students turn projects, progress, evidence, and outcomes into a profile people can inspect and share.
+Buffalo Projects helps students compress scattered projects, progress, evidence, and outcomes into proof pages people can inspect, share, and act on.
 
 ## How It Works
 
-**Profile** - Create a profile, add projects, attach proof, and share one link that makes the work easier to inspect.
+**Proof workflow** - Capture one real project, attach evidence, diagnose what is missing, publish a proof page, and send it toward a goal.
 
-**Proof acceleration** - Cohorts, advanced share goals, and opportunity workflows can strengthen or reuse the proof after the profile exists.
+**Platform layers** - Profiles, vouches, share assets, analytics, cohorts, and opportunities all support the same path: make the work credible, sendable, and stronger over time.
 
 ### What You Get
 
 - **Project-backed profile** at `/b/[handle]` with projects, evidence, milestones, vouches, and subtle Buffalo attribution
 - **Project proof views** at `/b/[handle]/[project]` that answer what was built, what proves it, and what a reviewer should inspect
+- **Compressed proof flow** from first project capture to readiness, publish state, share links, and next action
 - **GitHub sync** - connect once, and repos can become inspectable evidence
 - **Vouches** - structured endorsements from people who witnessed your work
 - **Proof readiness** - see missing clarity, evidence, specificity, recency, skill proof, outcome proof, validation, and application readiness
@@ -62,6 +63,7 @@ npm run check:deep    # Full quality gate
 - [Deployment](./docs/DEPLOYMENT.md) - Vercel + Firebase production runbook
 - [Wedge Strategy](./docs/WEDGES.md) - product wedge source of truth
 - [Wedge Implementation Map](./docs/WEDGE_IMPLEMENTATION_MAP.md) - route/component/API alignment
+- [Platform Release Arc](./docs/PLATFORM_RELEASE_ARC.md) - proof workflow release sequence and PR packages
 - [Proof Rubric](./docs/proof-rubric.md) - readiness rubric
 
 ## Security

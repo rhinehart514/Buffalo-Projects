@@ -57,7 +57,7 @@ interface HomeScreenProps {
 const DEFAULT_SHOWCASE: BuilderShowcaseData = {
   name: "Jacob Rhinehart",
   handle: "jacob-rhinehart",
-  oneLiner: "Building inspectable proof from real student projects.",
+  oneLiner: "Turning real student work into proof people can inspect and send.",
   languages: {
     TypeScript: 54,
     Python: 24,
@@ -67,11 +67,11 @@ const DEFAULT_SHOWCASE: BuilderShowcaseData = {
   projects: [
     {
       name: "buffalo-proof-studio",
-      meta: "Project-backed profiles with evidence, milestones, and share links.",
+      meta: "A compressed proof workflow with evidence, milestones, readiness, and share links.",
     },
     {
       name: "signal-board",
-      meta: "Turns shipped work into clear proof a reviewer can inspect.",
+      meta: "Turns shipped work into clear proof a reviewer can inspect and act on.",
     },
   ],
   vouches: [
@@ -168,15 +168,15 @@ function Hero({
             className="font-display text-[clamp(3rem,7vw,5.7rem)] font-semibold tracking-normal text-foreground"
             style={{ lineHeight: 0.98 }}
           >
-            A profile that proves what you built.
+            Turn real work into proof you can send.
           </h1>
           <p className="mt-6 max-w-[540px] font-body text-[18px] leading-8 text-foreground-secondary">
-            Tell Buffalo what you built. Get a credible proof page with claims,
-            evidence, skills, validation, and a clear ask.
+            Paste what you built. Buffalo structures the proof, shows what is
+            missing, publishes the page, and helps you send the strongest link.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button asChild size="lg" aria-label="Create your profile">
-              <Link href={primaryHref}>Start with one project</Link>
+              <Link href={primaryHref}>Start proof workflow</Link>
             </Button>
             <Button asChild variant="ghost" size="lg">
               <Link href={featuredHref}>View example</Link>
@@ -284,7 +284,7 @@ function ProofPacketMockup({
                 {project.name}
               </p>
               <p className="mt-1 text-[12px] text-foreground-secondary">
-                Proof packet by {preview.name}
+                Proof workflow by {preview.name}
               </p>
             </div>
             <span className="rounded-full bg-success/10 px-3 py-1 text-[12px] font-medium text-success">
@@ -393,18 +393,18 @@ interface ValueCard {
 const VALUE_CARDS: ValueCard[] = [
   {
     Icon: FolderOpen,
-    title: "Create a profile",
-    body: "Start with one project. Add the repo, live URL, screenshot, doc, or metric that proves the work exists.",
+    title: "Capture the work",
+    body: "Start with one project, repo, live URL, document, workflow, or description. Buffalo turns it into a structured proof packet.",
   },
   {
     Icon: Link2,
-    title: "Attach one proof point",
-    body: "Use the repo, live URL, screenshot, doc, commit, or vouch that lets someone inspect the work without a meeting.",
+    title: "Fix the proof gaps",
+    body: "See what is missing across clarity, evidence, specificity, recency, skill proof, outcomes, validation, and readiness.",
   },
   {
     Icon: Crosshair,
-    title: "Send the page",
-    body: "Share the public profile when the project has enough context for a reviewer to understand what you made and why it matters.",
+    title: "Send with context",
+    body: "Publish the profile or project link, send it toward a goal, and use opens, clicks, and vouches to decide what to improve next.",
   },
 ];
 
@@ -420,7 +420,7 @@ function ThreeUpValue({ withLabel = true }: { withLabel?: boolean }) {
             className="font-display text-[11px] font-bold uppercase text-foreground-secondary"
             style={{ letterSpacing: "1px" }}
           >
-            CREATE PROFILE. ADD PROJECTS. PROVE THE WORK.
+            CAPTURE WORK. COMPRESS PROOF. SEND THE LINK.
           </h2>
         )}
         {/* Asymmetric layout: large card left, two stacked right */}
@@ -484,11 +484,11 @@ function BeforeAfterProof() {
       <div className="mx-auto grid max-w-[1200px] gap-6 lg:grid-cols-[0.78fr_1.22fr]">
         <div>
           <h2 className="font-display text-[34px] font-semibold leading-tight text-foreground md:text-[48px]">
-            From vague update to proof packet.
+            From scattered work to sendable proof.
           </h2>
           <p className="mt-4 max-w-[430px] text-[15px] leading-7 text-foreground-secondary">
-            Buffalo keeps the artifact visible, explains what is missing, and
-            gives the user one next action.
+            Buffalo keeps the artifact visible, explains what is missing,
+            publishes the proof page, and gives the user one next action.
           </p>
         </div>
         <div className="grid gap-4 md:grid-cols-[0.78fr_1.22fr]">
@@ -742,8 +742,7 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                   Buffalo Projects
                 </span>
                 <span>
-                  Built on Buffalo Projects · Create your own project-backed
-                  profile
+                  Built on Buffalo Projects · Create proof you can send
                 </span>
               </div>
             </>

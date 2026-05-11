@@ -794,7 +794,7 @@ export default async function BuilderProofPage({
               href="/"
               className="text-foreground-secondary/60 hover:text-primary transition-colors"
             >
-              Create your own project-backed profile
+              Create proof you can send
             </Link>
           </p>
         </div>
