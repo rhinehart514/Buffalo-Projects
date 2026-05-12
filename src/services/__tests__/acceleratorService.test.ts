@@ -230,6 +230,65 @@ describe("getBuilderByHandle", () => {
     });
   });
 
+  it("returns link-only profiles when the profile share token matches", async () => {
+    setSnap({
+      empty: false,
+      docs: [
+        makeDocSnap("uid-link", {
+          name: "Link Builder",
+          handle: "link-builder",
+          privacy: "link",
+          shareToken: "profile-token",
+        }),
+      ],
+    });
+
+    const result = await getBuilderByHandle("link-builder", {
+      shareToken: "profile-token",
+    });
+
+    expect(result).toEqual({
+      uid: "uid-link",
+      name: "Link Builder",
+      handle: "link-builder",
+      privacy: "link",
+      shareToken: "profile-token",
+      hasApiKey: false,
+    });
+  });
+
+  it("does not unlock a link-only profile with a missing or wrong token", async () => {
+    setSnap({
+      empty: false,
+      docs: [
+        makeDocSnap("uid-link", {
+          name: "Link Builder",
+          handle: "link-builder",
+          privacy: "link",
+          shareToken: "profile-token",
+        }),
+      ],
+    });
+
+    await expect(getBuilderByHandle("link-builder")).resolves.toBeNull();
+
+    setSnap({
+      empty: false,
+      docs: [
+        makeDocSnap("uid-link", {
+          name: "Link Builder",
+          handle: "link-builder",
+          privacy: "link",
+          shareToken: "profile-token",
+        }),
+      ],
+    });
+
+    await expect(
+      getBuilderByHandle("link-builder", { shareToken: "project-token" }),
+    ).resolves.toBeNull();
+  });
+
   it("returns null when profile is private", async () => {
     setSnap({
       empty: false,
@@ -244,6 +303,29 @@ describe("getBuilderByHandle", () => {
 
     const result = await getBuilderByHandle("priv");
     expect(result).toBeNull();
+  });
+
+  it("allows owner-scoped callers to include private profiles explicitly", async () => {
+    setSnap({
+      empty: false,
+      docs: [
+        makeDocSnap("uid-priv", {
+          name: "Private",
+          handle: "priv",
+          privacy: "private",
+        }),
+      ],
+    });
+
+    const result = await getBuilderByHandle("priv", { includePrivate: true });
+
+    expect(result).toEqual({
+      uid: "uid-priv",
+      name: "Private",
+      handle: "priv",
+      privacy: "private",
+      hasApiKey: false,
+    });
   });
 
   it("returns null when no matching handle found", async () => {

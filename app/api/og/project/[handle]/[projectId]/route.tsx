@@ -5,17 +5,70 @@ import {
   getBuilderByHandle,
   getProjectById,
 } from "@/services/acceleratorService";
+import type { ProjectPrivacy } from "@/types/accelerator";
 import { getSiteUrl } from "@/utils/env";
 
 export const revalidate = 3600;
 
 const baseUrl = getSiteUrl();
 
+type PublicBuilder = NonNullable<
+  Awaited<ReturnType<typeof getBuilderByHandle>>
+>;
+type PublicProject = NonNullable<Awaited<ReturnType<typeof getProjectById>>>;
+
+function profilePrivacyOf(builder: PublicBuilder): ProjectPrivacy {
+  return (
+    builder.privacy ??
+    ((builder as unknown as { profilePublic?: boolean }).profilePublic === false
+      ? "private"
+      : "public")
+  );
+}
+
+function hasProfileToken(builder: PublicBuilder, token?: string) {
+  return Boolean(
+    token && builder.privacy === "link" && builder.shareToken === token,
+  );
+}
+
+function hasProjectToken(project: PublicProject, token?: string) {
+  return Boolean(token && project.shareToken === token);
+}
+
+function canViewProjectOg({
+  builder,
+  project,
+  token,
+}: {
+  builder: PublicBuilder;
+  project: PublicProject;
+  token?: string;
+}) {
+  const profilePrivacy = profilePrivacyOf(builder);
+  const projectIsPublic = project.privacy === "public";
+  const projectTokenMatches = hasProjectToken(project, token);
+
+  if (profilePrivacy === "public") {
+    return projectIsPublic || projectTokenMatches;
+  }
+
+  if (profilePrivacy === "link") {
+    return (
+      (hasProfileToken(builder, token) && projectIsPublic) ||
+      projectTokenMatches
+    );
+  }
+
+  return projectTokenMatches;
+}
+
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ handle: string; projectId: string }> },
 ): Promise<ImageResponse> {
   const { handle, projectId } = await params;
+  const token = new URL(request.url).searchParams.get("token") ?? undefined;
 
   const fallback = () =>
     new ImageResponse(
@@ -55,13 +108,13 @@ export async function GET(
   }
 
   try {
-    const builder = await getBuilderByHandle(handle);
+    const builder = await getBuilderByHandle(handle, { includePrivate: true });
     if (!builder) {
       return fallback();
     }
 
     const project = await getProjectById(builder.uid, projectId);
-    if (!project || project.privacy === "private") {
+    if (!project || !canViewProjectOg({ builder, project, token })) {
       return fallback();
     }
 

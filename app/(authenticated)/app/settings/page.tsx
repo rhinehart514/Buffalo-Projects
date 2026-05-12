@@ -408,7 +408,7 @@ type Visibility = "private" | "link" | "public";
 type VouchPolicy = "anyone" | "approved";
 
 export default function SettingsPage() {
-  const { user } = useAuthStore();
+  const { user, loading: authLoading, initialized } = useAuthStore();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [active, setActive] = useState<SectionId>("account");
@@ -501,10 +501,16 @@ export default function SettingsPage() {
   }, []);
 
   useEffect(() => {
+    if (authLoading || !initialized) {
+      return;
+    }
     if (!user) {
+      setOriginalBuilder(null);
+      setLoading(false);
       return;
     }
     const controller = new AbortController();
+    setLoading(true);
     void (async () => {
       try {
         const token = await getIdToken();
@@ -553,7 +559,7 @@ export default function SettingsPage() {
       }
     })();
     return () => controller.abort();
-  }, [user, populateForm]);
+  }, [user, authLoading, initialized, populateForm]);
 
   // ── Smooth-scroll sidenav ──
   const onSelect = (id: SectionId) => {
@@ -945,7 +951,7 @@ export default function SettingsPage() {
     }
   };
 
-  if (loading) {
+  if (loading || authLoading || !initialized) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
         <div
@@ -953,6 +959,25 @@ export default function SettingsPage() {
           aria-label="Loading settings"
           className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-primary"
         />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center px-6">
+        <div className="text-center">
+          <p className="text-[14px] text-foreground-secondary">
+            Sign in to manage account, privacy, and proof settings.
+          </p>
+          <Button
+            type="button"
+            className="mt-5"
+            onClick={() => router.replace("/signin?redirect=/app/settings")}
+          >
+            Sign in
+          </Button>
+        </div>
       </div>
     );
   }
@@ -1367,7 +1392,7 @@ export default function SettingsPage() {
                       value: "public",
                       label: "Public (discoverable)",
                       description:
-                        "Your page appears in search and in the Buffalo directory.",
+                        "Your published proof page can be opened, indexed, and surfaced in Buffalo examples or opportunity flows.",
                     },
                   ] as const
                 ).map((opt) => {
@@ -1406,8 +1431,8 @@ export default function SettingsPage() {
               </div>
 
               <ToggleRow
-                label="Show in builders directory"
-                description="Appear in the public builders directory at buffaloprojects.com/builders."
+                label="Allow public discovery"
+                description="Let Buffalo surface your public proof in examples, opportunity flows, and future discovery surfaces. Private and link-only pages stay hidden."
                 checked={showInDirectory}
                 onChange={(v) => onPrivacyToggle("directory", v)}
               />

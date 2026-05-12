@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { resolvePrivacy, isLinkAccessible } from "@/lib/privacy";
+import { resolvePrivacy } from "@/lib/privacy";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   getBuilderByHandle,
@@ -9,6 +9,16 @@ import {
 
 interface Params {
   params: Promise<{ handle: string }>;
+}
+
+function isProjectVisible(
+  project: Awaited<ReturnType<typeof getBuilderProjects>>[number],
+  token?: string,
+) {
+  if (project.privacy === "public") {
+    return true;
+  }
+  return Boolean(token && project.shareToken === token);
 }
 
 export async function GET(request: Request, { params }: Params) {
@@ -39,10 +49,9 @@ export async function GET(request: Request, { params }: Params) {
   }
 
   const projects = await getBuilderProjects(builder.uid);
-  const publicProjects = projects.filter((p) => {
-    const pPrivacy = p.privacy ?? "public";
-    return isLinkAccessible(pPrivacy);
-  });
+  const publicProjects = projects.filter((p) =>
+    isProjectVisible(p, shareToken),
+  );
 
   const publicBuilder = {
     handle: builder.handle,

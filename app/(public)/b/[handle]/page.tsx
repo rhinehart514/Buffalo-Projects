@@ -12,7 +12,6 @@ import { TopRepos } from "./components/TopRepos";
 import EvaluatorBanner from "./EvaluatorBanner";
 import { OwnerOnlyEmptyState } from "./OwnerOnlyEmptyState";
 import { OwnerToolbar } from "./OwnerToolbar";
-import { PrivacyGate } from "./PrivacyGate";
 import { QRButton } from "./QRButton";
 import { ScrollReveal } from "./ScrollReveal";
 import { ShareButton } from "./ShareButton";
@@ -78,6 +77,62 @@ function isProjectVisible(
 
 function toSerializable<T>(value: T): T {
   return serializeValue(value) as T;
+}
+
+function isProfileShareToken(builder: PublicBuilder, token?: string) {
+  return Boolean(
+    token && builder.privacy === "link" && builder.shareToken === token,
+  );
+}
+
+function getProfileUrl(siteUrl: string, handle: string, includeToken?: string) {
+  return `${siteUrl}/b/${handle}${
+    includeToken ? `?token=${encodeURIComponent(includeToken)}` : ""
+  }`;
+}
+
+function getProfileJsonUrl(
+  siteUrl: string,
+  handle: string,
+  includeToken?: string,
+) {
+  return `${siteUrl}/b/${handle}/json${
+    includeToken ? `?token=${encodeURIComponent(includeToken)}` : ""
+  }`;
+}
+
+function toPublicClientBuilder(builder: PublicBuilder): PublicBuilder {
+  const {
+    email: _email,
+    shareToken: _shareToken,
+    ...safeBuilder
+  } = builder as PublicBuilder & {
+    email?: string;
+    shareToken?: string;
+  };
+
+  return toSerializable(safeBuilder) as PublicBuilder;
+}
+
+function toPublicClientProjects(projects: PublicProject[]): PublicProject[] {
+  return toSerializable(
+    projects.map((project) => {
+      const { shareToken: _shareToken, ...safeProject } =
+        project as PublicProject & { shareToken?: string };
+      return safeProject;
+    }),
+  ) as PublicProject[];
+}
+
+function toPublicClientVouches(vouches: PublicVouch[]): PublicVouch[] {
+  return toSerializable(
+    vouches.map((vouch) => {
+      const { token: _token, ...safeVouch } = vouch as PublicVouch & {
+        token?: string;
+      };
+      return safeVouch;
+    }),
+  ) as PublicVouch[];
 }
 
 async function withPublicLookupTimeout<T>(
@@ -307,8 +362,10 @@ function FeaturedProofPacket({
     return null;
   }
 
+  const forwardedToken =
+    token && project.privacy !== "public" ? token : undefined;
   const href = `/b/${handle}/${project.slug || project.id}${
-    token ? `?token=${encodeURIComponent(token)}` : ""
+    forwardedToken ? `?token=${encodeURIComponent(forwardedToken)}` : ""
   }`;
   const proofClaims =
     project.proofStatements && project.proofStatements.length > 0
@@ -392,13 +449,17 @@ function FeaturedProofPacket({
   );
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: Props): Promise<Metadata> {
   const { handle } = await params;
+  const { token } = await searchParams;
   let builder: Awaited<ReturnType<typeof getBuilderByHandle>> = null;
 
   try {
     builder = await withPublicLookupTimeout(
-      getBuilderByHandle(handle, { includePrivate: true }),
+      getBuilderByHandle(handle, { shareToken: token }),
     );
   } catch (_err) {
     return { title: "Profile Not Found - Buffalo" };
@@ -411,18 +472,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = builder.oneLiner || `${builder.name}'s builder journey`;
 
   const siteUrl = getSiteUrl();
+  const profileToken = isProfileShareToken(builder, token) ? token : undefined;
+  const profileUrl = getProfileUrl(siteUrl, handle, profileToken);
 
   return {
     title: `${builder.name} — Buffalo`,
     description,
     alternates: {
       types: {
-        "application/json": `${siteUrl}/b/${handle}/json`,
+        "application/json": getProfileJsonUrl(siteUrl, handle, profileToken),
       },
     },
     openGraph: {
       title: `${builder.name} — Buffalo`,
       description,
+      url: profileUrl,
       images: [`${siteUrl}/api/og/builder/${handle}`],
     },
     twitter: {
@@ -441,14 +505,11 @@ export default async function BuilderProofPage({
   const { handle } = await params;
   const { token } = await searchParams;
 
-  // Always load builder data — privacy is enforced client-side so owners
-  // can view their own page. A true 404 (handle doesn't exist) still 404s.
   let builder: Awaited<ReturnType<typeof getBuilderByHandle>> = null;
 
   try {
     builder = await withPublicLookupTimeout(
       getBuilderByHandle(handle, {
-        includePrivate: true,
         shareToken: token,
       }),
     );
@@ -459,15 +520,6 @@ export default async function BuilderProofPage({
   if (!builder) {
     notFound();
   }
-
-  // Determine if the page should show a privacy gate to non-owners
-  // Use privacy field, with fallback to legacy profilePublic for old docs
-  const privacy =
-    builder.privacy ??
-    ((builder as unknown as { profilePublic?: boolean }).profilePublic === false
-      ? "private"
-      : "public");
-  const isPrivate = privacy === "private";
 
   let legacyMilestones: Milestone[] = [];
   let newMilestones: Milestone[] = [];
@@ -489,20 +541,22 @@ export default async function BuilderProofPage({
   }
 
   const siteUrl = getSiteUrl();
+  const profileToken = isProfileShareToken(builder, token) ? token : undefined;
+  const profileUrl = getProfileUrl(siteUrl, handle, profileToken);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     mainEntity: {
       "@type": "Person",
       name: builder.name,
-      url: `${siteUrl}/b/${handle}`,
+      url: profileUrl,
       ...(builder.bio ? { description: builder.bio } : {}),
       ...(builder.oneLiner ? { jobTitle: builder.oneLiner } : {}),
       ...(builder.avatarUrl ? { image: builder.avatarUrl } : {}),
     },
     potentialAction: {
       "@type": "ReadAction",
-      target: `${siteUrl}/b/${handle}/json`,
+      target: getProfileJsonUrl(siteUrl, handle, profileToken),
       encodingFormat: "application/json",
     },
   };
@@ -518,12 +572,12 @@ export default async function BuilderProofPage({
     vouches,
     milestones: publishedNewMilestones,
   });
-  const clientBuilder = toSerializable(builder);
+  const clientBuilder = toPublicClientBuilder(builder);
   const clientLegacyMilestones = toSerializable(legacyMilestones);
   const clientNewMilestones = toSerializable(publishedNewMilestones);
-  const clientVisibleProjects = toSerializable(visibleProjects);
+  const clientVisibleProjects = toPublicClientProjects(visibleProjects);
   const clientWorkEntries = toSerializable(workEntries);
-  const clientVouches = toSerializable(vouches);
+  const clientVouches = toPublicClientVouches(vouches);
 
   // ── Section order (with hidden section support) ──────────────────
   const rawOrder = builder.sectionOrder ?? [...PROOF_PAGE_SECTIONS];
@@ -732,7 +786,7 @@ export default async function BuilderProofPage({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <ShareButton />
             <div className="flex flex-wrap items-center gap-2">
-              <QRButton url={`${siteUrl}/b/${handle}`} name={builder.name} />
+              <QRButton url={profileUrl} name={builder.name} />
               {contactLink ? (
                 <a
                   href={contactLink.href}
@@ -804,15 +858,6 @@ export default async function BuilderProofPage({
       <OwnerToolbar builderUid={builder.uid} />
     </>
   );
-
-  // Private profiles gate content behind client-side auth check
-  if (isPrivate) {
-    return (
-      <PrivacyGate builderUid={builder.uid} builderName={builder.name}>
-        {pageContent}
-      </PrivacyGate>
-    );
-  }
 
   return pageContent;
 }

@@ -71,7 +71,19 @@ function unique(values: string[], max: number): string[] {
 }
 
 export function extractEvidenceUrls(input: string): string[] {
-  return unique(input.match(/https?:\/\/[^\s)]+/g) ?? [], 8);
+  return unique(
+    (input.match(/https?:\/\/[^\s<>"']+/g) ?? [])
+      .map((url) => url.replace(/[),.;!?]+$/g, ""))
+      .filter((url) => {
+        try {
+          new URL(url);
+          return true;
+        } catch {
+          return false;
+        }
+      }),
+    8,
+  );
 }
 
 function detectSkills(input: string): string[] {

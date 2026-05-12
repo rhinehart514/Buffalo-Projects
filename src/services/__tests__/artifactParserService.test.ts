@@ -9,9 +9,7 @@ const { mockFetch } = vi.hoisted(() => ({
 const originalFetch = global.fetch;
 
 // ── Import under test ────────────────────────────────────────────────
-import {
-  parseArtifact,
-} from "../artifactParserService";
+import { parseArtifact } from "../artifactParserService";
 
 // ── Tests ────────────────────────────────────────────────────────────
 describe("artifactParserService", () => {
@@ -57,6 +55,34 @@ describe("artifactParserService", () => {
 
       expect(result.title).toBe("What is this?");
       expect(result.description).toBe("More explanation here.");
+    });
+
+    it("keeps an embedded live URL as source evidence without fetching", async () => {
+      const result = await parseArtifact(
+        "I built a volunteer scheduler at https://example.com/demo. It reduced coordinator text messages.",
+      );
+
+      expect(result.type).toBe("url");
+      expect(result.sourceUrl).toBe("https://example.com/demo");
+      expect(result.title).toBe("I built a volunteer scheduler.");
+      expect(result.description).toBe("It reduced coordinator text messages.");
+      expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    it("keeps an embedded GitHub repo as source evidence without fetching", async () => {
+      const result = await parseArtifact(
+        "I shipped the proof workspace: https://github.com/buffalo/proof-workspace, with reviewer-ready project pages.",
+      );
+
+      expect(result.type).toBe("github");
+      expect(result.sourceUrl).toBe(
+        "https://github.com/buffalo/proof-workspace",
+      );
+      expect(result.title).toBe(
+        "I shipped the proof workspace, with reviewer-ready project pages.",
+      );
+      expect(result.metadata).toBeUndefined();
+      expect(mockFetch).not.toHaveBeenCalled();
     });
   });
 

@@ -46,6 +46,20 @@ function isValidUrl(input: string): URL | null {
   }
 }
 
+function extractFirstUrl(input: string): { raw: string; url: URL } | null {
+  const match = /https?:\/\/[^\s<>"']+/i.exec(input);
+  if (!match) {
+    return null;
+  }
+
+  const raw = match[0].replace(/[),.;!?]+$/g, "");
+  try {
+    return { raw, url: new URL(raw) };
+  } catch {
+    return null;
+  }
+}
+
 function detectType(url: URL): ArtifactType {
   const host = url.hostname.toLowerCase().replace(/^www\./, "");
 
@@ -245,6 +259,26 @@ function parseText(input: string): ParsedArtifact {
   return { type: "text", title: title.slice(0, 120), description };
 }
 
+function parseTextWithEmbeddedSource(
+  input: string,
+  source: { raw: string; url: URL },
+): ParsedArtifact {
+  const cleaned = input
+    .replace(source.raw, "")
+    .replace(/\s+(at|from|via|on)\s*([,.!?])/gi, "$2")
+    .replace(/[:;]\s*([,.!?])/g, "$1")
+    .replace(/\s+([,.!?])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  const artifact = parseText(cleaned || input);
+
+  return {
+    ...artifact,
+    type: detectType(source.url),
+    sourceUrl: source.raw,
+  };
+}
+
 // ─── Main Entry Point ────────────────────────────────────────────────
 
 export async function parseArtifact(input: string): Promise<ParsedArtifact> {
@@ -252,6 +286,10 @@ export async function parseArtifact(input: string): Promise<ParsedArtifact> {
   const parsed = isValidUrl(trimmed);
 
   if (!parsed) {
+    const embeddedSource = extractFirstUrl(trimmed);
+    if (embeddedSource) {
+      return parseTextWithEmbeddedSource(trimmed, embeddedSource);
+    }
     return parseText(trimmed);
   }
 

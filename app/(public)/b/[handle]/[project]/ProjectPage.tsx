@@ -18,6 +18,7 @@ interface Props {
   vouches: Vouch[];
   workEntries: WorkEntry[];
   handle: string;
+  builderHref: string | null;
   gitHubActivity?: {
     commits: GitHubStats["recentCommits"];
     releases: GitHubStats["releases"];
@@ -243,6 +244,7 @@ export function ProjectPage({
   vouches,
   workEntries,
   handle,
+  builderHref,
   gitHubActivity,
 }: Props) {
   const projectVouches = vouches.filter(
@@ -308,12 +310,16 @@ export function ProjectPage({
 
       <div className="relative mx-auto max-w-[1120px] space-y-12 px-5 py-16 sm:px-6 md:px-8 md:py-24">
         {/* ── Back link ──────────────────────────────────────────── */}
-        <Link
-          href={`/b/${handle}`}
-          className="inline-flex items-center gap-1.5 text-xs text-foreground-secondary hover:text-foreground transition-colors"
-        >
-          ← {builder.name}
-        </Link>
+        {builderHref ? (
+          <Link
+            href={builderHref}
+            className="inline-flex items-center gap-1.5 text-xs text-foreground-secondary hover:text-foreground transition-colors"
+          >
+            ← {builder.name}
+          </Link>
+        ) : (
+          <p className="text-xs text-foreground-secondary">{builder.name}</p>
+        )}
 
         {/* ── Project hero ──────────────────────────────────────── */}
         <section className="overflow-hidden rounded-3xl border border-glass-border-strong bg-glass-fill shadow-2xl shadow-black/30 backdrop-blur-surface">

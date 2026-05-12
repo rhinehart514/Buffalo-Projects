@@ -71,5 +71,86 @@ describe("project page metadata", () => {
       "Shared Project — Jordan Builder — Buffalo Projects",
     );
     expect(metadata.description).toBe("Inspect this proof with a link token.");
+    expect(metadata.openGraph?.url).toBe(
+      "https://buffalo.test/b/jordan/project-1?token=real-token",
+    );
+    expect((metadata.openGraph?.images as string[])?.[0]).toBe(
+      "https://buffalo.test/api/og/project/jordan/project-1?token=real-token",
+    );
+  });
+
+  it("does not expose public project metadata when the profile is private", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue({
+      uid: "builder-1",
+      name: "Jordan Builder",
+      handle: "jordan",
+      privacy: "private",
+    } as any);
+    vi.mocked(getProjectById).mockResolvedValue({
+      id: "project-1",
+      title: "Public Project Behind Private Profile",
+      privacy: "public",
+    } as any);
+
+    const metadata = await generateMetadata(baseProps);
+
+    expect(metadata.title).toBe("Project Not Found — Buffalo Projects");
+  });
+
+  it("allows an exact project token even when the profile is private", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue({
+      uid: "builder-1",
+      name: "Jordan Builder",
+      handle: "jordan",
+      privacy: "private",
+    } as any);
+    vi.mocked(getProjectById).mockResolvedValue({
+      id: "project-1",
+      title: "Shared Private Profile Project",
+      description: "A project-specific proof packet.",
+      privacy: "link",
+      shareToken: "project-token",
+    } as any);
+
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ handle: "jordan", project: "project-1" }),
+      searchParams: Promise.resolve({ token: "project-token" }),
+    });
+
+    expect(metadata.title).toBe(
+      "Shared Private Profile Project — Jordan Builder — Buffalo Projects",
+    );
+    expect(metadata.openGraph?.url).toBe(
+      "https://buffalo.test/b/jordan/project-1?token=project-token",
+    );
+  });
+
+  it("requires a profile token for public projects on link-only profiles", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue({
+      uid: "builder-1",
+      name: "Jordan Builder",
+      handle: "jordan",
+      privacy: "link",
+      shareToken: "profile-token",
+    } as any);
+    vi.mocked(getProjectById).mockResolvedValue({
+      id: "project-1",
+      title: "Profile Token Project",
+      privacy: "public",
+    } as any);
+
+    const blocked = await generateMetadata(baseProps);
+    expect(blocked.title).toBe("Project Not Found — Buffalo Projects");
+
+    const allowed = await generateMetadata({
+      params: Promise.resolve({ handle: "jordan", project: "project-1" }),
+      searchParams: Promise.resolve({ token: "profile-token" }),
+    });
+    expect(allowed.title).toBe(
+      "Profile Token Project — Jordan Builder — Buffalo Projects",
+    );
+    expect(allowed.openGraph?.url).toBe(
+      "https://buffalo.test/b/jordan/project-1?token=profile-token",
+    );
   });
 });

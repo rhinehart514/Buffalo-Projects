@@ -5,7 +5,7 @@
  *
  * - private: only authenticated owner can see
  * - link: anyone with share token URL can see
- * - public: indexed, in /builders directory, matchable to opportunities
+ * - public: indexed, discoverable in Buffalo surfaces, matchable to opportunities
  */
 
 import { nanoid } from "nanoid";
@@ -73,7 +73,7 @@ export function privacyDescription(privacy: ProjectPrivacy): string {
     case "link":
       return "Anyone with the link can view";
     case "public":
-      return "Visible in the builder directory";
+      return "Visible anywhere public proof is surfaced";
     case "encrypted":
       return "End-to-end encrypted — not even we can read it";
   }

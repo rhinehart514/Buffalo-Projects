@@ -100,17 +100,9 @@ export async function getBuilderByHandle(
     return builder;
   }
 
-  // Link-sharing: allow access with valid share token
+  // Link-sharing: allow access with the profile-level share token.
   if (privacy === "link" && options?.shareToken) {
-    // Check if any of builder's projects have this share token
-    const projSnap = await adminDb
-      .collection("builders")
-      .doc(builder.uid)
-      .collection("projects")
-      .where("shareToken", "==", options.shareToken)
-      .limit(1)
-      .get();
-    if (!projSnap.empty) {
+    if (builder.shareToken && builder.shareToken === options.shareToken) {
       return builder;
     }
   }

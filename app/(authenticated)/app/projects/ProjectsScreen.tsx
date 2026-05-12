@@ -1,10 +1,11 @@
 "use client";
 
 import {
-  Archive,
   ExternalLink,
   FolderOpen,
   GitBranch,
+  Gauge,
+  LockKeyhole,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -14,6 +15,17 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+
+import {
+  PROJECT_FILTERS,
+  dateToTime,
+  filterStatusOf,
+  lastActiveText,
+  projectStatusPill,
+  proofReadinessOf,
+  visibilityBadge,
+  type ProjectFilterKey,
+} from "./projects-proof-triage";
 
 import {
   Badge,
@@ -35,61 +47,6 @@ import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project } from "@/types/accelerator";
 
-// ── Types ───────────────────────────────────────────────────────────
-
-type FilterKey = "all" | "active" | "shipped" | "archived";
-
-const FILTERS: { key: FilterKey; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "active", label: "Active" },
-  { key: "shipped", label: "Shipped" },
-  { key: "archived", label: "Archived" },
-];
-
-// Heuristic — Project type doesn't have explicit status, so derive.
-function statusOf(p: Project): "active" | "shipped" | "archived" {
-  if (p.privacy === "private") {
-    return "archived";
-  }
-  if (p.projectUrlStatus === "live") {
-    return "shipped";
-  }
-  return "active";
-}
-
-function lastActiveText(d: Date | string | undefined | null): string {
-  if (!d) {
-    return "No activity yet";
-  }
-  const date = d instanceof Date ? d : new Date(d);
-  if (isNaN(date.getTime())) {
-    return "No activity yet";
-  }
-  const diff = Date.now() - date.getTime();
-  const hours = Math.floor(diff / 3600000);
-  if (hours < 1) {
-    return "Active just now";
-  }
-  if (hours < 24) {
-    return `Active ${hours}h ago`;
-  }
-  const days = Math.floor(hours / 24);
-  if (days === 1) {
-    return "Last logged 1 day ago";
-  }
-  return `Last logged ${days} days ago`;
-}
-
-function projectStatusPill(status: "active" | "shipped" | "archived") {
-  if (status === "shipped") {
-    return { status: "live" as const, label: "Shipped" };
-  }
-  if (status === "archived") {
-    return { status: "archived" as const, label: "Archived" };
-  }
-  return { status: "building" as const, label: "Active" };
-}
-
 // ── Project Card ────────────────────────────────────────────────────
 
 function ProjectCardItem({
@@ -105,8 +62,9 @@ function ProjectCardItem({
   onRequestVouch: (p: Project) => void;
   builderHandle: string | null;
 }) {
-  const status = statusOf(project);
-  const pill = projectStatusPill(status);
+  const readiness = proofReadinessOf(project);
+  const pill = projectStatusPill(readiness.status);
+  const visibility = visibilityBadge(project);
   const initial = project.title.charAt(0).toUpperCase();
   const publicProjectPath = builderHandle
     ? `/b/${builderHandle}/${project.slug || project.id}`
@@ -166,6 +124,23 @@ function ProjectCardItem({
             </p>
 
             <div className="mt-3 flex flex-wrap gap-1.5">
+              <Badge
+                variant={readiness.variant}
+                size="sm"
+                animated={false}
+                className="gap-1 rounded-full"
+              >
+                <Gauge size={12} strokeWidth={1.6} />
+                {readiness.score}/100
+              </Badge>
+              <Badge
+                variant={visibility.variant}
+                size="sm"
+                animated={false}
+                className="rounded-full"
+              >
+                {visibility.label}
+              </Badge>
               {(project.evidenceBindings?.customUrls ?? [])
                 .slice(0, 3)
                 .map((tag) => (
@@ -179,6 +154,18 @@ function ProjectCardItem({
                   </Badge>
                 ))}
             </div>
+
+            <p className="mt-3 line-clamp-2 text-[13px] leading-5 text-foreground-secondary">
+              <span className="font-medium text-foreground">
+                {readiness.label}.
+              </span>{" "}
+              {readiness.nextAction}
+            </p>
+            {readiness.missing.length > 0 && (
+              <p className="mt-2 truncate text-[12px] text-foreground-tertiary">
+                Missing: {readiness.missing.slice(0, 3).join(", ")}
+              </p>
+            )}
           </div>
         </Surface>
       </Link>
@@ -229,8 +216,8 @@ function ProjectCardItem({
               }}
               className="text-foreground-secondary"
             >
-              <Archive size={14} strokeWidth={1.5} />
-              Archive
+              <LockKeyhole size={14} strokeWidth={1.5} />
+              Make private
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
@@ -255,7 +242,7 @@ export function ProjectsScreen() {
   const { user, loading: authLoading, builderHandle } = useAuthStore();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<FilterKey>("all");
+  const [filter, setFilter] = useState<ProjectFilterKey>("all");
   const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -293,13 +280,13 @@ export function ProjectsScreen() {
   const counts = useMemo(() => {
     return projects.reduce(
       (acc, p) => {
-        const s = statusOf(p);
+        const s = filterStatusOf(p);
         acc[s] += 1;
         acc.all += 1;
         return acc;
       },
       { all: 0, active: 0, shipped: 0, archived: 0 } as Record<
-        FilterKey,
+        ProjectFilterKey,
         number
       >,
     );
@@ -308,25 +295,23 @@ export function ProjectsScreen() {
   const filtered = useMemo(() => {
     if (filter === "all") {
       return [...projects].sort((a, b) => {
-        const ta =
-          a.lastActiveAt instanceof Date
-            ? a.lastActiveAt.getTime()
-            : new Date(a.lastActiveAt as unknown as string).getTime();
-        const tb =
-          b.lastActiveAt instanceof Date
-            ? b.lastActiveAt.getTime()
-            : new Date(b.lastActiveAt as unknown as string).getTime();
-        return tb - ta;
+        const readinessDelta =
+          proofReadinessOf(a).score - proofReadinessOf(b).score;
+        if (readinessDelta !== 0) {
+          return readinessDelta;
+        }
+        return dateToTime(b.lastActiveAt) - dateToTime(a.lastActiveAt);
       });
     }
-    return projects.filter((p) => statusOf(p) === filter);
+    return projects.filter((p) => filterStatusOf(p) === filter);
   }, [projects, filter]);
 
   const handleArchive = (p: Project) => {
-    toast(`Archive ${p.title}?`, {
-      description: "Archived projects are hidden from your public profile.",
+    toast(`Make ${p.title} private?`, {
+      description:
+        "Private drafts stay in your workspace and stop appearing on your public page.",
       action: {
-        label: "Archive",
+        label: "Make private",
         onClick: () => {
           void (async () => {
             const previous = projects;
@@ -353,13 +338,13 @@ export function ProjectsScreen() {
               });
               if (!res.ok) {
                 setProjects(previous);
-                toast.error("Couldn't archive project");
+                toast.error("Couldn't make project private");
                 return;
               }
-              toast.success("Archived");
+              toast.success("Project is private");
             } catch {
               setProjects(previous);
-              toast.error("Couldn't archive project");
+              toast.error("Couldn't make project private");
             }
           })();
         },
@@ -435,8 +420,8 @@ export function ProjectsScreen() {
     <PageShell>
       <PageHeader
         eyebrow="Projects"
-        title="Pick the work your page should lead with."
-        description="Keep this list tight. One credible project beats a full shelf of unfinished work."
+        title="Triage the proof your page should lead with."
+        description="Open the weakest project first, add the missing evidence, then send the link that is actually ready."
         actions={
           <Button asChild size="lg">
             <Link href="/app/projects/new">
@@ -448,7 +433,7 @@ export function ProjectsScreen() {
       />
 
       <div className="mb-6 flex gap-2 overflow-x-auto">
-        {FILTERS.map((f) => (
+        {PROJECT_FILTERS.map((f) => (
           <Filter
             key={f.key}
             active={filter === f.key}
@@ -500,7 +485,7 @@ export function ProjectsScreen() {
         />
       ) : filtered.length === 0 ? (
         <EmptyState
-          title={`No ${FILTERS.find((f) => f.key === filter)?.label} projects.`}
+          title={`No ${PROJECT_FILTERS.find((f) => f.key === filter)?.label} projects.`}
           action={
             <Button variant="link" size="sm" onClick={() => setFilter("all")}>
               Clear filter

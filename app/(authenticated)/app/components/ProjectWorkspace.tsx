@@ -9,8 +9,10 @@ import {
   Clipboard,
   Code2,
   Copy,
+  BookOpen,
   Download,
   Eye,
+  FileText,
   FileQuestion,
   Gauge,
   Github,
@@ -57,6 +59,11 @@ import {
   Textarea,
 } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
+import {
+  projectProofFileName,
+  projectProofMarkdown,
+  projectReadmeSnippet,
+} from "@/lib/proofExport";
 import type {
   Campaign,
   CampaignChannel,
@@ -307,43 +314,16 @@ async function copyText(value: string, successMessage: string) {
   toast.success(successMessage);
 }
 
-function proofMarkdown(project: Project, href: string | null) {
-  const evidence = [
-    project.projectUrl ? `- Live artifact: ${project.projectUrl}` : null,
-    project.githubRepoUrl ? `- Repository: ${project.githubRepoUrl}` : null,
-    project.coverImageUrl ? `- Visual proof: ${project.coverImageUrl}` : null,
-    href ? `- Buffalo project proof: ${href}` : null,
-  ].filter((item): item is string => Boolean(item));
-  const proofStatements =
-    project.proofStatements && project.proofStatements.length > 0
-      ? project.proofStatements
-      : ["Add one statement explaining what this project proves."];
-  const skills =
-    project.skillEvidence && project.skillEvidence.length > 0
-      ? project.skillEvidence.map((item) => `- ${item.skill}: ${item.evidence}`)
-      : (project.primarySkills ?? []).map((skill) => `- ${skill}`);
-
-  return [
-    `# ${project.title}`,
-    "",
-    "## Summary",
-    project.description || "Add a direct summary of what this project does.",
-    "",
-    "## What this proves",
-    ...proofStatements.map((statement) => `- ${statement}`),
-    "",
-    "## Evidence",
-    ...(evidence.length > 0
-      ? evidence
-      : ["- Add a demo, repo, screenshot, doc, or metric."]),
-    "",
-    "## Skills demonstrated",
-    ...(skills.length > 0 ? skills : ["- Add skills backed by evidence."]),
-    "",
-    "## Current ask",
-    project.currentAsk || "Add the next action you want from a reviewer.",
-    "",
-  ].join("\n");
+function downloadTextFile(filename: string, value: string) {
+  const blob = new Blob([value], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
 function WorkspaceInput({
@@ -1713,12 +1693,40 @@ function UsePanel({
         </Button>
         <Button
           variant="secondary"
-          leftIcon={<Download />}
+          leftIcon={<FileText />}
           onClick={() => {
-            void copyText(proofMarkdown(project, fullHref), "proof.md copied.");
+            void copyText(
+              projectProofMarkdown(project, fullHref),
+              "proof.md copied.",
+            );
           }}
         >
           Copy proof.md
+        </Button>
+        <Button
+          variant="secondary"
+          leftIcon={<Download />}
+          onClick={() => {
+            downloadTextFile(
+              projectProofFileName(project),
+              projectProofMarkdown(project, fullHref),
+            );
+            toast.success("proof.md downloaded.");
+          }}
+        >
+          Download proof.md
+        </Button>
+        <Button
+          variant="secondary"
+          leftIcon={<BookOpen />}
+          onClick={() => {
+            void copyText(
+              projectReadmeSnippet(project, fullHref),
+              "README snippet copied.",
+            );
+          }}
+        >
+          Copy README snippet
         </Button>
         <Button
           variant="secondary"

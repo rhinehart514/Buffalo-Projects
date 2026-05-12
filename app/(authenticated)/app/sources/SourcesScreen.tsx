@@ -72,6 +72,7 @@ interface RowDef {
   icon: LucideIcon;
   status: "connected" | "stale" | "disconnected" | "always-available";
   statusLabel: string;
+  proofLabel: string;
   primaryAction: string;
 }
 
@@ -183,6 +184,9 @@ function SourceRow({
         <p className="mt-0.5 truncate text-[12px] text-foreground-secondary">
           {row.statusLabel}
         </p>
+        <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.12em] text-foreground-tertiary">
+          {row.proofLabel}
+        </p>
       </div>
       <StatusDot state={row.status} />
       {isConnected || row.status === "always-available" ? (
@@ -205,6 +209,39 @@ function SourceRow({
         </button>
       )}
     </Surface>
+  );
+}
+
+function SourceSection({
+  title,
+  description,
+  count,
+  children,
+}: {
+  title: string;
+  description: string;
+  count?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="space-y-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="text-[15px] font-semibold text-foreground">{title}</h2>
+          <p className="mt-1 max-w-[640px] text-[13px] leading-5 text-foreground-secondary">
+            {description}
+          </p>
+        </div>
+        {count ? (
+          <span className="inline-flex h-7 shrink-0 items-center rounded-full border border-glass-border bg-glass-fill px-3 text-[11px] font-semibold text-foreground-secondary">
+            {count}
+          </span>
+        ) : null}
+      </div>
+      <div role="list" className="space-y-3">
+        {children}
+      </div>
+    </section>
   );
 }
 
@@ -885,6 +922,7 @@ export function SourcesScreen() {
     statusLabel: hasGithub
       ? `github.com/${builder?.githubUsername}`
       : "Optional — sync repos and auto-log commits.",
+    proofLabel: "Feeds Now and project evidence",
     primaryAction: "Connect",
   };
 
@@ -896,6 +934,7 @@ export function SourcesScreen() {
     statusLabel: hasUrl
       ? `Last checked just now · ${builder?.projectUrl}`
       : "Not connected",
+    proofLabel: "Monitors the live artifact",
     primaryAction: "Connect",
   };
 
@@ -905,6 +944,7 @@ export function SourcesScreen() {
     icon: Mail,
     status: "connected",
     statusLabel: "Email delivery enabled",
+    proofLabel: "Delivers proof updates",
     primaryAction: "Connect",
   };
 
@@ -914,6 +954,7 @@ export function SourcesScreen() {
     icon: Link2,
     status: "always-available",
     statusLabel: "Embed your Buffalo badge anywhere",
+    proofLabel: "Carries proof outside Buffalo",
     primaryAction: "Manage",
   };
 
@@ -925,6 +966,7 @@ export function SourcesScreen() {
     statusLabel: squareSource
       ? squareSource.externalHandle || "Square connected"
       : "Webhook ingest for catalog & orders when connected.",
+    proofLabel: "Advanced commerce evidence",
     primaryAction: "Connect",
   };
 
@@ -936,6 +978,7 @@ export function SourcesScreen() {
     statusLabel: instagramSource
       ? instagramSource.externalHandle || "Instagram connected"
       : "Account links save; posts → work entries not enabled yet.",
+    proofLabel: "Advanced audience evidence",
     primaryAction: "Connect",
   };
 
@@ -947,6 +990,7 @@ export function SourcesScreen() {
     statusLabel: substackSource
       ? substackSource.externalHandle || "Substack connected"
       : "RSS saves; automatic ingest not wired yet.",
+    proofLabel: "Advanced writing evidence",
     primaryAction: "Connect",
   };
 
@@ -958,10 +1002,12 @@ export function SourcesScreen() {
     statusLabel: gbpSource
       ? gbpSource.externalHandle || "Business Profile connected"
       : "Links your listing; reviews → work entries not enabled yet.",
+    proofLabel: "Advanced local-business evidence",
     primaryAction: "Connect",
   };
 
   const nothingConnected = !hasGithub && !hasUrl;
+  const coreConnectedCount = Number(hasGithub) + Number(hasUrl);
 
   return (
     <>
@@ -969,8 +1015,8 @@ export function SourcesScreen() {
         <div className="mx-auto max-w-[900px] space-y-6">
           <PageHeader
             eyebrow="Sources"
-            title="Let evidence flow in."
-            description="Connect the places where work already happens. Strong sources turn scattered activity into public proof without asking you to perform."
+            title="Connect the sources that prove the work."
+            description="Start with the places reviewers can inspect now. GitHub and live URLs feed the proof workflow first; utilities and advanced pilots support the send loop after that."
           />
 
           {nothingConnected && (
@@ -986,36 +1032,45 @@ export function SourcesScreen() {
                 className="mx-auto text-foreground-secondary"
               />
               <p className="mt-3 text-[14px] font-medium text-foreground">
-                Nothing connected yet. Start with a URL or GitHub. Those feed
-                proof immediately while other sources finish wiring up.
+                Nothing connected yet. Start with GitHub or a live URL so
+                Buffalo can turn real activity into proof immediately.
               </p>
             </Surface>
           )}
 
-          <Surface
-            as="div"
-            role="list"
-            variant="raised"
-            radius="xl"
-            padding="sm"
-            className="space-y-3"
+          <SourceSection
+            title="Core proof sources"
+            description="These are the first connections to set up because they create inspectable project evidence."
+            count={`${coreConnectedCount}/2 connected`}
           >
-            <SourceRow
-              row={urlRow}
-              onAction={() => setOpenDrawer("url")}
-              onManage={() => setOpenDrawer("url")}
-            />
-            <SourceRow
-              row={resendRow}
-              onManage={() => setOpenDrawer("resend")}
-            />
-            <SourceRow row={badgeRow} onManage={() => setOpenDrawer("badge")} />
             <SourceRow
               row={githubRow}
               onAction={handleGitHubConnect}
               onManage={() => setOpenDrawer("github")}
               busy={connecting === "github"}
             />
+            <SourceRow
+              row={urlRow}
+              onAction={() => setOpenDrawer("url")}
+              onManage={() => setOpenDrawer("url")}
+            />
+          </SourceSection>
+
+          <SourceSection
+            title="Proof distribution utilities"
+            description="These help proof travel after the evidence exists."
+          >
+            <SourceRow
+              row={resendRow}
+              onManage={() => setOpenDrawer("resend")}
+            />
+            <SourceRow row={badgeRow} onManage={() => setOpenDrawer("badge")} />
+          </SourceSection>
+
+          <SourceSection
+            title="Advanced evidence pilots"
+            description="Connect these when they match the kind of work you need to prove."
+          >
             <SourceRow
               row={squareRow}
               onAction={() => startOAuthSource("square")}
@@ -1039,7 +1094,7 @@ export function SourcesScreen() {
               onAction={() => setOpenDrawer("gbp")}
               onManage={() => setOpenDrawer("gbp")}
             />
-          </Surface>
+          </SourceSection>
         </div>
       </PageShell>
 

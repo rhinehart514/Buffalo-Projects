@@ -70,4 +70,12 @@ describe("proofSuggestionService draft extraction", () => {
       extractEvidenceUrls("See https://x.test and https://x.test"),
     ).toEqual(["https://x.test"]);
   });
+
+  it("strips sentence punctuation from extracted URL evidence", () => {
+    expect(
+      extractEvidenceUrls(
+        "Demo is live at https://example.com/demo. Repo: https://github.com/rhine/buffalo,",
+      ),
+    ).toEqual(["https://example.com/demo", "https://github.com/rhine/buffalo"]);
+  });
 });

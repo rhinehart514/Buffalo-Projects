@@ -473,7 +473,7 @@ export interface Builder {
     website?: string;
   };
   privacy: ProjectPrivacy;
-  /** Show profile in public directory. Defaults to true. */
+  /** Allow public profile discovery outside direct links. Defaults to true. */
   showInDirectory?: boolean;
   /** Show work log on the public page. Defaults to true. */
   logVisible?: boolean;

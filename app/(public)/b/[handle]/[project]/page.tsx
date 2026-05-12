@@ -11,12 +11,116 @@ import {
   getVouchesForBuilder,
 } from "@/services/acceleratorService";
 import { getWorkEntries } from "@/services/workEntryService";
-import type { GitHubStats } from "@/types/accelerator";
+import type { GitHubStats, ProjectPrivacy } from "@/types/accelerator";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {
   params: Promise<{ handle: string; project: string }>;
   searchParams: Promise<{ token?: string }>;
+}
+
+type PublicBuilder = NonNullable<
+  Awaited<ReturnType<typeof getBuilderByHandle>>
+>;
+type PublicProject = NonNullable<Awaited<ReturnType<typeof getProjectById>>>;
+
+function profilePrivacyOf(builder: PublicBuilder): ProjectPrivacy {
+  return (
+    builder.privacy ??
+    ((builder as unknown as { profilePublic?: boolean }).profilePublic === false
+      ? "private"
+      : "public")
+  );
+}
+
+function hasProfileToken(builder: PublicBuilder, token?: string) {
+  return Boolean(
+    token && builder.privacy === "link" && builder.shareToken === token,
+  );
+}
+
+function hasProjectToken(project: PublicProject, token?: string) {
+  return Boolean(token && project.shareToken === token);
+}
+
+function canViewProjectPage({
+  builder,
+  project,
+  token,
+}: {
+  builder: PublicBuilder;
+  project: PublicProject;
+  token?: string;
+}) {
+  const profilePrivacy = profilePrivacyOf(builder);
+  const projectIsPublic = project.privacy === "public";
+  const projectTokenMatches = hasProjectToken(project, token);
+
+  if (profilePrivacy === "public") {
+    return projectIsPublic || projectTokenMatches;
+  }
+
+  if (profilePrivacy === "link") {
+    return (
+      (hasProfileToken(builder, token) && projectIsPublic) ||
+      projectTokenMatches
+    );
+  }
+
+  return projectTokenMatches;
+}
+
+function routeTokenForProject({
+  builder,
+  project,
+  token,
+}: {
+  builder: PublicBuilder;
+  project: PublicProject;
+  token?: string;
+}) {
+  if (hasProfileToken(builder, token) || hasProjectToken(project, token)) {
+    return token;
+  }
+  return undefined;
+}
+
+function builderProfileHref(
+  builder: PublicBuilder,
+  handle: string,
+  token?: string,
+) {
+  const profilePrivacy = profilePrivacyOf(builder);
+  if (profilePrivacy === "public") {
+    return `/b/${handle}`;
+  }
+  const profileToken = hasProfileToken(builder, token) ? token : undefined;
+  if (profileToken) {
+    return `/b/${handle}?token=${encodeURIComponent(profileToken)}`;
+  }
+  return null;
+}
+
+function projectUrl(
+  siteUrl: string,
+  handle: string,
+  projectPath: string,
+  token?: string,
+) {
+  return `${siteUrl}/b/${handle}/${projectPath}${
+    token ? `?token=${encodeURIComponent(token)}` : ""
+  }`;
+}
+
+function projectOgImageUrl(
+  siteUrl: string,
+  handle: string,
+  projectPath: string,
+  token?: string,
+) {
+  return `${siteUrl}/api/og/project/${handle}/${projectPath}${
+    token ? `?token=${encodeURIComponent(token)}` : ""
+  }`;
 }
 
 export async function generateMetadata({
@@ -36,8 +140,7 @@ export async function generateMetadata({
     return { title: "Project Not Found — Buffalo Projects" };
   }
 
-  const hasProjectToken = Boolean(token && project.shareToken === token);
-  if (project.privacy !== "public" && !hasProjectToken) {
+  if (!canViewProjectPage({ builder, project, token })) {
     return { title: "Project Not Found — Buffalo Projects" };
   }
 
@@ -47,8 +150,9 @@ export async function generateMetadata({
 
   const siteUrl = getSiteUrl();
   const projectPath = project.slug || project.id;
-
-  const ogImage = `${siteUrl}/api/og/project/${handle}/${projectPath}`;
+  const routeToken = routeTokenForProject({ builder, project, token });
+  const pageUrl = projectUrl(siteUrl, handle, projectPath, routeToken);
+  const ogImage = projectOgImageUrl(siteUrl, handle, projectPath, routeToken);
 
   return {
     title,
@@ -57,7 +161,7 @@ export async function generateMetadata({
       title,
       description,
       images: [ogImage],
-      url: `${siteUrl}/b/${handle}/${projectPath}`,
+      url: pageUrl,
     },
     twitter: {
       card: "summary_large_image",
@@ -66,7 +170,7 @@ export async function generateMetadata({
       images: [ogImage],
     },
     alternates: {
-      canonical: `${siteUrl}/b/${handle}/${projectPath}`,
+      canonical: pageUrl,
     },
   };
 }
@@ -88,8 +192,7 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
-  const hasProjectToken = Boolean(token && project.shareToken === token);
-  if (project.privacy !== "public" && !hasProjectToken) {
+  if (!canViewProjectPage({ builder, project, token })) {
     notFound();
   }
 
@@ -148,16 +251,22 @@ export default async function ProjectDetailPage({
   }
 
   const siteUrl = getSiteUrl();
+  const projectPath = project.slug || project.id;
+  const routeToken = routeTokenForProject({ builder, project, token });
+  const profileHref = builderProfileHref(builder, handle, token);
+  const authorProfileUrl = profileHref ? `${siteUrl}${profileHref}` : undefined;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: project.title,
     description: project.description,
-    url: project.projectUrl,
+    url:
+      project.projectUrl ??
+      projectUrl(siteUrl, handle, projectPath, routeToken),
     author: {
       "@type": "Person",
       name: builder.name,
-      url: `${siteUrl}/b/${handle}`,
+      ...(authorProfileUrl ? { url: authorProfileUrl } : {}),
     },
   };
 
@@ -173,6 +282,7 @@ export default async function ProjectDetailPage({
         vouches={vouches}
         workEntries={workEntries}
         handle={handle}
+        builderHref={profileHref}
         gitHubActivity={projectGitHubActivity}
       />
       <ViewTracker handle={handle} projectId={project.id} />
