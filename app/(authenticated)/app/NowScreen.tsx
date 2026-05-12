@@ -330,8 +330,8 @@ export function NowScreen() {
     <PageShell contentClassName="max-w-[1240px] pb-32">
       <PageHeader
         eyebrow="Now"
-        title="Tell Buffalo what changed."
-        description="Paste work, ask for judgment, connect sources, or package proof for the next send. This is the v1 command surface."
+        title="Become review-ready."
+        description="Capture work, fix missing proof, send the strongest link, and learn from signals. This is the proof accelerator command surface."
         actions={
           <>
             <Button asChild variant="secondary" leftIcon={<Plug />}>

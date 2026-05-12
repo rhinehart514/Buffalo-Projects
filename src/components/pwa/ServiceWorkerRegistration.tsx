@@ -53,8 +53,11 @@ export function ServiceWorkerRegistration() {
           },
         );
 
-        // Check for updates on page load
-        void registration.update();
+        // Check for updates on page load without surfacing localhost/browser
+        // service-worker cache quirks as unhandled console errors.
+        void registration.update().catch((error: unknown) => {
+          logger.warn("[PWA] Service worker update check failed:", error);
+        });
 
         // Handle updates
         registration.addEventListener("updatefound", () => {

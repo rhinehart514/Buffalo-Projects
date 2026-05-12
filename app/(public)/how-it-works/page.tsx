@@ -13,9 +13,9 @@ export default function HowItWorksPage() {
     <ProductInfoPage
       eyebrow="How it works"
       title="Capture work. Compress proof. Send the link."
-      body="Buffalo Projects turns scattered work into a proof workflow: what you built, what proves it, what is missing, where to send it, and what to improve after someone opens it."
+      body="Buffalo Projects is an open-source proof accelerator: what you built, what proves it, what is missing, where to send it, and what to improve after someone opens it."
       primaryCta={{
-        href: "/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew",
+        href: "/join",
         label: "Start proof workflow",
       }}
       secondaryCta={{ href: "/example", label: "See an example" }}

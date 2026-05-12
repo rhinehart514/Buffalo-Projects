@@ -55,6 +55,12 @@ Proof workflow
 
 > **Buffalo Projects is proof infrastructure for differentiator students.**
 
+### Public accelerator version
+
+> **Buffalo Projects is an open-source proof accelerator for students doing real work.**
+
+Use this when the surface needs more momentum, community, and production confidence. Keep the proof workflow as the spine.
+
 ### Long-term platform version
 
 > **Buffalo Projects becomes the proof graph for early talent.**
@@ -138,6 +144,7 @@ Projects = core content
 Proof = differentiation
 Readiness = intelligence
 Open source = trust/distribution support
+Proof accelerator = momentum around the proof workflow
 MCP = hidden capture infrastructure later
 ```
 
@@ -829,7 +836,7 @@ Turn real work into proof you can send.
 ### Full version
 
 ```text
-Buffalo Projects helps differentiator students turn real work into proof they can inspect, improve, publish, and send.
+Buffalo Projects is an open-source proof accelerator that helps differentiator students turn real work into proof they can inspect, improve, publish, and send.
 ```
 
 ### Operating principle

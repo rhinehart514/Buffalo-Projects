@@ -160,7 +160,9 @@ If a surface does not answer one of these, it is secondary, hidden, or out of sc
 
 ### Naming guidance
 
-Avoid introducing more broad “accelerator” naming for wedge-critical new code.
+Avoid broad student-startup accelerator naming for wedge-critical new code.
+
+“Proof accelerator” is allowed when the surface still centers the proof workflow: capture work, compress proof, send the strongest link, and improve from signals.
 
 Prefer:
 
@@ -181,16 +183,16 @@ Accept legacy names where migration would be distracting.
 
 ### Primary public copy
 
-| Surface            | Copy                                                                                                                                                 |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Landing headline   | `Turn real work into proof you can send.`                                                                                                            |
-| Landing subhead    | `Buffalo Projects helps students turn scattered projects, evidence, milestones, and outcomes into proof pages they can inspect, share, and improve.` |
-| Primary CTA        | `Start proof workflow`                                                                                                                               |
-| Secondary CTA      | `View example`                                                                                                                                       |
-| Product prompt     | `What did you build?`                                                                                                                                |
-| Proof prompt       | `Add one thing that proves it.`                                                                                                                      |
-| Post-publish       | `Your proof page is live. Send the strongest link or add one more proof item.`                                                                       |
-| Footer attribution | `Built on Buffalo Projects · Create proof you can send`                                                                                              |
+| Surface            | Copy                                                                                                                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Landing headline   | `Turn real work into proof you can send.`                                                                                                                                                     |
+| Landing subhead    | `Buffalo Projects is an open-source proof accelerator that helps students turn scattered projects, evidence, milestones, and outcomes into proof pages they can inspect, share, and improve.` |
+| Primary CTA        | `Start proof workflow`                                                                                                                                                                        |
+| Secondary CTA      | `View example`                                                                                                                                                                                |
+| Product prompt     | `What did you build?`                                                                                                                                                                         |
+| Proof prompt       | `Add one thing that proves it.`                                                                                                                                                               |
+| Post-publish       | `Your proof page is live. Send the strongest link or add one more proof item.`                                                                                                                |
+| Footer attribution | `Built on Buffalo Projects · Create proof you can send`                                                                                                                                       |
 
 ### Copy rules
 

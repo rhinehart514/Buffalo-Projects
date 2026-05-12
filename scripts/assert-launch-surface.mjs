@@ -41,6 +41,20 @@ const forbiddenLaunchCopy = [
   "Everything else is theater",
   "Your projects, your vouches",
   "open-source accelerator for student entrepreneurs",
+  "student entrepreneur accelerator",
+  "operators are watching",
+  "reviewer network is waiting",
+];
+
+const requiredLaunchCopy = [
+  {
+    file: "README.md",
+    phrase: "open-source proof accelerator",
+  },
+  {
+    file: "PRODUCT_DIRECTION.md",
+    phrase: "open-source proof accelerator",
+  },
 ];
 
 function listFiles(path) {
@@ -89,6 +103,13 @@ for (const path of launchCopyFiles) {
         failures.push(`Stale launch copy in ${file}: "${phrase}"`);
       }
     }
+  }
+}
+
+for (const { file, phrase } of requiredLaunchCopy) {
+  const contents = readFileSync(join(root, file), "utf8");
+  if (!contents.includes(phrase)) {
+    failures.push(`Missing required launch copy in ${file}: "${phrase}"`);
   }
 }
 

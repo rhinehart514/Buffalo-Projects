@@ -1,0 +1,26 @@
+---
+name: Proof Surface Improvement
+about: Improve the proof workflow, proof page, rubric, or example library
+title: "proof: "
+labels: proof-surface
+---
+
+## Which proof moment does this improve?
+
+<!-- Examples: capture work, add evidence, diagnose gaps, publish, send, learn from signals -->
+
+## Who benefits?
+
+<!-- Student builder, reviewer, maintainer, contributor, operator, or self-hosting user -->
+
+## Current friction
+
+<!-- What is confusing, slow, untrustworthy, inaccessible, or missing? -->
+
+## Proposed change
+
+<!-- Keep this scoped to one workflow or artifact -->
+
+## Proof standard
+
+<!-- How will we know this makes the work more inspectable, credible, or sendable? -->

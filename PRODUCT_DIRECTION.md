@@ -9,7 +9,7 @@
 
 ## One-Liner
 
-Buffalo Projects helps differentiator students turn scattered real work into proof they can inspect, improve, publish, and send.
+Buffalo Projects is an open-source proof accelerator that helps differentiator students turn scattered real work into proof they can inspect, improve, publish, and send.
 
 ## Operating Thesis
 
@@ -69,6 +69,10 @@ If a feature does not help that loop, it should be hidden, secondary, or framed 
 
 ## Secondary Wedges
 
+### Proof Accelerator
+
+The accelerator feeling should come from momentum and proof visibility: real projects, dated updates, vouches, readiness, cohorts as proof sprints, opportunities as routing, and private operator review. Do not fake network density or public operator attention before it exists.
+
 ### Advanced Send Goals
 
 Launch/campaign tooling can remain as an advanced surface for students who already have proof and want to track where they send it.
@@ -83,7 +87,7 @@ Opportunities are downstream. They matter once proof exists. Do not let the oppo
 
 ### Open Source
 
-Open source supports trust and reuse through proof rubrics, example profiles, and `proof.md` exports. Protocol, CLI, GitHub Action, and MCP surfaces are later.
+Open source supports trust and reuse through proof rubrics, example profiles, contributor docs, governance, and `proof.md` exports. Protocol, CLI, GitHub Action, and MCP surfaces are later.
 
 ## Product Rule
 

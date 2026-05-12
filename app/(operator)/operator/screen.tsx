@@ -32,6 +32,11 @@ interface BuilderCandidate {
   mode: string;
   cohort?: string;
   githubUsername?: string;
+  projectCount: number;
+  updateCount: number;
+  vouchCount: number;
+  readinessLabel: string;
+  featuredReason: string;
 }
 
 interface OperatorInteraction {
@@ -232,10 +237,12 @@ export function OperatorDashboard() {
         {/* Header */}
         <header className="mb-8">
           <h1 className="text-[28px] font-bold text-foreground">
-            Builder Pipeline
+            Private Review Pipeline
           </h1>
           <p className="mt-1 text-sm text-foreground-secondary">
-            Browse builders by what they shipped, not what they claimed.
+            Internal operator attention stays here until real partners exist.
+            Review builders by what they shipped, updated, and the vouches they
+            earned.
           </p>
         </header>
 
@@ -519,6 +526,14 @@ function BuilderCard({
                 {builder.oneLiner}
               </p>
             )}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+                {builder.readinessLabel}
+              </span>
+              <span className="text-xs text-foreground-secondary">
+                {builder.featuredReason}
+              </span>
+            </div>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground-secondary">
               {builder.school && <span>{builder.school}</span>}
               {builder.major && <span>{builder.major}</span>}
@@ -548,6 +563,20 @@ function BuilderCard({
                 ))}
               </div>
             )}
+            <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-foreground-secondary">
+              <span className="rounded-md bg-glass-fill-elevated px-2 py-1">
+                {builder.projectCount} project
+                {builder.projectCount === 1 ? "" : "s"}
+              </span>
+              <span className="rounded-md bg-glass-fill-elevated px-2 py-1">
+                {builder.updateCount} update
+                {builder.updateCount === 1 ? "" : "s"}
+              </span>
+              <span className="rounded-md bg-glass-fill-elevated px-2 py-1">
+                {builder.vouchCount} vouch
+                {builder.vouchCount === 1 ? "" : "es"}
+              </span>
+            </div>
           </div>
         </div>
 

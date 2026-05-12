@@ -2,13 +2,17 @@
 
 **Turn real work into proof you can send.**
 
-Buffalo Projects helps students compress scattered projects, progress, evidence, and outcomes into proof pages people can inspect, share, and act on.
+Buffalo Projects is an open-source proof accelerator for students doing real work. It helps builders compress scattered projects, progress, evidence, and outcomes into proof pages people can inspect, share, and act on.
+
+The hosted product is the accelerator experience. The open-source repo makes the proof standard inspectable: rubric, examples, contribution process, and roadmap.
 
 ## How It Works
 
 **Proof workflow** - Capture one real project, attach evidence, diagnose what is missing, publish a proof page, and send it toward a goal.
 
 **Platform layers** - Profiles, vouches, share assets, analytics, cohorts, and opportunities all support the same path: make the work credible, sendable, and stronger over time.
+
+**Accelerator posture** - Cohorts create proof velocity, opportunities route proof after it exists, and operator review stays private until real partners are active.
 
 ### What You Get
 
@@ -22,6 +26,12 @@ Buffalo Projects helps students compress scattered projects, progress, evidence,
 - **Share/export assets** - profile links, project links, vouch requests, and copyable `proof.md`
 
 Cohorts are teased as proof acceleration, not the core product wedge.
+
+## Open Source Boundary
+
+This repo is open-source proof infrastructure for the hosted Buffalo Projects product. Contributions should strengthen the proof workflow, examples, rubric, docs, accessibility, security, or production quality.
+
+Protocol and tooling ideas such as a public `proof.md` schema, CLI, GitHub Action, and MCP capture surfaces are on the roadmap, but they are intentionally not the v1 public promise.
 
 ## Tech Stack
 
@@ -65,6 +75,9 @@ npm run check:deep    # Full quality gate
 - [Wedge Implementation Map](./docs/WEDGE_IMPLEMENTATION_MAP.md) - route/component/API alignment
 - [Platform Release Arc](./docs/PLATFORM_RELEASE_ARC.md) - proof workflow release sequence and PR packages
 - [Proof Rubric](./docs/proof-rubric.md) - readiness rubric
+- [Roadmap](./ROADMAP.md) - public open-source and product sequencing
+- [Contributing](./CONTRIBUTING.md) - how to contribute safely
+- [Governance](./GOVERNANCE.md) - how product and contributor decisions are made
 
 ## Security
 

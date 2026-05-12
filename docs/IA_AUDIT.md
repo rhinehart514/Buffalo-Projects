@@ -23,6 +23,8 @@ Add raw work
 -> Learn from signals
 ```
 
+The public product can use "open-source proof accelerator" as posture, but the authenticated IA stays focused. Accelerator energy should be felt through proof momentum, readiness, vouches, cohorts, opportunities, and private operator review, not through new top-level app sections.
+
 ## Canonical Authenticated Routes
 
 ```txt

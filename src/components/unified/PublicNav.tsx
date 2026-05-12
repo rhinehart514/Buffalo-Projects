@@ -253,10 +253,10 @@ export function PublicNav() {
                   Sign in
                 </Link>
                 <Link
-                  href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew"
+                  href="/join"
                   className={`hidden rounded-button bg-foreground px-4 py-2 text-sm font-medium text-background shadow-sm transition-[background-color,opacity,transform] hover:bg-foreground/90 sm:inline-flex ${focusRing}`}
                 >
-                  Start with one project
+                  Start proof workflow
                 </Link>
               </>
             )}
@@ -383,11 +383,11 @@ export function PublicNav() {
                   Sign in
                 </Link>
                 <Link
-                  href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew"
+                  href="/join"
                   className={`text-sm text-primary font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Start with one project &rarr;
+                  Start proof workflow &rarr;
                 </Link>
               </>
             )}

@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s | Buffalo Projects",
   },
   description:
-    "Buffalo Projects helps students turn scattered projects, evidence, milestones, and outcomes into proof pages they can inspect, share, and improve.",
+    "Buffalo Projects is an open-source proof accelerator that helps students turn scattered projects, evidence, milestones, and outcomes into proof pages they can inspect, share, and improve.",
   keywords: [
     "student builders",
     "Buffalo NY",
@@ -31,6 +31,7 @@ export const metadata: Metadata = {
     "student project profile",
     "WNY internships",
     "proof infrastructure",
+    "proof accelerator",
     "peer vouches",
   ],
   authors: [{ name: "Buffalo Projects" }],

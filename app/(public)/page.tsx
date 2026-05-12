@@ -3,13 +3,16 @@ import type { Metadata } from "next";
 import { HomeScreen } from "./home/HomeScreen";
 import type { BuilderShowcaseData } from "./home/HomeScreen";
 
+import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
+import type { ProofVisibilitySummary } from "@/types/accelerator";
+
 export const revalidate = 300;
 
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "Buffalo Projects helps students turn scattered projects, evidence, milestones, and outcomes into proof pages they can inspect, share, and improve.";
+  "Buffalo Projects is an open-source proof accelerator that helps students turn scattered projects, evidence, milestones, and outcomes into proof pages they can inspect, share, and improve.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -173,8 +176,52 @@ async function getShowcaseBuilder(): Promise<BuilderShowcaseData> {
   }
 }
 
+async function getProofVisibility(): Promise<ProofVisibilitySummary[]> {
+  try {
+    const { listPublicBuilders, getBuilderProjects, getVouchesForBuilder } =
+      await import("@/services/acceleratorService");
+    const { getWorkEntries } = await import("@/services/workEntryService");
+
+    const builders = await withTimeout(listPublicBuilders(), 1500, []);
+    const summaries = await withTimeout(
+      Promise.all(
+        builders.slice(0, 8).map(async (builder) => {
+          const [projects, workEntries, vouches] = await Promise.all([
+            getBuilderProjects(builder.uid).catch(() => []),
+            getWorkEntries(builder.uid, {
+              publicOnly: true,
+              limit: 20,
+            }).catch(() => []),
+            getVouchesForBuilder(builder.uid).catch(() => []),
+          ]);
+          return buildProofVisibilitySummary({
+            builder,
+            projects,
+            workEntries,
+            vouches,
+          });
+        }),
+      ),
+      1500,
+      [],
+    );
+
+    return summaries
+      .filter(
+        (summary) =>
+          summary.projectCount + summary.updateCount + summary.vouchCount > 0,
+      )
+      .slice(0, 6);
+  } catch {
+    return [];
+  }
+}
+
 export default async function LandingPage() {
-  const showcase = await getShowcaseBuilder();
+  const [showcase, proofVisibility] = await Promise.all([
+    getShowcaseBuilder(),
+    getProofVisibility(),
+  ]);
 
   return (
     <>
@@ -182,7 +229,7 @@ export default async function LandingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <HomeScreen showcase={showcase} />
+      <HomeScreen showcase={showcase} proofVisibility={proofVisibility} />
     </>
   );
 }

@@ -1,6 +1,6 @@
 # Buffalo Projects Launch Readiness
 
-Last updated: 2026-05-05
+Last updated: 2026-05-12
 
 ## Current Status
 
@@ -11,6 +11,8 @@ signup -> onboarding -> create/import project -> strengthen proof -> publish /b/
 ```
 
 The current patch focuses on making that loop safer and more legible rather than expanding scope.
+
+The production posture is now an open-source proof accelerator: public surfaces show the proof workflow and real proof signals; operator attention remains private until real partners exist.
 
 ## Completed In This Pass
 
@@ -27,6 +29,7 @@ The current patch focuses on making that loop safer and more legible rather than
 | Security review fixes              | Link-only project access now requires the exact share token. Vouch links now reject expired tokens and mark successful submissions as redeemed.                                                            |
 | Launch-critical tests              | Added/updated route tests for builder creation, GitHub import, project visibility, proof JSON visibility, project metadata privacy, vouch token creation/redeem/expiry, and opportunity apply/check flows. |
 | Launch surface reduction           | Removed placeholder employer/university page groups and orphaned B2B request/candidate/roster APIs from the built route tree; legacy `/employer` and `/university` URLs redirect to active surfaces.       |
+| Open-source trust layer            | Root contribution, governance, roadmap, issue/PR templates, proof rubric, and examples define how contributors can improve the product without widening the public promise into premature protocol work.   |
 
 ## Verification Commands
 
@@ -106,6 +109,9 @@ Required only when enabling those integrations:
 - Open an opportunity while signed in, copy the proof page link, and confirm application tracking is saved.
 - Confirm analytics page loads view/click/application-facing signals without crashing when counts are zero.
 - Confirm admin/operator routes are not reachable by a normal builder.
+- Confirm public proof visibility rails show real builders when data exists and clearly labeled examples when it does not.
+- Confirm public copy does not claim an active operator network; operator attention remains behind `/operator` and admin roles.
+- Confirm root `CONTRIBUTING.md`, `GOVERNANCE.md`, `ROADMAP.md`, `SECURITY.md`, `LICENSE`, proof rubric, and examples are present before making the GitHub repository public.
 
 ## Remaining A+ Risks
 

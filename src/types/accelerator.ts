@@ -170,6 +170,19 @@ export interface Project {
   lastActiveAt: Date;
 }
 
+export interface ProofVisibilitySummary {
+  handle: string;
+  name: string;
+  oneLiner?: string;
+  avatarUrl?: string;
+  projectCount: number;
+  updateCount: number;
+  vouchCount: number;
+  readinessLabel: string;
+  featuredReason: string;
+  latestActivityAt?: Date;
+}
+
 // ── Launch control plane ───────────────────────────────────────────
 
 export type LaunchGoal =

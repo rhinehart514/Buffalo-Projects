@@ -21,6 +21,7 @@ import {
 } from "@/components/ui-next";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
+import type { ProofVisibilitySummary } from "@/types/accelerator";
 
 export interface BuilderShowcaseData {
   name: string;
@@ -37,19 +38,14 @@ interface ProofStat {
   label: string;
 }
 
-interface FeaturedBuilder {
-  name: string;
-  handle: string;
-  trackTag: string;
-  imageUrl?: string;
-  projectCount?: number;
-  skill?: string;
-}
+type ProofVisibilityCardData = ProofVisibilitySummary & {
+  isExample?: boolean;
+};
 
 interface HomeScreenProps {
   showcase?: BuilderShowcaseData;
   proofStats?: ProofStat[];
-  featuredBuilders?: FeaturedBuilder[];
+  proofVisibility?: ProofVisibilityCardData[];
   /** Compressed alt-landing for /home: hero + 3-up value + footer only. */
   variant?: "landing" | "compressed";
 }
@@ -81,6 +77,42 @@ const DEFAULT_SHOWCASE: BuilderShowcaseData = {
     },
   ],
 };
+
+const EXAMPLE_PROOF_VISIBILITY: ProofVisibilityCardData[] = [
+  {
+    handle: "example",
+    name: "Example builder",
+    oneLiner: "A shipped project with source, progress, and a clear ask.",
+    projectCount: 2,
+    updateCount: 4,
+    vouchCount: 1,
+    readinessLabel: "Example path",
+    featuredReason: "Shows the standard",
+    isExample: true,
+  },
+  {
+    handle: "example",
+    name: "Research proof path",
+    oneLiner: "A paper, prototype, and dated decisions made inspectable.",
+    projectCount: 1,
+    updateCount: 3,
+    vouchCount: 0,
+    readinessLabel: "Example path",
+    featuredReason: "Shows dated progress",
+    isExample: true,
+  },
+  {
+    handle: "example",
+    name: "Community build path",
+    oneLiner: "A local project packaged with outcomes and witnesses.",
+    projectCount: 1,
+    updateCount: 2,
+    vouchCount: 1,
+    readinessLabel: "Example path",
+    featuredReason: "Shows outside validation",
+    isExample: true,
+  },
+];
 
 function isWeakShowcaseLine(value?: string): boolean {
   if (!value) {
@@ -164,6 +196,9 @@ function Hero({
       <HeroPhysicsChips />
       <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-12 py-14 lg:grid-cols-[minmax(0,520px)_minmax(420px,1fr)] lg:gap-16 lg:py-20">
         <div className="max-w-[620px]">
+          <p className="mb-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
+            Open-source proof accelerator for student work
+          </p>
           <h1
             className="font-display text-[clamp(3rem,7vw,5.7rem)] font-semibold tracking-normal text-foreground"
             style={{ lineHeight: 0.98 }}
@@ -173,6 +208,7 @@ function Hero({
           <p className="mt-6 max-w-[540px] font-body text-[18px] leading-8 text-foreground-secondary">
             Paste what you built. Buffalo structures the proof, shows what is
             missing, publishes the page, and helps you send the strongest link.
+            The rubric and examples stay open so the standard is inspectable.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button asChild size="lg" aria-label="Create your profile">
@@ -545,29 +581,33 @@ function BeforeAfterProof() {
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Block 4 — Featured Project Pages
+// Block 4 — Proof Visibility Rail
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
-  if (builders.length === 0) {
-    return null;
-  }
+function ProofVisibilityRail({ items }: { items: ProofVisibilityCardData[] }) {
+  const hasLiveItems = items.length > 0;
+  const cards = hasLiveItems ? items : EXAMPLE_PROOF_VISIBILITY;
+
   return (
-    <section className="relative py-24">
+    <section className="relative py-20">
       <div className="mx-auto max-w-[1200px] px-5 md:px-8">
-        <div className="mb-6 flex items-end justify-between">
-          <h2
-            className="font-display text-[11px] font-bold uppercase text-foreground-secondary"
-            style={{ letterSpacing: "1px" }}
-          >
-            BUILDERS IN MOTION
-          </h2>
-          <Link
-            href="/example"
-            className="text-[13px] font-medium text-primary/75 transition-colors hover:text-primary"
-          >
-            View example
-          </Link>
+        <div className="mb-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div>
+            <h2
+              className="font-display text-[11px] font-bold uppercase text-foreground-secondary"
+              style={{ letterSpacing: "1px" }}
+            >
+              {hasLiveItems ? "PROOF IN MOTION" : "EXAMPLE PROOF PATHS"}
+            </h2>
+            <p className="mt-3 max-w-[640px] text-[15px] leading-6 text-foreground-secondary">
+              {hasLiveItems
+                ? "Public builders appear here when their work has real proof signals attached: projects, updates, and vouches."
+                : "Real public builders appear here as the network grows. These examples show the standard without pretending there is a crowd yet."}
+            </p>
+          </div>
+          <Button asChild variant="secondary" size="sm">
+            <Link href="/example">View example</Link>
+          </Button>
         </div>
       </div>
       {/* Horizontal scroll rail */}
@@ -577,63 +617,67 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
           className="hidden shrink-0 lg:block"
           style={{ width: "calc((100vw - 1200px) / 2 - 32px)" }}
         />
-        {builders.map((b) => (
+        {cards.map((item, index) => (
           <Surface
             as={Link}
-            key={b.handle}
-            href={`/b/${b.handle}`}
-            aria-label={`View ${b.name}'s project-backed profile`}
+            key={`${item.handle}-${index}`}
+            href={item.isExample ? "/example" : `/b/${item.handle}`}
+            aria-label={
+              item.isExample
+                ? `View ${item.name}`
+                : `View ${item.name}'s project-backed profile`
+            }
             variant="panel"
-            radius="lg"
-            padding="none"
+            radius="md"
+            padding="lg"
             interactive
-            className="group relative block shrink-0 snap-start overflow-hidden transition-[box-shadow,opacity,transform] duration-200 hover:-translate-y-1"
-            style={{ width: "280px", aspectRatio: "3 / 4" }}
+            className="group block shrink-0 snap-start transition-[box-shadow,opacity,transform] duration-200 hover:-translate-y-1"
+            style={{ width: "300px", minHeight: "260px" }}
           >
-            {b.imageUrl ? (
-              <div
-                className="absolute inset-0 bg-cover bg-center"
-                style={{ backgroundImage: `url(${b.imageUrl})` }}
-              />
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="font-display text-[48px] font-bold text-foreground-secondary/20">
-                  {b.name.charAt(0)}
-                </span>
+            <div className="flex h-full flex-col justify-between gap-6">
+              <div>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <Badge
+                      variant={item.isExample ? "secondary" : "blue"}
+                      size="sm"
+                      animated={false}
+                      className="rounded-full"
+                    >
+                      {item.isExample ? "Example" : item.readinessLabel}
+                    </Badge>
+                    <h3 className="mt-4 line-clamp-2 text-[20px] font-semibold leading-tight text-foreground">
+                      {item.name}
+                    </h3>
+                  </div>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-glass-border bg-glass-fill-elevated text-[15px] font-semibold text-foreground-secondary">
+                    {item.name.charAt(0)}
+                  </span>
+                </div>
+                <p className="mt-3 line-clamp-3 text-[14px] leading-6 text-foreground-secondary">
+                  {item.oneLiner ??
+                    "A project-backed page with proof people can inspect."}
+                </p>
               </div>
-            )}
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(to top, hsl(var(--background)) 0%, hsl(var(--background) / 0.42) 40%, transparent 60%)",
-              }}
-            />
-            <div className="absolute inset-x-0 bottom-0 p-5">
-              <div className="font-display text-[16px] font-semibold text-foreground">
-                {b.name}
+              <div>
+                <div className="mb-4 rounded-overlay border border-glass-border bg-background/70 px-3 py-2 text-[13px] font-medium text-foreground">
+                  {item.featuredReason}
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <ProofVisibilityStat
+                    value={item.projectCount}
+                    label="Projects"
+                  />
+                  <ProofVisibilityStat
+                    value={item.updateCount}
+                    label="Updates"
+                  />
+                  <ProofVisibilityStat
+                    value={item.vouchCount}
+                    label="Vouches"
+                  />
+                </div>
               </div>
-              <div className="mt-1 flex items-center gap-2 text-[13px] text-foreground-secondary">
-                <span>{b.trackTag}</span>
-                {b.projectCount && b.projectCount > 0 && (
-                  <>
-                    <span className="text-foreground-secondary/70">·</span>
-                    <span>
-                      {b.projectCount} project{b.projectCount !== 1 ? "s" : ""}
-                    </span>
-                  </>
-                )}
-              </div>
-              {b.skill && (
-                <Badge
-                  variant="secondary"
-                  size="sm"
-                  animated={false}
-                  className="mt-2 rounded-full"
-                >
-                  {b.skill}
-                </Badge>
-              )}
             </div>
           </Surface>
         ))}
@@ -644,6 +688,25 @@ function FeaturedBuilders({ builders }: { builders: FeaturedBuilder[] }) {
         />
       </div>
     </section>
+  );
+}
+
+function ProofVisibilityStat({
+  value,
+  label,
+}: {
+  value: number;
+  label: string;
+}) {
+  return (
+    <div className="rounded-overlay border border-glass-border bg-glass-fill px-2 py-2">
+      <div className="text-[16px] font-semibold tabular-nums text-foreground">
+        {value}
+      </div>
+      <div className="mt-0.5 text-[10px] uppercase tracking-[0.08em] text-foreground-secondary">
+        {label}
+      </div>
+    </div>
   );
 }
 
@@ -690,10 +753,10 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                     </li>
                     <li>
                       <Link
-                        href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew"
+                        href="/join"
                         className="transition-colors hover:text-foreground"
                       >
-                        Create profile
+                        Start proof workflow
                       </Link>
                     </li>
                   </ul>
@@ -760,7 +823,7 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
 export function HomeScreen({
   showcase,
   proofStats = [],
-  featuredBuilders = [],
+  proofVisibility = [],
   variant = "landing",
 }: HomeScreenProps) {
   const { user, loading, initialized } = useAuthStore();
@@ -779,9 +842,7 @@ export function HomeScreen({
     }
   }, [isAuthenticated, router]);
 
-  const primaryHref = isAuthenticated
-    ? "/app/projects/new"
-    : "/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew";
+  const primaryHref = isAuthenticated ? "/app/projects/new" : "/join";
 
   if (variant === "compressed") {
     return (
@@ -798,8 +859,8 @@ export function HomeScreen({
       <Hero primaryHref={primaryHref} showcase={showcase} />
       <ProofStrip stats={proofStats} />
       <BeforeAfterProof />
+      <ProofVisibilityRail items={proofVisibility} />
       <ThreeUpValue />
-      <FeaturedBuilders builders={featuredBuilders} />
       <PublicFooter />
     </div>
   );

@@ -17,8 +17,8 @@ export default function ExamplePage() {
       body="Use this as the product model: identity, projects, what-this-proves statements, evidence, milestones, skills, vouches, and a clear next step."
       primaryCta={{ href: "/b/jacob-rhinehart", label: "Open live example" }}
       secondaryCta={{
-        href: "/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew",
-        label: "Create your profile",
+        href: "/join",
+        label: "Start proof workflow",
       }}
       variant="example"
       blocks={[

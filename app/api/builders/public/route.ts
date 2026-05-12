@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import { listPublicBuilders } from "@/services/acceleratorService";
+import {
+  getBuilderProjects,
+  getVouchesForBuilder,
+  listPublicBuilders,
+} from "@/services/acceleratorService";
+import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
+import { getWorkEntries } from "@/services/workEntryService";
 import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
@@ -12,6 +18,27 @@ export async function GET(request: Request) {
 
   try {
     const builders = await listPublicBuilders();
+    const summaries = await Promise.all(
+      builders.slice(0, 24).map(async (builder) => {
+        const [projects, workEntries, vouches] = await Promise.all([
+          getBuilderProjects(builder.uid).catch(() => []),
+          getWorkEntries(builder.uid, { publicOnly: true, limit: 20 }).catch(
+            () => [],
+          ),
+          getVouchesForBuilder(builder.uid).catch(() => []),
+        ]);
+        return [
+          builder.uid,
+          buildProofVisibilitySummary({
+            builder,
+            projects,
+            workEntries,
+            vouches,
+          }),
+        ] as const;
+      }),
+    );
+    const summaryByUid = new Map(summaries);
     const publicBuilders = builders.map((b) => ({
       handle: b.handle,
       name: b.name,
@@ -20,6 +47,7 @@ export async function GET(request: Request) {
       tags: b.tags,
       avatarUrl: b.avatarUrl ?? null,
       mode: b.mode,
+      proofVisibility: summaryByUid.get(b.uid) ?? null,
     }));
 
     return NextResponse.json({

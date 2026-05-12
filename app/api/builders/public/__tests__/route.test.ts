@@ -5,7 +5,13 @@ vi.mock("@/middleware/rateLimit", () => ({
 }));
 
 vi.mock("@/services/acceleratorService", () => ({
+  getBuilderProjects: vi.fn().mockResolvedValue([]),
+  getVouchesForBuilder: vi.fn().mockResolvedValue([]),
   listPublicBuilders: vi.fn(),
+}));
+
+vi.mock("@/services/workEntryService", () => ({
+  getWorkEntries: vi.fn().mockResolvedValue([]),
 }));
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
@@ -80,6 +86,17 @@ describe("GET /api/builders/public", () => {
       tags: ["ai"],
       avatarUrl: "https://img.com/alice.jpg",
       mode: "cohort",
+      proofVisibility: {
+        handle: "alice",
+        name: "Alice",
+        oneLiner: "Building AI tools",
+        avatarUrl: "https://img.com/alice.jpg",
+        projectCount: 0,
+        updateCount: 0,
+        vouchCount: 0,
+        readinessLabel: "Getting started",
+        featuredReason: "Add one project to become visible",
+      },
     });
     expect(data.builders[0].uid).toBeUndefined();
     expect(data.builders[0].email).toBeUndefined();

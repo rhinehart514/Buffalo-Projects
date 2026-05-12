@@ -13,7 +13,7 @@ const focusRing =
 /**
  * AdaptiveNav — single nav component for the entire product.
  * Morphs based on auth state:
- *   - Public: How it works | Example | Sign in | [Create page]
+ *   - Public: How it works | Example | Sign in | [Start proof workflow]
  *   - Authenticated: Now | Projects | Sources | Use | Signals | [user dropdown]
  *   - Editor: floating pill (← My Project Page | Sign out)
  */
@@ -362,10 +362,10 @@ export function AdaptiveNav() {
                   Sign in
                 </Link>
                 <Link
-                  href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew"
+                  href="/join"
                   className={`hidden rounded-full bg-foreground px-5 py-2 text-sm font-semibold text-background shadow-sm transition-[background-color,opacity,transform] hover:bg-foreground/90 sm:inline-flex ${focusRing}`}
                 >
-                  Create page
+                  Start proof workflow
                 </Link>
 
                 {/* Mobile hamburger */}
@@ -483,11 +483,11 @@ export function AdaptiveNav() {
               Sign in
             </Link>
             <Link
-              href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew"
+              href="/join"
               className={`text-sm font-medium text-primary hover:text-primary transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              Create page
+              Start proof workflow
             </Link>
           </div>
         )}

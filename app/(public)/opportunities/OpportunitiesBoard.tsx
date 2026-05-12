@@ -522,7 +522,8 @@ export function OpportunitiesBoard() {
             </h1>
             <p className="mt-3 max-w-[620px] text-[15px] leading-6 text-foreground-secondary">
               Browse the board, then make the application stronger by sending
-              proof with progress, evidence, and vouches attached.
+              proof with progress, evidence, and vouches attached. The board is
+              downstream of the proof accelerator, not a generic job board.
             </p>
           </div>
           <div className="rounded-card border border-glass-border bg-glass-fill p-4 backdrop-blur-surface">
@@ -536,10 +537,10 @@ export function OpportunitiesBoard() {
               dated update.
             </p>
             <Link
-              href="/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew"
+              href="/join"
               className="mt-4 inline-flex h-9 items-center rounded-input bg-foreground px-4 text-[13px] font-semibold text-background transition-colors hover:bg-foreground-secondary"
             >
-              Create page
+              Start proof workflow
             </Link>
           </div>
         </header>

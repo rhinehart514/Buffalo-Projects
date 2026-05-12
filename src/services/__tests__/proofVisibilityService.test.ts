@@ -1,0 +1,99 @@
+import { describe, expect, it } from "vitest";
+
+import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
+import type { Builder, Project, Vouch, WorkEntry } from "@/types/accelerator";
+
+const now = new Date("2026-05-12T12:00:00.000Z");
+
+function builder(overrides: Partial<Builder> = {}): Builder {
+  return {
+    uid: "builder-1",
+    name: "Alex Builder",
+    handle: "alex",
+    email: "alex@example.com",
+    track: "builder",
+    role: "builder",
+    mode: "solo",
+    tags: [],
+    privacy: "public",
+    createdAt: now,
+    lastActiveAt: now,
+    ...overrides,
+  } as Builder;
+}
+
+function project(overrides: Partial<Project> = {}): Project {
+  return {
+    id: "project-1",
+    builderId: "builder-1",
+    title: "Proof app",
+    description: "A proof app",
+    privacy: "public",
+    order: 0,
+    createdAt: now,
+    lastActiveAt: now,
+    ...overrides,
+  };
+}
+
+function entry(overrides: Partial<WorkEntry> = {}): WorkEntry {
+  return {
+    id: "entry-1",
+    builderId: "builder-1",
+    source: "manual",
+    title: "Shipped v1",
+    visibility: "public",
+    dateKey: "2026-05-12",
+    occurredAt: now,
+    createdAt: now,
+    ...overrides,
+  };
+}
+
+function vouch(overrides: Partial<Vouch> = {}): Vouch {
+  return {
+    id: "vouch-1",
+    builderId: "builder-1",
+    token: "token",
+    authorName: "Reviewer",
+    authorRole: "Mentor",
+    text: "I saw the work ship.",
+    createdAt: now,
+    completedAt: now,
+    ...overrides,
+  };
+}
+
+describe("buildProofVisibilitySummary", () => {
+  it("summarizes only public-safe proof signals", () => {
+    const summary = buildProofVisibilitySummary({
+      builder: builder({ oneLiner: "Shipping useful tools" }),
+      projects: [project(), project({ id: "private", privacy: "private" })],
+      workEntries: [entry(), entry({ id: "private", visibility: "private" })],
+      vouches: [vouch(), vouch({ id: "empty", text: null })],
+    });
+
+    expect(summary).toMatchObject({
+      handle: "alex",
+      name: "Alex Builder",
+      oneLiner: "Shipping useful tools",
+      projectCount: 1,
+      updateCount: 1,
+      vouchCount: 1,
+      readinessLabel: "Review-ready",
+      featuredReason: "Has outside validation",
+    });
+  });
+
+  it("keeps empty builders honest", () => {
+    const summary = buildProofVisibilitySummary({
+      builder: builder(),
+      projects: [],
+      workEntries: [],
+      vouches: [],
+    });
+
+    expect(summary.readinessLabel).toBe("Getting started");
+    expect(summary.featuredReason).toBe("Add one project to become visible");
+  });
+});

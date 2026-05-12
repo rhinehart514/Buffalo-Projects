@@ -13,7 +13,7 @@ export default function CohortsPage() {
     <ProductInfoPage
       eyebrow="Cohorts"
       title="Five weeks to turn motion into proof."
-      body="Cohorts are proof acceleration: weekly shipping, dated milestones, vouches, and a sendable profile that gets stronger as the work happens."
+      body="Cohorts are proof acceleration inside the open-source Buffalo standard: weekly shipping, dated milestones, vouches, and a sendable profile that gets stronger as the work happens."
       primaryCta={{ href: "/join", label: "Start proof workflow" }}
       secondaryCta={{ href: "/how-it-works", label: "How it works" }}
       variant="program"

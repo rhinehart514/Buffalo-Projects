@@ -114,10 +114,10 @@ export function ProofComposer({
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
           <Badge variant="blue" size="sm" animated={false}>
-            AI proof intake
+            Proof intake
           </Badge>
           <h2 className="mt-3 max-w-[760px] text-[28px] font-semibold leading-tight text-foreground [text-wrap:balance]">
-            Add raw work. Review before anything becomes public.
+            Add raw work. Become review-ready before anything becomes public.
           </h2>
         </div>
         <div className="rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary tabular-nums">

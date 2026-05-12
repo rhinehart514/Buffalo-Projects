@@ -3,7 +3,13 @@ import { NextResponse } from "next/server";
 import { forbidden } from "@/lib/appError";
 import { enforce } from "@/lib/rateLimit";
 import { requireRole } from "@/lib/roleAuth";
+import {
+  getBuilderProjects,
+  getVouchesForBuilder,
+} from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
+import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
+import { getWorkEntries } from "@/services/workEntryService";
 import type { Builder } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
@@ -56,7 +62,7 @@ export async function GET(request: Request) {
     // Fetch extra for in-memory filtering
     const snap = await query.limit(limit * 3).get();
 
-    const builders = snap.docs
+    const filteredBuilders = snap.docs
       .map((d) => ({ uid: d.id, ...d.data() }) as Builder)
       .filter((b) => {
         // Skills filter (check tags + targetRoles)
@@ -95,8 +101,11 @@ export async function GET(request: Request) {
 
         return true;
       })
-      .slice(0, limit)
-      .map(stripForOperator);
+      .slice(0, limit);
+
+    const builders = await Promise.all(
+      filteredBuilders.map((builder) => stripForOperator(builder)),
+    );
 
     return NextResponse.json({ builders });
   } catch (err) {
@@ -108,7 +117,19 @@ export async function GET(request: Request) {
   }
 }
 
-function stripForOperator(b: Builder) {
+async function stripForOperator(b: Builder) {
+  const [projects, workEntries, vouches] = await Promise.all([
+    getBuilderProjects(b.uid).catch(() => []),
+    getWorkEntries(b.uid, { publicOnly: true, limit: 50 }).catch(() => []),
+    getVouchesForBuilder(b.uid).catch(() => []),
+  ]);
+  const proofVisibility = buildProofVisibilitySummary({
+    builder: b,
+    projects,
+    workEntries,
+    vouches,
+  });
+
   return {
     uid: b.uid,
     handle: b.handle,
@@ -125,5 +146,10 @@ function stripForOperator(b: Builder) {
     mode: b.mode,
     cohort: b.cohort,
     githubUsername: b.githubUsername,
+    projectCount: proofVisibility.projectCount,
+    updateCount: proofVisibility.updateCount,
+    vouchCount: proofVisibility.vouchCount,
+    readinessLabel: proofVisibility.readinessLabel,
+    featuredReason: proofVisibility.featuredReason,
   };
 }

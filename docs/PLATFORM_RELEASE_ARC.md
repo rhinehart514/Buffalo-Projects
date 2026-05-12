@@ -3,11 +3,12 @@
 **Status:** Active release plan
 **Date:** 2026-05-11
 **Market claim:** Turn real work into proof you can send.
+**Public posture:** Open-source proof accelerator.
 **Release type:** Workflow compression platform release
 
 ## Why This Release
 
-Buffalo already has the pieces of a platform: profiles, project proof pages, readiness, vouches, share assets, analytics, cohorts, opportunities, and operator surfaces.
+Buffalo already has the pieces of a platform: profiles, project proof pages, readiness, vouches, share assets, analytics, cohorts, opportunities, open-source trust surfaces, and private operator surfaces.
 
 This release makes those pieces read as one workflow:
 
@@ -30,7 +31,7 @@ Turn real work into proof you can send.
 
 ### Supporting copy
 
-Buffalo Projects helps students capture projects, evidence, milestones, vouches, and outcomes, then turns them into project-backed profiles, proof pages, application assets, and share links.
+Buffalo Projects is an open-source proof accelerator that helps students capture projects, evidence, milestones, vouches, and outcomes, then turns them into project-backed profiles, proof pages, application assets, and share links.
 
 ### Internal product frame
 
@@ -180,14 +181,36 @@ The profile is the artifact. The proof workflow is the platform.
 
 **Feedback Question:** Does the release create a clear before/after that users repeat back accurately?
 
+### PR 6 — Open Source Trust Layer
+
+**Product Change:** Make the public repo support the hosted proof accelerator without promising a premature protocol.
+
+**User Capability:** Contributors and reviewers can inspect the proof rubric, examples, governance, security posture, and roadmap.
+
+**Scope:**
+
+- Root contribution and governance docs.
+- Public roadmap for trust layer, contributor platform, and later protocol/tooling.
+- Issue/PR templates that protect the proof workflow and reject fake FOMO.
+- README language that separates hosted product from open-source proof infrastructure.
+
+**Explicitly exclude:**
+
+- Public operator attention.
+- CLI, GitHub Action, MCP, or protocol launch.
+- Self-hosting claims for private production workflows.
+
 ## Rollout Gate
 
 Ship the narrative publicly only when:
 
 - `npm run typecheck` passes.
 - `npm run lint` passes.
-- `/`, `/how-it-works`, `/join`, `/app`, `/app/projects/new`, `/app/proof`, and `/app/share` all use the same workflow language.
+- `/`, `/how-it-works`, `/join`, `/app`, `/app/projects/new`, `/app/use`, and `/app/signals` all use the same workflow language.
 - The demo can be explained in one sentence: paste project, get proof, send link.
+- Public proof visibility uses real builders or clearly labeled examples.
+- Operator attention remains private until real partners exist.
+- The repo has `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`, `ROADMAP.md`, issue templates, and the proof rubric.
 
 ## What Waits
 
