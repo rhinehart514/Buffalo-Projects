@@ -73,6 +73,7 @@ npm run check:deep    # Full quality gate
 - [Deployment](./docs/DEPLOYMENT.md) - Vercel + Firebase production runbook
 - [Wedge Strategy](./docs/WEDGES.md) - product wedge source of truth
 - [Wedge Implementation Map](./docs/WEDGE_IMPLEMENTATION_MAP.md) - route/component/API alignment
+- [UI/UX Polish Plan](./docs/UI_UX_POLISH_AND_DOCUMENTATION_PLAN.md) - frontend redesign, state, accessibility, and documentation execution plan
 - [Platform Release Arc](./docs/PLATFORM_RELEASE_ARC.md) - proof workflow release sequence and PR packages
 - [Proof Rubric](./docs/proof-rubric.md) - readiness rubric
 - [Roadmap](./ROADMAP.md) - public open-source and product sequencing

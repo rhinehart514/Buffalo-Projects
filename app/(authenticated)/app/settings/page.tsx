@@ -277,7 +277,7 @@ function AvatarUpload({
     try {
       const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
       const timestamp = Date.now();
-      const storagePath = `avatars/${userId}/${timestamp}.${ext}`;
+      const storagePath = `profile_images/${userId}/${timestamp}.${ext}`;
       const storageRef = ref(storage, storagePath);
 
       const uploadTask = uploadBytesResumable(storageRef, file, {
