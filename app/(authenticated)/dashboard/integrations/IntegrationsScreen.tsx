@@ -9,7 +9,9 @@ import {
   Link2,
   Lock,
   Mail,
+  MapPin,
   Plus,
+  Star,
   Webhook,
   X,
   type LucideIcon,
@@ -26,7 +28,7 @@ import { logger } from "@/utils/logger";
 
 // ─── Types ───────────────────────────────────────────────────────────
 
-type IntegrationKey = "github" | "url" | "resend" | "badge";
+type IntegrationKey = "github" | "url" | "resend" | "badge" | "gbp";
 
 interface RowDef {
   key: IntegrationKey;
@@ -481,6 +483,52 @@ export function IntegrationsScreen() {
 
   const hasGithub = Boolean(builder?.githubUsername);
   const hasUrl = Boolean(builder?.projectUrl);
+  const hasGbp = Boolean(builder?.gbpLocationId);
+
+  const handleGBPConnect = useCallback(() => {
+    setConnecting("gbp");
+    void (async () => {
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          toast.error("Please sign in to connect Google Business Profile.");
+          setConnecting(null);
+          return;
+        }
+        const token = await currentUser.getIdToken();
+        const res = await fetch("/api/oauth/gbp/start", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) {
+          const err = (await res.json().catch(() => ({}))) as {
+            error?: string;
+          };
+          toast.error(
+            err.error || "GBP connection is not available right now.",
+          );
+          setConnecting(null);
+          return;
+        }
+        // This endpoint redirects, so if we get a response it means something went wrong
+        if (res.redirected) {
+          window.location.href = res.url;
+          return;
+        }
+        const data = (await res.json()) as { url?: string };
+        if (data.url) {
+          window.location.href = data.url;
+          return;
+        }
+        toast.error("Could not start GBP connection. Please try again.");
+        setConnecting(null);
+      } catch (err) {
+        logger.error("GBP connect failed:", err);
+        toast.error("Something went wrong connecting to Google Business Profile.");
+        setConnecting(null);
+      }
+    })();
+  }, []);
 
   const githubRow: RowDef = {
     key: "github",
@@ -522,7 +570,18 @@ export function IntegrationsScreen() {
     primaryAction: "Manage",
   };
 
-  const nothingConnected = !hasGithub && !hasUrl;
+  const gbpRow: RowDef = {
+    key: "gbp",
+    name: "Google Business Profile",
+    icon: MapPin,
+    status: hasGbp ? "connected" : "disconnected",
+    statusLabel: hasGbp
+      ? `${builder?.gbpStats?.businessName ?? "Business"} - ${builder?.gbpStats?.averageRating ?? 0} avg rating`
+      : "Sync reviews and performance metrics",
+    primaryAction: "Connect",
+  };
+
+  const nothingConnected = !hasGithub && !hasUrl && !hasGbp;
 
   return (
     <div className="relative min-h-dvh">
@@ -580,6 +639,12 @@ export function IntegrationsScreen() {
               onAction={handleGitHubConnect}
               onManage={() => setOpenDrawer("github")}
               busy={connecting === "github"}
+            />
+            <IntegrationRow
+              row={gbpRow}
+              onAction={handleGBPConnect}
+              onManage={() => setOpenDrawer("gbp")}
+              busy={connecting === "gbp"}
             />
 
             {/* New integration slot */}
@@ -990,6 +1055,208 @@ export function IntegrationsScreen() {
               label="Notification emails"
             />
           </div>
+        </div>
+      </SideDrawer>
+
+      {/* Google Business Profile */}
+      <SideDrawer
+        open={openDrawer === "gbp"}
+        onClose={() => setOpenDrawer(null)}
+        title="Google Business Profile"
+      >
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-4 rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+            <div className="flex items-center gap-2">
+              <StatusDot state={hasGbp ? "connected" : "disconnected"} />
+              <p className="text-[13px] text-foreground-secondary">
+                {builder?.gbpStats?.businessName ?? "Not connected"}
+              </p>
+            </div>
+            {hasGbp && (
+              <button
+                type="button"
+                onClick={() => {
+                  void (async () => {
+                    try {
+                      const { getAuth } = await import("firebase/auth");
+                      const currentUser = getAuth().currentUser;
+                      if (!currentUser) {
+                        toast.error("Please sign in.");
+                        return;
+                      }
+                      const token = await currentUser.getIdToken();
+                      const res = await fetch("/api/builder", {
+                        method: "PUT",
+                        headers: {
+                          Authorization: `Bearer ${token}`,
+                          "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                          gbpLocationId: "",
+                          gbpStats: null,
+                        }),
+                      });
+                      if (!res.ok) {
+                        toast.error("Failed to disconnect Google Business Profile.");
+                        return;
+                      }
+                      toast.success("Google Business Profile disconnected.");
+                      setOpenDrawer(null);
+                      window.location.reload();
+                    } catch (err) {
+                      logger.error("Failed to disconnect GBP", err);
+                      toast.error("Failed to disconnect Google Business Profile.");
+                    }
+                  })();
+                }}
+                className="text-[13px] font-medium text-destructive transition-opacity hover:opacity-80"
+              >
+                Disconnect
+              </button>
+            )}
+          </div>
+
+          {hasGbp && builder?.gbpStats && (
+            <>
+              {/* Stats overview */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                  <p className="text-[12px] font-medium text-foreground-secondary">
+                    Average Rating
+                  </p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <Star
+                      size={16}
+                      strokeWidth={1.5}
+                      className="text-yellow-500"
+                      fill="currentColor"
+                    />
+                    <span className="text-[24px] font-bold text-foreground font-[family-name:var(--font-geist)]">
+                      {builder.gbpStats.averageRating.toFixed(1)}
+                    </span>
+                  </div>
+                </div>
+                <div className="rounded-[14px] border border-glass-border bg-glass-fill px-4 py-3">
+                  <p className="text-[12px] font-medium text-foreground-secondary">
+                    Total Reviews
+                  </p>
+                  <p className="mt-1 text-[24px] font-bold text-foreground font-[family-name:var(--font-geist)]">
+                    {builder.gbpStats.totalReviews}
+                  </p>
+                </div>
+              </div>
+
+              {/* Performance metrics */}
+              <section className="rounded-[20px] border border-glass-border bg-glass-fill p-5 backdrop-blur-[56px]">
+                <h3 className="mb-3 text-[14px] font-semibold text-foreground">
+                  Performance (Last 30 days)
+                </h3>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    {
+                      label: "Website clicks",
+                      value: builder.gbpStats.performance.websiteClicks,
+                    },
+                    {
+                      label: "Direction requests",
+                      value: builder.gbpStats.performance.directionRequests,
+                    },
+                    {
+                      label: "Call clicks",
+                      value: builder.gbpStats.performance.callClicks,
+                    },
+                    {
+                      label: "Search impressions",
+                      value: builder.gbpStats.performance.searchImpressions,
+                    },
+                    {
+                      label: "Maps impressions",
+                      value: builder.gbpStats.performance.mapsImpressions,
+                    },
+                    {
+                      label: "Bookings",
+                      value: builder.gbpStats.performance.bookings,
+                    },
+                  ].map((m) => (
+                    <div
+                      key={m.label}
+                      className="rounded-[10px] border border-glass-border bg-glass-fill-elevated px-3 py-2"
+                    >
+                      <p className="text-[11px] text-foreground-secondary">
+                        {m.label}
+                      </p>
+                      <p className="text-[16px] font-semibold text-foreground">
+                        {m.value.toLocaleString()}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* Recent reviews */}
+              {builder.gbpStats.recentReviews.length > 0 && (
+                <section className="rounded-[20px] border border-glass-border bg-glass-fill p-5 backdrop-blur-[56px]">
+                  <h3 className="mb-3 text-[14px] font-semibold text-foreground">
+                    Recent Reviews
+                  </h3>
+                  <div className="max-h-[240px] space-y-2 overflow-y-auto pr-1">
+                    {builder.gbpStats.recentReviews.slice(0, 5).map((review) => (
+                      <div
+                        key={review.reviewId}
+                        className="rounded-[14px] border border-glass-border bg-glass-fill-elevated px-3 py-2.5"
+                      >
+                        <div className="flex items-center justify-between">
+                          <p className="text-[13px] font-medium text-foreground">
+                            {review.reviewerName}
+                          </p>
+                          <div className="flex items-center gap-0.5">
+                            {Array.from({ length: review.starRating }).map(
+                              (_, i) => (
+                                <Star
+                                  key={i}
+                                  size={12}
+                                  strokeWidth={1.5}
+                                  className="text-yellow-500"
+                                  fill="currentColor"
+                                />
+                              ),
+                            )}
+                          </div>
+                        </div>
+                        {review.comment && (
+                          <p className="mt-1 line-clamp-2 text-[12px] text-foreground-secondary">
+                            {review.comment}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </>
+          )}
+
+          {!hasGbp && (
+            <div className="rounded-[14px] border border-dashed border-glass-border bg-glass-fill p-6 text-center">
+              <MapPin
+                size={24}
+                strokeWidth={1.5}
+                className="mx-auto text-muted-foreground"
+              />
+              <p className="mt-3 text-[14px] font-medium text-foreground">
+                Connect your Google Business Profile to sync reviews and
+                performance metrics automatically.
+              </p>
+              <button
+                type="button"
+                onClick={handleGBPConnect}
+                disabled={connecting === "gbp"}
+                className="mt-4 inline-flex h-10 items-center rounded-[12px] bg-foreground px-4 text-[13px] font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
+              >
+                {connecting === "gbp" ? "Connecting..." : "Connect Google Business Profile"}
+              </button>
+            </div>
+          )}
         </div>
       </SideDrawer>
 
