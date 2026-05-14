@@ -23,6 +23,7 @@ import {
   type ProofEditDraft,
 } from "./components/NowPanels";
 import { ProfileViewsWidget } from "./components/ProfileViewsWidget";
+import { ScoreCard } from "./components/ScoreCard";
 import { useAppData } from "./hooks/useAppData";
 
 import { CoachDraftsPanel } from "@/components/dashboard/CoachDraftsPanel";
@@ -418,6 +419,7 @@ export function NowScreen() {
 
         <aside className="space-y-5">
           <CoachDraftsPanel />
+          <ScoreCard />
           <ProfileViewsWidget handle={builder.handle} />
           <ProofQueue
             suggestions={pendingSuggestions}
