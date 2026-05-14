@@ -9,12 +9,12 @@ import {
   getVouchesForBuilder,
   updateBuilderScores,
 } from "@/services/acceleratorService";
-import type { CachedScores } from "@/types/accelerator";
 import { getMilestones } from "@/services/milestoneService";
 import { computeProductJudgment } from "@/services/productJudgment";
 import { getProjects } from "@/services/projectService";
 import { computeScores } from "@/services/scoring";
 import { getWorkEntries } from "@/services/workEntryService";
+import type { CachedScores } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
 // GET /api/builder/scores            → own scores (auth required)
