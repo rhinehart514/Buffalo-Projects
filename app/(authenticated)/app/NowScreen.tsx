@@ -1,6 +1,13 @@
 "use client";
 
-import { Bot, ExternalLink, Plug, Send, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  Bot,
+  ExternalLink,
+  Plug,
+  Send,
+  ShieldCheck,
+} from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -119,6 +126,25 @@ function activeProject(projects: Project[]) {
   return [...projects].sort(
     (a, b) => dateToTime(b.lastActiveAt) - dateToTime(a.lastActiveAt),
   )[0];
+}
+
+function scoreDecayNotice(
+  builder: Builder,
+): { daysSinceActive: number } | null {
+  const decayAt = dateToTime(builder.scoreDecayedAt);
+  if (!decayAt) {
+    return null;
+  }
+  const daysSinceDecay = Math.floor((Date.now() - decayAt) / 86_400_000);
+  if (daysSinceDecay > 14) {
+    return null;
+  }
+  const lastActiveAt = dateToTime(builder.lastActiveAt);
+  return {
+    daysSinceActive: lastActiveAt
+      ? Math.floor((Date.now() - lastActiveAt) / 86_400_000)
+      : 0,
+  };
 }
 
 const MODELS: ComposerModel[] = [
@@ -325,6 +351,7 @@ export function NowScreen() {
     .filter((item) => item.status === "pending")
     .sort((a, b) => dateToTime(b.createdAt) - dateToTime(a.createdAt));
   const publicHref = builder.handle ? `/b/${builder.handle}` : "/app/settings";
+  const decayNotice = scoreDecayNotice(builder);
 
   return (
     <PageShell contentClassName="max-w-[1240px] pb-32">
@@ -343,6 +370,30 @@ export function NowScreen() {
           </>
         }
       />
+
+      {decayNotice ? (
+        <Link
+          href="/app"
+          className="mb-5 flex items-center gap-3 rounded-panel border border-warning/30 bg-warning/10 px-4 py-3 transition-colors hover:bg-warning/15"
+        >
+          <AlertTriangle
+            size={18}
+            strokeWidth={1.5}
+            className="shrink-0 text-warning"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-medium text-warning">
+              Your standout score dropped
+            </p>
+            <p className="text-[12px] text-foreground-secondary">
+              Last activity: {decayNotice.daysSinceActive} days ago
+            </p>
+          </div>
+          <span className="text-[12px] font-medium text-warning">
+            Capture work
+          </span>
+        </Link>
+      ) : null}
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">

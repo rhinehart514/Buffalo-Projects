@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import {
+  getVouchesForBuilder,
   listActiveBuilders,
   updateBuilderScores,
 } from "@/services/acceleratorService";
@@ -8,7 +9,6 @@ import { getMilestones } from "@/services/milestoneService";
 import { getProjects } from "@/services/projectService";
 import { computeScores } from "@/services/scoring";
 import { getWorkEntries } from "@/services/workEntryService";
-import { getVouchesForBuilder } from "@/services/acceleratorService";
 import { logger } from "@/utils/logger";
 
 // Vercel cron secret for authentication
@@ -32,7 +32,9 @@ export async function POST(request: Request) {
 
   try {
     const builders = await listActiveBuilders();
-    logger.info(`Score snapshot: processing ${builders.length} active builders`);
+    logger.info(
+      `Score snapshot: processing ${builders.length} active builders`,
+    );
 
     // Process in batches of 10 for efficiency
     const BATCH_SIZE = 10;
