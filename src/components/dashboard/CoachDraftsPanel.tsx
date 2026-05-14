@@ -1,7 +1,13 @@
 "use client";
 
 import { Check, Edit2, Loader2, Trash2, Wand2, X } from "lucide-react";
-import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { toast } from "sonner";
 
 // ── Types ───────────────────────────────────────────────────────────
@@ -82,79 +88,73 @@ export function CoachDraftsPanel() {
 
   // ── Actions ───────────────────────────────────────────────────────
 
-  const handleApprove = useCallback(
-    async (actionId: string) => {
-      setPendingAction(actionId);
-      try {
-        const { getAuth } = await import("firebase/auth");
-        const currentUser = getAuth().currentUser;
-        if (!currentUser) {
-          return;
-        }
-
-        const idToken = await currentUser.getIdToken();
-        const res = await fetch(
-          `/api/builder/me/coach/drafts/${actionId}/approve`,
-          {
-            method: "POST",
-            headers: { Authorization: `Bearer ${idToken}` },
-          }
-        );
-
-        if (!res.ok) {
-          const data = (await res.json().catch(() => ({}))) as {
-            error?: string;
-          };
-          throw new Error(data.error ?? "Failed to approve");
-        }
-
-        toast.success("Draft approved and published");
-        setDrafts((prev) => prev.filter((d) => d.actionId !== actionId));
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to approve");
-      } finally {
-        setPendingAction(null);
+  const handleApprove = useCallback(async (actionId: string) => {
+    setPendingAction(actionId);
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        return;
       }
-    },
-    []
-  );
 
-  const handleReject = useCallback(
-    async (actionId: string) => {
-      setPendingAction(actionId);
-      try {
-        const { getAuth } = await import("firebase/auth");
-        const currentUser = getAuth().currentUser;
-        if (!currentUser) {
-          return;
-        }
+      const idToken = await currentUser.getIdToken();
+      const res = await fetch(
+        `/api/builder/me/coach/drafts/${actionId}/approve`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${idToken}` },
+        },
+      );
 
-        const idToken = await currentUser.getIdToken();
-        const res = await fetch(
-          `/api/builder/me/coach/drafts/${actionId}/reject`,
-          {
-            method: "POST",
-            headers: { Authorization: `Bearer ${idToken}` },
-          }
-        );
-
-        if (!res.ok) {
-          const data = (await res.json().catch(() => ({}))) as {
-            error?: string;
-          };
-          throw new Error(data.error ?? "Failed to reject");
-        }
-
-        toast.success("Draft rejected");
-        setDrafts((prev) => prev.filter((d) => d.actionId !== actionId));
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to reject");
-      } finally {
-        setPendingAction(null);
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        throw new Error(data.error ?? "Failed to approve");
       }
-    },
-    []
-  );
+
+      toast.success("Draft approved and published");
+      setDrafts((prev) => prev.filter((d) => d.actionId !== actionId));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to approve");
+    } finally {
+      setPendingAction(null);
+    }
+  }, []);
+
+  const handleReject = useCallback(async (actionId: string) => {
+    setPendingAction(actionId);
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const currentUser = getAuth().currentUser;
+      if (!currentUser) {
+        return;
+      }
+
+      const idToken = await currentUser.getIdToken();
+      const res = await fetch(
+        `/api/builder/me/coach/drafts/${actionId}/reject`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${idToken}` },
+        },
+      );
+
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        throw new Error(data.error ?? "Failed to reject");
+      }
+
+      toast.success("Draft rejected");
+      setDrafts((prev) => prev.filter((d) => d.actionId !== actionId));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to reject");
+    } finally {
+      setPendingAction(null);
+    }
+  }, []);
 
   const startEditing = useCallback((draft: CoachDraft) => {
     setEditingId(draft.actionId);
@@ -194,7 +194,7 @@ export function CoachDraftsPanel() {
               learned: editValues.learned,
               next: editValues.next,
             }),
-          }
+          },
         );
 
         if (!res.ok) {
@@ -234,7 +234,7 @@ export function CoachDraftsPanel() {
         setPendingAction(null);
       }
     },
-    [drafts, editValues, cancelEditing]
+    [drafts, editValues, cancelEditing],
   );
 
   // ── Render ────────────────────────────────────────────────────────

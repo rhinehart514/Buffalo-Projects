@@ -22,8 +22,10 @@ import {
   type NextMoveSuggestion,
   type ProofEditDraft,
 } from "./components/NowPanels";
+import { ProfileViewsWidget } from "./components/ProfileViewsWidget";
 import { useAppData } from "./hooks/useAppData";
 
+import { CoachDraftsPanel } from "@/components/dashboard/CoachDraftsPanel";
 import {
   Button,
   EmptyState,
@@ -32,7 +34,6 @@ import {
   Skeleton,
   type ComposerModel,
 } from "@/components/ui-next";
-import { CoachDraftsPanel } from "@/components/dashboard/CoachDraftsPanel";
 import { getIdToken } from "@/lib/getIdToken";
 import type { Builder, Project, Vouch, WorkEntry } from "@/types/accelerator";
 
@@ -417,6 +418,7 @@ export function NowScreen() {
 
         <aside className="space-y-5">
           <CoachDraftsPanel />
+          <ProfileViewsWidget handle={builder.handle} />
           <ProofQueue
             suggestions={pendingSuggestions}
             projects={projects}
