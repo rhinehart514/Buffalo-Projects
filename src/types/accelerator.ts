@@ -323,6 +323,10 @@ export interface Builder {
   alumniOf?: string[];
   /** Builder-maintained availability, independent of cohort status. */
   openTo?: Array<"hiring" | "collab" | "mentoring" | "feedback">;
+  /** Cached standout score for decay detection. Updated by score-decay cron. */
+  cachedStandoutScore?: number;
+  /** Last time we notified this builder about score decay. Rate-limits notifications. */
+  scoreDecayedAt?: Date;
   createdAt: Date;
   lastActiveAt: Date;
 }

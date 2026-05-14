@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  AlertTriangle,
   BookOpen,
   Briefcase,
   FolderPlus,
@@ -238,6 +239,29 @@ export function SoloDashboard({
     vouches,
   );
 
+  // Decay warning: show if scoreDecayedAt is within the last 14 days
+  const decayWarning = useMemo(() => {
+    if (!builder.scoreDecayedAt) return null;
+    const decayDate =
+      builder.scoreDecayedAt instanceof Date
+        ? builder.scoreDecayedAt
+        : new Date(builder.scoreDecayedAt as unknown as string);
+    const daysSinceDecay = Math.floor(
+      (Date.now() - decayDate.getTime()) / 86_400_000,
+    );
+    if (daysSinceDecay > 14) return null;
+
+    const lastActiveAt =
+      builder.lastActiveAt instanceof Date
+        ? builder.lastActiveAt
+        : new Date(builder.lastActiveAt as unknown as string);
+    const daysSinceActive = Math.floor(
+      (Date.now() - lastActiveAt.getTime()) / 86_400_000,
+    );
+
+    return { daysSinceActive };
+  }, [builder.scoreDecayedAt, builder.lastActiveAt]);
+
   const feed = useMemo(
     () => buildFeed({ workEntries, vouches, projects, milestones }),
     [workEntries, vouches, projects, milestones],
@@ -295,6 +319,31 @@ export function SoloDashboard({
                 label="Request vouch"
               />
             </div>
+
+            {/* Score decay warning */}
+            {decayWarning && (
+              <Link
+                href="/dashboard/log"
+                className="flex items-center gap-3 rounded-[14px] border border-[#f59e0b33] bg-[#f59e0b0a] px-4 py-3 transition-colors hover:bg-[#f59e0b14]"
+              >
+                <AlertTriangle
+                  size={18}
+                  strokeWidth={1.5}
+                  className="shrink-0 text-[#f59e0b]"
+                />
+                <div className="flex-1">
+                  <p className="text-[13px] font-medium text-[#f59e0b]">
+                    Your score dropped
+                  </p>
+                  <p className="text-[12px] text-[#8B8FA5]">
+                    Last activity: {decayWarning.daysSinceActive} days ago
+                  </p>
+                </div>
+                <span className="text-[12px] font-medium text-[#f59e0b]">
+                  Log work →
+                </span>
+              </Link>
+            )}
 
             {/* Activity feed */}
             <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)]">
