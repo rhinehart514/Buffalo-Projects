@@ -32,6 +32,7 @@ import {
   Skeleton,
   type ComposerModel,
 } from "@/components/ui-next";
+import { CoachDraftsPanel } from "@/components/dashboard/CoachDraftsPanel";
 import { getIdToken } from "@/lib/getIdToken";
 import type { Builder, Project, Vouch, WorkEntry } from "@/types/accelerator";
 
@@ -415,6 +416,7 @@ export function NowScreen() {
         </div>
 
         <aside className="space-y-5">
+          <CoachDraftsPanel />
           <ProofQueue
             suggestions={pendingSuggestions}
             projects={projects}
