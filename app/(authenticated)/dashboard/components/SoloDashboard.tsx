@@ -16,6 +16,8 @@ import {
 import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
 
+import { ProfileViewsWidget } from "./ProfileViewsWidget";
+
 import type {
   Builder,
   Opportunity,
@@ -468,6 +470,7 @@ export function SoloDashboard({
 
             {/* Quick nav tiles */}
             <div className="flex flex-col gap-3">
+              <ProfileViewsWidget handle={builder.handle} />
               <NavTile
                 href="/dashboard/projects"
                 icon={<Briefcase size={16} strokeWidth={1.5} />}
