@@ -16,6 +16,8 @@ import {
 import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
 
+import { ScoreCard } from "./ScoreCard";
+
 import type {
   Builder,
   Opportunity,
@@ -69,62 +71,6 @@ function relativeTime(d: Date | string | undefined | null): string {
     return `${day} days ago`;
   }
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
-
-// ── Profile Strength ─────────────────────────────────────────────────
-
-interface StrengthItem {
-  label: string;
-  done: boolean;
-  weight: number;
-  href: string;
-}
-
-function useProfileStrength(
-  builder: Builder,
-  projects: Project[],
-  workEntries: WorkEntry[],
-  vouches: Vouch[],
-): { score: number; items: StrengthItem[] } {
-  return useMemo(() => {
-    const items: StrengthItem[] = [
-      {
-        label: "Add a bio",
-        done: !!builder.bio,
-        weight: 20,
-        href: `/b/${builder.handle}/edit`,
-      },
-      {
-        label: "Upload a photo",
-        done: !!builder.avatarUrl,
-        weight: 20,
-        href: `/b/${builder.handle}/edit`,
-      },
-      {
-        label: "Add a project",
-        done: projects.length > 0,
-        weight: 20,
-        href: "/dashboard/projects/new",
-      },
-      {
-        label: "Log work",
-        done: workEntries.length > 0,
-        weight: 20,
-        href: "/dashboard/log",
-      },
-      {
-        label: "Receive a vouch",
-        done: vouches.length > 0,
-        weight: 20,
-        href: `/b/${builder.handle}/edit`,
-      },
-    ];
-    const score = items.reduce(
-      (acc, item) => acc + (item.done ? item.weight : 0),
-      0,
-    );
-    return { score, items };
-  }, [builder, projects, workEntries, vouches]);
 }
 
 // ── Activity Feed ─────────────────────────────────────────────────────
@@ -231,12 +177,6 @@ export function SoloDashboard({
   milestones = [],
 }: SoloDashboardProps) {
   const firstName = displayName.split(" ")[0] || displayName;
-  const { score, items: strengthItems } = useProfileStrength(
-    builder,
-    projects,
-    workEntries,
-    vouches,
-  );
 
   const feed = useMemo(
     () => buildFeed({ workEntries, vouches, projects, milestones }),
@@ -247,10 +187,6 @@ export function SoloDashboard({
     () => vouches.filter((v) => v.text).slice(0, 4),
     [vouches],
   );
-
-  // Strength bar color
-  const strengthColor =
-    score >= 80 ? "#22c55e" : score >= 40 ? "#3B82F6" : "#f59e0b";
 
   return (
     <div className="relative min-h-screen overflow-hidden">
@@ -408,63 +344,8 @@ export function SoloDashboard({
 
           {/* Right column */}
           <div className="flex flex-col gap-6">
-            {/* Profile strength */}
-            <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-6 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)]">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-[15px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
-                  Profile strength
-                </h2>
-                <span
-                  className="text-[22px] font-bold leading-none font-[family-name:var(--font-geist)]"
-                  style={{ color: strengthColor }}
-                >
-                  {score}%
-                </span>
-              </div>
-
-              {/* Progress bar */}
-              <div className="mb-5 h-1.5 w-full overflow-hidden rounded-full bg-[#FFFFFF0A]">
-                <div
-                  className="h-full rounded-full transition-all duration-700"
-                  style={{ width: `${score}%`, background: strengthColor }}
-                />
-              </div>
-
-              {/* Checklist */}
-              <div className="flex flex-col gap-2">
-                {strengthItems.map((item) =>
-                  item.done ? (
-                    <div key={item.label} className="flex items-center gap-2.5">
-                      <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#22c55e20]">
-                        <svg width="8" height="6" viewBox="0 0 8 6" fill="none">
-                          <path
-                            d="M1 3L3 5L7 1"
-                            stroke="#22c55e"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </div>
-                      <span className="text-[13px] text-[#5C6078] line-through">
-                        {item.label}
-                      </span>
-                    </div>
-                  ) : (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      className="flex items-center gap-2.5 group"
-                    >
-                      <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-[#FFFFFF18]" />
-                      <span className="text-[13px] text-[#8B8FA5] group-hover:text-[#EAEDF3] transition-colors">
-                        {item.label}
-                      </span>
-                    </Link>
-                  ),
-                )}
-              </div>
-            </div>
+            {/* Standout Score */}
+            <ScoreCard />
 
             {/* Quick nav tiles */}
             <div className="flex flex-col gap-3">
