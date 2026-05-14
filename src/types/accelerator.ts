@@ -243,6 +243,17 @@ export type AITool =
 
 // ── Builder ─────────────────────────────────────────────────────────
 
+// ── Cached Scores ───────────────────────────────────────────────────
+
+export interface CachedScores {
+  standout: number;
+  ai_fluency: number;
+  operator: number;
+  internship_readiness: number;
+  founder_potential: number;
+  cohort_readiness: number;
+}
+
 export interface Builder {
   uid: string;
   name: string;
@@ -251,6 +262,12 @@ export interface Builder {
   track: Track;
   role: BuilderRole;
   mode: BuilderMode;
+  /** Cached scores from last computation. */
+  cachedScores?: CachedScores;
+  /** When scores were last computed. */
+  lastScoreAt?: Date;
+  /** Previous score snapshot for delta calculation. */
+  previousScores?: CachedScores;
   // Student identity (W1) — optional for legacy docs, required at new-user onboarding
   school?: string;
   major?: string;

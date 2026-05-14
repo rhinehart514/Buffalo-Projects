@@ -11,6 +11,7 @@ import type {
   Availability,
   Builder,
   BuilderMode,
+  CachedScores,
   Organization,
   Project,
   WeeklyMilestone,
@@ -579,4 +580,47 @@ export async function getOrganizationsForUser(
     .where("memberUids", "array-contains", uid)
     .get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Organization);
+}
+
+// ── Score Persistence ───────────────────────────────────────────────
+
+/**
+ * Update builder's cached scores. Moves current scores to previousScores
+ * for delta tracking before updating.
+ */
+export async function updateBuilderScores(
+  uid: string,
+  scores: CachedScores,
+): Promise<void> {
+  const builder = await getBuilder(uid);
+  if (!builder) {
+    throw new Error(`Builder ${uid} not found`);
+  }
+
+  const update: Record<string, unknown> = {
+    cachedScores: scores,
+    lastScoreAt: FieldValue.serverTimestamp(),
+  };
+
+  // Move current scores to previous for delta calculation
+  if (builder.cachedScores) {
+    update.previousScores = builder.cachedScores;
+  }
+
+  await adminDb.collection("builders").doc(uid).update(update);
+}
+
+/**
+ * List all active builders for batch score computation.
+ * Active = has activity in the last 90 days.
+ */
+export async function listActiveBuilders(): Promise<Builder[]> {
+  const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+  const snap = await adminDb
+    .collection("builders")
+    .where("lastActiveAt", ">=", cutoff)
+    .get();
+  return snap.docs.map((d) =>
+    stripSensitiveFields({ uid: d.id, ...d.data() } as Builder),
+  );
 }

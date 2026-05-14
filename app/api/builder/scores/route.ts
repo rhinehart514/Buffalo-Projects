@@ -7,7 +7,9 @@ import {
   getBuilder,
   getBuilderByHandle,
   getVouchesForBuilder,
+  updateBuilderScores,
 } from "@/services/acceleratorService";
+import type { CachedScores } from "@/types/accelerator";
 import { getMilestones } from "@/services/milestoneService";
 import { getProjects } from "@/services/projectService";
 import { computeScores } from "@/services/scoring";
@@ -65,7 +67,30 @@ export async function GET(request: Request) {
       workEntries,
     });
 
-    return NextResponse.json(result);
+    // Compute deltas from previous snapshot
+    const previousScores = builder.previousScores;
+    const deltas: Partial<Record<keyof CachedScores, number>> = {};
+    if (previousScores) {
+      for (const key of Object.keys(result.scores) as (keyof CachedScores)[]) {
+        deltas[key] = result.scores[key] - (previousScores[key] ?? 0);
+      }
+    }
+
+    // Persist scores for authenticated user (own scores only)
+    if (!handle) {
+      try {
+        await updateBuilderScores(builder.uid, result.scores);
+      } catch (e) {
+        logger.warn("Failed to persist scores:", e);
+        // Non-fatal: return scores even if persistence fails
+      }
+    }
+
+    return NextResponse.json({
+      ...result,
+      deltas: previousScores ? deltas : null,
+      lastScoreAt: builder.lastScoreAt ?? null,
+    });
   } catch (err) {
     logger.error("Error computing scores:", err);
     return NextResponse.json(
