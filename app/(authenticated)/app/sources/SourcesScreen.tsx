@@ -666,46 +666,49 @@ export function SourcesScreen() {
     }
   }, []);
 
-  const startOAuthSource = useCallback((provider: "square" | "instagram") => {
-    setConnecting(provider);
-    void (async () => {
-      try {
-        const { getAuth } = await import("firebase/auth");
-        const currentUser = getAuth().currentUser;
-        if (!currentUser) {
-          toast.error("Please sign in.");
+  const startOAuthSource = useCallback(
+    (provider: "square" | "instagram" | "gbp") => {
+      setConnecting(provider);
+      void (async () => {
+        try {
+          const { getAuth } = await import("firebase/auth");
+          const currentUser = getAuth().currentUser;
+          if (!currentUser) {
+            toast.error("Please sign in.");
+            setConnecting(null);
+            return;
+          }
+          const token = await currentUser.getIdToken();
+          const res = await fetchWithTimeout(`/api/oauth/${provider}/start`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: "application/json",
+            },
+          });
+          if (!res.ok) {
+            const err = (await res.json().catch(() => ({}))) as {
+              error?: string;
+            };
+            toast.error(err.error ?? `Couldn't connect ${provider}.`);
+            setConnecting(null);
+            return;
+          }
+          const data = (await res.json()) as { url?: string };
+          if (data.url) {
+            window.location.href = data.url;
+            return;
+          }
+          toast.error(`Couldn't connect ${provider}.`);
           setConnecting(null);
-          return;
-        }
-        const token = await currentUser.getIdToken();
-        const res = await fetchWithTimeout(`/api/oauth/${provider}/start`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-          },
-        });
-        if (!res.ok) {
-          const err = (await res.json().catch(() => ({}))) as {
-            error?: string;
-          };
-          toast.error(err.error ?? `Couldn't connect ${provider}.`);
+        } catch (err) {
+          logger.error(`${provider} connect failed`, err);
+          toast.error(`Couldn't connect ${provider}.`);
           setConnecting(null);
-          return;
         }
-        const data = (await res.json()) as { url?: string };
-        if (data.url) {
-          window.location.href = data.url;
-          return;
-        }
-        toast.error(`Couldn't connect ${provider}.`);
-        setConnecting(null);
-      } catch (err) {
-        logger.error(`${provider} connect failed`, err);
-        toast.error(`Couldn't connect ${provider}.`);
-        setConnecting(null);
-      }
-    })();
-  }, []);
+      })();
+    },
+    [],
+  );
 
   const connectSubstack = useCallback(async () => {
     if (!substackFeedUrl.trim()) {
@@ -753,6 +756,46 @@ export function SourcesScreen() {
       setConnecting(null);
     }
   }, [substackFeedUrl]);
+
+  const disconnectSource = useCallback(
+    async (provider: EvidenceSourceSummary["provider"]) => {
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          toast.error("Please sign in.");
+          return;
+        }
+        const token = await currentUser.getIdToken();
+        const res = await fetchWithTimeout(
+          `/api/evidence/sources/${provider}/disconnect`,
+          {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+          },
+        );
+        if (!res.ok) {
+          toast.error("Couldn't disconnect source.");
+          return;
+        }
+        toast.success("Source disconnected.");
+        setOpenDrawer(null);
+        const refreshed = await fetchWithTimeout("/api/evidence/sources", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (refreshed.ok) {
+          const data = (await refreshed.json()) as {
+            sources?: EvidenceSourceSummary[];
+          };
+          setSources(data.sources ?? []);
+        }
+      } catch (err) {
+        logger.error(`Failed to disconnect ${provider}`, err);
+        toast.error("Couldn't disconnect source.");
+      }
+    },
+    [],
+  );
 
   const handleGitHubConnect = useCallback(() => {
     setConnecting("github");
@@ -1001,7 +1044,7 @@ export function SourcesScreen() {
     status: sourceStatus(gbpSource?.status),
     statusLabel: gbpSource
       ? gbpSource.externalHandle || "Business Profile connected"
-      : "Links your listing; reviews → work entries not enabled yet.",
+      : "Sync reviews and performance metrics.",
     proofLabel: "Advanced local-business evidence",
     primaryAction: "Connect",
   };
@@ -1091,8 +1134,9 @@ export function SourcesScreen() {
             />
             <SourceRow
               row={gbpRow}
-              onAction={() => setOpenDrawer("gbp")}
+              onAction={() => startOAuthSource("gbp")}
               onManage={() => setOpenDrawer("gbp")}
+              busy={connecting === "gbp"}
             />
           </SourceSection>
         </div>
@@ -1670,23 +1714,66 @@ export function SourcesScreen() {
         title="Google Business Profile"
       >
         <div className="space-y-4">
-          <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
-            <p className="text-[13px] text-foreground-secondary">
-              Google Business Profile evidence is supported by the data model,
-              but the OAuth start route is not configured in this build.
-            </p>
-            {gbpSource && (
-              <p className="mt-2 text-[13px] text-foreground">
-                Connected: {gbpSource.externalHandle ?? "Business Profile"}
+          <div className="flex items-center justify-between gap-4 rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <StatusDot state={sourceStatus(gbpSource?.status)} />
+              <p className="truncate text-[13px] text-foreground-secondary">
+                {gbpSource?.externalHandle ?? "Not connected"}
               </p>
+            </div>
+            {gbpSource && (
+              <button
+                type="button"
+                onClick={() => void disconnectSource("gbp")}
+                className="text-[13px] font-medium text-destructive transition-opacity hover:opacity-80"
+              >
+                Disconnect
+              </button>
             )}
           </div>
-          <Link
-            href="/app/settings"
-            className="inline-flex h-10 items-center rounded-input px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
-          >
-            Review account settings
-          </Link>
+          {builder.gbpStats ? (
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+                <p className="text-[12px] font-medium text-foreground-secondary">
+                  Average rating
+                </p>
+                <p className="mt-1 text-[24px] font-bold text-foreground">
+                  {builder.gbpStats.averageRating.toFixed(1)}
+                </p>
+              </div>
+              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+                <p className="text-[12px] font-medium text-foreground-secondary">
+                  Total reviews
+                </p>
+                <p className="mt-1 text-[24px] font-bold text-foreground">
+                  {builder.gbpStats.totalReviews}
+                </p>
+              </div>
+            </div>
+          ) : null}
+          {!gbpSource && (
+            <div className="rounded-panel border border-dashed border-glass-border bg-glass-fill p-6 text-center">
+              <MapPin
+                size={24}
+                strokeWidth={1.5}
+                className="mx-auto text-foreground-secondary"
+              />
+              <p className="mt-3 text-[14px] font-medium text-foreground">
+                Connect Google Business Profile to turn reviews and local
+                performance into proof.
+              </p>
+              <button
+                type="button"
+                onClick={() => startOAuthSource("gbp")}
+                disabled={connecting === "gbp"}
+                className="mt-4 inline-flex h-10 items-center rounded-input bg-foreground px-4 text-[13px] font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
+              >
+                {connecting === "gbp"
+                  ? "Connecting..."
+                  : "Connect Google Business Profile"}
+              </button>
+            </div>
+          )}
         </div>
       </SideDrawer>
 
