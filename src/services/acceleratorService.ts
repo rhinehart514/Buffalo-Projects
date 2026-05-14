@@ -396,7 +396,7 @@ export async function updateBuilderScores(
 
   // Move current scores to previous for delta calculation
   if (builder.cachedScores) {
-    update.previousScores = builder.cachedScores;
+    update["previousScores"] = builder.cachedScores;
   }
 
   await adminDb.collection("builders").doc(uid).update(update);

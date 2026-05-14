@@ -12,7 +12,7 @@ import { getWorkEntries } from "@/services/workEntryService";
 import { logger } from "@/utils/logger";
 
 // Vercel cron secret for authentication
-const CRON_SECRET = process.env.CRON_SECRET;
+const CRON_SECRET = process.env["CRON_SECRET"];
 
 /**
  * POST /api/cron/score-snapshot
