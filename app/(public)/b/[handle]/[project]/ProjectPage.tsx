@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ShareButton } from "../ShareButton";
 
 import { ClickableArtifactLinks } from "./ClickableArtifactLinks";
+import { SupportingEvidenceLinks } from "./SupportingEvidenceLinks";
 
+import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import type {
   Builder,
   GitHubStats,
@@ -122,6 +124,21 @@ function formatGitHubDate(dateStr: string): string {
   return `${Math.floor(diffDays / 30)}mo ago`;
 }
 
+function formatPacketDate(value: Date | string | undefined): string {
+  if (!value) {
+    return "No date yet";
+  }
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return "No date yet";
+  }
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
 function defaultProofStatements({
   project,
   workEntries,
@@ -143,7 +160,7 @@ function defaultProofStatements({
     project.githubRepoUrl ||
     workEntries.some((entry) => entry.source.startsWith("github"))
   ) {
-    statements.push("Connected implementation activity to the proof record.");
+    statements.push("Connected implementation activity to the project record.");
   }
   if (workEntries.length > 0) {
     statements.push("Documented progress through evidence-backed work logs.");
@@ -176,6 +193,16 @@ function getContactLink(builder: Builder) {
     return { href: links.twitter, label: "Contact on X" };
   }
   return null;
+}
+
+function proofPacketVisibility(project: Project): string {
+  if (project.privacy === "link") {
+    return "Link-only project";
+  }
+  if (project.privacy === "public") {
+    return "Public project";
+  }
+  return "Private project";
 }
 
 function uniqueLabels(labels: Array<string | null | undefined>): string[] {
@@ -225,6 +252,81 @@ function SectionHeader({
   );
 }
 
+interface InspectStep {
+  label: string;
+  detail: string;
+}
+
+function getInspectSteps({
+  project,
+  proofStatements,
+  workEntries,
+  vouches,
+  hasMetric,
+  supportingUrls,
+}: {
+  project: Project;
+  proofStatements: string[];
+  workEntries: WorkEntry[];
+  vouches: Vouch[];
+  hasMetric: boolean;
+  supportingUrls: string[];
+}): InspectStep[] {
+  const steps: InspectStep[] = [];
+
+  if (project.projectUrl) {
+    steps.push({
+      label: "Try the live artifact",
+      detail: "Open the working project before reading the claims.",
+    });
+  }
+  if (project.githubRepoUrl) {
+    steps.push({
+      label: "Inspect the source",
+      detail: "Check implementation evidence and recent technical choices.",
+    });
+  }
+  if (supportingUrls.length > 0) {
+    steps.push({
+      label: "Review supporting artifacts",
+      detail: "Open the docs, decks, prototypes, or research behind the claim.",
+    });
+  }
+  if (proofStatements.length > 0) {
+    steps.push({
+      label: "Scan project claims",
+      detail: "See what this builder says the work demonstrates.",
+    });
+  }
+  if (hasMetric) {
+    steps.push({
+      label: "Review the outcome",
+      detail: "Look for the concrete signal attached to the work.",
+    });
+  }
+  if (vouches.length > 0) {
+    steps.push({
+      label: "Read witness context",
+      detail: "Use external validation to check what was observed.",
+    });
+  }
+  if (workEntries.length > 0) {
+    steps.push({
+      label: "Trace the work log",
+      detail: "Follow the captured activity behind the project page.",
+    });
+  }
+
+  return steps.length > 0
+    ? steps.slice(0, 4)
+    : [
+        {
+          label: "Read the project summary",
+          detail: "Start with the builder's context, then ask for evidence.",
+        },
+      ];
+}
+
 function ProofStat({ value, label }: { value: string; label: string }) {
   return (
     <div className="rounded-overlay border border-white/[0.07] bg-white/[0.035] px-4 py-3">
@@ -267,6 +369,9 @@ export function ProjectPage({
     project.category,
     project.builderRole,
   ]);
+  const supportingUrls = sanitizeEvidenceUrls(
+    project.evidenceBindings?.customUrls,
+  );
   const hasPreview = Boolean(project.coverImageUrl || project.projectUrl);
   const githubItems = gitHubActivity
     ? [
@@ -285,16 +390,33 @@ export function ProjectPage({
   const sortedWorkEntries = [...workEntries].sort(
     (a, b) => toEntryDate(b).getTime() - toEntryDate(a).getTime(),
   );
+  const inspectSteps = getInspectSteps({
+    project,
+    proofStatements,
+    workEntries,
+    vouches: projectVouches,
+    hasMetric,
+    supportingUrls,
+  });
+  const packetAsk =
+    project.currentAsk || "Inspect the work and validate the project.";
+  const githubEventCount = gitHubActivity
+    ? gitHubActivity.commits.length + gitHubActivity.releases.length
+    : 0;
+  const evidencePointCount =
+    proofStatements.length +
+    workEntries.length +
+    githubEventCount +
+    projectVouches.length +
+    supportingUrls.length +
+    (project.projectUrl ? 1 : 0) +
+    (project.githubRepoUrl ? 1 : 0) +
+    (hasMetric ? 1 : 0);
   const evidenceStats = [
-    { value: proofStatements.length.toString(), label: "Proof claims" },
+    { value: proofStatements.length.toString(), label: "Project claims" },
     { value: workEntries.length.toString(), label: "Work entries" },
-    {
-      value: (gitHubActivity
-        ? gitHubActivity.commits.length + gitHubActivity.releases.length
-        : 0
-      ).toString(),
-      label: "GitHub events",
-    },
+    { value: supportingUrls.length.toString(), label: "Supporting links" },
+    { value: githubEventCount.toString(), label: "GitHub events" },
     { value: projectVouches.length.toString(), label: "Vouches" },
   ];
 
@@ -374,6 +496,9 @@ export function ProjectPage({
               )}
 
               <div>
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary/80">
+                  Project page for review
+                </p>
                 <h1 className="text-[32px] font-semibold leading-[1.05] text-foreground sm:text-[44px]">
                   {project.title}
                 </h1>
@@ -384,9 +509,62 @@ export function ProjectPage({
                 )}
               </div>
 
+              <div className="rounded-2xl border border-glass-border bg-background/45 p-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pen-text-tertiary">
+                      Reviewer brief
+                    </p>
+                    <p className="mt-2 text-sm leading-6 text-foreground">
+                      {packetAsk}
+                    </p>
+                  </div>
+                  <span className="w-fit shrink-0 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-medium text-primary">
+                    {proofPacketVisibility(project)}
+                  </span>
+                </div>
+                <div className="mt-4 grid gap-2 text-[11px] text-foreground-secondary sm:grid-cols-3">
+                  <span className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
+                    Updated {formatPacketDate(project.lastActiveAt)}
+                  </span>
+                  <span className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
+                    {evidencePointCount} evidence point
+                    {evidencePointCount === 1 ? "" : "s"}
+                  </span>
+                  <span className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
+                    {projectVouches.length} witness
+                    {projectVouches.length === 1 ? "" : "es"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-glass-border bg-glass-fill p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pen-text-tertiary">
+                  Inspect first
+                </p>
+                <ol className="mt-3 space-y-3">
+                  {inspectSteps.map((step, index) => (
+                    <li key={step.label} className="flex gap-3">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-glass-border bg-background text-[11px] font-semibold text-foreground">
+                        {index + 1}
+                      </span>
+                      <span>
+                        <span className="block text-sm font-medium text-foreground">
+                          {step.label}
+                        </span>
+                        <span className="mt-0.5 block text-xs leading-5 text-foreground-secondary">
+                          {step.detail}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
               <ClickableArtifactLinks
                 githubRepoUrl={project.githubRepoUrl}
                 projectUrl={project.projectUrl}
+                supportingUrls={supportingUrls}
                 handle={handle}
                 projectId={project.id}
                 projectTitle={project.title}
@@ -419,11 +597,11 @@ export function ProjectPage({
           </div>
         </section>
 
-        {/* ── What this proves ─────────────────────────────────── */}
+        {/* ── What this shows ─────────────────────────────────── */}
         {proofStatements.length > 0 && (
           <div className="space-y-4">
             <SectionHeader
-              label="What this proves"
+              label="What this shows"
               title="Claims backed by artifacts."
               detail="The statements below summarize why this project matters and where the evidence comes from."
             />
@@ -437,6 +615,24 @@ export function ProjectPage({
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* ── Supporting evidence ──────────────────────────────── */}
+        {supportingUrls.length > 0 && (
+          <div className="space-y-4">
+            <SectionHeader
+              label="Supporting evidence"
+              title="Artifacts behind the claims."
+              detail="These links give reviewers more source material without exposing private editor access."
+              count={`${supportingUrls.length} link${supportingUrls.length === 1 ? "" : "s"}`}
+            />
+            <SupportingEvidenceLinks
+              urls={supportingUrls}
+              handle={handle}
+              projectId={project.id}
+              projectTitle={project.title}
+            />
           </div>
         )}
 
@@ -454,7 +650,7 @@ export function ProjectPage({
                 ? project.skillEvidence
                 : (project.primarySkills ?? []).map((skill) => ({
                     skill,
-                    evidence: "Linked to this project proof.",
+                    evidence: "Linked to this project page.",
                   }))
               ).map((item) => (
                 <div

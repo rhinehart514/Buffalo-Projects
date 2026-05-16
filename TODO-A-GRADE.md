@@ -15,25 +15,25 @@ Purge shadcn CSS vars (`bg-card`, `border-border`, `bg-muted`, `text-muted-foreg
 - [ ] `app/(public)/opportunities/loading.tsx:5,6,10,17,19,20,21,23` — same
 - [ ] `app/(public)/b/[handle]/loading.tsx:54,57,58,61,62,65,66,74,75,76,77,83,84` — `bg-muted`, `bg-card`, `border-border`
 
-### Proof Page Components (Highest Priority — Public Surface)
+### Project Page Components (Highest Priority — Public Surface)
 
 - [ ] `app/(public)/b/[handle]/page.tsx:232,245,274,316,319,323,335,342,361,439,443` — `bg-card`, `border-border`, `text-muted-foreground`
-- [ ] `app/(public)/b/[handle]/components/ProofPageIdentity.tsx:83,109,132,142,157,167,177,187,282` — `border-border`, `bg-card`, `bg-secondary`, `bg-input`, `text-muted-foreground`
-- [ ] `app/(public)/b/[handle]/components/ProofPageJourney.tsx:252,270,274,303,319,322,328,331,338,341,374,392,395,401,404,411,414` — 19 hits
+- [ ] `app/(public)/b/[handle]/components/ProjectPageIdentity.tsx:83,109,132,142,157,167,177,187,282` — `border-border`, `bg-card`, `bg-secondary`, `bg-input`, `text-muted-foreground`
+- [ ] `app/(public)/b/[handle]/components/ProjectPageJourney.tsx:252,270,274,303,319,322,328,331,338,341,374,392,395,401,404,411,414` — 19 hits
 - [ ] `app/(public)/b/[handle]/components/GitHubActivity.tsx:70,73` — `bg-card`, `border-border`, `text-muted-foreground`
 - [ ] `app/(public)/b/[handle]/components/TopRepos.tsx:89` — `bg-card`, `border-border`
 - [ ] `app/(public)/b/[handle]/components/LanguageBar.tsx:47,52,81,96` — `bg-muted`, `text-muted-foreground`
 - [ ] `app/(public)/b/[handle]/ActivityHeatmap.tsx:174,183` — `text-muted-foreground`
 - [ ] `app/(public)/b/[handle]/ActivityHeatmapWrapper.tsx:10` — `bg-muted`
 
-### Proof Page Edit
+### Project Page Edit
 
-- [ ] `app/(public)/b/[handle]/edit/EditableProofPage.tsx:70,83,150,188,211,225,244,254,264,274,281,303,326,327,331,509,512,528,546,549,557,576,583,594` — 24 hits
+- [ ] `app/(public)/b/[handle]/edit/EditableProjectPage.tsx:70,83,150,188,211,225,244,254,264,274,281,303,326,327,331,509,512,528,546,549,557,576,583,594` — 24 hits
 - [ ] `app/(public)/b/[handle]/edit/EditToolbar.tsx:64,71,76,86` — `bg-card`, `bg-secondary`, `border-border`
 - [ ] `app/(public)/b/[handle]/edit/SideDrawer.tsx:112` — `text-muted-foreground`
 - [ ] `app/(public)/b/[handle]/edit/SectionEditorDrawer.tsx:48,137,173,192,260` — `text-muted-foreground`
 
-### Proof Page Toolbars/Buttons
+### Project Page Toolbars/Buttons
 
 - [ ] `app/(public)/b/[handle]/OwnerToolbar.tsx:59,64,71,78,85,92,98,99` — `bg-card`, `border-border`, `text-muted-foreground`
 - [ ] `app/(public)/b/[handle]/ShareButton.tsx:76,88,94` — `bg-card`, `border-border`, `text-muted-foreground`
@@ -125,12 +125,12 @@ Purge shadcn CSS vars (`bg-card`, `border-border`, `bg-muted`, `text-muted-foreg
 
 ---
 
-## Step 3: Proof Pages — Motion + Copy (Session 2)
+## Step 3: Project Pages — Motion + Copy (Session 2)
 
 ### Add Entry Animation
 
-- [ ] `app/(public)/b/[handle]/components/ProofPageIdentity.tsx` — avatar, name, tags need staggered fade-up
-- [ ] `app/(public)/b/[handle]/components/ProofPageJourney.tsx` — timeline items need per-item stagger (currently single ScrollReveal wrapper)
+- [ ] `app/(public)/b/[handle]/components/ProjectPageIdentity.tsx` — avatar, name, tags need staggered fade-up
+- [ ] `app/(public)/b/[handle]/components/ProjectPageJourney.tsx` — timeline items need per-item stagger (currently single ScrollReveal wrapper)
 - [ ] `app/(public)/b/[handle]/components/ProjectGrid.tsx` — cards need scroll-triggered stagger entrance
 - [ ] `app/(public)/b/[handle]/components/GitHubActivity.tsx` — add ScrollReveal wrapper
 - [ ] `app/(public)/b/[handle]/components/LanguageBar.tsx` — bar segments should animate width on scroll entry
@@ -139,7 +139,7 @@ Purge shadcn CSS vars (`bg-card`, `border-border`, `bg-muted`, `text-muted-foreg
 ### Copy Audit
 
 - [ ] `app/(public)/b/[handle]/page.tsx:232,316,335` — section labels are identical style with no hierarchy
-- [ ] `app/(public)/b/[handle]/edit/EditableProofPage.tsx:326` — `text-center` footer is banned pattern
+- [ ] `app/(public)/b/[handle]/edit/EditableProjectPage.tsx:326` — `text-center` footer is banned pattern
 
 ---
 
@@ -148,7 +148,7 @@ Purge shadcn CSS vars (`bg-card`, `border-border`, `bg-muted`, `text-muted-foreg
 ### HomeScreen — Replace Equal-Padding Grids
 
 - [ ] `app/(public)/home/HomeScreen.tsx:489-518` — `HowItWorks`: 4-card equal grid → editorial timeline or numbered list
-- [ ] `app/(public)/home/HomeScreen.tsx:521-600` — `FeaturedBuilders`: 3-card grid + gradient blob → horizontal scroll rail or editorial proof layout
+- [ ] `app/(public)/home/HomeScreen.tsx:521-600` — `FeaturedBuilders`: 3-card grid + gradient blob → horizontal scroll rail or editorial project layout
 - [ ] `app/(public)/home/HomeScreen.tsx:791-792` — render sites for both
 - [ ] `app/(public)/home/HomeScreen.tsx:535` — radial gradient blob (banned)
 
@@ -215,12 +215,12 @@ Purge shadcn CSS vars (`bg-card`, `border-border`, `bg-muted`, `text-muted-foreg
 
 ## Summary
 
-| Step                  | Items                       | Session |
-| --------------------- | --------------------------- | ------- |
-| 1. Token Seam         | ~150 files, ~400 line fixes | 1       |
-| 2. Dashboard Mobile   | 12 files                    | 1       |
-| 3. Proof Pages Motion | 6 components                | 2       |
-| 4. Banned Patterns    | 2 functions + 1 gradient    | 2       |
-| 5. Cohort State Audit | 15+ states + 9 route files  | 3       |
+| Step                    | Items                       | Session |
+| ----------------------- | --------------------------- | ------- |
+| 1. Token Seam           | ~150 files, ~400 line fixes | 1       |
+| 2. Dashboard Mobile     | 12 files                    | 1       |
+| 3. Project Pages Motion | 6 components                | 2       |
+| 4. Banned Patterns      | 2 functions + 1 gradient    | 2       |
+| 5. Cohort State Audit   | 15+ states + 9 route files  | 3       |
 
 **Consensus:** 10/10 agents agreed on all major items. No divergent findings.

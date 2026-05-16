@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import {
   getBuilderByHandle,
   getBuilderProjects,
@@ -22,6 +23,13 @@ function isProjectVisible(
   return Boolean(token && project.shareToken === token);
 }
 
+function hasVisibleProjectScope(
+  projectId: string | undefined,
+  visibleProjectIds: Set<string>,
+) {
+  return !projectId || visibleProjectIds.has(projectId);
+}
+
 export async function GET(request: Request, { params }: RouteParams) {
   const { handle } = await params;
   const url = new URL(request.url);
@@ -41,6 +49,19 @@ export async function GET(request: Request, { params }: RouteParams) {
   ]);
 
   const visibleProjects = projects.filter((p) => isProjectVisible(p, token));
+  const visibleProjectIds = new Set(
+    visibleProjects.map((project) => project.id),
+  );
+  const visibleVouches = vouches.filter((vouch) =>
+    hasVisibleProjectScope(vouch.projectId, visibleProjectIds),
+  );
+  const visibleWorkEntries = workEntries.filter((entry) =>
+    hasVisibleProjectScope(entry.projectId, visibleProjectIds),
+  );
+  const visibleGithubStats = filterGithubStatsToVisibleProjects(
+    builder.githubStats,
+    visibleProjects,
+  );
 
   const siteUrl = getSiteUrl();
 
@@ -71,22 +92,22 @@ export async function GET(request: Request, { params }: RouteParams) {
     createdAt: builder.createdAt,
 
     // ── Verification signals ──────────────────────────────────────
-    github: builder.githubStats
+    github: visibleGithubStats
       ? {
           username: builder.githubUsername,
-          commitActivity: builder.githubStats.commitActivity,
-          languages: builder.githubStats.languages,
-          totalStars: builder.githubStats.totalStars,
-          totalForks: builder.githubStats.totalForks,
-          repoCount: builder.githubStats.repoCount,
-          topRepos: builder.githubStats.topRepos,
-          recentCommits: builder.githubStats.recentCommits,
-          releases: builder.githubStats.releases,
-          syncedAt: builder.githubStats.syncedAt,
+          commitActivity: visibleGithubStats.commitActivity,
+          languages: visibleGithubStats.languages,
+          totalStars: visibleGithubStats.totalStars,
+          totalForks: visibleGithubStats.totalForks,
+          repoCount: visibleGithubStats.repoCount,
+          topRepos: visibleGithubStats.topRepos,
+          recentCommits: visibleGithubStats.recentCommits,
+          releases: visibleGithubStats.releases,
+          syncedAt: visibleGithubStats.syncedAt,
         }
       : null,
 
-    vouches: vouches
+    vouches: visibleVouches
       .filter((v) => v.completedAt)
       .map((v) => ({
         authorName: v.authorName,
@@ -95,7 +116,7 @@ export async function GET(request: Request, { params }: RouteParams) {
         completedAt: v.completedAt,
       })),
 
-    vouchCount: vouches.filter((v) => v.completedAt).length,
+    vouchCount: visibleVouches.filter((v) => v.completedAt).length,
 
     // ── LinkedIn ──────────────────────────────────────────────────
     linkedin: builder.linkedinProfile
@@ -133,7 +154,7 @@ export async function GET(request: Request, { params }: RouteParams) {
     })),
 
     // ── Work log (recent public entries) ──────────────────────────
-    workLog: workEntries.map((w) => ({
+    workLog: visibleWorkEntries.map((w) => ({
       source: w.source,
       occurredAt: w.occurredAt,
       ...(w.githubData && {
@@ -144,7 +165,7 @@ export async function GET(request: Request, { params }: RouteParams) {
         },
       }),
     })),
-    workLogTruncated: workEntries.length >= 50,
+    workLogTruncated: visibleWorkEntries.length >= 50,
   };
 
   return NextResponse.json(credential, {

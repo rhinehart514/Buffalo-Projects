@@ -133,6 +133,35 @@ describe("POST /api/builder/projects", () => {
     );
   });
 
+  it("preserves supporting evidence URLs when creating a project page", async () => {
+    const res = await POST(
+      makePostRequest({
+        title: "Mixed Artifact Packet",
+        evidenceBindings: {
+          customUrls: [
+            " https://Figma.com/file/ProofFlow?node-id=1 ",
+            "https://docs.google.com/presentation/d/DeckID?usp=sharing",
+            "",
+            "https://Figma.com/file/ProofFlow?node-id=1",
+          ],
+        },
+      }),
+    );
+
+    expect(res.status).toBe(201);
+    expect(createProject).toHaveBeenCalledWith(
+      "builder-1",
+      expect.objectContaining({
+        evidenceBindings: {
+          customUrls: [
+            "https://Figma.com/file/ProofFlow?node-id=1",
+            "https://docs.google.com/presentation/d/DeckID?usp=sharing",
+          ],
+        },
+      }),
+    );
+  });
+
   it("rejects empty project titles", async () => {
     const res = await POST(makePostRequest({ title: "   " }));
     const data = (await res.json()) as { error?: string };

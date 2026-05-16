@@ -65,12 +65,20 @@ function vouch(overrides: Partial<Vouch> = {}): Vouch {
 }
 
 describe("buildProofVisibilitySummary", () => {
-  it("summarizes only public-safe proof signals", () => {
+  it("summarizes only public-safe project signals", () => {
     const summary = buildProofVisibilitySummary({
       builder: builder({ oneLiner: "Shipping useful tools" }),
       projects: [project(), project({ id: "private", privacy: "private" })],
-      workEntries: [entry(), entry({ id: "private", visibility: "private" })],
-      vouches: [vouch(), vouch({ id: "empty", text: null })],
+      workEntries: [
+        entry(),
+        entry({ id: "private", visibility: "private" }),
+        entry({ id: "hidden-project-entry", projectId: "private" }),
+      ],
+      vouches: [
+        vouch(),
+        vouch({ id: "empty", text: null }),
+        vouch({ id: "hidden-project-vouch", projectId: "private" }),
+      ],
     });
 
     expect(summary).toMatchObject({

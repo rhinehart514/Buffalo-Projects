@@ -49,6 +49,15 @@ import type { Project } from "@/types/accelerator";
 
 // ── Project Card ────────────────────────────────────────────────────
 
+function evidenceLinkLabel(value: string) {
+  try {
+    const url = new URL(value);
+    return url.hostname.replace(/^www\./, "");
+  } catch {
+    return value;
+  }
+}
+
 function ProjectCardItem({
   project,
   onArchive,
@@ -143,14 +152,15 @@ function ProjectCardItem({
               </Badge>
               {(project.evidenceBindings?.customUrls ?? [])
                 .slice(0, 3)
-                .map((tag) => (
+                .map((url) => (
                   <Badge
-                    key={tag}
+                    key={url}
                     variant="secondary"
                     size="sm"
                     animated={false}
+                    className="max-w-[150px] truncate"
                   >
-                    {tag}
+                    {evidenceLinkLabel(url)}
                   </Badge>
                 ))}
             </div>
@@ -198,7 +208,7 @@ function ProjectCardItem({
                   rel="noopener noreferrer"
                 >
                   <ExternalLink size={14} strokeWidth={1.5} />
-                  View project proof
+                  View project page
                 </a>
               </DropdownMenuItem>
             )}
@@ -420,7 +430,7 @@ export function ProjectsScreen() {
     <PageShell>
       <PageHeader
         eyebrow="Projects"
-        title="Triage the proof your page should lead with."
+        title="Triage the project your page should lead with."
         description="Open the weakest project first, add the missing evidence, then send the link that is actually ready."
         actions={
           <Button asChild size="lg">
@@ -469,7 +479,7 @@ export function ProjectsScreen() {
       ) : projects.length === 0 ? (
         <EmptyState
           icon={<FolderOpen size={32} strokeWidth={1.5} />}
-          title="Add your first project proof."
+          title="Add your first project page."
           description="Start with a repo, live URL, or cover image so people can inspect the work immediately."
           className="border-primary/20 bg-primary/[0.07]"
           action={

@@ -7,29 +7,29 @@ Last updated: 2026-05-12
 Buffalo Projects is in late beta / launch-candidate shape. The product builds around a clear core loop:
 
 ```text
-signup -> onboarding -> create/import project -> strengthen proof -> publish /b/[handle] -> request/receive vouch -> view analytics -> save/apply to opportunity
+signup -> onboarding -> create/import project -> strengthen project -> publish /b/[handle] -> request/receive vouch -> view analytics -> save/apply to opportunity
 ```
 
 The current patch focuses on making that loop safer and more legible rather than expanding scope.
 
-The production posture is now an open-source proof accelerator: public surfaces show the proof workflow and real proof signals; operator attention remains private until real partners exist.
+The production posture is now an open-source project accelerator: public surfaces show the project workflow and real project signals; operator attention remains private until real partners exist.
 
 ## Completed In This Pass
 
-| Requirement                        | Evidence                                                                                                                                                                                                   |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Page-by-page launch analysis       | `LAUNCH_PAGE_AUDIT.md` maps every launch-facing public/auth/app/internal/legal page to its job, value prop, status, keep/fix guidance, audience message, and verification coverage.                        |
-| First-launch value prop alignment  | Landing and compressed home copy now lead with "Get seen for what you build."; hero CTAs and public nav point cold visitors into creating a live page and seeing active builders.                          |
-| Core loop audit and implementation | Signup now routes builders toward their first project readiness view; GitHub import defaults projects to private; project workspace adds visibility controls, share links, and vouch request creation.     |
-| `/b/[handle]` flagship hardening   | Public proof pages and JSON output now show public projects, plus token-matched link-only projects only. Private project metadata is not exposed.                                                          |
-| First-time builder polish          | Join flow reports builder setup failures and sends successful signups directly into readiness/proof work.                                                                                                  |
-| Data contract hardening            | Project visibility PATCH validates privacy values; builder creation returns the default project; vouch and opportunity application routes now have route-level tests.                                      |
-| Fake/placeholder production risk   | Imported GitHub projects are private by default so raw imports do not publish automatically. Remaining placeholder-like strings found by grep are mostly input placeholders or docs.                       |
-| Production readiness               | `.env.example` and `scripts/verify-env.mjs` now cover Firebase Admin, cron, OAuth state/encryption, and webhook/integration secrets.                                                                       |
-| Security review fixes              | Link-only project access now requires the exact share token. Vouch links now reject expired tokens and mark successful submissions as redeemed.                                                            |
-| Launch-critical tests              | Added/updated route tests for builder creation, GitHub import, project visibility, proof JSON visibility, project metadata privacy, vouch token creation/redeem/expiry, and opportunity apply/check flows. |
-| Launch surface reduction           | Removed placeholder employer/university page groups and orphaned B2B request/candidate/roster APIs from the built route tree; legacy `/employer` and `/university` URLs redirect to active surfaces.       |
-| Open-source trust layer            | Root contribution, governance, roadmap, issue/PR templates, proof rubric, and examples define how contributors can improve the product without widening the public promise into premature protocol work.   |
+| Requirement                        | Evidence                                                                                                                                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Page-by-page launch analysis       | `LAUNCH_PAGE_AUDIT.md` maps every launch-facing public/auth/app/internal/legal page to its job, value prop, status, keep/fix guidance, audience message, and verification coverage.                          |
+| First-launch value prop alignment  | Landing and compressed home copy now lead with "Get seen for what you build."; hero CTAs and public nav point cold visitors into creating a live page and seeing active builders.                            |
+| Core loop audit and implementation | Signup now routes builders toward their first project readiness view; GitHub import defaults projects to private; project workspace adds visibility controls, share links, and vouch request creation.       |
+| `/b/[handle]` flagship hardening   | Public project pages and JSON output now show public projects, plus token-matched link-only projects only. Private project metadata is not exposed.                                                          |
+| First-time builder polish          | Join flow reports builder setup failures and sends successful signups directly into readiness/project work.                                                                                                  |
+| Data contract hardening            | Project visibility PATCH validates privacy values; builder creation returns the default project; vouch and opportunity application routes now have route-level tests.                                        |
+| Fake/placeholder production risk   | Imported GitHub projects are private by default so raw imports do not publish automatically. Remaining placeholder-like strings found by grep are mostly input placeholders or docs.                         |
+| Production readiness               | `.env.example` and `scripts/verify-env.mjs` now cover Firebase Admin, cron, OAuth state/encryption, and webhook/integration secrets.                                                                         |
+| Security review fixes              | Link-only project access now requires the exact share token. Vouch links now reject expired tokens and mark successful submissions as redeemed.                                                              |
+| Launch-critical tests              | Added/updated route tests for builder creation, GitHub import, project visibility, project JSON visibility, project metadata privacy, vouch token creation/redeem/expiry, and opportunity apply/check flows. |
+| Launch surface reduction           | Removed placeholder employer/university page groups and orphaned B2B request/candidate/roster APIs from the built route tree; legacy `/employer` and `/university` URLs redirect to active surfaces.         |
+| Open-source trust layer            | Root contribution, governance, roadmap, issue/PR templates, project rubric, and examples define how contributors can improve the product without widening the public promise into premature protocol work.   |
 
 ## Verification Commands
 
@@ -62,7 +62,7 @@ Run Playwright against a local dev server before a public launch:
 
 ```bash
 PORT=3100 npm run dev
-PLAYWRIGHT_SKIP_WEB_SERVER=1 PORT=3100 BASE_URL=http://localhost:3100 npm run test:e2e -- --project=chromium --workers=1 --reporter=line tests/public-pages.next.spec.ts tests/navigation-and-redirects.next.spec.ts tests/auth-guard.next.spec.ts tests/builder-proof-page.next.spec.ts
+PLAYWRIGHT_SKIP_WEB_SERVER=1 PORT=3100 BASE_URL=http://localhost:3100 npm run test:e2e -- --project=chromium --workers=1 --reporter=line tests/public-pages.next.spec.ts tests/navigation-and-redirects.next.spec.ts tests/auth-guard.next.spec.ts tests/builder-project-page.next.spec.ts
 ```
 
 ## Required Production Configuration
@@ -99,23 +99,23 @@ Required only when enabling those integrations:
 ## Manual QA Checklist
 
 - Create a new account and confirm a builder profile plus first project are created.
-- Confirm signup lands on the first project readiness page or proof home.
+- Confirm signup lands on the first project readiness page or project home.
 - Import one GitHub repo and confirm it is private before manual publishing.
-- Change project visibility to link-only, copy the proof URL, and verify the tokenized URL renders.
+- Change project visibility to link-only, copy the project URL, and verify the tokenized URL renders.
 - Confirm the same link-only project does not render without its token and does not leak in metadata or JSON.
 - Change project visibility to public and confirm it appears on `/b/[handle]`.
 - Create a vouch link, submit it once, then confirm repeat submission is blocked.
 - Confirm expired vouch links show an expired state.
-- Open an opportunity while signed in, copy the proof page link, and confirm application tracking is saved.
+- Open an opportunity while signed in, copy the project page link, and confirm application tracking is saved.
 - Confirm analytics page loads view/click/application-facing signals without crashing when counts are zero.
 - Confirm admin/operator routes are not reachable by a normal builder.
-- Confirm public proof visibility rails show real builders when data exists and clearly labeled examples when it does not.
+- Confirm public project visibility rails show real builders when data exists and clearly labeled examples when it does not.
 - Confirm public copy does not claim an active operator network; operator attention remains behind `/operator` and admin roles.
-- Confirm root `CONTRIBUTING.md`, `GOVERNANCE.md`, `ROADMAP.md`, `SECURITY.md`, `LICENSE`, proof rubric, and examples are present before making the GitHub repository public.
+- Confirm root `CONTRIBUTING.md`, `GOVERNANCE.md`, `ROADMAP.md`, `SECURITY.md`, `LICENSE`, project rubric, and examples are present before making the GitHub repository public.
 
 ## Remaining A+ Risks
 
 - Full browser E2E for the complete signup-to-application loop still needs a seeded local auth/Firebase path.
 - Live production environment now has credential-backed verification for core Firebase Admin, Upstash, `SESSION_SECRET`, OAuth state/encryption, cron secret, `ADMIN_EMAILS`, and HTTPS site URL through Vercel CLI access on 2026-05-05. Optional webhook integrations remain intentionally warning-only until enabled: GitHub webhooks, Resend events, inbound email, Square, and Twilio.
 - Bundle/performance has not yet been optimized beyond build validation; `/b/[handle]` remains a high-value route to profile.
-- The product surface is broad. Keep launch navigation focused on proof pages, projects, vouches, analytics, and opportunities.
+- The product surface is broad. Keep launch navigation focused on project pages, projects, vouches, analytics, and opportunities.

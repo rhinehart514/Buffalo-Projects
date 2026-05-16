@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { resolvePrivacy } from "@/lib/privacy";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Builder } from "@/types/accelerator";
@@ -54,6 +55,13 @@ export async function POST(request: Request) {
     for (const doc of docs) {
       if (doc.exists) {
         const data = doc.data() as Builder;
+        const privacy = resolvePrivacy(
+          data.privacy,
+          (data as unknown as { profilePublic?: boolean }).profilePublic,
+        );
+        if (privacy !== "public") {
+          continue;
+        }
         builders[doc.id] = {
           uid: doc.id,
           name: data.name,

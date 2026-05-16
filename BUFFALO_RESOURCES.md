@@ -759,7 +759,7 @@
 
 ## 18. Notable Success Stories & Key People
 
-### The Proof Point
+### The Project Point
 
 **ACV Auctions**
 

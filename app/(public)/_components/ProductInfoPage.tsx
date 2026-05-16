@@ -96,8 +96,8 @@ export function ProductInfoPage({
                       jacob rhinehart
                     </p>
                     <p className="mt-1 text-[13px] leading-5 text-foreground-secondary">
-                      Public work, recent progress, and proof in one inspectable
-                      page.
+                      Public work, recent progress, and project evidence in one
+                      inspectable page.
                     </p>
                   </div>
                 </div>

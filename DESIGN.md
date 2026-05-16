@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Buffalo Projects
-description: Light editorial proof-system UI with monochrome confidence, translucent white glass, black primary actions, restrained blue utility accents, and large display typography.
+description: Light editorial project-system UI with monochrome confidence, translucent white glass, black primary actions, restrained blue utility accents, and large display typography.
 colors:
   primary: "#000000"
   on-primary: "#FFFFFF"
@@ -183,7 +183,7 @@ rounded:
   row: 14px
   panel: 18px
   composer: 22px
-  proof-card: 26px
+  project-card: 26px
   display-card: 34px
   full: 9999px
 elevation:
@@ -246,15 +246,15 @@ components:
   hero-body:
     textColor: "{colors.foreground-secondary}"
     typography: "{typography.body-lg}"
-  proof-card:
+  project-card:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.foreground}"
     rounded: "{rounded.display-card}"
     padding: "{spacing.md}"
-  proof-card-inner:
+  project-card-inner:
     backgroundColor: "{colors.surface-elevated}"
     textColor: "{colors.foreground}"
-    rounded: "{rounded.proof-card}"
+    rounded: "{rounded.project-card}"
     padding: 0px
   glass-card:
     backgroundColor: "{colors.glass-fill}"
@@ -338,9 +338,9 @@ components:
 
 ## Overview
 
-Buffalo Projects currently reads as a light, editorial proof product: mostly white space, black type, thin rules, translucent white glass, and confident black calls to action. The interface should feel like a credible portfolio object and a practical workspace at the same time. It is not playful, colorful, or decorative; it is direct, inspectable, and calm.
+Buffalo Projects currently reads as a light, editorial project product: mostly white space, black type, thin rules, translucent white glass, and confident black calls to action. The interface should feel like a credible portfolio object and a practical workspace at the same time. It is not playful, colorful, or decorative; it is direct, inspectable, and calm.
 
-The product uses a restrained "proof packet" visual metaphor. Cards should feel like clean documents or panels a reviewer can inspect. Public pages are spacious and almost print-like, while auth and app surfaces become more compact and functional. A secondary dark glass mode exists in the token language, but the rendered default identity is light monochrome.
+The product uses a restrained "project page" visual metaphor. Cards should feel like clean documents or panels a reviewer can inspect. Public pages are spacious and almost print-like, while auth and app surfaces become more compact and functional. A secondary dark glass mode exists in the token language, but the rendered default identity is light monochrome.
 
 ## Colors
 
@@ -348,7 +348,7 @@ The default canvas is white. Primary content is black or near-black, with gray t
 
 Primary actions are black with white text. This is the strongest brand gesture and should remain the default for main CTAs. Blue is a utility accent, not the brand's dominant surface color. Use blue for links, focus rings, small active details, and technical affordances; do not turn large cards or hero regions blue.
 
-Glass is light: translucent white fills over a white or very soft background, with subtle blur and thin gray-black borders. Dark glass tokens are reserved for high-contrast proof-studio surfaces or future dark contexts, but new default screens should begin from the light system.
+Glass is light: translucent white fills over a white or very soft background, with subtle blur and thin gray-black borders. Dark glass tokens are reserved for high-contrast project-studio surfaces or future dark contexts, but new default screens should begin from the light system.
 
 ## Typography
 
@@ -356,13 +356,13 @@ Clash Display carries the public brand voice. It is used for oversized hero head
 
 Geist Sans is the everyday product typeface. It handles navigation, cards, forms, labels, body copy, buttons, and metadata. Text should stay crisp and modest in product surfaces: 13-14px for dense labels and descriptions, 16-18px for public body copy, and 24-34px for section headings.
 
-Use uppercase overlines sparingly for proof categories such as "WHAT THIS PROVES" or small auth context labels. They need wide tracking, but they should feel like document metadata rather than loud branding.
+Use uppercase overlines sparingly for project categories such as "WHAT THIS PROVES" or small auth context labels. They need wide tracking, but they should feel like document metadata rather than loud branding.
 
 ## Layout & Spacing
 
 The layout uses a 4px base and an 8px visual grid. Public pages use broad centered containers around 1200px, large side gutters, and generous vertical rhythm. Hero sections may occupy most of the first viewport, pairing a large left-aligned headline with a right-side product object.
 
-Forms are narrow and centered, with a canonical card width around 440px and 32px internal padding. Product cards are organized for inspection: header, proof claim, supporting details, status, and next action. Prefer clear columns, dividers, and document-like panels over decorative card stacks.
+Forms are narrow and centered, with a canonical card width around 440px and 32px internal padding. Product cards are organized for inspection: header, project claim, supporting details, status, and next action. Prefer clear columns, dividers, and document-like panels over decorative card stacks.
 
 Mobile should preserve the editorial hierarchy but reduce the hero to a single flow. Keep 20px page gutters, full-width cards, and touch targets of at least 44px.
 
@@ -370,11 +370,11 @@ Mobile should preserve the editorial hierarchy but reduce the hero to a single f
 
 Depth is intentionally quiet. The UI uses faint shadows, translucent surfaces, and hairline borders to lift cards from the page. Shadows should be broad and low-opacity; avoid heavy gray drop shadows that make surfaces feel muddy.
 
-Nav and card glass should use subtle blur only when it helps separate content during scroll or overlay states. The public hero object may have a soft shadow to feel like a tangible proof packet, but most panels should remain close to the page.
+Nav and card glass should use subtle blur only when it helps separate content during scroll or overlay states. The public hero object may have a soft shadow to feel like a tangible project page, but most panels should remain close to the page.
 
 ## Shapes
 
-The shape language is controlled and modern. Standard cards and buttons use 12px radii, proof objects can use larger radii from 26px to 34px, and pill CTAs or badges use full rounding. Inputs use the same 12px radius as buttons to keep forms calm and sturdy.
+The shape language is controlled and modern. Standard cards and buttons use 12px radii, project objects can use larger radii from 26px to 34px, and pill CTAs or badges use full rounding. Inputs use the same 12px radius as buttons to keep forms calm and sturdy.
 
 Avoid overly bubbly surfaces. Large radii are appropriate for hero mockups and command-style composer bars; dense product rows should use smaller radii so the interface stays sharp.
 
@@ -382,7 +382,7 @@ Avoid overly bubbly surfaces. Large radii are appropriate for hero mockups and c
 
 Primary buttons are black, compact, and confident. Public CTAs often use 40-44px height; form submit buttons may be full-width pills. Secondary and ghost actions should be visually quiet, with gray text and subtle hover fills.
 
-Cards are clean white or translucent white panels with thin borders. The product proof card is the signature component: a rounded outer shell, inner bordered document surface, clear header, status chip, proof claim, checklist, and assistant/sidebar metadata.
+Cards are clean white or translucent white panels with thin borders. The product project card is the signature component: a rounded outer shell, inner bordered document surface, clear header, status chip, project claim, checklist, and assistant/sidebar metadata.
 
 Inputs are white fields with thin borders, muted placeholders, and blue focus treatment. Error states use red borders and red helper text without adding large tinted backgrounds.
 
@@ -390,9 +390,9 @@ Navigation is minimal. Public navigation is a fixed top bar with a compact logo,
 
 ## Component System Direction
 
-Future app components should adapt to the AI-native workspace language introduced by `Composer`, `ActionButton`, and `IconGrid`. The public product can stay editorial and proof-led, while the signed-in workspace should feel command-capable: soft translucent surfaces, compact controls, icon-first actions, calm motion, and optional model/tool context.
+Future app components should adapt to the AI-native workspace language introduced by `Composer`, `ActionButton`, and `IconGrid`. The public product can stay editorial and project-led, while the signed-in workspace should feel command-capable: soft translucent surfaces, compact controls, icon-first actions, calm motion, and optional model/tool context.
 
-`Composer` is the anchor surface. New work logging, coach prompts, project search, proof import, and drafting flows should extend the shared composer with controlled props and slots before creating route-local input variants.
+`Composer` is the anchor surface. New work logging, coach prompts, project search, project import, and drafting flows should extend the shared composer with controlled props and slots before creating route-local input variants.
 
 `ActionButton` is the expressive CTA. It is for public, onboarding, and high-intent moments where a button should feel alive. Ordinary product actions should still use `Button`.
 
@@ -405,7 +405,7 @@ New components should prefer controlled APIs, slot-friendly composition, accessi
 - Do start from white, black, gray, and thin borders.
 - Do use black for the primary action, not blue.
 - Do reserve blue for links, focus, active details, and small utility signals.
-- Do make proof cards feel inspectable, like clean documents.
+- Do make project cards feel inspectable, like clean documents.
 - Do use large Clash Display headlines on public hero screens.
 - Do keep product text compact, crisp, and scan-friendly.
 - Don't make the default UI dark unless the surface is explicitly high-contrast.

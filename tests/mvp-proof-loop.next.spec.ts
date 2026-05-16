@@ -54,7 +54,7 @@ async function seedBuilder(uid: string) {
     mode: "solo",
     privacy: "public",
     tags: ["proof"],
-    oneLiner: "Building inspectable project proof.",
+    oneLiner: "Building inspectable project page.",
     bio: "A student proving real work with projects and evidence.",
     createdAt: now,
     lastActiveAt: now,
@@ -130,13 +130,13 @@ test.describe("MVP++ proof profile loop", () => {
     ).toHaveAttribute("href", /\/b\/mvp-builder\/proof-loop-demo-/);
 
     const readinessHref = await page
-      .getByRole("link", { name: "Proof readiness" })
+      .getByRole("link", { name: "Project Density Score" })
       .getAttribute("href");
     expect(readinessHref).toBeTruthy();
     await page.goto(readinessHref!, { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/app\/projects\/[^/]+\/readiness/);
     await expect(
-      page.getByRole("heading", { name: "Proof readiness" }),
+      page.getByRole("heading", { name: "Project Density Score" }),
     ).toBeVisible({ timeout: 15000 });
     await expect(page.getByText("Evidence nodes")).toBeVisible({
       timeout: 15000,

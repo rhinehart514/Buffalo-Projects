@@ -2,28 +2,28 @@
 
 ## Current Decision
 
-The authenticated app has been reset to the v1 proof workspace IA:
+The authenticated app has been reset to the v1 project workspace IA:
 
 ```txt
 Now -> Projects -> Sources -> Use -> Signals
 ```
 
-This replaces the prior feature-split app across capture, proof, share, signals, sources, profile, opportunities, and cohort.
+This replaces the prior feature-split app across capture, project, share, signals, sources, profile, opportunities, and cohort.
 
 ## Why
 
-The old IA made the product feel like many feature destinations. The v1 product needs to feel like an intelligent proof workspace:
+The old IA made the product feel like many feature destinations. The v1 product needs to feel like an intelligent project workspace:
 
 ```txt
 Add raw work
--> Extract proof
+-> Extract project
 -> Review/approve
 -> Publish
 -> Use
 -> Learn from signals
 ```
 
-The public product can use "open-source proof accelerator" as posture, but the authenticated IA stays focused. Accelerator energy should be felt through proof momentum, readiness, vouches, cohorts, opportunities, and private operator review, not through new top-level app sections.
+The public product can use "open-source project accelerator" as posture, but the authenticated IA stays focused. Accelerator energy should be felt through project momentum, readiness, vouches, cohorts, opportunities, and private operator review, not through new top-level app sections.
 
 ## Canonical Authenticated Routes
 
@@ -46,16 +46,16 @@ and cohort app routes were removed from the authenticated IA.
 
 ## Migration Map
 
-| Previous surface | V1 surface                     |
-| ---------------- | ------------------------------ |
-| Raw work intake  | Now composer                   |
-| Proof audit      | Now queue + project workshop   |
-| Proof packaging  | Use                            |
-| Analytics        | Signals                        |
-| Source settings  | Sources                        |
-| Profile          | Settings + public proof editor |
-| Opportunities    | Use + public opportunities     |
-| Cohort           | Use + public cohorts           |
+| Previous surface  | V1 surface                       |
+| ----------------- | -------------------------------- |
+| Raw work intake   | Now composer                     |
+| Project audit     | Now queue + project workshop     |
+| Project packaging | Use                              |
+| Analytics         | Signals                          |
+| Source settings   | Sources                          |
+| Profile           | Settings + public project editor |
+| Opportunities     | Use + public opportunities       |
+| Cohort            | Use + public cohorts             |
 
 ## Regression Risks
 

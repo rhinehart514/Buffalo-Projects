@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { resolvePrivacy } from "@/lib/privacy";
+import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   getBuilderByHandle,
@@ -52,6 +53,10 @@ export async function GET(request: Request, { params }: Params) {
   const publicProjects = projects.filter((p) =>
     isProjectVisible(p, shareToken),
   );
+  const publicGithubStats = filterGithubStatsToVisibleProjects(
+    builder.githubStats,
+    publicProjects,
+  );
 
   const publicBuilder = {
     handle: builder.handle,
@@ -70,7 +75,7 @@ export async function GET(request: Request, { params }: Params) {
     availability: builder.availability ?? null,
     sectionOrder: builder.sectionOrder ?? null,
     githubUsername: builder.githubUsername ?? null,
-    githubStats: builder.githubStats ?? null,
+    githubStats: publicGithubStats,
     projectUrl: builder.projectUrl ?? null,
     projectUrlStatus: builder.projectUrlStatus ?? null,
     metricLabel: builder.metricLabel ?? null,

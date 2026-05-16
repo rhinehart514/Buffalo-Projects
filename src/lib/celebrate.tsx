@@ -26,8 +26,8 @@ export function celebrateMilestone({
 
   const title = isCompletion ? "Program complete!" : "Milestone shipped!";
   const description = isCompletion
-    ? `You shipped all 5 milestones. Your profile proof is live.`
-    : `Week ${week} milestone submitted. Your profile proof has been updated.`;
+    ? `You shipped all 5 milestones. Your profile project is live.`
+    : `Week ${week} milestone submitted. Your profile project has been updated.`;
 
   toast(title, {
     description,

@@ -1,6 +1,6 @@
-# Buffalo Projects — Proof Rubric
+# Buffalo Projects — Project Rubric
 
-**Status:** Open-source proof/readiness rubric
+**Status:** Open-source project/readiness rubric
 **Last updated:** 2026-05-09
 **Purpose:** Define what makes a student project credible enough to show, share, and reuse.
 
@@ -11,7 +11,7 @@
 Every project profile should answer:
 
 ```text
-What did you build, and what proves it?
+What did you build, and what makes it believable?
 ```
 
 A strong project does not just describe the object. It explains what the work demonstrates about the student.
@@ -79,7 +79,7 @@ Write one sentence explaining what the project does, who it is for, and what you
 ### Question
 
 ```text
-Can someone inspect proof that the work exists?
+Can someone inspect project that the work exists?
 ```
 
 ### Strong
@@ -105,7 +105,7 @@ Only claims. No artifact.
 ### Next action
 
 ```text
-Add the strongest inspectable artifact: demo, screenshot, repo, doc, file, metric, or proof link.
+Add the strongest inspectable artifact: demo, screenshot, repo, doc, file, metric, or project link.
 ```
 
 ---
@@ -178,7 +178,7 @@ Add a milestone describing what changed most recently.
 
 ---
 
-## 7. Skill proof
+## 7. Skill project
 
 ### Question
 
@@ -215,12 +215,12 @@ Skills are just tags
 ### Next action
 
 ```text
-For each skill, attach a project action or artifact that proves it.
+For each skill, attach a project action or artifact that shows it.
 ```
 
 ---
 
-## 8. Outcome proof
+## 8. Outcome project
 
 ### Question
 
@@ -277,7 +277,7 @@ External validation exists but is generic
 ### Missing
 
 ```text
-All proof is self-reported
+All project is self-reported
 ```
 
 ### Next action
@@ -301,7 +301,7 @@ Can this project be used in an application, interview, mentor email, or collabor
 ```text
 Clear summary
 Evidence
-What-this-proves statements
+What-this-shows statements
 Shareable link
 Application copy or talking points
 ```
@@ -309,7 +309,7 @@ Application copy or talking points
 ### Medium
 
 ```text
-Shareable but still missing proof or clarity
+Shareable but still missing project or clarity
 ```
 
 ### Missing
@@ -321,12 +321,12 @@ Not ready to send
 ### Next action
 
 ```text
-Add evidence and a one-paragraph explanation of what the project proves.
+Add evidence and a one-paragraph explanation of what the project shows.
 ```
 
 ---
 
-## 11. Project-type proof grammar
+## 11. Project-type project grammar
 
 ### Software project
 
@@ -412,14 +412,14 @@ testimonials
 
 ---
 
-## 12. Minimum viable proof
+## 12. Minimum viable project
 
 A project is minimally ready to share when it has:
 
 ```text
 clear one-liner
 one evidence artifact
-one what-this-proves statement
+one what-this-shows statement
 one milestone or dated update
 one next action or current ask
 public or link-only visibility
@@ -427,7 +427,7 @@ public or link-only visibility
 
 ---
 
-## 13. Strong proof
+## 13. Strong project
 
 A project is strong when it has:
 
@@ -449,7 +449,7 @@ share-ready summary
 Use this rubric for:
 
 ```text
-Proof Readiness
+Project Readiness
 project empty states
 project improvement suggestions
 example profiles
@@ -458,4 +458,4 @@ mentor/reviewer mode
 application readiness
 ```
 
-Do not use this rubric to shame users. Use it to show the next best proof action.
+Do not use this rubric to shame users. Use it to show the next best project action.

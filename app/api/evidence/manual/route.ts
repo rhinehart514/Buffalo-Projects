@@ -3,12 +3,14 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
+import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import { enforce } from "@/lib/rateLimit";
 import {
   detectMimeFromMagicBytes,
   uploadEvidence,
 } from "@/services/evidenceStorageService";
 import { writeMetric } from "@/services/metricService";
+import { getProject, updateProject } from "@/services/projectService";
 import { enqueue } from "@/services/queue";
 import { createWorkEntryIdempotent } from "@/services/workEntryService";
 import type { Metric } from "@/types/accelerator";
@@ -135,7 +137,7 @@ export async function POST(request: Request) {
 
   // Optional supporting URLs
   const evidenceUrlsRaw = form.get("evidenceUrls") as string | null;
-  const evidenceLinks = parseUrlList(evidenceUrlsRaw).slice(0, 5);
+  const evidenceLinks = sanitizeEvidenceUrls(parseUrlList(evidenceUrlsRaw), 5);
 
   // Generate a unique sourceRef so repeated submits are distinct entries.
   const sourceRef = `manual_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
@@ -148,6 +150,28 @@ export async function POST(request: Request) {
     visibility: "public",
     occurredAt,
   });
+
+  if (projectId && (evidenceLinks.length > 0 || photoUrls.length > 0)) {
+    const project = await getProject(decoded.uid, projectId);
+    if (project) {
+      await updateProject(decoded.uid, projectId, {
+        ...(!project.coverImageUrl && photoUrls[0]
+          ? { coverImageUrl: photoUrls[0] }
+          : {}),
+        evidenceBindings: {
+          ...(project.evidenceBindings ?? {}),
+          customUrls: sanitizeEvidenceUrls(
+            [
+              ...(project.evidenceBindings?.customUrls ?? []),
+              ...evidenceLinks,
+              ...photoUrls.slice(project.coverImageUrl ? 0 : 1),
+            ],
+            10,
+          ),
+        },
+      });
+    }
+  }
 
   // Optional metric
   const metricLabel = (form.get("metricLabel") as string | null) ?? "";

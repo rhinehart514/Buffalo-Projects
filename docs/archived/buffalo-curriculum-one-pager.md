@@ -60,7 +60,7 @@ A one-page Builder Operating System:
 
 - Validate one real problem with 10 conversations
 - Define who owns the pain
-- Capture proof, not assumptions
+- Capture project, not assumptions
 
 ### Week 2 — Workflow Prototype
 
@@ -80,7 +80,7 @@ A one-page Builder Operating System:
 - Improve repeat usage behavior
 - Cut dead channels, double down on signal
 
-### Week 5 — Proof + Publish
+### Week 5 — Project + Publish
 
 - Demo live
 - Submit evidence packet
@@ -109,7 +109,7 @@ Every week requires:
 
 ## Graduation requirement
 
-Participants submit a **Proof Packet** with:
+Participants submit a **Project Packet** with:
 
 - Problem evidence
 - Live workflow or product link

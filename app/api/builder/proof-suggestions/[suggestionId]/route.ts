@@ -76,9 +76,9 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     return NextResponse.json({ suggestion });
   } catch (err) {
-    logger.error("Failed to update proof suggestion:", err);
+    logger.error("Failed to update project suggestion:", err);
     return NextResponse.json(
-      { error: "Could not update proof suggestion." },
+      { error: "Could not update project suggestion." },
       { status: 500 },
     );
   }

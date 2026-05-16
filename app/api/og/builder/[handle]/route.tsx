@@ -65,11 +65,18 @@ export async function GET(
       getVouchesForBuilder(builder.uid).catch(() => []),
     ]);
 
-    const visibleProjects = projects.filter(
-      (p) => p.privacy === "public" || p.privacy === "link",
+    const visibleProjects = projects.filter((p) => p.privacy === "public");
+    const visibleProjectIds = new Set(
+      visibleProjects.map((project) => project.id),
     );
     const projectCount = visibleProjects.length;
-    const completedVouch = vouches.find((v) => v.completedAt && v.text);
+    const visibleVouches = vouches.filter(
+      (vouch) =>
+        vouch.completedAt &&
+        vouch.text &&
+        (!vouch.projectId || visibleProjectIds.has(vouch.projectId)),
+    );
+    const completedVouch = visibleVouches[0];
 
     const trackLabel = builder.track === "operator" ? "Operator" : "Builder";
     const cohortText = builder.cohort
@@ -96,10 +103,10 @@ export async function GET(
     if (builder.metricLabel && builder.metricValue) {
       stats.push({ label: builder.metricLabel, value: builder.metricValue });
     }
-    if (vouches.length > 0) {
+    if (visibleVouches.length > 0) {
       stats.push({
-        label: vouches.length === 1 ? "Vouch" : "Vouches",
-        value: String(vouches.length),
+        label: visibleVouches.length === 1 ? "Vouch" : "Vouches",
+        value: String(visibleVouches.length),
       });
     }
 

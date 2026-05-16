@@ -13,7 +13,7 @@ function project(overrides: Partial<Project> = {}): Project {
   return {
     id: "project-1",
     builderId: "builder-1",
-    title: "Proof Scheduler",
+    title: "Project Scheduler",
     description: "A scheduler that helps volunteer coordinators fill shifts.",
     privacy: "public",
     order: 0,
@@ -23,7 +23,7 @@ function project(overrides: Partial<Project> = {}): Project {
   };
 }
 
-describe("projects proof triage", () => {
+describe("projects density triage", () => {
   it("marks complete public projects as ready to send", () => {
     const readiness = proofReadinessOf(
       project({
@@ -72,7 +72,7 @@ describe("projects proof triage", () => {
     });
   });
 
-  it("surfaces missing proof for shareable but weak projects", () => {
+  it("surfaces missing evidence for shareable but weak projects", () => {
     const readiness = proofReadinessOf(
       project({
         description: "",
@@ -87,13 +87,13 @@ describe("projects proof triage", () => {
     expect(readiness).toMatchObject({
       status: "active",
       score: 20,
-      label: "Needs proof",
+      label: "Needs evidence",
       variant: "red",
     });
     expect(readiness.missing).toEqual([
       "summary",
       "evidence",
-      "proof claim",
+      "project claim",
       "role or skills",
     ]);
     expect(readiness.nextAction).toBe("Add a one-sentence summary.");

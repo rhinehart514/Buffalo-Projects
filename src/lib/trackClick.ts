@@ -3,7 +3,7 @@
  * Fire-and-forget, does not throw.
  */
 export function trackClick(params: {
-  type: "demo" | "github" | "contact" | "share";
+  type: "demo" | "github" | "supporting" | "contact" | "share";
   handle: string;
   projectId?: string;
   launchId?: string;

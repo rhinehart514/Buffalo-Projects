@@ -27,6 +27,13 @@ function isPublicProject(project: Project) {
   return project.privacy === "public";
 }
 
+function hasVisibleProjectScope(
+  projectId: string | undefined,
+  visibleProjectIds: Set<string>,
+) {
+  return !projectId || visibleProjectIds.has(projectId);
+}
+
 function completedVouch(vouch: Vouch) {
   return Boolean(vouch.completedAt && vouch.text?.trim());
 }
@@ -43,7 +50,7 @@ function readinessLabel(args: {
     return "In motion";
   }
   if (args.projectCount > 0) {
-    return "Proof started";
+    return "Project started";
   }
   return "Getting started";
 }
@@ -75,10 +82,17 @@ export function buildProofVisibilitySummary(args: {
   vouches: Vouch[];
 }): ProofVisibilitySummary {
   const publicProjects = args.projects.filter(isPublicProject);
+  const publicProjectIds = new Set(publicProjects.map((project) => project.id));
   const publicEntries = args.workEntries.filter(
-    (entry) => entry.visibility !== "private",
+    (entry) =>
+      entry.visibility !== "private" &&
+      hasVisibleProjectScope(entry.projectId, publicProjectIds),
   );
-  const completedVouches = args.vouches.filter(completedVouch);
+  const completedVouches = args.vouches.filter(
+    (vouch) =>
+      completedVouch(vouch) &&
+      hasVisibleProjectScope(vouch.projectId, publicProjectIds),
+  );
   const counts = {
     projectCount: publicProjects.length,
     updateCount: publicEntries.length,

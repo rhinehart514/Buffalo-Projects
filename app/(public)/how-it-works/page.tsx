@@ -5,18 +5,18 @@ import { ProductInfoPage } from "../_components/ProductInfoPage";
 export const metadata: Metadata = {
   title: "How It Works - Buffalo Projects",
   description:
-    "How Buffalo Projects compresses real work into proof students can publish, send, and improve.",
+    "How Buffalo Projects turns real work into dense project pages students can publish, send, and improve.",
 };
 
 export default function HowItWorksPage() {
   return (
     <ProductInfoPage
       eyebrow="How it works"
-      title="Capture work. Compress proof. Send the link."
-      body="Buffalo Projects is an open-source proof accelerator: what you built, what proves it, what is missing, where to send it, and what to improve after someone opens it."
+      title="Drop a project. Make it dense. Publish. Send."
+      body="Buffalo Projects is an open-source project accelerator: what you built, what makes it believable, what is missing, where to send it, and what to improve after someone opens it."
       primaryCta={{
         href: "/join",
-        label: "Start proof workflow",
+        label: "Drop a project",
       }}
       secondaryCta={{ href: "/example", label: "See an example" }}
       variant="system"
@@ -24,11 +24,11 @@ export default function HowItWorksPage() {
         {
           label: "01",
           title: "Capture one real project",
-          body: "Start with a repo, live URL, case study, document, workflow, or plain description. The proof workflow begins from something real.",
+          body: "Start with a repo, live URL, case study, document, workflow, or plain description. The project workflow begins from something real.",
         },
         {
           label: "02",
-          title: "Structure the proof",
+          title: "Structure the project",
           body: "Add logs, milestones, source links, GitHub activity, outcomes, and vouches so the story has something inspectable behind it.",
         },
         {

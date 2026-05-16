@@ -15,14 +15,23 @@ import { toast } from "sonner";
 import {
   CurrentProofObjectCard,
   NextMovePanel,
+  PacketPathPanel,
   ProofComposer,
   ProofQueue,
   RecentProofPanel,
   SignalSnapshot,
   type NextMoveSuggestion,
+  type PacketPathStep,
   type ProofEditDraft,
 } from "./components/NowPanels";
 import { ProfileViewsWidget } from "./components/ProfileViewsWidget";
+import {
+  deriveReadiness,
+  entriesForProject,
+  milestonesForProject,
+  nextBestAction,
+  vouchesForProject,
+} from "./components/proof-model";
 import { ScoreCard } from "./components/ScoreCard";
 import { useAppData } from "./hooks/useAppData";
 
@@ -75,7 +84,7 @@ function buildSuggestions(args: {
   if (args.projects.length === 0) {
     suggestions.push({
       id: "project",
-      label: "Draft your first proof object",
+      label: "Draft your first project",
       body: "Start with one project, repo, live URL, screenshot, or rough note. The page should grow from work, not profile fields.",
       href: "/app/projects/new",
       action: "Add project",
@@ -86,7 +95,7 @@ function buildSuggestions(args: {
     suggestions.push({
       id: "raw-work",
       label: "Add raw work",
-      body: "Paste what changed today. Buffalo will turn it into a proof update with source context.",
+      body: "Paste what changed today. Buffalo will turn it into a project update with source context.",
       href: "/app",
       action: "Use input",
     });
@@ -96,7 +105,7 @@ function buildSuggestions(args: {
     suggestions.push({
       id: "github",
       label: "Connect a work source",
-      body: "GitHub, live URLs, commerce, writing, and social proof should feed the proof queue automatically.",
+      body: "GitHub, live URLs, commerce, writing, and outside validation should feed the project queue automatically.",
       href: "/app/sources",
       action: "Open sources",
     });
@@ -106,7 +115,7 @@ function buildSuggestions(args: {
     suggestions.push({
       id: "vouch",
       label: "Add one human witness",
-      body: "A specific vouch turns a claim from self-reported into observed proof.",
+      body: "A specific vouch turns a claim from self-reported into observed evidence.",
       href: "/app/use",
       action: "Request vouch",
     });
@@ -115,7 +124,7 @@ function buildSuggestions(args: {
   if (args.projects.length > 0 && args.builder.privacy === "private") {
     suggestions.push({
       id: "visibility",
-      label: "Make the proof usable",
+      label: "Make the project usable",
       body: "Your work exists, but it is not ready to travel until the page is public or link-shareable.",
       href: "/app/settings",
       action: "Review privacy",
@@ -150,12 +159,109 @@ function scoreDecayNotice(
   };
 }
 
+function projectEvidenceCount({
+  project,
+  workEntryCount,
+  vouchCount,
+}: {
+  project: Project;
+  workEntryCount: number;
+  vouchCount: number;
+}) {
+  return (
+    workEntryCount +
+    vouchCount +
+    (project.projectUrl ? 1 : 0) +
+    (project.githubRepoUrl ? 1 : 0) +
+    (project.metricLabel && project.metricValue ? 1 : 0) +
+    (project.proofStatements?.length ?? 0) +
+    (project.skillEvidence?.length ?? 0)
+  );
+}
+
+function pluralize(value: number, label: string) {
+  return `${value} ${label}${value === 1 ? "" : "s"}`;
+}
+
+function buildPacketPathSteps({
+  project,
+  pendingDrafts,
+  capturedUpdates,
+  evidenceCount,
+  missingGaps,
+  mediumGaps,
+}: {
+  project: Project | undefined;
+  pendingDrafts: number;
+  capturedUpdates: number;
+  evidenceCount: number;
+  missingGaps: number;
+  mediumGaps: number;
+}): PacketPathStep[] {
+  const projectPath = project ? `/app/projects/${project.id}` : null;
+  const shareable =
+    project?.privacy === "link" || project?.privacy === "public";
+  const totalRepairItems = missingGaps + mediumGaps;
+
+  return [
+    {
+      id: "capture",
+      label: "Capture",
+      detail:
+        pendingDrafts > 0
+          ? `${pluralize(pendingDrafts, "draft")} waiting in the project queue.`
+          : capturedUpdates > 0
+            ? `${pluralize(capturedUpdates, "update")} already captured.`
+            : "Ready for the first repo, link, metric, or work note.",
+      href: "/app",
+      state: pendingDrafts > 0 || capturedUpdates > 0 ? "ready" : "active",
+    },
+    {
+      id: "compile",
+      label: "Compile",
+      detail: project
+        ? evidenceCount > 0
+          ? `${pluralize(evidenceCount, "evidence signal")} attached to this project.`
+          : "Project exists; attach an inspectable source next."
+        : "No project page exists yet.",
+      href: projectPath ? `${projectPath}/proof` : "/app/projects/new",
+      state:
+        project && evidenceCount > 0 ? "ready" : project ? "active" : "waiting",
+    },
+    {
+      id: "repair",
+      label: "Repair",
+      detail: project
+        ? totalRepairItems > 0
+          ? `${pluralize(missingGaps, "missing gap")} and ${pluralize(
+              mediumGaps,
+              "medium gap",
+            )} to strengthen.`
+          : "No major density gaps in the current scan."
+        : "Gap scan starts after a project exists.",
+      href: projectPath ? `${projectPath}/improve` : "/app/projects/new",
+      state: project ? (totalRepairItems > 0 ? "active" : "ready") : "waiting",
+    },
+    {
+      id: "send",
+      label: "Send",
+      detail: project
+        ? shareable
+          ? `Visibility is ${project.privacy}; the project page can travel.`
+          : "Private project. Switch to link-only before sending."
+        : "Send kit starts after the project page is compiled.",
+      href: projectPath ? `${projectPath}/share` : "/app/projects/new",
+      state: project ? (shareable ? "ready" : "active") : "waiting",
+    },
+  ];
+}
+
 const MODELS: ComposerModel[] = [
   {
     id: "capture",
-    label: "Proof",
+    label: "Project",
     icon: <Bot aria-hidden className="size-4" />,
-    description: "Turn raw work into proof",
+    description: "Turn raw work into a dense project",
   },
   {
     id: "improve",
@@ -167,7 +273,7 @@ const MODELS: ComposerModel[] = [
     id: "use",
     label: "Use",
     icon: <Send aria-hidden className="size-4" />,
-    description: "Package proof for a goal",
+    description: "Package a project for a goal",
   },
 ];
 
@@ -182,6 +288,7 @@ export function NowScreen() {
     setViewState,
     builder,
     projects,
+    milestones,
     workEntries,
     proofSuggestions,
     vouches,
@@ -225,14 +332,14 @@ export function NowScreen() {
           }),
         });
         if (!res.ok) {
-          toast.error("Could not draft that proof card.");
+          toast.error("Could not draft that project card.");
           return;
         }
-        toast.success("Proof card drafted for review.");
+        toast.success("Project card drafted for review.");
         setInput("");
         await fetchData();
       } catch {
-        toast.error("Could not draft that proof card.");
+        toast.error("Could not draft that project card.");
       } finally {
         setSubmitting(false);
       }
@@ -292,8 +399,8 @@ export function NowScreen() {
           evidenceUrls: draft.evidenceUrls,
           skills: draft.skills,
         },
-        "Proof card updated.",
-        "Could not update that proof card.",
+        "Project card updated.",
+        "Could not update that project card.",
       );
     },
     [patchSuggestion],
@@ -312,7 +419,7 @@ export function NowScreen() {
       <PageShell contentClassName="max-w-[760px]">
         <EmptyState
           title="Now could not load"
-          description="The proof workspace could not refresh. Try once more before changing anything."
+          description="The project workspace could not refresh. Try once more before changing anything."
           action={
             <Button
               type="button"
@@ -334,8 +441,8 @@ export function NowScreen() {
     return (
       <PageShell contentClassName="max-w-[760px]">
         <EmptyState
-          title="Create your proof identity"
-          description="The v1 flow starts with work, but Buffalo still needs a handle so the proof can become public."
+          title="Create your project identity"
+          description="The v1 flow starts with work, but Buffalo still needs a handle so the project can become public."
           action={{ label: "Finish identity", href: "/app/settings" }}
         />
       </PageShell>
@@ -355,13 +462,59 @@ export function NowScreen() {
     .sort((a, b) => dateToTime(b.createdAt) - dateToTime(a.createdAt));
   const publicHref = builder.handle ? `/b/${builder.handle}` : "/app/settings";
   const decayNotice = scoreDecayNotice(builder);
+  const projectEntries = project
+    ? entriesForProject(workEntries, project.id)
+    : [];
+  const projectMilestones = project
+    ? milestonesForProject(milestones, project.id)
+    : [];
+  const projectVouches = project ? vouchesForProject(vouches, project.id) : [];
+  const projectReadiness = project
+    ? deriveReadiness({
+        project,
+        milestones: projectMilestones,
+        entries: projectEntries,
+        vouches: projectVouches,
+      })
+    : [];
+  const projectMissingGaps = projectReadiness.filter(
+    (item) => item.level === "Missing",
+  ).length;
+  const projectMediumGaps = projectReadiness.filter(
+    (item) => item.level === "Medium",
+  ).length;
+  const linkedPendingSuggestions = project
+    ? pendingSuggestions.filter(
+        (item) => !item.projectId || item.projectId === project.id,
+      )
+    : pendingSuggestions;
+  const packetPathSteps = buildPacketPathSteps({
+    project,
+    pendingDrafts: linkedPendingSuggestions.length,
+    capturedUpdates: project ? projectEntries.length : workEntries.length,
+    evidenceCount: project
+      ? projectEvidenceCount({
+          project,
+          workEntryCount: projectEntries.length,
+          vouchCount: projectVouches.length,
+        })
+      : 0,
+    missingGaps: projectMissingGaps,
+    mediumGaps: projectMediumGaps,
+  });
+  const packetNextAction = project
+    ? nextBestAction(projectReadiness)
+    : "Create one project so raw work, source activity, witnesses, and sends attach to the same project page.";
+  const packetPrimaryHref = project
+    ? `/app/projects/${project.id}/${projectMissingGaps > 0 ? "improve" : "share"}`
+    : "/app/projects/new";
 
   return (
     <PageShell contentClassName="max-w-[1240px] pb-32">
       <PageHeader
         eyebrow="Now"
         title="Become review-ready."
-        description="Capture work, fix missing proof, send the strongest link, and learn from signals. This is the proof accelerator command surface."
+        description="Capture work, fix missing evidence, send the strongest link, and learn from signals. This is the project accelerator command surface."
         actions={
           <>
             <Button asChild variant="secondary" leftIcon={<Plug />}>
@@ -411,6 +564,13 @@ export function NowScreen() {
             onSubmit={(value, model) => void handleSubmit(value, model)}
           />
 
+          <PacketPathPanel
+            project={project}
+            steps={packetPathSteps}
+            nextAction={packetNextAction}
+            primaryHref={packetPrimaryHref}
+          />
+
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
             <CurrentProofObjectCard project={project} />
             <NextMovePanel suggestions={suggestions} />
@@ -430,8 +590,8 @@ export function NowScreen() {
               void patchSuggestion(
                 suggestionId,
                 { action: "approve" },
-                "Proof attached.",
-                "Could not approve that proof card.",
+                "Project attached.",
+                "Could not approve that project card.",
               )
             }
             onReject={(suggestionId) =>
@@ -439,7 +599,7 @@ export function NowScreen() {
                 suggestionId,
                 { action: "reject" },
                 "Suggestion dismissed.",
-                "Could not reject that proof card.",
+                "Could not reject that project card.",
               )
             }
           />

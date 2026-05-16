@@ -97,7 +97,7 @@
   - 📝 Diversity matters - "not just startups"
   - 📁 Seed via script: `scripts/seed-gallery.ts`
 
-- [ ] **Implement Social Proof on Landing Page**
+- [ ] **Implement Social Project on Landing Page**
   - ⏱️ Medium (3-4 hours)
   - 🎯 "127 projects in the gallery" increases conversion by 40%+
   - 🔧 Add real-time counters:
@@ -220,7 +220,7 @@
 
 - [ ] **Build Activity Feed**
   - ⏱️ Large (4-6 hours)
-  - 🎯 Show "John just published Urban Farm App" - social proof
+  - 🎯 Show "John just published Urban Farm App" - social project
   - 🔧 Create `/workspaces/{code}/activities/{activityId}` subcollection
   - 🔧 Types: version, pivot, document, journal, publish events
   - 📁 Create `src/components/landing/ActivityFeed.tsx`

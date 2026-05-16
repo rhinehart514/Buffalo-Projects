@@ -30,13 +30,13 @@ const USE_GOALS: UseGoalOption[] = [
     value: "internship",
     label: "Internship",
     audience: "Recruiter",
-    description: "Lead with the strongest project and the skills it proves.",
+    description: "Lead with the strongest project and the skills it shows.",
   },
   {
     value: "mentor",
     label: "Mentor",
     audience: "Advisor",
-    description: "Ask for a specific review of the proof gap or next move.",
+    description: "Ask for a specific review of the density gap or next move.",
   },
   {
     value: "grant",
@@ -60,13 +60,13 @@ const USE_GOALS: UseGoalOption[] = [
     value: "demo_day",
     label: "Demo day",
     audience: "Room",
-    description: "Make the proof inspectable before and after the demo.",
+    description: "Make the project inspectable before and after the demo.",
   },
   {
     value: "accelerator",
     label: "Program",
     audience: "Operator",
-    description: "Connect the project proof to momentum, learning, and ask.",
+    description: "Connect the project page to momentum, learning, and ask.",
   },
 ];
 
@@ -79,7 +79,7 @@ function dateToTime(value: Date | string | undefined | null) {
 }
 
 function projectProofLabel(project: Project | null) {
-  return project ? project.title : "project-backed proof page";
+  return project ? project.title : "project-backed project page";
 }
 
 function projectEvidenceLine(project: Project | null) {
@@ -89,10 +89,48 @@ function projectEvidenceLine(project: Project | null) {
   const evidence = [
     project.projectUrl ? "live artifact" : null,
     project.githubRepoUrl ? "repo" : null,
-    project.proofStatements?.length ? "what-this-proves statement" : null,
+    project.proofStatements?.length ? "what-this-shows statement" : null,
     project.currentAsk ? "current ask" : null,
   ].filter(Boolean);
   return evidence.length > 0 ? evidence.join(", ") : "evidence and context";
+}
+
+function witnessClaimLine(project: Project | null) {
+  if (!project) {
+    return "the work they directly saw";
+  }
+  return (
+    project.proofStatements?.find((statement) => statement.trim().length > 0) ??
+    project.currentAsk ??
+    project.description ??
+    project.title
+  );
+}
+
+function buildWitnessRequest({
+  goal,
+  project,
+}: {
+  goal: UseGoalOption;
+  project: Project | null;
+}) {
+  if (!project) {
+    return {
+      title: "Request a witness vouch",
+      body: "Ask someone to verify the real work they directly saw before you send the profile broadly.",
+      note: `Witness request for ${goal.label.toLowerCase()} project`,
+    };
+  }
+
+  const claim = witnessClaimLine(project);
+  const note = `Vouch for ${project.title}: ${claim}`.slice(0, 200);
+
+  return {
+    title: "Request project witness",
+    body: `Ask someone to verify this claim for ${project.title}: ${claim}`,
+    note,
+    projectId: project.id,
+  };
 }
 
 function buildGoalKit({
@@ -109,22 +147,22 @@ function buildGoalKit({
   const builderName = builder.name || "I";
   const projectLabel = projectProofLabel(project);
   const evidenceLine = projectEvidenceLine(project);
-  const proofLine = `Here is my Buffalo proof link for ${projectLabel}: ${link}`;
+  const proofLine = `Here is my Buffalo project link for ${projectLabel}: ${link}`;
 
   const snippets: Record<LaunchGoal, string> = {
     internship: `${proofLine}\n\nIt shows ${evidenceLine}, plus the work behind the skills I would bring to the role.`,
-    mentor: `${proofLine}\n\nCould you review the proof and tell me the one gap I should fix before I send it to someone external?`,
+    mentor: `${proofLine}\n\nCould you review the project page and tell me the one gap I should fix before I send it to someone external?`,
     grant: `${proofLine}\n\nI am using it to make the project, outcome, evidence, and next ask inspectable for reviewers.`,
     collaborators: `${proofLine}\n\nThe clearest place to help is the current ask. If this seems useful, I would love feedback or a collaborator intro.`,
-    users: `${proofLine}\n\nIf you have a minute, try the live artifact or inspect the proof and tell me what feels unclear or useful.`,
-    demo_day: `${proofLine}\n\nThis is the inspectable packet behind the demo: what I built, what proves it, and what I am asking for next.`,
+    users: `${proofLine}\n\nIf you have a minute, try the live artifact or inspect the project page and tell me what feels unclear or useful.`,
+    demo_day: `${proofLine}\n\nThis is the inspectable project page behind the demo: what I built, what makes it believable, and what I am asking for next.`,
     accelerator: `${proofLine}\n\nIt captures the work, momentum, evidence, and learning behind ${builderName === "I" ? "my" : `${builderName}'s`} current project ask.`,
   };
 
   const nextActions: Record<LaunchGoal, string> = {
     internship: "Send the project link with one role-specific sentence.",
-    mentor: "Ask for one concrete proof gap, not broad feedback.",
-    grant: "Check that outcome proof and current ask are specific.",
+    mentor: "Ask for one concrete density gap, not broad feedback.",
+    grant: "Check that outcome evidence and current ask are specific.",
     collaborators: "Point directly at the help wanted or open role.",
     users: "Lead with the live artifact and watch for click signal.",
     demo_day: "Pair the link with the demo and vouch request.",
@@ -133,7 +171,7 @@ function buildGoalKit({
 
   return {
     goal,
-    linkLabel: project ? "strongest project link" : "profile proof link",
+    linkLabel: project ? "strongest project link" : "profile project link",
     snippet: snippets[goal.value],
     nextAction: nextActions[goal.value],
   };
@@ -163,6 +201,16 @@ export default function AppUsePage() {
   );
   const strongestShareableProject = shareableProjects[0] ?? null;
   const strongestProject = strongestShareableProject ?? projects[0] ?? null;
+  const selectedGoalOption =
+    USE_GOALS.find((goal) => goal.value === selectedGoal) ?? USE_GOALS[0]!;
+  const witnessRequest = useMemo(
+    () =>
+      buildWitnessRequest({
+        goal: selectedGoalOption,
+        project: strongestProject,
+      }),
+    [selectedGoalOption, strongestProject],
+  );
 
   const copyText = useCallback(async (label: string, value: string) => {
     await navigator.clipboard.writeText(value);
@@ -185,7 +233,12 @@ export default function AppUsePage() {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ note: "Use proof: vouch request" }),
+        body: JSON.stringify({
+          note: witnessRequest.note,
+          ...(witnessRequest.projectId
+            ? { projectId: witnessRequest.projectId }
+            : {}),
+        }),
       });
       if (!res.ok) {
         throw new Error("Unable to create vouch link");
@@ -197,7 +250,7 @@ export default function AppUsePage() {
     } finally {
       setVouchLoading(false);
     }
-  }, [copyText, vouchLoading]);
+  }, [copyText, vouchLoading, witnessRequest]);
 
   if (viewState === "loading") {
     return (
@@ -211,8 +264,8 @@ export default function AppUsePage() {
     return (
       <PageShell contentClassName="max-w-[760px]">
         <EmptyState
-          title="Use proof is unavailable"
-          description="We could not load your proof page. Refresh your session, then come back to package proof for the next external goal."
+          title="Use project is unavailable"
+          description="We could not load your project page. Refresh your session, then come back to package a project for the next external goal."
           action={{ label: "Review settings", href: "/app/settings" }}
         />
       </PageShell>
@@ -224,8 +277,6 @@ export default function AppUsePage() {
     strongestShareableProject && builder.handle
       ? `${origin}${publicProjectPath(builder.handle, strongestShareableProject)}`
       : null;
-  const selectedGoalOption =
-    USE_GOALS.find((goal) => goal.value === selectedGoal) ?? USE_GOALS[0]!;
   const goalKit = buildGoalKit({
     builder,
     goal: selectedGoalOption,
@@ -235,18 +286,18 @@ export default function AppUsePage() {
   const builderDisplayName = builder.name || "Builder";
   const emailSnippet = goalKit.snippet;
   const mailtoHref = `mailto:?subject=${encodeURIComponent(
-    `${builderDisplayName}'s ${selectedGoalOption.label.toLowerCase()} proof`,
+    `${builderDisplayName}'s ${selectedGoalOption.label.toLowerCase()} project`,
   )}&body=${encodeURIComponent(emailSnippet)}`;
 
   return (
     <PageShell contentClassName="max-w-[1100px]">
       <PageHeader
         eyebrow="Use"
-        title="Package proof for a real next step."
+        title="Package a project for a real next step."
         description="Choose the situation, copy the right artifact, request validation, or route the work toward an opportunity or cohort."
         actions={
           <Button asChild variant="secondary" leftIcon={<ExternalLink />}>
-            <Link href={`/b/${builder.handle}`}>Open proof page</Link>
+            <Link href={`/b/${builder.handle}`}>Open project page</Link>
           </Button>
         }
       />
@@ -261,10 +312,11 @@ export default function AppUsePage() {
           goalOptions={USE_GOALS}
           selectedGoal={selectedGoal}
           goalKit={goalKit}
+          witnessRequest={witnessRequest}
           onGoalChange={setSelectedGoal}
           vouchLoading={vouchLoading}
           mailtoHref={mailtoHref}
-          onCopyProofLink={() => void copyText("Proof page link", publicUrl)}
+          onCopyProofLink={() => void copyText("Project page link", publicUrl)}
           onCopyProjectLink={() => {
             if (!projectUrl) {
               toast.error("Publish or link-share a project before copying it.");

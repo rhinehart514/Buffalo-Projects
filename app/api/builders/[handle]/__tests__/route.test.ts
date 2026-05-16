@@ -106,4 +106,96 @@ describe("GET /api/builders/[handle]", () => {
       "Link Project",
     ]);
   });
+
+  it("filters GitHub stats to repos attached to visible projects", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue({
+      uid: "builder-1",
+      handle: "jordan",
+      name: "Jordan Builder",
+      privacy: "public",
+      track: "builder",
+      tags: [],
+      mode: "solo",
+      githubStats: {
+        commitActivity: Array.from({ length: 52 }, () => 2),
+        languages: { TypeScript: 100, Python: 100 },
+        totalStars: 12,
+        totalForks: 5,
+        repoCount: 2,
+        syncedAt: "2026-05-12T12:00:00.000Z",
+        topRepos: [
+          {
+            name: "public-repo",
+            url: "https://github.com/jordan/public-repo",
+            stars: 10,
+            forks: 4,
+            language: "TypeScript",
+            description: "Visible",
+            updatedAt: "2026-05-12T12:00:00.000Z",
+          },
+          {
+            name: "hidden-repo",
+            url: "https://github.com/jordan/hidden-repo",
+            stars: 2,
+            forks: 1,
+            language: "Python",
+            description: "Hidden",
+            updatedAt: "2026-05-12T12:00:00.000Z",
+          },
+        ],
+        recentCommits: [
+          {
+            repo: "public-repo",
+            message: "Public commit",
+            sha: "abc123",
+            date: "2026-05-12T12:00:00.000Z",
+          },
+          {
+            repo: "hidden-repo",
+            message: "Hidden commit",
+            sha: "def456",
+            date: "2026-05-12T12:00:00.000Z",
+          },
+        ],
+        releases: [],
+      },
+    } as any);
+    vi.mocked(getBuilderProjects).mockResolvedValue([
+      {
+        id: "public-project",
+        title: "Public Project",
+        privacy: "public",
+        githubRepoUrl: "https://github.com/jordan/public-repo",
+      },
+      {
+        id: "link-project",
+        title: "Link Project",
+        privacy: "link",
+        shareToken: "link-token",
+        githubRepoUrl: "https://github.com/jordan/hidden-repo",
+      },
+    ] as any);
+
+    const res = await GET(request(), params);
+    const data = (await res.json()) as {
+      builder: {
+        githubStats: {
+          topRepos: Array<{ name: string }>;
+          recentCommits: Array<{ message: string }>;
+          languages: Record<string, number>;
+          totalStars: number;
+        } | null;
+      };
+    };
+
+    expect(res.status).toBe(200);
+    expect(data.builder.githubStats?.topRepos.map((repo) => repo.name)).toEqual(
+      ["public-repo"],
+    );
+    expect(
+      data.builder.githubStats?.recentCommits.map((commit) => commit.message),
+    ).toEqual(["Public commit"]);
+    expect(data.builder.githubStats?.languages).toEqual({ TypeScript: 1 });
+    expect(data.builder.githubStats?.totalStars).toBe(10);
+  });
 });

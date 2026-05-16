@@ -2,17 +2,17 @@
 
 **Status:** canonical v1 product map  
 **Principle:** command input as the center  
-**V1 loop:** raw work -> structured proof -> review -> public proof -> use -> signal -> stronger proof
+**V1 loop:** raw work -> structured project -> review -> public project -> use -> signal -> stronger project
 
 ## Product Thesis
 
-Buffalo Projects is an intelligent proof workspace. The builder should not manage a profile like admin software. They should tell Buffalo what changed, connect the places where work already lives, approve suggested proof, and use that proof in the real world.
+Buffalo Projects is an intelligent project workspace. The builder should not manage a profile like admin software. They should tell Buffalo what changed, connect the places where work already lives, approve suggested project, and use that project in the real world.
 
 The product promise is:
 
 ```txt
 Tell Buffalo what changed.
-Buffalo turns it into proof.
+Buffalo turns it into project.
 You approve it.
 Then use it somewhere real.
 ```
@@ -32,7 +32,7 @@ App
 /app/settings              Settings
 ```
 
-There are no standalone authenticated routes for capture, proof audit, share, signal charts, source settings, cohort, opportunities, or profile. Those capabilities are folded into the canonical spaces.
+There are no standalone authenticated routes for capture, project audit, share, signal charts, source settings, cohort, opportunities, or profile. Those capabilities are folded into the canonical spaces.
 
 ## Primary Spaces
 
@@ -43,34 +43,34 @@ Purpose: the command surface.
 Jobs:
 
 - paste or describe raw work
-- ask Buffalo what proof is missing
+- ask Buffalo what project is missing
 - review source suggestions
 - see one next move
-- see recent proof and recent signals
+- see recent project and recent signals
 
 Primary UI:
 
-- AI-style proof composer
-- proof queue
-- current proof object
+- AI-style project composer
+- project queue
+- current project object
 - next action rail
 - signal snapshot
 
 ### Projects
 
-Purpose: proof objects.
+Purpose: project objects.
 
 Jobs:
 
 - manage projects
 - open the project workshop
-- edit summary, role, live URL, repo, evidence, privacy, and proof claims
+- edit summary, role, live URL, repo, evidence, privacy, and project claims
 - keep the public preview close to the editing surface
 
 Each project should answer:
 
 - what was built
-- what it proves
+- what it shows
 - what evidence supports it
 - what is missing before sending
 
@@ -82,7 +82,7 @@ Jobs:
 
 - connect where work already lives
 - review source health
-- choose what syncs into proof
+- choose what syncs into project
 - make source activity feed Now
 
 V1 source posture:
@@ -94,15 +94,15 @@ V1 source posture:
 
 ### Use
 
-Purpose: proof launcher.
+Purpose: project launcher.
 
 Jobs:
 
-- copy profile or project proof links
+- copy profile or project links
 - request a vouch
 - draft direct-send copy
-- route proof into opportunities or cohorts
-- package proof for external contexts
+- route project into opportunities or cohorts
+- package project for external contexts
 
 Use cases:
 
@@ -113,7 +113,7 @@ Use cases:
 - LinkedIn
 - vouch request
 - interview prep
-- proof export
+- project export
 
 ### Signals
 
@@ -125,7 +125,7 @@ Jobs:
 - summarize viewer intent
 - suggest what to improve before sending again
 
-Signals should not become chart-first. Signals exist to drive the next proof action.
+Signals should not become chart-first. Signals exist to drive the next project action.
 
 ## Deleted Legacy IA
 
@@ -137,8 +137,8 @@ Their work moved here:
 | Old capability              | New home                                |
 | --------------------------- | --------------------------------------- |
 | Raw work intake             | `/app` Now composer                     |
-| Proof audit/readiness       | Project workshop and Now queue          |
-| Proof packaging/export      | `/app/use`                              |
+| Project audit/readiness     | Project workshop and Now queue          |
+| Project packaging/export    | `/app/use`                              |
 | Analytics                   | `/app/signals`                          |
 | Source settings             | `/app/sources`                          |
 | Identity/profile editing    | `/app/settings` and public page editing |
@@ -175,4 +175,4 @@ Their work moved here:
 /legal/terms
 ```
 
-Public pages display proof. App pages strengthen, use, and learn from proof.
+Public pages display project. App pages strengthen, use, and learn from project.

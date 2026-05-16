@@ -1,4 +1,4 @@
-# Example Proof Profile — Research Project
+# Example Project Profile — Research Project
 
 ## Profile headline
 
@@ -12,7 +12,7 @@ Student researcher turning early questions into inspectable artifacts.
 
 A campus research project measuring how student dorm behavior affects electricity waste.
 
-## What this proves
+## What this shows
 
 - Formulated a specific research question.
 - Designed a lightweight data collection method.
@@ -43,7 +43,7 @@ A campus research project measuring how student dorm behavior affects electricit
 | Communication          | Produced poster and short written summary       |
 | Environmental thinking | Connected behavior to energy waste              |
 
-## Missing proof
+## Missing project
 
 - Add clearer method limitations.
 - Add one chart from the dataset.

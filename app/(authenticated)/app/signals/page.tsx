@@ -5,6 +5,7 @@ import {
   BarChart3,
   CheckCircle2,
   ExternalLink,
+  FileText,
   GitBranch,
   Mail,
   MousePointerClick,
@@ -16,6 +17,13 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
+import {
+  deriveReadiness,
+  entriesForProject,
+  milestonesForProject,
+  vouchesForProject,
+  type ReadinessItem,
+} from "../components/proof-model";
 import { useAppData } from "../hooks/useAppData";
 
 import {
@@ -28,11 +36,18 @@ import {
   Surface,
 } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
-import type { Project } from "@/types/accelerator";
+import type {
+  Milestone,
+  Project,
+  ResponseEvent,
+  Vouch,
+  WorkEntry,
+} from "@/types/accelerator";
 
 interface ClickStats {
   demoClicks: number;
   githubClicks: number;
+  supportingClicks?: number;
   contactClicks?: number;
   shareClicks?: number;
   total?: number;
@@ -58,11 +73,36 @@ interface ImprovementItem {
   action: string;
 }
 
+interface SignalRepairItem extends ImprovementItem {
+  id: string;
+  projectTitle: string;
+  signal: string;
+  gap: string;
+  timestamp: Date | string | null;
+}
+
+interface SignalReplayItem {
+  id: string;
+  title: string;
+  body: string;
+  href: string;
+  action: string;
+  timestamp: Date | string | null;
+  icon: ReactNode;
+}
+
+function isSignalRepairItem(
+  item: ImprovementItem | SignalRepairItem,
+): item is SignalRepairItem {
+  return "id" in item;
+}
+
 type ShareFeedbackTone = "neutral" | "attention" | "positive";
 
 const EMPTY_CLICK_STATS: Required<ClickStats> = {
   demoClicks: 0,
   githubClicks: 0,
+  supportingClicks: 0,
   contactClicks: 0,
   shareClicks: 0,
   total: 0,
@@ -74,6 +114,17 @@ const EMPTY_VIEW_STATS: ViewStats = {
   topReferrers: {},
 };
 
+const PROOF_CLICK_EVENT_TYPES = new Set<ResponseEvent["type"]>([
+  "demo_click",
+  "github_click",
+  "supporting_artifact_click",
+  "contact_click",
+  "share_click",
+  "vouch_click",
+  "opportunity_click",
+  "application_asset_copy",
+]);
+
 function dateToTime(value: Date | string | undefined | null) {
   if (!value) {
     return 0;
@@ -84,6 +135,36 @@ function dateToTime(value: Date | string | undefined | null) {
 
 function formatCount(value: number) {
   return new Intl.NumberFormat("en", { notation: "compact" }).format(value);
+}
+
+function relativeSignalTime(value: Date | string | undefined | null) {
+  const time = dateToTime(value);
+  if (!time) {
+    return "recently";
+  }
+
+  const diff = Date.now() - time;
+  const minutes = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days = Math.floor(diff / 86400000);
+
+  if (minutes < 1) {
+    return "just now";
+  }
+  if (minutes < 60) {
+    return `${minutes}m ago`;
+  }
+  if (hours < 24) {
+    return `${hours}h ago`;
+  }
+  if (days < 7) {
+    return `${days}d ago`;
+  }
+
+  return new Date(time).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
 }
 
 function getLastSevenDays(viewsByDay: Record<string, number>) {
@@ -110,6 +191,424 @@ function publicProjectPath(handle: string, project: Project) {
   return path;
 }
 
+function projectTitle(projects: Project[], projectId?: string) {
+  return projects.find((project) => project.id === projectId)?.title;
+}
+
+function responseEventReplayItem(
+  event: ResponseEvent,
+  projects: Project[],
+): SignalReplayItem {
+  const title = projectTitle(projects, event.projectId);
+  const projectLabel = title ?? "project page";
+  const projectHref = event.projectId
+    ? `/app/projects/${event.projectId}/readiness`
+    : "/app/use";
+
+  switch (event.type) {
+    case "page_view":
+      return {
+        id: `event-${event.id}`,
+        title: `${title ? `${title} opened` : "Project page opened"}`,
+        body: "A reviewer reached the project page. If clicks stay quiet, make the next action more explicit before sending again.",
+        href: projectHref,
+        action: title ? "Improve project" : "Use project",
+        timestamp: event.occurredAt,
+        icon: <BarChart3 />,
+      };
+    case "demo_click":
+      return {
+        id: `event-${event.id}`,
+        title: "Demo inspected",
+        body: `Someone clicked the live artifact for ${projectLabel}. Follow up while the working project is fresh.`,
+        href: projectHref,
+        action: "Sharpen ask",
+        timestamp: event.occurredAt,
+        icon: <ExternalLink />,
+      };
+    case "github_click":
+      return {
+        id: `event-${event.id}`,
+        title: "Repo inspected",
+        body: `Technical evidence got attention for ${projectLabel}. Make the implementation claim easy to defend.`,
+        href: projectHref,
+        action: "Review project",
+        timestamp: event.occurredAt,
+        icon: <GitBranch />,
+      };
+    case "supporting_artifact_click":
+      return {
+        id: `event-${event.id}`,
+        title: "Supporting artifact inspected",
+        body: `A reviewer opened a supporting source for ${projectLabel}. Make sure the project page explains why that artifact matters.`,
+        href: projectHref,
+        action: "Connect evidence",
+        timestamp: event.occurredAt,
+        icon: <FileText />,
+      };
+    case "contact_click":
+      return {
+        id: `event-${event.id}`,
+        title: "Contact intent",
+        body: "Someone moved from project to contact. Send a concise follow-up tied to the project they inspected.",
+        href: "/app/use",
+        action: "Draft follow-up",
+        timestamp: event.occurredAt,
+        icon: <Mail />,
+      };
+    case "share_click":
+      return {
+        id: `event-${event.id}`,
+        title: "Project forwarded",
+        body: "The link is moving beyond the first viewer. Keep this project current before the next open.",
+        href: "/app",
+        action: "Add update",
+        timestamp: event.occurredAt,
+        icon: <Share2 />,
+      };
+    case "vouch_click":
+      return {
+        id: `event-${event.id}`,
+        title: "Witness link opened",
+        body: "The vouch request got attention. If it does not complete, ask a more specific observer.",
+        href: "/app/use",
+        action: "Request witness",
+        timestamp: event.occurredAt,
+        icon: <CheckCircle2 />,
+      };
+    case "application_asset_copy":
+      return {
+        id: `event-${event.id}`,
+        title: "Application copy used",
+        body: "The project has moved into an external application. Make sure the linked page supports the exact claim.",
+        href: projectHref,
+        action: "Check gaps",
+        timestamp: event.occurredAt,
+        icon: <Send />,
+      };
+    default:
+      return {
+        id: `event-${event.id}`,
+        title: "Project signal received",
+        body: "A project interaction came back. Use it to decide what to update before the next send.",
+        href: projectHref,
+        action: "Inspect signal",
+        timestamp: event.occurredAt,
+        icon: <MousePointerClick />,
+      };
+  }
+}
+
+function vouchReplayItem(vouch: Vouch, projects: Project[]): SignalReplayItem {
+  const title = projectTitle(projects, vouch.projectId);
+  const witness = vouch.authorName ?? "A witness";
+
+  return {
+    id: `vouch-${vouch.id}`,
+    title: `${witness} vouched${title ? ` for ${title}` : ""}`,
+    body:
+      vouch.contribution ??
+      vouch.text ??
+      "A witness added outside validation. Send the project again while the trust signal is fresh.",
+    href: vouch.projectId
+      ? `/app/projects/${vouch.projectId}/project`
+      : "/app/use",
+    action: vouch.projectId ? "Review vouch" : "Use vouch",
+    timestamp: vouch.completedAt ?? vouch.createdAt,
+    icon: <CheckCircle2 />,
+  };
+}
+
+function getSignalReplayItems({
+  responseEvents,
+  vouches,
+  projects,
+}: {
+  responseEvents: ResponseEvent[];
+  vouches: Vouch[];
+  projects: Project[];
+}) {
+  return [
+    ...responseEvents.map((event) => responseEventReplayItem(event, projects)),
+    ...vouches.map((vouch) => vouchReplayItem(vouch, projects)),
+  ]
+    .sort((a, b) => dateToTime(b.timestamp) - dateToTime(a.timestamp))
+    .slice(0, 5);
+}
+
+function projectSectionHref(projectId: string, item: ReadinessItem) {
+  const projectPath = `/app/projects/${projectId}`;
+
+  switch (item.label) {
+    case "Clarity":
+    case "Evidence":
+      return projectPath;
+    case "Specificity":
+    case "Skill evidence":
+    case "Outcome evidence":
+      return `${projectPath}/project`;
+    case "Recency":
+      return "/app";
+    case "External validation":
+    case "Send readiness":
+      return `${projectPath}/share`;
+    default:
+      return `${projectPath}/readiness`;
+  }
+}
+
+function projectRepairAction(item: ReadinessItem) {
+  switch (item.label) {
+    case "Clarity":
+      return "Edit summary";
+    case "Evidence":
+      return "Attach evidence";
+    case "Specificity":
+      return "Write claim";
+    case "Recency":
+      return "Log update";
+    case "Skill evidence":
+      return "Back skill";
+    case "Outcome evidence":
+      return "Add outcome";
+    case "External validation":
+      return "Request witness";
+    case "Send readiness":
+      return "Create send link";
+    default:
+      return "Repair project";
+  }
+}
+
+function countProjectEvents(
+  events: ResponseEvent[],
+  type: ResponseEvent["type"],
+) {
+  return events.filter((event) => event.type === type).length;
+}
+
+function signalTimestamp({
+  events,
+  vouches,
+}: {
+  events: ResponseEvent[];
+  vouches: Vouch[];
+}) {
+  const latestEvent = events.reduce<Date | string | null>(
+    (latest, event) =>
+      dateToTime(event.occurredAt) > dateToTime(latest)
+        ? event.occurredAt
+        : latest,
+    null,
+  );
+
+  return vouches.reduce<Date | string | null>((latest, vouch) => {
+    const timestamp = vouch.completedAt ?? vouch.createdAt;
+    return dateToTime(timestamp) > dateToTime(latest) ? timestamp : latest;
+  }, latestEvent);
+}
+
+function projectSignalLabel({
+  events,
+  vouches,
+}: {
+  events: ResponseEvent[];
+  vouches: Vouch[];
+}) {
+  const completedVouches = vouches.filter((vouch) => vouch.completedAt).length;
+  const demoClicks = countProjectEvents(events, "demo_click");
+  const githubClicks = countProjectEvents(events, "github_click");
+  const supportingClicks = countProjectEvents(
+    events,
+    "supporting_artifact_click",
+  );
+  const contactClicks = countProjectEvents(events, "contact_click");
+  const pageViews = countProjectEvents(events, "page_view");
+
+  if (completedVouches > 0) {
+    return `${completedVouches} witness${completedVouches === 1 ? "" : "es"} received`;
+  }
+  if (contactClicks > 0) {
+    return `${contactClicks} contact click${contactClicks === 1 ? "" : "s"}`;
+  }
+  if (demoClicks > 0) {
+    return `${demoClicks} demo click${demoClicks === 1 ? "" : "s"}`;
+  }
+  if (githubClicks > 0) {
+    return `${githubClicks} repo click${githubClicks === 1 ? "" : "s"}`;
+  }
+  if (supportingClicks > 0) {
+    return `${supportingClicks} evidence click${supportingClicks === 1 ? "" : "s"}`;
+  }
+  if (pageViews > 0) {
+    return `${pageViews} open${pageViews === 1 ? "" : "s"}`;
+  }
+  return "No tracked signal yet";
+}
+
+function readinessItemByLabel(items: ReadinessItem[], label: string) {
+  return items.find((item) => item.label === label);
+}
+
+function firstRepairableItem(items: ReadinessItem[]) {
+  const priority = [
+    "Evidence",
+    "Clarity",
+    "Specificity",
+    "Outcome evidence",
+    "Skill evidence",
+    "External validation",
+    "Recency",
+    "Send readiness",
+  ];
+
+  return priority
+    .map((label) => readinessItemByLabel(items, label))
+    .find((item): item is ReadinessItem =>
+      Boolean(item && item.level !== "Strong"),
+    );
+}
+
+function signalSpecificRepairItem({
+  readiness,
+  events,
+  vouches,
+}: {
+  readiness: ReadinessItem[];
+  events: ResponseEvent[];
+  vouches: Vouch[];
+}) {
+  const completedVouches = vouches.some((vouch) => vouch.completedAt);
+  const hasDemoClick = events.some((event) => event.type === "demo_click");
+  const hasGithubClick = events.some((event) => event.type === "github_click");
+  const hasSupportingClick = events.some(
+    (event) => event.type === "supporting_artifact_click",
+  );
+  const hasPageView = events.some((event) => event.type === "page_view");
+  const hasClick = events.some((event) =>
+    PROOF_CLICK_EVENT_TYPES.has(event.type),
+  );
+
+  if (completedVouches) {
+    return (
+      readinessItemByLabel(readiness, "Outcome evidence") ??
+      readinessItemByLabel(readiness, "Specificity") ??
+      readinessItemByLabel(readiness, "External validation")
+    );
+  }
+  if (hasDemoClick) {
+    return (
+      readinessItemByLabel(readiness, "Outcome evidence") ??
+      readinessItemByLabel(readiness, "Specificity")
+    );
+  }
+  if (hasGithubClick) {
+    return (
+      readinessItemByLabel(readiness, "Skill evidence") ??
+      readinessItemByLabel(readiness, "Specificity")
+    );
+  }
+  if (hasSupportingClick) {
+    return (
+      readinessItemByLabel(readiness, "Evidence") ??
+      readinessItemByLabel(readiness, "Outcome evidence") ??
+      readinessItemByLabel(readiness, "Specificity")
+    );
+  }
+  if (hasPageView && !hasClick) {
+    return (
+      readinessItemByLabel(readiness, "Evidence") ??
+      readinessItemByLabel(readiness, "Clarity") ??
+      readinessItemByLabel(readiness, "Send readiness")
+    );
+  }
+
+  return null;
+}
+
+function getSignalRepairItems({
+  projects,
+  responseEvents,
+  workEntries,
+  milestones,
+  vouches,
+}: {
+  projects: Project[];
+  responseEvents: ResponseEvent[];
+  workEntries: WorkEntry[];
+  milestones: Milestone[];
+  vouches: Vouch[];
+}): SignalRepairItem[] {
+  return projects
+    .flatMap((project) => {
+      const projectEvents = responseEvents.filter(
+        (event) => event.projectId === project.id,
+      );
+      const exactVouches = vouches.filter(
+        (vouch) => vouch.projectId === project.id,
+      );
+      const projectEntries = entriesForProject(workEntries, project.id);
+      const projectMilestones = milestonesForProject(milestones, project.id);
+      const projectVouches = vouchesForProject(vouches, project.id);
+      const readiness = deriveReadiness({
+        project,
+        entries: projectEntries,
+        milestones: projectMilestones,
+        vouches: projectVouches,
+      });
+      const signalItem = signalSpecificRepairItem({
+        readiness,
+        events: projectEvents,
+        vouches: exactVouches,
+      });
+      const repairItem =
+        signalItem && signalItem.level !== "Strong"
+          ? signalItem
+          : firstRepairableItem(readiness);
+
+      if (!repairItem) {
+        return [];
+      }
+
+      const hasSignal = projectEvents.length > 0 || exactVouches.length > 0;
+      const signal = projectSignalLabel({
+        events: projectEvents,
+        vouches: exactVouches,
+      });
+
+      return [
+        {
+          id: `${project.id}-${repairItem.label}`,
+          projectTitle: project.title,
+          title: hasSignal
+            ? `Repair ${repairItem.label.toLowerCase()}`
+            : `Prep ${project.title} for the next send`,
+          signal,
+          gap: repairItem.label,
+          body: hasSignal
+            ? `${signal} came back. ${repairItem.nextAction}`
+            : `${repairItem.detail} ${repairItem.nextAction}`,
+          href: projectSectionHref(project.id, repairItem),
+          action: projectRepairAction(repairItem),
+          timestamp: signalTimestamp({
+            events: projectEvents,
+            vouches: exactVouches,
+          }),
+        },
+      ];
+    })
+    .sort((a, b) => {
+      const signalOrder =
+        Number(b.signal !== "No tracked signal yet") -
+        Number(a.signal !== "No tracked signal yet");
+      if (signalOrder !== 0) {
+        return signalOrder;
+      }
+      return dateToTime(b.timestamp) - dateToTime(a.timestamp);
+    })
+    .slice(0, 4);
+}
+
 function getShareFeedback({
   totalViews,
   totalClicks,
@@ -124,7 +623,7 @@ function getShareFeedback({
   if (totalViews === 0) {
     return {
       title: "No opens after sharing yet",
-      body: "Send the proof page to one specific reviewer, then use this panel to see whether they opened, clicked, or reached out.",
+      body: "Send the project page to one specific reviewer, then use this panel to see whether they opened, clicked, or reached out.",
       tone: "neutral",
     };
   }
@@ -149,8 +648,8 @@ function getShareFeedback({
     title: "Contact intent is showing",
     body:
       shareClicks > 0
-        ? "The proof page is getting sent and contact clicks are coming through. Keep using the same link while the signal is fresh."
-        : "Someone moved from proof to contact. Follow up with the project or referrer that created the spike.",
+        ? "The project page is getting sent and contact clicks are coming through. Keep using the same link while the signal is fresh."
+        : "Someone moved from project to contact. Follow up with the project or referrer that created the spike.",
     tone: "positive",
   };
 }
@@ -185,7 +684,7 @@ function getImprovementItems({
   if (publicProjects.length === 0) {
     items.push({
       title: "Publish one inspectable project",
-      body: "Signals get useful once a reviewer can open a real project, not only an empty proof page.",
+      body: "Signals get useful once a reviewer can open a real project, not only an empty project page.",
       href: "/app/projects/new",
       action: "Add project",
     });
@@ -194,9 +693,9 @@ function getImprovementItems({
   if (totalViews === 0) {
     items.push({
       title: "Create the first signal",
-      body: "Send the proof page to a real reviewer and check back for opens, referrers, and clicks.",
+      body: "Send the project page to a real reviewer and check back for opens, referrers, and clicks.",
       href: "/app/use",
-      action: "Use proof",
+      action: "Use project",
     });
   }
 
@@ -212,14 +711,14 @@ function getImprovementItems({
   if (demoReadyCount === 0) {
     items.push({
       title: "Add a live demo link",
-      body: "Demo clicks are the fastest proof that someone inspected the working thing.",
+      body: "Demo clicks are the fastest signal that someone inspected the working thing.",
       href: "/app/projects",
       action: "Add demo",
     });
   } else if (totalViews > 0 && demoClicks === 0) {
     items.push({
       title: "Make the demo easier to choose",
-      body: "You have demo-ready work, but no demo clicks yet. Use proof to send the strongest project link directly.",
+      body: "You have demo-ready work, but no demo clicks yet. Use project to send the strongest project link directly.",
       href: "/app/use",
       action: "Use project",
     });
@@ -227,14 +726,14 @@ function getImprovementItems({
 
   if (githubReadyCount === 0) {
     items.push({
-      title: "Attach repo proof",
+      title: "Attach repo evidence",
       body: "A GitHub link gives technical reviewers a direct way to inspect the implementation.",
       href: "/app/projects",
       action: "Add repo",
     });
   } else if (totalViews > 0 && githubClicks === 0) {
     items.push({
-      title: "Put repo proof in the path",
+      title: "Put repo evidence in the path",
       body: "Repo evidence exists, but no one has clicked it. Mention the repo when you send the project.",
       href: "/app/use",
       action: "Copy snippet",
@@ -253,7 +752,7 @@ function getImprovementItems({
   if (contactClicks === 0 && totalClicks > 0) {
     items.push({
       title: "Turn inspection into a reply",
-      body: "Reviewers are clicking proof links. Pair your next share with a direct ask for feedback, an intro, or an interview.",
+      body: "Reviewers are clicking project links. Pair your next share with a direct ask for feedback, an intro, or an interview.",
       href: "/app/use",
       action: "Draft ask",
     });
@@ -264,7 +763,7 @@ function getImprovementItems({
       title: "Add recent work evidence",
       body: "Fresh work entries make the page feel active when a reviewer returns after the first open.",
       href: "/app",
-      action: "Add proof",
+      action: "Add evidence",
     });
   }
 
@@ -287,6 +786,7 @@ export default function AppSignalsPage() {
     projects,
     campaigns,
     responseEvents,
+    milestones,
     workEntries,
     vouches,
   } = useAppData();
@@ -371,8 +871,8 @@ export default function AppSignalsPage() {
     return (
       <PageShell contentClassName="max-w-[760px]">
         <EmptyState
-          title="Proof signals unavailable"
-          description="We could not load your proof page. Refresh your session, then come back to inspect views and proof clicks."
+          title="Project signals unavailable"
+          description="We could not load your project page. Refresh your session, then come back to inspect views and project clicks."
           action={{ label: "Back to app", href: "/app" }}
         />
       </PageShell>
@@ -387,6 +887,7 @@ export default function AppSignalsPage() {
     clickStats?.total ??
     normalizedClickStats.demoClicks +
       normalizedClickStats.githubClicks +
+      normalizedClickStats.supportingClicks +
       normalizedClickStats.contactClicks +
       normalizedClickStats.shareClicks;
 
@@ -400,6 +901,7 @@ export default function AppSignalsPage() {
   ).length;
   const demoClicks = normalizedClickStats.demoClicks;
   const githubClicks = normalizedClickStats.githubClicks;
+  const supportingClicks = normalizedClickStats.supportingClicks;
   const contactClicks = normalizedClickStats.contactClicks;
   const shareClicks = normalizedClickStats.shareClicks;
   const totalClicks = normalizedClickStats.total;
@@ -437,6 +939,18 @@ export default function AppSignalsPage() {
     workEntryCount: workEntries.length,
     vouchCount: vouches.length,
   });
+  const signalRepairItems = getSignalRepairItems({
+    projects,
+    responseEvents,
+    workEntries,
+    milestones,
+    vouches,
+  });
+  const signalReplayItems = getSignalReplayItems({
+    responseEvents,
+    vouches,
+    projects,
+  });
   const metrics: Array<{
     label: string;
     value: string | number;
@@ -461,7 +975,7 @@ export default function AppSignalsPage() {
           : "No source yet",
     },
     {
-      label: "Shareable proof",
+      label: "Shareable projects",
       value: publicProjects.length,
       detail: `${demoReadyCount} demo, ${githubReadyCount} repo`,
     },
@@ -490,6 +1004,12 @@ export default function AppSignalsPage() {
       description: "Technical inspection",
     },
     {
+      label: "Evidence",
+      value: supportingClicks,
+      icon: <FileText />,
+      description: "Supporting artifact",
+    },
+    {
       label: "Contact",
       value: contactClicks,
       icon: <Mail />,
@@ -499,7 +1019,7 @@ export default function AppSignalsPage() {
       label: "Share",
       value: shareClicks,
       icon: <Share2 />,
-      description: "Forwarded proof signal",
+      description: "Forwarded project signal",
     },
   ];
 
@@ -508,14 +1028,14 @@ export default function AppSignalsPage() {
       <PageHeader
         eyebrow="Signals"
         title="Views, clicks, vouches, and feedback."
-        description="Proof-page views, proof clicks, referrers, and recommendations that show what to improve before the next send."
+        description="Project-page views, project clicks, referrers, and recommendations that show what to improve before the next send."
         actions={
           <>
             <Button asChild variant="secondary" leftIcon={<Send />}>
-              <Link href="/app/use">Use proof</Link>
+              <Link href="/app/use">Use project</Link>
             </Button>
             <Button asChild variant="secondary" leftIcon={<ExternalLink />}>
-              <Link href={`/b/${builder.handle}`}>Proof page</Link>
+              <Link href={`/b/${builder.handle}`}>Project page</Link>
             </Button>
           </>
         }
@@ -529,8 +1049,8 @@ export default function AppSignalsPage() {
           className="mb-5 border-warning/20 bg-warning/10"
         >
           <p className="text-sm text-warning">
-            Signals could not refresh. Showing safe defaults and any proof-page
-            data already loaded.
+            Signals could not refresh. Showing safe defaults and any
+            project-page data already loaded.
           </p>
         </Surface>
       )}
@@ -632,7 +1152,7 @@ export default function AppSignalsPage() {
               </div>
             </div>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               {clickBreakdown.map((item) => (
                 <ClickIntentTile
                   key={item.label}
@@ -645,6 +1165,8 @@ export default function AppSignalsPage() {
               ))}
             </div>
           </Surface>
+
+          <SignalReplayPanel items={signalReplayItems} />
 
           <Surface variant="panel" radius="xl" padding="xl">
             <h2 className="text-[18px] font-semibold text-foreground">
@@ -699,42 +1221,10 @@ export default function AppSignalsPage() {
             </div>
           </Surface>
 
-          <Surface variant="raised" radius="xl" padding="lg">
-            <h2 className="text-[16px] font-semibold text-foreground">
-              What to improve next
-            </h2>
-            <div className="mt-4 space-y-3">
-              {improvementItems.map((item, index) => (
-                <Link
-                  key={item.title}
-                  href={item.href}
-                  className="group block rounded-panel border border-glass-border bg-glass-fill px-4 py-3 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
-                >
-                  <div className="flex items-start gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-glass-border bg-background text-xs font-semibold text-foreground-secondary">
-                      {index + 1}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-foreground">
-                        {item.title}
-                      </span>
-                      <span className="mt-1 block text-xs leading-5 text-foreground-secondary">
-                        {item.body}
-                      </span>
-                      <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-foreground">
-                        {item.action}
-                        <ArrowUpRight
-                          size={13}
-                          strokeWidth={1.7}
-                          className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        />
-                      </span>
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </Surface>
+          <SignalRepairQueuePanel
+            repairItems={signalRepairItems}
+            fallbackItems={improvementItems}
+          />
 
           <Surface variant="panel" radius="xl" padding="lg">
             <h2 className="text-[16px] font-semibold text-foreground">
@@ -761,7 +1251,7 @@ export default function AppSignalsPage() {
             ) : (
               <p className="mt-2 text-sm leading-6 text-foreground-secondary">
                 Add a public or link-share project before sending project-level
-                proof.
+                evidence.
               </p>
             )}
           </Surface>
@@ -842,6 +1332,158 @@ function ClickIntentTile({
         />
       </div>
     </div>
+  );
+}
+
+function SignalReplayPanel({ items }: { items: SignalReplayItem[] }) {
+  return (
+    <Surface variant="panel" radius="xl" padding="xl">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-[18px] font-semibold text-foreground">
+            Signal replay
+          </h2>
+          <p className="mt-1 text-sm text-foreground-secondary">
+            Recent opens, clicks, sends, and vouches translated into the next
+            project move.
+          </p>
+        </div>
+        <Button asChild size="sm" variant="secondary">
+          <Link href="/app/use">Send again</Link>
+        </Button>
+      </div>
+
+      <div className="mt-5 space-y-3">
+        {items.length > 0 ? (
+          items.map((item) => (
+            <Link
+              key={item.id}
+              href={item.href}
+              className="group block rounded-panel border border-glass-border bg-glass-fill px-4 py-3 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
+            >
+              <div className="flex gap-3">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-glass-border bg-background text-foreground-secondary [&_svg]:h-4 [&_svg]:w-4">
+                  {item.icon}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-foreground">
+                      {item.title}
+                    </span>
+                    <span className="text-xs text-foreground-tertiary">
+                      {relativeSignalTime(item.timestamp)}
+                    </span>
+                  </span>
+                  <span className="mt-1 block text-xs leading-5 text-foreground-secondary">
+                    {item.body}
+                  </span>
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-foreground">
+                    {item.action}
+                    <ArrowUpRight
+                      size={13}
+                      strokeWidth={1.7}
+                      className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </span>
+                </span>
+              </div>
+            </Link>
+          ))
+        ) : (
+          <EmptyPanel
+            title="No signal replay yet"
+            body="Send one project page, request a witness, or copy a goal snippet. Opens, clicks, and completed vouches will appear here with a suggested repair."
+          />
+        )}
+      </div>
+    </Surface>
+  );
+}
+
+function SignalRepairQueuePanel({
+  repairItems,
+  fallbackItems,
+}: {
+  repairItems: SignalRepairItem[];
+  fallbackItems: ImprovementItem[];
+}) {
+  const hasProjectRepairs = repairItems.length > 0;
+  const items = hasProjectRepairs ? repairItems : fallbackItems;
+
+  return (
+    <Surface variant="raised" radius="xl" padding="lg">
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-glass-border bg-glass-fill text-foreground-secondary">
+          <MousePointerClick size={16} strokeWidth={1.7} />
+        </span>
+        <div>
+          <h2 className="text-[16px] font-semibold text-foreground">
+            Repair from signals
+          </h2>
+          <p className="mt-1 text-xs leading-5 text-foreground-secondary">
+            {hasProjectRepairs
+              ? "Project gaps ranked by what reviewers opened, clicked, or verified."
+              : "Start with one visible project, then signals will rank repairs here."}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-4 space-y-3">
+        {items.length > 0 ? (
+          items.map((item, index) => {
+            const repairItem = isSignalRepairItem(item) ? item : null;
+
+            return (
+              <Link
+                key={repairItem?.id ?? item.title}
+                href={item.href}
+                className="group block rounded-panel border border-glass-border bg-glass-fill px-4 py-3 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
+              >
+                <div className="flex items-start gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-glass-border bg-background text-xs font-semibold text-foreground-secondary">
+                    {index + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    {repairItem && (
+                      <span className="mb-2 flex flex-wrap items-center gap-2">
+                        <span className="max-w-full truncate rounded-full border border-glass-border bg-background px-2 py-1 text-[11px] font-semibold text-foreground-secondary">
+                          {repairItem.projectTitle}
+                        </span>
+                        <span className="rounded-full border border-glass-border bg-glass-fill px-2 py-1 text-[11px] text-foreground-tertiary">
+                          {repairItem.signal}
+                        </span>
+                        <span className="rounded-full border border-glass-border bg-glass-fill px-2 py-1 text-[11px] text-foreground-tertiary">
+                          {repairItem.gap}
+                        </span>
+                      </span>
+                    )}
+                    <span className="block text-sm font-semibold text-foreground">
+                      {item.title}
+                    </span>
+                    <span className="mt-1 block text-xs leading-5 text-foreground-secondary">
+                      {item.body}
+                    </span>
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-foreground">
+                      {item.action}
+                      <ArrowUpRight
+                        size={13}
+                        strokeWidth={1.7}
+                        className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </span>
+                  </span>
+                </div>
+              </Link>
+            );
+          })
+        ) : (
+          <EmptyPanel
+            title="No urgent repairs"
+            body="Your projects have the core evidence pieces covered. Send the strongest one again and use the next signal to decide what deserves attention."
+          />
+        )}
+      </div>
+    </Surface>
   );
 }
 

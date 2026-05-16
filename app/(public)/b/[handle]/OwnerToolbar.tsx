@@ -52,7 +52,7 @@ export function OwnerToolbar({ builderUid }: Props) {
   }
 
   const pageUrl = window.location.href;
-  const applicationSnippet = `Here is my Buffalo Projects proof page with projects, evidence, and vouches: ${pageUrl}\n\nIt ties project evidence, milestones, skills, and validation to real work.`;
+  const applicationSnippet = `Here is my Buffalo Projects project page with projects, evidence, and vouches: ${pageUrl}\n\nIt ties project evidence, milestones, skills, and validation to real work.`;
 
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-lg sm:w-auto">
@@ -91,7 +91,7 @@ export function OwnerToolbar({ builderUid }: Props) {
             href="/app"
             className="text-xs text-foreground-secondary hover:text-foreground transition-colors no-underline py-1"
           >
-            Add proof
+            Add evidence
           </Link>
         </div>
         {/* Use your page row */}

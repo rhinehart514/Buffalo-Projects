@@ -109,7 +109,7 @@ export function ProofPageIdentity({
   const displayBio =
     builder.bio && builder.bio.trim().length > 24
       ? builder.bio
-      : "This page is built to make the work visible: what exists, what changed, who saw it, and what proof can be inspected.";
+      : "This page is built to make the work visible: what exists, what changed, who saw it, and what project evidence can be inspected.";
   const uniqueTags = [...new Set(builder.tags)];
   const maxTags = 6;
   const visibleTags = uniqueTags.slice(0, maxTags);
@@ -250,7 +250,7 @@ export function ProofPageIdentity({
                   href="#journey"
                   className="inline-flex h-10 items-center rounded-full bg-foreground px-5 text-[13px] font-semibold text-background transition-colors hover:bg-foreground-secondary"
                 >
-                  Read the proof
+                  Read the project
                 </a>
               )}
               <a
@@ -271,7 +271,7 @@ export function ProofPageIdentity({
             </p>
             <p className="mt-2 text-[12px] leading-5 text-foreground-secondary">
               {projectCount + workEntryCount + vouchCount > 0
-                ? "Proof is attached and ready to inspect."
+                ? "Project evidence is attached and ready to inspect."
                 : "The page is live; work, updates, and vouches come next."}
             </p>
             <div className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-1">

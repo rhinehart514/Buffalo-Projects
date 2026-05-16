@@ -183,7 +183,7 @@ function ProjectCard({
         {/* External link (not shown when the whole card is already linked) */}
         <div className="flex items-center justify-between gap-3 border-t border-glass-border pt-3">
           <span className="text-[11px] font-medium text-foreground">
-            Inspect proof
+            Inspect project
           </span>
           {!compact && hasLink && (
             <div className="flex items-center gap-3">
@@ -275,8 +275,8 @@ export function ProjectGrid({
             Projects people can inspect.
           </h2>
           <p className="mt-2 max-w-[620px] text-[13px] leading-5 text-foreground-secondary">
-            Each project card shows what was built, what proves it, and what a
-            reviewer should inspect first.
+            Each project card shows what was built, what makes it believable,
+            and what a reviewer should inspect first.
           </p>
         </div>
         <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[12px] text-foreground-secondary">

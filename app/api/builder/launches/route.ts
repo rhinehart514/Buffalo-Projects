@@ -28,6 +28,15 @@ const VALID_STATUSES: LaunchStatus[] = [
   "completed",
 ];
 
+function linkOnlyUrlHasToken(artifactUrl: string, shareToken: string) {
+  try {
+    const url = new URL(artifactUrl, "https://buffalo.local");
+    return url.searchParams.get("token") === shareToken;
+  } catch {
+    return false;
+  }
+}
+
 function sanitizeReadinessSnapshot(
   value: unknown,
 ): ReadinessSnapshot | undefined {
@@ -125,6 +134,24 @@ export async function POST(request: Request) {
       typeof body["artifactUrl"] === "string"
         ? body["artifactUrl"].trim().slice(0, 1000)
         : undefined;
+    if (artifactUrl) {
+      if (project.privacy === "private" || project.privacy === "encrypted") {
+        return NextResponse.json(
+          { error: "Project must be link-only or public before sending" },
+          { status: 400 },
+        );
+      }
+      if (
+        project.privacy === "link" &&
+        (!project.shareToken ||
+          !linkOnlyUrlHasToken(artifactUrl, project.shareToken))
+      ) {
+        return NextResponse.json(
+          { error: "Link-only sends must include the project share token" },
+          { status: 400 },
+        );
+      }
+    }
 
     const launch = await createLaunch(decoded.uid, {
       projectId,

@@ -31,7 +31,7 @@ vi.mock("@/utils/env", () => ({
 import { generateMetadata } from "../page";
 import { getBuilderByHandle } from "@/services/acceleratorService";
 
-describe("builder proof page metadata", () => {
+describe("builder project page metadata", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -60,7 +60,7 @@ describe("builder proof page metadata", () => {
       handle: "jordan",
       privacy: "link",
       shareToken: "profile-token",
-      oneLiner: "Turns messy launches into proof packets.",
+      oneLiner: "Turns messy launches into project pages.",
     } as any);
 
     const metadata = await generateMetadata({

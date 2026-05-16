@@ -27,7 +27,7 @@ test.describe("Landing Page", () => {
     await expect(cta).toBeVisible();
     await expect(cta).toHaveAttribute(
       "href",
-      "/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew",
+      "/signup?intent=project-page&redirect=%2Fapp%2Fprojects%2Fnew",
     );
   });
 

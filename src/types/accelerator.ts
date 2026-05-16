@@ -214,6 +214,7 @@ export type ResponseEventType =
   | "page_view"
   | "demo_click"
   | "github_click"
+  | "supporting_artifact_click"
   | "contact_click"
   | "share_click"
   | "vouch_click"
@@ -1038,7 +1039,7 @@ export const WEEK_CURRICULUM: Record<
       fresh:
         "Lean into your transformation from idea to working product in 5 weeks.",
       building:
-        "Lead with traction, user proof, and the strongest next milestone.",
+        "Lead with traction, user evidence, and the strongest next milestone.",
     },
     operator: {
       title: "Storytelling + Portfolio Showcase",

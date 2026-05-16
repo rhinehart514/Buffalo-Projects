@@ -100,7 +100,7 @@ Not starting a company — solving a real problem at work or in your community. 
 
 - **Monday:** Platform sends weekly focus prompt + unlocks week's guided questions
 - **Wednesday:** "Unstuck Hour" — post blockers, get help from peers/mentors
-- **Friday:** "Ship-It Wall" — post proof of what you built this week (screenshot, link, metric)
+- **Friday:** "Ship-It Wall" — post project of what you built this week (screenshot, link, metric)
 - **Sunday 11:59pm:** Weekly reflection/build log due, auto-snapshot captured
 
 ---
@@ -274,7 +274,7 @@ Every builder gets `buffalo.dev/@username` with:
 
 ### 2. Friday Ship-It Wall (Weekly Content Engine)
 
-Every Friday, builders post proof of work. These auto-generate:
+Every Friday, builders post project of work. These auto-generate:
 
 - Shareable cards with project screenshot + week number
 - "Week 5 of building [project] at Buffalo" social post template
@@ -316,7 +316,7 @@ HERO
 "Build something that sets you apart."
 [Apply for Summer 2026 →]  [Starts July 1]
 
-SOCIAL PROOF BAR
+SOCIAL PROJECT BAR
 "127 builders · 89 projects completed · 12 mentors · Spring 2026 Demo Day: [link]"
 
 HOW IT WORKS
@@ -497,7 +497,7 @@ src/content/
 | Builder profiles            | M          | Public pages, cohort badges               |
 | Peer feedback on workspaces | M          | Cohort-scoped comments on canvas blocks   |
 | Pod dashboard               | S          | See pod members, their progress           |
-| Friday Ship-It Wall         | S          | Weekly proof-of-work posts                |
+| Friday Ship-It Wall         | S          | Weekly project-of-work posts              |
 | Mentor office hours booking | S          | Calendly integration or in-app scheduling |
 | Async Q&A                   | S          | Question threads tagged by expertise      |
 | Alumni role                 | S          | Post-cohort access + badge                |

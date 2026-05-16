@@ -2,7 +2,7 @@
 
 <!-- What does this PR do? 1-3 bullet points -->
 
-## Proof workflow impact
+## Project workflow impact
 
 <!-- Which moment improves: capture, structure, diagnose, publish, use, signals, examples, or trust? -->
 

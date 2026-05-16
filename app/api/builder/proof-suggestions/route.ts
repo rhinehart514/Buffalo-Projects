@@ -31,9 +31,9 @@ export async function GET(request: Request) {
     });
     return NextResponse.json({ suggestions });
   } catch (err) {
-    logger.error("Failed to load proof suggestions:", err);
+    logger.error("Failed to load project suggestions:", err);
     return NextResponse.json(
-      { error: "Could not load proof suggestions." },
+      { error: "Could not load project suggestions." },
       { status: 500 },
     );
   }
@@ -66,9 +66,9 @@ export async function POST(request: Request) {
     const suggestion = await createProofSuggestion(decoded.uid, draft);
     return NextResponse.json({ suggestion }, { status: 201 });
   } catch (err) {
-    logger.error("Failed to create proof suggestion:", err);
+    logger.error("Failed to create project suggestion:", err);
     return NextResponse.json(
-      { error: "Could not draft proof suggestion." },
+      { error: "Could not draft project suggestion." },
       { status: 500 },
     );
   }

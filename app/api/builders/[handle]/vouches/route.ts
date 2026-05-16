@@ -4,11 +4,29 @@ import { resolvePrivacy } from "@/lib/privacy";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   getBuilderByHandle,
+  getBuilderProjects,
   getVouchesForBuilder,
 } from "@/services/acceleratorService";
 
 interface Params {
   params: Promise<{ handle: string }>;
+}
+
+function isProjectVisible(
+  project: Awaited<ReturnType<typeof getBuilderProjects>>[number],
+  token?: string,
+) {
+  if (project.privacy === "public") {
+    return true;
+  }
+  return Boolean(token && project.shareToken === token);
+}
+
+function hasVisibleProjectScope(
+  projectId: string | undefined,
+  visibleProjectIds: Set<string>,
+) {
+  return !projectId || visibleProjectIds.has(projectId);
 }
 
 export async function GET(request: Request, { params }: Params) {
@@ -38,18 +56,30 @@ export async function GET(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Builder not found" }, { status: 404 });
   }
 
-  const vouches = await getVouchesForBuilder(builder.uid);
+  const [projects, vouches] = await Promise.all([
+    getBuilderProjects(builder.uid),
+    getVouchesForBuilder(builder.uid),
+  ]);
+  const visibleProjectIds = new Set(
+    projects
+      .filter((project) => isProjectVisible(project, shareToken))
+      .map((project) => project.id),
+  );
 
-  const publicVouches = vouches.map((v) => ({
-    id: v.id,
-    authorName: v.authorName,
-    authorRole: v.authorRole,
-    text: v.text,
-    completedAt:
-      v.completedAt instanceof Date
-        ? v.completedAt.toISOString()
-        : v.completedAt,
-  }));
+  const publicVouches = vouches
+    .filter((vouch) =>
+      hasVisibleProjectScope(vouch.projectId, visibleProjectIds),
+    )
+    .map((v) => ({
+      id: v.id,
+      authorName: v.authorName,
+      authorRole: v.authorRole,
+      text: v.text,
+      completedAt:
+        v.completedAt instanceof Date
+          ? v.completedAt.toISOString()
+          : v.completedAt,
+    }));
 
   return NextResponse.json({ vouches: publicVouches });
 }

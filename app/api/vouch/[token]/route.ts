@@ -16,9 +16,9 @@ interface Params {
 
 type TokenState =
   | { state: "missing" }
-  | { state: "active" }
-  | { state: "expired" }
-  | { state: "redeemed"; redeemedVouchId?: string };
+  | { state: "active"; note?: string }
+  | { state: "expired"; note?: string }
+  | { state: "redeemed"; note?: string; redeemedVouchId?: string };
 
 async function getTokenState(token: string): Promise<TokenState> {
   const snap = await adminDb.collection("vouchTokens").doc(token).get();
@@ -27,9 +27,13 @@ async function getTokenState(token: string): Promise<TokenState> {
   }
 
   const data = snap.data() as Record<string, unknown>;
+  const note =
+    typeof data["note"] === "string" && data["note"].trim().length > 0
+      ? data["note"].trim()
+      : undefined;
   const redeemedVouchId = data["redeemedVouchId"];
   if (typeof redeemedVouchId === "string" && redeemedVouchId.length > 0) {
-    return { state: "redeemed", redeemedVouchId };
+    return { state: "redeemed", note, redeemedVouchId };
   }
 
   const expiresAt = data["expiresAt"] as
@@ -46,10 +50,10 @@ async function getTokenState(token: string): Promise<TokenState> {
         : expiresAt?.toDate?.();
 
   if (expiresAtDate && expiresAtDate.getTime() <= Date.now()) {
-    return { state: "expired" };
+    return { state: "expired", note };
   }
 
-  return { state: "active" };
+  return { state: "active", note };
 }
 
 async function markTokenRedeemed(token: string, vouchId: string) {
@@ -78,18 +82,23 @@ export async function GET(_request: Request, { params }: Params) {
     const project = vouch.projectId
       ? await getProject(vouch.builderId, vouch.projectId)
       : null;
+    const projectName =
+      typeof project?.title === "string" ? project.title : null;
     const publicPageUrl = builder?.handle
       ? `/b/${builder.handle}${vouch.projectId ? `/${vouch.projectId}` : ""}`
       : null;
     const tokenState = await getTokenState(token);
+    const witnessNote =
+      tokenState.state === "missing" ? null : (tokenState.note ?? null);
     if (tokenState.state === "expired") {
       return NextResponse.json(
         {
           error: "Vouch link expired",
           reason: "expired",
           builderName: builder?.name ?? "a Buffalo Builder",
-          projectName: project?.title ?? null,
+          projectName,
           publicPageUrl,
+          witnessNote,
         },
         { status: 410 },
       );
@@ -100,8 +109,9 @@ export async function GET(_request: Request, { params }: Params) {
           error: "Vouch already submitted",
           reason: "already_submitted",
           builderName: builder?.name ?? "a Buffalo Builder",
-          projectName: project?.title ?? null,
+          projectName,
           publicPageUrl,
+          witnessNote,
         },
         { status: 410 },
       );
@@ -110,8 +120,9 @@ export async function GET(_request: Request, { params }: Params) {
     return NextResponse.json({
       builderName: builder?.name ?? "a Buffalo Builder",
       builderAvatarUrl: builder?.avatarUrl ?? null,
-      projectName: project?.title ?? null,
+      projectName,
       publicPageUrl,
+      witnessNote,
     });
   } catch (err) {
     logger.error("Error fetching vouch:", err);

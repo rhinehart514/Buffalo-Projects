@@ -101,4 +101,45 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
       slug: "my-proof-project",
     });
   });
+
+  it("attaches inspectable source URLs to the project page", async () => {
+    const res = await PATCH(
+      makePatchRequest({
+        projectUrl: " https://demo.example.com ",
+        githubRepoUrl: " https://github.com/builder/launch-kit ",
+      }),
+      context,
+    );
+
+    expect(res.status).toBe(200);
+    expect(updateProject).toHaveBeenCalledWith("builder-1", "project-1", {
+      projectUrl: "https://demo.example.com",
+      githubRepoUrl: "https://github.com/builder/launch-kit",
+    });
+  });
+
+  it("preserves supporting evidence URLs on the packet", async () => {
+    const res = await PATCH(
+      makePatchRequest({
+        evidenceBindings: {
+          customUrls: [
+            " https://Loom.com/share/ProofDemo?sid=ABC ",
+            "https://Notion.so/Launch-Notes?pvs=4",
+            "https://Loom.com/share/ProofDemo?sid=ABC",
+          ],
+        },
+      }),
+      context,
+    );
+
+    expect(res.status).toBe(200);
+    expect(updateProject).toHaveBeenCalledWith("builder-1", "project-1", {
+      evidenceBindings: {
+        customUrls: [
+          "https://Loom.com/share/ProofDemo?sid=ABC",
+          "https://Notion.so/Launch-Notes?pvs=4",
+        ],
+      },
+    });
+  });
 });

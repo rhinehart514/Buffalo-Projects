@@ -8,9 +8,9 @@ import type { CampaignChannel, ResponseEventType } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
 // ── POST /api/analytics/clicks — public, no auth ────────────────────
-// Records a click event (demo or github) for analytics.
+// Records project artifact clicks for analytics.
 
-export type ClickType = "demo" | "github" | "contact" | "share";
+export type ClickType = "demo" | "github" | "supporting" | "contact" | "share";
 
 interface ClickPayload {
   type: ClickType;
@@ -26,16 +26,24 @@ interface ClickPayload {
 const EMPTY_CLICK_STATS = {
   demoClicks: 0,
   githubClicks: 0,
+  supportingClicks: 0,
   contactClicks: 0,
   shareClicks: 0,
   total: 0,
 };
 
-const CLICK_TYPES: ClickType[] = ["demo", "github", "contact", "share"];
+const CLICK_TYPES: ClickType[] = [
+  "demo",
+  "github",
+  "supporting",
+  "contact",
+  "share",
+];
 
 const CLICK_COUNTER_FIELDS: Record<ClickType, string> = {
   demo: "demoClicks",
   github: "githubClicks",
+  supporting: "supportingClicks",
   contact: "contactClicks",
   share: "shareClicks",
 };
@@ -43,6 +51,7 @@ const CLICK_COUNTER_FIELDS: Record<ClickType, string> = {
 const RESPONSE_EVENT_TYPES: Record<ClickType, ResponseEventType> = {
   demo: "demo_click",
   github: "github_click",
+  supporting: "supporting_artifact_click",
   contact: "contact_click",
   share: "share_click",
 };
@@ -53,7 +62,10 @@ export async function POST(request: Request) {
 
     if (!body.type || !CLICK_TYPES.includes(body.type)) {
       return NextResponse.json(
-        { error: "type must be 'demo', 'github', 'contact', or 'share'" },
+        {
+          error:
+            "type must be 'demo', 'github', 'supporting', 'contact', or 'share'",
+        },
         { status: 400 },
       );
     }
@@ -174,6 +186,7 @@ export async function GET(request: Request) {
 
     let demoClicks = 0;
     let githubClicks = 0;
+    let supportingClicks = 0;
     let contactClicks = 0;
     let shareClicks = 0;
 
@@ -183,6 +196,8 @@ export async function GET(request: Request) {
         demoClicks++;
       } else if (data.type === "github") {
         githubClicks++;
+      } else if (data.type === "supporting") {
+        supportingClicks++;
       } else if (data.type === "contact") {
         contactClicks++;
       } else if (data.type === "share") {
@@ -193,9 +208,15 @@ export async function GET(request: Request) {
     return NextResponse.json({
       demoClicks,
       githubClicks,
+      supportingClicks,
       contactClicks,
       shareClicks,
-      total: demoClicks + githubClicks + contactClicks + shareClicks,
+      total:
+        demoClicks +
+        githubClicks +
+        supportingClicks +
+        contactClicks +
+        shareClicks,
     });
   } catch (err) {
     logger.error("Error fetching click stats:", err);

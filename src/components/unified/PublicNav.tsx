@@ -256,7 +256,7 @@ export function PublicNav() {
                   href="/join"
                   className={`hidden rounded-button bg-foreground px-4 py-2 text-sm font-medium text-background shadow-sm transition-[background-color,opacity,transform] hover:bg-foreground/90 sm:inline-flex ${focusRing}`}
                 >
-                  Start proof workflow
+                  Drop a project
                 </Link>
               </>
             )}
@@ -387,7 +387,7 @@ export function PublicNav() {
                   className={`text-sm text-primary font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Start proof workflow &rarr;
+                  Drop a project &rarr;
                 </Link>
               </>
             )}

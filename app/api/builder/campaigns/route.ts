@@ -20,6 +20,15 @@ const VALID_CHANNELS: CampaignChannel[] = [
   "direct",
 ];
 
+function linkOnlyUrlHasToken(artifactUrl: string, shareToken: string) {
+  try {
+    const url = new URL(artifactUrl, "https://buffalo.local");
+    return url.searchParams.get("token") === shareToken;
+  } catch {
+    return false;
+  }
+}
+
 export async function GET(request: Request) {
   const decoded = await verifyAuth(request);
   if (!decoded) {
@@ -83,6 +92,22 @@ export async function POST(request: Request) {
     ]);
     if (!project) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    }
+    if (project.privacy === "private" || project.privacy === "encrypted") {
+      return NextResponse.json(
+        { error: "Project must be link-only or public before sending" },
+        { status: 400 },
+      );
+    }
+    if (
+      project.privacy === "link" &&
+      (!project.shareToken ||
+        !linkOnlyUrlHasToken(artifactUrl, project.shareToken))
+    ) {
+      return NextResponse.json(
+        { error: "Link-only sends must include the project share token" },
+        { status: 400 },
+      );
     }
     if (!launches.some((launch) => launch.id === launchId)) {
       return NextResponse.json({ error: "Launch not found" }, { status: 404 });

@@ -57,7 +57,7 @@ describe("project page metadata", () => {
     vi.mocked(getProjectById).mockResolvedValue({
       id: "project-1",
       title: "Shared Project",
-      description: "Inspect this proof with a link token.",
+      description: "Inspect this project with a link token.",
       privacy: "link",
       shareToken: "real-token",
     } as any);
@@ -70,7 +70,9 @@ describe("project page metadata", () => {
     expect(metadata.title).toBe(
       "Shared Project — Jordan Builder — Buffalo Projects",
     );
-    expect(metadata.description).toBe("Inspect this proof with a link token.");
+    expect(metadata.description).toBe(
+      "Inspect this project with a link token.",
+    );
     expect(metadata.openGraph?.url).toBe(
       "https://buffalo.test/b/jordan/project-1?token=real-token",
     );
@@ -107,7 +109,7 @@ describe("project page metadata", () => {
     vi.mocked(getProjectById).mockResolvedValue({
       id: "project-1",
       title: "Shared Private Profile Project",
-      description: "A project-specific proof packet.",
+      description: "A project-specific project page.",
       privacy: "link",
       shareToken: "project-token",
     } as any);

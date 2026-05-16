@@ -46,6 +46,7 @@ export default function VouchPage() {
   const [builderName, setBuilderName] = useState("");
   const [builderAvatarUrl, setBuilderAvatarUrl] = useState<string | null>(null);
   const [projectName, setProjectName] = useState<string | null>(null);
+  const [witnessNote, setWitnessNote] = useState<string | null>(null);
   const [publicPageUrl, setPublicPageUrl] = useState<string | null>(null);
 
   const [relationship, setRelationship] = useState("");
@@ -71,6 +72,7 @@ export default function VouchPage() {
           builderName?: string;
           builderAvatarUrl?: string | null;
           projectName?: string | null;
+          witnessNote?: string | null;
           publicPageUrl?: string | null;
           reason?: "expired" | "already_submitted";
         };
@@ -88,6 +90,7 @@ export default function VouchPage() {
         setBuilderName(data.builderName ?? "");
         setBuilderAvatarUrl(data.builderAvatarUrl ?? null);
         setProjectName(data.projectName ?? null);
+        setWitnessNote(data.witnessNote ?? null);
         setPublicPageUrl(data.publicPageUrl ?? null);
         setStatus("ready");
       } catch (err) {
@@ -276,7 +279,7 @@ export default function VouchPage() {
               {publicPageUrl && (
                 <Button asChild block size="md" className="mt-5">
                   <Link href={publicPageUrl}>
-                    View {projectName ? "the project proof" : "their profile"}
+                    View {projectName ? "the project page" : "their profile"}
                   </Link>
                 </Button>
               )}
@@ -291,14 +294,15 @@ export default function VouchPage() {
                     letterSpacing: "1px",
                   }}
                 >
-                  Turn real work into proof you can send
+                  Turn your real student projects into dense, sendable pages
+                  that make people actually believe you built something
                 </p>
                 <h2 className="mt-2 font-sans text-[16px] font-semibold text-foreground">
                   Build your own profile. Make the work credible.
                 </h2>
                 <p className="mt-1.5 text-[13px] leading-relaxed text-foreground-secondary">
-                  Log your work, collect vouches, and send proof people can
-                  inspect and act on.
+                  Log your work, collect vouches, and send project pages people
+                  can inspect and act on.
                 </p>
                 <Button asChild block size="md" className="mt-4">
                   <Link href="/signup">Start building</Link>
@@ -312,7 +316,7 @@ export default function VouchPage() {
         </div>
 
         <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
-          Buffalo Projects · Vouches are visible on their sendable proof page
+          Buffalo Projects · Vouches are visible on their sendable project page
         </p>
       </Shell>
     );
@@ -379,6 +383,20 @@ export default function VouchPage() {
               </>
             )}
           </p>
+
+          {witnessNote && (
+            <div className="mb-6 rounded-2xl border border-primary/15 bg-primary/5 p-4">
+              <p className="font-sans text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
+                Requested project claim
+              </p>
+              <p className="mt-2 text-[14px] leading-relaxed text-foreground">
+                {witnessNote}
+              </p>
+              <p className="mt-2 text-[12px] leading-relaxed text-foreground-secondary">
+                Answer based only on what you directly observed.
+              </p>
+            </div>
+          )}
 
           {/* Block 2 — Relationship */}
           <div className="mb-5">
@@ -467,7 +485,11 @@ export default function VouchPage() {
                   setOutcome(v.slice(0, OUTCOME_MAX));
                 }
               }}
-              placeholder="What changed because of their work? What would have been different without them?"
+              placeholder={
+                witnessNote
+                  ? "What changed because of the work named above?"
+                  : "What changed because of their work? What would have been different without them?"
+              }
               rows={5}
               required
               aria-describedby={outcomeCounterId}

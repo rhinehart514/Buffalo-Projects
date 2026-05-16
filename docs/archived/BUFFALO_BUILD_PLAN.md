@@ -6,12 +6,12 @@
 
 ## The Product in One Sentence
 
-Buffalo is a living proof page that auto-updates from your actual work — the 5-week cohort manufactures the artifact, then the platform keeps it alive.
+Buffalo is a living project page that auto-updates from your actual work — the 5-week cohort manufactures the artifact, then the platform keeps it alive.
 
 ## Design Principles
 
-1. **You build, we prove.** Zero manual work after initial setup. The platform generates proof automatically.
-2. **The proof page is the product.** Everything else (cohort, dashboard, opportunities) exists to make the proof page better.
+1. **You build, we prove.** Zero manual work after initial setup. The platform generates project automatically.
+2. **The project page is the product.** Everything else (cohort, dashboard, opportunities) exists to make the project page better.
 3. **No empty states for visitors.** Sections with no data are invisible to external viewers. The builder sees guidance.
 4. **3.2 seconds.** Recruiters decide in 3.2 seconds. Identity → tags → first project must be visible in that window.
 5. **Works for everyone.** A nurse's before/after photo is as valid as a developer's deployed app.
@@ -22,19 +22,19 @@ Buffalo is a living proof page that auto-updates from your actual work — the 5
 
 ### Public Pages (indexed, schema markup)
 
-| Route                   | Purpose                     | Status                                | Schema                 |
-| ----------------------- | --------------------------- | ------------------------------------- | ---------------------- |
-| `/`                     | Landing page                | RESHAPE — proof-page-forward framing  | WebSite + Organization |
-| `/program`              | 5-week overview             | RESHAPE — update dates/copy           | —                      |
-| `/curriculum/builder`   | Builder track week-by-week  | KEEP — update dates                   | —                      |
-| `/curriculum/operator`  | Operator track week-by-week | KEEP — update dates                   | —                      |
-| `/apply`                | Application form            | RESHAPE — update dates, copy          | —                      |
-| `/opportunities`        | Opportunity feed            | KEEP                                  | JobPosting per item    |
-| `/builders`             | Builder directory           | RESHAPE — add activity pulse, filters | ItemList               |
-| `/b/[handle]`           | Proof page hub              | RESHAPE — major layout revision       | ProfilePage + Person   |
-| `/b/[handle]/[project]` | Individual project page     | **NEW**                               | CreativeWork           |
-| `/cohorts/[id]`         | Cohort showcase             | **NEW**                               | ItemList               |
-| `/mentor`               | Mentor profiles             | KEEP                                  | —                      |
+| Route                   | Purpose                     | Status                                 | Schema                 |
+| ----------------------- | --------------------------- | -------------------------------------- | ---------------------- |
+| `/`                     | Landing page                | RESHAPE — project-page-forward framing | WebSite + Organization |
+| `/program`              | 5-week overview             | RESHAPE — update dates/copy            | —                      |
+| `/curriculum/builder`   | Builder track week-by-week  | KEEP — update dates                    | —                      |
+| `/curriculum/operator`  | Operator track week-by-week | KEEP — update dates                    | —                      |
+| `/apply`                | Application form            | RESHAPE — update dates, copy           | —                      |
+| `/opportunities`        | Opportunity feed            | KEEP                                   | JobPosting per item    |
+| `/builders`             | Builder directory           | RESHAPE — add activity pulse, filters  | ItemList               |
+| `/b/[handle]`           | Project page hub            | RESHAPE — major layout revision        | ProfilePage + Person   |
+| `/b/[handle]/[project]` | Individual project page     | **NEW**                                | CreativeWork           |
+| `/cohorts/[id]`         | Cohort showcase             | **NEW**                                | ItemList               |
+| `/mentor`               | Mentor profiles             | KEEP                                   | —                      |
 
 ### Auth Pages
 
@@ -64,12 +64,12 @@ Buffalo is a living proof page that auto-updates from your actual work — the 5
 | `/api/builder/metric`      | Update single metric field         | During cohort |
 | `/api/builder/testimonial` | Generate vouch link, receive vouch | During cohort |
 | `/api/cohorts/[id]`        | Public cohort data                 | Launch        |
-| `/api/analytics/views`     | Track proof page views             | Post-launch   |
+| `/api/analytics/views`     | Track project page views           | Post-launch   |
 | `/api/builder/projects`    | CRUD for individual projects       | Launch        |
 
 ---
 
-## Proof Page Layout Spec (`/b/[handle]`)
+## Project Page Layout Spec (`/b/[handle]`)
 
 Single scroll. Sections hide when empty (external viewers). Owner sees guidance for empty sections.
 
@@ -191,11 +191,11 @@ ALSO BUILT
 ```
 MENTORED
 8 builders · 5 shipped · Cohort 1
-[View mentee proof pages →]
+[View mentee project pages →]
 ```
 
 - Auto-generated from platform data
-- Links to mentee proof pages
+- Links to mentee project pages
 - Hidden if not a mentor
 
 ### Footer
@@ -222,10 +222,10 @@ MENTORED
 
 ## Project Sub-Page Spec (`/b/[handle]/[project-slug]`)
 
-Deeper dive into a single project. Linked from the proof page hub.
+Deeper dive into a single project. Linked from the project page hub.
 
 ```
-← Back to [Name]'s proof page
+← Back to [Name]'s project page
 
 [Project Name]
 [One-paragraph description]
@@ -243,8 +243,8 @@ METRICS
 [Project-specific numbers]
 
 BUILT BY
-[Builder name + photo → link to proof page hub]
-[Collaborator names → links to their proof pages]
+[Builder name + photo → link to project page hub]
+[Collaborator names → links to their project pages]
 
 VOUCHES
 [Testimonials specific to this project]
@@ -262,7 +262,7 @@ VOUCHES
 ```
 Welcome, [Name]. Cohort 1 starts [date].
 
-SET UP YOUR PROOF PAGE
+SET UP YOUR PROJECT PAGE
 [ ] Claim your handle: buffaloprojects.com/b/________
 [ ] Upload a photo
 [ ] Connect GitHub (optional)
@@ -294,9 +294,9 @@ What will you ship this week, and when?
 YOUR POD
 3 of 5 submitted this week              [View pod →]
 
-PROOF PAGE PREVIEW
+PROJECT PAGE PREVIEW
 [Mini preview of /b/[handle] as it currently looks]
-[View your proof page →]
+[View your project page →]
 
 TIMELINE (right sidebar or below on mobile)
 ✓ Week 1: Orientation
@@ -310,11 +310,11 @@ TIMELINE (right sidebar or below on mobile)
 ### State 3: Post-Cohort (completed)
 
 ```
-YOUR PROOF PAGE IS LIVE
+YOUR PROJECT PAGE IS LIVE
 [Large preview card of /b/[handle]]
 [Share →]  [Edit →]  [Get embed code]
 
-Your proof page was viewed 14 times this week.
+Your project page was viewed 14 times this week.
 2 people from [Company] visited.
 
 KEEP IT ALIVE
@@ -348,7 +348,7 @@ COMMUNITY
 ### Authenticated (post-cohort)
 
 ```
-[Buffalo]   Proof Page   Builders   Opportunities   [▾ User]
+[Buffalo]   Project Page   Builders   Opportunities   [▾ User]
 ```
 
 ### Editor mode
@@ -368,8 +368,8 @@ COMMUNITY
 1. [ ] Update `/apply` — fix dates, copy for Spring 2026 cohort
 2. [ ] Build pre-launch dashboard state — curriculum preview, setup prompts, countdown
 3. [ ] Reshape `/join` — add handle claim, photo upload, GitHub connect prompt
-4. [ ] Reshape `/b/[handle]` proof page — new layout order (identity → project → vouches → journey → metrics)
-5. [ ] Add skill/domain tags to proof page hero
+4. [ ] Reshape `/b/[handle]` project page — new layout order (identity → project → vouches → journey → metrics)
+5. [ ] Add skill/domain tags to project page hero
 6. [ ] Add cohort badge as trust signal (expandable)
 7. [ ] Build `/cohorts/[id]` showcase page
 8. [ ] Build `/dashboard/settings` — handle, photo, one-liner, connect GitHub, URL field, metric field
@@ -377,13 +377,13 @@ COMMUNITY
 10. [ ] Add schema markup to `/b/[handle]`, `/builders`, `/opportunities`
 11. [ ] Dynamic OG image for `/b/[handle]` (Vercel/OG — existing `/api/og/builder/[handle]` route may just need update)
 12. [ ] Adaptive section hiding — empty sections invisible to external viewers
-13. [ ] Update landing page — proof-page-forward framing
-14. [ ] Update `/program` — current dates, proof-page-as-product framing
+13. [ ] Update landing page — project-page-forward framing
+14. [ ] Update `/program` — current dates, project-page-as-product framing
 
 **Nice-to-have for launch:**
 
 15. [ ] Build `/b/[handle]/[project-slug]` sub-pages
-16. [ ] QR code on proof page
+16. [ ] QR code on project page
 17. [ ] "You shipped" celebration moment on milestone submit
 18. [ ] Before/after transformation card (auto from Week 1 vs Week 5)
 
@@ -402,7 +402,7 @@ COMMUNITY
 ### PHASE 3: Post-Cohort 1
 
 28. [ ] Post-cohort dashboard state
-29. [ ] Proof page view tracking + notifications
+29. [ ] Project page view tracking + notifications
 30. [ ] Embeddable "Buffalo Builder" badge (SVG)
 31. [ ] "Built with Buffalo" badge for live sites
 32. [ ] Cohort showcase page populated with real data
@@ -486,10 +486,10 @@ status: 'upcoming' | 'active' | 'completed'
 
 ## Key Metrics (How We Know It's Working)
 
-- **Proof page creation rate**: % of accepted applicants who claim a handle before Week 1
+- **Project page creation rate**: % of accepted applicants who claim a handle before Week 1
 - **Milestone completion rate**: % of builders who submit each week's milestone
 - **Week 2 retention**: % of builders who submit Week 2 milestone (the danger zone)
-- **Proof page share rate**: % of builders who share their /b/[handle] URL externally
+- **Project page share rate**: % of builders who share their /b/[handle] URL externally
 - **Post-cohort return rate**: % of builders who visit the platform in Week 6+
-- **Proof page view count**: total external views across all proof pages
+- **Project page view count**: total external views across all project pages
 - **GitHub connection rate**: % of code builders who connect their repo

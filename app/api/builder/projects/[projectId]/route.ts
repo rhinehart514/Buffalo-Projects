@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
+import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import {
   getProject,
   updateProject,
@@ -141,11 +142,7 @@ export async function PUT(request: Request, context: RouteContext) {
             sanitized["substackUrl"] = eb["substackUrl"].trim().slice(0, 500);
           }
           if (Array.isArray(eb["customUrls"])) {
-            sanitized["customUrls"] = (eb["customUrls"] as unknown[])
-              .filter((u): u is string => typeof u === "string")
-              .map((u) => u.trim().slice(0, 100).toLowerCase())
-              .filter((u) => u.length > 0)
-              .slice(0, 10);
+            sanitized["customUrls"] = sanitizeEvidenceUrls(eb["customUrls"]);
           }
           updates[field] = sanitized;
         } else if (field === "primarySkills" || field === "proofStatements") {

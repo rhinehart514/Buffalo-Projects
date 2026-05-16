@@ -1,21 +1,21 @@
 # Deferred / Advanced Surfaces
 
-Buffalo Projects launches around one wedge: a public proof profile that turns a real project into inspectable evidence.
+Buffalo Projects launches around one wedge: a public project profile that turns a real project into inspectable evidence.
 
-These surfaces can remain in the product, but they should not lead onboarding, dashboard copy, or the first user promise until the proof profile is already working.
+These surfaces can remain in the product, but they should not lead onboarding, dashboard copy, or the first user promise until the project profile is already working.
 
 ## Primary for MVP++
 
 - Create a project from a real thing the user built.
 - Add evidence, updates, links, and reviewer-ready context.
-- Generate a public profile and project proof page.
-- Export or copy proof.md for outside review.
-- Show readiness gaps so the user knows what to strengthen next.
+- Generate a public profile and project page.
+- Export or copy project.md for outside review.
+- Show density gaps so the user knows what to strengthen next.
 
 ## Secondary / Teaser
 
-- Cohorts are proof acceleration: structured sprints for people who want deadlines and pods.
-- Opportunities are proof reuse: downstream places where a strong proof profile can be sent.
+- Cohorts are project acceleration: structured sprints for people who want deadlines and pods.
+- Opportunities are project reuse: downstream places where a strong project profile can be sent.
 - Advanced send goals and tracked shares are optional distribution helpers, not the core wedge.
 
 ## Deferred

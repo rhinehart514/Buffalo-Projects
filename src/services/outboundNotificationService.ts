@@ -806,7 +806,7 @@ const TEMPLATE_RENDERERS: Record<
     subject: `Demo day ${get(data, "timeUntil")}`,
     html: emailWrapper(`
       <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Demo day is ${get(data, "timeUntil")}</h1>
-      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Time to show what you've built. Make sure your profile proof is updated and your demo is ready.</p>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Time to show what you've built. Make sure your profile project is updated and your demo is ready.</p>
       <a href="${get(data, "projectUrl")}" style="${buttonStyle}">Update Your Project</a>
     `),
     text: `Demo day is ${raw(data, "timeUntil")}. Update your project: ${raw(data, "projectUrl")}`,

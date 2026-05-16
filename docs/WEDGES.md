@@ -1,9 +1,9 @@
 # Buffalo Projects — Wedge Strategy
 
 **Status:** Product strategy source of truth
-**Last updated:** 2026-05-11
-**Primary wedge:** Turn real work into proof you can send
-**Audience:** Differentiator students doing real work
+**Last updated:** 2026-05-16
+**Primary wedge:** Turn your real student projects into dense, sendable pages that make people actually believe you built something.
+**Audience:** Any student shipping real work across majors
 
 ---
 
@@ -11,32 +11,32 @@
 
 ### User-facing wedge
 
-> **Turn real work into proof you can send.**
+> **Turn your real student projects into dense, sendable pages that make people actually believe you built something.**
 
-Buffalo Projects should present a familiar artifact — a profile — but the product is the compressed workflow around it: capture work, structure proof, diagnose gaps, publish the page, send it toward a goal, and improve from signals.
+Buffalo Projects should present a familiar artifact — a profile — but the product is the compressed workflow around projects: capture one real project, structure it, diagnose gaps, publish the project page, send it, and improve from signals.
 
 The external product should stay simple:
 
 ```text
-Paste what you built.
-Get a proof packet.
-Fix what is missing.
-Send the strongest link.
+Drop a project.
+Watch it get dense.
+Publish.
+Send.
 ```
 
 The internal system can be much denser:
 
 ```text
-Proof workflow
+Project workflow
 ├── capture
 ├── structure
 ├── evidence
 ├── milestones
-├── what this proves
+├── what this shows
 ├── skills demonstrated
 ├── outcomes
 ├── vouches
-├── readiness
+├── density
 ├── publish state
 ├── share/export assets
 ├── goal-based sends
@@ -49,30 +49,30 @@ Proof workflow
 
 ### Full strategic version
 
-> **Buffalo Projects helps differentiator students turn real work into proof they can inspect, improve, publish, and send.**
+> **Buffalo Projects helps students turn real projects into dense pages they can inspect, improve, publish, and send.**
 
 ### Internal company version
 
-> **Buffalo Projects is proof infrastructure for differentiator students.**
+> **Buffalo Projects is project infrastructure for student work.**
 
 ### Public accelerator version
 
-> **Buffalo Projects is an open-source proof accelerator for students doing real work.**
+> **Buffalo Projects is an open-source project accelerator for students doing real work.**
 
-Use this when the surface needs more momentum, community, and production confidence. Keep the proof workflow as the spine.
+Use this when the surface needs more momentum, community, and production confidence. Keep the project workflow as the spine.
 
 ### Long-term platform version
 
-> **Buffalo Projects becomes the proof graph for early talent.**
+> **Buffalo Projects becomes the project graph for early talent.**
 
 Use different language at different levels:
 
-| Level             | Language                                           |
-| ----------------- | -------------------------------------------------- |
-| User-facing       | Turn real work into proof you can send.            |
-| Product strategy  | Compressed proof workflow with sendable artifacts. |
-| Company strategy  | Proof infrastructure for differentiator students.  |
-| Platform strategy | The proof graph for early talent.                  |
+| Level             | Language                                               |
+| ----------------- | ------------------------------------------------------ |
+| User-facing       | Turn real student projects into dense, sendable pages. |
+| Product strategy  | Compressed project workflow with dense artifacts.      |
+| Company strategy  | Project infrastructure for student work.               |
+| Platform strategy | The project graph for early talent.                    |
 
 Do **not** put platform language in the user’s face during first activation.
 
@@ -83,7 +83,7 @@ Do **not** put platform language in the user’s face during first activation.
 ### Primary ICP
 
 ```text
-Differentiator students who are doing real work but lack a credible way to package it.
+Any student shipping real work but lacking a credible way to package it.
 ```
 
 These students are not defined by one artifact type.
@@ -121,8 +121,8 @@ The common need:
 Buffalo Projects should **not** position the first wedge as:
 
 ```text
-repo-to-proof
-proof page builder
+repo-to-project
+project page builder
 student LinkedIn
 portfolio template
 resume builder
@@ -130,7 +130,7 @@ student community
 job board
 cohort platform
 AI career coach
-open-source proof protocol
+open-source project protocol
 MCP product
 ```
 
@@ -141,10 +141,10 @@ Correct interpretation:
 ```text
 Profile = familiar surface
 Projects = core content
-Proof = differentiation
-Readiness = intelligence
+Density = differentiation
+Project Density Score = intelligence
 Open source = trust/distribution support
-Proof accelerator = momentum around the proof workflow
+Project accelerator = momentum around the project workflow
 MCP = hidden capture infrastructure later
 ```
 
@@ -176,7 +176,7 @@ Buffalo should say:
 
 ```text
 Here is what I built.
-Here is what it proves.
+Here is what it shows.
 Here is the evidence.
 Here is what changed over time.
 Here are the skills backed by the work.
@@ -193,17 +193,17 @@ Here is what I can use this for.
 3. Student creates a Buffalo profile.
 4. Student adds one project.
 5. Buffalo helps structure the project.
-6. Buffalo shows what the project proves.
+6. Buffalo shows what the project demonstrates.
 7. Student publishes/shares the profile.
 8. Viewers inspect projects and evidence.
-9. Buffalo recommends what proof to add next.
+9. Buffalo recommends what density gap to fix next.
 10. Profile gets stronger over time.
 ```
 
 Short version:
 
 ```text
-Add projects → prove the work → share the profile → strengthen over time
+Add projects → make them dense → share the profile → strengthen over time
 ```
 
 ---
@@ -221,7 +221,7 @@ What did you build?
 Then:
 
 ```text
-Add one thing that proves it.
+Add one piece of evidence.
 ```
 
 Target flow:
@@ -230,8 +230,8 @@ Target flow:
 Landing
 → Create profile
 → Add first project
-→ Add one proof item
-→ Buffalo drafts project summary / what-this-proves / evidence section
+→ Add one evidence item
+→ Buffalo drafts project summary / what-this-shows / evidence section
 → User edits
 → Publish or save draft
 → Copy profile link
@@ -240,7 +240,7 @@ Landing
 Post-publish message:
 
 ```text
-Your profile is live. Add one more proof item to make it stronger.
+Your profile is live. Add one more evidence item to make it stronger.
 ```
 
 ---
@@ -249,27 +249,27 @@ Your profile is live. Add one more proof item to make it stronger.
 
 The wedge only works if “profile with projects” is much denser than a normal profile.
 
-| Layer                      | Purpose                                      | User-facing value                                |
-| -------------------------- | -------------------------------------------- | ------------------------------------------------ |
-| Project-backed identity    | Identity comes from work, not claims         | “My profile is based on what I built.”           |
-| Adaptive project structure | Different project types need different proof | “My research/design/business/code project fits.” |
-| What This Proves           | Translate work into capability               | “People understand what this says about me.”     |
-| Evidence-backed skills     | Skills attach to real work                   | “My skills are not just tags.”                   |
-| Milestone timeline         | Show progress over time                      | “This was real, active work.”                    |
-| Readiness diagnostic       | Tell user what is missing                    | “I know how to make this stronger.”              |
-| Application outputs        | Convert proof into usable copy               | “I can use this in real applications.”           |
-| Interview defense          | Help user explain the work                   | “I can defend what I built.”                     |
-| Vouches                    | Add witnessed validation                     | “Someone saw the work happen.”                   |
-| Analytics                  | Show whether proof is working                | “I know what viewers clicked.”                   |
-| Exports                    | Let proof travel outside Buffalo             | “I can reuse this anywhere.”                     |
+| Layer                      | Purpose                                         | User-facing value                                |
+| -------------------------- | ----------------------------------------------- | ------------------------------------------------ |
+| Project-backed identity    | Identity comes from work, not claims            | “My profile is based on what I built.”           |
+| Adaptive project structure | Different project types need different evidence | “My research/design/business/code project fits.” |
+| What This Shows            | Translate work into capability                  | “People understand what this says about me.”     |
+| Evidence-backed skills     | Skills attach to real work                      | “My skills are not just tags.”                   |
+| Milestone timeline         | Show progress over time                         | “This was real, active work.”                    |
+| Density diagnostic         | Tell user what is missing                       | “I know how to make this stronger.”              |
+| Application outputs        | Convert project context into usable copy        | “I can use this in real applications.”           |
+| Interview defense          | Help user explain the work                      | “I can defend what I built.”                     |
+| Vouches                    | Add witnessed validation                        | “Someone saw the work happen.”                   |
+| Analytics                  | Show whether the project page is working        | “I know what viewers clicked.”                   |
+| Exports                    | Let projects travel outside Buffalo             | “I can reuse this anywhere.”                     |
 
 ---
 
-## 9. Project proof grammar
+## 9. Project Template Grammar
 
 Because students have high variance in projects, Buffalo should not use one generic project card.
 
-Each project should have a proof grammar.
+Each project should have a project template grammar.
 
 ### Software project
 
@@ -359,7 +359,7 @@ It should answer:
 Who is this student?
 What are they building?
 Which projects matter?
-What proof exists?
+What evidence exists?
 What should I inspect first?
 ```
 
@@ -374,17 +374,17 @@ What was built?
 Why does it matter?
 What did the student actually do?
 What evidence exists?
-What does this prove?
+What does this show?
 What is missing?
 ```
 
-### Proof object
+### Project object
 
-The proof object is the internal structured representation behind each project.
+The project object is the internal structured representation behind each project.
 
-### Readiness
+### Project Density
 
-Readiness is the private diagnostic layer.
+Project density is the private diagnostic layer.
 
 It should stay serious, not gamified:
 
@@ -400,7 +400,7 @@ Needs evidence
 
 Application assets are downstream outputs, not the wedge.
 
-They become valuable only after projects and proof exist.
+They become valuable only after projects exist.
 
 ### Vouches
 
@@ -410,7 +410,7 @@ Correct order:
 
 ```text
 project exists
-→ proof exists
+→ project page is dense
 → vouch validates contribution/outcome
 → profile becomes more trusted
 ```
@@ -436,7 +436,7 @@ The profile must sell the student first. Then, quietly, it sells Buffalo.
 ```text
 Student creates profile
 → student shares profile
-→ viewer inspects project-backed proof
+→ viewer inspects project-backed work
 → viewer sees subtle Buffalo attribution
 → viewer wants their own profile
 → new user creates profile
@@ -459,7 +459,7 @@ example profile
 Attribution should be subtle:
 
 ```text
-Built on Buffalo Projects · Create proof you can send
+Built on Buffalo Projects · Create projects you can send
 ```
 
 Not loud. Not spammy.
@@ -483,7 +483,7 @@ Open-source only what makes the profile more credible, reusable, or trusted for 
 ```text
 trust
 transparency
-proof literacy
+project literacy
 copyability
 builder-native credibility
 ```
@@ -493,21 +493,21 @@ builder-native credibility
 ```text
 clean public repo
 clear README
-proof rubric
+project rubric
 example profiles
-export proof.md
-README proof snippet for technical projects
+export project.md
+README project snippet for technical projects
 ```
 
 ### Do later
 
 ```text
-standalone proof schema
+standalone project schema
 CLI
 MCP server
 GitHub Action
 template marketplace
-club proof walls
+club project walls
 institutional reviewer tools
 ```
 
@@ -517,12 +517,12 @@ MCP should remain a hidden/internal product direction until the base profile/pro
 
 ## 13. Open-source artifacts that feed the wedge
 
-### 1. Proof rubric
+### 1. Project rubric
 
 Create:
 
 ```text
-docs/proof-rubric.md
+docs/project-rubric.md
 ```
 
 Purpose:
@@ -538,8 +538,8 @@ clarity
 evidence
 specificity
 recency
-skill proof
-outcome proof
+skill project
+outcome project
 external validation
 application readiness
 ```
@@ -563,23 +563,23 @@ examples/
 Purpose:
 
 ```text
-Help users copy the shape of strong proof.
+Help users copy the shape of strong project.
 ```
 
-### 3. Export `proof.md`
+### 3. Export `project.md`
 
 Product feature:
 
 ```text
-Copy proof.md
-Download proof.md
+Copy project.md
+Download project.md
 ```
 
 A project export should include:
 
 ```text
 project summary
-what this proves
+what this shows
 evidence
 milestones
 skills demonstrated
@@ -588,12 +588,12 @@ profile link
 
 This makes Buffalo useful outside the platform and creates a distribution surface.
 
-### 4. README proof snippet
+### 4. README project snippet
 
 For technical users:
 
 ```text
-Add this project proof section to your GitHub README.
+Add this project section to your GitHub README.
 ```
 
 This is not the main wedge. It is a distribution hook for one segment.
@@ -606,15 +606,15 @@ This is not the main wedge. It is a distribution hook for one segment.
 
 ```text
 Profile with projects
-Project proof cards
-What This Proves
+Project cards
+What This Shows
 Share flow
 Example profile
 Basic analytics
 Subtle attribution
-Proof rubric
-Example proof files
-Export proof.md
+Project rubric
+Example project files
+Export project.md
 ```
 
 ### Next
@@ -624,7 +624,7 @@ Readiness diagnostic
 Application copy
 Interview defense
 Vouch requests
-Project-type-specific proof sections
+Project-type-specific project sections
 Better OG/share cards
 ```
 
@@ -632,7 +632,7 @@ Better OG/share cards
 
 ```text
 Opportunity matching
-Cohort proof acceleration
+Cohort project acceleration
 MCP capture
 GitHub Action
 CLI/schema
@@ -647,13 +647,13 @@ Partner/reviewer tools
 ### Landing headline
 
 ```text
-Turn real work into proof you can send.
+Turn your real student projects into dense, sendable pages that make people actually believe you built something.
 ```
 
 ### Landing subhead
 
 ```text
-Buffalo Projects helps students turn scattered projects, evidence, milestones, and outcomes into proof pages they can inspect, share, and improve.
+Buffalo Projects helps students turn scattered projects, evidence, milestones, and outcomes into project pages they can inspect, share, and improve.
 ```
 
 ### CTA
@@ -677,25 +677,25 @@ What did you build?
 ### Project prompt
 
 ```text
-Add one thing that proves it.
+Add one thing that shows it.
 ```
 
 ### Post-publish message
 
 ```text
-Your profile is live. Add one more proof item to make it stronger.
+Your profile is live. Add one more project item to make it stronger.
 ```
 
 ### Internal strategy language
 
 ```text
-Project-backed profile with dense proof generation.
+Project-backed profile with dense project generation.
 ```
 
 ### Company strategy language
 
 ```text
-Proof infrastructure for differentiator students.
+Project infrastructure for differentiator students.
 ```
 
 ---
@@ -707,14 +707,14 @@ Proof infrastructure for differentiator students.
 ```text
 profile
 projects
-proof sections
+project sections
 evidence
 milestones
-what this proves
+what this shows
 share link
 basic analytics
-proof improvement suggestions
-exportable proof
+project improvement suggestions
+exportable project
 ```
 
 ### Not in the first wedge
@@ -741,7 +741,7 @@ full institutional layer
 ```text
 profile created
 first project added
-first proof item added
+first project item added
 profile published
 time to publish
 ```
@@ -762,7 +762,7 @@ viewer clicked Buffalo attribution
 ```text
 project has one-liner
 project has evidence
-project has “what this proves”
+project has “what this shows”
 project has milestone
 project has at least one backed skill
 ```
@@ -771,7 +771,7 @@ project has at least one backed skill
 
 ```text
 second project added
-second proof item added
+second project item added
 readiness improved
 profile updated after external view
 analytics viewed
@@ -780,14 +780,14 @@ analytics viewed
 ### Open-source support
 
 ```text
-proof rubric views
+project rubric views
 example profile views
-proof.md exports
+project.md exports
 README snippets copied
 repo stars/forks only as secondary signal
 ```
 
-Do not over-optimize for GitHub stars. Optimize for published profiles and proof artifacts used externally.
+Do not over-optimize for GitHub stars. Optimize for published profiles and project artifacts used externally.
 
 ---
 
@@ -806,17 +806,17 @@ Do not over-optimize for GitHub stars. Optimize for published profiles and proof
 ### P1
 
 ```text
-1. Add proof rubric documentation.
-2. Add example proof profiles.
-3. Add proof.md export.
-4. Add copyable README proof snippet for technical projects.
+1. Add project rubric documentation.
+2. Add example project profiles.
+3. Add project.md export.
+4. Add copyable README project snippet for technical projects.
 5. Add post-publish share flow with resume/mentor/application snippets.
 ```
 
 ### P2
 
 ```text
-1. Add project-type-specific proof sections.
+1. Add project-type-specific project sections.
 2. Add deeper readiness diagnostics.
 3. Add interview defense surfaces.
 4. Add vouch request loops.
@@ -830,13 +830,13 @@ Do not over-optimize for GitHub stars. Optimize for published profiles and proof
 ### Short version
 
 ```text
-Turn real work into proof you can send.
+Turn your real student projects into dense, sendable pages that make people actually believe you built something.
 ```
 
 ### Full version
 
 ```text
-Buffalo Projects is an open-source proof accelerator that helps differentiator students turn real work into proof they can inspect, improve, publish, and send.
+Buffalo Projects is an open-source project accelerator that helps differentiator students turn real work into project they can inspect, improve, publish, and send.
 ```
 
 ### Operating principle
@@ -844,14 +844,14 @@ Buffalo Projects is an open-source proof accelerator that helps differentiator s
 ```text
 Keep the first workflow simple.
 Make every project internally dense.
-Use open source to make the proof more trusted, reusable, and organic.
+Use open source to make the project more trusted, reusable, and organic.
 ```
 
 ### Product mantra
 
 ```text
 Capture work.
-Compress proof.
+Compress project.
 Send the link.
 Improve from signals.
 ```

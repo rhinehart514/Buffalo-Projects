@@ -1,4 +1,4 @@
-# Example Proof Profile — Software Project
+# Example Project Profile — Software Project
 
 ## Profile headline
 
@@ -12,7 +12,7 @@ Student builder shipping practical web tools.
 
 CampusCart helps roommates coordinate shared grocery runs, split requests, and avoid duplicate purchases.
 
-## What this proves
+## What this shows
 
 - Built a full-stack product from idea to working demo.
 - Designed onboarding around a real student workflow.
@@ -43,7 +43,7 @@ CampusCart helps roommates coordinate shared grocery runs, split requests, and a
 | Product thinking | Scoped around roommate coordination pain    |
 | Shipping         | Deployed working demo and tested with users |
 
-## Missing proof
+## Missing project
 
 - Add one user quote.
 - Add a short technical tradeoff explanation.
@@ -51,4 +51,4 @@ CampusCart helps roommates coordinate shared grocery runs, split requests, and a
 
 ## Share use case
 
-Use this project in an internship application or mentor email as proof of full-stack product execution.
+Use this project in an internship application or mentor email as project of full-stack product execution.

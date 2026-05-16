@@ -338,9 +338,7 @@ describe("POST /api/builder", () => {
         description: "A launch readiness toolkit.",
         privacy: "private",
         githubRepoUrl: "https://github.com/acme/launch-kit",
-        evidenceBindings: {
-          customUrls: ["launch", "ai", "portfolio"],
-        },
+        primarySkills: ["launch", "ai", "portfolio"],
       }),
     );
     expect(vi.mocked(updateBuilder)).toHaveBeenCalledWith("user-1", {

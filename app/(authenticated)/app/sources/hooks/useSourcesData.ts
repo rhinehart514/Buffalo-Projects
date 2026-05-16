@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useAuthStore } from "@/stores/authStore";
-import type { Builder } from "@/types/accelerator";
+import type { Builder, Project } from "@/types/accelerator";
 
 type ViewState =
   | "loading"
@@ -30,6 +30,7 @@ export function useSourcesData() {
 
   const [viewState, setViewState] = useState<ViewState>("loading");
   const [builder, setBuilder] = useState<Builder | null>(null);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const requestIdRef = useRef(0);
 
@@ -42,6 +43,7 @@ export function useSourcesData() {
 
     setViewState("loading");
     setBuilder(null);
+    setProjects([]);
     setErrorMessage(null);
 
     try {
@@ -62,7 +64,10 @@ export function useSourcesData() {
       const headers = { Authorization: `Bearer ${idToken}` };
       const signal = controller.signal;
 
-      const builderRes = await fetch("/api/builder", { headers, signal });
+      const [builderRes, projectsRes] = await Promise.all([
+        fetch("/api/builder", { headers, signal }),
+        fetch("/api/builder/projects", { headers, signal }).catch(() => null),
+      ]);
 
       if (!builderRes.ok) {
         if (isCurrent()) {
@@ -89,6 +94,12 @@ export function useSourcesData() {
 
       if (isCurrent()) {
         setBuilder(builderData.builder);
+        if (projectsRes?.ok) {
+          const projectsData = (await projectsRes.json()) as {
+            projects: Project[];
+          };
+          setProjects(projectsData.projects ?? []);
+        }
         setViewState("ready");
       }
     } catch (err) {
@@ -116,10 +127,11 @@ export function useSourcesData() {
     if (!user) {
       setViewState("not-signed-in");
       setBuilder(null);
+      setProjects([]);
       return;
     }
     void fetchData();
   }, [user, authLoading, fetchData]);
 
-  return { viewState, builder, errorMessage, refetch: fetchData };
+  return { viewState, builder, projects, errorMessage, refetch: fetchData };
 }

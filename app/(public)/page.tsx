@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { HomeScreen } from "./home/HomeScreen";
 import type { BuilderShowcaseData } from "./home/HomeScreen";
 
+import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
 import type { ProofVisibilitySummary } from "@/types/accelerator";
 
@@ -12,7 +13,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "Buffalo Projects is an open-source proof accelerator that helps students turn scattered projects, evidence, milestones, and outcomes into proof pages they can inspect, share, and improve.";
+  "Buffalo Projects is an open-source project accelerator that helps students turn scattered projects, evidence, milestones, and outcomes into project pages they can inspect, share, and improve.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -39,10 +40,12 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: "Buffalo Projects - Turn real work into proof you can send",
+  title:
+    "Buffalo Projects - Turn your real student projects into dense, sendable pages that make people actually believe you built something",
   description: DESCRIPTION,
   openGraph: {
-    title: "Buffalo Projects - Turn real work into proof you can send",
+    title:
+      "Buffalo Projects - Turn your real student projects into dense, sendable pages that make people actually believe you built something",
     description: DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -51,7 +54,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og.png`,
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects - Turn real work into proof you can send",
+        alt: "Buffalo Projects - Turn your real student projects into dense, sendable pages that make people actually believe you built something",
       },
     ],
     type: "website",
@@ -59,7 +62,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects - Turn real work into proof you can send",
+    title:
+      "Buffalo Projects - Turn your real student projects into dense, sendable pages that make people actually believe you built something",
     description: DESCRIPTION,
     images: [`${SITE_URL}/og.png`],
   },
@@ -82,16 +86,17 @@ export const metadata: Metadata = {
 const FALLBACK_SHOWCASE: BuilderShowcaseData = {
   name: "Jacob Rhinehart",
   handle: "jacob-rhinehart",
-  oneLiner: "Turning real student work into proof people can inspect and send.",
+  oneLiner:
+    "Turning real student work into dense project pages people can inspect and send.",
   languages: { TypeScript: 52, Python: 24, JavaScript: 14, CSS: 10 },
   projects: [
     {
       name: "buffalo-platform",
-      meta: "A compressed proof workflow with evidence, milestones, readiness, and share links.",
+      meta: "A compressed project workflow with evidence, milestones, density, and share links.",
     },
     {
       name: "signal-board",
-      meta: "Turns shipped work into clear proof a reviewer can inspect and act on.",
+      meta: "Turns shipped work into a dense project page a reviewer can inspect and act on.",
     },
   ],
   vouches: [
@@ -149,27 +154,36 @@ async function getShowcaseBuilder(): Promise<BuilderShowcaseData> {
       1500,
       [[], []],
     );
+    const publicProjects = projects.filter(
+      (project) => project.privacy === "public",
+    );
+    const publicProjectIds = new Set(
+      publicProjects.map((project) => project.id),
+    );
+    const publicGithubStats = filterGithubStatsToVisibleProjects(
+      builder.githubStats,
+      publicProjects,
+    );
+    const publicVouches = vouches.filter(
+      (vouch) =>
+        vouch.text &&
+        (!vouch.projectId || publicProjectIds.has(vouch.projectId)),
+    );
 
     return {
       name: builder.name,
       handle: "jacob-rhinehart",
       oneLiner: builder.oneLiner,
       avatarUrl: builder.avatarUrl,
-      languages: builder.githubStats?.languages,
-      projects: projects
-        .filter((p) => p.privacy === "public")
-        .slice(0, 2)
-        .map((p) => ({
-          name: p.title || p.id,
-          meta: p.description || "",
-        })),
-      vouches: vouches
-        .filter((v) => v.text)
-        .slice(0, 2)
-        .map((v) => ({
-          text: v.text!,
-          author: `${v.authorName}${v.authorRole ? `, ${v.authorRole}` : ""}`,
-        })),
+      languages: publicGithubStats?.languages,
+      projects: publicProjects.slice(0, 2).map((p) => ({
+        name: p.title || p.id,
+        meta: p.description || "",
+      })),
+      vouches: publicVouches.slice(0, 2).map((v) => ({
+        text: v.text!,
+        author: `${v.authorName}${v.authorRole ? `, ${v.authorRole}` : ""}`,
+      })),
     };
   } catch {
     return FALLBACK_SHOWCASE;

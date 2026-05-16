@@ -69,11 +69,11 @@ export function privacyLabel(privacy: ProjectPrivacy): string {
 export function privacyDescription(privacy: ProjectPrivacy): string {
   switch (privacy) {
     case "private":
-      return "Only you can see this proof";
+      return "Only you can see this project";
     case "link":
       return "Anyone with the link can view";
     case "public":
-      return "Visible anywhere public proof is surfaced";
+      return "Visible anywhere public projects are surfaced";
     case "encrypted":
       return "End-to-end encrypted — not even we can read it";
   }

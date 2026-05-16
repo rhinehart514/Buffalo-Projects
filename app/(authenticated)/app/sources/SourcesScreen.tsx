@@ -5,6 +5,7 @@ import { m } from "framer-motion";
 import {
   Activity,
   AlertTriangle,
+  ArrowUpRight,
   Clipboard,
   Github,
   Globe,
@@ -36,6 +37,7 @@ import {
   Switch as ToggleSwitch,
 } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
+import type { Project } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
 // ─── Types ───────────────────────────────────────────────────────────
@@ -75,6 +77,21 @@ interface RowDef {
   proofLabel: string;
   primaryAction: string;
 }
+
+type SourceHealthAction =
+  | {
+      type: "button";
+      label: string;
+      onClick: () => void;
+      busy?: boolean;
+    }
+  | {
+      type: "link";
+      label: string;
+      href: string;
+    };
+
+type PacketAttachKind = "live-url" | "github-repo";
 
 // ─── Helpers ──────────────────────────────────────────────────────────
 
@@ -119,6 +136,63 @@ function formatRelativeShort(date: Date): string {
   }
   const y = Math.floor(d / 365);
   return `${y}y ago`;
+}
+
+function dateToTime(value: Date | string | undefined | null): number {
+  if (!value) {
+    return 0;
+  }
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? 0 : date.getTime();
+}
+
+function sourceLabelsForProject(project: Project): string[] {
+  const labels: string[] = [];
+  if (project.githubRepoUrl || project.evidenceBindings?.githubRepo) {
+    labels.push("GitHub");
+  }
+  if (project.projectUrl) {
+    labels.push("Live URL");
+  }
+  if (project.evidenceBindings?.customUrls?.length) {
+    labels.push(`${project.evidenceBindings.customUrls.length} extra link`);
+  }
+  if (project.evidenceBindings?.substackUrl) {
+    labels.push("Substack");
+  }
+  if (project.evidenceBindings?.instagramHandle) {
+    labels.push("Instagram");
+  }
+  if (project.evidenceBindings?.squareCatalogCategory) {
+    labels.push("Square");
+  }
+  return labels;
+}
+
+function packetAttachAction({
+  project,
+  builderProjectUrl,
+  builderGithubRepoUrl,
+}: {
+  project: Project;
+  builderProjectUrl?: string;
+  builderGithubRepoUrl?: string;
+}): { kind: PacketAttachKind; label: string; source: string } | null {
+  if (builderProjectUrl && !project.projectUrl) {
+    return {
+      kind: "live-url",
+      label: "Attach live URL",
+      source: builderProjectUrl,
+    };
+  }
+  if (builderGithubRepoUrl && !project.githubRepoUrl) {
+    return {
+      kind: "github-repo",
+      label: "Attach repo",
+      source: builderGithubRepoUrl,
+    };
+  }
+  return null;
 }
 
 // ─── Status dot ──────────────────────────────────────────────────────
@@ -245,6 +319,262 @@ function SourceSection({
   );
 }
 
+function SourceHealthPanel({
+  coreConnectedCount,
+  advancedConnectedCount,
+  staleCount,
+  nothingConnected,
+  nextAction,
+}: {
+  coreConnectedCount: number;
+  advancedConnectedCount: number;
+  staleCount: number;
+  nothingConnected: boolean;
+  nextAction: SourceHealthAction;
+}) {
+  return (
+    <Surface variant="raised" radius="xl" padding="lg">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 className="text-[16px] font-semibold text-foreground">
+            Source health
+          </h2>
+          <p className="mt-1 max-w-[680px] text-sm leading-6 text-foreground-secondary">
+            Sources feed the project queue first. Public project pages change
+            only after review.
+          </p>
+        </div>
+        {nextAction.type === "link" ? (
+          <Button asChild size="sm">
+            <Link href={nextAction.href}>{nextAction.label}</Link>
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            size="sm"
+            isLoading={nextAction.busy}
+            onClick={nextAction.onClick}
+          >
+            {nextAction.label}
+          </Button>
+        )}
+      </div>
+
+      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        <SourceHealthTile
+          label="Core evidence"
+          value={`${coreConnectedCount}/2`}
+          detail={
+            coreConnectedCount === 2
+              ? "GitHub and live URL are ready."
+              : "Prioritize GitHub and a live artifact."
+          }
+          state={coreConnectedCount > 0 ? "connected" : "disconnected"}
+        />
+        <SourceHealthTile
+          label="Advanced pilots"
+          value={`${advancedConnectedCount}/4`}
+          detail={
+            advancedConnectedCount > 0
+              ? "Extra sources can strengthen niche projects."
+              : "Optional until the core project is working."
+          }
+          state={advancedConnectedCount > 0 ? "connected" : "disconnected"}
+        />
+        <SourceHealthTile
+          label="Freshness"
+          value={staleCount > 0 ? `${staleCount} stale` : "Current"}
+          detail={
+            staleCount > 0
+              ? "Reconnect stale sources before relying on them."
+              : nothingConnected
+                ? "No source has synced yet."
+                : "Connected sources are ready to review."
+          }
+          state={staleCount > 0 ? "stale" : "connected"}
+        />
+      </div>
+    </Surface>
+  );
+}
+
+function SourceHealthTile({
+  label,
+  value,
+  detail,
+  state,
+}: {
+  label: string;
+  value: string;
+  detail: string;
+  state: "connected" | "stale" | "disconnected";
+}) {
+  return (
+    <div className="rounded-overlay border border-glass-border bg-glass-fill px-4 py-3">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-muted">
+          {label}
+        </p>
+        <StatusDot state={state} />
+      </div>
+      <p className="mt-3 text-[24px] font-semibold leading-none text-foreground tabular-nums">
+        {value}
+      </p>
+      <p className="mt-2 text-xs leading-5 text-foreground-secondary">
+        {detail}
+      </p>
+    </div>
+  );
+}
+
+function PacketBindingsPanel({
+  projects,
+  builderProjectUrl,
+  builderGithubRepoUrl,
+  attachingKey,
+  onAttachSource,
+}: {
+  projects: Project[];
+  builderProjectUrl?: string;
+  builderGithubRepoUrl?: string;
+  attachingKey: string | null;
+  onAttachSource: (project: Project, kind: PacketAttachKind) => void;
+}) {
+  const sourceRows = [...projects]
+    .map((project) => ({
+      project,
+      labels: sourceLabelsForProject(project),
+    }))
+    .sort((a, b) => {
+      const sourceDelta = b.labels.length - a.labels.length;
+      if (sourceDelta !== 0) {
+        return sourceDelta;
+      }
+      return (
+        dateToTime(b.project.lastActiveAt) - dateToTime(a.project.lastActiveAt)
+      );
+    });
+  const boundRows = sourceRows.filter((row) => row.labels.length > 0);
+  const unboundRows = sourceRows.filter((row) => row.labels.length === 0);
+  const unboundCount = sourceRows.length - boundRows.length;
+  const visibleBoundRows = boundRows.slice(0, unboundRows.length > 0 ? 2 : 3);
+  const visibleRows =
+    boundRows.length > 0
+      ? [
+          ...visibleBoundRows,
+          ...unboundRows.slice(0, Math.max(0, 3 - visibleBoundRows.length)),
+        ]
+      : sourceRows.slice(0, 3);
+
+  return (
+    <Surface variant="panel" radius="xl" padding="lg">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 className="text-[16px] font-semibold text-foreground">
+            Packet bindings
+          </h2>
+          <p className="mt-1 max-w-[680px] text-sm leading-6 text-foreground-secondary">
+            Connected sources create leverage when they attach to one project
+            packet.
+          </p>
+        </div>
+        <Button asChild variant="secondary" size="sm">
+          <Link href="/app/projects/new">Import or add project</Link>
+        </Button>
+      </div>
+
+      {projects.length === 0 ? (
+        <div className="mt-5 rounded-panel border border-dashed border-glass-border bg-glass-fill p-5">
+          <p className="text-sm font-semibold text-foreground">
+            No packets yet.
+          </p>
+          <p className="mt-1 text-sm leading-6 text-foreground-secondary">
+            Add one project, then bind a repo, live URL, or source link so
+            Buffalo has a project to compile.
+          </p>
+        </div>
+      ) : (
+        <div className="mt-5 space-y-3">
+          {visibleRows.map(({ project, labels }) => {
+            const attachAction = packetAttachAction({
+              project,
+              builderProjectUrl,
+              builderGithubRepoUrl,
+            });
+            const attachKey = attachAction
+              ? `${project.id}:${attachAction.kind}`
+              : null;
+            return (
+              <div
+                key={project.id}
+                className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-foreground">
+                      {project.title}
+                    </p>
+                    <p className="mt-1 text-xs text-foreground-secondary">
+                      Updated{" "}
+                      {formatRelativeShort(
+                        new Date(project.lastActiveAt ?? project.createdAt),
+                      )}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/app/projects/${project.id}/${labels.length > 0 ? "project" : "build"}`}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-foreground transition-colors hover:text-foreground-secondary"
+                  >
+                    {labels.length > 0 ? "Review project" : "Attach manually"}
+                    <ArrowUpRight size={13} strokeWidth={1.7} />
+                  </Link>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {labels.length > 0 ? (
+                    labels.map((label) => (
+                      <span
+                        key={label}
+                        className="rounded-full border border-glass-border bg-background/70 px-2 py-1 text-[11px] font-medium text-foreground-secondary"
+                      >
+                        {label}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="rounded-full border border-warning/30 bg-warning/10 px-2 py-1 text-[11px] font-medium text-warning">
+                      No packet source
+                    </span>
+                  )}
+                </div>
+                {attachAction ? (
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-overlay border border-glass-border bg-background/60 px-3 py-2.5">
+                    <p className="min-w-0 flex-1 truncate text-xs text-foreground-secondary">
+                      Ready source: {attachAction.source}
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      isLoading={attachingKey === attachKey}
+                      onClick={() => onAttachSource(project, attachAction.kind)}
+                    >
+                      {attachAction.label}
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
+          {unboundCount > 0 && boundRows.length > 0 ? (
+            <p className="text-xs leading-5 text-foreground-secondary">
+              {unboundCount} packet{unboundCount === 1 ? "" : "s"} still need a
+              source binding.
+            </p>
+          ) : null}
+        </div>
+      )}
+    </Surface>
+  );
+}
+
 // ─── Right-side drawer ───────────────────────────────────────────────
 
 function SideDrawer({
@@ -335,11 +665,18 @@ function Switch({
 // ─── Main ────────────────────────────────────────────────────────────
 
 export function SourcesScreen() {
-  const { viewState, builder, errorMessage, refetch } = useSourcesData();
+  const { viewState, builder, projects, errorMessage, refetch } =
+    useSourcesData();
   const { user, loading: authLoading } = useAuthStore();
   const router = useRouter();
   const [connecting, setConnecting] = useState<string | null>(null);
   const [openDrawer, setOpenDrawer] = useState<SourceKey | null>(null);
+  const [attachingKey, setAttachingKey] = useState<string | null>(null);
+  const singleSyncedRepo =
+    builder?.githubSyncRepos?.length === 1
+      ? builder.githubSyncRepos[0]
+      : undefined;
+  const attachableGitHubRepo = builder?.githubRepoUrl ?? singleSyncedRepo;
 
   // GitHub Manage state
   const [autoLog, setAutoLog] = useState(true);
@@ -837,6 +1174,56 @@ export function SourcesScreen() {
     })();
   }, []);
 
+  const attachSourceToProject = useCallback(
+    async (project: Project, kind: PacketAttachKind) => {
+      const source =
+        kind === "live-url" ? builder?.projectUrl : attachableGitHubRepo;
+      if (!source) {
+        toast.error("That source is not connected yet.");
+        return;
+      }
+      const attachKey = `${project.id}:${kind}`;
+      setAttachingKey(attachKey);
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const currentUser = getAuth().currentUser;
+        if (!currentUser) {
+          toast.error("Please sign in.");
+          return;
+        }
+        const token = await currentUser.getIdToken();
+        const res = await fetchWithTimeout(
+          `/api/builder/projects/${project.id}`,
+          {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(
+              kind === "live-url"
+                ? { projectUrl: source }
+                : { githubRepoUrl: source },
+            ),
+          },
+        );
+        if (!res.ok) {
+          toast.error("Couldn't attach that source to the project.");
+          return;
+        }
+        toast.success("Source attached to project.");
+        await refetch();
+        router.refresh();
+      } catch (err) {
+        logger.error("Failed to attach source to project", err);
+        toast.error("Couldn't attach that source to the project.");
+      } finally {
+        setAttachingKey(null);
+      }
+    },
+    [attachableGitHubRepo, builder?.projectUrl, refetch, router],
+  );
+
   if (!authLoading && !user) {
     return (
       <div className="flex min-h-dvh items-center justify-center px-6">
@@ -933,7 +1320,7 @@ export function SourcesScreen() {
         <div className="flex items-center justify-center px-6 py-32">
           <div className="max-w-md text-center">
             <h1 className="text-2xl font-bold text-foreground">
-              Finish setting up your proof identity
+              Finish setting up your project identity
             </h1>
             <p className="mt-3 text-sm text-foreground-secondary">
               Head to settings to complete your identity before connecting work
@@ -987,7 +1374,7 @@ export function SourcesScreen() {
     icon: Mail,
     status: "connected",
     statusLabel: "Email delivery enabled",
-    proofLabel: "Delivers proof updates",
+    proofLabel: "Delivers project updates",
     primaryAction: "Connect",
   };
 
@@ -997,7 +1384,7 @@ export function SourcesScreen() {
     icon: Link2,
     status: "always-available",
     statusLabel: "Embed your Buffalo badge anywhere",
-    proofLabel: "Carries proof outside Buffalo",
+    proofLabel: "Carries projects outside Buffalo",
     primaryAction: "Manage",
   };
 
@@ -1051,6 +1438,30 @@ export function SourcesScreen() {
 
   const nothingConnected = !hasGithub && !hasUrl;
   const coreConnectedCount = Number(hasGithub) + Number(hasUrl);
+  const advancedConnectedCount = sources.filter(
+    (source) => source.status === "connected" || source.status === "stale",
+  ).length;
+  const staleSourceCount = sources.filter(
+    (source) => source.status === "stale",
+  ).length;
+  const sourceHealthAction: SourceHealthAction = !hasGithub
+    ? {
+        type: "button",
+        label: "Connect GitHub",
+        onClick: handleGitHubConnect,
+        busy: connecting === "github",
+      }
+    : !hasUrl
+      ? {
+          type: "button",
+          label: "Add live URL",
+          onClick: () => setOpenDrawer("url"),
+        }
+      : {
+          type: "link",
+          label: "Open project queue",
+          href: "/app",
+        };
 
   return (
     <>
@@ -1059,7 +1470,25 @@ export function SourcesScreen() {
           <PageHeader
             eyebrow="Sources"
             title="Connect the sources that prove the work."
-            description="Start with the places reviewers can inspect now. GitHub and live URLs feed the proof workflow first; utilities and advanced pilots support the send loop after that."
+            description="Start with the places reviewers can inspect now. GitHub and live URLs feed the project workflow first; utilities and advanced pilots support the send loop after that."
+          />
+
+          <SourceHealthPanel
+            coreConnectedCount={coreConnectedCount}
+            advancedConnectedCount={advancedConnectedCount}
+            staleCount={staleSourceCount}
+            nothingConnected={nothingConnected}
+            nextAction={sourceHealthAction}
+          />
+
+          <PacketBindingsPanel
+            projects={projects}
+            builderProjectUrl={builder.projectUrl}
+            builderGithubRepoUrl={attachableGitHubRepo}
+            attachingKey={attachingKey}
+            onAttachSource={(project, kind) => {
+              void attachSourceToProject(project, kind);
+            }}
           />
 
           {nothingConnected && (
@@ -1076,13 +1505,14 @@ export function SourcesScreen() {
               />
               <p className="mt-3 text-[14px] font-medium text-foreground">
                 Nothing connected yet. Start with GitHub or a live URL so
-                Buffalo can turn real activity into proof immediately.
+                Buffalo can turn real activity into project evidence
+                immediately.
               </p>
             </Surface>
           )}
 
           <SourceSection
-            title="Core proof sources"
+            title="Core project sources"
             description="These are the first connections to set up because they create inspectable project evidence."
             count={`${coreConnectedCount}/2 connected`}
           >
@@ -1100,8 +1530,8 @@ export function SourcesScreen() {
           </SourceSection>
 
           <SourceSection
-            title="Proof distribution utilities"
-            description="These help proof travel after the evidence exists."
+            title="Project distribution utilities"
+            description="These help projects travel after the evidence exists."
           >
             <SourceRow
               row={resendRow}
@@ -1760,7 +2190,7 @@ export function SourcesScreen() {
               />
               <p className="mt-3 text-[14px] font-medium text-foreground">
                 Connect Google Business Profile to turn reviews and local
-                performance into proof.
+                performance into project evidence.
               </p>
               <button
                 type="button"

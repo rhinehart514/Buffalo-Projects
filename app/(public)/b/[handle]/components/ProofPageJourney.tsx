@@ -218,7 +218,7 @@ export function ProofPageJourney({
                 Timeline
               </p>
               <h2 className="mt-2 text-[22px] font-semibold text-foreground">
-                Dated proof, newest first.
+                Dated project evidence, newest first.
               </h2>
               <p className="mt-2 max-w-[620px] text-[13px] leading-5 text-foreground-secondary">
                 Milestones, source imports, and logged updates are grouped by
@@ -478,12 +478,12 @@ export function ProofPageJourney({
                     Evidence queue
                   </p>
                   <h2 className="mt-2 text-[22px] font-semibold text-foreground">
-                    Proof in progress.
+                    Project in progress.
                   </h2>
                   <p className="mt-3 text-[14px] leading-6 text-foreground-secondary">
                     This page is live before it is finished. The next useful
-                    proof will be shipped artifacts, dated work logs, and named
-                    witnesses attached here as they appear.
+                    project evidence will be shipped artifacts, dated work logs,
+                    and named witnesses attached here as they appear.
                   </p>
                 </div>
                 <div className="grid min-w-[220px] gap-2 text-[12px] text-foreground-secondary">

@@ -12,7 +12,7 @@ export type ProofBadgeVariant =
 export const PROJECT_FILTERS: { key: ProjectFilterKey; label: string }[] = [
   { key: "all", label: "All" },
   { key: "shipped", label: "Ready" },
-  { key: "active", label: "Needs proof" },
+  { key: "active", label: "Needs evidence" },
   { key: "archived", label: "Drafts" },
 ];
 
@@ -64,14 +64,14 @@ export function proofReadinessOf(project: Project): {
       nextAction: "Attach a repo, live URL, screenshot, or source link.",
     },
     {
-      label: "proof claim",
+      label: "project claim",
       passed: hasProofClaim(project),
-      nextAction: "Add the what-this-proves statement.",
+      nextAction: "Add the what-this-shows statement.",
     },
     {
       label: "role or skills",
       passed: hasRoleOrSkill(project),
-      nextAction: "Add your role or the skills this project proves.",
+      nextAction: "Add your role or the skills this project shows.",
     },
     {
       label: "shareable link",
@@ -116,19 +116,20 @@ export function proofReadinessOf(project: Project): {
       variant: "amber",
       missing: missingChecks.map((check) => check.label),
       nextAction:
-        missingChecks[0]?.nextAction ?? "Add one more proof item before use.",
+        missingChecks[0]?.nextAction ??
+        "Add one more evidence item before use.",
     };
   }
 
   return {
     status: "active",
     score,
-    label: "Needs proof",
+    label: "Needs evidence",
     variant: "red",
     missing: missingChecks.map((check) => check.label),
     nextAction:
       missingChecks[0]?.nextAction ??
-      "Add one inspectable proof item before sending.",
+      "Add one inspectable evidence item before sending.",
   };
 }
 
@@ -190,5 +191,5 @@ export function projectStatusPill(status: ProofStatus) {
   if (status === "archived") {
     return { status: "archived" as const, label: "Draft" };
   }
-  return { status: "building" as const, label: "Needs proof" };
+  return { status: "building" as const, label: "Needs evidence" };
 }

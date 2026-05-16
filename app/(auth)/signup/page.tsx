@@ -5,7 +5,7 @@ import { SignUpScreen } from "./screen";
 export const metadata = {
   title: "Join Buffalo Projects",
   description:
-    "Create your profile, add one project, and attach proof people can inspect.",
+    "Create your profile, add one project, and attach evidence people can inspect.",
 };
 
 export default function SignUpPage() {

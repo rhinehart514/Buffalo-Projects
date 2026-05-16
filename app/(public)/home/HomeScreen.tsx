@@ -53,7 +53,8 @@ interface HomeScreenProps {
 const DEFAULT_SHOWCASE: BuilderShowcaseData = {
   name: "Jacob Rhinehart",
   handle: "jacob-rhinehart",
-  oneLiner: "Turning real student work into proof people can inspect and send.",
+  oneLiner:
+    "Turning real student work into dense project pages people can inspect and send.",
   languages: {
     TypeScript: 54,
     Python: 24,
@@ -62,12 +63,12 @@ const DEFAULT_SHOWCASE: BuilderShowcaseData = {
   },
   projects: [
     {
-      name: "buffalo-proof-studio",
-      meta: "A compressed proof workflow with evidence, milestones, readiness, and share links.",
+      name: "buffalo-project-studio",
+      meta: "A compressed project workflow with evidence, milestones, density, and share links.",
     },
     {
       name: "signal-board",
-      meta: "Turns shipped work into clear proof a reviewer can inspect and act on.",
+      meta: "Turns shipped work into a dense project page a reviewer can inspect and act on.",
     },
   ],
   vouches: [
@@ -92,7 +93,7 @@ const EXAMPLE_PROOF_VISIBILITY: ProofVisibilityCardData[] = [
   },
   {
     handle: "example",
-    name: "Research proof path",
+    name: "Research project path",
     oneLiner: "A paper, prototype, and dated decisions made inspectable.",
     projectCount: 1,
     updateCount: 3,
@@ -194,25 +195,26 @@ function Hero({
         }}
       />
       <HeroPhysicsChips />
-      <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-12 py-14 lg:grid-cols-[minmax(0,520px)_minmax(420px,1fr)] lg:gap-16 lg:py-20">
-        <div className="max-w-[620px]">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-10 py-12 lg:grid-cols-[minmax(0,680px)_minmax(340px,1fr)] lg:gap-10 lg:py-16">
+        <div className="max-w-[680px]">
           <p className="mb-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
-            Open-source proof accelerator for student work
+            Open-source project accelerator for student work
           </p>
           <h1
-            className="font-display text-[clamp(3rem,7vw,5.7rem)] font-semibold tracking-normal text-foreground"
-            style={{ lineHeight: 0.98 }}
+            className="font-display text-[clamp(2.35rem,3.8vw,3.65rem)] font-semibold tracking-normal text-foreground"
+            style={{ lineHeight: 1.03 }}
           >
-            Turn real work into proof you can send.
+            Turn your real student projects into dense, sendable pages that make
+            people actually believe you built something.
           </h1>
           <p className="mt-6 max-w-[540px] font-body text-[18px] leading-8 text-foreground-secondary">
-            Paste what you built. Buffalo structures the proof, shows what is
+            Drop a project. Buffalo structures the evidence, shows what is
             missing, publishes the page, and helps you send the strongest link.
-            The rubric and examples stay open so the standard is inspectable.
+            Watch it get dense, publish, then send.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button asChild size="lg" aria-label="Create your profile">
-              <Link href={primaryHref}>Start proof workflow</Link>
+              <Link href={primaryHref}>Drop a project</Link>
             </Button>
             <Button asChild variant="ghost" size="lg">
               <Link href={featuredHref}>View example</Link>
@@ -246,7 +248,12 @@ function HeroPhysicsChips() {
     { label: "demo", x: "78%", y: "18%", tone: "bg-[#f2cf35] text-[#17130a]" },
     { label: "metric", x: "70%", y: "6%", tone: "bg-[#1f464d] text-white" },
     { label: "vouch", x: "88%", y: "28%", tone: "bg-[#df6a4f] text-white" },
-    { label: "proof", x: "58%", y: "22%", tone: "bg-[#e897d2] text-[#211022]" },
+    {
+      label: "project",
+      x: "58%",
+      y: "22%",
+      tone: "bg-[#e897d2] text-[#211022]",
+    },
   ];
 
   return (
@@ -310,7 +317,7 @@ function ProofPacketMockup({
     <Link
       href={href}
       className="group ml-auto block w-full max-w-[590px]"
-      aria-label={`View ${preview.name}'s example proof packet`}
+      aria-label={`View ${preview.name}'s example project page`}
     >
       <div className="rounded-[34px] border border-glass-border-strong bg-background p-3 shadow-2xl shadow-black/10">
         <div className="overflow-hidden rounded-[26px] border border-glass-border bg-surface-elevated">
@@ -320,7 +327,7 @@ function ProofPacketMockup({
                 {project.name}
               </p>
               <p className="mt-1 text-[12px] text-foreground-secondary">
-                Proof workflow by {preview.name}
+                Project Builder by {preview.name}
               </p>
             </div>
             <span className="rounded-full bg-success/10 px-3 py-1 text-[12px] font-medium text-success">
@@ -330,7 +337,7 @@ function ProofPacketMockup({
           <div className="grid gap-0 lg:grid-cols-[1fr_210px]">
             <div className="p-6">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
-                What this proves
+                What this shows
               </p>
               <h2 className="mt-3 max-w-[390px] text-[28px] font-semibold leading-tight text-foreground">
                 Shipped a working product, not just a claim.
@@ -360,13 +367,13 @@ function ProofPacketMockup({
                 Buffalo Assistant
               </p>
               <div className="mt-4 space-y-3">
-                <ReadinessLine label="Readiness" value="84%" />
+                <ReadinessLine label="Density" value="84%" />
                 <ReadinessLine label="Missing" value="1 witness" />
                 <ReadinessLine label="Next" value="Ask for a vouch" />
               </div>
               <div className="mt-5 rounded-[18px] border border-glass-border bg-glass-fill px-4 py-3 text-[13px] leading-5 text-foreground-secondary">
-                Add one outside validation and this packet is credible enough to
-                send.
+                Add one outside validation and this project page is credible
+                enough to send.
               </div>
             </aside>
           </div>
@@ -386,7 +393,7 @@ function ReadinessLine({ label, value }: { label: string; value: string }) {
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Block 2 — Proof Strip (only render if any stat ≥ 100)
+// Block 2 — Project Strip (only render if any stat ≥ 100)
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 function ProofStrip({ stats }: { stats: ProofStat[] }) {
@@ -430,12 +437,12 @@ const VALUE_CARDS: ValueCard[] = [
   {
     Icon: FolderOpen,
     title: "Capture the work",
-    body: "Start with one project, repo, live URL, document, workflow, or description. Buffalo turns it into a structured proof packet.",
+    body: "Start with one project, repo, live URL, document, workflow, or description. Buffalo turns it into a structured project page.",
   },
   {
     Icon: Link2,
-    title: "Fix the proof gaps",
-    body: "See what is missing across clarity, evidence, specificity, recency, skill proof, outcomes, validation, and readiness.",
+    title: "Fix the density gaps",
+    body: "See what is missing across clarity, evidence, specificity, recency, skill evidence, outcomes, validation, and density.",
   },
   {
     Icon: Crosshair,
@@ -456,7 +463,7 @@ function ThreeUpValue({ withLabel = true }: { withLabel?: boolean }) {
             className="font-display text-[11px] font-bold uppercase text-foreground-secondary"
             style={{ letterSpacing: "1px" }}
           >
-            CAPTURE WORK. COMPRESS PROOF. SEND THE LINK.
+            DROP A PROJECT. MAKE IT DENSE. PUBLISH. SEND.
           </h2>
         )}
         {/* Asymmetric layout: large card left, two stacked right */}
@@ -520,11 +527,11 @@ function BeforeAfterProof() {
       <div className="mx-auto grid max-w-[1200px] gap-6 lg:grid-cols-[0.78fr_1.22fr]">
         <div>
           <h2 className="font-display text-[34px] font-semibold leading-tight text-foreground md:text-[48px]">
-            From scattered work to sendable proof.
+            From scattered work to sendable projects.
           </h2>
           <p className="mt-4 max-w-[430px] text-[15px] leading-7 text-foreground-secondary">
             Buffalo keeps the artifact visible, explains what is missing,
-            publishes the proof page, and gives the user one next action.
+            publishes the project page, and gives the user one next action.
           </p>
         </div>
         <div className="grid gap-4 md:grid-cols-[0.78fr_1.22fr]">
@@ -551,11 +558,11 @@ function BeforeAfterProof() {
               After
             </p>
             <h3 className="mt-4 text-[24px] font-semibold text-foreground">
-              Project proof packet
+              Project page
             </h3>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {[
-                ["What this proves", "Auth, data model, shipped interface"],
+                ["What this shows", "Auth, data model, shipped interface"],
                 ["Evidence", "Repo, live link, work log, screenshot"],
                 ["Skills", "React, Firebase, product judgment"],
                 ["Current ask", "Review, vouch, collaborate"],
@@ -581,7 +588,7 @@ function BeforeAfterProof() {
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// Block 4 — Proof Visibility Rail
+// Block 4 — Project Visibility Rail
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 function ProofVisibilityRail({ items }: { items: ProofVisibilityCardData[] }) {
@@ -597,11 +604,11 @@ function ProofVisibilityRail({ items }: { items: ProofVisibilityCardData[] }) {
               className="font-display text-[11px] font-bold uppercase text-foreground-secondary"
               style={{ letterSpacing: "1px" }}
             >
-              {hasLiveItems ? "PROOF IN MOTION" : "EXAMPLE PROOF PATHS"}
+              {hasLiveItems ? "PROJECTS IN MOTION" : "EXAMPLE PROJECT PATHS"}
             </h2>
             <p className="mt-3 max-w-[640px] text-[15px] leading-6 text-foreground-secondary">
               {hasLiveItems
-                ? "Public builders appear here when their work has real proof signals attached: projects, updates, and vouches."
+                ? "Public builders appear here when their work has real project signals attached: projects, updates, and vouches."
                 : "Real public builders appear here as the network grows. These examples show the standard without pretending there is a crowd yet."}
             </p>
           </div>
@@ -655,8 +662,7 @@ function ProofVisibilityRail({ items }: { items: ProofVisibilityCardData[] }) {
                   </span>
                 </div>
                 <p className="mt-3 line-clamp-3 text-[14px] leading-6 text-foreground-secondary">
-                  {item.oneLiner ??
-                    "A project-backed page with proof people can inspect."}
+                  {item.oneLiner ?? "A dense project page people can inspect."}
                 </p>
               </div>
               <div>
@@ -756,7 +762,7 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                         href="/join"
                         className="transition-colors hover:text-foreground"
                       >
-                        Start proof workflow
+                        Drop a project
                       </Link>
                     </li>
                   </ul>
@@ -805,7 +811,7 @@ function PublicFooter({ minimal = false }: { minimal?: boolean }) {
                   Buffalo Projects
                 </span>
                 <span>
-                  Built on Buffalo Projects · Create proof you can send
+                  Built on Buffalo Projects · Create projects you can send
                 </span>
               </div>
             </>

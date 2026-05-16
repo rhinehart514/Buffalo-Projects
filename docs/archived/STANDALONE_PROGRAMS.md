@@ -28,7 +28,7 @@ Buffalo Projects must work **standalone**. The platform provides value whether o
 └─────────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────────┐
-│  Loop C: Community Wants Proof-of-Work                          │
+│  Loop C: Community Wants Project-of-Work                          │
 │  ─────────────────────────────────────────────────────────────  │
 │  • Public updates (projects don't die in private)               │
 │  • Visible progress ("who's actually building" is clear)        │

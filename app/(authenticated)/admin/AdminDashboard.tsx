@@ -822,7 +822,7 @@ function AccessBoundariesTab({
       title: "Public viewer",
       icon: <Eye size={18} strokeWidth={1.5} />,
       detail:
-        "Can view published public or link-only proof according to the builder and project visibility settings.",
+        "Can view published public or link-only projects according to the builder and project visibility settings.",
     },
     {
       title: "Admin operator",

@@ -228,7 +228,7 @@ export async function POST(request: Request) {
     const projectTitle = body.projectTitle?.trim() || artifactTitle;
     const projectDescription =
       body.projectDescription?.trim() || artifactDescription || undefined;
-    const artifactTags = (artifact?.metadata?.topics ?? [])
+    const artifactTopics = (artifact?.metadata?.topics ?? [])
       .filter((t): t is string => typeof t === "string")
       .map((t) => t.trim().toLowerCase())
       .filter((t) => t.length > 0)
@@ -286,9 +286,7 @@ export async function POST(request: Request) {
           ? artifactSourceUrl
           : undefined,
       coverImageUrl: artifact?.imageUrl,
-      evidenceBindings: artifactTags.length
-        ? { customUrls: artifactTags }
-        : undefined,
+      primarySkills: artifactTopics.length ? artifactTopics : undefined,
     });
     await updateBuilder(decoded.uid, { defaultProjectId: defaultProject.id });
 

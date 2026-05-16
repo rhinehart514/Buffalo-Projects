@@ -1,4 +1,4 @@
-# Example Proof Profile — Design Project
+# Example Project Profile — Design Project
 
 ## Profile headline
 
@@ -12,7 +12,7 @@ Student designer turning messy user problems into clear product flows.
 
 A redesign that makes it easier for students to discover clubs, understand commitments, and join without confusion.
 
-## What this proves
+## What this shows
 
 - Identified a real user confusion point.
 - Created before/after designs.
@@ -43,7 +43,7 @@ A redesign that makes it easier for students to discover clubs, understand commi
 | Visual design  | Produced polished Figma prototype              |
 | Communication  | Wrote rationale for each major design decision |
 
-## Missing proof
+## Missing project
 
 - Add usability test notes.
 - Add one quote from a student.

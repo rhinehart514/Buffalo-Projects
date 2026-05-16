@@ -16,7 +16,7 @@ const SECTIONS: { heading: string; body: string }[] = [
   },
   {
     heading: "What's public",
-    body: "Your profile at /b/[handle] can be public, link-only, or private. Project proof and exports should follow the visibility you choose.",
+    body: "Your profile at /b/[handle] can be public, link-only, or private. Project page and exports should follow the visibility you choose.",
   },
   {
     heading: "Third parties",

@@ -1,4 +1,4 @@
-# Example Proof Profile — AI Workflow Project
+# Example Project Profile — AI Workflow Project
 
 ## Profile headline
 
@@ -12,7 +12,7 @@ Student operator building AI workflows that save time.
 
 A workflow that turns meeting transcripts into summaries, action items, and follow-up messages.
 
-## What this proves
+## What this shows
 
 - Identified a repeated operational bottleneck.
 - Designed a practical AI-assisted workflow.
@@ -44,7 +44,7 @@ A workflow that turns meeting transcripts into summaries, action items, and foll
 | Prompting           | Created reusable prompt chain       |
 | Process improvement | Measured before/after time saved    |
 
-## Missing proof
+## Missing project
 
 - Add screenshots of the workflow.
 - Add one reusable template.
@@ -52,4 +52,4 @@ A workflow that turns meeting transcripts into summaries, action items, and foll
 
 ## Share use case
 
-Use this project for operator roles, AI workflow internships, or club leadership proof.
+Use this project for operator roles, AI workflow internships, or club leadership project.

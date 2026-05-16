@@ -1,5 +1,6 @@
 import { FieldValue, type DocumentSnapshot } from "firebase-admin/firestore";
 
+import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import { adminDb } from "@/services/firebaseAdmin";
 import { getProject, updateProject } from "@/services/projectService";
 import { createManualWorkEntry } from "@/services/workEntryService";
@@ -45,7 +46,7 @@ function toSuggestion(
     source: "now_input",
     status:
       (data["status"] as ProofSuggestion["status"] | undefined) ?? "pending",
-    title: (data["title"] as string | undefined) ?? "Proof suggestion",
+    title: (data["title"] as string | undefined) ?? "Project suggestion",
     claim: (data["claim"] as string | undefined) ?? "",
     evidenceUrls: (data["evidenceUrls"] as string[] | undefined) ?? [],
     skills: (data["skills"] as string[] | undefined) ?? [],
@@ -163,8 +164,8 @@ export function buildProofSuggestionDraft(args: {
   );
   const title =
     kind === "use"
-      ? "Package proof for use"
-      : firstSentence || "Review this proof";
+      ? "Package project for use"
+      : firstSentence || "Review this project";
   const claim =
     kind === "use"
       ? cleanText(rawInput, 500)
@@ -246,7 +247,7 @@ export async function updateProofSuggestion(
     cleanPatch["projectId"] = patch.projectId || FieldValue.delete();
   }
   if (patch.evidenceUrls !== undefined) {
-    cleanPatch["evidenceUrls"] = unique(patch.evidenceUrls, 8);
+    cleanPatch["evidenceUrls"] = sanitizeEvidenceUrls(patch.evidenceUrls, 8);
   }
   if (patch.skills !== undefined) {
     cleanPatch["skills"] = unique(patch.skills, 8);
@@ -286,12 +287,13 @@ export async function approveProofSuggestion(
   }
 
   const suggestion = toSuggestion(doc, builderId);
+  const evidenceUrls = sanitizeEvidenceUrls(suggestion.evidenceUrls, 10);
   const entry = await createManualWorkEntry(builderId, {
     title: suggestion.title,
     projectId: suggestion.projectId,
     annotation: JSON.stringify({
       claim: suggestion.claim,
-      evidenceUrls: suggestion.evidenceUrls,
+      evidenceUrls,
       skills: suggestion.skills,
       provenance: suggestion.provenance,
     }),
@@ -311,11 +313,8 @@ export async function approveProofSuggestion(
         ),
         evidenceBindings: {
           ...(project.evidenceBindings ?? {}),
-          customUrls: unique(
-            [
-              ...(project.evidenceBindings?.customUrls ?? []),
-              ...suggestion.evidenceUrls,
-            ],
+          customUrls: sanitizeEvidenceUrls(
+            [...(project.evidenceBindings?.customUrls ?? []), ...evidenceUrls],
             10,
           ),
         },

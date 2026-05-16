@@ -134,6 +134,7 @@ function ArtifactPreview({
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <button
           type="button"
+          aria-pressed={visibilityIntent === "link"}
           onClick={() => onVisibilityIntent("link")}
           className={`rounded-input border px-3 py-2 text-left text-[12px] transition-colors ${
             visibilityIntent === "link"
@@ -148,6 +149,7 @@ function ArtifactPreview({
         </button>
         <button
           type="button"
+          aria-pressed={visibilityIntent === "draft"}
           onClick={() => onVisibilityIntent("draft")}
           className={`rounded-input border px-3 py-2 text-left text-[12px] transition-colors ${
             visibilityIntent === "draft"
@@ -162,6 +164,7 @@ function ArtifactPreview({
         </button>
         <button
           type="button"
+          aria-pressed={visibilityIntent === "publish"}
           onClick={() => onVisibilityIntent("publish")}
           className={`rounded-input border px-3 py-2 text-left text-[12px] transition-colors ${
             visibilityIntent === "publish"
@@ -273,13 +276,14 @@ function ProjectInputStep({
   return (
     <div className="space-y-5">
       <div className="space-y-1.5">
-        <AuthEyebrow>Step 1 of 2 · Start proof workflow</AuthEyebrow>
+        <AuthEyebrow>Step 1 of 2 · Drop a project</AuthEyebrow>
         <h1 className="text-[22px] font-semibold tracking-normal text-foreground">
           What did you build?
         </h1>
         <p className="text-[13px] text-foreground-secondary">
           Paste a repo, live URL, doc, workflow, or plain description. Buffalo
-          will structure it into proof you can inspect, publish, and send.
+          will structure it into a project page you can inspect, publish, and
+          send.
         </p>
       </div>
 
@@ -313,12 +317,12 @@ function ProjectInputStep({
         )}
 
         <AuthSubmitButton
-          aria-label={parsing ? "Parsing project" : "Preview proof"}
+          aria-label={parsing ? "Parsing project" : "Preview project"}
           disabled={!value.trim() || parsing}
           isLoading={parsing}
           loadingLabel={<ParsingDots />}
         >
-          Preview proof
+          Preview project
         </AuthSubmitButton>
       </form>
 
@@ -452,10 +456,10 @@ function AccountCreationStep({
 
       toast.success(
         visibilityIntent === "publish"
-          ? "Proof page published. Next: send the strongest link or request one vouch."
+          ? "Project page published. Next: send the strongest link or request one vouch."
           : visibilityIntent === "link"
-            ? "Link-only proof page created. Next: send the strongest link or request one vouch."
-            : "Proof draft saved. Next: fix the biggest proof gap, then send it.",
+            ? "Link-only project page created. Next: send the strongest link or request one vouch."
+            : "Project draft saved. Next: fix the biggest density gap, then send it.",
       );
       router.push(
         firstProjectId
@@ -495,13 +499,13 @@ function AccountCreationStep({
       </Surface>
 
       <div className="space-y-1">
-        <AuthEyebrow>Step 2 of 2 · Claim the proof workflow</AuthEyebrow>
+        <AuthEyebrow>Step 2 of 2 · Claim the project workflow</AuthEyebrow>
         <h2 className="text-[18px] font-semibold text-foreground">
           Create the account that owns this profile.
         </h2>
         <p className="text-[13px] text-foreground-secondary">
           Your handle becomes the public route. The artifact above becomes the
-          first proof packet in your workflow.
+          first project page in your workflow.
         </p>
       </div>
 
@@ -838,7 +842,7 @@ function GeneratedPagePreview({
 
       <p className="text-[13px] leading-relaxed text-foreground-secondary">
         {artifact.description ||
-          "A focused profile with the first proof item attached."}
+          "A focused profile with the first evidence item attached."}
       </p>
 
       {evidence.length > 0 && (
@@ -859,7 +863,7 @@ function GeneratedPagePreview({
 
       <div className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-          Next proof action
+          Next project action
         </p>
         <p className="mt-1 text-[13px] text-foreground">
           {nextProofAction(artifact)}

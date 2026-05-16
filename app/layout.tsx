@@ -19,19 +19,20 @@ import { BUFFALO_BRAND } from "@/tokens";
 export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
   title: {
-    default: "Buffalo Projects - Turn real work into proof you can send",
+    default:
+      "Buffalo Projects - Turn your real student projects into dense, sendable pages that make people actually believe you built something",
     template: "%s | Buffalo Projects",
   },
   description:
-    "Buffalo Projects is an open-source proof accelerator that helps students turn scattered projects, evidence, milestones, and outcomes into proof pages they can inspect, share, and improve.",
+    "Buffalo Projects is an open-source project accelerator that helps students turn scattered projects, evidence, milestones, and outcomes into project pages they can inspect, share, and improve.",
   keywords: [
     "student builders",
     "Buffalo NY",
     "college opportunities",
     "student project profile",
     "WNY internships",
-    "proof infrastructure",
-    "proof accelerator",
+    "project infrastructure",
+    "project accelerator",
     "peer vouches",
   ],
   authors: [{ name: "Buffalo Projects" }],
@@ -52,23 +53,25 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://buffaloprojects.com",
     siteName: "Buffalo Projects",
-    title: "Buffalo Projects - Turn real work into proof you can send",
+    title:
+      "Buffalo Projects - Turn your real student projects into dense, sendable pages that make people actually believe you built something",
     description:
-      "Capture work, structure proof, publish a profile, send it toward a goal, and improve from signals.",
+      "Capture one real project, make it dense, publish it, send it, and improve from signals.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects - Turn real work into proof you can send",
+        alt: "Buffalo Projects - Turn your real student projects into dense, sendable pages that make people actually believe you built something",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects - Turn real work into proof you can send",
+    title:
+      "Buffalo Projects - Turn your real student projects into dense, sendable pages that make people actually believe you built something",
     description:
-      "Capture a project, prove it with evidence, and send the strongest link.",
+      "Drop a project, make it dense, publish it, and send the strongest link.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },

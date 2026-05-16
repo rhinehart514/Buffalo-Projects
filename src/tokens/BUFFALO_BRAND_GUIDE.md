@@ -52,7 +52,7 @@ BUFFALO_BRAND.surface.hover; // #252838 - Hover states
 ### Why Dark Glass?
 
 - **Professional**: Sophisticated, premium aesthetic
-- **Inspectability**: Subtle glass layers separate dense proof surfaces
+- **Inspectability**: Subtle glass layers separate dense project surfaces
 - **Consistency**: One surface model works across marketing, app, and profile UI
 - **Contrast**: Creates clear visual hierarchy
 

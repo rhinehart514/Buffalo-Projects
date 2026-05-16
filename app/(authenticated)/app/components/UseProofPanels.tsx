@@ -29,6 +29,13 @@ export interface UseGoalKit {
   nextAction: string;
 }
 
+export interface WitnessRequestPreview {
+  title: string;
+  body: string;
+  note: string;
+  projectId?: string;
+}
+
 export function publicProjectPath(handle: string, project: Project) {
   const path = `/b/${handle}/${project.slug || project.id}`;
   if (project.privacy === "link" && project.shareToken) {
@@ -46,6 +53,7 @@ export function UseThisProofPanel({
   goalOptions,
   selectedGoal,
   goalKit,
+  witnessRequest,
   onGoalChange,
   vouchLoading,
   onCopyProofLink,
@@ -62,6 +70,7 @@ export function UseThisProofPanel({
   goalOptions: UseGoalOption[];
   selectedGoal: LaunchGoal;
   goalKit: UseGoalKit;
+  witnessRequest: WitnessRequestPreview;
   onGoalChange: (goal: LaunchGoal) => void;
   vouchLoading: boolean;
   onCopyProofLink: () => void;
@@ -80,10 +89,10 @@ export function UseThisProofPanel({
             animated={false}
             className="rounded-full"
           >
-            Primary proof link
+            Primary project link
           </Badge>
           <h2 className="mt-3 text-[22px] font-semibold tracking-normal text-foreground">
-            {builder.name ? `${builder.name}'s` : "Your"} project-backed proof
+            {builder.name ? `${builder.name}'s` : "Your"} project-backed profile
           </h2>
           <p className="mt-2 max-w-[620px] text-sm leading-6 text-foreground-secondary">
             Lead with this when someone needs the full context: identity,
@@ -168,7 +177,7 @@ export function UseThisProofPanel({
               ? strongestProject.title
               : strongestProject
                 ? "Publish or link-share this project before copying a reviewer-facing link."
-                : "Add one project before sending a project-specific proof link."
+                : "Add one project before sending a project-specific project link."
           }
           disabled={!projectLinkAvailable}
           onClick={onCopyProjectLink}
@@ -187,21 +196,21 @@ export function UseThisProofPanel({
         />
         <UseAction
           icon={<ShieldCheck />}
-          title="Request a vouch"
-          body="Turn outside validation into inspectable proof."
+          title={witnessRequest.title}
+          body={witnessRequest.body}
           loading={vouchLoading}
           onClick={onCopyVouchLink}
         />
         <UseAction
           icon={<ArrowUpRight />}
           title="Find opportunity fit"
-          body="Use proof to decide what is ready, weak, or missing before applying."
+          body="Use project to decide what is ready, weak, or missing before applying."
           href="/opportunities"
         />
         <UseAction
           icon={<ExternalLink />}
           title="Route into cohort"
-          body="Use the current proof page as the starting artifact for a structured proof sprint."
+          body="Use the current project page as the starting artifact for a structured project sprint."
           href="/cohorts"
         />
       </div>
@@ -270,8 +279,7 @@ export function UsableProjectsPanel({
           ))
         ) : (
           <p className="text-sm leading-6 text-foreground-secondary">
-            Publish or link-share one project to unlock project-specific proof
-            links.
+            Publish or link-share one project to unlock project-specific links.
           </p>
         )}
       </div>

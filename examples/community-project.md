@@ -1,4 +1,4 @@
-# Example Proof Profile — Community Project
+# Example Project Profile — Community Project
 
 ## Profile headline
 
@@ -12,7 +12,7 @@ Student community builder creating visible local momentum.
 
 A campus event where students learned how to use AI tools for research, writing, and project work.
 
-## What this proves
+## What this shows
 
 - Organized a real event with participants.
 - Designed useful programming around a current student need.
@@ -44,7 +44,7 @@ A campus event where students learned how to use AI tools for research, writing,
 | Facilitation       | Led live session                      |
 | Operations         | Managed room, outreach, and follow-up |
 
-## Missing proof
+## Missing project
 
 - Add attendee quote.
 - Add link to resource deck.

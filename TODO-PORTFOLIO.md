@@ -1,6 +1,6 @@
 # Builder Portfolio TODO
 
-Generated via 10-agent stochastic consensus analysis. Focus: proof page, dashboard, projects, milestones, work entries, vouches, integrations.
+Generated via 10-agent stochastic consensus analysis. Focus: project page, dashboard, projects, milestones, work entries, vouches, integrations.
 
 ---
 
@@ -15,10 +15,10 @@ Generated via 10-agent stochastic consensus analysis. Focus: proof page, dashboa
 
 ### `project-thinking` section is hardcoded null (10/10 agents)
 
-Registered in `PROOF_PAGE_SECTIONS` and section labels but renders nothing. Dead code in section ordering.
+Registered in `PROJECT_PAGE_SECTIONS` and section labels but renders nothing. Dead code in section ordering.
 
 - [x] Either implement the section or remove from registry
-- **Files:** `app/(public)/b/[handle]/page.tsx:228`, `src/constants/proofPageSections.ts`, `app/(public)/b/[handle]/edit/EditableProofPage.tsx:459`
+- **Files:** `app/(public)/b/[handle]/page.tsx:228`, `src/constants/projectPageSections.ts`, `app/(public)/b/[handle]/edit/EditableProjectPage.tsx:459`
 
 ### URL Monitor "Start monitoring" is a stub (7/10 agents)
 
@@ -74,16 +74,16 @@ OAuth routes and cron syncs exist but IntegrationsScreen only shows GitHub, URL 
 
 ### Milestone publish/unpublish UI missing (9/10 agents)
 
-API routes exist but dashboard has no toggle. Builders can't promote drafts to proof page.
+API routes exist but dashboard has no toggle. Builders can't promote drafts to project page.
 
 - [x] Add publish toggle to milestone cards in ProjectDetailScreen
-- [x] Filter unpublished milestones from public proof page
+- [x] Filter unpublished milestones from public project page
 - **Files:** `app/(authenticated)/dashboard/projects/[projectId]/ProjectDetailScreen.tsx`
 - **APIs:** `app/api/builder/me/milestones/[id]/publish/route.ts`, `app/api/builder/me/milestones/[id]/unpublish/route.ts`
 
 ### Project privacy toggle missing (9/10 agents)
 
-`Project.privacy` field exists (`public`/`link`/`private`) and filters proof page display, but no UI to set it.
+`Project.privacy` field exists (`public`/`link`/`private`) and filters project page display, but no UI to set it.
 
 - [x] Add privacy selector to ProjectDetailScreen sidebar
 - **File:** `app/(authenticated)/dashboard/projects/[projectId]/ProjectDetailScreen.tsx`
@@ -97,7 +97,7 @@ API routes exist but dashboard has no toggle. Builders can't promote drafts to p
 - [x] Display project name on vouch form when scoped
 - **Files:** `app/api/builder/me/vouch-tokens/route.ts`, `app/(authenticated)/dashboard/projects/[projectId]/ProjectDetailScreen.tsx:1248-1270`
 
-### Vouches on proof page use unstyled markup (7/10 agents)
+### Vouches on project page use unstyled markup (7/10 agents)
 
 Vouch section renders with generic `border-border bg-card` classes, not the glass design system used elsewhere.
 
@@ -166,18 +166,18 @@ Logic: `metricLabel && metricValue && visibleProjects.length === 0` — metrics 
 - [x] Review display logic; likely should show both
 - **File:** `app/(public)/b/[handle]/page.tsx:280`
 
-### Proof page shows draft milestones (2/10 agents)
+### Project page shows draft milestones (2/10 agents)
 
 No `publishedAt` filter on public page query. Draft milestones visible to all visitors.
 
-- [x] Filter to only `publishedAt !== null` on proof page
+- [x] Filter to only `publishedAt !== null` on project page
 - **File:** `src/services/milestoneService.ts:133`, `app/(public)/b/[handle]/page.tsx:148`
 
 ### Vouches only show `v.text` (2/10 agents)
 
 Ignores structured `contribution`, `outcome`, `relationship` fields that the submit form collects.
 
-- [x] Display all structured vouch fields on proof page
+- [x] Display all structured vouch fields on project page
 - **File:** `app/(public)/b/[handle]/page.tsx:231-250`
 
 ### URL Monitor shows hardcoded stats (2/10 agents)
@@ -189,10 +189,10 @@ Ignores structured `contribution`, `outcome`, `relationship` fields that the sub
 
 ### Edit mode projects preview shows single URL (1/10 agents)
 
-EditableProofPage renders `builder.projectUrl` link instead of actual ProjectGrid preview.
+EditableProjectPage renders `builder.projectUrl` link instead of actual ProjectGrid preview.
 
 - [x] Render real project cards in edit mode preview
-- **File:** `app/(public)/b/[handle]/edit/EditableProofPage.tsx:630-653`
+- **File:** `app/(public)/b/[handle]/edit/EditableProjectPage.tsx:630-653`
 
 ### Data export is a stub (1/10 agents)
 

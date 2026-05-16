@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
+import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import { getProjects, createProject } from "@/services/projectService";
 import { logger } from "@/utils/logger";
 import { createSlug, withRandomSuffix } from "@/utils/slugGenerator";
@@ -87,13 +88,10 @@ export async function POST(request: Request) {
           .filter(Boolean)
           .slice(0, 4)
       : [];
-    const tags = Array.isArray(body.evidenceBindings?.customUrls)
-      ? body.evidenceBindings.customUrls
-          .filter((tag): tag is string => typeof tag === "string")
-          .map((tag) => tag.trim().slice(0, 100).toLowerCase())
-          .filter((tag) => tag.length > 0)
-          .slice(0, 5)
-      : [];
+    const customUrls = sanitizeEvidenceUrls(
+      body.evidenceBindings?.customUrls,
+      10,
+    );
     const project = await createProject(decoded.uid, {
       title: body.title.trim(),
       description: body.description?.trim(),
@@ -115,7 +113,7 @@ export async function POST(request: Request) {
       githubRepoUrl: body.githubRepoUrl?.trim(),
       coverImageUrl: body.coverImageUrl?.trim(),
       openRoles,
-      evidenceBindings: tags.length > 0 ? { customUrls: tags } : {},
+      evidenceBindings: customUrls.length > 0 ? { customUrls } : {},
     });
 
     return NextResponse.json({ project }, { status: 201 });

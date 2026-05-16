@@ -1,11 +1,11 @@
 ---
-name: Proof Surface Improvement
-about: Improve the proof workflow, proof page, rubric, or example library
-title: "proof: "
-labels: proof-surface
+name: Project Surface Improvement
+about: Improve the project workflow, project page, rubric, or example library
+title: "project: "
+labels: project-surface
 ---
 
-## Which proof moment does this improve?
+## Which project moment does this improve?
 
 <!-- Examples: capture work, add evidence, diagnose gaps, publish, send, learn from signals -->
 
@@ -21,6 +21,6 @@ labels: proof-surface
 
 <!-- Keep this scoped to one workflow or artifact -->
 
-## Proof standard
+## Project standard
 
 <!-- How will we know this makes the work more inspectable, credible, or sendable? -->

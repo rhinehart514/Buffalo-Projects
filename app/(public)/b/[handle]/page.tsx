@@ -19,6 +19,7 @@ import { ViewTracker } from "./ViewTracker";
 
 import { PROOF_PAGE_SECTIONS } from "@/constants/proofPageSections";
 import type { ProofPageSection } from "@/constants/proofPageSections";
+import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import {
   getBuilderByHandle,
   getBuilderProjects,
@@ -73,6 +74,13 @@ function isProjectVisible(
     return true;
   }
   return Boolean(token && project.shareToken === token);
+}
+
+function hasVisibleProjectScope(
+  projectId: string | undefined,
+  visibleProjectIds: Set<string>,
+) {
+  return !projectId || visibleProjectIds.has(projectId);
 }
 
 function toSerializable<T>(value: T): T {
@@ -178,7 +186,7 @@ const SECTION_EMPTY_COPY: Partial<
   },
   "github-activity": {
     message: "No recent activity yet.",
-    actionLabel: "Add proof",
+    actionLabel: "Add evidence",
   },
 };
 
@@ -238,7 +246,7 @@ function getProofHighlights({
       value: projects.length.toString(),
       label: "Inspectable project",
       detail:
-        "Live links, repos, screenshots, and project notes in one proof trail.",
+        "Live links, repos, screenshots, and project notes in one project trail.",
     });
   }
 
@@ -271,7 +279,7 @@ function getProofHighlights({
     highlights.push({
       value: builder.metricValue,
       label: builder.metricLabel,
-      detail: "A concrete outcome is attached to the proof page.",
+      detail: "A concrete outcome is attached to the project page.",
     });
   }
 
@@ -296,15 +304,15 @@ function ProofSummary({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:items-start">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
-            What this proves
+            What this shows
           </p>
           <h2 className="mt-2 text-[24px] font-semibold leading-tight text-foreground sm:text-[28px]">
-            A compact evidence packet for {builder.name}.
+            A compact project page for {builder.name}.
           </h2>
           <p className="mt-3 max-w-[560px] text-[14px] leading-6 text-foreground-secondary">
             The page is organized around inspectable work, dated progress,
             source signals, and third-party validation, so reviewers can scan
-            proof before asking for a resume.
+            project evidence before asking for a resume.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             <a
@@ -372,7 +380,7 @@ function FeaturedProofPacket({
       ? project.proofStatements.slice(0, 2)
       : [
           project.description ||
-            "This project turns shipped work into an inspectable proof packet.",
+            "This project turns shipped work into an inspectable project page.",
         ];
   const evidence = [
     project.projectUrl ? "Live artifact" : null,
@@ -388,7 +396,7 @@ function FeaturedProofPacket({
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="max-w-[640px]">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
-            Featured proof packet
+            Featured project page
           </p>
           <h2 className="mt-3 text-[30px] font-semibold leading-tight text-foreground sm:text-[38px]">
             {project.title}
@@ -403,13 +411,13 @@ function FeaturedProofPacket({
           href={href}
           className="inline-flex h-11 w-fit shrink-0 items-center rounded-full bg-foreground px-5 text-[13px] font-semibold text-background transition-colors hover:bg-foreground/90"
         >
-          Open proof packet
+          Open project page
         </Link>
       </div>
       <div className="mt-7 grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div>
           <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
-            What this proves
+            What this shows
           </p>
           <div className="mt-3 space-y-3">
             {proofClaims.map((claim) => (
@@ -441,7 +449,7 @@ function FeaturedProofPacket({
             Current ask
           </p>
           <p className="mt-2 text-[13px] leading-5 text-foreground-secondary">
-            {project.currentAsk || "Inspect the work and validate the proof."}
+            {project.currentAsk || "Inspect the work and validate the project."}
           </p>
         </aside>
       </div>
@@ -563,21 +571,45 @@ export default async function BuilderProofPage({
 
   // Filter to public projects only, plus the exact project token being shared.
   const visibleProjects = projects.filter((p) => isProjectVisible(p, token));
-  const publishedNewMilestones = newMilestones.filter((m) => m.publishedAt);
-  const contactLink = getContactLink(builder);
+  const visibleProjectIds = new Set(
+    visibleProjects.map((project) => project.id),
+  );
+  const visibleWorkEntries = workEntries.filter((entry) =>
+    hasVisibleProjectScope(entry.projectId, visibleProjectIds),
+  );
+  const visibleVouches = vouches.filter((vouch) =>
+    hasVisibleProjectScope(vouch.projectId, visibleProjectIds),
+  );
+  const visibleLegacyMilestones = legacyMilestones.filter((milestone) =>
+    hasVisibleProjectScope(milestone.projectId, visibleProjectIds),
+  );
+  const publishedNewMilestones = newMilestones.filter(
+    (milestone) =>
+      milestone.publishedAt &&
+      hasVisibleProjectScope(milestone.projectId, visibleProjectIds),
+  );
+  const visibleGithubStats = filterGithubStatsToVisibleProjects(
+    builder.githubStats,
+    visibleProjects,
+  );
+  const publicBuilder: PublicBuilder = {
+    ...builder,
+    githubStats: visibleGithubStats ?? undefined,
+  };
+  const contactLink = getContactLink(publicBuilder);
   const proofHighlights = getProofHighlights({
-    builder,
+    builder: publicBuilder,
     projects: visibleProjects,
-    workEntries,
-    vouches,
+    workEntries: visibleWorkEntries,
+    vouches: visibleVouches,
     milestones: publishedNewMilestones,
   });
-  const clientBuilder = toPublicClientBuilder(builder);
-  const clientLegacyMilestones = toSerializable(legacyMilestones);
+  const clientBuilder = toPublicClientBuilder(publicBuilder);
+  const clientLegacyMilestones = toSerializable(visibleLegacyMilestones);
   const clientNewMilestones = toSerializable(publishedNewMilestones);
   const clientVisibleProjects = toPublicClientProjects(visibleProjects);
-  const clientWorkEntries = toSerializable(workEntries);
-  const clientVouches = toPublicClientVouches(vouches);
+  const clientWorkEntries = toSerializable(visibleWorkEntries);
+  const clientVouches = toPublicClientVouches(visibleVouches);
 
   // ── Section order (with hidden section support) ──────────────────
   const rawOrder = builder.sectionOrder ?? [...PROOF_PAGE_SECTIONS];
@@ -605,15 +637,15 @@ export default async function BuilderProofPage({
   // ── Section registry ────────────────────────────────────────────
   const sectionRegistry: Record<ProofPageSection, ReactNode | null> = {
     languages:
-      builder.githubStats?.languages &&
-      Object.keys(builder.githubStats.languages).length > 0 ? (
-        <LanguageBar languages={builder.githubStats.languages} />
+      publicBuilder.githubStats?.languages &&
+      Object.keys(publicBuilder.githubStats.languages).length > 0 ? (
+        <LanguageBar languages={publicBuilder.githubStats.languages} />
       ) : null,
 
     "top-repos":
-      builder.githubStats?.topRepos &&
-      builder.githubStats.topRepos.length > 0 ? (
-        <TopRepos topRepos={builder.githubStats.topRepos} />
+      publicBuilder.githubStats?.topRepos &&
+      publicBuilder.githubStats.topRepos.length > 0 ? (
+        <TopRepos topRepos={publicBuilder.githubStats.topRepos} />
       ) : null,
 
     projects:
@@ -628,7 +660,7 @@ export default async function BuilderProofPage({
       ) : null,
 
     vouches:
-      vouches.length > 0 ? (
+      visibleVouches.length > 0 ? (
         <div className="space-y-3">
           <div className="flex items-end justify-between gap-4">
             <div>
@@ -640,11 +672,12 @@ export default async function BuilderProofPage({
               </h2>
             </div>
             <span className="rounded-full border border-glass-border bg-glass-fill-elevated px-3 py-1 text-[12px] text-foreground-secondary">
-              {vouches.length} vouch{vouches.length === 1 ? "" : "es"}
+              {visibleVouches.length} vouch
+              {visibleVouches.length === 1 ? "" : "es"}
             </span>
           </div>
           <div className="grid gap-3">
-            {vouches.map((v) => (
+            {visibleVouches.map((v) => (
               <div
                 key={v.id}
                 className="rounded-shell border border-glass-border bg-glass-fill-elevated px-5 py-4 shadow-xl backdrop-blur-surface"
@@ -714,11 +747,11 @@ export default async function BuilderProofPage({
     ),
 
     // Activity section: GitHub stats for devs, work entries for everyone else
-    "github-activity": builder.githubStats ? (
+    "github-activity": publicBuilder.githubStats ? (
       <GitHubActivity
-        recentCommits={builder.githubStats.recentCommits}
-        releases={builder.githubStats.releases}
-        githubUsername={builder.githubUsername}
+        recentCommits={publicBuilder.githubStats.recentCommits}
+        releases={publicBuilder.githubStats.releases}
+        githubUsername={publicBuilder.githubUsername}
       />
     ) : null,
 
@@ -780,8 +813,8 @@ export default async function BuilderProofPage({
             builder={clientBuilder}
             siteUrl={siteUrl}
             projectCount={visibleProjects.length}
-            vouchCount={vouches.length}
-            workEntryCount={workEntries.length}
+            vouchCount={visibleVouches.length}
+            workEntryCount={visibleWorkEntries.length}
           />
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <ShareButton />
@@ -848,7 +881,7 @@ export default async function BuilderProofPage({
               href="/"
               className="text-foreground-secondary/60 hover:text-primary transition-colors"
             >
-              Create proof you can send
+              Create projects you can send
             </Link>
           </p>
         </div>

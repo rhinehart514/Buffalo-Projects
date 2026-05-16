@@ -12,7 +12,7 @@ The anchor pattern is the `Composer`: a soft command surface with compact contro
 - `Button`: ordinary commands and icon controls.
 - `Surface`: soft shell for panels, menus, composer containers, and compact workspace groups.
 - `Card` and `Row`: repeated content at different densities.
-- `Badge` and `StatusPill`: state, verification, model, and proof labels.
+- `Badge` and `StatusPill`: state, verification, model, and project labels.
 
 ## Component Rules
 

@@ -26,6 +26,7 @@ import {
   Send,
   Share2,
   ShieldCheck,
+  type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -91,7 +92,7 @@ const SECTIONS: Array<{
   key: SectionKey;
   label: string;
   icon: typeof Clipboard;
-  hrefKey: "build" | "proof" | "share" | "improve";
+  hrefKey: "build" | "project" | "share" | "improve";
 }> = [
   {
     key: "overview",
@@ -99,7 +100,7 @@ const SECTIONS: Array<{
     icon: Clipboard,
     hrefKey: "build",
   },
-  { key: "proof", label: "Proof", icon: ShieldCheck, hrefKey: "proof" },
+  { key: "proof", label: "Project", icon: ShieldCheck, hrefKey: "project" },
   {
     key: "distribution",
     label: "Use",
@@ -154,6 +155,40 @@ const LAUNCH_GOALS = [
   audience: string;
 }>;
 
+function launchGoalMeta(goal: LaunchGoal) {
+  return LAUNCH_GOALS.find((item) => item.value === goal) ?? LAUNCH_GOALS[0]!;
+}
+
+function projectClaimForWitness(project: Project) {
+  return (
+    project.proofStatements?.find((statement) => statement.trim().length > 0) ??
+    project.currentAsk ??
+    project.description ??
+    project.title
+  );
+}
+
+function projectSendMessage({
+  project,
+  goal,
+  fullHref,
+}: {
+  project: Project;
+  goal: (typeof LAUNCH_GOALS)[number];
+  fullHref: string | null;
+}) {
+  const linkLine = fullHref
+    ? `Here is my Buffalo project page for ${project.title}: ${fullHref}`
+    : `Here is my Buffalo project page for ${project.title}.`;
+  const claim = project.proofStatements?.[0] ?? project.description;
+  const ask = project.currentAsk;
+  const goalLine = `I am sending it for ${goal.label.toLowerCase()} review, so the most useful thing to inspect first is the project evidence and what it shows for a ${goal.audience}.`;
+
+  return [linkLine, claim ? `What this shows: ${claim}` : null, ask, goalLine]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 const CAMPAIGN_CHANNELS = [
   { value: "direct", label: "Direct" },
   { value: "email", label: "Email" },
@@ -169,6 +204,9 @@ const VALID_SECTIONS = new Set(SECTIONS.map((section) => section.key));
 function normalizeSection(section: string): SectionKey {
   if (section === "build") {
     return "overview";
+  }
+  if (section === "project") {
+    return "proof";
   }
   if (section === "share") {
     return "distribution";
@@ -324,6 +362,29 @@ function downloadTextFile(filename: string, value: string) {
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
+}
+
+function normalizeSupportingEvidenceLink(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return "";
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  if (trimmed.includes(".") && !trimmed.includes(" ")) {
+    return `https://${trimmed}`;
+  }
+  return "";
+}
+
+function evidenceLinkLabel(value: string) {
+  try {
+    const url = new URL(normalizeSupportingEvidenceLink(value) || value);
+    return url.hostname.replace(/^www\./, "");
+  } catch {
+    return value;
+  }
 }
 
 function WorkspaceInput({
@@ -518,9 +579,35 @@ function OverviewSection({
     currentAsk: project.currentAsk ?? "",
     projectUrl: project.projectUrl ?? "",
     githubRepoUrl: project.githubRepoUrl ?? "",
+    supportingLinks: project.evidenceBindings?.customUrls ?? [],
     primarySkills: (project.primarySkills ?? []).join(", "),
   });
+  const [supportingLinkInput, setSupportingLinkInput] = useState("");
   const [saving, setSaving] = useState(false);
+
+  function addSupportingLink() {
+    const link = normalizeSupportingEvidenceLink(supportingLinkInput);
+    if (!link) {
+      toast.error("Paste a URL for supporting evidence.");
+      return;
+    }
+    if (draft.supportingLinks.includes(link)) {
+      setSupportingLinkInput("");
+      return;
+    }
+    setDraft((prev) => ({
+      ...prev,
+      supportingLinks: [...prev.supportingLinks, link].slice(0, 10),
+    }));
+    setSupportingLinkInput("");
+  }
+
+  function removeSupportingLink(link: string) {
+    setDraft((prev) => ({
+      ...prev,
+      supportingLinks: prev.supportingLinks.filter((item) => item !== link),
+    }));
+  }
 
   async function save() {
     setSaving(true);
@@ -545,6 +632,10 @@ function OverviewSection({
           currentAsk: draft.currentAsk,
           projectUrl: draft.projectUrl,
           githubRepoUrl: draft.githubRepoUrl,
+          evidenceBindings: {
+            ...(project.evidenceBindings ?? {}),
+            customUrls: draft.supportingLinks,
+          },
           primarySkills: draft.primarySkills
             .split(",")
             .map((skill) => skill.trim())
@@ -610,6 +701,77 @@ function OverviewSection({
           }
         />
       </div>
+      <div className="rounded-panel border border-glass-border bg-glass-fill p-4">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+              Supporting evidence links
+            </p>
+            <p className="mt-1 max-w-[640px] text-sm leading-6 text-foreground-secondary">
+              Attach docs, decks, Figma prototypes, Loom demos, research, or
+              datasets that should appear as inspectable project evidence.
+            </p>
+          </div>
+          <span className="text-xs text-foreground-secondary">
+            {draft.supportingLinks.length}/10 linked
+          </span>
+        </div>
+
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <Input
+            type="url"
+            value={supportingLinkInput}
+            onChange={(event) => setSupportingLinkInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                addSupportingLink();
+              }
+            }}
+            placeholder="https://figma.com/file/... or docs.google.com/..."
+            className="rounded-input text-sm"
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={addSupportingLink}
+            disabled={draft.supportingLinks.length >= 10}
+          >
+            Add link
+          </Button>
+        </div>
+
+        {draft.supportingLinks.length > 0 ? (
+          <div className="mt-4 grid gap-2 md:grid-cols-2">
+            {draft.supportingLinks.map((link) => (
+              <div
+                key={link}
+                className="flex min-w-0 items-center justify-between gap-3 rounded-input border border-glass-border bg-background/60 px-3 py-2"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-foreground">
+                    {evidenceLinkLabel(link)}
+                  </p>
+                  <p className="truncate text-xs text-foreground-secondary">
+                    {link}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeSupportingLink(link)}
+                  className="shrink-0 rounded-full border border-glass-border px-2 py-1 text-xs text-foreground-secondary transition-colors hover:border-glass-border-hover hover:text-foreground"
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-3 text-sm text-foreground-secondary">
+            No supporting artifacts attached yet.
+          </p>
+        )}
+      </div>
       <WorkspaceInput
         label="Primary skills"
         value={draft.primarySkills}
@@ -656,6 +818,10 @@ function ProofStatementsEditor({
       label: "GitHub repo",
       value: project.githubRepoUrl,
     },
+    ...(project.evidenceBindings?.customUrls ?? []).slice(0, 6).map((url) => ({
+      label: "Supporting link",
+      value: url,
+    })),
     project.metricLabel &&
       project.metricValue && {
         label: project.metricLabel,
@@ -669,9 +835,10 @@ function ProofStatementsEditor({
 
   return (
     <div className="space-y-5">
+      <PacketSourceMap project={project} entries={entries} />
       <Surface variant="panel" radius="lg" padding="lg">
         <h2 className="text-lg font-semibold text-foreground">
-          What this proves
+          What this shows
         </h2>
         <div className="mt-4 space-y-3">
           {proofStatements.map((statement) => (
@@ -716,6 +883,160 @@ function ProofStatementsEditor({
         </div>
       </Surface>
     </div>
+  );
+}
+
+type PacketSourceState = "attached" | "missing";
+
+interface PacketSourceItem {
+  id: string;
+  label: string;
+  detail: string;
+  state: PacketSourceState;
+  icon: LucideIcon;
+  href: string;
+  external?: boolean;
+}
+
+function PacketSourceMap({
+  project,
+  entries,
+}: {
+  project: Project;
+  entries: ReturnType<typeof entriesForProject>;
+}) {
+  const githubEntries = entries.filter((entry) =>
+    entry.source.startsWith("github"),
+  );
+  const customUrlCount = project.evidenceBindings?.customUrls?.length ?? 0;
+  const cards: PacketSourceItem[] = [
+    {
+      id: "live",
+      label: "Live artifact",
+      detail: project.projectUrl
+        ? project.projectUrl
+        : "Add a demo, prototype, site, or shipped URL.",
+      state: project.projectUrl ? "attached" : "missing",
+      icon: Globe2,
+      href: project.projectUrl || `/app/projects/${project.id}/build`,
+      external: Boolean(project.projectUrl),
+    },
+    {
+      id: "repo",
+      label: "Repository",
+      detail: project.githubRepoUrl
+        ? githubEntries.length > 0
+          ? `${githubEntries.length} repo update${
+              githubEntries.length === 1 ? "" : "s"
+            } captured.`
+          : project.githubRepoUrl
+        : "Bind the repo that shows implementation work.",
+      state: project.githubRepoUrl ? "attached" : "missing",
+      icon: Github,
+      href: project.githubRepoUrl || `/app/projects/${project.id}/build`,
+      external: Boolean(project.githubRepoUrl),
+    },
+    {
+      id: "updates",
+      label: "Raw work",
+      detail:
+        entries.length > 0
+          ? `${entries.length} work update${entries.length === 1 ? "" : "s"} compiled into this project page.`
+          : "Capture a shipped update, decision, metric, or screenshot note.",
+      state: entries.length > 0 ? "attached" : "missing",
+      icon: Activity,
+      href: "/app",
+    },
+    {
+      id: "links",
+      label: "Extra evidence",
+      detail:
+        customUrlCount > 0
+          ? `${customUrlCount} supporting source link${
+              customUrlCount === 1 ? "" : "s"
+            } bound.`
+          : "Attach docs, decks, screenshots, research, or validation links.",
+      state: customUrlCount > 0 ? "attached" : "missing",
+      icon: Link2,
+      href: `/app/projects/${project.id}/build`,
+    },
+  ];
+
+  return (
+    <Surface variant="panel" radius="lg" padding="lg">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-semibold text-foreground">
+            Project source map
+          </h2>
+          <p className="mt-1 max-w-[680px] text-sm leading-6 text-foreground-secondary">
+            These are the sources Buffalo can compile into a dense, inspectable
+            project page.
+          </p>
+        </div>
+        <Button asChild variant="secondary" size="sm">
+          <Link href="/app/sources">Manage sources</Link>
+        </Button>
+      </div>
+      <div className="mt-5 grid gap-3 md:grid-cols-4">
+        {cards.map((card) => (
+          <PacketSourceCard key={card.id} card={card} />
+        ))}
+      </div>
+    </Surface>
+  );
+}
+
+function PacketSourceCard({ card }: { card: PacketSourceItem }) {
+  const Icon = card.icon;
+  const content = (
+    <>
+      <div className="flex items-start justify-between gap-3">
+        <span
+          className={`inline-flex h-9 w-9 items-center justify-center rounded-overlay border ${
+            card.state === "attached"
+              ? "border-success/30 bg-success/10 text-success"
+              : "border-warning/30 bg-warning/10 text-warning"
+          }`}
+        >
+          <Icon size={16} strokeWidth={1.7} />
+        </span>
+        <span
+          className={`rounded-full px-2 py-1 text-[11px] font-semibold ${
+            card.state === "attached"
+              ? "bg-success/10 text-success"
+              : "bg-warning/10 text-warning"
+          }`}
+        >
+          {card.state === "attached" ? "Attached" : "Missing"}
+        </span>
+      </div>
+      <p className="mt-4 text-sm font-semibold text-foreground">{card.label}</p>
+      <p className="mt-2 line-clamp-2 text-xs leading-5 text-foreground-secondary">
+        {card.detail}
+      </p>
+    </>
+  );
+  const className =
+    "block min-h-[150px] rounded-overlay border border-glass-border bg-glass-fill p-4 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated";
+
+  if (card.external) {
+    return (
+      <a
+        href={card.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={className}
+      >
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={card.href} className={className}>
+      {content}
+    </Link>
   );
 }
 
@@ -778,7 +1099,8 @@ function EvidenceBindings({
         GitHub translator
       </h2>
       <p className="mt-1 text-sm text-foreground-secondary">
-        Repo activity becomes human-readable proof before it appears publicly.
+        Repo activity becomes human-readable evidence before it appears
+        publicly.
       </p>
       <div className="mt-5 space-y-3">
         {project.githubRepoUrl ? (
@@ -795,7 +1117,7 @@ function EvidenceBindings({
           </Button>
         ) : (
           <p className="text-sm text-foreground-secondary">
-            Add a GitHub URL on Overview to activate repo proof.
+            Add a GitHub URL on Overview to activate repo evidence.
           </p>
         )}
         {githubEntries.map((entry) => (
@@ -813,21 +1135,104 @@ function EvidenceBindings({
   );
 }
 
-function ReadinessPanel({ items }: { items: ReadinessItem[] }) {
+interface ReadinessRepairAction {
+  href: string;
+  label: string;
+  surface: string;
+}
+
+function readinessRepairAction(
+  projectId: string,
+  item: ReadinessItem,
+): ReadinessRepairAction {
+  const projectPath = `/app/projects/${projectId}`;
+
+  switch (item.label) {
+    case "Clarity":
+      return {
+        href: projectPath,
+        label: "Edit summary",
+        surface: "Build",
+      };
+    case "Evidence":
+      return {
+        href: projectPath,
+        label: "Attach evidence",
+        surface: "Build",
+      };
+    case "Specificity":
+      return {
+        href: `${projectPath}/project`,
+        label: "Write concrete claim",
+        surface: "Project",
+      };
+    case "Recency":
+      return {
+        href: "/app",
+        label: "Log recent evidence",
+        surface: "Now",
+      };
+    case "Skill evidence":
+      return {
+        href: `${projectPath}/project`,
+        label: "Back one skill",
+        surface: "Project",
+      };
+    case "Outcome evidence":
+      return {
+        href: `${projectPath}/project`,
+        label: "Add outcome signal",
+        surface: "Project",
+      };
+    case "External validation":
+      return {
+        href: `${projectPath}/share`,
+        label: "Request witness",
+        surface: "Use",
+      };
+    case "Send readiness":
+      return {
+        href: `${projectPath}/share`,
+        label: "Create send link",
+        surface: "Use",
+      };
+    default:
+      return {
+        href: `${projectPath}/improve`,
+        label: "Improve project",
+        surface: "Improve",
+      };
+  }
+}
+
+function ReadinessPanel({
+  project,
+  items,
+}: {
+  project: Project;
+  items: ReadinessItem[];
+}) {
   const blockerCount = items.filter((item) => item.level === "Missing").length;
   const mediumCount = items.filter((item) => item.level === "Medium").length;
+  const repairItems = items
+    .filter((item) => item.level !== "Strong")
+    .slice(0, 3);
   const sendReadiness =
-    blockerCount > 0 ? "Missing proof" : mediumCount > 0 ? "Medium" : "Strong";
+    blockerCount > 0
+      ? "Missing evidence"
+      : mediumCount > 0
+        ? "Medium"
+        : "Strong";
 
   return (
     <Surface variant="panel" radius="lg" padding="lg">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-foreground">
-            Proof readiness
+            Project Density Score
           </h2>
           <p className="mt-1 text-sm text-foreground-secondary">
-            Send readiness: {sendReadiness}.{" "}
+            Project density: {sendReadiness}.{" "}
             {blockerCount > 0
               ? `${blockerCount} blocker${blockerCount === 1 ? "" : "s"} before sending.`
               : "No blockers before sending."}
@@ -844,53 +1249,111 @@ function ReadinessPanel({ items }: { items: ReadinessItem[] }) {
           {sendReadiness}
         </Badge>
       </div>
+      {repairItems.length > 0 && (
+        <Surface variant="solid" radius="md" padding="md" className="mt-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-foreground">Fix first</p>
+              <p className="mt-1 text-sm text-foreground-secondary">
+                Repair these gaps before sending this project.
+              </p>
+            </div>
+            <Badge variant="amber" size="sm" animated={false}>
+              {repairItems.length} action{repairItems.length === 1 ? "" : "s"}
+            </Badge>
+          </div>
+          <div className="mt-4 grid gap-3 lg:grid-cols-3">
+            {repairItems.map((item) => {
+              const repair = readinessRepairAction(project.id, item);
+              return (
+                <Link
+                  key={item.label}
+                  href={repair.href}
+                  className="group rounded-input border border-glass-border bg-glass-fill p-3 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
+                >
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+                      {repair.surface}
+                    </span>
+                    <ArrowUpRight
+                      size={14}
+                      className="text-foreground-secondary transition-colors group-hover:text-foreground"
+                    />
+                  </span>
+                  <span className="mt-2 block text-sm font-semibold text-foreground">
+                    {repair.label}
+                  </span>
+                  <span className="mt-1 block text-sm leading-5 text-foreground-secondary">
+                    {item.nextAction}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </Surface>
+      )}
       <div className="mt-5 space-y-3">
-        {items.map((item) => (
-          <Surface
-            key={item.label}
-            variant="solid"
-            radius="sm"
-            padding="md"
-            className="grid gap-3 md:grid-cols-[140px_minmax(0,1fr)]"
-          >
-            <div>
-              <Badge
-                variant={readinessVariant(item.level)}
-                size="md"
-                animated={false}
-                className="h-fit rounded-full font-semibold"
-              >
-                {item.level}
-              </Badge>
-              <p className="text-sm font-semibold text-foreground">
-                {item.label}
-              </p>
-            </div>
-            <div>
-              <p className="mt-1 text-sm text-foreground-secondary">
-                {item.detail}
-              </p>
-              <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-                Why it matters
-              </p>
-              <p className="mt-1 text-sm text-foreground-secondary">
-                {item.why}
-              </p>
-              <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-                Evidence used
-              </p>
-              <p className="mt-1 text-sm text-foreground-secondary">
-                {item.evidence.length > 0
-                  ? item.evidence.join(", ")
-                  : "No evidence yet."}
-              </p>
-              <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-                Next action
-              </p>
-              <p className="mt-1 text-sm text-foreground">{item.nextAction}</p>
-            </div>
-          </Surface>
-        ))}
+        {items.map((item) => {
+          const repair = readinessRepairAction(project.id, item);
+          return (
+            <Surface
+              key={item.label}
+              variant="solid"
+              radius="sm"
+              padding="md"
+              className="grid gap-3 md:grid-cols-[140px_minmax(0,1fr)_auto]"
+            >
+              <div>
+                <Badge
+                  variant={readinessVariant(item.level)}
+                  size="md"
+                  animated={false}
+                  className="h-fit rounded-full font-semibold"
+                >
+                  {item.level}
+                </Badge>
+                <p className="text-sm font-semibold text-foreground">
+                  {item.label}
+                </p>
+              </div>
+              <div>
+                <p className="mt-1 text-sm text-foreground-secondary">
+                  {item.detail}
+                </p>
+                <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+                  Why it matters
+                </p>
+                <p className="mt-1 text-sm text-foreground-secondary">
+                  {item.why}
+                </p>
+                <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+                  Evidence used
+                </p>
+                <p className="mt-1 text-sm text-foreground-secondary">
+                  {item.evidence.length > 0
+                    ? item.evidence.join(", ")
+                    : "No evidence yet."}
+                </p>
+                <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+                  Next action
+                </p>
+                <p className="mt-1 text-sm text-foreground">
+                  {item.nextAction}
+                </p>
+              </div>
+              <div className="flex items-start md:justify-end">
+                <Button
+                  asChild
+                  variant={item.level === "Strong" ? "secondary" : "primary"}
+                  size="sm"
+                  leftIcon={<ArrowUpRight />}
+                >
+                  <Link href={repair.href}>{repair.label}</Link>
+                </Button>
+              </div>
+            </Surface>
+          );
+        })}
       </div>
     </Surface>
   );
@@ -1340,8 +1803,8 @@ function LaunchSection({
               Advanced use goals
             </h2>
             <p className="mt-1 text-sm text-foreground-secondary">
-              Optional: choose where this proof is going and track the send
-              after the project already has a strong proof link.
+              Optional: choose where this project is going and track the send
+              after the project already has a strong project link.
             </p>
           </div>
           <Button
@@ -1441,8 +1904,8 @@ function LaunchSection({
           </div>
         ) : (
           <p className="mt-3 text-sm text-foreground-secondary">
-            No advanced use goal exists yet. Create one only after the proof is
-            ready to send.
+            No advanced use goal exists yet. Create one only after the project
+            is ready to send.
           </p>
         )}
       </Surface>
@@ -1453,16 +1916,20 @@ function LaunchSection({
 function UsePanel({
   href,
   project,
+  readiness,
   launches,
   campaigns,
   onProjectUpdated,
+  onLaunchCreated,
   onCampaignCreated,
 }: {
   href: string | null;
   project: Project;
+  readiness: ReadinessItem[];
   launches: Launch[];
   campaigns: Campaign[];
   onProjectUpdated: (project: Project) => void;
+  onLaunchCreated: (launch: Launch) => void;
   onCampaignCreated: (campaign: Campaign) => void;
 }) {
   const [savingPrivacy, setSavingPrivacy] = useState<ProjectPrivacy | null>(
@@ -1470,19 +1937,24 @@ function UsePanel({
   );
   const [creatingVouchLink, setCreatingVouchLink] = useState(false);
   const [creatingCampaign, setCreatingCampaign] = useState(false);
+  const [selectedGoal, setSelectedGoal] = useState<LaunchGoal>("internship");
   const [channel, setChannel] = useState<CampaignChannel>("direct");
   const [target, setTarget] = useState("first reviewer");
-  const fullHref =
-    href && typeof window !== "undefined"
-      ? `${window.location.origin}${href}`
-      : href;
+  const shareableHref = getShareableHref(href, project);
+  const readinessScoreValue = readinessScore(readiness);
+  const missingItems = readiness.filter((item) => item.level === "Missing");
+  const selectedGoalMeta = launchGoalMeta(selectedGoal);
   const activeLaunch = launches.find(
-    (launch) => launch.projectId === project.id,
+    (launch) => launch.projectId === project.id && launch.goal === selectedGoal,
   );
   const projectCampaigns = campaigns.filter(
     (campaign) => campaign.projectId === project.id,
   );
-  const defaultMessage = `Here is the project proof for ${project.title}: ${fullHref ?? ""}`;
+  const defaultMessage = projectSendMessage({
+    project,
+    goal: selectedGoalMeta,
+    fullHref: shareableHref,
+  });
 
   const updateVisibility = useCallback(
     async (privacy: ProjectPrivacy) => {
@@ -1544,7 +2016,9 @@ function UsePanel({
         },
         body: JSON.stringify({
           projectId: project.id,
-          note: `Project vouch for ${project.title}`,
+          note: `Witness for ${project.title}: ${projectClaimForWitness(
+            project,
+          )}`.slice(0, 200),
         }),
       });
       if (!res.ok) {
@@ -1557,16 +2031,16 @@ function UsePanel({
         return;
       }
       await navigator.clipboard.writeText(data.url);
-      toast.success("Project vouch link copied.");
+      toast.success("Project witness link copied.");
     } catch {
       toast.error("Couldn't create vouch link.");
     } finally {
       setCreatingVouchLink(false);
     }
-  }, [project.id, project.title]);
+  }, [project]);
 
   const createTrackedCampaign = useCallback(async () => {
-    if (!activeLaunch || !fullHref || creatingCampaign) {
+    if (!shareableHref || creatingCampaign) {
       return;
     }
     setCreatingCampaign(true);
@@ -1576,6 +2050,40 @@ function UsePanel({
         toast.error("Sign in required");
         return;
       }
+      let launch = activeLaunch;
+      if (!launch) {
+        const missing = readiness.filter((item) => item.level === "Missing");
+        const strong = readiness.filter((item) => item.level === "Strong");
+        const score = readinessScore(readiness);
+        const launchRes = await fetch("/api/builder/launches", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            projectId: project.id,
+            goal: selectedGoal,
+            status: missing.length === 0 ? "ready" : "draft",
+            artifactUrl: shareableHref,
+            targetAudience: [selectedGoalMeta.audience],
+            readinessSnapshot: {
+              score,
+              label: readinessLabel(score),
+              strengths: strong.map((item) => item.label),
+              gaps: missing.map((item) => item.label),
+              nextAction: nextBestAction(readiness),
+            },
+          }),
+        });
+        if (!launchRes.ok) {
+          toast.error("Couldn't create use goal.");
+          return;
+        }
+        const launchData = (await launchRes.json()) as { launch: Launch };
+        launch = launchData.launch;
+        onLaunchCreated(launch);
+      }
       const res = await fetch("/api/builder/campaigns", {
         method: "POST",
         headers: {
@@ -1583,11 +2091,11 @@ function UsePanel({
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          launchId: activeLaunch.id,
+          launchId: launch.id,
           projectId: project.id,
           channel,
           target,
-          artifactUrl: fullHref,
+          artifactUrl: shareableHref,
           message: defaultMessage,
         }),
       });
@@ -1598,7 +2106,7 @@ function UsePanel({
       const data = (await res.json()) as { campaign: Campaign };
       onCampaignCreated(data.campaign);
       await navigator.clipboard.writeText(data.campaign.trackingUrl);
-      toast.success("Tracked share link copied.");
+      toast.success("Goal-tracked link copied.");
     } finally {
       setCreatingCampaign(false);
     }
@@ -1607,9 +2115,13 @@ function UsePanel({
     channel,
     creatingCampaign,
     defaultMessage,
-    fullHref,
     onCampaignCreated,
+    onLaunchCreated,
     project.id,
+    readiness,
+    selectedGoal,
+    selectedGoalMeta.audience,
+    shareableHref,
     target,
   ]);
 
@@ -1618,7 +2130,7 @@ function UsePanel({
       <h2 className="text-lg font-semibold text-foreground">Use/export</h2>
       <p className="mt-1 text-sm text-foreground-secondary">
         Copy the project link, request a vouch, or create a tracked send once
-        the proof is ready to send.
+        the project is ready to send.
       </p>
       <div className="mt-5 grid gap-3 md:grid-cols-3">
         {PRIVACY_OPTIONS.map((option) => {
@@ -1654,38 +2166,78 @@ function UsePanel({
           );
         })}
       </div>
+
+      <Surface variant="solid" radius="md" padding="md" className="mt-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+              Send preflight
+            </p>
+            <h3 className="mt-1 text-sm font-semibold text-foreground">
+              {shareableHref
+                ? "This project has a sendable review link."
+                : "Make this project link-only before sending."}
+            </h3>
+            <p className="mt-1 text-xs leading-5 text-foreground-secondary">
+              Visibility: {visibilityLabel(project)} · Density:{" "}
+              {readinessLabel(readinessScoreValue)}
+              {missingItems.length > 0
+                ? ` · ${missingItems.length} gap${
+                    missingItems.length === 1 ? "" : "s"
+                  } still missing`
+                : ""}
+            </p>
+          </div>
+          {shareableHref ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              leftIcon={<Clipboard />}
+              onClick={() => {
+                void navigator.clipboard.writeText(shareableHref);
+                toast.success("Link copied.");
+              }}
+            >
+              Copy project link
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              leftIcon={<Link2 />}
+              isLoading={savingPrivacy === "link"}
+              disabled={savingPrivacy !== null}
+              onClick={() => void updateVisibility("link")}
+            >
+              Set link-only
+            </Button>
+          )}
+        </div>
+      </Surface>
+
       <Surface variant="solid" radius="sm" padding="md" className="mt-5">
         <p className="text-sm text-foreground">
           {project.privacy === "private" || project.privacy === "encrypted"
             ? "Set visibility to link-only or public before sharing."
-            : (fullHref ?? "Set your builder handle before sharing.")}
+            : (shareableHref ?? "Set your builder handle before sharing.")}
         </p>
       </Surface>
       <div className="mt-4 flex flex-wrap gap-3">
-        {href &&
-          project.privacy !== "private" &&
-          project.privacy !== "encrypted" && (
-            <Button asChild variant="secondary" leftIcon={<Link2 />}>
-              <Link href={href}>Open page</Link>
-            </Button>
-          )}
+        {shareableHref && (
+          <Button asChild variant="secondary" leftIcon={<Link2 />}>
+            <Link href={href ?? "/app/settings"}>Open page</Link>
+          </Button>
+        )}
         <Button
           variant="secondary"
           leftIcon={<Clipboard />}
-          disabled={
-            !fullHref ||
-            project.privacy === "private" ||
-            project.privacy === "encrypted"
-          }
+          disabled={!shareableHref}
           onClick={() => {
-            if (
-              !fullHref ||
-              project.privacy === "private" ||
-              project.privacy === "encrypted"
-            ) {
+            if (!shareableHref) {
               return;
             }
-            void navigator.clipboard.writeText(fullHref);
+            void navigator.clipboard.writeText(shareableHref);
             toast.success("Link copied.");
           }}
         >
@@ -1696,12 +2248,12 @@ function UsePanel({
           leftIcon={<FileText />}
           onClick={() => {
             void copyText(
-              projectProofMarkdown(project, fullHref),
-              "proof.md copied.",
+              projectProofMarkdown(project, shareableHref),
+              "project.md copied.",
             );
           }}
         >
-          Copy proof.md
+          Copy project.md
         </Button>
         <Button
           variant="secondary"
@@ -1709,19 +2261,19 @@ function UsePanel({
           onClick={() => {
             downloadTextFile(
               projectProofFileName(project),
-              projectProofMarkdown(project, fullHref),
+              projectProofMarkdown(project, shareableHref),
             );
-            toast.success("proof.md downloaded.");
+            toast.success("project.md downloaded.");
           }}
         >
-          Download proof.md
+          Download project.md
         </Button>
         <Button
           variant="secondary"
           leftIcon={<BookOpen />}
           onClick={() => {
             void copyText(
-              projectReadmeSnippet(project, fullHref),
+              projectReadmeSnippet(project, shareableHref),
               "README snippet copied.",
             );
           }}
@@ -1737,6 +2289,55 @@ function UsePanel({
           {creatingVouchLink ? "Creating..." : "Request vouch"}
         </Button>
       </div>
+
+      <Surface variant="solid" radius="md" padding="md" className="mt-6">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+              Goal-shaped send kit
+            </p>
+            <h3 className="mt-1 text-sm font-semibold text-foreground">
+              Send this project toward one concrete outcome.
+            </h3>
+          </div>
+          <Badge variant="blue" size="sm" animated={false}>
+            {activeLaunch ? "Goal exists" : "Goal will be created"}
+          </Badge>
+        </div>
+        <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          {LAUNCH_GOALS.map((goal) => {
+            const active = selectedGoal === goal.value;
+            return (
+              <button
+                key={goal.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSelectedGoal(goal.value)}
+                className={`rounded-input border px-3 py-2 text-left transition-colors ${
+                  active
+                    ? "border-primary/40 bg-primary/10 text-foreground"
+                    : "border-glass-border bg-glass-fill text-foreground-secondary hover:border-glass-border-hover hover:text-foreground"
+                }`}
+              >
+                <span className="block text-sm font-semibold">
+                  {goal.label}
+                </span>
+                <span className="mt-0.5 block text-[11px] uppercase tracking-[0.08em]">
+                  {goal.audience}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-4 rounded-input border border-glass-border bg-glass-fill px-3 py-3">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+            Send snippet
+          </p>
+          <p className="mt-2 whitespace-pre-line text-sm leading-6 text-foreground">
+            {defaultMessage}
+          </p>
+        </div>
+      </Surface>
 
       <Surface variant="solid" radius="md" padding="md" className="mt-6">
         <div className="flex flex-wrap items-end gap-3">
@@ -1762,17 +2363,18 @@ function UsePanel({
           <Button
             type="button"
             leftIcon={<Send />}
-            disabled={!activeLaunch || !fullHref || creatingCampaign}
+            disabled={!shareableHref || creatingCampaign}
             isLoading={creatingCampaign}
             onClick={() => void createTrackedCampaign()}
           >
-            Create tracked link
+            {activeLaunch ? "Create tracked link" : "Create goal + link"}
           </Button>
         </div>
         {!activeLaunch && (
           <p className="mt-3 text-xs text-foreground-secondary">
-            Create an advanced use goal first if you want response events
-            attached to a specific outcome.
+            Buffalo will create the {selectedGoalMeta.label.toLowerCase()} use
+            goal first, then copy a tracked link so opens and clicks attach to
+            that outcome.
           </p>
         )}
       </Surface>
@@ -1929,7 +2531,7 @@ function SectionBody({
     return <EvidenceBindings project={project} entries={projectEntries} />;
   }
   if (section === "readiness") {
-    return <ReadinessPanel items={readiness} />;
+    return <ReadinessPanel project={project} items={readiness} />;
   }
   if (section === "launch") {
     return (
@@ -1949,9 +2551,11 @@ function SectionBody({
       <UsePanel
         href={proofHref}
         project={project}
+        readiness={readiness}
         launches={launches}
         campaigns={campaigns}
         onProjectUpdated={onProjectUpdated}
+        onLaunchCreated={onLaunchCreated}
         onCampaignCreated={onCampaignCreated}
       />
     );
@@ -1978,10 +2582,10 @@ function ProofObjectHeader({ project }: { project: Project }) {
       title={project.title}
       description={`${project.stage || "Draft"} - Updated ${dateText(
         project.lastActiveAt,
-      )}. Build, prove, use, and improve the same artifact.`}
+      )}. Build, structure, use, and improve the same project.`}
       actions={
         <Button asChild variant="secondary" leftIcon={<Activity />}>
-          <Link href="/app">Add proof</Link>
+          <Link href="/app">Add evidence</Link>
         </Button>
       }
     />
@@ -2217,11 +2821,11 @@ export function ProjectWorkspace({
               </Badge>
             </div>
             <h2 className="mt-4 max-w-[720px] text-[22px] font-semibold tracking-normal text-foreground">
-              One proof artifact, four workshop modes.
+              One project, four workshop modes.
             </h2>
             <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-foreground-secondary">
-              Keep the case file visible while Buffalo explains the missing
-              proof, suggested next action, and publish state.
+              Keep the project visible while Buffalo explains the missing
+              evidence, suggested next action, and publish state.
             </p>
             <div className="mt-5 grid gap-3 md:grid-cols-3">
               {PRIVACY_OPTIONS.map((option) => {
@@ -2260,7 +2864,7 @@ export function ProjectWorkspace({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
-                  Proof readiness
+                  Project Density Score
                 </p>
                 <div className="mt-3 flex items-end gap-2">
                   <span className="text-[52px] font-semibold leading-none text-foreground">
@@ -2302,7 +2906,7 @@ export function ProjectWorkspace({
                     size="sm"
                     leftIcon={<ArrowUpRight />}
                   >
-                    <Link href={derived.proofHref}>Preview proof</Link>
+                    <Link href={derived.proofHref}>Preview project</Link>
                   </Button>
                 )}
             </div>
@@ -2338,7 +2942,7 @@ export function ProjectWorkspace({
             <p className="mt-3 text-[22px] font-semibold text-foreground">
               {derived.missingItems.length}
             </p>
-            <p className="text-xs text-foreground-secondary">Proof gaps</p>
+            <p className="text-xs text-foreground-secondary">Density gaps</p>
           </Surface>
         </div>
       </Surface>
@@ -2491,7 +3095,7 @@ export function ProjectWorkspace({
           <div className="mt-5 space-y-3">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
-                Missing proof
+                Missing evidence
               </p>
               <div className="mt-2 space-y-2">
                 {(derived.missingItems.length > 0
@@ -2573,7 +3177,7 @@ export function ProjectWorkspace({
           )}
           <Surface variant="solid" radius="sm" padding="md" className="mt-5">
             <Code2 size={16} className="text-primary" />
-            <p className="mt-2 text-sm text-foreground">Proof graph</p>
+            <p className="mt-2 text-sm text-foreground">Project graph</p>
             <p className="mt-1 text-xs text-foreground-secondary">
               Builder - Project - Milestones - Evidence - Skills - Outcomes
             </p>
@@ -2586,10 +3190,13 @@ export function ProjectWorkspace({
           className="mx-auto flex min-h-[58px] max-w-[760px] items-center gap-3 rounded-[24px] border border-glass-border-strong bg-background/90 px-4 py-3 shadow-2xl shadow-black/15 backdrop-blur-xl transition-colors hover:border-foreground/20"
         >
           <span className="min-w-0 flex-1 text-[14px] text-foreground-secondary">
-            Add proof, paste an update, or ask Buffalo to improve this project.
+            Add evidence, paste an update, or ask Buffalo to improve this
+            project.
           </span>
           <span className="hidden shrink-0 text-[13px] font-medium text-foreground sm:inline">
-            {derived.missingItems.length > 0 ? "Improve proof" : "Use proof"}
+            {derived.missingItems.length > 0
+              ? "Improve project"
+              : "Use project"}
           </span>
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
             <Send size={16} strokeWidth={1.8} />

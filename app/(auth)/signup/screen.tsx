@@ -65,7 +65,7 @@ export function SignUpScreen() {
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
   const [submitting, setSubmitting] = useState(false);
   const redirect = searchParams.get("redirect");
-  const proofPageIntent = searchParams.get("intent") === "proof-page";
+  const proofPageIntent = searchParams.get("intent") === "project-page";
   const safeRedirect =
     redirect && redirect.startsWith("/") && !redirect.startsWith("//")
       ? redirect

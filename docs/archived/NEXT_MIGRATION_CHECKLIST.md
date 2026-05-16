@@ -84,7 +84,7 @@
   - [ ] Publish gate sidebar, AI summary (placeholder ok), evidence uploader connecting to Storage.
   - [ ] Snapshot/PDF export integration (e.g., `@react-pdf/renderer` or serverless print).
 - [ ] Public Project Profile:
-  - [ ] Copy-blocked layout, featured evidence, proof chips, updates timeline.
+  - [ ] Copy-blocked layout, featured evidence, project chips, updates timeline.
   - [ ] Intro request form hitting new API route.
   - [ ] Blueprint badge gating.
 - [ ] Mentor Mode:

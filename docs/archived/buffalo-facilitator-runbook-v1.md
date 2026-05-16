@@ -26,7 +26,7 @@ This runbook helps facilitators execute the 5-week Buffalo Projects cohort consi
 - **Program Lead:** owns weekly outcomes, facilitation, quality bar
 - **Ops Lead:** attendance, submissions, score tracking, reminders
 - **Mentor Lead:** mentor prep, niche-day agenda, deliverable enforcement
-- **Review Panel (Week 5):** scores demo + proof packet
+- **Review Panel (Week 5):** scores demo + project page
 
 ## Attendance and accountability policy
 
@@ -196,18 +196,18 @@ Deliverable: retention hypothesis + 2 planned iterations
 
 ---
 
-## Week 5 — Proof Week + Demo
+## Week 5 — Project Week + Demo
 
 ### Monday core
 
 - demo narrative structure
-- metric proof prep
+- metric project prep
 - 30-day plan draft
 
 ### Wednesday mentor day
 
-Suggested topic: pitch + proof packet clinic
-Deliverable: draft deck + proof packet v1
+Suggested topic: pitch + project page clinic
+Deliverable: draft deck + project page v1
 
 ### Friday demo day
 
@@ -218,13 +218,13 @@ Deliverable: draft deck + proof packet v1
 ### Required outputs
 
 - final demo
-- proof packet
+- project page
 - 30-day roadmap
 
 ### Week 5 rubric (20 points)
 
 - demo clarity (6)
-- proof quality (10)
+- project quality (10)
 - execution plan quality (4)
 
 ---
@@ -268,7 +268,7 @@ If a mentor session has no deliverable, do not invite back.
 3. MVP launch checklist
 4. Distribution experiment log
 5. Weekly scorecard
-6. Proof packet template
+6. Project page template
 7. Demo scoring sheet
 
 ---

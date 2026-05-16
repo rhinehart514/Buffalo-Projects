@@ -39,7 +39,7 @@ import {
 import { getIdToken } from "@/lib/getIdToken";
 import { storage } from "@/services/firebase";
 import { useAuthStore } from "@/stores/authStore";
-import type { Project } from "@/types/accelerator";
+import type { LaunchGoal, Project } from "@/types/accelerator";
 
 type Path = "github" | "manual";
 type ProjectVisibility = "private" | "link" | "public";
@@ -47,10 +47,98 @@ type CreatedProjectResult = {
   projects: Project[];
   visibility: ProjectVisibility;
   source: Path;
+  goal: LaunchGoal;
+};
+type CreateGoalOption = {
+  value: LaunchGoal;
+  label: string;
+  audience: string;
+  description: string;
+  currentAsk: string;
+  proofPlaceholder: string;
+  descriptionPlaceholder: string;
+  afterCreateAction: string;
 };
 
 const COVER_MAX_BYTES = 5 * 1024 * 1024;
 const COVER_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const CREATE_GOALS = [
+  {
+    value: "internship",
+    label: "Internship",
+    audience: "Recruiter",
+    description: "Show skills with artifacts a reviewer can inspect quickly.",
+    currentAsk: "Review this project for internship fit.",
+    proofPlaceholder:
+      "Example: I shipped a working feature, handled tradeoffs, and can explain the implementation.",
+    descriptionPlaceholder:
+      "What problem did this solve, who was it for, and what can a recruiter inspect first?",
+    afterCreateAction:
+      "Tighten the project claim, set link-only visibility, then send the project with one role-specific sentence.",
+  },
+  {
+    value: "mentor",
+    label: "Mentor review",
+    audience: "Advisor",
+    description: "Ask for a specific density gap instead of broad feedback.",
+    currentAsk:
+      "Tell me the one density gap to fix before I send this externally.",
+    proofPlaceholder:
+      "Example: I turned rough work into a reviewable artifact and need help finding the weakest density gap.",
+    descriptionPlaceholder:
+      "What did you build, what is unfinished, and what should a mentor review?",
+    afterCreateAction:
+      "Open the density report, fix the highest-priority gap, then ask one mentor for targeted feedback.",
+  },
+  {
+    value: "users",
+    label: "User testing",
+    audience: "Tester",
+    description: "Lead with the live artifact and capture useful signal.",
+    currentAsk:
+      "Try the live artifact and tell me what feels unclear or useful.",
+    proofPlaceholder:
+      "Example: I built a testable workflow and can learn from first-user feedback.",
+    descriptionPlaceholder:
+      "What can someone try, what should they inspect, and what feedback do you need?",
+    afterCreateAction:
+      "Add the live URL, create a link-only project, and watch whether testers click into the artifact.",
+  },
+  {
+    value: "collaborators",
+    label: "Collaborators",
+    audience: "Builder",
+    description: "Show what exists and the concrete help you want next.",
+    currentAsk:
+      "Review the project and tell me if you want to collaborate on the next build step.",
+    proofPlaceholder:
+      "Example: I already built the foundation and know the next contribution that would accelerate it.",
+    descriptionPlaceholder:
+      "What exists today, what is missing, and where could a collaborator help?",
+    afterCreateAction:
+      "Add the current ask, request one witness, then send the project to a specific collaborator role.",
+  },
+  {
+    value: "demo_day",
+    label: "Demo day",
+    audience: "Judge",
+    description: "Make the demo inspectable before and after the room sees it.",
+    currentAsk:
+      "Inspect the project page behind the demo and tell me what evidence is strongest.",
+    proofPlaceholder:
+      "Example: I can demo the product and show the repo, decisions, evidence, and next ask behind it.",
+    descriptionPlaceholder:
+      "What will you demo, what should judges inspect, and what changed because of the work?",
+    afterCreateAction:
+      "Attach the demo, add team/witness evidence, then share the project before or after the presentation.",
+  },
+] satisfies CreateGoalOption[];
+
+function getCreateGoal(goal: LaunchGoal): CreateGoalOption {
+  return (
+    CREATE_GOALS.find((option) => option.value === goal) ?? CREATE_GOALS[0]!
+  );
+}
 
 export default function NewProjectPage() {
   const router = useRouter();
@@ -65,8 +153,10 @@ export default function NewProjectPage() {
   const [path, setPath] = useState<Path>("manual");
   const [importVisibility, setImportVisibility] =
     useState<ProjectVisibility>("link");
+  const [selectedGoal, setSelectedGoal] = useState<LaunchGoal>("internship");
   const [createdResult, setCreatedResult] =
     useState<CreatedProjectResult | null>(null);
+  const activeGoal = getCreateGoal(selectedGoal);
 
   // Default path: github if connected, else manual. Override via ?manual=1.
   useEffect(() => {
@@ -103,15 +193,20 @@ export default function NewProjectPage() {
   }, [user, authLoading, params, setBuilderHandle]);
 
   const applyImportedVisibility = useCallback(
-    async (projects: Project[], visibility: ProjectVisibility) => {
-      if (visibility === "private" || projects.length === 0) {
+    async (
+      projects: Project[],
+      visibility: ProjectVisibility,
+      goal: LaunchGoal,
+    ) => {
+      if (projects.length === 0) {
         return projects;
       }
       const token = await getIdToken();
       if (!token) {
-        toast.error("Imported as drafts. Sign in again to share.");
+        toast.error("Imported as drafts. Sign in again to finish setup.");
         return projects;
       }
+      const goalConfig = getCreateGoal(goal);
       const updatedProjects = await Promise.all(
         projects.map(async (project) => {
           const res = await fetch(`/api/builder/projects/${project.id}`, {
@@ -120,7 +215,10 @@ export default function NewProjectPage() {
               Authorization: `Bearer ${token}`,
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({ privacy: visibility }),
+            body: JSON.stringify({
+              currentAsk: goalConfig.currentAsk,
+              privacy: visibility,
+            }),
           });
           if (!res.ok) {
             return project;
@@ -128,7 +226,13 @@ export default function NewProjectPage() {
           const data = (await res.json().catch(() => ({}))) as {
             project?: Project;
           };
-          return data.project ?? { ...project, privacy: visibility };
+          return (
+            data.project ?? {
+              ...project,
+              currentAsk: goalConfig.currentAsk,
+              privacy: visibility,
+            }
+          );
         }),
       );
       return updatedProjects;
@@ -198,6 +302,7 @@ export default function NewProjectPage() {
         <CreatedProjectLaunch
           projects={createdResult.projects}
           source={createdResult.source}
+          selectedGoal={createdResult.goal}
           builderHandle={builderHandle}
           onSetVisibility={(project, privacy) =>
             void updateCreatedProjectVisibility(project, privacy)
@@ -222,24 +327,26 @@ export default function NewProjectPage() {
       </Button>
 
       <PageHeader
-        eyebrow="Create proof object"
-        title="What did you build?"
-        description="Import a repo or describe the work manually. Buffalo turns it into a proof packet with evidence, readiness, publish state, and a next send action."
+        eyebrow="Create project"
+        title="Where is this project going?"
+        description="Pick the destination first, then import or describe one project. Buffalo turns it into a dense project page with evidence, publish state, and a next send action."
       />
+
+      <GoalChoice value={selectedGoal} onChange={setSelectedGoal} />
 
       <div className="mx-auto mb-6 grid max-w-[640px] grid-cols-1 gap-3 sm:grid-cols-2">
         <PathTile
           active={path === "github"}
           icon={<GitBranch size={24} strokeWidth={1.5} />}
           title="Import from GitHub"
-          description="Turn an existing repo into project proof people can inspect."
+          description="Turn an existing repo into project page people can inspect."
           onClick={() => setPath("github")}
         />
         <PathTile
           active={path === "manual"}
           icon={<FilePlus size={24} strokeWidth={1.5} />}
           title="Create manually"
-          description="Describe the project and attach one proof item."
+          description="Describe the project and attach one evidence item."
           onClick={() => setPath("manual")}
         />
       </div>
@@ -270,11 +377,13 @@ export default function NewProjectPage() {
                       const finalized = await applyImportedVisibility(
                         projects,
                         importVisibility,
+                        selectedGoal,
                       );
                       setCreatedResult({
                         projects: finalized,
                         visibility: importVisibility,
                         source: "github",
+                        goal: selectedGoal,
                       });
                     })();
                   }}
@@ -283,21 +392,23 @@ export default function NewProjectPage() {
               <div className="space-y-4">
                 <ProjectPagePreview
                   title="Imported repo"
-                  description="Select a repo and Buffalo will turn its README, repo URL, and language signal into project proof."
+                  description="Select a repo and Buffalo will turn its README, repo URL, and language signal into project page."
                   repoUrl="github.com/you/repo"
                   liveUrl=""
                   coverImageUrl=""
                   proofClaim="Generated from GitHub evidence."
-                  tags={["repo", "source"]}
+                  supportingLinks={[]}
                   visibility={importVisibility}
+                  goal={activeGoal}
                 />
                 <ProofActionPanel
+                  goal={activeGoal}
                   action={
                     importVisibility === "public"
-                      ? "After import, tighten the what-this-proves claim, then send the strongest link or request one vouch."
+                      ? activeGoal.afterCreateAction
                       : importVisibility === "link"
-                        ? "After import, tighten the claim, copy the link-only packet, then request one vouch."
-                        : "Save the repo as a draft, fix the biggest proof gap, then share when the claim is specific."
+                        ? activeGoal.afterCreateAction
+                        : "Save the repo as a draft, fix the biggest density gap, then share when the claim is specific."
                   }
                 />
               </div>
@@ -325,17 +436,71 @@ export default function NewProjectPage() {
           )
         ) : (
           <ManualCreateForm
+            selectedGoal={selectedGoal}
             onCreated={(project, visibility) => {
               setCreatedResult({
                 projects: [project],
                 visibility,
                 source: "manual",
+                goal: selectedGoal,
               });
             }}
           />
         )}
       </div>
     </PageShell>
+  );
+}
+
+function GoalChoice({
+  value,
+  onChange,
+}: {
+  value: LaunchGoal;
+  onChange: (value: LaunchGoal) => void;
+}) {
+  return (
+    <Surface variant="panel" radius="lg" padding="md" className="mx-auto mb-6">
+      <div className="flex flex-col gap-1 px-1 pb-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
+            Project destination
+          </p>
+          <h2 className="mt-1 text-[16px] font-semibold text-foreground">
+            Start with the person who needs to believe it.
+          </h2>
+        </div>
+        <p className="max-w-[360px] text-[12px] leading-relaxed text-foreground-secondary">
+          Buffalo will use this to shape the packet ask, project claim, and
+          first send action.
+        </p>
+      </div>
+      <div className="grid gap-2 md:grid-cols-5">
+        {CREATE_GOALS.map((goal) => {
+          const active = goal.value === value;
+          return (
+            <button
+              key={goal.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onChange(goal.value)}
+              className={`rounded-input border px-3 py-3 text-left transition-colors ${
+                active
+                  ? "border-primary/40 bg-white/10 text-foreground"
+                  : "border-glass-border bg-glass-fill text-foreground-secondary hover:border-glass-border-hover hover:text-foreground"
+              }`}
+            >
+              <span className="block text-[13px] font-semibold">
+                {goal.label}
+              </span>
+              <span className="mt-1 block text-[11px] uppercase tracking-[0.08em]">
+                {goal.audience}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </Surface>
   );
 }
 
@@ -350,6 +515,7 @@ function VisibilityChoice({
     <div className="grid grid-cols-1 gap-2 rounded-overlay border border-glass-border bg-glass-fill p-1 sm:grid-cols-3">
       <button
         type="button"
+        aria-pressed={value === "private"}
         onClick={() => onChange("private")}
         className={`rounded-input px-3 py-2 text-left text-[12px] transition-colors ${
           value === "private"
@@ -367,6 +533,7 @@ function VisibilityChoice({
       </button>
       <button
         type="button"
+        aria-pressed={value === "link"}
         onClick={() => onChange("link")}
         className={`rounded-input px-3 py-2 text-left text-[12px] transition-colors ${
           value === "link"
@@ -384,6 +551,7 @@ function VisibilityChoice({
       </button>
       <button
         type="button"
+        aria-pressed={value === "public"}
         onClick={() => onChange("public")}
         className={`rounded-input px-3 py-2 text-left text-[12px] transition-colors ${
           value === "public"
@@ -440,8 +608,10 @@ function PathTile({
 }
 
 function ManualCreateForm({
+  selectedGoal,
   onCreated,
 }: {
+  selectedGoal: LaunchGoal;
   onCreated: (project: Project, visibility: ProjectVisibility) => void;
 }) {
   const [title, setTitle] = useState("");
@@ -450,12 +620,26 @@ function ManualCreateForm({
   const [repoUrl, setRepoUrl] = useState("");
   const [liveUrl, setLiveUrl] = useState("");
   const [coverImageUrl, setCoverImageUrl] = useState("");
-  const [tagInput, setTagInput] = useState("");
-  const [tags, setTags] = useState<string[]>([]);
+  const [supportingLinkInput, setSupportingLinkInput] = useState("");
+  const [supportingLinks, setSupportingLinks] = useState<string[]>([]);
   const [visibility, setVisibility] = useState<ProjectVisibility>("link");
   const [submitting, setSubmitting] = useState<ProjectVisibility | null>(null);
+  const activeGoal = getCreateGoal(selectedGoal);
+  const pendingSupportingLink = normalizeEvidenceLink(supportingLinkInput);
+  const packetSupportingLinks = useMemo(() => {
+    if (
+      !pendingSupportingLink ||
+      supportingLinks.includes(pendingSupportingLink)
+    ) {
+      return supportingLinks;
+    }
+    return [...supportingLinks, pendingSupportingLink].slice(0, 5);
+  }, [pendingSupportingLink, supportingLinks]);
   const hasCredibilityArtifact = Boolean(
-    repoUrl.trim() || liveUrl.trim() || coverImageUrl,
+    repoUrl.trim() ||
+      liveUrl.trim() ||
+      coverImageUrl ||
+      packetSupportingLinks.length > 0,
   );
   const canCreate = Boolean(title.trim() && hasCredibilityArtifact);
   const previewAction = useMemo(
@@ -466,19 +650,31 @@ function ManualCreateForm({
         repoUrl,
         liveUrl,
         coverImageUrl,
+        supportingLinks: packetSupportingLinks,
       }),
-    [description, proofClaim, repoUrl, liveUrl, coverImageUrl],
+    [
+      description,
+      proofClaim,
+      repoUrl,
+      liveUrl,
+      coverImageUrl,
+      packetSupportingLinks,
+    ],
   );
 
-  const addTag = useCallback(() => {
-    const t = tagInput.trim();
-    if (!t || tags.length >= 5 || tags.includes(t)) {
-      setTagInput("");
+  const addSupportingLink = useCallback(() => {
+    const link = normalizeEvidenceLink(supportingLinkInput);
+    if (!link) {
+      toast.error("Paste a URL for supporting evidence.");
       return;
     }
-    setTags((prev) => [...prev, t]);
-    setTagInput("");
-  }, [tagInput, tags]);
+    if (supportingLinks.length >= 5 || supportingLinks.includes(link)) {
+      setSupportingLinkInput("");
+      return;
+    }
+    setSupportingLinks((prev) => [...prev, link]);
+    setSupportingLinkInput("");
+  }, [supportingLinkInput, supportingLinks]);
 
   const handleSubmit = useCallback(
     async (privacy: ProjectVisibility) => {
@@ -510,11 +706,14 @@ function ManualCreateForm({
             proofStatements: proofClaim.trim()
               ? [proofClaim.trim()]
               : undefined,
+            currentAsk: activeGoal.currentAsk,
             githubRepoUrl: repoUrl.trim() || undefined,
             projectUrl: liveUrl.trim() || undefined,
             coverImageUrl: coverImageUrl || undefined,
             evidenceBindings:
-              tags.length > 0 ? { customUrls: tags } : undefined,
+              packetSupportingLinks.length > 0
+                ? { customUrls: packetSupportingLinks }
+                : undefined,
           }),
         });
         if (!res.ok) {
@@ -534,9 +733,10 @@ function ManualCreateForm({
       repoUrl,
       liveUrl,
       coverImageUrl,
-      tags,
+      packetSupportingLinks,
       hasCredibilityArtifact,
       onCreated,
+      activeGoal.currentAsk,
     ],
   );
 
@@ -557,15 +757,15 @@ function ManualCreateForm({
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="One or two sentences. Be direct."
+              placeholder={activeGoal.descriptionPlaceholder}
               className="h-[96px] resize-y rounded-input text-[14px]"
             />
           </Field>
-          <Field label="What this proves" optional>
+          <Field label="What this shows" optional>
             <Textarea
               value={proofClaim}
               onChange={(e) => setProofClaim(e.target.value)}
-              placeholder="Example: I turned a vague problem into a shipped tool people can test."
+              placeholder={activeGoal.proofPlaceholder}
               className="h-[88px] resize-y rounded-input text-[14px]"
             />
           </Field>
@@ -593,42 +793,51 @@ function ManualCreateForm({
               onUploaded={setCoverImageUrl}
             />
           </Field>
-          <Field label="Tags" optional>
+          <Field label="Supporting evidence links" optional>
             <div className="flex flex-wrap gap-1.5">
-              {tags.map((t) => (
+              {supportingLinks.map((link) => (
                 <Badge
-                  key={t}
+                  key={link}
                   variant="secondary"
                   size="md"
                   animated={false}
                   className="gap-1 rounded-full"
                 >
-                  {t}
+                  {evidenceLinkLabel(link)}
                   <button
-                    onClick={() => setTags(tags.filter((x) => x !== t))}
+                    type="button"
+                    onClick={() =>
+                      setSupportingLinks(
+                        supportingLinks.filter((item) => item !== link),
+                      )
+                    }
                     className="text-foreground-secondary hover:text-foreground"
-                    aria-label={`Remove ${t}`}
+                    aria-label={`Remove ${link}`}
                   >
                     ×
                   </button>
                 </Badge>
               ))}
-              {tags.length < 5 && (
+              {supportingLinks.length < 5 && (
                 <input
-                  type="text"
-                  value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
+                  type="url"
+                  value={supportingLinkInput}
+                  onChange={(e) => setSupportingLinkInput(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
-                      addTag();
+                      addSupportingLink();
                     }
                   }}
-                  placeholder="Add tag and press Enter"
+                  placeholder="Paste Figma, Docs, Loom, deck, or dataset URL"
                   className="h-7 min-w-[120px] flex-1 rounded-control bg-transparent px-2 text-[13px] text-foreground placeholder:text-foreground-secondary/60 outline-none"
                 />
               )}
             </div>
+            <p className="mt-2 text-[12px] leading-relaxed text-foreground-secondary">
+              Press Enter after each link. These become packet evidence, not
+              public profile tags.
+            </p>
           </Field>
 
           <VisibilityChoice value={visibility} onChange={setVisibility} />
@@ -642,15 +851,15 @@ function ManualCreateForm({
             className="mt-2 rounded-full text-[13px] font-semibold"
           >
             {visibility === "link"
-              ? "Create link-only packet"
+              ? "Create link-only project"
               : visibility === "public"
-                ? "Publish public packet"
+                ? "Publish public project"
                 : "Save private draft"}
           </Button>
           {!hasCredibilityArtifact && (
             <p className="text-center text-[12px] text-foreground-secondary">
-              Add a repo, live URL, or cover image so the project has evidence
-              on day one.
+              Add a repo, live URL, cover image, or supporting evidence link so
+              the project has evidence on day one.
             </p>
           )}
         </div>
@@ -664,10 +873,11 @@ function ManualCreateForm({
           liveUrl={liveUrl}
           coverImageUrl={coverImageUrl}
           proofClaim={proofClaim}
-          tags={tags}
+          supportingLinks={packetSupportingLinks}
           visibility={visibility}
+          goal={activeGoal}
         />
-        <ProofActionPanel action={previewAction} />
+        <ProofActionPanel goal={activeGoal} action={previewAction} />
         <Surface
           variant="accent"
           radius="md"
@@ -696,23 +906,56 @@ function getNextProofAction({
   repoUrl,
   liveUrl,
   coverImageUrl,
+  supportingLinks,
 }: {
   description: string;
   proofClaim: string;
   repoUrl: string;
   liveUrl: string;
   coverImageUrl: string;
+  supportingLinks: string[];
 }) {
-  if (!repoUrl.trim() && !liveUrl.trim() && !coverImageUrl) {
+  if (
+    !repoUrl.trim() &&
+    !liveUrl.trim() &&
+    !coverImageUrl &&
+    supportingLinks.length === 0
+  ) {
     return "Attach one inspectable artifact: a repo, live URL, or screenshot.";
   }
   if (!description.trim()) {
     return "Add a direct one-sentence summary of what this project does.";
   }
   if (!proofClaim.trim()) {
-    return "Write the what-this-proves statement people should remember after scanning the project.";
+    return "Write the what-this-shows statement people should remember after scanning the project.";
   }
   return "Request one vouch from someone who saw the work happen.";
+}
+
+function normalizeEvidenceLink(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return "";
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+
+  if (trimmed.includes(".") && !trimmed.includes(" ")) {
+    return `https://${trimmed}`;
+  }
+
+  return "";
+}
+
+function evidenceLinkLabel(value: string) {
+  try {
+    const url = new URL(normalizeEvidenceLink(value) || value);
+    return url.hostname.replace(/^www\./, "");
+  } catch {
+    return value;
+  }
 }
 
 function ProjectPagePreview({
@@ -722,8 +965,9 @@ function ProjectPagePreview({
   liveUrl,
   coverImageUrl,
   proofClaim,
-  tags,
+  supportingLinks,
   visibility,
+  goal,
 }: {
   title: string;
   description: string;
@@ -731,8 +975,9 @@ function ProjectPagePreview({
   liveUrl: string;
   coverImageUrl: string;
   proofClaim: string;
-  tags: string[];
+  supportingLinks: string[];
   visibility: ProjectVisibility;
+  goal: CreateGoalOption;
 }) {
   const visibilityMeta =
     visibility === "public"
@@ -744,7 +989,7 @@ function ProjectPagePreview({
     repoUrl.trim() ? "Repo" : null,
     liveUrl.trim() ? "Live URL" : null,
     coverImageUrl ? "Cover" : null,
-    ...tags.slice(0, 3),
+    ...supportingLinks.slice(0, 3).map(evidenceLinkLabel),
   ].filter((item): item is string => Boolean(item));
 
   return (
@@ -752,7 +997,7 @@ function ProjectPagePreview({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
-            Generated profile preview
+            Generated packet preview
           </p>
           <h2 className="mt-2 text-[22px] font-semibold leading-tight text-foreground">
             {title.trim() || "Untitled project"}
@@ -782,16 +1027,28 @@ function ProjectPagePreview({
 
       <p className="text-[14px] leading-relaxed text-foreground-secondary">
         {description.trim() ||
-          "Buffalo will turn the fields on the left into a focused proof packet you can publish and send."}
+          "Buffalo will turn the fields on the left into a focused project page you can share and send."}
       </p>
 
       <div className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-          What this proves
+          What this shows
         </p>
         <p className="mt-1 text-[13px] text-foreground">
           {proofClaim.trim() ||
-            "Add the specific thing this project proves about your work."}
+            "Add the specific thing this project shows about your work."}
+        </p>
+      </div>
+
+      <div className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+          Project goal
+        </p>
+        <p className="mt-1 text-[13px] text-foreground">
+          {goal.label} · {goal.audience}
+        </p>
+        <p className="mt-1 text-[12px] leading-relaxed text-foreground-secondary">
+          {goal.currentAsk}
         </p>
       </div>
 
@@ -823,15 +1080,24 @@ function ProjectPagePreview({
   );
 }
 
-function ProofActionPanel({ action }: { action: string }) {
+function ProofActionPanel({
+  action,
+  goal,
+}: {
+  action: string;
+  goal: CreateGoalOption;
+}) {
   return (
     <Surface variant="panel" radius="md" padding="md" className="space-y-2">
       <div className="flex items-center gap-2">
         <CheckCircle2 size={15} strokeWidth={1.5} className="text-success" />
         <h3 className="text-[13px] font-semibold text-foreground">
-          Next-best proof action
+          Next-best project action
         </h3>
       </div>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+        {goal.label} · {goal.audience}
+      </p>
       <p className="text-[13px] leading-relaxed text-foreground-secondary">
         {action}
       </p>
@@ -842,15 +1108,18 @@ function ProofActionPanel({ action }: { action: string }) {
 function CreatedProjectLaunch({
   projects,
   source,
+  selectedGoal,
   builderHandle,
   onSetVisibility,
 }: {
   projects: Project[];
   source: Path;
+  selectedGoal: LaunchGoal;
   builderHandle: string | null;
   onSetVisibility: (project: Project, visibility: ProjectVisibility) => void;
 }) {
   const primaryProject = projects[0];
+  const activeGoal = getCreateGoal(selectedGoal);
   const [copyingVouch, setCopyingVouch] = useState(false);
   const projectCountLabel =
     projects.length === 1
@@ -875,7 +1144,11 @@ function CreatedProjectLaunch({
         },
         body: JSON.stringify({
           projectId: primaryProject.id,
-          note: `Project vouch for ${primaryProject.title}`,
+          note: `Vouch for ${primaryProject.title}: ${
+            primaryProject.proofStatements?.[0] ??
+            primaryProject.currentAsk ??
+            activeGoal.currentAsk
+          }`.slice(0, 200),
         }),
       });
       if (!res.ok) {
@@ -889,7 +1162,7 @@ function CreatedProjectLaunch({
     } finally {
       setCopyingVouch(false);
     }
-  }, [copyingVouch, primaryProject]);
+  }, [activeGoal.currentAsk, copyingVouch, primaryProject]);
 
   if (!primaryProject) {
     return null;
@@ -912,6 +1185,7 @@ function CreatedProjectLaunch({
     repoUrl: primaryProject.githubRepoUrl ?? "",
     liveUrl: primaryProject.projectUrl ?? "",
     coverImageUrl: primaryProject.coverImageUrl ?? "",
+    supportingLinks: primaryProject.evidenceBindings?.customUrls ?? [],
   });
 
   return (
@@ -942,8 +1216,8 @@ function CreatedProjectLaunch({
             </h1>
             <p className="mt-2 text-[14px] leading-relaxed text-foreground-secondary">
               {source === "github"
-                ? "The imported repo is now part of your Buffalo profile."
-                : "Your profile now includes this project and the evidence you added."}
+                ? `The imported repo is now a ${activeGoal.label.toLowerCase()} project page.`
+                : `Your profile now includes this ${activeGoal.label.toLowerCase()} project page and the evidence you added.`}
             </p>
           </div>
           <CheckCircle2 size={26} strokeWidth={1.5} className="text-success" />
@@ -956,7 +1230,7 @@ function CreatedProjectLaunch({
           liveUrl={primaryProject.projectUrl ?? ""}
           coverImageUrl={primaryProject.coverImageUrl ?? ""}
           proofClaim={primaryProject.proofStatements?.[0] ?? ""}
-          tags={primaryProject.evidenceBindings?.customUrls ?? []}
+          supportingLinks={primaryProject.evidenceBindings?.customUrls ?? []}
           visibility={
             primaryProject.privacy === "public"
               ? "public"
@@ -964,9 +1238,10 @@ function CreatedProjectLaunch({
                 ? "link"
                 : "private"
           }
+          goal={activeGoal}
         />
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <Button asChild size="lg" variant="secondary" block>
             <Link href={`/app/projects/${primaryProject.id}`}>
               <ExternalLink size={16} strokeWidth={1.5} />
@@ -974,9 +1249,15 @@ function CreatedProjectLaunch({
             </Link>
           </Button>
           <Button asChild size="lg" block>
-            <Link href={`/app/projects/${primaryProject.id}/readiness`}>
+            <Link href={`/app/projects/${primaryProject.id}/improve`}>
               <Eye size={16} strokeWidth={1.5} />
-              Proof readiness
+              Fix gaps
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="secondary" block>
+            <Link href={`/app/projects/${primaryProject.id}/share`}>
+              <Send size={16} strokeWidth={1.5} />
+              Send kit
             </Link>
           </Button>
         </div>
@@ -1024,7 +1305,15 @@ function CreatedProjectLaunch({
       </Surface>
 
       <div className="space-y-4">
-        <ProofActionPanel action={nextAction} />
+        <ProofActionPanel
+          goal={activeGoal}
+          action={
+            nextAction ===
+            "Request one vouch from someone who saw the work happen."
+              ? activeGoal.afterCreateAction
+              : nextAction
+          }
+        />
         <Surface
           variant="accent"
           radius="lg"

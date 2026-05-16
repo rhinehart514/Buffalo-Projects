@@ -14,11 +14,11 @@ export default function ExamplePage() {
     <ProductInfoPage
       eyebrow="Example"
       title="A profile should prove what was built."
-      body="Use this as the product model: identity, projects, what-this-proves statements, evidence, milestones, skills, vouches, and a clear next step."
+      body="Use this as the product model: identity, projects, what-this-shows statements, evidence, milestones, skills, vouches, and a clear next step."
       primaryCta={{ href: "/b/jacob-rhinehart", label: "Open live example" }}
       secondaryCta={{
         href: "/join",
-        label: "Start proof workflow",
+        label: "Drop a project",
       }}
       variant="example"
       blocks={[
@@ -29,8 +29,8 @@ export default function ExamplePage() {
         },
         {
           label: "Work",
-          title: "Project proof",
-          body: "Each project gets a focused page with demos, milestones, GitHub activity, skills, and proof behind the claims.",
+          title: "Project page",
+          body: "Each project gets a focused page with demos, milestones, GitHub activity, skills, and evidence behind the claims.",
         },
         {
           label: "Use",
@@ -47,7 +47,7 @@ export default function ExamplePage() {
             </p>
             <p className="mt-2 text-sm leading-6 text-foreground-secondary">
               The canonical route is /b/[handle] for the profile and
-              /b/[handle]/[projectSlug] for a project proof view.
+              /b/[handle]/[projectSlug] for a project page view.
             </p>
           </div>
           <Link

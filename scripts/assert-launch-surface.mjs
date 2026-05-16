@@ -49,11 +49,11 @@ const forbiddenLaunchCopy = [
 const requiredLaunchCopy = [
   {
     file: "README.md",
-    phrase: "open-source proof accelerator",
+    phrase: "open-source project accelerator",
   },
   {
     file: "PRODUCT_DIRECTION.md",
-    phrase: "open-source proof accelerator",
+    phrase: "open-source project accelerator",
   },
 ];
 

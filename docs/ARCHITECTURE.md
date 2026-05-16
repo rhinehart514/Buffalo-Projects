@@ -156,7 +156,7 @@ Current strengths:
 Current tradeoff:
 
 - coverage is broad but still uneven across the full route tree, so the suite is
-  more valuable as a regression net than as proof of exhaustive verification
+  more valuable as a regression net than as project of exhaustive verification
 
 ## Operational Notes
 

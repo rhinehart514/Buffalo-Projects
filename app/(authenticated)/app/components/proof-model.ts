@@ -1,3 +1,4 @@
+import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import type {
   Builder,
   LaunchGoal,
@@ -73,6 +74,11 @@ export function deriveProofStatements({
       "Connected implementation activity to the public project record.",
     );
   }
+  if (sanitizeEvidenceUrls(project.evidenceBindings?.customUrls).length > 0) {
+    statements.push(
+      "Attached supporting artifacts so reviewers can inspect the surrounding work.",
+    );
+  }
   if (milestones.length > 0) {
     statements.push("Showed progress over time through milestone evidence.");
   }
@@ -88,7 +94,7 @@ export function deriveProofStatements({
   }
   return statements.length > 0
     ? statements
-    : ["Clarified the project direction and started a proof record."];
+    : ["Clarified the project direction and started a project record."];
 }
 
 export function deriveReadiness({
@@ -107,7 +113,17 @@ export function deriveReadiness({
   ).length;
   const hasGitHubEvidence = Boolean(project.githubRepoUrl || githubEntryCount);
   const hasDemo = Boolean(project.projectUrl);
-  const hasEvidence = hasDemo || hasGitHubEvidence || entries.length > 0;
+  const hasVisualEvidence = Boolean(project.coverImageUrl);
+  const supportingEvidenceCount = sanitizeEvidenceUrls(
+    project.evidenceBindings?.customUrls,
+  ).length;
+  const evidenceItemCount =
+    (hasDemo ? 1 : 0) +
+    (hasGitHubEvidence ? 1 : 0) +
+    (hasVisualEvidence ? 1 : 0) +
+    entries.length +
+    supportingEvidenceCount;
+  const hasEvidence = evidenceItemCount > 0;
   const hasSpecificContribution = Boolean(
     project.builderRole ||
       project.proofStatements?.some((statement) => statement.length >= 48) ||
@@ -153,19 +169,26 @@ export function deriveReadiness({
       label: "Evidence",
       level: hasEvidence ? "Strong" : "Missing",
       detail: hasEvidence
-        ? "At least one inspectable proof item is linked."
-        : "Add a demo, repo, screenshot, metric, or work entry.",
+        ? "At least one inspectable evidence item is linked."
+        : "Add a demo, repo, screenshot, doc, metric, or work entry.",
       why: "Claims become credible when another person can inspect the underlying work.",
       evidence: [
         hasDemo ? "Live demo linked" : "",
         project.githubRepoUrl ? "GitHub repo linked" : "",
+        hasVisualEvidence ? "Visual evidence attached" : "",
+        supportingEvidenceCount > 0
+          ? `${supportingEvidenceCount} supporting link${supportingEvidenceCount === 1 ? "" : "s"}`
+          : "",
         entries.length > 0
           ? `${entries.length} evidence item${entries.length === 1 ? "" : "s"}`
           : "",
       ].filter(Boolean),
-      nextAction: hasEvidence
-        ? "Add a second proof item so the page is not dependent on one link."
-        : "Attach the strongest inspectable artifact: demo, repo, screenshot, or work note.",
+      nextAction:
+        evidenceItemCount > 1
+          ? "Tie the strongest evidence item to a specific outcome, skill, or witness."
+          : hasEvidence
+            ? "Add a second evidence item so the page is not dependent on one link."
+            : "Attach the strongest inspectable artifact: demo, repo, screenshot, or work note.",
     },
     {
       label: "Specificity",
@@ -173,12 +196,10 @@ export function deriveReadiness({
       detail: hasSpecificContribution
         ? "The project includes a concrete contribution or role signal."
         : "Replace broad claims with specific actions, decisions, constraints, or outcomes.",
-      why: "Specific proof tells reviewers what the student actually did instead of asking them to infer it.",
+      why: "Specific project claims tell reviewers what the student actually did instead of asking them to infer it.",
       evidence: [
         project.builderRole ? `Role: ${project.builderRole}` : "",
-        project.proofStatements?.[0]
-          ? "What-this-proves statement present"
-          : "",
+        project.proofStatements?.[0] ? "What-this-shows statement present" : "",
         project.description && project.description.length >= 80
           ? "Detailed description present"
           : "",
@@ -211,7 +232,7 @@ export function deriveReadiness({
           : "Log the most recent shipped change or decision.",
     },
     {
-      label: "Skill proof",
+      label: "Skill evidence",
       level: hasSkillProof
         ? "Strong"
         : primarySkillCount > 0
@@ -233,10 +254,10 @@ export function deriveReadiness({
       ].filter(Boolean),
       nextAction: hasSkillProof
         ? "Attach each remaining skill to a project action or artifact."
-        : "For one skill, add the project action or artifact that proves it.",
+        : "For one skill, add the project action or artifact that shows it.",
     },
     {
-      label: "Outcome proof",
+      label: "Outcome evidence",
       level: hasOutcome ? "Strong" : "Missing",
       detail: hasOutcome
         ? "The project includes an outcome, signal, or learning."
@@ -274,12 +295,12 @@ export function deriveReadiness({
           : "Request one vouch from someone who saw the work happen.",
     },
     {
-      label: "Application readiness",
+      label: "Send readiness",
       level: isShareable ? "Medium" : "Missing",
       detail: isShareable
         ? "The profile can be shared outside the app."
         : "Publish the project or set it to link-only before sending.",
-      why: "Proof only creates leverage when it can travel with an application or intro.",
+      why: "Projects only create leverage when they can travel with an application or intro.",
       evidence: isShareable ? [`Visibility: ${project.privacy}`] : [],
       nextAction: isShareable
         ? "Send the profile link with a paragraph tied to this evidence."
@@ -364,10 +385,10 @@ export function deriveGoalReadiness({
       level: levelFromScore(
         baseScore + (hasRepo ? 1 : 0) + (vouches.length > 0 ? 1 : 0),
       ),
-      detail: "Needs technical proof, reviewer-friendly context, and trust.",
+      detail: "Needs technical evidence, reviewer-friendly context, and trust.",
       nextAction: hasRepo
         ? "Attach the application paragraph to a tracked project link."
-        : "Add repo proof or an implementation note before outreach.",
+        : "Add repo evidence or an implementation note before outreach.",
     },
     {
       goal: "grant",
@@ -389,7 +410,7 @@ export function deriveGoalReadiness({
           (hasDemo ? 1 : 0) +
           (hasMetric || vouches.length > 0 ? 1 : 0),
       ),
-      detail: "Needs a demo, proof of motion, and a reason to believe.",
+      detail: "Needs a demo, evidence of motion, and a reason to believe.",
       nextAction: hasDemo
         ? "Send the founder-program blurb with the demo link first."
         : "Add a working demo or traction artifact before applying.",
@@ -443,7 +464,7 @@ export function deriveApplicationAssets({
       `${builder.name} is building ${projectName}. ${project.description || firstProof}`,
     internshipParagraph:
       project.applicationAssets?.internshipParagraph ??
-      `I would use ${projectName} as proof of my ability to move from idea to artifact. ${firstProof}`,
+      `I would use ${projectName} to show my ability to move from idea to artifact. ${firstProof}`,
     grantSummary:
       project.applicationAssets?.grantSummary ??
       `${projectName} is an active project with documented evidence, milestones, and a public page.`,
@@ -452,7 +473,7 @@ export function deriveApplicationAssets({
       `${projectName} shows the builder can ship, document progress, and expose work to review.`,
     coldEmailSnippet:
       project.applicationAssets?.coldEmailSnippet ??
-      `I am building ${projectName} and put together a short page showing what has shipped and what the work proves.`,
+      `I am building ${projectName} and put together a short page showing what has shipped and why the work matters.`,
     interviewTalkingPoints: project.applicationAssets
       ?.interviewTalkingPoints ?? [
       `What problem ${projectName} solves`,

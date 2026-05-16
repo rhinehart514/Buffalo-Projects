@@ -81,7 +81,7 @@ test.describe("Public Pages — How It Works", () => {
       page.getByRole("link", { name: /create page/i }).first(),
     ).toHaveAttribute(
       "href",
-      "/signup?intent=proof-page&redirect=%2Fapp%2Fprojects%2Fnew",
+      "/signup?intent=project-page&redirect=%2Fapp%2Fprojects%2Fnew",
     );
   });
 });

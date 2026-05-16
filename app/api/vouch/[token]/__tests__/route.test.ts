@@ -66,9 +66,33 @@ describe("/api/vouch/[token]", () => {
     mockTokenGet.mockResolvedValue({
       exists: true,
       data: () => ({
+        note: "Witness for Launch Kit: shipped the onboarding prototype",
         expiresAt: { toDate: () => new Date(Date.now() + 86_400_000) },
       }),
     });
+  });
+
+  it("returns the witness request note for an active project vouch", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+
+    const res = await GET(new Request("http://test.local"), params);
+    const body = (await res.json()) as {
+      builderName?: string;
+      projectName?: string;
+      witnessNote?: string;
+    };
+
+    expect(res.status).toBe(200);
+    expect(body.builderName).toBe("Jordan Builder");
+    expect(body.projectName).toBe("Launch Kit");
+    expect(body.witnessNote).toBe(
+      "Witness for Launch Kit: shipped the onboarding prototype",
+    );
   });
 
   it("returns expired when the vouch token is past its expiry", async () => {

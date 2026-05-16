@@ -968,7 +968,7 @@ export default function SettingsPage() {
       <div className="flex min-h-dvh items-center justify-center px-6">
         <div className="text-center">
           <p className="text-[14px] text-foreground-secondary">
-            Sign in to manage account, privacy, and proof settings.
+            Sign in to manage account, privacy, and project settings.
           </p>
           <Button
             type="button"
@@ -986,7 +986,7 @@ export default function SettingsPage() {
     return (
       <div className="flex min-h-dvh items-center justify-center px-6">
         <p className="text-[14px] text-foreground-secondary">
-          No proof identity found.
+          No project identity found.
         </p>
       </div>
     );
@@ -1392,7 +1392,7 @@ export default function SettingsPage() {
                       value: "public",
                       label: "Public (discoverable)",
                       description:
-                        "Your published proof page can be opened, indexed, and surfaced in Buffalo examples or opportunity flows.",
+                        "Your published project page can be opened, indexed, and surfaced in Buffalo examples or opportunity flows.",
                     },
                   ] as const
                 ).map((opt) => {
@@ -1432,13 +1432,13 @@ export default function SettingsPage() {
 
               <ToggleRow
                 label="Allow public discovery"
-                description="Let Buffalo surface your public proof in examples, opportunity flows, and future discovery surfaces. Private and link-only pages stay hidden."
+                description="Let Buffalo surface your public projects in examples, opportunity flows, and future discovery surfaces. Private and link-only pages stay hidden."
                 checked={showInDirectory}
                 onChange={(v) => onPrivacyToggle("directory", v)}
               />
               <ToggleRow
                 label="Work log visibility"
-                description="Show approved proof entries on your public page."
+                description="Show approved project updates on your public page."
                 checked={logVisible}
                 onChange={(v) => onPrivacyToggle("log", v)}
               />
@@ -1462,7 +1462,7 @@ export default function SettingsPage() {
                         Collaborators: project-scoped
                       </span>
                       <span className="rounded-control bg-glass-fill-elevated px-3 py-2">
-                        Public: view published proof
+                        Public: view published projects
                       </span>
                     </div>
                   </div>
@@ -1483,7 +1483,7 @@ export default function SettingsPage() {
                       value: "anyone",
                       label: "Open vouches",
                       description:
-                        "People with a vouch link can submit witnessed proof.",
+                        "People with a vouch link can submit witnessed evidence.",
                     },
                     {
                       value: "approved",

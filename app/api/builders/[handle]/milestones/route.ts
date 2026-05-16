@@ -2,11 +2,31 @@ import { NextResponse } from "next/server";
 
 import { resolvePrivacy } from "@/lib/privacy";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import { getBuilderByHandle } from "@/services/acceleratorService";
+import {
+  getBuilderByHandle,
+  getBuilderProjects,
+} from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 
 interface Params {
   params: Promise<{ handle: string }>;
+}
+
+function isProjectVisible(
+  project: Awaited<ReturnType<typeof getBuilderProjects>>[number],
+  token?: string,
+) {
+  if (project.privacy === "public") {
+    return true;
+  }
+  return Boolean(token && project.shareToken === token);
+}
+
+function hasVisibleProjectScope(
+  projectId: unknown,
+  visibleProjectIds: Set<string>,
+) {
+  return typeof projectId !== "string" || visibleProjectIds.has(projectId);
 }
 
 export async function GET(request: Request, { params }: Params) {
@@ -19,7 +39,13 @@ export async function GET(request: Request, { params }: Params) {
   const url = new URL(request.url);
   const shareToken = url.searchParams.get("token") ?? undefined;
   const projectId = url.searchParams.get("projectId") ?? undefined;
-  const limit = Math.min(parseInt(url.searchParams.get("limit") ?? "20"), 50);
+  const requestedLimit = Number.parseInt(
+    url.searchParams.get("limit") ?? "20",
+    10,
+  );
+  const limit = Number.isNaN(requestedLimit)
+    ? 20
+    : Math.min(Math.max(requestedLimit, 1), 50);
   const cursor = url.searchParams.get("cursor") ?? undefined;
 
   const builder = await getBuilderByHandle(handle, { shareToken });
@@ -39,13 +65,28 @@ export async function GET(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Builder not found" }, { status: 404 });
   }
 
+  const projects = await getBuilderProjects(builder.uid);
+  const visibleProjectIds = new Set(
+    projects
+      .filter((project) => isProjectVisible(project, shareToken))
+      .map((project) => project.id),
+  );
+
+  if (projectId && !visibleProjectIds.has(projectId)) {
+    return NextResponse.json({
+      milestones: [],
+      nextCursor: null,
+    });
+  }
+
+  const queryLimit = projectId ? limit + 1 : Math.min(limit * 4 + 1, 200);
   let query = adminDb
     .collection("builders")
     .doc(builder.uid)
     .collection("milestones")
     .where("publishedAt", "!=", null)
     .orderBy("publishedAt", "desc")
-    .limit(limit + 1);
+    .limit(queryLimit);
 
   if (projectId) {
     query = adminDb
@@ -55,7 +96,7 @@ export async function GET(request: Request, { params }: Params) {
       .where("projectId", "==", projectId)
       .where("publishedAt", "!=", null)
       .orderBy("publishedAt", "desc")
-      .limit(limit + 1);
+      .limit(queryLimit);
   }
 
   if (cursor) {
@@ -64,7 +105,10 @@ export async function GET(request: Request, { params }: Params) {
   }
 
   const snap = await query.get();
-  const milestones = snap.docs.slice(0, limit).map((d) => {
+  const visibleDocs = snap.docs.filter((doc) =>
+    hasVisibleProjectScope(doc.data()["projectId"], visibleProjectIds),
+  );
+  const milestones = visibleDocs.slice(0, limit).map((d) => {
     const data = d.data() as Record<string, unknown>;
     const publishedAtField = data["publishedAt"] as
       | { toDate?: () => Date }
@@ -87,7 +131,7 @@ export async function GET(request: Request, { params }: Params) {
     };
   });
 
-  const hasMore = snap.docs.length > limit;
+  const hasMore = visibleDocs.length > limit;
   const nextCursor = hasMore
     ? (milestones[milestones.length - 1]?.publishedAt ?? null)
     : null;

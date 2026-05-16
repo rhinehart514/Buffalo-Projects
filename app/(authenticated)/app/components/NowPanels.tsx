@@ -3,6 +3,7 @@
 import {
   ArrowUpRight,
   CheckCircle2,
+  CircleDot,
   FolderOpen,
   Pencil,
   Sparkles,
@@ -35,6 +36,14 @@ export type ProofEditDraft = {
   projectId: string;
   evidenceUrls: string[];
   skills: string[];
+};
+
+export type PacketPathStep = {
+  id: string;
+  label: string;
+  detail: string;
+  href: string;
+  state: "ready" | "active" | "waiting";
 };
 
 function dateToTime(value: Date | string | undefined | null): number {
@@ -114,7 +123,7 @@ export function ProofComposer({
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
           <Badge variant="blue" size="sm" animated={false}>
-            Proof intake
+            Project intake
           </Badge>
           <h2 className="mt-3 max-w-[760px] text-[28px] font-semibold leading-tight text-foreground [text-wrap:balance]">
             Add raw work. Become review-ready before anything becomes public.
@@ -132,7 +141,7 @@ export function ProofComposer({
         selectedModelId={selectedModel.id}
         onModelChange={onModelChange}
         isSubmitting={submitting}
-        placeholder="Paste a repo, live URL, screenshot note, metric, shipped update, or ask: what proof is missing?"
+        placeholder="Paste a repo, live URL, screenshot note, metric, shipped update, or ask: what evidence is missing?"
         minHeight={112}
         trailingControls={
           <span className="hidden text-xs text-foreground-secondary sm:inline">
@@ -166,7 +175,7 @@ export function CurrentProofObjectCard({
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-[18px] font-semibold text-foreground">
-            Current proof object
+            Current project
           </h2>
           <p className="mt-1 text-sm text-foreground-secondary">
             The artifact Buffalo is trying to make more credible.
@@ -191,7 +200,7 @@ export function CurrentProofObjectCard({
               </span>
               <span className="mt-2 line-clamp-2 block text-sm leading-6 text-foreground-secondary">
                 {project.description ||
-                  "Add role, sources, proof, and a clear claim so this is easy for a reviewer to inspect."}
+                  "Add role, sources, evidence, and a clear claim so this is easy for a reviewer to inspect."}
               </span>
               <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
                 Open workshop
@@ -202,11 +211,106 @@ export function CurrentProofObjectCard({
         </Link>
       ) : (
         <EmptyState
-          title="No proof object yet"
+          title="No project yet"
           description="Start with one project so every source, update, vouch, and signal has somewhere to attach."
           action={{ label: "Add project", href: "/app/projects/new" }}
         />
       )}
+    </Surface>
+  );
+}
+
+function packetPathStateLabel(state: PacketPathStep["state"]) {
+  if (state === "ready") {
+    return "Ready";
+  }
+  if (state === "active") {
+    return "Next";
+  }
+  return "Waiting";
+}
+
+function packetPathStateClass(state: PacketPathStep["state"]) {
+  if (state === "ready") {
+    return "border-success/30 bg-success/10 text-success";
+  }
+  if (state === "active") {
+    return "border-primary/30 bg-primary/10 text-primary";
+  }
+  return "border-glass-border bg-glass-fill text-foreground-secondary";
+}
+
+export function PacketPathPanel({
+  project,
+  steps,
+  nextAction,
+  primaryHref,
+}: {
+  project: Project | undefined;
+  steps: PacketPathStep[];
+  nextAction: string;
+  primaryHref: string;
+}) {
+  return (
+    <Surface variant="panel" radius="xl" padding="lg">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 className="text-[16px] font-semibold text-foreground">
+            Project path
+          </h2>
+          <p className="mt-1 max-w-[680px] text-sm leading-6 text-foreground-secondary">
+            {project
+              ? `Current project: ${project.title}`
+              : "No project selected yet."}
+          </p>
+        </div>
+        <Button asChild variant="secondary" size="sm">
+          <Link href={primaryHref}>
+            {project ? "Open next step" : "Start project"}
+            <ArrowUpRight size={14} strokeWidth={1.6} />
+          </Link>
+        </Button>
+      </div>
+
+      <div className="mt-5 grid gap-3 md:grid-cols-4">
+        {steps.map((step) => {
+          const isReady = step.state === "ready";
+          const Icon = isReady ? CheckCircle2 : CircleDot;
+          return (
+            <Link
+              key={step.id}
+              href={step.href}
+              className="min-h-[132px] rounded-overlay border border-glass-border bg-glass-fill p-4 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold ${packetPathStateClass(
+                    step.state,
+                  )}`}
+                >
+                  <Icon size={12} strokeWidth={1.8} />
+                  {packetPathStateLabel(step.state)}
+                </span>
+              </div>
+              <p className="mt-4 text-sm font-semibold text-foreground">
+                {step.label}
+              </p>
+              <p className="mt-2 text-xs leading-5 text-foreground-secondary">
+                {step.detail}
+              </p>
+            </Link>
+          );
+        })}
+      </div>
+
+      <div className="mt-4 rounded-overlay border border-glass-border bg-background/60 px-4 py-3">
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
+          Next project action
+        </p>
+        <p className="mt-1 text-sm leading-6 text-foreground-secondary">
+          {nextAction}
+        </p>
+      </div>
     </Surface>
   );
 }
@@ -222,7 +326,7 @@ export function NextMovePanel({
       : [
           {
             id: "use",
-            label: "Use this proof",
+            label: "Use this project",
             body: "The page has enough signal to send. Package it for the next external goal.",
             href: "/app/use",
             action: "Open Use",
@@ -305,7 +409,9 @@ export function ProofQueue({
 
   return (
     <Surface variant="raised" radius="xl" padding="lg">
-      <h2 className="text-[16px] font-semibold text-foreground">Proof queue</h2>
+      <h2 className="text-[16px] font-semibold text-foreground">
+        Project queue
+      </h2>
       <p className="mt-1 text-sm leading-6 text-foreground-secondary">
         Source activity and AI drafts land here before they become public.
       </p>
@@ -346,7 +452,8 @@ export function ProofQueue({
               No cards waiting.
             </p>
             <p className="mt-1 text-xs leading-5 text-foreground-secondary">
-              Paste raw work above and Buffalo will draft proof for review.
+              Paste raw work above and Buffalo will draft a project update for
+              review.
             </p>
           </div>
         )}
@@ -526,7 +633,7 @@ export function RecentProofPanel({ entries }: { entries: WorkEntry[] }) {
   return (
     <Surface variant="panel" radius="xl" padding="lg">
       <h2 className="text-[16px] font-semibold text-foreground">
-        Recent proof
+        Recent project updates
       </h2>
       <div className="mt-4 space-y-3">
         {recentEntries.length > 0 ? (
@@ -552,7 +659,7 @@ export function RecentProofPanel({ entries }: { entries: WorkEntry[] }) {
           ))
         ) : (
           <p className="text-sm leading-6 text-foreground-secondary">
-            No approved proof yet. Paste the first update above.
+            No approved project updates yet. Paste the first update above.
           </p>
         )}
       </div>

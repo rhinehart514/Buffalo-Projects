@@ -89,7 +89,7 @@ type ProductJudgment = {
     artifact: number;
     usage: number;
     iteration: number;
-    userProof: number;
+    userProject: number;
     marketPull: number;
     credibility: number;
     momentum: number;

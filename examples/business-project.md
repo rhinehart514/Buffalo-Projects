@@ -1,4 +1,4 @@
-# Example Proof Profile — Business / Service Project
+# Example Project Profile — Business / Service Project
 
 ## Profile headline
 
@@ -12,7 +12,7 @@ Student builder learning through real customers and operations.
 
 A small campus pop-up testing student demand for low-cost specialty coffee.
 
-## What this proves
+## What this shows
 
 - Created a real offer for real customers.
 - Managed operations, pricing, and fulfillment.
@@ -44,7 +44,7 @@ A small campus pop-up testing student demand for low-cost specialty coffee.
 | Business basics    | Tracked orders and revenue              |
 | Iteration          | Changed prep flow after first pop-up    |
 
-## Missing proof
+## Missing project
 
 - Add clearer revenue/cost breakdown.
 - Add one customer quote.

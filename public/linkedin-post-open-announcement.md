@@ -10,7 +10,7 @@ So we opened it up.
 
 Buffalo Projects is live. No application, no waitlist, no cost. You sign up, connect your GitHub, and your project page starts building itself from what you actually ship. Skills get pulled from your code. Activity updates automatically. You can collect endorsements from people who actually watched you build — not strangers clicking a button.
 
-If you want to go further, the cohort is 5 weeks. Small pods, you build something real, you demo it. You walk away with proof and people who saw you do it.
+If you want to go further, the cohort is 5 weeks. Small pods, you build something real, you demo it. You walk away with project and people who saw you do it.
 
 We're still starting in Buffalo but it's open to anyone.
 

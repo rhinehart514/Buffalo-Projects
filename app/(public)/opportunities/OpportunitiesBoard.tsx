@@ -515,15 +515,15 @@ export function OpportunitiesBoard() {
         <header className="mb-7 grid gap-5 lg:grid-cols-[minmax(0,620px)_minmax(300px,1fr)] lg:items-end">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
-              Proof to opportunity
+              Project to opportunity
             </p>
             <h1 className="mt-3 font-sans text-[34px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[46px]">
-              Use your proof where it matters.
+              Use your project where it matters.
             </h1>
             <p className="mt-3 max-w-[620px] text-[15px] leading-6 text-foreground-secondary">
               Browse the board, then make the application stronger by sending
-              proof with progress, evidence, and vouches attached. The board is
-              downstream of the proof accelerator, not a generic job board.
+              projects with progress, evidence, and vouches attached. The board
+              is downstream of the project accelerator, not a generic job board.
             </p>
           </div>
           <div className="rounded-card border border-glass-border bg-glass-fill p-4 backdrop-blur-surface">
@@ -540,7 +540,7 @@ export function OpportunitiesBoard() {
               href="/join"
               className="mt-4 inline-flex h-9 items-center rounded-input bg-foreground px-4 text-[13px] font-semibold text-background transition-colors hover:bg-foreground-secondary"
             >
-              Start proof workflow
+              Drop a project
             </Link>
           </div>
         </header>

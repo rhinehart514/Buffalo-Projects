@@ -233,14 +233,14 @@ _Job 3 — "Have someone confirm my work":_
 
 ### Competitive Positioning
 
-| What died                               | Why it died                                                 | What Buffalo learns                                                                       |
-| --------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Polywork ($13M raised, Jan 2025)        | Proof page without community is a ghost town                | The page alone isn't enough. The cohort creates the initial audience and vouches.         |
-| Buildspace (70k participants, Aug 2024) | Cohort without persistence. No proof page. Founder burnout. | The cohort must deposit permanent artifacts (vouches, milestones) onto a persistent page. |
-| Triplebyte (trust signal, Mar 2023)     | Centralized assessment doesn't scale or retain              | Distributed trust (peer vouches) > centralized certification.                             |
-| On Deck ($2,990, reduced scope 2023)    | Cut career tracks, too expensive for early-career           | The accessible version. Same format, free, for people On Deck abandoned.                  |
+| What died                               | Why it died                                                   | What Buffalo learns                                                                       |
+| --------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Polywork ($13M raised, Jan 2025)        | Project page without community is a ghost town                | The page alone isn't enough. The cohort creates the initial audience and vouches.         |
+| Buildspace (70k participants, Aug 2024) | Cohort without persistence. No project page. Founder burnout. | The cohort must deposit permanent artifacts (vouches, milestones) onto a persistent page. |
+| Triplebyte (trust signal, Mar 2023)     | Centralized assessment doesn't scale or retain                | Distributed trust (peer vouches) > centralized certification.                             |
+| On Deck ($2,990, reduced scope 2023)    | Cut career tracks, too expensive for early-career             | The accessible version. Same format, free, for people On Deck abandoned.                  |
 
-**The combination is the gap:** Auto-updating proof page + small-pod cohort + peer vouches + opportunity matching. Each piece failed alone. Nobody has tried them together.
+**The combination is the gap:** Auto-updating project page + small-pod cohort + peer vouches + opportunity matching. Each piece failed alone. Nobody has tried them together.
 
 ---
 
