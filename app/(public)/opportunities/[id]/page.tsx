@@ -8,7 +8,7 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ApplyPanel } from "./ApplyPanel";
+import { ApplyPanel, SaveButton, ShareButton } from "./ApplyPanel";
 
 import {
   getOpportunity,
@@ -78,6 +78,14 @@ function formatDeadline(dateStr: string): {
   };
 }
 
+function toIsoDate(dateStr?: string | null) {
+  if (!dateStr) {
+    return null;
+  }
+  const date = new Date(dateStr);
+  return isNaN(date.getTime()) ? null : date.toISOString();
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const opportunity = await getOpportunity(id);
@@ -126,6 +134,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
     )
     .slice(0, 3);
 
+  const validThrough = toIsoDate(opportunity.deadline);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "JobPosting",
@@ -135,9 +144,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
       "@type": "Organization",
       name: opportunity.organization,
     },
-    ...(opportunity.deadline && {
-      validThrough: new Date(opportunity.deadline).toISOString(),
-    }),
+    ...(validThrough && { validThrough }),
   };
 
   return (
@@ -337,8 +344,8 @@ export default async function OpportunityDetailPage({ params }: Props) {
               />
 
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <ApplyPanel.SaveButton id={opportunity.id} />
-                <ApplyPanel.ShareButton
+                <SaveButton id={opportunity.id} />
+                <ShareButton
                   title={opportunity.title}
                   org={opportunity.organization}
                 />

@@ -216,7 +216,7 @@ async function getIdToken(): Promise<string | null> {
   return currentUser.getIdToken();
 }
 
-function SaveButton({ id }: { id: string }) {
+export function SaveButton({ id }: { id: string }) {
   const { user } = useAuthStore();
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -317,7 +317,7 @@ function SaveButton({ id }: { id: string }) {
   );
 }
 
-function ShareButton({ title, org }: { title: string; org: string }) {
+export function ShareButton({ title, org }: { title: string; org: string }) {
   const onClick = async () => {
     const url = typeof window !== "undefined" ? window.location.href : "";
     const shareData = {
@@ -352,7 +352,4 @@ function ShareButton({ title, org }: { title: string; org: string }) {
   );
 }
 
-export const ApplyPanel = Object.assign(ApplyPanelRoot, {
-  SaveButton,
-  ShareButton,
-});
+export const ApplyPanel = ApplyPanelRoot;
