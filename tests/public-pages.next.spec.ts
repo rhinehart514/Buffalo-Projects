@@ -14,10 +14,10 @@ test.describe("Public Pages — Home", () => {
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
-    await expect(h1).toContainText("Get seen for what you build");
+    await expect(h1).toContainText("Turn your real student projects");
 
     await expect(
-      page.getByRole("link", { name: /create your page/i }).first(),
+      page.getByRole("link", { name: /drop a project/i }).first(),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: /view example/i }).first(),
@@ -60,10 +60,10 @@ test.describe("Public Pages — Home", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("h1").first()).toContainText(
-      "Get seen for what you build",
+      "Turn your real student projects",
     );
     await expect(
-      page.getByRole("link", { name: /create your page/i }).first(),
+      page.getByRole("link", { name: /drop a project/i }).first(),
     ).toBeVisible();
     expect(hydrationMessages).toEqual([]);
   });
@@ -73,16 +73,15 @@ test.describe("Public Pages — How It Works", () => {
   test("loads with visibility system content and CTAs", async ({ page }) => {
     await page.goto("/how-it-works", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1")).toContainText("Build, publish");
-    await expect(page.getByText("Show the work")).toBeVisible();
-    await expect(page.getByText("Attach proof")).toBeVisible();
-    await expect(page.getByText("Send the page")).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: /create page/i }).first(),
-    ).toHaveAttribute(
-      "href",
-      "/signup?intent=project-page&redirect=%2Fapp%2Fprojects%2Fnew",
+    await expect(page.locator("h1")).toContainText(
+      "Drop a project. Make it dense.",
     );
+    await expect(page.getByText("Capture one real project")).toBeVisible();
+    await expect(page.getByText("Structure the project")).toBeVisible();
+    await expect(page.getByText("Send and improve")).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /drop a project/i }).first(),
+    ).toHaveAttribute("href", "/join");
   });
 });
 
@@ -95,10 +94,10 @@ test.describe("Public Pages — Cohorts", () => {
       page.getByText("Pick the work that should travel."),
     ).toBeVisible();
     await expect(
-      page.getByText("Ship, update, and build momentum."),
+      page.getByText("Ship, update, and make it dense."),
     ).toBeVisible();
     await expect(
-      page.getByText("Launch with a page worth sending."),
+      page.getByText("Leave with projects worth sending."),
     ).toBeVisible();
   });
 });
@@ -114,7 +113,7 @@ test.describe("Public Pages — Example", () => {
       page.getByRole("heading", { name: "Project-backed profile" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Project page" }),
+      page.getByRole("heading", { name: "Project page", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: /open community example/i }),
@@ -130,7 +129,7 @@ test.describe("Public Pages — Example", () => {
     await expect(page.getByText("37 students attended")).toBeVisible();
     await expect(page.getByText("Community building").first()).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /buffaloprojects.com/i }).first(),
+      page.getByText("/examples/ai-study-night-resource-deck.html"),
     ).toBeVisible();
   });
 });
@@ -142,7 +141,7 @@ test.describe("Public Pages — Opportunities", () => {
     await page.goto("/opportunities", { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("h1")).toContainText(
-      "Turn visibility into opportunity",
+      "Use your project where it matters.",
     );
     await expect(
       page.getByRole("group", { name: /opportunity type/i }),
@@ -159,14 +158,16 @@ test.describe("Public Pages — Join", () => {
     await expect(page.locator("h1").first()).toBeVisible();
     await expect(
       page.getByRole("heading", {
-        name: "Start with one project people can see.",
+        name: "What did you build?",
       }),
     ).toBeVisible();
     await expect(
-      page.getByPlaceholder("Paste a repo, live URL, or describe the work..."),
+      page.getByPlaceholder(
+        "Paste a repo, live URL, doc, or describe the project...",
+      ),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Preview work" }),
+      page.getByRole("button", { name: "Preview project" }),
     ).toBeDisabled();
   });
 });

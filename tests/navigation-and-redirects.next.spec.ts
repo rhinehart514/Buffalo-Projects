@@ -15,7 +15,7 @@ test.describe("Navigation", () => {
     await page.locator('header a[href="/how-it-works"]').click();
     await expect(page).toHaveURL(/\/how-it-works/);
     await expect(page.locator("h1")).toContainText(
-      "Create profile. Add projects. Prove the work.",
+      "Drop a project. Make it dense.",
     );
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -23,7 +23,7 @@ test.describe("Navigation", () => {
     await page.locator('header a[href="/example"]').click();
     await expect(page).toHaveURL(/\/example/);
     await expect(page.locator("h1")).toContainText(
-      "A profile should prove what was built.",
+      "A project page should make real work inspectable.",
     );
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -37,11 +37,13 @@ test.describe("Navigation", () => {
 });
 
 test.describe("Legacy Redirects", () => {
-  test("removed dashboard route is not silently redirected", async ({
-    request,
+  test("removed dashboard route redirects into the active app hub", async ({
+    page,
   }) => {
-    const response = await request.get("/dashboard", { maxRedirects: 0 });
-    expect(response.status()).toBe(404);
+    await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
+
+    await expect(page).toHaveURL(/\/signin/);
+    expect(new URL(page.url()).searchParams.get("redirect")).toBe("/app");
   });
 
   test("/curriculum redirects to /how-it-works", async ({ page }) => {
@@ -70,7 +72,7 @@ test.describe("Legacy Redirects", () => {
     await page.goto("/employer", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/opportunities/);
     await expect(page.locator("h1")).toContainText(
-      "Use your proof where it matters.",
+      "Use your project where it matters.",
     );
 
     await page.goto("/university", { waitUntil: "domcontentloaded" });
@@ -79,15 +81,17 @@ test.describe("Legacy Redirects", () => {
   });
 
   test("/profile and /gallery end at sign in for anonymous visitors", async ({
-    page,
+    request,
   }) => {
-    await page.goto("/profile", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/signin/);
-    expect(new URL(page.url()).searchParams.get("redirect")).toBe("/app");
+    const profileResponse = await request.get("/profile");
+    const profileUrl = new URL(profileResponse.url());
+    expect(profileUrl.pathname).toBe("/signin");
+    expect(profileUrl.searchParams.get("redirect")).toBe("/app");
 
-    await page.goto("/gallery", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/signin/);
-    expect(new URL(page.url()).searchParams.get("redirect")).toBe("/app");
+    const galleryResponse = await request.get("/gallery");
+    const galleryUrl = new URL(galleryResponse.url());
+    expect(galleryUrl.pathname).toBe("/signin");
+    expect(galleryUrl.searchParams.get("redirect")).toBe("/app");
   });
 });
 

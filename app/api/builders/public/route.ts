@@ -10,6 +10,13 @@ import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
 import { getWorkEntries } from "@/services/workEntryService";
 import { logger } from "@/utils/logger";
 
+function publicProjectHref(
+  handle: string,
+  project: Awaited<ReturnType<typeof getBuilderProjects>>[number],
+) {
+  return `/b/${handle}/${project.slug || project.id}`;
+}
+
 export async function GET(request: Request) {
   const rateLimit = await enforceApiRateLimit(request);
   if (!rateLimit.allowed && rateLimit.response) {
@@ -27,28 +34,44 @@ export async function GET(request: Request) {
           ),
           getVouchesForBuilder(builder.uid).catch(() => []),
         ]);
+        const publicProjects = projects
+          .filter((project) => project.privacy === "public")
+          .slice(0, 3)
+          .map((project) => ({
+            id: project.id,
+            slug: project.slug ?? null,
+            title: project.title,
+            href: publicProjectHref(builder.handle, project),
+          }));
+
         return [
           builder.uid,
-          buildProofVisibilitySummary({
-            builder,
-            projects,
-            workEntries,
-            vouches,
-          }),
+          {
+            proofVisibility: buildProofVisibilitySummary({
+              builder,
+              projects,
+              workEntries,
+              vouches,
+            }),
+            projects: publicProjects,
+          },
         ] as const;
       }),
     );
     const summaryByUid = new Map(summaries);
-    const publicBuilders = builders.map((b) => ({
-      handle: b.handle,
-      name: b.name,
-      oneLiner: b.oneLiner ?? null,
-      track: b.track,
-      tags: b.tags,
-      avatarUrl: b.avatarUrl ?? null,
-      mode: b.mode,
-      proofVisibility: summaryByUid.get(b.uid) ?? null,
-    }));
+    const publicBuilders = builders
+      .map((b) => ({
+        handle: b.handle,
+        name: b.name,
+        oneLiner: b.oneLiner ?? null,
+        track: b.track,
+        tags: b.tags,
+        avatarUrl: b.avatarUrl ?? null,
+        mode: b.mode,
+        projects: summaryByUid.get(b.uid)?.projects ?? [],
+        proofVisibility: summaryByUid.get(b.uid)?.proofVisibility ?? null,
+      }))
+      .filter((builder) => builder.projects.length > 0);
 
     return NextResponse.json({
       builders: publicBuilders,

@@ -15,7 +15,10 @@ vi.mock("@/services/workEntryService", () => ({
 }));
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import { listPublicBuilders } from "@/services/acceleratorService";
+import {
+  getBuilderProjects,
+  listPublicBuilders,
+} from "@/services/acceleratorService";
 import { GET } from "../route";
 
 function makeGetRequest(): Request {
@@ -45,6 +48,33 @@ describe("GET /api/builders/public", () => {
   });
 
   it("returns public builder data with only safe fields", async () => {
+    vi.mocked(getBuilderProjects).mockImplementation(async (uid) => {
+      if (uid !== "u1") {
+        return [];
+      }
+
+      return [
+        {
+          id: "project-1",
+          builderId: "u1",
+          slug: "launch-kit",
+          title: "Launch Kit",
+          description: "A project",
+          privacy: "public",
+          order: 1,
+          shareToken: "secret-token",
+        },
+        {
+          id: "private-project",
+          builderId: "u1",
+          title: "Private Project",
+          description: "Hidden",
+          privacy: "private",
+          order: 2,
+        },
+      ] as any;
+    });
+
     vi.mocked(listPublicBuilders).mockResolvedValue([
       {
         uid: "u1",
@@ -74,8 +104,8 @@ describe("GET /api/builders/public", () => {
     const data = await res.json();
 
     expect(res.status).toBe(200);
-    expect(data.builders).toHaveLength(2);
-    expect(data.count).toBe(2);
+    expect(data.builders).toHaveLength(1);
+    expect(data.count).toBe(1);
 
     // Verify only safe fields are returned
     expect(data.builders[0]).toEqual({
@@ -86,24 +116,34 @@ describe("GET /api/builders/public", () => {
       tags: ["ai"],
       avatarUrl: "https://img.com/alice.jpg",
       mode: "cohort",
+      projects: [
+        {
+          id: "project-1",
+          slug: "launch-kit",
+          title: "Launch Kit",
+          href: "/b/alice/launch-kit",
+        },
+      ],
       proofVisibility: {
         handle: "alice",
         name: "Alice",
         oneLiner: "Building AI tools",
         avatarUrl: "https://img.com/alice.jpg",
-        projectCount: 0,
+        projectCount: 1,
         updateCount: 0,
         vouchCount: 0,
-        readinessLabel: "Getting started",
-        featuredReason: "Add one project to become visible",
+        readinessLabel: "Project started",
+        featuredReason: "One public project is inspectable",
       },
     });
     expect(data.builders[0].uid).toBeUndefined();
     expect(data.builders[0].email).toBeUndefined();
     expect(data.builders[0].secretField).toBeUndefined();
+    expect(data.builders[0].projects[0].shareToken).toBeUndefined();
 
-    // Verify null avatarUrl
-    expect(data.builders[1].avatarUrl).toBeNull();
+    expect(data.builders.find((builder: any) => builder.handle === "bob")).toBe(
+      undefined,
+    );
   });
 
   it("returns empty list when no builders", async () => {

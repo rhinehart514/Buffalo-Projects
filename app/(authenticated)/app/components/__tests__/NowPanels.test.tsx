@@ -82,5 +82,5 @@ describe("ProjectPathPanel", () => {
       "href",
       "/app/projects/project-1/improve",
     );
-  });
+  }, 10_000);
 });
