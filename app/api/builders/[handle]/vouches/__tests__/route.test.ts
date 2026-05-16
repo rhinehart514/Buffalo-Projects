@@ -1,0 +1,119 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/middleware/rateLimit", () => ({
+  enforceApiRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
+}));
+
+vi.mock("@/services/acceleratorService", () => ({
+  getBuilderByHandle: vi.fn(),
+  getBuilderProjects: vi.fn(),
+  getVouchesForBuilder: vi.fn(),
+}));
+
+import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import {
+  getBuilderByHandle,
+  getBuilderProjects,
+  getVouchesForBuilder,
+} from "@/services/acceleratorService";
+import { GET } from "../route";
+
+const params = { params: Promise.resolve({ handle: "jordan" }) };
+const completedAt = new Date("2026-05-12T12:00:00.000Z");
+
+function request(path = "http://localhost/api/builders/jordan/vouches") {
+  return new Request(path, { method: "GET" });
+}
+
+describe("GET /api/builders/[handle]/vouches", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(enforceApiRateLimit).mockResolvedValue({ allowed: true } as any);
+    vi.mocked(getBuilderByHandle).mockResolvedValue({
+      uid: "builder-1",
+      handle: "jordan",
+      name: "Jordan Builder",
+      privacy: "public",
+      track: "builder",
+      tags: [],
+      mode: "solo",
+    } as any);
+    vi.mocked(getBuilderProjects).mockResolvedValue([
+      {
+        id: "public-project",
+        title: "Public Project",
+        privacy: "public",
+      },
+      {
+        id: "link-project",
+        title: "Link Project",
+        privacy: "link",
+        shareToken: "link-token",
+      },
+    ] as any);
+    vi.mocked(getVouchesForBuilder).mockResolvedValue([
+      {
+        id: "profile-vouch",
+        builderId: "builder-1",
+        token: "profile-token",
+        authorName: "Mentor",
+        authorRole: "Coach",
+        text: "General proof.",
+        completedAt,
+        createdAt: completedAt,
+      },
+      {
+        id: "public-project-vouch",
+        builderId: "builder-1",
+        projectId: "public-project",
+        token: "public-token",
+        authorName: "Reviewer",
+        authorRole: "Lead",
+        text: "Public project page.",
+        completedAt,
+        createdAt: completedAt,
+      },
+      {
+        id: "link-project-vouch",
+        builderId: "builder-1",
+        projectId: "link-project",
+        token: "link-token",
+        authorName: "Client",
+        authorRole: "Sponsor",
+        text: "Link-only project page.",
+        completedAt,
+        createdAt: completedAt,
+      },
+    ] as any);
+  });
+
+  it("filters project-linked vouches to public projects", async () => {
+    const res = await GET(request(), params);
+    const data = (await res.json()) as {
+      vouches: Array<{ id: string; text: string | null }>;
+    };
+
+    expect(res.status).toBe(200);
+    expect(data.vouches.map((vouch) => vouch.id)).toEqual([
+      "profile-vouch",
+      "public-project-vouch",
+    ]);
+  });
+
+  it("includes a link-only project's vouches when the exact project token is present", async () => {
+    const res = await GET(
+      request("http://localhost/api/builders/jordan/vouches?token=link-token"),
+      params,
+    );
+    const data = (await res.json()) as {
+      vouches: Array<{ id: string; text: string | null }>;
+    };
+
+    expect(res.status).toBe(200);
+    expect(data.vouches.map((vouch) => vouch.id)).toEqual([
+      "profile-vouch",
+      "public-project-vouch",
+      "link-project-vouch",
+    ]);
+  });
+});

@@ -20,7 +20,7 @@ export async function GET(request: Request, { params }: Params) {
 
   if (!["json", "csv"].includes(format)) {
     return NextResponse.json(
-      { error: "Supported formats: json, csv (pdf coming soon)" },
+      { error: "Supported formats: json, csv" },
       { status: 400 },
     );
   }

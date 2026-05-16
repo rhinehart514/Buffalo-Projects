@@ -1,16 +1,16 @@
 # Buffalo Projects Launch Readiness
 
-Last updated: 2026-05-12
+Last updated: 2026-05-16
 
 ## Current Status
 
 Buffalo Projects is in late beta / launch-candidate shape. The product builds around a clear core loop:
 
 ```text
-signup -> onboarding -> create/import project -> strengthen project -> publish /b/[handle] -> request/receive vouch -> view analytics -> save/apply to opportunity
+join/signup -> drop a project -> review density gaps -> publish /b/[handle] or /b/[handle]/[project] -> request/receive vouch -> send/use the project -> inspect signals
 ```
 
-The current patch focuses on making that loop safer and more legible rather than expanding scope.
+The current patch focuses on making routing, design language, and launch-surface guardrails match the canonical `/app` IA rather than expanding scope.
 
 The production posture is now an open-source project accelerator: public surfaces show the project workflow and real project signals; operator attention remains private until real partners exist.
 
@@ -30,6 +30,8 @@ The production posture is now an open-source project accelerator: public surface
 | Launch-critical tests              | Added/updated route tests for builder creation, GitHub import, project visibility, project JSON visibility, project metadata privacy, vouch token creation/redeem/expiry, and opportunity apply/check flows. |
 | Launch surface reduction           | Removed placeholder employer/university page groups and orphaned B2B request/candidate/roster APIs from the built route tree; legacy `/employer` and `/university` URLs redirect to active surfaces.         |
 | Open-source trust layer            | Root contribution, governance, roadmap, issue/PR templates, project rubric, and examples define how contributors can improve the product without widening the public promise into premature protocol work.   |
+| Canonical app routing              | Legacy `/dashboard/...` and removed standalone `/app/...` routes now redirect into `/app`, `/app/projects`, `/app/sources`, `/app/use`, `/app/signals`, and `/app/settings`.                                 |
+| Design source-of-truth cleanup     | `DESIGN.md` and `TODO-A-GRADE.md` now reflect the dark glass project-command surface and no longer point at deleted dashboard files.                                                                         |
 
 ## Verification Commands
 
@@ -47,7 +49,7 @@ Current verification results from 2026-05-05:
 
 - `npm run check`: passed.
 - `npm run verify:production-env`: passed against the pulled Vercel production environment after adding `CRON_SECRET`, `OAUTH_ENCRYPTION_KEY`, and `OAUTH_STATE_SECRET`; validates required vars, HTTPS production URL, Firebase Admin service account shape, admin email format, secret formatting, and minimum secret lengths. Local development values are expected to fail this gate when production secrets are absent or `NEXT_PUBLIC_SITE_URL` points at localhost.
-- `npm run verify:launch-surface`: passed; placeholder B2B routes/APIs are absent and legacy redirects are present.
+- `npm run verify:launch-surface`: should pass; placeholder B2B routes/APIs are absent, legacy redirects are present, and stale active route references are blocked.
 - `npm run check:deep`: passed; 57 Vitest files / 785 tests passed, 8 emulator-backed rules tests skipped.
 - `npm run build:skip-verify`: passed; Next.js generated 130 static pages after removing placeholder B2B routes.
 - Targeted launch-critical Vitest command above: passed, 9 files / 36 tests.
@@ -108,6 +110,8 @@ Required only when enabling those integrations:
 - Confirm expired vouch links show an expired state.
 - Open an opportunity while signed in, copy the project page link, and confirm application tracking is saved.
 - Confirm analytics page loads view/click/application-facing signals without crashing when counts are zero.
+- Confirm `/dashboard/log`, `/dashboard/profile`, `/dashboard/integrations`, `/dashboard/opportunities`, `/dashboard/analytics`, and `/dashboard/cohort` redirect into canonical `/app` spaces.
+- Confirm removed `/app/log`, `/app/profile`, `/app/project`, `/app/integrations`, `/app/opportunities`, `/app/analytics`, and `/app/cohort` redirect into canonical `/app` spaces.
 - Confirm admin/operator routes are not reachable by a normal builder.
 - Confirm public project visibility rails show real builders when data exists and clearly labeled examples when it does not.
 - Confirm public copy does not claim an active operator network; operator attention remains behind `/operator` and admin roles.

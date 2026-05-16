@@ -242,14 +242,16 @@ export function CoachDraftsPanel() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-6">
-        <Loader2 size={18} className="animate-spin text-[#5C6078]" />
+        <Loader2 size={18} className="animate-spin text-foreground-secondary" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="py-6 text-center text-[13px] text-[#5C6078]">{error}</div>
+      <div className="py-6 text-center text-[13px] text-foreground-secondary">
+        {error}
+      </div>
     );
   }
 
@@ -258,13 +260,13 @@ export function CoachDraftsPanel() {
   }
 
   return (
-    <div className="rounded-[20px] border border-dashed border-[#3B82F640] bg-[#3B82F608] p-5 backdrop-blur-[56px] shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(59,130,246,0.05)]">
+    <div className="rounded-card border border-dashed border-primary/40 bg-primary-subtle p-5 shadow-2xl shadow-primary/10 backdrop-blur-surface">
       <div className="mb-4 flex items-center gap-2">
-        <Wand2 size={15} strokeWidth={1.5} className="text-[#3B82F6]" />
-        <h2 className="text-[14px] font-semibold text-[#EAEDF3] font-[family-name:var(--font-geist)]">
+        <Wand2 size={15} strokeWidth={1.5} className="text-primary" />
+        <h2 className="text-[14px] font-semibold text-foreground">
           Coach Drafts
         </h2>
-        <span className="ml-auto rounded-full bg-[#3B82F620] px-2 py-0.5 text-[11px] font-medium text-[#3B82F6]">
+        <span className="ml-auto rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
           {drafts.length} pending
         </span>
       </div>
@@ -335,27 +337,27 @@ function DraftCard({
   const timeAgo = getRelativeTime(createdAt);
 
   return (
-    <div className="rounded-[14px] border border-[#FFFFFF0A] bg-[#FFFFFF05] p-4">
+    <div className="rounded-panel border border-glass-border bg-glass-fill p-4">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="rounded-md bg-[#FFFFFF0A] px-2 py-0.5 text-[11px] font-medium text-[#8B8FA5]">
+          <span className="rounded-md bg-glass-fill-elevated px-2 py-0.5 text-[11px] font-medium text-foreground-secondary">
             {typeLabel}
           </span>
           {draft.hallucinationFlag && (
-            <span className="rounded-md bg-[#f59e0b20] px-2 py-0.5 text-[11px] font-medium text-[#f59e0b]">
+            <span className="rounded-md bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning">
               Review closely
             </span>
           )}
         </div>
-        <span className="text-[11px] text-[#5C6078]">{timeAgo}</span>
+        <span className="text-[11px] text-foreground-secondary">{timeAgo}</span>
       </div>
 
       {/* Content */}
       {isEditing ? (
         <div className="flex flex-col gap-2.5">
           <div>
-            <label className="mb-1 block text-[11px] font-medium text-[#5C6078]">
+            <label className="mb-1 block text-[11px] font-medium text-foreground-secondary">
               Shipped
             </label>
             <textarea
@@ -363,12 +365,12 @@ function DraftCard({
               onChange={(e) =>
                 setEditValues((v) => ({ ...v, shipped: e.target.value }))
               }
-              className="w-full resize-none rounded-[10px] border border-[#FFFFFF14] bg-[#FFFFFF08] px-3 py-2 text-[13px] text-[#EAEDF3] placeholder-[#5C6078] focus:border-[#3B82F6] focus:outline-none"
+              className="w-full resize-none rounded-control border border-glass-border bg-glass-fill-elevated px-3 py-2 text-[13px] text-foreground placeholder:text-foreground-secondary focus:border-primary/50 focus:outline-none"
               rows={2}
             />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-medium text-[#5C6078]">
+            <label className="mb-1 block text-[11px] font-medium text-foreground-secondary">
               Learned
             </label>
             <textarea
@@ -376,12 +378,12 @@ function DraftCard({
               onChange={(e) =>
                 setEditValues((v) => ({ ...v, learned: e.target.value }))
               }
-              className="w-full resize-none rounded-[10px] border border-[#FFFFFF14] bg-[#FFFFFF08] px-3 py-2 text-[13px] text-[#EAEDF3] placeholder-[#5C6078] focus:border-[#3B82F6] focus:outline-none"
+              className="w-full resize-none rounded-control border border-glass-border bg-glass-fill-elevated px-3 py-2 text-[13px] text-foreground placeholder:text-foreground-secondary focus:border-primary/50 focus:outline-none"
               rows={2}
             />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-medium text-[#5C6078]">
+            <label className="mb-1 block text-[11px] font-medium text-foreground-secondary">
               Next
             </label>
             <textarea
@@ -389,7 +391,7 @@ function DraftCard({
               onChange={(e) =>
                 setEditValues((v) => ({ ...v, next: e.target.value }))
               }
-              className="w-full resize-none rounded-[10px] border border-[#FFFFFF14] bg-[#FFFFFF08] px-3 py-2 text-[13px] text-[#EAEDF3] placeholder-[#5C6078] focus:border-[#3B82F6] focus:outline-none"
+              className="w-full resize-none rounded-control border border-glass-border bg-glass-fill-elevated px-3 py-2 text-[13px] text-foreground placeholder:text-foreground-secondary focus:border-primary/50 focus:outline-none"
               rows={2}
             />
           </div>
@@ -398,30 +400,30 @@ function DraftCard({
         <div className="flex flex-col gap-2">
           {draft.output.shipped && (
             <div>
-              <span className="text-[11px] font-medium text-[#5C6078]">
+              <span className="text-[11px] font-medium text-foreground-secondary">
                 Shipped:{" "}
               </span>
-              <span className="text-[13px] text-[#EAEDF3]">
+              <span className="text-[13px] text-foreground">
                 {draft.output.shipped}
               </span>
             </div>
           )}
           {draft.output.learned && (
             <div>
-              <span className="text-[11px] font-medium text-[#5C6078]">
+              <span className="text-[11px] font-medium text-foreground-secondary">
                 Learned:{" "}
               </span>
-              <span className="text-[13px] text-[#EAEDF3]">
+              <span className="text-[13px] text-foreground">
                 {draft.output.learned}
               </span>
             </div>
           )}
           {draft.output.next && (
             <div>
-              <span className="text-[11px] font-medium text-[#5C6078]">
+              <span className="text-[11px] font-medium text-foreground-secondary">
                 Next:{" "}
               </span>
-              <span className="text-[13px] text-[#EAEDF3]">
+              <span className="text-[13px] text-foreground">
                 {draft.output.next}
               </span>
             </div>
@@ -431,7 +433,7 @@ function DraftCard({
 
       {/* Edit diff result */}
       {editDiffPct !== undefined && (
-        <div className="mt-2 text-[11px] text-[#5C6078]">
+        <div className="mt-2 text-[11px] text-foreground-secondary">
           Edited {editDiffPct}% from AI draft
         </div>
       )}
@@ -443,7 +445,7 @@ function DraftCard({
             <button
               onClick={() => void onSaveEdit()}
               disabled={isPending}
-              className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#22c55e20] px-3 py-1.5 text-[12px] font-medium text-[#22c55e] transition-colors hover:bg-[#22c55e30] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-control bg-success-muted px-3 py-1.5 text-[12px] font-medium text-success transition-colors hover:bg-success/20 disabled:opacity-50"
             >
               {isPending ? (
                 <Loader2 size={13} className="animate-spin" />
@@ -455,7 +457,7 @@ function DraftCard({
             <button
               onClick={onCancelEdit}
               disabled={isPending}
-              className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#FFFFFF0A] px-3 py-1.5 text-[12px] font-medium text-[#8B8FA5] transition-colors hover:bg-[#FFFFFF14] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-control bg-glass-fill-elevated px-3 py-1.5 text-[12px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-strong disabled:opacity-50"
             >
               <X size={13} strokeWidth={1.5} />
               Cancel
@@ -466,7 +468,7 @@ function DraftCard({
             <button
               onClick={() => void onApprove()}
               disabled={isPending}
-              className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#22c55e20] px-3 py-1.5 text-[12px] font-medium text-[#22c55e] transition-colors hover:bg-[#22c55e30] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-control bg-success-muted px-3 py-1.5 text-[12px] font-medium text-success transition-colors hover:bg-success/20 disabled:opacity-50"
             >
               {isPending ? (
                 <Loader2 size={13} className="animate-spin" />
@@ -478,7 +480,7 @@ function DraftCard({
             <button
               onClick={onStartEdit}
               disabled={isPending}
-              className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#FFFFFF0A] px-3 py-1.5 text-[12px] font-medium text-[#8B8FA5] transition-colors hover:bg-[#FFFFFF14] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-control bg-glass-fill-elevated px-3 py-1.5 text-[12px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-strong disabled:opacity-50"
             >
               <Edit2 size={13} strokeWidth={1.5} />
               Edit
@@ -486,7 +488,7 @@ function DraftCard({
             <button
               onClick={() => void onReject()}
               disabled={isPending}
-              className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#ef444420] px-3 py-1.5 text-[12px] font-medium text-[#ef4444] transition-colors hover:bg-[#ef444430] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-control bg-destructive-muted px-3 py-1.5 text-[12px] font-medium text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-50"
             >
               <Trash2 size={13} strokeWidth={1.5} />
               Reject

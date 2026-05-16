@@ -104,6 +104,8 @@ describe("POST /api/builder/projects", () => {
       makePostRequest({
         title: "Proof Profile",
         description: "A profile that proves what was built.",
+        category: "design",
+        primarySkills: ["UX research", "Product design"],
         proofStatements: ["Shows evidence-backed project work."],
         projectUrl: "https://example.com",
       }),
@@ -127,6 +129,8 @@ describe("POST /api/builder/projects", () => {
         description: "A profile that proves what was built.",
         slug: "proof-profile-abc123",
         privacy: "link",
+        category: "design",
+        primarySkills: ["UX research", "Product design"],
         proofStatements: ["Shows evidence-backed project work."],
         projectUrl: "https://example.com",
       }),

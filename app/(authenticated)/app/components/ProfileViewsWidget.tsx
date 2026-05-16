@@ -57,13 +57,13 @@ export function ProfileViewsWidget({ handle }: ProfileViewsWidgetProps) {
   // Loading skeleton
   if (loading) {
     return (
-      <div className="rounded-[14px] border border-[#FFFFFF0A] bg-[#FFFFFF05] px-4 py-3">
+      <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-4 w-4 rounded bg-[#FFFFFF0A] animate-pulse" />
-            <div className="h-4 w-20 rounded bg-[#FFFFFF0A] animate-pulse" />
+            <div className="h-4 w-4 animate-pulse rounded bg-glass-fill-elevated" />
+            <div className="h-4 w-20 animate-pulse rounded bg-glass-fill-elevated" />
           </div>
-          <div className="h-4 w-16 rounded bg-[#FFFFFF0A] animate-pulse" />
+          <div className="h-4 w-16 animate-pulse rounded bg-glass-fill-elevated" />
         </div>
       </div>
     );
@@ -80,11 +80,15 @@ export function ProfileViewsWidget({ handle }: ProfileViewsWidgetProps) {
   return (
     <Link
       href={`/b/${handle}`}
-      className="flex items-center justify-between rounded-[14px] border border-[#FFFFFF0A] bg-[#FFFFFF05] px-4 py-3 transition-colors hover:border-[#FFFFFF18] hover:bg-[#FFFFFF0A]"
+      className="flex items-center justify-between rounded-panel border border-glass-border bg-glass-fill px-4 py-3 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
     >
       <div className="flex items-center gap-3">
-        <Eye size={16} strokeWidth={1.5} className="text-[#5C6078]" />
-        <span className="text-[13px] font-medium text-[#EAEDF3]">
+        <Eye
+          size={16}
+          strokeWidth={1.5}
+          className="text-foreground-secondary"
+        />
+        <span className="text-[13px] font-medium text-foreground">
           Profile views
         </span>
       </div>
@@ -92,15 +96,15 @@ export function ProfileViewsWidget({ handle }: ProfileViewsWidgetProps) {
       <div className="flex items-center gap-2">
         {hasViews ? (
           <>
-            <span className="text-[12px] text-[#8B8FA5]">
+            <span className="text-[12px] text-foreground-secondary">
               {data.thisWeek} this week
             </span>
             {showTrend && data.trendPercent !== 0 && (
               <span
                 className={`flex items-center gap-0.5 text-[11px] ${
                   data.trendDirection === "up"
-                    ? "text-[#3B82F6]"
-                    : "text-[#5C6078]"
+                    ? "text-primary"
+                    : "text-foreground-secondary"
                 }`}
               >
                 {data.trendDirection === "up" ? (
@@ -113,7 +117,9 @@ export function ProfileViewsWidget({ handle }: ProfileViewsWidgetProps) {
             )}
           </>
         ) : (
-          <span className="text-[12px] text-[#5C6078]">No views yet</span>
+          <span className="text-[12px] text-foreground-secondary">
+            No views yet
+          </span>
         )}
       </div>
     </Link>

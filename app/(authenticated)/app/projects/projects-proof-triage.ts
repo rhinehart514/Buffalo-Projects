@@ -1,3 +1,4 @@
+import { getProjectDomainDiagnostic } from "@/lib/projectTemplates";
 import type { Project } from "@/types/accelerator";
 
 export type ProjectFilterKey = "all" | "active" | "shipped" | "archived";
@@ -52,6 +53,7 @@ export function proofReadinessOf(project: Project): {
   missing: string[];
   nextAction: string;
 } {
+  const domainDiagnostic = getProjectDomainDiagnostic(project);
   const checks = [
     {
       label: "summary",
@@ -63,6 +65,15 @@ export function proofReadinessOf(project: Project): {
       passed: hasEvidence(project),
       nextAction: "Attach a repo, live URL, screenshot, or source link.",
     },
+    ...(domainDiagnostic
+      ? [
+          {
+            label: domainDiagnostic.label.toLowerCase(),
+            passed: domainDiagnostic.passed,
+            nextAction: domainDiagnostic.nextAction,
+          },
+        ]
+      : []),
     {
       label: "project claim",
       passed: hasProofClaim(project),

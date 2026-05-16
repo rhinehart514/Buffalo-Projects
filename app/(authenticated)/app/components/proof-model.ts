@@ -1,4 +1,5 @@
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
+import { getProjectDomainDiagnostic } from "@/lib/projectTemplates";
 import type {
   Builder,
   LaunchGoal,
@@ -147,8 +148,9 @@ export function deriveReadiness({
   );
   const isShareable =
     project.privacy === "public" || project.privacy === "link";
+  const domainDiagnostic = getProjectDomainDiagnostic(project);
 
-  return [
+  const items: ReadinessItem[] = [
     {
       label: "Clarity",
       level: project.title && project.description ? "Strong" : "Missing",
@@ -207,6 +209,18 @@ export function deriveReadiness({
       nextAction:
         "Add one concrete contribution: what you did, what changed, and how you know.",
     },
+    ...(domainDiagnostic
+      ? [
+          {
+            label: domainDiagnostic.label,
+            level: domainDiagnostic.passed ? "Strong" : "Missing",
+            detail: domainDiagnostic.detail,
+            why: domainDiagnostic.why,
+            evidence: domainDiagnostic.evidence,
+            nextAction: domainDiagnostic.nextAction,
+          } satisfies ReadinessItem,
+        ]
+      : []),
     {
       label: "Recency",
       level:
@@ -307,6 +321,8 @@ export function deriveReadiness({
         : "Set visibility to link-only or public when the page is ready.",
     },
   ];
+
+  return items;
 }
 
 export function nextBestAction(items: ReadinessItem[]) {

@@ -105,4 +105,22 @@ describe("projects density triage", () => {
       variant: "blue",
     });
   });
+
+  it("adds domain-smart missing checks for template-backed projects", () => {
+    const readiness = proofReadinessOf(
+      project({
+        category: "research",
+        description: "A campus study about dorm energy habits.",
+        projectUrl: undefined,
+        githubRepoUrl: undefined,
+        proofStatements: ["I explored sustainability habits on campus."],
+        builderRole: "Researcher",
+      }),
+    );
+
+    expect(readiness.missing).toContain("method and findings");
+    expect(readiness.nextAction).toBe(
+      "Attach a repo, live URL, screenshot, or source link.",
+    );
+  });
 });

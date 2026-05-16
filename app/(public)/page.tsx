@@ -84,29 +84,31 @@ export const metadata: Metadata = {
 };
 
 const FALLBACK_SHOWCASE: BuilderShowcaseData = {
-  name: "Jacob Rhinehart",
-  handle: "jacob-rhinehart",
+  name: "Maya Chen",
+  handle: "maya-chen",
+  featuredHref: "/example/community",
   oneLiner:
-    "Turning real student work into dense project pages people can inspect and send.",
-  languages: { TypeScript: 52, Python: 24, JavaScript: 14, CSS: 10 },
+    "Student organizer turning practical AI learning into visible campus momentum.",
+  languages: {
+    Facilitation: 38,
+    Operations: 28,
+    Communication: 22,
+    "AI workflow": 12,
+  },
   projects: [
     {
-      name: "buffalo-platform",
-      meta: "A compressed project workflow with evidence, milestones, density, and share links.",
+      name: "AI Study Night",
+      meta: "A campus workshop packaged with attendance, resources, participant feedback, and a clear next ask.",
     },
     {
-      name: "signal-board",
-      meta: "Turns shipped work into a dense project page a reviewer can inspect and act on.",
+      name: "Resource follow-up",
+      meta: "Turned student questions into a reusable deck and repeatable event format.",
     },
   ],
   vouches: [
     {
-      text: "Showed up consistently and made the work easy to follow.",
-      author: "Laney F., Product",
-    },
-    {
-      text: "Turned a rough idea into something people could actually back.",
-      author: "Mike R., Engineering",
+      text: "Made the session practical enough that people could use the workflows the next day.",
+      author: "Riley P., Student org officer",
     },
   ],
 };
@@ -135,7 +137,7 @@ async function getShowcaseBuilder(): Promise<BuilderShowcaseData> {
       await import("@/services/acceleratorService");
 
     const builder = await withTimeout(
-      getBuilderByHandle("jacob-rhinehart", {
+      getBuilderByHandle("maya-chen", {
         includePrivate: false,
       }),
       1500,
@@ -172,7 +174,7 @@ async function getShowcaseBuilder(): Promise<BuilderShowcaseData> {
 
     return {
       name: builder.name,
-      handle: "jacob-rhinehart",
+      handle: builder.handle,
       oneLiner: builder.oneLiner,
       avatarUrl: builder.avatarUrl,
       languages: publicGithubStats?.languages,

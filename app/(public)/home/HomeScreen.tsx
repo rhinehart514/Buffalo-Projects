@@ -26,6 +26,7 @@ import type { ProofVisibilitySummary } from "@/types/accelerator";
 export interface BuilderShowcaseData {
   name: string;
   handle: string;
+  featuredHref?: string;
   oneLiner?: string;
   avatarUrl?: string;
   languages?: Record<string, number>;
@@ -40,6 +41,7 @@ interface ProofStat {
 
 type ProofVisibilityCardData = ProofVisibilitySummary & {
   isExample?: boolean;
+  href?: string;
 };
 
 interface HomeScreenProps {
@@ -51,44 +53,47 @@ interface HomeScreenProps {
 }
 
 const DEFAULT_SHOWCASE: BuilderShowcaseData = {
-  name: "Jacob Rhinehart",
-  handle: "jacob-rhinehart",
+  name: "Maya Chen",
+  handle: "maya-chen",
+  featuredHref: "/example/community",
   oneLiner:
-    "Turning real student work into dense project pages people can inspect and send.",
+    "Student organizer turning practical AI learning into visible campus momentum.",
   languages: {
-    TypeScript: 54,
-    Python: 24,
-    JavaScript: 14,
-    CSS: 8,
+    Facilitation: 38,
+    Operations: 28,
+    Communication: 22,
+    "AI workflow": 12,
   },
   projects: [
     {
-      name: "buffalo-project-studio",
-      meta: "A compressed project workflow with evidence, milestones, density, and share links.",
+      name: "AI Study Night",
+      meta: "A campus workshop packaged with attendance, resources, participant feedback, and a clear next ask.",
     },
     {
-      name: "signal-board",
-      meta: "Turns shipped work into a dense project page a reviewer can inspect and act on.",
+      name: "Resource follow-up",
+      meta: "Turned student questions into a reusable deck and repeatable event format.",
     },
   ],
   vouches: [
     {
-      text: "Showed up consistently and made the work easy to follow.",
-      author: "Laney F., Product",
+      text: "Made the session practical enough that people could use the workflows the next day.",
+      author: "Riley P., Student org officer",
     },
   ],
 };
 
 const EXAMPLE_PROOF_VISIBILITY: ProofVisibilityCardData[] = [
   {
-    handle: "example",
-    name: "Example builder",
-    oneLiner: "A shipped project with source, progress, and a clear ask.",
-    projectCount: 2,
-    updateCount: 4,
+    handle: "maya-chen",
+    href: "/example/community",
+    name: "AI Study Night",
+    oneLiner:
+      "A community project packaged with attendance, resources, and witnessed impact.",
+    projectCount: 1,
+    updateCount: 3,
     vouchCount: 1,
     readinessLabel: "Example path",
-    featuredReason: "Shows the standard",
+    featuredReason: "Shows community evidence",
     isExample: true,
   },
   {
@@ -177,7 +182,7 @@ function Hero({
     el.classList.add("animate-in", "fade-in", "duration-700");
   }, []);
 
-  const featuredHref = `/b/${preview.handle}`;
+  const featuredHref = preview.featuredHref ?? `/b/${preview.handle}`;
 
   return (
     <section
@@ -628,7 +633,9 @@ function ProofVisibilityRail({ items }: { items: ProofVisibilityCardData[] }) {
           <Surface
             as={Link}
             key={`${item.handle}-${index}`}
-            href={item.isExample ? "/example" : `/b/${item.handle}`}
+            href={
+              item.href ?? (item.isExample ? "/example" : `/b/${item.handle}`)
+            }
             aria-label={
               item.isExample
                 ? `View ${item.name}`

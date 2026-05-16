@@ -13,9 +13,12 @@ export default function ExamplePage() {
   return (
     <ProductInfoPage
       eyebrow="Example"
-      title="A profile should prove what was built."
-      body="Use this as the product model: identity, projects, what-this-shows statements, evidence, milestones, skills, vouches, and a clear next step."
-      primaryCta={{ href: "/b/jacob-rhinehart", label: "Open live example" }}
+      title="A project page should make real work inspectable."
+      body="Use this as the product model: identity, projects, what-this-shows statements, evidence, milestones, skills, vouches, and a clear next step. The live community example shows the standard outside software."
+      primaryCta={{
+        href: "/example/community",
+        label: "Open community example",
+      }}
       secondaryCta={{
         href: "/join",
         label: "Drop a project",
@@ -30,7 +33,7 @@ export default function ExamplePage() {
         {
           label: "Work",
           title: "Project page",
-          body: "Each project gets a focused page with demos, milestones, GitHub activity, skills, and evidence behind the claims.",
+          body: "Each project gets a focused page with artifacts, milestones, skills, outcomes, and evidence behind the claims.",
         },
         {
           label: "Use",
@@ -47,7 +50,8 @@ export default function ExamplePage() {
             </p>
             <p className="mt-2 text-sm leading-6 text-foreground-secondary">
               The canonical route is /b/[handle] for the profile and
-              /b/[handle]/[projectSlug] for a project page view.
+              /b/[handle]/[projectSlug] for a project page view. Example routes
+              can show the same standard before live builders are public.
             </p>
           </div>
           <Link

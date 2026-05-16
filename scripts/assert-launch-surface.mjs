@@ -22,6 +22,30 @@ const requiredRedirects = [
     source: "/university",
     destination: "/cohorts",
   },
+  {
+    source: "/dashboard",
+    destination: "/app",
+  },
+  {
+    source: "/dashboard/log",
+    destination: "/app",
+  },
+  {
+    source: "/dashboard/profile",
+    destination: "/app/settings",
+  },
+  {
+    source: "/dashboard/integrations",
+    destination: "/app/sources",
+  },
+  {
+    source: "/dashboard/opportunities",
+    destination: "/app/use",
+  },
+  {
+    source: "/dashboard/analytics",
+    destination: "/app/signals",
+  },
 ];
 
 const failures = [];
@@ -44,6 +68,19 @@ const forbiddenLaunchCopy = [
   "student entrepreneur accelerator",
   "operators are watching",
   "reviewer network is waiting",
+  "Photo change coming soon",
+  "pdf coming soon",
+];
+
+const forbiddenActiveRoutePatterns = [
+  /["'`](\/dashboard(?:\/[^"'`]*)?)["'`]/,
+  /["'`]\/app\/log(?:[/?#"'`]|$)/,
+  /["'`]\/app\/profile(?:[/?#"'`]|$)/,
+  /["'`]\/app\/project(?:[/?#"'`]|$)/,
+  /["'`]\/app\/integrations(?:[/?#"'`]|$)/,
+  /["'`]\/app\/opportunities(?:[/?#"'`]|$)/,
+  /["'`]\/app\/analytics(?:[/?#"'`]|$)/,
+  /["'`]\/app\/cohort(?:[/?#"'`]|$)/,
 ];
 
 const requiredLaunchCopy = [
@@ -102,6 +139,23 @@ for (const path of launchCopyFiles) {
       if (contents.includes(phrase)) {
         failures.push(`Stale launch copy in ${file}: "${phrase}"`);
       }
+    }
+  }
+}
+
+for (const file of [...listFiles("app"), ...listFiles("src")]) {
+  if (
+    !/\.(ts|tsx|js|jsx|mjs|md)$/.test(file) ||
+    file.includes("/__tests__/") ||
+    file.startsWith("src/test/")
+  ) {
+    continue;
+  }
+  const contents = readFileSync(join(root, file), "utf8");
+  for (const pattern of forbiddenActiveRoutePatterns) {
+    const match = contents.match(pattern);
+    if (match) {
+      failures.push(`Stale active route reference in ${file}: "${match[0]}"`);
     }
   }
 }

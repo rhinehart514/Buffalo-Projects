@@ -107,16 +107,31 @@ test.describe("Public Pages — Example", () => {
   test("loads with page anatomy and live example link", async ({ page }) => {
     await page.goto("/example", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1")).toContainText("easier to see");
+    await expect(page.locator("h1")).toContainText(
+      "A project page should make real work inspectable.",
+    );
     await expect(
-      page.getByRole("heading", { name: "Builder page" }),
+      page.getByRole("heading", { name: "Project-backed profile" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Project launch page" }),
+      page.getByRole("heading", { name: "Project page" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /open live example/i }),
-    ).toHaveAttribute("href", "/b/jacob-rhinehart");
+      page.getByRole("link", { name: /open community example/i }),
+    ).toHaveAttribute("href", "/example/community");
+  });
+
+  test("renders a live non-tech community project example", async ({
+    page,
+  }) => {
+    await page.goto("/example/community", { waitUntil: "domcontentloaded" });
+
+    await expect(page.locator("h1")).toContainText("AI Study Night");
+    await expect(page.getByText("37 students attended")).toBeVisible();
+    await expect(page.getByText("Community building").first()).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /buffaloprojects.com/i }).first(),
+    ).toBeVisible();
   });
 });
 

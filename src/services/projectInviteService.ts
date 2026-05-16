@@ -105,7 +105,7 @@ async function sendInviteEmail(params: {
   const config = getEmailConfig();
   if (config.provider !== "resend") {
     logger.info(
-      `Email provider "${config.provider}" not implemented for invites`,
+      `Email provider "${config.provider}" is not configured for invites`,
     );
     return false;
   }

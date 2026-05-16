@@ -67,9 +67,13 @@ export type ProjectStage =
 // ── Project Categories ─────────────────────────────────────────────
 
 export type ProjectCategory =
+  | "software"
   | "startup"
   | "design"
   | "research"
+  | "ai-workflow"
+  | "business"
+  | "community"
   | "indie"
   | "open-source"
   | "creative"

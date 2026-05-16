@@ -118,6 +118,111 @@ const nextConfig = {
         destination: "/cohorts",
         permanent: false,
       },
+      {
+        source: "/dashboard",
+        destination: "/app",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/log",
+        destination: "/app",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/coach",
+        destination: "/app",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/profile",
+        destination: "/app/settings",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/settings",
+        destination: "/app/settings",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/integrations",
+        destination: "/app/sources",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/evidence",
+        destination: "/app/sources",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/opportunities",
+        destination: "/app/use",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/analytics",
+        destination: "/app/signals",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/cohort",
+        destination: "/app/use",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/projects",
+        destination: "/app/projects",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/projects/new",
+        destination: "/app/projects/new",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/projects/:path*",
+        destination: "/app/projects/:path*",
+        permanent: true,
+      },
+      {
+        source: "/dashboard/:path*",
+        destination: "/app",
+        permanent: true,
+      },
+      {
+        source: "/app/log",
+        destination: "/app",
+        permanent: true,
+      },
+      {
+        source: "/app/profile",
+        destination: "/app/settings",
+        permanent: true,
+      },
+      {
+        source: "/app/project",
+        destination: "/app/projects",
+        permanent: true,
+      },
+      {
+        source: "/app/integrations",
+        destination: "/app/sources",
+        permanent: true,
+      },
+      {
+        source: "/app/opportunities",
+        destination: "/app/use",
+        permanent: true,
+      },
+      {
+        source: "/app/analytics",
+        destination: "/app/signals",
+        permanent: true,
+      },
+      {
+        source: "/app/cohort",
+        destination: "/app/use",
+        permanent: true,
+      },
     ];
   },
 };

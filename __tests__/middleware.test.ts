@@ -335,23 +335,23 @@ describe("middleware — legacy redirects", () => {
 });
 
 // =====================================================================
-// Coming soon mode
+// Maintenance mode
 // =====================================================================
 describe("middleware — coming soon mode", () => {
-  it("redirects non-exempt paths to /coming-soon", async () => {
+  it("redirects non-exempt paths to the launch surface", async () => {
     process.env["COMING_SOON_MODE"] = "true";
     const middleware = await getMiddleware();
     const request = createMockRequest("http://localhost:3000/app");
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/coming-soon");
+    expect(response.redirectUrl).toBe("http://localhost:3000/");
   });
 
-  it("allows /coming-soon page itself", async () => {
+  it("allows the launch surface itself", async () => {
     process.env["COMING_SOON_MODE"] = "true";
     const middleware = await getMiddleware();
-    const request = createMockRequest("http://localhost:3000/coming-soon");
+    const request = createMockRequest("http://localhost:3000/");
     const response = middleware(request as any);
 
     expect(response.type).toBe("next");

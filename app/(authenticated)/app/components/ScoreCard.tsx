@@ -104,8 +104,8 @@ export function ScoreCard() {
 
   if (loading) {
     return (
-      <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-6 backdrop-blur-[56px]">
-        <div className="h-[140px] animate-pulse rounded-[14px] bg-[#FFFFFF05]" />
+      <div className="rounded-card border border-glass-border bg-glass-fill p-6 backdrop-blur-surface">
+        <div className="h-[140px] animate-pulse rounded-panel bg-glass-fill-elevated" />
       </div>
     );
   }
@@ -119,10 +119,10 @@ export function ScoreCard() {
   const didIncrease = prevScore !== null && score > prevScore;
 
   return (
-    <div className="rounded-[20px] border border-[#FFFFFF10] bg-[#FFFFFF06] p-6 shadow-[0_8px_40px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-[56px]">
+    <div className="rounded-card border border-glass-border bg-glass-fill p-6 shadow-2xl shadow-black/10 backdrop-blur-surface">
       {/* Header row */}
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-[family-name:var(--font-geist)] text-[15px] font-semibold text-[#EAEDF3]">
+        <h2 className="text-[15px] font-semibold text-foreground">
           Standout Score
         </h2>
         <AnimatePresence mode="wait">
@@ -141,7 +141,7 @@ export function ScoreCard() {
               <motion.span
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-[#22c55e]"
+                className="text-success"
               >
                 <TrendingUp size={16} strokeWidth={1.5} />
               </motion.span>
@@ -151,28 +151,28 @@ export function ScoreCard() {
       </div>
 
       {/* Score label */}
-      <p className="mb-5 text-[12px] text-[#5C6078]">
+      <p className="mb-5 text-[12px] text-foreground-secondary">
         How much you stand out to recruiters
       </p>
 
       {/* Gap actions */}
       {gaps.length > 0 && (
         <div className="flex flex-col gap-2">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-[#5C6078]">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-foreground-secondary">
             Quick wins
           </span>
           {gaps.map((gap, i) => (
             <Link
               key={i}
               href={getGapHref(gap)}
-              className="group -mx-3 flex items-center gap-2.5 rounded-[10px] px-3 py-2 transition-colors hover:bg-[#FFFFFF08]"
+              className="group -mx-3 flex items-center gap-2.5 rounded-control px-3 py-2 transition-colors hover:bg-glass-fill-elevated"
             >
-              <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-[#3B82F6]/40 bg-[#3B82F6]/10">
-                <span className="text-[10px] font-medium text-[#3B82F6]">
+              <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10">
+                <span className="text-[10px] font-medium text-primary">
                   {i + 1}
                 </span>
               </div>
-              <span className="text-[13px] text-[#8B8FA5] transition-colors group-hover:text-[#EAEDF3]">
+              <span className="text-[13px] text-foreground-secondary transition-colors group-hover:text-foreground">
                 {shortenGap(gap)}
               </span>
             </Link>

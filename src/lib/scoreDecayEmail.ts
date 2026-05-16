@@ -28,7 +28,7 @@ export async function sendScoreDecayEmail(
   const firstName = data.name.split(" ")[0] || data.name;
   const siteUrl =
     process.env["NEXT_PUBLIC_SITE_URL"] || "https://buffaloprojects.com";
-  const logWorkUrl = `${siteUrl}/dashboard/log`;
+  const logWorkUrl = `${siteUrl}/app`;
   const scoreDrop = data.previousScore - data.currentScore;
 
   const subject = `Your score dropped ${scoreDrop} points`;
@@ -115,7 +115,7 @@ export async function sendScoreDecayEmail(
               <p style="margin: 0; font-size: 12px; color: #4b5563; line-height: 1.5;">
                 You're receiving this because your score dropped significantly.
                 We send at most one decay notification per week.
-                <a href="${siteUrl}/dashboard/settings" style="color: #6b7280; text-decoration: underline;">Manage notifications</a>
+                <a href="${siteUrl}/app/settings" style="color: #6b7280; text-decoration: underline;">Manage notifications</a>
               </p>
             </td>
           </tr>

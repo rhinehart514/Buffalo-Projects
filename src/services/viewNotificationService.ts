@@ -104,7 +104,7 @@ async function sendEmail(
 
   if (config.provider !== "resend") {
     logger.info(
-      `Email provider "${config.provider}" not implemented for view notifications.`,
+      `Email provider "${config.provider}" is not configured for view notifications.`,
     );
     return false;
   }

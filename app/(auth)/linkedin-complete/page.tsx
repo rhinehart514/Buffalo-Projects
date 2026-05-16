@@ -237,9 +237,7 @@ function LinkedInCompleteInner() {
           type="button"
           className="text-[12px] text-foreground-secondary hover:text-foreground transition-colors"
           aria-label="Change profile photo"
-          onClick={() =>
-            toast.info("Photo change coming soon — for now, edit in settings.")
-          }
+          onClick={() => toast.info("Photo changes are managed from Settings.")}
         >
           Change photo
         </button>

@@ -18,7 +18,7 @@ const SECURITY_HEADERS = {
 } as const;
 
 // ============================================
-// COMING SOON MODE - REDIRECT ALL TRAFFIC
+// MAINTENANCE MODE - REDIRECT ALL TRAFFIC
 // ============================================
 const COMING_SOON_MODE = process.env.COMING_SOON_MODE === "true";
 
@@ -35,11 +35,11 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // In coming soon mode, redirect everything except the coming-soon page itself
+  // In maintenance mode, keep the real launch surface available instead of
+  // redirecting to a removed placeholder page.
   if (COMING_SOON_MODE) {
-    // Allow access to the coming-soon page and static assets
     if (
-      pathname === "/coming-soon" ||
+      pathname === "/" ||
       pathname.startsWith("/_next") ||
       pathname.startsWith("/api") ||
       pathname.startsWith("/favicon") ||
@@ -48,9 +48,8 @@ export function middleware(request: NextRequest) {
       return applySecurityHeaders(NextResponse.next());
     }
 
-    // Redirect everything else to coming-soon
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/coming-soon", request.url)),
+      NextResponse.redirect(new URL("/", request.url)),
     );
   }
 
@@ -86,6 +85,61 @@ export function middleware(request: NextRequest) {
 
   // Legacy profile route -> canonical /app hub
   if (pathname === "/profile") {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/app", request.url), 301),
+    );
+  }
+
+  const legacyAppRedirects: Record<string, string> = {
+    "/dashboard": "/app",
+    "/dashboard/log": "/app",
+    "/dashboard/coach": "/app",
+    "/dashboard/profile": "/app/settings",
+    "/dashboard/settings": "/app/settings",
+    "/dashboard/integrations": "/app/sources",
+    "/dashboard/evidence": "/app/sources",
+    "/dashboard/opportunities": "/app/use",
+    "/dashboard/analytics": "/app/signals",
+    "/dashboard/cohort": "/app/use",
+    "/app/log": "/app",
+    "/app/profile": "/app/settings",
+    "/app/project": "/app/projects",
+    "/app/integrations": "/app/sources",
+    "/app/opportunities": "/app/use",
+    "/app/analytics": "/app/signals",
+    "/app/cohort": "/app/use",
+  };
+
+  const legacyDestination = legacyAppRedirects[pathname];
+  if (legacyDestination) {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL(legacyDestination, request.url), 301),
+    );
+  }
+
+  if (pathname === "/dashboard/projects") {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/app/projects", request.url), 301),
+    );
+  }
+
+  if (pathname === "/dashboard/projects/new") {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/app/projects/new", request.url), 301),
+    );
+  }
+
+  if (pathname.startsWith("/dashboard/projects/")) {
+    const projectPath = pathname.replace(/^\/dashboard\/projects/, "");
+    return applySecurityHeaders(
+      NextResponse.redirect(
+        new URL(`/app/projects${projectPath}`, request.url),
+        301,
+      ),
+    );
+  }
+
+  if (pathname.startsWith("/dashboard/")) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/app", request.url), 301),
     );

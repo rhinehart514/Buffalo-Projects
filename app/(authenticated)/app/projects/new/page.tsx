@@ -4,14 +4,20 @@ import { getAuth } from "firebase/auth";
 import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
 import {
   ArrowLeft,
+  BookOpen,
+  Bot,
+  BriefcaseBusiness,
   CheckCircle2,
   Clipboard,
+  Code2,
   ExternalLink,
   Eye,
   FilePlus,
   GitBranch,
+  Palette,
   Send,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -37,6 +43,13 @@ import {
   Textarea,
 } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
+import {
+  getProjectTemplate,
+  getProjectTemplateByCategory,
+  PROJECT_TEMPLATES,
+  type ProjectTemplate,
+  type ProjectTemplateId,
+} from "@/lib/projectTemplates";
 import { storage } from "@/services/firebase";
 import { useAuthStore } from "@/stores/authStore";
 import type { LaunchGoal, Project } from "@/types/accelerator";
@@ -140,6 +153,69 @@ function getCreateGoal(goal: LaunchGoal): CreateGoalOption {
   );
 }
 
+const TEMPLATE_ICONS = {
+  software: Code2,
+  design: Palette,
+  research: BookOpen,
+  "ai-workflow": Bot,
+  business: BriefcaseBusiness,
+  community: Users,
+} satisfies Record<ProjectTemplateId, typeof Code2>;
+
+function TemplateChoice({
+  value,
+  onChange,
+}: {
+  value: ProjectTemplateId;
+  onChange: (value: ProjectTemplateId) => void;
+}) {
+  return (
+    <Surface variant="panel" radius="lg" padding="md" className="mx-auto mb-6">
+      <div className="flex flex-col gap-1 px-1 pb-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
+            Project type
+          </p>
+          <h2 className="mt-1 text-[16px] font-semibold text-foreground">
+            Start with the evidence this project needs.
+          </h2>
+        </div>
+        <p className="max-w-[380px] text-[12px] leading-relaxed text-foreground-secondary">
+          Each starter changes the fields, examples, and density gaps without
+          forcing every student into a software-shaped page.
+        </p>
+      </div>
+      <div className="grid gap-2 md:grid-cols-3">
+        {PROJECT_TEMPLATES.map((template) => {
+          const active = template.id === value;
+          const Icon = TEMPLATE_ICONS[template.id];
+          return (
+            <button
+              key={template.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onChange(template.id)}
+              className={`min-h-[118px] rounded-input border px-3 py-3 text-left transition-colors ${
+                active
+                  ? "border-primary/40 bg-white/10 text-foreground"
+                  : "border-glass-border bg-glass-fill text-foreground-secondary hover:border-glass-border-hover hover:text-foreground"
+              }`}
+            >
+              <span className="flex items-center gap-2 text-[13px] font-semibold">
+                <Icon size={15} strokeWidth={1.5} />
+                {template.shortLabel}
+              </span>
+              <span className="mt-2 block text-[12px] leading-5">
+                {template.description}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </Surface>
+  );
+}
+
 export default function NewProjectPage() {
   const router = useRouter();
   const params = useSearchParams();
@@ -154,9 +230,12 @@ export default function NewProjectPage() {
   const [importVisibility, setImportVisibility] =
     useState<ProjectVisibility>("link");
   const [selectedGoal, setSelectedGoal] = useState<LaunchGoal>("internship");
+  const [selectedTemplateId, setSelectedTemplateId] =
+    useState<ProjectTemplateId>("software");
   const [createdResult, setCreatedResult] =
     useState<CreatedProjectResult | null>(null);
   const activeGoal = getCreateGoal(selectedGoal);
+  const activeTemplate = getProjectTemplate(selectedTemplateId);
 
   // Default path: github if connected, else manual. Override via ?manual=1.
   useEffect(() => {
@@ -197,6 +276,7 @@ export default function NewProjectPage() {
       projects: Project[],
       visibility: ProjectVisibility,
       goal: LaunchGoal,
+      template: ProjectTemplate,
     ) => {
       if (projects.length === 0) {
         return projects;
@@ -218,6 +298,9 @@ export default function NewProjectPage() {
             body: JSON.stringify({
               currentAsk: goalConfig.currentAsk,
               privacy: visibility,
+              category: template.category,
+              builderRole: template.defaultRole,
+              primarySkills: template.skillExamples.slice(0, 4),
             }),
           });
           if (!res.ok) {
@@ -231,6 +314,9 @@ export default function NewProjectPage() {
               ...project,
               currentAsk: goalConfig.currentAsk,
               privacy: visibility,
+              category: template.category,
+              builderRole: template.defaultRole,
+              primarySkills: template.skillExamples.slice(0, 4),
             }
           );
         }),
@@ -332,6 +418,10 @@ export default function NewProjectPage() {
         description="Pick the destination first, then import or describe one project. Buffalo turns it into a dense project page with evidence, publish state, and a next send action."
       />
 
+      <TemplateChoice
+        value={selectedTemplateId}
+        onChange={setSelectedTemplateId}
+      />
       <GoalChoice value={selectedGoal} onChange={setSelectedGoal} />
 
       <div className="mx-auto mb-6 grid max-w-[640px] grid-cols-1 gap-3 sm:grid-cols-2">
@@ -378,6 +468,7 @@ export default function NewProjectPage() {
                         projects,
                         importVisibility,
                         selectedGoal,
+                        activeTemplate,
                       );
                       setCreatedResult({
                         projects: finalized,
@@ -400,6 +491,7 @@ export default function NewProjectPage() {
                   supportingLinks={[]}
                   visibility={importVisibility}
                   goal={activeGoal}
+                  projectTemplate={activeTemplate}
                 />
                 <ProofActionPanel
                   goal={activeGoal}
@@ -437,6 +529,7 @@ export default function NewProjectPage() {
         ) : (
           <ManualCreateForm
             selectedGoal={selectedGoal}
+            projectTemplate={activeTemplate}
             onCreated={(project, visibility) => {
               setCreatedResult({
                 projects: [project],
@@ -471,7 +564,7 @@ function GoalChoice({
           </h2>
         </div>
         <p className="max-w-[360px] text-[12px] leading-relaxed text-foreground-secondary">
-          Buffalo will use this to shape the packet ask, project claim, and
+          Buffalo will use this to shape the project ask, project claim, and
           first send action.
         </p>
       </div>
@@ -609,9 +702,11 @@ function PathTile({
 
 function ManualCreateForm({
   selectedGoal,
+  projectTemplate,
   onCreated,
 }: {
   selectedGoal: LaunchGoal;
+  projectTemplate: ProjectTemplate;
   onCreated: (project: Project, visibility: ProjectVisibility) => void;
 }) {
   const [title, setTitle] = useState("");
@@ -651,6 +746,7 @@ function ManualCreateForm({
         liveUrl,
         coverImageUrl,
         supportingLinks: packetSupportingLinks,
+        projectTemplate,
       }),
     [
       description,
@@ -659,6 +755,7 @@ function ManualCreateForm({
       liveUrl,
       coverImageUrl,
       packetSupportingLinks,
+      projectTemplate,
     ],
   );
 
@@ -702,6 +799,9 @@ function ManualCreateForm({
           body: JSON.stringify({
             title: title.trim(),
             description: description.trim() || undefined,
+            category: projectTemplate.category,
+            builderRole: projectTemplate.defaultRole,
+            primarySkills: projectTemplate.skillExamples.slice(0, 4),
             privacy,
             proofStatements: proofClaim.trim()
               ? [proofClaim.trim()]
@@ -737,6 +837,7 @@ function ManualCreateForm({
       hasCredibilityArtifact,
       onCreated,
       activeGoal.currentAsk,
+      projectTemplate,
     ],
   );
 
@@ -757,7 +858,7 @@ function ManualCreateForm({
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder={activeGoal.descriptionPlaceholder}
+              placeholder={projectTemplate.descriptionPlaceholder}
               className="h-[96px] resize-y rounded-input text-[14px]"
             />
           </Field>
@@ -765,7 +866,7 @@ function ManualCreateForm({
             <Textarea
               value={proofClaim}
               onChange={(e) => setProofClaim(e.target.value)}
-              placeholder={activeGoal.proofPlaceholder}
+              placeholder={projectTemplate.proofPlaceholder}
               className="h-[88px] resize-y rounded-input text-[14px]"
             />
           </Field>
@@ -829,7 +930,7 @@ function ManualCreateForm({
                       addSupportingLink();
                     }
                   }}
-                  placeholder="Paste Figma, Docs, Loom, deck, or dataset URL"
+                  placeholder={projectTemplate.evidencePlaceholder}
                   className="h-7 min-w-[120px] flex-1 rounded-control bg-transparent px-2 text-[13px] text-foreground placeholder:text-foreground-secondary/60 outline-none"
                 />
               )}
@@ -876,7 +977,9 @@ function ManualCreateForm({
           supportingLinks={packetSupportingLinks}
           visibility={visibility}
           goal={activeGoal}
+          projectTemplate={projectTemplate}
         />
+        <TemplateEvidencePanel projectTemplate={projectTemplate} />
         <ProofActionPanel goal={activeGoal} action={previewAction} />
         <Surface
           variant="accent"
@@ -907,6 +1010,7 @@ function getNextProofAction({
   liveUrl,
   coverImageUrl,
   supportingLinks,
+  projectTemplate,
 }: {
   description: string;
   proofClaim: string;
@@ -914,6 +1018,7 @@ function getNextProofAction({
   liveUrl: string;
   coverImageUrl: string;
   supportingLinks: string[];
+  projectTemplate: ProjectTemplate;
 }) {
   if (
     !repoUrl.trim() &&
@@ -921,7 +1026,10 @@ function getNextProofAction({
     !coverImageUrl &&
     supportingLinks.length === 0
   ) {
-    return "Attach one inspectable artifact: a repo, live URL, or screenshot.";
+    return `Attach one inspectable artifact: ${projectTemplate.evidenceExamples
+      .slice(0, 3)
+      .join(", ")
+      .toLowerCase()}.`;
   }
   if (!description.trim()) {
     return "Add a direct one-sentence summary of what this project does.";
@@ -968,6 +1076,7 @@ function ProjectPagePreview({
   supportingLinks,
   visibility,
   goal,
+  projectTemplate,
 }: {
   title: string;
   description: string;
@@ -978,6 +1087,7 @@ function ProjectPagePreview({
   supportingLinks: string[];
   visibility: ProjectVisibility;
   goal: CreateGoalOption;
+  projectTemplate: ProjectTemplate;
 }) {
   const visibilityMeta =
     visibility === "public"
@@ -997,20 +1107,30 @@ function ProjectPagePreview({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
-            Generated packet preview
+            Generated project preview
           </p>
           <h2 className="mt-2 text-[22px] font-semibold leading-tight text-foreground">
             {title.trim() || "Untitled project"}
           </h2>
         </div>
-        <Badge
-          variant={visibilityMeta.variant}
-          size="sm"
-          animated={false}
-          className="rounded-full"
-        >
-          {visibilityMeta.label}
-        </Badge>
+        <div className="flex flex-col items-end gap-1.5">
+          <Badge
+            variant={visibilityMeta.variant}
+            size="sm"
+            animated={false}
+            className="rounded-full"
+          >
+            {visibilityMeta.label}
+          </Badge>
+          <Badge
+            variant="secondary"
+            size="sm"
+            animated={false}
+            className="rounded-full"
+          >
+            {projectTemplate.shortLabel}
+          </Badge>
+        </div>
       </div>
 
       {coverImageUrl ? (
@@ -1042,7 +1162,19 @@ function ProjectPagePreview({
 
       <div className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-          Project goal
+          Density lens
+        </p>
+        <p className="mt-1 text-[13px] text-foreground">
+          {projectTemplate.domainCheck.label}
+        </p>
+        <p className="mt-1 text-[12px] leading-relaxed text-foreground-secondary">
+          {projectTemplate.domainCheck.nextAction}
+        </p>
+      </div>
+
+      <div className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+          Send goal
         </p>
         <p className="mt-1 text-[13px] text-foreground">
           {goal.label} · {goal.audience}
@@ -1075,6 +1207,38 @@ function ProjectPagePreview({
             Evidence needed
           </Badge>
         )}
+      </div>
+    </Surface>
+  );
+}
+
+function TemplateEvidencePanel({
+  projectTemplate,
+}: {
+  projectTemplate: ProjectTemplate;
+}) {
+  return (
+    <Surface variant="accent" radius="md" padding="md" className="space-y-3">
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+          Starter evidence
+        </p>
+        <h3 className="mt-1 text-[13px] font-semibold text-foreground">
+          {projectTemplate.label}
+        </h3>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {projectTemplate.evidenceExamples.map((example) => (
+          <Badge
+            key={example}
+            variant="secondary"
+            size="sm"
+            animated={false}
+            className="rounded-full"
+          >
+            {example}
+          </Badge>
+        ))}
       </div>
     </Surface>
   );
@@ -1168,6 +1332,9 @@ function CreatedProjectLaunch({
     return null;
   }
 
+  const projectTemplate =
+    getProjectTemplateByCategory(primaryProject.category) ??
+    getProjectTemplate("software");
   const publicPath = builderHandle
     ? `/b/${builderHandle}/${primaryProject.slug || primaryProject.id}`
     : null;
@@ -1186,6 +1353,7 @@ function CreatedProjectLaunch({
     liveUrl: primaryProject.projectUrl ?? "",
     coverImageUrl: primaryProject.coverImageUrl ?? "",
     supportingLinks: primaryProject.evidenceBindings?.customUrls ?? [],
+    projectTemplate,
   });
 
   return (
@@ -1239,6 +1407,7 @@ function CreatedProjectLaunch({
                 : "private"
           }
           goal={activeGoal}
+          projectTemplate={projectTemplate}
         />
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
