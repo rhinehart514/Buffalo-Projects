@@ -131,19 +131,19 @@ function ArtifactPreview({
         visibilityIntent={visibilityIntent}
       />
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <button
           type="button"
-          onClick={() => onVisibilityIntent("publish")}
+          onClick={() => onVisibilityIntent("link")}
           className={`rounded-input border px-3 py-2 text-left text-[12px] transition-colors ${
-            visibilityIntent === "publish"
+            visibilityIntent === "link"
               ? "border-primary/40 bg-primary/10 text-foreground"
               : "border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
           }`}
         >
-          <span className="block font-semibold">Publish page</span>
+          <span className="block font-semibold">Link-only</span>
           <span className="mt-0.5 block leading-snug">
-            Visible after account creation.
+            Shareable only with the exact URL.
           </span>
         </button>
         <button
@@ -155,9 +155,23 @@ function ArtifactPreview({
               : "border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
           }`}
         >
-          <span className="block font-semibold">Save draft</span>
+          <span className="block font-semibold">Private</span>
           <span className="mt-0.5 block leading-snug">
-            Private until you publish.
+            Save as a draft before sharing.
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onVisibilityIntent("publish")}
+          className={`rounded-input border px-3 py-2 text-left text-[12px] transition-colors ${
+            visibilityIntent === "publish"
+              ? "border-primary/40 bg-primary/10 text-foreground"
+              : "border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
+          }`}
+        >
+          <span className="block font-semibold">Public</span>
+          <span className="mt-0.5 block leading-snug">
+            Listed from your public profile.
           </span>
         </button>
       </div>
@@ -399,14 +413,16 @@ function AccountCreationStep({
           defaultProject?: { id?: string };
         };
         firstProjectId = data.defaultProject?.id ?? null;
-        if (firstProjectId && visibilityIntent === "publish") {
+        if (firstProjectId && visibilityIntent !== "draft") {
           await fetch(`/api/builder/projects/${firstProjectId}`, {
             method: "PATCH",
             headers: {
               Authorization: `Bearer ${idToken}`,
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({ privacy: "public" }),
+            body: JSON.stringify({
+              privacy: visibilityIntent === "link" ? "link" : "public",
+            }),
           });
         }
         if (firstProjectId) {
@@ -437,7 +453,9 @@ function AccountCreationStep({
       toast.success(
         visibilityIntent === "publish"
           ? "Proof page published. Next: send the strongest link or request one vouch."
-          : "Proof draft saved. Next: fix the biggest proof gap, then send it.",
+          : visibilityIntent === "link"
+            ? "Link-only proof page created. Next: send the strongest link or request one vouch."
+            : "Proof draft saved. Next: fix the biggest proof gap, then send it.",
       );
       router.push(
         firstProjectId
@@ -748,7 +766,7 @@ function JoinViaToken({ token }: { token: string }) {
 // ── Main screen ────────────────────────────────────────────────────────
 
 type Step = "input" | "preview" | "account";
-type VisibilityIntent = "publish" | "draft";
+type VisibilityIntent = "link" | "publish" | "draft";
 
 function artifactEvidence(artifact: ParsedArtifact) {
   const evidence: string[] = [];
@@ -777,6 +795,16 @@ function nextProofAction(artifact: ParsedArtifact) {
   return "Ask one user, teammate, mentor, or classmate to vouch for what they saw.";
 }
 
+function visibilityPreview(intent: VisibilityIntent) {
+  if (intent === "publish") {
+    return { label: "Public", variant: "green" as const };
+  }
+  if (intent === "link") {
+    return { label: "Link-only", variant: "blue" as const };
+  }
+  return { label: "Private", variant: "secondary" as const };
+}
+
 function GeneratedPagePreview({
   artifact,
   visibilityIntent,
@@ -785,6 +813,7 @@ function GeneratedPagePreview({
   visibilityIntent: VisibilityIntent;
 }) {
   const evidence = artifactEvidence(artifact);
+  const visibility = visibilityPreview(visibilityIntent);
 
   return (
     <Surface variant="panel" radius="md" padding="md" className="space-y-3">
@@ -798,12 +827,12 @@ function GeneratedPagePreview({
           </h3>
         </div>
         <Badge
-          variant={visibilityIntent === "publish" ? "green" : "secondary"}
+          variant={visibility.variant}
           size="sm"
           animated={false}
           className="rounded-full"
         >
-          {visibilityIntent === "publish" ? "Public" : "Draft"}
+          {visibility.label}
         </Badge>
       </div>
 
@@ -856,7 +885,7 @@ export function JoinScreen() {
   const [artifact, setArtifact] = useState<ParsedArtifact | null>(null);
   const [rawInput, setRawInput] = useState("");
   const [visibilityIntent, setVisibilityIntent] =
-    useState<VisibilityIntent>("publish");
+    useState<VisibilityIntent>("link");
 
   // Token invite flow is preserved unchanged
   if (token) {

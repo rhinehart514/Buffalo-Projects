@@ -73,7 +73,7 @@ export async function POST(request: Request) {
     const privacy =
       body.privacy && validPrivacy.includes(body.privacy)
         ? (body.privacy as "private" | "link" | "public" | "encrypted")
-        : "public";
+        : "link";
 
     // Validate openRoles if provided
     const validRoles = ["lead", "developer", "designer", "business", "other"];

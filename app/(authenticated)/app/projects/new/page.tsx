@@ -42,7 +42,7 @@ import { useAuthStore } from "@/stores/authStore";
 import type { Project } from "@/types/accelerator";
 
 type Path = "github" | "manual";
-type ProjectVisibility = "public" | "private";
+type ProjectVisibility = "private" | "link" | "public";
 type CreatedProjectResult = {
   projects: Project[];
   visibility: ProjectVisibility;
@@ -64,7 +64,7 @@ export default function NewProjectPage() {
   const [hasGithub, setHasGithub] = useState<boolean | null>(null);
   const [path, setPath] = useState<Path>("manual");
   const [importVisibility, setImportVisibility] =
-    useState<ProjectVisibility>("private");
+    useState<ProjectVisibility>("link");
   const [createdResult, setCreatedResult] =
     useState<CreatedProjectResult | null>(null);
 
@@ -102,14 +102,14 @@ export default function NewProjectPage() {
     })();
   }, [user, authLoading, params, setBuilderHandle]);
 
-  const publishImportedProjects = useCallback(
+  const applyImportedVisibility = useCallback(
     async (projects: Project[], visibility: ProjectVisibility) => {
-      if (visibility !== "public" || projects.length === 0) {
+      if (visibility === "private" || projects.length === 0) {
         return projects;
       }
       const token = await getIdToken();
       if (!token) {
-        toast.error("Imported as drafts. Sign in again to publish.");
+        toast.error("Imported as drafts. Sign in again to share.");
         return projects;
       }
       const updatedProjects = await Promise.all(
@@ -120,7 +120,7 @@ export default function NewProjectPage() {
               Authorization: `Bearer ${token}`,
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({ privacy: "public" }),
+            body: JSON.stringify({ privacy: visibility }),
           });
           if (!res.ok) {
             return project;
@@ -128,7 +128,7 @@ export default function NewProjectPage() {
           const data = (await res.json().catch(() => ({}))) as {
             project?: Project;
           };
-          return data.project ?? { ...project, privacy: "public" as const };
+          return data.project ?? { ...project, privacy: visibility };
         }),
       );
       return updatedProjects;
@@ -136,43 +136,52 @@ export default function NewProjectPage() {
     [],
   );
 
-  const publishCreatedProject = useCallback(async (project: Project) => {
-    const token = await getIdToken();
-    if (!token) {
-      return;
-    }
-    const res = await fetch(`/api/builder/projects/${project.id}`, {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ privacy: "public" }),
-    });
-    if (!res.ok) {
-      toast.error("Couldn't publish project.");
-      return;
-    }
-    const data = (await res.json().catch(() => ({}))) as {
-      project?: Project;
-    };
-    const published = data.project ?? {
-      ...project,
-      privacy: "public" as const,
-    };
-    setCreatedResult((prev) =>
-      prev
-        ? {
-            ...prev,
-            visibility: "public",
-            projects: prev.projects.map((item) =>
-              item.id === project.id ? published : item,
-            ),
-          }
-        : prev,
-    );
-    toast.success("Project published.");
-  }, []);
+  const updateCreatedProjectVisibility = useCallback(
+    async (project: Project, privacy: ProjectVisibility) => {
+      const token = await getIdToken();
+      if (!token) {
+        return;
+      }
+      const res = await fetch(`/api/builder/projects/${project.id}`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ privacy }),
+      });
+      if (!res.ok) {
+        toast.error("Couldn't update project visibility.");
+        return;
+      }
+      const data = (await res.json().catch(() => ({}))) as {
+        project?: Project;
+      };
+      const published = data.project ?? {
+        ...project,
+        privacy,
+      };
+      setCreatedResult((prev) =>
+        prev
+          ? {
+              ...prev,
+              visibility: privacy,
+              projects: prev.projects.map((item) =>
+                item.id === project.id ? published : item,
+              ),
+            }
+          : prev,
+      );
+      toast.success(
+        privacy === "link"
+          ? "Link-only project link created."
+          : privacy === "public"
+            ? "Project published."
+            : "Project saved as private.",
+      );
+    },
+    [],
+  );
 
   if (createdResult) {
     return (
@@ -190,7 +199,9 @@ export default function NewProjectPage() {
           projects={createdResult.projects}
           source={createdResult.source}
           builderHandle={builderHandle}
-          onPublish={(project) => void publishCreatedProject(project)}
+          onSetVisibility={(project, privacy) =>
+            void updateCreatedProjectVisibility(project, privacy)
+          }
         />
       </PageShell>
     );
@@ -256,7 +267,7 @@ export default function NewProjectPage() {
                         router.push("/app/projects");
                         return;
                       }
-                      const finalized = await publishImportedProjects(
+                      const finalized = await applyImportedVisibility(
                         projects,
                         importVisibility,
                       );
@@ -284,7 +295,9 @@ export default function NewProjectPage() {
                   action={
                     importVisibility === "public"
                       ? "After import, tighten the what-this-proves claim, then send the strongest link or request one vouch."
-                      : "Save the repo as a draft, fix the biggest proof gap, then publish when the claim is specific."
+                      : importVisibility === "link"
+                        ? "After import, tighten the claim, copy the link-only packet, then request one vouch."
+                        : "Save the repo as a draft, fix the biggest proof gap, then share when the claim is specific."
                   }
                 />
               </div>
@@ -334,7 +347,7 @@ function VisibilityChoice({
   onChange: (value: ProjectVisibility) => void;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-2 rounded-overlay border border-glass-border bg-glass-fill p-1">
+    <div className="grid grid-cols-1 gap-2 rounded-overlay border border-glass-border bg-glass-fill p-1 sm:grid-cols-3">
       <button
         type="button"
         onClick={() => onChange("private")}
@@ -346,10 +359,27 @@ function VisibilityChoice({
       >
         <span className="flex items-center gap-1.5 font-semibold">
           <ShieldCheck size={14} strokeWidth={1.5} />
-          Save draft
+          Private
         </span>
         <span className="mt-0.5 block leading-snug">
-          Private project proof.
+          Draft until you choose to share.
+        </span>
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange("link")}
+        className={`rounded-input px-3 py-2 text-left text-[12px] transition-colors ${
+          value === "link"
+            ? "bg-white/10 text-foreground"
+            : "text-foreground-secondary hover:text-foreground"
+        }`}
+      >
+        <span className="flex items-center gap-1.5 font-semibold">
+          <ExternalLink size={14} strokeWidth={1.5} />
+          Link-only
+        </span>
+        <span className="mt-0.5 block leading-snug">
+          Shareable with the exact URL.
         </span>
       </button>
       <button
@@ -363,10 +393,10 @@ function VisibilityChoice({
       >
         <span className="flex items-center gap-1.5 font-semibold">
           <Eye size={14} strokeWidth={1.5} />
-          Publish
+          Public
         </span>
         <span className="mt-0.5 block leading-snug">
-          Visible on your profile.
+          Listed from your profile.
         </span>
       </button>
     </div>
@@ -422,6 +452,7 @@ function ManualCreateForm({
   const [coverImageUrl, setCoverImageUrl] = useState("");
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState<string[]>([]);
+  const [visibility, setVisibility] = useState<ProjectVisibility>("link");
   const [submitting, setSubmitting] = useState<ProjectVisibility | null>(null);
   const hasCredibilityArtifact = Boolean(
     repoUrl.trim() || liveUrl.trim() || coverImageUrl,
@@ -600,29 +631,22 @@ function ManualCreateForm({
             </div>
           </Field>
 
-          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <Button
-              onClick={() => void handleSubmit("private")}
-              disabled={!canCreate || submitting !== null}
-              isLoading={submitting === "private"}
-              size="lg"
-              variant="secondary"
-              block
-              className="rounded-full text-[13px] font-semibold"
-            >
-              Save draft
-            </Button>
-            <Button
-              onClick={() => void handleSubmit("public")}
-              disabled={!canCreate || submitting !== null}
-              isLoading={submitting === "public"}
-              size="lg"
-              block
-              className="rounded-full text-[13px] font-semibold"
-            >
-              Publish page
-            </Button>
-          </div>
+          <VisibilityChoice value={visibility} onChange={setVisibility} />
+
+          <Button
+            onClick={() => void handleSubmit(visibility)}
+            disabled={!canCreate || submitting !== null}
+            isLoading={submitting === visibility}
+            size="lg"
+            block
+            className="mt-2 rounded-full text-[13px] font-semibold"
+          >
+            {visibility === "link"
+              ? "Create link-only packet"
+              : visibility === "public"
+                ? "Publish public packet"
+                : "Save private draft"}
+          </Button>
           {!hasCredibilityArtifact && (
             <p className="text-center text-[12px] text-foreground-secondary">
               Add a repo, live URL, or cover image so the project has evidence
@@ -641,7 +665,7 @@ function ManualCreateForm({
           coverImageUrl={coverImageUrl}
           proofClaim={proofClaim}
           tags={tags}
-          visibility="private"
+          visibility={visibility}
         />
         <ProofActionPanel action={previewAction} />
         <Surface
@@ -710,6 +734,12 @@ function ProjectPagePreview({
   tags: string[];
   visibility: ProjectVisibility;
 }) {
+  const visibilityMeta =
+    visibility === "public"
+      ? { label: "Public", variant: "green" as const }
+      : visibility === "link"
+        ? { label: "Link-only", variant: "blue" as const }
+        : { label: "Private", variant: "secondary" as const };
   const evidence = [
     repoUrl.trim() ? "Repo" : null,
     liveUrl.trim() ? "Live URL" : null,
@@ -729,12 +759,12 @@ function ProjectPagePreview({
           </h2>
         </div>
         <Badge
-          variant={visibility === "public" ? "green" : "secondary"}
+          variant={visibilityMeta.variant}
           size="sm"
           animated={false}
           className="rounded-full"
         >
-          {visibility === "public" ? "Public" : "Draft"}
+          {visibilityMeta.label}
         </Badge>
       </div>
 
@@ -813,12 +843,12 @@ function CreatedProjectLaunch({
   projects,
   source,
   builderHandle,
-  onPublish,
+  onSetVisibility,
 }: {
   projects: Project[];
   source: Path;
   builderHandle: string | null;
-  onPublish: (project: Project) => void;
+  onSetVisibility: (project: Project, visibility: ProjectVisibility) => void;
 }) {
   const primaryProject = projects[0];
   const [copyingVouch, setCopyingVouch] = useState(false);
@@ -865,10 +895,17 @@ function CreatedProjectLaunch({
     return null;
   }
 
+  const publicPath = builderHandle
+    ? `/b/${builderHandle}/${primaryProject.slug || primaryProject.id}`
+    : null;
   const publicHref =
-    builderHandle && primaryProject.privacy !== "private"
-      ? `/b/${builderHandle}/${primaryProject.slug || primaryProject.id}`
-      : null;
+    publicPath && primaryProject.privacy === "public"
+      ? publicPath
+      : publicPath &&
+          primaryProject.privacy === "link" &&
+          primaryProject.shareToken
+        ? `${publicPath}?token=${encodeURIComponent(primaryProject.shareToken)}`
+        : null;
   const nextAction = getNextProofAction({
     description: primaryProject.description ?? "",
     proofClaim: primaryProject.proofStatements?.[0] ?? "",
@@ -884,15 +921,21 @@ function CreatedProjectLaunch({
           <div>
             <Badge
               variant={
-                primaryProject.privacy === "private" ? "secondary" : "green"
+                primaryProject.privacy === "public"
+                  ? "green"
+                  : primaryProject.privacy === "link"
+                    ? "blue"
+                    : "secondary"
               }
               size="sm"
               animated={false}
               className="rounded-full"
             >
-              {primaryProject.privacy === "private"
-                ? "Draft saved"
-                : "Published"}
+              {primaryProject.privacy === "public"
+                ? "Published"
+                : primaryProject.privacy === "link"
+                  ? "Link-only"
+                  : "Draft saved"}
             </Badge>
             <h1 className="mt-3 text-[28px] font-semibold leading-tight text-foreground">
               {projectCountLabel}
@@ -915,7 +958,11 @@ function CreatedProjectLaunch({
           proofClaim={primaryProject.proofStatements?.[0] ?? ""}
           tags={primaryProject.evidenceBindings?.customUrls ?? []}
           visibility={
-            primaryProject.privacy === "private" ? "private" : "public"
+            primaryProject.privacy === "public"
+              ? "public"
+              : primaryProject.privacy === "link"
+                ? "link"
+                : "private"
           }
         />
 
@@ -935,19 +982,43 @@ function CreatedProjectLaunch({
         </div>
 
         {primaryProject.privacy === "private" && (
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <Button
+              onClick={() => onSetVisibility(primaryProject, "link")}
+              size="lg"
+              block
+            >
+              Create link-only link
+            </Button>
+            <Button
+              onClick={() => onSetVisibility(primaryProject, "public")}
+              variant="secondary"
+              size="lg"
+              block
+            >
+              Publish public page
+            </Button>
+          </div>
+        )}
+
+        {primaryProject.privacy === "link" && (
           <Button
-            onClick={() => onPublish(primaryProject)}
+            onClick={() => onSetVisibility(primaryProject, "public")}
             variant="secondary"
             size="lg"
             block
           >
-            Publish this profile
+            Publish publicly
           </Button>
         )}
 
         {publicHref && (
           <Button asChild variant="link">
-            <Link href={publicHref}>View public page</Link>
+            <Link href={publicHref}>
+              {primaryProject.privacy === "link"
+                ? "Open link-only page"
+                : "View public page"}
+            </Link>
           </Button>
         )}
       </Surface>
