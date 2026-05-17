@@ -51,7 +51,7 @@ In code, this is represented by:
 hasProduct = artifact.exists && artifact.isInspectable;
 ```
 
-The implementation lives in `src/services/productJudgment.ts`.
+The implementation lives in `apps/web/src/services/productJudgment.ts`.
 
 ## 13.3 Evidence maturity ladder
 

@@ -2,6 +2,10 @@
 
 > Deployment, CI/CD, monitoring, secrets, and operational infrastructure.
 
+**Status:** Reference, partially aspirational. Use [../../DEVELOPMENT_GUIDE.md](../../DEVELOPMENT_GUIDE.md),
+[../../DEPLOYMENT.md](../../DEPLOYMENT.md), and current root config files for
+authoritative commands and deployment settings.
+
 ## What this is
 
 The infrastructure layer for Buffalo: Vercel deployment, Firebase configuration, CI/CD pipelines, monitoring and alerting, secrets management, and environment configuration. This is the ops spec an SRE or platform engineer builds against.

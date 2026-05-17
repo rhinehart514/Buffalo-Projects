@@ -77,7 +77,7 @@ NEXT_PUBLIC_*     Client-side, bundled into JS, visible to users
 
 ### Startup validation
 
-`src/lib/envValidation.ts`:
+`apps/web/src/lib/envValidation.ts`:
 
 ```ts
 import { z } from "zod";
@@ -110,7 +110,7 @@ Called in `instrumentation.ts` (Next.js 15) to fail at startup, not first reques
 Feature flags via Vercel Edge Config or simple env-based toggles:
 
 ```ts
-// src/lib/featureFlags.ts
+// apps/web/src/lib/featureFlags.ts
 export const flags = {
   COACH_AGENT_ENABLED: process.env.FEATURE_COACH_AGENT === "true",
   SMS_INBOUND_ENABLED: process.env.FEATURE_SMS_INBOUND === "true",
@@ -158,8 +158,8 @@ git clone <repo>
 cd buffalo
 pnpm install
 
-# Copy env template
-cp .env.example .env.local
+# Copy app env template
+cp apps/web/.env.example apps/web/.env.local
 
 # Start Firebase emulators
 pnpm emulators
@@ -168,7 +168,7 @@ pnpm emulators
 pnpm dev
 ```
 
-### `.env.example`
+### `apps/web/.env.example`
 
 ```bash
 # Firebase (emulator)

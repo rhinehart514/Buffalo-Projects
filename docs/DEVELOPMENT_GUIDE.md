@@ -3,50 +3,43 @@
 ## Prerequisites
 
 - Node.js 20+
-- pnpm (or npm)
+- pnpm 9+
 - Git
 
 ## Setup
 
 ```bash
 # Install dependencies
-npm install
+pnpm install
 
 # Copy environment variables
-cp .env.example .env.local
+cp apps/web/.env.example apps/web/.env.local
 # Populate Firebase, GitHub OAuth, Resend, and Upstash credentials
 
 # Start development server
-npm run dev
+pnpm dev
 # Open http://localhost:3000
 ```
 
 ## Project Structure
 
 ```
-app/                    # Next.js App Router
-  (public)/             # Public routes (landing, project pages, cohorts)
-  (authenticated)/      # Auth-required routes (dashboard, admin)
-  (auth)/               # Auth flows (sign-in, sign-up)
-  api/                  # API route handlers
+apps/
+  web/                  # Next.js App Router product
+    app/                # Public, authenticated, auth, and API routes
+    src/                # Components, hooks, services, stores, tokens, types
+    tests/              # Playwright E2E tests
+    __tests__/          # Vitest unit/integration tests
+  docs/                 # Starlight-ready docs app placeholder
 
-src/
-  components/           # React components
-    ui/                 # Shared primitives (shadcn/ui based)
-  config/               # App configuration
-  constants/            # Shared constants
-  domain/               # Domain models and business logic
-  hooks/                # Custom React hooks
-  lib/                  # Utility libraries
-  services/             # Service layer (Firebase, GitHub, email, etc.)
-  stores/               # Zustand state stores
-  styles/               # Global styles
-  tokens/               # Design tokens and brand guide
-  types/                # TypeScript type definitions
-  utils/                # Utility functions
-
-tests/                  # Playwright E2E tests
-__tests__/              # Vitest unit/integration tests
+packages/
+  schema/               # Public Zod schemas for project/profile/vouch data
+  projectmd/            # project.md serializer and filename helpers
+  density/              # Pure project-density scoring
+  core/                 # Repository and service interfaces
+  firebase/             # Firebase adapter boundary
+  ui/                   # Shared UI package placeholder
+  config/               # Shared config package placeholder
 ```
 
 ## Commands
@@ -54,53 +47,65 @@ __tests__/              # Vitest unit/integration tests
 ### Development
 
 ```bash
-npm run dev            # Start dev server (localhost:3000)
-npm run build          # Production build (runs env verification first)
-npm run preview        # Serve production build locally
+pnpm dev            # Start dev server (localhost:3000)
+pnpm build          # Production build (runs env verification first)
+pnpm --filter @buffalo/web preview
 ```
+
+### Firebase Emulator Seed
+
+```bash
+pnpm emulators      # Start local Firebase services
+pnpm seed:emulator  # Load 20 cross-discipline sample projects
+```
+
+The seed catalog lives in `seed/projects.json` and mirrors the current app data
+shape for builders, projects, work entries, and vouches.
 
 ### Quality
 
 ```bash
-npm run typecheck      # TypeScript checking
-npm run lint           # ESLint (zero warnings enforced)
-npm run lint:fix       # Auto-fix lint issues
-npm run format         # Prettier formatting
-npm run test           # Vitest unit tests with coverage
-npm run test:e2e       # Playwright E2E tests
-npm run check:deep     # Full quality gate (all checks)
+pnpm typecheck      # TypeScript checking across app and packages
+pnpm lint           # ESLint (zero warnings enforced)
+pnpm --filter @buffalo/web lint:fix
+pnpm --filter @buffalo/web format
+pnpm test           # Vitest unit tests with coverage
+pnpm test:e2e       # Playwright E2E tests
+pnpm check:deep     # Full quality gate (all checks)
 ```
 
 ### Analysis
 
 ```bash
-npm run knip           # Dead code detection
-npm run depcheck       # Unused dependency detection
-npm run cycles         # Circular dependency detection
-npm run analyze        # Bundle size analysis
+pnpm --filter @buffalo/web knip
+pnpm --filter @buffalo/web depcheck
+pnpm --filter @buffalo/web cycles
+pnpm --filter @buffalo/web analyze
 ```
 
 ### Deployment
 
 ```bash
-npm run deploy         # Deploy to Vercel preview
-npm run deploy:prod    # Deploy to production
+pnpm --filter @buffalo/web deploy
+pnpm --filter @buffalo/web deploy:prod
 ```
 
 ## Architecture Overview
 
-This is a Next.js App Router application. See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full technical architecture.
+This is a pnpm workspace with a Next.js App Router application in `apps/web`.
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full technical architecture.
 
 Key patterns:
 
 - **Route groups** separate public, authenticated, and auth surfaces without affecting URLs
 - **Zustand stores** manage client state, delegating persistence to service modules
-- **Service layer** under `src/services/` and `src/domain/` encapsulates Firebase, GitHub, email, and other integrations
-- **API routes** under `app/api/` handle server-side operations (admin, webhooks, analytics, etc.)
+- **Service layer** under `apps/web/src/services/` encapsulates Firebase, GitHub, email, and other integrations
+- **API routes** under `apps/web/app/api/` handle server-side operations (admin, webhooks, analytics, etc.)
+- **Domain packages** under `packages/` hold portable schema, project.md, density, and adapter contracts
 
 ## Environment Variables
 
-Copy `.env.example` to `.env.local`. Key variables:
+Copy `apps/web/.env.example` to `apps/web/.env.local`. Key variables:
 
 | Variable                                              | Purpose                                         |
 | ----------------------------------------------------- | ----------------------------------------------- |
@@ -111,13 +116,18 @@ Copy `.env.example` to `.env.local`. Key variables:
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Rate limiting                                   |
 | `RESEND_API_KEY`                                      | Transactional email                             |
 
+Local secrets belong in `apps/web/.env.local`, not a root `.env.local`. The
+root package only orchestrates workspace commands; the Next.js app and helper
+scripts load env files from `apps/web`.
+
 ## Testing
 
 - **Unit/integration tests**: Vitest + Testing Library, run with `pnpm test`
 - **E2E tests**: Playwright, run with `pnpm test:e2e`
 - **Firebase mocking**: See `docs/testing/firebase-mocking-strategy.md`
+- **Testing guide**: See `docs/TESTING.md`
 
-Tests live in `__tests__/` (unit) and `tests/` (E2E).
+Tests live in `apps/web/__tests__/` (unit) and `apps/web/tests/` (E2E).
 
 ## Deployment
 

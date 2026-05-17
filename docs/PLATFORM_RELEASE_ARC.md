@@ -204,8 +204,8 @@ The profile is the artifact. The project workflow is the platform.
 
 Ship the narrative publicly only when:
 
-- `npm run typecheck` passes.
-- `npm run lint` passes.
+- `pnpm typecheck` passes.
+- `pnpm lint` passes.
 - `/`, `/how-it-works`, `/join`, `/app`, `/app/projects/new`, `/app/use`, and `/app/signals` all use the same workflow language.
 - The demo can be explained in one sentence: paste project, get project, send link.
 - Public project visibility uses real builders or clearly labeled examples.

@@ -2,12 +2,13 @@
 
 ## Overview
 
-Buffalo Projects is a Next.js 15 application built on the App Router. The
-codebase is organized around three main areas:
+Buffalo Projects is a pnpm monorepo centered on a Next.js 15 App Router
+application. The codebase is organized around three main areas:
 
-- `app/`: routes, layouts, server handlers, and API endpoints
-- `src/`: reusable UI, domain logic, stores, hooks, and service modules
-- `tests/` and `src/**/__tests__`: end-to-end, integration, and unit coverage
+- `apps/web/app/`: routes, layouts, server handlers, and API endpoints
+- `apps/web/src/`: reusable UI, stores, hooks, and production service modules
+- `packages/`: portable schema, project.md, density, core ports, and adapters
+- `apps/web/tests/` and `apps/web/src/**/__tests__`: end-to-end, integration, and unit coverage
 
 At a high level, the product combines a public marketing/discovery surface with
 an authenticated product experience for builders — dashboards, project
@@ -38,14 +39,28 @@ graph TD
     M --> Q["Analytics"]
 ```
 
+## Workspace Packages
+
+The monorepo starts small on purpose:
+
+- `@buffalo/schema` owns the portable project, profile, and vouch schemas.
+- `@buffalo/projectmd` serializes a project into the durable `project.md` artifact.
+- `@buffalo/density` scores project completeness as a pure function.
+- `@buffalo/core` defines repository and service ports that do not depend on Next.js.
+- `@buffalo/firebase` is the Firebase adapter boundary.
+
+The core architectural rule is that packages do not import from `apps/web`.
+Next.js route handlers and React components can import domain packages, but the
+domain packages must remain plain TypeScript.
+
 ## Runtime Model
 
 ### Route architecture
 
-- Public pages live under route groups such as `app/(public)`.
-- Auth flows live under `app/(auth)`.
-- Signed-in product surfaces live under `app/(authenticated)`.
-- Server endpoints live under `app/api/**`.
+- Public pages live under route groups such as `apps/web/app/(public)`.
+- Auth flows live under `apps/web/app/(auth)`.
+- Signed-in product surfaces live under `apps/web/app/(authenticated)`.
+- Server endpoints live under `apps/web/app/api/**`.
 
 This gives the repo a clear split between marketing UX, authenticated product
 UX, and server-side integration code.
@@ -61,7 +76,7 @@ UX, and server-side integration code.
 ## State Management
 
 The app uses Zustand for shared client state, with stores primarily under
-`src/stores/`.
+`apps/web/src/stores/`.
 
 Common patterns:
 
@@ -86,8 +101,9 @@ User action
 
 ## Service Layer
 
-Service modules under `src/services/` and `src/domain/` encapsulate most of the
-business logic.
+Service modules under `apps/web/src/services/` encapsulate production
+integration logic. Portable product logic should move into `packages/` when it
+is needed by more than the web app.
 
 Major responsibilities include:
 
@@ -98,9 +114,9 @@ Major responsibilities include:
 - notifications, email, analytics, and accelerator/program workflows
 - local/offline storage helpers where the UI needs resilient behavior
 
-The `src/domain/` directory carries more explicit domain modeling for platform
-and workspace concepts, while `src/services/` handles operational integration
-work.
+Portable domain modeling belongs in `packages/`. The existing
+`apps/web/src/services/` layer remains the production integration layer until
+individual services are extracted behind the `@buffalo/core` ports.
 
 ## Data and Persistence
 
@@ -119,7 +135,7 @@ The architecture is intentionally hybrid:
 
 ## UI Architecture
 
-Reusable UI is centered in `src/components/`, with a few clear clusters:
+Reusable UI is centered in `apps/web/src/components/`, with a few clear clusters:
 
 - `ui/` and `ui-next/` for shared primitives
 - `workspace/` for cohort workspace tools (BMC, documents, journey)
@@ -131,7 +147,7 @@ Reusable UI is centered in `src/components/`, with a few clear clusters:
 
 Important security boundaries in the current design:
 
-- privileged operations are routed through `app/api/**`
+- privileged operations are routed through `apps/web/app/api/**`
 - Firebase rules enforce access control for user data
 - auth tokens gate protected server calls
 - sanitization utilities reduce unsafe content handling risk
@@ -143,8 +159,8 @@ The project uses a layered testing strategy:
 
 - Vitest for unit and component tests
 - route-handler tests for API behavior
-- Firestore and Storage rules tests under `src/test/integration`
-- Playwright for end-to-end coverage in `tests/*.next.spec.ts`
+- Firestore and Storage rules tests under `apps/web/src/test/integration`
+- Playwright for end-to-end coverage in `apps/web/tests/*.next.spec.ts`
 
 Current strengths:
 

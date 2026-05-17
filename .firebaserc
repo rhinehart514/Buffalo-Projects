@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "buffalo-projects-4ca32"
+    "default": "demo-buffalo",
+    "production": "buffalo-projects-4ca32"
   }
 }

@@ -1,7 +1,7 @@
 {
-  "buildCommand": "node scripts/verify-env.mjs && NODE_OPTIONS='--max-old-space-size=4096' NEXT_PRIVATE_DISABLE_TURBO=1 next build",
-  "installCommand": "npm ci --include=dev",
-  "devCommand": "next dev",
+  "buildCommand": "pnpm --filter @buffalo/web build",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "devCommand": "pnpm --filter @buffalo/web dev",
   "headers": [
     {
       "source": "/api/(.*)",

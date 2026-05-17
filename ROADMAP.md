@@ -19,8 +19,8 @@ This roadmap sequences Buffalo as a production project accelerator without turni
 
 ## Later: Project Tooling
 
-- Define a stable `project.md` export shape.
-- Explore a public project schema once real project pages reveal enough repeated structure.
+- Harden the initial `@buffalo/schema`, `@buffalo/projectmd`, and `@buffalo/density` packages against real project-page usage.
+- Define the stable `project.md` compatibility promise once the hosted workflow proves the repeated structure.
 - Prototype GitHub Action or CLI capture only after the hosted workflow is stable.
 - Revisit MCP-style capture after source ingestion and privacy controls are boringly reliable.
 

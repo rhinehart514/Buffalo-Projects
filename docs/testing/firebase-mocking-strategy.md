@@ -15,6 +15,6 @@ Provide a repeatable approach for unit testing Firebase-dependent services (`fir
 
 ## Next Steps
 
-1. Implement the harness in `src/services/__tests__/firebaseTestHarness.ts`.
+1. Implement the harness in `apps/web/src/services/__tests__/firebaseTestHarness.ts`.
 2. Add shared helpers for seeding documents (`seedCollection`, `createWorkspaceDoc`) to reduce boilerplate in unit tests.
 3. Write first Firebase-backed unit test (`notificationService.test.ts`) using the harness and iterate on missing API surface as needed.

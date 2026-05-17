@@ -283,7 +283,7 @@ Firestore is schemaless, but breaking changes need coordination.
 ### Migration workflow
 
 ```
-1. PR adds migration script to `scripts/migrations/<timestamp>-<name>.ts`
+1. PR adds migration script to `apps/web/scripts/migrations/<timestamp>-<name>.ts`
 2. Script has: up(), down(), validate()
 3. CI runs validate() against prod snapshot
 4. After deploy, manually run migration:

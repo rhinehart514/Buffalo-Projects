@@ -12,11 +12,11 @@ Every builder-facing interaction lands here. The data that renders `/b/[handle]`
 - `02-auth-rbac.md` — builder is the default role; self-access + privacy control
 - `03-evidence-ingestion.md` — evidence flows create WorkEntry + Metric records
 - Existing services to extend:
-  - `src/services/userDataService.ts` (builder CRUD)
-  - `src/services/projectService.ts`
-  - `src/services/milestoneService.ts`
-  - `src/services/workEntryService.ts`
-  - `src/services/scoring.ts` (page-strength scoring)
+  - `apps/web/src/services/userDataService.ts` (builder CRUD)
+  - `apps/web/src/services/projectService.ts`
+  - `apps/web/src/services/milestoneService.ts`
+  - `apps/web/src/services/workEntryService.ts`
+  - `apps/web/src/services/scoring.ts` (page-strength scoring)
 
 ## Surface map
 
@@ -104,7 +104,7 @@ Builder (self, auth):
 - Rate limit: 3 per 30 days per uid.
 - Flow:
   1. Validate handle format: `^[a-z0-9](?:[a-z0-9-]{1,23}[a-z0-9])?$`, 2-25 chars, lowercase.
-  2. Check reserved list (admin, api, about, etc. — `src/lib/handle.ts`).
+  2. Check reserved list (admin, api, about, etc. — `apps/web/src/lib/handle.ts`).
   3. Uniqueness check: transactional read of `handleIndex/{handle}` doc.
   4. Transaction:
      - Delete old `handleIndex/{oldHandle}` doc.
@@ -141,7 +141,7 @@ Builder (self, auth):
 
 ### Page-strength scoring
 
-Existing `src/services/scoring.ts` drives the "page strength" indicator. Keep logic; surface via:
+Existing `apps/web/src/services/scoring.ts` drives the "page strength" indicator. Keep logic; surface via:
 
 `GET /api/builder/me/page-strength`
 
@@ -161,7 +161,7 @@ Fields scored (v1):
 - Impact Canvas filled (for non-code tracks): +5 (5).
 
 Page strength is a completion score, not product maturity. Product maturity is
-reported separately through `productJudgment` from `src/services/productJudgment.ts`.
+reported separately through `productJudgment` from `apps/web/src/services/productJudgment.ts`.
 Per `13-product-judgment-and-matching.md`, `hasProduct` is deliberately low bar:
 an inspectable artifact is enough. Usage, signal, traction, and leverage are
 separate stages.

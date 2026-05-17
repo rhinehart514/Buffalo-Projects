@@ -11,9 +11,9 @@ Every outbound communication from Buffalo runs through this layer. Transactional
 - `01-data-model.md` — NotificationPreference, InboundMessage
 - `02-auth-rbac.md` — who can trigger sends
 - `08-operator-agent.md` — comms queue is the primary agent-drafted outbound source
-- `src/services/emailTransport.ts` (existing) — low-level transport wrapper
-- `src/services/notificationService.ts` (existing) — high-level send interface
-- `src/services/viewNotificationService.ts` (existing)
+- `apps/web/src/services/emailTransport.ts` (existing) — low-level transport wrapper
+- `apps/web/src/services/notificationService.ts` (existing) — high-level send interface
+- `apps/web/src/services/viewNotificationService.ts` (existing)
 - `nodemailer` (existing) + Resend primary provider
 - `twilio` (NEW) for SMS
 
@@ -250,7 +250,7 @@ Web Push via VAPID. Enrolled per-browser. Optional.
 ## 12.2 Notification service interface
 
 ```ts
-// src/services/notificationService.ts (extend existing)
+// apps/web/src/services/notificationService.ts (extend existing)
 
 type Channel = "email" | "sms" | "push";
 
@@ -311,7 +311,7 @@ Queue payload: `{ deliveryId, channel, to, renderedTemplate, meta }`.
 
 ## 12.3 Templates
 
-Templates live in `src/notifications/templates/<key>.ts`:
+Templates live in `apps/web/src/notifications/templates/<key>.ts`:
 
 ```ts
 interface Template<Data> {

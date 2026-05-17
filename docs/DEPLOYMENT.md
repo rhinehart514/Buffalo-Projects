@@ -88,11 +88,11 @@ Add the following variables (Production, Preview, Development) in **Project Sett
 
 1. **Local verification**
    ```bash
-   npm install
-   npm run typecheck
-   npm run lint
-   npm run test
-   npm run build
+   pnpm install
+   pnpm typecheck
+   pnpm lint
+   pnpm test
+   pnpm build
    ```
 2. Commit and push to `main` (or create a release branch).
 3. Vercel will build automatically. Monitor logs for:
@@ -101,7 +101,7 @@ Add the following variables (Production, Preview, Development) in **Project Sett
    - Edge runtime compatibility (rate limiting middleware)
 4. After deployment, run Playwright smoke tests against Preview/Production:
    ```bash
-   npm run test:e2e -- --project=chromium --reporter=list
+   pnpm test:e2e -- --project=chromium --reporter=list
    ```
 
 ## 8. Custom Domain

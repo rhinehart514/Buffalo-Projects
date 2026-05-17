@@ -9,7 +9,7 @@ Single source of truth for persistent data. Every collection, every field, every
 ## Dependencies
 
 - `firebase-admin` 13.x
-- `src/types/accelerator.ts` (existing entity type definitions)
+- `apps/web/src/types/accelerator.ts` (existing entity type definitions)
 - `firestore.rules` (enforces these shapes)
 - `firestore.indexes.json` (composite indexes)
 
@@ -616,7 +616,7 @@ collection: verifierFlags
 1. **Every Milestone belongs to exactly one Builder**, optionally to one Project. Orphaned milestones are impossible.
 2. **`publishedAt` is append-only** — once set, may only be cleared by the author (un-publish) or by a Verifier-driven admin action.
 3. **Metrics are immutable after creation** — corrections create a new Metric record with `source: 'manual'` that supersedes.
-4. **Evidence tokens encrypted at rest** — the only way to touch them is through `src/lib/tokenEncryption.ts` helpers.
+4. **Evidence tokens encrypted at rest** — the only way to touch them is through `apps/web/src/lib/tokenEncryption.ts` helpers.
 5. **Chapter affiliation is 1:1** — a builder belongs to exactly one chapter at a time. Transfers are logged.
 6. **Vouches are permanent** — never delete; mark `deletedAt` if legally required.
 7. **Agent actions are append-only** — even for rejected drafts, we keep the record.

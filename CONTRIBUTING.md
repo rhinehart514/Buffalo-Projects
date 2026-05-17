@@ -14,9 +14,9 @@ Avoid widening the product into a generic student community, job board, portfoli
 ## Development Setup
 
 ```bash
-npm install
-cp .env.example .env.local
-npm run dev
+pnpm install
+cp apps/web/.env.example apps/web/.env.local
+pnpm dev
 ```
 
 See [docs/DEVELOPMENT_GUIDE.md](./docs/DEVELOPMENT_GUIDE.md) for Firebase, emulator, and environment setup.
@@ -26,14 +26,14 @@ See [docs/DEVELOPMENT_GUIDE.md](./docs/DEVELOPMENT_GUIDE.md) for Firebase, emula
 Before opening a PR, run:
 
 ```bash
-npm run check
+pnpm check
 ```
 
 For larger changes, also run the relevant unit tests and Playwright flow:
 
 ```bash
-npm run test
-npm run test:e2e -- --project=chromium
+pnpm test
+pnpm test:e2e -- --project=chromium
 ```
 
 ## Pull Request Standard

@@ -32,7 +32,7 @@ This policy covers the Buffalo Projects codebase and any services running at buf
 - Server-side session cookies (httpOnly, secure, sameSite)
 - Admin routes gated by email allowlist
 - No secrets in the codebase — all credentials via environment variables
-- Dependencies audited regularly (`npm audit`)
+- Dependencies audited regularly (`pnpm audit`)
 
 ## Supported Versions
 

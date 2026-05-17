@@ -20,28 +20,25 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: "npm"
+          cache: "pnpm"
 
       - name: Install dependencies
-        run: npm ci
+        run: corepack enable && pnpm install --frozen-lockfile
 
       - name: Install Playwright Browsers
-        run: npx playwright install --with-deps
-
-      - name: Install Firebase CLI
-        run: npm i -g firebase-tools@13
+        run: pnpm --filter @buffalo/web exec playwright install --with-deps
 
       - name: Start Firebase emulators
         run: |
-          firebase emulators:start --only firestore,storage,auth --project demo-buffalo --quiet &
+          pnpm emulators -- --quiet &
           echo $! > emulator.pid
           sleep 5
 
       - name: Seed emulator data
-        run: npm run seed:emulator
+        run: pnpm seed:emulator
 
       - name: Run E2E (Chromium)
-        run: npx playwright test --project=chromium
+        run: pnpm test:e2e -- --project=chromium
 
       - name: Stop emulators
         if: always()

@@ -67,7 +67,7 @@ Query / audit:
 Agents in this spec are NOT Anthropic's tool-use framework per se — they are structured LLM calls where the `input` is a formatted prompt and the `output` is JSON validated by Zod. The "tools" below are the functions the Coach Agent service layer exposes to its prompts.
 
 ```ts
-// src/services/agents/coach/tools.ts — internal to agent, not exposed as HTTP
+// apps/web/src/services/agents/coach/tools.ts — internal to agent, not exposed as HTTP
 async function readBuilderContext(builderId: string): Promise<BuilderContext>;
 async function readEvidenceBundle(builderId: string, sinceDays: number): Promise<EvidenceBundle>;
 async function readPodContext(builderId: string): Promise<PodContext | null>;
@@ -456,7 +456,7 @@ Coach endpoints support streaming via Server-Sent Events where the UI wants prog
 - Haiku calls are non-streaming (short).
 - If validation fails mid-stream, drop the stream, switch to a retry with fresh prompt.
 
-Client code: `src/hooks/useCoachStream.ts` (NEW).
+Client code: `apps/web/src/hooks/useCoachStream.ts` (NEW).
 
 ---
 

@@ -1,6 +1,6 @@
 # Buffalo Projects
 
-**Turn your real student projects into dense, sendable pages that make people actually believe you built something.**
+**The durable home for student work, from lab reports to hackathon demos.**
 
 Buffalo Projects is an open-source project accelerator for students doing real work across majors. It helps builders turn scattered projects, progress, evidence, milestones, and outcomes into dense project pages people can inspect, share, and act on.
 
@@ -47,30 +47,56 @@ Protocol and tooling ideas such as a public `project.md` schema, CLI, GitHub Act
 ## Getting Started
 
 ```bash
-npm install
-cp .env.example .env.local   # Add Firebase, GitHub OAuth, Resend credentials
-npm run dev                  # http://localhost:3000
+pnpm install
+cp apps/web/.env.example apps/web/.env.local
+pnpm dev
 ```
+
+Open http://localhost:3000.
 
 See [docs/DEVELOPMENT_GUIDE.md](./docs/DEVELOPMENT_GUIDE.md) for full setup.
 
 ## Commands
 
 ```bash
-npm run dev           # Dev server
-npm run build         # Production build
-npm run typecheck     # TypeScript
-npm run lint          # ESLint (zero warnings)
-npm run test          # Unit tests + coverage
-npm run test:e2e      # E2E tests
-npm run check:deep    # Full quality gate
+pnpm dev           # Dev server
+pnpm build         # Production build
+pnpm typecheck     # TypeScript across the app and packages
+pnpm lint          # ESLint for the web app
+pnpm test          # Unit tests + coverage
+pnpm test:e2e      # E2E tests
+pnpm check:deep    # Full quality gate
 ```
+
+## Monorepo Shape
+
+```text
+apps/
+  web/        # Next.js App Router product
+  docs/       # Starlight-ready docs home
+packages/
+  schema/     # Public Zod schemas for project/profile/vouch data
+  projectmd/  # project.md serializer and filename helpers
+  density/    # Pure project-density scoring
+  core/       # Ports and service interfaces
+  firebase/   # Firebase adapter boundary
+  ui/         # Shared UI package placeholder
+  config/     # Shared config package placeholder
+examples/     # Copyable project.md examples across disciplines
+```
+
+The architectural rule is simple: domain packages do not import from `apps/web`,
+and Next.js route handlers remain adapters around plain TypeScript services.
 
 ## Documentation
 
+- [Docs Index](./docs/README.md) - where current docs live and how to read them
 - [Development Guide](./docs/DEVELOPMENT_GUIDE.md) - setup, structure, commands
 - [Architecture](./docs/ARCHITECTURE.md) - technical architecture and patterns
+- [Product Docs](./docs/product/README.md) - direction, PRD, design, pages, and launch docs
 - [Deployment](./docs/DEPLOYMENT.md) - Vercel + Firebase production runbook
+- [Repo Cleanup Plan](./docs/REPO_CLEANUP.md) - staged cleanup after the monorepo migration
+- [Package Map](./packages/README.md) - package ownership and boundaries
 - [Wedge Strategy](./docs/WEDGES.md) - product wedge source of truth
 - [Wedge Implementation Map](./docs/WEDGE_IMPLEMENTATION_MAP.md) - route/component/API alignment
 - [UI/UX Polish Plan](./docs/UI_UX_POLISH_AND_DOCUMENTATION_PLAN.md) - frontend redesign, state, accessibility, and documentation execution plan

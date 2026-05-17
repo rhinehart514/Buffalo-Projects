@@ -1,6 +1,11 @@
 # Backend Specs — Buffalo Open-Source Accelerator Protocol
 
-> Per-module backend specifications. Read these in order (00–12). Each doc is self-contained and buildable.
+> Active backend specifications for the current project workflow. Read the
+> directory index below before treating a spec as build guidance.
+
+**Status:** Reference, partially aspirational. Use [../../DEVELOPMENT_GUIDE.md](../../DEVELOPMENT_GUIDE.md)
+and [../../ARCHITECTURE.md](../../ARCHITECTURE.md) for current repo commands and
+monorepo boundaries before implementing from these specs.
 
 ## What this is
 
@@ -14,10 +19,10 @@ This is the spec an engineer builds against. Not a pitch deck.
 - **Database:** Firebase Firestore (native mode, multi-region).
 - **Auth:** Firebase Auth (LinkedIn OAuth primary, email/password secondary).
 - **Storage:** Firebase Storage (media, exports).
-- **Admin:** `firebase-admin` 13.x via `src/services/firebaseAdmin.ts`.
+- **Admin:** `firebase-admin` 13.x via `apps/web/src/services/firebaseAdmin.ts`.
 - **Validation:** Zod 4 at every API boundary. Never trust raw request bodies.
 - **Rate limiting:** `@upstash/ratelimit` + `@upstash/redis`.
-- **Email:** Nodemailer transport (`src/services/emailTransport.ts`), wrappers in `src/services/notificationService.ts`. Provider swappable (Resend primary, SMTP fallback).
+- **Email:** Nodemailer transport (`apps/web/src/services/emailTransport.ts`), wrappers in `apps/web/src/services/notificationService.ts`. Provider swappable (Resend primary, SMTP fallback).
 - **SMS:** Twilio (new in v1).
 - **LLM:** Anthropic SDK (`@anthropic-ai/sdk`) — Claude Sonnet 4.6 primary, Haiku 4.5 cheap path. Prompt caching enabled on system prompts and long context blocks (5-min TTL).
 - **GitHub:** `@octokit/rest` for REST, webhooks via signed payloads.
@@ -27,12 +32,12 @@ This is the spec an engineer builds against. Not a pitch deck.
 
 ### 1. API shape
 
-- Every route lives under `app/api/<domain>/<resource>/route.ts` or `app/api/<domain>/<resource>/[id]/route.ts`.
+- Every route lives under `apps/web/app/api/<domain>/<resource>/route.ts` or `apps/web/app/api/<domain>/<resource>/[id]/route.ts`.
 - Every handler:
-  1. Authenticates (Firebase ID token via `Authorization: Bearer` header) using `verifyRole` (`src/lib/roleAuth.ts`) or `verifyBuilder`.
+  1. Authenticates (Firebase ID token via `Authorization: Bearer` header) using `verifyRole` (`apps/web/src/lib/roleAuth.ts`) or `verifyBuilder`.
   2. Validates request body with a Zod schema. Reject with 400 on parse failure.
   3. Rate-limits via Upstash (by uid or by IP for public endpoints).
-  4. Performs the work via a service in `src/services/*Service.ts`.
+  4. Performs the work via a service in `apps/web/src/services/*Service.ts`.
   5. Returns `NextResponse.json(data, { status })`. Never return secrets.
 - Services are pure functions of `(adminDb, args) → result`. No direct `NextResponse` imports in services.
 - Errors thrown from services become 500 unless they are typed `AppError` subclasses (`BadRequestError → 400`, `NotFoundError → 404`, etc.).
@@ -46,7 +51,7 @@ This is the spec an engineer builds against. Not a pitch deck.
 
 ### 3. Secrets
 
-- OAuth tokens (GitHub, Square, Instagram, LinkedIn, GBP) are **encrypted at rest** via `src/lib/tokenEncryption.ts` (AES-GCM with env-rooted key). Never stored plaintext.
+- OAuth tokens (GitHub, Square, Instagram, LinkedIn, GBP) are **encrypted at rest** via `apps/web/src/lib/tokenEncryption.ts` (AES-GCM with env-rooted key). Never stored plaintext.
 - API keys for external services live in environment variables. Never committed. Never logged.
 - Builder-generated API keys are stored as SHA-256 hashes only. Verification compares hashes.
 
@@ -60,7 +65,8 @@ Agents are deterministic scaffolds around LLM calls. Each agent has:
 - **Full audit trail** — every invocation logs to `agentActions/{id}` with input, output, cost, latency, approval state.
 - **Human approval gates** before any externally visible action (email send, booked meeting, money change).
 
-See `07-coach-agent.md` through `10-matcher-agent.md`.
+See `07-coach-agent.md` and `08-operator-agent.md`. Deferred agent specs live
+under `docs/archived/specs/backend/`.
 
 ### 5. Webhooks
 
@@ -95,11 +101,7 @@ Each doc ends with an **estimate** (in engineering-days). The build order minimi
 5. **05-cohort-domain.md** (cohort structure to run programs)
 6. **07-coach-agent.md** (the v1 differentiator — can ship after evidence + builder)
 7. **12-notifications.md** (transactional + digest email + SMS inbound)
-8. **06-partner-domain.md** (university/employer surfaces)
-9. **08-operator-agent.md** (organizer agent — after cohort domain stable)
-10. **09-verifier-agent.md** (v2, platform integrity)
-11. **10-matcher-agent.md** (v2.5, employer side)
-12. **11-federation.md** (v2, chapter system)
+8. **08-operator-agent.md** (organizer agent — after cohort domain stable)
 
 ## Directory index
 
@@ -110,14 +112,19 @@ Each doc ends with an **estimate** (in engineering-days). The build order minimi
 | [03-evidence-ingestion.md](./03-evidence-ingestion.md)                       | GitHub, Square, Instagram, Substack, Manual, SMS/Email     | v1     |
 | [04-builder-domain.md](./04-builder-domain.md)                               | Profile, projects, milestones, vouches, metrics            | v1     |
 | [05-cohort-domain.md](./05-cohort-domain.md)                                 | Chapters, cohorts, pods, demo day, sessions                | v1     |
-| [06-partner-domain.md](./06-partner-domain.md)                               | University roster, employer candidates, outcomes, sponsors | v1     |
 | [07-coach-agent.md](./07-coach-agent.md)                                     | Builder-facing LLM agent (pitches, summaries, drift)       | v1     |
 | [08-operator-agent.md](./08-operator-agent.md)                               | Organizer-facing LLM agent (pods, comms, follow-ups)       | v1     |
-| [09-verifier-agent.md](./09-verifier-agent.md)                               | Integrity agent (vouch/metric/URL plausibility)            | v2     |
-| [10-matcher-agent.md](./10-matcher-agent.md)                                 | Employer matcher (alumni ↔ postings, intros)              | v2.5   |
-| [11-federation.md](./11-federation.md)                                       | Chapter CRUD, forking, cross-chapter alumni                | v2     |
 | [12-notifications.md](./12-notifications.md)                                 | Email outbound + inbound, SMS, digests                     | v1     |
 | [13-product-judgment-and-matching.md](./13-product-judgment-and-matching.md) | Low-bar artifacts, evidence maturity, open-source matching | v1     |
+
+## Archived / Deferred Specs
+
+| Doc | Module | Status |
+| --- | --- | --- |
+| [06-partner-domain.md](../../archived/specs/backend/06-partner-domain.md) | University roster, employer candidates, outcomes, sponsors | Archived deferred |
+| [09-verifier-agent.md](../../archived/specs/backend/09-verifier-agent.md) | Integrity agent (vouch/metric/URL plausibility) | Archived deferred |
+| [10-matcher-agent.md](../../archived/specs/backend/10-matcher-agent.md) | Employer matcher (alumni ↔ postings, intros) | Archived deferred |
+| [11-federation.md](../../archived/specs/backend/11-federation.md) | Chapter CRUD, forking, cross-chapter alumni | Archived deferred |
 
 ## Non-goals for v1
 
@@ -153,11 +160,10 @@ Roll-up of the per-doc estimates. Sequential worst case; several modules paralle
 | 03-evidence-ingestion | 32                |
 | 04-builder-domain     | 17                |
 | 05-cohort-domain      | 17                |
-| 06-partner-domain     | 19                |
 | 07-coach-agent        | 21                |
 | 08-operator-agent     | 19                |
 | 12-notifications      | 26                |
-| **v1 total**          | **~161 eng-days** |
+| **active reference total** | **~142 eng-days** |
 
 Longest pole: Instagram graph API review inside 03-evidence-ingestion (calendar weeks, not eng-days). Start it week 1 regardless of build order.
 
@@ -165,10 +171,11 @@ Longest pole: Instagram graph API review inside 03-evidence-ingestion (calendar 
 
 | Module             | Days             | Gate                                                     |
 | ------------------ | ---------------- | -------------------------------------------------------- |
+| 06-partner-domain  | 19               | after the hosted project workflow has real partner demand |
 | 09-verifier-agent  | 15               | after first integrity incident or scale past 1K builders |
 | 10-matcher-agent   | 17               | after cohort 2 ships with employer partners              |
 | 11-federation      | 20               | after a second chapter commits to running a cohort       |
-| **deferred total** | **~52 eng-days** |                                                          |
+| **deferred total** | **~71 eng-days** |                                                          |
 
 ## Glossary
 

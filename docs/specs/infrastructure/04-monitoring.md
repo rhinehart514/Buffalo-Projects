@@ -198,7 +198,7 @@ enum LogLevel {
 ### Structured logging
 
 ```ts
-// src/lib/logger.ts
+// apps/web/src/lib/logger.ts
 export function log(
   level: LogLevel,
   message: string,

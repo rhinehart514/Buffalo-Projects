@@ -5,25 +5,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm run dev              # Dev server at localhost:3000
-npm run build            # Production build (verifies env vars first)
-npm run typecheck        # TypeScript check
-npm run lint             # ESLint (zero warnings enforced)
-npm run lint:fix         # Auto-fix lint issues
-npm run test             # Vitest unit tests with coverage
-npm run test:watch       # Vitest in watch mode
-npm run test:e2e         # Playwright E2E tests
-npm run check:deep       # Full quality gate (typecheck + lint + knip + cycles + depcheck + test)
-npm run emulators        # Start Firebase emulators (firestore, storage, auth)
-npm run analyze          # Bundle analysis (opens visualizer)
+pnpm dev              # Dev server at localhost:3000
+pnpm build            # Production build (verifies env vars first)
+pnpm typecheck        # TypeScript check across the app and packages
+pnpm lint             # ESLint for the web app
+pnpm --filter @buffalo/web lint:fix
+pnpm test             # Vitest unit tests with coverage
+pnpm --filter @buffalo/web test:watch
+pnpm test:e2e         # Playwright E2E tests
+pnpm check:deep       # Full quality gate
+pnpm emulators        # Start Firebase emulators (firestore, storage, auth)
+pnpm --filter @buffalo/web analyze
 ```
 
 ### Running Single Tests
 
 ```bash
-npx vitest run src/services/__tests__/metricService.test.ts   # Single file
-npx vitest run -t "calculates streak"                          # By test name pattern
-npx playwright test tests/auth.next.spec.ts                    # Single E2E file
+pnpm --filter @buffalo/web exec vitest run src/services/__tests__/metricService.test.ts
+pnpm --filter @buffalo/web exec vitest run -t "calculates streak"
+pnpm --filter @buffalo/web exec playwright test tests/auth.next.spec.ts
 ```
 
 ## Architecture
@@ -32,19 +32,19 @@ Next.js 15 App Router with Firebase backend. Deployed on Vercel.
 
 ### Route Groups
 
-- `app/(public)/` — Landing, project pages, builders, cohorts, opportunities
-- `app/(authenticated)/` — Dashboard, project management, cohort tools, admin
-- `app/(auth)/` — Sign-in, sign-up flows
-- `app/api/` — Server endpoints for admin actions, webhooks, analytics, notifications
+- `apps/web/app/(public)/` — Landing, project pages, builders, cohorts, opportunities
+- `apps/web/app/(authenticated)/` — Dashboard, project management, cohort tools, admin
+- `apps/web/app/(auth)/` — Sign-in, sign-up flows
+- `apps/web/app/api/` — Server endpoints for admin actions, webhooks, analytics, notifications
 
 ### Code Organization
 
-- `src/services/` — Firebase, GitHub, email, analytics, external integrations. Business logic lives here, not in components or stores.
-- `src/stores/` — Zustand stores for client state (auth, onboarding, projectList, updates). Thin wrappers that call services.
-- `src/components/` — UI primitives in `ui/`, feature modules in subdirectories
-- `src/lib/` — Utility libraries (auth, rate limiting, encryption, animations)
-- `src/tokens/` — Design token system (import from `@/tokens`, not primitives directly)
-- `src/types/` — Shared TypeScript types for domain entities (Builder, Project, Milestone, Opportunity, Cohort, etc.)
+- `apps/web/src/services/` — Firebase, GitHub, email, analytics, external integrations. Business logic lives here, not in components or stores.
+- `apps/web/src/stores/` — Zustand stores for client state (auth, onboarding, projectList, updates). Thin wrappers that call services.
+- `apps/web/src/components/` — UI primitives in `ui-next/`, feature modules in subdirectories
+- `apps/web/src/lib/` — Utility libraries (auth, rate limiting, encryption, animations)
+- `apps/web/src/tokens/` — Design token system (import from `@/tokens`, not primitives directly)
+- `apps/web/src/types/` — Shared TypeScript types for domain entities (Builder, Project, Milestone, Opportunity, Cohort, etc.)
 
 ### Data Flow
 
@@ -52,11 +52,11 @@ Next.js 15 App Router with Firebase backend. Deployed on Vercel.
 User action → client component → Zustand store → service module → Firebase/external API → store update → UI re-render
 ```
 
-API routes (`app/api/`) use `firebaseAdmin.ts` for server-side Firebase access. Client components use `firebase.ts` for client-side access.
+API routes (`apps/web/app/api/`) use `firebaseAdmin.ts` for server-side Firebase access. Client components use `firebase.ts` for client-side access.
 
 ## Design System
 
-Dark glassmorphism theme. See DESIGN.md for full spec.
+Dark glassmorphism theme. See `docs/product/DESIGN.md` for full spec.
 
 - **Background:** `#0A0D14` — every surface uses glass treatment, never opaque
 - **Glass cards:** `rgba(255,255,255,0.024)` fill, `rgba(255,255,255,0.063)` border, `56px` backdrop blur
@@ -82,4 +82,4 @@ Import tokens from `@/tokens` (semantic) or `@/tokens/brand` (Buffalo brand). Ne
 
 ## Environment
 
-Copy `.env.example` to `.env.local`. Key vars: `NEXT_PUBLIC_FIREBASE_*`, `FIREBASE_SERVICE_ACCOUNT_*`, `GITHUB_CLIENT_*`, `UPSTASH_REDIS_*`, `RESEND_API_KEY`.
+Copy `apps/web/.env.example` to `apps/web/.env.local`. Key vars: `NEXT_PUBLIC_FIREBASE_*`, `FIREBASE_SERVICE_ACCOUNT_*`, `GITHUB_CLIENT_*`, `UPSTASH_REDIS_*`, `RESEND_API_KEY`.

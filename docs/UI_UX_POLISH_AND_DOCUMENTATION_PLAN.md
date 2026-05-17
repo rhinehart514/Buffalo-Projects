@@ -193,13 +193,13 @@ Sources should show what project each connection can contribute, not only whethe
 
 ### Frontend Implementation Targets
 
-- `app/(authenticated)/app/NowScreen.tsx`: tighten first viewport hierarchy and project readiness language.
-- `app/(authenticated)/app/components/NowPanels.tsx`: improve project queue provenance, edit/approve clarity, and empty states.
-- `app/(authenticated)/app/components/ProjectWorkspace.tsx`: make evidence/readiness/provenance visible near edits.
-- `app/(authenticated)/app/components/UseProjectPanels.tsx`: add public/private readiness warnings and stronger send kit hierarchy.
-- `app/(authenticated)/app/sources/SourcesScreen.tsx`: clarify source contribution to project, not just connection status.
-- `app/(authenticated)/app/signals/page.tsx`: make next-action signal the top-level object.
-- `src/components/ui-next/*`: extend primitives only when repeated behavior appears across at least two screens.
+- `apps/web/app/(authenticated)/app/NowScreen.tsx`: tighten first viewport hierarchy and project readiness language.
+- `apps/web/app/(authenticated)/app/components/NowPanels.tsx`: improve project queue provenance, edit/approve clarity, and empty states.
+- `apps/web/app/(authenticated)/app/components/ProjectWorkspace.tsx`: make evidence/readiness/provenance visible near edits.
+- `apps/web/app/(authenticated)/app/components/UseProjectPanels.tsx`: add public/private readiness warnings and stronger send kit hierarchy.
+- `apps/web/app/(authenticated)/app/sources/SourcesScreen.tsx`: clarify source contribution to project, not just connection status.
+- `apps/web/app/(authenticated)/app/signals/page.tsx`: make next-action signal the top-level object.
+- `apps/web/src/components/ui-next/*`: extend primitives only when repeated behavior appears across at least two screens.
 
 ### Leave Untouched Unless Needed
 
@@ -214,11 +214,11 @@ Validation Plan keywords for review automation: browser checks, breakpoint scree
 
 ### Deterministic Checks
 
-- **Lint/typecheck:** `npm run lint`, `npm run typecheck`.
-- **Unit/component tests:** `npm run test` for shared behavior or changed data logic.
-- **Story checks:** `npm run ladle` or targeted stories for updated `ui-next` primitives.
-- **Launch surface:** `npm run verify:launch-surface`.
-- **Color drift:** `npm run lint:colors` after visual polish.
+- **Lint/typecheck:** `pnpm lint`, `pnpm typecheck`.
+- **Unit/component tests:** `pnpm test` for shared behavior or changed data logic.
+- **Story checks:** targeted component stories for updated `ui-next` primitives when available.
+- **Launch surface:** `pnpm --filter @buffalo/web verify:launch-surface`.
+- **Color drift:** `pnpm --filter @buffalo/web lint:colors` after visual polish.
 
 ### Browser Checks
 
@@ -247,7 +247,7 @@ Validation Plan keywords for review automation: browser checks, breakpoint scree
 - **Component rules:** `docs/COMPONENT_SYSTEM.md` documents primitives, when to extend them, and drift to avoid.
 - **State coverage:** this plan or follow-up specs list default/loading/empty/error/permission/mobile states for redesigned surfaces.
 - **Implementation map:** `docs/WEDGE_IMPLEMENTATION_MAP.md` tracks which route/component/API supports each project workflow step.
-- **Testing:** `docs/specs/testing/*` and route-specific PRs name the relevant verification commands.
+- **Testing:** `docs/TESTING.md` and route-specific PRs name the relevant verification commands.
 - **Release artifact:** each meaningful UI ship should include a PR description with user outcome, screenshots or browser evidence, tests run, and remaining risk.
 
 ## First PR Recommendation

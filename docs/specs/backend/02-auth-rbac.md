@@ -9,8 +9,8 @@ Define who can do what. Single place that maps "this user + this request" to "al
 ## Dependencies
 
 - Firebase Auth (existing, LinkedIn OAuth + email/password)
-- `src/lib/roleAuth.ts` (existing — extend, don't replace)
-- `src/lib/adminAuth.ts` (existing admin helpers)
+- `apps/web/src/lib/roleAuth.ts` (existing — extend, don't replace)
+- `apps/web/src/lib/adminAuth.ts` (existing admin helpers)
 - `firestore.rules` (enforce)
 - Custom claims on Firebase Auth tokens
 
@@ -42,10 +42,10 @@ Seven roles. Users can hold multiple simultaneously.
 
 ### Token verification
 
-Every API handler calls `decodeBearer(request)` (see `src/lib/roleAuth.ts`). Pattern:
+Every API handler calls `decodeBearer(request)` (see `apps/web/src/lib/roleAuth.ts`). Pattern:
 
 ```ts
-// app/api/some/resource/route.ts
+// apps/web/app/api/some/resource/route.ts
 import { requireAuth, requireRole } from "@/lib/roleAuth";
 
 export async function GET(request: Request) {
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
 }
 ```
 
-## `src/lib/roleAuth.ts` — extend existing
+## `apps/web/src/lib/roleAuth.ts` — extend existing
 
 Current file exports `verifyRole(request, 'employer' | 'university')`. Rewrite signature to be role-aware + scope-aware while keeping backward compatibility with existing callers:
 
@@ -162,7 +162,7 @@ Claim shape:
 }
 ```
 
-Setter: `src/services/authClaimsService.ts` (NEW). Functions:
+Setter: `apps/web/src/services/authClaimsService.ts` (NEW). Functions:
 
 - `grantOrganizerRole(uid, chapterId)` — updates `chapters/{chapterId}.organizerUids`, then refreshes claims via `adminAuth.setCustomUserClaims`.
 - `revokeOrganizerRole(uid, chapterId)` — same, inverse.
@@ -304,7 +304,7 @@ Every authenticated API route passes through Upstash rate limiter. Limits (per u
 | Webhook inbound                   | unlimited (signatures gate; internal usage) |
 | Admin endpoints                   | 60                                          |
 
-Service: `src/lib/rateLimit.ts` (extend existing). Pattern:
+Service: `apps/web/src/lib/rateLimit.ts` (extend existing). Pattern:
 
 ```ts
 const limiter = getLimiter("api.builder.write"); // cached Upstash RateLimit instance
@@ -338,7 +338,7 @@ Some endpoints must work without auth (public builder page, vouch submission, op
 All third-party access tokens (GitHub, Square, Instagram, GBP, LinkedIn, Substack where applicable):
 
 1. Received via OAuth callback server-side.
-2. Encrypted via `encryptToken()` from `src/lib/tokenEncryption.ts` before write.
+2. Encrypted via `encryptToken()` from `apps/web/src/lib/tokenEncryption.ts` before write.
 3. Stored in `builders/{uid}/evidenceSources/{provider}.encryptedAccessToken` (subcollection has stricter rules than parent).
 4. Decrypted **only** at use-time server-side, never returned to client.
 5. On refresh: decrypt, refresh via provider, re-encrypt, write back.
@@ -367,7 +367,8 @@ All third-party access tokens (GitHub, Square, Instagram, GBP, LinkedIn, Substac
 
 - Update `roleAuth.ts` signature additively (new functions, keep old `verifyRole`).
 - Deploy claim-setter service + nightly refresh job.
-- Mass-seed claims for existing admins/organizers (one-off script `scripts/seed-auth-claims.mjs`).
+- Mass-seed claims for existing admins/organizers (one-off script
+  `apps/web/scripts/seed-auth-claims.mjs`).
 - Update `firestore.rules` in a single deploy with emulator testing first.
 
 ## Estimate

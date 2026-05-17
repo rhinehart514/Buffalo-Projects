@@ -10,9 +10,9 @@ Define the six ingestion pathways: **GitHub** (existing), **Square** (NEW), **In
 
 - `01-data-model.md` (WorkEntry, Milestone, EvidenceSource, WebhookDelivery, Metric)
 - `02-auth-rbac.md` (who can connect sources)
-- `src/lib/tokenEncryption.ts` (existing)
-- `src/services/workEntryService.ts` (existing — extend for new sources)
-- `src/services/milestoneService.ts` (existing)
+- `apps/web/src/lib/tokenEncryption.ts` (existing)
+- `apps/web/src/services/workEntryService.ts` (existing — extend for new sources)
+- `apps/web/src/services/milestoneService.ts` (existing)
 - `@octokit/rest` (existing)
 - New provider SDKs:
   - `squareup` (Square Node SDK) for Square
@@ -48,7 +48,7 @@ Everything non-trivial is async. Webhook handlers return 2xx in < 500ms and queu
 
 Use Upstash QStash (Vercel-friendly) for async processing. Alternative: Firestore-polled Cloud Function cron if QStash is overkill for v1.
 
-`src/services/queue.ts` (NEW):
+`apps/web/src/services/queue.ts` (NEW):
 
 ```ts
 export async function enqueue(
@@ -78,9 +78,9 @@ DLQ: failed deliveries retry 3× with exponential backoff, then land in `webhook
 
 ### Current state (from codebase survey)
 
-- OAuth flow exists (`src/services/firebaseAuth.ts` + `src/app/api/github/*`).
+- OAuth flow exists (`apps/web/src/services/firebaseAuth.ts` + `apps/web/app/api/github/*`).
 - `Builder.githubAccessToken` stored encrypted.
-- `GitHubStats` populated via `src/services/githubStatsService.ts`.
+- `GitHubStats` populated via `apps/web/src/services/githubStatsService.ts`.
 - Commits and releases flow into `WorkEntry` via existing handlers.
 - Webhook endpoint likely at `/api/github/webhook` — verify it validates signatures.
 
@@ -166,7 +166,7 @@ Standard OAuth 2.0. App registered in Square Dev Dashboard. Scopes:
 
 ### Metrics
 
-Nightly job at 02:00 America/New_York (`scripts/cron-metrics-rollup.mjs`). All writes use the `Metric` enum from `01-data-model.md`; custom labels go through `label: 'custom'` + `customLabel`.
+Nightly job at 02:00 America/New_York (`apps/web/scripts/cron-metrics-rollup.mjs`). All writes use the `Metric` enum from `01-data-model.md`; custom labels go through `label: 'custom'` + `customLabel`.
 
 ```
 For each builder with Square connected:
@@ -531,7 +531,7 @@ Implementation:
 
 ### Service
 
-`src/services/urlHealthService.ts` (NEW). Pure function `checkUrl(url): Promise<{ status, latencyMs, finalUrl }>`. Cron handler is a thin loop over the URL set.
+`apps/web/src/services/urlHealthService.ts` (NEW). Pure function `checkUrl(url): Promise<{ status, latencyMs, finalUrl }>`. Cron handler is a thin loop over the URL set.
 
 ## 3.11 Error handling
 
@@ -605,7 +605,7 @@ PostHog events (server-side):
 
 ### Replay fixtures
 
-Located at `tests/fixtures/evidence/<provider>/*.json`:
+Located at `apps/web/tests/fixtures/evidence/<provider>/*.json`:
 
 - `github-push.json`, `github-release.json`, `github-deployment.json`
 - `square-payment.json`, `square-refund.json`

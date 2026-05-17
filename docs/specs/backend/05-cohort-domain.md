@@ -12,7 +12,7 @@ Everything about running a cohort. Creation, pod assignment, session scheduling,
 - `02-auth-rbac.md` — organizer role is chapter-scoped
 - `04-builder-domain.md` — builders join cohorts; their milestones get cohortId stamped
 - `12-notifications.md` — comms out to cohort members
-- Existing: `src/services/acceleratorService.ts` (cohort-level ops; extend)
+- Existing: `apps/web/src/services/acceleratorService.ts` (cohort-level ops; extend)
 
 ## Surface map
 

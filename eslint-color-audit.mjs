@@ -1,19 +1,19 @@
 /**
  * ESLint config for auditing hardcoded colors
- * Run: npx eslint -c eslint-color-audit.mjs app src
+ * Run: pnpm --filter @buffalo/web exec eslint -c ../../eslint-color-audit.mjs app src
  * Finds hex colors (#fff, #3B82F6) and rgba() values that should use @/tokens
  */
-import baseConfig from "./eslint.config.mjs";
+import baseConfig from "./apps/web/eslint.config.mjs";
 
 export default [
   ...baseConfig,
   {
     ignores: [
-      "src/tokens/**",
-      "src/styles/design-system.ts",
-      "src/styles/theme.ts",
-      "src/styles/typography.ts",
-      "src/styles/animation-variants.ts",
+      "apps/web/src/tokens/**",
+      "apps/web/src/styles/design-system.ts",
+      "apps/web/src/styles/theme.ts",
+      "apps/web/src/styles/typography.ts",
+      "apps/web/src/styles/animation-variants.ts",
     ],
   },
   {

@@ -14,7 +14,7 @@
 
 <!-- How did you verify this works? -->
 
-- [ ] Ran `npm run check:deep` (typecheck + lint + tests)
+- [ ] Ran `pnpm check:deep` (typecheck + lint + tests)
 - [ ] Tested manually in the browser
 - [ ] Added/updated tests for new behavior
 - [ ] Did not add fake activity, fake vouches, fake operator attention, or inflated network claims

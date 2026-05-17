@@ -11,7 +11,7 @@ The organizer runs the cohort. The Operator Agent does everything the organizer 
 - `01-data-model.md` — Cohort, Pod, Sponsor, AgentAction, Builder
 - `02-auth-rbac.md` — organizer role scoped to chapter
 - `05-cohort-domain.md` — the data this agent reasons about
-- `06-partner-domain.md` — sponsor pipeline hooks
+- [archived `06-partner-domain.md`](../../archived/specs/backend/06-partner-domain.md) — sponsor pipeline hooks
 - `12-notifications.md` — comms queue is where approved drafts become real emails
 - Anthropic SDK
 
@@ -61,7 +61,7 @@ Drift:
 ## 8.1 Tool surface (internal)
 
 ```ts
-// src/services/agents/operator/tools.ts
+// apps/web/src/services/agents/operator/tools.ts
 async function readCohortContext(cohortId: string): Promise<CohortContext>;
 async function readChapterContext(chapterId: string): Promise<ChapterContext>;
 async function readBuilderSignalsForCohort(
@@ -194,7 +194,7 @@ OUTPUT (strict JSON):
 <cached context>CohortContext, lastWeekHighlights</cached>
 ```
 
-Each template has its own prompt file in `src/services/agents/operator/prompts/`. Version-controlled.
+Each template has its own prompt file in `apps/web/src/services/agents/operator/prompts/`. Version-controlled.
 
 ### Flow
 

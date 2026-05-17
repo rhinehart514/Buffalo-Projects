@@ -87,12 +87,12 @@ If a surface does not answer one of these, it is secondary, hidden, or out of sc
 
 | Route / file                                                           | Current role                 | Wedge-aligned job                                  | Required behavior                                                                                                                | Priority |
 | ---------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| `app/(public)/page.tsx`                                                | Landing metadata + entry     | Sell the project workflow                          | Metadata and hero should communicate “turn your real student projects into dense, sendable pages” or an equivalent simple phrase | P0       |
-| `app/(public)/home/HomeScreen.tsx`                                     | Landing UI                   | Make the workflow visible in 8 seconds             | Above the fold: familiar artifact + clear workflow outcome. CTA starts project capture                                           | P0       |
-| `/example` / `app/(public)/example/page.tsx`                           | Example surface              | Show the product better than copy                  | Example must show projects, evidence, what-this-shows, milestones, and shareability                                              | P0       |
+| `apps/web/app/(public)/page.tsx`                                       | Landing metadata + entry     | Sell the project workflow                          | Metadata and hero should communicate “turn your real student projects into dense, sendable pages” or an equivalent simple phrase | P0       |
+| `apps/web/app/(public)/home/HomeScreen.tsx`                            | Landing UI                   | Make the workflow visible in 8 seconds             | Above the fold: familiar artifact + clear workflow outcome. CTA starts project capture                                           | P0       |
+| `/example` / `apps/web/app/(public)/example/page.tsx`                  | Example surface              | Show the product better than copy                  | Example must show projects, evidence, what-this-shows, milestones, and shareability                                              | P0       |
 | `/how-it-works`                                                        | Explanation                  | Explain capture → project → send                   | Should present the platform as one compressed workflow                                                                           | P1       |
-| `/b/[handle]` / `app/(public)/b/[handle]/page.tsx`                     | Public profile               | Canonical artifact for the wedge                   | Identity should be project-backed. Projects must show project density. Subtle attribution required                               | P0       |
-| `/b/[handle]/[project]` / `app/(public)/b/[handle]/[project]/page.tsx` | Public project page          | Canonical project page                             | Must answer: what was built, evidence, what it shows, skills, current ask, source trust                                          | P0       |
+| `/b/[handle]` / `apps/web/app/(public)/b/[handle]/page.tsx`            | Public profile               | Canonical artifact for the wedge                   | Identity should be project-backed. Projects must show project density. Subtle attribution required                               | P0       |
+| `/b/[handle]/[project]` / `apps/web/app/(public)/b/[handle]/[project]/page.tsx` | Public project page          | Canonical project page                             | Must answer: what was built, evidence, what it shows, skills, current ask, source trust                                          | P0       |
 | `/vouch/[token]`                                                       | Witness form                 | Trust multiplier                                   | Vouch copy must ask about specific contribution/outcome, not generic praise                                                      | P1       |
 | `/opportunities`                                                       | Public opportunity discovery | Downstream use of project                          | Should frame opportunities as project-aware. Do not present as generic job board                                                 | P2       |
 | `/cohorts`                                                             | Cohort marketing             | Project acceleration                               | Position cohorts as project sprint, not separate student community                                                               | P2       |
@@ -103,7 +103,7 @@ If a surface does not answer one of these, it is secondary, hidden, or out of sc
 
 | Route / file                                        | Current role              | Wedge-aligned job             | Required behavior                                                           | Priority |
 | --------------------------------------------------- | ------------------------- | ----------------------------- | --------------------------------------------------------------------------- | -------- |
-| `/join` / `app/(auth)/join/page.tsx` + `screen.tsx` | Artifact-first onboarding | First wedge activation        | First prompt should be “What did you build?” Then ask for one evidence item | P0       |
+| `/join` / `apps/web/app/(auth)/join/page.tsx` + `screen.tsx` | Artifact-first onboarding | First wedge activation        | First prompt should be “What did you build?” Then ask for one evidence item | P0       |
 | `/signup`                                           | Account creation          | Secondary direct account path | Should route toward Now or first project creation, not an empty surface     | P0       |
 | `/signin`                                           | Existing-user entry       | Return to project workbench   | Respect redirect params and return to project/profile work                  | P1       |
 | `/linkedin-complete`                                | OAuth completion          | Identity support              | Should be optional; identity should not dominate over project density       | P2       |
@@ -136,27 +136,27 @@ If a surface does not answer one of these, it is secondary, hidden, or out of sc
 | `docs/WEDGE_IMPLEMENTATION_MAP.md`                        | Codebase implementation map                                                         |
 | `docs/project-density-rubric.md`                          | Open-source density rubric                                                          |
 | `examples/*.md`                                           | Copyable project examples across project types                                      |
-| `app/(public)/page.tsx`                                   | Homepage metadata and canonical copy                                                |
-| `app/(public)/home/HomeScreen.tsx`                        | Landing UI and CTA behavior                                                         |
-| `app/(auth)/join/screen.tsx`                              | First-session “what did you build?” experience                                      |
-| `app/(public)/b/[handle]/page.tsx`                        | Public profile artifact                                                             |
-| `app/(public)/b/[handle]/[project]/page.tsx`              | Public project artifact                                                             |
-| `app/(authenticated)/app/DashboardScreen.tsx`             | Authenticated app shell and dashboard routing                                       |
-| `app/(authenticated)/app/components/project-model.ts`     | Density, project statements, application assets, interview defense                  |
-| `app/(authenticated)/app/components/ProjectWorkspace.tsx` | Project workbench                                                                   |
-| `app/(authenticated)/app/components/SoloDashboard.tsx`    | Next project action command center                                                  |
-| `src/types/accelerator.ts`                                | Current domain model; should gradually gain project-domain clarity                  |
-| `src/services/projectService.ts`                          | Project CRUD, privacy, share token, project fields                                  |
-| `src/services/vouchService.ts`                            | Trust multiplier logic                                                              |
-| `src/services/workEntryService.ts`                        | Evidence/progress capture                                                           |
-| `src/services/milestoneService.ts`                        | Progress timeline/project timeline                                                  |
-| `app/api/builder/projects/route.ts`                       | Authenticated project create/list API                                               |
-| `app/api/builder/projects/[projectId]/route.ts`           | Authenticated project read/update/delete API                                        |
-| `app/api/builder/projects/github-import/route.ts`         | GitHub import as evidence/project capture                                           |
-| `app/api/github/repos/route.ts`                           | GitHub as evidence source, not the wedge                                            |
-| `app/api/analytics/views/route.ts`                        | Profile/project view signal collection                                              |
-| `app/api/analytics/clicks/route.ts`                       | Share/click signal collection                                                       |
-| `scripts/assert-launch-surface.mjs`                       | Guard against premature B2B/placeholder launch surfaces                             |
+| `apps/web/app/(public)/page.tsx`                          | Homepage metadata and canonical copy                                                |
+| `apps/web/app/(public)/home/HomeScreen.tsx`               | Landing UI and CTA behavior                                                         |
+| `apps/web/app/(auth)/join/screen.tsx`                     | First-session “what did you build?” experience                                      |
+| `apps/web/app/(public)/b/[handle]/page.tsx`               | Public profile artifact                                                             |
+| `apps/web/app/(public)/b/[handle]/[project]/page.tsx`     | Public project artifact                                                             |
+| `apps/web/app/(authenticated)/app/NowScreen.tsx`          | Authenticated command surface                                                       |
+| `apps/web/app/(authenticated)/app/components/proof-model.ts` | Density, project statements, application assets, interview defense               |
+| `apps/web/app/(authenticated)/app/components/ProjectWorkspace.tsx` | Project workbench                                                           |
+| `apps/web/app/(authenticated)/app/components/NowPanels.tsx` | Next project action command center                                                |
+| `apps/web/src/types/accelerator.ts`                       | Current domain model; should gradually gain project-domain clarity                  |
+| `apps/web/src/services/projectService.ts`                 | Project CRUD, privacy, share token, project fields                                  |
+| `apps/web/src/services/vouchService.ts`                   | Trust multiplier logic                                                              |
+| `apps/web/src/services/workEntryService.ts`               | Evidence/progress capture                                                           |
+| `apps/web/src/services/milestoneService.ts`               | Progress timeline/project timeline                                                  |
+| `apps/web/app/api/builder/projects/route.ts`              | Authenticated project create/list API                                               |
+| `apps/web/app/api/builder/projects/[projectId]/route.ts`  | Authenticated project read/update/delete API                                        |
+| `apps/web/app/api/builder/projects/github-import/route.ts` | GitHub import as evidence/project capture                                           |
+| `apps/web/app/api/github/repos/route.ts`                  | GitHub as evidence source, not the wedge                                            |
+| `apps/web/app/api/analytics/views/route.ts`               | Profile/project view signal collection                                              |
+| `apps/web/app/api/analytics/clicks/route.ts`              | Share/click signal collection                                                       |
+| `apps/web/scripts/assert-launch-surface.mjs`              | Guard against premature B2B/placeholder launch surfaces                             |
 
 ### Naming guidance
 

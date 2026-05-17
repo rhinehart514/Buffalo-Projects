@@ -66,7 +66,7 @@ Configuration:
 
 - **Production:** Full secrets for `buffalo.build`
 - **Preview:** Same secrets (or sandboxed variants)
-- **Development:** Not set (use local `.env.local`)
+- **Development:** Not set (use local `apps/web/.env.local`)
 
 ### Vercel integration storage
 
@@ -74,7 +74,7 @@ For Upstash, some secrets auto-populate via Vercel integrations.
 
 ### Local development
 
-`.env.local` (git-ignored):
+`apps/web/.env.local` (git-ignored):
 
 ```bash
 # Copy from team password manager or Vercel
@@ -82,7 +82,7 @@ ANTHROPIC_API_KEY=sk-ant-...
 TOKEN_ENCRYPTION_KEY=...
 ```
 
-Never commit `.env.local`. Never share via Slack/email.
+Never commit `apps/web/.env.local`. Never share local secrets via Slack/email.
 
 ---
 
@@ -116,7 +116,7 @@ OAuth tokens from GitHub, Square, Instagram stored encrypted.
 
 ### Implementation
 
-`src/lib/tokenEncryption.ts`:
+`apps/web/src/lib/tokenEncryption.ts`:
 
 ```ts
 import { createCipheriv, createDecipheriv, randomBytes } from "crypto";
@@ -200,7 +200,7 @@ function decryptToken(encrypted: EncryptedToken): string {
 4. Deploy. New tokens encrypted with new key.
 5. Run migration to re-encrypt existing tokens:
    ```ts
-   // scripts/migrations/rotate-token-key.ts
+   // apps/web/scripts/migrations/rotate-token-key.ts
    for each builder with encrypted tokens:
      decrypt with old key
      encrypt with new key
@@ -287,8 +287,8 @@ throw new Error("Auth failed: invalid API key");
 `.gitignore`:
 
 ```
-.env.local
-.env.*.local
+apps/web/.env.local
+apps/web/.env.*.local
 *.pem
 *-credentials.json
 ```
@@ -350,7 +350,7 @@ fi
 ### Manual checklist
 
 - [ ] All required secrets set in Vercel
-- [ ] Local `.env.local` works with emulator
+- [ ] Local `apps/web/.env.local` works with emulator
 - [ ] Pre-commit hook catches test secret patterns
 - [ ] Rotation runbook documented and tested
 

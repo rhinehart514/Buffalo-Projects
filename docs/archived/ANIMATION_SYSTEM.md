@@ -8,9 +8,9 @@ Buffalo Projects uses a comprehensive motion and animation system built on **Fra
 
 ### Core Files
 
-- **[src/lib/motion.ts](../src/lib/motion.ts)** - Motion configuration, easings, and preset variants
-- **[src/components/motion/](../src/components/motion/)** - Reusable motion components
-- **[app/providers.tsx](../app/providers.tsx)** - Global MotionProvider setup
+- **[src/lib/motion.ts](../../apps/web/src/lib/animations.ts)** - Motion configuration, easings, and preset variants
+- **[src/components/motion/](../../apps/web/src/components/motion/)** - Reusable motion components
+- **[app/providers.tsx](../../apps/web/app/providers.tsx)** - Global MotionProvider setup
 
 ### Key Principles
 

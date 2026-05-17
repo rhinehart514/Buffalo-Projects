@@ -50,8 +50,8 @@ firebase-debug.*.log
 tsconfig.tsbuildinfo
 
 # Generated sitemap (produced by next-sitemap on build)
-public/sitemap.xml
-public/sitemap-*.xml
+apps/web/public/sitemap.xml
+apps/web/public/sitemap-*.xml
 *.tsbuildinfo
 
 # Test coverage
@@ -72,38 +72,37 @@ VERCEL_ENV_VARS.txt
 # Codex/tool artifacts
 .codex-*.log
 
-# Stale lock files (project uses npm)
-pnpm-lock.yaml
+# Lock files
 .playwright-mcp/
 .claude/
 agents/
-!src/services/agents/
+!apps/web/src/services/agents/
 taste-*.png
 taste-audit/
 signin-page.png
-scripts/seed-*.mjs
+apps/web/scripts/seed-*.mjs
+!apps/web/scripts/seed-emulator.mjs
 
 # Screenshots (from taste audits, design iterations, debugging)
 *.png
-!app/**/*.png
-!public/**/*.png
-!src/**/*.png
+!apps/web/app/**/*.png
+!apps/web/public/**/*.png
+!apps/web/src/**/*.png
 
 # rhino-os (eval/config — not project code)
 config/rhino.yml
 config/evals/
 
 # Internal operations (not for public distribution)
-PRODUCT_DIRECTION.md
-scripts/outreach-emails.md
-scripts/send-outreach-*.ts
-scripts/audit-all-users.ts
-scripts/audit-legacy-users.ts
-scripts/fix-legacy-to-solo.ts
-scripts/migrate-activate-all.ts
-scripts/migrate-to-multi-project.ts
-scripts/verify-cohort.ts
-scripts/set-privacy.ts
+apps/web/scripts/outreach-emails.md
+apps/web/scripts/send-outreach-*.ts
+apps/web/scripts/audit-all-users.ts
+apps/web/scripts/audit-legacy-users.ts
+apps/web/scripts/fix-legacy-to-solo.ts
+apps/web/scripts/migrate-activate-all.ts
+apps/web/scripts/migrate-to-multi-project.ts
+apps/web/scripts/verify-cohort.ts
+apps/web/scripts/set-privacy.ts
 
 # Planning artifacts
 .planning/

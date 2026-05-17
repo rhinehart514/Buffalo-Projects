@@ -169,7 +169,7 @@ NEXT_PUBLIC_FIREBASE_APP_ID=
 NEXT_PUBLIC_GEMINI_API_KEY=
 ```
 
-See [docs/DEVELOPMENT_GUIDE.md](./docs/DEVELOPMENT_GUIDE.md) for full setup details and Firebase emulator instructions.
+See [docs/DEVELOPMENT_GUIDE.md](../DEVELOPMENT_GUIDE.md) for full setup details and Firebase emulator instructions.
 
 ---
 
@@ -367,7 +367,7 @@ Buffalo Projects is committed to fostering a welcoming, respectful community.
 
 **Report incidents to:** conduct@buffaloprojects.com
 
-For the full Code of Conduct, see [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md).
+For the full Code of Conduct, see [CODE_OF_CONDUCT.md](../../CODE_OF_CONDUCT.md).
 
 All reports are confidential. We take them seriously and respond within 48 hours.
 
@@ -386,7 +386,7 @@ All reports are confidential. We take them seriously and respond within 48 hours
 
 **Contributors are the heart of this project.** Here's how we recognize you:
 
-- Your name in [`CONTRIBUTORS.md`](./CONTRIBUTORS.md)
+- Your name in `CONTRIBUTORS.md` when the project adds one
 - Credit in commit messages
 - Spotlight in monthly transparency reports
 - Community member status in GitHub discussions

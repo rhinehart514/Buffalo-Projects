@@ -3,16 +3,16 @@ pre-commit:
   commands:
     eslint:
       glob: "*.{ts,tsx}"
-      run: npx eslint --no-error-on-unmatched-pattern --no-warn-ignored --max-warnings=150 {staged_files}
+      run: pnpm --filter @buffalo/web lint
     prettier:
-      run: npx prettier --write --ignore-unknown {staged_files}
+      run: pnpm --filter @buffalo/web format
 pre-push:
   commands:
     typecheck:
-      run: npm run typecheck
+      run: pnpm typecheck
     tests:
-      run: npm run test
+      run: pnpm test
 commit-msg:
   commands:
     no-emoji:
-      run: node scripts/check-no-emoji-commit-msg.mjs {1}
+      run: node apps/web/scripts/check-no-emoji-commit-msg.mjs {1}
