@@ -76,7 +76,8 @@ const cardVariants = cva(
 );
 
 export interface CardProps
-  extends Omit<
+  extends
+    Omit<
       ComponentPropsWithoutRef<"div">,
       "onDrag" | "onDragStart" | "onDragEnd"
     >,

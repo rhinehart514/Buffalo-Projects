@@ -96,7 +96,9 @@ export function VoiceInput({
         <span
           className={cn(
             "flex size-9 shrink-0 items-center justify-center rounded-full",
-            listening ? "bg-primary text-primary-foreground" : "bg-foreground text-background",
+            listening
+              ? "bg-primary text-primary-foreground"
+              : "bg-foreground text-background",
           )}
         >
           {listening ? (

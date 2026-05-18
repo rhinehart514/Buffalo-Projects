@@ -197,9 +197,15 @@ function EvidenceObject() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="info" appearance="light">Public proof page</Badge>
-            <Badge variant="success" appearance="light">3 verified sources</Badge>
-            <Badge variant="warning" appearance="light">2 gaps</Badge>
+            <Badge variant="info" appearance="light">
+              Public proof page
+            </Badge>
+            <Badge variant="success" appearance="light">
+              3 verified sources
+            </Badge>
+            <Badge variant="warning" appearance="light">
+              2 gaps
+            </Badge>
           </div>
           <h3 className="mt-4 text-2xl font-semibold tracking-normal text-foreground">
             Civic signal map for neighborhood grants
@@ -329,7 +335,10 @@ function VoiceCapturePreview() {
         {[
           ["Work log", "What changed, what shipped, what blocked you."],
           ["Evidence note", "Why this source matters and who can verify it."],
-          ["Feature idea", "New workflow capture without interrupting build mode."],
+          [
+            "Feature idea",
+            "New workflow capture without interrupting build mode.",
+          ],
         ].map(([title, description]) => (
           <div
             key={title}
@@ -399,7 +408,9 @@ function CardSystemPreview() {
           <CardHeader>
             <div>
               <CardMeta>Trust gap</CardMeta>
-              <CardTitle className="mt-2">Outcome claim needs a source</CardTitle>
+              <CardTitle className="mt-2">
+                Outcome claim needs a source
+              </CardTitle>
             </div>
             <Badge variant="warning" appearance="light">
               Fix first
@@ -603,7 +614,9 @@ function WorkspacePreview() {
         <div className="p-5 sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <Badge variant="info" appearance="light">Capture loop</Badge>
+              <Badge variant="info" appearance="light">
+                Capture loop
+              </Badge>
               <h3 className="mt-3 text-2xl font-semibold text-foreground">
                 What should become sendable today?
               </h3>
@@ -648,14 +661,16 @@ function PublicProjectPreview() {
       </div>
       <div className="grid gap-0 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-5 p-5 sm:p-7">
-          <Badge variant="success" appearance="light">Reviewer ready</Badge>
+          <Badge variant="success" appearance="light">
+            Reviewer ready
+          </Badge>
           <div>
             <h3 className="text-3xl font-semibold leading-tight tracking-normal text-foreground">
               Civic signal map
             </h3>
             <p className="mt-3 max-w-xl text-sm leading-6 text-foreground-secondary">
-              A concise proof page with role, artifacts, evidence, outcomes,
-              and the remaining gaps a reviewer should know about.
+              A concise proof page with role, artifacts, evidence, outcomes, and
+              the remaining gaps a reviewer should know about.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -676,9 +691,7 @@ function PublicProjectPreview() {
                     <span className="flex size-7 items-center justify-center rounded-full border border-glass-border bg-background text-xs font-medium text-foreground">
                       {index + 1}
                     </span>
-                    {index < 2 && (
-                      <span className="h-8 w-px bg-glass-border" />
-                    )}
+                    {index < 2 && <span className="h-8 w-px bg-glass-border" />}
                   </div>
                   <div>
                     <p className="text-sm font-medium text-foreground">
@@ -717,18 +730,18 @@ function PublicProfilePreview() {
             </div>
           </div>
           <p className="mt-5 text-sm leading-6 text-foreground-secondary">
-            Builds tools that help neighborhood groups turn scattered local
-            data into grant-ready evidence packets.
+            Builds tools that help neighborhood groups turn scattered local data
+            into grant-ready evidence packets.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Badge variant="success" appearance="light">4 sendable projects</Badge>
+            <Badge variant="success" appearance="light">
+              4 sendable projects
+            </Badge>
             <Badge variant="secondary">Owner controls hidden</Badge>
           </div>
         </div>
         <div className="p-5 sm:p-7">
-          <p className="text-sm font-medium text-foreground">
-            Featured proof
-          </p>
+          <p className="text-sm font-medium text-foreground">Featured proof</p>
           <div className="mt-4 rounded-panel border border-glass-border bg-glass-fill-elevated p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -772,7 +785,11 @@ function OperatorPreview() {
             </p>
           </div>
         </div>
-        <Button size="sm" variant="secondary" leftIcon={<ListFilter aria-hidden />}>
+        <Button
+          size="sm"
+          variant="secondary"
+          leftIcon={<ListFilter aria-hidden />}
+        >
           Filter queue
         </Button>
       </div>
@@ -861,13 +878,23 @@ export function RedesignShowcase() {
                   Product register, evidence workspace.
                 </p>
               </div>
-              <Badge variant="success" appearance="light">Direction locked</Badge>
+              <Badge variant="success" appearance="light">
+                Direction locked
+              </Badge>
             </div>
             <ul className="mt-5 space-y-2">
-              <MiniRule>Use one focused accent for selection and send paths.</MiniRule>
-              <MiniRule>Make project artifacts carry more weight than chrome.</MiniRule>
-              <MiniRule>Prefer native controls, tight rhythm, and quiet panels.</MiniRule>
-              <MiniRule>Show gaps, provenance, privacy, and recovery states.</MiniRule>
+              <MiniRule>
+                Use one focused accent for selection and send paths.
+              </MiniRule>
+              <MiniRule>
+                Make project artifacts carry more weight than chrome.
+              </MiniRule>
+              <MiniRule>
+                Prefer native controls, tight rhythm, and quiet panels.
+              </MiniRule>
+              <MiniRule>
+                Show gaps, provenance, privacy, and recovery states.
+              </MiniRule>
             </ul>
           </Surface>
         </header>
@@ -958,10 +985,18 @@ export function RedesignShowcase() {
             <div className="mt-4 flex flex-wrap gap-2">
               <Badge>Primary</Badge>
               <Badge variant="secondary">Private</Badge>
-              <Badge variant="info" appearance="light">Selected</Badge>
-              <Badge variant="success" appearance="light">Verified</Badge>
-              <Badge variant="warning" appearance="light">Missing evidence</Badge>
-              <Badge variant="destructive" appearance="light">Blocked</Badge>
+              <Badge variant="info" appearance="light">
+                Selected
+              </Badge>
+              <Badge variant="success" appearance="light">
+                Verified
+              </Badge>
+              <Badge variant="warning" appearance="light">
+                Missing evidence
+              </Badge>
+              <Badge variant="destructive" appearance="light">
+                Blocked
+              </Badge>
               <Badge variant="outline" shape="circle">
                 <BadgeDot />
                 Source
@@ -993,8 +1028,8 @@ export function RedesignShowcase() {
                     Coach note
                   </CardTitle>
                   <CardDescription>
-                    The strongest proof is the organizer test. Attach that
-                    note before sending this to a reviewer.
+                    The strongest proof is the organizer test. Attach that note
+                    before sending this to a reviewer.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>

@@ -22,7 +22,8 @@ export const badgeVariants = cva(
     variants: {
       variant: {
         primary: "border-transparent bg-foreground text-background",
-        secondary: "border-glass-border bg-glass-fill text-foreground-secondary",
+        secondary:
+          "border-glass-border bg-glass-fill text-foreground-secondary",
         blue: "border-primary/20 bg-primary text-primary-foreground",
         success: "border-success/20 bg-success text-success-foreground",
         warning: "border-warning/20 bg-warning text-warning-foreground",
@@ -62,8 +63,7 @@ export const badgeVariants = cva(
       {
         variant: "secondary",
         appearance: "light",
-        className:
-          "border-glass-border bg-glass-fill-elevated text-foreground",
+        className: "border-glass-border bg-glass-fill-elevated text-foreground",
       },
       {
         variant: "blue",
@@ -189,7 +189,8 @@ const badgeButtonVariants = cva(
 );
 
 export interface BadgeProps
-  extends Omit<ComponentPropsWithoutRef<"span">, "color">,
+  extends
+    Omit<ComponentPropsWithoutRef<"span">, "color">,
     VariantProps<typeof badgeVariants> {
   asChild?: boolean;
   dotClassName?: string;
@@ -197,7 +198,8 @@ export interface BadgeProps
 }
 
 export interface BadgeButtonProps
-  extends ComponentPropsWithoutRef<"button">,
+  extends
+    ComponentPropsWithoutRef<"button">,
     VariantProps<typeof badgeButtonVariants> {
   asChild?: boolean;
 }
@@ -261,10 +263,7 @@ export function BadgeDot({ className, ...props }: BadgeDotProps) {
 
 type DotVariant = BadgeProps["variant"];
 
-const dotVariantStyles: Record<
-  NonNullable<DotVariant>,
-  string
-> = {
+const dotVariantStyles: Record<NonNullable<DotVariant>, string> = {
   primary: "bg-foreground",
   secondary: "bg-foreground-secondary",
   blue: "bg-primary",

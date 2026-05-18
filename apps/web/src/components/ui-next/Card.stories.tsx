@@ -107,7 +107,11 @@ export const CoachNote: Story = () => (
       this to a reviewer.
     </CardDescription>
     <CardFooter>
-      <Button size="sm" variant="secondary" leftIcon={<FileCheck2 aria-hidden />}>
+      <Button
+        size="sm"
+        variant="secondary"
+        leftIcon={<FileCheck2 aria-hidden />}
+      >
         Add source
       </Button>
     </CardFooter>
