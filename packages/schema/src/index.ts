@@ -44,12 +44,40 @@ export const projectRoleSchema = z.enum([
   "other",
 ]);
 
+export const projectTemplateTypeSchema = z.enum([
+  "engineering",
+  "lab",
+  "business-case",
+  "creative",
+  "community",
+  "hackathon",
+  "generic",
+]);
+
 export const skillEvidenceSchema = z.object({
   skill: z.string().min(1),
   evidence: z.string().min(1),
   source: z
     .enum(["manual", "github", "milestone", "vouch", "metric"])
     .optional(),
+});
+
+export const projectEvidenceSchema = z.object({
+  id: z.string().min(1).optional(),
+  type: z
+    .enum(["screenshot", "repo", "demo", "loom", "pdf", "doc", "metric", "link", "file"])
+    .default("link"),
+  source: z.string().min(1),
+  caption: z.string().optional(),
+  milestoneId: z.string().optional(),
+  createdAt: z.coerce.date().optional(),
+});
+
+export const projectMilestoneSchema = z.object({
+  id: z.string().min(1).optional(),
+  title: z.string().min(1),
+  note: z.string().optional(),
+  date: z.string().min(1),
 });
 
 export const evidenceBindingsSchema = z.object({
@@ -66,6 +94,7 @@ export const projectSchema = z.object({
   slug: z.string().optional(),
   title: z.string().min(1),
   description: z.string().default(""),
+  templateType: projectTemplateTypeSchema.optional(),
   privacy: projectPrivacySchema.default("private"),
   stage: projectStageSchema.optional(),
   category: projectCategorySchema.optional(),
@@ -78,9 +107,16 @@ export const projectSchema = z.object({
   coverImageUrl: z.string().url().optional(),
   metricLabel: z.string().optional(),
   metricValue: z.string().optional(),
+  evidence: z.array(projectEvidenceSchema).optional(),
+  milestones: z.array(projectMilestoneSchema).optional(),
   evidenceBindings: evidenceBindingsSchema.optional(),
   createdAt: z.coerce.date(),
   lastActiveAt: z.coerce.date(),
+});
+
+export const projectJsonSchema = z.toJSONSchema(projectSchema, {
+  target: "draft-7",
+  unrepresentable: "any",
 });
 
 export const profileSchema = z.object({
@@ -109,7 +145,10 @@ export type ProjectCategory = z.infer<typeof projectCategorySchema>;
 export type ProjectStage = z.infer<typeof projectStageSchema>;
 export type ProjectPrivacy = z.infer<typeof projectPrivacySchema>;
 export type ProjectRole = z.infer<typeof projectRoleSchema>;
+export type ProjectTemplateType = z.infer<typeof projectTemplateTypeSchema>;
 export type SkillEvidence = z.infer<typeof skillEvidenceSchema>;
+export type ProjectEvidence = z.infer<typeof projectEvidenceSchema>;
+export type ProjectMilestone = z.infer<typeof projectMilestoneSchema>;
 export type EvidenceBindings = z.infer<typeof evidenceBindingsSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Profile = z.infer<typeof profileSchema>;

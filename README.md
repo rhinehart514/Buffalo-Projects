@@ -66,6 +66,7 @@ pnpm lint          # ESLint for the web app
 pnpm test          # Unit tests + coverage
 pnpm test:e2e      # E2E tests
 pnpm check:deep    # Full quality gate
+pnpm --filter @buffalo/cli lint:project examples/software-project.md
 ```
 
 ## Monorepo Shape
@@ -74,6 +75,8 @@ pnpm check:deep    # Full quality gate
 apps/
   web/        # Next.js App Router product
   docs/       # Starlight-ready docs home
+  cli/        # Local project.md linting and future tooling
+  mcp/        # Reserved AI-facing tools package
 packages/
   schema/     # Public Zod schemas for project/profile/vouch data
   projectmd/  # project.md serializer and filename helpers

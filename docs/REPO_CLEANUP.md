@@ -22,6 +22,15 @@ easier to read.
 - Moved historical goal-state artifacts into `docs/archived/goals/`.
 - Added package-level READMEs and a package map so ownership boundaries are
   discoverable without reading source files.
+- Added reserved `apps/cli`, `apps/mcp`, and packaged `apps/docs` workspace
+  lanes so the monorepo shape matches the OSS strategy before those surfaces
+  are implemented.
+- Wired the first credential-free CLI command, `@buffalo/cli lint`, through
+  `@buffalo/projectmd`, `@buffalo/schema`, and `@buffalo/density` so local
+  project linting proves the package boundary.
+- Updated root workspace checks so `pnpm typecheck`, `pnpm check`, and
+  `pnpm check:deep` include every `@buffalo/*` workspace package, not just the
+  web app and `packages/`.
 - Cleaned package TypeScript config so shared package checks do not emit
   persistent build metadata.
 - Moved root product docs into `docs/product/`, research into `docs/research/`,
@@ -85,7 +94,9 @@ easier to read.
 
 ```text
 apps/web/       Next.js product app
-apps/docs/      reserved docs app
+apps/docs/      reserved docs app package
+apps/cli/       reserved local tooling package
+apps/mcp/       reserved AI tool package
 packages/       portable schema, project.md, density, core ports, adapters
 docs/           source documentation
 examples/       copyable project.md examples

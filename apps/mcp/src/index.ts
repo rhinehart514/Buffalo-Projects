@@ -1,0 +1,589 @@
+#!/usr/bin/env node
+
+import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+import {
+  checkDensity,
+  createHttpProjectReadRepository,
+  draftProject,
+  suggestEvidence,
+  type CheckDensityInput,
+  type DraftProjectInput,
+  type SuggestEvidenceInput,
+} from "@buffalo/core";
+import { densityRubric } from "@buffalo/density";
+import {
+  appendMilestoneMarkdown,
+  examplesForTemplate,
+  projectExamples,
+  projectFromMarkdown,
+  projectTemplates,
+} from "@buffalo/projectmd";
+import {
+  projectJsonSchema,
+  projectSchema,
+  type ProjectTemplateType,
+} from "@buffalo/schema";
+
+export const buffaloMcpPackage = {
+  name: "@buffalo/mcp-server",
+  status: "stdio-server",
+} as const;
+
+export const buffaloResources = {
+  "buffalo://schema/project": projectJsonSchema,
+  "buffalo://templates/{type}": projectTemplates,
+  "buffalo://examples/{type}": projectExamples,
+  "buffalo://rubric": densityRubric,
+} as const;
+
+const templateTypeSchema = z.enum([
+  "engineering",
+  "lab",
+  "business-case",
+  "creative",
+  "community",
+  "hackathon",
+  "generic",
+]);
+
+const inlineProjectInputSchema = z.object({
+  project: z.record(z.string(), z.unknown()).optional(),
+  markdown: z.string().optional(),
+});
+
+const draftProjectInputSchema = z.object({
+  description: z.string().min(1),
+  templateType: templateTypeSchema.optional(),
+  context: z.string().optional(),
+  builderId: z.string().optional(),
+});
+
+const suggestEvidenceInputSchema = inlineProjectInputSchema.extend({
+  context: z.string().optional(),
+});
+
+const logMilestoneInputSchema = z.object({
+  markdown: z.string().min(1),
+  title: z.string().min(1),
+  note: z.string().optional(),
+  date: z.string().optional(),
+});
+
+const lintSectionInputSchema = z.object({
+  markdown: z.string().min(1),
+  section: z.string().min(1),
+});
+
+const compareToExamplesInputSchema = inlineProjectInputSchema.extend({
+  templateType: templateTypeSchema,
+});
+
+const hostedReadInputSchema = z.object({
+  baseUrl: z.string().url().optional(),
+  token: z.string().optional(),
+});
+
+const getProjectInputSchema = hostedReadInputSchema.extend({
+  projectId: z.string().min(1),
+});
+
+function jsonText(value: unknown): string {
+  return JSON.stringify(value, null, 2);
+}
+
+function content(value: unknown) {
+  return {
+    content: [
+      {
+        type: "text" as const,
+        text: jsonText(value),
+      },
+    ],
+  };
+}
+
+function resourceContents(uri: string, value: unknown) {
+  return {
+    contents: [
+      {
+        uri,
+        mimeType: "application/json",
+        text: jsonText(value),
+      },
+    ],
+  };
+}
+
+function densityInput(input: z.infer<typeof inlineProjectInputSchema>): CheckDensityInput {
+  return {
+    markdown: input.markdown,
+    project: input.project ? projectSchema.parse(input.project) : undefined,
+  };
+}
+
+function evidenceInput(input: z.infer<typeof suggestEvidenceInputSchema>): SuggestEvidenceInput {
+  return {
+    markdown: input.markdown,
+    context: input.context,
+    project: input.project ? projectSchema.parse(input.project) : undefined,
+  };
+}
+
+function localDateString(date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function sectionMarkdown(markdown: string, section: string): string {
+  const lines = markdown.split(/\r?\n/);
+  const heading = section.trim().replace(/^#+\s*/, "").toLowerCase();
+  const start = lines.findIndex(
+    (line) => line.replace(/^#+\s*/, "").trim().toLowerCase() === heading,
+  );
+
+  if (start === -1) {
+    return "";
+  }
+
+  const end = lines.findIndex(
+    (line, index) => index > start && /^#{1,3}\s+\S/.test(line.trim()),
+  );
+
+  return lines.slice(start, end === -1 ? undefined : end).join("\n");
+}
+
+function compareToExamples(input: z.infer<typeof compareToExamplesInputSchema>) {
+  const project = input.project
+    ? projectSchema.parse(input.project)
+    : projectFromMarkdown(input.markdown ?? "", {
+        id: "inline-project",
+        builderId: "inline-builder",
+      });
+  const examples = examplesForTemplate(input.templateType as ProjectTemplateType);
+  const report = checkDensity({
+    project,
+    markdown: input.markdown,
+  });
+
+  return {
+    templateType: input.templateType,
+    examples: examples.slice(0, 3).map((example) => ({
+      id: example.id,
+      title: example.title,
+      summary: example.summary,
+      markdown: example.markdown,
+    })),
+    comparison: {
+      projectScore: report.score,
+      projectStrengths: report.dimensions
+        .filter((dimension) => dimension.status === "strong")
+        .map((dimension) => dimension.label),
+      missing: report.gapItems.map((gap) => ({
+        dimension: gap.dimension,
+        message: gap.message,
+        suggestedFix: gap.suggestedFix,
+      })),
+      examplePattern:
+        "High-density examples name concrete outcomes, attach inspectable evidence, and connect skills to artifacts.",
+    },
+  };
+}
+
+function hostedReadConfig(input: z.infer<typeof hostedReadInputSchema>) {
+  const baseUrl = input.baseUrl ?? process.env["BUFFALO_BASE_URL"];
+  const token = input.token ?? process.env["BUFFALO_TOKEN"];
+
+  if (!baseUrl) {
+    throw new Error("baseUrl is required unless BUFFALO_BASE_URL is set.");
+  }
+
+  if (!token) {
+    throw new Error("token is required unless BUFFALO_TOKEN is set.");
+  }
+
+  return { baseUrl, token };
+}
+
+function hostedProjectRepository(input: z.infer<typeof hostedReadInputSchema>) {
+  return createHttpProjectReadRepository(hostedReadConfig(input));
+}
+
+export function readBuffaloResource(uri: string): unknown {
+  if (uri === "buffalo://schema/project") {
+    return projectJsonSchema;
+  }
+
+  if (uri === "buffalo://rubric") {
+    return densityRubric;
+  }
+
+  const templateMatch = /^buffalo:\/\/templates\/([^/]+)$/.exec(uri);
+
+  if (templateMatch) {
+    const templateType = templateMatch[1] as keyof typeof projectTemplates;
+
+    return projectTemplates[templateType] ?? null;
+  }
+
+  const examplesMatch = /^buffalo:\/\/examples\/([^/]+)$/.exec(uri);
+
+  if (examplesMatch) {
+    return examplesForTemplate(examplesMatch[1] as keyof typeof projectTemplates);
+  }
+
+  return null;
+}
+
+export const buffaloPrompts = {
+  "buffalo:intake":
+    "Guide a student from rough notes to a Buffalo project draft. Ask for evidence before polish.",
+  "buffalo:post-hackathon":
+    "Capture the minimum durable project record after an event: what shipped, who did what, and what proof survived.",
+  "buffalo:prep-for-recruiter":
+    "Strengthen an existing project for external review by improving clarity, evidence, outcomes, and current ask.",
+  "buffalo:weekly-update":
+    "Ask what shipped, what changed, what evidence appeared, and what milestone should be logged.",
+} as const;
+
+export const buffaloTools = {
+  "buffalo.draft_project": {
+    description:
+      "Create a structured Buffalo project draft from a conversational description and optional context.",
+    handler: (input: DraftProjectInput) => draftProject(input),
+  },
+  "buffalo.check_density": {
+    description:
+      "Return structured density dimensions and addressable gaps for a project or project.md body.",
+    handler: (input: CheckDensityInput) => checkDensity(input),
+  },
+  "buffalo.suggest_evidence": {
+    description:
+      "Suggest inspectable evidence from agent context without attaching or publishing anything.",
+    handler: (input: SuggestEvidenceInput) => suggestEvidence(input),
+  },
+  "buffalo.log_milestone": {
+    description:
+      "Return project.md with a dated milestone appended. The agent should show the edit before saving.",
+    handler: (input: z.infer<typeof logMilestoneInputSchema>) => ({
+      markdown: appendMilestoneMarkdown(input.markdown, {
+        title: input.title,
+        note: input.note,
+        date: input.date ?? localDateString(),
+      }),
+    }),
+  },
+  "buffalo.lint_section": {
+    description:
+      "Run density feedback against one project.md section and return addressable gaps.",
+    handler: (input: z.infer<typeof lintSectionInputSchema>) => {
+      const section = sectionMarkdown(input.markdown, input.section);
+
+      return {
+        section: input.section,
+        found: Boolean(section),
+        report: checkDensity({
+          markdown: section || input.markdown,
+        }),
+      };
+    },
+  },
+  "buffalo.compare_to_examples": {
+    description:
+      "Return high-density examples for a project type plus a structured comparison to the current draft.",
+    handler: (input: z.infer<typeof compareToExamplesInputSchema>) =>
+      compareToExamples(input),
+  },
+  "buffalo.list_projects": {
+    description:
+      "Read the authenticated student's Buffalo projects from the hosted API. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+    handler: async (input: z.infer<typeof hostedReadInputSchema>) => ({
+      projects: await hostedProjectRepository(input).list(),
+    }),
+  },
+  "buffalo.get_project": {
+    description:
+      "Read one authenticated Buffalo project by ID from the hosted API. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+    handler: async (input: z.infer<typeof getProjectInputSchema>) => ({
+      project: await hostedProjectRepository(input).get(input.projectId),
+    }),
+  },
+} as const;
+
+export function createBuffaloMcpServer(): McpServer {
+  const server = new McpServer({
+    name: "buffalo-mcp",
+    version: "0.1.0",
+  });
+
+  server.registerTool(
+    "buffalo.draft_project",
+    {
+      title: "Draft Buffalo project",
+      description: buffaloTools["buffalo.draft_project"].description,
+      inputSchema: draftProjectInputSchema,
+    },
+    async (input) => content(draftProject(input)),
+  );
+
+  server.registerTool(
+    "buffalo.check_density",
+    {
+      title: "Check Buffalo project density",
+      description: buffaloTools["buffalo.check_density"].description,
+      inputSchema: inlineProjectInputSchema,
+    },
+    async (input) => content(checkDensity(densityInput(input))),
+  );
+
+  server.registerTool(
+    "buffalo.suggest_evidence",
+    {
+      title: "Suggest Buffalo evidence",
+      description: buffaloTools["buffalo.suggest_evidence"].description,
+      inputSchema: suggestEvidenceInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => content(suggestEvidence(evidenceInput(input))),
+  );
+
+  server.registerTool(
+    "buffalo.log_milestone",
+    {
+      title: "Log Buffalo milestone",
+      description: buffaloTools["buffalo.log_milestone"].description,
+      inputSchema: logMilestoneInputSchema,
+      annotations: {
+        readOnlyHint: false,
+      },
+    },
+    async (input) => content(buffaloTools["buffalo.log_milestone"].handler(input)),
+  );
+
+  server.registerTool(
+    "buffalo.lint_section",
+    {
+      title: "Lint Buffalo section",
+      description: buffaloTools["buffalo.lint_section"].description,
+      inputSchema: lintSectionInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => content(buffaloTools["buffalo.lint_section"].handler(input)),
+  );
+
+  server.registerTool(
+    "buffalo.compare_to_examples",
+    {
+      title: "Compare Buffalo project to examples",
+      description: buffaloTools["buffalo.compare_to_examples"].description,
+      inputSchema: compareToExamplesInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => content(compareToExamples(input)),
+  );
+
+  server.registerTool(
+    "buffalo.list_projects",
+    {
+      title: "List Buffalo projects",
+      description: buffaloTools["buffalo.list_projects"].description,
+      inputSchema: hostedReadInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => content(await buffaloTools["buffalo.list_projects"].handler(input)),
+  );
+
+  server.registerTool(
+    "buffalo.get_project",
+    {
+      title: "Get Buffalo project",
+      description: buffaloTools["buffalo.get_project"].description,
+      inputSchema: getProjectInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => content(await buffaloTools["buffalo.get_project"].handler(input)),
+  );
+
+  server.registerResource(
+    "project-schema",
+    "buffalo://schema/project",
+    {
+      title: "Buffalo project JSON Schema",
+      description: "Current Buffalo project data shape.",
+      mimeType: "application/json",
+    },
+    async (uri) => resourceContents(uri.href, projectJsonSchema),
+  );
+
+  server.registerResource(
+    "density-rubric",
+    "buffalo://rubric",
+    {
+      title: "Buffalo density rubric",
+      description: "Machine-readable density dimensions and suggested fixes.",
+      mimeType: "application/json",
+    },
+    async (uri) => resourceContents(uri.href, densityRubric),
+  );
+
+  server.registerResource(
+    "project-template",
+    new ResourceTemplate("buffalo://templates/{type}", {
+      list: async () => ({
+        resources: Object.keys(projectTemplates).map((type) => ({
+          name: `template-${type}`,
+          uri: `buffalo://templates/${type}`,
+          title: `Buffalo ${type} template`,
+          mimeType: "application/json",
+        })),
+      }),
+    }),
+    {
+      title: "Buffalo project template",
+      description: "Template definition for a project discipline.",
+      mimeType: "application/json",
+    },
+    async (uri, variables) =>
+      resourceContents(uri.href, projectTemplates[variables["type"] as keyof typeof projectTemplates] ?? null),
+  );
+
+  server.registerResource(
+    "project-examples",
+    new ResourceTemplate("buffalo://examples/{type}", {
+      list: async () => ({
+        resources: Object.keys(projectExamples).map((type) => ({
+          name: `examples-${type}`,
+          uri: `buffalo://examples/${type}`,
+          title: `Buffalo ${type} examples`,
+          mimeType: "application/json",
+        })),
+      }),
+    }),
+    {
+      title: "Buffalo project examples",
+      description: "Curated high-density example projects for a discipline.",
+      mimeType: "application/json",
+    },
+    async (uri, variables) =>
+      resourceContents(uri.href, examplesForTemplate(variables["type"] as keyof typeof projectTemplates)),
+  );
+
+  server.registerPrompt(
+    "buffalo:intake",
+    {
+      title: "Buffalo intake",
+      description: buffaloPrompts["buffalo:intake"],
+      argsSchema: {
+        templateType: templateTypeSchema.optional(),
+        notes: z.string().optional(),
+      },
+    },
+    ({ templateType, notes }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: [
+              "Help me draft a Buffalo project page from scratch.",
+              templateType ? `Template type: ${templateType}.` : "Start by choosing the best template type.",
+              notes ? `Existing notes: ${notes}` : "Ask for the minimum details needed before drafting.",
+              "Do not publish or attach evidence without explicit confirmation.",
+            ].join("\n"),
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    "buffalo:post-hackathon",
+    {
+      title: "Post-hackathon capture",
+      description: buffaloPrompts["buffalo:post-hackathon"],
+    },
+    () => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: "Capture a hackathon project quickly: what shipped, what I did, what proof exists, and what milestone should be preserved. Keep it forgiving and do not publish.",
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    "buffalo:prep-for-recruiter",
+    {
+      title: "Prep project for recruiter",
+      description: buffaloPrompts["buffalo:prep-for-recruiter"],
+      argsSchema: {
+        projectMarkdown: z.string().optional(),
+      },
+    },
+    ({ projectMarkdown }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: [
+              "Strengthen this Buffalo project for recruiter review.",
+              "Focus on clarity, inspectable evidence, outcomes, skills backed by evidence, and a concrete current ask.",
+              projectMarkdown ? `Project markdown:\n${projectMarkdown}` : "Ask me for the current project draft first.",
+            ].join("\n"),
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    "buffalo:weekly-update",
+    {
+      title: "Weekly Buffalo update",
+      description: buffaloPrompts["buffalo:weekly-update"],
+    },
+    () => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: "Help me log a weekly Buffalo project update: what shipped, what changed, what evidence appeared, what is stuck, and what milestone should be added.",
+          },
+        },
+      ],
+    }),
+  );
+
+  return server;
+}
+
+export async function runStdioServer(): Promise<void> {
+  const server = createBuffaloMcpServer();
+  const transport = new StdioServerTransport();
+
+  await server.connect(transport);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  await runStdioServer();
+}

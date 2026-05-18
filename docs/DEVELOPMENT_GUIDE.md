@@ -31,6 +31,8 @@ apps/
     tests/              # Playwright E2E tests
     __tests__/          # Vitest unit/integration tests
   docs/                 # Starlight-ready docs app placeholder
+  cli/                  # Reserved local project tooling package
+  mcp/                  # Reserved AI-facing tools package
 
 packages/
   schema/               # Public Zod schemas for project/profile/vouch data
@@ -65,7 +67,7 @@ shape for builders, projects, work entries, and vouches.
 ### Quality
 
 ```bash
-pnpm typecheck      # TypeScript checking across app and packages
+pnpm typecheck      # TypeScript checking across workspace packages/apps
 pnpm lint           # ESLint (zero warnings enforced)
 pnpm --filter @buffalo/web lint:fix
 pnpm --filter @buffalo/web format
@@ -73,6 +75,16 @@ pnpm test           # Vitest unit tests with coverage
 pnpm test:e2e       # Playwright E2E tests
 pnpm check:deep     # Full quality gate (all checks)
 ```
+
+### Local Project Linting
+
+```bash
+pnpm --filter @buffalo/cli lint:project examples/software-project.md
+```
+
+The CLI lints a local Markdown project profile without Firebase credentials or a
+running web app. It exercises the portable OSS packages: `@buffalo/projectmd`,
+`@buffalo/schema`, and `@buffalo/density`.
 
 ### Analysis
 
@@ -102,6 +114,7 @@ Key patterns:
 - **Service layer** under `apps/web/src/services/` encapsulates Firebase, GitHub, email, and other integrations
 - **API routes** under `apps/web/app/api/` handle server-side operations (admin, webhooks, analytics, etc.)
 - **Domain packages** under `packages/` hold portable schema, project.md, density, and adapter contracts
+- **Reserved app packages** under `apps/cli`, `apps/mcp`, and `apps/docs` keep future public tooling separated from the hosted web app
 
 ## Environment Variables
 

@@ -1,0 +1,1532 @@
+#!/usr/bin/env node
+
+import { createHash, randomUUID } from "node:crypto";
+import { execFile } from "node:child_process";
+import { createServer } from "node:http";
+import { homedir } from "node:os";
+import { createInterface } from "node:readline/promises";
+import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { basename, dirname, join, relative, resolve } from "node:path";
+import { promisify } from "node:util";
+import {
+  checkDensity,
+  classifyProjectSyncState,
+  createHttpProjectSyncRepository,
+  decideProjectPull,
+  decideProjectPush,
+  type ProjectSyncState,
+} from "@buffalo/core";
+import {
+  appendEvidenceMarkdown,
+  appendMilestoneMarkdown,
+  blankMarkdownFromExample,
+  createProjectMarkdownTemplate,
+  examplesForTemplate,
+  findProjectExample,
+  projectFromMarkdown,
+  projectTemplateTypes,
+} from "@buffalo/projectmd";
+import { projectSchema, type ProjectTemplateType } from "@buffalo/schema";
+import { renderProjectPreviewHtml } from "@buffalo/ui";
+
+const execFileAsync = promisify(execFile);
+const defaultHostedBaseUrl = "https://buffaloprojects.com";
+
+interface CliOptions {
+  json: boolean;
+  force: boolean;
+  template?: ProjectTemplateType;
+  caption?: string;
+  milestone?: string;
+  note?: string;
+  days?: number;
+  remote?: string;
+  from?: string;
+  accept?: string;
+  push: boolean;
+}
+
+interface BuffaloConfig {
+  defaultVisibility?: "private" | "link" | "public";
+  defaultTemplate?: ProjectTemplateType;
+  editor?: string;
+  /**
+   * Legacy fallback for early local builds. New logins store tokens in the OS keychain.
+   */
+  token?: string;
+  syncBaseUrl?: string;
+}
+
+const keychainService = "buffalo-cli";
+const keychainAccount = "buffalo-token";
+
+function usage(): string {
+  return [
+    "Buffalo CLI",
+    "",
+    "Usage:",
+    "  buffalo init [--template <type>] [--json]",
+    "  buffalo new --from <example-id> [--json]",
+    "  buffalo login [--json]",
+    "  buffalo config [get <key> | set <key> <value>] [--json]",
+    "  buffalo lint [project.md] [--json]",
+    "  buffalo add evidence <file-or-url> [--caption <text>] [--milestone <id>] [--json]",
+    "  buffalo add milestone <title> [--note <text>] [--json]",
+    "  buffalo capture [--days <n>] [--accept <id,id|all>] [--json]",
+    "  buffalo diff [--remote <path>] [--json]",
+    "  buffalo preview [--json]",
+    "  buffalo push [--remote <path>] [--force] [--json]",
+    "  buffalo pull [--remote <path>] [--force] [--json]",
+    "  buffalo status [--json]",
+    "  buffalo ci [--push] [--json]",
+    "  buffalo examples <type> [--json]",
+    "",
+    `Template types: ${projectTemplateTypes.join(", ")}`,
+  ].join("\n");
+}
+
+function printJson(value: unknown): void {
+  console.log(JSON.stringify(value, null, 2));
+}
+
+function usageResult(message = "Invalid Buffalo CLI command or arguments.") {
+  return {
+    ok: false,
+    error: message,
+    usage: usage(),
+  };
+}
+
+function printUsageError(options: CliOptions, message?: string): void {
+  const result = usageResult(message);
+
+  options.json ? printJson(result) : console.error(result.usage);
+}
+
+function optionValue(argv: string[], name: string): string | undefined {
+  const index = argv.indexOf(name);
+
+  return index === -1 ? undefined : argv[index + 1];
+}
+
+function parseOptions(argv: string[]): CliOptions {
+  const template = optionValue(argv, "--template");
+
+  return {
+    json: argv.includes("--json"),
+    force: argv.includes("--force"),
+    template:
+      template && projectTemplateTypes.includes(template as ProjectTemplateType)
+        ? (template as ProjectTemplateType)
+        : undefined,
+    caption: optionValue(argv, "--caption"),
+    milestone: optionValue(argv, "--milestone"),
+    note: optionValue(argv, "--note"),
+    days: Number(optionValue(argv, "--days") ?? 7),
+    remote: optionValue(argv, "--remote"),
+    from: optionValue(argv, "--from"),
+    accept: optionValue(argv, "--accept"),
+    push: argv.includes("--push"),
+  };
+}
+
+async function promptForTemplateType(
+  fallback: ProjectTemplateType,
+  options: CliOptions,
+): Promise<ProjectTemplateType> {
+  if (options.json || !process.stdin.isTTY || !process.stdout.isTTY) {
+    return fallback;
+  }
+
+  const prompt = createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+
+  try {
+    console.log(`Choose a project template: ${projectTemplateTypes.join(", ")}`);
+    const answer = await prompt.question(`Template (${fallback}): `);
+    const value = answer.trim();
+
+    if (projectTemplateTypes.includes(value as ProjectTemplateType)) {
+      return value as ProjectTemplateType;
+    }
+
+    return fallback;
+  } finally {
+    prompt.close();
+  }
+}
+
+function positional(argv: string[]): string[] {
+  const values: string[] = [];
+
+  for (let index = 0; index < argv.length; index += 1) {
+    const value = argv[index];
+
+    if (!value) {
+      continue;
+    }
+
+    if (value.startsWith("--")) {
+      index += value === "--json" || value === "--force" ? 0 : 1;
+      continue;
+    }
+
+    values.push(value);
+  }
+
+  return values;
+}
+
+function cwdPath(...parts: string[]): string {
+  return resolve(process.cwd(), ...parts);
+}
+
+function configPath(): string {
+  return resolve(
+    process.env["BUFFALO_CONFIG_HOME"] ??
+      process.env["XDG_CONFIG_HOME"] ??
+      join(homedir(), ".config"),
+    "buffalo",
+    "config.toml",
+  );
+}
+
+function parseConfigToml(value: string): BuffaloConfig {
+  const config: BuffaloConfig = {};
+
+  for (const line of value.split(/\r?\n/)) {
+    const match = /^([A-Za-z0-9_-]+)\s*=\s*"(.*)"\s*$/.exec(line.trim());
+    if (!match) {
+      continue;
+    }
+
+    const key = match[1];
+    const rawValue = match[2]?.replace(/\\"/g, '"') ?? "";
+
+    if (key === "defaultVisibility") {
+      config.defaultVisibility = rawValue as BuffaloConfig["defaultVisibility"];
+    }
+    if (key === "defaultTemplate" && projectTemplateTypes.includes(rawValue as ProjectTemplateType)) {
+      config.defaultTemplate = rawValue as ProjectTemplateType;
+    }
+    if (key === "editor") {
+      config.editor = rawValue;
+    }
+    if (key === "token") {
+      config.token = rawValue;
+    }
+    if (key === "syncBaseUrl") {
+      config.syncBaseUrl = rawValue;
+    }
+  }
+
+  return config;
+}
+
+function serializeConfigToml(config: BuffaloConfig): string {
+  return Object.entries(config)
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => `${key} = "${String(value).replace(/"/g, '\\"')}"`)
+    .join("\n")
+    .concat("\n");
+}
+
+async function readConfig(): Promise<BuffaloConfig> {
+  const text = await readOptional(configPath());
+
+  return text ? parseConfigToml(text) : {};
+}
+
+async function writeConfig(config: BuffaloConfig): Promise<void> {
+  const path = configPath();
+
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, serializeConfigToml(config), { mode: 0o600 });
+}
+
+async function readKeychainToken(): Promise<string | null> {
+  if (process.platform !== "darwin") {
+    return null;
+  }
+
+  try {
+    const { stdout } = await execFileAsync("security", [
+      "find-generic-password",
+      "-a",
+      keychainAccount,
+      "-s",
+      keychainService,
+      "-w",
+    ]);
+
+    return stdout.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeKeychainToken(token: string): Promise<boolean> {
+  if (process.platform !== "darwin") {
+    return false;
+  }
+
+  try {
+    await execFileAsync("security", [
+      "add-generic-password",
+      "-a",
+      keychainAccount,
+      "-s",
+      keychainService,
+      "-w",
+      token,
+      "-U",
+    ]);
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function readAuthToken(config: BuffaloConfig): Promise<string | undefined> {
+  return process.env["BUFFALO_TOKEN"] ?? (await readKeychainToken()) ?? config.token;
+}
+
+async function exists(path: string): Promise<boolean> {
+  try {
+    await stat(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function hash(value: string): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+function localDateString(date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+async function readProjectMarkdown(filePath = "project.md"): Promise<{
+  inputPath: string;
+  markdown: string;
+}> {
+  const inputPath = cwdPath(filePath);
+  const markdown = await readFile(inputPath, "utf8");
+
+  return { inputPath, markdown };
+}
+
+function statePath(): string {
+  return cwdPath(".buffalo", "state.json");
+}
+
+function defaultRemotePath(): string {
+  return cwdPath(".buffalo", "remote.project.md");
+}
+
+async function readState(): Promise<ProjectSyncState | null> {
+  try {
+    return JSON.parse(await readFile(statePath(), "utf8")) as ProjectSyncState;
+  } catch {
+    return null;
+  }
+}
+
+async function writeState(state: ProjectSyncState): Promise<void> {
+  const buffaloDir = cwdPath(".buffalo");
+
+  await mkdir(buffaloDir, { recursive: true });
+  await writeFile(statePath(), `${JSON.stringify(state, null, 2)}\n`);
+}
+
+async function writeMetadata(projectId: string, markdown: string): Promise<void> {
+  await writeState({
+    projectId,
+    syncState: "local-only",
+    lastPushedHash: null,
+    lastPulledHash: null,
+    localHash: hash(markdown),
+    remotePath: defaultRemotePath(),
+    remoteHash: null,
+  });
+}
+
+async function updateLocalHash(markdown: string): Promise<void> {
+  const state = await readState();
+
+  if (!state) {
+    return;
+  }
+
+  await writeState({
+    ...state,
+    syncState: state.remoteHash === hash(markdown) ? "synced" : "local-only",
+    localHash: hash(markdown),
+  });
+}
+
+function resolveRemotePath(options: CliOptions, state: ProjectSyncState | null): string {
+  return resolve(options.remote ?? state?.remotePath ?? defaultRemotePath());
+}
+
+function isHttpUrl(value: string | undefined): boolean {
+  return Boolean(value && /^https?:\/\//i.test(value));
+}
+
+function hostedBaseUrl(options: CliOptions, config: BuffaloConfig): string | undefined {
+  return isHttpUrl(options.remote) ? options.remote : config.syncBaseUrl;
+}
+
+function loginBaseUrl(options: CliOptions, config: BuffaloConfig): string {
+  return hostedBaseUrl(options, config) ?? defaultHostedBaseUrl;
+}
+
+function cliLoginUrl(baseUrl: string, callbackUrl: string, state: string): string {
+  const url = new URL("/cli/login", baseUrl);
+  url.searchParams.set("callback", callbackUrl);
+  url.searchParams.set("state", state);
+
+  return url.toString();
+}
+
+async function openBrowser(url: string): Promise<boolean> {
+  const command =
+    process.platform === "darwin"
+      ? "open"
+      : process.platform === "win32"
+        ? "cmd"
+        : "xdg-open";
+  const args =
+    process.platform === "win32"
+      ? ["/c", "start", "", url]
+      : [url];
+
+  try {
+    await execFileAsync(command, args);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function waitForBrowserLogin(options: {
+  baseUrl: string;
+  timeoutMs?: number;
+  onManualLoginUrl?: (url: string) => void;
+}): Promise<{
+  token: string;
+  callbackUrl: string;
+  loginUrl: string;
+}> {
+  const state = randomUUID();
+  const timeoutMs = options.timeoutMs ?? 5 * 60 * 1000;
+
+  return await new Promise((resolvePromise, reject) => {
+    const server = createServer((request, response) => {
+      const requestUrl = new URL(request.url ?? "/", "http://127.0.0.1");
+
+      if (requestUrl.pathname !== "/callback") {
+        response.writeHead(404, { "content-type": "text/plain" });
+        response.end("Not found");
+        return;
+      }
+
+      const returnedState = requestUrl.searchParams.get("state");
+      const token = requestUrl.searchParams.get("token");
+      const error = requestUrl.searchParams.get("error");
+
+      if (returnedState !== state) {
+        response.writeHead(400, { "content-type": "text/html" });
+        response.end("<h1>Buffalo login failed</h1><p>The login state did not match.</p>");
+        reject(new Error("Login failed because the callback state did not match."));
+        server.close();
+        return;
+      }
+
+      if (error || !token) {
+        response.writeHead(400, { "content-type": "text/html" });
+        response.end("<h1>Buffalo login failed</h1><p>Return to the terminal and try again.</p>");
+        reject(new Error(error ?? "Login callback did not include a token."));
+        server.close();
+        return;
+      }
+
+      response.writeHead(200, { "content-type": "text/html" });
+      response.end("<h1>Buffalo CLI is connected.</h1><p>You can close this tab.</p>");
+      resolvePromise({
+        token,
+        callbackUrl: `http://127.0.0.1:${addressPort(server)}/callback`,
+        loginUrl: cliLoginUrl(
+          options.baseUrl,
+          `http://127.0.0.1:${addressPort(server)}/callback`,
+          state,
+        ),
+      });
+      server.close();
+    });
+
+    const timer = setTimeout(() => {
+      server.close();
+      reject(new Error("Timed out waiting for browser login."));
+    }, timeoutMs);
+
+    server.once("close", () => clearTimeout(timer));
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", async () => {
+      const callbackUrl = `http://127.0.0.1:${addressPort(server)}/callback`;
+      const loginUrl = cliLoginUrl(options.baseUrl, callbackUrl, state);
+      const opened = await openBrowser(loginUrl);
+
+      if (!opened) {
+        options.onManualLoginUrl?.(loginUrl);
+      }
+    });
+  });
+}
+
+function addressPort(server: ReturnType<typeof createServer>): number {
+  const address = server.address();
+
+  if (!address || typeof address === "string") {
+    throw new Error("Login callback server did not start.");
+  }
+
+  return address.port;
+}
+
+function stateProjectId(state: ProjectSyncState | null): string {
+  return state?.projectId ?? "local-project";
+}
+
+async function readOptional(path: string): Promise<string | null> {
+  try {
+    return await readFile(path, "utf8");
+  } catch {
+    return null;
+  }
+}
+
+async function initProject(options: CliOptions): Promise<number> {
+  const projectPath = cwdPath("project.md");
+  const config = await readConfig();
+
+  if ((await exists(projectPath)) && !options.force) {
+    const result = {
+      ok: true,
+      changed: false,
+      projectPath,
+      message: "project.md already exists; nothing changed.",
+    };
+
+    options.json ? printJson(result) : console.log(result.message);
+    return 0;
+  }
+
+  const markdown = createProjectMarkdownTemplate({
+    templateType:
+      options.template ??
+      config.defaultTemplate ??
+      (await promptForTemplateType("generic", options)),
+  });
+  const projectId = randomUUID();
+
+  await writeFile(projectPath, markdown, "utf8");
+  await writeMetadata(projectId, markdown);
+
+  const result = {
+    ok: true,
+    changed: true,
+    projectPath,
+    metadataPath: cwdPath(".buffalo", "state.json"),
+    projectId,
+  };
+
+  options.json ? printJson(result) : console.log(`Created ${projectPath}`);
+  return 0;
+}
+
+async function newFromExample(options: CliOptions): Promise<number> {
+  const exampleId = options.from;
+
+  if (!exampleId) {
+    printUsageError(options, "Missing required --from <example-id>.");
+    return 1;
+  }
+
+  const example = findProjectExample(exampleId);
+
+  if (!example) {
+    const result = {
+      ok: false,
+      error: `Unknown example: ${exampleId}`,
+    };
+
+    options.json ? printJson(result) : console.error(result.error);
+    return 1;
+  }
+
+  const projectPath = cwdPath("project.md");
+
+  if ((await exists(projectPath)) && !options.force) {
+    const result = {
+      ok: false,
+      projectPath,
+      error: "project.md already exists. Re-run with --force to replace it deliberately.",
+    };
+
+    options.json ? printJson(result) : console.error(result.error);
+    return 1;
+  }
+
+  const markdown = blankMarkdownFromExample(example);
+  const projectId = randomUUID();
+
+  await writeFile(projectPath, markdown, "utf8");
+  await writeMetadata(projectId, markdown);
+
+  const result = {
+    ok: true,
+    changed: true,
+    projectPath,
+    projectId,
+    from: example.id,
+  };
+
+  options.json ? printJson(result) : console.log(`Created ${projectPath} from ${example.id}`);
+  return 0;
+}
+
+function coerceConfigValue(key: string, value: string): Partial<BuffaloConfig> {
+  if (key === "defaultVisibility") {
+    if (!["private", "link", "public"].includes(value)) {
+      throw new Error("defaultVisibility must be private, link, or public.");
+    }
+    return { defaultVisibility: value as BuffaloConfig["defaultVisibility"] };
+  }
+
+  if (key === "defaultTemplate") {
+    if (!projectTemplateTypes.includes(value as ProjectTemplateType)) {
+      throw new Error(`defaultTemplate must be one of: ${projectTemplateTypes.join(", ")}.`);
+    }
+    return { defaultTemplate: value as ProjectTemplateType };
+  }
+
+  if (key === "editor") {
+    return { editor: value };
+  }
+
+  if (key === "syncBaseUrl") {
+    try {
+      new URL(value);
+    } catch {
+      throw new Error("syncBaseUrl must be an absolute URL.");
+    }
+    return { syncBaseUrl: value };
+  }
+
+  throw new Error("Supported config keys: defaultVisibility, defaultTemplate, editor, syncBaseUrl.");
+}
+
+async function configCommand(args: string[], options: CliOptions): Promise<number> {
+  const [action, key, ...valueParts] = args;
+  const config = await readConfig();
+
+  if (!action) {
+    const result = { ok: true, path: configPath(), config };
+    options.json ? printJson(result) : console.log(serializeConfigToml(config).trim());
+    return 0;
+  }
+
+  if (action === "get" && key) {
+    const value = config[key as keyof BuffaloConfig];
+    const result = { ok: value !== undefined, key, value };
+    options.json ? printJson(result) : console.log(value ?? "");
+    return value === undefined ? 1 : 0;
+  }
+
+  if (action === "set" && key && valueParts.length) {
+    const patch = coerceConfigValue(key, valueParts.join(" "));
+    const nextConfig = { ...config, ...patch };
+
+    await writeConfig(nextConfig);
+
+    const result = { ok: true, changed: true, path: configPath(), config: nextConfig };
+    options.json ? printJson(result) : console.log(`Updated ${key}`);
+    return 0;
+  }
+
+  printUsageError(options);
+  return 1;
+}
+
+async function loginCommand(options: CliOptions): Promise<number> {
+  const envToken = process.env["BUFFALO_TOKEN"];
+  const config = await readConfig();
+  const baseUrl = loginBaseUrl(options, config);
+
+  if (!envToken) {
+    const existingToken = await readAuthToken(config);
+
+    if (existingToken) {
+      const result = {
+        ok: true,
+        changed: false,
+        authState: "authenticated",
+        storage: "existing-token",
+        baseUrl,
+        message: "Already logged in.",
+      };
+
+      options.json ? printJson(result) : console.log(result.message);
+      return 0;
+    }
+  }
+
+  const login = envToken
+    ? { token: envToken, callbackUrl: null, loginUrl: null }
+    : await waitForBrowserLogin({
+        baseUrl,
+        onManualLoginUrl: options.json
+          ? undefined
+          : (url) => console.log(`Open this URL to finish login:\n${url}`),
+      });
+  const storedInKeychain = await writeKeychainToken(login.token);
+
+  if (!storedInKeychain) {
+    await writeConfig({ ...config, token: login.token });
+  }
+
+  const result = {
+    ok: true,
+    changed: true,
+    authState: "authenticated",
+    storage: storedInKeychain ? "os-keychain" : "config-fallback",
+    baseUrl,
+    callbackUrl: login.callbackUrl,
+    loginUrl: login.loginUrl,
+    message: envToken
+      ? storedInKeychain
+        ? "Stored BUFFALO_TOKEN in the OS keychain."
+        : "Stored BUFFALO_TOKEN in local CLI config because the OS keychain was unavailable."
+      : "Logged in through the browser.",
+  };
+
+  if (options.json) {
+    printJson(result);
+  } else {
+    console.log(result.message);
+  }
+
+  return 0;
+}
+
+async function lintProject(filePath: string | undefined, options: CliOptions): Promise<number> {
+  const { inputPath, markdown } = await readProjectMarkdown(filePath);
+  const project = projectSchema.parse(
+    projectFromMarkdown(markdown, {
+      id: basename(inputPath).replace(/\.md$/i, ""),
+    }),
+  );
+  const report = checkDensity({ project, markdown });
+  const result = {
+    ok: report.passes,
+    filePath: inputPath,
+    project,
+    report,
+  };
+
+  if (options.json) {
+    printJson(result);
+  } else {
+    console.log(`${project.title}`);
+    console.log(`Density score: ${report.score}/100`);
+
+    for (const dimension of report.dimensions) {
+      console.log(`- ${dimension.label}: ${dimension.status}`);
+    }
+
+    if (report.gapItems.length) {
+      console.log("\nGaps");
+      for (const gap of report.gapItems) {
+        console.log(`- ${gap.line ? `line ${gap.line}: ` : ""}${gap.message}`);
+      }
+    }
+  }
+
+  return report.passes ? 0 : 1;
+}
+
+async function addEvidence(source: string | undefined, options: CliOptions): Promise<number> {
+  if (!source) {
+    printUsageError(options, "Missing evidence file or URL.");
+    return 1;
+  }
+
+  const { inputPath, markdown } = await readProjectMarkdown();
+  const nextMarkdown = appendEvidenceMarkdown(markdown, {
+    source,
+    caption: options.caption,
+    milestoneId: options.milestone,
+  });
+
+  await writeFile(inputPath, nextMarkdown, "utf8");
+  await updateLocalHash(nextMarkdown);
+
+  const result = {
+    ok: true,
+    changed: true,
+    filePath: inputPath,
+    evidence: {
+      source,
+      caption: options.caption,
+      milestoneId: options.milestone,
+    },
+  };
+
+  options.json ? printJson(result) : console.log(`Added evidence to ${inputPath}`);
+  return 0;
+}
+
+async function addMilestone(title: string | undefined, options: CliOptions): Promise<number> {
+  if (!title) {
+    printUsageError(options, "Missing milestone title.");
+    return 1;
+  }
+
+  const { inputPath, markdown } = await readProjectMarkdown();
+  const nextMarkdown = appendMilestoneMarkdown(markdown, {
+    title,
+    note: options.note,
+    date: localDateString(),
+  });
+
+  await writeFile(inputPath, nextMarkdown, "utf8");
+  await updateLocalHash(nextMarkdown);
+
+  const result = {
+    ok: true,
+    changed: true,
+    filePath: inputPath,
+    milestone: {
+      title,
+      note: options.note,
+    },
+  };
+
+  options.json ? printJson(result) : console.log(`Added milestone to ${inputPath}`);
+  return 0;
+}
+
+async function statusProject(options: CliOptions): Promise<number> {
+  const projectPath = cwdPath("project.md");
+  const metadataPath = statePath();
+  const hasProject = await exists(projectPath);
+  const hasMetadata = await exists(metadataPath);
+  const markdown = hasProject ? await readFile(projectPath, "utf8") : "";
+  const state = await readState();
+  const config = await readConfig();
+  const token = await readAuthToken(config);
+  const localHash = hasProject ? hash(markdown) : null;
+  const baseUrl = hostedBaseUrl(options, config);
+  const remotePath = baseUrl ?? resolveRemotePath(options, state);
+  const remoteSnapshot = baseUrl
+    ? await createHttpProjectSyncRepository({
+        baseUrl,
+        projectId: stateProjectId(state),
+        token,
+      }).read()
+    : null;
+  const remoteMarkdown = baseUrl ? remoteSnapshot?.markdown ?? null : await readOptional(remotePath);
+  const remoteHash = remoteSnapshot?.hash ?? (remoteMarkdown ? hash(remoteMarkdown) : null);
+  const syncState = classifyProjectSyncState({
+    hasProject,
+    hasMetadata,
+    localHash,
+    remoteHash,
+  });
+  const result = {
+    ok: hasProject,
+    projectPath,
+    metadataPath,
+    remotePath,
+    remoteKind: baseUrl ? "hosted-http" : "local-file",
+    state: syncState,
+    localHash,
+    remoteHash,
+  };
+
+  if (options.json) {
+    printJson(result);
+  } else if (!hasProject) {
+    console.log("No project.md found. Run buffalo init to create one.");
+  } else {
+    console.log(`project.md: ${result.state}`);
+  }
+
+  return hasProject ? 0 : 1;
+}
+
+async function listFiles(root: string, maxDepth = 3): Promise<string[]> {
+  const output: string[] = [];
+
+  async function visit(directory: string, depth: number): Promise<void> {
+    if (depth > maxDepth) {
+      return;
+    }
+
+    const entries = await readdir(directory, { withFileTypes: true });
+
+    for (const entry of entries) {
+      if (entry.name === "node_modules" || entry.name === ".git" || entry.name === ".buffalo") {
+        continue;
+      }
+
+      const fullPath = join(directory, entry.name);
+
+      if (entry.isDirectory()) {
+        await visit(fullPath, depth + 1);
+      } else {
+        output.push(fullPath);
+      }
+    }
+  }
+
+  await visit(root, 0);
+  return output;
+}
+
+interface CaptureProposal {
+  id: string;
+  kind: "milestone" | "evidence";
+  title: string;
+  source: string;
+  confidence: number;
+  reason?: string;
+}
+
+function acceptedProposalIds(value: string | undefined, proposals: CaptureProposal[]): Set<string> {
+  if (!value) {
+    return new Set();
+  }
+
+  if (value.trim().toLowerCase() === "all") {
+    return new Set(proposals.map((proposal) => proposal.id));
+  }
+
+  return new Set(
+    value
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean),
+  );
+}
+
+async function applyCaptureProposals(
+  proposals: CaptureProposal[],
+  accept: string | undefined,
+): Promise<{
+  applied: CaptureProposal[];
+  filePath?: string;
+}> {
+  const accepted = acceptedProposalIds(accept, proposals);
+
+  if (!accepted.size) {
+    return { applied: [] };
+  }
+
+  const { inputPath, markdown } = await readProjectMarkdown();
+  let nextMarkdown = markdown;
+  const applied: CaptureProposal[] = [];
+
+  for (const proposal of proposals) {
+    if (!accepted.has(proposal.id)) {
+      continue;
+    }
+
+    if (proposal.kind === "milestone") {
+      nextMarkdown = appendMilestoneMarkdown(nextMarkdown, {
+        title: proposal.title,
+        note: `Source: ${proposal.source}`,
+        date: localDateString(),
+      });
+    } else {
+      nextMarkdown = appendEvidenceMarkdown(nextMarkdown, {
+        source: proposal.source,
+        caption:
+          proposal.title === proposal.source || proposal.title === basename(proposal.source)
+            ? undefined
+            : proposal.title,
+      });
+    }
+
+    applied.push(proposal);
+  }
+
+  if (applied.length) {
+    await writeFile(inputPath, nextMarkdown, "utf8");
+    await updateLocalHash(nextMarkdown);
+  }
+
+  return {
+    applied,
+    filePath: inputPath,
+  };
+}
+
+async function captureProject(options: CliOptions): Promise<number> {
+  const root = process.cwd();
+  const requestedDays = options.days ?? 7;
+  const days = Number.isFinite(requestedDays) && requestedDays > 0 ? requestedDays : 7;
+  const proposals: CaptureProposal[] = [];
+
+  try {
+    const { stdout } = await execFileAsync("git", [
+      "log",
+      `--since=${days} days ago`,
+      "--pretty=format:%h %s",
+      "--max-count=8",
+    ], { cwd: root });
+
+    for (const line of stdout.split(/\r?\n/).filter(Boolean)) {
+      proposals.push({
+        id: `git-${proposals.filter((proposal) => proposal.kind === "milestone").length + 1}`,
+        kind: "milestone",
+        title: line,
+        source: "git log",
+        confidence: 0.78,
+      });
+    }
+  } catch {
+    // Git history is optional; capture remains useful in plain folders.
+  }
+
+  try {
+    const { stdout } = await execFileAsync("git", [
+      "status",
+      "--short",
+    ], { cwd: root });
+
+    for (const line of stdout.split(/\r?\n/).filter(Boolean).slice(0, 12)) {
+      const filePath = line.slice(3).trim();
+
+      if (!filePath || filePath.startsWith(".buffalo/")) {
+        continue;
+      }
+
+      proposals.push({
+        id: `modified-${proposals.filter((proposal) => proposal.id.startsWith("modified-")).length + 1}`,
+        kind: "evidence",
+        title: `Recently changed file: ${filePath}`,
+        source: filePath,
+        confidence: 0.55,
+        reason: "The file has local changes that may document recent work.",
+      });
+    }
+  } catch {
+    // Plain folders can still be scanned without git status.
+  }
+
+  const files = await listFiles(root);
+  const interestingFiles = files.filter((filePath) => {
+    const name = basename(filePath).toLowerCase();
+
+    return (
+      name === "readme.md" ||
+      /\.(png|jpg|jpeg|webp|gif|pdf|mov|mp4)$/i.test(name) ||
+      name.includes("demo") ||
+      name.includes("screenshot")
+    );
+  });
+
+  for (const filePath of interestingFiles.slice(0, 12)) {
+    proposals.push({
+      id: `file-${proposals.filter((proposal) => proposal.kind === "evidence").length + 1}`,
+      kind: "evidence",
+      title: basename(filePath),
+      source: relative(root, filePath),
+      confidence: /\.(png|jpg|jpeg|webp|gif|pdf)$/i.test(filePath) ? 0.82 : 0.58,
+      reason: "The file looks inspectable as project evidence.",
+    });
+  }
+
+  const textFiles = files.filter((filePath) =>
+    /\.(md|mdx|txt|csv|json|ts|tsx|js|jsx|py|ipynb)$/i.test(filePath),
+  );
+  const metricPattern =
+    /\b(\d+(?:\.\d+)?\s?(?:%|percent|users?|students?|customers?|signups?|downloads?|views?|clicks?|hours?|days?|ms|seconds?|minutes?|dollars?|\$|x)\b)/gi;
+
+  for (const filePath of textFiles.slice(0, 30)) {
+    try {
+      const text = await readFile(filePath, "utf8");
+      const matches = [...text.matchAll(metricPattern)]
+        .map((match) => match[0])
+        .slice(0, 3);
+
+      if (!matches.length) {
+        continue;
+      }
+
+      proposals.push({
+        id: `metric-${proposals.filter((proposal) => proposal.id.startsWith("metric-")).length + 1}`,
+        kind: "evidence",
+        title: `Metric mention: ${matches.join(", ")}`,
+        source: relative(root, filePath),
+        confidence: 0.64,
+        reason: "The file mentions measurable outcomes that may strengthen the project page.",
+      });
+    } catch {
+      // Ignore files that cannot be read as text.
+    }
+  }
+
+  const application = await applyCaptureProposals(proposals, options.accept);
+  const unknownAccepted = [...acceptedProposalIds(options.accept, proposals)].filter(
+    (id) => !proposals.some((proposal) => proposal.id === id),
+  );
+  const result = {
+    ok: true,
+    days,
+    proposals,
+    applied: application.applied,
+    rejected: proposals.filter(
+      (proposal) => options.accept && !application.applied.some((item) => item.id === proposal.id),
+    ),
+    unknownAccepted,
+    changed: application.applied.length > 0,
+    filePath: application.filePath,
+    message: application.applied.length
+      ? "Applied selected capture proposals."
+      : "Capture only proposes additions; pass --accept with proposal IDs to edit project.md.",
+  };
+
+  if (options.json) {
+    printJson(result);
+  } else {
+    console.log(result.message);
+    for (const proposal of proposals) {
+      console.log(`- ${proposal.kind}: ${proposal.title} (${proposal.source})`);
+    }
+    if (application.applied.length) {
+      console.log(`Applied ${application.applied.length} proposal(s).`);
+    }
+  }
+
+  return unknownAccepted.length ? 1 : 0;
+}
+
+async function examplesCommand(type: string | undefined, options: CliOptions): Promise<number> {
+  const templateType = type as ProjectTemplateType | undefined;
+
+  if (!templateType || !projectTemplateTypes.includes(templateType)) {
+    const result = {
+      ok: false,
+      error: `Choose one example type: ${projectTemplateTypes.join(", ")}`,
+    };
+
+    options.json ? printJson(result) : console.error(result.error);
+    return 1;
+  }
+
+  const examples = examplesForTemplate(templateType);
+  const examplesDir = cwdPath(".buffalo", "examples");
+
+  await mkdir(examplesDir, { recursive: true });
+
+  for (const example of examples) {
+    await writeFile(join(examplesDir, `${example.id}.project.md`), example.markdown, "utf8");
+  }
+
+  const result = {
+    ok: true,
+    changed: examples.length > 0,
+    type: templateType,
+    directory: examplesDir,
+    examples: examples.map((example) => ({
+      id: example.id,
+      title: example.title,
+      summary: example.summary,
+      path: join(examplesDir, `${example.id}.project.md`),
+    })),
+  };
+
+  if (options.json) {
+    printJson(result);
+  } else {
+    console.log(`Wrote ${examples.length} example(s) to ${examplesDir}`);
+    for (const example of result.examples) {
+      console.log(`- ${example.id}: ${example.title}`);
+    }
+  }
+
+  return 0;
+}
+
+function simpleLineDiff(local: string, remote: string): Array<{
+  type: "same" | "local" | "remote";
+  line: string;
+}> {
+  const localLines = local.split(/\r?\n/);
+  const remoteLines = remote.split(/\r?\n/);
+  const rows: Array<{ type: "same" | "local" | "remote"; line: string }> = [];
+  const max = Math.max(localLines.length, remoteLines.length);
+
+  for (let index = 0; index < max; index += 1) {
+    const localLine = localLines[index];
+    const remoteLine = remoteLines[index];
+
+    if (localLine === remoteLine) {
+      rows.push({ type: "same", line: localLine ?? "" });
+    } else {
+      if (remoteLine !== undefined) {
+        rows.push({ type: "remote", line: remoteLine });
+      }
+      if (localLine !== undefined) {
+        rows.push({ type: "local", line: localLine });
+      }
+    }
+  }
+
+  return rows;
+}
+
+async function diffProject(options: CliOptions): Promise<number> {
+  const { inputPath, markdown } = await readProjectMarkdown();
+  const state = await readState();
+  const config = await readConfig();
+  const token = await readAuthToken(config);
+  const baseUrl = hostedBaseUrl(options, config);
+  const remotePath = baseUrl ?? resolveRemotePath(options, state);
+  const remoteSnapshot = baseUrl
+    ? await createHttpProjectSyncRepository({
+        baseUrl,
+        projectId: stateProjectId(state),
+        token,
+      }).read()
+    : null;
+  const remoteMarkdown = baseUrl ? remoteSnapshot?.markdown ?? null : await readOptional(remotePath);
+
+  if (!remoteMarkdown) {
+    const result = {
+      ok: false,
+      filePath: inputPath,
+      remotePath,
+      error: "No remote mirror exists yet. Run buffalo push to create one.",
+    };
+
+    options.json ? printJson(result) : console.error(result.error);
+    return 1;
+  }
+
+  const diff = simpleLineDiff(markdown, remoteMarkdown).filter((row) => row.type !== "same");
+  const result = {
+    ok: true,
+    filePath: inputPath,
+    remotePath,
+    changed: diff.length > 0,
+    diff,
+  };
+
+  if (options.json) {
+    printJson(result);
+  } else if (!diff.length) {
+    console.log("Local project.md matches the remote mirror.");
+  } else {
+    for (const row of diff) {
+      console.log(`${row.type === "local" ? "+" : "-"} ${row.line}`);
+    }
+  }
+
+  return diff.length ? 1 : 0;
+}
+
+async function pushProject(options: CliOptions): Promise<number> {
+  const { inputPath, markdown } = await readProjectMarkdown();
+  const state = await readState();
+  const config = await readConfig();
+  const token = await readAuthToken(config);
+  const baseUrl = hostedBaseUrl(options, config);
+  const remotePath = baseUrl ?? resolveRemotePath(options, state);
+  const repository = baseUrl
+    ? createHttpProjectSyncRepository({
+        baseUrl,
+        projectId: stateProjectId(state),
+        token,
+      })
+    : null;
+  const remoteSnapshot = repository ? await repository.read() : null;
+  const remoteMarkdown = repository ? remoteSnapshot?.markdown ?? null : await readOptional(remotePath);
+  const remoteHash = remoteSnapshot?.hash ?? (remoteMarkdown ? hash(remoteMarkdown) : null);
+
+  const decision = decideProjectPush({
+    remoteHash,
+    lastPulledHash: state?.lastPulledHash,
+    force: options.force,
+  });
+
+  if (!decision.ok) {
+    const result = {
+      ok: false,
+      filePath: inputPath,
+      remotePath,
+      error: decision.error,
+    };
+
+    options.json ? printJson(result) : console.error(result.error);
+    return 1;
+  }
+
+  const localHash = hash(markdown);
+  const pushed = repository
+    ? await repository.write(markdown, {
+        force: options.force,
+        lastPulledHash: state?.lastPulledHash,
+      })
+    : null;
+
+  if (!repository) {
+    await mkdir(dirname(remotePath), { recursive: true });
+    await writeFile(remotePath, markdown, "utf8");
+  }
+
+  const syncedHash = pushed?.hash ?? localHash;
+  await writeState({
+    projectId: state?.projectId ?? randomUUID(),
+    syncState: "synced",
+    lastPushedHash: syncedHash,
+    lastPulledHash: syncedHash,
+    localHash,
+    remotePath,
+    remoteHash: syncedHash,
+  });
+
+  const result = {
+    ok: true,
+    changed: true,
+    filePath: inputPath,
+    remotePath,
+    remoteKind: repository ? "hosted-http" : "local-file",
+    publicUrl: pushed?.url ?? (repository ? remotePath : `file://${remotePath}`),
+  };
+
+  options.json ? printJson(result) : console.log(`Pushed to ${remotePath}`);
+  return 0;
+}
+
+async function pullProject(options: CliOptions): Promise<number> {
+  const projectPath = cwdPath("project.md");
+  const localMarkdown = await readOptional(projectPath);
+  const state = await readState();
+  const config = await readConfig();
+  const token = await readAuthToken(config);
+  const baseUrl = hostedBaseUrl(options, config);
+  const remotePath = baseUrl ?? resolveRemotePath(options, state);
+  const repository = baseUrl
+    ? createHttpProjectSyncRepository({
+        baseUrl,
+        projectId: stateProjectId(state),
+        token,
+      })
+    : null;
+  const remoteSnapshot = repository ? await repository.read() : null;
+  const remoteMarkdown = repository ? remoteSnapshot?.markdown ?? null : await readOptional(remotePath);
+
+  if (!remoteMarkdown) {
+    const result = {
+      ok: false,
+      projectPath,
+      remotePath,
+      error: "No remote mirror exists to pull.",
+    };
+
+    options.json ? printJson(result) : console.error(result.error);
+    return 1;
+  }
+
+  const decision = decideProjectPull({
+    localHash: localMarkdown ? hash(localMarkdown) : null,
+    recordedLocalHash: state?.localHash,
+    hasLocalProject: Boolean(localMarkdown),
+    force: options.force,
+  });
+
+  if (!decision.ok) {
+    const result = {
+      ok: false,
+      projectPath,
+      remotePath,
+      error: decision.error,
+    };
+
+    options.json ? printJson(result) : console.error(result.error);
+    return 1;
+  }
+
+  await writeFile(projectPath, remoteMarkdown, "utf8");
+
+  const remoteHash = remoteSnapshot?.hash ?? hash(remoteMarkdown);
+  await writeState({
+    projectId: state?.projectId ?? randomUUID(),
+    syncState: "synced",
+    lastPushedHash: state?.lastPushedHash ?? null,
+    lastPulledHash: remoteHash,
+    localHash: remoteHash,
+    remotePath,
+    remoteHash,
+  });
+
+  const result = {
+    ok: true,
+    changed: true,
+    projectPath,
+    remotePath,
+    remoteKind: repository ? "hosted-http" : "local-file",
+  };
+
+  options.json ? printJson(result) : console.log(`Pulled from ${remotePath}`);
+  return 0;
+}
+
+async function previewProject(options: CliOptions): Promise<number> {
+  const { inputPath, markdown } = await readProjectMarkdown();
+  const project = projectSchema.parse(projectFromMarkdown(markdown));
+  const previewPath = cwdPath(".buffalo", "preview.html");
+  const html = renderProjectPreviewHtml({ project, markdown });
+
+  await mkdir(dirname(previewPath), { recursive: true });
+  await writeFile(previewPath, html, "utf8");
+
+  const result = {
+    ok: true,
+    filePath: inputPath,
+    previewPath,
+    url: `file://${previewPath}`,
+  };
+
+  if (options.json) {
+    printJson(result);
+  } else {
+    try {
+      await execFileAsync("open", [previewPath]);
+    } catch {
+      // Opening a browser is a convenience; the preview file is still the durable output.
+    }
+    console.log(`Preview written to ${previewPath}`);
+  }
+  return 0;
+}
+
+async function ciProject(options: CliOptions): Promise<number> {
+  const lintExit = await lintProject("project.md", options);
+
+  if (lintExit !== 0) {
+    return lintExit;
+  }
+
+  if (options.push) {
+    return await pushProject(options);
+  }
+
+  return 0;
+}
+
+export async function run(argv = process.argv.slice(2)): Promise<number> {
+  const options = parseOptions(argv);
+  const args = positional(argv);
+  const [command, subcommand, ...rest] = args;
+
+  if (!command || command === "help" || command === "-h") {
+    console.log(usage());
+    return 0;
+  }
+
+  try {
+    if (command === "init") {
+      return await initProject(options);
+    }
+
+    if (command === "new") {
+      return await newFromExample(options);
+    }
+
+    if (command === "login") {
+      return await loginCommand(options);
+    }
+
+    if (command === "config") {
+      return await configCommand(
+        [subcommand, ...rest].filter((value): value is string => Boolean(value)),
+        options,
+      );
+    }
+
+    if (command === "lint") {
+      return await lintProject(subcommand, options);
+    }
+
+    if (command === "status") {
+      return await statusProject(options);
+    }
+
+    if (command === "capture") {
+      return await captureProject(options);
+    }
+
+    if (command === "examples") {
+      return await examplesCommand(subcommand, options);
+    }
+
+    if (command === "diff") {
+      return await diffProject(options);
+    }
+
+    if (command === "preview") {
+      return await previewProject(options);
+    }
+
+    if (command === "push") {
+      return await pushProject(options);
+    }
+
+    if (command === "pull") {
+      return await pullProject(options);
+    }
+
+    if (command === "ci") {
+      return await ciProject(options);
+    }
+
+    if (command === "add" && subcommand === "evidence") {
+      return await addEvidence(rest[0], options);
+    }
+
+    if (command === "add" && subcommand === "milestone") {
+      return await addMilestone(rest.join(" "), options);
+    }
+
+    printUsageError(options);
+    return 1;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+
+    if (options.json) {
+      printJson({ ok: false, error: message });
+    } else {
+      console.error(message);
+    }
+
+    return 1;
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  process.exitCode = await run();
+}

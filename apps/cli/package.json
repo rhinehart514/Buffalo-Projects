@@ -1,0 +1,24 @@
+{
+  "name": "@buffalo/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "buffalo": "./src/index.ts"
+  },
+  "scripts": {
+    "lint:project": "tsx src/index.ts lint",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@buffalo/core": "workspace:*",
+    "@buffalo/density": "workspace:*",
+    "@buffalo/projectmd": "workspace:*",
+    "@buffalo/schema": "workspace:*",
+    "@buffalo/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.6",
+    "typescript": "~5.8.2"
+  }
+}

@@ -15,6 +15,58 @@ importers:
         specifier: ^2.5.8
         version: 2.9.14
 
+  apps/cli:
+    dependencies:
+      '@buffalo/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@buffalo/density':
+        specifier: workspace:*
+        version: link:../../packages/density
+      '@buffalo/projectmd':
+        specifier: workspace:*
+        version: link:../../packages/projectmd
+      '@buffalo/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
+      '@buffalo/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+    devDependencies:
+      tsx:
+        specifier: ^4.20.6
+        version: 4.21.0
+      typescript:
+        specifier: ~5.8.2
+        version: 5.8.3
+
+  apps/docs: {}
+
+  apps/mcp:
+    dependencies:
+      '@buffalo/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@buffalo/density':
+        specifier: workspace:*
+        version: link:../../packages/density
+      '@buffalo/projectmd':
+        specifier: workspace:*
+        version: link:../../packages/projectmd
+      '@buffalo/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.27.1
+        version: 1.27.1(zod@4.3.6)
+      zod:
+        specifier: ^4.1.12
+        version: 4.3.6
+    devDependencies:
+      typescript:
+        specifier: ~5.8.2
+        version: 5.8.3
+
   apps/web:
     dependencies:
       '@anthropic-ai/sdk':
@@ -299,6 +351,9 @@ importers:
       '@buffalo/density':
         specifier: workspace:*
         version: link:../density
+      '@buffalo/projectmd':
+        specifier: workspace:*
+        version: link:../projectmd
       '@buffalo/schema':
         specifier: workspace:*
         version: link:../schema
@@ -351,6 +406,16 @@ importers:
         version: 5.8.3
 
   packages/ui:
+    dependencies:
+      '@buffalo/schema':
+        specifier: workspace:*
+        version: link:../schema
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.1
+        version: 18.3.1(react@18.3.1)
     devDependencies:
       typescript:
         specifier: ~5.8.2
@@ -10868,6 +10933,28 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@modelcontextprotocol/sdk@1.27.1(zod@4.3.6)':
+    dependencies:
+      '@hono/node-server': 1.19.11(hono@4.12.9)
+      ajv: 8.18.0
+      ajv-formats: 3.0.1(ajv@8.18.0)
+      content-type: 1.0.5
+      cors: 2.8.6
+      cross-spawn: 7.0.6
+      eventsource: 3.0.7
+      eventsource-parser: 3.0.6
+      express: 5.2.1
+      express-rate-limit: 8.3.1(express@5.2.1)
+      hono: 4.12.9
+      jose: 6.2.2
+      json-schema-typed: 8.0.2
+      pkce-challenge: 5.0.1
+      raw-body: 3.0.2
+      zod: 4.3.6
+      zod-to-json-schema: 3.25.1(zod@4.3.6)
+    transitivePeerDependencies:
+      - supports-color
+
   '@mswjs/interceptors@0.41.9':
     dependencies:
       '@open-draft/deferred-promise': 2.2.0
@@ -19776,6 +19863,10 @@ snapshots:
   zod-to-json-schema@3.25.1(zod@3.25.76):
     dependencies:
       zod: 3.25.76
+
+  zod-to-json-schema@3.25.1(zod@4.3.6):
+    dependencies:
+      zod: 4.3.6
 
   zod@3.22.4: {}
 

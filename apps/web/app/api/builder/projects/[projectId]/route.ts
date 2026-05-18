@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import {
@@ -15,7 +16,7 @@ interface RouteContext {
 }
 
 export async function GET(request: Request, context: RouteContext) {
-  const decoded = await verifyAuth(request);
+  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

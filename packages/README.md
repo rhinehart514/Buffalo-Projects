@@ -21,6 +21,9 @@ plain TypeScript and avoid importing from `apps/web`.
   filename and Markdown generation.
 - `apps/web/app/(authenticated)/app/projects/projects-proof-triage.ts` uses
   `@buffalo/density` to attach the shared density report to project triage.
+- `apps/cli/src/index.ts` uses `@buffalo/projectmd`, `@buffalo/schema`, and
+  `@buffalo/density` to lint local Markdown project profiles without hosted
+  credentials.
 
 ## Rules
 
@@ -34,10 +37,12 @@ plain TypeScript and avoid importing from `apps/web`.
 ```bash
 pnpm -r --filter './packages/*' typecheck
 pnpm -r --filter './packages/*' build
+pnpm -r --filter '@buffalo/*' typecheck
 ```
 
-The root `pnpm check` command typechecks all packages after checking the web
-app.
+The root `pnpm typecheck`, `pnpm check`, and `pnpm check:deep` commands include
+all `@buffalo/*` workspace packages, including reserved app packages under
+`apps/`.
 
 ## Build Output Policy
 

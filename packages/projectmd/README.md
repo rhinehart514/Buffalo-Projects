@@ -8,6 +8,7 @@ their project record outside the hosted app.
 ## Owns
 
 - Stable project markdown rendering helpers.
+- Forgiving local Markdown profile parsing for CLI linting.
 - Project markdown filenames.
 - Future parser/serializer compatibility rules.
 

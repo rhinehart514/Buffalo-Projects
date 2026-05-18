@@ -4,6 +4,10 @@ vi.mock("@/lib/auth", () => ({
   verifyAuth: vi.fn(),
 }));
 
+vi.mock("@/lib/apiKeyAuth", () => ({
+  verifyApiKey: vi.fn(),
+}));
+
 vi.mock("@/services/projectService", () => ({
   getProject: vi.fn(),
   updateProject: vi.fn(),
@@ -26,7 +30,8 @@ vi.mock("@/utils/slugGenerator", () => ({
   ),
 }));
 
-import { PATCH } from "../route";
+import { GET, PATCH } from "../route";
+import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
 import { getProject, updateProject } from "@/services/projectService";
 
@@ -141,5 +146,60 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
         ],
       },
     });
+  });
+});
+
+describe("GET /api/builder/projects/[projectId]", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyApiKey).mockResolvedValue(null);
+    vi.mocked(getProject).mockResolvedValue({
+      id: "project-1",
+      builderId: "builder-1",
+      title: "Launch Kit",
+      privacy: "private",
+    } as any);
+  });
+
+  it("allows authenticated users to read a project", async () => {
+    const res = await GET(
+      new Request("http://localhost/api/builder/projects/project-1", {
+        headers: { Authorization: "Bearer mock-token" },
+      }),
+      context,
+    );
+    const data = (await res.json()) as { project?: { id: string } };
+
+    expect(res.status).toBe(200);
+    expect(data.project).toEqual(expect.objectContaining({ id: "project-1" }));
+    expect(getProject).toHaveBeenCalledWith("builder-1", "project-1");
+  });
+
+  it("allows API keys to read a project", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyApiKey).mockResolvedValue(mockUser);
+
+    const res = await GET(
+      new Request("http://localhost/api/builder/projects/project-1", {
+        headers: { Authorization: "Bearer bp_mock" },
+      }),
+      context,
+    );
+
+    expect(res.status).toBe(200);
+    expect(getProject).toHaveBeenCalledWith("builder-1", "project-1");
+  });
+
+  it("returns 401 without auth or API key", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyApiKey).mockResolvedValue(null);
+
+    const res = await GET(
+      new Request("http://localhost/api/builder/projects/project-1"),
+      context,
+    );
+
+    expect(res.status).toBe(401);
   });
 });
