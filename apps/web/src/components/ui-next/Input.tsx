@@ -7,7 +7,7 @@
 import { m, AnimatePresence } from "framer-motion";
 import type { ComponentPropsWithoutRef } from "react";
 import type React from "react";
-import { forwardRef, useState } from "react";
+import { forwardRef, useId, useState } from "react";
 
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
@@ -26,7 +26,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     ref,
   ) => {
     const [isFocused, setIsFocused] = useState(false);
-    const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
+    const generatedId = useId();
+    const inputId = id || generatedId;
     const hasError = Boolean(error);
 
     return (
@@ -149,8 +150,8 @@ interface TextareaProps extends ComponentPropsWithoutRef<"textarea"> {
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ label, helperText, error, className, id, ...props }, ref) => {
     const [isFocused, setIsFocused] = useState(false);
-    const textareaId =
-      id || `textarea-${Math.random().toString(36).substr(2, 9)}`;
+    const generatedId = useId();
+    const textareaId = id || generatedId;
     const hasError = Boolean(error);
 
     return (

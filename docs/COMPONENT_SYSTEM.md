@@ -1,8 +1,8 @@
 # Buffalo Component System
 
-Future Buffalo components should adapt to the composer-centered interaction language.
+Future Buffalo components should adapt to the composer-centered interaction language and the evidence-workspace design approach.
 
-The anchor pattern is the `Composer`: a soft command surface with compact controls, optional model or tool context, attachment affordances, and a clear submit action. New components should feel like they can sit next to that surface without changing visual dialect.
+The anchor pattern is the `Composer`: a command surface with compact controls, optional model or tool context, attachment affordances, and a clear submit action. New components should feel like they can sit next to that surface without changing visual dialect, but they should not default to decorative glass or card-heavy layouts.
 
 ## Core Primitives
 
@@ -21,9 +21,21 @@ The anchor pattern is the `Composer`: a soft command surface with compact contro
 - Small actions should be icon-first with accessible labels.
 - Motion should be quick, interruptible, and meaningful: hover, press, enter, selection, submit.
 - Press feedback uses `scale: 0.96` unless the component is static.
-- Use soft translucent fills, subtle rings, and low-opacity shadows before heavy borders.
+- Use semantic surfaces, subtle rings, and low-opacity shadows before heavy borders.
 - Keep radii concentric: outer shells are larger than inner controls by the visible padding amount.
-- New surfaces should work in light mode first and remain compatible with dark mode tokens.
+- New surfaces should be token-driven and theme-compatible. Do not assume either light mode or dark mode is the product strategy.
+
+## Redesign Showcase
+
+Use `/design-system` as the working showcase for the full Apple/ChatGPT-inspired Buffalo interface direction. The page should stay ahead of route migration and include:
+
+- foundations: color roles, type posture, rhythm, borders, radius, and motion intent
+- atoms: buttons, icon controls, fields, labels, badges, and state indicators
+- components: composer-adjacent panels, evidence objects, project cards, coach notes, and rows
+- states: empty, loading, warning, private, disabled, selected, error, permission, and long-content examples
+- surfaces: representative authenticated workspace, public profile, public project, and operator review previews
+
+The showcase is not a marketing page. It is the command center for refining the system before route-specific styles are replaced.
 
 ## Drift To Avoid
 
@@ -32,3 +44,4 @@ The anchor pattern is the `Composer`: a soft command surface with compact contro
 - Do not hardcode model names in generic components.
 - Do not add decorative motion that cannot map to interaction state.
 - Do not introduce a new card/surface style without naming which primitive it replaces.
+- Do not use blur, glow, or glass as the main proof of polish.

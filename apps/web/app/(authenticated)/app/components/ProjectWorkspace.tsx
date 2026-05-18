@@ -236,12 +236,12 @@ function dateText(value: Date | string | undefined) {
 
 function readinessVariant(level: ReadinessItem["level"]) {
   if (level === "Strong") {
-    return "green";
+    return "success";
   }
   if (level === "Medium") {
-    return "amber";
+    return "warning";
   }
-  return "red";
+  return "destructive";
 }
 
 function readinessScore(items: ReadinessItem[]) {
@@ -272,15 +272,15 @@ function readinessLabel(score: number) {
 
 function readinessBadgeVariant(score: number) {
   if (score >= 86) {
-    return "green";
+    return "success";
   }
   if (score >= 68) {
-    return "blue";
+    return "info";
   }
   if (score >= 42) {
-    return "amber";
+    return "warning";
   }
-  return "red";
+  return "destructive";
 }
 
 function visibilityLabel(project: Project) {
@@ -311,13 +311,13 @@ function visibilityDescription(project: Project) {
 
 function visibilityBadgeVariant(project: Project) {
   if (project.privacy === "public") {
-    return "green";
+    return "success";
   }
   if (project.privacy === "link") {
-    return "blue";
+    return "info";
   }
   if (project.privacy === "encrypted") {
-    return "purple";
+    return "warning";
   }
   return "secondary";
 }
@@ -473,7 +473,7 @@ function ProjectTopBar({
             </Badge>
             {missingCount > 0 && (
               <Badge
-                variant="amber"
+                variant="warning"
                 size="md"
                 animated={false}
                 className="rounded-full"
@@ -1240,7 +1240,11 @@ function ReadinessPanel({
         </div>
         <Badge
           variant={
-            blockerCount > 0 ? "red" : mediumCount > 0 ? "amber" : "green"
+            blockerCount > 0
+              ? "destructive"
+              : mediumCount > 0
+                ? "warning"
+                : "success"
           }
           size="md"
           animated={false}
@@ -1258,7 +1262,7 @@ function ReadinessPanel({
                 Repair these gaps before sending this project.
               </p>
             </div>
-            <Badge variant="amber" size="sm" animated={false}>
+            <Badge variant="warning" size="sm" animated={false}>
               {repairItems.length} action{repairItems.length === 1 ? "" : "s"}
             </Badge>
           </div>
@@ -1699,12 +1703,12 @@ function InterviewSection({
 
 function goalVariant(level: GoalReadiness["level"]) {
   if (level === "Strong") {
-    return "green";
+    return "success";
   }
   if (level === "Medium") {
-    return "amber";
+    return "warning";
   }
-  return "red";
+  return "destructive";
 }
 
 function LaunchSection({
@@ -2300,7 +2304,7 @@ function UsePanel({
               Send this project toward one concrete outcome.
             </h3>
           </div>
-          <Badge variant="blue" size="sm" animated={false}>
+          <Badge variant="info" size="sm" animated={false}>
             {activeLaunch ? "Goal exists" : "Goal will be created"}
           </Badge>
         </div>

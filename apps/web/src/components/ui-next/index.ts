@@ -22,12 +22,15 @@ export {
   CardDescription,
   CardContent,
   CardFooter,
+  CardMeta,
+  cardVariants,
 } from "./Card";
 
 export { Input, Textarea } from "./Input";
 export { Switch } from "./Switch";
+export { VoiceInput } from "./VoiceInput";
 
-export { Badge, Dot } from "./Badge";
+export { Badge, BadgeButton, BadgeDot, Dot, badgeVariants } from "./Badge";
 
 export { Section } from "./Section";
 export { MetricTile, PageHeader, PageShell, Surface } from "./Surface";

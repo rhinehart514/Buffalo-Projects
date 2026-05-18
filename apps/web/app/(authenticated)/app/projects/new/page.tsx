@@ -1091,9 +1091,9 @@ function ProjectPagePreview({
 }) {
   const visibilityMeta =
     visibility === "public"
-      ? { label: "Public", variant: "green" as const }
+      ? { label: "Public", variant: "success" as const }
       : visibility === "link"
-        ? { label: "Link-only", variant: "blue" as const }
+        ? { label: "Link-only", variant: "info" as const }
         : { label: "Private", variant: "secondary" as const };
   const evidence = [
     repoUrl.trim() ? "Repo" : null,
@@ -1199,7 +1199,7 @@ function ProjectPagePreview({
           ))
         ) : (
           <Badge
-            variant="amber"
+            variant="warning"
             size="sm"
             animated={false}
             className="rounded-full"
@@ -1364,9 +1364,9 @@ function CreatedProjectLaunch({
             <Badge
               variant={
                 primaryProject.privacy === "public"
-                  ? "green"
+                  ? "success"
                   : primaryProject.privacy === "link"
-                    ? "blue"
+                    ? "info"
                     : "secondary"
               }
               size="sm"
@@ -1650,7 +1650,7 @@ function Field({
         )}
         {requiredHint && (
           <Badge
-            variant="blue"
+            variant="info"
             size="sm"
             animated={false}
             className="rounded-full px-1.5 py-0.5 text-[10px]"

@@ -37,7 +37,7 @@ describe("projects density triage", () => {
       status: "shipped",
       score: 100,
       label: "Ready to send",
-      variant: "green",
+      variant: "success",
       missing: [],
     });
     expect(filterStatusOf(project({ projectUrl: "https://example.com" }))).toBe(
@@ -88,7 +88,7 @@ describe("projects density triage", () => {
       status: "active",
       score: 20,
       label: "Needs evidence",
-      variant: "red",
+      variant: "destructive",
     });
     expect(readiness.missing).toEqual([
       "summary",
@@ -105,7 +105,7 @@ describe("projects density triage", () => {
   it("labels link-only projects separately from public projects", () => {
     expect(visibilityBadge(project({ privacy: "link" }))).toEqual({
       label: "Link-only",
-      variant: "blue",
+      variant: "info",
     });
   });
 

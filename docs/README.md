@@ -10,6 +10,7 @@ This directory is the current documentation home while the dedicated
 - [Deployment](./DEPLOYMENT.md) - production deployment runbook
 - [Testing Guide](./TESTING.md) - current test layout, commands, and PR testing expectations
 - [Product Docs](./product/README.md) - product direction, PRD, design, page map, and launch docs
+- [UI Component, Layout, and Page Log](./product/UI_COMPONENT_LAYOUT_PAGE_LOG.md) - living redesign inventory for primitives, reusable components, layouts, IA, and route migration
 - [Specs Index](./specs/README.md) - deeper implementation references with status labels
 - [Package Map](../packages/README.md) - package ownership and boundaries
 - [Cleanup Review Guide](./CLEANUP_REVIEW_GUIDE.md) - how to review the monorepo cleanup diff

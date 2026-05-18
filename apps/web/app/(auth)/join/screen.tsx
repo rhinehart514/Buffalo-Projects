@@ -35,16 +35,16 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 const TYPE_VARIANTS = {
-  github: "green",
+  github: "success",
   notion: "secondary",
-  social: "blue",
-  url: "blue",
-  text: "purple",
+  social: "info",
+  url: "info",
+  text: "warning",
 } as const;
 
 function TypeBadge({ type }: { type: string }) {
   const variant =
-    TYPE_VARIANTS[type as keyof typeof TYPE_VARIANTS] ?? "default";
+    TYPE_VARIANTS[type as keyof typeof TYPE_VARIANTS] ?? "secondary";
 
   return (
     <Badge
@@ -801,10 +801,10 @@ function nextProofAction(artifact: ParsedArtifact) {
 
 function visibilityPreview(intent: VisibilityIntent) {
   if (intent === "publish") {
-    return { label: "Public", variant: "green" as const };
+    return { label: "Public", variant: "success" as const };
   }
   if (intent === "link") {
-    return { label: "Link-only", variant: "blue" as const };
+    return { label: "Link-only", variant: "info" as const };
   }
   return { label: "Private", variant: "secondary" as const };
 }

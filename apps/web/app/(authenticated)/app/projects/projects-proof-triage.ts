@@ -7,10 +7,10 @@ export type ProjectFilterKey = "all" | "active" | "shipped" | "archived";
 export type ProofStatus = "active" | "shipped" | "archived";
 export type ProofBadgeVariant =
   | "secondary"
-  | "blue"
-  | "green"
-  | "amber"
-  | "red";
+  | "info"
+  | "success"
+  | "warning"
+  | "destructive";
 
 export const PROJECT_FILTERS: { key: ProjectFilterKey; label: string }[] = [
   { key: "all", label: "All" },
@@ -104,7 +104,7 @@ export function proofReadinessOf(project: Project): {
       status: "shipped",
       score,
       label: "Ready to send",
-      variant: "green",
+      variant: "success",
       missing: [],
       nextAction: "Send the strongest link or request one vouch.",
       densityReport,
@@ -130,7 +130,7 @@ export function proofReadinessOf(project: Project): {
       status: "active",
       score,
       label: "Almost ready",
-      variant: "amber",
+      variant: "warning",
       missing: missingChecks.map((check) => check.label),
       nextAction:
         missingChecks[0]?.nextAction ??
@@ -143,7 +143,7 @@ export function proofReadinessOf(project: Project): {
     status: "active",
     score,
     label: "Needs evidence",
-    variant: "red",
+    variant: "destructive",
     missing: missingChecks.map((check) => check.label),
     nextAction:
       missingChecks[0]?.nextAction ??
@@ -157,13 +157,13 @@ export function visibilityBadge(project: Project): {
   variant: ProofBadgeVariant;
 } {
   if (project.privacy === "public") {
-    return { label: "Public", variant: "green" };
+    return { label: "Public", variant: "success" };
   }
   if (project.privacy === "link") {
-    return { label: "Link-only", variant: "blue" };
+    return { label: "Link-only", variant: "info" };
   }
   if (project.privacy === "encrypted") {
-    return { label: "Encrypted", variant: "amber" };
+    return { label: "Encrypted", variant: "warning" };
   }
   return { label: "Private draft", variant: "secondary" };
 }

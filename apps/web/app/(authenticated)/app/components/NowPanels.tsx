@@ -122,7 +122,7 @@ export function ProofComposer({
     <Surface variant="raised" radius="xl" padding="xl">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Badge variant="blue" size="sm" animated={false}>
+          <Badge variant="info" size="sm" animated={false}>
             Project intake
           </Badge>
           <h2 className="mt-3 max-w-[760px] text-[28px] font-semibold leading-tight text-foreground [text-wrap:balance]">
@@ -575,7 +575,7 @@ export function ProofCard({
                 <p className="text-sm font-semibold text-foreground">
                   {suggestion.title}
                 </p>
-                <Badge variant="blue" size="sm" animated={false}>
+                <Badge variant="info" size="sm" animated={false}>
                   {suggestion.confidence}
                 </Badge>
               </div>

@@ -84,7 +84,7 @@ export function UseThisProofPanel({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Badge
-            variant="blue"
+            variant="info"
             size="sm"
             animated={false}
             className="rounded-full"

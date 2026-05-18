@@ -1,88 +1,97 @@
 /**
- * Card - reusable proof and workspace content container.
+ * Card - bounded content objects for proof, coaching, and workspace lists.
+ *
+ * Use Card when the boundary itself carries meaning: one project, one evidence
+ * object, one coach note, one warning, one repeated row group. Prefer Surface
+ * for app shells and broad layout panels.
  */
 
 "use client";
 
+import { cva, type VariantProps } from "class-variance-authority";
 import { m } from "framer-motion";
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
-interface CardProps extends Omit<
-  ComponentPropsWithoutRef<"div">,
-  "onDrag" | "onDragStart" | "onDragEnd"
-> {
-  variant?:
-    | "default"
-    | "elevated"
-    | "interactive"
-    | "minimal"
-    | "ghost"
-    | "outline"
-    | "feature"
-    | "light";
+const cardVariants = cva(
+  [
+    "group/card relative overflow-hidden border text-foreground",
+    "transition-[background-color,border-color,box-shadow,opacity,transform] duration-200",
+    "focus-within:ring-2 focus-within:ring-primary/25 focus-within:ring-offset-2 focus-within:ring-offset-background",
+  ],
+  {
+    variants: {
+      variant: {
+        default: "border-glass-border bg-glass-fill-elevated",
+        panel: "border-glass-border bg-background shadow-inner",
+        raised:
+          "border-glass-border-strong bg-glass-fill-strong shadow-2xl shadow-black/20",
+        evidence:
+          "border-primary/15 bg-primary/5 shadow-[0_18px_60px_hsl(var(--primary)/0.08)]",
+        note: "border-glass-border bg-glass-fill text-foreground-secondary",
+        warning: "border-warning/20 bg-warning/10",
+        success: "border-success/20 bg-success/10",
+        interactive:
+          "cursor-pointer border-glass-border bg-glass-fill-elevated hover:border-glass-border-hover hover:bg-glass-fill-strong hover:shadow-2xl hover:shadow-black/20",
+
+        // Compatibility aliases from the previous Card API.
+        elevated:
+          "border-glass-border-strong bg-glass-fill-strong shadow-2xl shadow-black/20",
+        minimal: "border-divider bg-transparent",
+        ghost: "border-transparent bg-transparent shadow-none",
+        outline: "border-glass-border-hover bg-transparent",
+        feature:
+          "border-primary/15 bg-primary/5 shadow-[0_18px_60px_hsl(var(--primary)/0.08)]",
+        light: "border-glass-border bg-glass-fill-elevated text-foreground",
+      },
+      padding: {
+        none: "p-0",
+        xs: "p-3",
+        sm: "p-4",
+        md: "p-5",
+        lg: "p-6",
+        xl: "p-7",
+      },
+      radius: {
+        sm: "rounded-input",
+        md: "rounded-panel",
+        lg: "rounded-card",
+        xl: "rounded-shell",
+      },
+      selected: {
+        true: "border-primary/35 ring-1 ring-primary/20",
+      },
+      disabled: {
+        true: "pointer-events-none opacity-55",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      padding: "md",
+      radius: "lg",
+    },
+  },
+);
+
+export interface CardProps
+  extends Omit<
+      ComponentPropsWithoutRef<"div">,
+      "onDrag" | "onDragStart" | "onDragEnd"
+    >,
+    VariantProps<typeof cardVariants> {
   animated?: boolean;
-  padding?: "none" | "xs" | "sm" | "md" | "lg";
+  asChild?: never;
 }
-
-const VARIANT_STYLES = {
-  default: `
-    bg-glass-fill
-    border border-glass-border
-  `,
-  elevated: `
-    bg-surface
-    border border-glass-border
-    shadow-lg
-  `,
-  interactive: `
-    bg-glass-fill
-    border border-glass-border
-    cursor-pointer
-    hover:bg-surface
-    hover:border-glass-border-hover
-    hover:shadow-lg
-  `,
-  minimal: `
-    bg-transparent
-    border border-divider
-    hover:border-glass-border
-  `,
-  ghost: `
-    bg-transparent
-    border border-transparent
-    hover:border-glass-border
-  `,
-  outline: `
-    bg-transparent
-    border border-glass-border-hover
-  `,
-  feature: `
-    border border-glass-border-hover
-    bg-glass-fill-elevated
-    hover:border-glass-border-strong
-  `,
-  light: `
-    border border-glass-border
-    bg-glass-fill
-    text-foreground
-  `,
-} as const;
-
-const PADDING_STYLES = {
-  none: "p-0",
-  xs: "p-3",
-  sm: "p-4",
-  md: "p-6",
-  lg: "p-8",
-} as const;
 
 export function Card({
   variant = "default",
-  animated = true,
   padding = "md",
+  radius = "lg",
+  selected,
+  disabled,
+  animated = false,
   className,
   children,
   ...props
@@ -91,12 +100,13 @@ export function Card({
 
   const animationProps = animated
     ? {
-        initial: { opacity: 0, y: 12 },
+        initial: { opacity: 0, y: 8 },
         whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, margin: "-50px" },
+        viewport: { once: true, margin: "-40px" },
         transition: ANIMATIONS.transition.butter,
         ...(variant === "interactive" && {
-          whileHover: { y: -2, scale: 1.005 },
+          whileHover: { y: -1 },
+          whileTap: { scale: 0.995 },
         }),
       }
     : {};
@@ -104,42 +114,33 @@ export function Card({
   return (
     // @ts-expect-error - Framer Motion types conflict with React HTMLAttributes for drag events
     <Component
+      data-slot="card"
+      aria-disabled={disabled || undefined}
       className={cn(
-        "group relative rounded-card",
-        "transition-[background-color,border-color,box-shadow,opacity,transform] duration-200",
-        VARIANT_STYLES[variant],
-        PADDING_STYLES[padding],
+        cardVariants({ variant, padding, radius, selected, disabled }),
         className,
       )}
       {...animationProps}
       {...props}
     >
-      {/* Glass overlay on hover */}
-      <div className="pointer-events-none absolute inset-0 rounded-card bg-gradient-to-br from-foreground/[0.02] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
-      {/* Content */}
-      <div className="relative z-10">{children}</div>
+      {children}
     </Component>
   );
 }
 
-// Sub-components with staggered animations
 export function CardHeader({
   className,
   children,
   ...props
 }: ComponentPropsWithoutRef<"div">) {
   return (
-    // @ts-expect-error - Framer Motion type conflict
-    <m.div
-      className={cn("mb-4", className)}
-      initial={{ opacity: 0, y: -4 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ ...ANIMATIONS.transition.butter, delay: 0.05 }}
+    <div
+      data-slot="card-header"
+      className={cn("mb-4 flex items-start justify-between gap-3", className)}
       {...props}
     >
       {children}
-    </m.div>
+    </div>
   );
 }
 
@@ -150,8 +151,9 @@ export function CardTitle({
 }: ComponentPropsWithoutRef<"h3">) {
   return (
     <h3
+      data-slot="card-title"
       className={cn(
-        "text-lg font-semibold tracking-tight text-foreground",
+        "text-base font-semibold leading-snug tracking-normal text-foreground",
         className,
       )}
       {...props}
@@ -168,10 +170,8 @@ export function CardDescription({
 }: ComponentPropsWithoutRef<"p">) {
   return (
     <p
-      className={cn(
-        "text-sm text-foreground-secondary leading-relaxed",
-        className,
-      )}
+      data-slot="card-description"
+      className={cn("text-sm leading-6 text-foreground-secondary", className)}
       {...props}
     >
       {children}
@@ -185,16 +185,13 @@ export function CardContent({
   ...props
 }: ComponentPropsWithoutRef<"div">) {
   return (
-    // @ts-expect-error - Framer Motion type conflict
-    <m.div
+    <div
+      data-slot="card-content"
       className={cn("space-y-4", className)}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ ...ANIMATIONS.transition.butter, delay: 0.1 }}
       {...props}
     >
       {children}
-    </m.div>
+    </div>
   );
 }
 
@@ -204,15 +201,33 @@ export function CardFooter({
   ...props
 }: ComponentPropsWithoutRef<"div">) {
   return (
-    // @ts-expect-error - Framer Motion type conflict
-    <m.div
-      className={cn("mt-6 flex items-center gap-2", className)}
-      initial={{ opacity: 0, y: 4 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ ...ANIMATIONS.transition.butter, delay: 0.15 }}
+    <div
+      data-slot="card-footer"
+      className={cn("mt-5 flex flex-wrap items-center gap-2", className)}
       {...props}
     >
       {children}
-    </m.div>
+    </div>
   );
 }
+
+export interface CardMetaProps extends ComponentPropsWithoutRef<"p"> {
+  children: ReactNode;
+}
+
+export function CardMeta({ className, children, ...props }: CardMetaProps) {
+  return (
+    <p
+      data-slot="card-meta"
+      className={cn(
+        "text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </p>
+  );
+}
+
+export { cardVariants };
