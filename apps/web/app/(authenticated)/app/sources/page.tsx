@@ -1,5 +1,5 @@
-import { SourcesScreen } from "./SourcesScreen";
+import { redirect } from "next/navigation";
 
 export default function AppSourcesPage() {
-  return <SourcesScreen />;
+  redirect("/app/settings");
 }

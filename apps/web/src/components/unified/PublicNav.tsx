@@ -25,7 +25,7 @@ export function PublicNav() {
     setMounted(true);
   }, []);
 
-  // Scroll-glass: transparent at top, .glass after 40px (rAF-throttled)
+  // Tighten the public header only after the page starts moving.
   useEffect(() => {
     let frame = 0;
     const update = () => {
@@ -117,12 +117,19 @@ export function PublicNav() {
     signOut().catch(() => toast.error("Couldn't sign out. Please try again."));
   }, [signOut]);
 
+  const shellClass = scrolled
+    ? "border-glass-border bg-background/88 shadow-xl backdrop-blur-xl"
+    : "border-glass-border/70 bg-background/66 backdrop-blur-md";
+
+  const navLinkClass = `text-sm text-foreground-secondary transition-colors hover:text-foreground ${focusRing}`;
+  const primaryLinkClass = `buffalo-nav-action inline-flex h-9 items-center bg-foreground px-4 text-sm font-medium text-background shadow-sm transition-[background-color,opacity,transform] hover:bg-foreground/90 ${focusRing}`;
+
   // Editor — floating pill
   if (isEditor) {
     return (
       <nav
         aria-label="Editor navigation"
-        className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-full border border-glass-border bg-glass-fill/95 backdrop-blur-sm px-4 py-2"
+        className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-full border border-glass-border bg-surface-elevated/95 backdrop-blur-sm px-4 py-2"
       >
         <Link
           href={builderHandle ? `/b/${builderHandle}` : "/app"}
@@ -156,11 +163,7 @@ export function PublicNav() {
   );
 
   return (
-    <header
-      className={`fixed left-0 right-0 top-0 z-50 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-200 ease-out ${
-        scrolled ? "glass" : "bg-transparent"
-      }`}
-    >
+    <header className="fixed left-0 right-0 top-0 z-50 px-4 pt-3 md:px-6">
       <nav aria-label="Main navigation">
         <a
           href="#main-content"
@@ -169,92 +172,76 @@ export function PublicNav() {
           Skip to content
         </a>
 
-        <div className="flex items-center justify-between px-6 md:px-10 h-[60px]">
+        <div
+          className={`buffalo-public-nav-shell mx-auto flex h-12 max-w-[1180px] items-center justify-between border px-3.5 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-200 ease-out md:px-4 ${shellClass}`}
+        >
           {/* Logo */}
           <Link
             href="/"
-            className={`flex items-center gap-2.5 no-underline ${focusRing}`}
+            className={`flex min-w-0 items-center gap-2.5 rounded-control no-underline ${focusRing}`}
           >
             <span
               aria-hidden="true"
-              className="h-[22px] w-[22px] rounded bg-cover bg-center"
+              className="h-7 w-7 shrink-0 rounded-control bg-cover bg-center ring-1 ring-glass-border"
               style={{ backgroundImage: "url('/logo.png')" }}
             />
-            <span className="text-sm font-medium text-foreground tracking-tight">
+            <span className="truncate text-sm font-semibold tracking-tight text-foreground">
               Buffalo Projects
             </span>
           </Link>
 
           {/* Right side */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 md:gap-5">
             {isAuthenticated ? (
               <>
                 <Link
-                  href="/app"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors sm:block ${focusRing}`}
+                  href="/example"
+                  className={`hidden md:block ${navLinkClass}`}
                 >
-                  Now
-                </Link>
-                <Link
-                  href="/app/projects"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors md:block ${focusRing}`}
-                >
-                  Projects
-                </Link>
-                <Link
-                  href="/app/sources"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
-                >
-                  Sources
-                </Link>
-                <Link
-                  href="/app/use"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
-                >
-                  Use
+                  Example
                 </Link>
                 <Link
                   href={builderHandle ? `/b/${builderHandle}` : "/app"}
-                  className={`hidden text-sm font-medium text-foreground sm:block ${focusRing}`}
+                  className={`hidden sm:block ${navLinkClass}`}
                 >
-                  Open page &rarr;
+                  Open page
+                </Link>
+                <Link
+                  href="/app"
+                  className={`inline-flex sm:hidden ${primaryLinkClass}`}
+                >
+                  Open
+                </Link>
+                <Link
+                  href="/app"
+                  className={`hidden sm:inline-flex ${primaryLinkClass}`}
+                >
+                  Open app
                 </Link>
               </>
             ) : (
               <>
                 <Link
                   href="/example"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors md:block ${focusRing}`}
+                  className={`hidden md:block ${navLinkClass}`}
                 >
                   Example
                 </Link>
                 <Link
                   href="/how-it-works"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
+                  className={`hidden sm:block ${navLinkClass}`}
                 >
                   How it works
                 </Link>
                 <Link
-                  href="/opportunities"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors lg:block ${focusRing}`}
+                  href="/signup?intent=project-page"
+                  className={`inline-flex sm:hidden ${primaryLinkClass}`}
                 >
-                  Opportunities
+                  Drop
                 </Link>
                 <Link
-                  href="/cohorts"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors xl:block ${focusRing}`}
-                >
-                  Cohorts
-                </Link>
-                <Link
-                  href="/signin"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors sm:block ${focusRing}`}
-                >
-                  Sign in
-                </Link>
-                <Link
-                  href="/join"
-                  className={`hidden rounded-button bg-foreground px-4 py-2 text-sm font-medium text-background shadow-sm transition-[background-color,opacity,transform] hover:bg-foreground/90 sm:inline-flex ${focusRing}`}
+                  href="/signup?intent=project-page"
+                  className={`hidden sm:inline-flex ${primaryLinkClass}`}
                 >
                   Drop a project
                 </Link>
@@ -265,7 +252,7 @@ export function PublicNav() {
             <button
               ref={hamburgerRef}
               onClick={() => setMobileOpen(!mobileOpen)}
-              className={`sm:hidden flex flex-col items-center justify-center gap-[5px] min-w-[44px] min-h-[44px] p-2.5 -m-1.5 ${focusRing}`}
+              className={`-m-1.5 hidden min-h-11 min-w-11 flex-col items-center justify-center gap-[5px] rounded-control p-2.5 ${focusRing}`}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
               aria-controls="public-mobile-menu"
@@ -280,44 +267,23 @@ export function PublicNav() {
           <div
             id="public-mobile-menu"
             ref={menuRef}
-            className="fixed inset-x-0 bottom-0 top-[60px] flex flex-col gap-1 overflow-y-auto border-t border-glass-border/50 bg-background px-6 py-5 shadow-2xl sm:hidden"
+            className="fixed inset-x-3 bottom-3 top-20 flex flex-col gap-1 overflow-y-auto rounded-shell border border-glass-border bg-background/95 px-5 py-5 shadow-2xl backdrop-blur-xl sm:hidden"
           >
             {isAuthenticated ? (
               <>
                 <Link
-                  href="/app"
+                  href="/example"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Now
+                  Example
                 </Link>
                 <Link
-                  href="/app/projects"
+                  href="/how-it-works"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Projects
-                </Link>
-                <Link
-                  href="/app/sources"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  Sources
-                </Link>
-                <Link
-                  href="/app/use"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  Use
-                </Link>
-                <Link
-                  href="/app/signals"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  Signals
+                  How it works
                 </Link>
                 <Link
                   href={builderHandle ? `/b/${builderHandle}` : "/app"}
@@ -327,11 +293,11 @@ export function PublicNav() {
                   Open page
                 </Link>
                 <Link
-                  href="/app/settings"
-                  className={`text-sm text-foreground-secondary/70 hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  href="/app"
+                  className={`text-sm text-foreground font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Settings
+                  Open app
                 </Link>
                 <div className="border-t border-glass-border/50 mt-2 pt-2">
                   <button
@@ -360,20 +326,6 @@ export function PublicNav() {
                   onClick={closeMobile}
                 >
                   How it works
-                </Link>
-                <Link
-                  href="/opportunities"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  Opportunities
-                </Link>
-                <Link
-                  href="/cohorts"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  Cohorts
                 </Link>
                 <Link
                   href="/signin"

@@ -8,6 +8,7 @@ Buffalo is trying to be and how the product surface should behave.
 - [Product Direction](./PRODUCT_DIRECTION.md)
 - [PRD](./PRD.md)
 - [Design System](./DESIGN.md)
+- [UI/UX Redesign Brief](./UI_UX_REDESIGN_BRIEF.md)
 - [Page Map](./PAGES.md)
 - [Launch Readiness](./LAUNCH_READINESS.md)
 - [Launch Page Audit](./LAUNCH_PAGE_AUDIT.md)

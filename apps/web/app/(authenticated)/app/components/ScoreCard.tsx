@@ -1,10 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { Button, ReadinessGate, Surface } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 import type { ScoreBreakdown } from "@/services/scoring";
 
@@ -74,7 +73,6 @@ function shortenGap(gap: string): string {
 export function ScoreCard() {
   const [data, setData] = useState<ScoreBreakdown | null>(null);
   const [loading, setLoading] = useState(true);
-  const [prevScore, setPrevScore] = useState<number | null>(null);
 
   useEffect(() => {
     async function fetchScores() {
@@ -88,9 +86,6 @@ export function ScoreCard() {
         });
         if (res.ok) {
           const result = (await res.json()) as ScoreBreakdown;
-          if (data?.scores.standout !== undefined) {
-            setPrevScore(data.scores.standout);
-          }
           setData(result);
         }
       } catch {
@@ -100,13 +95,13 @@ export function ScoreCard() {
       }
     }
     void fetchScores();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   if (loading) {
     return (
-      <div className="rounded-card border border-glass-border bg-glass-fill p-6 backdrop-blur-surface">
+      <Surface variant="panel" radius="lg" padding="xl">
         <div className="h-[140px] animate-pulse rounded-panel bg-glass-fill-elevated" />
-      </div>
+      </Surface>
     );
   }
 
@@ -116,69 +111,52 @@ export function ScoreCard() {
 
   const score = data.scores.standout;
   const gaps = data.reasons.gaps.slice(0, 3);
-  const didIncrease = prevScore !== null && score > prevScore;
+  const primaryGap = gaps[0];
+  const primaryHref = primaryGap ? getGapHref(primaryGap) : "/app/use";
+  const gateStatus =
+    score >= 80 && gaps.length === 0
+      ? "ready"
+      : score < 40
+        ? "blocked"
+        : "not-ready";
 
   return (
-    <div className="rounded-card border border-glass-border bg-glass-fill p-6 shadow-2xl shadow-black/10 backdrop-blur-surface">
-      {/* Header row */}
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-[15px] font-semibold text-foreground">
-          Standout Score
-        </h2>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={score}
-            initial={prevScore !== null ? { scale: 1.15, opacity: 0 } : false}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.9, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="flex items-center gap-2"
-          >
-            <span className="font-[family-name:var(--font-geist)] text-[28px] font-bold leading-none text-primary">
-              {score}
-            </span>
-            {didIncrease && (
-              <motion.span
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-success"
-              >
-                <TrendingUp size={16} strokeWidth={1.5} />
-              </motion.span>
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      {/* Score label */}
-      <p className="mb-5 text-[12px] text-foreground-secondary">
-        How much you stand out to recruiters
-      </p>
-
-      {/* Gap actions */}
-      {gaps.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-foreground-secondary">
-            Quick wins
-          </span>
-          {gaps.map((gap, i) => (
-            <Link
-              key={i}
-              href={getGapHref(gap)}
-              className="group -mx-3 flex items-center gap-2.5 rounded-control px-3 py-2 transition-colors hover:bg-glass-fill-elevated"
-            >
-              <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10">
-                <span className="text-[10px] font-medium text-primary">
-                  {i + 1}
-                </span>
-              </div>
-              <span className="text-[13px] text-foreground-secondary transition-colors group-hover:text-foreground">
-                {shortenGap(gap)}
-              </span>
-            </Link>
-          ))}
-        </div>
-      )}
-    </div>
+    <ReadinessGate
+      status={gateStatus}
+      title={gaps.length > 0 ? "Proof needs repair" : "Ready to send"}
+      description={
+        gaps.length > 0
+          ? "Use the next repair before treating this project as reviewer-ready."
+          : "Your proof is in good shape. Package the strongest link for the next audience."
+      }
+      checks={
+        gaps.length > 0
+          ? gaps.map((gap) => ({
+              label: shortenGap(gap),
+              status: "missing" as const,
+              description: gap,
+            }))
+          : [
+              {
+                label: "Reviewer proof",
+                status: "ready" as const,
+                description:
+                  "The current scan does not show major missing proof items.",
+              },
+            ]
+      }
+      nextAction={
+        <Button asChild size="sm">
+          <Link href={primaryHref}>
+            {gaps.length > 0 ? "Fix top gap" : "Open send kit"}
+          </Link>
+        </Button>
+      }
+      secondaryAction={
+        <span className="rounded-full border border-glass-border bg-background px-3 py-1.5 text-xs font-medium tabular-nums text-foreground-secondary">
+          {score}% ready
+        </span>
+      }
+    />
   );
 }

@@ -50,7 +50,7 @@ export const Projects: Story = () => (
     />
     <ProjectCard
       title="Design System"
-      description="Component library with dark glass theme"
+      description="Component library with evidence-workspace surfaces"
       status="building"
     />
     <ProjectCard

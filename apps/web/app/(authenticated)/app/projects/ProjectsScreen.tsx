@@ -3,8 +3,6 @@
 import {
   ExternalLink,
   FolderOpen,
-  GitBranch,
-  Gauge,
   LockKeyhole,
   MoreHorizontal,
   Pencil,
@@ -20,15 +18,13 @@ import {
   PROJECT_FILTERS,
   dateToTime,
   filterStatusOf,
+  isRecentlyUpdated,
   lastActiveText,
-  projectStatusPill,
   proofReadinessOf,
-  visibilityBadge,
   type ProjectFilterKey,
 } from "./projects-proof-triage";
 
 import {
-  Badge,
   Button,
   ConfirmDialog,
   DropdownMenu,
@@ -40,25 +36,31 @@ import {
   Filter,
   PageHeader,
   PageShell,
-  StatusPill,
+  ProjectRow,
   Surface,
 } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project } from "@/types/accelerator";
 
-// ── Project Card ────────────────────────────────────────────────────
+// ── Project Row Actions ─────────────────────────────────────────────
 
-function evidenceLinkLabel(value: string) {
-  try {
-    const url = new URL(value);
-    return url.hostname.replace(/^www\./, "");
-  } catch {
-    return value;
-  }
+function evidenceCountOf(project: Project) {
+  return (
+    (project.projectUrl ? 1 : 0) +
+    (project.githubRepoUrl ? 1 : 0) +
+    (project.coverImageUrl ? 1 : 0) +
+    (project.evidenceBindings?.customUrls?.length ?? 0) +
+    (project.proofStatements?.length ?? 0) +
+    (project.skillEvidence?.length ?? 0)
+  );
 }
 
-function ProjectCardItem({
+function rowReadinessOf(project: Project) {
+  return filterStatusOf(project);
+}
+
+function ProjectRowMenu({
   project,
   onArchive,
   onDelete,
@@ -71,10 +73,6 @@ function ProjectCardItem({
   onRequestVouch: (p: Project) => void;
   builderHandle: string | null;
 }) {
-  const readiness = proofReadinessOf(project);
-  const pill = projectStatusPill(readiness.status);
-  const visibility = visibilityBadge(project);
-  const initial = project.title.charAt(0).toUpperCase();
   const publicProjectPath = builderHandle
     ? `/b/${builderHandle}/${project.slug || project.id}`
     : null;
@@ -84,165 +82,65 @@ function ProjectCardItem({
       : publicProjectPath;
 
   return (
-    <div className="group relative">
-      <Link href={`/app/projects/${project.id}`} className="block">
-        <Surface
-          variant="panel"
-          radius="lg"
-          padding="none"
-          interactive
-          className="overflow-hidden"
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Project menu"
         >
-          <div className="relative h-[160px] overflow-hidden bg-glass-fill">
-            {project.coverImageUrl ? (
-              <img
-                src={project.coverImageUrl}
-                alt=""
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center">
-                <span className="font-[family-name:var(--font-geist)] text-[48px] font-bold text-foreground/40">
-                  {initial}
-                </span>
-              </div>
-            )}
-          </div>
-
-          <div className="px-5 pb-5 pt-4">
-            <div className="flex items-start justify-between gap-3">
-              <h3 className="truncate font-[family-name:var(--font-geist)] text-[18px] font-semibold text-foreground">
-                {project.title}
-              </h3>
-              <StatusPill
-                status={pill.status}
-                label={pill.label}
-                className="h-7 shrink-0 px-2.5"
-              />
-            </div>
-            <div className="mt-2 flex items-center gap-2 text-[13px] text-foreground-secondary">
-              <GitBranch size={14} strokeWidth={1.5} className="shrink-0" />
-              <span className="truncate">
-                {project.githubRepoUrl
-                  ? project.githubRepoUrl.replace(/^https?:\/\//, "")
-                  : "No repo connected"}
-              </span>
-            </div>
-            <p className="mt-1 text-[12px] text-foreground-secondary">
-              {lastActiveText(project.lastActiveAt)}
-            </p>
-
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              <Badge
-                variant={readiness.variant}
-                size="sm"
-                animated={false}
-                className="gap-1 rounded-full"
-              >
-                <Gauge size={12} strokeWidth={1.6} />
-                {readiness.score}/100
-              </Badge>
-              <Badge
-                variant={visibility.variant}
-                size="sm"
-                animated={false}
-                className="rounded-full"
-              >
-                {visibility.label}
-              </Badge>
-              {(project.evidenceBindings?.customUrls ?? [])
-                .slice(0, 3)
-                .map((url) => (
-                  <Badge
-                    key={url}
-                    variant="secondary"
-                    size="sm"
-                    animated={false}
-                    className="max-w-[150px] truncate"
-                  >
-                    {evidenceLinkLabel(url)}
-                  </Badge>
-                ))}
-            </div>
-
-            <p className="mt-3 line-clamp-2 text-[13px] leading-5 text-foreground-secondary">
-              <span className="font-medium text-foreground">
-                {readiness.label}.
-              </span>{" "}
-              {readiness.nextAction}
-            </p>
-            {readiness.missing.length > 0 && (
-              <p className="mt-2 truncate text-[12px] text-foreground-tertiary">
-                Missing: {readiness.missing.slice(0, 3).join(", ")}
-              </p>
-            )}
-          </div>
-        </Surface>
-      </Link>
-
-      <div className="absolute right-3 top-3">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              type="button"
-              variant="secondary"
-              size="icon-sm"
-              aria-label="Project menu"
-              className="bg-glass-fill-strong text-foreground-secondary hover:text-foreground"
+          <MoreHorizontal size={16} strokeWidth={1.5} />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem asChild>
+          <Link href={`/app/projects/${project.id}`}>
+            <Pencil size={14} strokeWidth={1.5} />
+            Edit
+          </Link>
+        </DropdownMenuItem>
+        {builderHandle && (
+          <DropdownMenuItem asChild>
+            <a
+              href={publicProjectHref ?? `/b/${builderHandle}`}
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              <MoreHorizontal size={16} strokeWidth={1.5} />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem asChild>
-              <Link href={`/app/projects/${project.id}`}>
-                <Pencil size={14} strokeWidth={1.5} />
-                Edit
-              </Link>
-            </DropdownMenuItem>
-            {builderHandle && (
-              <DropdownMenuItem asChild>
-                <a
-                  href={publicProjectHref ?? `/b/${builderHandle}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <ExternalLink size={14} strokeWidth={1.5} />
-                  View project page
-                </a>
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuItem
-              onSelect={() => {
-                onRequestVouch(project);
-              }}
-            >
-              <Send size={14} strokeWidth={1.5} />
-              Request project vouch
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() => {
-                onArchive(project);
-              }}
-              className="text-foreground-secondary"
-            >
-              <LockKeyhole size={14} strokeWidth={1.5} />
-              Make private
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              destructive
-              onSelect={() => {
-                onDelete(project);
-              }}
-            >
-              <Trash2 size={14} strokeWidth={1.5} />
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </div>
+              <ExternalLink size={14} strokeWidth={1.5} />
+              View project page
+            </a>
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem
+          onSelect={() => {
+            onRequestVouch(project);
+          }}
+        >
+          <Send size={14} strokeWidth={1.5} />
+          Request project vouch
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onSelect={() => {
+            onArchive(project);
+          }}
+          className="text-foreground-secondary"
+        >
+          <LockKeyhole size={14} strokeWidth={1.5} />
+          Make private
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          destructive
+          onSelect={() => {
+            onDelete(project);
+          }}
+        >
+          <Trash2 size={14} strokeWidth={1.5} />
+          Delete
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -292,13 +190,20 @@ export function ProjectsScreen() {
       (acc, p) => {
         const s = filterStatusOf(p);
         acc[s] += 1;
+        if (isRecentlyUpdated(p)) {
+          acc.recent += 1;
+        }
         acc.all += 1;
         return acc;
       },
-      { all: 0, active: 0, shipped: 0, archived: 0 } as Record<
-        ProjectFilterKey,
-        number
-      >,
+      {
+        all: 0,
+        ready: 0,
+        "needs-evidence": 0,
+        "private-risk": 0,
+        recent: 0,
+        draft: 0,
+      } as Record<ProjectFilterKey, number>,
     );
   }, [projects]);
 
@@ -312,6 +217,13 @@ export function ProjectsScreen() {
         }
         return dateToTime(b.lastActiveAt) - dateToTime(a.lastActiveAt);
       });
+    }
+    if (filter === "recent") {
+      return projects
+        .filter((p) => isRecentlyUpdated(p))
+        .sort(
+          (a, b) => dateToTime(b.lastActiveAt) - dateToTime(a.lastActiveAt),
+        );
     }
     return projects.filter((p) => filterStatusOf(p) === filter);
   }, [projects, filter]);
@@ -459,16 +371,16 @@ export function ProjectsScreen() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="overflow-hidden rounded-card border border-glass-border bg-background">
           {[1, 2].map((i) => (
             <Surface
               key={i}
               variant="panel"
-              padding="none"
-              className="overflow-hidden"
+              radius="md"
+              padding="md"
+              className="border-0 border-b border-glass-border last:border-b-0"
             >
-              <div className="h-[160px] rounded-t-[16px] bg-glass-fill" />
-              <div className="space-y-2 p-5">
+              <div className="space-y-2">
                 <div className="h-5 w-2/3 rounded-md bg-glass-fill" />
                 <div className="h-4 w-1/2 rounded-md bg-glass-fill" />
                 <div className="h-4 w-1/3 rounded-md bg-glass-fill" />
@@ -503,15 +415,31 @@ export function ProjectsScreen() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="overflow-hidden rounded-card border border-glass-border bg-background">
           {filtered.map((p) => (
-            <ProjectCardItem
+            <ProjectRow
               key={p.id}
-              project={p}
-              onArchive={handleArchive}
-              onDelete={handleDelete}
-              onRequestVouch={(project) => void handleRequestVouch(project)}
-              builderHandle={builderHandle}
+              title={p.title}
+              claim={
+                p.description ||
+                proofReadinessOf(p).nextAction ||
+                "Add role, sources, evidence, and a clear claim."
+              }
+              readiness={rowReadinessOf(p)}
+              evidenceCount={evidenceCountOf(p)}
+              updatedAt={lastActiveText(p.lastActiveAt)}
+              onClick={() => {
+                window.location.href = `/app/projects/${p.id}`;
+              }}
+              action={
+                <ProjectRowMenu
+                  project={p}
+                  onArchive={handleArchive}
+                  onDelete={handleDelete}
+                  onRequestVouch={(project) => void handleRequestVouch(project)}
+                  builderHandle={builderHandle}
+                />
+              }
             />
           ))}
         </div>

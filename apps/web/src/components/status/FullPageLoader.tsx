@@ -13,7 +13,7 @@ export function FullPageLoader({
 
   return (
     <div
-      className={`flex ${containerClass} flex-col items-center justify-center gap-3 bg-black px-4 text-foreground-secondary`}
+      className={`flex ${containerClass} flex-col items-center justify-center gap-3 bg-background px-4 text-foreground-secondary`}
       role="status"
       aria-live="polite"
     >

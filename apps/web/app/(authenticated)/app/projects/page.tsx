@@ -1,5 +1,5 @@
-import { ProjectsScreen } from "./ProjectsScreen";
+import { redirect } from "next/navigation";
 
 export default function AppProjectsPage() {
-  return <ProjectsScreen />;
+  redirect("/app");
 }

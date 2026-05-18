@@ -106,6 +106,7 @@ export interface ComposerProps extends Omit<
   models?: ComposerModel[];
   selectedModelId?: string;
   onModelChange?: (model: ComposerModel) => void;
+  hideModelSelector?: boolean;
   isSubmitting?: boolean;
   disabled?: boolean;
   allowAttachments?: boolean;
@@ -128,6 +129,7 @@ export const Composer = forwardRef<HTMLFormElement, ComposerProps>(
       models = DEFAULT_COMPOSER_MODELS,
       selectedModelId,
       onModelChange,
+      hideModelSelector = false,
       isSubmitting = false,
       disabled = false,
       allowAttachments = true,
@@ -173,9 +175,9 @@ export const Composer = forwardRef<HTMLFormElement, ComposerProps>(
       <form
         ref={ref}
         className={cn(
-          "rounded-shell bg-glass-fill p-1.5 shadow-[0_18px_60px_rgba(0,0,0,0.08)] backdrop-blur-surface",
+          "rounded-shell bg-surface-elevated p-1.5 shadow-xl",
           "ring-1 ring-glass-border transition-[box-shadow,background-color] duration-200",
-          "focus-within:bg-glass-fill-elevated focus-within:shadow-[0_22px_70px_rgba(0,0,0,0.11)] focus-within:ring-primary/20",
+          "focus-within:bg-surface-elevated focus-within:shadow-2xl focus-within:ring-primary/20",
           className,
         )}
         onSubmit={(event) => {
@@ -184,7 +186,7 @@ export const Composer = forwardRef<HTMLFormElement, ComposerProps>(
         }}
         {...props}
       >
-        <div className="overflow-hidden rounded-[calc(theme(borderRadius.shell)-0.375rem)] bg-glass-fill-elevated">
+        <div className="overflow-hidden rounded-overlay bg-surface-elevated">
           <Textarea
             ref={textareaRef}
             id={textareaId ?? `composer-${generatedId}`}
@@ -194,7 +196,7 @@ export const Composer = forwardRef<HTMLFormElement, ComposerProps>(
             className={cn(
               "min-h-[76px] rounded-none border-0 bg-transparent px-4 py-3 shadow-none",
               "text-[15px] leading-6 placeholder:text-foreground-secondary/55",
-              "focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0",
+              "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:ring-offset-0",
             )}
             style={{ minHeight, maxHeight }}
             onKeyDown={handleKeyDown}
@@ -204,9 +206,9 @@ export const Composer = forwardRef<HTMLFormElement, ComposerProps>(
             }}
           />
 
-          <div className="flex min-h-14 items-center justify-between gap-3 border-t border-glass-border px-3 py-2">
-            <div className="flex min-w-0 items-center gap-2">
-              {selectedModel && (
+          <div className="flex min-h-14 flex-col items-stretch justify-between gap-2 border-t border-glass-border px-3 py-2 sm:flex-row sm:items-center sm:gap-3">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              {selectedModel && !hideModelSelector && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
@@ -279,8 +281,6 @@ export const Composer = forwardRef<HTMLFormElement, ComposerProps>(
                 </DropdownMenu>
               )}
 
-              {leadingControls}
-
               {allowAttachments && (
                 <>
                   <input
@@ -308,6 +308,8 @@ export const Composer = forwardRef<HTMLFormElement, ComposerProps>(
                   </Button>
                 </>
               )}
+
+              {leadingControls}
             </div>
 
             <div className="flex items-center gap-2">

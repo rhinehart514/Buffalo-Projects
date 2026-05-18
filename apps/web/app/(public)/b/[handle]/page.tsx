@@ -13,10 +13,10 @@ import EvaluatorBanner from "./EvaluatorBanner";
 import { OwnerOnlyEmptyState } from "./OwnerOnlyEmptyState";
 import { OwnerToolbar } from "./OwnerToolbar";
 import { QRButton } from "./QRButton";
-import { ScrollReveal } from "./ScrollReveal";
 import { ShareButton } from "./ShareButton";
 import { ViewTracker } from "./ViewTracker";
 
+import { FeaturedProjectProof } from "@/components/ui-next";
 import { PROOF_PAGE_SECTIONS } from "@/constants/proofPageSections";
 import type { ProofPageSection } from "@/constants/proofPageSections";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
@@ -300,7 +300,7 @@ function ProofSummary({
   }
 
   return (
-    <section className="rounded-3xl border border-glass-border bg-glass-fill p-5 shadow-xl backdrop-blur-surface sm:p-6">
+    <section className="rounded-3xl border border-glass-border bg-surface-elevated p-5 shadow-inner sm:p-6">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:items-start">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
@@ -326,7 +326,7 @@ function ProofSummary({
                 href={contactLink.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center rounded-full border border-glass-border bg-glass-fill-elevated px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong"
+                className="inline-flex h-10 items-center rounded-full border border-glass-border bg-background px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-elevated"
               >
                 {contactLink.label}
               </a>
@@ -338,7 +338,7 @@ function ProofSummary({
           {highlights.map((highlight) => (
             <div
               key={`${highlight.label}-${highlight.value}`}
-              className="rounded-card border border-glass-border bg-glass-fill-elevated p-4"
+              className="rounded-card border border-glass-border bg-background p-4"
             >
               <p className="text-[28px] font-semibold leading-none text-foreground">
                 {highlight.value}
@@ -390,70 +390,48 @@ function FeaturedProofPacket({
       : null,
     ...(project.primarySkills ?? []).slice(0, 2),
   ].filter((item): item is string => Boolean(item));
+  const openGapCount = [
+    project.projectUrl ? null : "live artifact",
+    project.githubRepoUrl ? null : "source link",
+    project.currentAsk ? null : "reviewer ask",
+    evidence.length > 0 ? null : "evidence",
+  ].filter(Boolean).length;
+  const strongestArtifact =
+    evidence.length > 0
+      ? evidence.join(" / ")
+      : "This project still needs a live artifact, source link, metric, or vouch before it becomes strong reviewer proof.";
 
   return (
-    <section className="rounded-[2rem] border border-glass-border bg-surface-elevated p-5 shadow-2xl shadow-black/5 sm:p-7">
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-        <div className="max-w-[640px]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
-            Featured project page
-          </p>
-          <h2 className="mt-3 text-[30px] font-semibold leading-tight text-foreground sm:text-[38px]">
-            {project.title}
-          </h2>
-          {project.description ? (
-            <p className="mt-3 text-[15px] leading-7 text-foreground-secondary">
-              {project.description}
-            </p>
+    <FeaturedProjectProof
+      title={project.title}
+      claim={proofClaims[0] ?? project.description}
+      maker="Strongest public proof"
+      href={href}
+      readinessLabel={
+        openGapCount > 0 ? "Needs proof repair" : "Reviewer ready"
+      }
+      evidenceCount={evidence.length}
+      openGapCount={openGapCount}
+      strongestArtifact={
+        <div className="space-y-3">
+          <p>{strongestArtifact}</p>
+          {proofClaims.length > 1 ? (
+            <div className="space-y-2 border-t border-glass-border pt-3">
+              {proofClaims.slice(1).map((claim) => (
+                <p key={claim} className="text-foreground-secondary">
+                  {claim}
+                </p>
+              ))}
+            </div>
           ) : null}
-        </div>
-        <Link
-          href={href}
-          className="inline-flex h-11 w-fit shrink-0 items-center rounded-full bg-foreground px-5 text-[13px] font-semibold text-background transition-colors hover:bg-foreground/90"
-        >
-          Open project page
-        </Link>
-      </div>
-      <div className="mt-7 grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
-            What this shows
-          </p>
-          <div className="mt-3 space-y-3">
-            {proofClaims.map((claim) => (
-              <p
-                key={claim}
-                className="border-l border-foreground/20 pl-4 text-[15px] leading-7 text-foreground"
-              >
-                {claim}
-              </p>
-            ))}
-          </div>
-        </div>
-        <aside className="rounded-[1.5rem] border border-glass-border bg-background px-4 py-4">
-          <p className="text-[12px] font-medium text-foreground">Evidence</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {(evidence.length > 0
-              ? evidence
-              : ["Add demo, repo, or vouch"]
-            ).map((item) => (
-              <span
-                key={item}
-                className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[12px] text-foreground-secondary"
-              >
-                {item}
-              </span>
-            ))}
-          </div>
-          <p className="mt-5 text-[12px] font-medium text-foreground">
-            Current ask
-          </p>
-          <p className="mt-2 text-[13px] leading-5 text-foreground-secondary">
+          <p className="text-xs text-foreground-secondary">
+            Current ask:{" "}
             {project.currentAsk || "Inspect the work and validate the project."}
           </p>
-        </aside>
-      </div>
-    </section>
+        </div>
+      }
+      className="rounded-shell"
+    />
   );
 }
 
@@ -671,7 +649,7 @@ export default async function BuilderProofPage({
                 People who saw the work happen.
               </h2>
             </div>
-            <span className="rounded-full border border-glass-border bg-glass-fill-elevated px-3 py-1 text-[12px] text-foreground-secondary">
+            <span className="rounded-full border border-glass-border bg-background px-3 py-1 text-[12px] text-foreground-secondary">
               {visibleVouches.length} vouch
               {visibleVouches.length === 1 ? "" : "es"}
             </span>
@@ -680,7 +658,7 @@ export default async function BuilderProofPage({
             {visibleVouches.map((v) => (
               <div
                 key={v.id}
-                className="rounded-shell border border-glass-border bg-glass-fill-elevated px-5 py-4 shadow-xl backdrop-blur-surface"
+                className="rounded-shell border border-glass-border bg-background px-5 py-4"
               >
                 {v.text ? (
                   <p className="text-[15px] leading-7 text-foreground">
@@ -757,21 +735,19 @@ export default async function BuilderProofPage({
 
     metrics:
       builder.metricLabel && builder.metricValue ? (
-        <ScrollReveal>
-          <div className="space-y-2">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
-              IMPACT
+        <div className="space-y-2">
+          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
+            IMPACT
+          </p>
+          <div className="rounded-xl border border-glass-border bg-background p-6">
+            <p className="text-2xl font-semibold text-foreground">
+              {builder.metricValue}
             </p>
-            <div className="rounded-xl border border-glass-border bg-glass-fill p-6">
-              <p className="text-3xl font-bold text-foreground">
-                {builder.metricValue}
-              </p>
-              <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
-                {builder.metricLabel}
-              </p>
-            </div>
+            <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
+              {builder.metricLabel}
+            </p>
           </div>
-        </ScrollReveal>
+        </div>
       ) : null,
 
     opportunities: null,
@@ -784,30 +760,15 @@ export default async function BuilderProofPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <EvaluatorBanner />
-      {/* Ambient glows behind the proof document. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[780px] overflow-hidden"
-      >
-        <div
-          className="absolute left-1/2 top-[-120px] h-[760px] w-[920px] -translate-x-1/2 rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, hsl(var(--primary) / 0.16) 0%, hsl(var(--primary) / 0.05) 36%, transparent 70%)",
-            opacity: 0.72,
-          }}
-        />
-        <div
-          className="absolute right-[-200px] top-[420px] h-[620px] w-[620px] rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, hsl(var(--muted-foreground) / 0.12) 0%, transparent 64%)",
-            opacity: 0.55,
-          }}
-        />
-      </div>
       <div className="relative mx-auto max-w-[1000px] space-y-12 px-5 py-20 md:px-8 md:py-28">
-        {/* Identity is always first and not reorderable. */}
+        {/* Strongest proof comes before profile decoration. */}
+        <FeaturedProofPacket
+          handle={handle}
+          project={clientVisibleProjects[0]}
+          token={token}
+        />
+
+        {/* Identity stays close to proof, but no longer outranks it. */}
         <div className="space-y-5">
           <ProofPageIdentity
             builder={clientBuilder}
@@ -825,18 +786,13 @@ export default async function BuilderProofPage({
                   href={contactLink.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center rounded-full border border-glass-border bg-glass-fill-elevated px-4 py-1.5 text-xs text-foreground-secondary transition-colors hover:bg-glass-fill-strong hover:text-foreground"
+                  className="inline-flex items-center rounded-full border border-glass-border bg-background px-4 py-1.5 text-xs text-foreground-secondary transition-colors hover:border-glass-border-hover hover:bg-surface-elevated hover:text-foreground"
                 >
                   {contactLink.label}
                 </a>
               ) : null}
             </div>
           </div>
-          <FeaturedProofPacket
-            handle={handle}
-            project={clientVisibleProjects[0]}
-            token={token}
-          />
         </div>
 
         <ProofSummary

@@ -1,10 +1,10 @@
-import { ProjectWorkspace } from "../../../components/ProjectWorkspace";
+import { redirect } from "next/navigation";
 
 interface Props {
   params: Promise<{ projectId: string; section: string }>;
 }
 
 export default async function AppProjectSectionPage({ params }: Props) {
-  const { projectId, section } = await params;
-  return <ProjectWorkspace projectId={projectId} section={section} />;
+  const { projectId } = await params;
+  redirect(`/app/${projectId}`);
 }

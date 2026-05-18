@@ -55,7 +55,7 @@ export function FocusShell({
         animate="animate"
         transition={butterTransition}
         className={cn(
-          "relative z-10 w-full rounded-card border border-glass-border bg-glass-fill p-8 shadow-2xl",
+          "relative z-10 w-full rounded-card border border-glass-border bg-surface-elevated p-8 shadow-2xl",
           cardClassName,
         )}
         style={{ maxWidth }}
@@ -203,7 +203,7 @@ export function AuthInput({
       </div>
       <div
         className={cn(
-          "relative flex h-11 items-center rounded-button border bg-glass-fill transition-colors",
+          "relative flex h-11 items-center rounded-button border bg-surface-elevated transition-colors",
           error
             ? "border-destructive/50"
             : "border-glass-border focus-within:border-glass-border-hover",

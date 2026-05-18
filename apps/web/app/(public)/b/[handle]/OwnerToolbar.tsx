@@ -55,10 +55,16 @@ export function OwnerToolbar({ builderUid }: Props) {
   const applicationSnippet = `Here is my Buffalo Projects project page with projects, evidence, and vouches: ${pageUrl}\n\nIt ties project evidence, milestones, skills, and validation to real work.`;
 
   return (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-lg sm:w-auto">
+    <div
+      aria-label="Owner-only page tools"
+      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-lg sm:w-auto"
+    >
       <div className="flex flex-col gap-1 rounded-2xl border border-glass-border bg-glass-fill/95 backdrop-blur-sm px-3 py-2.5 sm:px-4 sm:py-3 shadow-lg">
         {/* Nav row */}
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          <span className="mr-1 rounded-full border border-glass-border bg-background px-2 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-foreground-secondary">
+            Owner tools
+          </span>
           <Link
             href={`/b/${window.location.pathname.split("/b/")[1]}/edit`}
             className="rounded-full bg-foreground px-4 py-1.5 text-xs font-medium text-background transition-colors hover:bg-foreground/90 no-underline"

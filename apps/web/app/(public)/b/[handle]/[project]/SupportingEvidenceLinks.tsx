@@ -41,7 +41,7 @@ export function SupportingEvidenceLinks({
               targetUrl: url,
             })
           }
-          className="group rounded-card border border-glass-border bg-glass-fill px-4 py-4 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
+          className="group rounded-card border border-glass-border bg-background px-4 py-4 transition-colors hover:border-glass-border-hover hover:bg-surface-elevated"
         >
           <p className="text-sm font-medium text-foreground">
             {evidenceLabel(url)}

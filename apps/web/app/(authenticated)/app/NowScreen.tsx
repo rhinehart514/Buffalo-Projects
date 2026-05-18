@@ -16,7 +16,6 @@ import {
   CurrentProofObjectCard,
   NextMovePanel,
   PacketPathPanel,
-  ProofComposer,
   ProofQueue,
   RecentProofPanel,
   SignalSnapshot,
@@ -41,8 +40,11 @@ import {
   EmptyState,
   PageHeader,
   PageShell,
+  ProjectComposer,
   Skeleton,
   type ComposerModel,
+  type ProjectComposerAction,
+  type ProjectComposerMode,
 } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 import type { Builder, Project, Vouch, WorkEntry } from "@/types/accelerator";
@@ -106,8 +108,8 @@ function buildSuggestions(args: {
       id: "github",
       label: "Connect a work source",
       body: "GitHub, live URLs, commerce, writing, and outside validation should feed the project queue automatically.",
-      href: "/app/sources",
-      action: "Open sources",
+      href: "/app/settings",
+      action: "Open settings",
     });
   }
 
@@ -116,8 +118,8 @@ function buildSuggestions(args: {
       id: "vouch",
       label: "Add one human witness",
       body: "A specific vouch turns a claim from self-reported into observed evidence.",
-      href: "/app/use",
-      action: "Request vouch",
+      href: "/app",
+      action: "Open composer",
     });
   }
 
@@ -198,7 +200,7 @@ function buildPacketPathSteps({
   missingGaps: number;
   mediumGaps: number;
 }): PacketPathStep[] {
-  const projectPath = project ? `/app/projects/${project.id}` : null;
+  const projectPath = project ? `/app/${project.id}` : null;
   const shareable =
     project?.privacy === "link" || project?.privacy === "public";
   const totalRepairItems = missingGaps + mediumGaps;
@@ -224,7 +226,7 @@ function buildPacketPathSteps({
           ? `${pluralize(evidenceCount, "evidence signal")} attached to this project.`
           : "Project exists; attach an inspectable source next."
         : "No project page exists yet.",
-      href: projectPath ? `${projectPath}/proof` : "/app/projects/new",
+      href: projectPath ?? "/app/projects/new",
       state:
         project && evidenceCount > 0 ? "ready" : project ? "active" : "waiting",
     },
@@ -239,7 +241,7 @@ function buildPacketPathSteps({
             )} to strengthen.`
           : "No major density gaps in the current scan."
         : "Gap scan starts after a project exists.",
-      href: projectPath ? `${projectPath}/improve` : "/app/projects/new",
+      href: projectPath ?? "/app/projects/new",
       state: project ? (totalRepairItems > 0 ? "active" : "ready") : "waiting",
     },
     {
@@ -250,7 +252,7 @@ function buildPacketPathSteps({
           ? `Visibility is ${project.privacy}; the project page can travel.`
           : "Private project. Switch to link-only before sending."
         : "Send kit starts after the project page is compiled.",
-      href: projectPath ? `${projectPath}/share` : "/app/projects/new",
+      href: projectPath ?? "/app/projects/new",
       state: project ? (shareable ? "ready" : "active") : "waiting",
     },
   ];
@@ -281,6 +283,8 @@ export function NowScreen() {
   const searchToastShown = useRef(false);
   const [input, setInput] = useState("");
   const [selectedModel, setSelectedModel] = useState<ComposerModel>(MODELS[0]!);
+  const [selectedComposerMode, setSelectedComposerMode] =
+    useState<ProjectComposerMode | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [actingId, setActingId] = useState<string | null>(null);
   const {
@@ -346,6 +350,37 @@ export function NowScreen() {
     },
     [fetchData],
   );
+
+  const handleComposerAction = useCallback((action: ProjectComposerAction) => {
+    if (action.id === "add-evidence") {
+      setInput(
+        "Add evidence for this project: repo, live URL, screenshot, metric, source note, or vouch.",
+      );
+      return;
+    }
+
+    if (action.id === "find-gaps") {
+      setSelectedModel(MODELS[1]!);
+      setInput(
+        "What trust gaps, privacy risks, or missing evidence would stop this project from being sent?",
+      );
+      return;
+    }
+
+    if (action.id === "draft-send") {
+      setSelectedModel(MODELS[2]!);
+      setInput(
+        "Draft a concise send note using the strongest project proof, current gaps, and safest public link.",
+      );
+      return;
+    }
+
+    if (action.id === "publish-project") {
+      setInput(
+        "What needs to be true before this project proof can be published or shared link-only?",
+      );
+    }
+  }, []);
 
   const patchSuggestion = useCallback(
     async (
@@ -506,7 +541,7 @@ export function NowScreen() {
     ? nextBestAction(projectReadiness)
     : "Create one project so raw work, source activity, witnesses, and sends attach to the same project page.";
   const packetPrimaryHref = project
-    ? `/app/projects/${project.id}/${projectMissingGaps > 0 ? "improve" : "share"}`
+    ? `/app/${project.id}`
     : "/app/projects/new";
 
   return (
@@ -518,7 +553,7 @@ export function NowScreen() {
         actions={
           <>
             <Button asChild variant="secondary" leftIcon={<Plug />}>
-              <Link href="/app/sources">Sources</Link>
+              <Link href="/app/settings">Settings</Link>
             </Button>
             <Button asChild variant="secondary" leftIcon={<ExternalLink />}>
               <Link href={publicHref}>Open page</Link>
@@ -553,15 +588,28 @@ export function NowScreen() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
-          <ProofComposer
-            score={score}
-            input={input}
-            selectedModel={selectedModel}
+          <ProjectComposer
+            value={input}
+            onValueChange={setInput}
+            selectedModeId={selectedComposerMode?.id}
+            onModeChange={setSelectedComposerMode}
             models={MODELS}
-            submitting={submitting}
-            onInputChange={setInput}
+            selectedModelId={selectedModel.id}
             onModelChange={setSelectedModel}
-            onSubmit={(value, model) => void handleSubmit(value, model)}
+            isSubmitting={submitting}
+            onAction={handleComposerAction}
+            approval={{
+              label: `${score}% ready`,
+              description:
+                score >= 80
+                  ? "This workspace is close to sendable. Check privacy and strongest proof before sharing."
+                  : "Captured work stays private while Buffalo finds evidence gaps, privacy risk, and next repair.",
+              state:
+                score >= 80 ? "ready" : score < 40 ? "blocked" : "needs-review",
+            }}
+            onSubmit={(value, _mode, model) =>
+              void handleSubmit(value, model ?? selectedModel)
+            }
           />
 
           <PacketPathPanel

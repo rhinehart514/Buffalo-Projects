@@ -1,8 +1,9 @@
 /**
  * Buffalo Projects Design Tokens
  *
- * Official design token system for Buffalo Projects brand identity.
- * Primary accent: Blue (#3B82F6) — aligned with .pen design system.
+ * Official design token system for Buffalo Projects product identity.
+ * Primary accent: Buffalo blue (#3B82F6), used for focus, selection, links,
+ * and primary actions.
  *
  * A comprehensive design token system following industry best practices.
  *
@@ -199,7 +200,7 @@ export function getToken<TResult = unknown>(
  * Useful for generating CSS custom properties
  *
  * @example
- * toCSSVariables(BACKGROUND, 'bg') // Returns { '--bg-canvas': '#000000', ... }
+ * toCSSVariables(BACKGROUND, 'bg') // Returns { '--bg-canvas': '#03050A', ... }
  */
 export function toCSSVariables(
   tokenObject: Record<string, unknown>,

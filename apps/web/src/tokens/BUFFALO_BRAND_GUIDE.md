@@ -34,27 +34,27 @@ BUFFALO_BRAND.accent.dark; // #1E40AF - Dark accents
 BUFFALO_BRAND.accent.subtle; // rgba(59, 130, 246, 0.06) - Background tints
 ```
 
-## 🌑 Buffalo Dark - Our Theme
+## Surface Strategy
 
 ### Background System
 
-Buffalo Projects uses a **dark glassmorphism theme** for product surfaces:
+Buffalo Projects uses a calm evidence-workspace surface model:
 
 ```typescript
 import { BUFFALO_BRAND } from "@/tokens/brand";
 
-BUFFALO_BRAND.surface.primary; // #0A0D14 - Page background
-BUFFALO_BRAND.surface.secondary; // #0E1119 - Cards, containers
-BUFFALO_BRAND.surface.elevated; // rgba(20, 24, 36, 0.25) - Raised glass
+BUFFALO_BRAND.surface.primary; // #0A0D14 - Dark page background
+BUFFALO_BRAND.surface.secondary; // #0E1119 - Dark elevated surface
+BUFFALO_BRAND.surface.elevated; // rgba(20, 24, 36, 0.25) - Subtle raised layer
 BUFFALO_BRAND.surface.hover; // #252838 - Hover states
 ```
 
-### Why Dark Glass?
+### Why Evidence Workspace?
 
-- **Professional**: Sophisticated, premium aesthetic
-- **Inspectability**: Subtle glass layers separate dense project surfaces
-- **Consistency**: One surface model works across marketing, app, and profile UI
-- **Contrast**: Creates clear visual hierarchy
+- **Inspectability**: evidence, provenance, and project objects carry the weight
+- **Trust**: privacy, readiness, and verification states stay visible
+- **Consistency**: semantic panels, rails, rows, and object frames govern product UI
+- **Calm**: restrained material layers lower anxiety before a project is sent
 
 ## 📝 Typography Colors
 
@@ -163,12 +163,12 @@ import { BUFFALO_BRAND } from "@/tokens/brand";
 - Links
 - Brand moments
 
-### DO use pure black:
+### DO use semantic surfaces for:
 
 - Page backgrounds
-- Canvas layers
-- Modal overlays
-- Full-screen backgrounds
+- Project objects
+- Evidence panels
+- Rails, rows, and inspection drawers
 
 ### DO maintain contrast:
 
@@ -209,7 +209,7 @@ Before shipping any component, verify:
 - [ ] Primary accents use Buffalo blue (#3B82F6)
 - [ ] Focus states use Buffalo blue
 - [ ] Links use Buffalo blue
-- [ ] Background and surfaces use dark glass tokens
+- [ ] Background and surfaces use semantic workspace tokens
 - [ ] Text meets contrast requirements
 - [ ] Interactive states use Buffalo blue scale
 - [ ] No custom blues outside the token system

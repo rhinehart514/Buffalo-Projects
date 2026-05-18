@@ -12,14 +12,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 
-import {
-  Badge,
-  Button,
-  Composer,
-  EmptyState,
-  Surface,
-  type ComposerModel,
-} from "@/components/ui-next";
+import { Badge, Button, EmptyState, Surface } from "@/components/ui-next";
 import type { Project, ProofSuggestion, WorkEntry } from "@/types/accelerator";
 
 export type NextMoveSuggestion = {
@@ -93,78 +86,6 @@ function splitList(value: string): string[] {
     .filter(Boolean);
 }
 
-export function ProofComposer({
-  score,
-  input,
-  selectedModel,
-  models,
-  submitting,
-  onInputChange,
-  onModelChange,
-  onSubmit,
-}: {
-  score: number;
-  input: string;
-  selectedModel: ComposerModel;
-  models: ComposerModel[];
-  submitting: boolean;
-  onInputChange: (value: string) => void;
-  onModelChange: (model: ComposerModel) => void;
-  onSubmit: (value: string, model?: ComposerModel) => void;
-}) {
-  const prompts = [
-    "I shipped auth and deployed the first live version...",
-    "Turn this repo into a milestone: https://github.com/...",
-    "Package my strongest project for an internship email.",
-  ];
-
-  return (
-    <Surface variant="raised" radius="xl" padding="xl">
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <Badge variant="info" size="sm" animated={false}>
-            Project intake
-          </Badge>
-          <h2 className="mt-3 max-w-[760px] text-[28px] font-semibold leading-tight text-foreground [text-wrap:balance]">
-            Add raw work. Become review-ready before anything becomes public.
-          </h2>
-        </div>
-        <div className="rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary tabular-nums">
-          {score}% ready
-        </div>
-      </div>
-      <Composer
-        value={input}
-        onValueChange={onInputChange}
-        onSubmit={onSubmit}
-        models={models}
-        selectedModelId={selectedModel.id}
-        onModelChange={onModelChange}
-        isSubmitting={submitting}
-        placeholder="Paste a repo, live URL, screenshot note, metric, shipped update, or ask: what evidence is missing?"
-        minHeight={112}
-        trailingControls={
-          <span className="hidden text-xs text-foreground-secondary sm:inline">
-            Enter to capture
-          </span>
-        }
-      />
-      <div className="mt-4 grid gap-2 sm:grid-cols-3">
-        {prompts.map((prompt) => (
-          <button
-            key={prompt}
-            type="button"
-            onClick={() => onInputChange(prompt)}
-            className="min-h-11 rounded-overlay border border-glass-border bg-glass-fill px-3 py-2 text-left text-xs leading-5 text-foreground-secondary transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated hover:text-foreground active:scale-[0.96]"
-          >
-            {prompt}
-          </button>
-        ))}
-      </div>
-    </Surface>
-  );
-}
-
 export function CurrentProofObjectCard({
   project,
 }: {
@@ -182,16 +103,16 @@ export function CurrentProofObjectCard({
           </p>
         </div>
         <Button asChild variant="secondary" size="sm">
-          <Link href="/app/projects">All projects</Link>
+          <Link href="/app">Now</Link>
         </Button>
       </div>
       {project ? (
         <Link
-          href={`/app/projects/${project.id}`}
-          className="mt-5 block rounded-card border border-glass-border bg-background/70 p-5 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
+          href={`/app/${project.id}`}
+          className="mt-5 block rounded-panel border border-divider bg-background p-4 transition-colors hover:border-glass-border-hover hover:bg-surface-elevated"
         >
           <div className="flex items-start gap-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-overlay border border-glass-border bg-glass-fill text-foreground-secondary">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-overlay border border-glass-border bg-surface-elevated text-foreground-secondary">
               <FolderOpen size={18} strokeWidth={1.6} />
             </span>
             <span className="min-w-0 flex-1">
@@ -237,7 +158,7 @@ function packetPathStateClass(state: PacketPathStep["state"]) {
   if (state === "active") {
     return "border-primary/30 bg-primary/10 text-primary";
   }
-  return "border-glass-border bg-glass-fill text-foreground-secondary";
+  return "border-glass-border bg-surface-elevated text-foreground-secondary";
 }
 
 export function PacketPathPanel({
@@ -280,7 +201,7 @@ export function PacketPathPanel({
             <Link
               key={step.id}
               href={step.href}
-              className="min-h-[132px] rounded-overlay border border-glass-border bg-glass-fill p-4 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
+              className="min-h-[132px] rounded-panel border border-divider bg-background p-4 transition-colors hover:border-glass-border-hover hover:bg-surface-elevated"
             >
               <div className="flex items-start justify-between gap-3">
                 <span
@@ -328,8 +249,8 @@ export function NextMovePanel({
             id: "use",
             label: "Use this project",
             body: "The page has enough signal to send. Package it for the next external goal.",
-            href: "/app/use",
-            action: "Open Use",
+            href: "/app",
+            action: "Open composer",
           },
         ];
 
@@ -447,7 +368,7 @@ export function ProofQueue({
           );
         })}
         {suggestions.length === 0 && (
-          <div className="rounded-panel border border-glass-border bg-glass-fill p-4">
+          <div className="rounded-panel border border-divider bg-background p-3">
             <p className="text-sm font-semibold text-foreground">
               No cards waiting.
             </p>
@@ -502,7 +423,7 @@ export function ProofCard({
   onSave: () => void;
 }) {
   return (
-    <div className="rounded-panel border border-glass-border bg-glass-fill p-3">
+    <div className="rounded-panel border border-divider bg-background p-3">
       {isEditing ? (
         <div className="space-y-3">
           <input
@@ -640,7 +561,7 @@ export function RecentProofPanel({ entries }: { entries: WorkEntry[] }) {
           recentEntries.map((entry) => (
             <div
               key={entry.id}
-              className="rounded-panel border border-glass-border bg-glass-fill p-3"
+              className="border-b border-divider py-3 last:border-b-0 last:pb-0 first:pt-0"
             >
               <div className="flex items-center justify-between gap-3">
                 <p className="line-clamp-1 text-sm font-semibold text-foreground">
@@ -690,7 +611,7 @@ export function SignalSnapshot({
         <SignalTile value={updates} label="updates" />
       </div>
       <Button asChild variant="secondary" size="sm" className="mt-4">
-        <Link href="/app/signals">
+        <Link href="/app">
           Read signals
           <ArrowUpRight size={14} strokeWidth={1.6} />
         </Link>
@@ -701,7 +622,7 @@ export function SignalSnapshot({
 
 function SignalTile({ value, label }: { value: number; label: string }) {
   return (
-    <div className="rounded-overlay border border-glass-border bg-glass-fill px-3 py-3">
+    <div className="rounded-control border border-divider bg-background px-3 py-2">
       <p className="text-[22px] font-semibold leading-none text-foreground tabular-nums">
         {value}
       </p>

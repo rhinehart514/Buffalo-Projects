@@ -637,3 +637,78 @@ test.describe
     });
   });
 });
+
+test.describe("Buffalo primitive redesign showcase", () => {
+  test("renders the canonical primitive system and stress bench", async ({
+    page,
+  }) => {
+    await page.goto("/design-system");
+
+    await expect(
+      page.getByRole("heading", {
+        name: /Calm enough to trust\. Precise enough to send\./i,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Long content and narrow containers"),
+    ).toBeVisible();
+    await expect(page.getByText("Privacy review in progress")).toBeVisible();
+    await expect(
+      page.getByText("link-only-proof-packet-with-long-review-context"),
+    ).toBeVisible();
+
+    const requiredSlots = [
+      "workspace-shell",
+      "workspace-region",
+      "project-composer",
+      "readiness-gate",
+      "trust-gap-card",
+      "send-kit",
+      "project-claim-header",
+      "proof-timeline",
+      "evidence-rail",
+      "featured-project-proof",
+      "public-project-hero",
+      "public-proof-timeline",
+      "vouch-block",
+      "operator-queue-table",
+      "support-action-row",
+      "badge",
+      "empty-state",
+    ];
+
+    for (const slot of requiredSlots) {
+      await expect(page.locator(`[data-slot="${slot}"]`).first()).toBeVisible();
+    }
+  });
+
+  test("opens evidence inspection drawer from the workspace example", async ({
+    page,
+  }) => {
+    await page.goto("/design-system");
+
+    await page.getByTestId("design-system-evidence-drawer-trigger").click();
+    await expect(page.locator('[data-slot="inspection-drawer"]')).toBeVisible();
+    await expect(page.getByText("Evidence inspection")).toBeVisible();
+  });
+
+  for (const viewport of [
+    { name: "desktop", width: 1440, height: 1100 },
+    { name: "mobile", width: 390, height: 1000 },
+  ] as const) {
+    test(`has no horizontal overflow on ${viewport.name}`, async ({ page }) => {
+      await page.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+      await page.goto("/design-system");
+
+      const metrics = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+
+      expect(metrics.scrollWidth).toBe(metrics.clientWidth);
+    });
+  }
+});

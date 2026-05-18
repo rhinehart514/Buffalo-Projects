@@ -4,35 +4,35 @@
  * Raw color values - DO NOT use directly in components.
  * These are the foundation for semantic tokens.
  *
- * Brand Identity: Dark glassmorphism with blue accent (#3B82F6)
- * Aligned with .pen design system — futuristic, translucent surfaces
+ * Product identity: evidence workspace with restrained Buffalo blue.
+ * Raw values support semantic tokens. Components should not import these.
  *
  * @see semantic/colors.ts for component-specific color mappings
  */
 
 export const COLOR_PRIMITIVES = {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // NEUTRAL SCALE (aligned with .pen design system — dark glassmorphism)
+  // NEUTRAL SCALE
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   neutral: {
-    0: "#000000", // Pure black
-    50: "#0A0D14", // Background (from .pen $bg)
-    100: "#0E1119", // Surface primary (from .pen $surface-primary)
-    150: "#14182440", // Surface elevated — translucent (from .pen)
+    0: "#03050A", // Tinted near-black
+    50: "#0A0D14", // Dark workspace background
+    100: "#0E1119", // Dark elevated surface
+    150: "#14182440", // Translucent elevated surface
     200: "#1E2130", // Borders / elevated opaque
     300: "#252838", // Surface hover
-    400: "#5C6078", // Tertiary text (from .pen $text-tertiary)
+    400: "#5C6078", // Tertiary text
     500: "#5C6078", // Tertiary text
-    600: "#8B8FA5", // Secondary text (from .pen $text-secondary)
+    600: "#8B8FA5", // Secondary text
     700: "#d4d4d4", // Light text
     800: "#e5e5e5", // Lighter text
-    900: "#EAEDF3", // Primary text (from .pen $text-primary)
+    900: "#EAEDF3", // Primary text
     950: "#fafafa", // Almost white
-    1000: "#ffffff", // Pure white
+    1000: "#FBFCFF", // Tinted near-white
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // INDIGO SCALE (Primary Brand - from .pen)
+  // INDIGO SCALE
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   indigo: {
     50: "#eef2ff",
@@ -40,7 +40,7 @@ export const COLOR_PRIMITIVES = {
     200: "#c7d2fe",
     300: "#a5b4fc",
     400: "#818cf8",
-    500: "#6366F1", // Primary accent (from .pen accent-primary)
+    500: "#6366F1",
     600: "#4f46e5", // Hover state
     700: "#4338ca", // Active state
     800: "#3730a3",
@@ -66,14 +66,14 @@ export const COLOR_PRIMITIVES = {
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // GREEN SCALE (Success - from .pen: #5CB85C)
+  // GREEN SCALE
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   green: {
     50: "#f0fdf4",
     100: "#dcfce7",
     200: "#bbf7d0",
     300: "#86efac",
-    400: "#5CB85C", // Success (from .pen — #5CB85C)
+    400: "#5CB85C",
     500: "#5CB85C", // Primary success
     600: "#4CA64C",
     700: "#3D8B3D",
@@ -98,14 +98,14 @@ export const COLOR_PRIMITIVES = {
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // RED SCALE (Error/Destructive - from .pen: #E85D5D)
+  // RED SCALE
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   red: {
     50: "#fef2f2",
     100: "#fee2e2",
     200: "#fecaca",
     300: "#fca5a5",
-    400: "#E85D5D", // Danger (from .pen — #E85D5D)
+    400: "#E85D5D",
     500: "#E85D5D", // Primary danger
     600: "#D64545",
     700: "#B93333",
@@ -183,7 +183,7 @@ export const COLOR_PRIMITIVES = {
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // GLASS TOKENS (from .pen — platform-wide glassmorphism)
+  // TRANSLUCENT MATERIAL TOKENS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   glass: {
     fill: "rgba(255, 255, 255, 0.024)", // #FFFFFF06 — default card surface
@@ -198,7 +198,7 @@ export const COLOR_PRIMITIVES = {
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // SEMANTIC MUTED/GLOW TOKENS (from .pen)
+  // SEMANTIC MUTED/GLOW TOKENS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   semantic: {
     successMuted: "rgba(92, 184, 92, 0.1)", // #5CB85C1A
@@ -212,7 +212,7 @@ export const COLOR_PRIMITIVES = {
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // DIVIDER TOKENS (from .pen)
+  // DIVIDER TOKENS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   divider: {
     default: "rgba(255, 255, 255, 0.04)", // #FFFFFF0A
@@ -221,7 +221,7 @@ export const COLOR_PRIMITIVES = {
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // GLOW TOKENS (from .pen)
+  // GLOW TOKENS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   glow: {
     cyan: "rgba(96, 165, 250, 0.13)", // #60A5FA22

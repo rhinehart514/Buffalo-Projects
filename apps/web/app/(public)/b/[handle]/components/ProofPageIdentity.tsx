@@ -1,24 +1,6 @@
 "use client";
 
-import { m } from "framer-motion";
-
-import { butterTransition } from "@/lib/animations";
 import type { Builder, GitHubStats } from "@/types/accelerator";
-
-const containerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.1,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: butterTransition },
-};
 
 function relativeTime(date: Date): string {
   const now = new Date();
@@ -118,21 +100,13 @@ export function ProofPageIdentity({
   const trackLabel = builder.track === "operator" ? "Operator" : "Builder";
 
   return (
-    <m.section
-      initial="hidden"
-      animate="visible"
-      variants={containerVariants}
-      className="overflow-hidden rounded-3xl border border-glass-border bg-glass-fill shadow-2xl shadow-background/35 backdrop-blur-surface"
-    >
+    <section className="overflow-hidden rounded-3xl border border-glass-border bg-surface-elevated shadow-inner">
       <div className="border-b border-glass-border px-5 py-4 sm:px-7">
-        <m.div
-          variants={itemVariants}
-          className="flex flex-wrap items-center gap-2"
-        >
-          <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-foreground-tertiary">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-glass-border bg-background px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-foreground-tertiary">
             Live page
           </span>
-          <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[11px] text-foreground-secondary">
+          <span className="rounded-full border border-glass-border bg-background px-3 py-1 text-[11px] text-foreground-secondary">
             {trackLabel}
           </span>
           {builder.cohort && (
@@ -143,13 +117,13 @@ export function ProofPageIdentity({
           <span className="text-[11px] text-foreground-tertiary">
             {relativeTime(lastActiveDate)}
           </span>
-        </m.div>
+        </div>
       </div>
 
       <div className="px-5 py-7 sm:px-7 sm:py-9">
         <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_240px]">
           <div className="min-w-0">
-            <m.div variants={itemVariants} className="flex items-center gap-4">
+            <div className="flex items-center gap-4">
               {builder.avatarUrl ? (
                 <img
                   src={builder.avatarUrl}
@@ -159,12 +133,12 @@ export function ProofPageIdentity({
                   className="h-16 w-16 shrink-0 rounded-2xl border border-glass-border object-cover sm:h-20 sm:w-20"
                 />
               ) : (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-glass-border bg-glass-fill-elevated text-2xl font-semibold text-foreground sm:h-20 sm:w-20">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-glass-border bg-background text-2xl font-semibold text-foreground sm:h-20 sm:w-20">
                   {builder.name.charAt(0).toUpperCase()}
                 </div>
               )}
               <div className="min-w-0">
-                <h1 className="text-[32px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[44px]">
+                <h1 className="text-[28px] font-semibold leading-[1.08] tracking-normal text-foreground sm:text-[36px]">
                   {builder.name}
                 </h1>
                 {displayOneLiner && (
@@ -173,42 +147,33 @@ export function ProofPageIdentity({
                   </p>
                 )}
               </div>
-            </m.div>
+            </div>
 
-            <m.p
-              variants={itemVariants}
-              className="mt-6 max-w-[720px] text-[14px] leading-6 text-foreground-secondary"
-            >
+            <p className="mt-6 max-w-[720px] text-[14px] leading-6 text-foreground-secondary">
               {displayBio}
-            </m.p>
+            </p>
 
             {uniqueTags.length > 0 && (
-              <m.div
-                variants={itemVariants}
-                className="mt-6 flex flex-wrap gap-2"
-              >
+              <div className="mt-6 flex flex-wrap gap-2">
                 {visibleTags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-[12px] text-foreground"
+                    className="rounded-full border border-glass-border bg-background px-3 py-1.5 text-[12px] text-foreground"
                   >
                     {tag}
                   </span>
                 ))}
                 {overflowCount > 0 && (
-                  <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-[12px] text-foreground-tertiary">
+                  <span className="rounded-full border border-glass-border bg-background px-3 py-1.5 text-[12px] text-foreground-tertiary">
                     +{overflowCount} more
                   </span>
                 )}
-              </m.div>
+              </div>
             )}
 
             {builder.socialLinks &&
               Object.values(builder.socialLinks).some(Boolean) && (
-                <m.div
-                  variants={itemVariants}
-                  className="mt-6 flex flex-wrap gap-2"
-                >
+                <div className="mt-6 flex flex-wrap gap-2">
                   {builder.socialLinks.website && (
                     <ProofLink href={builder.socialLinks.website}>
                       Website
@@ -229,13 +194,10 @@ export function ProofPageIdentity({
                       Twitter
                     </ProofLink>
                   )}
-                </m.div>
+                </div>
               )}
 
-            <m.div
-              variants={itemVariants}
-              className="mt-7 flex flex-wrap gap-3"
-            >
+            <div className="mt-7 flex flex-wrap gap-3">
               {builder.projectUrl ? (
                 <a
                   href={builder.projectUrl}
@@ -255,17 +217,14 @@ export function ProofPageIdentity({
               )}
               <a
                 href="#projects"
-                className="inline-flex h-10 items-center rounded-full border border-glass-border bg-glass-fill px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-elevated"
+                className="inline-flex h-10 items-center rounded-full border border-glass-border bg-background px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-elevated"
               >
                 Inspect work
               </a>
-            </m.div>
+            </div>
           </div>
 
-          <m.aside
-            variants={itemVariants}
-            className="rounded-shell border border-glass-border bg-glass-fill-elevated p-4"
-          >
+          <aside className="rounded-shell border border-glass-border bg-background p-4">
             <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-foreground-tertiary">
               Visibility signals
             </p>
@@ -284,16 +243,16 @@ export function ProofPageIdentity({
                 <GitHubStatsRow stats={builder.githubStats} />
               </div>
             )}
-          </m.aside>
+          </aside>
         </div>
       </div>
-    </m.section>
+    </section>
   );
 }
 
 function ProofSignal({ value, label }: { value: number; label: string }) {
   return (
-    <div className="rounded-overlay border border-glass-border bg-glass-fill px-3 py-3">
+    <div className="rounded-overlay border border-glass-border bg-surface-elevated px-3 py-3">
       <p className="text-[24px] font-semibold leading-none text-foreground">
         {value > 0 ? value : "-"}
       </p>
@@ -311,7 +270,7 @@ function ProofLink({ href, children }: { href: string; children: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex h-9 items-center rounded-full border border-glass-border bg-glass-fill px-3 text-[12px] text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+      className="inline-flex h-9 items-center rounded-full border border-glass-border bg-background px-3 text-[12px] text-foreground-secondary transition-colors hover:bg-surface-elevated hover:text-foreground"
     >
       {children}
     </a>
@@ -380,7 +339,7 @@ function GitHubStatsRow({ stats }: { stats: GitHubStats }) {
       {pills.map((pill, i) => (
         <span
           key={i}
-          className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-2.5 py-0.5 text-xs text-foreground/50"
+          className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-background px-2.5 py-0.5 text-xs text-foreground/50"
         >
           <span className="font-mono text-[10px] text-foreground/30">
             {pill.icon}

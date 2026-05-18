@@ -46,7 +46,7 @@ export default function ConsentBanner({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "fixed inset-x-0 bottom-4 z-[60] mx-auto flex max-w-3xl flex-col gap-4 rounded-3xl border border-glass-border bg-glass-fill-strong px-6 py-5 text-sm text-foreground-secondary shadow-xl backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between",
+        "fixed inset-x-0 bottom-4 z-[60] mx-auto flex max-w-3xl flex-col gap-4 rounded-3xl border border-glass-border bg-surface-elevated px-6 py-5 text-sm text-foreground-secondary shadow-xl backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between",
         className,
       )}
       role="region"

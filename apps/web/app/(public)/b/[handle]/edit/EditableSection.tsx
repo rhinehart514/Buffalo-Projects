@@ -40,7 +40,7 @@ export function EditableSection({
         onMouseLeave={() => setIsHovered(false)}
         data-section-id={id}
       >
-        <div className="flex items-center gap-2 rounded-lg border border-dashed border-glass-border bg-glass-fill px-4 py-3">
+        <div className="flex items-center gap-2 rounded-lg border border-dashed border-glass-border bg-background px-4 py-3">
           <GripVertical
             size={14}
             strokeWidth={1.5}
@@ -87,7 +87,7 @@ export function EditableSection({
             </button>
           </div>
         )}
-        <div className="flex items-center gap-3 rounded-lg border border-dashed border-glass-border/60 bg-glass-fill px-4 py-6 text-center">
+        <div className="flex items-center gap-3 rounded-lg border border-dashed border-glass-border/60 bg-background px-4 py-6 text-center">
           <GripVertical
             size={14}
             strokeWidth={1.5}

@@ -118,7 +118,7 @@ const INLINE_BADGE_STYLES: Record<StatusVariant, string> = {
 
 export function InlineBadge({
   variant = "default",
-  animated = true,
+  animated = false,
   className,
   children,
   ...props

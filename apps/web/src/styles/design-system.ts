@@ -2,9 +2,10 @@
 // Canonical values live in globals.css, tailwind.config.ts, and src/tokens.
 
 export const designSystem = {
-  // Dark glassmorphism colors
+  // Compatibility colors. Prefer semantic CSS variables and ui-next primitives
+  // for new product surfaces.
   colors: {
-    // Background layers (dark theme)
+    // Background layers
     background: {
       primary: "#0A0D14",
       secondary: "#0E1119",

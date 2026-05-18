@@ -1,10 +1,10 @@
 # Buffalo Projects Design Tokens
 
-**Official design token system for Buffalo Projects brand identity**
+**Official design token system for Buffalo Projects product identity**
 
 Primary brand color: Buffalo Blue (`#3B82F6`)
-Theme: dark glassmorphism on near-black surfaces
-Surface model: translucent glass fills, subtle borders, restrained blue accents
+Theme: calm evidence workspace
+Surface model: semantic panels, object frames, rails, rows, and restrained blue accents
 
 ---
 
@@ -58,12 +58,12 @@ Buffalo Blue: #3B82F6
 
 Use for interactive accents, links, focus states, and low-opacity active states. Avoid large saturated blue fills unless the component is explicitly semantic.
 
-### Dark Theme
+### Workspace Surfaces
 
 ```typescript
-Canvas:   #0A0D14  // App background
-Surface:  #0E1119  // Primary elevated surface
-Glass:    rgba(255,255,255,0.024)  // Default glass fill
+Canvas:  hsl(var(--background))        // App background
+Surface: hsl(var(--surface-elevated))  // Primary elevated surface
+Accent:  hsl(var(--primary-subtle))    // Selected or focused state
 ```
 
 ### Typography
@@ -165,7 +165,8 @@ import { CARD, TEXT } from "@/tokens";
 
 - ✅ Use Buffalo blue (#3B82F6) for interactive accents and focus states
 - ✅ Use semantic tokens from `@/tokens`
-- ✅ Maintain dark glass surfaces from `globals.css` / semantic tokens
+- ✅ Use semantic surface tokens from `globals.css` / semantic tokens
+- ✅ Use glass or blur only when it clarifies material layering
 - ✅ Follow text hierarchy (primary, secondary, tertiary)
 - ✅ Use visible Buffalo blue focus states
 - ✅ Test accessibility (4.5:1 minimum contrast)
@@ -174,7 +175,8 @@ import { CARD, TEXT } from "@/tokens";
 
 - ❌ Use primitives directly in components
 - ❌ Mix Buffalo blue with unrelated accent blues
-- ❌ Introduce light or earthy route themes without an explicit product reason
+- ❌ Introduce route themes without an explicit product reason
+- ❌ Make glass or glow the main proof of polish
 - ❌ Remove visible focus states
 - ❌ Hardcode color values
 

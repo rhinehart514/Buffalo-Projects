@@ -11,13 +11,10 @@ import {
   Copy,
   BookOpen,
   Download,
-  Eye,
   FileText,
   FileQuestion,
-  Gauge,
   Github,
   Globe2,
-  Layers3,
   Link2,
   LockKeyhole,
   MessageSquareText,
@@ -29,7 +26,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useAppData } from "../hooks/useAppData";
@@ -52,12 +49,19 @@ import {
 import {
   Badge,
   Button,
+  EvidenceRail,
+  EvidenceReviewDrawer,
   Input,
-  PageHeader,
   PageShell,
+  ProjectClaimHeader,
+  ProofTimeline,
+  ReadinessGate,
+  SendKit,
   Skeleton,
   Surface,
   Textarea,
+  TrustGapCard,
+  type ProofTimelineEvidence,
 } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 import {
@@ -217,6 +221,10 @@ function normalizeSection(section: string): SectionKey {
   return VALID_SECTIONS.has(section as SectionKey)
     ? (section as SectionKey)
     : "overview";
+}
+
+function projectWorkspaceHref(project: Project) {
+  return `/app/${project.id}`;
 }
 
 function dateText(value: Date | string | undefined) {
@@ -502,9 +510,7 @@ function ProjectTopBar({
               }
               aria-disabled={!shareableHref}
             >
-              <Link
-                href={proofHref ?? `/app/projects/${project.id}/distribution`}
-              >
+              <Link href={proofHref ?? projectWorkspaceHref(project)}>
                 Preview
               </Link>
             </Button>
@@ -524,12 +530,15 @@ function ProjectTopBar({
               Copy link
             </Button>
             <Button asChild size="sm" leftIcon={<Share2 />}>
-              <Link href={`/app/projects/${project.id}/distribution`}>Use</Link>
+              <Link href={projectWorkspaceHref(project)}>Use</Link>
             </Button>
           </div>
 
-          <div
-            className="grid grid-cols-3 gap-1 rounded-panel border border-glass-border bg-glass-fill p-1"
+          <Surface
+            variant="solid"
+            radius="md"
+            padding="none"
+            className="grid grid-cols-3 gap-1 p-1"
             aria-label="Publish state"
           >
             {PRIVACY_OPTIONS.map((option) => {
@@ -543,7 +552,7 @@ function ProjectTopBar({
                   onClick={() => onPrivacyChange(option.value)}
                   className={`flex min-h-8 items-center justify-center gap-1.5 rounded-control px-2 text-xs font-medium transition-colors disabled:cursor-default ${
                     active
-                      ? "bg-white text-black"
+                      ? "bg-foreground text-background"
                       : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground disabled:opacity-60"
                   }`}
                   aria-pressed={active}
@@ -556,7 +565,7 @@ function ProjectTopBar({
                 </button>
               );
             })}
-          </div>
+          </Surface>
         </div>
       </div>
     </Surface>
@@ -701,7 +710,7 @@ function OverviewSection({
           }
         />
       </div>
-      <div className="rounded-panel border border-glass-border bg-glass-fill p-4">
+      <Surface variant="solid" radius="md" padding="md">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
@@ -771,7 +780,7 @@ function OverviewSection({
             No supporting artifacts attached yet.
           </p>
         )}
-      </div>
+      </Surface>
       <WorkspaceInput
         label="Primary skills"
         value={draft.primarySkills}
@@ -807,35 +816,159 @@ function ProofStatementsEditor({
   project,
   proofStatements,
   entries,
+  milestones,
+  readiness,
 }: {
   project: Project;
   proofStatements: string[];
   entries: ReturnType<typeof entriesForProject>;
+  milestones: ReturnType<typeof milestonesForProject>;
+  readiness: ReadinessItem[];
 }) {
-  const evidence = [
-    project.projectUrl && { label: "Live demo", value: project.projectUrl },
-    project.githubRepoUrl && {
-      label: "GitHub repo",
-      value: project.githubRepoUrl,
-    },
-    ...(project.evidenceBindings?.customUrls ?? []).slice(0, 6).map((url) => ({
-      label: "Supporting link",
-      value: url,
+  const [inspectedEvidence, setInspectedEvidence] =
+    useState<ProofTimelineEvidence | null>(null);
+  const evidence: ProofTimelineEvidence[] = [];
+  if (project.projectUrl) {
+    evidence.push({
+      id: "live-demo",
+      title: "Live demo",
+      sourceType: "Live artifact",
+      description: project.projectUrl,
+      state: "verified" as const,
+      icon: <Globe2 aria-hidden />,
+    });
+  }
+  if (project.githubRepoUrl) {
+    evidence.push({
+      id: "github-repo",
+      title: "GitHub repo",
+      sourceType: "Repository",
+      description: project.githubRepoUrl,
+      state: "verified" as const,
+      icon: <Github aria-hidden />,
+    });
+  }
+  evidence.push(
+    ...(project.evidenceBindings?.customUrls ?? [])
+      .slice(0, 6)
+      .map<ProofTimelineEvidence>((url, index) => ({
+        id: `supporting-link-${index}`,
+        title: evidenceLinkLabel(url),
+        sourceType: "Supporting link",
+        description: url,
+        state: "verified" as const,
+        icon: <Link2 aria-hidden />,
+      })),
+  );
+  if (project.metricLabel && project.metricValue) {
+    evidence.push({
+      id: "project-metric",
+      title: project.metricLabel,
+      sourceType: "Metric",
+      description: project.metricValue,
+      state: "verified" as const,
+      icon: <BarChart3 aria-hidden />,
+    });
+  }
+  evidence.push(
+    ...entries.slice(0, 6).map<ProofTimelineEvidence>((entry, index) => ({
+      id: `work-entry-${entry.id ?? index}`,
+      title: entry.title,
+      sourceType: entry.source.replaceAll("_", " "),
+      description: entry.annotation ?? entry.title,
+      state: "verified" as const,
+      freshness: dateText(entry.createdAt),
+      icon: <Activity aria-hidden />,
     })),
-    project.metricLabel &&
-      project.metricValue && {
-        label: project.metricLabel,
-        value: project.metricValue,
-      },
-    ...entries.slice(0, 6).map((entry) => ({
-      label: entry.source.replaceAll("_", " "),
-      value: entry.title,
-    })),
-  ].filter(Boolean) as Array<{ label: string; value: string }>;
+  );
+  const proofQuestions = readiness.slice(0, 4).map((item) => ({
+    id: item.label,
+    question: `Can a reviewer trust the ${item.label.toLowerCase()}?`,
+    answer:
+      item.level === "Strong"
+        ? item.detail
+        : `${item.detail} Next: ${item.nextAction}`,
+    state: item.level === "Strong" ? ("answered" as const) : ("open" as const),
+  }));
+  const timelineEvidence = evidence.map((item) => ({
+    ...item,
+    onClick: () => setInspectedEvidence(item),
+  }));
+  const drawerVisibility =
+    project.privacy === "public"
+      ? "public"
+      : project.privacy === "link"
+        ? "link-only"
+        : "private";
+  const inspectedEvidenceHref = normalizeSupportingEvidenceLink(
+    inspectedEvidence?.description ?? "",
+  );
 
   return (
     <div className="space-y-5">
       <PacketSourceMap project={project} entries={entries} />
+      <ProofTimeline
+        strongestArtifact={
+          project.projectUrl ??
+          project.githubRepoUrl ??
+          proofStatements[0] ??
+          "Add a live artifact, repo, or clear proof statement."
+        }
+        milestones={milestones.slice(0, 5).map((milestone) => ({
+          id: milestone.id,
+          title: milestone.shipped,
+          description: [
+            milestone.learned ? `Learned: ${milestone.learned}` : null,
+            milestone.next ? `Next: ${milestone.next}` : null,
+          ]
+            .filter(Boolean)
+            .join(" "),
+          date: dateText(milestone.createdAt),
+        }))}
+        evidence={timelineEvidence}
+        questions={proofQuestions}
+      />
+      <EvidenceReviewDrawer
+        open={Boolean(inspectedEvidence)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setInspectedEvidence(null);
+          }
+        }}
+        title={inspectedEvidence?.title ?? "Evidence"}
+        source={inspectedEvidence?.sourceType ?? "Project evidence"}
+        provenance={inspectedEvidence?.description ?? "No source detail yet."}
+        visibility={drawerVisibility}
+        contribution={
+          inspectedEvidence
+            ? `${inspectedEvidence.title} supports the project claim reviewers inspect on this page.`
+            : "This evidence supports the project claim."
+        }
+        risk={
+          inspectedEvidence?.state === "weak"
+            ? "This evidence may need clearer context before sending."
+            : inspectedEvidence?.state === "missing-source"
+              ? "This evidence needs a source before reviewers can trust it."
+              : undefined
+        }
+        actions={
+          inspectedEvidenceHref ? (
+            <Button asChild size="sm" variant="secondary">
+              <a
+                href={inspectedEvidenceHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open source
+              </a>
+            </Button>
+          ) : (
+            <Button asChild size="sm" variant="secondary">
+              <Link href={projectWorkspaceHref(project)}>Edit evidence</Link>
+            </Button>
+          )
+        }
+      />
       <Surface variant="panel" radius="lg" padding="lg">
         <h2 className="text-lg font-semibold text-foreground">
           What this shows
@@ -852,34 +985,6 @@ function ProofStatementsEditor({
               {statement}
             </Surface>
           ))}
-        </div>
-      </Surface>
-      <Surface variant="panel" radius="lg" padding="lg">
-        <h2 className="text-lg font-semibold text-foreground">
-          Evidence strip
-        </h2>
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
-          {evidence.length > 0 ? (
-            evidence.map((item) => (
-              <Surface
-                key={`${item.label}-${item.value}`}
-                variant="solid"
-                radius="sm"
-                padding="md"
-              >
-                <p className="text-[11px] uppercase tracking-[0.08em] text-foreground-secondary">
-                  {item.label}
-                </p>
-                <p className="mt-1 truncate text-sm text-foreground">
-                  {item.value}
-                </p>
-              </Surface>
-            ))
-          ) : (
-            <p className="text-sm text-foreground-secondary">
-              Add a demo, repo, metric, screenshot, milestone, or work entry.
-            </p>
-          )}
         </div>
       </Surface>
     </div>
@@ -918,7 +1023,7 @@ function PacketSourceMap({
         : "Add a demo, prototype, site, or shipped URL.",
       state: project.projectUrl ? "attached" : "missing",
       icon: Globe2,
-      href: project.projectUrl || `/app/projects/${project.id}/build`,
+      href: project.projectUrl || projectWorkspaceHref(project),
       external: Boolean(project.projectUrl),
     },
     {
@@ -933,7 +1038,7 @@ function PacketSourceMap({
         : "Bind the repo that shows implementation work.",
       state: project.githubRepoUrl ? "attached" : "missing",
       icon: Github,
-      href: project.githubRepoUrl || `/app/projects/${project.id}/build`,
+      href: project.githubRepoUrl || projectWorkspaceHref(project),
       external: Boolean(project.githubRepoUrl),
     },
     {
@@ -958,7 +1063,7 @@ function PacketSourceMap({
           : "Attach docs, decks, screenshots, research, or validation links.",
       state: customUrlCount > 0 ? "attached" : "missing",
       icon: Link2,
-      href: `/app/projects/${project.id}/build`,
+      href: projectWorkspaceHref(project),
     },
   ];
 
@@ -975,7 +1080,7 @@ function PacketSourceMap({
           </p>
         </div>
         <Button asChild variant="secondary" size="sm">
-          <Link href="/app/sources">Manage sources</Link>
+          <Link href="/app/settings">Manage sources</Link>
         </Button>
       </div>
       <div className="mt-5 grid gap-3 md:grid-cols-4">
@@ -1017,26 +1122,36 @@ function PacketSourceCard({ card }: { card: PacketSourceItem }) {
       </p>
     </>
   );
-  const className =
-    "block min-h-[150px] rounded-overlay border border-glass-border bg-glass-fill p-4 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated";
-
   if (card.external) {
     return (
-      <a
+      <Surface
+        as="a"
         href={card.href}
         target="_blank"
         rel="noopener noreferrer"
-        className={className}
+        variant="panel"
+        radius="md"
+        padding="md"
+        interactive
+        className="block min-h-[150px]"
       >
         {content}
-      </a>
+      </Surface>
     );
   }
 
   return (
-    <Link href={card.href} className={className}>
+    <Surface
+      as={Link}
+      href={card.href}
+      variant="panel"
+      radius="md"
+      padding="md"
+      interactive
+      className="block min-h-[150px]"
+    >
       {content}
-    </Link>
+    </Surface>
   );
 }
 
@@ -1145,7 +1260,7 @@ function readinessRepairAction(
   projectId: string,
   item: ReadinessItem,
 ): ReadinessRepairAction {
-  const projectPath = `/app/projects/${projectId}`;
+  const projectPath = `/app/${projectId}`;
 
   switch (item.label) {
     case "Clarity":
@@ -1162,7 +1277,7 @@ function readinessRepairAction(
       };
     case "Specificity":
       return {
-        href: `${projectPath}/project`,
+        href: projectPath,
         label: "Write concrete claim",
         surface: "Project",
       };
@@ -1174,31 +1289,31 @@ function readinessRepairAction(
       };
     case "Skill evidence":
       return {
-        href: `${projectPath}/project`,
+        href: projectPath,
         label: "Back one skill",
         surface: "Project",
       };
     case "Outcome evidence":
       return {
-        href: `${projectPath}/project`,
+        href: projectPath,
         label: "Add outcome signal",
         surface: "Project",
       };
     case "External validation":
       return {
-        href: `${projectPath}/share`,
+        href: projectPath,
         label: "Request witness",
         surface: "Use",
       };
     case "Send readiness":
       return {
-        href: `${projectPath}/share`,
+        href: projectPath,
         label: "Create send link",
         surface: "Use",
       };
     default:
       return {
-        href: `${projectPath}/improve`,
+        href: projectPath,
         label: "Improve project",
         surface: "Improve",
       };
@@ -1223,143 +1338,155 @@ function ReadinessPanel({
       : mediumCount > 0
         ? "Medium"
         : "Strong";
+  const gateStatus =
+    project.privacy === "private" || project.privacy === "encrypted"
+      ? "blocked"
+      : blockerCount > 0 || mediumCount > 0
+        ? "not-ready"
+        : "ready";
+  const gateChecks = items.map((item) => ({
+    label: item.label,
+    status:
+      item.level === "Strong"
+        ? ("ready" as const)
+        : item.label === "Send readiness" &&
+            (project.privacy === "private" || project.privacy === "encrypted")
+          ? ("private" as const)
+          : item.level === "Missing"
+            ? ("missing" as const)
+            : ("risk" as const),
+    description: item.nextAction,
+  }));
 
   return (
-    <Surface variant="panel" radius="lg" padding="lg">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-foreground">
-            Project Density Score
-          </h2>
-          <p className="mt-1 text-sm text-foreground-secondary">
-            Project density: {sendReadiness}.{" "}
-            {blockerCount > 0
-              ? `${blockerCount} blocker${blockerCount === 1 ? "" : "s"} before sending.`
-              : "No blockers before sending."}
-          </p>
-        </div>
-        <Badge
-          variant={
-            blockerCount > 0
-              ? "destructive"
-              : mediumCount > 0
-                ? "warning"
-                : "success"
-          }
-          size="md"
-          animated={false}
-          className="rounded-full font-semibold"
-        >
-          {sendReadiness}
-        </Badge>
-      </div>
+    <div className="space-y-5">
+      <ReadinessGate
+        status={gateStatus}
+        title={`Project readiness: ${sendReadiness}`}
+        description={
+          blockerCount > 0
+            ? `${blockerCount} blocker${blockerCount === 1 ? "" : "s"} must be repaired before this project is credible enough to send.`
+            : mediumCount > 0
+              ? "The project is close, but a few trust gaps still need clearer proof or context."
+              : "No readiness blockers are currently stopping this project from being sent."
+        }
+        checks={gateChecks}
+        nextAction={
+          repairItems[0] ? (
+            <Button asChild size="sm" leftIcon={<ArrowUpRight />}>
+              <Link
+                href={readinessRepairAction(project.id, repairItems[0]).href}
+              >
+                {readinessRepairAction(project.id, repairItems[0]).label}
+              </Link>
+            </Button>
+          ) : (
+            <Button asChild size="sm" leftIcon={<Send />}>
+              <Link href={projectWorkspaceHref(project)}>Use project</Link>
+            </Button>
+          )
+        }
+        secondaryAction={
+          <Button asChild variant="secondary" size="sm">
+            <Link href={projectWorkspaceHref(project)}>Review proof</Link>
+          </Button>
+        }
+      />
       {repairItems.length > 0 && (
-        <Surface variant="solid" radius="md" padding="md" className="mt-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold text-foreground">Fix first</p>
-              <p className="mt-1 text-sm text-foreground-secondary">
-                Repair these gaps before sending this project.
-              </p>
-            </div>
-            <Badge variant="warning" size="sm" animated={false}>
-              {repairItems.length} action{repairItems.length === 1 ? "" : "s"}
-            </Badge>
-          </div>
-          <div className="mt-4 grid gap-3 lg:grid-cols-3">
-            {repairItems.map((item) => {
-              const repair = readinessRepairAction(project.id, item);
-              return (
-                <Link
-                  key={item.label}
-                  href={repair.href}
-                  className="group rounded-input border border-glass-border bg-glass-fill p-3 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
-                >
-                  <span className="flex items-center justify-between gap-3">
-                    <span className="text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-                      {repair.surface}
-                    </span>
-                    <ArrowUpRight
-                      size={14}
-                      className="text-foreground-secondary transition-colors group-hover:text-foreground"
-                    />
-                  </span>
-                  <span className="mt-2 block text-sm font-semibold text-foreground">
-                    {repair.label}
-                  </span>
-                  <span className="mt-1 block text-sm leading-5 text-foreground-secondary">
-                    {item.nextAction}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </Surface>
+        <div className="grid gap-3 lg:grid-cols-3">
+          {repairItems.map((item) => {
+            const repair = readinessRepairAction(project.id, item);
+            return (
+              <TrustGapCard
+                key={item.label}
+                title={item.label}
+                severity={item.level === "Missing" ? "danger" : "warning"}
+                gap={item.detail}
+                whyItMatters={item.why}
+                reviewerImpact={item.evidence.join(", ") || "No evidence yet."}
+                repairAction={
+                  <Button asChild size="sm" leftIcon={<ArrowUpRight />}>
+                    <Link href={repair.href}>{repair.label}</Link>
+                  </Button>
+                }
+              />
+            );
+          })}
+        </div>
       )}
-      <div className="mt-5 space-y-3">
-        {items.map((item) => {
-          const repair = readinessRepairAction(project.id, item);
-          return (
-            <Surface
-              key={item.label}
-              variant="solid"
-              radius="sm"
-              padding="md"
-              className="grid gap-3 md:grid-cols-[140px_minmax(0,1fr)_auto]"
-            >
-              <div>
-                <Badge
-                  variant={readinessVariant(item.level)}
-                  size="md"
-                  animated={false}
-                  className="h-fit rounded-full font-semibold"
-                >
-                  {item.level}
-                </Badge>
-                <p className="text-sm font-semibold text-foreground">
-                  {item.label}
-                </p>
-              </div>
-              <div>
-                <p className="mt-1 text-sm text-foreground-secondary">
-                  {item.detail}
-                </p>
-                <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-                  Why it matters
-                </p>
-                <p className="mt-1 text-sm text-foreground-secondary">
-                  {item.why}
-                </p>
-                <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-                  Evidence used
-                </p>
-                <p className="mt-1 text-sm text-foreground-secondary">
-                  {item.evidence.length > 0
-                    ? item.evidence.join(", ")
-                    : "No evidence yet."}
-                </p>
-                <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-                  Next action
-                </p>
-                <p className="mt-1 text-sm text-foreground">
-                  {item.nextAction}
-                </p>
-              </div>
-              <div className="flex items-start md:justify-end">
-                <Button
-                  asChild
-                  variant={item.level === "Strong" ? "secondary" : "primary"}
-                  size="sm"
-                  leftIcon={<ArrowUpRight />}
-                >
-                  <Link href={repair.href}>{repair.label}</Link>
-                </Button>
-              </div>
-            </Surface>
-          );
-        })}
-      </div>
-    </Surface>
+      <Surface variant="panel" radius="lg" padding="lg">
+        <h2 className="text-lg font-semibold text-foreground">
+          Readiness details
+        </h2>
+        <p className="mt-1 text-sm text-foreground-secondary">
+          The full proof checklist remains visible after the gate so repairs are
+          inspectable.
+        </p>
+        <div className="mt-5 space-y-3">
+          {items.map((item) => {
+            const repair = readinessRepairAction(project.id, item);
+            return (
+              <Surface
+                key={item.label}
+                variant="solid"
+                radius="sm"
+                padding="md"
+                className="grid gap-3 md:grid-cols-[140px_minmax(0,1fr)_auto]"
+              >
+                <div>
+                  <Badge
+                    variant={readinessVariant(item.level)}
+                    size="md"
+                    animated={false}
+                    className="h-fit rounded-full font-semibold"
+                  >
+                    {item.level}
+                  </Badge>
+                  <p className="text-sm font-semibold text-foreground">
+                    {item.label}
+                  </p>
+                </div>
+                <div>
+                  <p className="mt-1 text-sm text-foreground-secondary">
+                    {item.detail}
+                  </p>
+                  <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+                    Why it matters
+                  </p>
+                  <p className="mt-1 text-sm text-foreground-secondary">
+                    {item.why}
+                  </p>
+                  <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+                    Evidence used
+                  </p>
+                  <p className="mt-1 text-sm text-foreground-secondary">
+                    {item.evidence.length > 0
+                      ? item.evidence.join(", ")
+                      : "No evidence yet."}
+                  </p>
+                  <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+                    Next action
+                  </p>
+                  <p className="mt-1 text-sm text-foreground">
+                    {item.nextAction}
+                  </p>
+                </div>
+                <div className="flex items-start md:justify-end">
+                  <Button
+                    asChild
+                    variant={item.level === "Strong" ? "secondary" : "primary"}
+                    size="sm"
+                    leftIcon={<ArrowUpRight />}
+                  >
+                    <Link href={repair.href}>{repair.label}</Link>
+                  </Button>
+                </div>
+              </Surface>
+            );
+          })}
+        </div>
+      </Surface>
+    </div>
   );
 }
 
@@ -1466,7 +1593,11 @@ function ApplicationKitSection({
               color: CanvasText;
               line-height: 1.6;
             }
-            h1 { font-size: 24px; margin-bottom: 32px; }
+            h1 {
+              font-family: Georgia, 'Times New Roman', serif;
+              font-size: 24px;
+              margin-bottom: 32px;
+            }
             .section { margin-bottom: 24px; page-break-inside: avoid; }
             .label {
               font-size: 11px;
@@ -1899,7 +2030,7 @@ function LaunchSection({
                 Next
               </p>
               <Link
-                href={`/app/projects/${project.id}/distribution`}
+                href={projectWorkspaceHref(project)}
                 className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary"
               >
                 Create tracked send <ArrowUpRight size={14} />
@@ -1945,7 +2076,6 @@ function UsePanel({
   const [channel, setChannel] = useState<CampaignChannel>("direct");
   const [target, setTarget] = useState("first reviewer");
   const shareableHref = getShareableHref(href, project);
-  const readinessScoreValue = readinessScore(readiness);
   const missingItems = readiness.filter((item) => item.level === "Missing");
   const selectedGoalMeta = launchGoalMeta(selectedGoal);
   const activeLaunch = launches.find(
@@ -2171,31 +2301,29 @@ function UsePanel({
         })}
       </div>
 
-      <Surface variant="solid" radius="md" padding="md" className="mt-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-              Send preflight
-            </p>
-            <h3 className="mt-1 text-sm font-semibold text-foreground">
-              {shareableHref
-                ? "This project has a sendable review link."
-                : "Make this project link-only before sending."}
-            </h3>
-            <p className="mt-1 text-xs leading-5 text-foreground-secondary">
-              Visibility: {visibilityLabel(project)} · Density:{" "}
-              {readinessLabel(readinessScoreValue)}
-              {missingItems.length > 0
-                ? ` · ${missingItems.length} gap${
-                    missingItems.length === 1 ? "" : "s"
-                  } still missing`
-                : ""}
-            </p>
-          </div>
-          {shareableHref ? (
+      <SendKit
+        className="mt-5"
+        audience={selectedGoalMeta.audience}
+        strongestLink={
+          shareableHref ??
+          "Set visibility to link-only or public before sending."
+        }
+        snippet={defaultMessage}
+        privacyWarning={
+          shareableHref
+            ? missingItems.length > 0
+              ? `${missingItems.length} readiness gap${
+                  missingItems.length === 1 ? "" : "s"
+                } still need repair before a high-stakes send.`
+              : undefined
+            : "This project is not sendable yet. Set visibility to link-only or public before sharing."
+        }
+        vouchAsk={`Ask a witness to verify: ${projectClaimForWitness(project)}`}
+        signalToWatch={`Watch ${channel} opens and clicks for ${target}.`}
+        primaryAction={
+          shareableHref ? (
             <Button
               type="button"
-              variant="secondary"
               size="sm"
               leftIcon={<Clipboard />}
               onClick={() => {
@@ -2203,7 +2331,7 @@ function UsePanel({
                 toast.success("Link copied.");
               }}
             >
-              Copy project link
+              Copy link
             </Button>
           ) : (
             <Button
@@ -2216,9 +2344,21 @@ function UsePanel({
             >
               Set link-only
             </Button>
-          )}
-        </div>
-      </Surface>
+          )
+        }
+        secondaryAction={
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            leftIcon={<MessageSquareText />}
+            disabled={creatingVouchLink}
+            onClick={() => void requestVouch()}
+          >
+            {creatingVouchLink ? "Creating..." : "Request vouch"}
+          </Button>
+        }
+      />
 
       <Surface variant="solid" radius="sm" padding="md" className="mt-5">
         <p className="text-sm text-foreground">
@@ -2298,10 +2438,10 @@ function UsePanel({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-              Goal-shaped send kit
+              Goal-shaped tracking
             </p>
             <h3 className="mt-1 text-sm font-semibold text-foreground">
-              Send this project toward one concrete outcome.
+              Track this project toward one concrete outcome.
             </h3>
           </div>
           <Badge variant="info" size="sm" animated={false}>
@@ -2320,7 +2460,7 @@ function UsePanel({
                 className={`rounded-input border px-3 py-2 text-left transition-colors ${
                   active
                     ? "border-primary/40 bg-primary/10 text-foreground"
-                    : "border-glass-border bg-glass-fill text-foreground-secondary hover:border-glass-border-hover hover:text-foreground"
+                    : "border-glass-border bg-surface-elevated text-foreground-secondary hover:border-glass-border-hover hover:text-foreground"
                 }`}
               >
                 <span className="block text-sm font-semibold">
@@ -2332,14 +2472,6 @@ function UsePanel({
               </button>
             );
           })}
-        </div>
-        <div className="mt-4 rounded-input border border-glass-border bg-glass-fill px-3 py-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-            Send snippet
-          </p>
-          <p className="mt-2 whitespace-pre-line text-sm leading-6 text-foreground">
-            {defaultMessage}
-          </p>
         </div>
       </Surface>
 
@@ -2354,7 +2486,7 @@ function UsePanel({
               onChange={(event) =>
                 setChannel(event.target.value as CampaignChannel)
               }
-              className="mt-2 h-10 w-full rounded-input border border-glass-border bg-glass-fill px-3 text-sm text-foreground"
+              className="mt-2 h-10 w-full rounded-input border border-glass-border bg-background px-3 text-sm text-foreground"
             >
               {CAMPAIGN_CHANNELS.map((item) => (
                 <option key={item.value} value={item.value}>
@@ -2525,6 +2657,8 @@ function SectionBody({
         project={project}
         proofStatements={proofStatements}
         entries={projectEntries}
+        milestones={projectMilestones}
+        readiness={readiness}
       />
     );
   }
@@ -2579,20 +2713,107 @@ function SectionBody({
   );
 }
 
-function ProofObjectHeader({ project }: { project: Project }) {
+export function ProjectWorkspaceLoading() {
   return (
-    <PageHeader
-      eyebrow="Project Workshop"
-      title={project.title}
-      description={`${project.stage || "Draft"} - Updated ${dateText(
-        project.lastActiveAt,
-      )}. Build, structure, use, and improve the same project.`}
-      actions={
-        <Button asChild variant="secondary" leftIcon={<Activity />}>
-          <Link href="/app">Add evidence</Link>
-        </Button>
-      }
-    />
+    <PageShell contentClassName="max-w-[1320px] pb-28">
+      <div className="mb-5 h-8 w-24 animate-pulse rounded-control bg-glass-fill" />
+      <Surface variant="raised" radius="lg" padding="md" className="mb-5">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+          <div className="space-y-3">
+            <div className="flex gap-2">
+              <Skeleton variant="text" className="h-7 w-24 rounded-full" />
+              <Skeleton variant="text" className="h-7 w-32 rounded-full" />
+            </div>
+            <Skeleton variant="text" className="h-4 w-64 max-w-full" />
+            <Skeleton variant="text" className="h-3 w-96 max-w-full" />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Skeleton variant="text" className="h-8 w-20 rounded-input" />
+            <Skeleton variant="text" className="h-8 w-24 rounded-input" />
+            <Skeleton variant="text" className="h-8 w-16 rounded-input" />
+          </div>
+        </div>
+      </Surface>
+
+      <div className="mb-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <Surface variant="raised" radius="xl" padding="lg">
+          <div className="space-y-4">
+            <Skeleton variant="text" className="h-6 w-32 rounded-full" />
+            <Skeleton variant="text" className="h-8 w-2/3 max-w-full" />
+            <Skeleton variant="text" className="h-4 w-full max-w-[720px]" />
+            <Skeleton variant="text" className="h-4 w-4/5 max-w-[640px]" />
+            <div className="grid gap-3 pt-2 md:grid-cols-3">
+              <Skeleton variant="row" />
+              <Skeleton variant="row" />
+              <Skeleton variant="row" />
+            </div>
+          </div>
+        </Surface>
+        <Surface variant="panel" radius="xl" padding="lg">
+          <div className="space-y-4">
+            <Skeleton variant="text" className="h-5 w-32" />
+            <div className="grid grid-cols-2 gap-2">
+              <Skeleton variant="card" className="h-20 rounded-panel" />
+              <Skeleton variant="card" className="h-20 rounded-panel" />
+              <Skeleton variant="card" className="h-20 rounded-panel" />
+              <Skeleton variant="card" className="h-20 rounded-panel" />
+            </div>
+            <Skeleton variant="row" />
+            <Skeleton variant="row" />
+          </div>
+        </Surface>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <Surface
+          variant="panel"
+          radius="lg"
+          padding="sm"
+          className="lg:col-span-2"
+        >
+          <div className="grid gap-1 sm:grid-cols-4">
+            {[0, 1, 2, 3].map((item) => (
+              <Skeleton
+                key={item}
+                variant="text"
+                className="h-11 rounded-input"
+              />
+            ))}
+          </div>
+        </Surface>
+        <Surface variant="panel" radius="lg" padding="lg">
+          <div className="space-y-3">
+            <Skeleton variant="text" className="h-6 w-40" />
+            <Skeleton variant="card" className="h-28 rounded-panel" />
+            <Skeleton variant="row" />
+            <Skeleton variant="row" />
+          </div>
+        </Surface>
+      </div>
+    </PageShell>
+  );
+}
+
+function ProjectUnavailableState({ onRetry }: { onRetry: () => void }) {
+  return (
+    <PageShell contentClassName="max-w-[760px]">
+      <Surface variant="raised" radius="xl" padding="xl">
+        <FileQuestion className="text-foreground-secondary" />
+        <h1 className="mt-4 text-xl font-semibold text-foreground">
+          Project unavailable
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-foreground-secondary">
+          This project could not be loaded. It may have been deleted, moved, or
+          unavailable in the current session.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button asChild variant="secondary">
+            <Link href="/app">Back to Now</Link>
+          </Button>
+          <Button onClick={onRetry}>Retry</Button>
+        </div>
+      </Surface>
+    </PageShell>
   );
 }
 
@@ -2619,7 +2840,9 @@ export function ProjectWorkspace({
     workEntries,
     fetchData,
   } = useAppData();
-  const activeSection = normalizeSection(section);
+  const [activeSection, setActiveSection] = useState<SectionKey>(
+    normalizeSection(section),
+  );
   const project = projects.find((item) => item.id === projectId);
   const [savingPrivacy, setSavingPrivacy] = useState<ProjectPrivacy | null>(
     null,
@@ -2633,6 +2856,10 @@ export function ProjectWorkspace({
     },
     [setProjects],
   );
+
+  useEffect(() => {
+    setActiveSection(normalizeSection(section));
+  }, [section]);
 
   const handleLaunchCreated = useCallback(
     (launch: Launch) => {
@@ -2755,32 +2982,49 @@ export function ProjectWorkspace({
   }, [builder, project, milestones, vouches, workEntries]);
 
   if (viewState === "loading") {
-    return (
-      <PageShell contentClassName="max-w-[1280px]">
-        <Skeleton variant="card" className="h-[520px] max-w-[1180px]" />
-      </PageShell>
-    );
+    return <ProjectWorkspaceLoading />;
   }
 
   if (!builder || !project || !derived) {
-    return (
-      <PageShell contentClassName="max-w-[1280px]">
-        <Surface variant="raised" radius="lg" padding="xl" className="max-w-xl">
-          <FileQuestion className="text-foreground-secondary" />
-          <h1 className="mt-4 text-xl font-semibold text-foreground">
-            Project unavailable
-          </h1>
-          <p className="mt-2 text-sm text-foreground-secondary">
-            This project could not be loaded. It may have been deleted or you
-            may need to refresh your session.
-          </p>
-          <Button className="mt-5" onClick={() => void fetchData()}>
-            Retry
-          </Button>
-        </Surface>
-      </PageShell>
-    );
+    return <ProjectUnavailableState onRetry={() => void fetchData()} />;
   }
+
+  const evidenceNodeCount =
+    derived.projectEntries.length +
+    derived.projectMilestones.length +
+    derived.projectVouches.length +
+    Number(Boolean(project.projectUrl)) +
+    Number(Boolean(project.githubRepoUrl)) +
+    (project.evidenceBindings?.customUrls?.length ?? 0);
+  const mediumItemCount = derived.readiness.filter(
+    (item) => item.level === "Medium",
+  ).length;
+  const projectVisibility =
+    project.privacy === "public"
+      ? "public"
+      : project.privacy === "link"
+        ? "link-only"
+        : "private";
+  const projectReadiness =
+    project.privacy === "private" || project.privacy === "encrypted"
+      ? "private-risk"
+      : derived.score >= 86
+        ? "ready"
+        : "needs-proof";
+  const strongestArtifact =
+    project.projectUrl ?? project.githubRepoUrl ?? derived.proofHref;
+  const strongestArtifactLabel = project.projectUrl
+    ? "Live artifact"
+    : project.githubRepoUrl
+      ? "Repository"
+      : derived.proofHref
+        ? "Public project page"
+        : "Add a live artifact or repo";
+  const projectClaim =
+    derived.proofStatements[0] ??
+    project.currentAsk ??
+    project.description ??
+    "Add a clear claim so reviewers know what this project proves.";
 
   return (
     <PageShell contentClassName="max-w-[1320px] pb-28">
@@ -2790,7 +3034,7 @@ export function ProjectWorkspace({
         size="sm"
         className="mb-5 text-foreground-secondary hover:text-foreground"
       >
-        <Link href="/app/projects">Projects</Link>
+        <Link href="/app">Now</Link>
       </Button>
       <ProjectTopBar
         project={project}
@@ -2801,159 +3045,94 @@ export function ProjectWorkspace({
         savingPrivacy={savingPrivacy}
         onPrivacyChange={(privacy) => void updateVisibility(privacy)}
       />
-      <ProofObjectHeader project={project} />
 
-      <Surface variant="raised" radius="xl" padding="xl" className="mb-5">
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge
-                variant={readinessBadgeVariant(derived.score)}
-                size="md"
-                animated={false}
-                className="rounded-full"
+      <div className="mb-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <ProjectClaimHeader
+          title={project.title}
+          claim={projectClaim}
+          owner={builder.name || builder.handle}
+          visibility={projectVisibility}
+          readiness={projectReadiness}
+          evidenceCount={evidenceNodeCount}
+          updatedAt={`Updated ${dateText(project.lastActiveAt)}`}
+          strongestArtifact={
+            strongestArtifact ? (
+              <Link
+                href={strongestArtifact}
+                className="inline-flex items-center gap-1 font-medium text-foreground"
               >
-                {derived.label}
-              </Badge>
-              <Badge
-                variant={visibilityBadgeVariant(project)}
-                size="md"
-                animated={false}
-                className="rounded-full"
-              >
-                {visibilityLabel(project)}
-              </Badge>
-            </div>
-            <h2 className="mt-4 max-w-[720px] text-[22px] font-semibold tracking-normal text-foreground">
-              One project, four workshop modes.
-            </h2>
-            <p className="mt-2 max-w-[720px] text-[14px] leading-6 text-foreground-secondary">
-              Keep the project visible while Buffalo explains the missing
-              evidence, suggested next action, and publish state.
-            </p>
-            <div className="mt-5 grid gap-3 md:grid-cols-3">
-              {PRIVACY_OPTIONS.map((option) => {
-                const active = project.privacy === option.value;
-                const Icon = option.icon;
-                return (
-                  <Surface
-                    key={option.value}
-                    variant={active ? "accent" : "panel"}
-                    radius="md"
-                    padding="md"
-                    className={active ? "ring-1 ring-primary/20" : undefined}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Icon
-                        size={16}
-                        strokeWidth={1.5}
-                        className={
-                          active ? "text-primary" : "text-foreground-secondary"
-                        }
-                      />
-                      <p className="text-sm font-semibold text-foreground">
-                        {option.label}
-                      </p>
-                    </div>
-                    <p className="mt-2 text-xs leading-5 text-foreground-secondary">
-                      {option.description}
-                    </p>
-                  </Surface>
-                );
-              })}
-            </div>
-          </div>
-
-          <Surface variant="solid" radius="lg" padding="lg">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
-                  Project Density Score
-                </p>
-                <div className="mt-3 flex items-end gap-2">
-                  <span className="text-[52px] font-semibold leading-none text-foreground">
-                    {derived.score}
-                  </span>
-                  <span className="pb-1 text-sm text-foreground-secondary">
-                    /100
-                  </span>
-                </div>
-              </div>
-              <Gauge size={22} strokeWidth={1.5} className="text-primary" />
-            </div>
-            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-glass-fill-elevated">
-              <div
-                className="h-full rounded-full bg-foreground transition-[width] duration-700"
-                style={{ width: `${derived.score}%` }}
-              />
-            </div>
-            <p className="mt-4 text-[13px] leading-5 text-foreground-secondary">
-              {derived.action}
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
+                {strongestArtifactLabel}
+                <ArrowUpRight size={13} strokeWidth={1.7} />
+              </Link>
+            ) : (
+              strongestArtifactLabel
+            )
+          }
+          primaryAction={
+            <Button asChild size="sm" leftIcon={<Link2 />}>
+              <Link href={projectWorkspaceHref(project)}>Use project</Link>
+            </Button>
+          }
+          secondaryAction={
+            derived.proofHref &&
+            project.privacy !== "private" &&
+            project.privacy !== "encrypted" ? (
               <Button
                 asChild
                 variant="secondary"
                 size="sm"
-                leftIcon={<Link2 />}
+                leftIcon={<ArrowUpRight />}
               >
-                <Link href={`/app/projects/${project.id}/distribution`}>
-                  Use/export
-                </Link>
+                <Link href={derived.proofHref}>Preview</Link>
               </Button>
-              {derived.proofHref &&
-                project.privacy !== "private" &&
-                project.privacy !== "encrypted" && (
-                  <Button
-                    asChild
-                    variant="secondary"
-                    size="sm"
-                    leftIcon={<ArrowUpRight />}
-                  >
-                    <Link href={derived.proofHref}>Preview project</Link>
-                  </Button>
-                )}
-            </div>
-          </Surface>
-        </div>
-
-        <div className="mt-6 grid gap-3 md:grid-cols-4">
-          <Surface variant="panel" radius="md" padding="md">
-            <Eye size={16} className="text-foreground-secondary" />
-            <p className="mt-3 text-[22px] font-semibold text-foreground">
-              {visibilityLabel(project)}
-            </p>
-            <p className="text-xs text-foreground-secondary">Publish state</p>
-          </Surface>
-          <Surface variant="panel" radius="md" padding="md">
-            <Layers3 size={16} className="text-foreground-secondary" />
-            <p className="mt-3 text-[22px] font-semibold text-foreground">
-              {derived.projectEntries.length +
-                derived.projectMilestones.length +
-                derived.projectVouches.length}
-            </p>
-            <p className="text-xs text-foreground-secondary">Evidence nodes</p>
-          </Surface>
-          <Surface variant="panel" radius="md" padding="md">
-            <ShieldCheck size={16} className="text-foreground-secondary" />
-            <p className="mt-3 text-[22px] font-semibold text-foreground">
-              {derived.strongItems.length}
-            </p>
-            <p className="text-xs text-foreground-secondary">Strong signals</p>
-          </Surface>
-          <Surface variant="panel" radius="md" padding="md">
-            <BarChart3 size={16} className="text-foreground-secondary" />
-            <p className="mt-3 text-[22px] font-semibold text-foreground">
-              {derived.missingItems.length}
-            </p>
-            <p className="text-xs text-foreground-secondary">Density gaps</p>
-          </Surface>
-        </div>
-      </Surface>
+            ) : undefined
+          }
+        />
+        <EvidenceRail
+          evidenceCount={evidenceNodeCount}
+          verifiedCount={derived.strongItems.length}
+          privateCount={
+            project.privacy === "private" || project.privacy === "encrypted"
+              ? evidenceNodeCount
+              : 0
+          }
+          missingCount={derived.missingItems.length}
+          weakCount={mediumItemCount}
+          freshness={dateText(project.lastActiveAt)}
+          sourceHealth={
+            project.privacy === "private" || project.privacy === "encrypted"
+              ? "private"
+              : derived.missingItems.length > 0
+                ? "missing"
+                : "fresh"
+          }
+          nextAction={
+            <Button
+              type="button"
+              onClick={() =>
+                setActiveSection(
+                  derived.missingItems.length > 0
+                    ? "readiness"
+                    : "distribution",
+                )
+              }
+              className="mt-4 w-full"
+              size="sm"
+              variant={
+                derived.missingItems.length > 0 ? "primary" : "secondary"
+              }
+            >
+              {derived.missingItems.length > 0
+                ? "Repair evidence"
+                : "Review send kit"}
+            </Button>
+          }
+        />
+      </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Surface
-          variant="glass"
+          variant="panel"
           radius="lg"
           padding="sm"
           className="lg:col-span-2"
@@ -2966,19 +3145,20 @@ export function ProjectWorkspace({
               const Icon = item.icon;
               const active = item.key === activeSection;
               return (
-                <Link
+                <button
                   key={item.key}
-                  href={`/app/projects/${project.id}/${item.hrefKey}`}
+                  type="button"
+                  onClick={() => setActiveSection(item.key)}
                   aria-current={active ? "page" : undefined}
                   className={`flex min-h-11 items-center justify-center gap-2 rounded-input px-3 py-2 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-white text-black shadow-sm"
+                      ? "bg-foreground text-background shadow-sm"
                       : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground"
                   }`}
                 >
                   <Icon size={15} strokeWidth={1.5} />
                   {item.label}
-                </Link>
+                </button>
               );
             })}
           </nav>
@@ -3005,7 +3185,7 @@ export function ProjectWorkspace({
         />
 
         <Surface
-          variant="glass"
+          variant="panel"
           radius="lg"
           padding="lg"
           className="h-fit lg:sticky lg:top-28"
@@ -3068,7 +3248,7 @@ export function ProjectWorkspace({
                     onClick={() => void updateVisibility(option.value)}
                     className={`rounded-control px-2 py-1.5 text-[11px] font-medium transition-colors disabled:cursor-default ${
                       active
-                        ? "bg-white text-black"
+                        ? "bg-foreground text-background"
                         : "bg-glass-fill text-foreground-secondary hover:text-foreground disabled:opacity-60"
                     }`}
                   >
@@ -3189,9 +3369,14 @@ export function ProjectWorkspace({
         </Surface>
       </div>
       <div className="fixed inset-x-0 bottom-4 z-40 px-4 md:left-24">
-        <Link
-          href={`/app/projects/${project.id}/${derived.missingItems.length > 0 ? "improve" : "share"}`}
-          className="mx-auto flex min-h-[58px] max-w-[760px] items-center gap-3 rounded-[24px] border border-glass-border-strong bg-background/90 px-4 py-3 shadow-2xl shadow-black/15 backdrop-blur-xl transition-colors hover:border-foreground/20"
+        <button
+          type="button"
+          onClick={() =>
+            setActiveSection(
+              derived.missingItems.length > 0 ? "readiness" : "distribution",
+            )
+          }
+          className="mx-auto flex min-h-[58px] max-w-[760px] items-center gap-3 rounded-shell border border-glass-border-strong bg-background/90 px-4 py-3 shadow-2xl backdrop-blur-xl transition-colors hover:border-foreground/20"
         >
           <span className="min-w-0 flex-1 text-[14px] text-foreground-secondary">
             Add evidence, paste an update, or ask Buffalo to improve this
@@ -3205,7 +3390,7 @@ export function ProjectWorkspace({
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
             <Send size={16} strokeWidth={1.8} />
           </span>
-        </Link>
+        </button>
       </div>
     </PageShell>
   );

@@ -1,9 +1,10 @@
 /**
  * Buffalo Projects Brand Tokens
  *
- * Official Buffalo Projects brand colors aligned with .pen design system.
- * Primary accent: Blue (#3B82F6) — subtle, ambient, never loud
- * Aesthetic: Dark glassmorphism, futuristic, translucent surfaces
+ * Official Buffalo Projects brand tokens.
+ * Primary accent: Buffalo blue (#3B82F6), used for focus, selection,
+ * links, and primary actions.
+ * Aesthetic: calm evidence workspace with restrained material layers.
  *
  * @example
  * import { BUFFALO_BRAND } from '@/tokens/brand';
@@ -14,13 +15,13 @@
  */
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BUFFALO PROJECTS BRAND COLORS (aligned with .pen)
+// BUFFALO PROJECTS BRAND COLORS
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const BUFFALO_BRAND = {
   /**
    * Primary Accent - Blue (#3B82F6)
-   * From .pen: accent-primary — used subtly, ambient glow, not saturated fills
+   * Used subtly for focus, selection, links, and primary action.
    */
   accent: {
     primary: "#3B82F6",
@@ -28,35 +29,33 @@ export const BUFFALO_BRAND = {
     active: "#1D4ED8",
     light: "#60A5FA",
     dark: "#1E40AF",
-    subtle: "rgba(59, 130, 246, 0.06)", // $accent-muted from .pen
-    glow: "rgba(59, 130, 246, 0.094)", // $accent-glow from .pen
+    subtle: "rgba(59, 130, 246, 0.06)",
+    glow: "rgba(59, 130, 246, 0.094)",
   },
 
   /**
-   * Surface System - Dark Glassmorphism
-   * From .pen: glass-fill based, not opaque surfaces
+   * Surface system for dense project and evidence workspaces.
    */
   surface: {
-    primary: "#0A0D14", // $bg from .pen
-    secondary: "#0E1119", // $surface-primary from .pen
-    elevated: "rgba(20, 24, 36, 0.25)", // translucent elevated
-    hover: "#252838", // $surface-hover from .pen
+    primary: "#0A0D14",
+    secondary: "#0E1119",
+    elevated: "rgba(20, 24, 36, 0.25)",
+    hover: "#252838",
   },
 
   /**
    * Text Colors
-   * From .pen: foreground-primary, foreground-secondary, text-tertiary
+   * Text hierarchy.
    */
   text: {
-    primary: "#EAEDF3", // from .pen $foreground-primary
-    secondary: "#8B8FA5", // from .pen $foreground-secondary
-    tertiary: "#5C6078", // from .pen $text-tertiary
-    inverse: "#0A0D14", // from .pen $foreground-inverse
+    primary: "#EAEDF3",
+    secondary: "#8B8FA5",
+    tertiary: "#5C6078",
+    inverse: "#0A0D14",
   },
 
   /**
-   * Glass Borders
-   * From .pen: glass tokens — the core of the glassmorphism system
+   * Borders for workspace and translucent material layers.
    */
   border: {
     default: "rgba(255, 255, 255, 0.063)", // #FFFFFF10
@@ -66,8 +65,7 @@ export const BUFFALO_BRAND = {
   },
 
   /**
-   * Glass Surfaces — platform-wide, not just public profile
-   * From .pen: glass-fill, glass-border, backdrop blur 56px
+   * Translucent surfaces. Use only when material depth supports inspection.
    */
   glass: {
     fill: "rgba(255, 255, 255, 0.024)", // #FFFFFF06
@@ -80,7 +78,7 @@ export const BUFFALO_BRAND = {
 
   /**
    * Semantic Colors
-   * From .pen: success (#5CB85C), warning (#F59E0B), danger (#E85D5D)
+   * Semantic status colors.
    */
   status: {
     success: "#5CB85C",
@@ -95,13 +93,12 @@ export const BUFFALO_BRAND = {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
- * Buffalo Projects Brand Guidelines — Dark Glassmorphism
+ * Buffalo Projects Brand Guidelines
  *
- * GLASS SURFACES (platform-wide):
- * - Card fill: rgba(255,255,255,0.024) with backdrop-filter: blur(56px)
- * - Card border: rgba(255,255,255,0.063) inside, 1px
- * - Inner top-edge highlight: rgba(255,255,255,0.03) for glass depth
- * - Corner radius: 20px for cards, 14px for rows, 12px for buttons
+ * SURFACES:
+ * - Prefer semantic surface tokens for project objects, rails, and panels.
+ * - Use translucent material only when it clarifies layering or inspection.
+ * - Keep corner radius consistent across shells, panels, rows, and controls.
  *
  * BLUE ACCENT — SUBTLE, NOT LOUD:
  * - Blue (#3B82F6) is ambient — used at low opacity for backgrounds
@@ -122,7 +119,7 @@ export const BUFFALO_BRAND = {
 export const BRAND_GUIDELINES = {
   name: "Buffalo Projects",
   primaryColor: BUFFALO_BRAND.accent.primary,
-  theme: "dark-glassmorphism",
+  theme: "evidence-workspace",
   typography: "Geist Sans",
   contrast: "WCAG AA minimum (4.5:1)",
   accessibility: "WCAG 2.1 Level AA compliant",

@@ -96,18 +96,22 @@ export function middleware(request: NextRequest) {
     "/dashboard/coach": "/app",
     "/dashboard/profile": "/app/settings",
     "/dashboard/settings": "/app/settings",
-    "/dashboard/integrations": "/app/sources",
-    "/dashboard/evidence": "/app/sources",
-    "/dashboard/opportunities": "/app/use",
-    "/dashboard/analytics": "/app/signals",
-    "/dashboard/cohort": "/app/use",
+    "/dashboard/integrations": "/app/settings",
+    "/dashboard/evidence": "/app/settings",
+    "/dashboard/opportunities": "/app",
+    "/dashboard/analytics": "/app",
+    "/dashboard/cohort": "/app",
     "/app/log": "/app",
     "/app/profile": "/app/settings",
-    "/app/project": "/app/projects",
-    "/app/integrations": "/app/sources",
-    "/app/opportunities": "/app/use",
-    "/app/analytics": "/app/signals",
-    "/app/cohort": "/app/use",
+    "/app/project": "/app",
+    "/app/projects": "/app",
+    "/app/sources": "/app/settings",
+    "/app/use": "/app",
+    "/app/signals": "/app",
+    "/app/integrations": "/app/settings",
+    "/app/opportunities": "/app",
+    "/app/analytics": "/app",
+    "/app/cohort": "/app",
   };
 
   const legacyDestination = legacyAppRedirects[pathname];
@@ -119,7 +123,7 @@ export function middleware(request: NextRequest) {
 
   if (pathname === "/dashboard/projects") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app/projects", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 301),
     );
   }
 
@@ -132,11 +136,21 @@ export function middleware(request: NextRequest) {
   if (pathname.startsWith("/dashboard/projects/")) {
     const projectPath = pathname.replace(/^\/dashboard\/projects/, "");
     return applySecurityHeaders(
-      NextResponse.redirect(
-        new URL(`/app/projects${projectPath}`, request.url),
-        301,
-      ),
+      NextResponse.redirect(new URL(`/app${projectPath}`, request.url), 301),
     );
+  }
+
+  if (pathname.startsWith("/app/projects/")) {
+    const projectPath = pathname.replace(/^\/app\/projects/, "");
+    if (projectPath === "/new" || projectPath.startsWith("/new/")) {
+      return applySecurityHeaders(NextResponse.next());
+    }
+    const [projectId] = projectPath.split("/").filter(Boolean);
+    if (projectId) {
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL(`/app/${projectId}`, request.url), 301),
+      );
+    }
   }
 
   if (pathname.startsWith("/dashboard/")) {
@@ -155,7 +169,7 @@ export function middleware(request: NextRequest) {
   // Legacy projects list → App projects
   if (pathname === "/projects") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app/projects", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 301),
     );
   }
 
@@ -166,7 +180,7 @@ export function middleware(request: NextRequest) {
     pathname === "/project"
   ) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app/projects", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 301),
     );
   }
 
@@ -180,10 +194,7 @@ export function middleware(request: NextRequest) {
     const code = pathname.split("/")[2];
     if (code) {
       return applySecurityHeaders(
-        NextResponse.redirect(
-          new URL(`/app/projects/${code}`, request.url),
-          301,
-        ),
+        NextResponse.redirect(new URL(`/app/${code}`, request.url), 301),
       );
     }
   }
@@ -192,10 +203,7 @@ export function middleware(request: NextRequest) {
     const code = pathname.split("/")[2];
     if (code) {
       return applySecurityHeaders(
-        NextResponse.redirect(
-          new URL(`/app/projects/${code}`, request.url),
-          301,
-        ),
+        NextResponse.redirect(new URL(`/app/${code}`, request.url), 301),
       );
     }
   }
@@ -211,10 +219,7 @@ export function middleware(request: NextRequest) {
     const code = parts[2];
     if (code) {
       return applySecurityHeaders(
-        NextResponse.redirect(
-          new URL(`/app/projects/${code}`, request.url),
-          301,
-        ),
+        NextResponse.redirect(new URL(`/app/${code}`, request.url), 301),
       );
     }
   }

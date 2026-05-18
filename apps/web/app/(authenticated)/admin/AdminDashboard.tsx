@@ -53,6 +53,13 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "crons", label: "Crons" },
 ];
 
+const ADMIN_PANEL_CLASS =
+  "rounded-2xl border border-glass-border bg-surface-elevated p-5 shadow-inner";
+const ADMIN_ROW_CLASS =
+  "rounded-xl border border-glass-border bg-background px-4 py-3";
+const ADMIN_MUTED_TAG_CLASS =
+  "rounded-md border border-glass-border bg-surface-elevated px-2 py-1";
+
 export function AdminDashboard() {
   const { user } = useAuthStore();
   const [tab, setTab] = useState<Tab>("users");
@@ -373,7 +380,7 @@ export function AdminDashboard() {
       <div
         role="tablist"
         aria-label="Admin sections"
-        className="flex flex-wrap gap-2 rounded-2xl border border-glass-border bg-glass-fill p-1.5 backdrop-blur-surface"
+        className="flex flex-wrap gap-2 rounded-2xl border border-glass-border bg-background p-1.5"
       >
         {TABS.map((t) => {
           const active = tab === t.key;
@@ -521,7 +528,7 @@ function UsersTab({
       </div>
 
       {/* Builders table */}
-      <section className="rounded-2xl border border-glass-border bg-glass-fill p-5 backdrop-blur-surface">
+      <section className="rounded-2xl border border-glass-border bg-background p-5">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-base font-semibold text-foreground">Builders</h2>
           <span className="text-xs text-foreground-secondary">
@@ -562,7 +569,7 @@ function UsersTab({
                 {builders.map((b) => (
                   <tr
                     key={b.uid}
-                    className="border-t border-glass-border/60 transition-colors hover:bg-glass-fill-elevated/40"
+                    className="border-t border-glass-border/60 transition-colors hover:bg-surface-elevated"
                   >
                     <td className="py-3 pr-4">
                       <a
@@ -581,7 +588,7 @@ function UsersTab({
                       {b.email}
                     </td>
                     <td className="py-3 pr-4">
-                      <span className="inline-flex rounded-full bg-glass-fill-elevated px-2 py-0.5 text-[11px] font-medium text-foreground-secondary">
+                      <span className="inline-flex rounded-full bg-surface-elevated px-2 py-0.5 text-[11px] font-medium text-foreground-secondary">
                         {b.track}
                       </span>
                     </td>
@@ -634,7 +641,7 @@ function UsersTab({
       </section>
 
       {/* Applications */}
-      <section className="rounded-2xl border border-glass-border bg-glass-fill p-5 backdrop-blur-surface">
+      <section className="rounded-2xl border border-glass-border bg-background p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-foreground">
             Applications
@@ -693,7 +700,7 @@ function CountTile({
         ? "text-success"
         : "text-destructive";
   return (
-    <div className="rounded-2xl border border-glass-border bg-glass-fill-strong p-4 backdrop-blur-surface">
+    <div className="rounded-2xl border border-glass-border bg-background p-4">
       <p className={cn("text-2xl font-bold", toneClass)}>{value}</p>
       <p className="mt-1 text-[11px] font-medium uppercase tracking-[1px] text-foreground-secondary">
         {label}
@@ -852,7 +859,7 @@ function CohortsTab() {
         <CountTile label="Builders" value={stats.builders} tone="success" />
       </div>
 
-      <section className="rounded-2xl border border-glass-border bg-glass-fill p-5 backdrop-blur-surface">
+      <section className={ADMIN_PANEL_CLASS}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-foreground">
             Chapter cohorts
@@ -883,10 +890,7 @@ function CohortsTab() {
         ) : (
           <div className="space-y-4">
             {chapters.map((chapter) => (
-              <div
-                key={chapter.id}
-                className="rounded-xl border border-glass-border bg-glass-fill-elevated p-4"
-              >
+              <div key={chapter.id} className={cn(ADMIN_ROW_CLASS, "p-4")}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -904,20 +908,20 @@ function CohortsTab() {
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2 text-xs text-foreground-secondary">
-                    <span className="rounded-md bg-glass-fill px-2 py-1">
+                    <span className={ADMIN_MUTED_TAG_CLASS}>
                       {chapter.organizerUids.length} organizers
                     </span>
-                    <span className="rounded-md bg-glass-fill px-2 py-1">
+                    <span className={ADMIN_MUTED_TAG_CLASS}>
                       {chapter.stats?.totalBuilders ?? 0} builders
                     </span>
-                    <span className="rounded-md bg-glass-fill px-2 py-1">
+                    <span className={ADMIN_MUTED_TAG_CLASS}>
                       {chapter.stats?.totalAlumni ?? 0} alumni
                     </span>
                   </div>
                 </div>
 
                 {chapter.cohorts.length === 0 ? (
-                  <p className="mt-4 rounded-lg border border-glass-border bg-glass-fill px-3 py-3 text-sm text-foreground-secondary">
+                  <p className="mt-4 rounded-lg border border-glass-border bg-background px-3 py-3 text-sm text-foreground-secondary">
                     No cohorts attached to this chapter.
                   </p>
                 ) : (
@@ -1055,7 +1059,7 @@ function AccessBoundariesTab({
         />
       </div>
 
-      <section className="rounded-2xl border border-glass-border bg-glass-fill p-5 backdrop-blur-surface">
+      <section className={ADMIN_PANEL_CLASS}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-base font-semibold text-foreground">
             Access boundaries
@@ -1066,10 +1070,7 @@ function AccessBoundariesTab({
         </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {boundaryRows.map((row) => (
-            <div
-              key={row.title}
-              className="rounded-xl border border-glass-border bg-glass-fill-elevated p-4"
-            >
+            <div key={row.title} className={cn(ADMIN_ROW_CLASS, "p-4")}>
               <div className="flex items-center gap-2 text-foreground">
                 <span className="text-foreground-secondary">{row.icon}</span>
                 <h3 className="text-sm font-semibold">{row.title}</h3>
@@ -1082,7 +1083,7 @@ function AccessBoundariesTab({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-glass-border bg-glass-fill p-5 backdrop-blur-surface">
+      <section className={ADMIN_PANEL_CLASS}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-base font-semibold text-foreground">
             Builder access states
@@ -1098,10 +1099,7 @@ function AccessBoundariesTab({
         ) : (
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {builders.map((builder) => (
-              <div
-                key={builder.uid}
-                className="rounded-xl border border-glass-border bg-glass-fill-elevated px-4 py-3"
-              >
+              <div key={builder.uid} className={ADMIN_ROW_CLASS}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-foreground">
@@ -1116,13 +1114,13 @@ function AccessBoundariesTab({
                   </Chip>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2 text-xs text-foreground-secondary">
-                  <span className="rounded-md bg-glass-fill px-2 py-1">
+                  <span className={ADMIN_MUTED_TAG_CLASS}>
                     {builderVisibilityLabel(builder)}
                   </span>
-                  <span className="rounded-md bg-glass-fill px-2 py-1">
+                  <span className={ADMIN_MUTED_TAG_CLASS}>
                     Vouches: {builderVouchPolicy(builder)}
                   </span>
-                  <span className="rounded-md bg-glass-fill px-2 py-1">
+                  <span className={ADMIN_MUTED_TAG_CLASS}>
                     Work log{" "}
                     {builder.logVisible === false ? "hidden" : "visible"}
                   </span>
@@ -1258,7 +1256,7 @@ function VouchesTab() {
   }, [vouches, filter]);
 
   return (
-    <section className="rounded-2xl border border-glass-border bg-glass-fill p-5 backdrop-blur-surface">
+    <section className={ADMIN_PANEL_CLASS}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-foreground">Vouches</h2>
         <div className="flex flex-wrap gap-2">
@@ -1424,7 +1422,7 @@ function LogsTab() {
   const categories: LogCategory[] = ["auth", "cron", "webhook", "error"];
 
   return (
-    <section className="rounded-2xl border border-glass-border bg-glass-fill p-5 backdrop-blur-surface">
+    <section className={ADMIN_PANEL_CLASS}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-foreground">
           Admin activity log
@@ -1590,7 +1588,7 @@ function CronsTab() {
   };
 
   return (
-    <section className="rounded-2xl border border-glass-border bg-glass-fill p-5 backdrop-blur-surface">
+    <section className={ADMIN_PANEL_CLASS}>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-base font-semibold text-foreground">Cron jobs</h2>
         <span className="text-xs text-foreground-secondary">

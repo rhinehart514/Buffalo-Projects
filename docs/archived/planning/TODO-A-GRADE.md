@@ -22,7 +22,7 @@ This list replaces the stale dashboard-era audit. The canonical authenticated IA
 
 ## Priority 2: Design-System Alignment
 
-- [ ] Treat dark glassmorphism plus restrained Buffalo blue as the canonical product theme.
+- [ ] Treat the evidence-workspace system as the canonical product theme; reserve glass and blur for explicit supporting material.
 - [ ] Retire light editorial tokens in docs unless explicitly scoped to isolated marketing experiments.
 - [ ] Replace hardcoded glass colors in `ScoreCard`, `ProfileViewsWidget`, and `CoachDraftsPanel` with semantic classes.
 - [ ] Keep `Surface`, `Button`, `Input`, `Composer`, and `PageShell` as the default primitives for new product UI.

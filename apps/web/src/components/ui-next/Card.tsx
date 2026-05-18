@@ -24,21 +24,21 @@ const cardVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-glass-border bg-glass-fill-elevated",
+        default: "border-glass-border bg-surface-elevated",
         panel: "border-glass-border bg-background shadow-inner",
         raised:
-          "border-glass-border-strong bg-glass-fill-strong shadow-2xl shadow-black/20",
+          "border-glass-border-strong bg-surface-elevated shadow-xl shadow-black/10",
         evidence:
           "border-primary/15 bg-primary/5 shadow-[0_18px_60px_hsl(var(--primary)/0.08)]",
         note: "border-glass-border bg-glass-fill text-foreground-secondary",
         warning: "border-warning/20 bg-warning/10",
         success: "border-success/20 bg-success/10",
         interactive:
-          "cursor-pointer border-glass-border bg-glass-fill-elevated hover:border-glass-border-hover hover:bg-glass-fill-strong hover:shadow-2xl hover:shadow-black/20",
+          "cursor-pointer border-glass-border bg-surface-elevated hover:border-glass-border-hover hover:bg-glass-fill-elevated hover:shadow-xl hover:shadow-black/10",
 
         // Compatibility aliases from the previous Card API.
         elevated:
-          "border-glass-border-strong bg-glass-fill-strong shadow-2xl shadow-black/20",
+          "border-glass-border-strong bg-surface-elevated shadow-xl shadow-black/10",
         minimal: "border-divider bg-transparent",
         ghost: "border-transparent bg-transparent shadow-none",
         outline: "border-glass-border-hover bg-transparent",
@@ -101,9 +101,6 @@ export function Card({
 
   const animationProps = animated
     ? {
-        initial: { opacity: 0, y: 8 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, margin: "-40px" },
         transition: ANIMATIONS.transition.butter,
         ...(variant === "interactive" && {
           whileHover: { y: -1 },

@@ -1,9 +1,5 @@
 "use client";
 
-import { m, useInView } from "framer-motion";
-import { useRef } from "react";
-
-import { butterTransition } from "@/lib/animations";
 import type { GitHubStats } from "@/types/accelerator";
 
 function relativeTime(dateStr: string): string {
@@ -69,21 +65,12 @@ export function GitHubActivity({
   const repoCount = new Set(items.map((item) => item.repo)).size;
   const latest = items[0];
 
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, amount: 0.2 });
-
   if (items.length === 0) {
     return null;
   }
 
   return (
-    <m.div
-      ref={ref}
-      initial={{ opacity: 0, y: 20 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-      transition={butterTransition}
-      className="space-y-4"
-    >
+    <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
@@ -101,7 +88,7 @@ export function GitHubActivity({
       </div>
 
       {latest ? (
-        <div className="rounded-card border border-glass-border bg-glass-fill-elevated px-4 py-3">
+        <div className="rounded-card border border-glass-border bg-background px-4 py-3">
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
             Latest
           </p>
@@ -116,7 +103,7 @@ export function GitHubActivity({
         </div>
       ) : null}
 
-      <div className="divide-y divide-glass-border overflow-hidden rounded-card border border-glass-border bg-glass-fill">
+      <div className="divide-y divide-glass-border overflow-hidden rounded-card border border-glass-border bg-background">
         {items.map((item, i) => (
           <div key={i} className="px-4 py-3 flex items-start gap-3">
             {item.type === "release" ? (
@@ -162,13 +149,13 @@ export function GitHubActivity({
           </div>
         ))}
       </div>
-    </m.div>
+    </div>
   );
 }
 
 function SummaryPill({ value, label }: { value: number; label: string }) {
   return (
-    <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[12px] text-foreground-secondary">
+    <span className="rounded-full border border-glass-border bg-background px-3 py-1 text-[12px] text-foreground-secondary">
       <span className="font-semibold text-foreground">{value}</span> {label}
     </span>
   );

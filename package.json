@@ -2,11 +2,11 @@
   "name": "buffalo-projects-monorepo",
   "private": true,
   "version": "0.0.0",
-  "packageManager": "pnpm@9.15.9",
+  "packageManager": "pnpm@10.33.4",
   "type": "module",
   "engines": {
-    "node": ">=20.0.0",
-    "pnpm": ">=9.0.0"
+    "node": "22.x",
+    "pnpm": ">=10.0.0 <11.0.0"
   },
   "scripts": {
     "dev": "pnpm --filter @buffalo/web dev",
@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "lefthook": "^1.13.6",
+    "next": "^15.5.7",
     "turbo": "^2.5.8"
   }
 }

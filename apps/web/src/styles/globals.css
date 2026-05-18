@@ -1,6 +1,6 @@
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   BUFFALO PROJECTS — THE STUDIO
-   Black. Blue accent. Sharp. Premium.
+   BUFFALO PROJECTS
+   Evidence workspace. Inspectable project objects. Restrained action.
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 @tailwind base;
@@ -24,26 +24,26 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 0%;
+    --background: 217 24% 98%;
+    --foreground: 222 31% 6%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 0%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 0%;
+    --card: 217 24% 98%;
+    --card-foreground: 222 31% 6%;
+    --popover: 217 24% 98%;
+    --popover-foreground: 222 31% 6%;
 
     --primary: 217 91% 50%;
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: 217 24% 98%;
     --primary-hover: 217 91% 40%;
 
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 0%;
+    --secondary: 220 18% 94%;
+    --secondary-foreground: 222 31% 6%;
 
-    --muted: 0 0% 96%;
+    --muted: 220 18% 94%;
     --muted-foreground: 0 0% 45%;
 
     --accent: 217 91% 50%;
-    --accent-foreground: 0 0% 100%;
+    --accent-foreground: 217 24% 98%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
@@ -145,9 +145,9 @@
   }
 
   .dark {
-    /* Buffalo Projects — Dark Glassmorphism · Blue accent · Aligned with .pen */
+    /* Buffalo Projects: dark evidence workspace with restrained blue focus */
 
-    /* Surfaces (from .pen: $bg #0A0D14, deeper dark for glass contrast) */
+    /* Surfaces */
     --background: 222 31% 6%;
     --foreground: 225 22% 93%;
     --card: 222 31% 6%;
@@ -155,7 +155,7 @@
     --popover: 222 27% 8%;
     --popover-foreground: 225 22% 93%;
 
-    /* Primary accent (from .pen: accent-primary #3B82F6 — blue, subtle) */
+    /* Primary accent */
     --primary: 217 91% 60%;
     --primary-foreground: 0 0% 100%;
     --primary-hover: 217 91% 50%;
@@ -172,23 +172,23 @@
     --accent: 217 91% 60%;
     --accent-foreground: 0 0% 100%;
 
-    /* Text hierarchy (from .pen: $foreground-primary, $foreground-secondary) */
+    /* Text hierarchy */
     --foreground-secondary: 228 8% 59%;
     --foreground-muted: 230 12% 41% / 0.33;
     --text-tertiary: 230 12% 41%;
 
-    /* Surface variants (deeper for glassmorphism contrast) */
+    /* Surface variants */
     --surface: 222 31% 6%;
     --surface-elevated: 222 27% 8%;
     --surface-hover: 222 18% 11%;
 
-    /* Borders (glass-first — from .pen) */
+    /* Borders */
     --border: 0 0% 100% / 0.063;
     --border-hover: 217 91% 60%;
     --input: 222 27% 8%;
     --ring: 217 91% 60%;
 
-    /* Glass surfaces (platform-wide — from .pen design kit) */
+    /* Translucent material surfaces */
     --glass-fill: 0 0% 100% / 0.024;
     --glass-fill-elevated: 0 0% 100% / 0.04;
     --glass-fill-strong: 0 0% 100% / 0.05;
@@ -197,7 +197,7 @@
     --glass-border-strong: 0 0% 100% / 0.094;
     --glass-accent-border: 217 91% 60% / 0.094;
 
-    /* Semantic colors (from .pen: success #5CB85C, warning #F59E0B, danger #E85D5D) */
+    /* Semantic colors */
     --success: 120 39% 54%;
     --success-foreground: 0 0% 100%;
     --success-muted: 120 39% 54% / 0.1;
@@ -213,23 +213,23 @@
     --info-foreground: 0 0% 100%;
     --info-muted: 217 91% 60% / 0.1;
 
-    /* Dividers (from .pen) */
+    /* Dividers */
     --divider: 0 0% 100% / 0.04;
     --divider-strong: 0 0% 100% / 0.08;
     --border-light: 0 0% 100% / 0.05;
 
-    /* Navigation (from .pen) */
+    /* Navigation */
     --nav-active: 217 91% 60%;
     --nav-active-text: 0 0% 100%;
 
-    /* Glow effects (from .pen) */
+    /* Low-emphasis glow effects */
     --glow-cyan: 213 94% 68% / 0.13;
     --glow-purple: 217 91% 60% / 0.19;
     --glow-accent: 217 91% 60% / 0.094;
 
     --blur: 56px;
 
-    /* Radius (from .pen design kit) */
+    /* Radius */
     --radius-button: 0.75rem;
     --radius-card: 1.25rem;
     --radius-input: 0.75rem;
@@ -253,7 +253,7 @@
     --primary-subtle: 217 91% 60% / 0.06;
     --skeleton: 0 0% 100% / 0.03;
 
-    /* ── .pen design tokens (hex, source of truth) ───────────────── */
+    /* Legacy compatibility tokens. New product UI should use semantic tokens. */
     --pen-bg: #0c0c0d;
     --pen-dark-bg: #08080f;
     --pen-dark-bg-elevated: #0f0f1a;
@@ -618,6 +618,311 @@
 
 .animate-fadeIn {
   animation: fadeIn 0.3s cubic-bezier(0, 0, 0.58, 1) forwards;
+}
+
+/* Landing: evidence intake motion */
+
+.buffalo-public-nav-shell {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem 1.5rem 0.5rem 1.5rem;
+}
+
+.buffalo-public-nav-shell::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -1px;
+  width: 2.75rem;
+  height: 2.75rem;
+  pointer-events: none;
+  border-top: 1px solid hsl(var(--primary) / 0.36);
+  border-right: 1px solid hsl(var(--primary) / 0.36);
+  border-top-right-radius: 1.5rem;
+  opacity: 0.68;
+}
+
+.buffalo-nav-action {
+  border-radius: 1rem 1rem 0.25rem 1rem;
+}
+
+.buffalo-nav-action:active {
+  transform: scale(0.98);
+}
+
+.buffalo-landing-field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.62;
+  background-image:
+    linear-gradient(90deg, hsl(var(--foreground) / 0.024) 1px, transparent 1px),
+    linear-gradient(0deg, hsl(var(--foreground) / 0.018) 1px, transparent 1px);
+  background-size:
+    72px 72px,
+    72px 72px;
+  mask-image: radial-gradient(circle at 36% 44%, black 0 42%, transparent 76%);
+  animation: buffalo-field-drift 12s cubic-bezier(0.25, 1, 0.5, 1) infinite
+    alternate;
+}
+
+.buffalo-source-current {
+  position: absolute;
+  inset: 5.5rem 4vw 7vh 4vw;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: var(--radius-shell);
+  opacity: 0.7;
+}
+
+.buffalo-source-current::before,
+.buffalo-source-current::after {
+  content: "";
+  position: absolute;
+  height: 1px;
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--primary) / 0.24),
+    transparent
+  );
+  transform: translateX(-115%);
+  animation: buffalo-current 4.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.buffalo-source-current::before {
+  top: 36%;
+  left: 4%;
+}
+
+.buffalo-source-current::after {
+  right: 6%;
+  bottom: 31%;
+  animation-delay: 1.1s;
+}
+
+.buffalo-reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: buffalo-reveal 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+.buffalo-composer-shell {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.375rem 1.375rem 0.625rem 1.375rem;
+  background:
+    linear-gradient(
+      180deg,
+      hsl(var(--surface-elevated) / 0.9),
+      hsl(var(--surface) / 0.82)
+    ),
+    hsl(var(--surface-elevated));
+  box-shadow:
+    0 30px 90px hsl(var(--background) / 0.44),
+    inset 0 1px 0 hsl(var(--foreground) / 0.03);
+}
+
+.buffalo-composer-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 0 42%,
+    hsl(var(--primary) / 0.12) 49%,
+    transparent 56% 100%
+  );
+  transform: translateX(-55%);
+  transition: opacity 180ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.buffalo-composer-shell::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -1px;
+  width: 3.25rem;
+  height: 3.25rem;
+  pointer-events: none;
+  border-top: 1px solid hsl(var(--primary) / 0.45);
+  border-right: 1px solid hsl(var(--primary) / 0.45);
+  border-top-right-radius: 1.375rem;
+  opacity: 0.85;
+}
+
+.buffalo-composer-bar,
+.buffalo-composer-footer {
+  position: relative;
+  z-index: 1;
+  border-color: hsl(var(--glass-border));
+}
+
+.buffalo-composer-bar {
+  border-bottom: 1px solid hsl(var(--glass-border));
+}
+
+.buffalo-composer-footer {
+  border-top: 1px solid hsl(var(--glass-border));
+}
+
+.buffalo-composer-mark,
+.buffalo-attach-button {
+  border: 1px solid hsl(var(--glass-border));
+  border-radius: 0.875rem 0.875rem 0.25rem 0.875rem;
+  background: hsl(var(--background) / 0.8);
+}
+
+.buffalo-composer-input {
+  position: relative;
+  z-index: 1;
+}
+
+.buffalo-composer-shell:focus-within {
+  transform: translateY(-2px);
+  box-shadow:
+    0 30px 95px hsl(var(--primary) / 0.12),
+    0 12px 40px hsl(var(--background) / 0.5),
+    inset 0 1px 0 hsl(var(--foreground) / 0.04);
+}
+
+.buffalo-composer-shell:focus-within::before {
+  opacity: 1;
+  animation: buffalo-composer-sweep 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.buffalo-type-cursor {
+  position: absolute;
+  left: 1rem;
+  top: 4.15rem;
+  width: 1px;
+  height: 1.35rem;
+  background: hsl(var(--primary) / 0.72);
+  animation: buffalo-caret 1.15s steps(2, end) infinite;
+}
+
+.buffalo-primary-action:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.buffalo-primary-action:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.buffalo-command-chip {
+  opacity: 0;
+  transform: translateY(8px);
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  border: 1px solid hsl(var(--glass-border));
+  border-radius: 0.875rem 0.875rem 0.25rem 0.875rem;
+  background:
+    linear-gradient(
+      180deg,
+      hsl(var(--glass-fill-elevated)),
+      hsl(var(--glass-fill))
+    ),
+    hsl(var(--surface-elevated));
+  animation: buffalo-reveal 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+.buffalo-command-chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-top: 1px solid hsl(var(--primary) / 0);
+  transition: border-color 180ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.buffalo-command-chip:hover {
+  transform: translateY(-2px);
+  border-color: hsl(var(--glass-border-hover));
+  box-shadow: 0 12px 30px hsl(var(--background) / 0.28);
+}
+
+.buffalo-command-chip:hover::after {
+  border-color: hsl(var(--primary) / 0.36);
+}
+
+.buffalo-command-chip:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.buffalo-command-index {
+  font-size: 0.625rem;
+  line-height: 1;
+  color: hsl(var(--foreground-tertiary));
+  letter-spacing: 0.08em;
+}
+
+@keyframes buffalo-reveal {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes buffalo-field-drift {
+  to {
+    background-position:
+      18px 12px,
+      -12px 18px;
+  }
+}
+
+@keyframes buffalo-current {
+  0%,
+  18% {
+    opacity: 0;
+    transform: translateX(-115%);
+  }
+  38% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    opacity: 0;
+    transform: translateX(185%);
+  }
+}
+
+@keyframes buffalo-composer-sweep {
+  from {
+    transform: translateX(-55%);
+  }
+  to {
+    transform: translateX(55%);
+  }
+}
+
+@keyframes buffalo-caret {
+  0%,
+  48% {
+    opacity: 1;
+  }
+  49%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .buffalo-source-current {
+    inset: 4.5rem 1.25rem 6vh;
+  }
+
+  .buffalo-type-cursor {
+    top: 4rem;
+  }
 }
 
 /* ─── Vouch page (/vouch/[token]) ──────────────────────────────────── */

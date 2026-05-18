@@ -33,6 +33,7 @@ import {
   PageHeader,
   PageShell,
   Skeleton,
+  SourceHealthRow,
   Surface,
   Switch as ToggleSwitch,
 } from "@/components/ui-next";
@@ -234,55 +235,52 @@ function SourceRow({
 }) {
   const Icon = row.icon;
   const isConnected = row.status === "connected" || row.status === "stale";
+  const actionLabel =
+    isConnected || row.status === "always-available"
+      ? "Inspect source"
+      : row.primaryAction;
+  const healthState =
+    row.status === "connected"
+      ? "contributing"
+      : row.status === "always-available"
+        ? "connected"
+        : row.status;
+
   return (
-    <Surface
-      as="div"
+    <SourceHealthRow
       role="listitem"
-      variant="panel"
-      radius="md"
-      padding="sm"
-      interactive
-      className="flex items-center gap-4"
-    >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-input border border-glass-border bg-glass-fill-elevated">
+      title={row.name}
+      description={row.statusLabel}
+      state={healthState}
+      contribution={row.proofLabel}
+      icon={
         <Icon
-          size={20}
+          size={18}
           strokeWidth={1.5}
           className="text-foreground-secondary"
         />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-[14px] font-semibold text-foreground font-[family-name:var(--font-geist)]">
-          {row.name}
-        </p>
-        <p className="mt-0.5 truncate text-[12px] text-foreground-secondary">
-          {row.statusLabel}
-        </p>
-        <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.12em] text-foreground-tertiary">
-          {row.proofLabel}
-        </p>
-      </div>
-      <StatusDot state={row.status} />
-      {isConnected || row.status === "always-available" ? (
-        <button
+      }
+      action={
+        <Button
           type="button"
-          onClick={onManage}
-          disabled={busy}
-          className="inline-flex h-10 items-center rounded-input px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground disabled:opacity-50"
+          size="sm"
+          variant={
+            isConnected || row.status === "always-available"
+              ? "ghost"
+              : "primary"
+          }
+          isLoading={busy}
+          onClick={
+            isConnected || row.status === "always-available"
+              ? onManage
+              : onAction
+          }
+          disabled={!onManage && !onAction}
         >
-          Manage
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={onAction}
-          disabled={busy}
-          className="inline-flex h-10 items-center rounded-input bg-foreground px-4 text-[13px] font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
-        >
-          {busy ? "Connecting..." : row.primaryAction}
-        </button>
-      )}
-    </Surface>
+          {busy ? "Connecting..." : actionLabel}
+        </Button>
+      }
+    />
   );
 }
 
@@ -307,7 +305,7 @@ function SourceSection({
           </p>
         </div>
         {count ? (
-          <span className="inline-flex h-7 shrink-0 items-center rounded-full border border-glass-border bg-glass-fill px-3 text-[11px] font-semibold text-foreground-secondary">
+          <span className="inline-flex h-7 shrink-0 items-center rounded-full border border-glass-border bg-surface-elevated px-3 text-[11px] font-semibold text-foreground-secondary">
             {count}
           </span>
         ) : null}
@@ -410,7 +408,7 @@ function SourceHealthTile({
   state: "connected" | "stale" | "disconnected";
 }) {
   return (
-    <div className="rounded-overlay border border-glass-border bg-glass-fill px-4 py-3">
+    <div className="rounded-overlay border border-glass-border bg-surface-elevated px-4 py-3">
       <div className="flex items-center justify-between gap-3">
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-muted">
           {label}
@@ -484,7 +482,7 @@ function PacketBindingsPanel({
       </div>
 
       {projects.length === 0 ? (
-        <div className="mt-5 rounded-panel border border-dashed border-glass-border bg-glass-fill p-5">
+        <div className="mt-5 rounded-panel border border-dashed border-glass-border bg-surface-elevated p-5">
           <p className="text-sm font-semibold text-foreground">
             No packets yet.
           </p>
@@ -507,7 +505,7 @@ function PacketBindingsPanel({
             return (
               <div
                 key={project.id}
-                className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3"
+                className="rounded-panel border border-glass-border bg-surface-elevated px-4 py-3"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
@@ -623,7 +621,7 @@ function SideDrawer({
             initial={{ x: 480, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed right-0 top-0 z-50 flex h-full w-full max-w-[480px] flex-col border-l border-glass-border-strong bg-glass-fill-strong p-6 shadow-2xl"
+            className="fixed right-0 top-0 z-50 flex h-full w-full max-w-[480px] flex-col border-l border-glass-border-strong bg-surface-elevated p-6 shadow-2xl"
           >
             <div className="mb-4 flex items-center justify-between gap-4">
               <DialogPrimitive.Title className="text-[18px] font-semibold text-foreground">
@@ -1579,7 +1577,7 @@ export function SourcesScreen() {
         title="GitHub"
       >
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-4 rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+          <div className="flex items-center justify-between gap-4 rounded-panel border border-glass-border bg-surface-elevated px-4 py-3">
             <div className="flex items-center gap-2">
               <StatusDot state={hasGithub ? "connected" : "disconnected"} />
               <p className="text-[13px] text-foreground-secondary">
@@ -1659,7 +1657,7 @@ export function SourcesScreen() {
             )}
 
             {hasGithub && !reposLoading && reposError === "disconnected" && (
-              <div className="rounded-panel border border-dashed border-glass-border bg-glass-fill p-4">
+              <div className="rounded-panel border border-dashed border-glass-border bg-surface-elevated p-4">
                 <p className="text-[13px] text-foreground">
                   GitHub session expired. Reconnect to choose repos.
                 </p>
@@ -1674,7 +1672,7 @@ export function SourcesScreen() {
             )}
 
             {hasGithub && !reposLoading && reposError === "rate_limited" && (
-              <div className="rounded-panel border border-dashed border-glass-border bg-glass-fill p-4">
+              <div className="rounded-panel border border-dashed border-glass-border bg-surface-elevated p-4">
                 <p className="text-[13px] text-foreground-secondary">
                   GitHub rate limit hit. Try again in a minute.
                 </p>
@@ -1689,7 +1687,7 @@ export function SourcesScreen() {
             )}
 
             {hasGithub && !reposLoading && reposError === "error" && (
-              <div className="rounded-panel border border-dashed border-glass-border bg-glass-fill p-4">
+              <div className="rounded-panel border border-dashed border-glass-border bg-surface-elevated p-4">
                 <p className="text-[13px] text-foreground-secondary">
                   Couldn&apos;t load repos. Try again shortly.
                 </p>
@@ -1721,7 +1719,7 @@ export function SourcesScreen() {
                   return (
                     <div
                       key={repo.id}
-                      className="flex items-center gap-3 rounded-panel border border-glass-border bg-glass-fill px-3 py-2.5"
+                      className="flex items-center gap-3 rounded-panel border border-glass-border bg-surface-elevated px-3 py-2.5"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
@@ -1737,7 +1735,7 @@ export function SourcesScreen() {
                         </div>
                         <div className="mt-0.5 flex items-center gap-2 text-[11px] text-foreground-secondary">
                           {repo.language && (
-                            <span className="rounded-full bg-glass-fill-elevated px-2 py-0.5">
+                            <span className="rounded-full bg-surface-elevated px-2 py-0.5">
                               {repo.language}
                             </span>
                           )}
@@ -1766,7 +1764,7 @@ export function SourcesScreen() {
                 {webhookDeliveries.slice(0, 5).map((delivery) => (
                   <div
                     key={delivery.id}
-                    className="rounded-panel border border-glass-border bg-glass-fill px-3 py-2.5"
+                    className="rounded-panel border border-glass-border bg-surface-elevated px-3 py-2.5"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <p className="truncate text-[13px] font-medium text-foreground">
@@ -1778,7 +1776,7 @@ export function SourcesScreen() {
                             ? "bg-destructive/10 text-destructive"
                             : delivery.processedStatus === "ok"
                               ? "bg-success/10 text-success"
-                              : "bg-glass-fill-elevated text-foreground-secondary"
+                              : "bg-surface-elevated text-foreground-secondary"
                         }`}
                       >
                         {delivery.processedStatus ?? "received"}
@@ -1801,7 +1799,7 @@ export function SourcesScreen() {
                 ))}
               </div>
             ) : hasGithub ? (
-              <div className="rounded-panel border border-dashed border-glass-border bg-glass-fill p-6 text-center">
+              <div className="rounded-panel border border-dashed border-glass-border bg-surface-elevated p-6 text-center">
                 <Webhook
                   size={20}
                   strokeWidth={1.5}
@@ -1818,7 +1816,7 @@ export function SourcesScreen() {
             )}
           </Surface>
 
-          <div className="flex items-center justify-between gap-4 rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+          <div className="flex items-center justify-between gap-4 rounded-panel border border-glass-border bg-surface-elevated px-4 py-3">
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-medium text-foreground">
                 Auto-log commits as work entries
@@ -1853,7 +1851,7 @@ export function SourcesScreen() {
         <div className="space-y-4">
           {hasUrl ? (
             <>
-              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+              <div className="rounded-panel border border-glass-border bg-surface-elevated px-4 py-3">
                 <p className="text-[12px] font-medium text-foreground-secondary">
                   Current URL
                 </p>
@@ -1862,7 +1860,7 @@ export function SourcesScreen() {
                 </p>
               </div>
 
-              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+              <div className="rounded-panel border border-glass-border bg-surface-elevated px-4 py-3">
                 <label
                   htmlFor="check-frequency"
                   className="text-[12px] font-medium text-foreground-secondary"
@@ -1875,7 +1873,7 @@ export function SourcesScreen() {
                   onChange={(e) =>
                     setCheckFrequency(e.target.value as "1h" | "6h" | "24h")
                   }
-                  className="mt-2 h-10 w-full rounded-input border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground outline-none focus:border-primary/40"
+                  className="mt-2 h-10 w-full rounded-input border border-glass-border bg-surface-elevated px-3 text-[14px] text-foreground outline-none focus:border-primary/40"
                 >
                   <option value="1h">Every hour</option>
                   <option value="6h">Every 6 hours</option>
@@ -1937,7 +1935,7 @@ export function SourcesScreen() {
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="https://your-project.com"
-                className="h-10 w-full rounded-input border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
+                className="h-10 w-full rounded-input border border-glass-border bg-surface-elevated px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
               />
               <button
                 type="button"
@@ -1994,7 +1992,7 @@ export function SourcesScreen() {
         title="Resend / Email"
       >
         <div className="space-y-3">
-          <div className="flex items-start justify-between gap-4 rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+          <div className="flex items-start justify-between gap-4 rounded-panel border border-glass-border bg-surface-elevated px-4 py-3">
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-medium text-foreground">
                 Weekly digest emails
@@ -2020,7 +2018,7 @@ export function SourcesScreen() {
               label="Weekly digest emails"
             />
           </div>
-          <div className="flex items-start justify-between gap-4 rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+          <div className="flex items-start justify-between gap-4 rounded-panel border border-glass-border bg-surface-elevated px-4 py-3">
             <div className="min-w-0 flex-1">
               <p className="text-[14px] font-medium text-foreground">
                 Notification emails
@@ -2054,7 +2052,7 @@ export function SourcesScreen() {
         title="Square"
       >
         <div className="space-y-4">
-          <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+          <div className="rounded-panel border border-glass-border bg-surface-elevated px-4 py-3">
             <p className="text-[13px] text-foreground-secondary">
               Sync catalog items, orders, and payments into project evidence.
             </p>
@@ -2081,7 +2079,7 @@ export function SourcesScreen() {
         title="Instagram"
       >
         <div className="space-y-4">
-          <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+          <div className="rounded-panel border border-glass-border bg-surface-elevated px-4 py-3">
             <p className="text-[13px] text-foreground-secondary">
               Sync Instagram posts and engagement metrics as creator evidence.
             </p>
@@ -2120,7 +2118,7 @@ export function SourcesScreen() {
             value={substackFeedUrl}
             onChange={(e) => setSubstackFeedUrl(e.target.value)}
             placeholder="https://yourname.substack.com/feed"
-            className="h-10 w-full rounded-input border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
+            className="h-10 w-full rounded-input border border-glass-border bg-surface-elevated px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40"
           />
           {substackSource && (
             <p className="text-[12px] text-foreground-secondary">
@@ -2144,7 +2142,7 @@ export function SourcesScreen() {
         title="Google Business Profile"
       >
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-4 rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+          <div className="flex items-center justify-between gap-4 rounded-panel border border-glass-border bg-surface-elevated px-4 py-3">
             <div className="flex min-w-0 items-center gap-2">
               <StatusDot state={sourceStatus(gbpSource?.status)} />
               <p className="truncate text-[13px] text-foreground-secondary">
@@ -2163,7 +2161,7 @@ export function SourcesScreen() {
           </div>
           {builder.gbpStats ? (
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+              <div className="rounded-panel border border-glass-border bg-surface-elevated px-4 py-3">
                 <p className="text-[12px] font-medium text-foreground-secondary">
                   Average rating
                 </p>
@@ -2171,7 +2169,7 @@ export function SourcesScreen() {
                   {builder.gbpStats.averageRating.toFixed(1)}
                 </p>
               </div>
-              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+              <div className="rounded-panel border border-glass-border bg-surface-elevated px-4 py-3">
                 <p className="text-[12px] font-medium text-foreground-secondary">
                   Total reviews
                 </p>
@@ -2182,7 +2180,7 @@ export function SourcesScreen() {
             </div>
           ) : null}
           {!gbpSource && (
-            <div className="rounded-panel border border-dashed border-glass-border bg-glass-fill p-6 text-center">
+            <div className="rounded-panel border border-dashed border-glass-border bg-surface-elevated p-6 text-center">
               <MapPin
                 size={24}
                 strokeWidth={1.5}
@@ -2226,7 +2224,7 @@ export function SourcesScreen() {
           ].map((b) => (
             <div
               key={b.label}
-              className="rounded-panel border border-glass-border bg-glass-fill p-4"
+              className="rounded-panel border border-glass-border bg-surface-elevated p-4"
             >
               <div className="flex items-center justify-between">
                 <p className="text-[14px] font-semibold text-foreground">
@@ -2239,13 +2237,13 @@ export function SourcesScreen() {
                       .writeText(b.code)
                       .then(() => toast.success("Copied to clipboard"));
                   }}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-control px-3 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-control px-3 text-[13px] font-medium text-foreground-secondary transition-colors hover:bg-surface-elevated hover:text-foreground"
                 >
                   <Clipboard size={14} strokeWidth={1.5} />
                   Copy
                 </button>
               </div>
-              <pre className="mt-3 overflow-x-auto rounded-control border border-glass-border bg-glass-fill-elevated p-3 text-[12px] text-foreground-secondary">
+              <pre className="mt-3 overflow-x-auto rounded-control border border-glass-border bg-surface-elevated p-3 text-[12px] text-foreground-secondary">
                 <code>{b.code}</code>
               </pre>
             </div>

@@ -55,14 +55,13 @@ const VARIANT_STYLES = {
     shadow-sm
   `,
   secondary: `
-    bg-glass-fill-elevated text-foreground
+    bg-surface-elevated text-foreground
     border border-glass-border
-    hover:bg-glass-fill-strong hover:border-glass-border-hover
-    backdrop-blur-surface
+    hover:bg-surface-elevated hover:border-glass-border-hover
   `,
   ghost: `
     text-foreground-secondary
-    hover:text-foreground hover:bg-glass-fill-elevated
+    hover:text-foreground hover:bg-surface-elevated
   `,
   danger: `
     bg-destructive text-destructive-foreground

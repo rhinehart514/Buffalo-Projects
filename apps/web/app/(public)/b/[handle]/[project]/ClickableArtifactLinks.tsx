@@ -52,7 +52,7 @@ export function ClickableArtifactLinks({
               targetUrl: githubRepoUrl,
             })
           }
-          className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-xs text-foreground-secondary hover:text-foreground hover:border-glass-border-hover transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-background px-3 py-1 text-xs text-foreground-secondary hover:text-foreground hover:border-glass-border-hover transition-colors"
         >
           <span className="font-mono text-[10px]">GH</span>
           GitHub
@@ -92,7 +92,7 @@ export function ClickableArtifactLinks({
               targetUrl: url,
             })
           }
-          className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-xs text-foreground-secondary hover:text-foreground hover:border-glass-border-hover transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-background px-3 py-1 text-xs text-foreground-secondary hover:text-foreground hover:border-glass-border-hover transition-colors"
         >
           <span className="font-mono text-[10px]">EV</span>
           {artifactLabel(url)}

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ProjectPage } from "../ProjectPage";
@@ -83,7 +83,7 @@ const vouches = [
 ] satisfies Vouch[];
 
 describe("ProjectPage reviewer project", () => {
-  it("leads with reviewer brief, trust state, and inspect order", () => {
+  it("leads with public proof, trust state, and reviewer inspection order", () => {
     render(
       <ProjectPage
         builder={builder}
@@ -96,30 +96,27 @@ describe("ProjectPage reviewer project", () => {
       />,
     );
 
-    expect(screen.getByText("Project page for review")).toBeInTheDocument();
+    expect(screen.getByText("Public proof")).toBeInTheDocument();
+    expect(screen.getByText("Campus Food Prototype")).toBeInTheDocument();
+    expect(
+      screen.getByText("A student ordering workflow for three dining halls."),
+    ).toBeInTheDocument();
     expect(screen.getByText("Reviewer brief")).toBeInTheDocument();
     expect(
       screen.getAllByText("Review this project for internship fit.").length,
     ).toBeGreaterThan(0);
-    expect(screen.getByText("Link-only project")).toBeInTheDocument();
-    expect(screen.getByText("8 evidence points")).toBeInTheDocument();
-    expect(screen.getByText("1 witness")).toBeInTheDocument();
-
-    const inspectFirst = screen.getByText("Inspect first").closest("div");
-    expect(inspectFirst).not.toBeNull();
+    expect(screen.getAllByText("Link-only").length).toBeGreaterThan(0);
+    expect(screen.getByText("Evidence visible")).toBeInTheDocument();
+    expect(screen.getByText("8 sources")).toBeInTheDocument();
+    expect(screen.getByText("Open live artifact")).toBeInTheDocument();
+    expect(screen.getByText("Try the live artifact")).toBeInTheDocument();
+    expect(screen.getByText("Inspect the source")).toBeInTheDocument();
+    expect(screen.getByText("Review supporting artifacts")).toBeInTheDocument();
+    expect(screen.getByText("Scan project claims")).toBeInTheDocument();
+    expect(screen.getByText("Proof timeline")).toBeInTheDocument();
+    expect(screen.getByText("Reviewer order")).toBeInTheDocument();
     expect(
-      within(inspectFirst as HTMLElement).getByText("Try the live artifact"),
-    ).toBeInTheDocument();
-    expect(
-      within(inspectFirst as HTMLElement).getByText("Inspect the source"),
-    ).toBeInTheDocument();
-    expect(
-      within(inspectFirst as HTMLElement).getByText(
-        "Review supporting artifacts",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      within(inspectFirst as HTMLElement).getByText("Scan project claims"),
+      screen.getByText("What should the reviewer inspect or respond to first?"),
     ).toBeInTheDocument();
     expect(screen.getByText("Supporting evidence")).toBeInTheDocument();
     expect(screen.getAllByText("figma.com").length).toBeGreaterThan(0);

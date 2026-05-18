@@ -14,13 +14,15 @@ test.describe("Public Pages — Home", () => {
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
-    await expect(h1).toContainText("Turn your real student projects");
+    await expect(h1).toContainText(
+      "Drop the work. Buffalo turns it into a project people can inspect.",
+    );
 
     await expect(
       page.getByRole("link", { name: /drop a project/i }).first(),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /view example/i }).first(),
+      page.getByRole("link", { name: /^example$/i }).first(),
     ).toBeVisible();
     expect(errors).toEqual([]);
   });
@@ -60,7 +62,7 @@ test.describe("Public Pages — Home", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("h1").first()).toContainText(
-      "Turn your real student projects",
+      "Drop the work. Buffalo turns it into a project people can inspect.",
     );
     await expect(
       page.getByRole("link", { name: /drop a project/i }).first(),
@@ -81,7 +83,10 @@ test.describe("Public Pages — How It Works", () => {
     await expect(page.getByText("Send and improve")).toBeVisible();
     await expect(
       page.getByRole("link", { name: /drop a project/i }).first(),
-    ).toHaveAttribute("href", "/join");
+    ).toHaveAttribute("href", "/signup?intent=project-page");
+    await expect(
+      page.getByRole("link", { name: /see an example/i }),
+    ).toHaveAttribute("href", "/example");
   });
 });
 
@@ -125,13 +130,54 @@ test.describe("Public Pages — Example", () => {
   }) => {
     await page.goto("/example/community", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1")).toContainText("AI Study Night");
+    await expect(page.getByText("AI Study Night").first()).toBeVisible();
     await expect(page.getByText("37 students attended")).toBeVisible();
     await expect(page.getByText("Community building").first()).toBeVisible();
     await expect(
-      page.getByText("/examples/ai-study-night-resource-deck.html"),
+      page.getByText("/examples/ai-study-night-resource-deck.html").first(),
     ).toBeVisible();
   });
+
+  for (const viewport of [
+    { name: "desktop", width: 1440, height: 1100 },
+    { name: "mobile", width: 390, height: 1000 },
+  ] as const) {
+    test(`community project proof has reviewer action and no overflow on ${viewport.name}`, async ({
+      page,
+    }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => {
+        if (message.type() === "error") {
+          errors.push(message.text());
+        }
+      });
+
+      await page.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+      await page.goto("/example/community", {
+        waitUntil: "domcontentloaded",
+      });
+
+      await expect(page.getByText("PUBLIC PROOF")).toBeVisible();
+      await expect(page.getByText("Evidence visible").first()).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: /inspect proof/i }).first(),
+      ).toBeVisible();
+      await expect(page.getByText("Proof timeline")).toBeVisible();
+      await expect(page.getByText("Reviewer order")).toBeVisible();
+
+      const metrics = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+
+      expect(metrics.scrollWidth).toBe(metrics.clientWidth);
+      expect(errors).toEqual([]);
+    });
+  }
 });
 
 test.describe("Public Pages — Opportunities", () => {

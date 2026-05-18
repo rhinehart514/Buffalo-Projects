@@ -1,11 +1,6 @@
 import type { Metadata } from "next";
 
 import { HomeScreen } from "./home/HomeScreen";
-import type { BuilderShowcaseData } from "./home/HomeScreen";
-
-import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
-import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
-import type { ProofVisibilitySummary } from "@/types/accelerator";
 
 export const revalidate = 300;
 
@@ -83,169 +78,14 @@ export const metadata: Metadata = {
   },
 };
 
-const FALLBACK_SHOWCASE: BuilderShowcaseData = {
-  name: "Maya Chen",
-  handle: "maya-chen",
-  featuredHref: "/example/community",
-  oneLiner:
-    "Student organizer turning practical AI learning into visible campus momentum.",
-  languages: {
-    Facilitation: 38,
-    Operations: 28,
-    Communication: 22,
-    "AI workflow": 12,
-  },
-  projects: [
-    {
-      name: "AI Study Night",
-      meta: "A campus workshop packaged with attendance, resources, participant feedback, and a clear next ask.",
-    },
-    {
-      name: "Resource follow-up",
-      meta: "Turned student questions into a reusable deck and repeatable event format.",
-    },
-  ],
-  vouches: [
-    {
-      text: "Made the session practical enough that people could use the workflows the next day.",
-      author: "Riley P., Student org officer",
-    },
-  ],
-};
-
-function withTimeout<T>(
-  promise: Promise<T>,
-  ms: number,
-  fallback: T,
-): Promise<T> {
-  let timeoutId: ReturnType<typeof setTimeout> | undefined;
-
-  const timeout = new Promise<T>((resolve) => {
-    timeoutId = setTimeout(() => resolve(fallback), ms);
-  });
-
-  return Promise.race([promise, timeout]).finally(() => {
-    if (timeoutId) {
-      clearTimeout(timeoutId);
-    }
-  });
-}
-
-async function getShowcaseBuilder(): Promise<BuilderShowcaseData> {
-  try {
-    const { getBuilderByHandle, getBuilderProjects, getVouchesForBuilder } =
-      await import("@/services/acceleratorService");
-
-    const builder = await withTimeout(
-      getBuilderByHandle("maya-chen", {
-        includePrivate: false,
-      }),
-      1500,
-      null,
-    );
-
-    if (!builder) {
-      return FALLBACK_SHOWCASE;
-    }
-
-    const [projects, vouches] = await withTimeout(
-      Promise.all([
-        getBuilderProjects(builder.uid),
-        getVouchesForBuilder(builder.uid),
-      ]),
-      1500,
-      [[], []],
-    );
-    const publicProjects = projects.filter(
-      (project) => project.privacy === "public",
-    );
-    const publicProjectIds = new Set(
-      publicProjects.map((project) => project.id),
-    );
-    const publicGithubStats = filterGithubStatsToVisibleProjects(
-      builder.githubStats,
-      publicProjects,
-    );
-    const publicVouches = vouches.filter(
-      (vouch) =>
-        vouch.text &&
-        (!vouch.projectId || publicProjectIds.has(vouch.projectId)),
-    );
-
-    return {
-      name: builder.name,
-      handle: builder.handle,
-      oneLiner: builder.oneLiner,
-      avatarUrl: builder.avatarUrl,
-      languages: publicGithubStats?.languages,
-      projects: publicProjects.slice(0, 2).map((p) => ({
-        name: p.title || p.id,
-        meta: p.description || "",
-      })),
-      vouches: publicVouches.slice(0, 2).map((v) => ({
-        text: v.text!,
-        author: `${v.authorName}${v.authorRole ? `, ${v.authorRole}` : ""}`,
-      })),
-    };
-  } catch {
-    return FALLBACK_SHOWCASE;
-  }
-}
-
-async function getProofVisibility(): Promise<ProofVisibilitySummary[]> {
-  try {
-    const { listPublicBuilders, getBuilderProjects, getVouchesForBuilder } =
-      await import("@/services/acceleratorService");
-    const { getWorkEntries } = await import("@/services/workEntryService");
-
-    const builders = await withTimeout(listPublicBuilders(), 1500, []);
-    const summaries = await withTimeout(
-      Promise.all(
-        builders.slice(0, 8).map(async (builder) => {
-          const [projects, workEntries, vouches] = await Promise.all([
-            getBuilderProjects(builder.uid).catch(() => []),
-            getWorkEntries(builder.uid, {
-              publicOnly: true,
-              limit: 20,
-            }).catch(() => []),
-            getVouchesForBuilder(builder.uid).catch(() => []),
-          ]);
-          return buildProofVisibilitySummary({
-            builder,
-            projects,
-            workEntries,
-            vouches,
-          });
-        }),
-      ),
-      1500,
-      [],
-    );
-
-    return summaries
-      .filter(
-        (summary) =>
-          summary.projectCount + summary.updateCount + summary.vouchCount > 0,
-      )
-      .slice(0, 6);
-  } catch {
-    return [];
-  }
-}
-
-export default async function LandingPage() {
-  const [showcase, proofVisibility] = await Promise.all([
-    getShowcaseBuilder(),
-    getProofVisibility(),
-  ]);
-
+export default function LandingPage() {
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <HomeScreen showcase={showcase} proofVisibility={proofVisibility} />
+      <HomeScreen />
     </>
   );
 }

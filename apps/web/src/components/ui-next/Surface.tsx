@@ -10,13 +10,13 @@ const surfaceVariants = cva(
     variants: {
       variant: {
         glass:
-          "border-glass-border bg-glass-fill shadow-2xl shadow-black/20 backdrop-blur-surface",
-        panel: "border-glass-border bg-glass-fill-elevated shadow-inner",
+          "border-glass-border bg-glass-fill shadow-xl shadow-black/10 backdrop-blur-surface",
+        panel: "border-glass-border bg-surface-elevated shadow-inner",
         raised:
-          "border-glass-border-strong bg-glass-fill-strong shadow-2xl shadow-black/25 backdrop-blur-surface",
+          "border-glass-border-strong bg-surface-elevated shadow-xl shadow-black/10",
         solid: "border-glass-border bg-surface-elevated shadow-inner",
         accent:
-          "border-glass-accent-border bg-primary-subtle shadow-xl shadow-primary/10 backdrop-blur-surface",
+          "border-glass-accent-border bg-primary-subtle shadow-sm shadow-primary/5",
         ghost: "border-transparent bg-transparent shadow-none",
       },
       radius: {
@@ -37,7 +37,7 @@ const surfaceVariants = cva(
       },
     },
     defaultVariants: {
-      variant: "glass",
+      variant: "panel",
       radius: "lg",
       padding: "lg",
     },
@@ -145,7 +145,7 @@ export function PageHeader({
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
           {eyebrow}
         </p>
-        <h1 className="mt-3 max-w-[780px] text-[34px] font-semibold leading-[1.05] tracking-normal text-foreground [text-wrap:balance] sm:text-[44px]">
+        <h1 className="mt-3 max-w-[780px] text-[30px] font-semibold leading-[1.08] tracking-normal text-foreground [text-wrap:balance] sm:text-[38px]">
           {title}
         </h1>
         {description && (

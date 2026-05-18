@@ -8,7 +8,7 @@ Canonical implementation: `src/styles/globals.css`, `tailwind.config.ts`, `src/t
 
 Buffalo Projects should feel like a project command surface, not a resume builder and not a generic SaaS dashboard.
 
-The visual system exists to make student work inspectable:
+The product system exists to make student work inspectable:
 
 ```text
 Drop a project -> make it dense -> publish -> send -> improve from signals
@@ -22,24 +22,43 @@ Every screen should help the user understand one of:
 - where the project can be used
 - what signal came back
 
-## Canonical Theme
+The primitive focus is credibility workflow primitives, not UI components. Buffalo should own proof, evidence, trust, reviewer, and sendability behavior before it worries about decorative component variety.
 
-The canonical product theme is dark glassmorphism with restrained Buffalo blue.
+## Primitive Hierarchy
 
-| Role           | Token                                           | Value                            |
-| -------------- | ----------------------------------------------- | -------------------------------- |
-| App background | `--background`                                  | near-black `#0A0D14` family      |
-| Primary text   | `--foreground`                                  | `#EAEDF3` family                 |
-| Secondary text | `--foreground-secondary`                        | `#8B8FA5` family                 |
-| Glass fill     | `--glass-fill`                                  | translucent white on dark        |
-| Raised glass   | `--glass-fill-elevated` / `--glass-fill-strong` | stronger translucent white       |
-| Glass border   | `--glass-border`                                | subtle white border              |
-| Primary accent | `--primary` / Buffalo blue                      | `#3B82F6` family                 |
-| Success        | `--success`                                     | witnessed/ready/healthy states   |
-| Warning        | `--warning`                                     | missing or stale evidence states |
-| Error          | `--destructive`                                 | destructive or failed states     |
+Build system primitives in this order:
 
-Do not reintroduce the old light editorial system as the default product theme. Light surfaces can exist only as explicit content artifacts, embedded previews, or isolated marketing experiments.
+| Layer       | Primitive Type                                | Product Question                                   |
+| ----------- | --------------------------------------------- | -------------------------------------------------- |
+| Trust       | readiness, visibility, verification, evidence | Can this be believed and safely sent?              |
+| Workflow    | composer, review, repair, approval, send      | What action moves the project toward credibility?  |
+| Object      | project, evidence, source, signal, vouch      | What bounded thing is being inspected or improved? |
+| Structural  | shell, region, rail, row, drawer, queue       | Where does work happen without losing context?     |
+| Interaction | button, input, dropdown, switch               | How does the user execute the next command?        |
+| Visual      | badge, surface, divider, radius, shadow       | How is state made legible without decoration?      |
+
+The intended feeling is a credibility operating system: structured proof, operational clarity, reviewer confidence, trust progression, and send readiness.
+
+## Canonical Design Approach
+
+The canonical product approach is an evidence workspace: calm, inspectable, and outcome-oriented.
+
+Dark surfaces, glass, blur, and restrained Buffalo blue are material choices, not the design strategy. Use them only when they support project inspection, provenance, density gaps, privacy state, or next action clarity.
+
+| Role           | Token                              | Purpose                          |
+| -------------- | ---------------------------------- | -------------------------------- |
+| App background | `--background`                     | quiet workspace foundation       |
+| Primary text   | `--foreground`                     | project and action clarity       |
+| Secondary text | `--foreground-secondary`           | supporting context               |
+| Surface fill   | `--surface` / `--surface-elevated` | structural grouping              |
+| Glass fill     | `--glass-fill`                     | low-emphasis raised material     |
+| Glass border   | `--glass-border`                   | subtle separation                |
+| Primary accent | `--primary` / Buffalo blue         | focus, selection, primary action |
+| Success        | `--success`                        | witnessed/ready/healthy states   |
+| Warning        | `--warning`                        | missing or stale evidence states |
+| Error          | `--destructive`                    | destructive or failed states     |
+
+Do not make "dark glass dashboard" the reflexive answer. Public and authenticated surfaces may use light or dark treatments when the scene and content warrant it, but the product must stay artifact-led and trust-led.
 
 ## Type And Layout
 
@@ -54,6 +73,10 @@ Do not reintroduce the old light editorial system as the default product theme. 
 
 Default reusable surfaces:
 
+- `WorkspaceShell` for the app frame: left navigation, central focus region, contextual rail, composer region, and mobile collapse.
+- `WorkspaceRegion` for the central project, queue, source, send, or signal workspace.
+- `InspectionDrawer` for evidence, source, trust-gap, reviewer-note, and operator inspection without navigation loss.
+- `Rail` for readiness, privacy, trust gaps, source health, and next-action context.
 - `Surface` for app panels, rails, and raised proof objects.
 - `Button` for ordinary actions and icon controls.
 - `Composer` for project intake or AI-style command input.
@@ -62,7 +85,7 @@ Default reusable surfaces:
 
 Surface rules:
 
-- Use glass fills and glass borders before custom hex colors.
+- Use semantic surface tokens before custom hex colors.
 - Use Buffalo blue as an accent, focus, selected state, and low-opacity active background. Avoid large saturated blue fills.
 - Avoid nested cards. Repeated cards are fine for repeated objects; page sections should not become cards inside cards.
 - Avoid decorative gradients and blobs unless they communicate product state. Product artifacts, evidence previews, timelines, and path diagrams should carry the visual weight.

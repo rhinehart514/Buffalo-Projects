@@ -102,7 +102,7 @@ export function CreateProjectWithTeam({
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0 }}
-      className="overflow-hidden rounded-card border border-glass-border bg-glass-fill p-6"
+      className="overflow-hidden rounded-card border border-glass-border bg-surface-elevated p-6"
     >
       <AnimatePresence mode="wait">
         {step === "info" ? (
@@ -130,7 +130,7 @@ export function CreateProjectWithTeam({
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="My awesome project"
                 autoFocus
-                className="border-glass-border bg-glass-fill"
+                className="border-glass-border bg-surface-elevated"
               />
 
               <Textarea
@@ -139,7 +139,7 @@ export function CreateProjectWithTeam({
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="What problem does it solve? (optional)"
                 rows={3}
-                className="border-glass-border bg-glass-fill"
+                className="border-glass-border bg-surface-elevated"
               />
             </div>
 
@@ -204,7 +204,7 @@ export function CreateProjectWithTeam({
                         "rounded-full px-3 py-1.5 text-sm transition-colors",
                         invitingRole === role
                           ? "bg-primary text-primary-foreground"
-                          : "border border-glass-border text-foreground-secondary hover:bg-glass-fill-elevated",
+                          : "border border-glass-border text-foreground-secondary hover:bg-surface-elevated",
                       )}
                     >
                       {ROLES.find((r) => r.value === role)?.label}

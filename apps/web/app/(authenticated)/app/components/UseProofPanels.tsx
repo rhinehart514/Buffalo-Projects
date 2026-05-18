@@ -12,7 +12,7 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Badge, Button, Surface } from "@/components/ui-next";
+import { Badge, Button, SendKit, Surface } from "@/components/ui-next";
 import type { Builder, LaunchGoal, Project } from "@/types/accelerator";
 
 export interface UseGoalOption {
@@ -109,7 +109,7 @@ export function UseThisProofPanel({
         </p>
       </Surface>
 
-      <div className="mt-6 rounded-overlay border border-glass-border bg-glass-fill p-1">
+      <Surface variant="solid" radius="md" padding="none" className="mt-6 p-1">
         <div className="grid gap-1 sm:grid-cols-2 xl:grid-cols-4">
           {goalOptions.map((goal) => {
             const active = selectedGoal === goal.value;
@@ -121,7 +121,7 @@ export function UseThisProofPanel({
                 onClick={() => onGoalChange(goal.value)}
                 className={`rounded-input px-3 py-2 text-left transition-colors ${
                   active
-                    ? "bg-white/10 text-foreground ring-1 ring-white/10"
+                    ? "bg-foreground text-background shadow-sm"
                     : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground"
                 }`}
               >
@@ -135,38 +135,36 @@ export function UseThisProofPanel({
             );
           })}
         </div>
-      </div>
+      </Surface>
 
-      <Surface variant="panel" radius="md" padding="md" className="mt-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
-              Send context
-            </p>
-            <h3 className="mt-1 text-[15px] font-semibold text-foreground">
-              {goalKit.goal.label}: {goalKit.linkLabel}
-            </h3>
-            <p className="mt-2 text-sm leading-6 text-foreground-secondary">
-              {goalKit.goal.description}
-            </p>
-          </div>
+      <SendKit
+        className="mt-4"
+        audience={goalKit.goal.audience}
+        strongestLink={projectLinkAvailable ? strongestProjectUrl! : publicUrl}
+        snippet={goalKit.snippet}
+        privacyWarning={
+          projectLinkAvailable
+            ? undefined
+            : "No project-specific public or link-only proof is ready yet. Use the profile link or publish one project before sending."
+        }
+        vouchAsk={witnessRequest.body}
+        signalToWatch={goalKit.nextAction}
+        primaryAction={
           <Button
             type="button"
-            variant="secondary"
             size="sm"
             leftIcon={<Copy />}
             onClick={onCopySendSnippet}
           >
             Copy snippet
           </Button>
-        </div>
-        <p className="mt-4 rounded-input border border-glass-border bg-background/50 p-3 text-sm leading-6 text-foreground-secondary">
-          {goalKit.snippet}
-        </p>
-        <p className="mt-3 text-xs font-semibold text-foreground">
-          Next: {goalKit.nextAction}
-        </p>
-      </Surface>
+        }
+        secondaryAction={
+          <Button asChild variant="secondary" size="sm" leftIcon={<Mail />}>
+            <a href={mailtoHref}>Open email</a>
+          </Button>
+        }
+      />
 
       <div className="mt-6 grid gap-3 md:grid-cols-2">
         <UseAction
@@ -236,7 +234,7 @@ export function SendOrderPanel() {
           "Use signals to see whether they opened or clicked.",
         ].map((item, index) => (
           <div key={item} className="flex gap-3">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-glass-border bg-glass-fill text-xs text-foreground">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-glass-border bg-surface-elevated text-xs text-foreground">
               {index + 1}
             </span>
             <p className="text-sm leading-6 text-foreground-secondary">
@@ -264,10 +262,15 @@ export function UsableProjectsPanel({
       <div className="mt-4 space-y-2">
         {projects.length > 0 ? (
           projects.slice(0, 4).map((project) => (
-            <Link
+            <Surface
+              as={Link}
               key={project.id}
               href={publicProjectPath(builderHandle, project)}
-              className="flex items-center justify-between gap-3 rounded-panel border border-glass-border bg-glass-fill px-3 py-2 text-sm transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
+              variant="panel"
+              radius="md"
+              padding="sm"
+              interactive
+              className="flex items-center justify-between gap-3 text-sm"
             >
               <span className="truncate text-foreground">{project.title}</span>
               <ArrowUpRight
@@ -275,7 +278,7 @@ export function UsableProjectsPanel({
                 strokeWidth={1.5}
                 className="shrink-0 text-foreground-secondary"
               />
-            </Link>
+            </Surface>
           ))
         ) : (
           <p className="text-sm leading-6 text-foreground-secondary">
@@ -320,25 +323,35 @@ function UseAction({
     </>
   );
 
-  const className =
-    "block rounded-overlay border border-glass-border bg-glass-fill p-4 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated disabled:cursor-not-allowed disabled:opacity-50";
-
   if (href) {
     return (
-      <a href={href} className={className}>
+      <Surface
+        as="a"
+        href={href}
+        variant="panel"
+        radius="md"
+        padding="md"
+        interactive
+        className="block"
+      >
         {content}
-      </a>
+      </Surface>
     );
   }
 
   return (
-    <button
+    <Surface
+      as="button"
       type="button"
-      className={className}
+      variant="panel"
+      radius="md"
+      padding="md"
+      interactive
+      className="block w-full disabled:cursor-not-allowed disabled:opacity-50"
       disabled={disabled || loading}
       onClick={onClick}
     >
       {content}
-    </button>
+    </Surface>
   );
 }

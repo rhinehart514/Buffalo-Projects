@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   filterStatusOf,
+  isRecentlyUpdated,
   projectStatusPill,
   proofReadinessOf,
   visibilityBadge,
@@ -41,7 +42,7 @@ describe("projects density triage", () => {
       missing: [],
     });
     expect(filterStatusOf(project({ projectUrl: "https://example.com" }))).toBe(
-      "active",
+      "needs-evidence",
     );
   });
 
@@ -107,6 +108,50 @@ describe("projects density triage", () => {
       label: "Link-only",
       variant: "info",
     });
+  });
+
+  it("filters complete shareable projects as ready", () => {
+    expect(
+      filterStatusOf(
+        project({
+          privacy: "link",
+          projectUrl: "https://example.com",
+          proofStatements: ["I shipped a usable workflow people can inspect."],
+          builderRole: "Builder",
+        }),
+      ),
+    ).toBe("ready");
+  });
+
+  it("separates private visibility risk from early drafts", () => {
+    expect(
+      filterStatusOf(
+        project({
+          privacy: "private",
+          projectUrl: "https://example.com",
+          proofStatements: ["I shipped a usable workflow people can inspect."],
+          builderRole: "Builder",
+        }),
+      ),
+    ).toBe("private-risk");
+    expect(filterStatusOf(project({ privacy: "private" }))).toBe("draft");
+  });
+
+  it("identifies recently updated projects by activity timestamp", () => {
+    const now = new Date("2026-05-18T00:00:00Z").getTime();
+
+    expect(
+      isRecentlyUpdated(
+        project({ lastActiveAt: new Date("2026-05-10T00:00:00Z") }),
+        now,
+      ),
+    ).toBe(true);
+    expect(
+      isRecentlyUpdated(
+        project({ lastActiveAt: new Date("2026-04-01T00:00:00Z") }),
+        now,
+      ),
+    ).toBe(false);
   });
 
   it("adds domain-smart missing checks for template-backed projects", () => {

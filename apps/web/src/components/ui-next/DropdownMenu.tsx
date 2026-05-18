@@ -23,7 +23,7 @@ const DropdownMenuSubTrigger = forwardRef<
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      "flex cursor-default select-none items-center gap-2 rounded-input px-3 py-2 text-[13px] outline-none transition-colors focus:bg-glass-fill-elevated",
+      "flex cursor-default select-none items-center gap-2 rounded-input px-3 py-2 text-[13px] outline-none transition-colors focus:bg-surface-elevated",
       inset && "pl-8",
       className,
     )}
@@ -43,7 +43,7 @@ const DropdownMenuSubContent = forwardRef<
   <DropdownMenuPrimitive.SubContent
     ref={ref}
     className={cn(
-      "z-50 min-w-[10rem] overflow-hidden rounded-dialog border border-glass-border bg-glass-fill-strong p-2 text-foreground shadow-2xl backdrop-blur-surface",
+      "z-50 min-w-[10rem] overflow-hidden rounded-dialog border border-glass-border bg-surface-elevated p-2 text-foreground shadow-2xl",
       "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
       className,
     )}
@@ -62,7 +62,7 @@ const DropdownMenuContent = forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        "z-50 min-w-[180px] overflow-hidden rounded-dialog border border-glass-border bg-glass-fill-strong p-2 text-foreground shadow-2xl backdrop-blur-surface",
+        "z-50 min-w-[180px] overflow-hidden rounded-dialog border border-glass-border bg-surface-elevated p-2 text-foreground shadow-2xl",
         "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
         className,
       )}
@@ -83,7 +83,7 @@ const DropdownMenuItem = forwardRef<
     ref={ref}
     className={cn(
       "relative flex cursor-default select-none items-center gap-2 rounded-control px-3 py-2 text-[13px] outline-none transition-colors",
-      "focus:bg-glass-fill-elevated data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "focus:bg-surface-elevated data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       inset && "pl-8",
       destructive
         ? "text-destructive focus:bg-destructive/10 focus:text-destructive"
@@ -102,7 +102,7 @@ const DropdownMenuCheckboxItem = forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-input py-2 pl-8 pr-3 text-[13px] outline-none transition-colors focus:bg-glass-fill-elevated data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex cursor-default select-none items-center rounded-input py-2 pl-8 pr-3 text-[13px] outline-none transition-colors focus:bg-surface-elevated data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}
     checked={checked}

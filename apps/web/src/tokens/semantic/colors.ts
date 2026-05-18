@@ -4,8 +4,8 @@
  * Maps primitive colors to specific use cases and contexts.
  * USE THESE in components, not the primitives.
  *
- * Brand Identity: Dark glassmorphism with blue accent (#3B82F6)
- * Aligned with .pen design system — futuristic, translucent surfaces
+ * Product identity: evidence workspace with restrained Buffalo blue.
+ * Glass tokens are supporting materials, not the default surface strategy.
  *
  * @see primitives/colors.ts for raw color values
  */
@@ -20,7 +20,7 @@ export const BACKGROUND = {
   // Canvas - app background
   canvas: COLOR_PRIMITIVES.neutral[0],
 
-  // Surface layers (elevation hierarchy — dark glassmorphism from .pen)
+  // Surface layers for inspectable project and evidence workspaces.
   surface: {
     base: COLOR_PRIMITIVES.neutral[50], // #0A0D14
     secondary: COLOR_PRIMITIVES.neutral[100], // #0E1119
@@ -34,7 +34,7 @@ export const BACKGROUND = {
     active: "rgba(255, 255, 255, 0.05)",
   },
 
-  // Glass surfaces (platform-wide — from .pen)
+  // Glass surfaces are legacy-compatible supporting treatments.
   glass: {
     fill: COLOR_PRIMITIVES.glass.fill,
     fillElevated: COLOR_PRIMITIVES.glass.fillElevated,
@@ -46,7 +46,7 @@ export const BACKGROUND = {
     accentGlow: COLOR_PRIMITIVES.glass.accentGlow,
   },
 
-  // Semantic backgrounds (blue primary — from .pen)
+  // Semantic backgrounds.
   primary: {
     default: COLOR_PRIMITIVES.blue[500], // #3B82F6
     hover: COLOR_PRIMITIVES.blue[600], // #2563EB
@@ -55,34 +55,34 @@ export const BACKGROUND = {
   },
 
   success: {
-    default: COLOR_PRIMITIVES.green[500], // #5CB85C (from .pen)
+    default: COLOR_PRIMITIVES.green[500],
     hover: COLOR_PRIMITIVES.green[600],
     subtle: COLOR_PRIMITIVES.semantic.successMuted,
     glow: COLOR_PRIMITIVES.semantic.successGlow,
   },
 
   warning: {
-    default: COLOR_PRIMITIVES.amber[500], // #F59E0B (from .pen)
+    default: COLOR_PRIMITIVES.amber[500],
     hover: COLOR_PRIMITIVES.amber[600],
     subtle: COLOR_PRIMITIVES.semantic.warningMuted,
     glow: COLOR_PRIMITIVES.semantic.warningGlow,
   },
 
   error: {
-    default: COLOR_PRIMITIVES.red[500], // #E85D5D (from .pen)
+    default: COLOR_PRIMITIVES.red[500],
     hover: COLOR_PRIMITIVES.red[600],
     subtle: COLOR_PRIMITIVES.semantic.dangerMuted,
     glow: COLOR_PRIMITIVES.semantic.dangerGlow,
   },
 
   info: {
-    default: COLOR_PRIMITIVES.blue[500], // #3B82F6 (from .pen)
+    default: COLOR_PRIMITIVES.blue[500],
     hover: COLOR_PRIMITIVES.blue[600],
     subtle: COLOR_PRIMITIVES.semantic.infoMuted,
     glow: COLOR_PRIMITIVES.semantic.infoGlow,
   },
 
-  // Dividers (from .pen)
+  // Dividers.
   divider: {
     default: COLOR_PRIMITIVES.divider.default,
     strong: COLOR_PRIMITIVES.divider.strong,
@@ -95,7 +95,7 @@ export const BACKGROUND = {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const TEXT = {
-  // Default text hierarchy (from .pen)
+  // Default text hierarchy.
   primary: COLOR_PRIMITIVES.neutral[900], // #F5F5F7
   secondary: COLOR_PRIMITIVES.neutral[600], // #9CA0A8
   tertiary: COLOR_PRIMITIVES.neutral[500],
@@ -105,7 +105,7 @@ export const TEXT = {
   // Inverse text (on dark backgrounds when in light mode, vice versa)
   inverse: COLOR_PRIMITIVES.neutral[0],
 
-  // Semantic text colors (from .pen)
+  // Semantic text colors.
   success: COLOR_PRIMITIVES.green[500], // #5CB85C
   warning: COLOR_PRIMITIVES.amber[500], // #F59E0B
   error: COLOR_PRIMITIVES.red[500], // #E85D5D
@@ -136,7 +136,7 @@ export const BORDER = {
   subtle: "rgba(255, 255, 255, 0.08)",
   strong: COLOR_PRIMITIVES.neutral[300],
 
-  // Glass borders (from .pen)
+  // Glass borders.
   glass: {
     default: COLOR_PRIMITIVES.glass.border,
     hover: COLOR_PRIMITIVES.glass.borderHover,
@@ -169,7 +169,7 @@ export const ICON = {
   disabled: COLOR_PRIMITIVES.neutral[400],
   inverse: COLOR_PRIMITIVES.neutral[0],
 
-  // Semantic icons (from .pen)
+  // Semantic icons.
   success: COLOR_PRIMITIVES.green[500], // #5CB85C
   warning: COLOR_PRIMITIVES.amber[500], // #F59E0B
   error: COLOR_PRIMITIVES.red[500], // #E85D5D

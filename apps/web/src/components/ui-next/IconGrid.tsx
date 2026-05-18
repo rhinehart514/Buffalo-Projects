@@ -1,13 +1,12 @@
 "use client";
 
-import { m, useReducedMotion, type Variants } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import {
   forwardRef,
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
 
-import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
 export type IconGridItem = {
@@ -40,24 +39,6 @@ const gridColumns: Record<NonNullable<IconGridProps["columns"]>, string> = {
   wide: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
 };
 
-const containerVariants: Variants = {
-  initial: {},
-  animate: {
-    transition: {
-      staggerChildren: 0.06,
-    },
-  },
-};
-
-const itemVariants: Variants = {
-  initial: { opacity: 0, y: 12 },
-  animate: {
-    opacity: 1,
-    y: 0,
-    transition: ANIMATIONS.transition.card,
-  },
-};
-
 export const IconGrid = forwardRef<HTMLDivElement, IconGridProps>(
   (
     { items, selectedId, onSelect, columns = "auto", className, ...props },
@@ -67,12 +48,9 @@ export const IconGrid = forwardRef<HTMLDivElement, IconGridProps>(
     const isSelectable = Boolean(onSelect);
 
     return (
-      <m.div
+      <div
         ref={ref}
         className={cn("grid gap-3", gridColumns[columns], className)}
-        variants={reduceMotion ? undefined : containerVariants}
-        initial={reduceMotion ? false : "initial"}
-        animate="animate"
         {...props}
       >
         {items.map((item) => {
@@ -87,19 +65,17 @@ export const IconGrid = forwardRef<HTMLDivElement, IconGridProps>(
               aria-pressed={isSelectable ? isSelected : undefined}
               aria-label={item.label}
               className={cn(
-                "group relative flex min-h-28 flex-col items-center justify-center gap-3 rounded-card bg-glass-fill p-4 text-center",
+                "group relative flex min-h-28 flex-col items-center justify-center gap-3 rounded-card bg-surface-elevated p-4 text-center",
                 "ring-1 ring-glass-border transition-[background-color,box-shadow] duration-200",
-                "hover:bg-glass-fill-elevated hover:shadow-[0_14px_42px_rgba(0,0,0,0.08)] hover:ring-glass-border-hover",
+                "hover:bg-background hover:shadow-xl hover:ring-glass-border-hover",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 isSelectable && "cursor-pointer",
                 isSelected && "bg-primary-subtle ring-primary/25",
                 item.disabled && "pointer-events-none opacity-50",
               )}
-              variants={reduceMotion ? undefined : itemVariants}
               whileTap={
                 reduceMotion || item.disabled ? undefined : { scale: 0.96 }
               }
-              transition={ANIMATIONS.transition.micro}
               onClick={() => onSelect?.(item)}
             >
               <span
@@ -124,7 +100,7 @@ export const IconGrid = forwardRef<HTMLDivElement, IconGridProps>(
             </Component>
           );
         })}
-      </m.div>
+      </div>
     );
   },
 );

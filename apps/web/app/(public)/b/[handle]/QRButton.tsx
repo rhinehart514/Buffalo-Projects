@@ -91,7 +91,7 @@ export function QRButton({ url, name }: QRButtonProps) {
       {/* Modal overlay */}
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-background/85 backdrop-blur-sm"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               close();

@@ -4,6 +4,7 @@ import { Eye, TrendingDown, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { Surface } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 
 interface ProfileViewsData {
@@ -57,7 +58,7 @@ export function ProfileViewsWidget({ handle }: ProfileViewsWidgetProps) {
   // Loading skeleton
   if (loading) {
     return (
-      <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+      <Surface variant="panel" radius="md" padding="md">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="h-4 w-4 animate-pulse rounded bg-glass-fill-elevated" />
@@ -65,7 +66,7 @@ export function ProfileViewsWidget({ handle }: ProfileViewsWidgetProps) {
           </div>
           <div className="h-4 w-16 animate-pulse rounded bg-glass-fill-elevated" />
         </div>
-      </div>
+      </Surface>
     );
   }
 
@@ -78,9 +79,14 @@ export function ProfileViewsWidget({ handle }: ProfileViewsWidgetProps) {
   const showTrend = data && data.lastWeek > 0;
 
   return (
-    <Link
+    <Surface
+      as={Link}
       href={`/b/${handle}`}
-      className="flex items-center justify-between rounded-panel border border-glass-border bg-glass-fill px-4 py-3 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
+      variant="panel"
+      radius="md"
+      padding="md"
+      interactive
+      className="flex items-center justify-between"
     >
       <div className="flex items-center gap-3">
         <Eye
@@ -122,6 +128,6 @@ export function ProfileViewsWidget({ handle }: ProfileViewsWidgetProps) {
           </span>
         )}
       </div>
-    </Link>
+    </Surface>
   );
 }

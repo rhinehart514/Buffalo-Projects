@@ -80,7 +80,7 @@ export function GlassCard({
   variant = "default",
   size = "md",
   interactive = false,
-  animated = true,
+  animated = false,
   className,
   children,
   ...props
@@ -89,9 +89,6 @@ export function GlassCard({
 
   const animationProps = animated
     ? {
-        initial: { opacity: 0, y: 12 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, margin: "-50px" },
         transition: ANIMATIONS.transition.butter,
         ...(interactive && {
           whileHover: { y: -2, scale: 1.005 },
@@ -153,7 +150,7 @@ export function StatCard({
         {icon && <span className="text-foreground-secondary">{icon}</span>}
       </div>
       <div className="flex items-end gap-2">
-        <span className="font-sans text-4xl font-bold text-foreground">
+        <span className="font-sans text-2xl font-semibold text-foreground">
           {value}
         </span>
       </div>

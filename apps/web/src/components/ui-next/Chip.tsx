@@ -29,7 +29,7 @@ interface ChipProps extends Omit<
 
 const VARIANT_STYLES: Record<ChipVariant, string> = {
   default: `
-    bg-glass-fill
+    bg-surface-elevated
     border border-glass-border
     text-foreground
   `,
@@ -39,12 +39,12 @@ const VARIANT_STYLES: Record<ChipVariant, string> = {
     text-primary
   `,
   avatar: `
-    bg-glass-fill
+    bg-surface-elevated
     border border-glass-border
     text-foreground
   `,
   status: `
-    bg-glass-fill
+    bg-surface-elevated
     border border-glass-border
     text-foreground-secondary
   `,
@@ -63,7 +63,7 @@ export function Chip({
   avatar,
   dismissible = false,
   onDismiss,
-  animated = true,
+  animated = false,
   className,
   children,
   ...props
@@ -82,7 +82,7 @@ export function Chip({
   return (
     <Component
       className={cn(
-        "inline-flex items-center rounded-full backdrop-blur-surface",
+        "inline-flex items-center rounded-full",
         "font-medium transition-[background-color,border-color,color,opacity,transform] duration-150",
         VARIANT_STYLES[variant],
         SIZE_STYLES[size],
@@ -95,7 +95,7 @@ export function Chip({
       {avatar && (
         <div
           className={cn(
-            "rounded-full bg-glass-fill-elevated bg-cover bg-center",
+            "rounded-full bg-surface-elevated bg-cover bg-center",
             size === "sm" && "h-5 w-5",
             size === "md" && "h-7 w-7",
             size === "lg" && "h-8 w-8",

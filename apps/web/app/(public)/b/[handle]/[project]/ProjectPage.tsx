@@ -5,6 +5,11 @@ import { ShareButton } from "../ShareButton";
 import { ClickableArtifactLinks } from "./ClickableArtifactLinks";
 import { SupportingEvidenceLinks } from "./SupportingEvidenceLinks";
 
+import {
+  PublicProofTimeline,
+  PublicProjectHero,
+  type PublicProofVisibility,
+} from "@/components/ui-next";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import type {
   Builder,
@@ -195,20 +200,14 @@ function getContactLink(builder: Builder) {
   return null;
 }
 
-function proofPacketVisibility(project: Project): string {
-  if (project.privacy === "link") {
-    return "Link-only project";
-  }
+function publicProofVisibility(project: Project): PublicProofVisibility {
   if (project.privacy === "public") {
-    return "Public project";
+    return "public";
   }
-  return "Private project";
-}
-
-function uniqueLabels(labels: Array<string | null | undefined>): string[] {
-  return [
-    ...new Set(labels.filter((label): label is string => Boolean(label))),
-  ];
+  if (project.privacy === "link") {
+    return "link-only";
+  }
+  return "private";
 }
 
 function toEntryDate(entry: WorkEntry): Date {
@@ -244,7 +243,7 @@ function SectionHeader({
         ) : null}
       </div>
       {count ? (
-        <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[12px] text-foreground-secondary">
+        <span className="rounded-full border border-glass-border bg-background px-3 py-1 text-[12px] text-foreground-secondary">
           {count}
         </span>
       ) : null}
@@ -363,12 +362,6 @@ export function ProjectPage({
     vouches: projectVouches,
   });
   const contactLink = getContactLink(builder);
-  const labels = uniqueLabels([
-    gitHubActivity?.language,
-    project.stage,
-    project.category,
-    project.builderRole,
-  ]);
   const supportingUrls = sanitizeEvidenceUrls(
     project.evidenceBindings?.customUrls,
   );
@@ -400,6 +393,8 @@ export function ProjectPage({
   });
   const packetAsk =
     project.currentAsk || "Inspect the work and validate the project.";
+  const primaryInspectionHref =
+    project.projectUrl || project.githubRepoUrl || supportingUrls[0];
   const githubEventCount = gitHubActivity
     ? gitHubActivity.commits.length + gitHubActivity.releases.length
     : 0;
@@ -419,17 +414,72 @@ export function ProjectPage({
     { value: githubEventCount.toString(), label: "GitHub events" },
     { value: projectVouches.length.toString(), label: "Vouches" },
   ];
+  const reviewerTimelineMilestones = proofStatements
+    .slice(0, 4)
+    .map((statement, index) => ({
+      id: `claim-${index}`,
+      title: statement,
+      description:
+        index === 0
+          ? "Primary proof claim for this project."
+          : "Supporting claim to inspect against artifacts.",
+      date: index === 0 ? formatPacketDate(project.lastActiveAt) : undefined,
+    }));
+  const reviewerTimelineEvidence = [
+    project.projectUrl
+      ? {
+          id: "live-artifact",
+          title: "Live artifact",
+          sourceType: "Artifact",
+          description: project.projectUrl,
+          state: "verified" as const,
+          freshness: `Updated ${formatPacketDate(project.lastActiveAt)}`,
+        }
+      : null,
+    project.githubRepoUrl
+      ? {
+          id: "source-repository",
+          title: "Source repository",
+          sourceType: "Repository",
+          description: project.githubRepoUrl,
+          state: "verified" as const,
+          freshness: gitHubActivity?.language || "Source attached",
+        }
+      : null,
+    ...supportingUrls.slice(0, 3).map((url, index) => ({
+      id: `supporting-${index}`,
+      title: "Supporting artifact",
+      sourceType: "Link",
+      description: url,
+      state: "verified" as const,
+      freshness: "Reviewer-visible",
+    })),
+    ...sortedWorkEntries.slice(0, 4).map((entry) => ({
+      id: `work-${entry.id}`,
+      title: entry.title,
+      sourceType: sourceLabel(entry),
+      description: entry.annotation,
+      state: "verified" as const,
+      freshness: formatRelativeDate(toEntryDate(entry)),
+    })),
+  ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const reviewerTimelineQuestions = [
+    {
+      id: "current-ask",
+      question: "What should the reviewer inspect or respond to first?",
+      answer: packetAsk,
+      state: "answered" as const,
+    },
+    {
+      id: "contact-path",
+      question: "How can the reviewer follow up?",
+      answer: contactLink?.label || "Use the shared project context.",
+      state: contactLink ? ("answered" as const) : ("open" as const),
+    },
+  ];
 
   return (
     <>
-      {/* Ambient glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[500px] overflow-hidden"
-      >
-        <div className="absolute left-1/2 top-[100px] h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-glow-accent opacity-50 blur-3xl" />
-      </div>
-
       <div className="relative mx-auto max-w-[1120px] space-y-12 px-5 py-16 sm:px-6 md:px-8 md:py-24">
         {/* ── Back link ──────────────────────────────────────────── */}
         {builderHref ? (
@@ -444,108 +494,80 @@ export function ProjectPage({
         )}
 
         {/* ── Project hero ──────────────────────────────────────── */}
-        <section className="overflow-hidden rounded-3xl border border-glass-border-strong bg-glass-fill shadow-2xl shadow-black/30 backdrop-blur-surface">
-          {/* Cover / preview */}
-          <div
-            className={`grid gap-0 ${
-              hasPreview
-                ? "lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]"
-                : ""
-            }`}
-          >
-            {hasPreview && (
-              <div className="border-b border-glass-border bg-background lg:border-b-0 lg:border-r">
-                {project.coverImageUrl && !project.projectUrl ? (
-                  <div className="aspect-video h-full min-h-[260px] overflow-hidden lg:aspect-auto">
-                    <img
-                      src={project.coverImageUrl}
-                      alt={project.title}
-                      className="h-full w-full object-cover"
-                    />
+        <PublicProjectHero
+          maker={builder.name}
+          title={project.title}
+          claim={project.description || packetAsk}
+          visibility={publicProofVisibility(project)}
+          evidenceCount={evidencePointCount}
+          primaryInspectionHref={primaryInspectionHref}
+          primaryInspectionLabel={
+            project.projectUrl
+              ? "Open live artifact"
+              : project.githubRepoUrl
+                ? "Inspect source"
+                : "Inspect proof"
+          }
+          secondaryAction={
+            <div className="flex flex-wrap items-center gap-2">
+              <ShareButton />
+              {contactLink ? (
+                <a
+                  href={contactLink.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-8 items-center rounded-button border border-glass-border bg-surface-elevated px-3 text-xs font-medium text-foreground transition-colors hover:border-glass-border-hover"
+                >
+                  {contactLink.label}
+                </a>
+              ) : null}
+            </div>
+          }
+          strongestArtifact={
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+              <div className="space-y-4">
+                {hasPreview ? (
+                  <div className="overflow-hidden rounded-panel border border-glass-border bg-background">
+                    {project.coverImageUrl && !project.projectUrl ? (
+                      <img
+                        src={project.coverImageUrl}
+                        alt={project.title}
+                        className="aspect-video w-full object-cover"
+                      />
+                    ) : null}
+                    {project.projectUrl ? (
+                      <iframe
+                        src={project.projectUrl}
+                        title={`${project.title} preview`}
+                        className="aspect-video w-full border-0"
+                        sandbox="allow-scripts allow-same-origin"
+                        loading="lazy"
+                      />
+                    ) : null}
                   </div>
                 ) : null}
-                {project.projectUrl ? (
-                  <div className="relative aspect-video h-full min-h-[260px] overflow-hidden bg-glass-fill backdrop-blur-surface lg:aspect-auto">
-                    <iframe
-                      src={project.projectUrl}
-                      title={`${project.title} preview`}
-                      className="h-full w-full border-0 pointer-events-none"
-                      sandbox="allow-scripts allow-same-origin"
-                      loading="lazy"
-                      tabIndex={-1}
-                      aria-hidden="true"
-                    />
-                    <div className="absolute inset-0" aria-hidden="true" />
-                  </div>
-                ) : null}
+                <ClickableArtifactLinks
+                  githubRepoUrl={project.githubRepoUrl}
+                  projectUrl={project.projectUrl}
+                  supportingUrls={supportingUrls}
+                  handle={handle}
+                  projectId={project.id}
+                  projectTitle={project.title}
+                />
               </div>
-            )}
-
-            <div className="space-y-6 p-5 sm:p-7">
-              {labels.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2">
-                  {labels.map((label) => (
-                    <span
-                      key={label}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-xs text-foreground-secondary"
-                    >
-                      {label}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              <div>
-                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary/80">
-                  Project page for review
-                </p>
-                <h1 className="text-[32px] font-semibold leading-[1.05] text-foreground sm:text-[44px]">
-                  {project.title}
-                </h1>
-                {project.description && (
-                  <p className="mt-4 max-w-prose text-[15px] leading-7 text-foreground-secondary">
-                    {project.description}
+              <aside className="space-y-4 rounded-panel border border-glass-border bg-background p-4">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
+                    Reviewer brief
                   </p>
-                )}
-              </div>
-
-              <div className="rounded-2xl border border-glass-border bg-background/45 p-4">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pen-text-tertiary">
-                      Reviewer brief
-                    </p>
-                    <p className="mt-2 text-sm leading-6 text-foreground">
-                      {packetAsk}
-                    </p>
-                  </div>
-                  <span className="w-fit shrink-0 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-medium text-primary">
-                    {proofPacketVisibility(project)}
-                  </span>
+                  <p className="mt-2 text-sm leading-6 text-foreground">
+                    {packetAsk}
+                  </p>
                 </div>
-                <div className="mt-4 grid gap-2 text-[11px] text-foreground-secondary sm:grid-cols-3">
-                  <span className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
-                    Updated {formatPacketDate(project.lastActiveAt)}
-                  </span>
-                  <span className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
-                    {evidencePointCount} evidence point
-                    {evidencePointCount === 1 ? "" : "s"}
-                  </span>
-                  <span className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
-                    {projectVouches.length} witness
-                    {projectVouches.length === 1 ? "" : "es"}
-                  </span>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-glass-border bg-glass-fill p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-pen-text-tertiary">
-                  Inspect first
-                </p>
-                <ol className="mt-3 space-y-3">
+                <ol className="space-y-3">
                   {inspectSteps.map((step, index) => (
                     <li key={step.label} className="flex gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-glass-border bg-background text-[11px] font-semibold text-foreground">
+                      <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-glass-border text-[11px] font-semibold text-foreground-secondary">
                         {index + 1}
                       </span>
                       <span>
@@ -559,43 +581,27 @@ export function ProjectPage({
                     </li>
                   ))}
                 </ol>
-              </div>
-
-              <ClickableArtifactLinks
-                githubRepoUrl={project.githubRepoUrl}
-                projectUrl={project.projectUrl}
-                supportingUrls={supportingUrls}
-                handle={handle}
-                projectId={project.id}
-                projectTitle={project.title}
-              />
-
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2">
-                {evidenceStats.map((stat) => (
-                  <ProofStat
-                    key={stat.label}
-                    value={stat.value}
-                    label={stat.label}
-                  />
-                ))}
-              </div>
-
-              <div className="flex flex-col gap-3 border-t border-white/[0.06] pt-5">
-                <ShareButton />
-                {contactLink ? (
-                  <a
-                    href={contactLink.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-10 w-fit items-center rounded-full border border-glass-border-strong bg-glass-fill px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-elevated"
-                  >
-                    {contactLink.label}
-                  </a>
-                ) : null}
-              </div>
+              </aside>
             </div>
-          </div>
-        </section>
+          }
+        />
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          {evidenceStats.map((stat) => (
+            <ProofStat key={stat.label} value={stat.value} label={stat.label} />
+          ))}
+        </div>
+
+        <PublicProofTimeline
+          strongestArtifact={
+            primaryInspectionHref
+              ? `Start with ${project.projectUrl ? "the live artifact" : project.githubRepoUrl ? "the source repository" : "the first supporting artifact"}, then compare it against the proof claims.`
+              : "Start with the project claims, then ask for a live artifact, source link, or vouch."
+          }
+          milestones={reviewerTimelineMilestones}
+          evidence={reviewerTimelineEvidence}
+          questions={reviewerTimelineQuestions}
+        />
 
         {/* ── What this shows ─────────────────────────────────── */}
         {proofStatements.length > 0 && (
@@ -609,7 +615,7 @@ export function ProjectPage({
               {proofStatements.map((statement) => (
                 <div
                   key={statement}
-                  className="rounded-card border border-glass-border bg-glass-fill px-4 py-4 text-sm leading-6 text-foreground"
+                  className="rounded-card border border-glass-border bg-background px-4 py-4 text-sm leading-6 text-foreground"
                 >
                   {statement}
                 </div>
@@ -655,7 +661,7 @@ export function ProjectPage({
               ).map((item) => (
                 <div
                   key={`${item.skill}-${item.evidence}`}
-                  className="rounded-overlay border border-glass-border bg-glass-fill px-4 py-4"
+                  className="rounded-overlay border border-glass-border bg-background px-4 py-4"
                 >
                   <p className="text-sm font-medium text-foreground">
                     {item.skill}
@@ -671,7 +677,7 @@ export function ProjectPage({
 
         {/* ── Metric ────────────────────────────────────────────── */}
         {hasMetric && (
-          <div className="rounded-3xl border border-glass-accent-border bg-primary-subtle p-6 shadow-xl shadow-primary/5">
+          <div className="rounded-3xl border border-glass-border bg-background p-6">
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-pen-text-tertiary">
               Outcome metric
             </p>
@@ -693,7 +699,7 @@ export function ProjectPage({
               detail="Recent commits and releases are filtered to this project's repository."
               count={`${githubItems.length} event${githubItems.length === 1 ? "" : "s"}`}
             />
-            <div className="divide-y divide-glass-border overflow-hidden rounded-card border border-glass-border bg-glass-fill">
+            <div className="divide-y divide-glass-border overflow-hidden rounded-card border border-glass-border bg-background">
               {githubItems.map((item) =>
                 item.type === "release" ? (
                   <div
@@ -766,7 +772,7 @@ export function ProjectPage({
                 return (
                   <div
                     key={entry.id}
-                    className="relative flex flex-col gap-3 rounded-card border border-glass-border bg-glass-fill px-4 py-3.5 sm:flex-row sm:items-start"
+                    className="relative flex flex-col gap-3 rounded-card border border-glass-border bg-background px-4 py-3.5 sm:flex-row sm:items-start"
                   >
                     <span className="absolute -left-[21px] top-5 h-2.5 w-2.5 rounded-full border border-primary/50 bg-primary shadow-[0_0_0_5px_hsl(var(--primary-subtle))] sm:-left-[25px]" />
                     {/* Source badge */}
@@ -809,7 +815,7 @@ export function ProjectPage({
               {projectVouches.map((v) => (
                 <div
                   key={v.id}
-                  className="space-y-2 rounded-card border border-glass-border bg-glass-fill px-5 py-4 backdrop-blur-surface"
+                  className="space-y-2 rounded-card border border-glass-border bg-background px-5 py-4"
                 >
                   {v.text && (
                     <p className="text-[15px] leading-7 text-foreground">
@@ -837,7 +843,7 @@ export function ProjectPage({
 
         {/* ── Current ask ───────────────────────────────────────── */}
         {project.currentAsk && (
-          <div className="rounded-3xl border border-glass-border bg-glass-fill p-6 backdrop-blur-surface">
+          <div className="rounded-3xl border border-glass-border bg-surface-elevated p-6 shadow-inner">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-pen-text-tertiary">

@@ -185,7 +185,7 @@ function TemplateChoice({
           forcing every student into a software-shaped page.
         </p>
       </div>
-      <div className="grid gap-2 md:grid-cols-3">
+      <div className="divide-y divide-divider overflow-hidden rounded-panel border border-divider bg-background md:grid md:grid-cols-3 md:divide-x md:divide-y-0">
         {PROJECT_TEMPLATES.map((template) => {
           const active = template.id === value;
           const Icon = TEMPLATE_ICONS[template.id];
@@ -195,10 +195,10 @@ function TemplateChoice({
               type="button"
               aria-pressed={active}
               onClick={() => onChange(template.id)}
-              className={`min-h-[118px] rounded-input border px-3 py-3 text-left transition-colors ${
+              className={`min-h-[96px] px-3 py-3 text-left transition-colors ${
                 active
-                  ? "border-primary/40 bg-white/10 text-foreground"
-                  : "border-glass-border bg-glass-fill text-foreground-secondary hover:border-glass-border-hover hover:text-foreground"
+                  ? "bg-primary-subtle text-foreground"
+                  : "text-foreground-secondary hover:bg-surface-elevated hover:text-foreground"
               }`}
             >
               <span className="flex items-center gap-2 text-[13px] font-semibold">
@@ -522,7 +522,7 @@ export default function NewProjectPage() {
                 </p>
               </div>
               <Button asChild size="lg" className="shrink-0">
-                <Link href="/app/sources">Connect</Link>
+                <Link href="/app/settings">Connect</Link>
               </Button>
             </Surface>
           )
@@ -568,7 +568,7 @@ function GoalChoice({
           first send action.
         </p>
       </div>
-      <div className="grid gap-2 md:grid-cols-5">
+      <div className="divide-y divide-divider overflow-hidden rounded-panel border border-divider bg-background md:grid md:grid-cols-5 md:divide-x md:divide-y-0">
         {CREATE_GOALS.map((goal) => {
           const active = goal.value === value;
           return (
@@ -577,10 +577,10 @@ function GoalChoice({
               type="button"
               aria-pressed={active}
               onClick={() => onChange(goal.value)}
-              className={`rounded-input border px-3 py-3 text-left transition-colors ${
+              className={`min-h-[78px] px-3 py-3 text-left transition-colors ${
                 active
-                  ? "border-primary/40 bg-white/10 text-foreground"
-                  : "border-glass-border bg-glass-fill text-foreground-secondary hover:border-glass-border-hover hover:text-foreground"
+                  ? "bg-primary-subtle text-foreground"
+                  : "text-foreground-secondary hover:bg-surface-elevated hover:text-foreground"
               }`}
             >
               <span className="block text-[13px] font-semibold">
@@ -605,14 +605,19 @@ function VisibilityChoice({
   onChange: (value: ProjectVisibility) => void;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-2 rounded-overlay border border-glass-border bg-glass-fill p-1 sm:grid-cols-3">
+    <Surface
+      variant="solid"
+      radius="md"
+      padding="none"
+      className="grid grid-cols-1 gap-2 p-1 sm:grid-cols-3"
+    >
       <button
         type="button"
         aria-pressed={value === "private"}
         onClick={() => onChange("private")}
         className={`rounded-input px-3 py-2 text-left text-[12px] transition-colors ${
           value === "private"
-            ? "bg-white/10 text-foreground"
+            ? "bg-foreground text-background shadow-sm"
             : "text-foreground-secondary hover:text-foreground"
         }`}
       >
@@ -630,7 +635,7 @@ function VisibilityChoice({
         onClick={() => onChange("link")}
         className={`rounded-input px-3 py-2 text-left text-[12px] transition-colors ${
           value === "link"
-            ? "bg-white/10 text-foreground"
+            ? "bg-foreground text-background shadow-sm"
             : "text-foreground-secondary hover:text-foreground"
         }`}
       >
@@ -648,7 +653,7 @@ function VisibilityChoice({
         onClick={() => onChange("public")}
         className={`rounded-input px-3 py-2 text-left text-[12px] transition-colors ${
           value === "public"
-            ? "bg-white/10 text-foreground"
+            ? "bg-foreground text-background shadow-sm"
             : "text-foreground-secondary hover:text-foreground"
         }`}
       >
@@ -660,7 +665,7 @@ function VisibilityChoice({
           Listed from your profile.
         </span>
       </button>
-    </div>
+    </Surface>
   );
 }
 
@@ -1140,7 +1145,7 @@ function ProjectPagePreview({
           className="aspect-[16/7] w-full rounded-input object-cover"
         />
       ) : (
-        <div className="flex aspect-[16/7] items-center justify-center rounded-input border border-glass-border bg-glass-fill text-[13px] text-foreground-secondary">
+        <div className="flex aspect-[16/7] items-center justify-center rounded-input border border-divider bg-background text-[13px] text-foreground-secondary">
           Cover preview appears here
         </div>
       )}
@@ -1150,38 +1155,38 @@ function ProjectPagePreview({
           "Buffalo will turn the fields on the left into a focused project page you can share and send."}
       </p>
 
-      <div className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-          What this shows
-        </p>
-        <p className="mt-1 text-[13px] text-foreground">
-          {proofClaim.trim() ||
-            "Add the specific thing this project shows about your work."}
-        </p>
-      </div>
-
-      <div className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-          Density lens
-        </p>
-        <p className="mt-1 text-[13px] text-foreground">
-          {projectTemplate.domainCheck.label}
-        </p>
-        <p className="mt-1 text-[12px] leading-relaxed text-foreground-secondary">
-          {projectTemplate.domainCheck.nextAction}
-        </p>
-      </div>
-
-      <div className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-          Send goal
-        </p>
-        <p className="mt-1 text-[13px] text-foreground">
-          {goal.label} · {goal.audience}
-        </p>
-        <p className="mt-1 text-[12px] leading-relaxed text-foreground-secondary">
-          {goal.currentAsk}
-        </p>
+      <div className="divide-y divide-divider rounded-panel border border-divider bg-background">
+        <div className="px-3 py-2.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+            What this shows
+          </p>
+          <p className="mt-1 text-[13px] text-foreground">
+            {proofClaim.trim() ||
+              "Add the specific thing this project shows about your work."}
+          </p>
+        </div>
+        <div className="px-3 py-2.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+            Density lens
+          </p>
+          <p className="mt-1 text-[13px] text-foreground">
+            {projectTemplate.domainCheck.label}
+          </p>
+          <p className="mt-1 text-[12px] leading-relaxed text-foreground-secondary">
+            {projectTemplate.domainCheck.nextAction}
+          </p>
+        </div>
+        <div className="px-3 py-2.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+            Send goal
+          </p>
+          <p className="mt-1 text-[13px] text-foreground">
+            {goal.label} · {goal.audience}
+          </p>
+          <p className="mt-1 text-[12px] leading-relaxed text-foreground-secondary">
+            {goal.currentAsk}
+          </p>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-1.5">

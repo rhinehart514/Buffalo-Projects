@@ -31,7 +31,7 @@ The production posture is now an open-source project accelerator: public surface
 | Launch surface reduction           | Removed placeholder employer/university page groups and orphaned B2B request/candidate/roster APIs from the built route tree; legacy `/employer` and `/university` URLs redirect to active surfaces.         |
 | Open-source trust layer            | Root contribution, governance, roadmap, issue/PR templates, project rubric, and examples define how contributors can improve the product without widening the public promise into premature protocol work.   |
 | Canonical app routing              | Legacy `/dashboard/...` and removed standalone `/app/...` routes now redirect into `/app`, `/app/projects`, `/app/sources`, `/app/use`, `/app/signals`, and `/app/settings`.                                 |
-| Design source-of-truth cleanup     | `docs/product/DESIGN.md` and `docs/archived/planning/TODO-A-GRADE.md` now reflect the dark glass project-command surface and no longer point at deleted dashboard files.                                                    |
+| Design source-of-truth cleanup     | `docs/product/DESIGN.md` and `docs/archived/planning/TODO-A-GRADE.md` now reflect the evidence-workspace surface strategy and no longer point at deleted dashboard files.                                                    |
 
 ## Verification Commands
 

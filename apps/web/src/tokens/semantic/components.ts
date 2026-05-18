@@ -4,7 +4,8 @@
  * Maps primitives to specific component patterns (buttons, cards, inputs, etc.)
  * USE THESE for consistent component styling.
  *
- * Brand Identity: Blue accent (#3B82F6) — dark glassmorphism from .pen design system
+ * Product identity: restrained Buffalo blue, evidence-led surfaces, and
+ * workflow primitives for trust, readiness, and sendability.
  */
 
 import { COLOR_PRIMITIVES } from "../primitives/colors";
@@ -16,10 +17,10 @@ import { SPACING_PRIMITIVES } from "../primitives/spacing";
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const BUTTON = {
-  // Primary button (main CTAs — inverted: light fill, dark text)
+  // Primary button for the main command on a surface.
   primary: {
     background: {
-      default: COLOR_PRIMITIVES.neutral[900], // #EAEDF3 — from .pen
+      default: COLOR_PRIMITIVES.neutral[900],
       hover: COLOR_PRIMITIVES.neutral[800],
       active: COLOR_PRIMITIVES.neutral[700],
       disabled: COLOR_PRIMITIVES.neutral[200],
@@ -33,7 +34,7 @@ export const BUTTON = {
     radius: BORDER_RADIUS.lg,
   },
 
-  // Secondary button (glass surface — from .pen)
+  // Secondary button.
   secondary: {
     background: {
       default: COLOR_PRIMITIVES.glass.fill,
@@ -175,7 +176,7 @@ export const CARD = {
     padding: SPACING_PRIMITIVES.rem[6],
   },
 
-  // Glass card — the default card treatment in glassmorphism
+  // Translucent card. Use only when a soft material layer helps inspection.
   glass: {
     background: COLOR_PRIMITIVES.glass.fill,
     border: COLOR_PRIMITIVES.glass.border,

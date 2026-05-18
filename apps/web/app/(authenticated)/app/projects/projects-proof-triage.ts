@@ -3,8 +3,18 @@ import { scoreProjectDensity } from "@buffalo/density";
 import { getProjectDomainDiagnostic } from "@/lib/projectTemplates";
 import type { Project } from "@/types/accelerator";
 
-export type ProjectFilterKey = "all" | "active" | "shipped" | "archived";
+export type ProjectFilterKey =
+  | "all"
+  | "ready"
+  | "needs-evidence"
+  | "private-risk"
+  | "recent"
+  | "draft";
 export type ProofStatus = "active" | "shipped" | "archived";
+export type ProjectProofFilterStatus = Exclude<
+  ProjectFilterKey,
+  "all" | "recent"
+>;
 export type ProofBadgeVariant =
   | "secondary"
   | "info"
@@ -14,9 +24,11 @@ export type ProofBadgeVariant =
 
 export const PROJECT_FILTERS: { key: ProjectFilterKey; label: string }[] = [
   { key: "all", label: "All" },
-  { key: "shipped", label: "Ready" },
-  { key: "active", label: "Needs evidence" },
-  { key: "archived", label: "Drafts" },
+  { key: "ready", label: "Ready" },
+  { key: "needs-evidence", label: "Needs evidence" },
+  { key: "private-risk", label: "Private risk" },
+  { key: "recent", label: "Recently updated" },
+  { key: "draft", label: "Drafts" },
 ];
 
 function hasEvidence(project: Project) {
@@ -168,8 +180,18 @@ export function visibilityBadge(project: Project): {
   return { label: "Private draft", variant: "secondary" };
 }
 
-export function filterStatusOf(project: Project): ProofStatus {
-  return proofReadinessOf(project).status;
+export function filterStatusOf(project: Project): ProjectProofFilterStatus {
+  const readiness = proofReadinessOf(project);
+  if (project.privacy === "private" || project.privacy === "encrypted") {
+    return readiness.score >= 60 ? "private-risk" : "draft";
+  }
+  if (readiness.status === "shipped") {
+    return "ready";
+  }
+  if (readiness.status === "archived") {
+    return "draft";
+  }
+  return "needs-evidence";
 }
 
 export function dateToTime(d: Date | string | undefined | null): number {
@@ -181,6 +203,17 @@ export function dateToTime(d: Date | string | undefined | null): number {
     return 0;
   }
   return date.getTime();
+}
+
+export function isRecentlyUpdated(
+  project: Project,
+  now: number = Date.now(),
+): boolean {
+  const time = dateToTime(project.lastActiveAt);
+  if (time === 0) {
+    return false;
+  }
+  return now - time <= 14 * 24 * 60 * 60 * 1000;
 }
 
 export function lastActiveText(d: Date | string | undefined | null): string {

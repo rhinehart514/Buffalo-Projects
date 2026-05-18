@@ -4,6 +4,7 @@ import { Check, Github, Lock, X } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 
+import { Button, Surface } from "@/components/ui-next";
 import type { Project } from "@/types/accelerator";
 
 interface GitHubRepo {
@@ -157,7 +158,7 @@ export function GitHubImportPicker({
   }, [repos, selected, onImported]);
 
   return (
-    <div className="rounded-xl border border-glass-border bg-glass-fill p-5 space-y-4">
+    <Surface variant="panel" radius="lg" padding="lg" className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Github
@@ -270,25 +271,28 @@ export function GitHubImportPicker({
               {selected.size} selected
             </p>
             <div className="flex gap-2">
-              <button
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
                 onClick={onClose}
-                className="rounded-full border border-glass-border px-4 py-1.5 text-xs text-foreground-secondary hover:text-foreground transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                type="button"
+                size="sm"
                 onClick={() => void handleImport()}
                 disabled={selected.size === 0 || importing}
-                className="rounded-full bg-foreground px-4 py-1.5 text-xs font-medium text-background hover:bg-foreground/90 transition-[background-color,opacity,transform] disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 {importing
                   ? "Importing..."
                   : `Import ${selected.size} project${selected.size !== 1 ? "s" : ""}`}
-              </button>
+              </Button>
             </div>
           </div>
         </>
       )}
-    </div>
+    </Surface>
   );
 }

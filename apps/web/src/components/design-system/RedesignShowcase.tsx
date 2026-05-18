@@ -1,8 +1,9 @@
+"use client";
+
 import {
   ArrowRight,
   Bell,
   Check,
-  ChevronRight,
   CircleAlert,
   CircleDot,
   ClipboardCheck,
@@ -26,14 +27,12 @@ import {
   Send,
   Settings,
   ShieldCheck,
-  Sparkles,
-  UserCheck,
   X,
 } from "lucide-react";
+import { useState } from "react";
 
 import {
   ActionItemRow,
-  ActivityRow,
   Badge,
   BadgeButton,
   BadgeDot,
@@ -41,20 +40,44 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardMeta,
   CardTitle,
+  CoreObjectFrame,
   Dot,
   EmptyState,
+  EvidenceReviewDrawer,
+  EvidenceRow,
+  EvidenceRail,
+  FeaturedProjectProof,
   Filter,
   Input,
+  InspectionDrawer,
   MetricTile,
+  ProjectRow,
+  ProjectComposer,
+  ProjectClaimHeader,
+  PublicProjectHero,
+  PublicProofTimeline,
+  OperatorQueueTable,
+  Rail,
+  RailItem,
+  RailSection,
+  ProofTimeline,
+  ReadinessGate,
+  SendKit,
   Skeleton,
+  SignalNextAction,
+  SourceHealthRow,
   StatusPill,
+  SupportActionRow,
   Surface,
   Textarea,
+  TrustGapCard,
+  VouchBlock,
   VoiceInput,
+  WorkspaceRegion,
+  WorkspaceShell,
 } from "@/components/ui-next";
 
 const foundations = [
@@ -136,6 +159,7 @@ const navItems = [
 
 const reviewQueue = [
   {
+    id: "maya",
     student: "Maya Chen",
     project: "Civic signal map",
     status: "Ready",
@@ -143,6 +167,7 @@ const reviewQueue = [
     score: "84",
   },
   {
+    id: "jon",
     student: "Jon Bell",
     project: "Campus pantry intake",
     status: "Needs review",
@@ -150,6 +175,7 @@ const reviewQueue = [
     score: "71",
   },
   {
+    id: "ari",
     student: "Ari Patel",
     project: "Research poster archive",
     status: "Private",
@@ -157,6 +183,9 @@ const reviewQueue = [
     score: "68",
   },
 ];
+
+const longProofUrl =
+  "https://buffaloprojects.com/b/maya-chen/civic-signal-map-for-neighborhood-grants-and-reviewer-ready-evidence?token=link-only-proof-packet-with-long-review-context";
 
 function SectionIntro({
   eyebrow,
@@ -194,31 +223,27 @@ function MiniRule({ children }: { children: string }) {
 function EvidenceObject() {
   return (
     <Surface variant="raised" radius="xl" padding="lg" className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="info" appearance="light">
-              Public proof page
-            </Badge>
-            <Badge variant="success" appearance="light">
-              3 verified sources
-            </Badge>
-            <Badge variant="warning" appearance="light">
-              2 gaps
-            </Badge>
-          </div>
-          <h3 className="mt-4 text-2xl font-semibold tracking-normal text-foreground">
-            Civic signal map for neighborhood grants
-          </h3>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-foreground-secondary">
-            A research and mapping project that helped local groups compare
-            funding eligibility, documentation gaps, and reviewer-ready claims.
-          </p>
-        </div>
-        <Button size="sm" rightIcon={<ExternalLink aria-hidden />}>
-          Open page
-        </Button>
-      </div>
+      <CoreObjectFrame
+        eyebrow="Project"
+        icon={<GitBranch aria-hidden />}
+        title="Civic signal map for neighborhood grants"
+        description="A research and mapping project that helped local groups compare funding eligibility, documentation gaps, and reviewer-ready claims."
+        owner="Maya Chen"
+        source="GitHub + field notes"
+        timestamp="2h ago"
+        visibility="Link-only"
+        evidenceCount={7}
+        trustState="success"
+        trustLabel="3 verified sources"
+        readinessState="warning"
+        readinessLabel="2 gaps"
+        strongestArtifact="Live map used in a neighborhood grant review packet."
+        primaryAction={
+          <Button size="sm" rightIcon={<ExternalLink aria-hidden />}>
+            Open page
+          </Button>
+        }
+      />
 
       <div className="grid gap-3 md:grid-cols-3">
         <MetricTile value="84" label="density score" />
@@ -226,15 +251,12 @@ function EvidenceObject() {
         <MetricTile value="2" label="reviewer questions" />
       </div>
 
-      <div className="space-y-2">
+      <div className="divide-y divide-glass-border border-y border-glass-border">
         {proofItems.map((item) => {
           const Icon = item.icon;
 
           return (
-            <div
-              key={item.label}
-              className="flex items-start gap-3 rounded-panel border border-glass-border bg-glass-fill-elevated p-3"
-            >
+            <div key={item.label} className="flex items-start gap-3 py-3">
               <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-glass-border bg-background text-foreground-secondary">
                 <Icon aria-hidden className="size-4" />
               </div>
@@ -270,40 +292,22 @@ function EvidenceObject() {
 }
 
 function ComposerPreview() {
+  const [value, setValue] = useState("");
+
   return (
-    <Surface variant="solid" radius="xl" padding="lg" className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-foreground">
-            Project command surface
-          </p>
-          <p className="text-xs text-foreground-secondary">
-            Capture, repair, publish, send.
-          </p>
-        </div>
-        <Badge variant="info" appearance="light">
-          <Sparkles aria-hidden className="mr-1 size-3" />
-          Coach ready
-        </Badge>
-      </div>
-      <div className="rounded-panel border border-glass-border bg-background p-3">
-        <p className="text-sm leading-6 text-foreground-secondary">
-          I built a tool that helps mutual aid groups track supply requests. I
-          have a repo, screenshots, and notes from the organizer who tested it.
-        </p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" leftIcon={<Plus aria-hidden />}>
-          Add evidence
-        </Button>
-        <Button size="sm" variant="secondary" leftIcon={<Search aria-hidden />}>
-          Find gaps
-        </Button>
-        <Button size="sm" variant="ghost" leftIcon={<Send aria-hidden />}>
-          Prepare send
-        </Button>
-      </div>
-    </Surface>
+    <ProjectComposer
+      value={value}
+      onValueChange={setValue}
+      onSubmit={() => setValue("")}
+      emptyTitle="What are you trying to prove?"
+      emptyDescription="Capture raw work, repo links, screenshots, metrics, voice notes, or reviewer questions from one dark command surface."
+      approval={{
+        label: "Approval flow",
+        description:
+          "Captured work stays private until proof and visibility checks pass.",
+        state: value.length > 20 ? "ready" : "needs-review",
+      }}
+    />
   );
 }
 
@@ -331,7 +335,7 @@ function VoiceCapturePreview() {
         </div>
         <VoiceInput label="Start voice log" />
       </div>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid divide-y divide-glass-border border-y border-glass-border md:grid-cols-3 md:divide-x md:divide-y-0">
         {[
           ["Work log", "What changed, what shipped, what blocked you."],
           ["Evidence note", "Why this source matters and who can verify it."],
@@ -340,10 +344,7 @@ function VoiceCapturePreview() {
             "New workflow capture without interrupting build mode.",
           ],
         ].map(([title, description]) => (
-          <div
-            key={title}
-            className="rounded-panel border border-glass-border bg-glass-fill-elevated p-3"
-          >
+          <div key={title} className="py-3 md:px-3 md:first:pl-0 md:last:pr-0">
             <p className="text-sm font-medium text-foreground">{title}</p>
             <p className="mt-1 text-xs leading-5 text-foreground-secondary">
               {description}
@@ -359,48 +360,30 @@ function CardSystemPreview() {
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_0.9fr]">
       <Card variant="evidence" radius="xl" padding="lg">
-        <CardHeader>
-          <div>
-            <CardMeta>Evidence card</CardMeta>
-            <CardTitle className="mt-2">
-              Repository supports the build claim
-            </CardTitle>
-          </div>
-          <Badge variant="success" appearance="light">
-            Verified
-          </Badge>
-        </CardHeader>
-        <CardContent>
-          <CardDescription>
-            Cards should make one bounded object easier to trust: source,
-            provenance, confidence, gap, and next action.
-          </CardDescription>
-          <div className="grid gap-2 sm:grid-cols-3">
-            {[
-              ["26", "commits"],
-              ["4", "contributors"],
-              ["1", "open gap"],
-            ].map(([value, label]) => (
-              <div
-                key={label}
-                className="rounded-panel border border-glass-border bg-background p-3"
-              >
-                <p className="text-lg font-semibold tabular-nums text-foreground">
-                  {value}
-                </p>
-                <p className="text-xs text-foreground-secondary">{label}</p>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-        <CardFooter>
-          <Button size="sm" rightIcon={<ExternalLink aria-hidden />}>
-            Inspect source
-          </Button>
-          <Button size="sm" variant="secondary">
-            Add note
-          </Button>
-        </CardFooter>
+        <CoreObjectFrame
+          eyebrow="Evidence card"
+          icon={<GitBranch aria-hidden />}
+          title="Repository supports the build claim"
+          description="Cards make one bounded object easier to trust: source, provenance, confidence, gap, and next action."
+          source="GitHub"
+          timestamp="Fresh"
+          visibility="Public"
+          trustState="success"
+          trustLabel="Verified"
+          readinessState="warning"
+          readinessLabel="1 open gap"
+          strongestArtifact="26 commits, README, and live deployment detected."
+          primaryAction={
+            <Button size="sm" rightIcon={<ExternalLink aria-hidden />}>
+              Inspect source
+            </Button>
+          }
+          secondaryAction={
+            <Button size="sm" variant="secondary">
+              Add note
+            </Button>
+          }
+        />
       </Card>
 
       <div className="grid gap-4">
@@ -436,9 +419,77 @@ function CardSystemPreview() {
   );
 }
 
+function ProofWorkflowPrimitives() {
+  return (
+    <div className="grid gap-4 xl:grid-cols-[1.05fr_0.95fr]">
+      <ReadinessGate
+        status="not-ready"
+        title="Grant reviewer send is not ready yet"
+        description="Readiness is a workflow gate, not a dashboard score. It should show what is ready, what is risky, and the next repair."
+        checks={[
+          {
+            label: "Repository evidence",
+            status: "ready",
+            description: "README, commits, and deployment are inspectable.",
+          },
+          {
+            label: "Outcome source",
+            status: "missing",
+            description: "Attach the organizer note before publishing.",
+          },
+          {
+            label: "Mentor vouch",
+            status: "private",
+            description: "Stored privately until Maya approves visibility.",
+          },
+        ]}
+        nextAction={<Button size="sm">Add outcome source</Button>}
+        secondaryAction={
+          <Button size="sm" variant="secondary">
+            Keep private
+          </Button>
+        }
+      />
+
+      <div className="grid gap-4">
+        <TrustGapCard
+          title="Outcome claim needs a source"
+          gap="The page says 11 neighborhood groups used the map, but no source is attached."
+          whyItMatters="The repository proves the build, but the strongest impact claim still needs provenance."
+          reviewerImpact="A reviewer may trust the craft while doubting the result."
+          repairAction={<Button size="sm">Attach source</Button>}
+          dismissAction={
+            <Button size="sm" variant="ghost">
+              Defer
+            </Button>
+          }
+        />
+        <SendKit
+          audience="grant reviewer"
+          strongestLink="buffaloprojects.com/b/maya/civic-map"
+          snippet="I built a civic signal map with repo, live map, and field notes attached. One outcome source is still marked as a repair item."
+          privacyWarning="Mentor vouch stays private until Maya approves it."
+          vouchAsk="Can you confirm Maya's role in the field research?"
+          signalToWatch="Did the reviewer open the live map after reading the claim?"
+          primaryAction={
+            <Button size="sm" rightIcon={<Send aria-hidden />}>
+              Draft send
+            </Button>
+          }
+          secondaryAction={
+            <Button size="sm" variant="secondary">
+              Copy snippet
+            </Button>
+          }
+        />
+      </div>
+    </div>
+  );
+}
+
 function PatternGallery() {
   return (
-    <div className="grid gap-4 lg:grid-cols-[0.75fr_1.25fr]">
+    <div className="grid gap-4 lg:grid-cols-[0.72fr_1.08fr_0.72fr]">
       <Surface variant="solid" radius="xl" padding="lg" className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
@@ -490,30 +541,34 @@ function PatternGallery() {
             <Filter>Private</Filter>
           </div>
         </div>
-        <div className="rounded-panel border border-glass-border bg-background p-2">
-          <ActivityRow
-            animated={false}
-            type="milestone"
-            title="Grant packet used by neighborhood group"
-            subtitle="Outcome claim added, source still missing"
-            timestamp="2h"
-            icon={<FileWarning aria-hidden className="size-4" />}
+        <div className="divide-y divide-glass-border overflow-hidden rounded-panel border border-glass-border bg-background">
+          <ProjectRow
+            title="Civic signal map for neighborhood grants"
+            claim="Maps eligibility, documentation gaps, and reviewer-ready claims."
+            readiness="needs-evidence"
+            evidenceCount={3}
+            updatedAt="2h"
           />
-          <ActivityRow
-            animated={false}
-            type="commit"
-            title="Repository connected"
-            subtitle="26 commits, README and live URL detected"
-            timestamp="1d"
-            icon={<GitBranch aria-hidden className="size-4" />}
+          <EvidenceRow
+            icon={<GitBranch aria-hidden />}
+            sourceType="Repository"
+            title="github.com/maya/civic-signal-map"
+            description="README, commits, and live deployment detected."
+            state="verified"
+            freshness="Fresh"
           />
-          <ActivityRow
-            animated={false}
-            type="vouch"
-            title="Mentor vouch received"
-            subtitle="Private until Maya approves visibility"
-            timestamp="3d"
-            icon={<UserCheck aria-hidden className="size-4" />}
+          <SourceHealthRow
+            icon={<ShieldCheck aria-hidden />}
+            title="Mentor vouch"
+            description="Private until Maya approves visibility."
+            state="contributing"
+            contribution="1 vouch"
+          />
+          <SignalNextAction
+            title="Reviewer opened twice without clicking the repo"
+            description="Move the strongest artifact above the fold and draft a shorter send note."
+            signal="viewed"
+            actionLabel="Draft send"
           />
         </div>
         <div className="grid gap-3 md:grid-cols-2">
@@ -531,6 +586,51 @@ function PatternGallery() {
           />
         </div>
       </Surface>
+
+      <Rail
+        title="Readiness rail"
+        description="Persistent side context for proof, privacy, and send readiness."
+        actions={
+          <Badge variant="warning" appearance="light">
+            2 gaps
+          </Badge>
+        }
+      >
+        <RailSection title="Evidence">
+          <RailItem
+            active
+            icon={<ShieldCheck aria-hidden />}
+            label="Repository"
+            value="Verified"
+            description="README, commits, and live URL are attached."
+            status="success"
+            statusLabel="Ready"
+          />
+          <RailItem
+            icon={<FileWarning aria-hidden />}
+            label="Outcome source"
+            value="Missing"
+            description="Attach a source before this can be sent."
+            status="warning"
+            statusLabel="Missing source"
+          />
+        </RailSection>
+        <RailSection title="Privacy">
+          <RailItem
+            icon={<Eye aria-hidden />}
+            label="Mentor vouch"
+            value="Private"
+            description="Stored in the workspace until approved."
+            status="secondary"
+            statusLabel="Private"
+          />
+        </RailSection>
+        <RailSection title="Next action">
+          <Button size="sm" className="w-full" rightIcon={<Send aria-hidden />}>
+            Draft send
+          </Button>
+        </RailSection>
+      </Rail>
     </div>
   );
 }
@@ -577,70 +677,363 @@ function StateGallery() {
   );
 }
 
-function WorkspacePreview() {
-  return (
-    <div className="overflow-hidden rounded-shell border border-glass-border bg-background shadow-2xl shadow-black/20">
-      <div className="grid min-h-[420px] lg:grid-cols-[220px_1fr]">
-        <aside className="border-b border-glass-border bg-glass-fill-elevated p-4 lg:border-b-0 lg:border-r">
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-full bg-foreground text-background">
-              <Command aria-hidden className="size-4" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-foreground">Buffalo</p>
-              <p className="text-xs text-foreground-secondary">Workspace</p>
-            </div>
-          </div>
-          <div className="mt-6 space-y-1">
-            {navItems.slice(0, 4).map((item) => {
-              const Icon = item.icon;
+function ComponentStressGallery() {
+  const [disabledComposerValue, setDisabledComposerValue] = useState(
+    "Draft proof locked while privacy review is running. The composer keeps the full text visible enough to inspect without allowing accidental send.",
+  );
 
-              return (
-                <div
-                  key={item.label}
-                  className={`flex items-center gap-2 rounded-control px-3 py-2 text-sm ${
-                    item.active
-                      ? "bg-foreground text-background"
-                      : "text-foreground-secondary"
-                  }`}
-                >
-                  <Icon aria-hidden className="size-4" />
-                  {item.label}
-                </div>
-              );
-            })}
+  return (
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <Surface variant="raised" radius="xl" padding="lg">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-glass-border pb-4">
+          <div>
+            <p className="text-sm font-medium text-foreground">
+              Long content and narrow containers
+            </p>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-foreground-secondary">
+              Rows should wrap descriptions, truncate URLs intentionally, and
+              keep actions reachable when content is messy.
+            </p>
           </div>
-        </aside>
-        <div className="p-5 sm:p-7">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <Badge variant="info" appearance="light">
-                Capture loop
-              </Badge>
-              <h3 className="mt-3 text-2xl font-semibold text-foreground">
-                What should become sendable today?
-              </h3>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-foreground-secondary">
-                The authenticated first screen centers the composer, the current
-                project object, and one trustworthy next action.
-              </p>
-            </div>
-            <StatusPill status="building" label="Drafting" />
+          <Badge variant="info" appearance="light">
+            Stress pass
+          </Badge>
+        </div>
+
+        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <div className="min-w-0 overflow-hidden rounded-panel border border-glass-border bg-background">
+            <ProjectRow
+              title="Civic signal map for neighborhood grants, field research, reviewer packet preparation, and post-send learning"
+              claim="Maps eligibility, documentation gaps, organizer interviews, reviewer objections, and the exact proof that needs to be repaired before this can be sent again."
+              readiness="needs-evidence"
+              evidenceCount={12}
+              updatedAt="just now"
+            />
+            <EvidenceRow
+              icon={<GitBranch aria-hidden />}
+              sourceType="Repository"
+              title="github.com/maya-chen/civic-signal-map-with-extremely-long-repository-name-and-review-notes"
+              description={longProofUrl}
+              state="verified"
+              freshness="Fresh"
+            />
+            <SourceHealthRow
+              icon={<Link2 aria-hidden />}
+              title="Organizer notes, spreadsheet exports, and public meeting archive"
+              description="Several sources contribute to one claim. The row needs to explain contribution without becoming a card grid."
+              state="stale"
+              contribution="Needs refresh"
+            />
+            <SignalNextAction
+              title="Reviewer opened the page three times, clicked the live map, then asked where the outcome source came from"
+              description="Treat this as a trust gap, not a vanity metric. Move the source near the outcome claim before sending another follow-up."
+              signal="asked"
+              actionLabel="Fix gap"
+            />
           </div>
-          <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_260px]">
-            <ComposerPreview />
-            <Surface variant="panel" radius="lg" padding="md">
-              <p className="text-sm font-medium text-foreground">Next action</p>
-              <p className="mt-2 text-sm leading-6 text-foreground-secondary">
-                Attach the organizer note before sending this proof page.
-              </p>
-              <Button className="mt-4" size="sm">
-                Add source
-              </Button>
-            </Surface>
+
+          <div className="min-w-0 space-y-3">
+            <Card disabled variant="warning" padding="md">
+              <CardMeta>Disabled object</CardMeta>
+              <CardTitle className="mt-2">
+                Publish locked until private vouch is approved
+              </CardTitle>
+              <CardDescription className="mt-2">
+                Disabled cards preserve the object and reason without inviting
+                an unsafe action.
+              </CardDescription>
+            </Card>
+            <EmptyState
+              title="No reviewer questions yet"
+              description="Questions appear after someone inspects the project or asks for proof. Keep the empty state specific to the workflow."
+              action={{ label: "Send proof", href: "/app" }}
+            />
           </div>
         </div>
+      </Surface>
+
+      <div className="grid gap-4">
+        <ProjectComposer
+          value={disabledComposerValue}
+          onValueChange={setDisabledComposerValue}
+          onSubmit={() => undefined}
+          disabled
+          emptyTitle="Privacy review in progress"
+          emptyDescription="Disabled composer state keeps capture context visible while preventing accidental changes during proof review."
+          approval={{
+            label: "Visibility",
+            description: "One private source needs approval before sending.",
+            state: "blocked",
+          }}
+        />
+        <Surface variant="solid" radius="xl" padding="lg">
+          <p className="text-sm font-medium text-foreground">Loading rows</p>
+          <div className="mt-4 space-y-3">
+            <Skeleton variant="row" />
+            <Skeleton variant="row" />
+            <Skeleton className="h-16 rounded-panel" />
+          </div>
+        </Surface>
       </div>
+    </div>
+  );
+}
+
+function WorkspacePreview() {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const nav = (
+    <nav aria-label="Buffalo workspace" className="space-y-1">
+      <div className="mb-4 flex items-center gap-2 px-2">
+        <div className="flex size-8 items-center justify-center rounded-full bg-foreground text-background">
+          <Command aria-hidden className="size-4" />
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-foreground">Buffalo</p>
+          <p className="text-xs text-foreground-secondary">Workspace</p>
+        </div>
+      </div>
+      {navItems.slice(0, 4).map((item) => {
+        const Icon = item.icon;
+
+        return (
+          <button
+            key={item.label}
+            type="button"
+            aria-pressed={item.active}
+            className={`flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-sm transition-colors ${
+              item.active
+                ? "bg-foreground text-background"
+                : "text-foreground-secondary hover:bg-surface-elevated hover:text-foreground"
+            }`}
+          >
+            <Icon aria-hidden className="size-4" />
+            {item.label}
+          </button>
+        );
+      })}
+    </nav>
+  );
+
+  const rail = (
+    <Rail
+      title="Send readiness"
+      description="Context stays visible while the project is shaped into proof."
+      variant="ghost"
+      padding="none"
+      actions={
+        <Badge variant="warning" appearance="light">
+          2 gaps
+        </Badge>
+      }
+    >
+      <RailSection title="Trust">
+        <RailItem
+          icon={<ShieldCheck aria-hidden />}
+          label="Repository"
+          value="Verified"
+          status="success"
+          statusLabel="Ready"
+        />
+        <RailItem
+          icon={<FileWarning aria-hidden />}
+          label="Outcome source"
+          value="Missing"
+          description="Needed before sending to a grant reviewer."
+          status="warning"
+          statusLabel="Trust gap"
+        />
+      </RailSection>
+      <RailSection title="Next action">
+        <Button className="w-full" size="sm" rightIcon={<Send aria-hidden />}>
+          Draft send
+        </Button>
+      </RailSection>
+    </Rail>
+  );
+
+  return (
+    <>
+      <WorkspaceShell nav={nav} rail={rail}>
+        <WorkspaceRegion
+          header={
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <Badge variant="info" appearance="light">
+                  Spatial operating system
+                </Badge>
+                <h3 className="mt-3 text-2xl font-semibold text-foreground">
+                  What should become sendable today?
+                </h3>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-foreground-secondary">
+                  The app shell keeps navigation, composer, dense rows, context
+                  rail, and inspection drawer in one proof workspace.
+                </p>
+              </div>
+              <StatusPill status="building" label="Drafting" />
+            </div>
+          }
+          composer={<ComposerPreview />}
+        >
+          <div className="overflow-hidden rounded-panel border border-glass-border bg-surface-elevated">
+            <EvidenceRow
+              icon={<GitBranch aria-hidden />}
+              sourceType="Repository"
+              title="github.com/maya/civic-signal-map"
+              description="README, commits, and live deployment detected."
+              state="verified"
+              freshness="Fresh"
+              onClick={() => setDrawerOpen(true)}
+              data-testid="design-system-evidence-drawer-trigger"
+            />
+            <EvidenceRow
+              icon={<FileWarning aria-hidden />}
+              sourceType="Outcome"
+              title="11 neighborhood groups used the map"
+              description="Useful reviewer claim, but the source still needs to be attached."
+              state="missing-source"
+              freshness="Repair"
+              onClick={() => setDrawerOpen(true)}
+            />
+            <SignalNextAction
+              title="Mentor asked what changed after the pilot"
+              description="Answer the reviewer question and add it to the send kit."
+              signal="asked"
+              actionLabel="Answer"
+              onClick={() => setDrawerOpen(true)}
+            />
+          </div>
+        </WorkspaceRegion>
+      </WorkspaceShell>
+
+      <InspectionDrawer
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        title="Evidence inspection"
+        description="Review provenance, visibility, contribution, and repair action without leaving the project."
+        actions={
+          <Badge variant="success" appearance="light">
+            Inspectable
+          </Badge>
+        }
+      >
+        <div className="space-y-4">
+          <Surface variant="panel" radius="lg" padding="md">
+            <p className="text-sm font-medium text-foreground">
+              Source contribution
+            </p>
+            <p className="mt-2 text-sm leading-6 text-foreground-secondary">
+              Public repository evidence confirms the project is inspectable,
+              but the outcome claim still needs an attached source before send.
+            </p>
+          </Surface>
+          <Button size="sm" rightIcon={<Send aria-hidden />}>
+            Add to send kit
+          </Button>
+        </div>
+      </InspectionDrawer>
+    </>
+  );
+}
+
+function ProjectProofWorkspacePreview() {
+  return (
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="space-y-4">
+        <ProjectClaimHeader
+          title="Civic signal map for neighborhood grants"
+          claim="Maps eligibility, documentation gaps, and reviewer-ready claims so local organizations can shape stronger grant packets."
+          owner="Maya Chen"
+          visibility="link-only"
+          readiness="needs-proof"
+          evidenceCount={7}
+          updatedAt="2h ago"
+          strongestArtifact="Live map used in a neighborhood grant review packet."
+          primaryAction={
+            <Button size="sm" rightIcon={<Send aria-hidden />}>
+              Draft send
+            </Button>
+          }
+          secondaryAction={
+            <Button
+              size="sm"
+              variant="secondary"
+              rightIcon={<ExternalLink aria-hidden />}
+            >
+              Open page
+            </Button>
+          }
+        />
+        <ProofTimeline
+          strongestArtifact="Live map used in a neighborhood grant review packet."
+          milestones={[
+            {
+              id: "prototype",
+              title: "Prototype shipped",
+              description: "Built first eligibility map from public data.",
+              date: "Feb 12",
+            },
+            {
+              id: "pilot",
+              title: "Organizer tested",
+              description: "Field note confirms real review workflow.",
+              date: "Mar 03",
+            },
+          ]}
+          evidence={[
+            {
+              id: "repo",
+              sourceType: "Repository",
+              title: "github.com/maya/civic-signal-map",
+              description: "README, commits, and live deployment detected.",
+              state: "verified",
+              freshness: "Fresh",
+              icon: <GitBranch aria-hidden />,
+            },
+            {
+              id: "outcome",
+              sourceType: "Outcome",
+              title: "11 neighborhood groups used the map",
+              description:
+                "Useful reviewer claim, but the source still needs to be attached.",
+              state: "missing-source",
+              freshness: "Repair",
+              icon: <FileWarning aria-hidden />,
+            },
+            {
+              id: "vouch",
+              sourceType: "Vouch",
+              title: "Professor review confirms research scope",
+              description: "Private until Maya approves visibility.",
+              state: "private",
+              freshness: "Private",
+              icon: <ShieldCheck aria-hidden />,
+            },
+          ]}
+          questions={[
+            {
+              id: "role",
+              question: "What exactly was Maya responsible for?",
+              answer: "Mapping, interface, and grant packet structure.",
+              state: "answered",
+            },
+            {
+              id: "outcome-source",
+              question: "Where is the outcome source?",
+              state: "open",
+            },
+          ]}
+        />
+      </div>
+      <EvidenceRail
+        evidenceCount={7}
+        verifiedCount={4}
+        privateCount={1}
+        missingCount={1}
+        weakCount={1}
+        freshness="Repository checked 2h ago"
+        sourceHealth="missing"
+      />
     </div>
   );
 }
@@ -648,7 +1041,7 @@ function WorkspacePreview() {
 function PublicProjectPreview() {
   return (
     <div className="overflow-hidden rounded-shell border border-glass-border bg-background shadow-2xl shadow-black/20">
-      <div className="flex items-center justify-between border-b border-glass-border bg-glass-fill-elevated px-4 py-3">
+      <div className="flex items-center justify-between border-b border-glass-border bg-surface-elevated px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="size-2.5 rounded-full bg-destructive" />
           <span className="size-2.5 rounded-full bg-warning" />
@@ -659,53 +1052,64 @@ function PublicProjectPreview() {
         </div>
         <Eye aria-hidden className="size-4 text-foreground-secondary" />
       </div>
-      <div className="grid gap-0 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="space-y-5 p-5 sm:p-7">
-          <Badge variant="success" appearance="light">
-            Reviewer ready
-          </Badge>
-          <div>
-            <h3 className="text-3xl font-semibold leading-tight tracking-normal text-foreground">
-              Civic signal map
-            </h3>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-foreground-secondary">
-              A concise proof page with role, artifacts, evidence, outcomes, and
-              the remaining gaps a reviewer should know about.
-            </p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <MetricTile value="6" label="artifacts" />
-            <MetricTile value="4" label="sources" />
-            <MetricTile value="1" label="open gap" />
-          </div>
-        </div>
-        <div className="border-t border-glass-border bg-glass-fill p-5 sm:p-7 lg:border-l lg:border-t-0">
-          <p className="text-sm font-medium text-foreground">
-            Evidence timeline
-          </p>
-          <div className="mt-4 space-y-4">
-            {["Prototype shipped", "Organizer tested", "Grant packet used"].map(
-              (item, index) => (
-                <div key={item} className="flex gap-3">
-                  <div className="flex flex-col items-center">
-                    <span className="flex size-7 items-center justify-center rounded-full border border-glass-border bg-background text-xs font-medium text-foreground">
-                      {index + 1}
-                    </span>
-                    {index < 2 && <span className="h-8 w-px bg-glass-border" />}
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">
-                      {item}
-                    </p>
-                    <p className="text-xs text-foreground-secondary">
-                      Source attached, provenance visible.
-                    </p>
-                  </div>
-                </div>
-              ),
-            )}
-          </div>
-        </div>
+      <div className="space-y-4 p-5 sm:p-7">
+        <PublicProjectHero
+          maker="Maya Chen"
+          title="Civic signal map"
+          claim="A concise proof page with role, artifacts, evidence, outcomes, and the remaining gaps a reviewer should know about."
+          visibility="link-only"
+          evidenceCount={7}
+          strongestArtifact="Live map used in a neighborhood grant review packet."
+          primaryInspectionHref="#timeline"
+        />
+        <PublicProofTimeline
+          strongestArtifact="Live map used in a neighborhood grant review packet."
+          milestones={[
+            {
+              id: "prototype",
+              title: "Prototype shipped",
+              description: "Built first eligibility map from public data.",
+              date: "Feb 12",
+            },
+            {
+              id: "organizer",
+              title: "Organizer tested",
+              description: "Source attached, provenance visible.",
+              date: "Mar 03",
+            },
+            {
+              id: "packet",
+              title: "Grant packet used",
+              description: "Outcome claim is visible with one source repair.",
+              date: "Apr 18",
+            },
+          ]}
+          evidence={[
+            {
+              id: "repo",
+              sourceType: "Repository",
+              title: "github.com/maya/civic-signal-map",
+              description: "README, commits, and live deployment detected.",
+              state: "verified",
+              freshness: "Fresh",
+              icon: <GitBranch aria-hidden />,
+            },
+          ]}
+          questions={[
+            {
+              id: "role",
+              question: "What exactly was Maya responsible for?",
+              answer: "Mapping, interface, and grant packet structure.",
+              state: "answered",
+            },
+          ]}
+        />
+        <VouchBlock
+          state="success"
+          title="Role confirmed by professor review"
+          description="The vouch confirms Maya led the mapping interface and field research structure."
+          witness="Professor Lee, Community Research Lab"
+        />
       </div>
     </div>
   );
@@ -715,7 +1119,7 @@ function PublicProfilePreview() {
   return (
     <div className="overflow-hidden rounded-shell border border-glass-border bg-background shadow-2xl shadow-black/20">
       <div className="grid gap-0 lg:grid-cols-[0.8fr_1.2fr]">
-        <div className="border-b border-glass-border bg-glass-fill-elevated p-5 sm:p-7 lg:border-b-0 lg:border-r">
+        <div className="border-b border-glass-border bg-surface-elevated p-5 sm:p-7 lg:border-b-0 lg:border-r">
           <div className="flex items-center gap-3">
             <div className="flex size-12 items-center justify-center rounded-full bg-foreground text-background">
               MC
@@ -742,27 +1146,16 @@ function PublicProfilePreview() {
         </div>
         <div className="p-5 sm:p-7">
           <p className="text-sm font-medium text-foreground">Featured proof</p>
-          <div className="mt-4 rounded-panel border border-glass-border bg-glass-fill-elevated p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h4 className="text-lg font-semibold text-foreground">
-                  Civic signal map
-                </h4>
-                <p className="mt-2 text-sm leading-6 text-foreground-secondary">
-                  Reviewer sees the strongest artifact, evidence density, and
-                  trust gap before profile decoration.
-                </p>
-              </div>
-              <ChevronRight
-                aria-hidden
-                className="mt-1 size-5 text-foreground-secondary"
-              />
-            </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              <MetricTile value="84" label="ready" />
-              <MetricTile value="7" label="links" />
-              <MetricTile value="2" label="gaps" />
-            </div>
+          <div className="mt-4">
+            <FeaturedProjectProof
+              title="Civic signal map"
+              claim="Reviewer sees the strongest artifact, evidence density, and trust gap before profile decoration."
+              maker="Maya Chen"
+              href="#project"
+              evidenceCount={7}
+              openGapCount={1}
+              strongestArtifact="Live map used in a neighborhood grant review packet."
+            />
           </div>
         </div>
       </div>
@@ -771,74 +1164,92 @@ function PublicProfilePreview() {
 }
 
 function OperatorPreview() {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   return (
-    <div className="overflow-hidden rounded-shell border border-glass-border bg-background shadow-2xl shadow-black/20">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-glass-border bg-glass-fill-elevated px-5 py-4">
-        <div className="flex items-center gap-3">
-          <LayoutDashboard aria-hidden className="size-5 text-foreground" />
-          <div>
-            <p className="text-sm font-semibold text-foreground">
-              Operator review
-            </p>
-            <p className="text-xs text-foreground-secondary">
-              Prioritize trust gaps, not generic activity.
-            </p>
+    <>
+      <div className="overflow-hidden rounded-shell border border-glass-border bg-background shadow-2xl shadow-black/20">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-glass-border bg-surface-elevated px-5 py-4">
+          <div className="flex items-center gap-3">
+            <LayoutDashboard aria-hidden className="size-5 text-foreground" />
+            <div>
+              <p className="text-sm font-semibold text-foreground">
+                Operator review
+              </p>
+              <p className="text-xs text-foreground-secondary">
+                Prioritize trust gaps, not generic activity.
+              </p>
+            </div>
+          </div>
+          <Button
+            size="sm"
+            variant="secondary"
+            leftIcon={<ListFilter aria-hidden />}
+          >
+            Filter queue
+          </Button>
+        </div>
+        <div className="space-y-3 p-3">
+          <OperatorQueueTable
+            items={reviewQueue.map((row) => ({
+              id: row.id,
+              builder: row.student,
+              project: row.project,
+              trustGap: row.gap,
+              readiness:
+                row.status === "Ready"
+                  ? "ready"
+                  : row.status === "Private"
+                    ? "private"
+                    : "needs-review",
+              risk:
+                row.status === "Ready"
+                  ? "low"
+                  : row.status === "Private"
+                    ? "medium"
+                    : "high",
+              lastActivity: "2h ago",
+              score: Number(row.score),
+            }))}
+            onInspect={() => setDrawerOpen(true)}
+          />
+          <div className="grid gap-3 md:grid-cols-2">
+            <SupportActionRow
+              title="Approve source repair"
+              description="Marks the attached source as usable for reviewer proof."
+              auditContext="operator id, project id, source id, timestamp"
+              risk="medium"
+              icon={<ShieldCheck aria-hidden />}
+            />
+            <SupportActionRow
+              title="Hide unsafe evidence"
+              description="Keeps a private artifact out of the public proof page."
+              auditContext="operator id, visibility change, reason"
+              risk="high"
+              icon={<FileWarning aria-hidden />}
+            />
           </div>
         </div>
-        <Button
-          size="sm"
-          variant="secondary"
-          leftIcon={<ListFilter aria-hidden />}
-        >
-          Filter queue
-        </Button>
       </div>
-      <div className="overflow-x-auto p-3">
-        <table className="w-full min-w-[640px] border-separate border-spacing-0 text-left">
-          <thead>
-            <tr className="text-xs text-foreground-secondary">
-              <th className="px-3 py-2 font-medium">Student</th>
-              <th className="px-3 py-2 font-medium">Project</th>
-              <th className="px-3 py-2 font-medium">Status</th>
-              <th className="px-3 py-2 font-medium">Trust gap</th>
-              <th className="px-3 py-2 text-right font-medium">Score</th>
-            </tr>
-          </thead>
-          <tbody>
-            {reviewQueue.map((row) => (
-              <tr key={row.project} className="text-sm">
-                <td className="border-t border-glass-border px-3 py-3 text-foreground">
-                  {row.student}
-                </td>
-                <td className="border-t border-glass-border px-3 py-3 text-foreground-secondary">
-                  {row.project}
-                </td>
-                <td className="border-t border-glass-border px-3 py-3">
-                  <Badge
-                    variant={
-                      row.status === "Ready"
-                        ? "success"
-                        : row.status === "Private"
-                          ? "secondary"
-                          : "warning"
-                    }
-                    appearance="light"
-                  >
-                    {row.status}
-                  </Badge>
-                </td>
-                <td className="border-t border-glass-border px-3 py-3 text-foreground-secondary">
-                  {row.gap}
-                </td>
-                <td className="border-t border-glass-border px-3 py-3 text-right font-medium tabular-nums text-foreground">
-                  {row.score}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+      <EvidenceReviewDrawer
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        title="Civic signal map evidence"
+        source="github.com/maya/civic-signal-map"
+        provenance="Repository, README, deployment, and public commits detected."
+        visibility="link-only"
+        contribution="Confirms the build exists; outcome source still needs repair."
+        risk="Outcome claim needs an organizer source before reviewer send."
+        actions={
+          <>
+            <Button size="sm">Approve repair</Button>
+            <Button size="sm" variant="secondary">
+              Flag risk
+            </Button>
+          </>
+        }
+      />
+    </>
   );
 }
 
@@ -920,7 +1331,7 @@ export function RedesignShowcase() {
                       {item.note}
                     </p>
                   </div>
-                  <code className="rounded-md bg-glass-fill px-2 py-1 text-[11px] text-foreground-secondary">
+                  <code className="rounded-md bg-surface-elevated px-2 py-1 text-[11px] text-foreground-secondary">
                     {item.value}
                   </code>
                 </div>
@@ -1046,6 +1457,9 @@ export function RedesignShowcase() {
           <div className="mt-4">
             <CardSystemPreview />
           </div>
+          <div className="mt-4">
+            <ProofWorkflowPrimitives />
+          </div>
         </section>
 
         <section>
@@ -1057,6 +1471,7 @@ export function RedesignShowcase() {
           <div className="grid gap-4">
             <PatternGallery />
             <StateGallery />
+            <ComponentStressGallery />
           </div>
         </section>
 
@@ -1068,6 +1483,7 @@ export function RedesignShowcase() {
           />
           <div className="grid gap-4">
             <WorkspacePreview />
+            <ProjectProofWorkspacePreview />
             <PublicProfilePreview />
             <PublicProjectPreview />
             <OperatorPreview />
@@ -1123,11 +1539,11 @@ export function RedesignShowcase() {
             description="This gives us a shared place to tune the aesthetic before replacing route-specific styles across the product."
           />
           <Surface variant="raised" radius="xl" padding="lg">
-            <div className="grid gap-3 md:grid-cols-6">
+            <div className="grid divide-y divide-glass-border border-y border-glass-border md:grid-cols-6 md:divide-x md:divide-y-0">
               {migrationSteps.map((step, index) => (
                 <div
                   key={step}
-                  className="rounded-panel border border-glass-border bg-background p-3"
+                  className="py-3 md:px-3 md:first:pl-0 md:last:pr-0"
                 >
                   <p className="text-xs font-medium text-foreground-secondary">
                     {String(index + 1).padStart(2, "0")}
@@ -1135,7 +1551,7 @@ export function RedesignShowcase() {
                   <p className="mt-2 text-sm font-medium text-foreground">
                     {step}
                   </p>
-                  <div className="mt-4">
+                  <div className="mt-4 border-t border-glass-border pt-4">
                     <Skeleton className="h-2 rounded-full" />
                   </div>
                 </div>

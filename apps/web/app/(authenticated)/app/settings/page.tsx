@@ -2,7 +2,7 @@
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import { Camera, LockKeyhole } from "lucide-react";
+import { Camera, Github, Link2, LockKeyhole } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   useCallback,
@@ -42,6 +42,7 @@ async function getIdToken(): Promise<string | null> {
 
 const SECTIONS = [
   { id: "account", label: "Account" },
+  { id: "sources", label: "Sources" },
   { id: "profile", label: "Identity" },
   { id: "privacy", label: "Privacy" },
   { id: "notifications", label: "Notifications" },
@@ -61,7 +62,7 @@ function Sidenav({
     <Surface
       as="nav"
       aria-label="Settings sections"
-      variant="glass"
+      variant="panel"
       radius="lg"
       padding="md"
       className="sticky top-8 w-[220px] shrink-0 self-start"
@@ -78,10 +79,10 @@ function Sidenav({
                 aria-current={isActive ? "true" : undefined}
                 className={`flex w-full items-center rounded-panel px-3 py-3 text-left text-[14px] transition-colors font-[family-name:var(--font-geist)] ${
                   isActive
-                    ? `bg-glass-fill-elevated font-semibold border-l-2 ${
+                    ? `bg-glass-fill-elevated font-semibold ring-1 ring-inset ${
                         isDanger
-                          ? "text-destructive border-destructive"
-                          : "text-foreground border-primary"
+                          ? "text-destructive ring-destructive/30"
+                          : "text-foreground ring-primary/25"
                       }`
                     : `font-medium hover:bg-glass-fill-elevated ${
                         isDanger
@@ -118,13 +119,11 @@ function SectionCard({
       as="section"
       id={id}
       aria-labelledby={`${id}-heading`}
-      variant="glass"
+      variant="panel"
       radius="lg"
       padding="xl"
       className={
-        danger
-          ? "border-l-2 border-l-destructive/30 border-y-glass-border border-r-glass-border"
-          : undefined
+        danger ? "border-destructive/30 bg-destructive-muted/10" : undefined
       }
     >
       <h2
@@ -137,6 +136,22 @@ function SectionCard({
       </h2>
       <div className="mt-4 space-y-3">{children}</div>
     </Surface>
+  );
+}
+
+function SettingsRow({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={`rounded-panel border border-divider bg-background p-4 ${className ?? ""}`}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -164,7 +179,7 @@ function ToggleRow({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-6 rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+    <SettingsRow className="flex items-start justify-between gap-6">
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-medium text-foreground">{label}</p>
         <p className="mt-1 text-[12px] text-foreground-secondary">
@@ -172,7 +187,7 @@ function ToggleRow({
         </p>
       </div>
       <Switch checked={checked} onChange={onChange} label={label} />
-    </div>
+    </SettingsRow>
   );
 }
 
@@ -199,7 +214,7 @@ function GlassInput({
       placeholder={placeholder}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className="h-10 w-full rounded-input border border-glass-border bg-glass-fill px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40 disabled:opacity-60"
+      className="h-10 w-full rounded-input border border-glass-border bg-background px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40 disabled:opacity-60"
     />
   );
 }
@@ -348,7 +363,7 @@ function AvatarUpload({
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
-        className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-glass-border bg-glass-fill transition-[border-color,opacity,transform] hover:border-primary/40 disabled:cursor-not-allowed"
+        className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-divider bg-background transition-[border-color,opacity,transform] hover:border-primary/40 disabled:cursor-not-allowed"
         aria-label="Click to upload avatar"
       >
         {displayUrl ? (
@@ -358,7 +373,7 @@ function AvatarUpload({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-glass-fill-elevated">
+          <div className="flex h-full w-full items-center justify-center bg-surface-elevated">
             <Camera
               className="h-6 w-6 text-foreground-secondary"
               strokeWidth={1.5}
@@ -368,16 +383,16 @@ function AvatarUpload({
 
         {/* Hover overlay */}
         {!uploading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
-            <Camera className="h-5 w-5 text-white" strokeWidth={1.5} />
+          <div className="absolute inset-0 flex items-center justify-center bg-background/70 opacity-0 transition-opacity group-hover:opacity-100">
+            <Camera className="h-5 w-5 text-foreground" strokeWidth={1.5} />
           </div>
         )}
 
         {/* Upload progress overlay */}
         {uploading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/60">
+          <div className="absolute inset-0 flex items-center justify-center bg-background/75">
             <div className="text-center">
-              <div className="text-[14px] font-medium text-white">
+              <div className="text-[14px] font-medium text-foreground">
                 {progress}%
               </div>
             </div>
@@ -434,6 +449,7 @@ export default function SettingsPage() {
   const [handleEdit, setHandleEdit] = useState(false);
   const [handle, setHandle] = useState("");
   const [linkedinConnected, setLinkedinConnected] = useState(false);
+  const [connectingGithub, setConnectingGithub] = useState(false);
 
   // Profile
   const [name, setName] = useState("");
@@ -672,6 +688,30 @@ export default function SettingsPage() {
       }
     } finally {
       setSavingAccount(false);
+    }
+  };
+
+  const handleGitHubConnect = async () => {
+    setConnectingGithub(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Sign in required.");
+        return;
+      }
+      const res = await fetch("/api/github/connect", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        toast.error("GitHub connection is not available right now.");
+        return;
+      }
+      const data = (await res.json()) as { url?: string };
+      if (data.url) {
+        window.location.href = data.url;
+      }
+    } finally {
+      setConnectingGithub(false);
     }
   };
 
@@ -1009,7 +1049,7 @@ export default function SettingsPage() {
             {/* Account */}
             <SectionCard id="account" title="Account">
               {/* Email */}
-              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+              <SettingsRow>
                 <div className="flex items-center justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-medium text-foreground-secondary">
@@ -1058,21 +1098,22 @@ export default function SettingsPage() {
                       </p>
                     )}
                     <div className="flex justify-end">
-                      <button
+                      <Button
                         type="button"
                         disabled={savingEmail}
                         onClick={() => void handleChangeEmail()}
-                        className="inline-flex h-9 items-center rounded-input border border-glass-border bg-glass-fill-elevated px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
+                        variant="secondary"
+                        size="md"
                       >
                         {savingEmail ? "Updating..." : "Update email"}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 )}
-              </div>
+              </SettingsRow>
 
               {/* Password */}
-              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+              <SettingsRow>
                 <div className="flex items-center justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-medium text-foreground-secondary">
@@ -1122,21 +1163,22 @@ export default function SettingsPage() {
                       <p className="text-[12px] text-destructive">{pwdError}</p>
                     )}
                     <div className="flex justify-end">
-                      <button
+                      <Button
                         type="button"
                         disabled={savingPwd}
                         onClick={() => void handleChangePassword()}
-                        className="inline-flex h-9 items-center rounded-input border border-glass-border bg-glass-fill-elevated px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
+                        variant="secondary"
+                        size="md"
                       >
                         {savingPwd ? "Updating..." : "Update password"}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 )}
-              </div>
+              </SettingsRow>
 
               {/* Handle */}
-              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+              <SettingsRow>
                 <div className="flex items-center justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-medium text-foreground-secondary">
@@ -1172,10 +1214,10 @@ export default function SettingsPage() {
                     />
                   </div>
                 )}
-              </div>
+              </SettingsRow>
 
               {/* LinkedIn */}
-              <div className="flex items-center justify-between gap-4 rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+              <SettingsRow className="flex items-center justify-between gap-4">
                 <div className="flex min-w-0 flex-1 items-center gap-2">
                   <span
                     className={`inline-block h-2 w-2 rounded-full ${
@@ -1210,18 +1252,71 @@ export default function SettingsPage() {
                 >
                   {linkedinConnected ? "Disconnect" : "Reconnect"}
                 </button>
-              </div>
+              </SettingsRow>
 
               <div className="flex justify-end pt-1">
-                <button
+                <Button
                   type="button"
                   disabled={!accountDirty || savingAccount}
                   onClick={() => void handleSaveAccount()}
-                  className="inline-flex h-10 items-center rounded-input border border-glass-border bg-glass-fill-elevated px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
+                  variant="secondary"
+                  size="lg"
                 >
                   {savingAccount ? "Saving..." : "Save account changes"}
-                </button>
+                </Button>
               </div>
+            </SectionCard>
+
+            {/* Sources */}
+            <SectionCard id="sources" title="Sources">
+              <SettingsRow>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <Github
+                        size={16}
+                        strokeWidth={1.7}
+                        className="text-foreground-secondary"
+                      />
+                      <p className="text-[14px] font-medium text-foreground">
+                        GitHub
+                      </p>
+                    </div>
+                    <p className="mt-1 text-[13px] text-foreground-secondary">
+                      Repo activity feeds project evidence when it is attached
+                      to a project workspace.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="md"
+                    disabled={connectingGithub}
+                    onClick={() => void handleGitHubConnect()}
+                  >
+                    {connectingGithub ? "Connecting..." : "Connect"}
+                  </Button>
+                </div>
+              </SettingsRow>
+
+              <SettingsRow>
+                <div className="flex items-start gap-3">
+                  <Link2
+                    size={16}
+                    strokeWidth={1.7}
+                    className="mt-1 text-foreground-secondary"
+                  />
+                  <div>
+                    <p className="text-[14px] font-medium text-foreground">
+                      Project links
+                    </p>
+                    <p className="mt-1 text-[13px] text-foreground-secondary">
+                      Live URLs, repos, screenshots, docs, and validation links
+                      are managed inside each project page.
+                    </p>
+                  </div>
+                </div>
+              </SettingsRow>
             </SectionCard>
 
             {/* Identity */}
@@ -1283,8 +1378,8 @@ export default function SettingsPage() {
                         onClick={() => setTrack(opt.value)}
                         className={`flex items-center justify-between rounded-panel border px-4 py-3 text-left text-[14px] transition-colors ${
                           isOn
-                            ? "border-primary/40 bg-glass-fill-elevated text-foreground"
-                            : "border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
+                            ? "border-primary/40 bg-primary-subtle text-foreground"
+                            : "border-divider bg-background text-foreground-secondary hover:border-glass-border-hover hover:bg-surface-elevated hover:text-foreground"
                         }`}
                       >
                         <span>{opt.label}</span>
@@ -1306,11 +1401,11 @@ export default function SettingsPage() {
                 <p className="text-[13px] font-medium text-foreground-secondary">
                   Skills
                 </p>
-                <div className="flex flex-wrap items-center gap-2 rounded-panel border border-glass-border bg-glass-fill p-3">
+                <SettingsRow className="flex flex-wrap items-center gap-2 p-3">
                   {skills.map((s) => (
                     <span
                       key={s}
-                      className="inline-flex items-center gap-1 rounded-full bg-glass-fill-elevated px-2.5 py-1 text-[12px] font-medium text-foreground"
+                      className="inline-flex items-center gap-1 rounded-full border border-divider bg-surface-elevated px-2.5 py-1 text-[12px] font-medium text-foreground"
                     >
                       {s}
                       <button
@@ -1341,7 +1436,7 @@ export default function SettingsPage() {
                     placeholder="Add a skill, press Enter"
                     className="min-w-[160px] flex-1 bg-transparent text-[13px] text-foreground placeholder:text-foreground-secondary outline-none"
                   />
-                </div>
+                </SettingsRow>
               </div>
 
               {/* Avatar Upload */}
@@ -1357,14 +1452,15 @@ export default function SettingsPage() {
               </div>
 
               <div className="flex justify-end pt-1">
-                <button
+                <Button
                   type="button"
                   disabled={savingProfile}
                   onClick={() => void handleSaveProfile()}
-                  className="inline-flex h-10 items-center rounded-input border border-glass-border bg-glass-fill-elevated px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-strong disabled:opacity-40"
+                  variant="secondary"
+                  size="lg"
                 >
                   {savingProfile ? "Saving..." : "Save identity"}
-                </button>
+                </Button>
               </div>
             </SectionCard>
 
@@ -1406,8 +1502,8 @@ export default function SettingsPage() {
                       onClick={() => onVisibilityChange(opt.value)}
                       className={`flex w-full items-start gap-3 rounded-panel border px-4 py-3 text-left transition-colors ${
                         isOn
-                          ? "border-primary/40 bg-glass-fill-elevated"
-                          : "border-glass-border bg-glass-fill hover:bg-glass-fill-elevated"
+                          ? "border-primary/40 bg-primary-subtle"
+                          : "border-divider bg-background hover:border-glass-border-hover hover:bg-surface-elevated"
                       }`}
                     >
                       <span
@@ -1443,7 +1539,7 @@ export default function SettingsPage() {
                 onChange={(v) => onPrivacyToggle("log", v)}
               />
 
-              <div className="rounded-panel border border-glass-border bg-glass-fill px-4 py-3">
+              <SettingsRow>
                 <div className="flex items-start gap-3">
                   <LockKeyhole
                     size={16}
@@ -1455,19 +1551,19 @@ export default function SettingsPage() {
                       Access boundaries
                     </p>
                     <div className="mt-2 grid grid-cols-1 gap-2 text-[12px] text-foreground-secondary md:grid-cols-3">
-                      <span className="rounded-control bg-glass-fill-elevated px-3 py-2">
+                      <span className="rounded-control border border-divider bg-surface-elevated px-3 py-2">
                         Owner: edit everything
                       </span>
-                      <span className="rounded-control bg-glass-fill-elevated px-3 py-2">
+                      <span className="rounded-control border border-divider bg-surface-elevated px-3 py-2">
                         Collaborators: project-scoped
                       </span>
-                      <span className="rounded-control bg-glass-fill-elevated px-3 py-2">
+                      <span className="rounded-control border border-divider bg-surface-elevated px-3 py-2">
                         Public: view published projects
                       </span>
                     </div>
                   </div>
                 </div>
-              </div>
+              </SettingsRow>
 
               <div
                 role="radiogroup"
@@ -1503,8 +1599,8 @@ export default function SettingsPage() {
                       onClick={() => onVouchPolicyChange(opt.value)}
                       className={`flex w-full items-start gap-3 rounded-panel border px-4 py-3 text-left transition-colors ${
                         isOn
-                          ? "border-primary/40 bg-glass-fill-elevated"
-                          : "border-glass-border bg-glass-fill hover:bg-glass-fill-elevated"
+                          ? "border-primary/40 bg-primary-subtle"
+                          : "border-divider bg-background hover:border-glass-border-hover hover:bg-surface-elevated"
                       }`}
                     >
                       <span
@@ -1576,7 +1672,7 @@ export default function SettingsPage() {
 
             {/* Danger zone */}
             <SectionCard id="danger" title="Danger zone" danger>
-              <div className="flex items-center justify-between gap-4 rounded-panel border border-destructive/20 bg-glass-fill px-4 py-3">
+              <SettingsRow className="flex items-center justify-between gap-4 border-destructive/20 bg-destructive-muted/10">
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-medium text-destructive">
                     Delete account
@@ -1595,7 +1691,7 @@ export default function SettingsPage() {
                 >
                   Delete account
                 </Button>
-              </div>
+              </SettingsRow>
             </SectionCard>
           </div>
         </div>

@@ -1,10 +1,11 @@
 // Buffalo Projects - compatibility theme export
 // Canonical UI tokens live in globals.css, tailwind.config.ts, and src/tokens.
-// This object stays aligned with the dark glassmorphism system for older imports.
+// This object exists for older imports. Prefer semantic CSS variables and
+// ui-next primitives for new product surfaces.
 
 export const theme = {
   colors: {
-    // Background layers - dark glass hierarchy
+    // Background layers for the evidence workspace
     background: {
       primary: "#0A0D14",
       secondary: "#0E1119",
@@ -170,7 +171,7 @@ export const theme = {
       in: "cubic-bezier(0.4, 0, 1, 1)",
       out: "cubic-bezier(0, 0, 0.2, 1)",
       inOut: "cubic-bezier(0.4, 0, 0.2, 1)",
-      bounce: "cubic-bezier(0.68, -0.55, 0.265, 1.55)",
+      bounce: "cubic-bezier(0.22, 1, 0.36, 1)",
     },
   },
 

@@ -260,7 +260,7 @@ export function CoachDraftsPanel() {
   }
 
   return (
-    <div className="rounded-card border border-dashed border-primary/40 bg-primary-subtle p-5 shadow-2xl shadow-primary/10 backdrop-blur-surface">
+    <div className="rounded-card border border-dashed border-primary/40 bg-primary-subtle p-5 shadow-2xl shadow-primary/10">
       <div className="mb-4 flex items-center gap-2">
         <Wand2 size={15} strokeWidth={1.5} className="text-primary" />
         <h2 className="text-[14px] font-semibold text-foreground">
@@ -337,11 +337,11 @@ function DraftCard({
   const timeAgo = getRelativeTime(createdAt);
 
   return (
-    <div className="rounded-panel border border-glass-border bg-glass-fill p-4">
+    <div className="rounded-panel border border-glass-border bg-surface-elevated p-4">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="rounded-md bg-glass-fill-elevated px-2 py-0.5 text-[11px] font-medium text-foreground-secondary">
+          <span className="rounded-md bg-surface-elevated px-2 py-0.5 text-[11px] font-medium text-foreground-secondary">
             {typeLabel}
           </span>
           {draft.hallucinationFlag && (
@@ -365,7 +365,7 @@ function DraftCard({
               onChange={(e) =>
                 setEditValues((v) => ({ ...v, shipped: e.target.value }))
               }
-              className="w-full resize-none rounded-control border border-glass-border bg-glass-fill-elevated px-3 py-2 text-[13px] text-foreground placeholder:text-foreground-secondary focus:border-primary/50 focus:outline-none"
+              className="w-full resize-none rounded-control border border-glass-border bg-surface-elevated px-3 py-2 text-[13px] text-foreground placeholder:text-foreground-secondary focus:border-primary/50 focus:outline-none"
               rows={2}
             />
           </div>
@@ -378,7 +378,7 @@ function DraftCard({
               onChange={(e) =>
                 setEditValues((v) => ({ ...v, learned: e.target.value }))
               }
-              className="w-full resize-none rounded-control border border-glass-border bg-glass-fill-elevated px-3 py-2 text-[13px] text-foreground placeholder:text-foreground-secondary focus:border-primary/50 focus:outline-none"
+              className="w-full resize-none rounded-control border border-glass-border bg-surface-elevated px-3 py-2 text-[13px] text-foreground placeholder:text-foreground-secondary focus:border-primary/50 focus:outline-none"
               rows={2}
             />
           </div>
@@ -391,7 +391,7 @@ function DraftCard({
               onChange={(e) =>
                 setEditValues((v) => ({ ...v, next: e.target.value }))
               }
-              className="w-full resize-none rounded-control border border-glass-border bg-glass-fill-elevated px-3 py-2 text-[13px] text-foreground placeholder:text-foreground-secondary focus:border-primary/50 focus:outline-none"
+              className="w-full resize-none rounded-control border border-glass-border bg-surface-elevated px-3 py-2 text-[13px] text-foreground placeholder:text-foreground-secondary focus:border-primary/50 focus:outline-none"
               rows={2}
             />
           </div>
@@ -457,7 +457,7 @@ function DraftCard({
             <button
               onClick={onCancelEdit}
               disabled={isPending}
-              className="inline-flex items-center gap-1.5 rounded-control bg-glass-fill-elevated px-3 py-1.5 text-[12px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-strong disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-control bg-surface-elevated px-3 py-1.5 text-[12px] font-medium text-foreground-secondary transition-colors hover:bg-surface-elevated disabled:opacity-50"
             >
               <X size={13} strokeWidth={1.5} />
               Cancel
@@ -480,7 +480,7 @@ function DraftCard({
             <button
               onClick={onStartEdit}
               disabled={isPending}
-              className="inline-flex items-center gap-1.5 rounded-control bg-glass-fill-elevated px-3 py-1.5 text-[12px] font-medium text-foreground-secondary transition-colors hover:bg-glass-fill-strong disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-control bg-surface-elevated px-3 py-1.5 text-[12px] font-medium text-foreground-secondary transition-colors hover:bg-surface-elevated disabled:opacity-50"
             >
               <Edit2 size={13} strokeWidth={1.5} />
               Edit

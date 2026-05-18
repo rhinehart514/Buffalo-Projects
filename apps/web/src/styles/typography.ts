@@ -2,8 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 /**
  * Typography scale for Buffalo Projects inspired by the Task 13a spec.
- * Provides a consistent, minimal hierarchy aligned with the OpenAI/Vercel
- * aesthetic we’re targeting.
+ * Provides a consistent, minimal hierarchy for an evidence-first workspace.
  */
 export const headingStyles = cva(
   "font-display tracking-tight text-foreground",
@@ -32,12 +31,7 @@ export const headingStyles = cva(
       },
     },
     compoundVariants: [
-      {
-        level: "display",
-        weight: "bold",
-        class:
-          "text-transparent bg-gradient-to-r from-white via-white/90 to-white/70 bg-clip-text",
-      },
+      { level: "display", weight: "bold", class: "text-foreground" },
     ],
     defaultVariants: {
       level: "h2",

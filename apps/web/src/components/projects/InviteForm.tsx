@@ -152,7 +152,7 @@ export function InviteForm({
           className={cn(
             "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
             mode === "email"
-              ? "bg-glass-fill text-foreground"
+              ? "bg-surface-elevated text-foreground"
               : "text-muted-foreground hover:text-foreground-secondary",
           )}
         >
@@ -165,7 +165,7 @@ export function InviteForm({
           className={cn(
             "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
             mode === "link"
-              ? "bg-glass-fill text-foreground"
+              ? "bg-surface-elevated text-foreground"
               : "text-muted-foreground hover:text-foreground-secondary",
           )}
         >
@@ -191,7 +191,7 @@ export function InviteForm({
               placeholder="teammate@example.com"
               disabled={submitting}
               className={cn(
-                "h-11 flex-1 rounded-xl border border-glass-border bg-glass-fill px-4",
+                "h-11 flex-1 rounded-xl border border-glass-border bg-surface-elevated px-4",
                 "text-sm text-foreground placeholder:text-muted-foreground",
                 "outline-none transition-colors focus:border-primary/40",
                 "disabled:opacity-50",
@@ -235,9 +235,9 @@ export function InviteForm({
               disabled={generatingLink}
               className={cn(
                 "flex h-11 w-full items-center justify-center gap-2 rounded-xl",
-                "border border-glass-border bg-glass-fill",
+                "border border-glass-border bg-surface-elevated",
                 "text-sm text-foreground transition-colors",
-                "hover:border-glass-border-hover hover:bg-glass-fill-elevated",
+                "hover:border-glass-border-hover hover:bg-surface-elevated",
                 "disabled:opacity-50",
               )}
               whileHover={{ scale: 1.01 }}

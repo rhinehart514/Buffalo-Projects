@@ -14,7 +14,7 @@ const focusRing =
  * AdaptiveNav — single nav component for the entire product.
  * Morphs based on auth state:
  *   - Public: How it works | Example | Sign in | [Drop a project]
- *   - Authenticated: Now | Projects | Sources | Use | Signals | [user dropdown]
+ *   - Authenticated: Now | [user dropdown]
  *   - Editor: floating pill (← My Project Page | Sign out)
  */
 export function AdaptiveNav() {
@@ -153,7 +153,7 @@ export function AdaptiveNav() {
     return (
       <nav
         aria-label="Main navigation"
-        className="fixed left-0 right-0 top-0 z-50 border-b border-glass-border/50 bg-glass-fill/80 backdrop-blur-md"
+        className="fixed left-0 right-0 top-0 z-50 border-b border-glass-border/50 bg-surface-elevated/80 backdrop-blur-md"
       >
         <div className="flex items-center justify-between px-6 md:px-12 py-5">
           <Link
@@ -163,7 +163,7 @@ export function AdaptiveNav() {
             Buffalo
           </Link>
           <div
-            className="h-4 w-20 animate-pulse rounded bg-glass-fill-elevated"
+            className="h-4 w-20 animate-pulse rounded bg-surface-elevated"
             role="status"
             aria-label="Checking account status"
           />
@@ -177,7 +177,7 @@ export function AdaptiveNav() {
     return (
       <nav
         aria-label="Editor navigation"
-        className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-full border border-glass-border bg-glass-fill/95 backdrop-blur-sm px-4 py-2"
+        className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-full border border-glass-border bg-surface-elevated/95 backdrop-blur-sm px-4 py-2"
       >
         <Link
           href={builderHandle ? `/b/${builderHandle}` : "/app"}
@@ -212,7 +212,7 @@ export function AdaptiveNav() {
   );
 
   return (
-    <header className="fixed left-0 right-0 top-0 z-50 border-b border-glass-border/50 bg-glass-fill/80 backdrop-blur-md">
+    <header className="fixed left-0 right-0 top-0 z-50 border-b border-glass-border/50 bg-surface-elevated/80 backdrop-blur-md">
       <nav aria-label="Main navigation">
         <a
           href="#main-content"
@@ -238,31 +238,6 @@ export function AdaptiveNav() {
                 >
                   Now
                 </Link>
-                <Link
-                  href="/app/projects"
-                  className={`text-sm transition-colors ${isActive("/app/projects")} hidden md:block ${focusRing}`}
-                >
-                  Projects
-                </Link>
-                <Link
-                  href="/app/sources"
-                  className={`text-sm transition-colors ${isActive("/app/sources")} hidden lg:block ${focusRing}`}
-                >
-                  Sources
-                </Link>
-                <Link
-                  href="/app/use"
-                  className={`text-sm transition-colors ${isActive("/app/use")} hidden lg:block ${focusRing}`}
-                >
-                  Use
-                </Link>
-                <Link
-                  href="/app/signals"
-                  className={`text-sm transition-colors ${isActive("/app/signals")} hidden lg:block ${focusRing}`}
-                >
-                  Signals
-                </Link>
-
                 {/* User avatar dropdown */}
                 <div className="relative hidden sm:block" ref={userMenuRef}>
                   <button
@@ -277,7 +252,7 @@ export function AdaptiveNav() {
                   </button>
 
                   {userMenuOpen && (
-                    <div className="absolute right-0 top-full mt-2 w-56 rounded-lg border border-glass-border bg-glass-fill-strong py-1 shadow-lg backdrop-blur-[56px]">
+                    <div className="absolute right-0 top-full mt-2 w-56 rounded-lg border border-glass-border bg-surface-elevated py-1 shadow-lg backdrop-blur-[56px]">
                       {/* Email display */}
                       <div className="px-3 py-2 border-b border-glass-border">
                         <p className="text-xs text-foreground-secondary truncate">
@@ -286,41 +261,23 @@ export function AdaptiveNav() {
                       </div>
 
                       <Link
-                        href="/app/sources"
-                        className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated transition-colors ${focusRing}`}
+                        href="/app/settings"
+                        className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-surface-elevated transition-colors ${focusRing}`}
                       >
-                        Sources
-                      </Link>
-                      <Link
-                        href="/app/use"
-                        className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated transition-colors ${focusRing}`}
-                      >
-                        Use project
-                      </Link>
-                      <Link
-                        href="/app/signals"
-                        className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated transition-colors ${focusRing}`}
-                      >
-                        Signals
+                        Settings
                       </Link>
                       {builderHandle && (
                         <Link
                           href={`/b/${builderHandle}`}
-                          className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated transition-colors ${focusRing}`}
+                          className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-surface-elevated transition-colors ${focusRing}`}
                         >
                           Public page
                         </Link>
                       )}
-                      <Link
-                        href="/app/settings"
-                        className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-glass-fill-elevated transition-colors ${focusRing}`}
-                      >
-                        Settings
-                      </Link>
                       <div className="border-t border-glass-border mt-1 pt-1">
                         <button
                           onClick={handleSignOut}
-                          className={`block w-full px-3 py-2 text-left text-sm text-foreground-secondary hover:text-destructive hover:bg-glass-fill-elevated transition-colors ${focusRing}`}
+                          className={`block w-full px-3 py-2 text-left text-sm text-foreground-secondary hover:text-destructive hover:bg-surface-elevated transition-colors ${focusRing}`}
                         >
                           Sign out
                         </button>
@@ -387,7 +344,7 @@ export function AdaptiveNav() {
         {mobileOpen && isAuthenticated && (
           <div
             ref={menuRef}
-            className="border-t border-glass-border px-6 py-4 flex flex-col sm:hidden bg-glass-fill/95 backdrop-blur-md"
+            className="border-t border-glass-border px-6 py-4 flex flex-col sm:hidden bg-surface-elevated/95 backdrop-blur-md"
           >
             <Link
               href={builderHandle ? `/b/${builderHandle}` : "/app"}
@@ -402,34 +359,6 @@ export function AdaptiveNav() {
               onClick={closeMobileMenu}
             >
               Now
-            </Link>
-            <Link
-              href="/app/projects"
-              className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
-              onClick={closeMobileMenu}
-            >
-              Projects
-            </Link>
-            <Link
-              href="/app/sources"
-              className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
-              onClick={closeMobileMenu}
-            >
-              Sources
-            </Link>
-            <Link
-              href="/app/use"
-              className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
-              onClick={closeMobileMenu}
-            >
-              Use
-            </Link>
-            <Link
-              href="/app/signals"
-              className={`text-sm text-foreground-secondary/80 hover:text-foreground transition-colors py-3 ${focusRing}`}
-              onClick={closeMobileMenu}
-            >
-              Signals
             </Link>
             <Link
               href="/app/settings"
@@ -459,7 +388,7 @@ export function AdaptiveNav() {
         {mobileOpen && !isAuthenticated && (
           <div
             ref={menuRef}
-            className="border-t border-glass-border px-6 py-4 flex flex-col sm:hidden bg-glass-fill/95 backdrop-blur-md"
+            className="border-t border-glass-border px-6 py-4 flex flex-col sm:hidden bg-surface-elevated/95 backdrop-blur-md"
           >
             <Link
               href="/how-it-works"

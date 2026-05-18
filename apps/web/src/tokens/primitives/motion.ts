@@ -48,13 +48,13 @@ export const EASING = {
   out: "cubic-bezier(0, 0, 0.58, 1)", // matches appleOut
   inOut: "cubic-bezier(0.42, 0, 0.58, 1)",
 
-  // Spring approximations for CSS (single overshoot)
-  spring: "cubic-bezier(0.34, 1.56, 0.64, 1)", // subtle bounce
+  // Smooth settle curves for CSS. Avoid overshoot in product UI.
+  spring: "cubic-bezier(0.22, 1, 0.36, 1)",
   springGentle: "cubic-bezier(0.22, 1.0, 0.36, 1)", // no overshoot, smooth settle
 
-  // Legacy (avoid using)
-  bounce: "cubic-bezier(0.68, -0.55, 0.265, 1.55)",
-  elastic: "cubic-bezier(0.175, 0.885, 0.32, 1.275)",
+  // Legacy aliases kept non-bouncy for compatibility.
+  bounce: "cubic-bezier(0.22, 1, 0.36, 1)",
+  elastic: "cubic-bezier(0.22, 1, 0.36, 1)",
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -72,8 +72,8 @@ export const SPRING = {
   // Snappy spring — for interactive/gesture-driven (swipe dismiss)
   snappy: { type: "spring", stiffness: 400, damping: 35, mass: 0.8 },
 
-  // Bouncy — subtle overshoot, use sparingly
-  bouncy: { type: "spring", stiffness: 400, damping: 25, mass: 1 },
+  // Success emphasis without overshoot.
+  bouncy: { type: "spring", stiffness: 360, damping: 34, mass: 1 },
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

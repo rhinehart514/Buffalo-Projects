@@ -1,8 +1,5 @@
 "use client";
 
-import { m } from "framer-motion";
-
-import { staggerContainer, staggerItem } from "@/lib/animations";
 import { LANGUAGE_COLORS, LANGUAGE_FALLBACK_COLOR } from "@/tokens/languages";
 
 function relativeTime(dateStr: string): string {
@@ -51,20 +48,14 @@ export function TopRepos({ topRepos }: Props) {
       <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
         REPOSITORIES
       </p>
-      <m.div
-        variants={staggerContainer}
-        initial="initial"
-        animate="animate"
-        className="grid grid-cols-1 md:grid-cols-2 gap-3"
-      >
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {topRepos.map((repo) => (
-          <m.a
+          <a
             key={repo.name}
             href={repo.url}
             target="_blank"
             rel="noopener noreferrer"
-            variants={staggerItem}
-            className="rounded-lg border border-glass-border bg-glass-fill p-4 space-y-2 hover:border-border-hover transition-colors no-underline block"
+            className="rounded-lg border border-glass-border bg-background p-4 space-y-2 hover:border-border-hover hover:bg-surface-elevated transition-colors no-underline block"
           >
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-foreground truncate">
@@ -106,9 +97,9 @@ export function TopRepos({ topRepos }: Props) {
                 </span>
               )}
             </div>
-          </m.a>
+          </a>
         ))}
-      </m.div>
+      </div>
     </div>
   );
 }

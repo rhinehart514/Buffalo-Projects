@@ -159,7 +159,7 @@ export function EditableProofPage({ handle }: Props) {
                 onChange={(v) => updateField("name", v)}
                 placeholder="Your name"
                 as="h1"
-                className="text-3xl md:text-4xl font-semibold text-foreground font-display tracking-tight"
+                className="text-[28px] font-semibold leading-tight text-foreground font-display tracking-tight md:text-[32px]"
                 disabled={isPreviewMode}
                 maxLength={100}
               />
@@ -508,13 +508,13 @@ function SectionContent({
           <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
             IMPACT
           </p>
-          <div className="rounded-xl border border-glass-border bg-glass-fill p-6">
+          <div className="rounded-xl border border-glass-border bg-background p-6">
             <EditableField
               value={metricValue}
               onChange={(v) => updateField("metricValue", v)}
               placeholder="42"
               as="p"
-              className="text-3xl font-bold text-foreground"
+              className="text-2xl font-semibold text-foreground"
               disabled={isPreviewMode}
               maxLength={50}
             />
@@ -545,7 +545,7 @@ function SectionContent({
           <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
             LANGUAGES
           </p>
-          <div className="rounded-lg border border-glass-border bg-glass-fill p-4">
+          <div className="rounded-lg border border-glass-border bg-background p-4">
             <div className="flex flex-wrap gap-2">
               {Object.entries(builder.githubStats.languages)
                 .sort(([, a], [, b]) => b - a)
@@ -553,7 +553,7 @@ function SectionContent({
                 .map(([lang]) => (
                   <span
                     key={lang}
-                    className="rounded-full bg-glass-fill-elevated px-2.5 py-0.5 text-xs text-foreground-secondary"
+                    className="rounded-full bg-surface-elevated px-2.5 py-0.5 text-xs text-foreground-secondary"
                   >
                     {lang}
                   </span>
@@ -579,7 +579,7 @@ function SectionContent({
             {builder.githubStats.topRepos.slice(0, 3).map((repo) => (
               <div
                 key={repo.name}
-                className="rounded-lg border border-glass-border bg-glass-fill px-4 py-3"
+                className="rounded-lg border border-glass-border bg-background px-4 py-3"
               >
                 <a
                   href={repo.url}
@@ -606,7 +606,7 @@ function SectionContent({
           <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
             JOURNEY
           </p>
-          <div className="rounded-lg border border-glass-border bg-glass-fill p-4 text-sm text-foreground-secondary">
+          <div className="rounded-lg border border-glass-border bg-background p-4 text-sm text-foreground-secondary">
             Journey timeline is rendered from milestones and work entries.
             <br />
             <span className="text-[10px] text-foreground-secondary/50">
@@ -625,7 +625,7 @@ function SectionContent({
           <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
             GITHUB ACTIVITY
           </p>
-          <div className="rounded-lg border border-glass-border bg-glass-fill p-4 text-sm text-foreground-secondary">
+          <div className="rounded-lg border border-glass-border bg-background p-4 text-sm text-foreground-secondary">
             {builder.githubStats.recentCommits?.length
               ? `${builder.githubStats.recentCommits.length} recent commits`
               : "GitHub activity synced"}
@@ -652,7 +652,7 @@ function SectionContent({
               <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
                 PROJECTS
               </p>
-              <div className="rounded-lg border border-glass-border bg-glass-fill p-4 text-sm text-foreground-secondary/50">
+              <div className="rounded-lg border border-glass-border bg-background p-4 text-sm text-foreground-secondary/50">
                 Add projects in the app to show your work here.
               </div>
             </>
@@ -666,7 +666,7 @@ function SectionContent({
           <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
             VOUCHES
           </p>
-          <div className="rounded-lg border border-glass-border bg-glass-fill p-4 text-sm text-foreground-secondary/50">
+          <div className="rounded-lg border border-glass-border bg-background p-4 text-sm text-foreground-secondary/50">
             Vouches from peers will appear here when someone endorses your work.
           </div>
         </div>
@@ -678,7 +678,7 @@ function SectionContent({
           <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
             MATCHED OPPORTUNITIES
           </p>
-          <div className="rounded-lg border border-glass-border bg-glass-fill p-4 text-sm text-foreground-secondary/50">
+          <div className="rounded-lg border border-glass-border bg-background p-4 text-sm text-foreground-secondary/50">
             Opportunities matching your tags will appear here.
           </div>
         </div>

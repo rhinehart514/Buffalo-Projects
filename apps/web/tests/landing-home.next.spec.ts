@@ -1,91 +1,130 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Landing Page", () => {
+  test.setTimeout(60_000);
+
   test.beforeEach(async ({ page }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-  });
-
-  test("displays hero headline", async ({ page }) => {
-    const h1 = page.locator("h1");
-    await expect(h1).toBeVisible();
-    await expect(h1).toContainText("Get seen for what you build");
-  });
-
-  test("displays subline with value proposition", async ({ page }) => {
+    await page.goto("/", { waitUntil: "load", timeout: 45_000 });
+    await expect(page.locator("h1")).toContainText(
+      "Drop the work. Buffalo turns it into a project people can inspect.",
+      { timeout: 15_000 },
+    );
     await expect(
-      page.getByText("Buffalo Projects turns your projects"),
+      page.locator("section[data-landing-ready='true']"),
+    ).toBeVisible({ timeout: 15_000 });
+    await page.waitForTimeout(750);
+  });
+
+  test("renders the chat-input-first landing screen", async ({ page }) => {
+    await expect(page.locator("h1")).toContainText(
+      "Drop the work. Buffalo turns it into a project people can inspect.",
+    );
+    await expect(page.getByLabel("Project intake composer")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Start page/i }),
     ).toBeVisible();
   });
 
-  test("primary CTA navigates to signup", async ({ page }) => {
-    const cta = page
-      .getByRole("link", {
-        name: /Create your page/i,
-      })
-      .first();
-    await expect(cta).toBeVisible();
-    await expect(cta).toHaveAttribute(
-      "href",
-      "/signup?intent=project-page&redirect=%2Fapp%2Fprojects%2Fnew",
+  test("shows source commands for project intake", async ({ page }) => {
+    await expect(
+      page.getByRole("button", { name: "GitHub", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Resume", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "LinkedIn", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Project link", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Work note", exact: true }),
+    ).toBeVisible();
+  });
+
+  test("command chip seeds the composer", async ({ page }) => {
+    await page.getByRole("button", { name: "GitHub", exact: true }).click();
+    await expect(page.getByLabel("Project intake composer")).toHaveValue(
+      "/github ",
     );
   });
 
-  test("product mockup is visible", async ({ page }) => {
-    await expect(
-      page.getByText("buffaloprojects.com/b/jacob-rhinehart"),
-    ).toBeVisible();
+  test("slash command palette is keyboard accessible", async ({ page }) => {
+    const composer = page.getByLabel("Project intake composer");
+    await composer.fill("/");
+    await expect(page.getByText("/github")).toBeVisible();
+    await composer.press("ArrowDown");
+    await composer.press("Enter");
+    await expect(composer).toHaveValue("/resume ");
   });
 
-  test("three value props visible on scroll", async ({ page }) => {
-    await page.evaluate(() =>
-      window.scrollTo(0, document.body.scrollHeight / 2),
+  test("start page routes to signup for public visitors", async ({ page }) => {
+    await page.getByRole("button", { name: /Start page/i }).click();
+    await expect(page).toHaveURL(/\/signup\?intent=project-page$/, {
+      timeout: 15_000,
+    });
+  });
+
+  test("desktop landing is a no-scroll first screen", async ({ page }) => {
+    const dimensions = await page.evaluate(() => ({
+      scrollHeight: document.documentElement.scrollHeight,
+      clientHeight: document.documentElement.clientHeight,
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+
+    expect(dimensions.scrollHeight).toBeLessThanOrEqual(
+      dimensions.clientHeight + 1,
     );
-    await page.waitForTimeout(500);
-
-    await expect(page.getByText("Create a page people open")).toBeVisible();
-    await expect(page.getByText("Show proof behind the work")).toBeVisible();
-    await expect(
-      page.getByText("Turn visibility into opportunity"),
-    ).toBeVisible();
+    expect(dimensions.scrollWidth).toBeLessThanOrEqual(
+      dimensions.clientWidth + 1,
+    );
   });
 
-  test("closing CTA and tagline visible", async ({ page }) => {
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.waitForTimeout(500);
-
-    await expect(page.getByText("Free. Open-source. Always.")).toBeVisible();
+  test("old stacked marketing sections are removed", async ({ page }) => {
+    await expect(page.getByText("From scattered work")).toHaveCount(0);
+    await expect(page.getByText("Capture the work")).toHaveCount(0);
+    await expect(page.getByText("Example project paths")).toHaveCount(0);
   });
 
   test("no console errors", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
 
-    await page.reload();
-    await page.waitForLoadState("networkidle");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator("h1")).toBeVisible();
 
     expect(errors).toEqual([]);
   });
 });
 
 test.describe("Landing Page — Mobile (390px)", () => {
+  test.setTimeout(60_000);
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("hero visible, no horizontal overflow", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
+  test("composer visible, no viewport overflow", async ({ page }) => {
+    await page.goto("/", { waitUntil: "load", timeout: 45_000 });
 
-    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.locator("h1")).toBeVisible({ timeout: 15_000 });
     await expect(
-      page.getByRole("link", { name: /Create your page/i }).first(),
-    ).toBeVisible();
+      page.locator("section[data-landing-ready='true']"),
+    ).toBeVisible({ timeout: 15_000 });
+    await page.waitForTimeout(750);
+    await expect(page.getByLabel("Project intake composer")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open menu" })).toBeHidden();
 
-    const scrollWidth = await page.evaluate(
-      () => document.documentElement.scrollWidth,
+    const dimensions = await page.evaluate(() => ({
+      scrollHeight: document.documentElement.scrollHeight,
+      clientHeight: document.documentElement.clientHeight,
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(dimensions.scrollHeight).toBeLessThanOrEqual(
+      dimensions.clientHeight + 1,
     );
-    const clientWidth = await page.evaluate(
-      () => document.documentElement.clientWidth,
+    expect(dimensions.scrollWidth).toBeLessThanOrEqual(
+      dimensions.clientWidth + 1,
     );
-    expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
 });

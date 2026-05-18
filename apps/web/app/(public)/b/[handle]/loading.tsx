@@ -51,7 +51,7 @@ export default function BuilderProofLoading() {
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="rounded-lg border border-glass-border bg-glass-fill p-4 mb-3 space-y-3"
+            className="rounded-lg border border-glass-border bg-background p-4 mb-3 space-y-3"
           >
             <div className="space-y-1">
               <div className="h-3 w-20 rounded bg-glass-fill-elevated animate-pulse" />
@@ -72,7 +72,7 @@ export default function BuilderProofLoading() {
       {/* ── Vouches skeleton ─────────────────────────────────────── */}
       <div className="space-y-3">
         <div className="h-3 w-16 rounded bg-glass-fill-elevated animate-pulse" />
-        <div className="rounded-lg border border-glass-border bg-glass-fill px-4 py-3 space-y-2">
+        <div className="rounded-lg border border-glass-border bg-background px-4 py-3 space-y-2">
           <div className="h-4 w-full rounded bg-glass-fill-elevated animate-pulse" />
           <div className="h-3 w-32 rounded bg-glass-fill-elevated animate-pulse" />
         </div>
@@ -81,7 +81,7 @@ export default function BuilderProofLoading() {
       {/* ── Matched opportunities skeleton ───────────────────────── */}
       <div className="space-y-3">
         <div className="h-3 w-36 rounded bg-glass-fill-elevated animate-pulse" />
-        <div className="rounded-lg border border-glass-border bg-glass-fill px-4 py-3">
+        <div className="rounded-lg border border-glass-border bg-background px-4 py-3">
           <div className="h-4 w-48 rounded bg-glass-fill-elevated animate-pulse" />
           <div className="mt-1 h-3 w-24 rounded bg-glass-fill-elevated animate-pulse" />
         </div>

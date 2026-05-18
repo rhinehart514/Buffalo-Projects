@@ -104,12 +104,13 @@ export default function AuthenticatedLayout({
     );
   }
 
-  // Standard authenticated mode: full-height sidebar rail + content
+  // Standard authenticated mode: object navigation with the project workspace
+  // as the center of gravity.
   return (
     <>
       <SidebarDock />
       <MobileCommandBar />
-      <main id="main-content" className="min-h-dvh">
+      <main id="main-content" className="min-h-dvh md:pl-72">
         {children}
       </main>
     </>

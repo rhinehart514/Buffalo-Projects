@@ -1,12 +1,9 @@
 "use client";
 
-import { m, useInView } from "framer-motion";
 import Link from "next/link";
-import { useRef } from "react";
 
 import { ArtifactBadge } from "./ArtifactBadge";
 
-import { butterTransition } from "@/lib/animations";
 import type { Project, Vouch, WorkEntry } from "@/types/accelerator";
 
 interface Props {
@@ -97,7 +94,7 @@ function ProjectCard({
 
   const inner = (
     <div
-      className={`group overflow-hidden rounded-shell border border-glass-border bg-glass-fill backdrop-blur-surface transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated ${
+      className={`group overflow-hidden rounded-shell border border-glass-border bg-background transition-colors hover:border-glass-border-hover hover:bg-surface-elevated ${
         compact ? "h-full" : ""
       }`}
     >
@@ -151,7 +148,7 @@ function ProjectCard({
         )}
 
         {proofLine && (
-          <div className="rounded-overlay border border-glass-border bg-glass-fill-elevated px-3 py-3">
+          <div className="rounded-overlay border border-glass-border bg-surface-elevated px-3 py-3">
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
               Proves
             </p>
@@ -173,7 +170,7 @@ function ProjectCard({
           {signals.map((signal) => (
             <span
               key={signal}
-              className="rounded-full border border-glass-border bg-glass-fill px-2.5 py-1 text-[10px] font-medium text-foreground-secondary"
+              className="rounded-full border border-glass-border bg-background px-2.5 py-1 text-[10px] font-medium text-foreground-secondary"
             >
               {signal}
             </span>
@@ -240,29 +237,11 @@ export function ProjectGrid({
   vouches,
   shareToken,
 }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, amount: 0.2 });
-
   if (projects.length === 0) {
     return null;
   }
 
   const compact = projects.length >= 3;
-
-  const containerVariants = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.05,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: butterTransition },
-  };
 
   return (
     <div className="space-y-4">
@@ -279,15 +258,11 @@ export function ProjectGrid({
             and what a reviewer should inspect first.
           </p>
         </div>
-        <span className="rounded-full border border-glass-border bg-glass-fill px-3 py-1 text-[12px] text-foreground-secondary">
+        <span className="rounded-full border border-glass-border bg-background px-3 py-1 text-[12px] text-foreground-secondary">
           {projects.length} project{projects.length === 1 ? "" : "s"}
         </span>
       </div>
-      <m.div
-        ref={ref}
-        initial="hidden"
-        animate={isInView ? "visible" : "hidden"}
-        variants={containerVariants}
+      <div
         className={
           compact
             ? "grid grid-cols-1 md:grid-cols-2 gap-3"
@@ -295,7 +270,7 @@ export function ProjectGrid({
         }
       >
         {projects.map((project) => (
-          <m.div key={project.id} variants={itemVariants}>
+          <div key={project.id}>
             <ProjectCard
               project={project}
               handle={handle}
@@ -304,9 +279,9 @@ export function ProjectGrid({
               compact={compact}
               shareToken={shareToken}
             />
-          </m.div>
+          </div>
         ))}
-      </m.div>
+      </div>
     </div>
   );
 }

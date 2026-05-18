@@ -14,10 +14,10 @@ export const PROJECT_PAGE = {
    */
   hero: {
     minHeight: "60vh",
-    coverOverlay: "rgba(0, 0, 0, 0.4)", // Dark overlay for readability
+    coverOverlay: "hsl(var(--background) / 0.72)", // Token-based overlay for readability
     gradient: {
       from: "rgba(255, 255, 255, 0.03)",
-      to: "rgba(0, 0, 0, 0)",
+      to: "hsl(var(--background) / 0)",
     },
     title: {
       mobile: "text-4xl",
@@ -172,7 +172,7 @@ export const PROJECT_PAGE = {
       rounded: "rounded-xl",
       padding: SPACING_PRIMITIVES.rem[6],
       background: "bg-glass-fill",
-      border: "border-l-4",
+      border: "border border-glass-border",
       shadow: BOX_SHADOW.sm,
     },
     connector: {

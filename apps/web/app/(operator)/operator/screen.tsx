@@ -1,9 +1,7 @@
 "use client";
 
 import {
-  Bookmark,
   ChevronDown,
-  Eye,
   ExternalLink,
   Filter,
   Loader2,
@@ -13,7 +11,12 @@ import {
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-import { Button } from "@/components/ui-next";
+import {
+  Button,
+  EvidenceReviewDrawer,
+  OperatorQueueTable,
+  type OperatorQueueItem,
+} from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 
 interface BuilderCandidate {
@@ -66,6 +69,61 @@ const AVAILABILITY_OPTIONS = [
   { value: "freelance", label: "Freelance" },
 ];
 
+function getQueueReadiness(
+  builder: BuilderCandidate,
+): OperatorQueueItem["readiness"] {
+  const label = builder.readinessLabel.toLowerCase();
+  if (builder.projectCount === 0) {
+    return "blocked";
+  }
+  if (label.includes("private")) {
+    return "private";
+  }
+  if (label.includes("ready") && builder.updateCount > 0) {
+    return "ready";
+  }
+  return "needs-review";
+}
+
+function getQueueRisk(builder: BuilderCandidate): OperatorQueueItem["risk"] {
+  if (builder.projectCount === 0) {
+    return "high";
+  }
+  if (builder.updateCount === 0 || builder.vouchCount === 0) {
+    return "medium";
+  }
+  return "low";
+}
+
+function getTrustGap(builder: BuilderCandidate) {
+  if (builder.projectCount === 0) {
+    return "No inspectable project yet.";
+  }
+  if (builder.updateCount === 0) {
+    return "Project exists, but there is no dated evidence trail.";
+  }
+  if (builder.vouchCount === 0) {
+    return "Evidence exists, but no outside validation is attached.";
+  }
+  return builder.featuredReason || "Ready for operator inspection.";
+}
+
+function toQueueItem(builder: BuilderCandidate): OperatorQueueItem {
+  return {
+    id: builder.uid,
+    builder: builder.name,
+    project:
+      builder.projectCount > 0
+        ? `${builder.projectCount} project${builder.projectCount === 1 ? "" : "s"}`
+        : "No project",
+    trustGap: getTrustGap(builder),
+    readiness: getQueueReadiness(builder),
+    risk: getQueueRisk(builder),
+    lastActivity: `${builder.updateCount} update${builder.updateCount === 1 ? "" : "s"} / ${builder.vouchCount} vouch${builder.vouchCount === 1 ? "" : "es"}`,
+    score: builder.projectCount + builder.updateCount + builder.vouchCount,
+  };
+}
+
 export function OperatorDashboard() {
   useAuthStore(); // Auth state managed by layout
   const [candidates, setCandidates] = useState<BuilderCandidate[]>([]);
@@ -77,7 +135,9 @@ export function OperatorDashboard() {
   const [cohortOnly, setCohortOnly] = useState(false);
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [showFilters, setShowFilters] = useState(false);
-  const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [, setActionLoading] = useState<string | null>(null);
+  const [selectedBuilder, setSelectedBuilder] =
+    useState<BuilderCandidate | null>(null);
 
   const getToken = useCallback(async () => {
     const { getAuth } = await import("firebase/auth");
@@ -220,43 +280,32 @@ export function OperatorDashboard() {
     (i) => i.type === "interested",
   ).length;
   const savedCount = interactions.filter((i) => i.type === "saved").length;
+  const queueItems = filteredCandidates.map(toQueueItem);
+  const selectedQueueItem = selectedBuilder
+    ? toQueueItem(selectedBuilder)
+    : undefined;
 
   return (
     <div className="min-h-dvh bg-background">
-      {/* Ambient glow */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed left-1/2 top-0 h-[600px] w-[800px] -translate-x-1/2 rounded-full"
-        style={{
-          background:
-            "radial-gradient(ellipse, hsl(var(--glow-accent)) 0%, transparent 70%)",
-        }}
-      />
-
       <div className="relative mx-auto max-w-6xl px-6 py-8">
         {/* Header */}
-        <header className="mb-8">
-          <h1 className="text-[28px] font-bold text-foreground">
-            Private Review Pipeline
-          </h1>
-          <p className="mt-1 text-sm text-foreground-secondary">
-            Internal operator attention stays here until real partners exist.
-            Review builders by what they shipped, updated, and the vouches they
-            earned.
+        <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
+              Operator review
+            </p>
+            <h1 className="mt-2 text-[24px] font-semibold text-foreground">
+              Trust-gap queue
+            </h1>
+          </div>
+          <p className="max-w-xl text-sm leading-6 text-foreground-secondary">
+            Review builders by proof gaps, readiness, risk, and recent evidence.
+            Every row should end in a safe inspection decision.
           </p>
         </header>
 
-        {/* Stats row */}
-        <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <StatCard label="Total Builders" value={candidates.length} />
-          <StatCard label="Viewed" value={viewedCount} />
-          <StatCard label="Interested" value={interestedCount} accent />
-          <StatCard label="Saved" value={savedCount} />
-        </div>
-
         {/* Filters */}
-        <div className="mb-6 rounded-card border border-glass-border bg-glass-fill p-4 backdrop-blur-surface">
-          {/* Search + filter toggle */}
+        <div className="mb-5 rounded-card border border-glass-border bg-background p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <Search
@@ -269,12 +318,12 @@ export function OperatorDashboard() {
                 placeholder="Search by name, skills, school..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-10 w-full rounded-xl border border-glass-border bg-glass-fill-elevated pl-10 pr-4 text-sm text-foreground placeholder:text-foreground-secondary focus:border-primary/40 focus:outline-none"
+                className="h-10 w-full rounded-xl border border-glass-border bg-surface-elevated pl-10 pr-4 text-sm text-foreground placeholder:text-foreground-secondary focus:border-primary/40 focus:outline-none"
               />
             </div>
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className="flex h-10 items-center gap-2 rounded-xl border border-glass-border bg-glass-fill-elevated px-4 text-sm text-foreground-secondary transition-colors hover:text-foreground"
+              className="flex h-10 items-center gap-2 rounded-xl border border-glass-border bg-surface-elevated px-4 text-sm text-foreground-secondary transition-colors hover:text-foreground"
             >
               <Filter size={16} strokeWidth={1.5} />
               Filters
@@ -286,10 +335,8 @@ export function OperatorDashboard() {
             </button>
           </div>
 
-          {/* Expanded filters */}
           {showFilters && (
             <div className="mt-4 flex flex-wrap gap-3 border-t border-glass-border pt-4">
-              {/* Skills */}
               <div className="flex flex-wrap gap-2">
                 {SKILLS_OPTIONS.map((skill) => (
                   <button
@@ -301,10 +348,10 @@ export function OperatorDashboard() {
                           : [...prev, skill],
                       )
                     }
-                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                    className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                       selectedSkills.includes(skill)
-                        ? "bg-primary/20 text-primary border border-primary/30"
-                        : "bg-glass-fill-elevated text-foreground-secondary border border-glass-border hover:text-foreground"
+                        ? "border-primary/30 bg-primary/10 text-primary"
+                        : "border-glass-border bg-surface-elevated text-foreground-secondary hover:text-foreground"
                     }`}
                   >
                     {skill}
@@ -312,11 +359,10 @@ export function OperatorDashboard() {
                 ))}
               </div>
 
-              {/* Availability */}
               <select
                 value={selectedAvailability}
                 onChange={(e) => setSelectedAvailability(e.target.value)}
-                className="h-8 rounded-lg border border-glass-border bg-glass-fill-elevated px-3 text-xs text-foreground focus:outline-none"
+                className="h-8 rounded-lg border border-glass-border bg-surface-elevated px-3 text-xs text-foreground focus:outline-none"
               >
                 <option value="">Any availability</option>
                 {AVAILABILITY_OPTIONS.map((opt) => (
@@ -326,19 +372,17 @@ export function OperatorDashboard() {
                 ))}
               </select>
 
-              {/* Cohort toggle */}
               <button
                 onClick={() => setCohortOnly(!cohortOnly)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                   cohortOnly
-                    ? "bg-primary/20 text-primary border border-primary/30"
-                    : "bg-glass-fill-elevated text-foreground-secondary border border-glass-border hover:text-foreground"
+                    ? "border-primary/30 bg-primary/10 text-primary"
+                    : "border-glass-border bg-surface-elevated text-foreground-secondary hover:text-foreground"
                 }`}
               >
                 Cohort only
               </button>
 
-              {/* Clear */}
               {(selectedSkills.length > 0 ||
                 selectedAvailability ||
                 cohortOnly) && (
@@ -359,7 +403,7 @@ export function OperatorDashboard() {
         </div>
 
         {/* Tabs */}
-        <div className="mb-4 flex gap-1 rounded-xl bg-glass-fill p-1">
+        <div className="mb-5 flex gap-1 rounded-xl border border-glass-border bg-background p-1">
           {(
             [
               { key: "all", label: "All" },
@@ -373,7 +417,7 @@ export function OperatorDashboard() {
               onClick={() => setActiveTab(key)}
               className={`flex-1 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                 activeTab === key
-                  ? "bg-glass-fill-elevated text-foreground shadow-sm"
+                  ? "bg-surface-elevated text-foreground shadow-sm"
                   : "text-foreground-secondary hover:text-foreground"
               }`}
             >
@@ -382,9 +426,9 @@ export function OperatorDashboard() {
           ))}
         </div>
 
-        {/* Builder list */}
+        {/* Builder queue */}
         {loading ? (
-          <div className="flex h-64 items-center justify-center">
+          <div className="flex h-64 items-center justify-center rounded-card border border-glass-border bg-background">
             <Loader2
               size={24}
               strokeWidth={1.5}
@@ -392,38 +436,109 @@ export function OperatorDashboard() {
             />
           </div>
         ) : filteredCandidates.length === 0 ? (
-          <div className="flex h-64 flex-col items-center justify-center text-center">
+          <div className="flex h-64 flex-col items-center justify-center rounded-card border border-glass-border bg-background text-center">
             <p className="text-foreground-secondary">No builders found</p>
             <p className="mt-1 text-sm text-foreground-secondary">
               Try adjusting your filters
             </p>
           </div>
         ) : (
-          <div className="grid gap-4">
-            {filteredCandidates.map((builder) => (
-              <BuilderCard
-                key={builder.uid}
-                builder={builder}
-                isViewed={hasInteraction(builder.uid, "viewed")}
-                isInterested={hasInteraction(builder.uid, "interested")}
-                isSaved={hasInteraction(builder.uid, "saved")}
-                actionLoading={actionLoading}
-                onView={() => void recordInteraction(builder.uid, "viewed")}
-                onInterested={() =>
-                  void (hasInteraction(builder.uid, "interested")
-                    ? removeInteraction(builder.uid, "interested")
-                    : recordInteraction(builder.uid, "interested"))
-                }
-                onSave={() =>
-                  void (hasInteraction(builder.uid, "saved")
-                    ? removeInteraction(builder.uid, "saved")
-                    : recordInteraction(builder.uid, "saved"))
-                }
-              />
-            ))}
-          </div>
+          <OperatorQueueTable
+            items={queueItems}
+            activeId={selectedBuilder?.uid}
+            onInspect={(item) => {
+              const builder = filteredCandidates.find(
+                (candidate) => candidate.uid === item.id,
+              );
+              if (!builder) {
+                return;
+              }
+              setSelectedBuilder(builder);
+              void recordInteraction(builder.uid, "viewed");
+            }}
+          />
         )}
+
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <StatCard label="Total builders" value={candidates.length} />
+          <StatCard label="Viewed" value={viewedCount} />
+          <StatCard label="Interested" value={interestedCount} accent />
+          <StatCard label="Saved" value={savedCount} />
+        </div>
       </div>
+
+      {selectedBuilder && selectedQueueItem && (
+        <EvidenceReviewDrawer
+          open={Boolean(selectedBuilder)}
+          onOpenChange={(open) => {
+            if (!open) {
+              setSelectedBuilder(null);
+            }
+          }}
+          title={selectedBuilder.name}
+          source={selectedBuilder.handle}
+          provenance={
+            selectedBuilder.githubUsername
+              ? `GitHub connected as ${selectedBuilder.githubUsername}`
+              : "Public Buffalo profile"
+          }
+          visibility="public"
+          contribution={`${selectedBuilder.projectCount} project${selectedBuilder.projectCount === 1 ? "" : "s"}, ${selectedBuilder.updateCount} update${selectedBuilder.updateCount === 1 ? "" : "s"}, ${selectedBuilder.vouchCount} vouch${selectedBuilder.vouchCount === 1 ? "" : "es"}`}
+          risk={
+            selectedQueueItem.risk === "low"
+              ? undefined
+              : getTrustGap(selectedBuilder)
+          }
+          actions={
+            <>
+              <Button
+                asChild
+                size="sm"
+                rightIcon={<ExternalLink aria-hidden />}
+              >
+                <Link
+                  href={`/b/${selectedBuilder.handle}`}
+                  onClick={() =>
+                    void recordInteraction(selectedBuilder.uid, "viewed")
+                  }
+                >
+                  Open proof
+                </Link>
+              </Button>
+              <Button
+                size="sm"
+                variant={
+                  hasInteraction(selectedBuilder.uid, "interested")
+                    ? "primary"
+                    : "secondary"
+                }
+                onClick={() =>
+                  void (hasInteraction(selectedBuilder.uid, "interested")
+                    ? removeInteraction(selectedBuilder.uid, "interested")
+                    : recordInteraction(selectedBuilder.uid, "interested"))
+                }
+              >
+                {hasInteraction(selectedBuilder.uid, "interested")
+                  ? "Interested"
+                  : "Mark interested"}
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() =>
+                  void (hasInteraction(selectedBuilder.uid, "saved")
+                    ? removeInteraction(selectedBuilder.uid, "saved")
+                    : recordInteraction(selectedBuilder.uid, "saved"))
+                }
+              >
+                {hasInteraction(selectedBuilder.uid, "saved")
+                  ? "Saved"
+                  : "Save"}
+              </Button>
+            </>
+          }
+        />
+      )}
     </div>
   );
 }
@@ -439,10 +554,10 @@ function StatCard({
 }) {
   return (
     <div
-      className={`rounded-card border p-4 backdrop-blur-surface ${
+      className={`rounded-card border p-4 ${
         accent
           ? "border-primary/20 bg-primary/5"
-          : "border-glass-border bg-glass-fill"
+          : "border-glass-border bg-background"
       }`}
     >
       <p className="text-xs font-medium uppercase tracking-wide text-foreground-secondary">
@@ -453,178 +568,6 @@ function StatCard({
       >
         {value}
       </p>
-    </div>
-  );
-}
-
-function BuilderCard({
-  builder,
-  isViewed,
-  isInterested,
-  isSaved,
-  actionLoading,
-  onView,
-  onInterested,
-  onSave,
-}: {
-  builder: BuilderCandidate;
-  isViewed: boolean;
-  isInterested: boolean;
-  isSaved: boolean;
-  actionLoading: string | null;
-  onView: () => void;
-  onInterested: () => void;
-  onSave: () => void;
-}) {
-  const profileUrl = `/b/${builder.handle}`;
-
-  return (
-    <div className="group rounded-card border border-glass-border bg-glass-fill p-5 backdrop-blur-surface transition-colors hover:border-glass-border-strong">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        {/* Left: Avatar + info */}
-        <div className="flex gap-4">
-          {/* Avatar */}
-          <Link href={profileUrl} onClick={onView}>
-            <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-full bg-glass-fill-elevated">
-              {builder.avatarUrl ? (
-                <img
-                  src={builder.avatarUrl}
-                  alt={builder.name}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-lg font-semibold text-foreground-secondary">
-                  {builder.name?.[0]?.toUpperCase() ?? "?"}
-                </div>
-              )}
-              {isViewed && (
-                <div className="absolute -bottom-0.5 -right-0.5 rounded-full border-2 border-background bg-foreground-secondary p-0.5">
-                  <Eye size={8} strokeWidth={2} className="text-background" />
-                </div>
-              )}
-            </div>
-          </Link>
-
-          {/* Info */}
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <Link
-                href={profileUrl}
-                onClick={onView}
-                className="truncate text-base font-semibold text-foreground hover:text-primary transition-colors"
-              >
-                {builder.name}
-              </Link>
-              {builder.mode === "cohort" && (
-                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
-                  Cohort
-                </span>
-              )}
-            </div>
-            {builder.oneLiner && (
-              <p className="mt-0.5 line-clamp-1 text-sm text-foreground-secondary">
-                {builder.oneLiner}
-              </p>
-            )}
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
-                {builder.readinessLabel}
-              </span>
-              <span className="text-xs text-foreground-secondary">
-                {builder.featuredReason}
-              </span>
-            </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground-secondary">
-              {builder.school && <span>{builder.school}</span>}
-              {builder.major && <span>{builder.major}</span>}
-              {builder.gradYear && <span>Class of {builder.gradYear}</span>}
-              {builder.availability && (
-                <span className="capitalize">{builder.availability}</span>
-              )}
-            </div>
-            {/* Tags */}
-            {(builder.targetRoles.length > 0 || builder.tags.length > 0) && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {builder.targetRoles.slice(0, 3).map((role) => (
-                  <span
-                    key={role}
-                    className="rounded-md bg-glass-fill-elevated px-2 py-0.5 text-[11px] text-foreground-secondary"
-                  >
-                    {role}
-                  </span>
-                ))}
-                {builder.tags.slice(0, 2).map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-md bg-glass-fill-elevated px-2 py-0.5 text-[11px] text-foreground-secondary"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
-            <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-foreground-secondary">
-              <span className="rounded-md bg-glass-fill-elevated px-2 py-1">
-                {builder.projectCount} project
-                {builder.projectCount === 1 ? "" : "s"}
-              </span>
-              <span className="rounded-md bg-glass-fill-elevated px-2 py-1">
-                {builder.updateCount} update
-                {builder.updateCount === 1 ? "" : "s"}
-              </span>
-              <span className="rounded-md bg-glass-fill-elevated px-2 py-1">
-                {builder.vouchCount} vouch
-                {builder.vouchCount === 1 ? "" : "es"}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Actions */}
-        <div className="flex items-center gap-2 sm:flex-shrink-0">
-          <Button
-            variant={isInterested ? "primary" : "secondary"}
-            size="sm"
-            onClick={onInterested}
-            disabled={actionLoading === `${builder.uid}-interested`}
-            className="gap-1.5"
-          >
-            {actionLoading === `${builder.uid}-interested` ? (
-              <Loader2 size={14} strokeWidth={1.5} className="animate-spin" />
-            ) : (
-              <>{isInterested ? "Interested" : "Mark Interested"}</>
-            )}
-          </Button>
-          <button
-            onClick={onSave}
-            disabled={actionLoading === `${builder.uid}-saved`}
-            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
-              isSaved
-                ? "border-primary/30 bg-primary/10 text-primary"
-                : "border-glass-border bg-glass-fill-elevated text-foreground-secondary hover:text-foreground"
-            }`}
-            title={isSaved ? "Remove from saved" : "Save for later"}
-          >
-            {actionLoading === `${builder.uid}-saved` ? (
-              <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
-            ) : (
-              <Bookmark
-                size={16}
-                strokeWidth={1.5}
-                fill={isSaved ? "currentColor" : "none"}
-              />
-            )}
-          </button>
-          <Link
-            href={profileUrl}
-            onClick={onView}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-glass-border bg-glass-fill-elevated text-foreground-secondary transition-colors hover:text-foreground"
-            title="View profile"
-          >
-            <ExternalLink size={16} strokeWidth={1.5} />
-          </Link>
-        </div>
-      </div>
     </div>
   );
 }
