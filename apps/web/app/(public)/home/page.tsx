@@ -9,7 +9,7 @@ const SITE_URL = "https://buffaloprojects.com";
 export const metadata: Metadata = {
   title: "Buffalo Projects",
   description:
-    "Buffalo Projects is an open-source project accelerator for students turning projects, progress, evidence, and outcomes into dense pages people can inspect and share.",
+    "Buffalo Projects helps students turn what they ship into dense proof pages people can inspect and share.",
   alternates: { canonical: `${SITE_URL}/home` },
 };
 

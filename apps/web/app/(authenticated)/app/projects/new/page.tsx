@@ -413,9 +413,9 @@ export default function NewProjectPage() {
       </Button>
 
       <PageHeader
-        eyebrow="Create project"
-        title="Where is this project going?"
-        description="Pick the destination first, then import or describe one project. Buffalo turns it into a dense project page with evidence, publish state, and a next send action."
+        eyebrow="Start proof"
+        title="Drop one receipt. Make it sendable."
+        description="Start from a repo, link, screenshot, metric, or rough note. Buffalo turns the receipt into a project proof page with a trust gap, publish state, and next send action."
       />
 
       <TemplateChoice
@@ -429,14 +429,14 @@ export default function NewProjectPage() {
           active={path === "github"}
           icon={<GitBranch size={24} strokeWidth={1.5} />}
           title="Import from GitHub"
-          description="Turn an existing repo into project page people can inspect."
+          description="Turn an existing repo into a proof page people can inspect."
           onClick={() => setPath("github")}
         />
         <PathTile
           active={path === "manual"}
           icon={<FilePlus size={24} strokeWidth={1.5} />}
-          title="Create manually"
-          description="Describe the project and attach one evidence item."
+          title="Drop a receipt"
+          description="Describe what shipped and attach one evidence item."
           onClick={() => setPath("manual")}
         />
       </div>
@@ -483,7 +483,7 @@ export default function NewProjectPage() {
               <div className="space-y-4">
                 <ProjectPagePreview
                   title="Imported repo"
-                  description="Select a repo and Buffalo will turn its README, repo URL, and language signal into project page."
+                  description="Select a repo and Buffalo will turn its README, repo URL, and language signal into project proof."
                   repoUrl="github.com/you/repo"
                   liveUrl=""
                   coverImageUrl=""
@@ -514,10 +514,10 @@ export default function NewProjectPage() {
             >
               <div>
                 <h3 className="font-[family-name:var(--font-geist)] text-[16px] font-semibold text-foreground">
-                  Connect GitHub to attach evidence
+                  Connect GitHub to attach receipts
                 </h3>
                 <p className="mt-1 text-[13px] text-foreground-secondary">
-                  Connect once and your repos can become inspectable project
+                  Connect once and your repos can become inspectable proof
                   pages.
                 </p>
               </div>
@@ -557,15 +557,15 @@ function GoalChoice({
       <div className="flex flex-col gap-1 px-1 pb-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
-            Project destination
+            Send destination
           </p>
           <h2 className="mt-1 text-[16px] font-semibold text-foreground">
             Start with the person who needs to believe it.
           </h2>
         </div>
         <p className="max-w-[360px] text-[12px] leading-relaxed text-foreground-secondary">
-          Buffalo will use this to shape the project ask, project claim, and
-          first send action.
+          Buffalo will use this to shape the proof ask, project claim, and first
+          send action.
         </p>
       </div>
       <div className="divide-y divide-divider overflow-hidden rounded-panel border border-divider bg-background md:grid md:grid-cols-5 md:divide-x md:divide-y-0">
@@ -850,16 +850,16 @@ function ManualCreateForm({
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]">
       <Surface variant="raised" radius="lg" padding="xl">
         <div className="flex flex-col gap-4">
-          <Field label="Project name">
+          <Field label="Proof page name">
             <Input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="What are you building?"
+              placeholder="What did you ship?"
               className="h-10 rounded-input text-[14px]"
             />
           </Field>
-          <Field label="What does it do?">
+          <Field label="What did this receipt prove?">
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -941,8 +941,8 @@ function ManualCreateForm({
               )}
             </div>
             <p className="mt-2 text-[12px] leading-relaxed text-foreground-secondary">
-              Press Enter after each link. These become packet evidence, not
-              public profile tags.
+              Press Enter after each link. These become receipts for the proof
+              page, not public profile tags.
             </p>
           </Field>
 
@@ -957,15 +957,15 @@ function ManualCreateForm({
             className="mt-2 rounded-full text-[13px] font-semibold"
           >
             {visibility === "link"
-              ? "Create link-only project"
+              ? "Create link-only proof page"
               : visibility === "public"
-                ? "Publish public project"
+                ? "Publish public proof page"
                 : "Save private draft"}
           </Button>
           {!hasCredibilityArtifact && (
             <p className="text-center text-[12px] text-foreground-secondary">
               Add a repo, live URL, cover image, or supporting evidence link so
-              the project has evidence on day one.
+              the proof page has a receipt on day one.
             </p>
           )}
         </div>
@@ -1112,7 +1112,7 @@ function ProjectPagePreview({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
-            Generated project preview
+            Generated proof preview
           </p>
           <h2 className="mt-2 text-[22px] font-semibold leading-tight text-foreground">
             {title.trim() || "Untitled project"}
@@ -1152,7 +1152,7 @@ function ProjectPagePreview({
 
       <p className="text-[14px] leading-relaxed text-foreground-secondary">
         {description.trim() ||
-          "Buffalo will turn the fields on the left into a focused project page you can share and send."}
+          "Buffalo will turn the fields on the left into a focused proof page you can share and send."}
       </p>
 
       <div className="divide-y divide-divider rounded-panel border border-divider bg-background">
@@ -1389,8 +1389,8 @@ function CreatedProjectLaunch({
             </h1>
             <p className="mt-2 text-[14px] leading-relaxed text-foreground-secondary">
               {source === "github"
-                ? `The imported repo is now a ${activeGoal.label.toLowerCase()} project page.`
-                : `Your profile now includes this ${activeGoal.label.toLowerCase()} project page and the evidence you added.`}
+                ? `The imported repo is now a ${activeGoal.label.toLowerCase()} proof page.`
+                : `Your profile now includes this ${activeGoal.label.toLowerCase()} proof page and the receipts you added.`}
             </p>
           </div>
           <CheckCircle2 size={26} strokeWidth={1.5} className="text-success" />
@@ -1417,19 +1417,19 @@ function CreatedProjectLaunch({
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <Button asChild size="lg" variant="secondary" block>
-            <Link href={`/app/projects/${primaryProject.id}`}>
+            <Link href={`/app/${primaryProject.id}`}>
               <ExternalLink size={16} strokeWidth={1.5} />
-              Open project
+              Open proof
             </Link>
           </Button>
           <Button asChild size="lg" block>
-            <Link href={`/app/projects/${primaryProject.id}/improve`}>
+            <Link href={`/app/${primaryProject.id}`}>
               <Eye size={16} strokeWidth={1.5} />
               Fix gaps
             </Link>
           </Button>
           <Button asChild size="lg" variant="secondary" block>
-            <Link href={`/app/projects/${primaryProject.id}/share`}>
+            <Link href={`/app/${primaryProject.id}`}>
               <Send size={16} strokeWidth={1.5} />
               Send kit
             </Link>

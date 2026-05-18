@@ -6,6 +6,7 @@ Buffalo is trying to be and how the product surface should behave.
 ## Current
 
 - [Product Direction](./PRODUCT_DIRECTION.md)
+- [Builder Culture 2026 Refinement](./BUILDER_CULTURE_2026.md)
 - [PRD](./PRD.md)
 - [Design System](./DESIGN.md)
 - [UI/UX Redesign Brief](./UI_UX_REDESIGN_BRIEF.md)

@@ -13,6 +13,12 @@
 
 > **Turn your real student projects into dense, sendable pages that make people actually believe you built something.**
 
+### 2026 builder-culture refinement
+
+> **Turn builder receipts into reputation.**
+
+The public product should still speak in plain proof language, but the cultural edge is receipt-native: repos, demos, screenshots, metrics, posts, milestones, and vouches become proof pages that can travel on X, in DMs, in applications, and in reviewer workflows.
+
 Buffalo Projects should present a familiar artifact — a profile — but the product is the compressed workflow around projects: capture one real project, structure it, diagnose gaps, publish the project page, send it, and improve from signals.
 
 The external product should stay simple:
@@ -22,6 +28,14 @@ Drop a project.
 Watch it get dense.
 Publish.
 Send.
+```
+
+Builder-culture version:
+
+```text
+Ship the thing.
+Drop the receipts.
+Send the proof.
 ```
 
 The internal system can be much denser:

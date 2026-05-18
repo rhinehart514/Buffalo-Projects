@@ -9,6 +9,8 @@ Canonical strategy docs: `docs/product/PRD.md`, `docs/product/PRODUCT_DIRECTION.
 
 Buffalo Projects helps students turn real work into dense, sendable project pages that a reviewer can inspect quickly and trust.
 
+The 2026 builder-culture refinement is sharper: Buffalo turns builder receipts into reputation. Repos, demos, screenshots, metrics, posts, milestones, and vouches become proof pages that travel better than scattered links or hype.
+
 The product is not a resume builder, social network, job board, cohort platform, or generic portfolio. It is a compressed project workflow:
 
 ```text
@@ -28,6 +30,7 @@ A student drops one project, sees it become a credible project object, understan
 ## Product Principles
 
 - Make work inspectable before making it impressive.
+- Treat receipts as the raw material: repos, links, screenshots, metrics, milestones, posts, demos, and vouches.
 - Show the project object, evidence, provenance, density gaps, next action, and send path.
 - Keep the first workflow simple: drop project, make dense, publish, send.
 - Treat cohorts, opportunities, analytics, and operator review as extensions of the project workflow, not separate products.

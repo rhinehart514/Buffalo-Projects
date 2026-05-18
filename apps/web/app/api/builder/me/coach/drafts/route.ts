@@ -10,6 +10,19 @@ import { verifyAuth } from "@/lib/auth";
 import { listPendingDrafts } from "@/services/agents/coach";
 import { logger } from "@/utils/logger";
 
+function isMissingFirestoreIndex(error: unknown): boolean {
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === "string"
+        ? error
+        : "";
+  return (
+    message.includes("FAILED_PRECONDITION") &&
+    message.toLowerCase().includes("index")
+  );
+}
+
 export async function GET(request: Request) {
   const decoded = await verifyAuth(request);
   if (!decoded) {
@@ -31,6 +44,13 @@ export async function GET(request: Request) {
       })),
     });
   } catch (err) {
+    if (isMissingFirestoreIndex(err)) {
+      logger.warn("coach.drafts.index_missing", {
+        uid: decoded.uid,
+      });
+      return NextResponse.json({ drafts: [] });
+    }
+
     const message = err instanceof Error ? err.message : "Unknown error";
     logger.error("coach.drafts.list.error", {
       uid: decoded.uid,

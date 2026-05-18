@@ -126,7 +126,7 @@ describe("Buffalo surface grammar", () => {
       join(ROOT, "app/(authenticated)/app/projects/new/page.tsx"),
     );
 
-    expect(createProject).toContain("Generated project preview");
+    expect(createProject).toContain("Generated proof preview");
     expect(createProject).not.toContain(
       '<Surface variant="solid" radius="sm" padding="sm">',
     );

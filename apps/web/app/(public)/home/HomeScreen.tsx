@@ -62,7 +62,7 @@ const COMMANDS: IntakeCommand[] = [
     id: "resume",
     icon: FileText,
     label: "Resume",
-    description: "Upload or paste a resume and turn claims into project gaps.",
+    description: "Paste a resume claim and turn it into project proof gaps.",
     prefix: "/resume",
     placeholder: "/resume Add the project I listed under experience...",
   },
@@ -70,7 +70,7 @@ const COMMANDS: IntakeCommand[] = [
     id: "linkedin",
     icon: Linkedin,
     label: "LinkedIn",
-    description: "Bring in a post, profile blurb, or outreach context.",
+    description: "Bring in a post, profile blurb, or send context.",
     prefix: "/linkedin",
     placeholder: "/linkedin I want to send this project to...",
   },
@@ -85,8 +85,8 @@ const COMMANDS: IntakeCommand[] = [
   {
     id: "evidence",
     icon: PenLine,
-    label: "Work note",
-    description: "Describe what changed and Buffalo will structure the proof.",
+    label: "Receipt",
+    description: "Describe what shipped and Buffalo will structure the proof.",
     prefix: "/evidence",
     placeholder: "/evidence I shipped...",
   },
@@ -199,10 +199,10 @@ export function HomeScreen(_props: HomeScreenProps) {
         <header className="pt-1 sm:pt-4 lg:pt-8">
           <div className="buffalo-reveal">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
-              Evidence workspace for real student projects
+              Receipts into reputation
             </p>
             <h1 className="mt-3 max-w-[960px] text-[clamp(2rem,9vw,3.5rem)] font-semibold leading-[0.96] tracking-normal text-foreground sm:mt-4 sm:text-[clamp(2.45rem,5vw,5.4rem)]">
-              Drop the work. Buffalo turns it into a project people can inspect.
+              Turn what you ship into proof people can inspect.
             </h1>
           </div>
         </header>
@@ -229,8 +229,8 @@ export function HomeScreen(_props: HomeScreenProps) {
                   </span>
                   <span className="truncate text-sm font-medium text-foreground">
                     {activeCommand
-                      ? `${activeCommand.label} intake`
-                      : "Project intake"}
+                      ? `${activeCommand.label} receipt`
+                      : "Drop a receipt"}
                   </span>
                 </div>
                 <span className="hidden text-xs text-foreground-secondary sm:inline">
@@ -282,13 +282,13 @@ export function HomeScreen(_props: HomeScreenProps) {
                 )}
 
                 <textarea
-                  aria-label="Project intake composer"
+                  aria-label="Receipt-to-proof composer"
                   ref={textareaRef}
                   value={value}
                   rows={4}
                   placeholder={
                     activeCommand?.placeholder ??
-                    "Paste a GitHub repo, resume note, LinkedIn post, project link, or what changed today..."
+                    "Paste a repo, demo link, screenshot note, metric, post, or what changed today..."
                   }
                   onChange={(event) => setValue(event.target.value)}
                   onFocus={() => setFocused(true)}

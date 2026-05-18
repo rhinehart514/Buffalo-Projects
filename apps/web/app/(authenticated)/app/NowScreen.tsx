@@ -86,20 +86,20 @@ function buildSuggestions(args: {
   if (args.projects.length === 0) {
     suggestions.push({
       id: "project",
-      label: "Draft your first project",
-      body: "Start with one project, repo, live URL, screenshot, or rough note. The page should grow from work, not profile fields.",
+      label: "Drop your first receipt",
+      body: "Start with one repo, live URL, screenshot, metric, vouch, or rough note. The page should grow from proof, not profile fields.",
       href: "/app/projects/new",
-      action: "Add project",
+      action: "Start proof",
     });
   }
 
   if (args.workEntries.length === 0) {
     suggestions.push({
       id: "raw-work",
-      label: "Add raw work",
-      body: "Paste what changed today. Buffalo will turn it into a project update with source context.",
+      label: "Capture what shipped",
+      body: "Paste what changed today. Buffalo will turn the receipt into a project update with source context.",
       href: "/app",
-      action: "Use input",
+      action: "Drop receipt",
     });
   }
 
@@ -107,7 +107,7 @@ function buildSuggestions(args: {
     suggestions.push({
       id: "github",
       label: "Connect a work source",
-      body: "GitHub, live URLs, commerce, writing, and outside validation should feed the project queue automatically.",
+      body: "GitHub, live URLs, commerce, writing, and outside validation should feed receipts into the project queue automatically.",
       href: "/app/settings",
       action: "Open settings",
     });
@@ -208,19 +208,19 @@ function buildPacketPathSteps({
   return [
     {
       id: "capture",
-      label: "Capture",
+      label: "Receipts",
       detail:
         pendingDrafts > 0
           ? `${pluralize(pendingDrafts, "draft")} waiting in the project queue.`
           : capturedUpdates > 0
             ? `${pluralize(capturedUpdates, "update")} already captured.`
-            : "Ready for the first repo, link, metric, or work note.",
+            : "Ready for the first repo, link, metric, screenshot, vouch, or work note.",
       href: "/app",
       state: pendingDrafts > 0 || capturedUpdates > 0 ? "ready" : "active",
     },
     {
       id: "compile",
-      label: "Compile",
+      label: "Proof",
       detail: project
         ? evidenceCount > 0
           ? `${pluralize(evidenceCount, "evidence signal")} attached to this project.`
@@ -232,7 +232,7 @@ function buildPacketPathSteps({
     },
     {
       id: "repair",
-      label: "Repair",
+      label: "Trust gap",
       detail: project
         ? totalRepairItems > 0
           ? `${pluralize(missingGaps, "missing gap")} and ${pluralize(
@@ -263,7 +263,7 @@ const MODELS: ComposerModel[] = [
     id: "capture",
     label: "Project",
     icon: <Bot aria-hidden className="size-4" />,
-    description: "Turn raw work into a dense project",
+    description: "Turn receipts into project proof",
   },
   {
     id: "improve",
@@ -354,7 +354,7 @@ export function NowScreen() {
   const handleComposerAction = useCallback((action: ProjectComposerAction) => {
     if (action.id === "add-evidence") {
       setInput(
-        "Add evidence for this project: repo, live URL, screenshot, metric, source note, or vouch.",
+        "Drop a receipt for this project: repo, live URL, screenshot, metric, source note, demo, or vouch.",
       );
       return;
     }
@@ -539,7 +539,7 @@ export function NowScreen() {
   });
   const packetNextAction = project
     ? nextBestAction(projectReadiness)
-    : "Create one project so raw work, source activity, witnesses, and sends attach to the same project page.";
+    : "Drop one receipt so work, source activity, witnesses, and sends attach to the same project proof page.";
   const packetPrimaryHref = project
     ? `/app/${project.id}`
     : "/app/projects/new";
@@ -548,8 +548,8 @@ export function NowScreen() {
     <PageShell contentClassName="max-w-[1240px] pb-32">
       <PageHeader
         eyebrow="Now"
-        title="Become review-ready."
-        description="Capture work, fix missing evidence, send the strongest link, and learn from signals. This is the project accelerator command surface."
+        title="Turn receipts into proof."
+        description="Drop what shipped, fix the missing evidence, send the strongest link, and learn from signal. This is the builder loop in one workspace."
         actions={
           <>
             <Button asChild variant="secondary" leftIcon={<Plug />}>
@@ -620,7 +620,21 @@ export function NowScreen() {
           />
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <CurrentProofObjectCard project={project} />
+            <CurrentProofObjectCard
+              project={project}
+              receiptCount={
+                project
+                  ? projectEvidenceCount({
+                      project,
+                      workEntryCount: projectEntries.length,
+                      vouchCount: projectVouches.length,
+                    })
+                  : 0
+              }
+              trustGapCount={projectMissingGaps + projectMediumGaps}
+              pendingReceiptCount={linkedPendingSuggestions.length}
+              nextAction={packetNextAction}
+            />
             <NextMovePanel suggestions={suggestions} />
           </div>
         </div>

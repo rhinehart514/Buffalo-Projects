@@ -19,23 +19,23 @@ const project = {
 const steps = [
   {
     id: "capture",
-    label: "Capture",
-    detail: "2 drafts waiting in the project queue.",
+    label: "Receipts",
+    detail: "2 receipts waiting in the queue.",
     href: "/app",
     state: "ready",
   },
   {
     id: "compile",
-    label: "Compile",
-    detail: "4 evidence signals attached to this project.",
-    href: "/app/projects/project-1/project",
+    label: "Proof",
+    detail: "4 evidence signals attached to this proof page.",
+    href: "/app/project-1",
     state: "ready",
   },
   {
     id: "repair",
-    label: "Repair",
-    detail: "1 missing gap and 2 medium gaps to strengthen.",
-    href: "/app/projects/project-1/improve",
+    label: "Trust gap",
+    detail: "1 missing gap and 2 medium gaps before sending.",
+    href: "/app/project-1",
     state: "active",
   },
   {
@@ -47,40 +47,41 @@ const steps = [
   },
 ] satisfies PacketPathStep[];
 
-describe("ProjectPathPanel", () => {
-  it("renders the compile-to-send path for the active project page", () => {
+describe("PacketPathPanel", () => {
+  it("renders the receipt-to-proof loop for the active proof object", () => {
     render(
       <PacketPathPanel
         project={project}
         steps={steps}
         nextAction="Add one outcome signal before sending."
-        primaryHref="/app/projects/project-1/improve"
+        primaryHref="/app/project-1"
       />,
     );
 
-    expect(screen.getByText("Project path")).toBeInTheDocument();
+    expect(screen.getByText("Receipt loop")).toBeInTheDocument();
     expect(
-      screen.getByText("Current project: Campus Food Prototype"),
+      screen.getByText("Receipts are compounding into Campus Food Prototype."),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("2 drafts waiting in the project queue."),
+      screen.getByText("2 receipts waiting in the queue."),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("4 evidence signals attached to this project."),
+      screen.getByText("4 evidence signals attached to this proof page."),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("1 missing gap and 2 medium gaps to strengthen."),
+      screen.getByText("1 missing gap and 2 medium gaps before sending."),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Add one outcome signal before sending."),
     ).toBeInTheDocument();
 
-    expect(
-      screen.getByRole("link", { name: /Open next step/i }),
-    ).toHaveAttribute("href", "/app/projects/project-1/improve");
-    expect(screen.getByRole("link", { name: /Repair/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Open proof/i })).toHaveAttribute(
       "href",
-      "/app/projects/project-1/improve",
+      "/app/project-1",
+    );
+    expect(screen.getByRole("link", { name: /Trust gap/i })).toHaveAttribute(
+      "href",
+      "/app/project-1",
     );
   }, 10_000);
 });

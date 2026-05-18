@@ -63,16 +63,16 @@ export interface ProjectComposerApproval {
 export const DEFAULT_PROJECT_COMPOSER_MODES: ProjectComposerMode[] = [
   {
     id: "note",
-    label: "Note",
-    description: "Raw work log",
+    label: "Receipt",
+    description: "Raw proof",
     placeholder:
-      "What are you trying to prove? Paste a shipped update, field note, blocker, or messy project context.",
+      "What did you ship or prove? Paste a shipped update, field note, blocker, or messy project context.",
     icon: <FileText aria-hidden className="size-4" />,
   },
   {
     id: "repo",
     label: "Repo",
-    description: "Code source",
+    description: "Build receipt",
     placeholder:
       "Paste a GitHub repo, live URL, or commit note. Buffalo will look for proof, gaps, and strongest artifacts.",
     icon: <GitBranch aria-hidden className="size-4" />,
@@ -80,7 +80,7 @@ export const DEFAULT_PROJECT_COMPOSER_MODES: ProjectComposerMode[] = [
   {
     id: "screenshot",
     label: "Screenshot",
-    description: "Visual evidence",
+    description: "Visual receipt",
     placeholder:
       "Describe the screenshot, upload the file, and say what it proves.",
     icon: <Camera aria-hidden className="size-4" />,
@@ -88,7 +88,7 @@ export const DEFAULT_PROJECT_COMPOSER_MODES: ProjectComposerMode[] = [
   {
     id: "voice",
     label: "Voice",
-    description: "Work log",
+    description: "Build log",
     placeholder:
       "Record or summarize what changed, what shipped, what blocked you, and what might become evidence.",
     icon: <Mic aria-hidden className="size-4" />,
@@ -114,7 +114,7 @@ export const DEFAULT_PROJECT_COMPOSER_MODES: ProjectComposerMode[] = [
 export const DEFAULT_PROJECT_COMPOSER_ACTIONS: ProjectComposerAction[] = [
   {
     id: "add-evidence",
-    label: "Add evidence",
+    label: "Add receipt",
     description: "Attach source, proof, or provenance.",
     icon: <ShieldCheck aria-hidden className="size-4" />,
     variant: "primary",
@@ -192,8 +192,8 @@ export function ProjectComposer({
   actions = DEFAULT_PROJECT_COMPOSER_ACTIONS,
   onAction,
   approval,
-  emptyTitle = "What are you trying to prove?",
-  emptyDescription = "Drop raw work, repo links, screenshots, metrics, voice notes, or reviewer questions. Buffalo turns the mess into evidence and next actions.",
+  emptyTitle = "What did you ship or prove?",
+  emptyDescription = "Drop a repo, link, screenshot, metric, voice note, vouch, or messy update. Buffalo turns receipts into evidence, trust gaps, and sendable proof.",
   isSubmitting = false,
   disabled = false,
   allowAttachments = true,
@@ -228,7 +228,7 @@ export function ProjectComposer({
             <span className="inline-flex [&_svg]:size-3.5">
               {selectedMode.icon}
             </span>
-            Project intake
+            Proof composer
           </Badge>
           <h2 className="mt-3 max-w-[760px] text-[28px] font-semibold leading-tight text-foreground [text-wrap:balance]">
             {emptyTitle}

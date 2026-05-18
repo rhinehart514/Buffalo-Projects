@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   CircleDot,
   FolderOpen,
+  Send,
   Pencil,
   Sparkles,
   XCircle,
@@ -88,29 +89,45 @@ function splitList(value: string): string[] {
 
 export function CurrentProofObjectCard({
   project,
+  receiptCount,
+  trustGapCount,
+  pendingReceiptCount,
+  nextAction,
 }: {
   project: Project | undefined;
+  receiptCount: number;
+  trustGapCount: number;
+  pendingReceiptCount: number;
+  nextAction: string;
 }) {
+  const visibilityMeta =
+    project?.privacy === "public"
+      ? { label: "Public", variant: "success" as const }
+      : project?.privacy === "link"
+        ? { label: "Link-only", variant: "info" as const }
+        : project?.privacy === "encrypted"
+          ? { label: "Encrypted", variant: "secondary" as const }
+          : { label: "Private", variant: "warning" as const };
+
   return (
     <Surface variant="panel" radius="xl" padding="lg">
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-[18px] font-semibold text-foreground">
-            Current project
+            Current proof object
           </h2>
           <p className="mt-1 text-sm text-foreground-secondary">
-            The artifact Buffalo is trying to make more credible.
+            The project Buffalo is making believable enough to send.
           </p>
         </div>
-        <Button asChild variant="secondary" size="sm">
-          <Link href="/app">Now</Link>
-        </Button>
+        {project ? (
+          <Badge variant={visibilityMeta.variant} appearance="light" size="sm">
+            {visibilityMeta.label}
+          </Badge>
+        ) : null}
       </div>
       {project ? (
-        <Link
-          href={`/app/${project.id}`}
-          className="mt-5 block rounded-panel border border-divider bg-background p-4 transition-colors hover:border-glass-border-hover hover:bg-surface-elevated"
-        >
+        <div className="mt-5 rounded-panel border border-divider bg-background p-4">
           <div className="flex items-start gap-4">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-overlay border border-glass-border bg-surface-elevated text-foreground-secondary">
               <FolderOpen size={18} strokeWidth={1.6} />
@@ -123,18 +140,50 @@ export function CurrentProofObjectCard({
                 {project.description ||
                   "Add role, sources, evidence, and a clear claim so this is easy for a reviewer to inspect."}
               </span>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                Open workshop
-                <ArrowUpRight size={13} strokeWidth={1.7} />
+              <span className="mt-4 flex flex-wrap gap-2">
+                <Badge variant="secondary" appearance="light" size="sm">
+                  {receiptCount} receipt{receiptCount === 1 ? "" : "s"}
+                </Badge>
+                <Badge
+                  variant={trustGapCount > 0 ? "warning" : "success"}
+                  appearance="light"
+                  size="sm"
+                >
+                  {trustGapCount} trust gap{trustGapCount === 1 ? "" : "s"}
+                </Badge>
+                {pendingReceiptCount > 0 ? (
+                  <Badge variant="info" appearance="light" size="sm">
+                    {pendingReceiptCount} pending
+                  </Badge>
+                ) : null}
               </span>
             </span>
           </div>
-        </Link>
+
+          <div className="mt-4 rounded-overlay border border-glass-border bg-surface-elevated px-3 py-2.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
+              Next proof move
+            </p>
+            <p className="mt-1 text-xs leading-5 text-foreground-secondary">
+              {nextAction}
+            </p>
+          </div>
+
+          <Button
+            asChild
+            variant="secondary"
+            size="sm"
+            className="mt-4"
+            rightIcon={<ArrowUpRight size={13} />}
+          >
+            <Link href={`/app/${project.id}`}>Open proof object</Link>
+          </Button>
+        </div>
       ) : (
         <EmptyState
-          title="No project yet"
-          description="Start with one project so every source, update, vouch, and signal has somewhere to attach."
-          action={{ label: "Add project", href: "/app/projects/new" }}
+          title="No proof object yet"
+          description="Drop one receipt so every source, update, vouch, and signal has somewhere to attach."
+          action={{ label: "Start proof", href: "/app/projects/new" }}
         />
       )}
     </Surface>
@@ -177,23 +226,39 @@ export function PacketPathPanel({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-[16px] font-semibold text-foreground">
-            Project path
+            Receipt loop
           </h2>
           <p className="mt-1 max-w-[680px] text-sm leading-6 text-foreground-secondary">
             {project
-              ? `Current project: ${project.title}`
-              : "No project selected yet."}
+              ? `Receipts are compounding into ${project.title}.`
+              : "Start with one shipped thing, then make it believable enough to send."}
           </p>
         </div>
-        <Button asChild variant="secondary" size="sm">
+        <Button asChild size="sm" rightIcon={<ArrowUpRight size={14} />}>
           <Link href={primaryHref}>
-            {project ? "Open next step" : "Start project"}
-            <ArrowUpRight size={14} strokeWidth={1.6} />
+            {project ? "Open proof" : "Drop receipt"}
           </Link>
         </Button>
       </div>
 
-      <div className="mt-5 grid gap-3 md:grid-cols-4">
+      <div className="mt-5 rounded-overlay border border-primary/20 bg-primary/10 px-4 py-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+              Next proof move
+            </p>
+            <p className="mt-1 text-sm leading-6 text-foreground">
+              {nextAction}
+            </p>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/25 bg-background px-2.5 py-1 text-xs font-semibold text-primary">
+            <Send size={12} strokeWidth={1.8} />
+            Build loop
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-4 grid gap-3 md:grid-cols-4">
         {steps.map((step) => {
           const isReady = step.state === "ready";
           const Icon = isReady ? CheckCircle2 : CircleDot;
@@ -223,15 +288,6 @@ export function PacketPathPanel({
           );
         })}
       </div>
-
-      <div className="mt-4 rounded-overlay border border-glass-border bg-background/60 px-4 py-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
-          Next project action
-        </p>
-        <p className="mt-1 text-sm leading-6 text-foreground-secondary">
-          {nextAction}
-        </p>
-      </div>
     </Surface>
   );
 }
@@ -248,7 +304,7 @@ export function NextMovePanel({
           {
             id: "use",
             label: "Use this project",
-            body: "The page has enough signal to send. Package it for the next external goal.",
+            body: "The proof page has enough signal to send. Package it for the next external goal.",
             href: "/app",
             action: "Open composer",
           },
@@ -265,7 +321,7 @@ export function NextMovePanel({
             Next move
           </h2>
           <p className="text-xs text-foreground-secondary">
-            One action, not a pile of stats.
+            One builder action, not a pile of stats.
           </p>
         </div>
       </div>
@@ -331,10 +387,11 @@ export function ProofQueue({
   return (
     <Surface variant="raised" radius="xl" padding="lg">
       <h2 className="text-[16px] font-semibold text-foreground">
-        Project queue
+        Receipt queue
       </h2>
       <p className="mt-1 text-sm leading-6 text-foreground-secondary">
-        Source activity and AI drafts land here before they become public.
+        Source activity and AI drafts land here before they become project
+        proof.
       </p>
       <div className="mt-4 space-y-3">
         {suggestions.map((item) => {
@@ -373,7 +430,7 @@ export function ProofQueue({
               No cards waiting.
             </p>
             <p className="mt-1 text-xs leading-5 text-foreground-secondary">
-              Paste raw work above and Buffalo will draft a project update for
+              Drop a receipt above and Buffalo will draft a project update for
               review.
             </p>
           </div>
