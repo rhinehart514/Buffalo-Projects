@@ -23,6 +23,7 @@ export const badgeVariants = cva(
       variant: {
         primary: "border-transparent bg-foreground text-background",
         secondary: "border-glass-border bg-glass-fill text-foreground-secondary",
+        blue: "border-primary/20 bg-primary text-primary-foreground",
         success: "border-success/20 bg-success text-success-foreground",
         warning: "border-warning/20 bg-warning text-warning-foreground",
         info: "border-primary/20 bg-primary text-primary-foreground",
@@ -65,6 +66,11 @@ export const badgeVariants = cva(
           "border-glass-border bg-glass-fill-elevated text-foreground",
       },
       {
+        variant: "blue",
+        appearance: "light",
+        className: "border-primary/15 bg-primary/10 text-primary",
+      },
+      {
         variant: "success",
         appearance: "light",
         className: "border-success/15 bg-success/10 text-success",
@@ -86,6 +92,11 @@ export const badgeVariants = cva(
       },
       {
         variant: "primary",
+        appearance: "outline",
+        className: "border-primary/20 bg-primary/10 text-primary",
+      },
+      {
+        variant: "blue",
         appearance: "outline",
         className: "border-primary/20 bg-primary/10 text-primary",
       },
@@ -118,6 +129,11 @@ export const badgeVariants = cva(
         variant: "secondary",
         appearance: "ghost",
         className: "text-foreground-secondary",
+      },
+      {
+        variant: "blue",
+        appearance: "ghost",
+        className: "text-primary",
       },
       {
         variant: "success",
@@ -251,6 +267,7 @@ const dotVariantStyles: Record<
 > = {
   primary: "bg-foreground",
   secondary: "bg-foreground-secondary",
+  blue: "bg-primary",
   success: "bg-success",
   warning: "bg-warning",
   info: "bg-primary",
