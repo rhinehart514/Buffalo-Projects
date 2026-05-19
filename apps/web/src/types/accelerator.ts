@@ -49,6 +49,26 @@ export type BuilderRole = "builder" | "pod-lead" | "admin";
 
 export type BuilderMode = "solo" | "cohort" | "alumni";
 
+export type DiscoveryOrgType =
+  | "recruiter"
+  | "accelerator"
+  | "investor"
+  | "grant"
+  | "mentor";
+
+export interface BuilderDiscoverySettings {
+  enabled: boolean;
+  allowedOrgTypes: DiscoveryOrgType[];
+  searchableFields: {
+    skills: boolean;
+    school: boolean;
+    location: boolean;
+    graduationYear: boolean;
+    metrics: boolean;
+  };
+  lastIndexedAt?: Date;
+}
+
 // ── Weeks ───────────────────────────────────────────────────────────
 
 export type Week = 1 | 2 | 3 | 4 | 5;
@@ -497,6 +517,8 @@ export interface Builder {
   privacy: ProjectPrivacy;
   /** Allow public profile discovery outside direct links. Defaults to true. */
   showInDirectory?: boolean;
+  /** Builder-controlled AI-native discovery preferences for org search. */
+  discovery?: BuilderDiscoverySettings;
   /** Show work log on the public page. Defaults to true. */
   logVisible?: boolean;
   sectionOrder?: string[];

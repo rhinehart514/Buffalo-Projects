@@ -108,6 +108,7 @@ export const LINE_HEIGHTS = {
 export const LETTER_SPACING = {
   tighter: "-0.05em",
   tight: "-0.025em",
+  body: "-0.011em", // Premium body text tracking (Linear/Vercel style)
   normal: "0em",
   wide: "0.025em",
   wider: "0.05em",

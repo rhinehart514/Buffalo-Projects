@@ -355,6 +355,65 @@
         { "fieldPath": "category", "order": "ASCENDING" },
         { "fieldPath": "createdAt", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "builderSearchIndex",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "discoveryEnabled", "order": "ASCENDING" },
+        { "fieldPath": "allowedOrgTypes", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "proofDensityScore", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "builderSearchIndex",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "handle", "order": "ASCENDING" },
+        { "fieldPath": "discoveryEnabled", "order": "ASCENDING" },
+        { "fieldPath": "allowedOrgTypes", "arrayConfig": "CONTAINS" }
+      ]
+    },
+    {
+      "collectionGroup": "searchQueries",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "orgId", "order": "ASCENDING" },
+        { "fieldPath": "saved", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "savedBuilders",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "orgId", "order": "ASCENDING" },
+        { "fieldPath": "savedAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "contactRequests",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "orgId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "contactRequests",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "builderId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "searchImpressions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "builderId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

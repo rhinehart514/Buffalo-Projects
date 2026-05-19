@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { ProjectDetailScreen } from "./ProjectDetailScreen";
 
 interface Props {
   params: Promise<{ projectId: string }>;
@@ -6,5 +6,5 @@ interface Props {
 
 export default async function AppProjectPage({ params }: Props) {
   const { projectId } = await params;
-  redirect(`/app/${projectId}`);
+  return <ProjectDetailScreen projectId={projectId} />;
 }

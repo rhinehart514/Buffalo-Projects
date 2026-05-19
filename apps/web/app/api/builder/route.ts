@@ -9,7 +9,13 @@ import {
 } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { createProject } from "@/services/projectService";
-import type { AITool, Availability, Track } from "@/types/accelerator";
+import type {
+  AITool,
+  Availability,
+  BuilderDiscoverySettings,
+  DiscoveryOrgType,
+  Track,
+} from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
 const AVAILABILITY_VALUES: readonly Availability[] = [
@@ -37,6 +43,20 @@ const AI_TOOL_VALUES: readonly AITool[] = [
 const MAX_TAGS = 10;
 const MAX_SEEKING = 7;
 const OPEN_TO_VALUES = ["hiring", "collab", "mentoring", "feedback"] as const;
+const DISCOVERY_ORG_TYPES = [
+  "recruiter",
+  "accelerator",
+  "investor",
+  "grant",
+  "mentor",
+] as const satisfies readonly DiscoveryOrgType[];
+const DISCOVERY_SEARCHABLE_FIELDS = [
+  "skills",
+  "school",
+  "location",
+  "graduationYear",
+  "metrics",
+] as const satisfies readonly (keyof BuilderDiscoverySettings["searchableFields"])[];
 const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
 const RESERVED_HANDLES = new Set([
   "admin",
@@ -64,6 +84,106 @@ function sanitizeHandle(raw: string): string {
     .replace(/[^a-z0-9-]/g, "")
     .replace(/-{2,}/g, "-")
     .replace(/^-|-$/g, "");
+}
+
+function defaultDiscoverySettings(): BuilderDiscoverySettings {
+  return {
+    enabled: false,
+    allowedOrgTypes: ["recruiter", "accelerator"],
+    searchableFields: {
+      skills: true,
+      school: true,
+      location: true,
+      graduationYear: true,
+      metrics: false,
+    },
+  };
+}
+
+function sanitizeDiscoverySettings(
+  raw: unknown,
+  existing?: BuilderDiscoverySettings,
+): BuilderDiscoverySettings | NextResponse {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return NextResponse.json(
+      { error: "discovery must be an object" },
+      { status: 400 },
+    );
+  }
+
+  const input = raw as Record<string, unknown>;
+  const base = {
+    ...defaultDiscoverySettings(),
+    ...existing,
+    searchableFields: {
+      ...defaultDiscoverySettings().searchableFields,
+      ...existing?.searchableFields,
+    },
+  };
+
+  let enabled = base.enabled;
+  if ("enabled" in input) {
+    if (typeof input["enabled"] !== "boolean") {
+      return NextResponse.json(
+        { error: "discovery.enabled must be a boolean" },
+        { status: 400 },
+      );
+    }
+    enabled = input["enabled"];
+  }
+
+  let allowedOrgTypes = base.allowedOrgTypes;
+  if ("allowedOrgTypes" in input) {
+    if (!Array.isArray(input["allowedOrgTypes"])) {
+      return NextResponse.json(
+        { error: "discovery.allowedOrgTypes must be an array" },
+        { status: 400 },
+      );
+    }
+    allowedOrgTypes = Array.from(
+      new Set(
+        input["allowedOrgTypes"].filter(
+          (type): type is DiscoveryOrgType =>
+            typeof type === "string" &&
+            DISCOVERY_ORG_TYPES.includes(type as DiscoveryOrgType),
+        ),
+      ),
+    );
+  }
+
+  let searchableFields = base.searchableFields;
+  if ("searchableFields" in input) {
+    if (
+      !input["searchableFields"] ||
+      typeof input["searchableFields"] !== "object" ||
+      Array.isArray(input["searchableFields"])
+    ) {
+      return NextResponse.json(
+        { error: "discovery.searchableFields must be an object" },
+        { status: 400 },
+      );
+    }
+    const rawFields = input["searchableFields"] as Record<string, unknown>;
+    searchableFields = { ...base.searchableFields };
+    for (const field of DISCOVERY_SEARCHABLE_FIELDS) {
+      if (field in rawFields) {
+        if (typeof rawFields[field] !== "boolean") {
+          return NextResponse.json(
+            { error: `discovery.searchableFields.${field} must be a boolean` },
+            { status: 400 },
+          );
+        }
+        searchableFields[field] = rawFields[field];
+      }
+    }
+  }
+
+  return {
+    ...base,
+    enabled,
+    allowedOrgTypes,
+    searchableFields,
+  };
 }
 
 async function ensureHandleAvailable(
@@ -621,6 +741,18 @@ export async function PUT(request: Request) {
         );
       }
       updates["logVisible"] = body["logVisible"];
+    }
+
+    // ── AI discovery preferences ───────────────────────────────────
+    if ("discovery" in body) {
+      const discovery = sanitizeDiscoverySettings(
+        body["discovery"],
+        existing.discovery,
+      );
+      if (discovery instanceof NextResponse) {
+        return discovery;
+      }
+      updates["discovery"] = discovery;
     }
 
     // ── Metric timestamp ────────────────────────────────────────────

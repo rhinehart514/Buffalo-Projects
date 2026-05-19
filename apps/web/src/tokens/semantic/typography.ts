@@ -113,33 +113,33 @@ export const HEADING = {
 export const BODY = {
   xl: {
     fontSize: FONT_SIZES.lg,
-    lineHeight: LINE_HEIGHTS[7],
+    lineHeight: LINE_HEIGHTS.normal, // 1.5 (premium density)
     fontWeight: FONT_WEIGHTS.normal,
-    letterSpacing: LETTER_SPACING.normal,
+    letterSpacing: LETTER_SPACING.body,
   },
   lg: {
     fontSize: FONT_SIZES.base,
-    lineHeight: LINE_HEIGHTS[7],
+    lineHeight: LINE_HEIGHTS.normal,
     fontWeight: FONT_WEIGHTS.normal,
-    letterSpacing: LETTER_SPACING.normal,
+    letterSpacing: LETTER_SPACING.body,
   },
   md: {
     fontSize: FONT_SIZES.base,
-    lineHeight: LINE_HEIGHTS[6],
+    lineHeight: LINE_HEIGHTS.normal,
     fontWeight: FONT_WEIGHTS.normal,
-    letterSpacing: LETTER_SPACING.normal,
+    letterSpacing: LETTER_SPACING.body,
   },
   sm: {
     fontSize: FONT_SIZES.sm,
-    lineHeight: LINE_HEIGHTS[6],
+    lineHeight: LINE_HEIGHTS.normal,
     fontWeight: FONT_WEIGHTS.normal,
-    letterSpacing: LETTER_SPACING.normal,
+    letterSpacing: LETTER_SPACING.body,
   },
   xs: {
     fontSize: FONT_SIZES.xs,
-    lineHeight: LINE_HEIGHTS[5],
+    lineHeight: LINE_HEIGHTS.snug, // 1.375 for small text
     fontWeight: FONT_WEIGHTS.normal,
-    letterSpacing: LETTER_SPACING.normal,
+    letterSpacing: LETTER_SPACING.body,
   },
 } as const;
 

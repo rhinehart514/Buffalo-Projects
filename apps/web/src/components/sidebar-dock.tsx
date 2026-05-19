@@ -2,10 +2,9 @@
 
 import { AnimatePresence, m } from "framer-motion";
 import {
-  ArrowUpRight,
+  Compass,
   FilePlus2,
   FolderOpen,
-  Globe2,
   Home,
   LogOut,
   Settings,
@@ -28,7 +27,6 @@ interface NavItem {
   label: string;
   icon: LucideIcon;
   exact?: boolean;
-  external?: boolean;
 }
 
 function dateToTime(value: Date | string | undefined | null): number {
@@ -60,49 +58,21 @@ function NavLink({
   onClick?: () => void;
 }) {
   const Icon = item.icon;
-  const className = cn(
-    "group flex min-h-10 items-center gap-3 rounded-control px-3 text-sm font-medium transition-colors",
-    active
-      ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/20"
-      : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground",
-  );
-  const content = (
-    <>
-      <Icon size={16} strokeWidth={1.8} className="shrink-0" />
-      <span className="min-w-0 flex-1 truncate">{item.label}</span>
-      {item.external && (
-        <ArrowUpRight
-          size={13}
-          strokeWidth={1.8}
-          className="shrink-0 opacity-45 transition-opacity group-hover:opacity-80"
-        />
-      )}
-    </>
-  );
-
-  if (item.external) {
-    return (
-      <a
-        href={item.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-current={active ? "page" : undefined}
-        className={className}
-        onClick={onClick}
-      >
-        {content}
-      </a>
-    );
-  }
 
   return (
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={className}
+      className={cn(
+        "group flex min-h-10 items-center gap-3 rounded-control px-3 text-sm font-medium transition-colors",
+        active
+          ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/20"
+          : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground",
+      )}
       onClick={onClick}
     >
-      {content}
+      <Icon size={16} strokeWidth={1.8} className="shrink-0" />
+      <span className="min-w-0 flex-1 truncate">{item.label}</span>
     </Link>
   );
 }
@@ -300,11 +270,9 @@ function AccountFooter() {
 
 export function SidebarDock() {
   const pathname = usePathname();
-  const { builder, recentProjects, loaded } = useSidebarData();
-  const publicHref = builder?.handle ? `/b/${builder.handle}` : "/app/settings";
+  const { recentProjects, loaded } = useSidebarData();
 
   const utilityItems: NavItem[] = [
-    { href: publicHref, label: "Public page", icon: Globe2, external: true },
     { href: "/app/settings", label: "Settings", icon: Settings },
   ];
 
@@ -349,6 +317,10 @@ export function SidebarDock() {
               item={{ href: "/app", label: "Now", icon: Home, exact: true }}
               active={isActive(pathname, "/app", true)}
             />
+            <NavLink
+              item={{ href: "/app/discover", label: "Discover", icon: Compass }}
+              active={isActive(pathname, "/app/discover")}
+            />
           </div>
 
           <div>
@@ -390,7 +362,7 @@ export function SidebarDock() {
               <NavLink
                 key={item.href}
                 item={item}
-                active={!item.external && isActive(pathname, item.href)}
+                active={isActive(pathname, item.href)}
               />
             ))}
           </div>
@@ -407,13 +379,13 @@ export function MobileCommandBar() {
   const currentProject = recentProjects[0];
   const items: NavItem[] = [
     { href: "/app", label: "Now", icon: Home, exact: true },
+    { href: "/app/discover", label: "Discover", icon: Compass },
     {
       href: currentProject ? projectHref(currentProject) : "/app/projects/new",
       label: currentProject ? "Project" : "New",
       icon: currentProject ? FolderOpen : FilePlus2,
       exact: true,
     },
-    { href: "/app/settings", label: "Settings", icon: Settings },
   ];
 
   return (

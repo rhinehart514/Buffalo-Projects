@@ -143,5 +143,14 @@ export { StatusDot, InlineBadge, StatusPill, StatBadge } from "./StatusBadge";
 // Loading states
 export { Skeleton } from "./Skeleton";
 
+// Discovery
+export { DiscoverCard } from "./DiscoverCard";
+
+// Patterns
+export { HexagonPattern } from "./HexagonPattern";
+
+// Spotlight cards
+export { SpotlightCard, ProofPagePreview } from "./SpotlightCard";
+
 // Toast notifications
 export { Toaster } from "./Toaster";

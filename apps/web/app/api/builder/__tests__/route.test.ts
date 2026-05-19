@@ -47,7 +47,7 @@ vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: { verifyIdToken: vi.fn() },
 }));
 
-import { GET, POST } from "../route";
+import { GET, POST, PUT } from "../route";
 import { verifyAuth } from "@/lib/auth";
 import {
   getBuilder,
@@ -68,6 +68,17 @@ function makeGetRequest(params = ""): Request {
 function makePostRequest(body: Record<string, unknown>): Request {
   return new Request("http://localhost/api/builder", {
     method: "POST",
+    headers: {
+      Authorization: "Bearer mock-token",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+function makePutRequest(body: Record<string, unknown>): Request {
+  return new Request("http://localhost/api/builder", {
+    method: "PUT",
     headers: {
       Authorization: "Bearer mock-token",
       "Content-Type": "application/json",
@@ -385,5 +396,107 @@ describe("POST /api/builder", () => {
 
     expect(res.status).toBe(500);
     expect(data.error).toBe("Failed to create builder profile");
+  });
+});
+
+describe("PUT /api/builder", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockWhere.mockReturnThis();
+    mockLimit.mockReturnThis();
+    mockGet.mockResolvedValue({ empty: true, docs: [] });
+  });
+
+  it("updates discovery preferences", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder)
+      .mockResolvedValueOnce({
+        uid: "user-1",
+        handle: "jane",
+        name: "Jane",
+        discovery: {
+          enabled: false,
+          allowedOrgTypes: ["recruiter"],
+          searchableFields: {
+            skills: true,
+            school: true,
+            location: true,
+            graduationYear: true,
+            metrics: false,
+          },
+        },
+      } as any)
+      .mockResolvedValueOnce({
+        uid: "user-1",
+        handle: "jane",
+        name: "Jane",
+        discovery: {
+          enabled: true,
+          allowedOrgTypes: ["accelerator", "mentor"],
+          searchableFields: {
+            skills: true,
+            school: false,
+            location: true,
+            graduationYear: true,
+            metrics: false,
+          },
+        },
+      } as any);
+    vi.mocked(updateBuilder).mockResolvedValue(undefined);
+
+    const res = await PUT(
+      makePutRequest({
+        discovery: {
+          enabled: true,
+          allowedOrgTypes: ["accelerator", "mentor", "invalid"],
+          searchableFields: {
+            school: false,
+          },
+        },
+      }),
+    );
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(vi.mocked(updateBuilder)).toHaveBeenCalledWith("user-1", {
+      discovery: {
+        enabled: true,
+        allowedOrgTypes: ["accelerator", "mentor"],
+        searchableFields: {
+          skills: true,
+          school: false,
+          location: true,
+          graduationYear: true,
+          metrics: false,
+        },
+      },
+    });
+    expect(data.builder.discovery.enabled).toBe(true);
+  });
+
+  it("rejects invalid discovery fields", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue({
+      uid: "user-1",
+      handle: "jane",
+      name: "Jane",
+    } as any);
+
+    const res = await PUT(
+      makePutRequest({
+        discovery: {
+          searchableFields: {
+            skills: "yes",
+          },
+        },
+      }),
+    );
+    const data = await res.json();
+
+    expect(res.status).toBe(400);
+    expect(data.error).toBe(
+      "discovery.searchableFields.skills must be a boolean",
+    );
+    expect(vi.mocked(updateBuilder)).not.toHaveBeenCalled();
   });
 });

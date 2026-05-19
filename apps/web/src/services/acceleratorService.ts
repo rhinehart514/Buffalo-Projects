@@ -224,6 +224,17 @@ export async function createBuilder(data: {
     ...(data.aiTools?.length ? { aiTools: data.aiTools } : {}),
     ...(data.availability ? { availability: data.availability } : {}),
     privacy: "public",
+    discovery: {
+      enabled: false,
+      allowedOrgTypes: ["recruiter", "accelerator"],
+      searchableFields: {
+        skills: true,
+        school: true,
+        location: true,
+        graduationYear: true,
+        metrics: false,
+      },
+    },
     createdAt: new Date(),
     lastActiveAt: new Date(),
   };
@@ -251,6 +262,29 @@ export async function updateBuilder(
       ...data,
       lastActiveAt: FieldValue.serverTimestamp(),
     });
+
+  if (shouldRefreshDiscoveryIndex(data)) {
+    const { safeReindexBuilderForDiscovery } =
+      await import("@/services/discoverySearchService");
+    await safeReindexBuilderForDiscovery(uid);
+  }
+}
+
+function shouldRefreshDiscoveryIndex(data: Partial<Builder>): boolean {
+  return [
+    "name",
+    "handle",
+    "oneLiner",
+    "bio",
+    "school",
+    "major",
+    "gradYear",
+    "tags",
+    "targetRoles",
+    "aiTools",
+    "avatarUrl",
+    "discovery",
+  ].some((key) => key in data);
 }
 
 export async function listBuilders(cohort?: string): Promise<Builder[]> {

@@ -15,6 +15,12 @@ import {
 import { toast } from "sonner";
 
 import {
+  DiscoverySettings,
+  type DiscoveryContactRequestSummary,
+  type DiscoverySearchImpressionSummary,
+  normalizeDiscoverySettings,
+} from "@/components/settings/DiscoverySettings";
+import {
   Button,
   Input,
   PageHeader,
@@ -24,7 +30,11 @@ import {
 } from "@/components/ui-next";
 import { storage } from "@/services/firebase";
 import { useAuthStore } from "@/stores/authStore";
-import type { Builder, NotificationPreference } from "@/types/accelerator";
+import type {
+  Builder,
+  BuilderDiscoverySettings,
+  NotificationPreference,
+} from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
 // ─── Helpers ─────────────────────────────────────────────────────────
@@ -45,6 +55,7 @@ const SECTIONS = [
   { id: "sources", label: "Sources" },
   { id: "profile", label: "Identity" },
   { id: "privacy", label: "Privacy" },
+  { id: "discovery", label: "Discovery" },
   { id: "notifications", label: "Notifications" },
   { id: "danger", label: "Danger zone" },
 ] as const;
@@ -464,6 +475,15 @@ export default function SettingsPage() {
   const [showInDirectory, setShowInDirectory] = useState(true);
   const [logVisible, setLogVisible] = useState(true);
   const [vouchPolicy, setVouchPolicy] = useState<VouchPolicy>("anyone");
+  const [discovery, setDiscovery] = useState<BuilderDiscoverySettings>(
+    normalizeDiscoverySettings(),
+  );
+  const [discoveryContacts, setDiscoveryContacts] = useState<
+    DiscoveryContactRequestSummary[]
+  >([]);
+  const [discoveryImpressions, setDiscoveryImpressions] = useState<
+    DiscoverySearchImpressionSummary[]
+  >([]);
 
   // Notifications (immediate save)
   const [vouchReceived, setVouchReceived] = useState(true);
@@ -511,6 +531,7 @@ export default function SettingsPage() {
     // Privacy toggles default to true if not set
     setShowInDirectory(b.showInDirectory ?? true);
     setLogVisible(b.logVisible ?? true);
+    setDiscovery(normalizeDiscoverySettings(b.discovery));
     setVouchPolicy(
       (b.openTo?.includes("feedback") ?? true) ? "anyone" : "approved",
     );
@@ -565,6 +586,26 @@ export default function SettingsPage() {
             setWeeklyDigest(prefs.weeklyDigest ?? true);
             setMarketing(prefs.marketing ?? false);
           }
+        }
+        const contactsRes = await fetch("/api/discover/contacts", {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        });
+        if (contactsRes.ok) {
+          const contactsData = (await contactsRes.json()) as {
+            requests: DiscoveryContactRequestSummary[];
+          };
+          setDiscoveryContacts(contactsData.requests ?? []);
+        }
+        const impressionsRes = await fetch("/api/discover/impressions", {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        });
+        if (impressionsRes.ok) {
+          const impressionsData = (await impressionsRes.json()) as {
+            impressions: DiscoverySearchImpressionSummary[];
+          };
+          setDiscoveryImpressions(impressionsData.impressions ?? []);
         }
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
@@ -904,6 +945,53 @@ export default function SettingsPage() {
       } else {
         setVouchPolicy(previous);
       }
+    });
+  };
+
+  const onDiscoveryChange = (next: BuilderDiscoverySettings) => {
+    const previous = discovery;
+    setDiscovery(next);
+    void persistBuilder({ discovery: next }).then((ok) => {
+      if (ok) {
+        toast.success("Discovery preferences updated.");
+      } else {
+        setDiscovery(previous);
+      }
+    });
+  };
+
+  const onDiscoveryContactResponse = (
+    id: string,
+    status: "accepted" | "declined",
+  ) => {
+    const previous = discoveryContacts;
+    setDiscoveryContacts((requests) =>
+      requests.map((request) =>
+        request.id === id ? { ...request, status } : request,
+      ),
+    );
+    void (async () => {
+      const token = await getIdToken();
+      if (!token) {
+        throw new Error("Missing token");
+      }
+      const res = await fetch(`/api/discover/contacts/${id}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status }),
+      });
+      if (!res.ok) {
+        setDiscoveryContacts(previous);
+        toast.error("Could not update contact request.");
+        return;
+      }
+      toast.success("Contact request updated.");
+    })().catch(() => {
+      setDiscoveryContacts(previous);
+      toast.error("Could not update contact request.");
     });
   };
 
@@ -1622,6 +1710,17 @@ export default function SettingsPage() {
                   );
                 })}
               </div>
+            </SectionCard>
+
+            {/* Discovery */}
+            <SectionCard id="discovery" title="Discovery">
+              <DiscoverySettings
+                value={discovery}
+                contactRequests={discoveryContacts}
+                searchImpressions={discoveryImpressions}
+                onChange={onDiscoveryChange}
+                onRespondToContact={onDiscoveryContactResponse}
+              />
             </SectionCard>
 
             {/* Notifications */}

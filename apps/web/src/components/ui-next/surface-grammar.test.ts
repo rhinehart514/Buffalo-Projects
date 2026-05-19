@@ -121,22 +121,20 @@ describe("Buffalo surface grammar", () => {
     expect(settings).not.toContain('<Surface variant="panel" radius="md"');
   });
 
-  it("keeps project creation preview details flattened inside one object", () => {
-    const createProject = readSource(
+  it("keeps project creation as a thin route into the home modal", () => {
+    const createProjectRoute = readSource(
       join(ROOT, "app/(authenticated)/app/projects/new/page.tsx"),
     );
+    const homeScreen = readSource(
+      join(ROOT, "app/(authenticated)/app/HomeScreen.tsx"),
+    );
 
-    expect(createProject).toContain("Generated proof preview");
-    expect(createProject).not.toContain(
+    expect(createProjectRoute).toContain('router.replace("/app?new=1")');
+    expect(homeScreen).toContain("function NewProjectModal");
+    expect(homeScreen).toContain('searchParams.get("new") === "1"');
+    expect(homeScreen).not.toContain(
       '<Surface variant="solid" radius="sm" padding="sm">',
     );
-    expect(createProject).not.toContain("bg-white/10");
-    expect(createProject).not.toContain("border-glass-border bg-glass-fill");
-    expect(createProject).toContain(
-      "md:grid md:grid-cols-3 md:divide-x md:divide-y-0",
-    );
-    expect(createProject).toContain(
-      "md:grid md:grid-cols-5 md:divide-x md:divide-y-0",
-    );
+    expect(homeScreen).not.toContain("Generated proof preview");
   });
 });

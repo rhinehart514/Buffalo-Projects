@@ -187,6 +187,7 @@ export async function createProject(
     createdAt: now,
     lastActiveAt: now,
   });
+  await refreshDiscoveryIndex(builderId);
 
   return {
     id: ref.id,
@@ -267,6 +268,7 @@ export async function updateProject(
   }
 
   await projectsRef(builderId).doc(projectId).update(updates);
+  await refreshDiscoveryIndex(builderId);
 }
 
 export async function deleteProject(
@@ -274,4 +276,11 @@ export async function deleteProject(
   projectId: string,
 ): Promise<void> {
   await projectsRef(builderId).doc(projectId).delete();
+  await refreshDiscoveryIndex(builderId);
+}
+
+async function refreshDiscoveryIndex(builderId: string): Promise<void> {
+  const { safeReindexBuilderForDiscovery } =
+    await import("@/services/discoverySearchService");
+  await safeReindexBuilderForDiscovery(builderId);
 }
