@@ -20,13 +20,13 @@ function getGapHref(gap: string): string {
     return "/app/settings";
   }
   if (lower.includes("vouch") || lower.includes("endorsement")) {
-    return "/app/use";
+    return "/app";
   }
   if (lower.includes("bio") || lower.includes("one-liner")) {
     return "/app/settings";
   }
   if (lower.includes("github")) {
-    return "/app/sources";
+    return "/app/settings";
   }
   if (
     lower.includes("school") ||
@@ -112,7 +112,7 @@ export function ScoreCard() {
   const score = data.scores.standout;
   const gaps = data.reasons.gaps.slice(0, 3);
   const primaryGap = gaps[0];
-  const primaryHref = primaryGap ? getGapHref(primaryGap) : "/app/use";
+  const primaryHref = primaryGap ? getGapHref(primaryGap) : "/app";
   const gateStatus =
     score >= 80 && gaps.length === 0
       ? "ready"

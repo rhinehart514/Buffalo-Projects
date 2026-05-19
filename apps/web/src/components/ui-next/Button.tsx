@@ -115,6 +115,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) => {
+    const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
     const isDisabled = disabled || isLoading;
     const resolvedVariant = BUTTON_VARIANT_MAP[variant];
     const isLinkVariant = resolvedVariant === "link";
@@ -161,13 +162,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     }
 
     return (
-      // @ts-expect-error - Framer Motion types conflict with React HTMLAttributes for drag events
       <m.button
         ref={ref}
         className={baseClassName}
         disabled={isDisabled}
         {...motionProps}
-        {...props}
+        {...motionSafeProps}
       >
         {isLoading && (
           <m.svg

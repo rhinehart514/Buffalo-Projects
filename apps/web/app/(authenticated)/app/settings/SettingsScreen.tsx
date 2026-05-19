@@ -402,7 +402,7 @@ export function SettingsScreen() {
                   More sources
                 </p>
                 <p className="text-[12px] text-foreground-secondary/60">
-                  Vercel, Stripe, analytics — coming soon
+                  Add project links and connected accounts as proof sharpens.
                 </p>
               </div>
             </div>

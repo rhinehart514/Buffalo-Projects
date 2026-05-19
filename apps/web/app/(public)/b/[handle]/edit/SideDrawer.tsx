@@ -3,7 +3,6 @@
 /**
  * SideDrawer — 480px right-side drawer for inline page editing.
  *
- * Per docs/product/PAGES.md §3.2: glass-strong, slides from right, full viewport
  * height, focus-trapped, ESC-to-close. The key differentiator for the
  * /edit page — every editable region opens a form here.
  */

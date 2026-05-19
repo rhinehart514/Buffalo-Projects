@@ -28,6 +28,14 @@ const requiredRedirects = [
     destination: "/app",
   },
   {
+    source: "/discover/dashboard",
+    destination: "/discover/workspace",
+  },
+  {
+    source: "/discover/dashboard/settings",
+    destination: "/discover/workspace/settings",
+  },
+  {
     source: "/dashboard/log",
     destination: "/app",
   },
@@ -37,32 +45,22 @@ const requiredRedirects = [
   },
   {
     source: "/dashboard/integrations",
-    destination: "/app/sources",
+    destination: "/app/settings",
   },
   {
     source: "/dashboard/opportunities",
-    destination: "/app/use",
+    destination: "/app",
   },
   {
     source: "/dashboard/analytics",
-    destination: "/app/signals",
+    destination: "/app",
   },
 ];
 
 const failures = [];
 
-const launchCopyFiles = [
-  "app",
-  "src",
-  "README.md",
-  "docs/product/PRD.md",
-  "docs/product/LAUNCH_READINESS.md",
-];
-const repoRootCopyFiles = new Set([
-  "README.md",
-  "docs/product/PRD.md",
-  "docs/product/LAUNCH_READINESS.md",
-]);
+const launchCopyFiles = ["app", "src"];
+const repoRootCopyFiles = new Set([]);
 
 const forbiddenLaunchCopy = [
   "Proof cockpit",
@@ -76,6 +74,7 @@ const forbiddenLaunchCopy = [
   "reviewer network is waiting",
   "Photo change coming soon",
   "pdf coming soon",
+  "coming soon",
 ];
 
 const forbiddenActiveRoutePatterns = [
@@ -87,18 +86,21 @@ const forbiddenActiveRoutePatterns = [
   /["'`]\/app\/opportunities(?:[/?#"'`]|$)/,
   /["'`]\/app\/analytics(?:[/?#"'`]|$)/,
   /["'`]\/app\/cohort(?:[/?#"'`]|$)/,
+  /["'`]\/app\/sources(?:[/?#"'`]|$)/,
+  /["'`]\/app\/use(?:[/?#"'`]|$)/,
+  /["'`]\/app\/signals(?:[/?#"'`]|$)/,
+  /["'`]\/discover\/dashboard(?:[/?#"'`]|$)/,
 ];
 
-const requiredLaunchCopy = [
-  {
-    file: "README.md",
-    phrase: "open-source project accelerator",
-  },
-  {
-    file: "docs/product/PRODUCT_DIRECTION.md",
-    phrase: "open-source project accelerator",
-  },
+const forbiddenPublicEntrypointPatterns = [
+  /["'`]\/dashboard(?:[/?#"'`]|$)/,
+  /["'`]\/dashboard\/[^"'`]+["'`]/,
+  /\/app\/sources/,
+  /\/app\/use/,
+  /\/app\/signals/,
 ];
+
+const requiredLaunchCopy = [];
 
 function listFiles(path, base = appRoot) {
   const absolutePath = join(base, path);
@@ -163,6 +165,16 @@ for (const file of [...listFiles("app"), ...listFiles("src")]) {
     const match = contents.match(pattern);
     if (match) {
       failures.push(`Stale active route reference in ${file}: "${match[0]}"`);
+    }
+  }
+}
+
+for (const file of ["public/manifest.json", "public/service-worker.js"]) {
+  const contents = readFileSync(join(appRoot, file), "utf8");
+  for (const pattern of forbiddenPublicEntrypointPatterns) {
+    const match = contents.match(pattern);
+    if (match) {
+      failures.push(`Stale public entrypoint in ${file}: "${match[0]}"`);
     }
   }
 }

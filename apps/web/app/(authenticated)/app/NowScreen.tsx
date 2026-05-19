@@ -34,7 +34,6 @@ import {
 import { ScoreCard } from "./components/ScoreCard";
 import { useAppData } from "./hooks/useAppData";
 
-import { CoachDraftsPanel } from "@/components/dashboard/CoachDraftsPanel";
 import {
   Button,
   EmptyState,
@@ -46,6 +45,7 @@ import {
   type ProjectComposerAction,
   type ProjectComposerMode,
 } from "@/components/ui-next";
+import { CoachDraftsPanel } from "@/components/workspace/CoachDraftsPanel";
 import { getIdToken } from "@/lib/getIdToken";
 import type { Builder, Project, Vouch, WorkEntry } from "@/types/accelerator";
 

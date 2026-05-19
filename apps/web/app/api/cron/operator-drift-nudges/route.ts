@@ -9,7 +9,6 @@ import { logger } from "@/utils/logger";
  * POST /api/cron/operator-drift-nudges
  *
  * Nightly drift nudge generation.
- * Per docs/specs/backend/08-operator-agent.md:
  * 1. Drift cron flags builders in yellow/red
  * 2. Operator Agent (Haiku) drafts per-builder nudges
  * 3. Nudges land in organizer's queue

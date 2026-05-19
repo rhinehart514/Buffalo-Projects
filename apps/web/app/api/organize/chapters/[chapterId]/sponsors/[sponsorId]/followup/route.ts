@@ -22,7 +22,6 @@ const VALID_INTENTS: FollowupIntent[] = [
  * POST /api/organize/chapters/[chapterId]/sponsors/[sponsorId]/followup
  *
  * Generate AI-drafted sponsor follow-up email.
- * Per docs/specs/backend/08-operator-agent.md
  */
 export async function POST(request: Request, { params }: Params) {
   const { chapterId, sponsorId } = await params;

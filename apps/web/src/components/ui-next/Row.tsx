@@ -134,8 +134,7 @@ export function OpportunityRow({
   className,
   ...props
 }: OpportunityRowProps) {
-  const Component = animated ? m.div : "div";
-
+  const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
   const animationProps = animated
     ? {
         transition: ANIMATIONS.transition.butter,
@@ -143,20 +142,8 @@ export function OpportunityRow({
       }
     : {};
 
-  return (
-    // @ts-expect-error - Framer Motion types conflict
-    <Component
-      className={cn(
-        "flex items-center justify-between gap-4 rounded-2xl p-5",
-        "bg-surface-elevated border border-glass-border",
-        " cursor-pointer transition-[background-color,border-color,box-shadow,opacity,transform] duration-200",
-        "shadow-lg",
-        className,
-      )}
-      onClick={onClick}
-      {...animationProps}
-      {...props}
-    >
+  const content = (
+    <>
       <div className="flex flex-col gap-2 min-w-0">
         <h4 className="font-sans text-base font-semibold text-foreground truncate">
           {title}
@@ -193,7 +180,42 @@ export function OpportunityRow({
         )}
         <ChevronRight className="h-5 w-5 text-foreground-secondary" />
       </div>
-    </Component>
+    </>
+  );
+
+  if (animated) {
+    return (
+      <m.div
+        className={cn(
+          "flex items-center justify-between gap-4 rounded-2xl p-5",
+          "bg-surface-elevated border border-glass-border",
+          " cursor-pointer transition-[background-color,border-color,box-shadow,opacity,transform] duration-200",
+          "shadow-lg",
+          className,
+        )}
+        onClick={onClick}
+        {...animationProps}
+        {...motionSafeProps}
+      >
+        {content}
+      </m.div>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-between gap-4 rounded-2xl p-5",
+        "bg-surface-elevated border border-glass-border",
+        " cursor-pointer transition-[background-color,border-color,box-shadow,opacity,transform] duration-200",
+        "shadow-lg",
+        className,
+      )}
+      onClick={onClick}
+      {...props}
+    >
+      {content}
+    </div>
   );
 }
 
@@ -238,25 +260,15 @@ export function ActivityRow({
   className,
   ...props
 }: ActivityRowProps) {
-  const Component = animated ? m.div : "div";
-
+  const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
   const animationProps = animated
     ? {
         transition: ANIMATIONS.transition.butter,
       }
     : {};
 
-  return (
-    // @ts-expect-error - Framer Motion types conflict
-    <Component
-      className={cn(
-        "flex items-center gap-3 rounded-panel px-3 py-3 transition-colors",
-        "hover:bg-surface-elevated",
-        className,
-      )}
-      {...animationProps}
-      {...props}
-    >
+  const content = (
+    <>
       {icon && (
         <span
           className={cn(
@@ -282,7 +294,36 @@ export function ActivityRow({
           {timestamp}
         </span>
       )}
-    </Component>
+    </>
+  );
+
+  if (animated) {
+    return (
+      <m.div
+        className={cn(
+          "flex items-center gap-3 rounded-panel px-3 py-3 transition-colors",
+          "hover:bg-surface-elevated",
+          className,
+        )}
+        {...animationProps}
+        {...motionSafeProps}
+      >
+        {content}
+      </m.div>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        "flex items-center gap-3 rounded-panel px-3 py-3 transition-colors",
+        "hover:bg-surface-elevated",
+        className,
+      )}
+      {...props}
+    >
+      {content}
+    </div>
   );
 }
 
@@ -310,8 +351,7 @@ export function ActionItemRow({
   className,
   ...props
 }: ActionItemRowProps) {
-  const Component = animated ? m.button : "button";
-
+  const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
   const animationProps = animated
     ? {
         whileHover: { x: 4 },
@@ -320,19 +360,8 @@ export function ActionItemRow({
       }
     : {};
 
-  return (
-    // @ts-expect-error - Framer Motion types conflict
-    <Component
-      className={cn(
-        "flex items-center gap-3 w-full py-3.5 px-4 text-left",
-        "rounded-xl transition-colors",
-        "hover:bg-surface-elevated",
-        completed && "opacity-50",
-        className,
-      )}
-      {...animationProps}
-      {...props}
-    >
+  const content = (
+    <>
       <span className="flex shrink-0 items-center justify-center text-foreground-secondary">
         {completed ? (
           <CheckCircle2 className="h-5 w-5 text-success" />
@@ -360,7 +389,40 @@ export function ActionItemRow({
         )}
       </div>
       <ArrowRight className="h-4 w-4 text-foreground-secondary shrink-0" />
-    </Component>
+    </>
+  );
+
+  if (animated) {
+    return (
+      <m.button
+        className={cn(
+          "flex items-center gap-3 w-full py-3.5 px-4 text-left",
+          "rounded-xl transition-colors",
+          "hover:bg-surface-elevated",
+          completed && "opacity-50",
+          className,
+        )}
+        {...animationProps}
+        {...motionSafeProps}
+      >
+        {content}
+      </m.button>
+    );
+  }
+
+  return (
+    <button
+      className={cn(
+        "flex items-center gap-3 w-full py-3.5 px-4 text-left",
+        "rounded-xl transition-colors",
+        "hover:bg-surface-elevated",
+        completed && "opacity-50",
+        className,
+      )}
+      {...props}
+    >
+      {content}
+    </button>
   );
 }
 
@@ -388,25 +450,15 @@ export function MilestoneRow({
   className,
   ...props
 }: MilestoneRowProps) {
-  const Component = animated ? m.div : "div";
-
+  const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
   const animationProps = animated
     ? {
         transition: ANIMATIONS.transition.butter,
       }
     : {};
 
-  return (
-    // @ts-expect-error - Framer Motion types conflict
-    <Component
-      className={cn(
-        "flex items-start gap-3 py-3.5 px-4",
-        "border-b border-divider",
-        className,
-      )}
-      {...animationProps}
-      {...props}
-    >
+  const content = (
+    <>
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-info-muted text-xs font-semibold text-primary">
         {week}
       </span>
@@ -421,7 +473,36 @@ export function MilestoneRow({
           {date}
         </span>
       )}
-    </Component>
+    </>
+  );
+
+  if (animated) {
+    return (
+      <m.div
+        className={cn(
+          "flex items-start gap-3 py-3.5 px-4",
+          "border-b border-divider",
+          className,
+        )}
+        {...animationProps}
+        {...motionSafeProps}
+      >
+        {content}
+      </m.div>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        "flex items-start gap-3 py-3.5 px-4",
+        "border-b border-divider",
+        className,
+      )}
+      {...props}
+    >
+      {content}
+    </div>
   );
 }
 

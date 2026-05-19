@@ -1492,7 +1492,7 @@ export function RedesignShowcase() {
                 title="No evidence attached yet"
                 description="Add a repo, screenshot, source note, or reviewer vouch so the project can be inspected."
                 icon={<CircleDot aria-hidden className="size-5" />}
-                action={{ label: "Add first source", href: "/app/sources" }}
+                action={{ label: "Add first source", href: "/app/settings" }}
               />
               <Surface variant="solid" radius="xl" padding="lg">
                 <div className="flex items-start gap-3">

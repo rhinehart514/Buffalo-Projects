@@ -44,77 +44,78 @@ export interface ProjectExample {
   markdown: string;
 }
 
-export const projectTemplates: Record<ProjectTemplateType, TemplateDefinition> = {
-  engineering: {
-    label: "Engineering",
-    category: "software",
-    sections: ["Stack", "Architecture notes", "Technical decisions"],
-    prompts: [
-      "What problem does the software solve, and who uses it?",
-      "What did you personally build?",
-      "What can someone inspect first: demo, repo, screenshot, or commit?",
-    ],
-  },
-  lab: {
-    label: "Lab / research",
-    category: "research",
-    sections: ["Research question", "Method", "Findings"],
-    prompts: [
-      "What question did the work investigate?",
-      "What method or dataset makes the work credible?",
-      "What artifact can someone inspect: poster, paper, notebook, deck, or data?",
-    ],
-  },
-  "business-case": {
-    label: "Business case",
-    category: "business",
-    sections: ["Customer", "Offer", "Signal"],
-    prompts: [
-      "Who is the customer or stakeholder?",
-      "What decision, offer, or operation did you improve?",
-      "What signal exists: revenue, orders, reviews, savings, or feedback?",
-    ],
-  },
-  creative: {
-    label: "Creative",
-    category: "creative",
-    sections: ["Concept", "Process", "Final artifact"],
-    prompts: [
-      "What did you make?",
-      "What choices shaped the final artifact?",
-      "Where can someone inspect the work?",
-    ],
-  },
-  community: {
-    label: "Community",
-    category: "community",
-    sections: ["Audience", "Partners", "Impact"],
-    prompts: [
-      "Who participated or benefited?",
-      "What did you organize, build, or lead?",
-      "What evidence shows participation or impact?",
-    ],
-  },
-  hackathon: {
-    label: "Hackathon",
-    category: "software",
-    sections: ["Problem", "Build", "Demo"],
-    prompts: [
-      "What did the team build during the event?",
-      "What was your contribution?",
-      "What demo, repo, slide, or judging feedback survived the weekend?",
-    ],
-  },
-  generic: {
-    label: "Generic",
-    sections: ["Context", "Contribution", "Outcome"],
-    prompts: [
-      "What did you build or do?",
-      "Why did it matter?",
-      "What proof can someone inspect?",
-    ],
-  },
-};
+export const projectTemplates: Record<ProjectTemplateType, TemplateDefinition> =
+  {
+    engineering: {
+      label: "Engineering",
+      category: "software",
+      sections: ["Stack", "Architecture notes", "Technical decisions"],
+      prompts: [
+        "What problem does the software solve, and who uses it?",
+        "What did you personally build?",
+        "What can someone inspect first: demo, repo, screenshot, or commit?",
+      ],
+    },
+    lab: {
+      label: "Lab / research",
+      category: "research",
+      sections: ["Research question", "Method", "Findings"],
+      prompts: [
+        "What question did the work investigate?",
+        "What method or dataset makes the work credible?",
+        "What artifact can someone inspect: poster, paper, notebook, deck, or data?",
+      ],
+    },
+    "business-case": {
+      label: "Business case",
+      category: "business",
+      sections: ["Customer", "Offer", "Signal"],
+      prompts: [
+        "Who is the customer or stakeholder?",
+        "What decision, offer, or operation did you improve?",
+        "What signal exists: revenue, orders, reviews, savings, or feedback?",
+      ],
+    },
+    creative: {
+      label: "Creative",
+      category: "creative",
+      sections: ["Concept", "Process", "Final artifact"],
+      prompts: [
+        "What did you make?",
+        "What choices shaped the final artifact?",
+        "Where can someone inspect the work?",
+      ],
+    },
+    community: {
+      label: "Community",
+      category: "community",
+      sections: ["Audience", "Partners", "Impact"],
+      prompts: [
+        "Who participated or benefited?",
+        "What did you organize, build, or lead?",
+        "What evidence shows participation or impact?",
+      ],
+    },
+    hackathon: {
+      label: "Hackathon",
+      category: "software",
+      sections: ["Problem", "Build", "Demo"],
+      prompts: [
+        "What did the team build during the event?",
+        "What was your contribution?",
+        "What demo, repo, slide, or judging feedback survived the weekend?",
+      ],
+    },
+    generic: {
+      label: "Generic",
+      sections: ["Context", "Contribution", "Outcome"],
+      prompts: [
+        "What did you build or do?",
+        "Why did it matter?",
+        "What proof can someone inspect?",
+      ],
+    },
+  };
 
 export const projectExamples: Record<ProjectTemplateType, ProjectExample[]> = {
   engineering: [
@@ -122,7 +123,8 @@ export const projectExamples: Record<ProjectTemplateType, ProjectExample[]> = {
       id: "engineering-study-planner",
       templateType: "engineering",
       title: "Study Planner Dashboard",
-      summary: "A Next.js dashboard that turns course deadlines into a weekly study plan.",
+      summary:
+        "A Next.js dashboard that turns course deadlines into a weekly study plan.",
       markdown: [
         "# Study Planner Dashboard",
         "",
@@ -157,7 +159,8 @@ export const projectExamples: Record<ProjectTemplateType, ProjectExample[]> = {
       id: "lab-water-quality",
       templateType: "lab",
       title: "Campus Water Quality Study",
-      summary: "A lab project comparing nitrate levels across campus water collection sites.",
+      summary:
+        "A lab project comparing nitrate levels across campus water collection sites.",
       markdown: [
         "# Campus Water Quality Study",
         "",
@@ -170,7 +173,7 @@ export const projectExamples: Record<ProjectTemplateType, ProjectExample[]> = {
         "",
         "## Evidence",
         "- notebooks/water-quality-analysis.ipynb - Analysis notebook.",
-        "- docs/water-quality-poster.pdf - Final poster.",
+        "- artifacts/water-quality-poster.pdf - Final poster.",
         "",
         "## Milestones",
         "- 2026-02-15 - Completed first collection pass across all five sites.",
@@ -192,7 +195,8 @@ export const projectExamples: Record<ProjectTemplateType, ProjectExample[]> = {
       id: "business-case-campus-cafe",
       templateType: "business-case",
       title: "Campus Cafe Pickup Case",
-      summary: "A business case for reducing pickup delays at a student-run cafe.",
+      summary:
+        "A business case for reducing pickup delays at a student-run cafe.",
       markdown: [
         "# Campus Cafe Pickup Case",
         "",
@@ -204,7 +208,7 @@ export const projectExamples: Record<ProjectTemplateType, ProjectExample[]> = {
         "- Estimated a 15 minute reduction in peak backlog using two weeks of order timestamps.",
         "",
         "## Evidence",
-        "- docs/cafe-pickup-case.pdf - Case write-up and recommendation.",
+        "- artifacts/cafe-pickup-case.pdf - Case write-up and recommendation.",
         "- data/order-timestamps.csv - Anonymized timestamp sample.",
         "",
         "## Milestones",
@@ -227,7 +231,8 @@ export const projectExamples: Record<ProjectTemplateType, ProjectExample[]> = {
       id: "creative-short-film",
       templateType: "creative",
       title: "Dorm Room Short Film",
-      summary: "A short film made with practical lighting and a three-person crew.",
+      summary:
+        "A short film made with practical lighting and a three-person crew.",
       markdown: [
         "# Dorm Room Short Film",
         "",
@@ -240,7 +245,7 @@ export const projectExamples: Record<ProjectTemplateType, ProjectExample[]> = {
         "",
         "## Evidence",
         "- https://example.com/dorm-room-short - Final cut.",
-        "- docs/shot-list.pdf - Shot list and production notes.",
+        "- artifacts/shot-list.pdf - Shot list and production notes.",
         "",
         "## Milestones",
         "- 2026-01-12 - Locked script and shot list.",
@@ -262,7 +267,8 @@ export const projectExamples: Record<ProjectTemplateType, ProjectExample[]> = {
       id: "community-food-drive",
       templateType: "community",
       title: "Residence Hall Food Drive",
-      summary: "A community project that coordinated donations across three residence halls.",
+      summary:
+        "A community project that coordinated donations across three residence halls.",
       markdown: [
         "# Residence Hall Food Drive",
         "",
@@ -275,7 +281,7 @@ export const projectExamples: Record<ProjectTemplateType, ProjectExample[]> = {
         "",
         "## Evidence",
         "- photos/food-drive-table.jpg - Collection table photo.",
-        "- docs/donation-tracker.pdf - Donation tracker summary.",
+        "- artifacts/donation-tracker.pdf - Donation tracker summary.",
         "",
         "## Milestones",
         "- 2026-02-02 - Confirmed partner pickup requirements.",
@@ -297,7 +303,8 @@ export const projectExamples: Record<ProjectTemplateType, ProjectExample[]> = {
       id: "hackathon-campus-companion",
       templateType: "hackathon",
       title: "Campus Companion",
-      summary: "A hackathon app that answers first-year student questions from campus resources.",
+      summary:
+        "A hackathon app that answers first-year student questions from campus resources.",
       markdown: [
         "# Campus Companion",
         "",
@@ -310,7 +317,7 @@ export const projectExamples: Record<ProjectTemplateType, ProjectExample[]> = {
         "",
         "## Evidence",
         "- https://github.com/example/campus-companion - Hackathon repo.",
-        "- docs/demo-slides.pdf - Final demo slides.",
+        "- artifacts/demo-slides.pdf - Final demo slides.",
         "",
         "## Milestones",
         "- 2026-04-11 - Built working retrieval demo by midnight.",
@@ -332,7 +339,8 @@ export const projectExamples: Record<ProjectTemplateType, ProjectExample[]> = {
       id: "generic-independent-project",
       templateType: "generic",
       title: "Independent Project Record",
-      summary: "A general-purpose example for turning messy work into a credible project page.",
+      summary:
+        "A general-purpose example for turning messy work into a credible project page.",
       markdown: [
         "# Independent Project Record",
         "",
@@ -344,7 +352,7 @@ export const projectExamples: Record<ProjectTemplateType, ProjectExample[]> = {
         "- Identified the strongest artifact and connected it to the skill the project demonstrates.",
         "",
         "## Evidence",
-        "- docs/final-artifact.pdf - Final artifact.",
+        "- artifacts/final-artifact.pdf - Final artifact.",
         "",
         "## Milestones",
         "- 2026-03-10 - Collected project notes and evidence.",
@@ -362,17 +370,24 @@ export const projectExamples: Record<ProjectTemplateType, ProjectExample[]> = {
   ],
 };
 
-export function examplesForTemplate(type: ProjectTemplateType): ProjectExample[] {
+export function examplesForTemplate(
+  type: ProjectTemplateType,
+): ProjectExample[] {
   return projectExamples[type] ?? [];
 }
 
-export function findProjectExample(exampleId: string): ProjectExample | undefined {
+export function findProjectExample(
+  exampleId: string,
+): ProjectExample | undefined {
   return Object.values(projectExamples)
     .flat()
     .find((example) => example.id === exampleId);
 }
 
-export function blankMarkdownFromExample(example: ProjectExample, today?: string): string {
+export function blankMarkdownFromExample(
+  example: ProjectExample,
+  today?: string,
+): string {
   return createProjectMarkdownTemplate({
     templateType: example.templateType,
     title: example.title,
@@ -471,7 +486,11 @@ export function projectMarkdownLineHint(
     outcomes: ["what this shows", "outcomes", "proof"],
   };
 
-  return headingLine(markdown, hints[dimension]) ?? headingLine(markdown, ["summary"]) ?? 1;
+  return (
+    headingLine(markdown, hints[dimension]) ??
+    headingLine(markdown, ["summary"]) ??
+    1
+  );
 }
 
 function collectSections(markdown: string): Map<string, string[]> {
@@ -507,7 +526,10 @@ function sectionText(sections: Map<string, string[]>, names: string[]): string {
   return "";
 }
 
-function sectionBullets(sections: Map<string, string[]>, names: string[]): string[] {
+function sectionBullets(
+  sections: Map<string, string[]>,
+  names: string[],
+): string[] {
   for (const name of names) {
     const lines = sections.get(name) ?? [];
     const bullets = lines
@@ -567,25 +589,34 @@ function sectionEvidence(sections: Map<string, string[]>): ProjectEvidence[] {
         id: `evidence-${index + 1}`,
         type: inferEvidenceType(source),
         source,
-        caption: stripInlineMarkdown(line.replace(source, "")).replace(/^[:\s\-\u2014]+/, ""),
+        caption: stripInlineMarkdown(line.replace(source, "")).replace(
+          /^[:\s\-\u2014]+/,
+          "",
+        ),
       };
     })
     .filter((item) => item.source.length > 0);
 }
 
-function sectionMilestones(sections: Map<string, string[]>): ProjectMilestone[] {
-  return sectionBullets(sections, ["milestones", "timeline"]).map((line, index) => {
-    const dateMatch = /^(\d{4}-\d{2}-\d{2})\s+[-:]\s+(.+)$/.exec(line);
+function sectionMilestones(
+  sections: Map<string, string[]>,
+): ProjectMilestone[] {
+  return sectionBullets(sections, ["milestones", "timeline"]).map(
+    (line, index) => {
+      const dateMatch = /^(\d{4}-\d{2}-\d{2})\s+[-:]\s+(.+)$/.exec(line);
 
-    return {
-      id: `milestone-${index + 1}`,
-      date: dateMatch?.[1] ?? "",
-      title: dateMatch?.[2] ?? line,
-    };
-  });
+      return {
+        id: `milestone-${index + 1}`,
+        date: dateMatch?.[1] ?? "",
+        title: dateMatch?.[2] ?? line,
+      };
+    },
+  );
 }
 
-function sectionSkillEvidence(sections: Map<string, string[]>): SkillEvidence[] {
+function sectionSkillEvidence(
+  sections: Map<string, string[]>,
+): SkillEvidence[] {
   const lines = [
     ...(sections.get("skills backed by evidence") ?? []),
     ...(sections.get("skills demonstrated") ?? []),
@@ -598,10 +629,7 @@ function sectionSkillEvidence(sections: Map<string, string[]>): SkillEvidence[] 
       continue;
     }
 
-    const cells = trimmed
-      .split("|")
-      .map(stripInlineMarkdown)
-      .filter(Boolean);
+    const cells = trimmed.split("|").map(stripInlineMarkdown).filter(Boolean);
     const [skill, proof] = cells;
 
     if (
@@ -634,10 +662,15 @@ function inferCategory(markdown: string): ProjectCategory | undefined {
     ["software", ["software", "github", "react", "firebase", "app"]],
   ];
 
-  return candidates.find(([, terms]) => terms.some((term) => lower.includes(term)))?.[0];
+  return candidates.find(([, terms]) =>
+    terms.some((term) => lower.includes(term)),
+  )?.[0];
 }
 
-function buffaloMetadataValue(markdown: string, key: string): string | undefined {
+function buffaloMetadataValue(
+  markdown: string,
+  key: string,
+): string | undefined {
   const block = /<!--\s*buffalo([\s\S]*?)buffalo\s*-->/i.exec(markdown)?.[1];
 
   if (!block) {
@@ -697,7 +730,9 @@ function evidenceLines(project: Project, href?: string | null): string[] {
   return lines;
 }
 
-export function projectMdFileName(project: Pick<Project, "id" | "slug" | "title">): string {
+export function projectMdFileName(
+  project: Pick<Project, "id" | "slug" | "title">,
+): string {
   const slug = slugify(project.slug || project.title || project.id);
 
   return `${slug || "project-page"}.project.md`;
@@ -720,8 +755,9 @@ export function projectFromMarkdown(
     sectionText(sections, ["project"]) ||
     root.map(stripInlineMarkdown).find((line) => line.length > 0);
   const parsedTitle =
-    stripInlineMarkdown(projectLine || h1 || "Untitled project").split(" — ")[0] ??
-    "Untitled project";
+    stripInlineMarkdown(projectLine || h1 || "Untitled project").split(
+      " — ",
+    )[0] ?? "Untitled project";
   const title = compact(parsedTitle) || "Untitled project";
   const description =
     sectionText(sections, ["summary", "one-liner"]) ||
@@ -748,7 +784,9 @@ export function projectFromMarkdown(
   const parsedCategory = projectCategorySchema.safeParse(
     buffaloMetadataValue(markdown, "category"),
   );
-  const category = parsedCategory.success ? parsedCategory.data : inferCategory(markdown);
+  const category = parsedCategory.success
+    ? parsedCategory.data
+    : inferCategory(markdown);
   const stage = inferStage(markdown);
   const now = options.now ?? new Date();
 
@@ -758,7 +796,9 @@ export function projectFromMarkdown(
     slug: slugify(title),
     title,
     description,
-    templateType: parsedTemplateType.success ? parsedTemplateType.data : undefined,
+    templateType: parsedTemplateType.success
+      ? parsedTemplateType.data
+      : undefined,
     privacy: "private",
     stage: projectStageSchema.parse(stage),
     category: category ? projectCategorySchema.parse(category) : undefined,
@@ -774,14 +814,19 @@ export function projectFromMarkdown(
     evidence,
     milestones,
     evidenceBindings: {
-      customUrls: urls.filter((url) => url !== projectUrl && url !== githubRepoUrl),
+      customUrls: urls.filter(
+        (url) => url !== projectUrl && url !== githubRepoUrl,
+      ),
     },
     createdAt: now,
     lastActiveAt: now,
   };
 }
 
-export function projectToMarkdown(project: Project, href?: string | null): string {
+export function projectToMarkdown(
+  project: Project,
+  href?: string | null,
+): string {
   const evidence = evidenceLines(project, href);
   const skills = project.skillEvidence?.length
     ? project.skillEvidence.map((item) => `${item.skill}: ${item.evidence}`)
@@ -807,7 +852,9 @@ export function projectToMarkdown(project: Project, href?: string | null): strin
     "## Milestones",
     ...(project.milestones?.length
       ? project.milestones.map((item) =>
-          bullet(`${item.date} - ${item.title}${item.note ? `: ${item.note}` : ""}`),
+          bullet(
+            `${item.date} - ${item.title}${item.note ? `: ${item.note}` : ""}`,
+          ),
         )
       : [bullet("Add the latest dated update.")]),
     "",
@@ -899,7 +946,11 @@ export function appendEvidenceMarkdown(
   return appendToSection(markdown, "Evidence", line);
 }
 
-function appendToSection(markdown: string, section: string, line: string): string {
+function appendToSection(
+  markdown: string,
+  section: string,
+  line: string,
+): string {
   const heading = `## ${section}`;
   const lines = markdown.replace(/\s+$/u, "").split(/\r?\n/);
   const start = lines.findIndex(

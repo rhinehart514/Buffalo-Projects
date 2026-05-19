@@ -15,7 +15,6 @@ interface Params {
  * POST /api/organize/chapters/[chapterId]/cohorts/[cohortId]/pods/propose
  *
  * Generate AI pod assignment proposal for organizer review.
- * Per docs/specs/backend/08-operator-agent.md
  */
 export async function POST(request: Request, { params }: Params) {
   const { chapterId, cohortId } = await params;

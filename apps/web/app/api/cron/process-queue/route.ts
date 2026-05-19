@@ -14,7 +14,6 @@ import { logger } from "@/utils/logger";
  * Drains pending jobs from the Firestore queue. Configured in vercel.json to
  * run every minute. Idempotent — each drain claims jobs atomically.
  *
- * Per docs/specs/backend/03-evidence-ingestion.md §Queue infrastructure.
  */
 export async function POST(request: Request) {
   if (!isAuthorizedCron(request)) {

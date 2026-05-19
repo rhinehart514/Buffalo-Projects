@@ -43,8 +43,6 @@ importers:
         specifier: ~5.8.2
         version: 5.8.3
 
-  apps/docs: {}
-
   apps/mcp:
     dependencies:
       '@buffalo/core':
@@ -346,8 +344,6 @@ importers:
       vitest:
         specifier: ^3.2.4
         version: 3.2.4(@edge-runtime/vm@3.2.0)(@types/debug@4.1.13)(@types/node@22.19.15)(@vitest/ui@3.2.4)(jiti@1.21.7)(jsdom@27.4.0)(msw@2.14.6(@types/node@22.19.15)(typescript@5.8.3))(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3)
-
-  packages/config: {}
 
   packages/core:
     dependencies:

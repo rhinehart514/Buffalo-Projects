@@ -39,7 +39,7 @@ export function DiscoverSignupScreen() {
             Discovery access request received.
           </h1>
           <p className="mt-3 text-[15px] leading-7 text-foreground-secondary">
-            Your API key is shown once. Keep it for dashboard access, saved
+            Your API key is shown once. Keep it for workspace access, saved
             searches, contact requests, and MCP setup.
           </p>
           <div className="mt-5 rounded-panel border border-divider bg-background p-3 text-left">
@@ -51,7 +51,7 @@ export function DiscoverSignupScreen() {
             </code>
           </div>
           <Button asChild className="mt-7">
-            <Link href="/discover/dashboard">Open dashboard</Link>
+            <Link href="/discover/workspace">Open workspace</Link>
           </Button>
         </div>
       </div>
@@ -86,7 +86,7 @@ export function DiscoverSignupScreen() {
               {
                 icon: KeyRound,
                 title: "API and MCP ready",
-                body: "Approved orgs can later use dashboards, API keys, and agent tools.",
+                body: "Approved orgs can later use workspaces, API keys, and agent tools.",
               },
             ].map((item) => {
               const Icon = item.icon;

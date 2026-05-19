@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 /**
  * LinkedIn sign-in button — primary auth CTA.
  *
- * Per docs/product/PAGES.md §3.4: glass-elevated fill, LinkedIn-blue border + soft glow.
  * Beats email/password through accent + size — never a large blue fill.
  *
  * Redirects to /api/auth/linkedin which starts the OAuth flow.

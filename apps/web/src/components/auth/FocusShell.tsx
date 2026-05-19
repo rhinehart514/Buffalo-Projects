@@ -16,7 +16,6 @@ import { cn } from "@/lib/utils";
 /**
  * FocusShell — single-purpose centered glass card on void.
  *
- * Per docs/product/PAGES.md §1.3: max-width 440px, 32px padding, ambient blue glow,
  * centered logo above card, fine print below.
  */
 export function FocusShell({

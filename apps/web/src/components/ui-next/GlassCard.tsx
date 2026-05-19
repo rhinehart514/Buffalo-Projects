@@ -85,8 +85,7 @@ export function GlassCard({
   children,
   ...props
 }: GlassCardProps) {
-  const Component = animated ? m.div : "div";
-
+  const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
   const animationProps = animated
     ? {
         transition: ANIMATIONS.transition.butter,
@@ -97,9 +96,26 @@ export function GlassCard({
       }
     : {};
 
+  if (animated) {
+    return (
+      <m.div
+        className={cn(
+          "relative backdrop-blur-surface",
+          VARIANT_STYLES[variant],
+          SIZE_STYLES[size],
+          interactive && INTERACTIVE_STYLES,
+          className,
+        )}
+        {...animationProps}
+        {...motionSafeProps}
+      >
+        {children}
+      </m.div>
+    );
+  }
+
   return (
-    // @ts-expect-error - Framer Motion types conflict
-    <Component
+    <div
       className={cn(
         "relative backdrop-blur-surface",
         VARIANT_STYLES[variant],
@@ -107,11 +123,10 @@ export function GlassCard({
         interactive && INTERACTIVE_STYLES,
         className,
       )}
-      {...animationProps}
       {...props}
     >
       {children}
-    </Component>
+    </div>
   );
 }
 

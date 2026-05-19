@@ -13,7 +13,6 @@ import { logger } from "@/utils/logger";
  * Thin handler: verify signature, record delivery idempotently, enqueue
  * normalization. Returns 2xx fast so GitHub doesn't retry.
  *
- * Per docs/specs/backend/03-evidence-ingestion.md §3.1.
  */
 export async function POST(request: Request) {
   const secret = process.env["GITHUB_WEBHOOK_SECRET"];

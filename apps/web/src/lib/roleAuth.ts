@@ -3,7 +3,6 @@ import type { DecodedIdToken } from "firebase-admin/auth";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 
 /**
- * Role-based auth per docs/specs/backend/02-auth-rbac.md.
  *
  * Seven roles. Users may hold multiple. Authorization is always computed
  * fresh from Firestore on every request — custom claims (see

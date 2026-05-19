@@ -34,7 +34,6 @@ interface HandleInputProps {
  * Handle input with live availability check (400ms debounce),
  * status indicator inside input, and URL preview below.
  *
- * Per docs/product/PAGES.md §3.4 /signup + /linkedin-complete.
  */
 export function HandleInput({
   value,

@@ -13,7 +13,6 @@ interface RootErrorProps {
 /**
  * Root Error Boundary for App Router.
  *
- * Spec: docs/product/PAGES.md §3.9 — FocusShell, default microcopy variant.
  * Never surfaces stack traces or error codes.
  *
  * @see https://nextjs.org/docs/app/api-reference/file-conventions/error

@@ -6,7 +6,6 @@ import { getRateLimitConfig } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
 /**
- * Class-based rate limiter per docs/specs/backend/02-auth-rbac.md §API rate limiting.
  *
  * Each class maps to its own Upstash limiter keyed by (class, identifier).
  * Identifier is usually decoded.uid for authed routes, IP for public ones.

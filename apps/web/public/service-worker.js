@@ -35,8 +35,8 @@ if (
   // Core files to pre-cache for offline use
   const PRECACHE_ASSETS = [
     "/",
-    "/dashboard",
-    "/dashboard/log",
+    "/app",
+    "/app/projects/new",
     "/offline",
     "/manifest.json",
   ];
@@ -162,7 +162,7 @@ if (
       badge: "/icons/icon-192.png",
       vibrate: [100, 50, 100],
       data: {
-        url: data.url || "/dashboard",
+        url: data.url || "/app",
         timestamp: Date.now(),
       },
       actions: data.actions || [],
@@ -177,7 +177,7 @@ if (
   self.addEventListener("notificationclick", (event) => {
     event.notification.close();
 
-    const url = event.notification.data?.url || "/dashboard";
+    const url = event.notification.data?.url || "/app";
 
     event.waitUntil(
       clients.matchAll({ type: "window" }).then((clientList) => {

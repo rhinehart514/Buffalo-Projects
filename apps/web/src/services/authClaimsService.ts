@@ -2,7 +2,6 @@ import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
 /**
- * Manages Firebase Auth custom claims per docs/specs/backend/02-auth-rbac.md.
  *
  * Claims are a hot-path optimization — they let `firestore.rules` and
  * client code check role membership without extra Firestore reads. The

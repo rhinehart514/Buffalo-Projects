@@ -25,8 +25,7 @@ export function Filter({
   children,
   ...props
 }: FilterProps) {
-  const Component = animated ? m.button : "button";
-
+  const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
   const animationProps = animated
     ? {
         whileHover: { scale: 1.02 },
@@ -35,9 +34,27 @@ export function Filter({
       }
     : {};
 
+  if (animated) {
+    return (
+      <m.button
+        className={cn(
+          "inline-flex h-9 items-center justify-center rounded-full px-4",
+          "text-sm font-medium transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150",
+          active
+            ? "bg-primary text-foreground-primary shadow-[0_0_8px_hsl(var(--glow-accent))]"
+            : "bg-glass-fill text-foreground border border-glass-border hover:bg-glass-fill-elevated hover:border-glass-border-hover",
+          className,
+        )}
+        {...animationProps}
+        {...motionSafeProps}
+      >
+        {children}
+      </m.button>
+    );
+  }
+
   return (
-    // @ts-expect-error - Framer Motion types conflict
-    <Component
+    <button
       className={cn(
         "inline-flex h-9 items-center justify-center rounded-full px-4",
         "text-sm font-medium transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150",
@@ -46,11 +63,10 @@ export function Filter({
           : "bg-glass-fill text-foreground border border-glass-border hover:bg-glass-fill-elevated hover:border-glass-border-hover",
         className,
       )}
-      {...animationProps}
       {...props}
     >
       {children}
-    </Component>
+    </button>
   );
 }
 

@@ -77,6 +77,21 @@ export function middleware(request: NextRequest) {
     );
   }
 
+  if (pathname === "/discover/dashboard") {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/discover/workspace", request.url), 301),
+    );
+  }
+
+  if (pathname === "/discover/dashboard/settings") {
+    return applySecurityHeaders(
+      NextResponse.redirect(
+        new URL("/discover/workspace/settings", request.url),
+        301,
+      ),
+    );
+  }
+
   if (pathname === "/mentor") {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/join", request.url), 301),

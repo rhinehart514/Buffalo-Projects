@@ -9,7 +9,6 @@ import { logger } from "@/utils/logger";
  * POST /api/cron/operator-comms
  *
  * Scheduled draft generation for weekly comms.
- * Per docs/specs/backend/08-operator-agent.md:
  * - Monday 08:00 ET: generate weekKickoff
  * - Wednesday 12:00 ET: generate midWeekCheckin (weeks 1-4)
  * - Week 5 T-7d, T-3d, T-1d: generate demoReminder

@@ -15,7 +15,6 @@ interface GlobalErrorProps {
  * Global Error Boundary for App Router. Catches errors in the root layout
  * itself. Must include full HTML structure as it replaces the entire page.
  *
- * Spec: docs/product/PAGES.md §3.9 — FocusShell, default microcopy variant.
  *
  * @see https://nextjs.org/docs/app/api-reference/file-conventions/error#global-errorjs
  */

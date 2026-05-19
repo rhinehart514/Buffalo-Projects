@@ -7,7 +7,6 @@ import { useCallback, useState } from "react";
  * Offline fallback page. Served by the service worker when network is
  * unavailable and no cache exists.
  *
- * Spec: docs/product/PAGES.md §3.9 — FocusShell, default microcopy variant.
  */
 export default function OfflinePage() {
   const [retrying, setRetrying] = useState(false);

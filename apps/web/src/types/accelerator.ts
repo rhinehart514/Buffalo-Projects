@@ -1164,7 +1164,6 @@ export const WEEK_PROMPTS: Record<
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // V1 EXPANSION — CHAPTER / SPONSOR / EVIDENCE / AGENTS / PARTNERS
-// Per docs/specs/backend/01-data-model.md
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 // ── Chapter (top-level: chapters/{chapterId}) ────────────────────────

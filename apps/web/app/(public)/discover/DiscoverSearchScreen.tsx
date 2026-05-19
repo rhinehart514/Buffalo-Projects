@@ -292,7 +292,7 @@ export function DiscoverLandingScreen() {
           },
           {
             title: "Agent ready",
-            body: "The same search layer can power dashboards, APIs, and MCP tools.",
+            body: "The same search layer can power workspaces, APIs, and MCP tools.",
           },
         ].map((item) => (
           <div
@@ -403,7 +403,7 @@ function ResultsInner() {
       if (!res.ok) {
         throw new Error("Save failed");
       }
-      setSaveMessage("Saved to your discovery dashboard.");
+      setSaveMessage("Saved to your discovery workspace.");
     } catch {
       setSaveMessage("Could not save this search right now.");
     } finally {

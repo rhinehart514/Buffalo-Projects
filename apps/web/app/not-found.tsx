@@ -5,7 +5,6 @@ export const dynamic = "force-dynamic";
 
 /**
  * 404 Not Found page.
- * Spec: docs/product/PAGES.md §3.9 — FocusShell, default microcopy variant.
  */
 export default function NotFound() {
   return (

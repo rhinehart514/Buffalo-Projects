@@ -104,7 +104,6 @@ export function SignInScreen() {
   };
 
   const authError = error || timeoutError;
-  // docs/product/PAGES.md: never reveal which field failed
   const passwordError = authError ? "Incorrect email or password." : null;
   const redirect = searchParams.get("redirect");
   const signUpHref =

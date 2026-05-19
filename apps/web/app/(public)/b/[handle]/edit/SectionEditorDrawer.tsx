@@ -3,7 +3,6 @@
 /**
  * SectionEditorDrawer — drawer-based editing forms.
  *
- * Per docs/product/PAGES.md §3.2: "right-drawer pattern (480px, glass-strong) for
  * /edit is the key differentiator". This is the form surface — every
  * editable section opens a tailored form here.
  */

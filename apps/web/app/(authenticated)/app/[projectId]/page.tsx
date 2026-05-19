@@ -1,4 +1,4 @@
-import { ProjectDetailScreen } from "../projects/[projectId]/ProjectDetailScreen";
+import { ProjectDetailScreen } from "../components/ProjectDetailScreen";
 
 interface Props {
   params: Promise<{ projectId: string }>;

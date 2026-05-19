@@ -97,8 +97,7 @@ export function Card({
   children,
   ...props
 }: CardProps) {
-  const Component = animated ? m.div : "div";
-
+  const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
   const animationProps = animated
     ? {
         transition: ANIMATIONS.transition.butter,
@@ -109,20 +108,35 @@ export function Card({
       }
     : {};
 
+  if (animated) {
+    return (
+      <m.div
+        data-slot="card"
+        aria-disabled={disabled || undefined}
+        className={cn(
+          cardVariants({ variant, padding, radius, selected, disabled }),
+          className,
+        )}
+        {...animationProps}
+        {...motionSafeProps}
+      >
+        {children}
+      </m.div>
+    );
+  }
+
   return (
-    // @ts-expect-error - Framer Motion types conflict with React HTMLAttributes for drag events
-    <Component
+    <div
       data-slot="card"
       aria-disabled={disabled || undefined}
       className={cn(
         cardVariants({ variant, padding, radius, selected, disabled }),
         className,
       )}
-      {...animationProps}
       {...props}
     >
       {children}
-    </Component>
+    </div>
   );
 }
 

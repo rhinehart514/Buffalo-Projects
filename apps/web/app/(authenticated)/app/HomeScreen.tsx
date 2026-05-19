@@ -503,7 +503,7 @@ export function HomeScreen() {
       <PageShell contentClassName="max-w-[760px]">
         <EmptyState
           title="Could not load"
-          description="Something went wrong loading your dashboard."
+          description="Something went wrong loading your workspace."
           action={
             <Button
               onClick={() => {

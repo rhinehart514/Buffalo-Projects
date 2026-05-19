@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   if (error) {
     logger.error("GBP OAuth error from Google", { error });
     return NextResponse.redirect(
-      `${getSiteUrl()}/app/sources?error=gbp_denied`,
+      `${getSiteUrl()}/app/settings?error=gbp_denied`,
     );
   }
 
@@ -109,7 +109,7 @@ export async function GET(request: Request) {
     const account = accountsData.accounts?.[0];
     if (!account) {
       return NextResponse.redirect(
-        `${getSiteUrl()}/app/sources?error=gbp_no_account`,
+        `${getSiteUrl()}/app/settings?error=gbp_no_account`,
       );
     }
 
@@ -165,7 +165,7 @@ export async function GET(request: Request) {
       properties: { provider: "gbp", businessName },
     });
 
-    return NextResponse.redirect(`${getSiteUrl()}/app/sources?connected=gbp`);
+    return NextResponse.redirect(`${getSiteUrl()}/app/settings?connected=gbp`);
   } catch (err) {
     logger.error("GBP OAuth callback error", err);
     return NextResponse.json(
