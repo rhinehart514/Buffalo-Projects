@@ -488,9 +488,6 @@ export default function SettingsPage() {
   // Notifications (immediate save)
   const [vouchReceived, setVouchReceived] = useState(true);
   const [pageViewed, setPageViewed] = useState(true);
-  const [sessionReminder, setSessionReminder] = useState(true);
-  const [oppMatch, setOppMatch] = useState(true);
-  const [podComment, setPodComment] = useState(true);
   const [weeklyDigest, setWeeklyDigest] = useState(true);
   const [marketing, setMarketing] = useState(false);
 
@@ -580,9 +577,6 @@ export default function SettingsPage() {
           if (prefs) {
             setVouchReceived(prefs.vouchRequests ?? true);
             setPageViewed(prefs.viewNotifications ?? true);
-            setSessionReminder(prefs.sessionReminders ?? true);
-            setOppMatch(prefs.opportunityMatches ?? true);
-            setPodComment(prefs.podActivity ?? false);
             setWeeklyDigest(prefs.weeklyDigest ?? true);
             setMarketing(prefs.marketing ?? false);
           }
@@ -995,14 +989,7 @@ export default function SettingsPage() {
     });
   };
 
-  type NotifKey =
-    | "vouchReceived"
-    | "pageViewed"
-    | "sessionReminder"
-    | "oppMatch"
-    | "podComment"
-    | "weeklyDigest"
-    | "marketing";
+  type NotifKey = "vouchReceived" | "pageViewed" | "weeklyDigest" | "marketing";
 
   const notifKeyToApiField: Record<
     NotifKey,
@@ -1010,9 +997,6 @@ export default function SettingsPage() {
   > = {
     vouchReceived: "vouchRequests",
     pageViewed: "viewNotifications",
-    sessionReminder: "sessionReminders",
-    oppMatch: "opportunityMatches",
-    podComment: "podActivity",
     weeklyDigest: "weeklyDigest",
     marketing: "marketing",
   };
@@ -1020,9 +1004,6 @@ export default function SettingsPage() {
   const notifSetters: Record<NotifKey, (v: boolean) => void> = {
     vouchReceived: setVouchReceived,
     pageViewed: setPageViewed,
-    sessionReminder: setSessionReminder,
-    oppMatch: setOppMatch,
-    podComment: setPodComment,
     weeklyDigest: setWeeklyDigest,
     marketing: setMarketing,
   };
@@ -1576,7 +1557,7 @@ export default function SettingsPage() {
                       value: "public",
                       label: "Public (discoverable)",
                       description:
-                        "Your published project page can be opened, indexed, and surfaced in Buffalo examples or opportunity flows.",
+                        "Your published project page can be opened, indexed, and surfaced in Buffalo examples and discovery.",
                     },
                   ] as const
                 ).map((opt) => {
@@ -1616,7 +1597,7 @@ export default function SettingsPage() {
 
               <ToggleRow
                 label="Allow public discovery"
-                description="Let Buffalo surface your public projects in examples, opportunity flows, and future discovery surfaces. Private and link-only pages stay hidden."
+                description="Let Buffalo surface your public projects in examples and discovery. Private and link-only pages stay hidden."
                 checked={showInDirectory}
                 onChange={(v) => onPrivacyToggle("directory", v)}
               />
@@ -1736,24 +1717,6 @@ export default function SettingsPage() {
                 description="When your page gets a meaningful view."
                 checked={pageViewed}
                 onChange={(v) => onNotifChange("pageViewed", v)}
-              />
-              <ToggleRow
-                label="Cohort session reminder"
-                description="Before each cohort session begins."
-                checked={sessionReminder}
-                onChange={(v) => onNotifChange("sessionReminder", v)}
-              />
-              <ToggleRow
-                label="New opportunity match"
-                description="When a new opportunity matches your skills."
-                checked={oppMatch}
-                onChange={(v) => onNotifChange("oppMatch", v)}
-              />
-              <ToggleRow
-                label="Pod comment"
-                description="When someone posts in your pod thread."
-                checked={podComment}
-                onChange={(v) => onNotifChange("podComment", v)}
               />
               <ToggleRow
                 label="Weekly digest email"

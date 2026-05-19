@@ -20,14 +20,7 @@ export interface Application {
   score?: number;
 }
 
-export type Tab =
-  | "users"
-  | "cohorts"
-  | "opportunities"
-  | "access"
-  | "vouches"
-  | "logs"
-  | "crons";
+export type Tab = "users" | "access" | "vouches" | "logs" | "crons";
 
 export interface BuilderItem {
   uid: string;
@@ -48,16 +41,4 @@ export interface BuilderItem {
   openTo?: Array<"hiring" | "collab" | "mentoring" | "feedback">;
   createdAt?: string | Date | { seconds?: number; _seconds?: number };
   lastActiveAt?: string | Date | { seconds?: number; _seconds?: number };
-}
-
-export interface OpportunityItem {
-  id: string;
-  title: string;
-  description: string;
-  organization: string;
-  type: string;
-  tags: string[];
-  deadline?: string;
-  link: string;
-  active: boolean;
 }

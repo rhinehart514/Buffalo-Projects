@@ -12,13 +12,10 @@ const PreferencePatch = z.object({
     .object({
       transactional: z.literal(true).optional(), // Cannot disable
       coachDrafts: z.boolean().optional(),
-      podActivity: z.boolean().optional(),
       vouchRequests: z.boolean().optional(),
       viewNotifications: z.boolean().optional(),
       weeklyDigest: z.boolean().optional(),
       alumniNetwork: z.boolean().optional(),
-      sessionReminders: z.boolean().optional(),
-      opportunityMatches: z.boolean().optional(),
       marketing: z.boolean().optional(),
     })
     .optional(),
@@ -77,8 +74,6 @@ export async function GET(request: Request) {
         viewNotifications: true,
         weeklyDigest: true,
         alumniNetwork: false,
-        sessionReminders: true,
-        opportunityMatches: true,
         marketing: false,
       },
       sms: {

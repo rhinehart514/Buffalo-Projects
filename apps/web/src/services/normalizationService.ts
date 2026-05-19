@@ -9,7 +9,6 @@ import {
   type GitHubNormalizePayload,
   type GitHubWebhookBody,
 } from "@/services/normalizers/github";
-import { normalizeSquare } from "@/services/normalizers/square";
 import { capture } from "@/services/observabilityService";
 import type { QueueJob } from "@/services/queue";
 import { markProcessed } from "@/services/webhookDeliveryService";
@@ -88,15 +87,9 @@ async function dispatch(p: NormalizePayload): Promise<{
         deliveryId: p.deliveryId,
         body: p.body as GitHubWebhookBody,
       } satisfies GitHubNormalizePayload);
-    case "square":
-      return normalizeSquare({
-        event: p.event,
-        deliveryId: p.deliveryId,
-        body: p.body as Parameters<typeof normalizeSquare>[0]["body"],
-      });
     default:
-      // instagram | substack | twilio | resend-inbound enqueue deliveries but
-      // need dedicated normalizers before work entries/milestones are produced.
+      // Non-GitHub providers can enqueue deliveries, but only GitHub currently
+      // produces builder work entries from normalized webhook payloads.
       return {
         status: "skipped",
         skipReason: `no-normalizer:${p.provider}`,

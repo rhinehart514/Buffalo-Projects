@@ -24,7 +24,6 @@ import {
 import { toast } from "sonner";
 
 import { ApplicationCard } from "./components/ApplicationCard";
-import { OpportunitiesPanel } from "./components/OpportunitiesPanel";
 import type { Application, BuilderItem, Tab } from "./types";
 
 import { PageShell } from "@/components/page-shell";
@@ -45,8 +44,6 @@ interface DestructiveAction {
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "users", label: "Users" },
-  { key: "cohorts", label: "Cohorts" },
-  { key: "opportunities", label: "Opportunities" },
   { key: "access", label: "Access" },
   { key: "vouches", label: "Vouches" },
   { key: "logs", label: "Logs" },
@@ -450,10 +447,6 @@ export function AdminDashboard() {
             />
           )}
 
-          {tab === "cohorts" && <CohortsTab />}
-
-          {tab === "opportunities" && <OpportunitiesPanel />}
-
           {tab === "access" && (
             <AccessBoundariesTab
               builders={builders}
@@ -752,239 +745,6 @@ function IconAction({
     >
       {icon}
     </button>
-  );
-}
-
-// ─── Cohorts tab ─────────────────────────────────────────────────────
-
-interface AdminCohort {
-  id: string;
-  chapterId: string;
-  name: string;
-  slug: string;
-  status: "upcoming" | "active" | "completed";
-  startDate: string;
-  endDate: string;
-  weeks: number;
-  tracks: string[];
-  builderIds: string[];
-  podSize: number;
-}
-
-interface AdminChapter {
-  id: string;
-  name: string;
-  city: string;
-  region?: string | null;
-  status: string;
-  organizerUids: string[];
-  stats?: {
-    totalBuilders?: number;
-    totalAlumni?: number;
-  };
-  cohorts: AdminCohort[];
-}
-
-function formatShortDate(value: string | null | undefined): string {
-  if (!value) {
-    return "Unset";
-  }
-  try {
-    return new Date(value).toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-    });
-  } catch {
-    return "Unset";
-  }
-}
-
-function CohortsTab() {
-  const [chapters, setChapters] = useState<AdminChapter[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const idToken = await getIdToken();
-        if (!idToken) {
-          setError("Not authenticated");
-          return;
-        }
-        const res = await fetch("/api/admin/chapters", {
-          headers: { Authorization: `Bearer ${idToken}` },
-        });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        const data = (await res.json()) as { chapters?: AdminChapter[] };
-        setChapters(data.chapters ?? []);
-      } catch (err) {
-        logger.error("Failed to load admin/chapters:", err);
-        setError("Failed to load cohorts");
-      } finally {
-        setLoading(false);
-      }
-    };
-    void load();
-  }, []);
-
-  const stats = useMemo(() => {
-    const cohorts = chapters.flatMap((chapter) => chapter.cohorts);
-    return {
-      active: cohorts.filter((cohort) => cohort.status === "active").length,
-      upcoming: cohorts.filter((cohort) => cohort.status === "upcoming").length,
-      completed: cohorts.filter((cohort) => cohort.status === "completed")
-        .length,
-      builders: cohorts.reduce(
-        (sum, cohort) => sum + cohort.builderIds.length,
-        0,
-      ),
-    };
-  }, [chapters]);
-
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <CountTile label="Active" value={stats.active} tone="success" />
-        <CountTile label="Upcoming" value={stats.upcoming} tone="warning" />
-        <CountTile
-          label="Completed"
-          value={stats.completed}
-          tone="destructive"
-        />
-        <CountTile label="Builders" value={stats.builders} tone="success" />
-      </div>
-
-      <section className={ADMIN_PANEL_CLASS}>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-foreground">
-            Chapter cohorts
-          </h2>
-          <span className="text-xs text-foreground-secondary">
-            {loading ? "Loading..." : `${chapters.length} chapters`}
-          </span>
-        </div>
-
-        {loading ? (
-          <p className="py-10 text-center text-sm text-foreground-secondary">
-            Loading...
-          </p>
-        ) : error ? (
-          <p className="py-10 text-center text-sm text-destructive">{error}</p>
-        ) : chapters.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
-            <Users
-              size={32}
-              strokeWidth={1.5}
-              className="text-foreground-secondary"
-              aria-hidden
-            />
-            <p className="text-sm text-foreground-secondary">
-              No chapters have been created yet.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {chapters.map((chapter) => (
-              <div key={chapter.id} className={cn(ADMIN_ROW_CLASS, "p-4")}>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-sm font-semibold text-foreground">
-                        {chapter.name}
-                      </h3>
-                      <Chip variant="default" size="sm" animated={false}>
-                        {chapter.status}
-                      </Chip>
-                    </div>
-                    <p className="mt-1 text-xs text-foreground-secondary">
-                      {[chapter.city, chapter.region]
-                        .filter(Boolean)
-                        .join(", ")}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2 text-xs text-foreground-secondary">
-                    <span className={ADMIN_MUTED_TAG_CLASS}>
-                      {chapter.organizerUids.length} organizers
-                    </span>
-                    <span className={ADMIN_MUTED_TAG_CLASS}>
-                      {chapter.stats?.totalBuilders ?? 0} builders
-                    </span>
-                    <span className={ADMIN_MUTED_TAG_CLASS}>
-                      {chapter.stats?.totalAlumni ?? 0} alumni
-                    </span>
-                  </div>
-                </div>
-
-                {chapter.cohorts.length === 0 ? (
-                  <p className="mt-4 rounded-lg border border-glass-border bg-background px-3 py-3 text-sm text-foreground-secondary">
-                    No cohorts attached to this chapter.
-                  </p>
-                ) : (
-                  <div className="mt-4 overflow-x-auto">
-                    <table className="w-full min-w-[760px] text-left text-sm">
-                      <thead>
-                        <tr className="text-[11px] font-bold uppercase tracking-[1px] text-foreground-secondary">
-                          <th className="py-2 pr-4">Cohort</th>
-                          <th className="py-2 pr-4">Status</th>
-                          <th className="py-2 pr-4">Dates</th>
-                          <th className="py-2 pr-4">Tracks</th>
-                          <th className="py-2 pr-4">Builders</th>
-                          <th className="py-2 pr-0">Pods</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {chapter.cohorts.map((cohort) => (
-                          <tr
-                            key={cohort.id}
-                            className="border-t border-glass-border/60"
-                          >
-                            <td className="py-3 pr-4">
-                              <p className="font-medium text-foreground">
-                                {cohort.name}
-                              </p>
-                              <p className="mt-0.5 text-xs text-foreground-secondary">
-                                {cohort.slug}
-                              </p>
-                            </td>
-                            <td className="py-3 pr-4">
-                              <Chip
-                                variant="default"
-                                size="sm"
-                                animated={false}
-                              >
-                                {cohort.status}
-                              </Chip>
-                            </td>
-                            <td className="py-3 pr-4 text-xs text-foreground-secondary">
-                              {formatShortDate(cohort.startDate)} to{" "}
-                              {formatShortDate(cohort.endDate)}
-                            </td>
-                            <td className="py-3 pr-4 text-xs text-foreground-secondary">
-                              {cohort.tracks.join(", ")}
-                            </td>
-                            <td className="py-3 pr-4 text-xs text-foreground-secondary">
-                              {cohort.builderIds.length}
-                            </td>
-                            <td className="py-3 pr-0 text-xs text-foreground-secondary">
-                              {cohort.podSize}-person pods
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-    </div>
   );
 }
 

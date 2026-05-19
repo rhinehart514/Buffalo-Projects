@@ -3,7 +3,6 @@ import type { MetadataRoute } from "next";
 
 import {
   listPublicBuilders,
-  listOpportunities,
   getBuilderProjects,
 } from "@/services/acceleratorService";
 import { getSiteUrl } from "@/utils/env";
@@ -24,12 +23,7 @@ function toDate(value: unknown): Date {
   return new Date();
 }
 
-const STATIC_ROUTES = [
-  "/",
-  "/opportunities",
-  "/legal/terms",
-  "/legal/privacy",
-] as const;
+const STATIC_ROUTES = ["/", "/legal/terms", "/legal/privacy"] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl();
@@ -41,10 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === "/" ? 1 : 0.5,
   }));
 
-  const [builders, opportunities] = await Promise.all([
-    listPublicBuilders().catch(() => []),
-    listOpportunities(true).catch(() => []),
-  ]);
+  const builders = await listPublicBuilders().catch(() => []);
 
   const builderEntries: MetadataRoute.Sitemap = builders
     .filter((b) => b.handle)
@@ -73,19 +64,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
   const projectEntries: MetadataRoute.Sitemap = projectEntriesNested.flat();
 
-  const opportunityEntries: MetadataRoute.Sitemap = opportunities
-    .filter((opp) => !opp.status || opp.status === "approved")
-    .map((opp) => ({
-      url: `${baseUrl}/opportunities/${opp.id}`,
-      lastModified: toDate(opp.createdAt),
-      changeFrequency: "weekly" as const,
-      priority: 0.6,
-    }));
-
-  return [
-    ...staticEntries,
-    ...builderEntries,
-    ...projectEntries,
-    ...opportunityEntries,
-  ];
+  return [...staticEntries, ...builderEntries, ...projectEntries];
 }

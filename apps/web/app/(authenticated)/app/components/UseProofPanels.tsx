@@ -3,7 +3,6 @@
 import {
   ArrowUpRight,
   Copy,
-  ExternalLink,
   Link2,
   Mail,
   Send,
@@ -198,18 +197,6 @@ export function UseThisProofPanel({
           body={witnessRequest.body}
           loading={vouchLoading}
           onClick={onCopyVouchLink}
-        />
-        <UseAction
-          icon={<ArrowUpRight />}
-          title="Find opportunity fit"
-          body="Use project to decide what is ready, weak, or missing before applying."
-          href="/opportunities"
-        />
-        <UseAction
-          icon={<ExternalLink />}
-          title="Route into cohort"
-          body="Use the current project page as the starting artifact for a structured project sprint."
-          href="/cohorts"
         />
       </div>
       {strongestProjectUrl && projectLinkAvailable && (

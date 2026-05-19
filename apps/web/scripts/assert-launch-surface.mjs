@@ -8,20 +8,31 @@ const repoRoot = join(appRoot, "../..");
 
 const forbiddenRouteRoots = [
   "app/(employer)",
+  "app/(operator)",
   "app/(university)",
+  "app/(public)/cohorts",
+  "app/(public)/opportunities",
   "app/api/access-requests",
+  "app/api/chapters",
+  "app/api/cohort",
+  "app/api/cohorts",
   "app/api/employer",
+  "app/api/operator",
+  "app/api/opportunities",
+  "app/api/organize",
+  "app/api/partners",
+  "app/api/pod",
   "app/api/university",
 ];
 
 const requiredRedirects = [
   {
     source: "/employer",
-    destination: "/opportunities",
+    destination: "/discover",
   },
   {
     source: "/university",
-    destination: "/cohorts",
+    destination: "/discover",
   },
   {
     source: "/dashboard",

@@ -22,21 +22,9 @@ describe("GET /api/admin/counts", () => {
       infoSessionSignups: 5,
       applications: 10,
       builders: 3,
-      opportunities: 7,
     };
 
     mockCollection.mockImplementation((name: string) => {
-      if (name === "opportunities") {
-        return {
-          where: vi.fn().mockReturnValue({
-            count: vi.fn().mockReturnValue({
-              get: vi.fn().mockResolvedValue({
-                data: () => ({ count: counts[name] }),
-              }),
-            }),
-          }),
-        };
-      }
       return {
         count: vi.fn().mockReturnValue({
           get: vi.fn().mockResolvedValue({
@@ -53,7 +41,6 @@ describe("GET /api/admin/counts", () => {
     expect(data.info).toBe(5);
     expect(data.applications).toBe(10);
     expect(data.builders).toBe(3);
-    expect(data.opportunities).toBe(7);
     expect(data.total).toBe(15); // info + applications
   });
 
@@ -71,7 +58,6 @@ describe("GET /api/admin/counts", () => {
       info: 0,
       applications: 0,
       builders: 0,
-      opportunities: 0,
     });
   });
 });

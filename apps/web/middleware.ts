@@ -105,6 +105,29 @@ export function middleware(request: NextRequest) {
     );
   }
 
+  if (pathname === "/opportunities" || pathname.startsWith("/opportunities/")) {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/discover", request.url), 301),
+    );
+  }
+
+  if (pathname === "/cohorts" || pathname.startsWith("/cohorts/")) {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/discover", request.url), 301),
+    );
+  }
+
+  if (
+    pathname === "/operator" ||
+    pathname.startsWith("/operator/") ||
+    pathname === "/pod" ||
+    pathname.startsWith("/pod/")
+  ) {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/app", request.url), 301),
+    );
+  }
+
   const legacyAppRedirects: Record<string, string> = {
     "/dashboard": "/app",
     "/dashboard/log": "/app",
@@ -249,8 +272,6 @@ export function middleware(request: NextRequest) {
     "/project", // Legacy redirects only
     "/admin", // Admin surface
     "/edit", // Legacy edit routes
-    "/pod", // Legacy cohort pod route
-    "/operator", // Operator surface
   ] as const;
 
   // Standard Firebase auth cookie (preferred)

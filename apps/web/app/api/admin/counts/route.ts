@@ -5,15 +5,10 @@ import { logger } from "@/utils/logger";
 
 export async function GET() {
   try {
-    const [infoSnap, appsSnap, buildersSnap, oppsSnap] = await Promise.all([
+    const [infoSnap, appsSnap, buildersSnap] = await Promise.all([
       adminDb.collection("infoSessionSignups").count().get(),
       adminDb.collection("applications").count().get(),
       adminDb.collection("builders").count().get(),
-      adminDb
-        .collection("opportunities")
-        .where("active", "==", true)
-        .count()
-        .get(),
     ]);
 
     const total = infoSnap.data().count + appsSnap.data().count;
@@ -23,7 +18,6 @@ export async function GET() {
       info: infoSnap.data().count,
       applications: appsSnap.data().count,
       builders: buildersSnap.data().count,
-      opportunities: oppsSnap.data().count,
     });
   } catch (err) {
     logger.error("Error getting counts:", err);
@@ -32,7 +26,6 @@ export async function GET() {
       info: 0,
       applications: 0,
       builders: 0,
-      opportunities: 0,
     });
   }
 }

@@ -17,7 +17,6 @@ import type {
   Vouch,
   Week,
   WorkEntry,
-  Opportunity,
 } from "@/types/accelerator";
 
 type ViewState =
@@ -38,7 +37,6 @@ export function useAppData() {
   const [responseEvents, setResponseEvents] = useState<ResponseEvent[]>([]);
   const [projectUpdates, setProjectUpdates] = useState<ProjectUpdate[]>([]);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
-  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [vouches, setVouches] = useState<Vouch[]>([]);
   const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
   const [proofSuggestions, setProofSuggestions] = useState<ProofSuggestion[]>(
@@ -117,7 +115,6 @@ export function useAppData() {
 
       const parallelFetches: Promise<Response | null>[] = [
         fetch("/api/builder/milestones", { headers, signal }).catch(() => null),
-        fetch("/api/opportunities", { headers, signal }).catch(() => null),
         fetch("/api/builder/projects", { headers, signal }).catch(() => null),
         fetch("/api/builder/launches", { headers, signal }).catch(() => null),
         fetch("/api/builder/campaigns", { headers, signal }).catch(() => null),
@@ -137,7 +134,6 @@ export function useAppData() {
 
       const [
         milestonesRes,
-        oppsRes,
         projectsRes,
         launchesRes,
         campaignsRes,
@@ -156,15 +152,6 @@ export function useAppData() {
       } else if (milestonesRes && !milestonesRes.ok) {
         toast.error("Couldn\u2019t load milestones. Some data may be missing.");
       }
-
-      if (oppsRes?.ok) {
-        const oppsData = (await oppsRes.json()) as {
-          opportunities: Opportunity[];
-        };
-        setOpportunities(oppsData.opportunities ?? []);
-      }
-      // Opportunities is non-critical — fail silently instead of toasting
-      // on every app load when the collection/index doesn't exist yet.
 
       if (projectsRes?.ok) {
         const projectsData = (await projectsRes.json()) as {
@@ -427,7 +414,6 @@ export function useAppData() {
     setProjectUpdates,
     milestones,
     setMilestones,
-    opportunities,
     vouches,
     workEntries,
     proofSuggestions,

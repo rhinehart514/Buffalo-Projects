@@ -110,13 +110,43 @@ const nextConfig = {
     return [
       {
         source: "/employer",
-        destination: "/opportunities",
+        destination: "/discover",
         permanent: false,
       },
       {
         source: "/university",
-        destination: "/cohorts",
+        destination: "/discover",
         permanent: false,
+      },
+      {
+        source: "/opportunities",
+        destination: "/discover",
+        permanent: true,
+      },
+      {
+        source: "/opportunities/:path*",
+        destination: "/discover",
+        permanent: true,
+      },
+      {
+        source: "/cohorts",
+        destination: "/discover",
+        permanent: true,
+      },
+      {
+        source: "/cohorts/:path*",
+        destination: "/discover",
+        permanent: true,
+      },
+      {
+        source: "/operator",
+        destination: "/app",
+        permanent: true,
+      },
+      {
+        source: "/operator/:path*",
+        destination: "/app",
+        permanent: true,
       },
       {
         source: "/dashboard",

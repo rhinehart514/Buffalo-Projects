@@ -18,7 +18,7 @@ import {
   Skeleton,
 } from "@/components/ui-next";
 import { cn } from "@/lib/utils";
-import type { Opportunity, Project, WorkEntry } from "@/types/accelerator";
+import type { Project, WorkEntry } from "@/types/accelerator";
 
 function timeAgo(date: Date | string | undefined | null): string {
   if (!date) {
@@ -174,55 +174,6 @@ function ShipLogEntry({ entry, projectTitle }: ShipLogEntryProps) {
         </p>
       </div>
     </div>
-  );
-}
-
-interface OpportunityCardProps {
-  opportunity: Opportunity;
-  isEligible: boolean;
-  missingRequirement?: string;
-}
-
-function OpportunityCard({
-  opportunity,
-  isEligible,
-  missingRequirement,
-}: OpportunityCardProps) {
-  return (
-    <GlassCard size="sm" className="flex h-full flex-col justify-between">
-      <div>
-        <h4 className="line-clamp-1 text-[14px] font-semibold text-foreground">
-          {opportunity.title}
-        </h4>
-        <p className="mt-1 line-clamp-2 text-[12px] text-foreground-secondary">
-          {opportunity.description}
-        </p>
-      </div>
-      <div className="mt-3 flex items-center justify-between">
-        {isEligible ? (
-          <span className="flex items-center gap-1.5 text-[12px] font-medium text-success">
-            <span className="h-1.5 w-1.5 rounded-full bg-success" />
-            Eligible
-          </span>
-        ) : (
-          <span className="text-[12px] text-warning">
-            {missingRequirement || "Requirements not met"}
-          </span>
-        )}
-        {opportunity.deadline && (
-          <span className="text-[11px] text-foreground-secondary">
-            {opportunity.deadline}
-          </span>
-        )}
-      </div>
-      {isEligible && (
-        <Button asChild size="sm" variant="secondary" className="mt-3 w-full">
-          <a href={opportunity.link} target="_blank" rel="noopener noreferrer">
-            Apply
-          </a>
-        </Button>
-      )}
-    </GlassCard>
   );
 }
 
@@ -422,15 +373,8 @@ function NewProjectModal({ open, onClose, onCreated }: NewProjectModalProps) {
 
 export function HomeScreen() {
   const searchParams = useSearchParams();
-  const {
-    viewState,
-    setViewState,
-    builder,
-    projects,
-    workEntries,
-    opportunities,
-    fetchData,
-  } = useAppData();
+  const { viewState, setViewState, builder, projects, workEntries, fetchData } =
+    useAppData();
 
   const [newProjectOpen, setNewProjectOpen] = useState(false);
 
@@ -538,7 +482,7 @@ export function HomeScreen() {
       <PageHeader
         eyebrow="Buffalo Projects"
         title={`Welcome back${builder.name ? `, ${builder.name.split(" ")[0]}` : ""}`}
-        description="Track what you build, ship updates, unlock opportunities."
+        description="Track what you build, publish proof, and send the strongest project link."
         actions={
           <>
             <Button asChild variant="ghost" leftIcon={<Settings size={16} />}>
@@ -602,33 +546,6 @@ export function HomeScreen() {
             </div>
           )}
         </GlassCard>
-      </section>
-
-      <section className="mt-10">
-        <h2 className="mb-4 text-[15px] font-semibold text-foreground">
-          Opportunities
-        </h2>
-        {opportunities.length === 0 ? (
-          <GlassCard size="md">
-            <p className="py-4 text-center text-[13px] text-foreground-secondary">
-              No opportunities right now
-            </p>
-          </GlassCard>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {opportunities.slice(0, 3).map((opp) => {
-              const isEligible = projects.length > 0 && hasGithub;
-              return (
-                <OpportunityCard
-                  key={opp.id}
-                  opportunity={opp}
-                  isEligible={isEligible}
-                  missingRequirement={!hasGithub ? "Connect GitHub" : undefined}
-                />
-              );
-            })}
-          </div>
-        )}
       </section>
 
       <section className="mt-10">

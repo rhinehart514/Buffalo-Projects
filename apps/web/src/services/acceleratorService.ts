@@ -1,6 +1,6 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BUFFALO PROJECTS — ACCELERATOR SERVICE
-// Firebase CRUD for builders, milestones, opportunities, vouches
+// Firebase CRUD for builders, projects, milestones, vouches, and applications
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { FieldValue, type QuerySnapshot } from "firebase-admin/firestore";
@@ -374,17 +374,6 @@ export async function getMilestones(builderId: string): Promise<Milestone[]> {
   });
 }
 
-// ── Opportunities (re-exported from opportunityService) ────────────
-
-export {
-  getOpportunity,
-  listOpportunities,
-  createOpportunity,
-  updateOpportunity,
-  deleteOpportunity,
-  getMatchedOpportunities,
-} from "@/services/opportunityService";
-
 // ── Applications (re-exported from applicationService) ─────────────
 
 export {
@@ -400,13 +389,6 @@ export {
   completeVouch,
   getVouchesForBuilder,
 } from "@/services/vouchService";
-
-// ── Organizations (re-exported from organizationService) ───────────
-
-export {
-  getOrganization,
-  getOrganizationsForUser,
-} from "@/services/organizationService";
 
 // ── Score Persistence ───────────────────────────────────────────────
 
