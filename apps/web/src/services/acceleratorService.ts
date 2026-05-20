@@ -11,6 +11,7 @@ import type {
   Availability,
   Builder,
   BuilderMode,
+  BuffaloSchool,
   CachedScores,
   Project,
   Milestone,
@@ -40,6 +41,50 @@ function stripSensitiveFields(builder: Builder): Builder {
   return { ...safe, hasApiKey } as Builder;
 }
 
+/**
+ * Legacy Firestore docs stored the free-text school under `school: string`.
+ * After the Buffalo-NY anchor migration, that field is `schoolName: string`
+ * and `school` is the canonical `BuffaloSchool` enum. Live docs are not
+ * backfilled, so we map legacy `school: string` → `schoolName: string`
+ * on read (only when `schoolName` is missing). The new enum field stays
+ * `undefined` until builders self-identify in a follow-up release.
+ */
+function normalizeLegacySchool(builder: Builder): Builder {
+  const legacy = builder as unknown as {
+    school?: unknown;
+    schoolName?: string;
+  };
+  if (
+    !legacy.schoolName &&
+    typeof legacy.school === "string" &&
+    legacy.school.trim() &&
+    !isBuffaloSchoolSlug(legacy.school)
+  ) {
+    return {
+      ...builder,
+      schoolName: legacy.school.trim(),
+      school: undefined,
+    } as Builder;
+  }
+  return builder;
+}
+
+function isBuffaloSchoolSlug(value: string): boolean {
+  return [
+    "ub",
+    "buff-state",
+    "canisius",
+    "dyouville",
+    "daemen",
+    "hilbert",
+    "niagara",
+    "trocaire",
+    "ecc",
+    "bryant-stratton",
+    "other",
+  ].includes(value);
+}
+
 // ── Builders ────────────────────────────────────────────────────────
 
 export async function getBuilder(uid: string): Promise<Builder | null> {
@@ -47,7 +92,9 @@ export async function getBuilder(uid: string): Promise<Builder | null> {
   if (!snap.exists) {
     return null;
   }
-  return stripSensitiveFields({ uid: snap.id, ...snap.data() } as Builder);
+  return normalizeLegacySchool(
+    stripSensitiveFields({ uid: snap.id, ...snap.data() } as Builder),
+  );
 }
 
 /** Server-only: returns builder WITH sensitive fields (for token decryption) */
@@ -58,7 +105,7 @@ export async function getBuilderWithToken(
   if (!snap.exists) {
     return null;
   }
-  return { uid: snap.id, ...snap.data() } as Builder;
+  return normalizeLegacySchool({ uid: snap.id, ...snap.data() } as Builder);
 }
 
 export async function getBuilderByHandle(
@@ -75,7 +122,9 @@ export async function getBuilderByHandle(
     return null;
   }
   const d = snap.docs[0]!;
-  const builder = stripSensitiveFields({ uid: d.id, ...d.data() } as Builder);
+  const builder = normalizeLegacySchool(
+    stripSensitiveFields({ uid: d.id, ...d.data() } as Builder),
+  );
 
   // If caller wants all results regardless of privacy (e.g. owner viewing own page)
   if (options?.includePrivate) {
@@ -181,7 +230,10 @@ export async function createBuilder(data: {
   cohort?: string;
   tags?: string[];
   seekingTypes?: string[];
-  school?: string;
+  /** Free-text school / program affiliation. Stored as `schoolName`. */
+  schoolName?: string;
+  /** Buffalo-area school enum, optional, distinct from free-text name. */
+  school?: BuffaloSchool;
   major?: string;
   gradYear?: number;
   targetRoles?: string[];
@@ -206,6 +258,7 @@ export async function createBuilder(data: {
     mode,
     tags: data.tags ?? [],
     ...(data.seekingTypes ? { seekingTypes: data.seekingTypes } : {}),
+    ...(data.schoolName ? { schoolName: data.schoolName } : {}),
     ...(data.school ? { school: data.school } : {}),
     ...(data.major ? { major: data.major } : {}),
     ...(data.gradYear ? { gradYear: data.gradYear } : {}),

@@ -10,10 +10,12 @@ import { adminDb } from "@/services/firebaseAdmin";
 import type {
   Builder,
   BuilderDiscoverySettings,
+  BuffaloSchool,
   DiscoveryOrgType,
   Project,
   Vouch,
 } from "@/types/accelerator";
+import { BUFFALO_SCHOOL_LABELS } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
 const DISCOVERY_ORG_TYPES = [
@@ -41,7 +43,12 @@ export interface DiscoveryParsedFilters {
   skills?: string[];
   graduationYear?: number;
   location?: string;
+  /** Free-text school filter (matches `BuilderSearchIndexDoc.school`). */
   school?: string;
+  /** Canonical Buffalo-area school slug. Used by `/at/[school]`. */
+  schoolSlug?: BuffaloSchool;
+  /** `wny` filters to greater-Buffalo builders. Used by `/in/buffalo`. */
+  region?: "wny";
   projectStage?: DiscoveryProjectStage[];
   evidenceTypes?: string[];
   minVouches?: number;
@@ -55,7 +62,12 @@ export interface BuilderSearchIndexDoc {
   name: string;
   oneLiner?: string | null;
   avatarUrl?: string | null;
+  /** Display label for the school (free-text or enum label). */
   school?: string | null;
+  /** Canonical Buffalo-area school slug, or null. */
+  schoolSlug?: BuffaloSchool | null;
+  /** Builder-anchored region; "wny" for greater-Buffalo. */
+  region?: "wny" | "other" | null;
   major?: string | null;
   graduationYear?: number | null;
   location?: string | null;
@@ -100,6 +112,8 @@ export interface DiscoverySearchResult {
     oneLiner?: string | null;
     avatarUrl?: string | null;
     school?: string | null;
+    schoolSlug?: BuffaloSchool | null;
+    region?: "wny" | "other" | null;
     graduationYear?: number | null;
     location?: string | null;
     skills: string[];
@@ -273,6 +287,10 @@ function normalizeParsedFilters(
       : {}),
     ...(filters.location?.trim() ? { location: filters.location.trim() } : {}),
     ...(filters.school?.trim() ? { school: filters.school.trim() } : {}),
+    ...(filters.schoolSlug && filters.schoolSlug in BUFFALO_SCHOOL_LABELS
+      ? { schoolSlug: filters.schoolSlug }
+      : {}),
+    ...(filters.region === "wny" ? { region: "wny" as const } : {}),
     ...(filters.projectStage?.length
       ? {
           projectStage: filters.projectStage.filter(
@@ -411,16 +429,20 @@ export function buildBuilderSearchIndexDoc(
         .filter((stage): stage is DiscoveryProjectStage => Boolean(stage)),
     ),
   );
+  const schoolLabel =
+    builder.schoolName ??
+    (builder.school ? BUFFALO_SCHOOL_LABELS[builder.school] : undefined);
+  const locationLabel =
+    builder.location?.city ??
+    (builder as unknown as { location?: string }).location;
   const searchableParts = [
     builder.name,
     builder.handle,
     builder.oneLiner,
     builder.bio,
-    discovery.searchableFields.school ? builder.school : undefined,
+    discovery.searchableFields.school ? schoolLabel : undefined,
     builder.major,
-    discovery.searchableFields.location
-      ? (builder as unknown as { location?: string }).location
-      : undefined,
+    discovery.searchableFields.location ? locationLabel : undefined,
     discovery.searchableFields.skills ? skills.join(" ") : undefined,
     indexedProjects.map((project) => project.title).join(" "),
     indexedProjects.map((project) => project.description).join(" "),
@@ -432,14 +454,16 @@ export function buildBuilderSearchIndexDoc(
     name: builder.name,
     oneLiner: builder.oneLiner ?? builder.bio ?? null,
     avatarUrl: builder.avatarUrl ?? null,
-    school: discovery.searchableFields.school ? (builder.school ?? null) : null,
+    school: discovery.searchableFields.school ? (schoolLabel ?? null) : null,
+    schoolSlug: discovery.searchableFields.school
+      ? (builder.school ?? null)
+      : null,
+    region: builder.location?.region ?? null,
     major: builder.major ?? null,
     graduationYear: discovery.searchableFields.graduationYear
       ? (builder.gradYear ?? null)
       : null,
-    location: discovery.searchableFields.location
-      ? ((builder as unknown as { location?: string }).location ?? null)
-      : null,
+    location: discovery.searchableFields.location ? (locationLabel ?? null) : null,
     skills: discovery.searchableFields.skills ? skills : [],
     targetRoles: builder.targetRoles ?? [],
     projectStages,
@@ -580,6 +604,12 @@ function matchesFilters(
   ) {
     return false;
   }
+  if (filters.schoolSlug && index.schoolSlug !== filters.schoolSlug) {
+    return false;
+  }
+  if (filters.region === "wny" && index.region !== "wny") {
+    return false;
+  }
   if (
     filters.projectStage?.length &&
     !filters.projectStage.some((stage) => index.projectStages.includes(stage))
@@ -640,6 +670,8 @@ export async function searchBuildersForDiscovery(
       oneLiner: index.oneLiner,
       avatarUrl: index.avatarUrl,
       school: index.school,
+      schoolSlug: index.schoolSlug ?? null,
+      region: index.region ?? null,
       graduationYear: index.graduationYear,
       location: index.location,
       skills: index.skills.slice(0, 12),
@@ -683,6 +715,8 @@ export async function getDiscoveryBuilderProfileByHandle(
     oneLiner: index.oneLiner,
     avatarUrl: index.avatarUrl,
     school: index.school,
+    schoolSlug: index.schoolSlug ?? null,
+    region: index.region ?? null,
     graduationYear: index.graduationYear,
     location: index.location,
     skills: index.skills.slice(0, 12),

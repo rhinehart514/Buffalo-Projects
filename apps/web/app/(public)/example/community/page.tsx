@@ -22,7 +22,7 @@ const builder: Builder = {
   track: "builder",
   role: "builder",
   mode: "solo",
-  school: "State University",
+  schoolName: "State University",
   major: "Communication",
   targetRoles: ["Community programs", "AI operations", "Student leadership"],
   availability: "internship",
