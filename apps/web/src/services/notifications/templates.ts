@@ -21,6 +21,8 @@ export type TemplateKey =
   | "view.notification"
   // Coach
   | "coach.draftsPending"
+  // Follows
+  | "follow.builderShipped"
   // Digests
   | "digest.weeklyBuilder"
   // Inbound ack
@@ -183,6 +185,21 @@ const TEMPLATE_RENDERERS: Record<
       <a href="${get(data, "profileUrl")}" style="${buttonStyle}">Open my work</a>
     `),
     text: `Your work on Buffalo Projects was viewed ${raw(data, "viewCount")} times today: ${raw(data, "profileUrl")}`,
+  }),
+
+  // ── Follows ──────────────────────────────────────────────────────
+  "follow.builderShipped": (data) => ({
+    subject: `${get(data, "builderName")} shipped something new`,
+    html: emailWrapper(`
+      <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">${get(data, "builderName")} just shipped.</h1>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 8px;">You're following ${get(data, "builderName")} on Buffalo Projects. Here's what they shipped:</p>
+      <blockquote style="margin: 0 0 24px; padding: 16px; background: ${EMAIL.surfaceElevated}; border-left: 3px solid ${EMAIL.primary}; border-radius: 8px; color: ${EMAIL.text.primary};">
+        "${get(data, "shipped")}"
+      </blockquote>
+      <a href="${get(data, "profileUrl")}" style="${buttonStyle}">See the proof page</a>
+      <p style="color: ${EMAIL.text.tertiary}; margin: 24px 0 0; font-size: 13px;">You're getting this because you followed ${get(data, "builderName")}. <a href="${get(data, "settingsUrl")}" style="color: ${EMAIL.text.tertiary};">Manage follow notifications</a>.</p>
+    `),
+    text: `${raw(data, "builderName")} just shipped: "${raw(data, "shipped")}". See it: ${raw(data, "profileUrl")}`,
   }),
 
   // ── Coach ────────────────────────────────────────────────────────

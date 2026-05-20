@@ -8,6 +8,7 @@ import {
   Home,
   LogOut,
   Settings,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
@@ -320,6 +321,10 @@ export function SidebarDock() {
             <NavLink
               item={{ href: "/app/discover", label: "Discover", icon: Compass }}
               active={isActive(pathname, "/app/discover")}
+            />
+            <NavLink
+              item={{ href: "/app/network", label: "Network", icon: Users }}
+              active={isActive(pathname, "/app/network")}
             />
           </div>
 

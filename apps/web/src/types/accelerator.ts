@@ -647,6 +647,8 @@ export interface NotificationPreference {
     opportunityMatches?: boolean;
     /** Marketing / product updates. */
     marketing?: boolean;
+    /** Email me when a builder I follow ships a milestone. Default on. */
+    follows?: boolean;
   };
   /**
    * Legacy SMS prefs. SMS sending is no longer wired (Twilio integration

@@ -14,7 +14,8 @@ export type TriggerKind =
   | "cohortComm"
   | "sponsorComm"
   | "driftNudge"
-  | "agentDraft";
+  | "agentDraft"
+  | "follow";
 
 export interface SendInput {
   channel: Channel;

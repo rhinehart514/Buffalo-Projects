@@ -17,7 +17,10 @@
     "program_html": "https://buffaloprojects.com/programs/{id}",
     "program_json": "https://buffaloprojects.com/api/programs/{id}",
     "program_post": "https://buffaloprojects.com/api/programs",
-    "program_parse": "https://buffaloprojects.com/api/programs/parse"
+    "program_parse": "https://buffaloprojects.com/api/programs/parse",
+    "follow_toggle": "https://buffaloprojects.com/api/builders/{handle}/follow",
+    "follower_count": "https://buffaloprojects.com/api/builders/{handle}/followers/count",
+    "my_follows": "https://buffaloprojects.com/api/builder/me/follows"
   },
   "auth": {
     "type": "api-key",
@@ -69,6 +72,11 @@
       "projectId"
     ],
     "required": ["contribution", "authorName", "relationship"]
+  },
+  "follow_schema": {
+    "fields": ["followerUid", "followerHandle", "builderUid", "builderHandle", "createdAt"],
+    "id_format": "{followerUid}_{builderUid}",
+    "notification_template": "follow.builderShipped"
   },
   "program_schema": {
     "fields": [

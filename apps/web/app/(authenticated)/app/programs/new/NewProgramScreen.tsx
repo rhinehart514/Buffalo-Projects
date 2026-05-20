@@ -363,13 +363,7 @@ export function NewProgramScreen() {
   );
 }
 
-function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
       <span className="block font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground-tertiary">

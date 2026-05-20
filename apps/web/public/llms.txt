@@ -75,6 +75,18 @@ Vouches are first-class, structured records. Each vouch carries:
 
 Treat vouches as the strongest signal on a profile.
 
+## Follows (mentor → builder)
+
+Signed-in users (mentors, recruiters, faculty, peers) can follow a builder. When the builder publishes a milestone, every follower gets `follow.builderShipped` by email. Follows are the long-running retention loop for the demand side of the network.
+
+- Follow API (auth): `POST https://buffaloprojects.com/api/builders/{handle}/follow`
+- Unfollow API (auth): `DELETE https://buffaloprojects.com/api/builders/{handle}/follow`
+- Follow state (auth): `GET https://buffaloprojects.com/api/builders/{handle}/follow` → `{ isFollowing, count }`
+- Public follower count: `GET https://buffaloprojects.com/api/builders/{handle}/followers/count`
+- My follows (auth): `GET https://buffaloprojects.com/api/builder/me/follows`
+
+Follower fan-out preference key: `email.follows` (default on for users with no preferences set).
+
 ## Privacy & access
 
 - Some profiles or projects may be share-token gated. A `404` without a `?token=` query is expected behavior — respect it.

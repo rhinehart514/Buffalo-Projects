@@ -6,8 +6,11 @@
 import type { firestore } from "firebase-admin";
 import { FieldValue } from "firebase-admin/firestore";
 
+import { getBuilder } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
+import { notifyFollowersOfShip } from "@/services/followService";
 import type { Milestone } from "@/types/accelerator";
+import { logger } from "@/utils/logger";
 
 type MilestoneSource = NonNullable<Milestone["source"]>;
 
@@ -92,6 +95,10 @@ export async function createMilestone(
   const ref = await milestonesRef(builderId).add(payload);
 
   const now = new Date();
+  // Best-effort fan-out when published on create.
+  if (!asDraft) {
+    void fanOutShipToFollowers(builderId, { shipped: data.shipped });
+  }
   return {
     id: ref.id,
     builderId,
@@ -156,6 +163,10 @@ export async function createMilestoneIdempotent(
 
   try {
     await milestonesRef(builderId).doc(id).create(payload);
+    // Best-effort fan-out when published on create.
+    if (!asDraft) {
+      void fanOutShipToFollowers(builderId, { shipped: data.shipped });
+    }
     return { id, created: true };
   } catch (err) {
     const code = (err as { code?: number | string }).code;
@@ -169,15 +180,54 @@ export async function createMilestoneIdempotent(
 /**
  * Flip an agent-drafted milestone from draft to published.
  * Safe to call on already-published milestones (no-op beyond timestamp refresh).
+ * Fires a best-effort fan-out to followers when this is the first publish.
  */
 export async function publishMilestone(
   builderId: string,
   milestoneId: string,
 ): Promise<void> {
-  await milestonesRef(builderId).doc(milestoneId).update({
+  const docRef = milestonesRef(builderId).doc(milestoneId);
+  const before = await docRef.get();
+  const wasPublished = Boolean(before.data()?.["publishedAt"]);
+  await docRef.update({
     publishedAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
   });
+  if (!wasPublished) {
+    await fanOutShipToFollowers(builderId, before.data() ?? {});
+  }
+}
+
+/**
+ * Fire-and-forget fan-out helper. Resolves the builder, then calls
+ * notifyFollowersOfShip. Errors are logged, never thrown.
+ */
+async function fanOutShipToFollowers(
+  builderId: string,
+  milestoneData: Record<string, unknown>,
+): Promise<void> {
+  try {
+    const rawShipped = milestoneData["shipped"];
+    const shipped = typeof rawShipped === "string" ? rawShipped.trim() : "";
+    if (!shipped) {
+      return;
+    }
+    const builder = await getBuilder(builderId);
+    if (!builder || !builder.handle) {
+      return;
+    }
+    await notifyFollowersOfShip({
+      builderUid: builderId,
+      builderName: builder.name || builder.handle,
+      builderHandle: builder.handle,
+      shipped,
+    });
+  } catch (err) {
+    logger.warn("milestoneService.fanOutShipToFollowers failed", {
+      builderId,
+      err: String(err),
+    });
+  }
 }
 
 export async function getMilestones(builderId: string): Promise<Milestone[]> {

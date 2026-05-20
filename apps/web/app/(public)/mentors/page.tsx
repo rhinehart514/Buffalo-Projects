@@ -168,11 +168,20 @@ export default function MentorsLandingPage() {
                 Account
               </p>
               <h3 className="mt-5 text-[20px] font-semibold leading-[1.2] tracking-[-0.01em] text-foreground">
-                Sign in to track everyone you&rsquo;ve vouched for.
+                Follow builders. Get pinged when they ship.
               </h3>
               <p className="mt-3 text-[14px] leading-[1.55] text-foreground-secondary">
-                Get notified when they ship next. Free. Same login as the
-                builder side.
+                Open someone&rsquo;s proof page, tap{" "}
+                <span className="font-medium text-foreground">Follow</span>,
+                and every time they publish a milestone you get an email.
+                Manage everyone you follow at{" "}
+                <Link
+                  href="/app/network"
+                  className="font-mono underline-offset-2 hover:underline"
+                >
+                  /app/network
+                </Link>
+                .
               </p>
             </div>
           </div>

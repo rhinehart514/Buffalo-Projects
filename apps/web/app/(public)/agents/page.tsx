@@ -82,6 +82,13 @@ const PRIMITIVES = [
     href: "/programs",
     hrefLabel: "Browse /programs",
   },
+  {
+    label: "Follows",
+    title: "Mentor → builder follow graph",
+    body: "Signed-in users follow builders. POST/DELETE /api/builders/{handle}/follow. When a builder ships, every follower is emailed (`follow.builderShipped`). My follows: GET /api/builder/me/follows.",
+    href: "/mentors",
+    hrefLabel: "How vouches + follows work",
+  },
 ];
 
 const SCHEMA_FIELDS = [
@@ -136,6 +143,10 @@ const FAQS = [
   {
     q: "Can my agent post programs?",
     a: "Yes — `POST /api/programs/parse` then `POST /api/programs` with the returned draft. Auth required.",
+  },
+  {
+    q: "Can my agent follow builders on behalf of a user?",
+    a: "Yes — `POST /api/builders/{handle}/follow` with an auth token. The user receives `follow.builderShipped` emails when the followed builder publishes a milestone. Default-on for users with no preference set; respect `email.follows = false` if present.",
   },
 ];
 

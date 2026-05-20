@@ -26,6 +26,7 @@ export const TEMPLATE_PREFERENCE_MAP: Record<
   "vouch.received": { email: "vouchRequests" },
   "view.notification": { email: "viewNotifications" },
   "coach.draftsPending": { email: "coachDrafts" },
+  "follow.builderShipped": { email: "follows" },
   "digest.weeklyBuilder": { email: "weeklyDigest" },
   "inbound.ack": { transactional: true },
 };

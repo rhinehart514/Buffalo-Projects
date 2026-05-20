@@ -51,7 +51,7 @@ function toProgram(doc: firestore.DocumentSnapshot): Program | null {
     location: raw["location"] ? String(raw["location"]) : undefined,
     placeSlug: raw["placeSlug"] ? String(raw["placeSlug"]) : undefined,
     tags: Array.isArray(raw["tags"])
-      ? (raw["tags"].filter((t): t is string => typeof t === "string"))
+      ? raw["tags"].filter((t): t is string => typeof t === "string")
       : undefined,
     extractedBy: (raw["extractedBy"] as Program["extractedBy"]) ?? "manual",
     confidence:

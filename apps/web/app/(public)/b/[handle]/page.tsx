@@ -28,6 +28,7 @@ import { ProofSummary } from "./components/ProofSummary";
 import type { PublicBuilder } from "./components/publicTypes";
 import { TopRepos } from "./components/TopRepos";
 import EvaluatorBanner from "./EvaluatorBanner";
+import { FollowButton } from "./FollowButton";
 import { OwnerOnlyEmptyState } from "./OwnerOnlyEmptyState";
 import { OwnerToolbar } from "./OwnerToolbar";
 import { ProofActionBar } from "./ProofActionBar";
@@ -42,6 +43,7 @@ import {
   getMilestones as getLegacyMilestones,
   getVouchesForBuilder,
 } from "@/services/acceleratorService";
+import { countFollowers } from "@/services/followService";
 import { getMilestones as getNewMilestones } from "@/services/milestoneService";
 import { getWorkEntries } from "@/services/workEntryService";
 import type { Milestone, WorkEntry } from "@/types/accelerator";
@@ -129,15 +131,17 @@ export default async function BuilderProofPage({
   let vouches: Awaited<ReturnType<typeof getVouchesForBuilder>> = [];
   let projects: Awaited<ReturnType<typeof getBuilderProjects>> = [];
   let workEntries: WorkEntry[] = [];
+  let followerCount = 0;
 
   try {
-    [legacyMilestones, newMilestones, vouches, projects, workEntries] =
+    [legacyMilestones, newMilestones, vouches, projects, workEntries, followerCount] =
       await Promise.all([
         getLegacyMilestones(builder.uid),
         getNewMilestones(builder.uid),
         getVouchesForBuilder(builder.uid),
         getBuilderProjects(builder.uid),
         getWorkEntries(builder.uid, { publicOnly: true, limit: 50 }),
+        countFollowers(builder.uid).catch(() => 0),
       ]);
   } catch (_err) {
     // Firestore indexes may not be ready yet — degrade gracefully
@@ -399,6 +403,11 @@ export default async function BuilderProofPage({
             profileUrl={profileUrl}
             contactLink={contactLink}
             density="hero"
+          />
+          <FollowButton
+            handle={handle}
+            ownerUid={builder.uid}
+            initialCount={followerCount}
           />
         </div>
 
