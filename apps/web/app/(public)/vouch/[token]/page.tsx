@@ -3,7 +3,9 @@
 import { CheckCircle2, Link2Off, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
+
+import { Card, Shell } from "./VouchShell";
 
 import { Button } from "@/components/ui-next";
 import { logger } from "@/utils/logger";
@@ -582,29 +584,3 @@ export default function VouchPage() {
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────
-// Layout primitives — local to this page so we can match the spec's
-// FocusShell exactly without touching shared components.
-// ─────────────────────────────────────────────────────────────────────
-
-function Shell({ children, glow }: { children: ReactNode; glow?: ReactNode }) {
-  return (
-    <div className="relative -mt-14 flex min-h-screen items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
-      {glow}
-      <div className="relative z-10 w-full max-w-[440px]">{children}</div>
-    </div>
-  );
-}
-
-function Card({ children }: { children: ReactNode }) {
-  return (
-    <div
-      className="rounded-card border border-glass-border bg-glass-fill p-8 shadow-2xl backdrop-blur-surface"
-      style={{
-        WebkitBackdropFilter: "blur(56px)",
-      }}
-    >
-      {children}
-    </div>
-  );
-}

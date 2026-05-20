@@ -3,15 +3,21 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Github, Link2, LockKeyhole } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  useCallback,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { AvatarUpload } from "./AvatarUpload";
+import {
+  GlassInput,
+  SectionCard,
+  SettingsRow,
+  ToggleRow,
+} from "./components/SettingsAtoms";
+import {
+  SETTINGS_SECTIONS,
+  SettingsSidenav,
+  type SettingsSectionId,
+} from "./components/SettingsSidenav";
 
 import {
   DiscoverySettings,
@@ -24,8 +30,6 @@ import {
   Input,
   PageHeader,
   PageShell,
-  Surface,
-  Switch as ToggleSwitch,
 } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 import type {
@@ -46,190 +50,6 @@ async function getIdToken(): Promise<string | null> {
   return currentUser.getIdToken();
 }
 
-// ─── Sidenav ─────────────────────────────────────────────────────────
-
-const SECTIONS = [
-  { id: "account", label: "Account" },
-  { id: "sources", label: "Sources" },
-  { id: "profile", label: "Identity" },
-  { id: "privacy", label: "Privacy" },
-  { id: "discovery", label: "Discovery" },
-  { id: "notifications", label: "Notifications" },
-  { id: "danger", label: "Danger zone" },
-] as const;
-
-type SectionId = (typeof SECTIONS)[number]["id"];
-
-function Sidenav({
-  active,
-  onSelect,
-}: {
-  active: SectionId;
-  onSelect: (id: SectionId) => void;
-}) {
-  return (
-    <Surface
-      as="nav"
-      aria-label="Settings sections"
-      variant="panel"
-      radius="lg"
-      padding="md"
-      className="sticky top-8 w-[220px] shrink-0 self-start"
-    >
-      <ul className="space-y-0.5">
-        {SECTIONS.map((s) => {
-          const isActive = s.id === active;
-          const isDanger = s.id === "danger";
-          return (
-            <li key={s.id}>
-              <button
-                type="button"
-                onClick={() => onSelect(s.id)}
-                aria-current={isActive ? "true" : undefined}
-                className={`flex w-full items-center rounded-panel px-3 py-3 text-left text-[14px] transition-colors font-[family-name:var(--font-geist)] ${
-                  isActive
-                    ? `bg-glass-fill-elevated font-semibold ring-1 ring-inset ${
-                        isDanger
-                          ? "text-destructive ring-destructive/30"
-                          : "text-foreground ring-primary/25"
-                      }`
-                    : `font-medium hover:bg-glass-fill-elevated ${
-                        isDanger
-                          ? "text-destructive/80 hover:text-destructive"
-                          : "text-foreground-secondary hover:text-foreground"
-                      }`
-                }`}
-              >
-                {s.label}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </Surface>
-  );
-}
-
-// ─── Atoms ───────────────────────────────────────────────────────────
-
-function SectionCard({
-  id,
-  title,
-  danger,
-  children,
-}: {
-  id: SectionId;
-  title: string;
-  danger?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <Surface
-      as="section"
-      id={id}
-      aria-labelledby={`${id}-heading`}
-      variant="panel"
-      radius="lg"
-      padding="xl"
-      className={
-        danger ? "border-destructive/30 bg-destructive-muted/10" : undefined
-      }
-    >
-      <h2
-        id={`${id}-heading`}
-        className={`text-[16px] font-semibold font-[family-name:var(--font-geist)] ${
-          danger ? "text-destructive" : "text-foreground"
-        }`}
-      >
-        {title}
-      </h2>
-      <div className="mt-4 space-y-3">{children}</div>
-    </Surface>
-  );
-}
-
-function SettingsRow({
-  className,
-  children,
-}: {
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      className={`rounded-panel border border-divider bg-background p-4 ${className ?? ""}`}
-    >
-      {children}
-    </div>
-  );
-}
-
-function Switch({
-  checked,
-  onChange,
-  label,
-}: {
-  checked: boolean;
-  onChange: (next: boolean) => void;
-  label: string;
-}) {
-  return <ToggleSwitch checked={checked} onChange={onChange} label={label} />;
-}
-
-function ToggleRow({
-  label,
-  description,
-  checked,
-  onChange,
-}: {
-  label: string;
-  description: string;
-  checked: boolean;
-  onChange: (next: boolean) => void;
-}) {
-  return (
-    <SettingsRow className="flex items-start justify-between gap-6">
-      <div className="min-w-0 flex-1">
-        <p className="text-[14px] font-medium text-foreground">{label}</p>
-        <p className="mt-1 text-[12px] text-foreground-secondary">
-          {description}
-        </p>
-      </div>
-      <Switch checked={checked} onChange={onChange} label={label} />
-    </SettingsRow>
-  );
-}
-
-function GlassInput({
-  id,
-  value,
-  onChange,
-  placeholder,
-  type = "text",
-  disabled,
-}: {
-  id: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-  type?: string;
-  disabled?: boolean;
-}) {
-  return (
-    <input
-      id={id}
-      type={type}
-      value={value}
-      placeholder={placeholder}
-      disabled={disabled}
-      onChange={(e) => onChange(e.target.value)}
-      className="h-10 w-full rounded-input border border-glass-border bg-background px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40 disabled:opacity-60"
-    />
-  );
-}
-
-// ─── Avatar Upload ───────────────────────────────────────────────────
-
 // ─── Page ────────────────────────────────────────────────────────────
 
 type Visibility = "private" | "link" | "public";
@@ -239,7 +59,7 @@ export default function SettingsPage() {
   const { user, loading: authLoading, initialized } = useAuthStore();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [active, setActive] = useState<SectionId>("account");
+  const [active, setActive] = useState<SettingsSectionId>("account");
 
   const [loading, setLoading] = useState(true);
   const [savingAccount, setSavingAccount] = useState(false);
@@ -415,7 +235,7 @@ export default function SettingsPage() {
   }, [user, authLoading, initialized, populateForm]);
 
   // ── Smooth-scroll sidenav ──
-  const onSelect = (id: SectionId) => {
+  const onSelect = (id: SettingsSectionId) => {
     setActive(id);
     const el = document.getElementById(id);
     if (el) {
@@ -434,12 +254,12 @@ export default function SettingsPage() {
           .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
         if (visible?.target.id) {
-          setActive(visible.target.id as SectionId);
+          setActive(visible.target.id as SettingsSectionId);
         }
       },
       { rootMargin: "-20% 0px -60% 0px", threshold: [0, 0.25, 0.5, 1] },
     );
-    SECTIONS.forEach((s) => {
+    SETTINGS_SECTIONS.forEach((s) => {
       const el = document.getElementById(s.id);
       if (el) {
         observer.observe(el);
@@ -914,7 +734,7 @@ export default function SettingsPage() {
         />
 
         <div className="flex gap-6">
-          <Sidenav active={active} onSelect={onSelect} />
+          <SettingsSidenav active={active} onSelect={onSelect} />
 
           <div className="max-w-[680px] flex-1 space-y-6">
             {/* Account */}
