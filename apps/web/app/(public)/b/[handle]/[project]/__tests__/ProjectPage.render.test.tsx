@@ -92,12 +92,17 @@ describe("ProjectPage reviewer project", () => {
         workEntries={workEntries}
         handle="jordan"
         builderHref="/b/jordan"
+        projectPageUrl="https://buffaloprojects.com/b/jordan/campus-food"
         gitHubActivity={null}
       />,
     );
 
     expect(screen.getByText("Public proof")).toBeInTheDocument();
-    expect(screen.getByText("Campus Food Prototype")).toBeInTheDocument();
+    // The title now appears in multiple surfaces (hero + sticky mobile bar);
+    // assert presence, not uniqueness.
+    expect(
+      screen.getAllByText("Campus Food Prototype").length,
+    ).toBeGreaterThan(0);
     expect(
       screen.getByText("A student ordering workflow for three dining halls."),
     ).toBeInTheDocument();

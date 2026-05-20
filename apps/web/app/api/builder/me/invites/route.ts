@@ -8,7 +8,7 @@ import { listPendingInvitesForUser } from "@/services/projectInviteService";
 import { logger } from "@/utils/logger";
 
 /**
- * GET /api/me/invites
+ * GET /api/builder/me/invites
  * Get pending project invites for the current user's email.
  */
 export async function GET(request: Request) {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { HomeScreen } from "./home/HomeScreen";
+import { HomeScreen } from "./_components/HomeScreen";
 
 export const revalidate = 300;
 

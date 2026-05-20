@@ -24,7 +24,6 @@
     "paths": {
       "@buffalo/core": ["packages/core/src/index.ts"],
       "@buffalo/density": ["packages/density/src/index.ts"],
-      "@buffalo/firebase": ["packages/firebase/src/index.ts"],
       "@buffalo/projectmd": ["packages/projectmd/src/index.ts"],
       "@buffalo/schema": ["packages/schema/src/index.ts"],
       "@buffalo/ui": ["packages/ui/src/index.ts"]

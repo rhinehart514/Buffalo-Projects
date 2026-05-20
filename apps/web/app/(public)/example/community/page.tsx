@@ -168,15 +168,18 @@ const vouches: Vouch[] = [
 
 export default function CommunityExampleProjectPage() {
   const siteUrl = getSiteUrl();
+  const project = communityProject(siteUrl);
+  const projectPageUrl = `${siteUrl}/b/${builder.handle}/${project.slug || project.id}`;
 
   return (
     <ProjectPage
       builder={builder}
-      project={communityProject(siteUrl)}
+      project={project}
       vouches={vouches}
       workEntries={communityWorkEntries()}
       handle={builder.handle}
       builderHref="/example"
+      projectPageUrl={projectPageUrl}
       gitHubActivity={null}
     />
   );

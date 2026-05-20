@@ -33,7 +33,7 @@ export function ProfileViewsWidget({ handle }: ProfileViewsWidgetProps) {
           return;
         }
 
-        const res = await fetch("/api/me/profile-views", {
+        const res = await fetch("/api/builder/me/profile-views", {
           headers: { Authorization: `Bearer ${token}` },
         });
 

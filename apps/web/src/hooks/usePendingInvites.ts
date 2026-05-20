@@ -50,7 +50,7 @@ export function usePendingInvites(): UsePendingInvitesReturn {
         return;
       }
 
-      const res = await fetch("/api/me/invites", {
+      const res = await fetch("/api/builder/me/invites", {
         headers: { Authorization: `Bearer ${token}` },
       });
 

@@ -255,6 +255,7 @@ export default async function ProjectDetailPage({
   const routeToken = routeTokenForProject({ builder, project, token });
   const profileHref = builderProfileHref(builder, handle, token);
   const authorProfileUrl = profileHref ? `${siteUrl}${profileHref}` : undefined;
+  const projectPageUrl = projectUrl(siteUrl, handle, projectPath, routeToken);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -283,6 +284,7 @@ export default async function ProjectDetailPage({
         workEntries={workEntries}
         handle={handle}
         builderHref={profileHref}
+        projectPageUrl={projectPageUrl}
         gitHubActivity={projectGitHubActivity}
       />
       <ViewTracker handle={handle} projectId={project.id} />

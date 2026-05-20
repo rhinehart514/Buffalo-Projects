@@ -1,4 +1,4 @@
-import { ShareButton } from "../../ShareButton";
+import { ProofActionBar } from "../../ProofActionBar";
 import { ClickableArtifactLinks } from "../ClickableArtifactLinks";
 
 import type { InspectStep } from "./projectProofHelpers";
@@ -21,6 +21,7 @@ interface Props {
   hasPreview: boolean;
   inspectSteps: InspectStep[];
   contactLink: { href: string; label: string } | null;
+  projectPageUrl: string;
 }
 
 export function ProjectHero({
@@ -35,6 +36,7 @@ export function ProjectHero({
   hasPreview,
   inspectSteps,
   contactLink,
+  projectPageUrl,
 }: Props) {
   return (
     <PublicProjectHero
@@ -52,19 +54,12 @@ export function ProjectHero({
             : "Inspect proof"
       }
       secondaryAction={
-        <div className="flex flex-wrap items-center gap-2">
-          <ShareButton />
-          {contactLink ? (
-            <a
-              href={contactLink.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-8 items-center rounded-button border border-glass-border bg-surface-elevated px-3 text-xs font-medium text-foreground transition-colors hover:border-glass-border-hover"
-            >
-              {contactLink.label}
-            </a>
-          ) : null}
-        </div>
+        <ProofActionBar
+          name={builder.name}
+          profileUrl={projectPageUrl}
+          contactLink={contactLink}
+          density="compact"
+        />
       }
       strongestArtifact={
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">

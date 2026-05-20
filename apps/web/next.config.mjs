@@ -283,6 +283,13 @@ const nextConfig = {
         destination: "/app",
         permanent: true,
       },
+      // `/home` used to render a compressed landing variant with a duplicate
+      // canonical URL. There is one landing surface now: `/`.
+      {
+        source: "/home",
+        destination: "/",
+        permanent: true,
+      },
     ];
   },
 };

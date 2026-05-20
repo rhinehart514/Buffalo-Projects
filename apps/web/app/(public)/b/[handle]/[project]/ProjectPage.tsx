@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AgentBriefCard } from "./components/AgentBriefCard";
+import { KeyboardNav } from "./components/KeyboardNav";
 import { ProjectAskCard } from "./components/ProjectAskCard";
 import { ProjectFooter } from "./components/ProjectFooter";
 import {
@@ -20,6 +22,8 @@ import { ProjectSupportingEvidence } from "./components/ProjectSupportingEvidenc
 import { ProjectVouches } from "./components/ProjectVouches";
 import { ProjectWorkLog } from "./components/ProjectWorkLog";
 import { ProofStat } from "./components/ProofStat";
+import { SectionRail, type RailSection } from "./components/SectionRail";
+import { StickyContactBar } from "./components/StickyContactBar";
 import {
   formatPacketDate,
   formatRelativeDate,
@@ -44,6 +48,7 @@ interface Props {
   workEntries: WorkEntry[];
   handle: string;
   builderHref: string | null;
+  projectPageUrl: string;
   gitHubActivity?: {
     commits: GitHubStats["recentCommits"];
     releases: GitHubStats["releases"];
@@ -58,6 +63,7 @@ export function ProjectPage({
   workEntries,
   handle,
   builderHref,
+  projectPageUrl,
   gitHubActivity,
 }: Props) {
   const projectVouches = vouches.filter(
@@ -193,6 +199,30 @@ export function ProjectPage({
   const hasSkillSection =
     (project.primarySkills?.length ?? 0) > 0 ||
     (project.skillEvidence?.length ?? 0) > 0;
+  const hasAskSection = Boolean(project.currentAsk);
+  const hasProofStatements = proofStatements.length > 0;
+  const hasSupportingUrls = supportingUrls.length > 0;
+  const hasWorkLog = sortedWorkEntries.length > 0;
+  const hasVouches = projectVouches.length > 0;
+
+  // ─────────────────────────────────────────────────────────────
+  // Section registry. Only sections that actually render content
+  // get an entry in the rail / keyboard nav. Order here = scroll
+  // order, so changes to layout below should be reflected here.
+  // ─────────────────────────────────────────────────────────────
+  const sections: RailSection[] = [
+    { id: "hero", label: "Overview" },
+    { id: "for-ai", label: "For AI" },
+    ...(hasProofStatements ? [{ id: "claims", label: "Claims" }] : []),
+    { id: "timeline", label: "Timeline" },
+    ...(hasAskSection ? [{ id: "ask", label: "Ask" }] : []),
+    ...(hasSupportingUrls ? [{ id: "evidence", label: "Evidence" }] : []),
+    ...(hasSkillSection ? [{ id: "skills", label: "Skills" }] : []),
+    ...(hasMetric ? [{ id: "metric", label: "Impact" }] : []),
+    ...(hasGitHubActivity ? [{ id: "github", label: "Activity" }] : []),
+    ...(hasWorkLog ? [{ id: "work-log", label: "Work log" }] : []),
+    ...(hasVouches ? [{ id: "vouches", label: "Vouches" }] : []),
+  ];
 
   return (
     <>
@@ -210,87 +240,134 @@ export function ProjectPage({
         )}
 
         {/* ── Project hero ──────────────────────────────────────── */}
-        <ProjectHero
+        <section id="hero" className="scroll-mt-24">
+          <ProjectHero
+            builder={builder}
+            project={project}
+            handle={handle}
+            visibility={publicProofVisibility(project)}
+            evidencePointCount={evidencePointCount}
+            primaryInspectionHref={primaryInspectionHref}
+            packetAsk={packetAsk}
+            supportingUrls={supportingUrls}
+            hasPreview={hasPreview}
+            inspectSteps={inspectSteps}
+            contactLink={contactLink}
+            projectPageUrl={projectPageUrl}
+          />
+
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+            {evidenceStats.map((stat) => (
+              <ProofStat
+                key={stat.label}
+                value={stat.value}
+                label={stat.label}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* ── For AI evaluators ──────────────────────────────────── */}
+        <AgentBriefCard
           builder={builder}
           project={project}
-          handle={handle}
-          visibility={publicProofVisibility(project)}
-          evidencePointCount={evidencePointCount}
-          primaryInspectionHref={primaryInspectionHref}
-          packetAsk={packetAsk}
-          supportingUrls={supportingUrls}
-          hasPreview={hasPreview}
-          inspectSteps={inspectSteps}
-          contactLink={contactLink}
+          vouches={projectVouches}
+          workEntries={sortedWorkEntries}
+          projectPageUrl={projectPageUrl}
         />
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {evidenceStats.map((stat) => (
-            <ProofStat key={stat.label} value={stat.value} label={stat.label} />
-          ))}
-        </div>
+        {/* ── Proof claims (moved up — what the project says) ───── */}
+        {hasProofStatements && (
+          <section id="claims" className="scroll-mt-24">
+            <ProjectProofClaims statements={proofStatements} />
+          </section>
+        )}
 
-        <PublicProofTimeline
-          strongestArtifact={
-            primaryInspectionHref
-              ? `Start with ${project.projectUrl ? "the live artifact" : project.githubRepoUrl ? "the source repository" : "the first supporting artifact"}, then compare it against the proof claims.`
-              : "Start with the project claims, then ask for a live artifact, source link, or vouch."
-          }
-          milestones={reviewerTimelineMilestones}
-          evidence={reviewerTimelineEvidence}
-          questions={reviewerTimelineQuestions}
-        />
+        {/* ── Reviewer timeline ──────────────────────────────────── */}
+        <section id="timeline" className="scroll-mt-24">
+          <PublicProofTimeline
+            strongestArtifact={
+              primaryInspectionHref
+                ? `Start with ${project.projectUrl ? "the live artifact" : project.githubRepoUrl ? "the source repository" : "the first supporting artifact"}, then compare it against the proof claims.`
+                : "Start with the project claims, then ask for a live artifact, source link, or vouch."
+            }
+            milestones={reviewerTimelineMilestones}
+            evidence={reviewerTimelineEvidence}
+            questions={reviewerTimelineQuestions}
+          />
+        </section>
 
-        {/* ── What this shows ─────────────────────────────────── */}
-        {proofStatements.length > 0 && (
-          <ProjectProofClaims statements={proofStatements} />
+        {/* ── Current ask (moved up — the highest-value action) ─── */}
+        {hasAskSection && (
+          <section id="ask" className="scroll-mt-24">
+            <ProjectAskCard
+              currentAsk={project.currentAsk as string}
+              contactLink={contactLink}
+            />
+          </section>
         )}
 
         {/* ── Supporting evidence ──────────────────────────────── */}
-        {supportingUrls.length > 0 && (
-          <ProjectSupportingEvidence
-            urls={supportingUrls}
-            handle={handle}
-            projectId={project.id}
-            projectTitle={project.title}
-          />
+        {hasSupportingUrls && (
+          <section id="evidence" className="scroll-mt-24">
+            <ProjectSupportingEvidence
+              urls={supportingUrls}
+              handle={handle}
+              projectId={project.id}
+              projectTitle={project.title}
+            />
+          </section>
         )}
 
         {/* ── Skill evidence map ───────────────────────────────── */}
-        {hasSkillSection && <ProjectSkillEvidence project={project} />}
+        {hasSkillSection && (
+          <section id="skills" className="scroll-mt-24">
+            <ProjectSkillEvidence project={project} />
+          </section>
+        )}
 
-        {/* ── Metric ────────────────────────────────────────────── */}
+        {/* ── Headline metric ────────────────────────────────────── */}
         {hasMetric && (
-          <ProjectMetricCard
-            metricLabel={project.metricLabel as string}
-            metricValue={project.metricValue as string}
-          />
+          <section id="metric" className="scroll-mt-24">
+            <ProjectMetricCard
+              metricLabel={project.metricLabel as string}
+              metricValue={project.metricValue as string}
+            />
+          </section>
         )}
 
         {/* ── GitHub Activity ───────────────────────────────────── */}
         {hasGitHubActivity && (
-          <ProjectGitHubActivity builder={builder} items={githubItems} />
+          <section id="github" className="scroll-mt-24">
+            <ProjectGitHubActivity builder={builder} items={githubItems} />
+          </section>
         )}
 
         {/* ── Work log timeline ─────────────────────────────────── */}
-        {sortedWorkEntries.length > 0 && (
-          <ProjectWorkLog entries={sortedWorkEntries} />
+        {hasWorkLog && (
+          <section id="work-log" className="scroll-mt-24">
+            <ProjectWorkLog entries={sortedWorkEntries} />
+          </section>
         )}
 
         {/* ── Vouches ───────────────────────────────────────────── */}
-        {projectVouches.length > 0 && <ProjectVouches vouches={projectVouches} />}
-
-        {/* ── Current ask ───────────────────────────────────────── */}
-        {project.currentAsk && (
-          <ProjectAskCard
-            currentAsk={project.currentAsk}
-            contactLink={contactLink}
-          />
+        {hasVouches && (
+          <section id="vouches" className="scroll-mt-24">
+            <ProjectVouches vouches={projectVouches} />
+          </section>
         )}
 
         {/* ── Footer ────────────────────────────────────────────── */}
         <ProjectFooter handle={handle} />
       </div>
+
+      {/* Off-flow chrome */}
+      <SectionRail sections={sections} />
+      <StickyContactBar
+        contactLink={contactLink}
+        projectTitle={project.title}
+      />
+      <KeyboardNav sections={sections} topHref={builderHref} />
     </>
   );
 }

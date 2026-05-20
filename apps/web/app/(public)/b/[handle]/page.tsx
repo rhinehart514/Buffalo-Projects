@@ -3,21 +3,36 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+import {
+  SECTION_EMPTY_COPY,
+  getContactLink,
+  getProfileJsonUrl,
+  getProfileUrl,
+  getProofHighlights,
+  hasVisibleProjectScope,
+  isProfileShareToken,
+  isProjectVisible,
+  toPublicClientBuilder,
+  toPublicClientProjects,
+  toPublicClientVouches,
+  toSerializable,
+  withPublicLookupTimeout,
+} from "./components/builderPageHelpers";
+import { FeaturedProofPacket } from "./components/FeaturedProofPacket";
 import { GitHubActivity } from "./components/GitHubActivity";
 import { LanguageBar } from "./components/LanguageBar";
 import { ProjectGrid } from "./components/ProjectGrid";
 import { ProofPageIdentity } from "./components/ProofPageIdentity";
 import { ProofPageJourney } from "./components/ProofPageJourney";
+import { ProofSummary } from "./components/ProofSummary";
+import type { PublicBuilder } from "./components/publicTypes";
 import { TopRepos } from "./components/TopRepos";
 import EvaluatorBanner from "./EvaluatorBanner";
 import { OwnerOnlyEmptyState } from "./OwnerOnlyEmptyState";
 import { OwnerToolbar } from "./OwnerToolbar";
-import { QRButton } from "./QRButton";
-import { ShareButton } from "./ShareButton";
+import { ProofActionBar } from "./ProofActionBar";
 import { ViewTracker } from "./ViewTracker";
 
-import { FeaturedProofPacket } from "./components/FeaturedProofPacket";
-import { ProofSummary } from "./components/ProofSummary";
 import { PROOF_PAGE_SECTIONS } from "@/constants/proofPageSections";
 import type { ProofPageSection } from "@/constants/proofPageSections";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
@@ -36,23 +51,6 @@ interface Props {
   params: Promise<{ handle: string }>;
   searchParams: Promise<{ token?: string }>;
 }
-
-import {
-  SECTION_EMPTY_COPY,
-  getContactLink,
-  getProfileJsonUrl,
-  getProfileUrl,
-  getProofHighlights,
-  hasVisibleProjectScope,
-  isProfileShareToken,
-  isProjectVisible,
-  toPublicClientBuilder,
-  toPublicClientProjects,
-  toPublicClientVouches,
-  toSerializable,
-  withPublicLookupTimeout,
-} from "./components/builderPageHelpers";
-import type { PublicBuilder } from "./components/publicTypes";
 
 export async function generateMetadata({
   params,
@@ -396,22 +394,12 @@ export default async function BuilderProofPage({
             vouchCount={visibleVouches.length}
             workEntryCount={visibleWorkEntries.length}
           />
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <ShareButton />
-            <div className="flex flex-wrap items-center gap-2">
-              <QRButton url={profileUrl} name={builder.name} />
-              {contactLink ? (
-                <a
-                  href={contactLink.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center rounded-full border border-glass-border bg-background px-4 py-1.5 text-xs text-foreground-secondary transition-colors hover:border-glass-border-hover hover:bg-surface-elevated hover:text-foreground"
-                >
-                  {contactLink.label}
-                </a>
-              ) : null}
-            </div>
-          </div>
+          <ProofActionBar
+            name={builder.name}
+            profileUrl={profileUrl}
+            contactLink={contactLink}
+            density="hero"
+          />
         </div>
 
         <ProofSummary

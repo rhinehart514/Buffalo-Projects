@@ -191,6 +191,8 @@ export {
   Code,
   Code2,
   Terminal,
+  Braces,
+  Hash,
   GitBranch,
   GitCommit,
   GitMerge,
@@ -202,6 +204,8 @@ export {
   Server,
   Cpu,
   HardDrive,
+  Keyboard,
+  Command,
 } from "lucide-react";
 
 // Layout & Structure
