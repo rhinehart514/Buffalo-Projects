@@ -44,7 +44,7 @@ describe("builder project page metadata", () => {
       searchParams: Promise.resolve({ token: "profile-token" }),
     });
 
-    expect(metadata.title).toBe("Profile Not Found — Buffalo");
+    expect(metadata.title).toBe("Not found — Buffalo Projects");
     expect(getBuilderByHandle).toHaveBeenCalledWith("jordan", {
       shareToken: "profile-token",
     });
