@@ -139,16 +139,26 @@ export function HomeScreen(_props: HomeScreenProps) {
         </div>
       </section>
 
-      {/* ───────────────────  CLOSER  (brand reveal)  ─────────────────── */}
+      {/* ───────────────────  CLOSER  (Buffalo, NY anchor)  ─────────────────── */}
       <section className="border-t border-glass-border">
         <div className="mx-auto max-w-[1100px] px-6 py-28 md:px-10 md:py-36">
-          <h2 className="text-[40px] font-semibold leading-[1.05] tracking-[-0.025em] text-foreground sm:text-[56px] md:text-[72px]">
-            <span className="block">Cattle hide from the storm.</span>
-            <span className="block">Buffalo run into it.</span>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
+            Buffalo, NY
+          </p>
+          <h2 className="mt-6 text-[40px] font-semibold leading-[1.05] tracking-[-0.025em] text-foreground sm:text-[56px] md:text-[72px]">
+            <span className="block">Built by college builders,</span>
+            <span className="block">in Buffalo.</span>
           </h2>
-          <div className="mt-12">
+          <p className="mt-6 max-w-[44ch] text-[16px] leading-[1.55] text-foreground-secondary md:text-[18px]">
+            UB, Buff State, Canisius, and the rest. Software, research, food,
+            design, civic.
+          </p>
+          <div className="mt-12 flex flex-wrap gap-3">
             <Button asChild size="lg" rightIcon={<ArrowRight />}>
               <Link href={startHref}>{startLabel}</Link>
+            </Button>
+            <Button asChild size="lg" variant="secondary">
+              <Link href="/in/buffalo">See Buffalo builders</Link>
             </Button>
           </div>
         </div>
