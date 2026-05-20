@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
-import { HexagonPattern, ProofPagePreview } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
@@ -93,21 +92,8 @@ export function HomeScreen(_props: HomeScreenProps) {
 
   return (
     <section className="relative flex min-h-[calc(100svh-3.5rem)] flex-col items-center justify-center overflow-hidden bg-background px-5 py-16 text-foreground sm:px-8">
-      <HexagonPattern
-        hexagons={[
-          [2, 2],
-          [5, 3],
-          [8, 2],
-          [3, 5],
-          [7, 6],
-          [10, 4],
-        ]}
-        className="skew-y-6"
-      />
-
-      <div className="relative z-10 flex w-full max-w-5xl flex-col items-center gap-16 lg:flex-row lg:items-start lg:gap-12">
-        {/* Left: Hero + Composer */}
-        <div className="w-full max-w-[580px] flex-1">
+      <div className="relative z-10 flex w-full max-w-[640px] flex-col items-center">
+        <div className="w-full">
           {/* Hero */}
           <m.header
             className="mb-10 text-center lg:text-left"
@@ -204,19 +190,6 @@ export function HomeScreen(_props: HomeScreenProps) {
             ))}
           </m.div>
         </div>
-
-        {/* Right: Proof page preview (outcome clarity) */}
-        <m.div
-          className="w-full max-w-[380px] flex-shrink-0"
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ ...ANIMATIONS.transition.butter, delay: 0.3 }}
-        >
-          <p className="mb-3 text-center text-xs font-medium uppercase tracking-wider text-foreground-tertiary lg:text-left">
-            What you get
-          </p>
-          <ProofPagePreview />
-        </m.div>
       </div>
     </section>
   );

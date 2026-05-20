@@ -1,30 +1,16 @@
 /**
- * UI Next - Buffalo component system
- * Composer-centered, soft surfaces, compact controls, and calm motion.
+ * UI Next — Buffalo component system
+ * Soft surfaces, compact controls, calm motion.
  */
 
-// Core components
+// Buttons + inputs
 export { ActionButton } from "./ActionButton";
 export { Button } from "./Button";
-export { CoreObjectFrame } from "./CoreObjectFrame";
-export {
-  Composer,
-  DEFAULT_COMPOSER_MODELS,
-  useAutoResizeTextarea,
-  type ComposerModel,
-} from "./Composer";
-export {
-  DEFAULT_PROJECT_COMPOSER_ACTIONS,
-  DEFAULT_PROJECT_COMPOSER_MODES,
-  ProjectComposer,
-  type ProjectComposerAction,
-  type ProjectComposerApproval,
-  type ProjectComposerMode,
-  type ProjectComposerModeId,
-} from "./ProjectComposer";
-export { Gravity, MatterBody, type GravityRef } from "./Gravity";
-export { IconGrid, type IconGridItem } from "./IconGrid";
+export { Input, Textarea } from "./Input";
+export { Switch } from "./Switch";
+export { VoiceInput } from "./VoiceInput";
 
+// Surfaces + layout
 export {
   Card,
   CardHeader,
@@ -35,64 +21,38 @@ export {
   CardMeta,
   cardVariants,
 } from "./Card";
-
-export { Input, Textarea } from "./Input";
-export { Switch } from "./Switch";
-export { VoiceInput } from "./VoiceInput";
-
-export { Badge, BadgeButton, BadgeDot, Dot, badgeVariants } from "./Badge";
-
 export { Section } from "./Section";
 export { MetricTile, PageHeader, PageShell, Surface } from "./Surface";
 export { Rail, RailItem, RailSection, railVariants } from "./Rail";
+
+// Glass card — legacy primitive, still consumed by /app HomeScreen,
+// ProjectDetailScreen, SettingsScreen, ProjectTeamSection. To be migrated
+// to Surface/Card; do not add new consumers.
 export {
-  InspectionDrawer,
-  WorkspaceRegion,
-  WorkspaceShell,
-  shellVariants,
-} from "./WorkspaceShell";
+  GlassCard,
+  StatCard,
+  SessionCard,
+  VouchCard,
+  ProjectCard,
+} from "./GlassCard";
+
+// Status + chips + filters + rows
+export { Badge, BadgeButton, BadgeDot, Dot, badgeVariants } from "./Badge";
+export { Chip, SkillChip, TagChip, AvatarChip } from "./Chip";
+export { Filter, FilterGroup } from "./Filter";
 export {
-  DefaultSendKitActions,
-  ReadinessGate,
-  SendKit,
-  TrustGapCard,
-  type ReadinessCheck,
-} from "./TrustPrimitives";
-export {
-  EvidenceRail,
-  ProjectClaimHeader,
-  ProofTimeline,
-  type EvidenceRailProps,
-  type ProjectClaimHeaderProps,
-  type ProjectReadinessState,
-  type ProjectVisibilityState,
-  type ProofTimelineEvidence,
-  type ProofTimelineMilestone,
-  type ProofTimelineProps,
-  type ProofTimelineQuestion,
-} from "./ProjectProofWorkspace";
-export {
-  FeaturedProjectProof,
-  PublicProjectHero,
-  PublicProofTimeline,
-  VouchBlock,
-  type FeaturedProjectProofProps,
-  type PublicProjectHeroProps,
-  type PublicProofTimelineProps,
-  type PublicProofVisibility,
-  type VouchBlockProps,
-  type VouchBlockState,
-} from "./PublicProofSurfaces";
-export {
-  EvidenceReviewDrawer,
-  OperatorQueueTable,
-  SupportActionRow,
-  type EvidenceReviewDrawerProps,
-  type OperatorQueueItem,
-  type OperatorQueueTableProps,
-  type SupportActionRowProps,
-} from "./OperatorSurfaces";
-export { EmptyState } from "./EmptyState";
+  OpportunityRow,
+  ActivityRow,
+  ActionItemRow,
+  MilestoneRow,
+  ProjectRow,
+  EvidenceRow,
+  SourceHealthRow,
+  SignalNextAction,
+} from "./Row";
+export { StatusDot, InlineBadge, StatusPill, StatBadge } from "./StatusBadge";
+
+// Drawers + dialogs + menus
 export { Drawer } from "./Drawer";
 export { ConfirmDialog } from "./Dialog";
 export {
@@ -110,47 +70,35 @@ export {
   DropdownMenuTrigger,
 } from "./DropdownMenu";
 
-// Proof and workspace card variants
+// Trust primitives — readiness gates + send kits
 export {
-  GlassCard,
-  StatCard,
-  SessionCard,
-  VouchCard,
-  ProjectCard,
-} from "./GlassCard";
+  DefaultSendKitActions,
+  ReadinessGate,
+  SendKit,
+  TrustGapCard,
+  type ReadinessCheck,
+} from "./TrustPrimitives";
 
-// Chips
-export { Chip, SkillChip, TagChip, AvatarChip } from "./Chip";
-
-// Filters
-export { Filter, FilterGroup } from "./Filter";
-
-// Row components
+// Public proof surfaces — /b/[handle] + /b/[handle]/[project]
 export {
-  OpportunityRow,
-  ActivityRow,
-  ActionItemRow,
-  MilestoneRow,
-  ProjectRow,
-  EvidenceRow,
-  SourceHealthRow,
-  SignalNextAction,
-} from "./Row";
+  FeaturedProjectProof,
+  PublicProjectHero,
+  PublicProofTimeline,
+  VouchBlock,
+  type FeaturedProjectProofProps,
+  type PublicProjectHeroProps,
+  type PublicProofTimelineProps,
+  type PublicProofVisibility,
+  type VouchBlockProps,
+  type VouchBlockState,
+} from "./PublicProofSurfaces";
 
-// Status indicators
-export { StatusDot, InlineBadge, StatusPill, StatBadge } from "./StatusBadge";
-
-// Loading states
+// Loading + empty
+export { EmptyState } from "./EmptyState";
 export { Skeleton } from "./Skeleton";
 
 // Discovery
 export { DiscoverCard } from "./DiscoverCard";
-
-// Patterns
-export { HexagonPattern } from "./HexagonPattern";
-
-// Spotlight cards
-export { SpotlightCard, ProofPagePreview } from "./SpotlightCard";
 
 // Toast notifications
 export { Toaster } from "./Toaster";

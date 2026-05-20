@@ -23,8 +23,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 
-import { ApplicationCard } from "./components/ApplicationCard";
-import type { Application, BuilderItem, Tab } from "./types";
+import type { BuilderItem, Tab } from "./types";
 
 import { PageShell } from "@/components/page-shell";
 import { Chip, ConfirmDialog, StatusDot } from "@/components/ui-next";
@@ -67,14 +66,6 @@ export function AdminDashboard() {
     useState<DestructiveAction | null>(null);
   const [destructiveLoading, setDestructiveLoading] = useState(false);
 
-  // Users / applications data
-  const [applications, setApplications] = useState<Application[]>([]);
-  const [allApplications, setAllApplications] = useState<Application[]>([]);
-  const [filter, setFilter] = useState<
-    "all" | "pending" | "accepted" | "rejected"
-  >("pending");
-  const [appsLoading, setAppsLoading] = useState(true);
-
   const [builders, setBuilders] = useState<BuilderItem[]>([]);
   const [buildersLoading, setBuildersLoading] = useState(false);
 
@@ -107,63 +98,6 @@ export function AdminDashboard() {
     void checkAdmin();
   }, [user]);
 
-  // Load all applications for counts
-  useEffect(() => {
-    if (!user) {
-      setAllApplications([]);
-      return;
-    }
-    const load = async () => {
-      try {
-        const idToken = await getIdToken();
-        if (!idToken) {
-          return;
-        }
-        const res = await fetch("/api/admin/applications?status=all", {
-          headers: { Authorization: `Bearer ${idToken}` },
-        });
-        if (res.ok) {
-          const data = (await res.json()) as { applications?: Application[] };
-          setAllApplications(data.applications ?? []);
-        }
-      } catch (_err) {
-        /* counts stay at 0 — acceptable */
-      }
-    };
-    void load();
-  }, [user]);
-
-  // Load filtered applications
-  useEffect(() => {
-    if (!user) {
-      setApplications([]);
-      setAppsLoading(false);
-      return;
-    }
-    const load = async () => {
-      try {
-        const idToken = await getIdToken();
-        if (!idToken) {
-          setApplications([]);
-          return;
-        }
-        const res = await fetch(`/api/admin/applications?status=${filter}`, {
-          headers: { Authorization: `Bearer ${idToken}` },
-        });
-        if (res.ok) {
-          const data = (await res.json()) as { applications?: Application[] };
-          setApplications(data.applications ?? []);
-        }
-      } catch (err) {
-        logger.error("Failed to load admin/applications:", err);
-        toast.error("Something went wrong. Please try again.");
-      } finally {
-        setAppsLoading(false);
-      }
-    };
-    void load();
-  }, [filter, user]);
-
   // Load builders when admin views account or access boundaries.
   const reloadBuilders = useCallback(async () => {
     if (!user) {
@@ -195,73 +129,6 @@ export function AdminDashboard() {
     }
     void reloadBuilders();
   }, [tab, user, reloadBuilders]);
-
-  const handleDecision = (appId: string, decision: "accepted" | "rejected") => {
-    const isDestructive = decision === "rejected";
-    const run = async () => {
-      try {
-        const idToken = await getIdToken();
-        if (!idToken) {
-          return;
-        }
-        const endpoint =
-          decision === "accepted"
-            ? `/api/admin/applications/${appId}/accept`
-            : `/api/admin/applications/${appId}/reject`;
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${idToken}`,
-          },
-        });
-        if (res.ok) {
-          const updater = (a: Application) =>
-            a.id === appId
-              ? {
-                  ...a,
-                  status: decision,
-                  ...(decision === "accepted"
-                    ? { inviteStatus: "sent" as const }
-                    : {}),
-                }
-              : a;
-          setApplications((prev) => prev.map(updater));
-          setAllApplications((prev) => prev.map(updater));
-          toast.success(
-            decision === "accepted"
-              ? "Application accepted"
-              : "Application rejected",
-          );
-        }
-      } catch (err) {
-        logger.error("Failed to update application:", err);
-        toast.error("Something went wrong. Please try again.");
-      }
-    };
-
-    if (isDestructive) {
-      setPendingDestructive({
-        title: "Reject this application?",
-        description:
-          "The applicant will not receive an invite. You can revisit this from the Rejected filter.",
-        confirmLabel: "Reject application",
-        destructive: true,
-        run,
-      });
-    } else {
-      void run();
-    }
-  };
-
-  const counts = useMemo(
-    () => ({
-      pending: allApplications.filter((a) => a.status === "pending").length,
-      accepted: allApplications.filter((a) => a.status === "accepted").length,
-      rejected: allApplications.filter((a) => a.status === "rejected").length,
-    }),
-    [allApplications],
-  );
 
   const onConfirmDestructive = async () => {
     if (!pendingDestructive) {
@@ -412,14 +279,8 @@ export function AdminDashboard() {
         >
           {tab === "users" && (
             <UsersTab
-              applications={applications}
-              counts={counts}
-              filter={filter}
-              setFilter={setFilter}
-              loading={appsLoading}
               builders={builders}
               buildersLoading={buildersLoading}
-              onDecision={(id, d) => void handleDecision(id, d)}
               onSuspendBuilder={(b) => {
                 const isSuspended = b.status === "suspended";
                 setPendingDestructive({
@@ -483,43 +344,20 @@ export function AdminDashboard() {
 // ─── Users tab ───────────────────────────────────────────────────────
 
 interface UsersTabProps {
-  applications: Application[];
-  counts: { pending: number; accepted: number; rejected: number };
-  filter: "all" | "pending" | "accepted" | "rejected";
-  setFilter: (f: "all" | "pending" | "accepted" | "rejected") => void;
-  loading: boolean;
   builders: BuilderItem[];
   buildersLoading: boolean;
-  onDecision: (id: string, decision: "accepted" | "rejected") => void;
   onSuspendBuilder: (builder: BuilderItem) => void;
   onDeleteBuilder: (builder: BuilderItem) => void;
 }
 
 function UsersTab({
-  applications,
-  counts,
-  filter,
-  setFilter,
-  loading,
   builders,
   buildersLoading,
-  onDecision,
   onSuspendBuilder,
   onDeleteBuilder,
 }: UsersTabProps) {
   return (
     <div className="space-y-6">
-      {/* Counts */}
-      <div className="grid grid-cols-3 gap-3">
-        <CountTile label="Pending" value={counts.pending} tone="warning" />
-        <CountTile label="Accepted" value={counts.accepted} tone="success" />
-        <CountTile
-          label="Rejected"
-          value={counts.rejected}
-          tone="destructive"
-        />
-      </div>
-
       {/* Builders table */}
       <section className="rounded-2xl border border-glass-border bg-background p-5">
         <div className="mb-4 flex items-center justify-between">
@@ -629,47 +467,6 @@ function UsersTab({
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
-      </section>
-
-      {/* Applications */}
-      <section className="rounded-2xl border border-glass-border bg-background p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-foreground">
-            Applications
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {(["all", "pending", "accepted", "rejected"] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={cn(
-                  "min-h-[36px] rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
-                  filter === f
-                    ? "border border-primary/40 bg-primary/10 text-foreground"
-                    : "border border-glass-border text-foreground-secondary hover:text-foreground",
-                )}
-              >
-                {f}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {loading ? (
-          <p className="py-10 text-center text-sm text-foreground-secondary">
-            Loading...
-          </p>
-        ) : applications.length === 0 ? (
-          <p className="py-10 text-center text-sm text-foreground-secondary">
-            No applications match this filter.
-          </p>
-        ) : (
-          <div className="space-y-4">
-            {applications.map((app) => (
-              <ApplicationCard key={app.id} app={app} onDecision={onDecision} />
-            ))}
           </div>
         )}
       </section>
@@ -794,7 +591,7 @@ function AccessBoundariesTab({
       title: "Admin operator",
       icon: <ShieldCheck size={18} strokeWidth={1.5} />,
       detail:
-        "Can review applications, moderate builders and vouches, inspect logs, and run operational jobs from this admin surface.",
+        "Can moderate builders and vouches, inspect logs, and run operational jobs from this admin surface.",
     },
   ];
 

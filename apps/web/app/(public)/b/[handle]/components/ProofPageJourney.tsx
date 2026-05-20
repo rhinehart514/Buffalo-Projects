@@ -1,7 +1,6 @@
 import { ActivityHeatmapWrapper } from "../ActivityHeatmapWrapper";
 import { OwnerOnlyEmptyState } from "../OwnerOnlyEmptyState";
 
-import { WEEK_PROMPTS } from "@/types/accelerator";
 import type {
   Builder,
   Milestone,
@@ -378,12 +377,6 @@ export function ProofPageJourney({
             .filter((m) => m.week !== undefined)
             .sort((a, b) => a.week! - b.week!)
             .map((m) => {
-              const weekData = WEEK_PROMPTS[m.week!];
-              const weekPrompt = weekData
-                ? builder.track in weekData
-                  ? weekData[builder.track as keyof typeof weekData]
-                  : weekData.builder
-                : null;
               return (
                 <div
                   key={m.id}
@@ -391,12 +384,7 @@ export function ProofPageJourney({
                 >
                   <div className="space-y-0.5">
                     <p className="text-xs font-mono text-primary/50 uppercase">
-                      {isSolo ? `Update ${m.week}` : `Week ${m.week}`}
-                      {weekPrompt && (
-                        <span className="text-foreground/30 normal-case ml-2">
-                          · {weekPrompt.title}
-                        </span>
-                      )}
+                      Update {m.week}
                     </p>
                     {m.createdAt && (
                       <span className="text-[10px] text-foreground/30 block">
