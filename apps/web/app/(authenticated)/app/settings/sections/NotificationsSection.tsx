@@ -29,8 +29,8 @@ export function NotificationsSection({
         onChange={(v) => onNotifChange("vouchReceived", v)}
       />
       <ToggleRow
-        label="Project page viewed"
-        description="When your page gets a meaningful view."
+        label="Work viewed"
+        description="When someone opens your work."
         checked={pageViewed}
         onChange={(v) => onNotifChange("pageViewed", v)}
       />

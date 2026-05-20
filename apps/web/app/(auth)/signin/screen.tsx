@@ -122,13 +122,13 @@ export function SignInScreen() {
       }
     >
       <div className="mb-6 space-y-1.5">
-        <AuthEyebrow>My page</AuthEyebrow>
+        <AuthEyebrow>My work</AuthEyebrow>
         <h1 className="font-sans text-2xl font-semibold tracking-normal text-foreground">
-          Return to your page.
+          Pick up where you left off.
         </h1>
         <p className="text-[13px] text-foreground-secondary">
-          Keep turning work, integrations, and vouches into one page people
-          actually want to open.
+          Keep turning shipped projects, vouches, and outcomes into work people
+          can find.
         </p>
       </div>
 

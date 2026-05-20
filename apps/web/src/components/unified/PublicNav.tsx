@@ -204,7 +204,7 @@ export function PublicNav() {
                   href={builderHandle ? `/b/${builderHandle}` : "/app"}
                   className={`hidden sm:block ${navLinkClass}`}
                 >
-                  Open page
+                  My work
                 </Link>
                 <Link
                   href="/app"
@@ -237,13 +237,13 @@ export function PublicNav() {
                   href="/signup?intent=project-page"
                   className={`inline-flex sm:hidden ${primaryLinkClass}`}
                 >
-                  Drop
+                  Start
                 </Link>
                 <Link
                   href="/signup?intent=project-page"
                   className={`hidden sm:inline-flex ${primaryLinkClass}`}
                 >
-                  Drop a project
+                  Show your work
                 </Link>
               </>
             )}
@@ -290,7 +290,7 @@ export function PublicNav() {
                   className={`text-sm text-foreground font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Open page
+                  My work
                 </Link>
                 <Link
                   href="/app"

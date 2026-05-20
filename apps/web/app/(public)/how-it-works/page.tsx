@@ -3,38 +3,38 @@ import type { Metadata } from "next";
 import { ProductInfoPage } from "../_components/ProductInfoPage";
 
 export const metadata: Metadata = {
-  title: "How It Works - Buffalo Projects",
+  title: "How it works — Buffalo Projects",
   description:
-    "How Buffalo Projects turns real work into dense project pages students can publish, send, and improve.",
+    "How Buffalo Projects turns real shipped work into something people and agents can find.",
 };
 
 export default function HowItWorksPage() {
   return (
     <ProductInfoPage
       eyebrow="How it works"
-      title="Drop a project. Make it dense. Publish. Send."
-      body="Buffalo Projects is an open-source project accelerator: what you built, what makes it believable, what is missing, where to send it, and what to improve after someone opens it."
+      title="Start with what you built. Make it findable."
+      body="Buffalo Projects turns shipped work into structured proof — readable by people, by agents, and by whoever comes looking next."
       primaryCta={{
         href: "/join",
-        label: "Drop a project",
+        label: "Show your work",
       }}
       secondaryCta={{ href: "/example", label: "See an example" }}
       variant="system"
       blocks={[
         {
           label: "01",
-          title: "Capture one real project",
-          body: "Start with a repo, live URL, case study, document, workflow, or plain description. The project workflow begins from something real.",
+          title: "Start with something real",
+          body: "A repo, a live URL, a case study, a campaign brief, a research doc, a community project. GitHub and LinkedIn are optional inputs, never required.",
         },
         {
           label: "02",
-          title: "Structure the project",
-          body: "Add logs, milestones, source links, GitHub activity, outcomes, and vouches so the story has something inspectable behind it.",
+          title: "Add what a bullet can&rsquo;t carry",
+          body: "Vouches from people who saw it happen. Outcomes with real numbers. Milestones, evidence, and structure agents can read.",
         },
         {
           label: "03",
-          title: "Send and improve",
-          body: "Use the strongest profile or project link for internships, grants, accelerators, collaborators, cold emails, interviews, and founder programs.",
+          title: "Get found",
+          body: "Send the link, or let recruiters, accelerators, mentors, grant committees, and their agents find you via search, MCP, or API.",
         },
       ]}
     />

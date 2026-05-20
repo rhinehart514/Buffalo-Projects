@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { ParsingDots } from "./JoinShared";
+
 import {
   AuthAlert,
   AuthEyebrow,
@@ -13,7 +15,6 @@ import { AlertCircle } from "@/icons";
 import type { ParsedArtifact } from "@/services/artifactParserService";
 import { logger } from "@/utils/logger";
 
-import { ParsingDots } from "./JoinShared";
 
 export function JoinProjectInputStep({
   onArtifact,

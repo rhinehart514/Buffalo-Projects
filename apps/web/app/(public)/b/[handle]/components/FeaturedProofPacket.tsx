@@ -1,6 +1,7 @@
+import type { PublicProject } from "./publicTypes";
+
 import { FeaturedProjectProof } from "@/components/ui-next";
 
-import type { PublicProject } from "./publicTypes";
 
 interface FeaturedProofPacketProps {
   handle: string;

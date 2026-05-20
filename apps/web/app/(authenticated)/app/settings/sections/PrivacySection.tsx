@@ -25,7 +25,7 @@ const VISIBILITY_OPTIONS = [
   {
     value: "private" as const,
     label: "Private (only you)",
-    description: "Your page is hidden from all visitors.",
+    description: "Your work is hidden from all visitors.",
   },
   {
     value: "link" as const,
@@ -36,7 +36,7 @@ const VISIBILITY_OPTIONS = [
     value: "public" as const,
     label: "Public (discoverable)",
     description:
-      "Your published project page can be opened, indexed, and surfaced in Buffalo examples and discovery.",
+      "Your work can be opened, indexed by agents, and surfaced in Buffalo Projects discovery.",
   },
 ];
 
@@ -68,7 +68,7 @@ export function PrivacySection({
     <SectionCard id="privacy" title="Privacy">
       <div
         role="radiogroup"
-        aria-label="Project page visibility"
+        aria-label="Work visibility"
         className="space-y-2"
       >
         {VISIBILITY_OPTIONS.map((opt) => {

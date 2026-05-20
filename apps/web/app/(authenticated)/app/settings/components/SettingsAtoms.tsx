@@ -2,9 +2,10 @@
 
 import type { ReactNode } from "react";
 
+import type { SettingsSectionId } from "./SettingsSidenav";
+
 import { Surface, Switch as ToggleSwitch } from "@/components/ui-next";
 
-import type { SettingsSectionId } from "./SettingsSidenav";
 
 // ─── SectionCard ─────────────────────────────────────────────────────
 

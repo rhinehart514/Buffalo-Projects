@@ -5,14 +5,12 @@ import {
   Bookmark,
   CheckCircle2,
   Search,
-  ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 
-import { Badge, Button } from "@/components/ui-next";
+import { Badge, Button, Surface } from "@/components/ui-next";
 import { cn } from "@/lib/utils";
 import type { DiscoveryOrgType } from "@/types/accelerator";
 
@@ -116,7 +114,7 @@ function DiscoverySearchForm({
 
   return (
     <div className={cn("space-y-4", compact && "space-y-3")}>
-      <div className="rounded-[20px] border border-glass-border bg-glass-fill p-2 shadow-[0_24px_80px_-48px_rgba(59,130,246,0.85)] backdrop-blur-2xl">
+      <Surface variant="glass" radius="xl" padding="sm">
         <div className="flex flex-col gap-2 md:flex-row">
           <div className="relative min-w-0 flex-1">
             <Search
@@ -133,7 +131,7 @@ function DiscoverySearchForm({
                 }
               }}
               placeholder="Describe the builders you want to find"
-              className="h-13 w-full rounded-button border border-transparent bg-background px-11 text-[15px] text-foreground outline-none placeholder:text-foreground-secondary/60 focus:border-primary/40"
+              className="h-12 w-full rounded-button border border-transparent bg-background px-11 text-[15px] text-foreground outline-none placeholder:text-foreground-secondary/60 focus:border-primary/40"
             />
           </div>
           <Button
@@ -146,17 +144,18 @@ function DiscoverySearchForm({
             Search
           </Button>
         </div>
-      </div>
+      </Surface>
       <OrgTypeSelector value={orgType} onChange={setOrgType} />
     </div>
   );
 }
 
 function BuilderResultCard({ builder }: { builder: DiscoveryBuilderResult }) {
+  const density = Math.max(0, Math.min(100, Math.round(builder.proofDensityScore)));
   return (
-    <article className="rounded-[20px] border border-glass-border bg-glass-fill p-5 backdrop-blur-2xl">
+    <Surface as="article" variant="glass" radius="xl" padding="lg">
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-glass-border bg-surface-elevated text-[14px] font-semibold text-primary">
               {builder.avatarUrl ? (
@@ -186,128 +185,166 @@ function BuilderResultCard({ builder }: { builder: DiscoveryBuilderResult }) {
             </p>
           )}
         </div>
-        <div className="flex shrink-0 gap-2">
-          <Badge variant="blue" appearance="light">
-            {builder.projectCount} projects
-          </Badge>
-          <Badge variant="success" appearance="light">
-            {builder.vouchCount} vouches
-          </Badge>
+        <div className="flex shrink-0 flex-col items-end gap-2 md:min-w-[140px]">
+          <div className="text-right">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
+              Density
+            </p>
+            <p className="mt-0.5 text-[22px] font-semibold leading-none tabular-nums text-foreground">
+              {density}
+              <span className="text-[12px] font-normal text-foreground-tertiary">
+                {" "}/100
+              </span>
+            </p>
+          </div>
+          <div className="h-1 w-24 overflow-hidden rounded-full bg-glass-fill-strong">
+            <div
+              className="h-full rounded-full bg-primary"
+              style={{ width: `${density}%` }}
+              aria-hidden
+            />
+          </div>
+          <div className="flex gap-2">
+            <Badge variant="blue" appearance="light" size="sm">
+              {builder.projectCount} projects
+            </Badge>
+            <Badge variant="success" appearance="light" size="sm">
+              {builder.vouchCount} vouches
+            </Badge>
+          </div>
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2">
-        {builder.matchReasons.map((reason) => (
-          <span
-            key={reason}
-            className="inline-flex items-center gap-1.5 rounded-md border border-primary/15 bg-primary/10 px-2.5 py-1 text-[12px] font-medium text-primary"
-          >
-            <CheckCircle2 size={13} strokeWidth={1.8} />
-            {reason}
-          </span>
-        ))}
-      </div>
+      {builder.matchReasons.length > 0 && (
+        <div className="mt-5 flex flex-wrap gap-2">
+          {builder.matchReasons.map((reason) => (
+            <Badge
+              key={reason}
+              variant="blue"
+              appearance="light"
+              size="md"
+              className="gap-1.5"
+            >
+              <CheckCircle2 size={12} strokeWidth={2} />
+              {reason}
+            </Badge>
+          ))}
+        </div>
+      )}
 
-      <div className="mt-5 grid gap-3 md:grid-cols-2">
-        {builder.projects.slice(0, 2).map((project) => (
-          <div
-            key={project.id}
-            className="rounded-panel border border-divider bg-background p-3"
-          >
-            <p className="text-[13px] font-semibold text-foreground">
-              {project.title}
-            </p>
-            <p className="mt-1 text-[12px] text-foreground-secondary">
-              {[project.stage, ...project.evidenceTypes]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          </div>
-        ))}
-      </div>
+      {builder.projects.length > 0 && (
+        <div className="mt-5 grid gap-3 md:grid-cols-2">
+          {builder.projects.slice(0, 2).map((project) => (
+            <Surface
+              key={project.id}
+              variant="ghost"
+              radius="md"
+              padding="md"
+              className="border border-glass-border bg-background"
+            >
+              <p className="text-[13px] font-semibold text-foreground">
+                {project.title}
+              </p>
+              <p className="mt-1 text-[12px] text-foreground-secondary">
+                {[project.stage, ...project.evidenceTypes]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            </Surface>
+          ))}
+        </div>
+      )}
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {builder.skills.slice(0, 6).map((skill) => (
-            <Badge key={skill} variant="secondary" appearance="light">
+            <Badge key={skill} variant="secondary" appearance="light" size="sm">
               {skill}
             </Badge>
           ))}
         </div>
         <Link
           href={`/discover/b/${builder.handle}`}
-          className="text-[13px] font-medium text-primary hover:text-primary/80"
+          className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:text-primary/80"
         >
-          View discovery profile
+          View proof
+          <ArrowRight size={14} strokeWidth={2} />
         </Link>
       </div>
-    </article>
+    </Surface>
   );
 }
 
 export function DiscoverLandingScreen() {
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-background">
-      <section className="border-b border-glass-border bg-[linear-gradient(180deg,rgba(59,130,246,0.14),rgba(10,13,20,0))]">
-        <div className="mx-auto max-w-[1120px] px-6 py-20 md:py-24">
+      <section className="border-b border-glass-border">
+        <div className="mx-auto max-w-[1180px] px-5 py-16 md:px-8 md:py-24">
           <div className="max-w-3xl">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-md border border-primary/20 bg-primary/10 px-3 py-1.5 text-[13px] font-medium text-primary">
-              <Sparkles size={14} strokeWidth={1.7} />
-              AI-readable proof search
-            </div>
-            <h1 className="text-balance text-[42px] font-semibold leading-[1.05] tracking-[-0.02em] text-foreground md:text-[64px]">
-              Find builders by what they have actually shipped.
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
+              Discover
+            </p>
+            <h1 className="mt-4 text-balance text-[40px] font-semibold leading-[1.04] tracking-[-0.02em] text-foreground md:text-[56px]">
+              Search builders by what they shipped.
             </h1>
-            <p className="mt-5 max-w-2xl text-[17px] leading-7 text-foreground-secondary">
-              Search Buffalo Projects by proof density, evidence signals,
-              project stage, and builder consent instead of resume keywords.
+            <p className="mt-5 max-w-[640px] text-[16px] leading-[1.55] text-foreground-secondary md:text-[17px]">
+              Search shipped work with a sentence. Ranked by projects,
+              vouches, live demos, and outcomes — not resume keywords.
+              Plain search, MCP, or API.
             </p>
           </div>
           <div className="mt-10 max-w-4xl">
             <DiscoverySearchForm />
           </div>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {EXAMPLE_QUERIES.map((query) => (
-              <Link
-                key={query}
-                href={`/discover/results?q=${encodeURIComponent(query)}&orgType=accelerator`}
-                className="rounded-md border border-glass-border bg-glass-fill px-3 py-2 text-[13px] text-foreground-secondary transition-colors hover:border-primary/25 hover:text-foreground"
-              >
-                {query}
-              </Link>
-            ))}
+          <div className="mt-6">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-tertiary">
+              Try one
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {EXAMPLE_QUERIES.map((query) => (
+                <Link
+                  key={query}
+                  href={`/discover/results?q=${encodeURIComponent(query)}&orgType=recruiter`}
+                  className="rounded-md border border-glass-border bg-glass-fill px-3 py-2 text-[13px] text-foreground-secondary transition-colors hover:border-glass-border-hover hover:text-foreground"
+                >
+                  {query}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-[1120px] gap-4 px-6 py-12 md:grid-cols-3">
-        {[
-          {
-            title: "Consent first",
-            body: "Builders decide which organization types can find them.",
-          },
-          {
-            title: "Evidence ranked",
-            body: "Results favor public projects, live demos, GitHub, metrics, and vouches.",
-          },
-          {
-            title: "Agent ready",
-            body: "The same search layer can power workspaces, APIs, and MCP tools.",
-          },
-        ].map((item) => (
-          <div
-            key={item.title}
-            className="rounded-[20px] border border-glass-border bg-glass-fill p-5"
-          >
-            <ShieldCheck size={18} strokeWidth={1.6} className="text-primary" />
-            <h2 className="mt-4 text-[15px] font-semibold text-foreground">
-              {item.title}
-            </h2>
-            <p className="mt-2 text-[13px] leading-6 text-foreground-secondary">
-              {item.body}
-            </p>
+      <section className="mx-auto max-w-[1180px] px-5 py-12 md:px-8 md:py-16">
+        <Surface
+          variant="panel"
+          radius="xl"
+          padding="xl"
+          className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between"
+        >
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-foreground-secondary">
+            <span className="inline-flex items-center gap-2">
+              <CheckCircle2 size={14} strokeWidth={1.8} className="text-primary" />
+              Consent-filtered results
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <CheckCircle2 size={14} strokeWidth={1.8} className="text-primary" />
+              Evidence-ranked, not keyword-ranked
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <CheckCircle2 size={14} strokeWidth={1.8} className="text-primary" />
+              MCP &amp; API access
+            </span>
           </div>
-        ))}
+          <div className="flex flex-wrap items-center gap-3">
+            <Button asChild variant="secondary">
+              <Link href="/discover/workspace">Open workspace</Link>
+            </Button>
+            <Button asChild rightIcon={<ArrowRight />}>
+              <Link href="/discover/signup">Request org access</Link>
+            </Button>
+          </div>
+        </Surface>
       </section>
     </div>
   );
@@ -457,19 +494,29 @@ function ResultsInner() {
 
         <div className="mt-8">
           {loading && (
-            <div className="rounded-[20px] border border-glass-border bg-glass-fill p-8 text-[14px] text-foreground-secondary">
-              Searching proof pages...
-            </div>
+            <Surface
+              variant="glass"
+              radius="xl"
+              padding="xl"
+              className="text-[14px] text-foreground-secondary"
+            >
+              Searching shipped work…
+            </Surface>
           )}
 
           {error && (
-            <div className="rounded-[20px] border border-destructive/20 bg-destructive/10 p-8 text-[14px] text-destructive">
+            <Surface
+              variant="ghost"
+              radius="xl"
+              padding="xl"
+              className="border border-destructive/20 bg-destructive/10 text-[14px] text-destructive"
+            >
               {error}
-            </div>
+            </Surface>
           )}
 
           {!loading && !error && data?.builders.length === 0 && (
-            <div className="rounded-[20px] border border-glass-border bg-glass-fill p-8">
+            <Surface variant="glass" radius="xl" padding="xl">
               <h2 className="text-[17px] font-semibold text-foreground">
                 No consenting builders matched that search yet.
               </h2>
@@ -478,14 +525,14 @@ function ResultsInner() {
                 or searching for evidence like GitHub, users, revenue, or
                 vouches.
               </p>
-            </div>
+            </Surface>
           )}
 
           {data && data.builders.length > 0 && (
             <div className="space-y-4">
               <p className="text-[13px] text-foreground-secondary">
                 {data.total} consenting builder{data.total === 1 ? "" : "s"}{" "}
-                matched
+                matched · ranked by proof density
               </p>
               {data.builders.map((builder) => (
                 <BuilderResultCard key={builder.id} builder={builder} />

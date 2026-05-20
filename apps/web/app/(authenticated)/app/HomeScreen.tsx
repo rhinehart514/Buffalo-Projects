@@ -332,7 +332,7 @@ export function HomeScreen() {
               variant="secondary"
               leftIcon={<ExternalLink size={16} />}
             >
-              <Link href={publicHref}>Your page</Link>
+              <Link href={publicHref}>My work</Link>
             </Button>
           </>
         }

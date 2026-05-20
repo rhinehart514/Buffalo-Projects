@@ -1,7 +1,7 @@
 "use client";
 
 import { Reorder } from "framer-motion";
-import { Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
@@ -16,6 +16,12 @@ import { SectionEditorDrawer, type EditTarget } from "./SectionEditorDrawer";
 import { EditRegion } from "./SideDrawer";
 import { usePageEditor } from "./usePageEditor";
 
+import {
+  Badge,
+  Button,
+  EmptyState,
+  Skeleton,
+} from "@/components/ui-next";
 import {
   SECTION_LABELS,
   type ProofPageSection,
@@ -66,11 +72,14 @@ export function EditableProofPage({ handle }: Props) {
   // ── Loading state ──────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="mx-auto max-w-[860px] space-y-6 px-6 py-12 md:px-8 md:py-16">
         <div className="flex items-center gap-3 text-foreground-secondary">
-          <Loader2 size={20} strokeWidth={1.5} className="animate-spin" />
-          <span className="text-sm">Loading editor...</span>
+          <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
+          <span className="text-[13px]">Loading editor…</span>
         </div>
+        <Skeleton variant="card" className="h-32" />
+        <Skeleton variant="card" className="h-48" />
+        <Skeleton variant="card" className="h-48" />
       </div>
     );
   }
@@ -78,18 +87,15 @@ export function EditableProofPage({ handle }: Props) {
   // ── Not authorized ─────────────────────────────────────────────────
   if (!isAuthorized || !builder) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center space-y-4">
-          <p className="text-sm text-foreground-secondary">
-            You don&apos;t have permission to edit this page.
-          </p>
-          <Link
-            href={`/b/${handle}`}
-            className="text-sm text-primary hover:text-primary-hover transition-colors"
-          >
-            View the public page &rarr;
-          </Link>
-        </div>
+      <div className="mx-auto max-w-[560px] px-6 py-20 md:px-8">
+        <EmptyState
+          title="You don't have permission to edit this page."
+          description="Only the page owner can make changes. You can still view it publicly."
+          action={{
+            label: `View /b/${handle}`,
+            href: `/b/${handle}`,
+          }}
+        />
       </div>
     );
   }
@@ -116,20 +122,22 @@ export function EditableProofPage({ handle }: Props) {
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h1 className="font-display text-lg font-semibold text-foreground">
-              Editing your profile
+              Editing your work
             </h1>
             <p className="mt-1 text-[13px] text-foreground-secondary">
               Changes visible to anyone with your link · buffaloprojects.com/b/
               {handle}
             </p>
           </div>
-          <button
+          <Button
             type="button"
+            size="md"
+            rightIcon={<ArrowRight />}
             onClick={() => router.push(`/b/${handle}`)}
-            className="shrink-0 rounded-button bg-foreground px-5 py-2.5 text-sm font-medium text-background shadow-sm transition-opacity hover:opacity-90"
+            className="shrink-0"
           >
             Done editing
-          </button>
+          </Button>
         </div>
 
         {/* ── Identity (always first, not reorderable) ──────────── */}
@@ -179,9 +187,9 @@ export function EditableProofPage({ handle }: Props) {
 
           {/* Badges (read-only in editor) */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-glass-border bg-glass-fill px-2.5 py-0.5 text-[10px] font-medium text-foreground-secondary uppercase tracking-wider">
+            <Badge variant="secondary" appearance="light" size="sm">
               {builder.track === "operator" ? "Operator" : "Builder"}
-            </span>
+            </Badge>
           </div>
 
           {/* Tags */}

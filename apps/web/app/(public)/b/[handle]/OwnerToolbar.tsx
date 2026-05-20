@@ -100,10 +100,10 @@ export function OwnerToolbar({ builderUid }: Props) {
             Add evidence
           </Link>
         </div>
-        {/* Use your page row */}
+        {/* Send your work row */}
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-glass-border pt-1.5">
           <span className="text-[10px] text-foreground-secondary/50 uppercase tracking-wider mr-1">
-            Use your page
+            Send your work
           </span>
           <button
             onClick={() => void copyText(pageUrl, "link")}

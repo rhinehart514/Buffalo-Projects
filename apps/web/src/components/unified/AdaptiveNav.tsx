@@ -351,7 +351,7 @@ export function AdaptiveNav() {
               className={`text-sm transition-colors ${isActive("/b")} ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              Open page
+              My work
             </Link>
             <Link
               href="/app"

@@ -294,7 +294,7 @@ export function SettingsScreen() {
                 {
                   value: "public",
                   label: "Public",
-                  description: "Anyone can view your page",
+                  description: "Anyone can view your work",
                 },
                 {
                   value: "link",

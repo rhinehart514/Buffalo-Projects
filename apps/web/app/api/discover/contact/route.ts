@@ -21,8 +21,69 @@ export async function GET(request: Request) {
       .limit(50)
       .get();
 
+    const rawRequests = snap.docs.map(
+      (doc) =>
+        ({ id: doc.id, ...doc.data() }) as {
+          id: string;
+          builderId?: string;
+          createdAt?: { toDate?: () => Date } | null;
+          [key: string]: unknown;
+        },
+    );
+
+    // Resolve builder identity (name, handle, oneLiner) for each request
+    const builderIds = Array.from(
+      new Set(
+        rawRequests
+          .map((r) => (typeof r.builderId === "string" ? r.builderId : null))
+          .filter((id): id is string => Boolean(id)),
+      ),
+    );
+    const builderMap = new Map<
+      string,
+      { name?: string; handle?: string; oneLiner?: string | null }
+    >();
+    if (builderIds.length > 0) {
+      const refs = builderIds.map((id) =>
+        adminDb.collection("builderSearchIndex").doc(id),
+      );
+      const docs = await adminDb.getAll(...refs);
+      for (const doc of docs) {
+        const data = doc.data() as
+          | { name?: string; handle?: string; oneLiner?: string | null }
+          | undefined;
+        if (data) {
+          builderMap.set(doc.id, {
+            name: data.name,
+            handle: data.handle,
+            oneLiner: data.oneLiner ?? null,
+          });
+        }
+      }
+    }
+
     return NextResponse.json({
-      requests: snap.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+      requests: rawRequests.map((r) => {
+        const builder = r.builderId ? builderMap.get(r.builderId) : undefined;
+        const createdAtIso = (() => {
+          const v = r.createdAt;
+          if (v && typeof v === "object" && typeof v.toDate === "function") {
+            try {
+              return v.toDate().toISOString();
+            } catch {
+              return null;
+            }
+          }
+          return null;
+        })();
+        return {
+          ...r,
+          createdAt: createdAtIso,
+          builderName: builder?.name,
+          builderHandle: builder?.handle,
+          builderOneLiner: builder?.oneLiner ?? undefined,
+        };
+      }),
     });
   } catch (err) {
     logger.error("Error fetching org discovery contact requests:", err);

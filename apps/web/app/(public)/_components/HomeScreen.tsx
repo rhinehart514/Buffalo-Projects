@@ -1,13 +1,11 @@
 "use client";
 
 import { m } from "framer-motion";
-import { ArrowUp } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
+import { Button } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 
 export interface BuilderShowcaseData {
@@ -26,171 +24,142 @@ interface HomeScreenProps {
   variant?: "landing" | "compressed";
 }
 
-const PROMPT_SUGGESTIONS = [
-  {
-    label: "My React component library",
-    seed: "A React component library I built for internal use",
-  },
-  {
-    label: "CLI tool I shipped",
-    seed: "A command-line tool I built to automate my workflow",
-  },
-  {
-    label: "Weekend project",
-    seed: "A weekend project I built to learn a new technology",
-  },
-  {
-    label: "Open source contribution",
-    seed: "An open source project I contributed to",
-  },
-];
-
 export function HomeScreen(_props: HomeScreenProps) {
   const { user, loading, initialized } = useAuthStore();
-  const router = useRouter();
-  const [mounted, setMounted] = useState(false);
-  const [value, setValue] = useState("");
-  const [focused, setFocused] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const isAuthenticated = mounted && initialized && !loading && !!user;
-  const primaryHref = isAuthenticated ? "/app/projects/new" : "/signup";
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      router.prefetch("/app/projects/new");
-    }
-  }, [isAuthenticated, router]);
-
-  const submit = useCallback(() => {
-    const params = new URLSearchParams();
-    const trimmed = value.trim();
-    if (!isAuthenticated) {
-      params.set("intent", "project-page");
-    }
-    if (trimmed) {
-      params.set("seed", trimmed);
-    }
-    const query = params.toString();
-    router.push(`${primaryHref}${query ? `?${query}` : ""}`);
-  }, [isAuthenticated, primaryHref, router, value]);
-
-  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      submit();
-    }
-  };
-
-  const handlePromptClick = (seed: string) => {
-    setValue(seed);
-    textareaRef.current?.focus();
-  };
+  const isAuthenticated = initialized && !loading && !!user;
+  const startHref = isAuthenticated ? "/app" : "/signup";
+  const startLabel = isAuthenticated ? "Open workspace" : "Make yours";
 
   return (
-    <section className="relative flex min-h-[calc(100svh-3.5rem)] flex-col items-center justify-center overflow-hidden bg-background px-5 py-16 text-foreground sm:px-8">
-      <div className="relative z-10 flex w-full max-w-[640px] flex-col items-center">
-        <div className="w-full">
-          {/* Hero */}
-          <m.header
-            className="mb-10 text-center lg:text-left"
-            initial={{ opacity: 0, y: 20 }}
+    <div className="bg-background text-foreground">
+      {/* ─────────────────────────  HERO  ───────────────────────── */}
+      <section>
+        <div className="mx-auto flex min-h-[82vh] max-w-[1100px] flex-col justify-center px-6 pt-20 md:px-10 md:pt-24">
+          <m.h1
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={ANIMATIONS.transition.butter}
+            className="text-[64px] font-semibold leading-[0.95] tracking-[-0.04em] text-foreground sm:text-[96px] md:text-[128px] lg:text-[152px]"
           >
-            <h1 className="text-[2.75rem] font-semibold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-[3.5rem] lg:text-[3.75rem]">
-              What did you ship?
-            </h1>
-            <p className="mx-auto mt-5 max-w-[440px] text-[17px] leading-[1.5] tracking-[-0.011em] text-foreground-secondary lg:mx-0">
-              Turn repos, demos, and work artifacts into proof pages people can
-              actually inspect.
-            </p>
-          </m.header>
+            Show your work.
+          </m.h1>
 
-          {/* Composer */}
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ ...ANIMATIONS.transition.butter, delay: 0.1 }}
-            className={cn(
-              "relative rounded-2xl border backdrop-blur-surface transition-all duration-300",
-              focused
-                ? "border-[rgba(255,255,255,0.15)] bg-[rgba(255,255,255,0.03)] shadow-[0_0_0_1px_rgba(255,255,255,0.05),0_20px_50px_-12px_rgba(0,0,0,0.5)]"
-                : "border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.02)] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.4)]",
-            )}
-          >
-            {/* Top edge highlight */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.07] to-transparent" />
+          <p className="mt-8 max-w-[40ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]">
+            Built to be found.
+          </p>
 
-            <textarea
-              aria-label="Describe what you shipped"
-              ref={textareaRef}
-              value={value}
-              rows={4}
-              placeholder="Paste a GitHub repo, demo link, or describe what you built..."
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              onChange={(event) => setValue(event.target.value)}
-              onKeyDown={onKeyDown}
-              className="block w-full resize-none bg-transparent px-5 py-5 text-[16px] leading-[1.5] tracking-[-0.011em] text-foreground outline-none placeholder:text-[rgba(255,255,255,0.35)] focus-visible:!outline-none"
-            />
-            <div className="flex items-center justify-end px-4 pb-4">
-              <m.button
-                type="button"
-                onClick={submit}
-                className={cn(
-                  "flex h-10 w-10 items-center justify-center rounded-full",
-                  value.trim()
-                    ? "bg-white text-[#0A0D14] shadow-[0_2px_8px_rgba(255,255,255,0.15)]"
-                    : "bg-[rgba(255,255,255,0.06)] text-[rgba(255,255,255,0.4)]",
-                )}
-                whileHover={
-                  value.trim()
-                    ? {
-                        scale: 1.05,
-                        boxShadow: "0 4px 16px rgba(255,255,255,0.25)",
-                      }
-                    : {}
-                }
-                whileTap={{ scale: 0.95 }}
-                transition={ANIMATIONS.spring.snappy}
-              >
-                <ArrowUp size={18} strokeWidth={2.5} />
-              </m.button>
-            </div>
-          </m.div>
+          <div className="mt-10">
+            <Button asChild size="lg" rightIcon={<ArrowRight />}>
+              <Link href={startHref}>{startLabel}</Link>
+            </Button>
+          </div>
 
-          {/* Prompt suggestions */}
-          <m.div
-            className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ ...ANIMATIONS.transition.butter, delay: 0.2 }}
-          >
-            {PROMPT_SUGGESTIONS.map((prompt, index) => (
-              <m.button
-                key={prompt.label}
-                type="button"
-                onClick={() => handlePromptClick(prompt.seed)}
-                className="rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-sm text-foreground-secondary transition-colors hover:border-glass-border-hover hover:text-foreground"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  ...ANIMATIONS.transition.butter,
-                  delay: 0.25 + index * 0.05,
-                }}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                {prompt.label}
-              </m.button>
-            ))}
-          </m.div>
+          <p className="mt-16 text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
+            Projects&nbsp; ·&nbsp; Vouches&nbsp; ·&nbsp; Outcomes&nbsp;
+            ·&nbsp; Access&nbsp; ·&nbsp; MCP
+          </p>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* ───────────────────  WHEN SOMEONE COMES LOOKING  ─────────────────── */}
+      <section className="border-t border-glass-border">
+        <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
+          <div className="grid gap-12 md:grid-cols-[0.45fr_1fr] md:gap-20">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
+                When someone comes looking
+              </p>
+              <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-[-0.02em] text-foreground sm:text-[36px]">
+                After the demo day. After the launch. After it caught.
+              </h2>
+              <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.55] text-foreground-secondary">
+                One link. Built to be read by the next person who matters.
+              </p>
+            </div>
+            <dl className="divide-y divide-glass-border">
+              {ANATOMY.map((item) => (
+                <div
+                  key={item.label}
+                  className="grid grid-cols-[88px_1fr] gap-6 py-5 first:pt-0 last:pb-0"
+                >
+                  <dt className="text-[13.5px] font-medium text-foreground">
+                    {item.label}
+                  </dt>
+                  <dd className="text-[14px] leading-6 text-foreground-secondary">
+                    {item.body}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────────────────  SEARCH BY WHAT THEY SHIPPED  (org hero) ─────────────────── */}
+      <section className="border-t border-glass-border bg-foreground/[0.015]">
+        <div className="mx-auto flex min-h-[60vh] max-w-[1100px] flex-col justify-center px-6 py-28 md:px-10 md:py-32">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
+            Need a builder?
+          </p>
+          <h2 className="mt-6 max-w-[16ch] text-[44px] font-semibold leading-[1.02] tracking-[-0.025em] text-foreground sm:text-[60px] md:text-[72px]">
+            Search by what they shipped.
+          </h2>
+          <p className="mt-6 max-w-[44ch] text-[16px] leading-[1.55] text-foreground-secondary md:text-[18px]">
+            Plain English in Discover. Or wire Buffalo Projects into Claude
+            and Cursor so your agents find them for you.
+          </p>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-[1fr_auto] md:items-end md:gap-12">
+            <pre className="overflow-x-auto rounded-2xl border border-glass-border bg-background/60 p-5 font-mono text-[12.5px] leading-[1.65] text-foreground-secondary md:text-[13.5px]">
+              <span className="text-foreground-tertiary">
+                {"// ~/.claude/mcp.json"}
+              </span>
+              {"\n"}
+              {"{\n"}
+              {'  "mcpServers": {\n'}
+              {'    "buffalo": {\n'}
+              {'      "url": "https://buffaloprojects.com/api/mcp"\n'}
+              {"    }\n"}
+              {"  }\n"}
+              {"}"}
+            </pre>
+
+            <div className="flex flex-col items-start gap-3">
+              <Button asChild size="lg" rightIcon={<ArrowRight />}>
+                <Link href="/discover">Open Discover</Link>
+              </Button>
+              <Link
+                href="/discover/signup"
+                className="text-[13.5px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
+              >
+                Request org access
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────────────────  CLOSER  (brand reveal)  ─────────────────── */}
+      <section className="border-t border-glass-border">
+        <div className="mx-auto max-w-[1100px] px-6 py-28 md:px-10 md:py-36">
+          <h2 className="text-[40px] font-semibold leading-[1.05] tracking-[-0.025em] text-foreground sm:text-[56px] md:text-[72px]">
+            <span className="block">Cattle hide from the storm.</span>
+            <span className="block">Buffalo run into it.</span>
+          </h2>
+          <div className="mt-12">
+            <Button asChild size="lg" rightIcon={<ArrowRight />}>
+              <Link href={startHref}>{startLabel}</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
+
+const ANATOMY = [
+  { label: "Projects", body: "What you built. Stage, stack, live demo." },
+  { label: "Vouches", body: "On-the-record, from people who saw the work." },
+  { label: "Outcomes", body: "Numbers that actually moved." },
+  { label: "Access", body: "Send a link. Or let agents find it." },
+];

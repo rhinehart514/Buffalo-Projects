@@ -65,11 +65,11 @@ export async function generateMetadata({
       getBuilderByHandle(handle, { shareToken: token }),
     );
   } catch (_err) {
-    return { title: "Profile Not Found - Buffalo" };
+    return { title: "Not found — Buffalo Projects" };
   }
 
   if (!builder) {
-    return { title: "Profile Not Found — Buffalo" };
+    return { title: "Not found — Buffalo Projects" };
   }
 
   const description = builder.oneLiner || `${builder.name}'s builder journey`;
@@ -79,7 +79,7 @@ export async function generateMetadata({
   const profileUrl = getProfileUrl(siteUrl, handle, profileToken);
 
   return {
-    title: `${builder.name} — Buffalo`,
+    title: `${builder.name} — Buffalo Projects`,
     description,
     alternates: {
       types: {
@@ -87,14 +87,14 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: `${builder.name} — Buffalo`,
+      title: `${builder.name} — Buffalo Projects`,
       description,
       url: profileUrl,
       images: [`${siteUrl}/api/og/builder/${handle}`],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${builder.name} — Buffalo`,
+      title: `${builder.name} — Buffalo Projects`,
       description,
       images: [`${siteUrl}/api/og/builder/${handle}`],
     },
@@ -444,7 +444,7 @@ export default async function BuilderProofPage({
               href="/"
               className="text-foreground-secondary/60 hover:text-primary transition-colors"
             >
-              Create projects you can send
+              Show your work
             </Link>
           </p>
         </div>

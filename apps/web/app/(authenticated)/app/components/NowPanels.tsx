@@ -304,7 +304,7 @@ export function NextMovePanel({
           {
             id: "use",
             label: "Use this project",
-            body: "The proof page has enough signal to send. Package it for the next external goal.",
+            body: "Your work has enough signal to send. Package it for what comes next.",
             href: "/app",
             action: "Open composer",
           },

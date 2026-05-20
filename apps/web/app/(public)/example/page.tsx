@@ -4,41 +4,41 @@ import Link from "next/link";
 import { ProductInfoPage } from "../_components/ProductInfoPage";
 
 export const metadata: Metadata = {
-  title: "Example Profile - Buffalo Projects",
+  title: "Example — Buffalo Projects",
   description:
-    "A complete example of a project-backed Buffalo Projects profile.",
+    "What a shipped Buffalo Projects record looks like end-to-end.",
 };
 
 export default function ExamplePage() {
   return (
     <ProductInfoPage
       eyebrow="Example"
-      title="A project page should make real work inspectable."
-      body="Use this as the product model: identity, projects, what-this-shows statements, evidence, milestones, skills, vouches, and a clear next step. The live community example shows the standard outside software."
+      title="Real work, structured for the people and agents that go looking."
+      body="Use this as the standard: identity, projects with evidence, outcomes that moved, vouches from people who saw the work happen, and one sendable link."
       primaryCta={{
         href: "/example/community",
         label: "Open community example",
       }}
       secondaryCta={{
         href: "/join",
-        label: "Drop a project",
+        label: "Show your work",
       }}
       variant="example"
       blocks={[
         {
           label: "Identity",
-          title: "Project-backed profile",
-          body: "A reviewer can quickly understand who the builder is, what they are making, and why it is worth opening.",
+          title: "What you build, in your voice",
+          body: "Anyone — or any agent — opening it can tell who you are, what you ship, and why it&rsquo;s worth a closer look.",
         },
         {
           label: "Work",
-          title: "Project page",
-          body: "Each project gets a focused page with artifacts, milestones, skills, outcomes, and evidence behind the claims.",
+          title: "Projects with proof",
+          body: "Each project carries artifacts, milestones, stack, stage, outcomes, and the evidence behind the claims.",
         },
         {
-          label: "Use",
-          title: "Sendable link",
-          body: "The profile is the link a builder can send with internships, grants, collaborators, reviewers, and people who can validate the work.",
+          label: "Send",
+          title: "One link, every door",
+          body: "Send the same record to recruiters, accelerators, grant committees, mentors, collaborators, or whoever comes looking next.",
         },
       ]}
     >
@@ -46,12 +46,12 @@ export default function ExamplePage() {
         <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
-              Profile anatomy
+              Where it lives
             </p>
             <p className="mt-2 text-sm leading-6 text-foreground-secondary">
-              The canonical route is /b/[handle] for the profile and
-              /b/[handle]/[projectSlug] for a project page view. Example routes
-              can show the same standard before live builders are public.
+              The canonical route is /b/[handle]. A project deep-link is
+              /b/[handle]/[project]. The same data is exposed to agents via
+              the Buffalo Projects MCP.
             </p>
           </div>
           <Link

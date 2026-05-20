@@ -6,7 +6,14 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { Button, PageShell, Skeleton, Surface } from "@/components/ui-next";
+import {
+  Badge,
+  Button,
+  EmptyState,
+  PageShell,
+  Skeleton,
+  Surface,
+} from "@/components/ui-next";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project, WorkEntry } from "@/types/accelerator";
@@ -364,14 +371,13 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
 
-  const stageColors: Record<string, string> = {
-    building: "bg-success/15 text-success",
-    launching: "bg-primary/15 text-primary",
-    scaling: "bg-primary/15 text-primary",
-    testing: "bg-warning/15 text-warning",
-    idea: "bg-foreground-secondary/15 text-foreground-secondary",
-    research: "bg-foreground-secondary/15 text-foreground-secondary",
-    planning: "bg-foreground-secondary/15 text-foreground-secondary",
+  const stageVariant = (
+    stage: string,
+  ): "success" | "blue" | "warning" | "secondary" => {
+    if (stage === "building") {return "success";}
+    if (stage === "launching" || stage === "scaling") {return "blue";}
+    if (stage === "testing") {return "warning";}
+    return "secondary";
   };
   const projectStage = project.stage ?? "building";
 
@@ -390,18 +396,18 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
       <Surface variant="glass" padding="lg" radius="lg" className="mb-8">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-[24px] font-semibold tracking-tight text-foreground">
                 {project.title}
               </h1>
-              <span
-                className={cn(
-                  "rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize",
-                  stageColors[projectStage] ?? stageColors["building"],
-                )}
+              <Badge
+                variant={stageVariant(projectStage)}
+                appearance="light"
+                size="md"
+                className="capitalize"
               >
                 {projectStage}
-              </span>
+              </Badge>
             </div>
             {project.description && (
               <p className="mt-2 max-w-[500px] text-[14px] leading-relaxed text-foreground-secondary">
@@ -410,30 +416,40 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
             )}
             <div className="mt-4 flex flex-wrap gap-2">
               {project.githubRepoUrl && (
-                <a
-                  href={project.githubRepoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-glass-border bg-glass-fill px-3 py-1.5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-elevated"
+                <Button
+                  asChild
+                  variant="secondary"
+                  size="sm"
+                  rightIcon={<ArrowUpRight />}
                 >
-                  Repository
-                  <ArrowUpRight size={12} strokeWidth={2} />
-                </a>
+                  <a
+                    href={project.githubRepoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Repository
+                  </a>
+                </Button>
               )}
               {project.projectUrl && (
-                <a
-                  href={
-                    project.projectUrl.startsWith("http")
-                      ? project.projectUrl
-                      : `https://${project.projectUrl}`
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-glass-border bg-glass-fill px-3 py-1.5 text-[13px] font-medium text-foreground transition-colors hover:bg-glass-fill-elevated"
+                <Button
+                  asChild
+                  variant="secondary"
+                  size="sm"
+                  rightIcon={<ArrowUpRight />}
                 >
-                  Live site
-                  <ArrowUpRight size={12} strokeWidth={2} />
-                </a>
+                  <a
+                    href={
+                      project.projectUrl.startsWith("http")
+                        ? project.projectUrl
+                        : `https://${project.projectUrl}`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Live site
+                  </a>
+                </Button>
               )}
             </div>
           </div>
@@ -484,14 +500,10 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
 
           {/* Entries */}
           {sortedEntries.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-glass-border py-12 text-center">
-              <p className="text-[14px] text-foreground-secondary">
-                No entries yet
-              </p>
-              <p className="mt-1 text-[13px] text-foreground-secondary/60">
-                Add your first update above
-              </p>
-            </div>
+            <EmptyState
+              title="No entries yet"
+              description="Add your first update above. Commits and releases also flow in automatically when GitHub is connected."
+            />
           ) : (
             <div className="space-y-1">
               {sortedEntries.map((entry) => (

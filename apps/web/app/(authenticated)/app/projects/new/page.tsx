@@ -1,14 +1,7 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-
+// Server-side 307 redirect. /app handles ?new=1 by opening the
+// new-project flow inline.
 export default function NewProjectPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace("/app?new=1");
-  }, [router]);
-
-  return null;
+  redirect("/app?new=1");
 }

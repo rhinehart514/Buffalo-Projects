@@ -17,8 +17,60 @@ export async function GET(request: Request) {
     .orderBy("savedAt", "desc")
     .get();
 
+  const rawBuilders = snap.docs.map(
+    (doc) =>
+      ({ id: doc.id, ...doc.data() }) as {
+        id: string;
+        builderId?: string;
+        [key: string]: unknown;
+      },
+  );
+
+  // Resolve builder identity for each saved entry
+  const builderIds = Array.from(
+    new Set(
+      rawBuilders
+        .map((b) => (typeof b.builderId === "string" ? b.builderId : null))
+        .filter((id): id is string => Boolean(id)),
+    ),
+  );
+  const builderMap = new Map<
+    string,
+    { name?: string; handle?: string; oneLiner?: string | null }
+  >();
+  if (builderIds.length > 0) {
+    const refs = builderIds.map((id) =>
+      adminDb.collection("builderSearchIndex").doc(id),
+    );
+    try {
+      const docs = await adminDb.getAll(...refs);
+      for (const doc of docs) {
+        const data = doc.data() as
+          | { name?: string; handle?: string; oneLiner?: string | null }
+          | undefined;
+        if (data) {
+          builderMap.set(doc.id, {
+            name: data.name,
+            handle: data.handle,
+            oneLiner: data.oneLiner ?? null,
+          });
+        }
+      }
+    } catch (err) {
+      logger.warn("Failed to enrich saved builders with identity:", err);
+    }
+  }
+
   return NextResponse.json({
-    builders: snap.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+    builders: rawBuilders.map((b) => {
+      const builder = b.builderId ? builderMap.get(b.builderId) : undefined;
+      return {
+        ...b,
+        builderName: builder?.name,
+        builderHandle: builder?.handle,
+        builderOneLiner: builder?.oneLiner ?? undefined,
+      };
+    }),
   });
 }
 

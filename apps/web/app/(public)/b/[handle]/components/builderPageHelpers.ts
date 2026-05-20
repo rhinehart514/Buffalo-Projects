@@ -1,12 +1,13 @@
-import type { Milestone, WorkEntry } from "@/types/accelerator";
-
-import type { PROOF_PAGE_SECTIONS } from "@/constants/proofPageSections";
-
 import type {
   PublicBuilder,
   PublicProject,
   PublicVouch,
 } from "./publicTypes";
+
+import type { PROOF_PAGE_SECTIONS } from "@/constants/proofPageSections";
+import type { Milestone, WorkEntry } from "@/types/accelerator";
+
+
 
 type ProofPageSection = (typeof PROOF_PAGE_SECTIONS)[number];
 
@@ -244,7 +245,7 @@ export function getProofHighlights({
       value: (githubCommits + githubReleases).toString(),
       label: "GitHub signals",
       detail:
-        "Recent commits and releases connect source activity to the page.",
+        "Recent commits and releases connect source activity to the work.",
     });
   }
 
@@ -260,7 +261,7 @@ export function getProofHighlights({
     highlights.push({
       value: builder.metricValue,
       label: builder.metricLabel,
-      detail: "A concrete outcome is attached to the project page.",
+      detail: "A concrete outcome is attached to this project.",
     });
   }
 

@@ -5,6 +5,12 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import {
+  GeneratedPagePreview,
+  TypeBadge,
+  type VisibilityIntent,
+} from "./JoinShared";
+
+import {
   AuthAlert,
   AuthDivider,
   AuthEyebrow,
@@ -20,11 +26,6 @@ import type { ParsedArtifact } from "@/services/artifactParserService";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
-import {
-  GeneratedPagePreview,
-  TypeBadge,
-  type VisibilityIntent,
-} from "./JoinShared";
 
 export function JoinAccountCreationStep({
   artifact,

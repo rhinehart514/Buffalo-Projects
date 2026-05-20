@@ -18,7 +18,7 @@ export function DiscoveryProfileActions({
 }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState(
-    `Hi ${builderName}, I saw your Buffalo Projects proof page and would love to connect.`,
+    `Hi ${builderName}, I saw your work on Buffalo Projects and would love to connect.`,
   );
   const [status, setStatus] = useState<string | null>(null);
 

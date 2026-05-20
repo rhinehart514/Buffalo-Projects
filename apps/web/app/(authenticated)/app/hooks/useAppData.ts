@@ -9,7 +9,6 @@ import type {
   Builder,
   Milestone,
   Project,
-  ProjectUpdate,
   ProofSuggestion,
   Vouch,
   WorkEntry,
@@ -28,7 +27,6 @@ export function useAppData() {
   const [viewState, setViewState] = useState<ViewState>("loading");
   const [builder, setBuilder] = useState<Builder | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
-  const [projectUpdates, setProjectUpdates] = useState<ProjectUpdate[]>([]);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [vouches, setVouches] = useState<Vouch[]>([]);
   const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
@@ -109,7 +107,6 @@ export function useAppData() {
       const parallelFetches: Promise<Response | null>[] = [
         fetch("/api/builder/milestones", { headers, signal }).catch(() => null),
         fetch("/api/builder/projects", { headers, signal }).catch(() => null),
-        fetch("/api/builder/updates", { headers, signal }).catch(() => null),
         fetch("/api/builder/vouches", { headers, signal }).catch(() => null),
         fetch("/api/builder/work-entries?limit=50", { headers, signal }).catch(
           () => null,
@@ -123,7 +120,6 @@ export function useAppData() {
       const [
         milestonesRes,
         projectsRes,
-        projectUpdatesRes,
         vouchesRes,
         workEntriesRes,
         proofSuggestionsRes,
@@ -143,13 +139,6 @@ export function useAppData() {
           projects: Project[];
         };
         setProjects(projectsData.projects ?? []);
-      }
-
-      if (projectUpdatesRes?.ok) {
-        const projectUpdatesData = (await projectUpdatesRes.json()) as {
-          updates: ProjectUpdate[];
-        };
-        setProjectUpdates(projectUpdatesData.updates ?? []);
       }
 
       if (vouchesRes?.ok) {
@@ -333,8 +322,6 @@ export function useAppData() {
     setBuilder,
     projects,
     setProjects,
-    projectUpdates,
-    setProjectUpdates,
     milestones,
     setMilestones,
     vouches,

@@ -3,15 +3,16 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { AuthTextLink, FocusShell } from "@/components/auth/FocusShell";
-import type { ParsedArtifact } from "@/services/artifactParserService";
-import { useAuthStore } from "@/stores/authStore";
 
 import { JoinAccountCreationStep } from "./JoinAccountCreationStep";
 import { JoinArtifactPreviewStep } from "./JoinArtifactPreviewStep";
 import { JoinProjectInputStep } from "./JoinProjectInputStep";
 import type { JoinStep, VisibilityIntent } from "./JoinShared";
 import { JoinTokenInvite } from "./JoinTokenInvite";
+
+import { AuthTextLink, FocusShell } from "@/components/auth/FocusShell";
+import type { ParsedArtifact } from "@/services/artifactParserService";
+import { useAuthStore } from "@/stores/authStore";
 
 export function JoinScreen() {
   const searchParams = useSearchParams();

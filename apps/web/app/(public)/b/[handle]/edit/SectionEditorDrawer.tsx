@@ -251,7 +251,7 @@ export function SectionEditorDrawer({
               type="url"
             />
             <p className="text-[12px] text-foreground-secondary">
-              Embedded as a 16:9 preview at the top of your page.
+              Embedded as a 16:9 preview at the top of your work.
             </p>
           </div>
         </div>

@@ -6,9 +6,6 @@
 
 import { FieldValue } from "firebase-admin/firestore";
 
-import { transporter, SMTP_FROM } from "@/services/emailTransport";
-import { adminDb } from "@/services/firebaseAdmin";
-import { logger } from "@/utils/logger";
 
 import {
   TEMPLATE_PREFERENCE_MAP,
@@ -24,6 +21,10 @@ import type {
   SendInput,
   SendResult,
 } from "./types";
+
+import { transporter, SMTP_FROM } from "@/services/emailTransport";
+import { adminDb } from "@/services/firebaseAdmin";
+import { logger } from "@/utils/logger";
 
 // ── Bounce history check ───────────────────────────────────────────
 
@@ -444,7 +445,7 @@ export async function dispatchNotification(
           if (enabled === false) {
             result.skipped.push({
               recipientId,
-              reason: `sms_${templateConfig.sms}_disabled`,
+              reason: `sms_${String(templateConfig.sms)}_disabled`,
             });
             continue;
           }

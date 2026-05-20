@@ -3,9 +3,10 @@
 // Template key union, per-key renderers, and the shared email wrapper.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+import type { Channel } from "./types";
+
 import { EMAIL_THEME as EMAIL } from "@/tokens/email";
 
-import type { Channel } from "./types";
 
 // ── Template key union ─────────────────────────────────────────────
 
@@ -141,7 +142,7 @@ const TEMPLATE_RENDERERS: Record<
   }),
 
   "transactional.inviteOrg": (data) => ({
-    subject: `You're invited to join ${get(data, "orgName")} on Buffalo`,
+    subject: `You're invited to join ${get(data, "orgName")} on Buffalo Projects`,
     html: emailWrapper(`
       <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">You're invited to ${get(data, "orgName")}</h1>
       <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">${get(data, "inviterName")} invited you to join their organization on Buffalo Projects.</p>
@@ -176,13 +177,13 @@ const TEMPLATE_RENDERERS: Record<
 
   // ── Views ────────────────────────────────────────────────────────
   "view.notification": (data) => ({
-    subject: "Someone viewed your work on Buffalo",
+    subject: "Someone viewed your work on Buffalo Projects",
     html: emailWrapper(`
       <h1 style="color: ${EMAIL.text.primary}; margin: 0 0 16px;">Your work is getting seen</h1>
-      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Your Buffalo profile was viewed ${get(data, "viewCount")} time${num(data, "viewCount") === 1 ? "" : "s"} today.</p>
-      <a href="${get(data, "profileUrl")}" style="${buttonStyle}">View Your Profile</a>
+      <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Your Buffalo Projects work was viewed ${get(data, "viewCount")} time${num(data, "viewCount") === 1 ? "" : "s"} today.</p>
+      <a href="${get(data, "profileUrl")}" style="${buttonStyle}">Open my work</a>
     `),
-    text: `Your Buffalo profile was viewed ${raw(data, "viewCount")} times today: ${raw(data, "profileUrl")}`,
+    text: `Your work on Buffalo Projects was viewed ${raw(data, "viewCount")} times today: ${raw(data, "profileUrl")}`,
   }),
 
   // ── Coach ────────────────────────────────────────────────────────

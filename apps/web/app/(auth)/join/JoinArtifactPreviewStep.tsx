@@ -1,14 +1,15 @@
 "use client";
 
-import { Button, Surface } from "@/components/ui-next";
-import { CheckCircle, Globe } from "@/icons";
-import type { ParsedArtifact } from "@/services/artifactParserService";
-
 import {
   GeneratedPagePreview,
   TypeBadge,
   type VisibilityIntent,
 } from "./JoinShared";
+
+import { Button, Surface } from "@/components/ui-next";
+import { CheckCircle, Globe } from "@/icons";
+import type { ParsedArtifact } from "@/services/artifactParserService";
+
 
 export function JoinArtifactPreviewStep({
   artifact,
