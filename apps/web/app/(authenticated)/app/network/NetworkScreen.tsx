@@ -195,9 +195,7 @@ function FollowedRow({
   const name = snapshot?.name || handle;
   const oneLiner = snapshot?.oneLiner;
   const ship = snapshot?.lastShipped;
-  const shipDate = ship?.publishedAt
-    ? new Date(ship.publishedAt)
-    : undefined;
+  const shipDate = ship?.publishedAt ? new Date(ship.publishedAt) : undefined;
   const sinceFollow = new Date(followedAt);
 
   return (

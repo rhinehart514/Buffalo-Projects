@@ -48,11 +48,20 @@ export function HomeScreen(_props: HomeScreenProps) {
             Built to be found. Free for students, mentors, and orgs.
           </p>
 
-          <div className="mt-10">
+          <div className="mt-10 flex flex-wrap items-center gap-4">
             <Button asChild size="lg" rightIcon={<ArrowRight />}>
               <Link href={startHref}>{startLabel}</Link>
             </Button>
+            <Link
+              href="/example"
+              className="text-[14px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            >
+              See an example →
+            </Link>
           </div>
+          <p className="mt-3 font-mono text-[11px] text-foreground-tertiary">
+            Your proof page · free · 3 minutes
+          </p>
 
           <p className="mt-16 text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             Projects&nbsp; ·&nbsp; Vouches&nbsp; ·&nbsp; Outcomes&nbsp; ·&nbsp;

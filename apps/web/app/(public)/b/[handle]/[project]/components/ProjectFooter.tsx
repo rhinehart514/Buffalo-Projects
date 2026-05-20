@@ -2,13 +2,16 @@ import Link from "next/link";
 
 interface Props {
   handle: string;
+  /** Override target for the "← Full profile" link. Falls back to `/b/${handle}`. */
+  builderHref?: string | null;
 }
 
-export function ProjectFooter({ handle }: Props) {
+export function ProjectFooter({ handle, builderHref }: Props) {
+  const href = builderHref ?? `/b/${handle}`;
   return (
     <div className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">
       <Link
-        href={`/b/${handle}`}
+        href={href}
         className="text-xs text-foreground-secondary/60 hover:text-primary transition-colors"
       >
         ← Full profile

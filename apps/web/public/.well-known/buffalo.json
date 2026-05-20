@@ -74,7 +74,13 @@
     "required": ["contribution", "authorName", "relationship"]
   },
   "follow_schema": {
-    "fields": ["followerUid", "followerHandle", "builderUid", "builderHandle", "createdAt"],
+    "fields": [
+      "followerUid",
+      "followerHandle",
+      "builderUid",
+      "builderHandle",
+      "createdAt"
+    ],
     "id_format": "{followerUid}_{builderUid}",
     "notification_template": "follow.builderShipped"
   },

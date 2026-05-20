@@ -71,9 +71,26 @@ export default async function BuffaloRegionDirectoryPage() {
       {/* DIRECTORY */}
       <section className="mx-auto max-w-[1120px] px-6 py-12 md:px-8 md:py-16">
         {results.total === 0 ? (
-          <div className="rounded-[24px] border border-glass-border bg-glass-fill p-8 text-[14px] text-foreground-secondary">
-            No consenting builders in Buffalo, NY yet. As students publish proof
-            pages and turn on discovery, they will appear here.
+          <div className="rounded-[24px] border border-glass-border bg-glass-fill p-8">
+            <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
+              Be the first
+            </p>
+            <h2 className="mt-3 max-w-[28ch] text-[24px] font-semibold leading-[1.15] tracking-[-0.01em] text-foreground md:text-[28px]">
+              Be the first builder in Buffalo to publish.
+            </h2>
+            <p className="mt-3 max-w-[52ch] text-[14px] leading-[1.55] text-foreground-secondary">
+              Buffalo Projects is new. The first proof page from each city sets
+              the standard for the next 100. Free, agent-readable, yours in
+              three minutes.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button asChild size="md">
+                <Link href="/signup">Publish your work</Link>
+              </Button>
+              <Button asChild size="md" variant="ghost">
+                <Link href="/example">See an example</Link>
+              </Button>
+            </div>
           </div>
         ) : (
           <>

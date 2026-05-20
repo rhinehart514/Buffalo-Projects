@@ -528,14 +528,31 @@ function ResultsInner() {
 
           {!loading && !error && data?.builders.length === 0 && (
             <Surface variant="glass" radius="xl" padding="xl">
-              <h2 className="text-[17px] font-semibold text-foreground">
-                No consenting builders matched that search yet.
-              </h2>
-              <p className="mt-2 text-[14px] text-foreground-secondary">
-                Try broadening the query, using a different organization type,
-                or searching for evidence like GitHub, users, revenue, or
-                vouches.
+              <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
+                Early
               </p>
+              <h2 className="mt-3 max-w-[36ch] text-[20px] font-semibold leading-[1.2] tracking-[-0.005em] text-foreground md:text-[22px]">
+                No matches yet — Buffalo Projects is brand new.
+              </h2>
+              <p className="mt-3 max-w-[58ch] text-[14px] leading-[1.55] text-foreground-secondary">
+                The directory fills as students publish. In the meantime, see
+                what a profile looks like, post a program to attract them, or
+                save this search to get pinged when matches arrive.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3 text-[13px]">
+                <a
+                  href="/example"
+                  className="rounded-md border border-glass-border bg-glass-fill px-3 py-2 font-medium text-foreground-secondary transition-colors hover:border-glass-border-hover hover:text-foreground"
+                >
+                  See an example profile
+                </a>
+                <a
+                  href="/discover/signup"
+                  className="rounded-md border border-glass-border bg-glass-fill px-3 py-2 font-medium text-foreground-secondary transition-colors hover:border-glass-border-hover hover:text-foreground"
+                >
+                  Post a program
+                </a>
+              </div>
             </Surface>
           )}
 

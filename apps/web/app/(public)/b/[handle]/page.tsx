@@ -134,15 +134,21 @@ export default async function BuilderProofPage({
   let followerCount = 0;
 
   try {
-    [legacyMilestones, newMilestones, vouches, projects, workEntries, followerCount] =
-      await Promise.all([
-        getLegacyMilestones(builder.uid),
-        getNewMilestones(builder.uid),
-        getVouchesForBuilder(builder.uid),
-        getBuilderProjects(builder.uid),
-        getWorkEntries(builder.uid, { publicOnly: true, limit: 50 }),
-        countFollowers(builder.uid).catch(() => 0),
-      ]);
+    [
+      legacyMilestones,
+      newMilestones,
+      vouches,
+      projects,
+      workEntries,
+      followerCount,
+    ] = await Promise.all([
+      getLegacyMilestones(builder.uid),
+      getNewMilestones(builder.uid),
+      getVouchesForBuilder(builder.uid),
+      getBuilderProjects(builder.uid),
+      getWorkEntries(builder.uid, { publicOnly: true, limit: 50 }),
+      countFollowers(builder.uid).catch(() => 0),
+    ]);
   } catch (_err) {
     // Firestore indexes may not be ready yet — degrade gracefully
   }

@@ -38,7 +38,9 @@ function toFollow(doc: firestore.DocumentSnapshot): Follow | null {
   return {
     id: doc.id,
     followerUid: String(raw["followerUid"] ?? ""),
-    followerHandle: raw["followerHandle"] ? String(raw["followerHandle"]) : undefined,
+    followerHandle: raw["followerHandle"]
+      ? String(raw["followerHandle"])
+      : undefined,
     followerName: raw["followerName"] ? String(raw["followerName"]) : undefined,
     builderUid: String(raw["builderUid"] ?? ""),
     builderHandle: String(raw["builderHandle"] ?? ""),
@@ -154,7 +156,10 @@ export async function listFollowing(
 export async function countFollowers(builderUid: string): Promise<number> {
   // Firestore has a count() aggregate — use it for cheap counts.
   try {
-    const snap = await ref().where("builderUid", "==", builderUid).count().get();
+    const snap = await ref()
+      .where("builderUid", "==", builderUid)
+      .count()
+      .get();
     return snap.data().count;
   } catch {
     // Fallback if count() not available in this runtime.

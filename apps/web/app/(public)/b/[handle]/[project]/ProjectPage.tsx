@@ -358,7 +358,7 @@ export function ProjectPage({
         )}
 
         {/* ── Footer ────────────────────────────────────────────── */}
-        <ProjectFooter handle={handle} />
+        <ProjectFooter handle={handle} builderHref={builderHref} />
       </div>
 
       {/* Off-flow chrome */}

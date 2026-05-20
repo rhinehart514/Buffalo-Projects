@@ -43,7 +43,7 @@ const MCP_CONFIG = `// ~/.claude/mcp.json
   }
 }`;
 
-const CURL_PROFILE = `curl https://buffaloprojects.com/b/laney/json \\
+const CURL_PROFILE = `curl https://buffaloprojects.com/b/{handle}/json \\
   -H "Accept: application/json"`;
 
 const PRIMITIVES = [

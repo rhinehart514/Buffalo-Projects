@@ -83,9 +83,25 @@ export default async function SchoolDirectoryPage({ params }: SchoolPageProps) {
       {/* DIRECTORY */}
       <section className="mx-auto max-w-[1120px] px-6 py-12 md:px-8 md:py-16">
         {results.total === 0 ? (
-          <div className="rounded-[24px] border border-glass-border bg-glass-fill p-8 text-[14px] text-foreground-secondary">
-            No consenting builders at {label} yet. As students publish proof
-            pages and turn on discovery, they will appear here.
+          <div className="rounded-[24px] border border-glass-border bg-glass-fill p-8">
+            <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
+              Be the first
+            </p>
+            <h2 className="mt-3 max-w-[34ch] text-[24px] font-semibold leading-[1.15] tracking-[-0.01em] text-foreground md:text-[28px]">
+              Be the first {label} student to publish.
+            </h2>
+            <p className="mt-3 max-w-[52ch] text-[14px] leading-[1.55] text-foreground-secondary">
+              The first proof page from {label} sets the standard for the next
+              100 students. Free, agent-readable, yours in three minutes.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button asChild size="md">
+                <Link href={`/signup?school=${slug}`}>Publish your work</Link>
+              </Button>
+              <Button asChild size="md" variant="ghost">
+                <Link href="/example">See an example</Link>
+              </Button>
+            </div>
           </div>
         ) : (
           <>

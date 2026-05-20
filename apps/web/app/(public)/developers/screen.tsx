@@ -148,7 +148,7 @@ export function DevelopersScreen() {
           <pre className="overflow-x-auto rounded-2xl border border-glass-border bg-background/60 p-5 font-mono text-[12.5px] leading-[1.65] text-foreground-secondary md:text-[13.5px]">
             {"GET /b/{handle}\n"}
             {'<link rel="alternate" type="application/json"\n'}
-            {'      href="/b/{handle}.json" />'}
+            {'      href="/b/{handle}/json" />'}
           </pre>
         </section>
 

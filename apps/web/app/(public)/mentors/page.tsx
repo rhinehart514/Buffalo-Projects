@@ -172,9 +172,9 @@ export default function MentorsLandingPage() {
               </h3>
               <p className="mt-3 text-[14px] leading-[1.55] text-foreground-secondary">
                 Open someone&rsquo;s proof page, tap{" "}
-                <span className="font-medium text-foreground">Follow</span>,
-                and every time they publish a milestone you get an email.
-                Manage everyone you follow at{" "}
+                <span className="font-medium text-foreground">Follow</span>, and
+                every time they publish a milestone you get an email. Manage
+                everyone you follow at{" "}
                 <Link
                   href="/app/network"
                   className="font-mono underline-offset-2 hover:underline"
