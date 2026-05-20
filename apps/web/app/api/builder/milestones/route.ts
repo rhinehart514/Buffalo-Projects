@@ -155,72 +155,13 @@ export async function POST(request: Request) {
 
     const { shipped, learned, next, links, photos } = validated;
 
-    // Cohort builders with a week must follow sequence
     const week = body.week as Week | undefined;
-    if (builder.mode === "cohort" && week !== undefined) {
-      if (week < 1 || week > 5) {
-        return NextResponse.json(
-          { error: "week must be between 1 and 5" },
-          { status: 400 },
-        );
-      }
-      if (builder.currentWeek !== undefined && week !== builder.currentWeek) {
-        return NextResponse.json(
-          { error: "Can only submit milestone for your current week" },
-          { status: 400 },
-        );
-      }
-    }
 
-    // For cohort builders with a week, advance currentWeek in a transaction
-    let newWeek: Week | undefined;
-    let completed = false;
-
-    if (builder.mode === "cohort" && week !== undefined) {
-      await adminDb.runTransaction(async (tx) => {
-        const builderRef = adminDb.collection("builders").doc(decoded.uid);
-        const builderSnap = await tx.get(builderRef);
-        const currentBuilder = builderSnap.data() as
-          | { currentWeek?: Week; mode?: string }
-          | undefined;
-
-        if (!currentBuilder) {
-          throw new Error("Builder not found in transaction");
-        }
-        if (
-          currentBuilder.mode === "cohort" &&
-          currentBuilder.currentWeek !== week
-        ) {
-          throw new Error("Week mismatch — builder may have already advanced");
-        }
-
-        const txWeek = currentBuilder.currentWeek ?? week;
-        newWeek = txWeek < 5 ? ((txWeek + 1) as Week) : txWeek;
-        completed = week === 5;
-
-        if (currentBuilder.currentWeek && currentBuilder.currentWeek < 5) {
-          tx.update(builderRef, {
-            currentWeek: newWeek,
-            lastActiveAt: FieldValue.serverTimestamp(),
-          });
-        } else if (completed) {
-          tx.update(builderRef, {
-            status: "completed",
-            lastActiveAt: FieldValue.serverTimestamp(),
-          });
-        } else {
-          tx.update(builderRef, {
-            lastActiveAt: FieldValue.serverTimestamp(),
-          });
-        }
-      });
-    } else {
-      // Solo builders — just update lastActiveAt
-      await adminDb
-        .collection("builders")
-        .doc(decoded.uid)
-        .update({ lastActiveAt: FieldValue.serverTimestamp() });
-    }
+    // Just update lastActiveAt — cohort sequencing is gone
+    await adminDb
+      .collection("builders")
+      .doc(decoded.uid)
+      .update({ lastActiveAt: FieldValue.serverTimestamp() });
 
     const milestone = await createMilestone(decoded.uid, {
       shipped,
@@ -229,25 +170,14 @@ export async function POST(request: Request) {
       projectId: body.projectId,
       evidenceLinks: links,
       photos,
-      ...(builder.podId ? { podId: builder.podId } : {}),
       ...(week !== undefined ? { week } : {}),
     });
 
     return NextResponse.json(
-      {
-        milestone,
-        ...(newWeek !== undefined ? { currentWeek: newWeek } : {}),
-        completed,
-      },
+      { milestone, completed: false },
       { status: 201 },
     );
   } catch (err) {
-    if (err instanceof Error && err.message.includes("Week mismatch")) {
-      return NextResponse.json(
-        { error: "You\u2019ve already submitted this week\u2019s milestone." },
-        { status: 409 },
-      );
-    }
     logger.error("Error submitting milestone:", err);
     return NextResponse.json(
       { error: "Failed to submit milestone. Please try again." },

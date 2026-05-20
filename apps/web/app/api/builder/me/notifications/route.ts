@@ -76,12 +76,6 @@ export async function GET(request: Request) {
         alumniNetwork: false,
         marketing: false,
       },
-      sms: {
-        enabled: false,
-        phoneVerified: false,
-        driftNudge: false,
-        demoDayReminder: false,
-      },
       updatedAt: new Date(),
     };
     return NextResponse.json({ preferences: defaults });

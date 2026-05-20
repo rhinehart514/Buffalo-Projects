@@ -13,6 +13,7 @@ import type {
   AITool,
   Availability,
   BuilderDiscoverySettings,
+  BuilderMode,
   DiscoveryOrgType,
   Track,
 } from "@/types/accelerator";
@@ -329,7 +330,7 @@ export async function POST(request: Request) {
     }
 
     const track: Track = body.track === "operator" ? "operator" : "builder";
-    const mode = body.mode === "cohort" || body.podId ? "cohort" : "solo";
+    const mode: BuilderMode = "solo";
 
     const artifact = body.artifact;
     const artifactTitle = artifact?.title?.trim() ?? "";

@@ -196,7 +196,7 @@ export async function createBuilder(data: {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
 
-  const mode = data.mode ?? (data.podId ? "cohort" : "solo");
+  const mode: BuilderMode = data.mode ?? "solo";
 
   const builder: Omit<Builder, "uid"> = {
     name: data.name,
@@ -206,9 +206,7 @@ export async function createBuilder(data: {
     role: data.role ?? "builder",
     mode,
     ...(data.podId ? { podId: data.podId } : {}),
-    ...(mode === "cohort"
-      ? { cohort: data.cohort ?? "spring-2026", currentWeek: 1 as Week }
-      : { currentWeek: 1 as Week }),
+    currentWeek: 1 as Week,
     tags: data.tags ?? [],
     ...(data.seekingTypes ? { seekingTypes: data.seekingTypes } : {}),
     ...(data.school ? { school: data.school } : {}),

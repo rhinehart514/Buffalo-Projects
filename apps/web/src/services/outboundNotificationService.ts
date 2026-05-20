@@ -139,7 +139,7 @@ const TEMPLATE_CATEGORY: Record<
   TemplateKey,
   {
     email?: keyof NotificationPreference["email"];
-    sms?: keyof NotificationPreference["sms"];
+    sms?: keyof NonNullable<NotificationPreference["sms"]>;
     transactional?: boolean;
   }
 > = {

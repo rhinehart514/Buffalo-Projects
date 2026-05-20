@@ -104,8 +104,6 @@ export async function createMilestone(
     projectId: data.projectId,
     evidenceLinks: data.evidenceLinks,
     photoUrls: resolvedPhotoUrls,
-    cohortId: data.cohortId,
-    podId: data.podId,
     week: data.week,
     source: resolvedSource,
     sourceRef,

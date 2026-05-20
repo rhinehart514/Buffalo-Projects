@@ -175,7 +175,6 @@ export function ProofPageJourney({
   workEntries = [],
   commitActivity,
 }: Props) {
-  const isSolo = builder.mode === "solo";
   const hasWorkEntries = workEntries.length > 0;
   const entryGroups = groupEntriesByDate(workEntries);
   const sortedDates = [...entryGroups.keys()].sort((a, b) =>

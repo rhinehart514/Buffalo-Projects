@@ -1,6 +1,6 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // WORK ENTRY SERVICE
-// CRUD for auto-logged (GitHub, GBP, LinkedIn) and manual work entries
+// CRUD for auto-logged (GitHub) and manual work entries.
 // Storage: builders/{uid}/workEntries/{entryId}
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -198,193 +198,6 @@ export async function createWorkEntriesFromReleases(
   return created;
 }
 
-// ── Create from GBP reviews ──────────────────────────────────────
-
-export async function createWorkEntriesFromReviews(
-  builderId: string,
-  reviews: Array<{
-    reviewId: string;
-    reviewerName: string;
-    starRating: number;
-    comment: string;
-    createTime: string;
-  }>,
-): Promise<number> {
-  if (reviews.length === 0) {
-    return 0;
-  }
-
-  const ref = workEntriesRef(builderId);
-  let created = 0;
-
-  for (const review of reviews) {
-    if (!review.reviewId) {
-      continue;
-    }
-
-    // Dedup by reviewId
-    const existing = await ref
-      .where("gbpData.reviewId", "==", review.reviewId)
-      .limit(1)
-      .get();
-    if (!existing.empty) {
-      continue;
-    }
-
-    const occurredAt = new Date(review.createTime);
-    const stars = "\u2605".repeat(review.starRating);
-    const title = `${stars} Review from ${review.reviewerName}`;
-
-    const entry: Omit<WorkEntry, "id"> = {
-      builderId,
-      source: "gbp_review",
-      gbpData: {
-        reviewId: review.reviewId,
-        reviewerName: review.reviewerName,
-        starRating: review.starRating,
-      },
-      title: title.slice(0, 120),
-      visibility: "public",
-      dateKey: toDateKey(occurredAt),
-      occurredAt,
-      createdAt: new Date(),
-    };
-
-    await ref.add({
-      ...entry,
-      occurredAt: FieldValue.serverTimestamp(),
-      createdAt: FieldValue.serverTimestamp(),
-    });
-    created++;
-  }
-
-  return created;
-}
-
-// ── Create GBP milestone entry ──────────────────────────────────
-
-export async function createGBPMilestoneEntry(
-  builderId: string,
-  milestoneType: "review_count" | "rating_change" | "performance",
-  milestoneValue: string,
-  title: string,
-): Promise<WorkEntry> {
-  const now = new Date();
-  const entry: Omit<WorkEntry, "id"> = {
-    builderId,
-    source: "gbp_milestone",
-    gbpData: {
-      milestoneType,
-      milestoneValue,
-    },
-    title,
-    visibility: "public",
-    dateKey: toDateKey(now),
-    occurredAt: now,
-    createdAt: now,
-  };
-
-  const ref = await workEntriesRef(builderId).add({
-    ...entry,
-    occurredAt: FieldValue.serverTimestamp(),
-    createdAt: FieldValue.serverTimestamp(),
-  });
-
-  return { id: ref.id, ...entry };
-}
-
-// ── Create from LinkedIn import ─────────────────────────────────
-
-export async function createWorkEntriesFromLinkedInPositions(
-  builderId: string,
-  positions: Array<{
-    title: string;
-    company: string;
-    startDate?: string;
-    endDate?: string;
-    description?: string;
-  }>,
-): Promise<number> {
-  if (positions.length === 0) {
-    return 0;
-  }
-
-  const ref = workEntriesRef(builderId);
-  let created = 0;
-
-  for (const position of positions) {
-    // Dedup by title + company combination
-    const existing = await ref
-      .where("source", "==", "linkedin_import")
-      .where("title", "==", `${position.title} at ${position.company}`)
-      .limit(1)
-      .get();
-    if (!existing.empty) {
-      continue;
-    }
-
-    const occurredAt = position.startDate
-      ? new Date(position.startDate)
-      : new Date();
-    const title = `${position.title} at ${position.company}`;
-
-    const entry: Omit<WorkEntry, "id"> = {
-      builderId,
-      source: "linkedin_import",
-      linkedinData: {
-        importSource: "zip",
-      },
-      title: title.slice(0, 120),
-      annotation: position.description?.slice(0, 500),
-      visibility: "public",
-      dateKey: toDateKey(occurredAt),
-      occurredAt,
-      createdAt: new Date(),
-    };
-
-    await ref.add({
-      ...entry,
-      occurredAt: FieldValue.serverTimestamp(),
-      createdAt: FieldValue.serverTimestamp(),
-    });
-    created++;
-  }
-
-  return created;
-}
-
-// ── Create LinkedIn post entry ──────────────────────────────────
-
-export async function createLinkedInPostEntry(
-  builderId: string,
-  postUrl: string,
-  postText: string,
-): Promise<WorkEntry> {
-  const now = new Date();
-  const title = postText.slice(0, 120);
-
-  const entry: Omit<WorkEntry, "id"> = {
-    builderId,
-    source: "linkedin_post",
-    linkedinData: {
-      postUrl,
-    },
-    title: `Shared on LinkedIn: ${title}`,
-    visibility: "public",
-    dateKey: toDateKey(now),
-    occurredAt: now,
-    createdAt: now,
-  };
-
-  const ref = await workEntriesRef(builderId).add({
-    ...entry,
-    occurredAt: FieldValue.serverTimestamp(),
-    createdAt: FieldValue.serverTimestamp(),
-  });
-
-  return { id: ref.id, ...entry };
-}
-
 // ── Query work entries ────────────────────────────────────────────
 
 export async function getWorkEntries(
@@ -417,7 +230,7 @@ export async function getWorkEntries(
   });
 }
 
-// ── Update work entry ─────────────────────────────────────────────
+// ── Update / delete ───────────────────────────────────────────────
 
 export async function updateWorkEntry(
   builderId: string,

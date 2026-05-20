@@ -96,9 +96,6 @@ function hasInspectableProject(project: Project): boolean {
     project.githubRepoUrl ||
     project.coverImageUrl ||
     bindings?.githubRepo ||
-    bindings?.substackUrl ||
-    bindings?.instagramHandle ||
-    bindings?.squareCatalogCategory ||
     bindings?.customUrls?.length ||
     (project.description && project.description.trim().length >= 40),
   );

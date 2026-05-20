@@ -5,7 +5,7 @@
 "use client";
 
 import { m } from "framer-motion";
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { ComponentPropsWithoutRef } from "react";
 
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";

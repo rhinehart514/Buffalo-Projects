@@ -39,21 +39,6 @@ function sourceLabel(entry: WorkEntry): string {
       return "GitHub";
     case "github_release":
       return "Release";
-    case "gbp_review":
-    case "gbp_milestone":
-      return "Google Business";
-    case "linkedin_import":
-    case "linkedin_post":
-      return "LinkedIn";
-    case "square_order":
-    case "square_catalog":
-      return "Square";
-    case "instagram_post":
-    case "instagram_metric":
-      return "Instagram";
-    case "substack_post":
-    case "substack_subscriber":
-      return "Substack";
     case "manual":
       return "Manual";
     default:
@@ -66,21 +51,6 @@ function sourceIcon(entry: WorkEntry): string {
     case "github_commit":
     case "github_release":
       return "G";
-    case "gbp_review":
-    case "gbp_milestone":
-      return "GB";
-    case "linkedin_import":
-    case "linkedin_post":
-      return "Li";
-    case "square_order":
-    case "square_catalog":
-      return "Sq";
-    case "instagram_post":
-    case "instagram_metric":
-      return "Ig";
-    case "substack_post":
-    case "substack_subscriber":
-      return "Su";
     default:
       return "•";
   }

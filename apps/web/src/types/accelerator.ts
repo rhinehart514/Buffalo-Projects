@@ -730,6 +730,26 @@ export interface NotificationPreference {
     /** Marketing / product updates. */
     marketing?: boolean;
   };
+  /**
+   * Legacy SMS prefs. SMS sending is no longer wired (Twilio integration
+   * deleted) but the field stays so existing outboundNotificationService
+   * branches type-check; they are all unreachable for `channel: "sms"`
+   * after the Twilio removal.
+   */
+  sms?: {
+    enabled?: boolean;
+    phoneNumber?: string;
+    phoneVerified?: boolean;
+    phoneVerifiedAt?: Date;
+    driftNudge?: boolean;
+    demoDayReminder?: boolean;
+  };
+  /** Legacy quiet-hours config. Unused after SMS removal. */
+  quietHours?: {
+    start?: string;
+    end?: string;
+    timezone?: string;
+  };
   updatedAt: Date;
 }
 
