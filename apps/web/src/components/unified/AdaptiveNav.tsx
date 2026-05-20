@@ -301,6 +301,18 @@ export function AdaptiveNav() {
               <>
                 {/* Public nav */}
                 <Link
+                  href="/discover"
+                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 md:block ${focusRing}`}
+                >
+                  For orgs
+                </Link>
+                <Link
+                  href="/developers"
+                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 md:block ${focusRing}`}
+                >
+                  For developers
+                </Link>
+                <Link
                   href="/how-it-works"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 sm:block ${focusRing}`}
                 >
@@ -308,7 +320,7 @@ export function AdaptiveNav() {
                 </Link>
                 <Link
                   href="/example"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 md:block ${focusRing}`}
+                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 lg:block ${focusRing}`}
                 >
                   Example
                 </Link>
@@ -390,6 +402,20 @@ export function AdaptiveNav() {
             ref={menuRef}
             className="border-t border-glass-border px-6 py-4 flex flex-col sm:hidden bg-surface-elevated/95 backdrop-blur-md"
           >
+            <Link
+              href="/discover"
+              className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
+              onClick={closeMobileMenu}
+            >
+              For orgs
+            </Link>
+            <Link
+              href="/developers"
+              className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
+              onClick={closeMobileMenu}
+            >
+              For developers
+            </Link>
             <Link
               href="/how-it-works"
               className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
