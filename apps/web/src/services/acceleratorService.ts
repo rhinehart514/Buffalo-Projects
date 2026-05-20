@@ -374,13 +374,6 @@ export async function getMilestones(builderId: string): Promise<Milestone[]> {
   });
 }
 
-// ── Applications (re-exported from applicationService) ─────────────
-
-export {
-  listApplications,
-  updateApplicationStatus,
-} from "@/services/applicationService";
-
 // ── Vouches (re-exported from vouchService) ────────────────────────
 
 export {

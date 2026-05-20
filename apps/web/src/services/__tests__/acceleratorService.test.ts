@@ -118,8 +118,6 @@ import {
   listBuilders,
   listPublicBuilders,
   getMilestones,
-  listApplications,
-  updateApplicationStatus,
 } from "../acceleratorService";
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -564,57 +562,5 @@ describe("getMilestones", () => {
     setSnap({ docs: [] });
     const result = await getMilestones("b-none");
     expect(result).toEqual([]);
-  });
-});
-
-// =====================================================================
-// listApplications
-// =====================================================================
-describe("listApplications", () => {
-  it("returns all applications when no status filter", async () => {
-    setSnap({
-      docs: [makeDocSnap("app-1", { name: "App1", status: "pending" })],
-    });
-    const result = await listApplications();
-    expect(result).toHaveLength(1);
-    expect(wasCalledWith(collectionSpy, "applications")).toBe(true);
-    expect(wasCalledWith(orderBySpy, "createdAt", "desc")).toBe(true);
-  });
-
-  it("filters by status when provided", async () => {
-    setSnap({
-      docs: [makeDocSnap("app-2", { name: "App2", status: "accepted" })],
-    });
-    const result = await listApplications("accepted");
-    expect(result).toHaveLength(1);
-    expect(wasCalledWith(whereSpy, "status", "==", "accepted")).toBe(true);
-  });
-});
-
-// =====================================================================
-// updateApplicationStatus
-// =====================================================================
-describe("updateApplicationStatus", () => {
-  it("updates status and reviewer info", async () => {
-    await updateApplicationStatus("app-1", "accepted", "admin-1");
-    expect(mockDocRef.update).toHaveBeenCalledWith({
-      status: "accepted",
-      reviewedBy: "admin-1",
-      reviewedAt: "SERVER_TIMESTAMP",
-    });
-  });
-
-  it("includes podId when provided", async () => {
-    await updateApplicationStatus("app-2", "accepted", "admin-1", "pod-5");
-    expect(mockDocRef.update).toHaveBeenCalledWith(
-      expect.objectContaining({ podId: "pod-5" }),
-    );
-  });
-
-  it("does not include podId when not provided", async () => {
-    await updateApplicationStatus("app-3", "rejected", "admin-2");
-    const updateArg = (mockDocRef.update as ReturnType<typeof vi.fn>).mock
-      .calls[0]![0];
-    expect(updateArg).not.toHaveProperty("podId");
   });
 });

@@ -3,9 +3,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { adminDb } from "@/services/firebaseAdmin";
-import { recordResponseEvent } from "@/services/launchControlService";
 import { createViewNotification } from "@/services/profileViewService";
-import type { CampaignChannel } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
 // ── POST /api/analytics/views — public, no auth ────────────────────
@@ -112,23 +110,6 @@ export async function POST(request: Request) {
 
       await builderDoc.ref.update({
         profileViews: FieldValue.increment(1),
-      });
-
-      await recordResponseEvent(builderId, {
-        campaignId:
-          typeof body.campaignId === "string" ? body.campaignId : undefined,
-        projectId:
-          typeof body.projectId === "string" ? body.projectId : undefined,
-        type: "page_view",
-        channel:
-          typeof body.channel === "string"
-            ? (body.channel as CampaignChannel)
-            : undefined,
-        metadata: {
-          handle,
-          referrerDomain,
-          viewerRole: body.viewerRole || null,
-        },
       });
 
       // Don't notify builders of their own views

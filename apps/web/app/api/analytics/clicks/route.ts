@@ -3,8 +3,6 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { adminDb } from "@/services/firebaseAdmin";
-import { recordResponseEvent } from "@/services/launchControlService";
-import type { CampaignChannel, ResponseEventType } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
 // ── POST /api/analytics/clicks — public, no auth ────────────────────
@@ -16,8 +14,6 @@ interface ClickPayload {
   type: ClickType;
   handle: string;
   projectId?: string;
-  launchId?: string;
-  campaignId?: string;
   channel?: string;
   projectTitle?: string;
   targetUrl?: string;
@@ -46,14 +42,6 @@ const CLICK_COUNTER_FIELDS: Record<ClickType, string> = {
   supporting: "supportingClicks",
   contact: "contactClicks",
   share: "shareClicks",
-};
-
-const RESPONSE_EVENT_TYPES: Record<ClickType, ResponseEventType> = {
-  demo: "demo_click",
-  github: "github_click",
-  supporting: "supporting_artifact_click",
-  contact: "contact_click",
-  share: "share_click",
 };
 
 export async function POST(request: Request) {
@@ -90,8 +78,6 @@ export async function POST(request: Request) {
       type: body.type,
       handle,
       projectId: body.projectId || null,
-      launchId: body.launchId || null,
-      campaignId: body.campaignId || null,
       channel: body.channel || null,
       projectTitle: body.projectTitle || null,
       targetUrl: body.targetUrl || null,
@@ -111,19 +97,6 @@ export async function POST(request: Request) {
       const field = CLICK_COUNTER_FIELDS[body.type];
       await builderDoc.ref.update({
         [field]: FieldValue.increment(1),
-      });
-      await recordResponseEvent(builderDoc.id, {
-        projectId: body.projectId,
-        launchId: body.launchId,
-        campaignId: body.campaignId,
-        type: RESPONSE_EVENT_TYPES[body.type],
-        channel: body.channel as CampaignChannel | undefined,
-        targetUrl: body.targetUrl,
-        metadata: {
-          handle,
-          projectTitle: body.projectTitle || null,
-          clickType: body.type,
-        },
       });
     }
 
