@@ -1,0 +1,60 @@
+{
+  "name": "Buffalo Projects",
+  "description": "Canonical proof pages for students who ship. Free, agent-readable.",
+  "version": "1",
+  "site": "https://buffaloprojects.com",
+  "free": true,
+  "endpoints": {
+    "mcp": "https://buffaloprojects.com/api/mcp",
+    "discover_search": "https://buffaloprojects.com/api/discover/search",
+    "profile_html": "https://buffaloprojects.com/b/{handle}",
+    "profile_json": "https://buffaloprojects.com/b/{handle}/json",
+    "profile_api": "https://buffaloprojects.com/api/builders/{handle}",
+    "project_html": "https://buffaloprojects.com/b/{handle}/{projectId}",
+    "project_md": "https://buffaloprojects.com/api/buffalo/projects/{projectId}/project-md"
+  },
+  "auth": {
+    "type": "api-key",
+    "header": "x-api-key",
+    "issue_url": "https://buffaloprojects.com/signup"
+  },
+  "mcp": {
+    "url": "https://buffaloprojects.com/api/mcp",
+    "resources": [
+      {
+        "uri": "buffalo://schema/project",
+        "description": "Zod-derived JSON schema for a project record."
+      },
+      {
+        "uri": "buffalo://templates/{type}",
+        "description": "Starter project.md templates by track."
+      },
+      {
+        "uri": "buffalo://examples/{type}",
+        "description": "Worked examples of shipped projects by track."
+      },
+      {
+        "uri": "buffalo://rubric",
+        "description": "Density-scoring rubric used to grade proof pages."
+      }
+    ]
+  },
+  "cli": {
+    "package": "@buffalo/cli",
+    "install": "npm install -g @buffalo/cli",
+    "login_url": "https://buffaloprojects.com/cli/login"
+  },
+  "anchors": {
+    "place": "https://buffaloprojects.com/in/{place}",
+    "school": "https://buffaloprojects.com/at/{school}"
+  },
+  "docs": {
+    "agents": "https://buffaloprojects.com/agents",
+    "developers": "https://buffaloprojects.com/developers",
+    "llms_txt": "https://buffaloprojects.com/llms.txt"
+  },
+  "vouch_schema": {
+    "fields": ["contribution", "outcome", "relationship", "authorName", "authorRole", "projectId"],
+    "required": ["contribution", "authorName", "relationship"]
+  }
+}

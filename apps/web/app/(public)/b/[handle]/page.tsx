@@ -446,6 +446,14 @@ export default async function BuilderProofPage({
             >
               Show your work
             </Link>
+            {" · "}
+            <Link
+              href="/agents"
+              className="text-foreground-secondary/60 hover:text-primary transition-colors"
+              title="JSON + MCP readable for AI hiring agents"
+            >
+              Agent-readable
+            </Link>
           </p>
         </div>
       </div>

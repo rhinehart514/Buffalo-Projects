@@ -463,7 +463,9 @@ export function buildBuilderSearchIndexDoc(
     graduationYear: discovery.searchableFields.graduationYear
       ? (builder.gradYear ?? null)
       : null,
-    location: discovery.searchableFields.location ? (locationLabel ?? null) : null,
+    location: discovery.searchableFields.location
+      ? (locationLabel ?? null)
+      : null,
     skills: discovery.searchableFields.skills ? skills : [],
     targetRoles: builder.targetRoles ?? [],
     projectStages,

@@ -201,16 +201,16 @@ export function PublicNav() {
                   For orgs
                 </Link>
                 <Link
-                  href="/developers"
+                  href="/mentors"
                   className={`hidden md:block ${navLinkClass}`}
                 >
-                  For developers
+                  For mentors
                 </Link>
                 <Link
-                  href="/example"
+                  href="/developers"
                   className={`hidden lg:block ${navLinkClass}`}
                 >
-                  Example
+                  For developers
                 </Link>
                 <Link
                   href={builderHandle ? `/b/${builderHandle}` : "/app"}
@@ -240,16 +240,16 @@ export function PublicNav() {
                   For orgs
                 </Link>
                 <Link
-                  href="/developers"
+                  href="/mentors"
                   className={`hidden md:block ${navLinkClass}`}
                 >
-                  For developers
+                  For mentors
                 </Link>
                 <Link
-                  href="/example"
+                  href="/developers"
                   className={`hidden lg:block ${navLinkClass}`}
                 >
-                  Example
+                  For developers
                 </Link>
                 <Link
                   href="/how-it-works"
@@ -303,11 +303,25 @@ export function PublicNav() {
                   For orgs
                 </Link>
                 <Link
+                  href="/mentors"
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  onClick={closeMobile}
+                >
+                  For mentors
+                </Link>
+                <Link
                   href="/developers"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   For developers
+                </Link>
+                <Link
+                  href="/agents"
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  onClick={closeMobile}
+                >
+                  For agents
                 </Link>
                 <Link
                   href="/example"
@@ -359,11 +373,25 @@ export function PublicNav() {
                   For orgs
                 </Link>
                 <Link
+                  href="/mentors"
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  onClick={closeMobile}
+                >
+                  For mentors
+                </Link>
+                <Link
                   href="/developers"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   For developers
+                </Link>
+                <Link
+                  href="/agents"
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  onClick={closeMobile}
+                >
+                  For agents
                 </Link>
                 <Link
                   href="/example"

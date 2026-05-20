@@ -75,17 +75,17 @@ export interface BuilderLocation {
 export type BuilderLifecycleStatus = "student" | "alumni" | "non-student";
 
 export const BUFFALO_SCHOOL_LABELS: Record<BuffaloSchool, string> = {
-  "ub": "University at Buffalo",
+  ub: "University at Buffalo",
   "buff-state": "SUNY Buffalo State",
-  "canisius": "Canisius University",
-  "dyouville": "D'Youville University",
-  "daemen": "Daemen University",
-  "hilbert": "Hilbert College",
-  "niagara": "Niagara University",
-  "trocaire": "Trocaire College",
-  "ecc": "Erie Community College",
+  canisius: "Canisius University",
+  dyouville: "D'Youville University",
+  daemen: "Daemen University",
+  hilbert: "Hilbert College",
+  niagara: "Niagara University",
+  trocaire: "Trocaire College",
+  ecc: "Erie Community College",
   "bryant-stratton": "Bryant & Stratton",
-  "other": "Other / Outside Buffalo",
+  other: "Other / Outside Buffalo",
 };
 
 export const BUFFALO_SCHOOL_SLUGS = Object.keys(

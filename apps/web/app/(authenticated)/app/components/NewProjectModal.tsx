@@ -504,9 +504,7 @@ export function NewProjectModal({
               <select
                 id="project-category"
                 value={category}
-                onChange={(e) =>
-                  setCategory(e.target.value as ProjectCategory)
-                }
+                onChange={(e) => setCategory(e.target.value as ProjectCategory)}
                 className="h-10 w-full rounded-xl border border-glass-border bg-background px-3 text-[14px] text-foreground outline-none focus:border-primary/40"
               >
                 {CATEGORY_OPTIONS.map((opt) => (
@@ -537,7 +535,9 @@ export function NewProjectModal({
               variant="secondary"
               size="md"
               onClick={() => void handleCreateFromPhoto()}
-              disabled={creating || uploading || !uploadedUrl || !caption.trim()}
+              disabled={
+                creating || uploading || !uploadedUrl || !caption.trim()
+              }
             >
               {creating ? "Creating..." : "Create from photo"}
             </Button>

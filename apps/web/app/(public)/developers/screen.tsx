@@ -52,8 +52,8 @@ export function DevelopersScreen() {
           </h1>
           <p className="mt-5 max-w-[600px] text-[15.5px] leading-[1.6] text-foreground-secondary md:text-[17px]">
             An MCP server, a CLI, and a JSON profile alternate-link on every
-            proof page. Wire builder and project metadata into Claude,
-            Cursor, or your own tools.
+            proof page. Wire builder and project metadata into Claude, Cursor,
+            or your own tools.
           </p>
         </section>
 
@@ -67,8 +67,8 @@ export function DevelopersScreen() {
               Add Buffalo Projects to your agent.
             </h2>
             <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.6] text-foreground-secondary">
-              Drop the server into your MCP client config. Claude, Cursor,
-              and any MCP-compatible host will pick it up. The endpoint is
+              Drop the server into your MCP client config. Claude, Cursor, and
+              any MCP-compatible host will pick it up. The endpoint is
               authenticated when you bring an API key.
             </p>
           </div>
@@ -87,13 +87,13 @@ export function DevelopersScreen() {
               Drive Buffalo Projects from the terminal.
             </h2>
             <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.6] text-foreground-secondary">
-              Write project.md locally, lint it against the schema, preview
-              the proof page, and push to your handle. Auth is a browser
-              hand-off into the OS keychain.
+              Write project.md locally, lint it against the schema, preview the
+              proof page, and push to your handle. Auth is a browser hand-off
+              into the OS keychain.
             </p>
             <p className="mt-4 max-w-[40ch] text-[13px] leading-[1.6] text-foreground-tertiary">
-              Other commands: new, config, add evidence, add milestone,
-              capture, diff, pull, status, ci, examples.
+              Other commands: new, config, add evidence, add milestone, capture,
+              diff, pull, status, ci, examples.
             </p>
           </div>
           <pre className="overflow-x-auto rounded-2xl border border-glass-border bg-background/60 p-5 font-mono text-[12.5px] leading-[1.65] text-foreground-secondary md:text-[13.5px]">
@@ -142,8 +142,7 @@ export function DevelopersScreen() {
             </h2>
             <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.6] text-foreground-secondary">
               Each proof page links an alternate JSON document agents can
-              consume directly. The schema matches what the MCP and CLI
-              return.
+              consume directly. The schema matches what the MCP and CLI return.
             </p>
           </div>
           <pre className="overflow-x-auto rounded-2xl border border-glass-border bg-background/60 p-5 font-mono text-[12.5px] leading-[1.65] text-foreground-secondary md:text-[13.5px]">

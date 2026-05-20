@@ -1,131 +1,122 @@
 "use client";
 
-import { useState } from "react";
-import { toast } from "sonner";
+import Link from "next/link";
 
-import { DiscoverCard, PageHeader, PageShell } from "@/components/ui-next";
+import { Button, PageHeader, PageShell } from "@/components/ui-next";
 
-interface DiscoverCategory {
-  id: string;
-  title: string;
-  subtitle: string;
-  imageUrl: string;
-  themeColor: string;
-  href?: string;
-  comingSoon: boolean;
-  count?: number;
-}
-
-const DISCOVER_CATEGORIES: DiscoverCategory[] = [
-  {
-    id: "programs",
-    title: "Programs",
-    subtitle: "Cohort-based builder programs",
-    imageUrl:
-      "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&auto=format&fit=crop&q=80",
-    themeColor: "220 60% 35%", // Deep blue
-    href: "/app/discover/programs",
-    comingSoon: false,
-    count: 2,
-  },
-  {
-    id: "jobs",
-    title: "Jobs",
-    subtitle: "Full-time engineering roles",
-    imageUrl:
-      "https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=800&auto=format&fit=crop&q=80",
-    themeColor: "150 50% 28%", // Deep green
-    comingSoon: true,
-  },
-  {
-    id: "internships",
-    title: "Internships",
-    subtitle: "Summer and part-time positions",
-    imageUrl:
-      "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&auto=format&fit=crop&q=80",
-    themeColor: "280 45% 35%", // Purple
-    comingSoon: true,
-  },
-  {
-    id: "fellowships",
-    title: "Fellowships",
-    subtitle: "Funded builder residencies",
-    imageUrl:
-      "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&auto=format&fit=crop&q=80",
-    themeColor: "350 55% 40%", // Rose
-    comingSoon: true,
-  },
-  {
-    id: "grants",
-    title: "Grants",
-    subtitle: "Non-dilutive funding for projects",
-    imageUrl:
-      "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&auto=format&fit=crop&q=80",
-    themeColor: "45 80% 40%", // Gold
-    comingSoon: true,
-  },
-  {
-    id: "events",
-    title: "Events",
-    subtitle: "Hackathons, meetups, and conferences",
-    imageUrl:
-      "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&auto=format&fit=crop&q=80",
-    themeColor: "190 60% 32%", // Teal
-    comingSoon: true,
-  },
-  {
-    id: "competitions",
-    title: "Competitions",
-    subtitle: "Challenges with prizes and recognition",
-    imageUrl:
-      "https://images.unsplash.com/photo-1567521464027-f127ff144326?w=800&auto=format&fit=crop&q=80",
-    themeColor: "25 70% 40%", // Orange
-    comingSoon: true,
-  },
-];
-
+/**
+ * Builder-side Discover.
+ *
+ * Auth-only counterpart to the public /discover surface. Honest about
+ * what's live (community browse, mentor pointer) and what isn't (open
+ * programs needs orgs to post first). No stub teaser cards.
+ */
 export function DiscoverScreen() {
-  const [notifications, setNotifications] = useState<Record<string, boolean>>(
-    {},
-  );
-
-  const handleNotifyToggle = (categoryId: string) => {
-    setNotifications((prev) => {
-      const newState = !prev[categoryId];
-      if (newState) {
-        toast.success("You'll be notified when this launches");
-      } else {
-        toast("Notifications turned off");
-      }
-      return { ...prev, [categoryId]: newState };
-    });
-  };
-
   return (
-    <PageShell contentClassName="max-w-[1200px] pb-24">
+    <PageShell contentClassName="max-w-[1120px] pb-24">
       <PageHeader
         eyebrow="Buffalo Projects"
         title="Discover"
-        description="Programs, jobs, grants, and more for builders."
+        description="Find people, places, and programs across the network. Free."
       />
 
-      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {DISCOVER_CATEGORIES.map((category) => (
-          <div key={category.id} className="h-[280px]">
-            <DiscoverCard
-              title={category.title}
-              subtitle={category.subtitle}
-              imageUrl={category.imageUrl}
-              themeColor={category.themeColor}
-              href={category.href}
-              comingSoon={category.comingSoon}
-              count={category.count}
-              notifyEnabled={notifications[category.id]}
-              onNotifyToggle={() => handleNotifyToggle(category.id)}
-            />
+      {/* OPEN PROGRAMS */}
+      <section className="mt-12 rounded-2xl border border-glass-border bg-background p-7 md:p-9">
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div className="max-w-[44ch]">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
+              Programs
+            </p>
+            <h2 className="mt-4 text-[24px] font-semibold leading-[1.15] tracking-[-0.01em] text-foreground md:text-[28px]">
+              No open programs yet.
+            </h2>
+            <p className="mt-3 text-[14px] leading-[1.55] text-foreground-secondary">
+              Programs, cohorts, internships and grants show up here as orgs
+              post them. Free for orgs to post, free for you to apply.
+            </p>
           </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm" variant="secondary">
+              <Link href="/discover/signup">Post a program</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* COMMUNITY BROWSE */}
+      <section className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-glass-border bg-glass-border md:grid-cols-3">
+        {COMMUNITY_TILES.map((tile) => (
+          <Link
+            key={tile.id}
+            href={tile.href}
+            className="group flex flex-col bg-background p-7 transition-colors hover:bg-glass-fill md:p-8"
+          >
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
+              {tile.eyebrow}
+            </p>
+            <h3 className="mt-4 text-[18px] font-semibold leading-[1.2] tracking-[-0.005em] text-foreground">
+              {tile.title}
+            </h3>
+            <p className="mt-2 flex-1 text-[13.5px] leading-[1.55] text-foreground-secondary">
+              {tile.body}
+            </p>
+            <span className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
+              {tile.cta} →
+            </span>
+          </Link>
         ))}
-      </div>
+      </section>
+
+      {/* DEVELOPER POINTER */}
+      <section className="mt-8 grid gap-6 rounded-2xl border border-glass-border bg-foreground/[0.02] p-7 md:grid-cols-[1fr_auto] md:items-center md:p-9">
+        <div className="max-w-[60ch]">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
+            For developers
+          </p>
+          <h2 className="mt-4 text-[20px] font-semibold leading-[1.2] tracking-[-0.01em] text-foreground md:text-[22px]">
+            Your profile is MCP-readable and CLI-driveable.
+          </h2>
+          <p className="mt-3 text-[14px] leading-[1.55] text-foreground-secondary">
+            Push project.md from the terminal. Hook Buffalo into Claude or
+            Cursor. Same schema everywhere.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild size="sm" variant="secondary">
+            <Link href="/developers">Open developer docs</Link>
+          </Button>
+          <Button asChild size="sm" variant="ghost">
+            <Link href="/agents">Agent guide</Link>
+          </Button>
+        </div>
+      </section>
     </PageShell>
   );
 }
+
+const COMMUNITY_TILES = [
+  {
+    id: "buffalo",
+    eyebrow: "Place",
+    title: "Builders in Buffalo, NY",
+    body: "Students at UB, Buff State, Canisius, and the rest — ranked by what they shipped.",
+    cta: "Browse Buffalo",
+    href: "/in/buffalo",
+  },
+  {
+    id: "mentors",
+    eyebrow: "Mentors",
+    title: "Find a mentor or recruiter",
+    body: "People who vouch for shipped work. Reach out, share your profile, build a relationship.",
+    cta: "How vouches work",
+    href: "/mentors",
+  },
+  {
+    id: "orgs",
+    eyebrow: "Orgs",
+    title: "See who's looking",
+    body: "Orgs and recruiters searching for builders by what they shipped. Make sure they can find you.",
+    cta: "Open Discover",
+    href: "/discover",
+  },
+];

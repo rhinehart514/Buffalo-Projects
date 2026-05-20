@@ -45,7 +45,7 @@ export function HomeScreen(_props: HomeScreenProps) {
           </m.h1>
 
           <p className="mt-8 max-w-[40ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]">
-            Built to be found.
+            Built to be found. Free for students, mentors, and orgs.
           </p>
 
           <div className="mt-10">
@@ -56,8 +56,43 @@ export function HomeScreen(_props: HomeScreenProps) {
 
           <p className="mt-16 text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             Projects&nbsp; ·&nbsp; Vouches&nbsp; ·&nbsp; Outcomes&nbsp; ·&nbsp;
-            Access&nbsp; ·&nbsp; MCP
+            Agent-readable
           </p>
+        </div>
+      </section>
+
+      {/* ───────────────────  THREE DOORS  ─────────────────── */}
+      <section className="border-t border-glass-border">
+        <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
+            Three doors, one network
+          </p>
+          <h2 className="mt-5 max-w-[28ch] text-[28px] font-semibold leading-[1.05] tracking-[-0.02em] text-foreground sm:text-[34px]">
+            Students publish. Mentors vouch. Orgs find.
+          </h2>
+
+          <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-glass-border bg-glass-border md:grid-cols-3">
+            {DOORS.map((door) => (
+              <Link
+                key={door.id}
+                href={door.href}
+                className="group flex flex-col bg-background p-8 transition-colors hover:bg-glass-fill"
+              >
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
+                  {door.eyebrow}
+                </p>
+                <h3 className="mt-5 text-[22px] font-semibold leading-[1.15] tracking-[-0.01em] text-foreground">
+                  {door.title}
+                </h3>
+                <p className="mt-3 max-w-[34ch] flex-1 text-[14px] leading-[1.55] text-foreground-secondary">
+                  {door.body}
+                </p>
+                <span className="mt-8 inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
+                  {door.cta} <ArrowRight className="size-3.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -73,7 +108,8 @@ export function HomeScreen(_props: HomeScreenProps) {
                 After the demo day. After the launch. After it caught.
               </h2>
               <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.55] text-foreground-secondary">
-                One link. Built to be read by the next person who matters.
+                One link. Built to be read by the next person who matters — or
+                by their assistant.
               </p>
             </div>
             <dl className="divide-y divide-glass-border">
@@ -95,7 +131,7 @@ export function HomeScreen(_props: HomeScreenProps) {
         </div>
       </section>
 
-      {/* ───────────────────  SEARCH BY WHAT THEY SHIPPED  (org hero) ─────────────────── */}
+      {/* ───────────────────  ORGS — Discover  ─────────────────── */}
       <section className="border-t border-glass-border bg-foreground/[0.015]">
         <div className="mx-auto flex min-h-[60vh] max-w-[1100px] flex-col justify-center px-6 py-28 md:px-10 md:py-32">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
@@ -105,20 +141,87 @@ export function HomeScreen(_props: HomeScreenProps) {
             Search by what they shipped.
           </h2>
           <p className="mt-6 max-w-[44ch] text-[16px] leading-[1.55] text-foreground-secondary md:text-[18px]">
-            Plain English in Discover. Filter by what they shipped, not by
-            keywords on a resume.
+            Plain English in Discover. Filter by shipped work, not keywords on
+            a resume. Free for orgs, mentors, and recruiters.
           </p>
+
+          <ul className="mt-10 grid gap-2.5 max-w-[640px] text-[14px] text-foreground-secondary md:text-[15px]">
+            {EXAMPLE_QUERIES.map((q) => (
+              <li
+                key={q}
+                className="rounded-md border border-glass-border bg-background px-4 py-3 font-mono"
+              >
+                {q}
+              </li>
+            ))}
+          </ul>
 
           <div className="mt-10 flex flex-col items-start gap-4">
             <Button asChild size="lg" rightIcon={<ArrowRight />}>
               <Link href="/discover">Open Discover</Link>
             </Button>
             <Link
-              href="/developers"
+              href="/mentors"
               className="text-[13.5px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
             >
-              API + MCP for developers
+              Recruiter or mentor? Vouch for someone you watched ship →
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────────────────  AGENTS — the moat  ─────────────────── */}
+      <section className="border-t border-glass-border bg-foreground/[0.03]">
+        <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
+          <div className="grid gap-12 md:grid-cols-[0.55fr_1fr] md:items-start md:gap-16">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
+                For AI hiring agents
+              </p>
+              <h2 className="mt-5 text-[28px] font-semibold leading-[1.08] tracking-[-0.02em] text-foreground sm:text-[36px]">
+                Built to be read by your assistant.
+              </h2>
+              <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.6] text-foreground-secondary">
+                LinkedIn locks down its API. Resumes are PDF noise. Buffalo
+                Projects is the canonical, machine-readable shape of a student
+                who ships.
+              </p>
+            </div>
+            <div className="space-y-6 text-[14.5px] leading-[1.6] text-foreground-secondary">
+              <dl className="divide-y divide-glass-border">
+                {AGENT_PRIMITIVES.map((item) => (
+                  <div
+                    key={item.label}
+                    className="grid grid-cols-[120px_1fr] gap-6 py-4 first:pt-0 last:pb-0"
+                  >
+                    <dt className="font-mono text-[12px] uppercase tracking-[0.16em] text-foreground">
+                      {item.label}
+                    </dt>
+                    <dd>{item.body}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2">
+                <Link
+                  href="/agents"
+                  className="text-[13.5px] font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"
+                >
+                  Agent integration guide
+                </Link>
+                <Link
+                  href="/developers"
+                  className="text-[13.5px] font-medium text-foreground-secondary underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  API + MCP + CLI
+                </Link>
+                <Link
+                  href="/llms.txt"
+                  className="font-mono text-[13px] text-foreground-secondary underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  /llms.txt
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -151,9 +254,61 @@ export function HomeScreen(_props: HomeScreenProps) {
   );
 }
 
+const DOORS = [
+  {
+    id: "students",
+    eyebrow: "Student",
+    title: "Publish your shipped work.",
+    body: "Free, forever. One link to send to recruiters, mentors, and the next person who matters.",
+    cta: "Make yours",
+    href: "/signup",
+  },
+  {
+    id: "mentors",
+    eyebrow: "Mentor / Recruiter",
+    title: "Vouch for the people you watched ship.",
+    body: "On the record. Contribution, outcome, relationship — more weight than a skill endorsement could ever carry.",
+    cta: "How vouches work",
+    href: "/mentors",
+  },
+  {
+    id: "orgs",
+    eyebrow: "Org / Program",
+    title: "Find students by what they shipped.",
+    body: "Plain-English search. Post programs students can find. Free, no seat math.",
+    cta: "Open Discover",
+    href: "/discover",
+  },
+];
+
 const ANATOMY = [
   { label: "Projects", body: "What you built. Stage, stack, live demo." },
   { label: "Vouches", body: "On-the-record, from people who saw the work." },
   { label: "Outcomes", body: "Numbers that actually moved." },
   { label: "Access", body: "Send a link. Or let agents find it." },
+];
+
+const EXAMPLE_QUERIES = [
+  "students at UB who shipped a Stripe integration this semester",
+  "designers in Buffalo with vouches from a hiring manager",
+  "anyone with a deployed RAG demo and a faculty vouch",
+];
+
+const AGENT_PRIMITIVES = [
+  {
+    label: "MCP",
+    body: "An MCP server at /api/mcp. Wire Buffalo into Claude, Cursor, or any agent host.",
+  },
+  {
+    label: "JSON twin",
+    body: "Every proof page links a JSON alternate. Structured, stable, agent-friendly.",
+  },
+  {
+    label: "project.md",
+    body: "Canonical markdown shape per project. Versioned, lintable, machine-parseable.",
+  },
+  {
+    label: "CLI",
+    body: "buffalo init · lint · push. Author proof from the terminal, ship to your handle.",
+  },
 ];
