@@ -27,14 +27,8 @@ export { Rail, RailItem, RailSection, railVariants } from "./Rail";
 
 // Glass card — legacy primitive, still consumed by /app HomeScreen,
 // ProjectDetailScreen, SettingsScreen, ProjectTeamSection. To be migrated
-// to Surface/Card; do not add new consumers.
-export {
-  GlassCard,
-  StatCard,
-  SessionCard,
-  VouchCard,
-  ProjectCard,
-} from "./GlassCard";
+// to Surface (variant="glass"); do not add new consumers.
+export { GlassCard } from "./GlassCard";
 
 // Status + chips + filters + rows
 export { Badge, BadgeButton, BadgeDot, Dot, badgeVariants } from "./Badge";
