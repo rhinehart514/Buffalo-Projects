@@ -35,9 +35,9 @@ export default async function BuffaloRegionDirectoryPage() {
             Buffalo, NY.
           </h1>
           <p className="mt-6 max-w-[640px] text-[16px] leading-[1.55] text-foreground-secondary md:text-[17px]">
-            College builders across the city, shipping software, research,
-            food, design, civic, and creative work. Browse by school below or
-            rank by shipped work over in Discover.
+            College builders across the city, shipping software, research, food,
+            design, civic, and creative work. Browse by school below or rank by
+            shipped work over in Discover.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
@@ -72,8 +72,8 @@ export default async function BuffaloRegionDirectoryPage() {
       <section className="mx-auto max-w-[1120px] px-6 py-12 md:px-8 md:py-16">
         {results.total === 0 ? (
           <div className="rounded-[24px] border border-glass-border bg-glass-fill p-8 text-[14px] text-foreground-secondary">
-            No consenting builders in Buffalo, NY yet. As students publish
-            proof pages and turn on discovery, they will appear here.
+            No consenting builders in Buffalo, NY yet. As students publish proof
+            pages and turn on discovery, they will appear here.
           </div>
         ) : (
           <>

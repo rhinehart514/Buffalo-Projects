@@ -195,6 +195,12 @@ export function PublicNav() {
             {isAuthenticated ? (
               <>
                 <Link
+                  href="/programs"
+                  className={`hidden md:block ${navLinkClass}`}
+                >
+                  Programs
+                </Link>
+                <Link
                   href="/discover"
                   className={`hidden md:block ${navLinkClass}`}
                 >
@@ -233,6 +239,12 @@ export function PublicNav() {
               </>
             ) : (
               <>
+                <Link
+                  href="/programs"
+                  className={`hidden md:block ${navLinkClass}`}
+                >
+                  Programs
+                </Link>
                 <Link
                   href="/discover"
                   className={`hidden md:block ${navLinkClass}`}
@@ -295,6 +307,13 @@ export function PublicNav() {
           >
             {isAuthenticated ? (
               <>
+                <Link
+                  href="/programs"
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  onClick={closeMobile}
+                >
+                  Programs
+                </Link>
                 <Link
                   href="/discover"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
@@ -365,6 +384,13 @@ export function PublicNav() {
               </>
             ) : (
               <>
+                <Link
+                  href="/programs"
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  onClick={closeMobile}
+                >
+                  Programs
+                </Link>
                 <Link
                   href="/discover"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}

@@ -50,6 +50,19 @@ Example client config (Claude / Cursor / any MCP host):
 - Place anchor: `https://buffaloprojects.com/in/{place}` (e.g. `/in/buffalo`)
 - School anchor: `https://buffaloprojects.com/at/{school}` (e.g. `/at/ub`)
 
+## Programs (supply-side feed)
+
+Buffalo Programs is an agent-readable normalization layer for opportunities (events, hackathons, cohorts, internships, fellowships, grants, residencies, conferences, competitions). Anyone signed in can post by pasting a URL — Buffalo extracts JSON-LD Event when present, falls back to OG, then to Claude (Haiku) for plain pages. Honest about provenance via `extractedBy`.
+
+- Public listing: `https://buffaloprojects.com/programs`
+- Public detail: `https://buffaloprojects.com/programs/{id}`
+- Canonical JSON feed: `https://buffaloprojects.com/api/programs?place={placeSlug}&category={category}&upcoming={true|false}&limit={n}`
+- Program JSON: `https://buffaloprojects.com/api/programs/{id}`
+- Post API (auth): `POST https://buffaloprojects.com/api/programs` with `ProgramDraft` body.
+- Parse API (auth): `POST https://buffaloprojects.com/api/programs/parse` with `{ url }` — returns `{ draft, warnings }`.
+
+Categories: event, hackathon, cohort, internship, fellowship, grant, residency, conference, competition, other.
+
 ## Vouches
 
 Vouches are first-class, structured records. Each vouch carries:

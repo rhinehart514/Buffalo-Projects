@@ -50,7 +50,9 @@ export default function MentorsLandingPage() {
               <Link href="/signin">Sign in to vouch</Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
-              <Link href="/discover">Find a student you&rsquo;ve worked with</Link>
+              <Link href="/discover">
+                Find a student you&rsquo;ve worked with
+              </Link>
             </Button>
           </div>
         </div>

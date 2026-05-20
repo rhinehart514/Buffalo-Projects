@@ -141,8 +141,8 @@ export function HomeScreen(_props: HomeScreenProps) {
             Search by what they shipped.
           </h2>
           <p className="mt-6 max-w-[44ch] text-[16px] leading-[1.55] text-foreground-secondary md:text-[18px]">
-            Plain English in Discover. Filter by shipped work, not keywords on
-            a resume. Free for orgs, mentors, and recruiters.
+            Plain English in Discover. Filter by shipped work, not keywords on a
+            resume. Free for orgs, mentors, and recruiters.
           </p>
 
           <ul className="mt-10 grid gap-2.5 max-w-[640px] text-[14px] text-foreground-secondary md:text-[15px]">
@@ -274,10 +274,10 @@ const DOORS = [
   {
     id: "orgs",
     eyebrow: "Org / Program",
-    title: "Find students by what they shipped.",
-    body: "Plain-English search. Post programs students can find. Free, no seat math.",
-    cta: "Open Discover",
-    href: "/discover",
+    title: "Post a program. Find a student.",
+    body: "Paste a Lu.ma, Eventbrite, or Linktree URL — Buffalo extracts the rest. Free to post, free to search.",
+    cta: "See programs",
+    href: "/programs",
   },
 ];
 

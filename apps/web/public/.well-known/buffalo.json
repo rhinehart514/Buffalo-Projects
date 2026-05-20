@@ -11,7 +11,13 @@
     "profile_json": "https://buffaloprojects.com/b/{handle}/json",
     "profile_api": "https://buffaloprojects.com/api/builders/{handle}",
     "project_html": "https://buffaloprojects.com/b/{handle}/{projectId}",
-    "project_md": "https://buffaloprojects.com/api/buffalo/projects/{projectId}/project-md"
+    "project_md": "https://buffaloprojects.com/api/buffalo/projects/{projectId}/project-md",
+    "programs_html": "https://buffaloprojects.com/programs",
+    "programs_feed": "https://buffaloprojects.com/api/programs",
+    "program_html": "https://buffaloprojects.com/programs/{id}",
+    "program_json": "https://buffaloprojects.com/api/programs/{id}",
+    "program_post": "https://buffaloprojects.com/api/programs",
+    "program_parse": "https://buffaloprojects.com/api/programs/parse"
   },
   "auth": {
     "type": "api-key",
@@ -54,7 +60,49 @@
     "llms_txt": "https://buffaloprojects.com/llms.txt"
   },
   "vouch_schema": {
-    "fields": ["contribution", "outcome", "relationship", "authorName", "authorRole", "projectId"],
+    "fields": [
+      "contribution",
+      "outcome",
+      "relationship",
+      "authorName",
+      "authorRole",
+      "projectId"
+    ],
     "required": ["contribution", "authorName", "relationship"]
+  },
+  "program_schema": {
+    "fields": [
+      "title",
+      "summary",
+      "url",
+      "source",
+      "host",
+      "category",
+      "imageUrl",
+      "startAt",
+      "endAt",
+      "location",
+      "placeSlug",
+      "tags",
+      "extractedBy",
+      "confidence",
+      "postedBy",
+      "postedByHandle",
+      "createdAt"
+    ],
+    "required": ["title", "url", "source", "category", "extractedBy"],
+    "categories": [
+      "event",
+      "hackathon",
+      "cohort",
+      "internship",
+      "fellowship",
+      "grant",
+      "residency",
+      "conference",
+      "competition",
+      "other"
+    ],
+    "extracted_by": ["json-ld", "og", "ai", "manual"]
   }
 }

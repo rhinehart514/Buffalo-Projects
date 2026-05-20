@@ -57,7 +57,7 @@ const PRIMITIVES = [
   {
     label: "JSON twin",
     title: "Every proof page has a JSON alternate",
-    body: "/b/{handle}/json mirrors the proof page in a stable structure. Declared as a <link rel=\"alternate\"> tag so agents discover it without sniffing.",
+    body: '/b/{handle}/json mirrors the proof page in a stable structure. Declared as a <link rel="alternate"> tag so agents discover it without sniffing.',
     href: "/developers",
     hrefLabel: "JSON profile",
   },
@@ -75,16 +75,41 @@ const PRIMITIVES = [
     href: "/developers",
     hrefLabel: "CLI commands",
   },
+  {
+    label: "Programs feed",
+    title: "Agent-readable opportunities",
+    body: "/api/programs is a canonical feed of events, hackathons, cohorts, internships, fellowships, and grants. Posted by anyone via URL paste — Buffalo normalizes Lu.ma, Eventbrite, Linktree, and raw pages into one shape with honest provenance (json-ld | og | ai).",
+    href: "/programs",
+    hrefLabel: "Browse /programs",
+  },
 ];
 
 const SCHEMA_FIELDS = [
-  { name: "handle", body: "Lowercase URL slug — the canonical profile identifier." },
+  {
+    name: "handle",
+    body: "Lowercase URL slug — the canonical profile identifier.",
+  },
   { name: "name, oneLiner, bio", body: "Identity fields. Public-safe." },
-  { name: "projects[]", body: "Shipped work. Each project carries title, summary, stack, status, demoUrl, repoUrl, evidence[]." },
-  { name: "milestones[]", body: "Time-stamped events. GitHub-tagged commits create milestones idempotently when published." },
-  { name: "vouches[]", body: "Structured: contribution / outcome / relationship + author. Treat as primary signal." },
-  { name: "workEntries[]", body: "Granular updates inside a project (PRs, releases, public artifacts)." },
-  { name: "githubStats", body: "Languages, top repos, recent commits, release cadence. Optional — only present if GitHub is connected." },
+  {
+    name: "projects[]",
+    body: "Shipped work. Each project carries title, summary, stack, status, demoUrl, repoUrl, evidence[].",
+  },
+  {
+    name: "milestones[]",
+    body: "Time-stamped events. GitHub-tagged commits create milestones idempotently when published.",
+  },
+  {
+    name: "vouches[]",
+    body: "Structured: contribution / outcome / relationship + author. Treat as primary signal.",
+  },
+  {
+    name: "workEntries[]",
+    body: "Granular updates inside a project (PRs, releases, public artifacts).",
+  },
+  {
+    name: "githubStats",
+    body: "Languages, top repos, recent commits, release cadence. Optional — only present if GitHub is connected.",
+  },
 ];
 
 const FAQS = [
@@ -104,6 +129,14 @@ const FAQS = [
     q: "Can my hiring tool list itself as an org here?",
     a: "Yes. /discover/signup. Free.",
   },
+  {
+    q: "How are programs normalized?",
+    a: "Buffalo tries JSON-LD Event first (Lu.ma, Eventbrite, many CMSes emit it), then OG metadata, then Claude (Haiku) for plain pages. The `extractedBy` field tells you which path was taken. Treat `ai` results as drafts.",
+  },
+  {
+    q: "Can my agent post programs?",
+    a: "Yes — `POST /api/programs/parse` then `POST /api/programs` with the returned draft. Auth required.",
+  },
 ];
 
 export default function AgentsPage() {
@@ -119,9 +152,9 @@ export default function AgentsPage() {
             Built to be read by your assistant.
           </h1>
           <p className="mt-7 max-w-[60ch] text-[16px] leading-[1.6] text-foreground-secondary md:text-[18px]">
-            LinkedIn locks down its API. Resumes are PDF noise. Buffalo
-            Projects is the canonical, machine-readable shape of a student who
-            ships — MCP server, JSON twin per profile, lintable{" "}
+            LinkedIn locks down its API. Resumes are PDF noise. Buffalo Projects
+            is the canonical, machine-readable shape of a student who ships —
+            MCP server, JSON twin per profile, lintable{" "}
             <code className="font-mono text-[0.92em] text-foreground">
               project.md
             </code>

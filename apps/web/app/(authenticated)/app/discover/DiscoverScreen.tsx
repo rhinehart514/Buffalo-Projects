@@ -1,50 +1,83 @@
 "use client";
 
 import Link from "next/link";
+import type { ComponentType } from "react";
 
 import { Button, PageHeader, PageShell } from "@/components/ui-next";
+import type { Program } from "@/types/program";
 
 /**
  * Builder-side Discover.
  *
- * Auth-only counterpart to the public /discover surface. Honest about
- * what's live (community browse, mentor pointer) and what isn't (open
- * programs needs orgs to post first). No stub teaser cards.
+ * Auth-only counterpart to the public /discover surface. Surfaces the
+ * supply-side programs feed (real, paste-a-URL posts), community browse,
+ * and a pointer to the developer/agent docs.
  */
-export function DiscoverScreen() {
+interface DiscoverScreenProps {
+  programs: Program[];
+  ProgramCardComponent: ComponentType<{ program: Program }>;
+}
+
+export function DiscoverScreen({
+  programs,
+  ProgramCardComponent,
+}: DiscoverScreenProps) {
   return (
     <PageShell contentClassName="max-w-[1120px] pb-24">
       <PageHeader
         eyebrow="Buffalo Projects"
         title="Discover"
-        description="Find people, places, and programs across the network. Free."
+        description="Programs, community, and the agent feed. Free."
       />
 
       {/* OPEN PROGRAMS */}
-      <section className="mt-12 rounded-2xl border border-glass-border bg-background p-7 md:p-9">
-        <div className="flex flex-wrap items-start justify-between gap-6">
-          <div className="max-w-[44ch]">
+      <section className="mt-12">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-              Programs
+              Programs ·{" "}
+              {programs.length === 0 ? "Be the first" : "Recently posted"}
             </p>
-            <h2 className="mt-4 text-[24px] font-semibold leading-[1.15] tracking-[-0.01em] text-foreground md:text-[28px]">
-              No open programs yet.
+            <h2 className="mt-3 text-[24px] font-semibold leading-[1.15] tracking-[-0.01em] text-foreground md:text-[28px]">
+              {programs.length === 0
+                ? "Paste a URL — Buffalo extracts the rest."
+                : "What's open right now."}
             </h2>
-            <p className="mt-3 text-[14px] leading-[1.55] text-foreground-secondary">
-              Programs, cohorts, internships and grants show up here as orgs
-              post them. Free for orgs to post, free for you to apply.
-            </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm">
+              <Link href="/app/programs/new">Post a program</Link>
+            </Button>
             <Button asChild size="sm" variant="secondary">
-              <Link href="/discover/signup">Post a program</Link>
+              <Link href="/programs">All programs</Link>
             </Button>
           </div>
         </div>
+
+        {programs.length === 0 ? (
+          <div className="mt-6 rounded-2xl border border-glass-border bg-glass-fill p-7 text-[14px] leading-[1.55] text-foreground-secondary md:p-8">
+            Buffalo Programs is supply-side. Anyone signed in can paste a Lu.ma,
+            Eventbrite, Linktree, or any URL and Buffalo extracts a canonical,
+            agent-readable shape. Post the first one →{" "}
+            <Link
+              href="/app/programs/new"
+              className="font-medium text-foreground underline underline-offset-2"
+            >
+              /app/programs/new
+            </Link>
+            .
+          </div>
+        ) : (
+          <div className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-glass-border bg-glass-border">
+            {programs.map((p) => (
+              <ProgramCardComponent key={p.id} program={p} />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* COMMUNITY BROWSE */}
-      <section className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-glass-border bg-glass-border md:grid-cols-3">
+      <section className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-glass-border bg-glass-border md:grid-cols-3">
         {COMMUNITY_TILES.map((tile) => (
           <Link
             key={tile.id}
@@ -71,14 +104,15 @@ export function DiscoverScreen() {
       <section className="mt-8 grid gap-6 rounded-2xl border border-glass-border bg-foreground/[0.02] p-7 md:grid-cols-[1fr_auto] md:items-center md:p-9">
         <div className="max-w-[60ch]">
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            For developers
+            For developers + agents
           </p>
           <h2 className="mt-4 text-[20px] font-semibold leading-[1.2] tracking-[-0.01em] text-foreground md:text-[22px]">
-            Your profile is MCP-readable and CLI-driveable.
+            Programs and profiles are MCP-readable.
           </h2>
           <p className="mt-3 text-[14px] leading-[1.55] text-foreground-secondary">
-            Push project.md from the terminal. Hook Buffalo into Claude or
-            Cursor. Same schema everywhere.
+            <code className="font-mono text-foreground">/api/programs</code> is
+            the canonical feed. Hook Buffalo into Claude or Cursor — same schema
+            everywhere.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
