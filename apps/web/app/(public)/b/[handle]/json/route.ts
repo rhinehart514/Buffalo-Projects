@@ -122,22 +122,6 @@ export async function GET(request: Request, { params }: RouteParams) {
     linkedin: builder.linkedinProfile
       ? {
           profileUrl: builder.linkedinProfile.profileUrl,
-          ...(builder.linkedinProfile.importedData && {
-            headline: builder.linkedinProfile.importedData.headline ?? null,
-            positions: builder.linkedinProfile.importedData.positions,
-            skills: builder.linkedinProfile.importedData.skills,
-            education: builder.linkedinProfile.importedData.education,
-          }),
-        }
-      : null,
-
-    // ── Google Business Profile ───────────────────────────────────
-    gbp: builder.gbpStats
-      ? {
-          businessName: builder.gbpStats.businessName,
-          businessCategory: builder.gbpStats.businessCategory,
-          averageRating: builder.gbpStats.averageRating,
-          totalReviews: builder.gbpStats.totalReviews,
         }
       : null,
 

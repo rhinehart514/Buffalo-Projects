@@ -77,7 +77,7 @@ function workEntry(overrides: Partial<WorkEntry> = {}): WorkEntry {
   return {
     id: "entry-1",
     builderId: "builder-1",
-    source: "square_order",
+    source: "github_commit",
     title: "First paid order",
     visibility: "public",
     dateKey: "2026-04-30",
@@ -142,12 +142,12 @@ describe("computeProductJudgment", () => {
       milestones: [
         milestone({
           metric: { label: "monthly_revenue", value: 420, unit: "usd" },
-          source: "square",
+          source: "manual",
         }),
       ],
       vouches: [vouch()],
       workEntries: [workEntry()],
-      metrics: [{ label: "monthly_revenue", value: 420, source: "square" }],
+      metrics: [{ label: "monthly_revenue", value: 420, source: "manual" }],
       now,
     });
 
