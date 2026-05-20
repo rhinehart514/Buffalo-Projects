@@ -68,10 +68,6 @@ export interface BuilderDiscoverySettings {
   lastIndexedAt?: Date;
 }
 
-// ── Weeks (kept for milestone ordering on legacy entries) ──────────
-
-export type Week = 1 | 2 | 3 | 4 | 5;
-
 // ── Project Stages ─────────────────────────────────────────────────
 
 export type ProjectStage =
@@ -408,9 +404,6 @@ export interface Builder {
   availability?: Availability;
   /** IANA timezone used for scheduling and reminders. */
   timezone?: string;
-  podId?: string;
-  cohort?: string;
-  currentWeek?: Week;
   status?: "active" | "completed";
   tags: string[];
   seekingTypes?: string[];
@@ -496,8 +489,6 @@ export interface Milestone {
   next: string;
   evidenceLinks?: string[];
   comments: Comment[];
-  /** Optional week label for legacy milestones. */
-  week?: Week;
   /** Primary source that produced this milestone. */
   source?: "manual" | "github" | "agent-draft";
   /** Provider-specific reference for idempotency/dedup. */
@@ -769,32 +760,6 @@ export interface VouchToken {
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // LEGACY / AUTH TYPES
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-// ── Canvas Block IDs (legacy BMC) ───────────────────────────────────
-
-/** @deprecated Legacy BMC canvas block identifiers */
-export type CanvasBlockId =
-  | "keyPartners"
-  | "keyActivities"
-  | "valuePropositions"
-  | "customerRelationships"
-  | "customerSegments"
-  | "keyResources"
-  | "channels"
-  | "costStructure"
-  | "revenueStreams";
-
-/** @deprecated Legacy BMC canvas block data */
-export interface CanvasBlockData {
-  id: CanvasBlockId;
-  title: string;
-  description: string;
-  /** Tailwind grid placement for the nine-block BMC grid. */
-  layoutClassName: string;
-}
-
-/** @deprecated Legacy BMC canvas state */
-export type CanvasState = Record<CanvasBlockId, string>;
 
 // ── Auth User (Firebase Auth state, distinct from Builder entity) ───
 

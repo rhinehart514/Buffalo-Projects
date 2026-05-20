@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { Button, GlassCard, PageShell, Skeleton } from "@/components/ui-next";
+import { Button, PageShell, Skeleton, Surface } from "@/components/ui-next";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project, WorkEntry } from "@/types/accelerator";
@@ -387,7 +387,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
       </Link>
 
       {/* Hero */}
-      <GlassCard size="lg" className="mb-8">
+      <Surface variant="glass" padding="lg" radius="lg" className="mb-8">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
             <div className="flex items-center gap-3">
@@ -445,7 +445,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
             <Pencil size={16} strokeWidth={1.5} />
           </button>
         </div>
-      </GlassCard>
+      </Surface>
 
       {/* Two columns */}
       <div className="grid gap-8 lg:grid-cols-[1fr,280px]">

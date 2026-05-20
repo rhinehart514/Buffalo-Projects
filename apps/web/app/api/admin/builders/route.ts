@@ -32,9 +32,9 @@ export async function POST(request: Request) {
   try {
     const data = await request.json();
 
-    if (!data.uid || !data.name || !data.email || !data.track || !data.podId) {
+    if (!data.uid || !data.name || !data.email || !data.track) {
       return NextResponse.json(
-        { error: "uid, name, email, track, and podId are required" },
+        { error: "uid, name, email, and track are required" },
         { status: 400 },
       );
     }

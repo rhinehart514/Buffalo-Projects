@@ -16,7 +16,6 @@ import type {
   Milestone,
   Track,
   BuilderRole,
-  Week,
 } from "@/types/accelerator";
 
 // ── Helpers ─────────────────────────────────────────────────────────
@@ -205,8 +204,6 @@ export async function createBuilder(data: {
     track: data.track,
     role: data.role ?? "builder",
     mode,
-    ...(data.podId ? { podId: data.podId } : {}),
-    currentWeek: 1 as Week,
     tags: data.tags ?? [],
     ...(data.seekingTypes ? { seekingTypes: data.seekingTypes } : {}),
     ...(data.school ? { school: data.school } : {}),
@@ -357,9 +354,6 @@ export async function getMilestones(builderId: string): Promise<Milestone[]> {
       next: data["next"] as string,
       evidenceLinks: data["evidenceLinks"] as string[] | undefined,
       comments: (data["comments"] as Milestone["comments"]) ?? [],
-      // Map legacy fields to Milestone equivalents
-      podId: data["podId"] as string | undefined,
-      week: data["week"] as Milestone["week"],
       photoUrls: data["photos"] as string[] | undefined,
       createdAt: data["submittedAt"] as Date,
     } as Milestone;

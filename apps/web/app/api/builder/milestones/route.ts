@@ -11,7 +11,6 @@ import {
   getMilestonesByProject,
   updateMilestone,
 } from "@/services/milestoneService";
-import type { Week } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
 
 const MAX_FIELD_LENGTH = 5000;
@@ -155,9 +154,7 @@ export async function POST(request: Request) {
 
     const { shipped, learned, next, links, photos } = validated;
 
-    const week = body.week as Week | undefined;
-
-    // Just update lastActiveAt — cohort sequencing is gone
+    // Update lastActiveAt timestamp
     await adminDb
       .collection("builders")
       .doc(decoded.uid)
@@ -170,7 +167,6 @@ export async function POST(request: Request) {
       projectId: body.projectId,
       evidenceLinks: links,
       photos,
-      ...(week !== undefined ? { week } : {}),
     });
 
     return NextResponse.json(

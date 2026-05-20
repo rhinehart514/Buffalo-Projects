@@ -7,7 +7,7 @@ import { useState, useMemo, useEffect } from "react";
 import { InviteForm } from "./InviteForm";
 import { TeamRolePicker, ROLES } from "./TeamRolePicker";
 
-import { GlassCard } from "@/components/ui-next";
+import { Surface } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import type {
@@ -266,7 +266,7 @@ export function ProjectTeamSection({
 
   return (
     <div className={className}>
-      <GlassCard variant="default" size="lg" animated={false}>
+      <Surface variant="glass" padding="lg" radius="lg">
         <div className="space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -418,7 +418,7 @@ export function ProjectTeamSection({
             )}
           </AnimatePresence>
         </div>
-      </GlassCard>
+      </Surface>
     </div>
   );
 }

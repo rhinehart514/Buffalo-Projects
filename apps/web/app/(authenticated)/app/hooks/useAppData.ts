@@ -12,7 +12,6 @@ import type {
   ProjectUpdate,
   ProofSuggestion,
   Vouch,
-  Week,
   WorkEntry,
 } from "@/types/accelerator";
 
@@ -230,17 +229,9 @@ export function useAppData() {
         return;
       }
 
-      const week = (
-        builder.mode === "solo"
-          ? Math.min(milestones.length + 1, 5)
-          : (builder.currentWeek ?? 1)
-      ) as Week;
-
-      // Optimistic update: add milestone to local state immediately
       const optimisticMilestone: Milestone = {
-        id: `${builder.uid}_week${week}`,
+        id: `${builder.uid}_${milestones.length + 1}`,
         builderId: builder.uid,
-        week,
         shipped: data.shipped,
         learned: data.learned,
         next: data.next,
@@ -249,7 +240,6 @@ export function useAppData() {
         createdAt: new Date(),
       };
       const previousMilestones = milestones;
-      const previousBuilder = builder;
       setMilestones((prev) => [...prev, optimisticMilestone]);
 
       const idToken = await currentUser.getIdToken();
@@ -259,13 +249,12 @@ export function useAppData() {
           Authorization: `Bearer ${idToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ week, ...data }),
+        body: JSON.stringify(data),
       });
 
       if (!res.ok) {
         // Revert optimistic update
         setMilestones(previousMilestones);
-        setBuilder(previousBuilder);
         const errorData: { error?: string } | null = await res
           .json()
           .then((d: { error?: string }) => d)
@@ -276,39 +265,14 @@ export function useAppData() {
         );
         return;
       }
-      const result = (await res.json()) as {
-        completed?: boolean;
-        currentWeek?: number;
-      };
-
-      // Update builder locally if server indicates week advancement
-      if (result.currentWeek && result.currentWeek !== builder.currentWeek) {
-        setBuilder((prev) =>
-          prev ? { ...prev, currentWeek: result.currentWeek as Week } : prev,
-        );
-      }
-      if (result.completed) {
-        setBuilder((prev) =>
-          prev ? { ...prev, status: "completed" as const } : prev,
-        );
-        celebrateMilestone({
-          week,
-          handle: builder.handle,
-          isCompletion: true,
-        });
-      } else {
-        celebrateMilestone({
-          week,
-          handle: builder.handle,
-        });
-      }
+      celebrateMilestone({ handle: builder.handle });
     },
     [builder, milestones],
   );
 
   const handleUpdateMilestone = useCallback(
     async (
-      week: Week,
+      milestoneId: string,
       data: {
         shipped: string;
         learned: string;
@@ -329,7 +293,7 @@ export function useAppData() {
       const previousMilestones = milestones;
       setMilestones((prev) =>
         prev.map((m) =>
-          m.week === week ? { ...m, ...data, updatedAt: new Date() } : m,
+          m.id === milestoneId ? { ...m, ...data } : m,
         ),
       );
 
@@ -340,7 +304,7 @@ export function useAppData() {
           Authorization: `Bearer ${idToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ week, ...data }),
+        body: JSON.stringify({ milestoneId, ...data }),
       });
 
       if (!res.ok) {
@@ -357,7 +321,7 @@ export function useAppData() {
         return;
       }
 
-      toast.success(`Week ${week} milestone updated!`);
+      toast.success(`Milestone updated.`);
     },
     [builder, milestones],
   );

@@ -420,18 +420,6 @@ describe("createBuilder", () => {
     expect(result).not.toHaveProperty("podId");
   });
 
-  it("defaults to cohort mode when podId is provided", async () => {
-    const result = await createBuilder({
-      uid: "uid-6",
-      name: "Cohort Chris",
-      email: "chris@example.com",
-      track: "builder",
-      podId: "pod-1",
-    });
-    expect(result.mode).toBe("cohort");
-    expect(result.podId).toBe("pod-1");
-    expect(result.cohort).toBe("spring-2026");
-  });
 
   it("respects explicit mode override", async () => {
     const result = await createBuilder({

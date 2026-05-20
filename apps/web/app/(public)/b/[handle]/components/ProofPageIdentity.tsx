@@ -35,15 +35,6 @@ function relativeTime(date: Date): string {
   return `Active ${diffMonths} month${diffMonths !== 1 ? "s" : ""} ago`;
 }
 
-function formatCohort(raw: string): string {
-  const parts = raw.split("-");
-  if (parts.length === 2 && parts[0] && parts[1]) {
-    const season = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
-    return `${season} ${parts[1]} · Cohort 1`;
-  }
-  return raw;
-}
-
 function isWeakLine(value?: string): boolean {
   if (!value) {
     return true;
@@ -109,11 +100,6 @@ export function ProofPageIdentity({
           <span className="rounded-full border border-glass-border bg-background px-3 py-1 text-[11px] text-foreground-secondary">
             {trackLabel}
           </span>
-          {builder.cohort && (
-            <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] text-primary">
-              {formatCohort(builder.cohort)}
-            </span>
-          )}
           <span className="text-[11px] text-foreground-tertiary">
             {relativeTime(lastActiveDate)}
           </span>

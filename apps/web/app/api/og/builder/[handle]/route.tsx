@@ -77,13 +77,7 @@ export async function GET(
     const completedVouch = visibleVouches[0];
 
     const trackLabel = builder.track === "operator" ? "Operator" : "Builder";
-    const cohortText = builder.cohort
-      ? builder.cohort
-          .replace(/-/g, " ")
-          .replace(/\b\w/g, (c) => c.toUpperCase())
-      : builder.currentWeek
-        ? `Week ${builder.currentWeek} of 5`
-        : "Solo Builder";
+    const cohortText = "Solo Builder";
 
     // Use oneLiner first, fall back to bio excerpt
     const subtitle =

@@ -8,8 +8,6 @@ export interface BuilderItem {
   track: string;
   role: string;
   mode: string;
-  podId?: string;
-  currentWeek?: number;
   status?: string;
   tags: string[];
   oneLiner?: string;

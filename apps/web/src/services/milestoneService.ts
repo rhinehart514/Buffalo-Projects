@@ -7,7 +7,7 @@ import type { firestore } from "firebase-admin";
 import { FieldValue } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
-import type { Milestone, Week } from "@/types/accelerator";
+import type { Milestone } from "@/types/accelerator";
 
 type MilestoneSource = NonNullable<Milestone["source"]>;
 
@@ -46,9 +46,6 @@ export async function createMilestone(
     /** Preferred: spec §01 Milestone.photoUrls. `photos` accepted for legacy callers. */
     photoUrls?: string[];
     photos?: string[];
-    cohortId?: string;
-    podId?: string;
-    week?: Week;
     /** Provenance; defaults to 'manual'. */
     source?: MilestoneSource;
     /** Provider-specific id for idempotency (commit sha, post id, etc.). */
@@ -104,7 +101,6 @@ export async function createMilestone(
     projectId: data.projectId,
     evidenceLinks: data.evidenceLinks,
     photoUrls: resolvedPhotoUrls,
-    week: data.week,
     source: resolvedSource,
     sourceRef,
     agentDrafted: agentDrafted ?? false,

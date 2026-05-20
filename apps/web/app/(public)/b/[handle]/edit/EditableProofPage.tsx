@@ -179,11 +179,6 @@ export function EditableProofPage({ handle }: Props) {
 
           {/* Badges (read-only in editor) */}
           <div className="flex flex-wrap items-center gap-2">
-            {builder.cohort && (
-              <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[10px] font-medium text-primary">
-                {builder.cohort}
-              </span>
-            )}
             <span className="rounded-full border border-glass-border bg-glass-fill px-2.5 py-0.5 text-[10px] font-medium text-foreground-secondary uppercase tracking-wider">
               {builder.track === "operator" ? "Operator" : "Builder"}
             </span>

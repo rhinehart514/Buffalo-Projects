@@ -7,10 +7,10 @@ import { toast } from "sonner";
 
 import {
   Button,
-  GlassCard,
   PageHeader,
   PageShell,
   Skeleton,
+  Surface,
 } from "@/components/ui-next";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
@@ -224,7 +224,7 @@ export function SettingsScreen() {
         <h2 className="mb-4 text-[15px] font-semibold text-foreground">
           Profile
         </h2>
-        <GlassCard size="md" className="space-y-4">
+        <Surface variant="glass" padding="md" radius="lg" className="space-y-4">
           <div>
             <label
               htmlFor="settings-handle"
@@ -280,14 +280,14 @@ export function SettingsScreen() {
               className="w-full resize-none rounded-xl border border-glass-border bg-background px-3 py-2.5 text-[14px] text-foreground outline-none placeholder:text-foreground-secondary/50 focus:border-primary/40"
             />
           </div>
-        </GlassCard>
+        </Surface>
       </section>
 
       <section className="mt-8">
         <h2 className="mb-4 text-[15px] font-semibold text-foreground">
           Visibility
         </h2>
-        <GlassCard size="md">
+        <Surface variant="glass" padding="md" radius="lg">
           <div className="space-y-2">
             {(
               [
@@ -342,14 +342,14 @@ export function SettingsScreen() {
               </button>
             ))}
           </div>
-        </GlassCard>
+        </Surface>
       </section>
 
       <section className="mt-8">
         <h2 className="mb-4 text-[15px] font-semibold text-foreground">
           Connected sources
         </h2>
-        <GlassCard size="md" className="space-y-3">
+        <Surface variant="glass" padding="md" radius="lg" className="space-y-3">
           <div className="flex items-center justify-between rounded-xl border border-glass-border bg-background p-3">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-glass-fill-elevated">
@@ -407,7 +407,7 @@ export function SettingsScreen() {
               </div>
             </div>
           </div>
-        </GlassCard>
+        </Surface>
       </section>
 
       <div className="mt-8 flex justify-end">

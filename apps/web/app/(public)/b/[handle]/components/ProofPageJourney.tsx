@@ -1,4 +1,3 @@
-import { ActivityHeatmapWrapper } from "../ActivityHeatmapWrapper";
 import { OwnerOnlyEmptyState } from "../OwnerOnlyEmptyState";
 
 import type {
@@ -223,25 +222,6 @@ export function ProofPageJourney({
         </div>
       )}
 
-      {/* Only show the heatmap when there's actual activity to display.
-            The commit heatmap is GitHub-only — hide it entirely for builders
-            without GitHub connected rather than showing an empty grid. */}
-      {(hasLegacyMilestones ||
-        (commitActivity && commitActivity.some((c) => c > 0))) && (
-        <ActivityHeatmapWrapper
-          milestones={milestones
-            .filter((m) => m.week !== undefined)
-            .map((m) => ({
-              week: m.week!,
-              submittedAt:
-                m.createdAt instanceof Date
-                  ? m.createdAt
-                  : new Date(m.createdAt as unknown as string),
-            }))}
-          commitActivity={commitActivity}
-        />
-      )}
-
       {/* ── Work Entries (auto-logged activity) ────────────────── */}
       {hasWorkEntries && (
         <div className="relative space-y-3 pl-4 before:absolute before:bottom-3 before:left-[7px] before:top-3 before:w-px before:bg-white/[0.08] sm:pl-5 sm:before:left-[9px]">
@@ -320,11 +300,6 @@ export function ProofPageJourney({
                   <div className="space-y-0.5">
                     <p className="text-xs font-mono text-primary/50 uppercase">
                       {projectName ?? "Update"}
-                      {m.week !== undefined && (
-                        <span className="text-foreground/30 normal-case ml-2">
-                          · Week {m.week}
-                        </span>
-                      )}
                     </p>
                     <span className="text-[10px] text-foreground/30 block">
                       {formatDate(date)}
@@ -373,9 +348,10 @@ export function ProofPageJourney({
       {hasLegacyMilestones && (
         <div className="space-y-3">
           {milestones
-            .filter((m) => m.week !== undefined)
-            .sort((a, b) => a.week! - b.week!)
-            .map((m) => {
+            .sort((a, b) =>
+              toDate(b.createdAt).getTime() - toDate(a.createdAt).getTime(),
+            )
+            .map((m, idx) => {
               return (
                 <div
                   key={m.id}
@@ -383,7 +359,7 @@ export function ProofPageJourney({
                 >
                   <div className="space-y-0.5">
                     <p className="text-xs font-mono text-primary/50 uppercase">
-                      Update {m.week}
+                      Update {milestones.length - idx}
                     </p>
                     {m.createdAt && (
                       <span className="text-[10px] text-foreground/30 block">

@@ -375,8 +375,6 @@ export async function POST(request: Request) {
       email: decoded.email ?? "",
       track,
       mode,
-      ...(body.podId ? { podId: body.podId } : {}),
-      ...(body.cohort ? { cohort: body.cohort } : {}),
       tags: (body.tags ?? [])
         .slice(0, 10)
         .map((t: string) => t.trim().toLowerCase()),

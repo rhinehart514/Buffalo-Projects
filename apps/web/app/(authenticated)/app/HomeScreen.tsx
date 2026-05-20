@@ -12,10 +12,10 @@ import { useAppData } from "./hooks/useAppData";
 import {
   Button,
   EmptyState,
-  GlassCard,
   PageHeader,
   PageShell,
   Skeleton,
+  Surface,
 } from "@/components/ui-next";
 import { cn } from "@/lib/utils";
 import type { Project, WorkEntry } from "@/types/accelerator";
@@ -77,10 +77,11 @@ function ProjectCard({ project }: ProjectCardProps) {
 
   return (
     <Link href={`/app/projects/${project.id}`}>
-      <GlassCard
+      <Surface
+        variant="glass"
         interactive
-        animated
-        size="sm"
+        padding="sm"
+        radius="lg"
         className="flex h-full min-h-[120px] flex-col justify-between"
       >
         <div>
@@ -112,7 +113,7 @@ function ProjectCard({ project }: ProjectCardProps) {
             {isLive ? "live" : "draft"}
           </span>
         </div>
-      </GlassCard>
+      </Surface>
     </Link>
   );
 }
@@ -120,10 +121,11 @@ function ProjectCard({ project }: ProjectCardProps) {
 function NewProjectCard({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="h-full min-h-[120px]">
-      <GlassCard
+      <Surface
+        variant="glass"
         interactive
-        animated
-        size="sm"
+        padding="sm"
+        radius="lg"
         className="flex h-full min-h-[120px] flex-col items-center justify-center gap-2 border-dashed"
       >
         <Plus
@@ -134,7 +136,7 @@ function NewProjectCard({ onClick }: { onClick: () => void }) {
         <span className="text-[13px] font-medium text-foreground-secondary">
           New project
         </span>
-      </GlassCard>
+      </Surface>
     </button>
   );
 }
@@ -525,7 +527,7 @@ export function HomeScreen() {
         <h2 className="mb-4 text-[15px] font-semibold text-foreground">
           This week
         </h2>
-        <GlassCard size="md">
+        <Surface variant="glass" padding="md" radius="lg">
           {recentEntries.length === 0 ? (
             <p className="py-4 text-center text-[13px] text-foreground-secondary">
               Activity appears when you ship
@@ -545,7 +547,7 @@ export function HomeScreen() {
               ))}
             </div>
           )}
-        </GlassCard>
+        </Surface>
       </section>
 
       <section className="mt-10">
