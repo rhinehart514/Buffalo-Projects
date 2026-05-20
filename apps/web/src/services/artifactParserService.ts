@@ -4,12 +4,20 @@
 // into a structured artifact descriptor. No auth required — public fetch only.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+import type { ProjectCategory } from "@/types/accelerator";
+
 const FETCH_TIMEOUT_MS = 8_000;
 const USER_AGENT = "BuffaloProjectsBot/1.0 (+https://buffaloprojects.com)";
 
 // ─── Types ───────────────────────────────────────────────────────────
 
-export type ArtifactType = "github" | "notion" | "social" | "url" | "text";
+export type ArtifactType =
+  | "github"
+  | "notion"
+  | "social"
+  | "url"
+  | "text"
+  | "image";
 
 export interface GitHubMetadata {
   owner: string;
@@ -30,6 +38,15 @@ export interface ParsedArtifact {
   imageUrl?: string;
   sourceUrl?: string;
   metadata?: GitHubMetadata;
+  category?: ProjectCategory;
+  coverImageUrl?: string;
+  evidenceLinks?: string[];
+}
+
+export interface ImageArtifactInput {
+  imageUrl: string;
+  caption: string;
+  category?: ProjectCategory;
 }
 
 // ─── Type Detection ──────────────────────────────────────────────────
@@ -324,4 +341,27 @@ export async function parseArtifact(input: string): Promise<ParsedArtifact> {
     imageUrl: og.imageUrl,
     sourceUrl: trimmed,
   };
+}
+
+// ─── Image Artifact ──────────────────────────────────────────────────
+// Pure pass-through: caption + category + uploaded image URL → ParsedArtifact.
+// No LLM calls. LLM enrichment (caption polish, category auto-suggest from
+// vision) can slot in later without changing call sites.
+
+export async function parseImageArtifact(
+  input: ImageArtifactInput,
+): Promise<ParsedArtifact> {
+  const caption = input.caption.trim();
+  const title = caption.slice(0, 80).trim();
+
+  return Promise.resolve({
+    type: "image",
+    title,
+    description: "",
+    category: input.category,
+    coverImageUrl: input.imageUrl,
+    imageUrl: input.imageUrl,
+    sourceUrl: input.imageUrl,
+    evidenceLinks: [input.imageUrl],
+  });
 }
