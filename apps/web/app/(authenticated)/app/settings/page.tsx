@@ -1,6 +1,5 @@
 "use client";
 
-import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -13,6 +12,7 @@ import {
 } from "./components/SettingsSidenav";
 import { AccountSection } from "./sections/AccountSection";
 import { DangerSection } from "./sections/DangerSection";
+import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
 import { IdentitySection } from "./sections/IdentitySection";
 import { NotificationsSection } from "./sections/NotificationsSection";
 import { PrivacySection } from "./sections/PrivacySection";
@@ -24,12 +24,7 @@ import {
   type DiscoverySearchImpressionSummary,
   normalizeDiscoverySettings,
 } from "@/components/settings/DiscoverySettings";
-import {
-  Button,
-  Input,
-  PageHeader,
-  PageShell,
-} from "@/components/ui-next";
+import { Button, PageHeader, PageShell } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 import type {
   Builder,
@@ -847,7 +842,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <DialogPrimitive.Root
+      <DeleteAccountDialog
         open={deleteOpen}
         onOpenChange={(open) => {
           setDeleteOpen(open);
@@ -855,50 +850,11 @@ export default function SettingsPage() {
             setDeleteConfirmText("");
           }
         }}
-      >
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/70" />
-          <DialogPrimitive.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-overlay border border-glass-border-strong bg-glass-fill-strong p-6 shadow-2xl">
-            <DialogPrimitive.Title className="text-[18px] font-semibold text-destructive">
-              Delete account
-            </DialogPrimitive.Title>
-            <DialogPrimitive.Description className="mt-2 text-[14px] text-foreground-secondary">
-              This is permanent. To confirm, type your handle{" "}
-              <span className="text-foreground">{originalBuilder.handle}</span>{" "}
-              below.
-            </DialogPrimitive.Description>
-            <Input
-              type="text"
-              value={deleteConfirmText}
-              onChange={(e) => setDeleteConfirmText(e.target.value)}
-              placeholder={originalBuilder.handle ?? "your-handle"}
-              className="mt-4 h-10 rounded-input focus:border-destructive/40"
-            />
-            <div className="mt-5 flex justify-end gap-2">
-              <DialogPrimitive.Close asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="md"
-                  className="text-foreground-secondary hover:text-foreground"
-                >
-                  Cancel
-                </Button>
-              </DialogPrimitive.Close>
-              <Button
-                type="button"
-                disabled={deleteConfirmText !== originalBuilder.handle}
-                onClick={() => void handleDelete()}
-                variant="danger"
-                size="md"
-                className="border border-destructive/30 bg-destructive/15 text-destructive hover:bg-destructive/25"
-              >
-                Delete forever
-              </Button>
-            </div>
-          </DialogPrimitive.Content>
-        </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
+        builderHandle={originalBuilder.handle ?? ""}
+        confirmText={deleteConfirmText}
+        setConfirmText={setDeleteConfirmText}
+        onConfirm={() => void handleDelete()}
+      />
     </PageShell>
   );
 }
