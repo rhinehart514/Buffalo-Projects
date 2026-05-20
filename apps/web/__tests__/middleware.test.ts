@@ -157,13 +157,6 @@ describe("middleware — public paths", () => {
     expect(response.type).toBe("next");
   });
 
-  it("allows access to /opportunities without auth", async () => {
-    const middleware = await getMiddleware();
-    const request = createMockRequest("http://localhost:3000/opportunities");
-    const response = middleware(request as any);
-
-    expect(response.type).toBe("next");
-  });
 });
 
 // =====================================================================

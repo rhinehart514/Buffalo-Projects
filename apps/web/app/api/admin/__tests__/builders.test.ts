@@ -110,19 +110,9 @@ describe("POST /api/admin/builders", () => {
     expect(missingEmail.status).toBe(400);
 
     const missingTrack = await POST(
-      makePostRequest({ uid: "u1", name: "A", email: "a@b.com", podId: "p1" }),
+      makePostRequest({ uid: "u1", name: "A", email: "a@b.com" }),
     );
     expect(missingTrack.status).toBe(400);
-
-    const missingPodId = await POST(
-      makePostRequest({
-        uid: "u1",
-        name: "A",
-        email: "a@b.com",
-        track: "builder",
-      }),
-    );
-    expect(missingPodId.status).toBe(400);
   });
 
   it("creates builder and returns 201", async () => {

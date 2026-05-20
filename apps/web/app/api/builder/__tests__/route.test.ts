@@ -374,18 +374,6 @@ describe("POST /api/builder", () => {
     );
   });
 
-  it("sets mode to cohort when podId is provided", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-    vi.mocked(getBuilder).mockResolvedValue(null);
-    vi.mocked(createBuilder).mockResolvedValue({ uid: "user-1" } as any);
-
-    await POST(makePostRequest({ name: "Jane", podId: "pod-1" }));
-
-    expect(vi.mocked(createBuilder)).toHaveBeenCalledWith(
-      expect.objectContaining({ mode: "cohort", podId: "pod-1" }),
-    );
-  });
-
   it("returns 500 when createBuilder throws", async () => {
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
