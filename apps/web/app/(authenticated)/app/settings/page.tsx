@@ -1,23 +1,22 @@
 "use client";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { Github, Link2, LockKeyhole } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { AvatarUpload } from "./AvatarUpload";
-import {
-  GlassInput,
-  SectionCard,
-  SettingsRow,
-  ToggleRow,
-} from "./components/SettingsAtoms";
+import { SectionCard } from "./components/SettingsAtoms";
 import {
   SETTINGS_SECTIONS,
   SettingsSidenav,
   type SettingsSectionId,
 } from "./components/SettingsSidenav";
+import { AccountSection } from "./sections/AccountSection";
+import { DangerSection } from "./sections/DangerSection";
+import { IdentitySection } from "./sections/IdentitySection";
+import { NotificationsSection } from "./sections/NotificationsSection";
+import { PrivacySection } from "./sections/PrivacySection";
+import { SourcesSection } from "./sections/SourcesSection";
 
 import {
   DiscoverySettings,
@@ -738,582 +737,90 @@ export default function SettingsPage() {
 
           <div className="max-w-[680px] flex-1 space-y-6">
             {/* Account */}
-            <SectionCard id="account" title="Account">
-              {/* Email */}
-              <SettingsRow>
-                <div className="flex items-center justify-between gap-4">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-medium text-foreground-secondary">
-                      Email
-                    </p>
-                    <p className="mt-1 truncate text-[14px] text-foreground">
-                      {user?.email ?? "—"}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setEmailEdit((v) => !v)}
-                    className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-                  >
-                    {emailEdit ? "Cancel" : "Change"}
-                  </button>
-                </div>
-                {emailEdit && (
-                  <div className="mt-3 space-y-2">
-                    <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                      <GlassInput
-                        id="settings-new-email"
-                        type="email"
-                        value={newEmail}
-                        onChange={setNewEmail}
-                        placeholder="New email"
-                      />
-                      <GlassInput
-                        id="settings-confirm-email"
-                        type="email"
-                        value={confirmEmail}
-                        onChange={setConfirmEmail}
-                        placeholder="Confirm new email"
-                      />
-                    </div>
-                    <GlassInput
-                      id="settings-email-current-pwd"
-                      type="password"
-                      value={emailCurrentPwd}
-                      onChange={setEmailCurrentPwd}
-                      placeholder="Current password"
-                    />
-                    {emailError && (
-                      <p className="text-[12px] text-destructive">
-                        {emailError}
-                      </p>
-                    )}
-                    <div className="flex justify-end">
-                      <Button
-                        type="button"
-                        disabled={savingEmail}
-                        onClick={() => void handleChangeEmail()}
-                        variant="secondary"
-                        size="md"
-                      >
-                        {savingEmail ? "Updating..." : "Update email"}
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </SettingsRow>
+            <AccountSection
+              userEmail={user?.email}
+              emailEdit={emailEdit}
+              setEmailEdit={setEmailEdit}
+              newEmail={newEmail}
+              setNewEmail={setNewEmail}
+              confirmEmail={confirmEmail}
+              setConfirmEmail={setConfirmEmail}
+              emailCurrentPwd={emailCurrentPwd}
+              setEmailCurrentPwd={setEmailCurrentPwd}
+              emailError={emailError}
+              savingEmail={savingEmail}
+              onChangeEmail={() => void handleChangeEmail()}
+              pwdEdit={pwdEdit}
+              setPwdEdit={setPwdEdit}
+              currentPwd={currentPwd}
+              setCurrentPwd={setCurrentPwd}
+              newPwd={newPwd}
+              setNewPwd={setNewPwd}
+              confirmPwd={confirmPwd}
+              setConfirmPwd={setConfirmPwd}
+              pwdError={pwdError}
+              savingPwd={savingPwd}
+              onChangePassword={() => void handleChangePassword()}
+              handleEdit={handleEdit}
+              setHandleEdit={setHandleEdit}
+              handle={handle}
+              setHandle={setHandle}
+              linkedinConnected={linkedinConnected}
+              onLinkedInToggle={() => {
+                void (async () => {
+                  if (linkedinConnected) {
+                    const ok = await persistBuilder({
+                      socialLinks: {
+                        ...(originalBuilder?.socialLinks ?? {}),
+                        linkedin: "",
+                      },
+                    });
+                    if (ok) {
+                      setLinkedinConnected(false);
+                      toast.success("LinkedIn disconnected.");
+                    }
+                  } else {
+                    window.location.href = "/api/auth/linkedin";
+                  }
+                })();
+              }}
+              accountDirty={accountDirty}
+              savingAccount={savingAccount}
+              onSaveAccount={() => void handleSaveAccount()}
+            />
 
-              {/* Password */}
-              <SettingsRow>
-                <div className="flex items-center justify-between gap-4">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-medium text-foreground-secondary">
-                      Password
-                    </p>
-                    <p className="mt-1 text-[14px] text-foreground">
-                      ••••••••••
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setPwdEdit((v) => !v)}
-                    className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-                  >
-                    {pwdEdit ? "Cancel" : "Update password"}
-                  </button>
-                </div>
-                {pwdEdit && (
-                  <div className="mt-3 space-y-2">
-                    <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
-                      <GlassInput
-                        id="settings-current-pwd"
-                        type="password"
-                        value={currentPwd}
-                        onChange={setCurrentPwd}
-                        placeholder="Current"
-                      />
-                      <GlassInput
-                        id="settings-new-pwd"
-                        type="password"
-                        value={newPwd}
-                        onChange={setNewPwd}
-                        placeholder="New"
-                      />
-                      <GlassInput
-                        id="settings-confirm-pwd"
-                        type="password"
-                        value={confirmPwd}
-                        onChange={setConfirmPwd}
-                        placeholder="Confirm"
-                      />
-                    </div>
-                    <p className="text-[12px] text-foreground-secondary">
-                      8+ characters, 1 uppercase, 1 number.
-                    </p>
-                    {pwdError && (
-                      <p className="text-[12px] text-destructive">{pwdError}</p>
-                    )}
-                    <div className="flex justify-end">
-                      <Button
-                        type="button"
-                        disabled={savingPwd}
-                        onClick={() => void handleChangePassword()}
-                        variant="secondary"
-                        size="md"
-                      >
-                        {savingPwd ? "Updating..." : "Update password"}
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </SettingsRow>
+            <SourcesSection
+              connectingGithub={connectingGithub}
+              onConnectGithub={() => void handleGitHubConnect()}
+            />
 
-              {/* Handle */}
-              <SettingsRow>
-                <div className="flex items-center justify-between gap-4">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-medium text-foreground-secondary">
-                      Handle
-                    </p>
-                    <p className="mt-1 truncate text-[14px] text-primary">
-                      buffaloprojects.com/b/{handle || "—"}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setHandleEdit((v) => !v)}
-                    className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-                  >
-                    {handleEdit ? "Cancel" : "Change"}
-                  </button>
-                </div>
-                {handleEdit && (
-                  <div className="mt-3 flex items-center gap-3">
-                    <GlassInput
-                      id="settings-handle"
-                      value={handle}
-                      onChange={setHandle}
-                      placeholder="handle"
-                    />
-                    <span
-                      className={`inline-block h-2 w-2 rounded-full ${
-                        handle.length >= 3 ? "bg-success" : "bg-warning"
-                      }`}
-                      aria-label={
-                        handle.length >= 3 ? "Handle valid" : "Handle too short"
-                      }
-                    />
-                  </div>
-                )}
-              </SettingsRow>
+            <IdentitySection
+              userId={user?.uid ?? ""}
+              name={name}
+              setName={setName}
+              oneLiner={oneLiner}
+              setOneLiner={setOneLiner}
+              track={track}
+              setTrack={setTrack}
+              skills={skills}
+              setSkills={setSkills}
+              skillDraft={skillDraft}
+              setSkillDraft={setSkillDraft}
+              avatarUrl={avatarUrl}
+              setAvatarUrl={setAvatarUrl}
+              savingProfile={savingProfile}
+              onSaveProfile={() => void handleSaveProfile()}
+            />
 
-              {/* LinkedIn */}
-              <SettingsRow className="flex items-center justify-between gap-4">
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <span
-                    className={`inline-block h-2 w-2 rounded-full ${
-                      linkedinConnected
-                        ? "bg-success"
-                        : "bg-foreground-secondary"
-                    }`}
-                  />
-                  <p className="text-[14px] text-foreground">LinkedIn</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    void (async () => {
-                      if (linkedinConnected) {
-                        const ok = await persistBuilder({
-                          socialLinks: {
-                            ...(originalBuilder?.socialLinks ?? {}),
-                            linkedin: "",
-                          },
-                        });
-                        if (ok) {
-                          setLinkedinConnected(false);
-                          toast.success("LinkedIn disconnected.");
-                        }
-                      } else {
-                        window.location.href = "/api/auth/linkedin";
-                      }
-                    })();
-                  }}
-                  className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-                >
-                  {linkedinConnected ? "Disconnect" : "Reconnect"}
-                </button>
-              </SettingsRow>
-
-              <div className="flex justify-end pt-1">
-                <Button
-                  type="button"
-                  disabled={!accountDirty || savingAccount}
-                  onClick={() => void handleSaveAccount()}
-                  variant="secondary"
-                  size="lg"
-                >
-                  {savingAccount ? "Saving..." : "Save account changes"}
-                </Button>
-              </div>
-            </SectionCard>
-
-            {/* Sources */}
-            <SectionCard id="sources" title="Sources">
-              <SettingsRow>
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <Github
-                        size={16}
-                        strokeWidth={1.7}
-                        className="text-foreground-secondary"
-                      />
-                      <p className="text-[14px] font-medium text-foreground">
-                        GitHub
-                      </p>
-                    </div>
-                    <p className="mt-1 text-[13px] text-foreground-secondary">
-                      Repo activity feeds project evidence when it is attached
-                      to a project workspace.
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="md"
-                    disabled={connectingGithub}
-                    onClick={() => void handleGitHubConnect()}
-                  >
-                    {connectingGithub ? "Connecting..." : "Connect"}
-                  </Button>
-                </div>
-              </SettingsRow>
-
-              <SettingsRow>
-                <div className="flex items-start gap-3">
-                  <Link2
-                    size={16}
-                    strokeWidth={1.7}
-                    className="mt-1 text-foreground-secondary"
-                  />
-                  <div>
-                    <p className="text-[14px] font-medium text-foreground">
-                      Project links
-                    </p>
-                    <p className="mt-1 text-[13px] text-foreground-secondary">
-                      Live URLs, repos, screenshots, docs, and validation links
-                      are managed inside each project page.
-                    </p>
-                  </div>
-                </div>
-              </SettingsRow>
-            </SectionCard>
-
-            {/* Identity */}
-            <SectionCard id="profile" title="Identity">
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="settings-name"
-                    className="text-[13px] font-medium text-foreground-secondary"
-                  >
-                    Name
-                  </label>
-                  <GlassInput
-                    id="settings-name"
-                    value={name}
-                    onChange={setName}
-                    placeholder="Your name"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="settings-oneliner"
-                    className="text-[13px] font-medium text-foreground-secondary"
-                  >
-                    One-liner
-                  </label>
-                  <GlassInput
-                    id="settings-oneliner"
-                    value={oneLiner}
-                    onChange={setOneLiner}
-                    placeholder="What you build, in one line."
-                  />
-                </div>
-              </div>
-
-              {/* Track */}
-              <div className="space-y-2">
-                <p className="text-[13px] font-medium text-foreground-secondary">
-                  Track
-                </p>
-                <div
-                  role="radiogroup"
-                  aria-label="Track"
-                  className="grid grid-cols-1 gap-2 md:grid-cols-2"
-                >
-                  {(
-                    [
-                      { value: "builder", label: "Builder" },
-                      { value: "impact", label: "Impact Builder" },
-                    ] as const
-                  ).map((opt) => {
-                    const isOn = track === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        role="radio"
-                        aria-checked={isOn}
-                        onClick={() => setTrack(opt.value)}
-                        className={`flex items-center justify-between rounded-panel border px-4 py-3 text-left text-[14px] transition-colors ${
-                          isOn
-                            ? "border-primary/40 bg-primary-subtle text-foreground"
-                            : "border-divider bg-background text-foreground-secondary hover:border-glass-border-hover hover:bg-surface-elevated hover:text-foreground"
-                        }`}
-                      >
-                        <span>{opt.label}</span>
-                        <span
-                          className={`inline-block h-3 w-3 rounded-full border ${
-                            isOn
-                              ? "border-primary bg-primary"
-                              : "border-foreground-secondary"
-                          }`}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Skills */}
-              <div className="space-y-2">
-                <p className="text-[13px] font-medium text-foreground-secondary">
-                  Skills
-                </p>
-                <SettingsRow className="flex flex-wrap items-center gap-2 p-3">
-                  {skills.map((s) => (
-                    <span
-                      key={s}
-                      className="inline-flex items-center gap-1 rounded-full border border-divider bg-surface-elevated px-2.5 py-1 text-[12px] font-medium text-foreground"
-                    >
-                      {s}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSkills((arr) => arr.filter((t) => t !== s))
-                        }
-                        className="text-foreground-secondary hover:text-foreground"
-                        aria-label={`Remove ${s}`}
-                      >
-                        ×
-                      </button>
-                    </span>
-                  ))}
-                  <input
-                    value={skillDraft}
-                    onChange={(e) => setSkillDraft(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === ",") {
-                        e.preventDefault();
-                        const v = skillDraft.trim().replace(/,$/, "");
-                        if (v && !skills.includes(v)) {
-                          setSkills((arr) => [...arr, v]);
-                        }
-                        setSkillDraft("");
-                      }
-                    }}
-                    placeholder="Add a skill, press Enter"
-                    className="min-w-[160px] flex-1 bg-transparent text-[13px] text-foreground placeholder:text-foreground-secondary outline-none"
-                  />
-                </SettingsRow>
-              </div>
-
-              {/* Avatar Upload */}
-              <div className="space-y-2">
-                <p className="text-[13px] font-medium text-foreground-secondary">
-                  Avatar
-                </p>
-                <AvatarUpload
-                  userId={user?.uid ?? ""}
-                  currentAvatarUrl={avatarUrl}
-                  onUploadComplete={(url) => setAvatarUrl(url)}
-                />
-              </div>
-
-              <div className="flex justify-end pt-1">
-                <Button
-                  type="button"
-                  disabled={savingProfile}
-                  onClick={() => void handleSaveProfile()}
-                  variant="secondary"
-                  size="lg"
-                >
-                  {savingProfile ? "Saving..." : "Save identity"}
-                </Button>
-              </div>
-            </SectionCard>
-
-            {/* Privacy */}
-            <SectionCard id="privacy" title="Privacy">
-              <div
-                role="radiogroup"
-                aria-label="Project page visibility"
-                className="space-y-2"
-              >
-                {(
-                  [
-                    {
-                      value: "private",
-                      label: "Private (only you)",
-                      description: "Your page is hidden from all visitors.",
-                    },
-                    {
-                      value: "link",
-                      label: "Link-only (anyone with the link)",
-                      description:
-                        "Anyone with your direct URL can view it. Not indexed.",
-                    },
-                    {
-                      value: "public",
-                      label: "Public (discoverable)",
-                      description:
-                        "Your published project page can be opened, indexed, and surfaced in Buffalo examples and discovery.",
-                    },
-                  ] as const
-                ).map((opt) => {
-                  const isOn = visibility === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={isOn}
-                      onClick={() => onVisibilityChange(opt.value)}
-                      className={`flex w-full items-start gap-3 rounded-panel border px-4 py-3 text-left transition-colors ${
-                        isOn
-                          ? "border-primary/40 bg-primary-subtle"
-                          : "border-divider bg-background hover:border-glass-border-hover hover:bg-surface-elevated"
-                      }`}
-                    >
-                      <span
-                        className={`mt-1 inline-block h-3 w-3 shrink-0 rounded-full border ${
-                          isOn
-                            ? "border-primary bg-primary"
-                            : "border-foreground-secondary"
-                        }`}
-                      />
-                      <span className="min-w-0">
-                        <span className="block text-[14px] font-semibold text-foreground">
-                          {opt.label}
-                        </span>
-                        <span className="mt-0.5 block text-[13px] text-foreground-secondary">
-                          {opt.description}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <ToggleRow
-                label="Allow public discovery"
-                description="Let Buffalo surface your public projects in examples and discovery. Private and link-only pages stay hidden."
-                checked={showInDirectory}
-                onChange={(v) => onPrivacyToggle("directory", v)}
-              />
-              <ToggleRow
-                label="Work log visibility"
-                description="Show approved project updates on your public page."
-                checked={logVisible}
-                onChange={(v) => onPrivacyToggle("log", v)}
-              />
-
-              <SettingsRow>
-                <div className="flex items-start gap-3">
-                  <LockKeyhole
-                    size={16}
-                    strokeWidth={1.5}
-                    className="mt-1 text-foreground-secondary"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[14px] font-medium text-foreground">
-                      Access boundaries
-                    </p>
-                    <div className="mt-2 grid grid-cols-1 gap-2 text-[12px] text-foreground-secondary md:grid-cols-3">
-                      <span className="rounded-control border border-divider bg-surface-elevated px-3 py-2">
-                        Owner: edit everything
-                      </span>
-                      <span className="rounded-control border border-divider bg-surface-elevated px-3 py-2">
-                        Collaborators: project-scoped
-                      </span>
-                      <span className="rounded-control border border-divider bg-surface-elevated px-3 py-2">
-                        Public: view published projects
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </SettingsRow>
-
-              <div
-                role="radiogroup"
-                aria-label="Vouch policy"
-                className="space-y-2"
-              >
-                <p className="text-[13px] font-medium text-foreground-secondary">
-                  Vouch policy
-                </p>
-                {(
-                  [
-                    {
-                      value: "anyone",
-                      label: "Open vouches",
-                      description:
-                        "People with a vouch link can submit witnessed evidence.",
-                    },
-                    {
-                      value: "approved",
-                      label: "Approved vouches only",
-                      description:
-                        "Vouch collection is closed unless you explicitly request one.",
-                    },
-                  ] as const
-                ).map((opt) => {
-                  const isOn = vouchPolicy === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={isOn}
-                      onClick={() => onVouchPolicyChange(opt.value)}
-                      className={`flex w-full items-start gap-3 rounded-panel border px-4 py-3 text-left transition-colors ${
-                        isOn
-                          ? "border-primary/40 bg-primary-subtle"
-                          : "border-divider bg-background hover:border-glass-border-hover hover:bg-surface-elevated"
-                      }`}
-                    >
-                      <span
-                        className={`mt-1 inline-block h-3 w-3 shrink-0 rounded-full border ${
-                          isOn
-                            ? "border-primary bg-primary"
-                            : "border-foreground-secondary"
-                        }`}
-                      />
-                      <span className="min-w-0">
-                        <span className="block text-[14px] font-semibold text-foreground">
-                          {opt.label}
-                        </span>
-                        <span className="mt-0.5 block text-[13px] text-foreground-secondary">
-                          {opt.description}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </SectionCard>
+            <PrivacySection
+              visibility={visibility}
+              showInDirectory={showInDirectory}
+              logVisible={logVisible}
+              vouchPolicy={vouchPolicy}
+              onVisibilityChange={onVisibilityChange}
+              onPrivacyToggle={onPrivacyToggle}
+              onVouchPolicyChange={onVouchPolicyChange}
+            />
 
             {/* Discovery */}
             <SectionCard id="discovery" title="Discovery">
@@ -1327,56 +834,15 @@ export default function SettingsPage() {
             </SectionCard>
 
             {/* Notifications */}
-            <SectionCard id="notifications" title="Notifications">
-              <ToggleRow
-                label="Vouch received"
-                description="When someone vouches for your work."
-                checked={vouchReceived}
-                onChange={(v) => onNotifChange("vouchReceived", v)}
-              />
-              <ToggleRow
-                label="Project page viewed"
-                description="When your page gets a meaningful view."
-                checked={pageViewed}
-                onChange={(v) => onNotifChange("pageViewed", v)}
-              />
-              <ToggleRow
-                label="Weekly digest email"
-                description="Sent every Sunday with your weekly summary."
-                checked={weeklyDigest}
-                onChange={(v) => onNotifChange("weeklyDigest", v)}
-              />
-              <ToggleRow
-                label="Marketing emails"
-                description="Occasional product updates."
-                checked={marketing}
-                onChange={(v) => onNotifChange("marketing", v)}
-              />
-            </SectionCard>
+            <NotificationsSection
+              vouchReceived={vouchReceived}
+              pageViewed={pageViewed}
+              weeklyDigest={weeklyDigest}
+              marketing={marketing}
+              onNotifChange={onNotifChange}
+            />
 
-            {/* Danger zone */}
-            <SectionCard id="danger" title="Danger zone" danger>
-              <SettingsRow className="flex items-center justify-between gap-4 border-destructive/20 bg-destructive-muted/10">
-                <div className="min-w-0 flex-1">
-                  <p className="text-[14px] font-medium text-destructive">
-                    Delete account
-                  </p>
-                  <p className="mt-0.5 text-[13px] text-foreground-secondary">
-                    Permanently delete your account and all data. This cannot be
-                    undone.
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  onClick={() => setDeleteOpen(true)}
-                  variant="danger"
-                  size="md"
-                  className="border border-destructive/30 bg-destructive/10 text-[13px] text-destructive hover:bg-destructive/20"
-                >
-                  Delete account
-                </Button>
-              </SettingsRow>
-            </SectionCard>
+            <DangerSection onDelete={() => setDeleteOpen(true)} />
           </div>
         </div>
       </div>

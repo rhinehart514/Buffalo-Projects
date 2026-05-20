@@ -1,13 +1,15 @@
 "use client";
 
-import { CheckCircle2, Link2Off, Loader2 } from "lucide-react";
-import Link from "next/link";
+import { Loader2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useEffect, useId, useMemo, useState } from "react";
 
+import { VouchAlreadySubmittedState } from "./states/VouchAlreadySubmittedState";
+import { VouchDoneState } from "./states/VouchDoneState";
+import { VouchExpiredState } from "./states/VouchExpiredState";
+import { VouchLoadingState } from "./states/VouchLoadingState";
 import { Card, Shell } from "./VouchShell";
 
-import { Button } from "@/components/ui-next";
 import { logger } from "@/utils/logger";
 
 type Status =
@@ -176,151 +178,26 @@ export default function VouchPage() {
     />
   );
 
-  // ── Loading skeleton ────────────────────────────────────────────────
   if (status === "loading") {
-    return (
-      <Shell glow={ambientGlow}>
-        <div className="mb-6 flex flex-col items-center">
-          <div className="h-[72px] w-[72px] animate-pulse rounded-full bg-glass-fill-elevated" />
-          <div className="mt-3 h-4 w-32 animate-pulse rounded-full bg-glass-fill-elevated" />
-        </div>
-        <Card>
-          <div className="space-y-5">
-            <div className="h-5 w-2/3 animate-pulse rounded bg-glass-fill-elevated" />
-            <div className="h-3 w-full animate-pulse rounded bg-glass-fill" />
-            <div className="h-24 animate-pulse rounded-xl bg-glass-fill" />
-            <div className="h-24 animate-pulse rounded-xl bg-glass-fill" />
-            <div className="h-10 animate-pulse rounded-xl bg-glass-fill-elevated" />
-          </div>
-        </Card>
-      </Shell>
-    );
+    return <VouchLoadingState glow={ambientGlow} />;
   }
 
-  // ── Expired ─────────────────────────────────────────────────────────
   if (status === "expired") {
-    return (
-      <Shell>
-        <Card>
-          <div className="flex flex-col items-center text-center">
-            <Link2Off
-              size={24}
-              strokeWidth={1.5}
-              className="text-foreground-tertiary"
-              aria-hidden
-            />
-            <h1 className="mt-4 font-sans text-[18px] font-semibold text-foreground">
-              This link has expired.
-            </h1>
-            <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-foreground-secondary">
-              Vouch links are single-use. If you&rsquo;re trying to vouch for
-              someone, ask them to send you a fresh link.
-            </p>
-            <a
-              href="mailto:?subject=Your%20vouch%20link%20expired&body=Hey%20%E2%80%94%20the%20vouch%20link%20you%20sent%20me%20expired.%20Could%20you%20send%20a%20new%20one%3F"
-              className="mt-6 inline-flex h-10 items-center justify-center rounded-xl border border-glass-border px-4 text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-            >
-              Tell them it expired
-            </a>
-          </div>
-        </Card>
-      </Shell>
-    );
+    return <VouchExpiredState />;
   }
 
-  // ── Already submitted ──────────────────────────────────────────────
   if (status === "already_submitted") {
-    return (
-      <Shell>
-        <Card>
-          <div className="flex flex-col items-center text-center">
-            <Link2Off
-              size={24}
-              strokeWidth={1.5}
-              className="text-foreground-tertiary"
-              aria-hidden
-            />
-            <h1 className="mt-4 font-sans text-[18px] font-semibold text-foreground">
-              You already vouched for them.
-            </h1>
-            <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-foreground-secondary">
-              We only accept one vouch per link. If you want to say more, reach
-              out directly.
-            </p>
-          </div>
-        </Card>
-      </Shell>
-    );
+    return <VouchAlreadySubmittedState />;
   }
 
-  // ── Done — success + conversion CTA ─────────────────────────────────
   if (status === "done") {
     return (
-      <Shell glow={ambientGlow}>
-        <div
-          role="status"
-          aria-live="assertive"
-          className="animate-vouch-success"
-        >
-          <Card>
-            <div className="flex flex-col">
-              <CheckCircle2
-                size={24}
-                strokeWidth={1.5}
-                className="text-success"
-                aria-hidden
-              />
-              <h1 className="mt-4 font-sans text-[22px] font-bold text-foreground">
-                Your vouch is on their page.
-              </h1>
-              <p className="mt-2 text-[14px] leading-relaxed text-foreground-secondary">
-                {builderName
-                  ? `${builderName} will see it the next time they open Buffalo Projects.`
-                  : "They will see it the next time they open Buffalo Projects."}
-              </p>
-              {publicPageUrl && (
-                <Button asChild block size="md" className="mt-5">
-                  <Link href={publicPageUrl}>
-                    View {projectName ? "the project page" : "their profile"}
-                  </Link>
-                </Button>
-              )}
-
-              <div className="my-6 h-px w-full bg-glass-border" />
-
-              {/* Conversion block — only path to convert voucher → user. */}
-              <div className="rounded-2xl border border-primary/10 bg-glass-fill-elevated p-5 shadow-2xl shadow-primary/5">
-                <p
-                  className="font-sans text-[11px] font-bold uppercase text-primary"
-                  style={{
-                    letterSpacing: "1px",
-                  }}
-                >
-                  Turn your real student projects into dense, sendable pages
-                  that make people actually believe you built something
-                </p>
-                <h2 className="mt-2 font-sans text-[16px] font-semibold text-foreground">
-                  Build your own profile. Make the work credible.
-                </h2>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-foreground-secondary">
-                  Log your work, collect vouches, and send project pages people
-                  can inspect and act on.
-                </p>
-                <Button asChild block size="md" className="mt-4">
-                  <Link href="/signup">Start building</Link>
-                </Button>
-                <p className="mt-3 text-center text-[12px] text-foreground-tertiary">
-                  Free. No credit card.
-                </p>
-              </div>
-            </div>
-          </Card>
-        </div>
-
-        <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
-          Buffalo Projects · Vouches are visible on their sendable project page
-        </p>
-      </Shell>
+      <VouchDoneState
+        glow={ambientGlow}
+        builderName={builderName}
+        projectName={projectName}
+        publicPageUrl={publicPageUrl}
+      />
     );
   }
 
