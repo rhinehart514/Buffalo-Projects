@@ -95,18 +95,10 @@ export function templateToPreferenceField(
   const mapping: Record<string, { path: string; scope: "email" | "sms" }> = {
     global: { path: "all", scope: "email" },
     "digest.weeklyBuilder": { path: "email.weeklyDigest", scope: "email" },
-    "digest.weeklyEmployer": { path: "email.weeklyDigest", scope: "email" },
-    "digest.weeklyOrganizer": { path: "email.weeklyDigest", scope: "email" },
     "view.notification": { path: "email.viewNotifications", scope: "email" },
     "vouch.thankYou": { path: "email.vouchRequests", scope: "email" },
     "vouch.received": { path: "email.vouchRequests", scope: "email" },
     "coach.draftsPending": { path: "email.coachDrafts", scope: "email" },
-    "drift.nudgeBuilder": { path: "sms.driftNudge", scope: "sms" },
-    "demoDay.reminder": { path: "sms.demoDayReminder", scope: "sms" },
-    "cohortComm.weekKickoff": { path: "email.podActivity", scope: "email" },
-    "cohortComm.midWeekCheckin": { path: "email.podActivity", scope: "email" },
-    "cohortComm.demoReminder": { path: "email.podActivity", scope: "email" },
-    "employment.introSent": { path: "email.alumniNetwork", scope: "email" },
   };
   return mapping[templateKey] ?? null;
 }
