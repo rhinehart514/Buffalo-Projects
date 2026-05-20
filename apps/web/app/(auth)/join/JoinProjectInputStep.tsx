@@ -15,7 +15,6 @@ import { AlertCircle } from "@/icons";
 import type { ParsedArtifact } from "@/services/artifactParserService";
 import { logger } from "@/utils/logger";
 
-
 export function JoinProjectInputStep({
   onArtifact,
 }: {

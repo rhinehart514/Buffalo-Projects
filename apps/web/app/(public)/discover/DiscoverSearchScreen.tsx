@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  ArrowRight,
-  Bookmark,
-  CheckCircle2,
-  Search,
-} from "lucide-react";
+import { ArrowRight, Bookmark, CheckCircle2, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
@@ -151,7 +146,10 @@ function DiscoverySearchForm({
 }
 
 function BuilderResultCard({ builder }: { builder: DiscoveryBuilderResult }) {
-  const density = Math.max(0, Math.min(100, Math.round(builder.proofDensityScore)));
+  const density = Math.max(
+    0,
+    Math.min(100, Math.round(builder.proofDensityScore)),
+  );
   return (
     <Surface as="article" variant="glass" radius="xl" padding="lg">
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -193,7 +191,8 @@ function BuilderResultCard({ builder }: { builder: DiscoveryBuilderResult }) {
             <p className="mt-0.5 text-[22px] font-semibold leading-none tabular-nums text-foreground">
               {density}
               <span className="text-[12px] font-normal text-foreground-tertiary">
-                {" "}/100
+                {" "}
+                /100
               </span>
             </p>
           </div>
@@ -288,9 +287,9 @@ export function DiscoverLandingScreen() {
               Search builders by what they shipped.
             </h1>
             <p className="mt-5 max-w-[640px] text-[16px] leading-[1.55] text-foreground-secondary md:text-[17px]">
-              Search shipped work with a sentence. Ranked by projects,
-              vouches, live demos, and outcomes — not resume keywords.
-              Plain search, MCP, or API.
+              Search shipped work with a sentence. Ranked by projects, vouches,
+              live demos, and outcomes — not resume keywords. Plain search, MCP,
+              or API.
             </p>
           </div>
           <div className="mt-10 max-w-4xl">
@@ -324,15 +323,27 @@ export function DiscoverLandingScreen() {
         >
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-foreground-secondary">
             <span className="inline-flex items-center gap-2">
-              <CheckCircle2 size={14} strokeWidth={1.8} className="text-primary" />
+              <CheckCircle2
+                size={14}
+                strokeWidth={1.8}
+                className="text-primary"
+              />
               Consent-filtered results
             </span>
             <span className="inline-flex items-center gap-2">
-              <CheckCircle2 size={14} strokeWidth={1.8} className="text-primary" />
+              <CheckCircle2
+                size={14}
+                strokeWidth={1.8}
+                className="text-primary"
+              />
               Evidence-ranked, not keyword-ranked
             </span>
             <span className="inline-flex items-center gap-2">
-              <CheckCircle2 size={14} strokeWidth={1.8} className="text-primary" />
+              <CheckCircle2
+                size={14}
+                strokeWidth={1.8}
+                className="text-primary"
+              />
               MCP &amp; API access
             </span>
           </div>

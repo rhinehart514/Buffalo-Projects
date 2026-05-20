@@ -34,14 +34,28 @@ interface Props {
 
 function formatVouch(v: Vouch): string {
   const lines: string[] = [];
-  if (v.text) {lines.push(`- "${v.text.trim()}"`);}
+  if (v.text) {
+    lines.push(`- "${v.text.trim()}"`);
+  }
   const meta: string[] = [];
-  if (v.authorName) {meta.push(`by ${v.authorName}`);}
-  if (v.authorRole) {meta.push(v.authorRole);}
-  if (v.relationship) {meta.push(v.relationship);}
-  if (meta.length > 0) {lines.push(`  ${meta.join(" · ")}`);}
-  if (v.contribution) {lines.push(`  Contribution: ${v.contribution}`);}
-  if (v.outcome) {lines.push(`  Outcome: ${v.outcome}`);}
+  if (v.authorName) {
+    meta.push(`by ${v.authorName}`);
+  }
+  if (v.authorRole) {
+    meta.push(v.authorRole);
+  }
+  if (v.relationship) {
+    meta.push(v.relationship);
+  }
+  if (meta.length > 0) {
+    lines.push(`  ${meta.join(" · ")}`);
+  }
+  if (v.contribution) {
+    lines.push(`  Contribution: ${v.contribution}`);
+  }
+  if (v.outcome) {
+    lines.push(`  Outcome: ${v.outcome}`);
+  }
   return lines.join("\n");
 }
 
@@ -59,8 +73,11 @@ function buildBrief({
   lines.push("");
   lines.push(`# Project: ${project.title}`);
   lines.push(`Source of truth: ${projectPageUrl}`);
-  if (builder.oneLiner) {lines.push(`Builder: ${builder.name} — ${builder.oneLiner}`);}
-  else {lines.push(`Builder: ${builder.name}`);}
+  if (builder.oneLiner) {
+    lines.push(`Builder: ${builder.name} — ${builder.oneLiner}`);
+  } else {
+    lines.push(`Builder: ${builder.name}`);
+  }
   lines.push("");
 
   if (project.description) {
@@ -76,8 +93,12 @@ function buildBrief({
   }
 
   const artifacts: string[] = [];
-  if (project.projectUrl) {artifacts.push(`- Live artifact: ${project.projectUrl}`);}
-  if (project.githubRepoUrl) {artifacts.push(`- Source repository: ${project.githubRepoUrl}`);}
+  if (project.projectUrl) {
+    artifacts.push(`- Live artifact: ${project.projectUrl}`);
+  }
+  if (project.githubRepoUrl) {
+    artifacts.push(`- Source repository: ${project.githubRepoUrl}`);
+  }
   if (artifacts.length > 0) {
     lines.push(`## Artifacts you can inspect`);
     lines.push(...artifacts);
@@ -86,7 +107,9 @@ function buildBrief({
 
   if (project.proofStatements && project.proofStatements.length > 0) {
     lines.push(`## Proof claims the builder is making`);
-    for (const s of project.proofStatements) {lines.push(`- ${s}`);}
+    for (const s of project.proofStatements) {
+      lines.push(`- ${s}`);
+    }
     lines.push("");
   }
 
@@ -104,7 +127,9 @@ function buildBrief({
         ? new Date(entry.occurredAt).toISOString().slice(0, 10)
         : "";
       lines.push(`- ${ts ? `[${ts}] ` : ""}${entry.title}`);
-      if (entry.annotation) {lines.push(`  ${entry.annotation}`);}
+      if (entry.annotation) {
+        lines.push(`  ${entry.annotation}`);
+      }
     }
     lines.push("");
   }
@@ -113,7 +138,9 @@ function buildBrief({
     lines.push(`## Vouches (third-party validation)`);
     for (const v of vouches.slice(0, 6)) {
       const block = formatVouch(v);
-      if (block) {lines.push(block);}
+      if (block) {
+        lines.push(block);
+      }
     }
     lines.push("");
   }
@@ -127,7 +154,13 @@ function buildBrief({
   return lines.join("\n").trim();
 }
 
-function buildJson({ builder, project, vouches, workEntries, projectPageUrl }: Props) {
+function buildJson({
+  builder,
+  project,
+  vouches,
+  workEntries,
+  projectPageUrl,
+}: Props) {
   return {
     url: projectPageUrl,
     builder: {
@@ -196,9 +229,13 @@ export function AgentBriefCard(props: Props) {
 
   // Esc closes the JSON slide-over.
   useEffect(() => {
-    if (!jsonOpen) {return;}
+    if (!jsonOpen) {
+      return;
+    }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {setJsonOpen(false);}
+      if (e.key === "Escape") {
+        setJsonOpen(false);
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -226,9 +263,9 @@ export function AgentBriefCard(props: Props) {
               Pipe this project into your AI.
             </h2>
             <p className="mt-1 max-w-md text-sm leading-6 text-foreground-secondary">
-              Copy a structured brief any model can reason about, or inspect
-              the underlying JSON. Vouches and evidence URLs are included so
-              an evaluator can verify, not just summarise.
+              Copy a structured brief any model can reason about, or inspect the
+              underlying JSON. Vouches and evidence URLs are included so an
+              evaluator can verify, not just summarise.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -253,7 +290,9 @@ export function AgentBriefCard(props: Props) {
         <div
           className="fixed inset-0 z-50 flex justify-end bg-background/85 backdrop-blur-sm"
           onClick={(e) => {
-            if (e.target === e.currentTarget) {setJsonOpen(false);}
+            if (e.target === e.currentTarget) {
+              setJsonOpen(false);
+            }
           }}
           role="dialog"
           aria-modal="true"

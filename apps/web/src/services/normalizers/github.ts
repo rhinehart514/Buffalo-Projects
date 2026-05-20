@@ -9,9 +9,12 @@ import {
   updateBuilder,
 } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
+import { createMilestoneIdempotent } from "@/services/milestoneService";
+import { externalMilestoneId } from "@/services/normalizers/ids";
 import { enqueue } from "@/services/queue";
 import { createWorkEntryIdempotent } from "@/services/workEntryService";
 import type { Project } from "@/types/accelerator";
+import { logger } from "@/utils/logger";
 
 export interface GitHubNormalizePayload {
   event: string;
@@ -114,7 +117,13 @@ async function handlePush(
   });
 
   const workEntryIds: string[] = [];
+  const milestoneIds: string[] = [];
   const coachTargets: Array<{ workEntryId: string; reason: string }> = [];
+  const milestoneCandidates: Array<{
+    commitId: string;
+    rawMessage: string;
+    occurredAt: Date;
+  }> = [];
 
   for (const commit of commits) {
     if (!commit.id) {
@@ -141,6 +150,11 @@ async function handlePush(
       workEntryIds.push(result.id);
       if (MILESTONE_TAG_RE.test(commit.message ?? "")) {
         coachTargets.push({ workEntryId: result.id, reason: "tagged-commit" });
+        milestoneCandidates.push({
+          commitId: commit.id,
+          rawMessage: commit.message ?? "",
+          occurredAt,
+        });
       }
     }
   }
@@ -154,7 +168,37 @@ async function handlePush(
     });
   }
 
-  return { status: "ok", workEntryIds, milestoneIds: [] };
+  // Auto-publish a milestone for the matched project so the public
+  // proof page (/b/[handle]) reflects the [ship]/[log]/[launch] commit
+  // without the builder ever opening a tab. Deterministic id keeps this
+  // safe under webhook re-delivery.
+  if (projectId && milestoneCandidates.length > 0) {
+    for (const candidate of milestoneCandidates) {
+      const id = externalMilestoneId(builderId, "github", candidate.commitId);
+      try {
+        const result = await createMilestoneIdempotent(builderId, id, {
+          shipped: milestoneTitleFromCommit(candidate.rawMessage),
+          learned: "",
+          next: "",
+          projectId,
+          source: "github",
+          sourceRef: candidate.commitId,
+        });
+        if (result.created) {
+          milestoneIds.push(result.id);
+        }
+      } catch (error) {
+        logger.error("Failed to create commit-tagged milestone", {
+          builderId,
+          projectId,
+          commitId: candidate.commitId,
+          error,
+        });
+      }
+    }
+  }
+
+  return { status: "ok", workEntryIds, milestoneIds };
 }
 
 async function handleRelease(
@@ -251,4 +295,10 @@ function matchProject(
   return projects.find(
     (p) => p.githubRepoUrl?.replace(/\/$/, "").toLowerCase() === normalized,
   )?.id;
+}
+
+function milestoneTitleFromCommit(message: string): string {
+  const firstLine = message.split("\n")[0] ?? "";
+  const stripped = firstLine.replace(MILESTONE_TAG_RE, "").trim();
+  return (stripped || firstLine.trim() || "Shipped").slice(0, 120);
 }

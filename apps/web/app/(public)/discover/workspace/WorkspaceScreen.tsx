@@ -56,10 +56,19 @@ function authHeaders(apiKey: string) {
 
 function statusVariant(status: string) {
   const s = status.toLowerCase();
-  if (s.includes("sent") || s.includes("pending")) {return "secondary" as const;}
-  if (s.includes("reply") || s.includes("accepted") || s.includes("connected"))
-    {return "success" as const;}
-  if (s.includes("decline") || s.includes("blocked")) {return "destructive" as const;}
+  if (s.includes("sent") || s.includes("pending")) {
+    return "secondary" as const;
+  }
+  if (
+    s.includes("reply") ||
+    s.includes("accepted") ||
+    s.includes("connected")
+  ) {
+    return "success" as const;
+  }
+  if (s.includes("decline") || s.includes("blocked")) {
+    return "destructive" as const;
+  }
   return "outline" as const;
 }
 
@@ -139,7 +148,9 @@ export function DiscoverWorkspaceScreen() {
   };
 
   const queryPercent = useMemo(() => {
-    if (!org || !org.queryLimit) {return 0;}
+    if (!org || !org.queryLimit) {
+      return 0;
+    }
     return Math.min(100, Math.round((org.queryCount / org.queryLimit) * 100));
   }, [org]);
 
@@ -253,7 +264,12 @@ export function DiscoverWorkspaceScreen() {
         {/* Three queues */}
         <div className="mt-8 grid gap-6 lg:grid-cols-3">
           {/* Saved searches */}
-          <Surface variant="panel" radius="lg" padding="lg" className="flex flex-col">
+          <Surface
+            variant="panel"
+            radius="lg"
+            padding="lg"
+            className="flex flex-col"
+          >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Bookmark
@@ -270,9 +286,7 @@ export function DiscoverWorkspaceScreen() {
               </Badge>
             </div>
             <div className="mt-4 flex-1 space-y-2">
-              {loading && (
-                <SkeletonRow />
-              )}
+              {loading && <SkeletonRow />}
               {!loading && searches.length === 0 && (
                 <EmptyState
                   title="No saved searches"
@@ -301,7 +315,12 @@ export function DiscoverWorkspaceScreen() {
           </Surface>
 
           {/* Saved builders */}
-          <Surface variant="panel" radius="lg" padding="lg" className="flex flex-col">
+          <Surface
+            variant="panel"
+            radius="lg"
+            padding="lg"
+            className="flex flex-col"
+          >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <UserRoundCheck
@@ -356,7 +375,12 @@ export function DiscoverWorkspaceScreen() {
           </Surface>
 
           {/* Contact requests */}
-          <Surface variant="panel" radius="lg" padding="lg" className="flex flex-col">
+          <Surface
+            variant="panel"
+            radius="lg"
+            padding="lg"
+            className="flex flex-col"
+          >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Mail
@@ -383,7 +407,9 @@ export function DiscoverWorkspaceScreen() {
               {contacts.map((request) => {
                 const label =
                   request.builderName ??
-                  (request.builderHandle ? `@${request.builderHandle}` : null) ??
+                  (request.builderHandle
+                    ? `@${request.builderHandle}`
+                    : null) ??
                   `Builder ${request.builderId.slice(0, 6)}…`;
                 return (
                   <Surface
@@ -416,12 +442,7 @@ export function DiscoverWorkspaceScreen() {
         </div>
 
         {/* API access (collapsible-ish surface, smaller priority) */}
-        <Surface
-          variant="glass"
-          radius="lg"
-          padding="lg"
-          className="mt-8"
-        >
+        <Surface variant="glass" radius="lg" padding="lg" className="mt-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-3">
               <KeyRound

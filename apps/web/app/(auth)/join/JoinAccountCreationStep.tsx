@@ -26,7 +26,6 @@ import type { ParsedArtifact } from "@/services/artifactParserService";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
-
 export function JoinAccountCreationStep({
   artifact,
   rawInput,

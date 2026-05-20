@@ -1,4 +1,11 @@
-import { Ban, KeyRound, LockKeyhole, Trash2, UserCheck, Users } from "lucide-react";
+import {
+  Ban,
+  KeyRound,
+  LockKeyhole,
+  Trash2,
+  UserCheck,
+  Users,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import {

@@ -100,9 +100,9 @@ describe("ProjectPage reviewer project", () => {
     expect(screen.getByText("Public proof")).toBeInTheDocument();
     // The title now appears in multiple surfaces (hero + sticky mobile bar);
     // assert presence, not uniqueness.
-    expect(
-      screen.getAllByText("Campus Food Prototype").length,
-    ).toBeGreaterThan(0);
+    expect(screen.getAllByText("Campus Food Prototype").length).toBeGreaterThan(
+      0,
+    );
     expect(
       screen.getByText("A student ordering workflow for three dining halls."),
     ).toBeInTheDocument();

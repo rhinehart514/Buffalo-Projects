@@ -6,7 +6,6 @@
 
 import { FieldValue } from "firebase-admin/firestore";
 
-
 import {
   TEMPLATE_PREFERENCE_MAP,
   checkQuietHours,

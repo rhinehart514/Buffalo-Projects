@@ -442,10 +442,7 @@ export interface Milestone {
 
 // ── Work Entries ──────────────────────────────────────────────────
 
-export type WorkEntrySource =
-  | "github_commit"
-  | "github_release"
-  | "manual";
+export type WorkEntrySource = "github_commit" | "github_release" | "manual";
 
 export interface WorkEntry {
   id: string;

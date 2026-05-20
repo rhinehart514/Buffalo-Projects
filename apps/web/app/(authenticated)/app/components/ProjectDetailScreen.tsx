@@ -374,9 +374,15 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
   const stageVariant = (
     stage: string,
   ): "success" | "blue" | "warning" | "secondary" => {
-    if (stage === "building") {return "success";}
-    if (stage === "launching" || stage === "scaling") {return "blue";}
-    if (stage === "testing") {return "warning";}
+    if (stage === "building") {
+      return "success";
+    }
+    if (stage === "launching" || stage === "scaling") {
+      return "blue";
+    }
+    if (stage === "testing") {
+      return "warning";
+    }
     return "secondary";
   };
   const projectStage = project.stage ?? "building";

@@ -34,3 +34,20 @@ export function metricId(
     .digest("hex");
   return `m_${hash.slice(0, 32)}`;
 }
+
+/**
+ * Deterministic Milestone id for milestones sourced from external events
+ * (e.g. a tagged GitHub commit). Guarantees at most one milestone per
+ * (builder, source, sourceRef) triple so re-delivered webhooks are a noop.
+ */
+export function externalMilestoneId(
+  builderId: string,
+  source: string,
+  sourceRef: string,
+): string {
+  const hash = crypto
+    .createHash("sha256")
+    .update(`${builderId}|${source}|${sourceRef}`)
+    .digest("hex");
+  return `ms_${hash.slice(0, 32)}`;
+}

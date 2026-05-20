@@ -3,7 +3,6 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-
 import { JoinAccountCreationStep } from "./JoinAccountCreationStep";
 import { JoinArtifactPreviewStep } from "./JoinArtifactPreviewStep";
 import { JoinProjectInputStep } from "./JoinProjectInputStep";

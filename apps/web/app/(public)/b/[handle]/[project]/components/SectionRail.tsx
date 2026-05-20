@@ -60,20 +60,26 @@ export function SectionRail({ sections }: SectionRailProps) {
       .map((s) => document.getElementById(s.id))
       .filter((el): el is HTMLElement => Boolean(el));
 
-    for (const el of targets) {observer.observe(el);}
+    for (const el of targets) {
+      observer.observe(el);
+    }
     return () => observer.disconnect();
   }, [sections]);
 
   const handleClick = (id: string) => {
     const el = document.getElementById(id);
-    if (!el) {return;}
+    if (!el) {
+      return;
+    }
     el.scrollIntoView({ behavior: "smooth", block: "start" });
     window.history.replaceState(null, "", `#${id}`);
   };
 
   const items = useMemo(() => sections, [sections]);
 
-  if (items.length === 0) {return null;}
+  if (items.length === 0) {
+    return null;
+  }
 
   return (
     <nav

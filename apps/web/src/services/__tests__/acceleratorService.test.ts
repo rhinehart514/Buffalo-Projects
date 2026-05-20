@@ -420,7 +420,6 @@ describe("createBuilder", () => {
     expect(result).not.toHaveProperty("podId");
   });
 
-
   it("respects explicit mode override", async () => {
     const result = await createBuilder({
       uid: "uid-7",

@@ -38,7 +38,9 @@ export function StickyContactBar({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  if (!contactLink) {return null;}
+  if (!contactLink) {
+    return null;
+  }
 
   return (
     <div

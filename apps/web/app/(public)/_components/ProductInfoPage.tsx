@@ -116,9 +116,7 @@ export function ProductInfoPage({
               radius="lg"
               padding="xl"
               className={
-                isProgram
-                  ? "grid gap-4 sm:grid-cols-[128px_1fr]"
-                  : undefined
+                isProgram ? "grid gap-4 sm:grid-cols-[128px_1fr]" : undefined
               }
             >
               <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground-tertiary">

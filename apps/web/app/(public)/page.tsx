@@ -38,8 +38,7 @@ export const metadata: Metadata = {
   title: "Buffalo Projects — Show your work.",
   description: DESCRIPTION,
   openGraph: {
-    title:
-      "Buffalo Projects — Show your work.",
+    title: "Buffalo Projects — Show your work.",
     description: DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -56,8 +55,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title:
-      "Buffalo Projects — Show your work.",
+    title: "Buffalo Projects — Show your work.",
     description: DESCRIPTION,
     images: [`${SITE_URL}/og.png`],
   },

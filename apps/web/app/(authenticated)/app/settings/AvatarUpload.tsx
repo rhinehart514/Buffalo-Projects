@@ -2,12 +2,7 @@
 
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { Camera } from "lucide-react";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-} from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 
 import { storage } from "@/services/firebase";

@@ -348,8 +348,9 @@ export function ProofPageJourney({
       {hasLegacyMilestones && (
         <div className="space-y-3">
           {milestones
-            .sort((a, b) =>
-              toDate(b.createdAt).getTime() - toDate(a.createdAt).getTime(),
+            .sort(
+              (a, b) =>
+                toDate(b.createdAt).getTime() - toDate(a.createdAt).getTime(),
             )
             .map((m, idx) => {
               return (

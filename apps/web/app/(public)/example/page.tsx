@@ -5,8 +5,7 @@ import { ProductInfoPage } from "../_components/ProductInfoPage";
 
 export const metadata: Metadata = {
   title: "Example — Buffalo Projects",
-  description:
-    "What a shipped Buffalo Projects record looks like end-to-end.",
+  description: "What a shipped Buffalo Projects record looks like end-to-end.",
 };
 
 export default function ExamplePage() {
@@ -50,8 +49,8 @@ export default function ExamplePage() {
             </p>
             <p className="mt-2 text-sm leading-6 text-foreground-secondary">
               The canonical route is /b/[handle]. A project deep-link is
-              /b/[handle]/[project]. The same data is exposed to agents via
-              the Buffalo Projects MCP.
+              /b/[handle]/[project]. The same data is exposed to agents via the
+              Buffalo Projects MCP.
             </p>
           </div>
           <Link

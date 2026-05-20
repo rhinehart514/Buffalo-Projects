@@ -33,7 +33,9 @@ const HELP: { keys: string; label: string }[] = [
 ];
 
 function isTypingTarget(el: EventTarget | null): boolean {
-  if (!(el instanceof HTMLElement)) {return false;}
+  if (!(el instanceof HTMLElement)) {
+    return false;
+  }
   const tag = el.tagName;
   return (
     tag === "INPUT" ||
@@ -45,7 +47,9 @@ function isTypingTarget(el: EventTarget | null): boolean {
 
 function scrollToId(id: string) {
   const el = document.getElementById(id);
-  if (!el) {return;}
+  if (!el) {
+    return;
+  }
   el.scrollIntoView({ behavior: "smooth", block: "start" });
   window.history.replaceState(null, "", `#${id}`);
 }
@@ -60,9 +64,13 @@ export function KeyboardNav({ sections, topHref }: KeyboardNavProps) {
     let bestDist = Number.POSITIVE_INFINITY;
     for (let i = 0; i < sections.length; i++) {
       const section = sections[i];
-      if (!section) {continue;}
+      if (!section) {
+        continue;
+      }
       const el = document.getElementById(section.id);
-      if (!el) {continue;}
+      if (!el) {
+        continue;
+      }
       const dist = Math.abs(el.getBoundingClientRect().top - 100);
       if (dist < bestDist) {
         bestDist = dist;
@@ -74,21 +82,29 @@ export function KeyboardNav({ sections, topHref }: KeyboardNavProps) {
 
   const moveSection = useCallback(
     (delta: number) => {
-      if (sections.length === 0) {return;}
+      if (sections.length === 0) {
+        return;
+      }
       const next = Math.min(
         Math.max(currentIndex() + delta, 0),
         sections.length - 1,
       );
       const target = sections[next];
-      if (target) {scrollToId(target.id);}
+      if (target) {
+        scrollToId(target.id);
+      }
     },
     [sections, currentIndex],
   );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) {return;}
-      if (isTypingTarget(e.target)) {return;}
+      if (e.metaKey || e.ctrlKey || e.altKey) {
+        return;
+      }
+      if (isTypingTarget(e.target)) {
+        return;
+      }
 
       // Two-key `g h` sequence
       if (e.key === "g" && !gPressed) {
@@ -131,7 +147,9 @@ export function KeyboardNav({ sections, topHref }: KeyboardNavProps) {
     return () => document.removeEventListener("keydown", onKey);
   }, [gPressed, helpOpen, moveSection, topHref]);
 
-  if (!helpOpen) {return null;}
+  if (!helpOpen) {
+    return null;
+  }
 
   return (
     <div
@@ -140,13 +158,18 @@ export function KeyboardNav({ sections, topHref }: KeyboardNavProps) {
       aria-modal="true"
       aria-label="Keyboard shortcuts"
       onClick={(e) => {
-        if (e.target === e.currentTarget) {setHelpOpen(false);}
+        if (e.target === e.currentTarget) {
+          setHelpOpen(false);
+        }
       }}
     >
       <div className="mx-4 mb-6 w-full max-w-sm rounded-xl border border-glass-border bg-background p-5 shadow-2xl sm:mb-0">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">
-            <CommandIcon aria-hidden className="size-4 text-foreground-secondary" />
+            <CommandIcon
+              aria-hidden
+              className="size-4 text-foreground-secondary"
+            />
             <p className="text-sm font-semibold text-foreground">
               Keyboard shortcuts
             </p>

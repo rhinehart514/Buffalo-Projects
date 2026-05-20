@@ -47,10 +47,7 @@ export function ProjectGitHubActivity({ builder, items }: Props) {
               </div>
             </div>
           ) : (
-            <div
-              key={item.sha}
-              className="flex items-start gap-3 px-4 py-3.5"
-            >
+            <div key={item.sha} className="flex items-start gap-3 px-4 py-3.5">
               <span className="mt-0.5 text-[10px] text-foreground/30 font-mono shrink-0 w-5">
                 C
               </span>

@@ -169,10 +169,7 @@ export async function POST(request: Request) {
       photos,
     });
 
-    return NextResponse.json(
-      { milestone, completed: false },
-      { status: 201 },
-    );
+    return NextResponse.json({ milestone, completed: false }, { status: 201 });
   } catch (err) {
     logger.error("Error submitting milestone:", err);
     return NextResponse.json(

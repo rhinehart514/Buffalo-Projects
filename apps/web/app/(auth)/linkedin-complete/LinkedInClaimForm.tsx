@@ -2,10 +2,7 @@
 
 import { toast } from "sonner";
 
-import {
-  AuthInput,
-  AuthSubmitButton,
-} from "@/components/auth/FocusShell";
+import { AuthInput, AuthSubmitButton } from "@/components/auth/FocusShell";
 import { HandleInput, type HandleStatus } from "@/components/auth/HandleInput";
 import { Button } from "@/components/ui-next";
 import { Lock } from "@/icons";

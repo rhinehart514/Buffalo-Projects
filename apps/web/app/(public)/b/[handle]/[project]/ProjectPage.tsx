@@ -72,7 +72,7 @@ export function ProjectPage({
   const hasMetric = !!(project.metricLabel && project.metricValue);
   const hasGitHubActivity = Boolean(
     gitHubActivity &&
-      (gitHubActivity.commits.length > 0 || gitHubActivity.releases.length > 0),
+    (gitHubActivity.commits.length > 0 || gitHubActivity.releases.length > 0),
   );
   const proofStatements = defaultProofStatements({
     project,

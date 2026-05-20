@@ -16,12 +16,7 @@ import { SectionEditorDrawer, type EditTarget } from "./SectionEditorDrawer";
 import { EditRegion } from "./SideDrawer";
 import { usePageEditor } from "./usePageEditor";
 
-import {
-  Badge,
-  Button,
-  EmptyState,
-  Skeleton,
-} from "@/components/ui-next";
+import { Badge, Button, EmptyState, Skeleton } from "@/components/ui-next";
 import {
   SECTION_LABELS,
   type ProofPageSection,

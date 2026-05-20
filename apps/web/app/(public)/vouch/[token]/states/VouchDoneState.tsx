@@ -23,7 +23,11 @@ export function VouchDoneState({
 }: Props) {
   return (
     <Shell glow={glow}>
-      <div role="status" aria-live="assertive" className="animate-vouch-success">
+      <div
+        role="status"
+        aria-live="assertive"
+        className="animate-vouch-success"
+      >
         <Card>
           <div className="flex flex-col">
             <CheckCircle2

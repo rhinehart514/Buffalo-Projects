@@ -156,7 +156,6 @@ describe("middleware — public paths", () => {
 
     expect(response.type).toBe("next");
   });
-
 });
 
 // =====================================================================

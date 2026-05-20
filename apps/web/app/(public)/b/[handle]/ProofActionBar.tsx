@@ -20,7 +20,6 @@ import {
 } from "@/components/ui-next";
 import { Linkedin, Link2, QrCode, Share2, Send, X } from "@/icons";
 
-
 interface ContactLink {
   href: string;
   label: string;
@@ -263,7 +262,7 @@ export function ProofActionBar({
               {qrSrc ? (
                 // Data-URL output from `qrcode`. next/image cannot optimize
                 // an in-memory data URL, so a plain <img> is correct here.
-                 
+
                 <img
                   src={qrSrc}
                   alt={`QR code linking to ${name}'s profile`}

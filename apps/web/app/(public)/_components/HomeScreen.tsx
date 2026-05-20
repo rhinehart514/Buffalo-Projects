@@ -55,8 +55,8 @@ export function HomeScreen(_props: HomeScreenProps) {
           </div>
 
           <p className="mt-16 text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            Projects&nbsp; ·&nbsp; Vouches&nbsp; ·&nbsp; Outcomes&nbsp;
-            ·&nbsp; Access&nbsp; ·&nbsp; MCP
+            Projects&nbsp; ·&nbsp; Vouches&nbsp; ·&nbsp; Outcomes&nbsp; ·&nbsp;
+            Access&nbsp; ·&nbsp; MCP
           </p>
         </div>
       </section>

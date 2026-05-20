@@ -111,6 +111,62 @@ export async function createMilestone(
 }
 
 /**
+ * Idempotent milestone creation. Writes at a deterministic doc id so
+ * a re-delivered webhook (same builder/source/sourceRef) is a safe noop.
+ * Returns `{ created: false }` if the milestone already exists.
+ *
+ * Use for webhook-driven milestones (e.g. a tagged GitHub commit) where
+ * we want the proof page to update as a side effect of the push.
+ */
+export async function createMilestoneIdempotent(
+  builderId: string,
+  id: string,
+  data: {
+    shipped: string;
+    learned: string;
+    next: string;
+    projectId?: string;
+    evidenceLinks?: string[];
+    source: MilestoneSource;
+    sourceRef: string;
+    agentDrafted?: boolean;
+    /** If true, publishedAt is left null so /b/[handle] won't render it. */
+    asDraft?: boolean;
+  },
+): Promise<{ id: string; created: boolean }> {
+  const { agentDrafted, asDraft, projectId, evidenceLinks, ...rest } = data;
+  const nowTimestamp = FieldValue.serverTimestamp();
+
+  const payload: Record<string, unknown> = {
+    builderId,
+    ...rest,
+    comments: [],
+    agentDrafted: agentDrafted ?? false,
+    createdAt: nowTimestamp,
+  };
+  if (projectId !== undefined) {
+    payload["projectId"] = projectId;
+  }
+  if (evidenceLinks !== undefined) {
+    payload["evidenceLinks"] = evidenceLinks;
+  }
+  if (!asDraft) {
+    payload["publishedAt"] = nowTimestamp;
+  }
+
+  try {
+    await milestonesRef(builderId).doc(id).create(payload);
+    return { id, created: true };
+  } catch (err) {
+    const code = (err as { code?: number | string }).code;
+    if (code === 6 || code === "already-exists") {
+      return { id, created: false };
+    }
+    throw err;
+  }
+}
+
+/**
  * Flip an agent-drafted milestone from draft to published.
  * Safe to call on already-published milestones (no-op beyond timestamp refresh).
  */

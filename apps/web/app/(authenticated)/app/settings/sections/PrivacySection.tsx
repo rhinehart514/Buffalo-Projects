@@ -44,8 +44,7 @@ const VOUCH_POLICY_OPTIONS = [
   {
     value: "anyone" as const,
     label: "Open vouches",
-    description:
-      "People with a vouch link can submit witnessed evidence.",
+    description: "People with a vouch link can submit witnessed evidence.",
   },
   {
     value: "approved" as const,
@@ -66,11 +65,7 @@ export function PrivacySection({
 }: PrivacySectionProps) {
   return (
     <SectionCard id="privacy" title="Privacy">
-      <div
-        role="radiogroup"
-        aria-label="Work visibility"
-        className="space-y-2"
-      >
+      <div role="radiogroup" aria-label="Work visibility" className="space-y-2">
         {VISIBILITY_OPTIONS.map((opt) => {
           const isOn = visibility === opt.value;
           return (
@@ -145,11 +140,7 @@ export function PrivacySection({
         </div>
       </SettingsRow>
 
-      <div
-        role="radiogroup"
-        aria-label="Vouch policy"
-        className="space-y-2"
-      >
+      <div role="radiogroup" aria-label="Vouch policy" className="space-y-2">
         <p className="text-[13px] font-medium text-foreground-secondary">
           Vouch policy
         </p>

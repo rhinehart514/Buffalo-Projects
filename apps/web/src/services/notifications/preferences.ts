@@ -9,7 +9,6 @@ import type { TemplateKey } from "./templates";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { NotificationPreference } from "@/types/accelerator";
 
-
 // ── Template → preference-category mapping ─────────────────────────
 
 export const TEMPLATE_PREFERENCE_MAP: Record<
@@ -39,7 +38,9 @@ export interface QuietHoursResult {
   quietEndsAt?: Date;
 }
 
-export function checkQuietHours(prefs: NotificationPreference): QuietHoursResult {
+export function checkQuietHours(
+  prefs: NotificationPreference,
+): QuietHoursResult {
   if (!prefs.quietHours?.start || !prefs.quietHours?.end) {
     return { isQuiet: false };
   }

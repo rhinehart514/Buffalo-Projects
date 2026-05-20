@@ -6,7 +6,6 @@ import type { SettingsSectionId } from "./SettingsSidenav";
 
 import { Surface, Switch as ToggleSwitch } from "@/components/ui-next";
 
-
 // ─── SectionCard ─────────────────────────────────────────────────────
 
 interface SectionCardProps {

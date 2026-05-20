@@ -281,9 +281,7 @@ export function useAppData() {
       // Optimistic update: replace existing milestone data locally
       const previousMilestones = milestones;
       setMilestones((prev) =>
-        prev.map((m) =>
-          m.id === milestoneId ? { ...m, ...data } : m,
-        ),
+        prev.map((m) => (m.id === milestoneId ? { ...m, ...data } : m)),
       );
 
       const idToken = await currentUser.getIdToken();

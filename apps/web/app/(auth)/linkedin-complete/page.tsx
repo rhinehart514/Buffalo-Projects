@@ -7,10 +7,7 @@ import { toast } from "sonner";
 
 import { LinkedInClaimForm } from "./LinkedInClaimForm";
 
-import {
-  AuthTextLink,
-  FocusShell,
-} from "@/components/auth/FocusShell";
+import { AuthTextLink, FocusShell } from "@/components/auth/FocusShell";
 import { type HandleStatus } from "@/components/auth/HandleInput";
 import { Loader2 } from "@/icons";
 import { suggestHandle } from "@/lib/handle";

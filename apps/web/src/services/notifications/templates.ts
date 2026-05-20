@@ -7,7 +7,6 @@ import type { Channel } from "./types";
 
 import { EMAIL_THEME as EMAIL } from "@/tokens/email";
 
-
 // ── Template key union ─────────────────────────────────────────────
 
 export type TemplateKey =
