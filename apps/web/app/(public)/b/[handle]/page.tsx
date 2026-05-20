@@ -16,7 +16,8 @@ import { QRButton } from "./QRButton";
 import { ShareButton } from "./ShareButton";
 import { ViewTracker } from "./ViewTracker";
 
-import { FeaturedProjectProof } from "@/components/ui-next";
+import { FeaturedProofPacket } from "./components/FeaturedProofPacket";
+import { ProofSummary } from "./components/ProofSummary";
 import { PROOF_PAGE_SECTIONS } from "@/constants/proofPageSections";
 import type { ProofPageSection } from "@/constants/proofPageSections";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
@@ -190,11 +191,11 @@ const SECTION_EMPTY_COPY: Partial<
   },
 };
 
-type PublicBuilder = NonNullable<
-  Awaited<ReturnType<typeof getBuilderByHandle>>
->;
-type PublicProject = Awaited<ReturnType<typeof getBuilderProjects>>[number];
-type PublicVouch = Awaited<ReturnType<typeof getVouchesForBuilder>>[number];
+import type {
+  PublicBuilder,
+  PublicProject,
+  PublicVouch,
+} from "./components/publicTypes";
 
 function getContactLink(builder: PublicBuilder) {
   const links = builder.socialLinks;
@@ -284,155 +285,6 @@ function getProofHighlights({
   }
 
   return highlights.slice(0, 4);
-}
-
-function ProofSummary({
-  builder,
-  highlights,
-  contactLink,
-}: {
-  builder: PublicBuilder;
-  highlights: Array<{ value: string; label: string; detail: string }>;
-  contactLink: { href: string; label: string } | null;
-}) {
-  if (highlights.length === 0) {
-    return null;
-  }
-
-  return (
-    <section className="rounded-3xl border border-glass-border bg-surface-elevated p-5 shadow-inner sm:p-6">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:items-start">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
-            What this shows
-          </p>
-          <h2 className="mt-2 text-[24px] font-semibold leading-tight text-foreground sm:text-[28px]">
-            A compact project page for {builder.name}.
-          </h2>
-          <p className="mt-3 max-w-[560px] text-[14px] leading-6 text-foreground-secondary">
-            The page is organized around inspectable work, dated progress,
-            source signals, and third-party validation, so reviewers can scan
-            project evidence before asking for a resume.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <a
-              href="#projects"
-              className="inline-flex h-10 items-center rounded-full bg-foreground px-5 text-[13px] font-semibold text-background transition-colors hover:bg-foreground/90"
-            >
-              Inspect work
-            </a>
-            {contactLink ? (
-              <a
-                href={contactLink.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-10 items-center rounded-full border border-glass-border bg-background px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-elevated"
-              >
-                {contactLink.label}
-              </a>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          {highlights.map((highlight) => (
-            <div
-              key={`${highlight.label}-${highlight.value}`}
-              className="rounded-card border border-glass-border bg-background p-4"
-            >
-              <p className="text-[28px] font-semibold leading-none text-foreground">
-                {highlight.value}
-              </p>
-              <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
-                {highlight.label}
-              </p>
-              <p className="mt-2 text-[12px] leading-5 text-foreground-secondary">
-                {highlight.detail}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function FeaturedProofPacket({
-  handle,
-  project,
-  token,
-}: {
-  handle: string;
-  project: PublicProject | undefined;
-  token?: string;
-}) {
-  if (!project) {
-    return null;
-  }
-
-  const forwardedToken =
-    token && project.privacy !== "public" ? token : undefined;
-  const href = `/b/${handle}/${project.slug || project.id}${
-    forwardedToken ? `?token=${encodeURIComponent(forwardedToken)}` : ""
-  }`;
-  const proofClaims =
-    project.proofStatements && project.proofStatements.length > 0
-      ? project.proofStatements.slice(0, 2)
-      : [
-          project.description ||
-            "This project turns shipped work into an inspectable project page.",
-        ];
-  const evidence = [
-    project.projectUrl ? "Live artifact" : null,
-    project.githubRepoUrl ? "Repository" : null,
-    project.metricLabel && project.metricValue
-      ? `${project.metricValue} ${project.metricLabel}`
-      : null,
-    ...(project.primarySkills ?? []).slice(0, 2),
-  ].filter((item): item is string => Boolean(item));
-  const openGapCount = [
-    project.projectUrl ? null : "live artifact",
-    project.githubRepoUrl ? null : "source link",
-    project.currentAsk ? null : "reviewer ask",
-    evidence.length > 0 ? null : "evidence",
-  ].filter(Boolean).length;
-  const strongestArtifact =
-    evidence.length > 0
-      ? evidence.join(" / ")
-      : "This project still needs a live artifact, source link, metric, or vouch before it becomes strong reviewer proof.";
-
-  return (
-    <FeaturedProjectProof
-      title={project.title}
-      claim={proofClaims[0] ?? project.description}
-      maker="Strongest public proof"
-      href={href}
-      readinessLabel={
-        openGapCount > 0 ? "Needs proof repair" : "Reviewer ready"
-      }
-      evidenceCount={evidence.length}
-      openGapCount={openGapCount}
-      strongestArtifact={
-        <div className="space-y-3">
-          <p>{strongestArtifact}</p>
-          {proofClaims.length > 1 ? (
-            <div className="space-y-2 border-t border-glass-border pt-3">
-              {proofClaims.slice(1).map((claim) => (
-                <p key={claim} className="text-foreground-secondary">
-                  {claim}
-                </p>
-              ))}
-            </div>
-          ) : null}
-          <p className="text-xs text-foreground-secondary">
-            Current ask:{" "}
-            {project.currentAsk || "Inspect the work and validate the project."}
-          </p>
-        </div>
-      }
-      className="rounded-shell"
-    />
-  );
 }
 
 export async function generateMetadata({

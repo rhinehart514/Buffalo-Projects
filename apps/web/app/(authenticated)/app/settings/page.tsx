@@ -1,18 +1,17 @@
 "use client";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import { Camera, Github, Link2, LockKeyhole } from "lucide-react";
+import { Github, Link2, LockKeyhole } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
-  useRef,
   useState,
   type ReactNode,
-  type ChangeEvent,
 } from "react";
 import { toast } from "sonner";
+
+import { AvatarUpload } from "./AvatarUpload";
 
 import {
   DiscoverySettings,
@@ -28,7 +27,6 @@ import {
   Surface,
   Switch as ToggleSwitch,
 } from "@/components/ui-next";
-import { storage } from "@/services/firebase";
 import { useAuthStore } from "@/stores/authStore";
 import type {
   Builder,
@@ -231,202 +229,6 @@ function GlassInput({
 }
 
 // ─── Avatar Upload ───────────────────────────────────────────────────
-
-const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
-const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-
-function AvatarUpload({
-  userId,
-  currentAvatarUrl,
-  onUploadComplete,
-}: {
-  userId: string;
-  currentAvatarUrl: string;
-  onUploadComplete: (url: string) => void;
-}) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-
-  // Cleanup blob URL on unmount
-  useEffect(() => {
-    return () => {
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-      }
-    };
-  }, [previewUrl]);
-
-  const displayUrl = previewUrl || currentAvatarUrl;
-
-  const handleFileSelect = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) {
-      return;
-    }
-
-    // Validate file type
-    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-      toast.error("Please select a JPG, PNG, or WebP image.");
-      return;
-    }
-
-    // Validate file size
-    if (file.size > MAX_FILE_SIZE) {
-      toast.error("Image must be under 2MB.");
-      return;
-    }
-
-    // Revoke previous blob URL if exists
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-    }
-
-    // Create preview
-    const objectUrl = URL.createObjectURL(file);
-    setPreviewUrl(objectUrl);
-
-    // Upload to Firebase Storage
-    uploadAvatar(file);
-  };
-
-  const uploadAvatar = (file: File) => {
-    if (!storage || !userId) {
-      toast.error("Unable to upload. Please try again.");
-      return;
-    }
-
-    setUploading(true);
-    setProgress(0);
-
-    try {
-      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-      const timestamp = Date.now();
-      const storagePath = `profile_images/${userId}/${timestamp}.${ext}`;
-      const storageRef = ref(storage, storagePath);
-
-      const uploadTask = uploadBytesResumable(storageRef, file, {
-        contentType: file.type,
-      });
-
-      uploadTask.on(
-        "state_changed",
-        (snapshot) => {
-          const pct = Math.round(
-            (snapshot.bytesTransferred / snapshot.totalBytes) * 100,
-          );
-          setProgress(pct);
-        },
-        (error) => {
-          logger.error("Avatar upload error:", error);
-          toast.error("Upload failed. Please try again.");
-          setUploading(false);
-          setPreviewUrl(null);
-        },
-        () => {
-          void (async () => {
-            try {
-              const downloadUrl = await getDownloadURL(uploadTask.snapshot.ref);
-              onUploadComplete(downloadUrl);
-              // Clear preview to show canonical URL
-              if (previewUrl) {
-                URL.revokeObjectURL(previewUrl);
-              }
-              setPreviewUrl(null);
-              toast.success("Avatar uploaded. Save identity to apply.");
-            } catch (err) {
-              logger.error("Failed to get download URL:", err);
-              toast.error("Upload failed. Please try again.");
-              if (previewUrl) {
-                URL.revokeObjectURL(previewUrl);
-              }
-              setPreviewUrl(null);
-            } finally {
-              setUploading(false);
-              setProgress(0);
-            }
-          })();
-        },
-      );
-    } catch (err) {
-      logger.error("Avatar upload error:", err);
-      toast.error("Upload failed. Please try again.");
-      setUploading(false);
-      setPreviewUrl(null);
-    }
-  };
-
-  return (
-    <div className="flex items-center gap-4">
-      {/* Hidden file input */}
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        onChange={handleFileSelect}
-        className="hidden"
-        aria-label="Upload avatar"
-      />
-
-      {/* Clickable avatar preview */}
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        disabled={uploading}
-        className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-divider bg-background transition-[border-color,opacity,transform] hover:border-primary/40 disabled:cursor-not-allowed"
-        aria-label="Click to upload avatar"
-      >
-        {displayUrl ? (
-          <img
-            src={displayUrl}
-            alt="Avatar preview"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-surface-elevated">
-            <Camera
-              className="h-6 w-6 text-foreground-secondary"
-              strokeWidth={1.5}
-            />
-          </div>
-        )}
-
-        {/* Hover overlay */}
-        {!uploading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/70 opacity-0 transition-opacity group-hover:opacity-100">
-            <Camera className="h-5 w-5 text-foreground" strokeWidth={1.5} />
-          </div>
-        )}
-
-        {/* Upload progress overlay */}
-        {uploading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/75">
-            <div className="text-center">
-              <div className="text-[14px] font-medium text-foreground">
-                {progress}%
-              </div>
-            </div>
-          </div>
-        )}
-      </button>
-
-      <div className="min-w-0 flex-1">
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          disabled={uploading}
-          className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground disabled:opacity-50"
-        >
-          {uploading ? "Uploading..." : "Upload new photo"}
-        </button>
-        <p className="mt-1 text-[12px] text-foreground-secondary">
-          JPG, PNG, or WebP. Max 2MB.
-        </p>
-      </div>
-    </div>
-  );
-}
 
 // ─── Page ────────────────────────────────────────────────────────────
 
