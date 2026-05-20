@@ -105,50 +105,44 @@ export function HomeScreen(_props: HomeScreenProps) {
             Search by what they shipped.
           </h2>
           <p className="mt-6 max-w-[44ch] text-[16px] leading-[1.55] text-foreground-secondary md:text-[18px]">
-            Plain English in Discover. Or wire Buffalo Projects into Claude
-            and Cursor so your agents find them for you.
+            Plain English in Discover. Filter by what they shipped, not by
+            keywords on a resume.
           </p>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-[1fr_auto] md:items-end md:gap-12">
-            <pre className="overflow-x-auto rounded-2xl border border-glass-border bg-background/60 p-5 font-mono text-[12.5px] leading-[1.65] text-foreground-secondary md:text-[13.5px]">
-              <span className="text-foreground-tertiary">
-                {"// ~/.claude/mcp.json"}
-              </span>
-              {"\n"}
-              {"{\n"}
-              {'  "mcpServers": {\n'}
-              {'    "buffalo": {\n'}
-              {'      "url": "https://buffaloprojects.com/api/mcp"\n'}
-              {"    }\n"}
-              {"  }\n"}
-              {"}"}
-            </pre>
-
-            <div className="flex flex-col items-start gap-3">
-              <Button asChild size="lg" rightIcon={<ArrowRight />}>
-                <Link href="/discover">Open Discover</Link>
-              </Button>
-              <Link
-                href="/discover/signup"
-                className="text-[13.5px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
-              >
-                Request org access
-              </Link>
-            </div>
+          <div className="mt-10 flex flex-col items-start gap-4">
+            <Button asChild size="lg" rightIcon={<ArrowRight />}>
+              <Link href="/discover">Open Discover</Link>
+            </Button>
+            <Link
+              href="/developers"
+              className="text-[13.5px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            >
+              API + MCP for developers
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* ───────────────────  CLOSER  (brand reveal)  ─────────────────── */}
+      {/* ───────────────────  CLOSER  (Buffalo, NY anchor)  ─────────────────── */}
       <section className="border-t border-glass-border">
         <div className="mx-auto max-w-[1100px] px-6 py-28 md:px-10 md:py-36">
-          <h2 className="text-[40px] font-semibold leading-[1.05] tracking-[-0.025em] text-foreground sm:text-[56px] md:text-[72px]">
-            <span className="block">Cattle hide from the storm.</span>
-            <span className="block">Buffalo run into it.</span>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
+            Buffalo, NY
+          </p>
+          <h2 className="mt-6 text-[40px] font-semibold leading-[1.05] tracking-[-0.025em] text-foreground sm:text-[56px] md:text-[72px]">
+            <span className="block">Built by college builders,</span>
+            <span className="block">in Buffalo.</span>
           </h2>
-          <div className="mt-12">
+          <p className="mt-6 max-w-[44ch] text-[16px] leading-[1.55] text-foreground-secondary md:text-[18px]">
+            UB, Buff State, Canisius, and the rest. Software, research, food,
+            design, civic.
+          </p>
+          <div className="mt-12 flex flex-wrap gap-3">
             <Button asChild size="lg" rightIcon={<ArrowRight />}>
               <Link href={startHref}>{startLabel}</Link>
+            </Button>
+            <Button asChild size="lg" variant="secondary">
+              <Link href="/in/buffalo">See Buffalo builders</Link>
             </Button>
           </div>
         </div>

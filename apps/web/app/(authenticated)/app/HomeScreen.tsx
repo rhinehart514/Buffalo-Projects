@@ -1,6 +1,14 @@
 "use client";
 
-import { ExternalLink, Github, Globe, Plus, Settings, Zap } from "lucide-react";
+import {
+  Camera,
+  ExternalLink,
+  Github,
+  Globe,
+  Plus,
+  Settings,
+  Zap,
+} from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type React from "react";
@@ -216,13 +224,21 @@ export function HomeScreen() {
     useAppData();
 
   const [newProjectOpen, setNewProjectOpen] = useState(false);
+  const [newProjectMode, setNewProjectMode] = useState<"url" | "photo">("url");
 
   useEffect(() => {
     if (searchParams.get("new") === "1") {
+      const mode = searchParams.get("mode") === "photo" ? "photo" : "url";
+      setNewProjectMode(mode);
       setNewProjectOpen(true);
       window.history.replaceState({}, "", "/app");
     }
   }, [searchParams]);
+
+  const openNewProject = useCallback((mode: "url" | "photo" = "url") => {
+    setNewProjectMode(mode);
+    setNewProjectOpen(true);
+  }, []);
 
   const projectMap = new Map(projects.map((p) => [p.id, p]));
   const recentEntries = [...workEntries]
@@ -347,7 +363,7 @@ export function HomeScreen() {
             variant="ghost"
             size="sm"
             leftIcon={<Plus size={14} />}
-            onClick={() => setNewProjectOpen(true)}
+            onClick={() => openNewProject("url")}
           >
             New
           </Button>
@@ -356,7 +372,7 @@ export function HomeScreen() {
           {sortedProjects.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}
-          <NewProjectCard onClick={() => setNewProjectOpen(true)} />
+          <NewProjectCard onClick={() => openNewProject("url")} />
         </div>
       </section>
 
@@ -408,6 +424,13 @@ export function HomeScreen() {
             name="Live URL"
             connected={projects.some((p) => p.projectUrl)}
             icon={<Globe size={14} strokeWidth={1.5} />}
+            onClick={() => openNewProject("url")}
+          />
+          <SourceChip
+            name="Photos"
+            connected={projects.some((p) => p.coverImageUrl)}
+            icon={<Camera size={14} strokeWidth={1.5} />}
+            onClick={() => openNewProject("photo")}
           />
         </div>
       </section>
@@ -416,6 +439,7 @@ export function HomeScreen() {
         open={newProjectOpen}
         onClose={() => setNewProjectOpen(false)}
         onCreated={() => void fetchData()}
+        initialMode={newProjectMode}
       />
     </PageShell>
   );

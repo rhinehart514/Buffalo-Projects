@@ -379,7 +379,7 @@ export async function POST(request: Request) {
         .slice(0, 10)
         .map((t: string) => t.trim().toLowerCase()),
       seekingTypes: (body.seekingTypes ?? []).slice(0, 7),
-      ...(body.school?.trim() ? { school: body.school.trim() } : {}),
+      ...(body.school?.trim() ? { schoolName: body.school.trim() } : {}),
       ...(body.major?.trim() ? { major: body.major.trim() } : {}),
       ...(typeof body.gradYear === "number" &&
       body.gradYear >= 2020 &&

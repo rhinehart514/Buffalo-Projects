@@ -199,7 +199,7 @@ function githubSignal(b: Builder): number {
 
 function identitySignal(b: Builder): number {
   let score = 0;
-  if (b.school) {
+  if (b.schoolName || b.school) {
     score += 0.2;
   }
   if (b.major) {

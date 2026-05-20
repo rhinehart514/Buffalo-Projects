@@ -48,6 +48,57 @@ export type BuilderRole = "builder" | "admin";
 
 export type BuilderMode = "solo" | "alumni";
 
+// ── Buffalo, NY anchor ─────────────────────────────────────────────
+
+export type BuffaloSchool =
+  | "ub"
+  | "buff-state"
+  | "canisius"
+  | "dyouville"
+  | "daemen"
+  | "hilbert"
+  | "niagara"
+  | "trocaire"
+  | "ecc"
+  | "bryant-stratton"
+  | "other";
+
+export interface BuilderLocation {
+  /** Free-text city — "Buffalo", "Niagara Falls", "Amherst", … */
+  city?: string;
+  /** Free-text neighborhood (initial release). */
+  neighborhood?: string;
+  /** Greater Western New York vs. anywhere else. */
+  region: "wny" | "other";
+}
+
+export type BuilderLifecycleStatus = "student" | "alumni" | "non-student";
+
+export const BUFFALO_SCHOOL_LABELS: Record<BuffaloSchool, string> = {
+  "ub": "University at Buffalo",
+  "buff-state": "SUNY Buffalo State",
+  "canisius": "Canisius University",
+  "dyouville": "D'Youville University",
+  "daemen": "Daemen University",
+  "hilbert": "Hilbert College",
+  "niagara": "Niagara University",
+  "trocaire": "Trocaire College",
+  "ecc": "Erie Community College",
+  "bryant-stratton": "Bryant & Stratton",
+  "other": "Other / Outside Buffalo",
+};
+
+export const BUFFALO_SCHOOL_SLUGS = Object.keys(
+  BUFFALO_SCHOOL_LABELS,
+) as BuffaloSchool[];
+
+export function isBuffaloSchool(value: unknown): value is BuffaloSchool {
+  return (
+    typeof value === "string" &&
+    (BUFFALO_SCHOOL_SLUGS as readonly string[]).includes(value)
+  );
+}
+
 export type DiscoveryOrgType =
   | "recruiter"
   | "accelerator"
@@ -259,7 +310,23 @@ export interface Builder {
   /** Previous score snapshot for delta calculation. */
   previousScores?: CachedScores;
   // Student identity — optional for legacy docs
-  school?: string;
+  /**
+   * Free-text school / program affiliation as the builder typed it.
+   * Legacy docs stored this under `school: string`; the service layer
+   * normalizes that legacy field onto `schoolName` on read so existing
+   * data keeps working without a backfill.
+   */
+  schoolName?: string;
+  /**
+   * Buffalo-area school the builder self-identifies with. Distinct from
+   * `schoolName` (free text) — this is the canonical enum used for
+   * `/at/[school]` directory routes and Discover filtering.
+   */
+  school?: BuffaloSchool;
+  /** Greater-Buffalo location anchor for `/in/buffalo` directory. */
+  location?: BuilderLocation;
+  /** Where the builder sits in the school-to-work arc. */
+  lifecycleStatus?: BuilderLifecycleStatus;
   major?: string;
   gradYear?: number;
   targetRoles?: string[];
