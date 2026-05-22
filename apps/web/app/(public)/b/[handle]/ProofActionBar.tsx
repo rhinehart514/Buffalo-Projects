@@ -9,15 +9,21 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 
 import {
   Button,
   Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  Surface,
 } from "@/components/ui-next";
 import { Linkedin, Link2, QrCode, Share2, Send, X } from "@/icons";
 
@@ -185,6 +191,7 @@ export function ProofActionBar({
   );
 
   const displayUrl = profileUrl.replace(/^https?:\/\//, "");
+  const qrPortalTarget = typeof document !== "undefined" ? document.body : null;
   const containerClass =
     density === "hero"
       ? "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
@@ -238,61 +245,81 @@ export function ProofActionBar({
         </div>
       </div>
 
-      {qrOpen ? (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background/85"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setQrOpen(false);
-            }
-          }}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`QR code for ${name}'s profile`}
-        >
-          <Card
-            variant="panel"
-            padding="lg"
-            className="relative mx-4 w-full max-w-sm text-center"
-          >
-            <Button
-              type="button"
-              onClick={() => setQrOpen(false)}
-              aria-label="Close"
-              variant="ghost"
-              size="icon-sm"
-              className="absolute right-3 top-3 text-foreground-secondary"
+      {qrOpen && qrPortalTarget
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[70] flex items-center justify-center bg-background/85 px-4"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) {
+                  setQrOpen(false);
+                }
+              }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="proof-qr-title"
+              aria-describedby="proof-qr-description"
             >
-              <X strokeWidth={1.5} aria-hidden />
-            </Button>
-            <div className="mb-5 flex justify-center">
-              {qrSrc ? (
-                // Data-URL output from `qrcode`. next/image cannot optimize
-                // an in-memory data URL, so a plain <img> is correct here.
-
-                <img
-                  src={qrSrc}
-                  alt={`QR code linking to ${name}'s profile`}
-                  width={256}
-                  height={256}
-                  className="rounded-card"
-                />
-              ) : (
-                <div
-                  aria-label="Generating QR code"
-                  className="flex size-64 items-center justify-center rounded-card border border-border bg-muted/45 text-xs text-foreground-secondary"
+              <Card
+                variant="panel"
+                padding="lg"
+                radius="xl"
+                className="relative w-full max-w-sm text-center"
+              >
+                <Button
+                  type="button"
+                  onClick={() => setQrOpen(false)}
+                  aria-label="Close QR code"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="absolute right-3 top-3 text-foreground-secondary"
                 >
-                  Generating QR
-                </div>
-              )}
-            </div>
-            <p className="mb-1 text-sm text-foreground-secondary">
-              Scan to view {name}&apos;s project-backed profile
-            </p>
-            <p className="font-mono text-xs text-foreground/30">{displayUrl}</p>
-          </Card>
-        </div>
-      ) : null}
+                  <X strokeWidth={1.5} aria-hidden />
+                </Button>
+                <CardHeader className="mx-auto mb-5 max-w-[17rem] items-center pr-8">
+                  <CardTitle id="proof-qr-title" className="text-base">
+                    Share {name}&apos;s profile
+                  </CardTitle>
+                  <CardDescription
+                    id="proof-qr-description"
+                    className="text-[13px]"
+                  >
+                    Scan to open the project-backed proof page.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="items-center">
+                  <div className="mb-5 flex justify-center">
+                    {qrSrc ? (
+                      // Data-URL output from `qrcode`. next/image cannot
+                      // optimize an in-memory data URL, so a plain <img> is
+                      // correct here.
+                      <img
+                        src={qrSrc}
+                        alt={`QR code linking to ${name}'s profile`}
+                        width={256}
+                        height={256}
+                        className="rounded-card border border-border"
+                      />
+                    ) : (
+                      <Surface
+                        aria-label="Generating QR code"
+                        variant="accent"
+                        radius="lg"
+                        padding="none"
+                        className="flex size-64 items-center justify-center text-xs text-foreground-secondary"
+                      >
+                        Generating QR
+                      </Surface>
+                    )}
+                  </div>
+                  <p className="font-mono text-xs text-foreground/40">
+                    {displayUrl}
+                  </p>
+                </CardContent>
+              </Card>
+            </div>,
+            qrPortalTarget,
+          )
+        : null}
     </>
   );
 }
