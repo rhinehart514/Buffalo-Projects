@@ -12,6 +12,7 @@ import {
   CardDescription,
   CardMeta,
   CardTitle,
+  Dot,
 } from "@/components/ui-next";
 import type { WorkEntry } from "@/types/accelerator";
 
@@ -36,7 +37,10 @@ export function ProjectWorkLog({ entries }: Props) {
               className="relative flex flex-col gap-3 sm:flex-row sm:items-start"
               padding="sm"
             >
-              <span className="absolute -left-[21px] top-5 size-2.5 rounded-full border border-border bg-foreground shadow-sm sm:-left-[25px]" />
+              <Dot
+                variant="primary"
+                className="absolute -left-[21px] top-5 size-2.5 border border-border shadow-sm sm:-left-[25px]"
+              />
               <Badge variant="outline" appearance="ghost" size="xs">
                 {sourceIcon(entry)}
               </Badge>

@@ -4,6 +4,7 @@ import { ClickableArtifactLinks } from "../ClickableArtifactLinks";
 import type { InspectStep } from "./projectProofHelpers";
 
 import {
+  Badge,
   Button,
   Card,
   CardContent,
@@ -155,9 +156,15 @@ export function ProjectHero({
                 <ol className="flex flex-col gap-3">
                   {inspectSteps.map((step, index) => (
                     <li key={step.label} className="flex gap-3">
-                      <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border text-[11px] font-semibold text-foreground-secondary">
+                      <Badge
+                        variant="secondary"
+                        appearance="light"
+                        size="md"
+                        shape="circle"
+                        className="shrink-0 tabular-nums"
+                      >
                         {index + 1}
-                      </span>
+                      </Badge>
                       <div>
                         <CardTitle as="h3" className="text-sm">
                           {step.label}

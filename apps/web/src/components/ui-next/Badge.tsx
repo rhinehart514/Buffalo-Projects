@@ -265,6 +265,7 @@ export function Dot({ variant, className, ...props }: DotProps) {
 
   return (
     <span
+      data-slot="dot"
       className={cn(
         "inline-block size-2 rounded-full",
         dotVariantStyles[resolvedVariant],

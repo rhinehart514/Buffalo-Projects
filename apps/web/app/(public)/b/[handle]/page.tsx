@@ -383,7 +383,7 @@ export default async function BuilderProofPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <EvaluatorBanner />
-      <div className="relative mx-auto flex max-w-[1000px] flex-col gap-12 px-5 py-20 md:px-8 md:py-28">
+      <div className="relative mx-auto flex max-w-[1000px] flex-col gap-10 px-6 py-14 sm:py-20 md:gap-12 md:px-8 md:py-28">
         {/* Strongest proof comes before profile decoration. */}
         <FeaturedProofPacket
           handle={handle}

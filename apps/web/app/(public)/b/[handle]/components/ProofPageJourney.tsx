@@ -1,6 +1,6 @@
 import { OwnerOnlyEmptyState } from "../OwnerOnlyEmptyState";
 
-import { Badge, Card, CardMeta } from "@/components/ui-next";
+import { Badge, Card, CardMeta, Dot } from "@/components/ui-next";
 import type {
   Builder,
   Milestone,
@@ -246,7 +246,10 @@ export function ProofPageJourney({
                 padding="sm"
                 className="relative"
               >
-                <span className="absolute -left-[21px] top-5 size-2.5 rounded-full border border-border bg-foreground shadow-sm sm:-left-[25px]" />
+                <Dot
+                  variant="primary"
+                  className="absolute -left-[21px] top-5 size-2.5 border border-border shadow-sm sm:-left-[25px]"
+                />
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
                     {formatDateKey(dateKey)}
@@ -264,7 +267,7 @@ export function ProofPageJourney({
                       key={entry.id}
                       className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0"
                     >
-                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-foreground-secondary" />
+                      <Dot className="mt-1.5 size-1.5 shrink-0" />
                       <div className="min-w-0">
                         <p className="text-sm leading-snug text-foreground">
                           {entry.title}
