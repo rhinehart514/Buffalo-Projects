@@ -79,10 +79,7 @@ export default function ConsentBanner({ className }: { className?: string }) {
         >
           Decline
         </Button>
-        <Button
-          onClick={accept}
-          aria-pressed={consentState === "granted"}
-        >
+        <Button onClick={accept} aria-pressed={consentState === "granted"}>
           Accept
         </Button>
       </CardFooter>
