@@ -2,7 +2,11 @@ import { Card, Skeleton } from "@/components/ui-next";
 
 export default function ProjectsLoading() {
   return (
-    <div className="flex flex-col gap-6 p-6 md:p-8">
+    <div
+      role="status"
+      aria-label="Loading projects"
+      className="flex flex-col gap-6 p-6 md:p-8"
+    >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-3">
           <Skeleton className="h-3 w-20 rounded-full" />

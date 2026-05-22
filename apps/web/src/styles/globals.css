@@ -74,6 +74,8 @@
     --divider: 0 0% 90%;
     --divider-strong: 0 0% 84%;
     --border-light: 0 0% 94%;
+    --skeleton-base: 0 0% 93%;
+    --skeleton-sheen: 0 0% 99%;
     --glass-fill: 0 0% 100% / 0.72;
     --glass-fill-elevated: 0 0% 100% / 0.88;
     --glass-fill-strong: 0 0% 100% / 0.96;
@@ -181,6 +183,8 @@
     --surface: 0 0% 7%;
     --surface-elevated: 0 0% 10%;
     --surface-hover: 0 0% 14%;
+    --skeleton-base: 0 0% 13%;
+    --skeleton-sheen: 0 0% 20%;
 
     /* Borders */
     --border: 0 0% 100% / 0.063;
@@ -502,6 +506,43 @@
 
 .animate-shimmer {
   animation: shimmer 2s linear infinite;
+}
+
+/* Skeleton loading placeholder — sheen sweep, content-shaped */
+@keyframes skeleton-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: hsl(var(--skeleton-base));
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--skeleton-sheen) / 0.85),
+    transparent
+  );
+  animation: skeleton-sweep 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .skeleton::after {
+    display: none;
+  }
 }
 
 @keyframes fadeIn {

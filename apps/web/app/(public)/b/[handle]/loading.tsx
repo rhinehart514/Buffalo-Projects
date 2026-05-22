@@ -2,7 +2,11 @@ import { Card, Skeleton } from "@/components/ui-next";
 
 export default function BuilderProofLoading() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-16 md:px-12 md:py-24 lg:px-20">
+    <div
+      role="status"
+      aria-label="Loading proof page"
+      className="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-16 md:px-12 md:py-24 lg:px-20"
+    >
       <Skeleton className="h-4 w-20" />
 
       <div className="flex flex-col gap-4">
