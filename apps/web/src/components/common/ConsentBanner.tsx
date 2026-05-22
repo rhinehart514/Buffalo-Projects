@@ -2,14 +2,22 @@
 
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui-next";
-import { env } from "@/config/env";
+import {
+  Button,
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui-next";
 import { cn } from "@/lib/utils";
 import AnalyticsService from "@/services/analyticsService";
 
-const analyticsEnabled = env.getFlag("NEXT_PUBLIC_ENABLE_ANALYTICS", [
-  "VITE_ENABLE_ANALYTICS",
-]);
+const analyticsEnabled =
+  process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"] === "true" ||
+  process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"] === "1" ||
+  process.env["VITE_ENABLE_ANALYTICS"] === "true" ||
+  process.env["VITE_ENABLE_ANALYTICS"] === "1";
 
 export default function ConsentBanner({ className }: { className?: string }) {
   const [visible, setVisible] = useState(false);
@@ -44,41 +52,40 @@ export default function ConsentBanner({ className }: { className?: string }) {
   };
 
   return (
-    <div
+    <Card
       className={cn(
-        "fixed inset-x-0 bottom-4 z-[60] mx-auto flex max-w-3xl flex-col gap-4 rounded-card border border-border bg-card px-6 py-5 text-sm text-foreground-secondary shadow-sm sm:flex-row sm:items-center sm:justify-between",
+        "fixed inset-x-4 bottom-4 z-[60] mx-auto flex max-w-3xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between",
         className,
       )}
+      variant="raised"
+      radius="lg"
+      padding="lg"
       role="region"
       aria-label="Analytics consent banner"
     >
-      <div className="flex flex-col gap-2">
-        <p className="font-display text-base text-foreground">
-          Allow analytics cookies?
-        </p>
-        <p>
+      <CardHeader className="mb-0 max-w-2xl gap-2">
+        <CardTitle as="h2">Allow analytics cookies?</CardTitle>
+        <CardDescription>
           We use PostHog and Google Analytics to understand how Buffalo builders
           use the platform. Declining keeps everything local. You can change
           this later in settings.
-        </p>
-      </div>
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        </CardDescription>
+      </CardHeader>
+      <CardFooter className="mt-0 flex-col items-stretch gap-2 sm:flex-row sm:items-center">
         <Button
           variant="outline"
-          className="rounded-full px-5"
           onClick={decline}
           aria-pressed={consentState === "denied"}
         >
           Decline
         </Button>
         <Button
-          className="rounded-full px-5"
           onClick={accept}
           aria-pressed={consentState === "granted"}
         >
           Accept
         </Button>
-      </div>
-    </div>
+      </CardFooter>
+    </Card>
   );
 }
