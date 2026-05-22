@@ -32,7 +32,7 @@ export function JoinScreen() {
   if (user) {
     return (
       <FocusShell>
-        <div className="space-y-3 text-center py-4">
+        <div className="flex flex-col gap-3 py-4 text-center">
           <p className="text-[15px] font-semibold text-foreground">
             You already have an account.
           </p>
@@ -47,7 +47,7 @@ export function JoinScreen() {
   return (
     <FocusShell
       align={step === "input" ? "center" : "top"}
-      cardClassName="border-primary/10 shadow-2xl shadow-primary/10"
+      cardClassName="border-border shadow-sm"
       fineprint={
         <p className="text-[13px] text-foreground-secondary">
           Already have an account?{" "}

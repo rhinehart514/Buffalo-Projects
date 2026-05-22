@@ -7,9 +7,9 @@ export const designSystem = {
   colors: {
     // Background layers
     background: {
-      primary: "#0A0D14",
-      secondary: "#0E1119",
-      tertiary: "#141824",
+      primary: "#111111",
+      secondary: "#171717",
+      tertiary: "#1F1F1F",
       elevated: "rgba(255, 255, 255, 0.04)",
     },
 
@@ -17,21 +17,21 @@ export const designSystem = {
     border: {
       primary: "rgba(255, 255, 255, 0.063)",
       secondary: "rgba(255, 255, 255, 0.075)",
-      accent: "rgba(59, 130, 246, 0.3)",
+      accent: "rgba(255, 255, 255, 0.16)",
     },
 
     // Text colors
     text: {
-      primary: "#EAEDF3",
-      secondary: "#8B8FA5",
-      tertiary: "#5C6078",
-      inverse: "#0A0D14",
+      primary: "#F5F5F5",
+      secondary: "#A3A3A3",
+      tertiary: "#737373",
+      inverse: "#111111",
     },
 
     // Accent colors
     accent: {
-      blue: "#3B82F6",
-      purple: "#8B5CF6",
+      neutral: "#737373",
+      muted: "#737373",
       green: "#5CB85C",
       orange: "#F59E0B",
       red: "#E85D5D",
@@ -40,9 +40,9 @@ export const designSystem = {
 
     // Interactive states
     interactive: {
-      primary: "#3B82F6",
-      "primary-hover": "#2563EB",
-      "primary-active": "#1D4ED8",
+      primary: "#F5F5F5",
+      "primary-hover": "#E5E5E5",
+      "primary-active": "#D4D4D4",
       secondary: "rgba(255, 255, 255, 0.024)",
       "secondary-hover": "rgba(255, 255, 255, 0.04)",
       "secondary-active": "rgba(255, 255, 255, 0.05)",
@@ -83,14 +83,14 @@ export const designSystem = {
       success: "#5CB85C",
       warning: "#F59E0B",
       error: "#E85D5D",
-      info: "#3B82F6",
+      info: "#D4D4D4",
     },
 
     // Environment colors
     environment: {
       sunrise: "#F59E0B",
       sunset: "#E85D5D",
-      ocean: "#3B82F6",
+      ocean: "#737373",
       forest: "#5CB85C",
     },
 
@@ -263,11 +263,11 @@ export const designSystem = {
     // Button variants
     button: {
       primary: {
-        bg: "bg-gradient-to-r from-primary-600 to-primary-700",
-        text: "text-white",
-        hover: "hover:from-primary-700 hover:to-primary-800",
-        focus: "focus:ring-4 focus:ring-primary-500/20",
-        shadow: "shadow-lg shadow-primary-500/25",
+        bg: "bg-foreground",
+        text: "text-background",
+        hover: "hover:bg-foreground/90",
+        focus: "focus:ring-2 focus:ring-ring/30",
+        shadow: "shadow-sm",
       },
       secondary: {
         bg: "bg-neutral-100 border border-neutral-200",
@@ -277,10 +277,10 @@ export const designSystem = {
         shadow: "shadow-sm",
       },
       outline: {
-        bg: "bg-transparent border-2 border-primary-500",
-        text: "text-primary-600",
-        hover: "hover:bg-primary-50 hover:border-primary-600",
-        focus: "focus:ring-4 focus:ring-primary-500/20",
+        bg: "bg-transparent border border-border",
+        text: "text-foreground",
+        hover: "hover:bg-muted hover:border-border-hover",
+        focus: "focus:ring-2 focus:ring-ring/30",
         shadow: "shadow-sm",
       },
     },
@@ -288,44 +288,42 @@ export const designSystem = {
     // Card variants
     card: {
       default: {
-        bg: "bg-white",
-        border: "border border-neutral-200",
+        bg: "bg-card",
+        border: "border border-border",
         shadow: "shadow-sm",
-        radius: "rounded-xl",
+        radius: "rounded-card",
       },
       elevated: {
-        bg: "bg-white",
-        border: "border-0",
-        shadow: "shadow-lg",
-        radius: "rounded-xl",
+        bg: "bg-card",
+        border: "border border-border",
+        shadow: "shadow-sm",
+        radius: "rounded-card",
       },
       glass: {
-        bg: "bg-white/10 backdrop-blur-md",
-        border: "border border-white/20",
-        shadow: "shadow-xl",
-        radius: "rounded-xl",
+        bg: "bg-card",
+        border: "border border-border",
+        shadow: "shadow-sm",
+        radius: "rounded-card",
       },
     },
 
     // Input variants
     input: {
       default: {
-        bg: "bg-white",
-        border: "border border-neutral-300",
-        text: "text-neutral-900",
-        placeholder: "placeholder-neutral-500",
-        focus:
-          "focus:border-primary-500 focus:ring-4 focus:ring-primary-500/20",
-        radius: "rounded-lg",
+        bg: "bg-background",
+        border: "border border-border",
+        text: "text-foreground",
+        placeholder: "placeholder:text-foreground-secondary",
+        focus: "focus:border-border-hover focus:ring-2 focus:ring-ring/30",
+        radius: "rounded-input",
       },
       dark: {
-        bg: "bg-neutral-800",
-        border: "border border-neutral-600",
-        text: "text-white",
-        placeholder: "placeholder-neutral-400",
-        focus:
-          "focus:border-primary-400 focus:ring-4 focus:ring-primary-500/20",
-        radius: "rounded-lg",
+        bg: "bg-background",
+        border: "border border-border",
+        text: "text-foreground",
+        placeholder: "placeholder:text-foreground-secondary",
+        focus: "focus:border-border-hover focus:ring-2 focus:ring-ring/30",
+        radius: "rounded-input",
       },
     },
   },

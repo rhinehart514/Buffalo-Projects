@@ -4,7 +4,7 @@
  * Raw color values - DO NOT use directly in components.
  * These are the foundation for semantic tokens.
  *
- * Product identity: evidence workspace with restrained Buffalo blue.
+ * Product identity: evidence workspace with restrained neutral ink.
  * Raw values support semantic tokens. Components should not import these.
  *
  * @see semantic/colors.ts for component-specific color mappings
@@ -15,54 +15,20 @@ export const COLOR_PRIMITIVES = {
   // NEUTRAL SCALE
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   neutral: {
-    0: "#03050A", // Tinted near-black
-    50: "#0A0D14", // Dark workspace background
-    100: "#0E1119", // Dark elevated surface
-    150: "#14182440", // Translucent elevated surface
-    200: "#1E2130", // Borders / elevated opaque
-    300: "#252838", // Surface hover
-    400: "#5C6078", // Tertiary text
-    500: "#5C6078", // Tertiary text
-    600: "#8B8FA5", // Secondary text
-    700: "#d4d4d4", // Light text
-    800: "#e5e5e5", // Lighter text
-    900: "#EAEDF3", // Primary text
-    950: "#fafafa", // Almost white
-    1000: "#FBFCFF", // Tinted near-white
-  },
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // INDIGO SCALE
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  indigo: {
-    50: "#eef2ff",
-    100: "#e0e7ff",
-    200: "#c7d2fe",
-    300: "#a5b4fc",
-    400: "#818cf8",
-    500: "#6366F1",
-    600: "#4f46e5", // Hover state
-    700: "#4338ca", // Active state
-    800: "#3730a3",
-    900: "#312e81",
-    950: "#1e1b4b",
-  },
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // BLUE SCALE (Secondary)
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  blue: {
-    50: "#eff6ff",
-    100: "#dbeafe",
-    200: "#bfdbfe",
-    300: "#93c5fd",
-    400: "#60a5fa",
-    500: "#3b82f6",
-    600: "#2563eb",
-    700: "#1d4ed8",
-    800: "#1e40af",
-    900: "#1e3a8a",
-    950: "#172554",
+    0: "#080808", // Neutral near-black
+    50: "#111111", // Dark workspace background
+    100: "#171717", // Dark elevated surface
+    150: "#1f1f1f66", // Translucent elevated surface
+    200: "#262626", // Borders / elevated opaque
+    300: "#333333", // Surface hover
+    400: "#737373", // Tertiary text
+    500: "#737373", // Tertiary text
+    600: "#A3A3A3", // Secondary text
+    700: "#D4D4D4", // Light text
+    800: "#E5E5E5", // Lighter text
+    900: "#F5F5F5", // Primary text
+    950: "#FAFAFA", // Almost white
+    1000: "#FFFFFF", // Pure white
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -149,40 +115,6 @@ export const COLOR_PRIMITIVES = {
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // TEAL SCALE (Accent - OpenAI inspired)
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  teal: {
-    50: "#f0fdfa",
-    100: "#ccfbf1",
-    200: "#99f6e4",
-    300: "#5eead4",
-    400: "#2dd4bf",
-    500: "#14b8a6",
-    600: "#0d9488",
-    700: "#0f766e",
-    800: "#115e59",
-    900: "#134e4a",
-    950: "#042f2e",
-  },
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // PURPLE SCALE (Accent)
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  purple: {
-    50: "#faf5ff",
-    100: "#f3e8ff",
-    200: "#e9d5ff",
-    300: "#d8b4fe",
-    400: "#c084fc",
-    500: "#a855f7",
-    600: "#9333ea",
-    700: "#7c3aed",
-    800: "#6b21a8",
-    900: "#581c87",
-    950: "#3b0764",
-  },
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // TRANSLUCENT MATERIAL TOKENS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   glass: {
@@ -192,8 +124,8 @@ export const COLOR_PRIMITIVES = {
     border: "rgba(255, 255, 255, 0.063)", // #FFFFFF10 — default glass border
     borderHover: "rgba(255, 255, 255, 0.075)", // #FFFFFF14 — hover state
     borderStrong: "rgba(255, 255, 255, 0.094)", // #FFFFFF18 — emphasized
-    accentBorder: "rgba(59, 130, 246, 0.094)", // #3B82F618 — accent glass border
-    accentGlow: "rgba(59, 130, 246, 0.094)", // #3B82F618 — subtle blue glow
+    accentBorder: "rgba(255, 255, 255, 0.12)",
+    accentGlow: "rgba(255, 255, 255, 0.1)",
     backdrop: "56px", // blur radius for glass surfaces
   },
 
@@ -207,8 +139,8 @@ export const COLOR_PRIMITIVES = {
     warningGlow: "rgba(245, 158, 11, 0.4)", // #F59E0B66
     dangerMuted: "rgba(232, 93, 93, 0.1)", // #E85D5D1A
     dangerGlow: "rgba(232, 93, 93, 0.4)", // #E85D5D66
-    infoMuted: "rgba(59, 130, 246, 0.1)", // #3B82F61A
-    infoGlow: "rgba(59, 130, 246, 0.4)", // #3B82F666
+    infoMuted: "rgba(255, 255, 255, 0.08)",
+    infoGlow: "rgba(255, 255, 255, 0.2)",
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -224,9 +156,9 @@ export const COLOR_PRIMITIVES = {
   // GLOW TOKENS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   glow: {
-    cyan: "rgba(96, 165, 250, 0.13)", // #60A5FA22
-    purple: "rgba(59, 130, 246, 0.19)", // #3B82F630
-    accent: "rgba(59, 130, 246, 0.094)", // #3B82F618
+    neutral: "rgba(255, 255, 255, 0.08)",
+    muted: "rgba(255, 255, 255, 0.06)",
+    accent: "rgba(255, 255, 255, 0.08)",
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -245,10 +177,7 @@ export const COLOR_PRIMITIVES = {
 
 export type ColorPrimitives = typeof COLOR_PRIMITIVES;
 export type NeutralScale = keyof typeof COLOR_PRIMITIVES.neutral;
-export type BlueScale = keyof typeof COLOR_PRIMITIVES.blue;
 export type GreenScale = keyof typeof COLOR_PRIMITIVES.green;
 export type RedScale = keyof typeof COLOR_PRIMITIVES.red;
 export type OrangeScale = keyof typeof COLOR_PRIMITIVES.orange;
 export type AmberScale = keyof typeof COLOR_PRIMITIVES.amber;
-export type TealScale = keyof typeof COLOR_PRIMITIVES.teal;
-export type PurpleScale = keyof typeof COLOR_PRIMITIVES.purple;

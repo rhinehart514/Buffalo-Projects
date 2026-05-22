@@ -3,7 +3,7 @@
 import { AlertCircle } from "lucide-react";
 import { useEffect } from "react";
 
-import { BACKGROUND, BORDER, BUTTON, CARD, ICON, TEXT } from "@/tokens";
+import { BACKGROUND, BUTTON, CARD, ICON, TEXT } from "@/tokens";
 import { logger } from "@/utils/logger";
 
 interface GlobalErrorProps {
@@ -42,6 +42,51 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
         }}
       >
+        <style>{`
+          .global-error-button {
+            height: 40px;
+            border-radius: 12px;
+            border: 1px solid ${BUTTON.secondary.border};
+            background: ${BUTTON.secondary.background.default};
+            color: ${BUTTON.secondary.text.default};
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition:
+              background-color 150ms ease,
+              border-color 150ms ease,
+              color 150ms ease,
+              box-shadow 150ms ease,
+              opacity 150ms ease;
+          }
+          .global-error-button:hover {
+            background: ${BUTTON.secondary.background.hover};
+            border-color: ${BACKGROUND.glass.borderHover};
+          }
+          .global-error-button:focus-visible,
+          .global-error-link:focus-visible {
+            outline: 2px solid ${BACKGROUND.glass.borderHover};
+            outline-offset: 2px;
+          }
+          .global-error-link {
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: ${TEXT.secondary};
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            border-radius: 12px;
+            transition:
+              color 150ms ease,
+              background-color 150ms ease;
+          }
+          .global-error-link:hover {
+            color: ${TEXT.primary};
+            background: ${BUTTON.ghost.background.hover};
+          }
+        `}</style>
         <main
           role="alert"
           aria-live="assertive"
@@ -52,36 +97,17 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             alignItems: "center",
             justifyContent: "center",
             padding: "48px 20px",
-            overflow: "hidden",
           }}
         >
-          <div
-            aria-hidden
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: "50%",
-              width: 500,
-              height: 500,
-              transform: "translate(-50%, -50%)",
-              borderRadius: "9999px",
-              background: `radial-gradient(circle, ${BACKGROUND.info.glow} 0%, transparent 70%)`,
-              opacity: 0.35,
-              pointerEvents: "none",
-            }}
-          />
-
           <div style={{ position: "relative", width: "100%", maxWidth: 440 }}>
             <div
               style={{
-                borderRadius: 20,
-                border: `1px solid ${BORDER.glass.default}`,
-                background: BACKGROUND.glass.fill,
+                borderRadius: CARD.default.radius,
+                border: `1px solid ${CARD.default.border}`,
+                background: CARD.default.background,
                 padding: 32,
                 textAlign: "center",
-                boxShadow: `${CARD.glass.shadow}, ${CARD.glass.innerHighlight}`,
-                backdropFilter: "blur(56px)",
-                WebkitBackdropFilter: "blur(56px)",
+                boxShadow: CARD.default.shadow,
               }}
             >
               <AlertCircle
@@ -129,31 +155,13 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                     });
                     reset();
                   }}
-                  style={{
-                    height: 40,
-                    borderRadius: 12,
-                    border: `1px solid ${BUTTON.secondary.border}`,
-                    background: BUTTON.secondary.background.default,
-                    color: BUTTON.secondary.text.default,
-                    fontSize: 14,
-                    fontWeight: 500,
-                    cursor: "pointer",
-                  }}
+                  className="global-error-button"
                 >
                   Retry
                 </button>
                 <a
                   href="mailto:rhinehart514@gmail.com?subject=Error+Report"
-                  style={{
-                    height: 40,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: TEXT.secondary,
-                    fontSize: 14,
-                    fontWeight: 500,
-                    textDecoration: "none",
-                  }}
+                  className="global-error-link"
                 >
                   Report this
                 </a>

@@ -10,6 +10,9 @@
 import { Pencil, X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { Button } from "@/components/ui-next";
+import { cn } from "@/lib/utils";
+
 interface SideDrawerProps {
   open: boolean;
   onClose: () => void;
@@ -68,12 +71,14 @@ export function SideDrawer({
 
   return (
     <>
-      {/* Scrim — translucent void with blur, per design system */}
-      <button
+      {/* Scrim */}
+      <Button
         type="button"
         aria-label="Close drawer"
         onClick={onClose}
-        className="fixed inset-0 z-40 bg-background/60 backdrop-blur-sm transition-opacity duration-200"
+        variant="ghost"
+        size="md"
+        className="fixed inset-0 z-40 h-auto w-auto rounded-none bg-background/72 p-0 transition-opacity duration-200 hover:bg-background/72"
       />
 
       {/* Drawer surface */}
@@ -82,27 +87,26 @@ export function SideDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[480px] animate-[drawer-slide-in_200ms_ease-out] flex-col border-l border-glass-border-strong bg-glass-fill-strong shadow-2xl shadow-black/40 backdrop-blur-surface md:w-[480px]"
-        style={{
-          WebkitBackdropFilter: "blur(56px)",
-        }}
+        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[480px] animate-[drawer-slide-in_200ms_ease-out] flex-col border-l border-border bg-card shadow-sm md:w-[480px]"
       >
         {/* Header */}
-        <header className="flex items-center justify-between border-b border-glass-border px-8 pb-4 pt-8">
+        <header className="flex items-center justify-between border-b border-border px-8 pb-4 pt-8">
           <h2
             id={titleId}
             className="font-display text-base font-semibold text-foreground"
           >
             {title}
           </h2>
-          <button
+          <Button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-foreground-secondary transition-colors hover:bg-white/[0.04] hover:text-foreground"
+            variant="ghost"
+            size="icon-sm"
+            className="text-foreground-secondary"
           >
-            <X size={20} strokeWidth={1.5} />
-          </button>
+            <X strokeWidth={1.5} />
+          </Button>
         </header>
 
         {/* Body — scrollable */}
@@ -110,9 +114,7 @@ export function SideDrawer({
 
         {/* Footer */}
         {footer && (
-          <footer className="border-t border-glass-border px-8 py-6">
-            {footer}
-          </footer>
+          <footer className="border-t border-border px-8 py-6">{footer}</footer>
         )}
       </div>
 
@@ -140,14 +142,16 @@ interface EditChipProps {
 
 function EditChip({ onClick, label = "Edit" }: EditChipProps) {
   return (
-    <button
+    <Button
       type="button"
       onClick={onClick}
-      className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-glass-border-strong bg-glass-fill-strong px-2.5 py-1 font-display text-[11px] font-semibold uppercase tracking-wider text-foreground-secondary opacity-0 backdrop-blur-surface transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100"
+      variant="secondary"
+      size="sm"
+      className="absolute right-3 top-3 z-10 h-7 px-2.5 font-display text-[11px] uppercase tracking-wider text-foreground-secondary opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
     >
-      <Pencil size={12} strokeWidth={1.5} />
+      <Pencil strokeWidth={1.5} />
       {label}
-    </button>
+    </Button>
   );
 }
 
@@ -170,7 +174,10 @@ export function EditRegion({
 }: EditRegionProps) {
   return (
     <div
-      className={`group relative -m-3 rounded-2xl border border-transparent bg-transparent p-3 transition-colors duration-150 hover:border-primary/25 hover:bg-primary-subtle ${className}`}
+      className={cn(
+        "group relative -m-3 rounded-card border border-transparent bg-transparent p-3 transition-colors duration-150 hover:border-border-hover hover:bg-muted",
+        className,
+      )}
     >
       <EditChip onClick={onEdit} label={label} />
       {children}

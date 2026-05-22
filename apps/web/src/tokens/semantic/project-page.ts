@@ -73,7 +73,7 @@ export const PROJECT_PAGE = {
     },
     gap: SPACING_PRIMITIVES.rem[4],
     image: {
-      rounded: "rounded-xl",
+      rounded: "rounded-card",
       ring: "ring-1 ring-border/50",
       hover: {
         scale: "scale-[1.02]",
@@ -88,13 +88,13 @@ export const PROJECT_PAGE = {
    */
   linkCard: {
     aspectRatio: "aspect-[2/1]",
-    rounded: "rounded-xl",
-    background: "bg-gradient-to-br from-muted/30 via-muted/20 to-transparent",
-    border: "border border-glass-border",
+    rounded: "rounded-card",
+    background: "bg-card",
+    border: "border border-border",
     padding: SPACING_PRIMITIVES.rem[6],
     hover: {
       scale: "scale-[1.01]",
-      borderColor: "border-primary/40",
+      borderColor: "border-border-hover",
       shadow: BOX_SHADOW.md,
       duration: "duration-300",
     },
@@ -104,17 +104,17 @@ export const PROJECT_PAGE = {
    * Stats bar configuration
    */
   stats: {
-    background: "bg-glass-fill-elevated/10",
-    border: "border-y border-glass-border",
-    backdrop: "backdrop-blur-sm",
+    background: "bg-muted/10",
+    border: "border-y border-border",
+    backdrop: "",
     padding: `${SPACING_PRIMITIVES.rem[4]} ${SPACING_PRIMITIVES.rem[8]}`,
     paddingMobile: `${SPACING_PRIMITIVES.rem[3]} ${SPACING_PRIMITIVES.rem[4]}`,
     gap: SPACING_PRIMITIVES.rem[8],
     gapMobile: SPACING_PRIMITIVES.rem[4],
     icon: {
       size: "h-5 w-5",
-      color: "text-primary",
-      background: "bg-primary/15",
+      color: "text-foreground",
+      background: "bg-muted",
       rounded: "rounded-full",
       padding: "p-2",
     },
@@ -136,12 +136,12 @@ export const PROJECT_PAGE = {
    */
   bmc: {
     block: {
-      rounded: "rounded-lg",
+      rounded: "rounded-card",
       padding: SPACING_PRIMITIVES.rem[6],
-      background: "bg-glass-fill-elevated/30",
-      border: "border border-glass-border",
+      background: "bg-muted/30",
+      border: "border border-border",
       hover: {
-        background: "hover:bg-glass-fill-elevated/50",
+        background: "hover:bg-muted/50",
         duration: "duration-200",
       },
     },
@@ -169,15 +169,15 @@ export const PROJECT_PAGE = {
    */
   timeline: {
     card: {
-      rounded: "rounded-xl",
+      rounded: "rounded-card",
       padding: SPACING_PRIMITIVES.rem[6],
-      background: "bg-glass-fill",
-      border: "border border-glass-border",
+      background: "bg-muted/45",
+      border: "border border-border",
       shadow: BOX_SHADOW.sm,
     },
     connector: {
       width: "w-px",
-      color: "bg-glass-border",
+      color: "bg-border",
       margin: "ml-3",
     },
   },
@@ -189,7 +189,7 @@ export const PROJECT_PAGE = {
     hover: {
       scale: "scale-[1.02]",
       shadow: BOX_SHADOW.lg,
-      borderColor: "border-primary/30",
+      borderColor: "border-border-hover",
       duration: "duration-300",
       ease: "ease-out",
     },

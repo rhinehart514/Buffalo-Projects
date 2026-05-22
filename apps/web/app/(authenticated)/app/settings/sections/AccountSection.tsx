@@ -3,8 +3,9 @@
 import type { Dispatch, SetStateAction } from "react";
 
 import {
-  GlassInput,
   SectionCard,
+  SettingsInlineAction,
+  SettingsInput,
   SettingsRow,
 } from "../components/SettingsAtoms";
 
@@ -104,25 +105,21 @@ export function AccountSection(props: AccountSectionProps) {
               {userEmail ?? "—"}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setEmailEdit((v) => !v)}
-            className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-          >
+          <SettingsInlineAction onClick={() => setEmailEdit((v) => !v)}>
             {emailEdit ? "Cancel" : "Change"}
-          </button>
+          </SettingsInlineAction>
         </div>
         {emailEdit && (
-          <div className="mt-3 space-y-2">
+          <div className="mt-3 flex flex-col gap-2">
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-              <GlassInput
+              <SettingsInput
                 id="settings-new-email"
                 type="email"
                 value={newEmail}
                 onChange={setNewEmail}
                 placeholder="New email"
               />
-              <GlassInput
+              <SettingsInput
                 id="settings-confirm-email"
                 type="email"
                 value={confirmEmail}
@@ -130,7 +127,7 @@ export function AccountSection(props: AccountSectionProps) {
                 placeholder="Confirm new email"
               />
             </div>
-            <GlassInput
+            <SettingsInput
               id="settings-email-current-pwd"
               type="password"
               value={emailCurrentPwd}
@@ -164,32 +161,28 @@ export function AccountSection(props: AccountSectionProps) {
             </p>
             <p className="mt-1 text-[14px] text-foreground">••••••••••</p>
           </div>
-          <button
-            type="button"
-            onClick={() => setPwdEdit((v) => !v)}
-            className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-          >
+          <SettingsInlineAction onClick={() => setPwdEdit((v) => !v)}>
             {pwdEdit ? "Cancel" : "Update password"}
-          </button>
+          </SettingsInlineAction>
         </div>
         {pwdEdit && (
-          <div className="mt-3 space-y-2">
+          <div className="mt-3 flex flex-col gap-2">
             <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
-              <GlassInput
+              <SettingsInput
                 id="settings-current-pwd"
                 type="password"
                 value={currentPwd}
                 onChange={setCurrentPwd}
                 placeholder="Current"
               />
-              <GlassInput
+              <SettingsInput
                 id="settings-new-pwd"
                 type="password"
                 value={newPwd}
                 onChange={setNewPwd}
                 placeholder="New"
               />
-              <GlassInput
+              <SettingsInput
                 id="settings-confirm-pwd"
                 type="password"
                 value={confirmPwd}
@@ -225,28 +218,24 @@ export function AccountSection(props: AccountSectionProps) {
             <p className="text-[13px] font-medium text-foreground-secondary">
               Handle
             </p>
-            <p className="mt-1 truncate text-[14px] text-primary">
+            <p className="mt-1 truncate font-mono text-[13px] text-foreground-secondary">
               buffaloprojects.com/b/{handle || "—"}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setHandleEdit((v) => !v)}
-            className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-          >
+          <SettingsInlineAction onClick={() => setHandleEdit((v) => !v)}>
             {handleEdit ? "Cancel" : "Change"}
-          </button>
+          </SettingsInlineAction>
         </div>
         {handleEdit && (
           <div className="mt-3 flex items-center gap-3">
-            <GlassInput
+            <SettingsInput
               id="settings-handle"
               value={handle}
               onChange={setHandle}
               placeholder="handle"
             />
             <span
-              className={`inline-block h-2 w-2 rounded-full ${
+              className={`inline-block size-2 rounded-full ${
                 handle.length >= 3 ? "bg-success" : "bg-warning"
               }`}
               aria-label={
@@ -261,19 +250,15 @@ export function AccountSection(props: AccountSectionProps) {
       <SettingsRow className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <span
-            className={`inline-block h-2 w-2 rounded-full ${
+            className={`inline-block size-2 rounded-full ${
               linkedinConnected ? "bg-success" : "bg-foreground-secondary"
             }`}
           />
           <p className="text-[14px] text-foreground">LinkedIn</p>
         </div>
-        <button
-          type="button"
-          onClick={onLinkedInToggle}
-          className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-        >
+        <SettingsInlineAction onClick={onLinkedInToggle}>
           {linkedinConnected ? "Disconnect" : "Reconnect"}
-        </button>
+        </SettingsInlineAction>
       </SettingsRow>
 
       <div className="flex justify-end pt-1">

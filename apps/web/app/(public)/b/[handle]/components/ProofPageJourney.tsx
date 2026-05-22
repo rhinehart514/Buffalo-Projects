@@ -1,5 +1,6 @@
 import { OwnerOnlyEmptyState } from "../OwnerOnlyEmptyState";
 
+import { Badge, Card, CardMeta } from "@/components/ui-next";
 import type {
   Builder,
   Milestone,
@@ -111,7 +112,7 @@ function EvidenceLinks({
   const imageLinks = links.filter(isImageUrl);
   const nonImageLinks = [...new Set(links)].filter((url) => !isImageUrl(url));
   return (
-    <div className="space-y-1.5 pt-1">
+    <div className="flex flex-col gap-1.5 pt-1">
       {imageLinks.length > 0 && (
         <div className="grid grid-cols-3 gap-1.5">
           {imageLinks.map((url, idx) => (
@@ -137,15 +138,17 @@ function EvidenceLinks({
               return null;
             }
             return (
-              <a
+              <Badge
                 key={`${idPrefix}-evidence-${idx}`}
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-[10px] text-primary/70 hover:text-primary transition-colors"
+                asChild
+                variant="secondary"
+                appearance="light"
+                size="sm"
               >
-                {host} ↗
-              </a>
+                <a href={url} target="_blank" rel="noopener noreferrer">
+                  {host} ↗
+                </a>
+              </Badge>
             );
           })}
         </div>
@@ -197,7 +200,7 @@ export function ProofPageJourney({
     workEntries.length + newMilestones.length + milestones.length;
 
   return (
-    <div id="journey" className="space-y-5">
+    <div id="journey" className="flex flex-col gap-5">
       {/* Only show header when there's content or for owners (handled by OwnerOnlyEmptyState) */}
       {hasAnyContent && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -214,17 +217,17 @@ export function ProofPageJourney({
             </p>
           </div>
           {evidenceCount > 0 && (
-            <span className="rounded-full border border-glass-border bg-background px-3 py-1 text-[12px] text-foreground-secondary">
+            <Badge variant="secondary" appearance="light" size="lg">
               {evidenceCount} evidence item
               {evidenceCount === 1 ? "" : "s"}
-            </span>
+            </Badge>
           )}
         </div>
       )}
 
       {/* ── Work Entries (auto-logged activity) ────────────────── */}
       {hasWorkEntries && (
-        <div className="relative space-y-3 pl-4 before:absolute before:bottom-3 before:left-[7px] before:top-3 before:w-px before:bg-white/[0.08] sm:pl-5 sm:before:left-[9px]">
+        <div className="relative flex flex-col gap-3 pl-4 before:absolute before:bottom-3 before:left-[7px] before:top-3 before:w-px before:bg-border sm:pl-5 sm:before:left-[9px]">
           {sortedDates.map((dateKey) => {
             const dayEntries = entryGroups.get(dateKey)!;
             const commitCount = dayEntries.filter(
@@ -237,13 +240,15 @@ export function ProofPageJourney({
             );
 
             return (
-              <div
+              <Card
                 key={dateKey}
-                className="relative rounded-card border border-glass-border bg-background p-4"
+                variant="panel"
+                padding="sm"
+                className="relative"
               >
-                <span className="absolute -left-[21px] top-5 h-2.5 w-2.5 rounded-full border border-primary/50 bg-primary shadow-lg shadow-primary/20 sm:-left-[25px]" />
+                <span className="absolute -left-[21px] top-5 size-2.5 rounded-full border border-border bg-foreground shadow-sm sm:-left-[25px]" />
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
                     {formatDateKey(dateKey)}
                   </p>
                   {commitCount > 0 && (
@@ -253,13 +258,13 @@ export function ProofPageJourney({
                     </span>
                   )}
                 </div>
-                <div className="mt-3 divide-y divide-glass-border">
+                <div className="mt-3 divide-y divide-border">
                   {dayEntries.map((entry) => (
                     <div
                       key={entry.id}
                       className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0"
                     >
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/70" />
+                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-foreground-secondary" />
                       <div className="min-w-0">
                         <p className="text-sm leading-snug text-foreground">
                           {entry.title}
@@ -273,7 +278,7 @@ export function ProofPageJourney({
                     </div>
                   ))}
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>
@@ -281,7 +286,7 @@ export function ProofPageJourney({
 
       {/* ── New Milestones (subcollection, project-linked) ─────── */}
       {hasNewMilestones && (
-        <div className="space-y-3">
+        <div className="flex flex-col gap-3">
           {newMilestones
             .sort(
               (a, b) =>
@@ -293,14 +298,16 @@ export function ProofPageJourney({
                 : undefined;
               const date = toDate(m.createdAt);
               return (
-                <div
+                <Card
                   key={m.id}
-                  className="rounded-lg border border-glass-border bg-background p-4 mb-3 space-y-2"
+                  variant="panel"
+                  padding="sm"
+                  className="mb-3 flex flex-col gap-3"
                 >
-                  <div className="space-y-0.5">
-                    <p className="text-xs font-mono text-primary/50 uppercase">
+                  <div className="flex flex-col gap-0.5">
+                    <CardMeta className="text-foreground-tertiary">
                       {projectName ?? "Update"}
-                    </p>
+                    </CardMeta>
                     <span className="text-[10px] text-foreground/30 block">
                       {formatDate(date)}
                     </span>
@@ -338,7 +345,7 @@ export function ProofPageJourney({
                   {m.evidenceLinks && m.evidenceLinks.length > 0 && (
                     <EvidenceLinks links={m.evidenceLinks} idPrefix={m.id} />
                   )}
-                </div>
+                </Card>
               );
             })}
         </div>
@@ -346,7 +353,7 @@ export function ProofPageJourney({
 
       {/* ── Legacy Milestones (submissions collection) ─────────── */}
       {hasLegacyMilestones && (
-        <div className="space-y-3">
+        <div className="flex flex-col gap-3">
           {milestones
             .sort(
               (a, b) =>
@@ -354,14 +361,16 @@ export function ProofPageJourney({
             )
             .map((m, idx) => {
               return (
-                <div
+                <Card
                   key={m.id}
-                  className="rounded-lg border border-glass-border bg-background p-4 mb-3 space-y-2"
+                  variant="panel"
+                  padding="sm"
+                  className="mb-3 flex flex-col gap-3"
                 >
-                  <div className="space-y-0.5">
-                    <p className="text-xs font-mono text-primary/50 uppercase">
+                  <div className="flex flex-col gap-0.5">
+                    <CardMeta className="text-foreground-tertiary">
                       Update {milestones.length - idx}
-                    </p>
+                    </CardMeta>
                     {m.createdAt && (
                       <span className="text-[10px] text-foreground/30 block">
                         {formatDate(toDate(m.createdAt))}
@@ -403,7 +412,7 @@ export function ProofPageJourney({
                   {m.evidenceLinks && m.evidenceLinks.length > 0 && (
                     <EvidenceLinks links={m.evidenceLinks} idPrefix={m.id} />
                   )}
-                </div>
+                </Card>
               );
             })}
         </div>
@@ -412,12 +421,12 @@ export function ProofPageJourney({
       {/* ── Empty state (owner only — visitors see nothing) ───── */}
       {!hasAnyMilestones && !hasWorkEntries && (
         <>
-          <div className="rounded-3xl border border-glass-border bg-surface-elevated p-5 shadow-inner sm:p-6">
+          <Card variant="panel" padding="md" className="sm:p-6">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
               <div className="max-w-[620px]">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
+                <CardMeta className="text-foreground-tertiary">
                   Evidence queue
-                </p>
+                </CardMeta>
                 <h2 className="mt-2 text-[22px] font-semibold text-foreground">
                   Project in progress.
                 </h2>
@@ -428,18 +437,30 @@ export function ProofPageJourney({
                 </p>
               </div>
               <div className="grid min-w-[220px] gap-2 text-[12px] text-foreground-secondary">
-                <span className="rounded-full border border-glass-border bg-background px-3 py-2">
+                <Badge
+                  variant="outline"
+                  size="lg"
+                  className="h-auto justify-start py-2"
+                >
                   Artifact links
-                </span>
-                <span className="rounded-full border border-glass-border bg-background px-3 py-2">
+                </Badge>
+                <Badge
+                  variant="outline"
+                  size="lg"
+                  className="h-auto justify-start py-2"
+                >
                   Dated progress
-                </span>
-                <span className="rounded-full border border-glass-border bg-background px-3 py-2">
+                </Badge>
+                <Badge
+                  variant="outline"
+                  size="lg"
+                  className="h-auto justify-start py-2"
+                >
                   External vouches
-                </span>
+                </Badge>
               </div>
             </div>
-          </div>
+          </Card>
           <OwnerOnlyEmptyState
             builderUid={builder.uid}
             message="Your journey starts with your first milestone."

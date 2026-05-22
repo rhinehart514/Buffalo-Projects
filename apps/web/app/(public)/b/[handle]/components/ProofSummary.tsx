@@ -1,5 +1,7 @@
 import type { PublicBuilder } from "./publicTypes";
 
+import { Button, Card, CardMeta, Surface } from "@/components/ui-next";
+
 interface ProofSummaryProps {
   builder: PublicBuilder;
   highlights: Array<{ value: string; label: string; detail: string }>;
@@ -16,7 +18,13 @@ export function ProofSummary({
   }
 
   return (
-    <section className="rounded-3xl border border-glass-border bg-surface-elevated p-5 shadow-inner sm:p-6">
+    <Surface
+      as="section"
+      variant="raised"
+      radius="lg"
+      padding="lg"
+      className="sm:p-6"
+    >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:items-start">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
@@ -31,44 +39,43 @@ export function ProofSummary({
             project evidence before asking for a resume.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <a
-              href="#projects"
-              className="inline-flex h-10 items-center rounded-full bg-foreground px-5 text-[13px] font-semibold text-background transition-colors hover:bg-foreground/90"
-            >
-              Inspect work
-            </a>
+            <Button asChild size="lg">
+              <a href="#projects">Inspect work</a>
+            </Button>
             {contactLink ? (
-              <a
-                href={contactLink.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-10 items-center rounded-full border border-glass-border bg-background px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-elevated"
-              >
-                {contactLink.label}
-              </a>
+              <Button asChild variant="secondary" size="lg">
+                <a
+                  href={contactLink.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {contactLink.label}
+                </a>
+              </Button>
             ) : null}
           </div>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           {highlights.map((highlight) => (
-            <div
+            <Card
               key={`${highlight.label}-${highlight.value}`}
-              className="rounded-card border border-glass-border bg-background p-4"
+              variant="panel"
+              padding="sm"
             >
               <p className="text-[28px] font-semibold leading-none text-foreground">
                 {highlight.value}
               </p>
-              <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
+              <CardMeta className="mt-2 text-foreground-tertiary">
                 {highlight.label}
-              </p>
+              </CardMeta>
               <p className="mt-2 text-[12px] leading-5 text-foreground-secondary">
                 {highlight.detail}
               </p>
-            </div>
+            </Card>
           ))}
         </div>
       </div>
-    </section>
+    </Surface>
   );
 }

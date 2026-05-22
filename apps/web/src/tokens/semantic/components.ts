@@ -4,7 +4,7 @@
  * Maps primitives to specific component patterns (buttons, cards, inputs, etc.)
  * USE THESE for consistent component styling.
  *
- * Product identity: restrained Buffalo blue, evidence-led surfaces, and
+ * Product identity: restrained neutral product, evidence-led surfaces, and
  * workflow primitives for trust, readiness, and sendability.
  */
 
@@ -30,7 +30,7 @@ export const BUTTON = {
       disabled: COLOR_PRIMITIVES.neutral[500],
     },
     border: "transparent",
-    shadow: `0 2px 12px rgba(59, 130, 246, 0.08)`,
+    shadow: `0 2px 12px rgba(0, 0, 0, 0.08)`,
     radius: BORDER_RADIUS.lg,
   },
 
@@ -187,12 +187,12 @@ export const CARD = {
     backdropBlur: COLOR_PRIMITIVES.glass.backdrop,
   },
 
-  // Accent glass card — blue-tinted for featured content
+  // Accent glass card — neutral emphasis for featured content
   glassAccent: {
     background: COLOR_PRIMITIVES.glass.fillElevated,
     border: COLOR_PRIMITIVES.glass.accentBorder,
-    shadow: `0 8px 40px rgba(59, 130, 246, 0.05)`,
-    innerHighlight: "inset 0 1px 0 rgba(59, 130, 246, 0.06)",
+    shadow: `0 8px 40px rgba(255, 255, 255, 0.05)`,
+    innerHighlight: "inset 0 1px 0 rgba(255, 255, 255, 0.06)",
     radius: BORDER_RADIUS["2xl"],
     padding: SPACING_PRIMITIVES.rem[6],
     backdropBlur: COLOR_PRIMITIVES.glass.backdrop,
@@ -214,7 +214,7 @@ export const INPUT = {
     border: {
       default: COLOR_PRIMITIVES.glass.borderStrong,
       hover: "rgba(255, 255, 255, 0.12)",
-      focus: COLOR_PRIMITIVES.blue[500], // Blue focus ring
+      focus: COLOR_PRIMITIVES.neutral[900],
       error: COLOR_PRIMITIVES.red[600],
       disabled: COLOR_PRIMITIVES.neutral[200],
     },
@@ -225,7 +225,7 @@ export const INPUT = {
     },
     shadow: {
       default: BOX_SHADOW.none,
-      focus: `0 0 0 3px rgba(59, 130, 246, 0.15)`,
+      focus: `0 0 0 3px rgba(255, 255, 255, 0.1)`,
       error: `0 0 0 3px rgba(239, 68, 68, 0.1)`,
     },
     radius: BORDER_RADIUS.lg,
@@ -265,8 +265,8 @@ export const BADGE = {
     radius: BORDER_RADIUS.md,
   },
   primary: {
-    background: "rgba(59, 130, 246, 0.1)", // Indigo tint
-    text: COLOR_PRIMITIVES.blue[500],
+    background: "rgba(255, 255, 255, 0.08)", // Neutral tint
+    text: COLOR_PRIMITIVES.neutral[700],
     border: "transparent",
     radius: BORDER_RADIUS.md,
   },
@@ -336,8 +336,8 @@ export const CANVAS_BLOCK = {
     },
     border: {
       default: "rgba(255, 255, 255, 0.1)",
-      hover: "rgba(59, 130, 246, 0.4)", // Indigo hover
-      complete: "rgba(59, 130, 246, 0.3)", // Indigo when complete
+      hover: "rgba(255, 255, 255, 0.18)", // Neutral hover
+      complete: "rgba(255, 255, 255, 0.16)", // Neutral when complete
     },
     radius: BORDER_RADIUS.lg,
     padding: SPACING_PRIMITIVES.rem[2],
@@ -347,11 +347,11 @@ export const CANVAS_BLOCK = {
   // Core block (Value Propositions)
   core: {
     background: {
-      default: "rgba(59, 130, 246, 0.12)", // Indigo
-      hover: "rgba(59, 130, 246, 0.15)",
+      default: "rgba(255, 255, 255, 0.08)", // Neutral
+      hover: "rgba(255, 255, 255, 0.1)",
     },
     border: {
-      default: "rgba(59, 130, 246, 0.4)",
+      default: "rgba(255, 255, 255, 0.18)",
     },
     radius: BORDER_RADIUS["2xl"],
     padding: SPACING_PRIMITIVES.rem[3],
@@ -364,22 +364,22 @@ export const CANVAS_BLOCK = {
  */
 export const PIVOT = {
   minor: {
-    background: "rgba(59, 130, 246, 0.15)", // Indigo
-    border: "rgba(59, 130, 246, 0.4)",
-    node: "rgba(59, 130, 246, 0.2)",
-    text: COLOR_PRIMITIVES.blue[400],
+    background: "rgba(255, 255, 255, 0.1)", // Neutral
+    border: "rgba(255, 255, 255, 0.18)",
+    node: "rgba(255, 255, 255, 0.12)",
+    text: COLOR_PRIMITIVES.neutral[700],
   },
   major: {
-    background: "rgba(59, 130, 246, 0.2)", // Blue-500
-    border: "rgba(59, 130, 246, 0.4)",
-    node: "rgba(59, 130, 246, 0.25)",
-    text: COLOR_PRIMITIVES.blue[400],
+    background: "rgba(255, 255, 255, 0.12)", // Neutral
+    border: "rgba(255, 255, 255, 0.18)",
+    node: "rgba(255, 255, 255, 0.14)",
+    text: COLOR_PRIMITIVES.neutral[700],
   },
   complete: {
-    background: "rgba(124, 58, 237, 0.2)", // Purple-600
-    border: "rgba(124, 58, 237, 0.4)",
-    node: "rgba(124, 58, 237, 0.25)",
-    text: COLOR_PRIMITIVES.purple[400],
+    background: "rgba(255, 255, 255, 0.12)", // Neutral
+    border: "rgba(255, 255, 255, 0.18)",
+    node: "rgba(255, 255, 255, 0.14)",
+    text: COLOR_PRIMITIVES.neutral[700],
   },
 } as const;
 
@@ -408,58 +408,58 @@ export const WORKSPACE_SURFACE = {
 
   // Primary accent surface (highlights, active states)
   primaryAccent: {
-    background: "rgba(59, 130, 246, 0.1)", // Indigo
-    border: "rgba(59, 130, 246, 0.3)",
+    background: "rgba(255, 255, 255, 0.08)",
+    border: "rgba(255, 255, 255, 0.18)",
   },
 } as const;
 
 /**
  * Workspace Stage Colors
  * For project stage badges and indicators
- * Uses Buffalo blue as the primary color with variants for different stages
+ * Uses neutral emphasis with semantic status colors only where status matters.
  */
 export const STAGE_COLORS = {
   idea: {
-    background: "rgba(59, 130, 246, 0.15)", // Indigo for ideas
-    text: COLOR_PRIMITIVES.blue[400],
-    border: "rgba(59, 130, 246, 0.3)",
-    className: "bg-blue-500/15 text-blue-400 border-blue-500/30",
+    background: "rgba(255, 255, 255, 0.08)",
+    text: COLOR_PRIMITIVES.neutral[700],
+    border: "rgba(255, 255, 255, 0.16)",
+    className: "bg-muted text-muted-foreground border-border",
   },
   research: {
-    background: "rgba(124, 58, 237, 0.15)", // Purple for research
-    text: COLOR_PRIMITIVES.purple[400],
-    border: "rgba(124, 58, 237, 0.3)",
-    className: "bg-purple-500/15 text-purple-400 border-purple-500/30",
+    background: "rgba(255, 255, 255, 0.08)",
+    text: COLOR_PRIMITIVES.neutral[700],
+    border: "rgba(255, 255, 255, 0.16)",
+    className: "bg-muted text-muted-foreground border-border",
   },
   planning: {
-    background: "rgba(59, 130, 246, 0.15)", // Lighter blue for planning
-    text: COLOR_PRIMITIVES.blue[400],
-    border: "rgba(59, 130, 246, 0.3)",
-    className: "bg-blue-400/15 text-blue-300 border-blue-400/30",
+    background: "rgba(255, 255, 255, 0.08)",
+    text: COLOR_PRIMITIVES.neutral[700],
+    border: "rgba(255, 255, 255, 0.16)",
+    className: "bg-muted text-muted-foreground border-border",
   },
   building: {
-    background: "rgba(20, 184, 166, 0.15)", // Teal for building
-    text: COLOR_PRIMITIVES.teal[400],
-    border: "rgba(20, 184, 166, 0.3)",
-    className: "bg-teal-500/15 text-teal-400 border-teal-500/30",
+    background: "rgba(255, 255, 255, 0.08)",
+    text: COLOR_PRIMITIVES.neutral[700],
+    border: "rgba(255, 255, 255, 0.16)",
+    className: "bg-muted text-muted-foreground border-border",
   },
   testing: {
-    background: "rgba(245, 158, 11, 0.15)", // Amber for testing
-    text: COLOR_PRIMITIVES.amber[400],
-    border: "rgba(245, 158, 11, 0.3)",
-    className: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+    background: "rgba(255, 255, 255, 0.08)",
+    text: COLOR_PRIMITIVES.neutral[700],
+    border: "rgba(255, 255, 255, 0.16)",
+    className: "bg-muted text-muted-foreground border-border",
   },
   launching: {
-    background: "rgba(34, 197, 94, 0.15)", // Green for launching
-    text: COLOR_PRIMITIVES.green[400],
-    border: "rgba(34, 197, 94, 0.3)",
-    className: "bg-green-500/15 text-green-400 border-green-500/30",
+    background: "rgba(255, 255, 255, 0.08)",
+    text: COLOR_PRIMITIVES.neutral[700],
+    border: "rgba(255, 255, 255, 0.16)",
+    className: "bg-muted text-muted-foreground border-border",
   },
   scaling: {
-    background: "rgba(16, 185, 129, 0.15)", // Emerald for scaling
-    text: COLOR_PRIMITIVES.green[500],
-    border: "rgba(16, 185, 129, 0.3)",
-    className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+    background: "rgba(255, 255, 255, 0.08)",
+    text: COLOR_PRIMITIVES.neutral[700],
+    border: "rgba(255, 255, 255, 0.16)",
+    className: "bg-muted text-muted-foreground border-border",
   },
 } as const;
 
@@ -490,13 +490,13 @@ export type ProjectStage = keyof typeof STAGE_COLORS;
  * These differentiate Buffalo Projects from generic canvas tools.
  */
 export const WEDGE = {
-  /** Reflection prompts - uses blue */
+  /** Reflection prompts */
   reflection: {
-    background: "rgba(59, 130, 246, 0.08)",
-    border: "rgba(59, 130, 246, 0.2)",
-    borderHigh: "rgba(59, 130, 246, 0.4)",
-    accent: COLOR_PRIMITIVES.blue[500],
-    iconBg: "rgba(59, 130, 246, 0.2)",
+    background: "rgba(255, 255, 255, 0.06)",
+    border: "rgba(255, 255, 255, 0.16)",
+    borderHigh: "rgba(255, 255, 255, 0.28)",
+    accent: COLOR_PRIMITIVES.neutral[900],
+    iconBg: "rgba(255, 255, 255, 0.12)",
   },
 
   /** Evidence gap indicators - amber warning colors */
@@ -512,9 +512,9 @@ export const WEDGE = {
       text: COLOR_PRIMITIVES.amber[400],
     },
     partial: {
-      background: "rgba(59, 130, 246, 0.1)",
-      border: "rgba(59, 130, 246, 0.3)",
-      text: COLOR_PRIMITIVES.blue[400],
+      background: "rgba(255, 255, 255, 0.06)",
+      border: "rgba(255, 255, 255, 0.16)",
+      text: COLOR_PRIMITIVES.neutral[700],
     },
     supported: {
       background: COLOR_PRIMITIVES.semantic.successMuted, // #5CB85C1A
@@ -523,20 +523,20 @@ export const WEDGE = {
     },
   },
 
-  /** Peer intelligence - purple for community */
+  /** Peer intelligence */
   peer: {
-    background: "rgba(124, 58, 237, 0.08)",
-    border: "rgba(124, 58, 237, 0.2)",
-    accent: COLOR_PRIMITIVES.purple[400],
-    iconBg: "rgba(124, 58, 237, 0.2)",
+    background: "rgba(255, 255, 255, 0.06)",
+    border: "rgba(255, 255, 255, 0.16)",
+    accent: COLOR_PRIMITIVES.neutral[700],
+    iconBg: "rgba(255, 255, 255, 0.12)",
   },
 
-  /** Narrative export - teal for storytelling */
+  /** Narrative export */
   narrative: {
-    background: "rgba(20, 184, 166, 0.08)",
-    border: "rgba(20, 184, 166, 0.2)",
-    accent: COLOR_PRIMITIVES.teal[400],
-    iconBg: "rgba(20, 184, 166, 0.2)",
+    background: "rgba(255, 255, 255, 0.06)",
+    border: "rgba(255, 255, 255, 0.16)",
+    accent: COLOR_PRIMITIVES.neutral[700],
+    iconBg: "rgba(255, 255, 255, 0.12)",
   },
 } as const;
 

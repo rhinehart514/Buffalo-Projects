@@ -21,7 +21,7 @@ import {
 import { HandleInput, type HandleStatus } from "@/components/auth/HandleInput";
 import { LinkedInButton } from "@/components/auth/LinkedInButton";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
-import { Surface } from "@/components/ui-next";
+import { Button, Surface } from "@/components/ui-next";
 import type { ParsedArtifact } from "@/services/artifactParserService";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
@@ -166,7 +166,7 @@ export function JoinAccountCreationStep({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col gap-5">
       {/* Project summary pill */}
       <Surface
         variant="panel"
@@ -178,16 +178,18 @@ export function JoinAccountCreationStep({
         <span className="truncate text-[13px] text-foreground-secondary">
           {artifact.title}
         </span>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={onBack}
-          className="ml-auto shrink-0 text-[12px] text-foreground-secondary hover:text-foreground transition-colors"
+          className="ml-auto h-auto shrink-0 px-0 py-0 text-[12px] hover:bg-transparent"
         >
           Change
-        </button>
+        </Button>
       </Surface>
 
-      <div className="space-y-1">
+      <div className="flex flex-col gap-1">
         <AuthEyebrow>Step 2 of 2 · Claim the project workflow</AuthEyebrow>
         <h2 className="text-[18px] font-semibold text-foreground">
           Create the account that owns this profile.
@@ -206,7 +208,10 @@ export function JoinAccountCreationStep({
       <LinkedInButton label="Sign up with LinkedIn" />
       <AuthDivider />
 
-      <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+      <form
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-4"
+      >
         {error && (
           <AuthAlert>
             <p>{error}</p>
@@ -225,7 +230,7 @@ export function JoinAccountCreationStep({
           disabled={submitting}
         />
 
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <AuthInput
             id="join-password"
             type="password"

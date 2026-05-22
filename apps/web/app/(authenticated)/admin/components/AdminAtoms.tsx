@@ -2,14 +2,29 @@ import type { ReactNode } from "react";
 
 import type { BuilderItem } from "../types";
 
+import {
+  Button,
+  Card,
+  badgeVariants,
+  cardVariants,
+} from "@/components/ui-next";
 import { cn } from "@/lib/utils";
 
-export const ADMIN_PANEL_CLASS =
-  "rounded-2xl border border-glass-border bg-surface-elevated p-5 shadow-inner";
-export const ADMIN_ROW_CLASS =
-  "rounded-xl border border-glass-border bg-background px-4 py-3";
-export const ADMIN_MUTED_TAG_CLASS =
-  "rounded-md border border-glass-border bg-surface-elevated px-2 py-1";
+export const ADMIN_PANEL_CLASS = cardVariants({
+  variant: "panel",
+  padding: "md",
+  radius: "lg",
+});
+export const ADMIN_ROW_CLASS = cardVariants({
+  variant: "default",
+  padding: "sm",
+  radius: "lg",
+});
+export const ADMIN_MUTED_TAG_CLASS = badgeVariants({
+  variant: "secondary",
+  appearance: "light",
+  size: "md",
+});
 
 export function CountTile({
   label,
@@ -27,12 +42,12 @@ export function CountTile({
         ? "text-success"
         : "text-destructive";
   return (
-    <div className="rounded-2xl border border-glass-border bg-background p-4">
+    <Card variant="default" padding="sm" radius="lg">
       <p className={cn("text-2xl font-bold", toneClass)}>{value}</p>
       <p className="mt-1 text-[11px] font-medium uppercase tracking-[1px] text-foreground-secondary">
         {label}
       </p>
-    </div>
+    </Card>
   );
 }
 
@@ -48,20 +63,17 @@ export function IconAction({
   destructive?: boolean;
 }) {
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon"
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={cn(
-        "inline-flex h-9 w-9 items-center justify-center rounded-md text-foreground-secondary transition-colors",
-        destructive
-          ? "hover:bg-destructive/10 hover:text-destructive"
-          : "hover:bg-glass-fill-elevated hover:text-foreground",
-      )}
+      className={cn(destructive && "text-destructive hover:bg-destructive/10")}
     >
       {icon}
-    </button>
+    </Button>
   );
 }
 

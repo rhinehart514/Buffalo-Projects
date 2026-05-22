@@ -55,13 +55,13 @@ const VARIANT_STYLES = {
     shadow-sm
   `,
   secondary: `
-    bg-surface-elevated text-foreground
-    border border-glass-border
-    hover:bg-surface-elevated hover:border-glass-border-hover
+    bg-background text-foreground
+    border border-border
+    hover:bg-muted hover:border-border-hover
   `,
   ghost: `
     text-foreground-secondary
-    hover:text-foreground hover:bg-surface-elevated
+    hover:text-foreground hover:bg-muted
   `,
   danger: `
     bg-destructive text-destructive-foreground
@@ -82,9 +82,9 @@ const SIZE_STYLES: Record<ButtonSize, string> = {
   lg: "h-10 px-5 text-[0.9375rem] gap-2 [&_svg]:size-5",
   xl: "h-12 px-6 text-base gap-2.5 [&_svg]:size-5",
   default: "h-9 px-4 text-sm gap-2 [&_svg]:size-4",
-  icon: "h-9 w-9 px-0 rounded-full [&_svg]:size-4",
-  "icon-sm": "h-8 w-8 px-0 rounded-full [&_svg]:size-4",
-  "icon-lg": "h-11 w-11 px-0 rounded-full [&_svg]:size-5",
+  icon: "size-9 px-0 rounded-button [&_svg]:size-4",
+  "icon-sm": "size-8 px-0 rounded-button [&_svg]:size-4",
+  "icon-lg": "size-11 px-0 rounded-button [&_svg]:size-5",
 };
 
 const BUTTON_VARIANT_MAP: Record<ButtonVariant, CoreButtonVariant> = {
@@ -137,7 +137,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       "group relative inline-flex items-center justify-center whitespace-nowrap",
       "rounded-button font-medium",
       "transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150",
-      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       "disabled:cursor-not-allowed disabled:opacity-50",
       // SVG handling - ensures icons stay inline
       "[&_svg]:shrink-0",

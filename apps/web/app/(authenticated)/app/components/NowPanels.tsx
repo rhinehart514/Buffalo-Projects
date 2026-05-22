@@ -13,7 +13,16 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 
-import { Badge, Button, EmptyState, Surface } from "@/components/ui-next";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Input,
+  Select,
+  Surface,
+  Textarea,
+} from "@/components/ui-next";
 import type { Project, ProofSuggestion, WorkEntry } from "@/types/accelerator";
 
 export type NextMoveSuggestion = {
@@ -127,9 +136,9 @@ export function CurrentProofObjectCard({
         ) : null}
       </div>
       {project ? (
-        <div className="mt-5 rounded-panel border border-divider bg-background p-4">
+        <Card variant="panel" padding="sm" radius="md" className="mt-5">
           <div className="flex items-start gap-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-overlay border border-glass-border bg-surface-elevated text-foreground-secondary">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-overlay border border-border bg-muted/45 text-foreground-secondary">
               <FolderOpen size={18} strokeWidth={1.6} />
             </span>
             <span className="min-w-0 flex-1">
@@ -160,7 +169,7 @@ export function CurrentProofObjectCard({
             </span>
           </div>
 
-          <div className="mt-4 rounded-overlay border border-glass-border bg-surface-elevated px-3 py-2.5">
+          <div className="mt-4 rounded-overlay border border-border bg-muted/45 px-3 py-2.5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
               Next proof move
             </p>
@@ -178,7 +187,7 @@ export function CurrentProofObjectCard({
           >
             <Link href={`/app/${project.id}`}>Open proof object</Link>
           </Button>
-        </div>
+        </Card>
       ) : (
         <EmptyState
           title="No proof object yet"
@@ -205,9 +214,9 @@ function packetPathStateClass(state: PacketPathStep["state"]) {
     return "border-success/30 bg-success/10 text-success";
   }
   if (state === "active") {
-    return "border-primary/30 bg-primary/10 text-primary";
+    return "border-border-hover bg-muted text-foreground";
   }
-  return "border-glass-border bg-surface-elevated text-foreground-secondary";
+  return "border-border bg-muted/45 text-foreground-secondary";
 }
 
 export function PacketPathPanel({
@@ -241,17 +250,17 @@ export function PacketPathPanel({
         </Button>
       </div>
 
-      <div className="mt-5 rounded-overlay border border-primary/20 bg-primary/10 px-4 py-3">
+      <div className="mt-5 rounded-panel border border-border bg-muted/45 px-4 py-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
               Next proof move
             </p>
             <p className="mt-1 text-sm leading-6 text-foreground">
               {nextAction}
             </p>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/25 bg-background px-2.5 py-1 text-xs font-semibold text-primary">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-badge border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground-secondary">
             <Send size={12} strokeWidth={1.8} />
             Build loop
           </span>
@@ -263,27 +272,30 @@ export function PacketPathPanel({
           const isReady = step.state === "ready";
           const Icon = isReady ? CheckCircle2 : CircleDot;
           return (
-            <Link
-              key={step.id}
-              href={step.href}
-              className="min-h-[132px] rounded-panel border border-divider bg-background p-4 transition-colors hover:border-glass-border-hover hover:bg-surface-elevated"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold ${packetPathStateClass(
-                    step.state,
-                  )}`}
-                >
-                  <Icon size={12} strokeWidth={1.8} />
-                  {packetPathStateLabel(step.state)}
-                </span>
-              </div>
-              <p className="mt-4 text-sm font-semibold text-foreground">
-                {step.label}
-              </p>
-              <p className="mt-2 text-xs leading-5 text-foreground-secondary">
-                {step.detail}
-              </p>
+            <Link key={step.id} href={step.href} className="block">
+              <Card
+                variant="interactive"
+                padding="sm"
+                radius="md"
+                className="min-h-[132px]"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-badge border px-2 py-1 text-[11px] font-semibold ${packetPathStateClass(
+                      step.state,
+                    )}`}
+                  >
+                    <Icon size={12} strokeWidth={1.8} />
+                    {packetPathStateLabel(step.state)}
+                  </span>
+                </div>
+                <p className="mt-4 text-sm font-semibold text-foreground">
+                  {step.label}
+                </p>
+                <p className="mt-2 text-xs leading-5 text-foreground-secondary">
+                  {step.detail}
+                </p>
+              </Card>
             </Link>
           );
         })}
@@ -313,7 +325,7 @@ export function NextMovePanel({
   return (
     <Surface variant="accent" radius="xl" padding="lg">
       <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-overlay bg-foreground text-background">
+        <span className="flex size-9 items-center justify-center rounded-overlay bg-foreground text-background">
           <Sparkles size={16} strokeWidth={1.7} />
         </span>
         <div>
@@ -325,23 +337,21 @@ export function NextMovePanel({
           </p>
         </div>
       </div>
-      <div className="mt-5 space-y-3">
+      <div className="mt-5 flex flex-col gap-3">
         {items.map((item) => (
-          <Link
-            key={item.id}
-            href={item.href}
-            className="block rounded-overlay border border-glass-border bg-background/60 p-4 transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated"
-          >
-            <p className="text-sm font-semibold text-foreground">
-              {item.label}
-            </p>
-            <p className="mt-1 text-xs leading-5 text-foreground-secondary">
-              {item.body}
-            </p>
-            <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-foreground">
-              {item.action}
-              <ArrowUpRight size={13} />
-            </span>
+          <Link key={item.id} href={item.href} className="block">
+            <Card variant="interactive" padding="sm" radius="md">
+              <p className="text-sm font-semibold text-foreground">
+                {item.label}
+              </p>
+              <p className="mt-1 text-xs leading-5 text-foreground-secondary">
+                {item.body}
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-foreground">
+                {item.action}
+                <ArrowUpRight size={13} />
+              </span>
+            </Card>
           </Link>
         ))}
       </div>
@@ -393,7 +403,7 @@ export function ProofQueue({
         Source activity and AI drafts land here before they become project
         proof.
       </p>
-      <div className="mt-4 space-y-3">
+      <div className="mt-4 flex flex-col gap-3">
         {suggestions.map((item) => {
           const isEditing = editingId === item.id;
           const linkedProject = projectName(projects, item.projectId);
@@ -425,7 +435,7 @@ export function ProofQueue({
           );
         })}
         {suggestions.length === 0 && (
-          <div className="rounded-panel border border-divider bg-background p-3">
+          <Card variant="panel" padding="xs" radius="md">
             <p className="text-sm font-semibold text-foreground">
               No cards waiting.
             </p>
@@ -433,7 +443,7 @@ export function ProofQueue({
               Drop a receipt above and Buffalo will draft a project update for
               review.
             </p>
-          </div>
+          </Card>
         )}
       </div>
     </Surface>
@@ -480,30 +490,33 @@ export function ProofCard({
   onSave: () => void;
 }) {
   return (
-    <div className="rounded-panel border border-divider bg-background p-3">
+    <Card variant="panel" padding="xs" radius="md">
       {isEditing ? (
-        <div className="space-y-3">
-          <input
+        <div className="flex flex-col gap-3">
+          <Input
             value={draft.title}
             onChange={(event) =>
               onDraftChange({ ...draft, title: event.target.value })
             }
-            className="h-9 w-full rounded-input border border-glass-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary/50"
+            aria-label="Proof title"
+            className="h-9 text-sm"
           />
-          <textarea
+          <Textarea
             value={draft.claim}
             onChange={(event) =>
               onDraftChange({ ...draft, claim: event.target.value })
             }
             rows={4}
-            className="w-full resize-none rounded-input border border-glass-border bg-background px-3 py-2 text-sm leading-5 text-foreground outline-none focus:border-primary/50"
+            aria-label="Proof claim"
+            className="resize-none py-2 text-sm leading-5"
           />
-          <select
+          <Select
             value={draft.projectId}
             onChange={(event) =>
               onDraftChange({ ...draft, projectId: event.target.value })
             }
-            className="h-9 w-full rounded-input border border-glass-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary/50"
+            aria-label="Attached project"
+            className="h-9 text-sm"
           >
             <option value="">Attach later</option>
             {projects.map((projectOption) => (
@@ -511,22 +524,24 @@ export function ProofCard({
                 {projectOption.title}
               </option>
             ))}
-          </select>
-          <input
+          </Select>
+          <Input
             value={draft.evidenceUrls}
             onChange={(event) =>
               onDraftChange({ ...draft, evidenceUrls: event.target.value })
             }
             placeholder="Evidence URLs, comma separated"
-            className="h-9 w-full rounded-input border border-glass-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary/50"
+            aria-label="Evidence URLs"
+            className="h-9 text-sm"
           />
-          <input
+          <Input
             value={draft.skills}
             onChange={(event) =>
               onDraftChange({ ...draft, skills: event.target.value })
             }
             placeholder="Skills, comma separated"
-            className="h-9 w-full rounded-input border border-glass-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary/50"
+            aria-label="Skills"
+            className="h-9 text-sm"
           />
           <div className="flex flex-wrap gap-2">
             <Button type="button" size="sm" isLoading={acting} onClick={onSave}>
@@ -545,7 +560,7 @@ export function ProofCard({
       ) : (
         <>
           <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-glass-border bg-background text-foreground-secondary">
+            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground-secondary">
               <Sparkles size={13} strokeWidth={1.7} />
             </span>
             <div className="min-w-0 flex-1">
@@ -599,7 +614,7 @@ export function ProofCard({
           </div>
         </>
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -613,12 +628,12 @@ export function RecentProofPanel({ entries }: { entries: WorkEntry[] }) {
       <h2 className="text-[16px] font-semibold text-foreground">
         Recent project updates
       </h2>
-      <div className="mt-4 space-y-3">
+      <div className="mt-4 flex flex-col gap-3">
         {recentEntries.length > 0 ? (
           recentEntries.map((entry) => (
             <div
               key={entry.id}
-              className="border-b border-divider py-3 last:border-b-0 last:pb-0 first:pt-0"
+              className="border-b border-border py-3 last:border-b-0 last:pb-0 first:pt-0"
             >
               <div className="flex items-center justify-between gap-3">
                 <p className="line-clamp-1 text-sm font-semibold text-foreground">
@@ -679,7 +694,7 @@ export function SignalSnapshot({
 
 function SignalTile({ value, label }: { value: number; label: string }) {
   return (
-    <div className="rounded-control border border-divider bg-background px-3 py-2">
+    <div className="rounded-control border border-border bg-background px-3 py-2">
       <p className="text-[22px] font-semibold leading-none text-foreground tabular-nums">
         {value}
       </p>

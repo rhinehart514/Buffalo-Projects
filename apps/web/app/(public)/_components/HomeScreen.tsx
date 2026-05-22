@@ -4,7 +4,15 @@ import { m } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-import { Button } from "@/components/ui-next";
+import {
+  Button,
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+} from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -39,7 +47,7 @@ export function HomeScreen(_props: HomeScreenProps) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={ANIMATIONS.transition.butter}
-            className="text-[64px] font-semibold leading-[0.95] tracking-[-0.04em] text-foreground sm:text-[96px] md:text-[128px] lg:text-[152px]"
+            className="text-[64px] font-semibold leading-[0.95] tracking-normal text-foreground sm:text-[96px] md:text-[128px] lg:text-[152px]"
           >
             Show your work.
           </m.h1>
@@ -71,34 +79,42 @@ export function HomeScreen(_props: HomeScreenProps) {
       </section>
 
       {/* ───────────────────  THREE DOORS  ─────────────────── */}
-      <section className="border-t border-glass-border">
+      <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             Three doors, one network
           </p>
-          <h2 className="mt-5 max-w-[28ch] text-[28px] font-semibold leading-[1.05] tracking-[-0.02em] text-foreground sm:text-[34px]">
+          <h2 className="mt-5 max-w-[28ch] text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[34px]">
             Students publish. Mentors vouch. Orgs find.
           </h2>
 
-          <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-glass-border bg-glass-border md:grid-cols-3">
+          <div className="mt-10 grid gap-3 md:grid-cols-3">
             {DOORS.map((door) => (
               <Link
                 key={door.id}
                 href={door.href}
-                className="group flex flex-col bg-background p-8 transition-colors hover:bg-glass-fill"
+                className="group block no-underline"
               >
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-                  {door.eyebrow}
-                </p>
-                <h3 className="mt-5 text-[22px] font-semibold leading-[1.15] tracking-[-0.01em] text-foreground">
-                  {door.title}
-                </h3>
-                <p className="mt-3 max-w-[34ch] flex-1 text-[14px] leading-[1.55] text-foreground-secondary">
-                  {door.body}
-                </p>
-                <span className="mt-8 inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
-                  {door.cta} <ArrowRight className="size-3.5" />
-                </span>
+                <Card
+                  variant="interactive"
+                  padding="xl"
+                  className="flex h-full flex-col"
+                >
+                  <CardHeader>
+                    <CardMeta>{door.eyebrow}</CardMeta>
+                    <CardTitle as="h3" className="text-[22px]">
+                      {door.title}
+                    </CardTitle>
+                    <CardDescription className="max-w-[34ch] text-[14px]">
+                      {door.body}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardFooter className="mt-auto">
+                    <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
+                      {door.cta} <ArrowRight className="size-3.5" />
+                    </span>
+                  </CardFooter>
+                </Card>
               </Link>
             ))}
           </div>
@@ -106,14 +122,14 @@ export function HomeScreen(_props: HomeScreenProps) {
       </section>
 
       {/* ───────────────────  WHEN SOMEONE COMES LOOKING  ─────────────────── */}
-      <section className="border-t border-glass-border">
+      <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <div className="grid gap-12 md:grid-cols-[0.45fr_1fr] md:gap-20">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
                 When someone comes looking
               </p>
-              <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-[-0.02em] text-foreground sm:text-[36px]">
+              <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
                 After the demo day. After the launch. After it caught.
               </h2>
               <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.55] text-foreground-secondary">
@@ -121,7 +137,7 @@ export function HomeScreen(_props: HomeScreenProps) {
                 by their assistant.
               </p>
             </div>
-            <dl className="divide-y divide-glass-border">
+            <dl className="divide-y divide-border">
               {ANATOMY.map((item) => (
                 <div
                   key={item.label}
@@ -141,12 +157,12 @@ export function HomeScreen(_props: HomeScreenProps) {
       </section>
 
       {/* ───────────────────  ORGS — Discover  ─────────────────── */}
-      <section className="border-t border-glass-border bg-foreground/[0.015]">
+      <section className="border-t border-border bg-muted/45">
         <div className="mx-auto flex min-h-[60vh] max-w-[1100px] flex-col justify-center px-6 py-28 md:px-10 md:py-32">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             Need a builder?
           </p>
-          <h2 className="mt-6 max-w-[16ch] text-[44px] font-semibold leading-[1.02] tracking-[-0.025em] text-foreground sm:text-[60px] md:text-[72px]">
+          <h2 className="mt-6 max-w-[16ch] text-[44px] font-semibold leading-[1.02] tracking-normal text-foreground sm:text-[60px] md:text-[72px]">
             Search by what they shipped.
           </h2>
           <p className="mt-6 max-w-[44ch] text-[16px] leading-[1.55] text-foreground-secondary md:text-[18px]">
@@ -154,13 +170,17 @@ export function HomeScreen(_props: HomeScreenProps) {
             resume. Free for orgs, mentors, and recruiters.
           </p>
 
-          <ul className="mt-10 grid gap-2.5 max-w-[640px] text-[14px] text-foreground-secondary md:text-[15px]">
+          <ul className="mt-10 grid max-w-[640px] gap-2.5 text-[14px] text-foreground-secondary md:text-[15px]">
             {EXAMPLE_QUERIES.map((q) => (
-              <li
-                key={q}
-                className="rounded-md border border-glass-border bg-background px-4 py-3 font-mono"
-              >
-                {q}
+              <li key={q}>
+                <Card
+                  variant="panel"
+                  padding="sm"
+                  radius="md"
+                  className="font-mono text-foreground-secondary"
+                >
+                  {q}
+                </Card>
               </li>
             ))}
           </ul>
@@ -180,14 +200,14 @@ export function HomeScreen(_props: HomeScreenProps) {
       </section>
 
       {/* ───────────────────  AGENTS — the moat  ─────────────────── */}
-      <section className="border-t border-glass-border bg-foreground/[0.03]">
+      <section className="border-t border-border bg-background">
         <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <div className="grid gap-12 md:grid-cols-[0.55fr_1fr] md:items-start md:gap-16">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
                 For AI hiring agents
               </p>
-              <h2 className="mt-5 text-[28px] font-semibold leading-[1.08] tracking-[-0.02em] text-foreground sm:text-[36px]">
+              <h2 className="mt-5 text-[28px] font-semibold leading-[1.08] tracking-normal text-foreground sm:text-[36px]">
                 Built to be read by your assistant.
               </h2>
               <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.6] text-foreground-secondary">
@@ -196,8 +216,8 @@ export function HomeScreen(_props: HomeScreenProps) {
                 who ships.
               </p>
             </div>
-            <div className="space-y-6 text-[14.5px] leading-[1.6] text-foreground-secondary">
-              <dl className="divide-y divide-glass-border">
+            <div className="flex flex-col gap-6 text-[14.5px] leading-[1.6] text-foreground-secondary">
+              <dl className="divide-y divide-border">
                 {AGENT_PRIMITIVES.map((item) => (
                   <div
                     key={item.label}
@@ -236,12 +256,12 @@ export function HomeScreen(_props: HomeScreenProps) {
       </section>
 
       {/* ───────────────────  CLOSER  (Buffalo, NY anchor)  ─────────────────── */}
-      <section className="border-t border-glass-border">
+      <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-28 md:px-10 md:py-36">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             Buffalo, NY
           </p>
-          <h2 className="mt-6 text-[40px] font-semibold leading-[1.05] tracking-[-0.025em] text-foreground sm:text-[56px] md:text-[72px]">
+          <h2 className="mt-6 text-[40px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[56px] md:text-[72px]">
             <span className="block">Built by college builders,</span>
             <span className="block">in Buffalo.</span>
           </h2>

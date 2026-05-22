@@ -4,7 +4,7 @@
  * Maps primitive colors to specific use cases and contexts.
  * USE THESE in components, not the primitives.
  *
- * Product identity: evidence workspace with restrained Buffalo blue.
+ * Product identity: evidence workspace with restrained neutral ink.
  * Glass tokens are supporting materials, not the default surface strategy.
  *
  * @see primitives/colors.ts for raw color values
@@ -22,8 +22,8 @@ export const BACKGROUND = {
 
   // Surface layers for inspectable project and evidence workspaces.
   surface: {
-    base: COLOR_PRIMITIVES.neutral[50], // #0A0D14
-    secondary: COLOR_PRIMITIVES.neutral[100], // #0E1119
+    base: COLOR_PRIMITIVES.neutral[50], // #111111
+    secondary: COLOR_PRIMITIVES.neutral[100], // #171717
     elevated: COLOR_PRIMITIVES.neutral[150], // translucent elevated
   },
 
@@ -48,10 +48,10 @@ export const BACKGROUND = {
 
   // Semantic backgrounds.
   primary: {
-    default: COLOR_PRIMITIVES.blue[500], // #3B82F6
-    hover: COLOR_PRIMITIVES.blue[600], // #2563EB
-    active: COLOR_PRIMITIVES.blue[700], // #1D4ED8
-    subtle: "rgba(59, 130, 246, 0.06)", // subtle blue background
+    default: COLOR_PRIMITIVES.neutral[950],
+    hover: COLOR_PRIMITIVES.neutral[800],
+    active: COLOR_PRIMITIVES.neutral[900],
+    subtle: "rgba(255, 255, 255, 0.06)",
   },
 
   success: {
@@ -76,8 +76,8 @@ export const BACKGROUND = {
   },
 
   info: {
-    default: COLOR_PRIMITIVES.blue[500],
-    hover: COLOR_PRIMITIVES.blue[600],
+    default: COLOR_PRIMITIVES.neutral[700],
+    hover: COLOR_PRIMITIVES.neutral[600],
     subtle: COLOR_PRIMITIVES.semantic.infoMuted,
     glow: COLOR_PRIMITIVES.semantic.infoGlow,
   },
@@ -96,8 +96,8 @@ export const BACKGROUND = {
 
 export const TEXT = {
   // Default text hierarchy.
-  primary: COLOR_PRIMITIVES.neutral[900], // #F5F5F7
-  secondary: COLOR_PRIMITIVES.neutral[600], // #9CA0A8
+  primary: COLOR_PRIMITIVES.neutral[900], // #F5F5F5
+  secondary: COLOR_PRIMITIVES.neutral[600], // #A3A3A3
   tertiary: COLOR_PRIMITIVES.neutral[500],
   quaternary: COLOR_PRIMITIVES.neutral[400],
   disabled: COLOR_PRIMITIVES.neutral[400],
@@ -109,14 +109,14 @@ export const TEXT = {
   success: COLOR_PRIMITIVES.green[500], // #5CB85C
   warning: COLOR_PRIMITIVES.amber[500], // #F59E0B
   error: COLOR_PRIMITIVES.red[500], // #E85D5D
-  info: COLOR_PRIMITIVES.blue[500], // #3B82F6
+  info: COLOR_PRIMITIVES.neutral[700],
 
-  // Interactive text (blue primary)
+  // Interactive text (neutral primary)
   link: {
-    default: COLOR_PRIMITIVES.blue[500], // #3B82F6
-    hover: COLOR_PRIMITIVES.blue[400],
-    active: COLOR_PRIMITIVES.blue[600],
-    visited: COLOR_PRIMITIVES.purple[600],
+    default: COLOR_PRIMITIVES.neutral[900],
+    hover: COLOR_PRIMITIVES.neutral[800],
+    active: COLOR_PRIMITIVES.neutral[700],
+    visited: COLOR_PRIMITIVES.neutral[700],
   },
 
   // On colored backgrounds
@@ -146,16 +146,16 @@ export const BORDER = {
   interactive: {
     default: "rgba(255, 255, 255, 0.063)", // glass border
     hover: "rgba(255, 255, 255, 0.075)", // glass border hover
-    focus: COLOR_PRIMITIVES.blue[500], // Blue focus
-    active: COLOR_PRIMITIVES.blue[600],
+    focus: COLOR_PRIMITIVES.neutral[900],
+    active: COLOR_PRIMITIVES.neutral[800],
   },
 
-  // Semantic borders (blue primary)
-  primary: COLOR_PRIMITIVES.blue[500], // #3B82F6
+  // Semantic borders
+  primary: COLOR_PRIMITIVES.neutral[900],
   success: COLOR_PRIMITIVES.emerald[400], // #34D399
   warning: COLOR_PRIMITIVES.amber[500],
   error: COLOR_PRIMITIVES.red[600],
-  info: COLOR_PRIMITIVES.blue[600],
+  info: COLOR_PRIMITIVES.neutral[700],
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -173,7 +173,7 @@ export const ICON = {
   success: COLOR_PRIMITIVES.green[500], // #5CB85C
   warning: COLOR_PRIMITIVES.amber[500], // #F59E0B
   error: COLOR_PRIMITIVES.red[500], // #E85D5D
-  info: COLOR_PRIMITIVES.blue[500], // #3B82F6
+  info: COLOR_PRIMITIVES.neutral[700],
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

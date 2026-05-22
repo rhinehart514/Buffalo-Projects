@@ -136,7 +136,7 @@ export function EditableField({
     >
       {/* Edit indicator */}
       {!disabled && isHovered && !isEditing && (
-        <div className="absolute -left-7 top-1/2 -translate-y-1/2 text-primary/40 pointer-events-none">
+        <div className="absolute -left-7 top-1/2 -translate-y-1/2 text-foreground-tertiary pointer-events-none">
           {isEmpty ? (
             <Plus size={14} strokeWidth={1.5} />
           ) : (
@@ -156,8 +156,8 @@ export function EditableField({
         className={`
           ${className}
           ${!disabled ? "cursor-text" : ""}
-          ${isEditing ? "outline-none ring-1 ring-primary/30 rounded-md px-1 -mx-1" : ""}
-          ${!disabled && isHovered && !isEditing ? "ring-1 ring-primary/15 ring-dashed rounded-md px-1 -mx-1" : ""}
+          ${isEditing ? "outline-none ring-1 ring-border-hover rounded-md px-1 -mx-1" : ""}
+          ${!disabled && isHovered && !isEditing ? "ring-1 ring-border ring-dashed rounded-md px-1 -mx-1" : ""}
           ${isEmpty && !isEditing ? "text-foreground-secondary/40 italic" : ""}
           transition-shadow duration-150
         `}

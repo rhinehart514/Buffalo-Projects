@@ -36,9 +36,9 @@ const DOT_COLORS = {
 };
 
 const DOT_SIZES = {
-  sm: "h-2 w-2",
-  md: "h-2.5 w-2.5",
-  lg: "h-3 w-3",
+  sm: "size-2",
+  md: "size-2.5",
+  lg: "size-3",
 };
 
 export function StatusDot({
@@ -85,8 +85,8 @@ interface InlineBadgeProps extends Omit<
 
 const INLINE_BADGE_STYLES: Record<StatusVariant, string> = {
   default: `
-    bg-glass-fill
-    border-glass-border
+    bg-muted/45
+    border-border
     text-foreground-secondary
   `,
   success: `
@@ -105,14 +105,14 @@ const INLINE_BADGE_STYLES: Record<StatusVariant, string> = {
     text-destructive
   `,
   info: `
-    bg-info-muted
-    border-info/20
-    text-info
+    bg-muted/45
+    border-border
+    text-foreground
   `,
   accent: `
-    bg-primary-subtle
-    border-primary/20
-    text-primary
+    bg-muted
+    border-border
+    text-foreground
   `,
 };
 
@@ -136,7 +136,7 @@ export function InlineBadge({
   return (
     <Component
       className={cn(
-        "inline-flex items-center justify-center rounded-full",
+        "inline-flex items-center justify-center rounded-badge",
         "h-9 px-3.5 text-xs font-medium border",
         INLINE_BADGE_STYLES[variant],
         className,

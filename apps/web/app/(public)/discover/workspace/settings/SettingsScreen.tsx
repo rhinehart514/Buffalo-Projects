@@ -4,7 +4,7 @@ import { KeyRound, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui-next";
+import { Button, Surface } from "@/components/ui-next";
 
 interface DiscoveryOrg {
   name: string;
@@ -93,7 +93,7 @@ export function DiscoveryWorkspaceSettingsScreen() {
 
         <div className="mt-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <h1 className="text-[32px] font-semibold tracking-[-0.01em] text-foreground">
+            <h1 className="text-[32px] font-semibold tracking-normal text-foreground">
               Discovery settings
             </h1>
             <p className="mt-2 text-[15px] text-foreground-secondary">
@@ -114,13 +114,18 @@ export function DiscoveryWorkspaceSettingsScreen() {
         </div>
 
         {message && (
-          <div className="mt-6 rounded-panel border border-glass-border bg-glass-fill p-4 text-[13px] text-foreground-secondary">
+          <Surface
+            variant="accent"
+            radius="lg"
+            padding="md"
+            className="mt-6 text-[13px] text-foreground-secondary"
+          >
             {message}
-          </div>
+          </Surface>
         )}
 
         {!apiKey && !loading ? (
-          <div className="mt-8 rounded-[20px] border border-glass-border bg-glass-fill p-6">
+          <Surface variant="panel" radius="lg" padding="xl" className="mt-8">
             <h2 className="text-[17px] font-semibold text-foreground">
               Open your discovery workspace first.
             </h2>
@@ -130,14 +135,14 @@ export function DiscoveryWorkspaceSettingsScreen() {
             <Button asChild className="mt-5">
               <Link href="/discover/workspace">Open workspace</Link>
             </Button>
-          </div>
+          </Surface>
         ) : (
           <div className="mt-8 grid gap-4 md:grid-cols-2">
-            <section className="rounded-[20px] border border-glass-border bg-glass-fill p-5">
+            <Surface as="section" variant="panel" radius="lg" padding="lg">
               <h2 className="text-[16px] font-semibold text-foreground">
                 Organization
               </h2>
-              <div className="mt-4 space-y-3 text-[13px]">
+              <div className="mt-4 flex flex-col gap-3 text-[13px]">
                 <p className="text-foreground-secondary">
                   Name:{" "}
                   <span className="font-medium text-foreground">
@@ -163,20 +168,20 @@ export function DiscoveryWorkspaceSettingsScreen() {
                   </span>
                 </p>
               </div>
-            </section>
+            </Surface>
 
-            <section className="rounded-[20px] border border-glass-border bg-glass-fill p-5">
+            <Surface as="section" variant="panel" radius="lg" padding="lg">
               <div className="flex items-center gap-2">
                 <KeyRound
                   size={17}
                   strokeWidth={1.6}
-                  className="text-primary"
+                  className="text-foreground-secondary"
                 />
                 <h2 className="text-[16px] font-semibold text-foreground">
                   API and MCP
                 </h2>
               </div>
-              <div className="mt-4 space-y-3 text-[13px]">
+              <div className="mt-4 flex flex-col gap-3 text-[13px]">
                 <p className="text-foreground-secondary">
                   Key prefix:{" "}
                   <span className="font-medium text-foreground">
@@ -190,43 +195,49 @@ export function DiscoveryWorkspaceSettingsScreen() {
                   </span>
                 </p>
                 {newKey && (
-                  <div className="rounded-panel border border-divider bg-background p-3">
+                  <Surface variant="solid" radius="md" padding="md">
                     <p className="text-[12px] font-medium text-foreground-secondary">
                       New API key
                     </p>
                     <code className="mt-1 block break-all text-[12px] text-foreground">
                       {newKey}
                     </code>
-                  </div>
+                  </Surface>
                 )}
               </div>
-            </section>
+            </Surface>
 
-            <section className="rounded-[20px] border border-glass-border bg-glass-fill p-5 md:col-span-2">
+            <Surface
+              as="section"
+              variant="panel"
+              radius="lg"
+              padding="lg"
+              className="md:col-span-2"
+            >
               <h2 className="text-[16px] font-semibold text-foreground">
                 Billing and usage
               </h2>
               <div className="mt-4 grid gap-3 text-[13px] md:grid-cols-3">
-                <div className="rounded-panel border border-divider bg-background p-3">
+                <Surface variant="solid" radius="md" padding="md">
                   <p className="text-foreground-secondary">Plan</p>
                   <p className="mt-1 font-semibold text-foreground">
                     {org?.plan ?? "free"}
                   </p>
-                </div>
-                <div className="rounded-panel border border-divider bg-background p-3">
+                </Surface>
+                <Surface variant="solid" radius="md" padding="md">
                   <p className="text-foreground-secondary">Queries used</p>
                   <p className="mt-1 font-semibold text-foreground">
                     {org?.queryCount ?? 0}
                   </p>
-                </div>
-                <div className="rounded-panel border border-divider bg-background p-3">
+                </Surface>
+                <Surface variant="solid" radius="md" padding="md">
                   <p className="text-foreground-secondary">Monthly limit</p>
                   <p className="mt-1 font-semibold text-foreground">
                     {org?.queryLimit ?? 100}
                   </p>
-                </div>
+                </Surface>
               </div>
-            </section>
+            </Surface>
           </div>
         )}
       </div>

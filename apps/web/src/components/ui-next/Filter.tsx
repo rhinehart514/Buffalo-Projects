@@ -16,11 +16,16 @@ interface FilterProps extends Omit<
 > {
   active?: boolean;
   animated?: boolean;
+  size?: "sm" | "md";
+  tone?: "default" | "quiet";
 }
 
 export function Filter({
   active = false,
   animated = true,
+  size = "md",
+  tone = "default",
+  type = "button",
   className,
   children,
   ...props
@@ -38,13 +43,17 @@ export function Filter({
     return (
       <m.button
         className={cn(
-          "inline-flex h-9 items-center justify-center rounded-full px-4",
+          "inline-flex items-center justify-center rounded-button",
           "text-sm font-medium transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150",
+          size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-4 text-sm",
           active
-            ? "bg-primary text-foreground-primary shadow-[0_0_8px_hsl(var(--glow-accent))]"
-            : "bg-glass-fill text-foreground border border-glass-border hover:bg-glass-fill-elevated hover:border-glass-border-hover",
+            ? tone === "quiet"
+              ? "border border-border bg-background text-foreground shadow-sm"
+              : "bg-foreground text-background shadow-sm"
+            : "border border-border bg-muted/45 text-foreground-secondary hover:border-border-hover hover:bg-muted hover:text-foreground",
           className,
         )}
+        type={type}
         {...animationProps}
         {...motionSafeProps}
       >
@@ -55,12 +64,16 @@ export function Filter({
 
   return (
     <button
+      type={type}
       className={cn(
-        "inline-flex h-9 items-center justify-center rounded-full px-4",
+        "inline-flex items-center justify-center rounded-button",
         "text-sm font-medium transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150",
+        size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-4 text-sm",
         active
-          ? "bg-primary text-foreground-primary shadow-[0_0_8px_hsl(var(--glow-accent))]"
-          : "bg-glass-fill text-foreground border border-glass-border hover:bg-glass-fill-elevated hover:border-glass-border-hover",
+          ? tone === "quiet"
+            ? "border border-border bg-background text-foreground shadow-sm"
+            : "bg-foreground text-background shadow-sm"
+          : "border border-border bg-muted/45 text-foreground-secondary hover:border-border-hover hover:bg-muted hover:text-foreground",
         className,
       )}
       {...props}

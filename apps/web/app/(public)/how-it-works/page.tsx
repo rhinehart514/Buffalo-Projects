@@ -28,7 +28,7 @@ export default function HowItWorksPage() {
         },
         {
           label: "02",
-          title: "Add what a bullet can&rsquo;t carry",
+          title: "Add what a bullet can't carry",
           body: "Vouches from people who saw it happen. Outcomes with real numbers. Milestones, evidence, and structure agents can read.",
         },
         {

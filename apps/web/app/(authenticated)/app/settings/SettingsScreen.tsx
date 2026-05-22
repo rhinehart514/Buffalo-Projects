@@ -7,12 +7,15 @@ import { toast } from "sonner";
 
 import {
   Button,
+  Card,
+  ChoiceCard,
+  Input,
   PageHeader,
   PageShell,
   Skeleton,
   Surface,
+  Textarea,
 } from "@/components/ui-next";
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder } from "@/types/accelerator";
 
@@ -224,7 +227,12 @@ export function SettingsScreen() {
         <h2 className="mb-4 text-[15px] font-semibold text-foreground">
           Profile
         </h2>
-        <Surface variant="glass" padding="md" radius="lg" className="space-y-4">
+        <Surface
+          variant="panel"
+          padding="md"
+          radius="lg"
+          className="flex flex-col gap-4"
+        >
           <div>
             <label
               htmlFor="settings-handle"
@@ -232,7 +240,7 @@ export function SettingsScreen() {
             >
               Handle
             </label>
-            <input
+            <Input
               id="settings-handle"
               type="text"
               value={handle}
@@ -242,7 +250,6 @@ export function SettingsScreen() {
                 )
               }
               placeholder="yourhandle"
-              className="h-10 w-full rounded-xl border border-glass-border bg-background px-3 text-[14px] text-foreground outline-none placeholder:text-foreground-secondary/50 focus:border-primary/40"
             />
             <p className="mt-1.5 text-[12px] text-foreground-secondary">
               {publicUrl}
@@ -255,13 +262,12 @@ export function SettingsScreen() {
             >
               Name
             </label>
-            <input
+            <Input
               id="settings-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Your name"
-              className="h-10 w-full rounded-xl border border-glass-border bg-background px-3 text-[14px] text-foreground outline-none placeholder:text-foreground-secondary/50 focus:border-primary/40"
             />
           </div>
           <div>
@@ -271,13 +277,12 @@ export function SettingsScreen() {
             >
               Bio
             </label>
-            <textarea
+            <Textarea
               id="settings-bio"
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder="What you build"
               rows={2}
-              className="w-full resize-none rounded-xl border border-glass-border bg-background px-3 py-2.5 text-[14px] text-foreground outline-none placeholder:text-foreground-secondary/50 focus:border-primary/40"
             />
           </div>
         </Surface>
@@ -287,8 +292,8 @@ export function SettingsScreen() {
         <h2 className="mb-4 text-[15px] font-semibold text-foreground">
           Visibility
         </h2>
-        <Surface variant="glass" padding="md" radius="lg">
-          <div className="space-y-2">
+        <Surface variant="panel" padding="md" radius="lg">
+          <div className="flex flex-col gap-2">
             {(
               [
                 {
@@ -308,38 +313,13 @@ export function SettingsScreen() {
                 },
               ] as const
             ).map((opt) => (
-              <button
+              <ChoiceCard
                 key={opt.value}
-                type="button"
+                selected={visibility === opt.value}
+                title={opt.label}
+                description={opt.description}
                 onClick={() => setVisibility(opt.value)}
-                className={cn(
-                  "flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors",
-                  visibility === opt.value
-                    ? "border-primary/40 bg-primary/5"
-                    : "border-glass-border bg-background hover:bg-glass-fill-elevated",
-                )}
-              >
-                <span
-                  className={cn(
-                    "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
-                    visibility === opt.value
-                      ? "border-primary bg-primary"
-                      : "border-foreground-secondary",
-                  )}
-                >
-                  {visibility === opt.value && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                  )}
-                </span>
-                <span>
-                  <span className="block text-[14px] font-medium text-foreground">
-                    {opt.label}
-                  </span>
-                  <span className="block text-[12px] text-foreground-secondary">
-                    {opt.description}
-                  </span>
-                </span>
-              </button>
+              />
             ))}
           </div>
         </Surface>
@@ -349,10 +329,20 @@ export function SettingsScreen() {
         <h2 className="mb-4 text-[15px] font-semibold text-foreground">
           Connected sources
         </h2>
-        <Surface variant="glass" padding="md" radius="lg" className="space-y-3">
-          <div className="flex items-center justify-between rounded-xl border border-glass-border bg-background p-3">
+        <Surface
+          variant="panel"
+          padding="md"
+          radius="lg"
+          className="flex flex-col gap-3"
+        >
+          <Card
+            variant="minimal"
+            padding="xs"
+            radius="md"
+            className="flex items-center justify-between bg-background"
+          >
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-glass-fill-elevated">
+              <div className="flex size-9 items-center justify-center rounded-full bg-muted">
                 <Github
                   size={18}
                   strokeWidth={1.5}
@@ -386,11 +376,16 @@ export function SettingsScreen() {
                 {connectingGithub ? "Connecting..." : "Connect"}
               </Button>
             )}
-          </div>
+          </Card>
 
-          <div className="flex items-center justify-between rounded-xl border border-dashed border-glass-border/50 bg-transparent p-3">
+          <Card
+            variant="minimal"
+            padding="xs"
+            radius="md"
+            className="flex items-center justify-between border-dashed bg-transparent"
+          >
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-glass-fill/50">
+              <div className="flex size-9 items-center justify-center rounded-full bg-muted/60">
                 <Globe
                   size={18}
                   strokeWidth={1.5}
@@ -406,7 +401,7 @@ export function SettingsScreen() {
                 </p>
               </div>
             </div>
-          </div>
+          </Card>
         </Surface>
       </section>
 

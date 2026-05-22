@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { MobileCommandBar, SidebarDock } from "@/components/sidebar-dock";
+import { Button } from "@/components/ui-next";
 import { AdaptiveNav } from "@/components/unified/AdaptiveNav";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -64,18 +65,21 @@ export default function AuthenticatedLayout({
             <p className="text-sm text-foreground-secondary">
               Taking too long to load. Try refreshing.
             </p>
-            <button
+            <Button
+              type="button"
+              variant="primary"
+              size="lg"
               onClick={() => window.location.reload()}
-              className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-foreground transition-[filter,opacity,transform] hover:brightness-110"
+              className="mt-4"
             >
               Refresh
-            </button>
+            </Button>
           </div>
         ) : (
           <div
             role="status"
             aria-label="Loading"
-            className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-primary"
+            className="size-6 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground"
           />
         )}
       </main>
@@ -88,7 +92,7 @@ export default function AuthenticatedLayout({
         <div
           role="status"
           aria-label="Redirecting to sign in"
-          className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-primary"
+          className="size-6 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground"
         />
       </div>
     );

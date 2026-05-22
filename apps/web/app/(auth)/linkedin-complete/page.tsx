@@ -173,7 +173,7 @@ function LinkedInCompleteInner() {
   if (error) {
     return (
       <FocusShell>
-        <div className="space-y-3 text-center">
+        <div className="flex flex-col gap-3 text-center">
           <h1 className="text-2xl font-bold text-foreground">
             Sign-in failed.
           </h1>
@@ -190,7 +190,7 @@ function LinkedInCompleteInner() {
     return (
       <FocusShell>
         <div className="flex flex-col items-center justify-center gap-4 py-8">
-          <Loader2 className="h-5 w-5 animate-spin text-foreground-secondary" />
+          <Loader2 className="size-5 animate-spin text-foreground-secondary" />
           <p className="text-[13px] text-foreground-secondary">
             Completing sign-in…
           </p>
@@ -207,7 +207,7 @@ function LinkedInCompleteInner() {
         </p>
       }
     >
-      <div className="mb-6 space-y-1.5">
+      <div className="mb-6 flex flex-col gap-1.5">
         <h1 className="font-sans text-2xl font-bold tracking-tight text-foreground">
           Almost there.
         </h1>
@@ -239,7 +239,7 @@ export default function LinkedInCompletePage() {
       fallback={
         <FocusShell>
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-5 w-5 animate-spin text-foreground-secondary" />
+            <Loader2 className="size-5 animate-spin text-foreground-secondary" />
           </div>
         </FocusShell>
       }

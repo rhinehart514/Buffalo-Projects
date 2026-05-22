@@ -97,7 +97,7 @@ export function JoinTokenInvite({ token }: { token: string }) {
     return (
       <FocusShell>
         <div className="flex items-center justify-center gap-2 py-8">
-          <Loader2 className="h-5 w-5 animate-spin text-foreground-secondary" />
+          <Loader2 className="size-5 animate-spin text-foreground-secondary" />
           <p className="text-[13px] text-foreground-secondary">
             Validating invite…
           </p>
@@ -109,10 +109,10 @@ export function JoinTokenInvite({ token }: { token: string }) {
   if (!tokenInfo) {
     return (
       <FocusShell>
-        <div className="space-y-3">
+        <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <AlertCircle
-              className="h-5 w-5 text-destructive"
+              className="size-5 text-destructive"
               strokeWidth={1.5}
             />
             <h1 className="text-[16px] font-semibold text-foreground">
@@ -138,14 +138,14 @@ export function JoinTokenInvite({ token }: { token: string }) {
 
   return (
     <FocusShell
-      cardClassName="border-primary/10"
+      cardClassName="border-border"
       fineprint={
         <p className="text-[12px] text-foreground-secondary">
           Buffalo Projects · Free. Always.
         </p>
       }
     >
-      <div className="mb-6 space-y-1.5">
+      <div className="mb-6 flex flex-col gap-1.5">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
           Welcome, {tokenInfo.name}.
         </h1>
@@ -154,7 +154,7 @@ export function JoinTokenInvite({ token }: { token: string }) {
         </p>
       </div>
 
-      <form onSubmit={(e) => void submit(e)} className="space-y-4">
+      <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
         {error && (
           <AuthAlert>
             <p>{error}</p>
@@ -170,7 +170,7 @@ export function JoinTokenInvite({ token }: { token: string }) {
           disabled
         />
 
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <AuthInput
             id="invite-password"
             type="password"

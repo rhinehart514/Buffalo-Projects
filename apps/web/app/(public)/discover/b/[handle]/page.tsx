@@ -4,7 +4,19 @@ import { notFound } from "next/navigation";
 
 import { DiscoveryProfileActions } from "./DiscoveryProfileActions";
 
-import { Badge, Button } from "@/components/ui-next";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+  EmptyState,
+  MetricTile,
+} from "@/components/ui-next";
 import {
   getDiscoveryBuilderProfileByHandle,
   type DiscoveryBuilderProfile,
@@ -33,35 +45,37 @@ function ProjectEvidenceList({
 }) {
   if (!projects.length) {
     return (
-      <div className="rounded-[20px] border border-glass-border bg-glass-fill p-5 text-[14px] text-foreground-secondary">
-        This builder has no public indexed projects yet.
-      </div>
+      <EmptyState
+        title="No public indexed projects yet"
+        description="This builder has not shared project evidence with discovery yet."
+      />
     );
   }
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {projects.map((project) => (
-        <article
-          key={project.id}
-          className="rounded-[20px] border border-glass-border bg-glass-fill p-5"
-        >
-          <h2 className="text-[16px] font-semibold text-foreground">
-            {project.title}
-          </h2>
-          <p className="mt-2 text-[13px] text-foreground-secondary">
-            {[project.stage, ...project.evidenceTypes]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {project.skills.slice(0, 6).map((skill) => (
-              <Badge key={skill} variant="secondary" appearance="light">
-                {skill}
-              </Badge>
-            ))}
-          </div>
-        </article>
+        <Card key={project.id} variant="evidence">
+          <CardHeader className="mb-0">
+            <CardTitle as="h2" className="text-[16px]">
+              {project.title}
+            </CardTitle>
+            <CardDescription className="text-[13px]">
+              {[project.stage, ...project.evidenceTypes]
+                .filter(Boolean)
+                .join(" · ")}
+            </CardDescription>
+          </CardHeader>
+          {project.skills.length > 0 && (
+            <CardContent className="mt-4 flex-row flex-wrap gap-2">
+              {project.skills.slice(0, 6).map((skill) => (
+                <Badge key={skill} variant="secondary" appearance="light">
+                  {skill}
+                </Badge>
+              ))}
+            </CardContent>
+          )}
+        </Card>
       ))}
     </div>
   );
@@ -88,18 +102,15 @@ export default async function DiscoveryBuilderPage({
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-background">
       <div className="mx-auto max-w-[960px] px-6 py-10">
-        <Link
-          href="/discover/results"
-          className="text-[13px] font-medium text-foreground-secondary hover:text-foreground"
-        >
-          Back to discovery results
-        </Link>
+        <Button asChild variant="link" size="sm">
+          <Link href="/discover/results">Back to discovery results</Link>
+        </Button>
 
-        <section className="mt-8 rounded-[24px] border border-glass-border bg-glass-fill p-6 backdrop-blur-2xl md:p-8">
-          <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+        <Card variant="raised" padding="xl" className="mt-8 md:p-8">
+          <CardHeader className="mb-0 gap-5 md:flex-row md:items-start md:justify-between">
             <div className="min-w-0">
               <div className="flex items-center gap-4">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-glass-border bg-surface-elevated text-[22px] font-semibold text-primary">
+                <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-card text-[22px] font-semibold text-foreground">
                   {builder.avatarUrl ? (
                     <img
                       src={builder.avatarUrl}
@@ -111,77 +122,74 @@ export default async function DiscoveryBuilderPage({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <h1 className="text-[34px] font-semibold tracking-[-0.02em] text-foreground">
+                  <CardTitle
+                    as="h1"
+                    className="text-[34px] font-semibold tracking-normal"
+                  >
                     {builder.name}
-                  </h1>
-                  <p className="mt-1 text-[14px] text-foreground-secondary">
+                  </CardTitle>
+                  <CardDescription className="mt-1 text-[14px]">
                     @{builder.handle}
                     {builder.school ? ` · ${builder.school}` : ""}
                     {builder.graduationYear
                       ? ` · ${builder.graduationYear}`
                       : ""}
-                  </p>
+                  </CardDescription>
                 </div>
               </div>
               {builder.oneLiner && (
-                <p className="mt-6 max-w-2xl text-[16px] leading-7 text-foreground-secondary">
+                <CardDescription className="mt-6 max-w-2xl text-[16px] leading-7">
                   {builder.oneLiner}
-                </p>
+                </CardDescription>
               )}
             </div>
             <div className="grid grid-cols-3 gap-2 text-center md:w-[260px]">
-              <div className="rounded-panel border border-divider bg-background p-3">
-                <p className="text-[18px] font-semibold text-foreground">
-                  {builder.projectCount}
-                </p>
-                <p className="mt-1 text-[11px] text-foreground-secondary">
-                  Projects
-                </p>
-              </div>
-              <div className="rounded-panel border border-divider bg-background p-3">
-                <p className="text-[18px] font-semibold text-foreground">
-                  {builder.vouchCount}
-                </p>
-                <p className="mt-1 text-[11px] text-foreground-secondary">
-                  Vouches
-                </p>
-              </div>
-              <div className="rounded-panel border border-divider bg-background p-3">
-                <p className="text-[18px] font-semibold text-foreground">
-                  {builder.proofDensityScore}
-                </p>
-                <p className="mt-1 text-[11px] text-foreground-secondary">
-                  Proof
-                </p>
-              </div>
+              <MetricTile
+                value={builder.projectCount}
+                label="Projects"
+                className="p-3 [&_p:first-child]:text-[18px] [&_p:first-child]:leading-none"
+              />
+              <MetricTile
+                value={builder.vouchCount}
+                label="Vouches"
+                className="p-3 [&_p:first-child]:text-[18px] [&_p:first-child]:leading-none"
+              />
+              <MetricTile
+                value={builder.proofDensityScore}
+                label="Proof"
+                className="p-3 [&_p:first-child]:text-[18px] [&_p:first-child]:leading-none"
+              />
             </div>
-          </div>
+          </CardHeader>
 
-          <div className="mt-6 flex flex-wrap gap-2">
-            {builder.skills.map((skill) => (
-              <Badge key={skill} variant="blue" appearance="light">
-                {skill}
-              </Badge>
-            ))}
-          </div>
+          {builder.skills.length > 0 && (
+            <CardContent className="mt-6 flex-row flex-wrap gap-2">
+              {builder.skills.map((skill) => (
+                <Badge key={skill} variant="info" appearance="light">
+                  {skill}
+                </Badge>
+              ))}
+            </CardContent>
+          )}
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <CardFooter className="mt-8 gap-3">
             <Button asChild variant="secondary">
               <Link href={`/b/${builder.handle}`}>Open public page</Link>
             </Button>
-          </div>
+          </CardFooter>
           <div className="mt-5">
             <DiscoveryProfileActions
               builderId={builder.id}
               builderName={builder.name}
             />
           </div>
-        </section>
+        </Card>
 
         <section className="mt-8">
           <div className="mb-4 flex items-end justify-between gap-4">
             <div>
-              <h2 className="text-[20px] font-semibold text-foreground">
+              <CardMeta>Evidence</CardMeta>
+              <h2 className="mt-2 text-[20px] font-semibold text-foreground">
                 Indexed project evidence
               </h2>
               <p className="mt-1 text-[14px] text-foreground-secondary">

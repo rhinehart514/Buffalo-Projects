@@ -4,12 +4,18 @@ import type { Dispatch, SetStateAction } from "react";
 
 import { AvatarUpload } from "../AvatarUpload";
 import {
-  GlassInput,
   SectionCard,
+  SettingsInput,
   SettingsRow,
 } from "../components/SettingsAtoms";
 
-import { Button } from "@/components/ui-next";
+import {
+  Badge,
+  BadgeButton,
+  Button,
+  ChoiceCard,
+  Input,
+} from "@/components/ui-next";
 
 export type IdentityTrack = "builder" | "impact";
 
@@ -56,28 +62,28 @@ export function IdentitySection({
   return (
     <SectionCard id="profile" title="Identity">
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-1.5">
           <label
             htmlFor="settings-name"
             className="text-[13px] font-medium text-foreground-secondary"
           >
             Name
           </label>
-          <GlassInput
+          <SettingsInput
             id="settings-name"
             value={name}
             onChange={setName}
             placeholder="Your name"
           />
         </div>
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-1.5">
           <label
             htmlFor="settings-oneliner"
             className="text-[13px] font-medium text-foreground-secondary"
           >
             One-liner
           </label>
-          <GlassInput
+          <SettingsInput
             id="settings-oneliner"
             value={oneLiner}
             onChange={setOneLiner}
@@ -87,7 +93,7 @@ export function IdentitySection({
       </div>
 
       {/* Track */}
-      <div className="space-y-2">
+      <div className="flex flex-col gap-2">
         <p className="text-[13px] font-medium text-foreground-secondary">
           Track
         </p>
@@ -99,75 +105,67 @@ export function IdentitySection({
           {TRACK_OPTIONS.map((opt) => {
             const isOn = track === opt.value;
             return (
-              <button
+              <ChoiceCard
                 key={opt.value}
-                type="button"
                 role="radio"
                 aria-checked={isOn}
+                selected={isOn}
+                title={opt.label}
+                indicatorPosition="end"
                 onClick={() => setTrack(opt.value)}
-                className={`flex items-center justify-between rounded-panel border px-4 py-3 text-left text-[14px] transition-colors ${
-                  isOn
-                    ? "border-primary/40 bg-primary-subtle text-foreground"
-                    : "border-divider bg-background text-foreground-secondary hover:border-glass-border-hover hover:bg-surface-elevated hover:text-foreground"
-                }`}
-              >
-                <span>{opt.label}</span>
-                <span
-                  className={`inline-block h-3 w-3 rounded-full border ${
-                    isOn
-                      ? "border-primary bg-primary"
-                      : "border-foreground-secondary"
-                  }`}
-                />
-              </button>
+              />
             );
           })}
         </div>
       </div>
 
       {/* Skills */}
-      <div className="space-y-2">
+      <div className="flex flex-col gap-2">
         <p className="text-[13px] font-medium text-foreground-secondary">
           Skills
         </p>
         <SettingsRow className="flex flex-wrap items-center gap-2 p-3">
           {skills.map((s) => (
-            <span
+            <Badge
               key={s}
-              className="inline-flex items-center gap-1 rounded-full border border-divider bg-surface-elevated px-2.5 py-1 text-[12px] font-medium text-foreground"
+              variant="secondary"
+              appearance="light"
+              size="lg"
+              shape="circle"
             >
               {s}
-              <button
+              <BadgeButton
                 type="button"
                 onClick={() => setSkills((arr) => arr.filter((t) => t !== s))}
-                className="text-foreground-secondary hover:text-foreground"
                 aria-label={`Remove ${s}`}
               >
                 ×
-              </button>
-            </span>
+              </BadgeButton>
+            </Badge>
           ))}
-          <input
-            value={skillDraft}
-            onChange={(e) => setSkillDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === ",") {
-                e.preventDefault();
-                const v = skillDraft.trim().replace(/,$/, "");
-                if (v && !skills.includes(v)) {
-                  setSkills((arr) => [...arr, v]);
+          <div className="min-w-[190px] flex-1">
+            <Input
+              value={skillDraft}
+              onChange={(e) => setSkillDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === ",") {
+                  e.preventDefault();
+                  const v = skillDraft.trim().replace(/,$/, "");
+                  if (v && !skills.includes(v)) {
+                    setSkills((arr) => [...arr, v]);
+                  }
+                  setSkillDraft("");
                 }
-                setSkillDraft("");
-              }
-            }}
-            placeholder="Add a skill, press Enter"
-            className="min-w-[160px] flex-1 bg-transparent text-[13px] text-foreground placeholder:text-foreground-secondary outline-none"
-          />
+              }}
+              placeholder="Add a skill, press Enter"
+              className="h-8 border-transparent bg-transparent px-2 py-0 text-[13px] hover:border-border focus:border-border-hover"
+            />
+          </div>
         </SettingsRow>
       </div>
 
       {/* Avatar Upload */}
-      <div className="space-y-2">
+      <div className="flex flex-col gap-2">
         <p className="text-[13px] font-medium text-foreground-secondary">
           Avatar
         </p>

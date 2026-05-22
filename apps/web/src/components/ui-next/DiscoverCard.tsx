@@ -45,11 +45,11 @@ export function DiscoverCard({
         } as CSSProperties
       }
       className={cn(
-        "group relative h-full w-full overflow-hidden rounded-2xl",
+        "group relative h-full w-full overflow-hidden rounded-card",
         "transition-shadow duration-500",
         comingSoon
           ? "cursor-default"
-          : "cursor-pointer hover:shadow-[0_0_60px_-15px_hsl(var(--theme-color)/0.6)]",
+          : "cursor-pointer hover:shadow-sm hover:shadow-black/10 dark:hover:shadow-black/30",
         className,
       )}
     >
@@ -62,31 +62,33 @@ export function DiscoverCard({
         style={{ backgroundImage: `url(${imageUrl})` }}
       />
 
-      {/* Gradient overlay */}
+      {/* Neutral image overlay */}
       <div
         className="absolute inset-0"
         style={{
           background: comingSoon
-            ? `linear-gradient(to top, hsl(var(--theme-color) / 0.95), hsl(var(--theme-color) / 0.8) 40%, hsl(var(--theme-color) / 0.6) 100%)`
-            : `linear-gradient(to top, hsl(var(--theme-color) / 0.9), hsl(var(--theme-color) / 0.6) 30%, transparent 60%)`,
+            ? "linear-gradient(to top, hsl(var(--foreground) / 0.86), hsl(var(--foreground) / 0.62) 45%, hsl(var(--foreground) / 0.38) 100%)"
+            : "linear-gradient(to top, hsl(var(--foreground) / 0.82), hsl(var(--foreground) / 0.48) 34%, transparent 66%)",
         }}
       />
 
       {/* Coming soon overlay */}
-      {comingSoon && (
-        <div className="absolute inset-0 bg-background/30 backdrop-blur-[2px]" />
-      )}
+      {comingSoon && <div className="absolute inset-0 bg-background/30" />}
 
       {/* Content */}
       <div className="relative flex h-full flex-col justify-end p-5">
         {comingSoon && (
-          <span className="mb-3 inline-flex w-fit items-center rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/80 backdrop-blur-sm">
+          <span className="mb-3 inline-flex w-fit items-center rounded-badge bg-background/80 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-foreground shadow-sm">
             Coming Soon
           </span>
         )}
 
-        <h3 className="text-xl font-bold tracking-tight text-white">{title}</h3>
-        <p className="mt-1 text-[13px] font-medium text-white/75">{subtitle}</p>
+        <h3 className="text-xl font-bold tracking-tight text-background">
+          {title}
+        </h3>
+        <p className="mt-1 text-[13px] font-medium text-background/75">
+          {subtitle}
+        </p>
 
         {/* Action area */}
         {comingSoon ? (
@@ -98,10 +100,10 @@ export function DiscoverCard({
               onNotifyToggle?.();
             }}
             className={cn(
-              "mt-5 flex items-center justify-between rounded-xl px-4 py-3 backdrop-blur-md transition-all duration-300",
+              "mt-5 flex items-center justify-between rounded-control px-4 py-3 transition-all duration-300",
               notifyEnabled
-                ? "bg-white/20 text-white"
-                : "bg-[hsl(var(--theme-color)/0.3)] text-white/80 hover:bg-[hsl(var(--theme-color)/0.4)]",
+                ? "bg-background text-foreground"
+                : "border border-border bg-background/80 text-foreground hover:bg-background",
             )}
           >
             <span className="text-[13px] font-semibold">
@@ -109,7 +111,7 @@ export function DiscoverCard({
             </span>
             <Bell
               className={cn(
-                "h-4 w-4 transition-transform",
+                "size-4 transition-transform",
                 notifyEnabled && "fill-current",
               )}
             />
@@ -117,15 +119,15 @@ export function DiscoverCard({
         ) : (
           <div
             className={cn(
-              "mt-5 flex items-center justify-between rounded-xl px-4 py-3 backdrop-blur-md transition-all duration-300",
-              "bg-[hsl(var(--theme-color)/0.2)] border border-[hsl(var(--theme-color)/0.3)]",
-              "group-hover:bg-[hsl(var(--theme-color)/0.4)] group-hover:border-[hsl(var(--theme-color)/0.5)]",
+              "mt-5 flex items-center justify-between rounded-control px-4 py-3 transition-all duration-300",
+              "border border-border bg-background/80",
+              "group-hover:bg-background group-hover:border-border-hover",
             )}
           >
-            <span className="text-[13px] font-semibold text-white">
+            <span className="text-[13px] font-semibold text-foreground">
               {count !== undefined ? `${count} available` : "Explore"}
             </span>
-            <ArrowRight className="h-4 w-4 text-white transition-transform duration-300 group-hover:translate-x-1" />
+            <ArrowRight className="size-4 text-foreground transition-transform duration-300 group-hover:translate-x-1" />
           </div>
         )}
       </div>

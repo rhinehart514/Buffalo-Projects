@@ -2,7 +2,7 @@
  * Buffalo Projects Design Tokens
  *
  * Official design token system for Buffalo Projects product identity.
- * Primary accent: Buffalo blue (#3B82F6), used for focus, selection, links,
+ * Primary accent: neutral ink, used for focus, selection, links,
  * and primary actions.
  *
  * A comprehensive design token system following industry best practices.
@@ -43,7 +43,7 @@
  * import { COLOR_PRIMITIVES } from '@/tokens/primitives';
  *
  * function BadComponent() {
- *   return <div style={{ color: COLOR_PRIMITIVES.blue[600] }}>Bad</div>;
+ *   return <div style={{ color: COLOR_PRIMITIVES.neutral[600] }}>Bad</div>;
  * }
  *
  * ## With Tailwind/CSS-in-JS

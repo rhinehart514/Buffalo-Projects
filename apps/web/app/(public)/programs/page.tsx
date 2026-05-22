@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { ProgramCard } from "./components/ProgramCard";
 
-import { Button } from "@/components/ui-next";
+import { Button, EmptyState } from "@/components/ui-next";
 import { listPrograms } from "@/services/programService";
 import {
   PROGRAM_CATEGORIES,
@@ -82,8 +82,8 @@ export default async function ProgramsPage({
     next: Partial<{ place: string | undefined; category: string | undefined }>,
   ) => {
     const params = new URLSearchParams();
-    const p = next.place ?? safePlace;
-    const c = next.category ?? safeCategory;
+    const p = "place" in next ? next.place : safePlace;
+    const c = "category" in next ? next.category : safeCategory;
     if (p) {
       params.set("place", p);
     }
@@ -93,6 +93,7 @@ export default async function ProgramsPage({
     const qs = params.toString();
     return qs ? `?${qs}` : "";
   };
+  const filterButtonClass = "h-8 px-3 text-[12.5px]";
 
   return (
     <div className="bg-background text-foreground">
@@ -107,7 +108,7 @@ export default async function ProgramsPage({
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             Supply-side · Free
           </p>
-          <h1 className="mt-6 text-[48px] font-semibold leading-[0.98] tracking-[-0.03em] text-foreground sm:text-[72px] md:text-[96px]">
+          <h1 className="mt-6 text-[48px] font-semibold leading-[0.98] tracking-normal text-foreground sm:text-[72px] md:text-[96px]">
             Programs.
           </h1>
           <p className="mt-7 max-w-[56ch] text-[16px] leading-[1.55] text-foreground-secondary md:text-[18px]">
@@ -132,58 +133,58 @@ export default async function ProgramsPage({
       </section>
 
       {/* FILTERS */}
-      <section className="border-t border-glass-border">
+      <section className="border-t border-border">
         <div className="mx-auto max-w-[1120px] px-6 py-6 md:px-10">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-tertiary">
               Place
             </span>
-            <Link
-              href={`/programs${queryFor({ place: undefined })}`}
-              className={`rounded-md border px-2.5 py-1.5 text-[12.5px] font-medium transition-colors ${
-                !safePlace
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
-              }`}
+            <Button
+              asChild
+              size="sm"
+              variant={!safePlace ? "primary" : "secondary"}
+              className={filterButtonClass}
             >
-              Anywhere
-            </Link>
-            <Link
-              href={`/programs${queryFor({ place: "buffalo" })}`}
-              className={`rounded-md border px-2.5 py-1.5 text-[12.5px] font-medium transition-colors ${
-                safePlace === "buffalo"
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
-              }`}
+              <Link href={`/programs${queryFor({ place: undefined })}`}>
+                Anywhere
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="sm"
+              variant={safePlace === "buffalo" ? "primary" : "secondary"}
+              className={filterButtonClass}
             >
-              Buffalo, NY
-            </Link>
+              <Link href={`/programs${queryFor({ place: "buffalo" })}`}>
+                Buffalo, NY
+              </Link>
+            </Button>
 
             <span className="ml-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-tertiary">
               Category
             </span>
-            <Link
-              href={`/programs${queryFor({ category: undefined })}`}
-              className={`rounded-md border px-2.5 py-1.5 text-[12.5px] font-medium transition-colors ${
-                !safeCategory
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
-              }`}
+            <Button
+              asChild
+              size="sm"
+              variant={!safeCategory ? "primary" : "secondary"}
+              className={filterButtonClass}
             >
-              All
-            </Link>
-            {PROGRAM_CATEGORIES.map((cat) => (
-              <Link
-                key={cat}
-                href={`/programs${queryFor({ category: cat })}`}
-                className={`rounded-md border px-2.5 py-1.5 text-[12.5px] font-medium transition-colors ${
-                  safeCategory === cat
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-glass-border bg-glass-fill text-foreground-secondary hover:text-foreground"
-                }`}
-              >
-                {PROGRAM_CATEGORY_LABELS[cat]}
+              <Link href={`/programs${queryFor({ category: undefined })}`}>
+                All
               </Link>
+            </Button>
+            {PROGRAM_CATEGORIES.map((cat) => (
+              <Button
+                key={cat}
+                asChild
+                size="sm"
+                variant={safeCategory === cat ? "primary" : "secondary"}
+                className={filterButtonClass}
+              >
+                <Link href={`/programs${queryFor({ category: cat })}`}>
+                  {PROGRAM_CATEGORY_LABELS[cat]}
+                </Link>
+              </Button>
             ))}
           </div>
         </div>
@@ -192,12 +193,13 @@ export default async function ProgramsPage({
       {/* LIST */}
       <section className="mx-auto max-w-[1120px] px-6 py-10 md:px-10 md:py-12">
         {programs.length === 0 ? (
-          <div className="rounded-2xl border border-glass-border bg-glass-fill p-8 text-[14px] text-foreground-secondary">
-            No programs match yet. Post the first one — paste a URL and Buffalo
-            extracts the rest.
-          </div>
+          <EmptyState
+            title="No programs match yet."
+            description="Post the first one — paste a URL and Buffalo extracts the rest."
+            action={{ href: "/app/programs/new", label: "Post a program" }}
+          />
         ) : (
-          <div className="grid gap-px overflow-hidden rounded-2xl border border-glass-border bg-glass-border">
+          <div className="grid gap-3">
             {programs.map((p) => (
               <ProgramCard key={p.id} program={p} />
             ))}

@@ -7,7 +7,7 @@ export default function PublicRoutesLoading() {
       aria-label="Loading Buffalo Projects"
     >
       <div className="flex flex-col items-center gap-4">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-glass-border border-t-primary" />
+        <div className="size-6 animate-spin rounded-full border-2 border-border border-t-foreground" />
         <p className="font-mono text-xs tracking-[0.3em] uppercase text-foreground-secondary">
           Loading Buffalo Projects
         </p>

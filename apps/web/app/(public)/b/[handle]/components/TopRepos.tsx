@@ -1,5 +1,6 @@
 "use client";
 
+import { CardLink } from "@/components/ui-next";
 import { LANGUAGE_COLORS, LANGUAGE_FALLBACK_COLOR } from "@/tokens/languages";
 
 function relativeTime(dateStr: string): string {
@@ -44,18 +45,19 @@ export function TopRepos({ topRepos }: Props) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-3">
       <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
         REPOSITORIES
       </p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {topRepos.map((repo) => (
-          <a
+          <CardLink
             key={repo.name}
             href={repo.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-lg border border-glass-border bg-background p-4 space-y-2 hover:border-border-hover hover:bg-surface-elevated transition-colors no-underline block"
+            padding="sm"
+            className="flex flex-col gap-2"
           >
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-foreground truncate">
@@ -76,7 +78,7 @@ export function TopRepos({ topRepos }: Props) {
               {repo.language && (
                 <span className="inline-flex items-center gap-1 text-[10px] text-foreground-secondary">
                   <span
-                    className="inline-block h-2 w-2 rounded-full"
+                    className="inline-block size-2 rounded-full"
                     style={{
                       backgroundColor:
                         LANGUAGE_COLORS[repo.language] ??
@@ -97,7 +99,7 @@ export function TopRepos({ topRepos }: Props) {
                 </span>
               )}
             </div>
-          </a>
+          </CardLink>
         ))}
       </div>
     </div>

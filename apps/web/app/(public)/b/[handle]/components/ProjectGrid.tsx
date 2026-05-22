@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ArtifactBadge } from "./ArtifactBadge";
 
+import { Badge, Card } from "@/components/ui-next";
 import type { Project, Vouch, WorkEntry } from "@/types/accelerator";
 
 interface Props {
@@ -94,7 +95,7 @@ function ProjectCard({
 
   const inner = (
     <div
-      className={`group overflow-hidden rounded-shell border border-glass-border bg-background transition-colors hover:border-glass-border-hover hover:bg-surface-elevated ${
+      className={`group overflow-hidden rounded-shell border border-border bg-background transition-colors hover:border-border-hover hover:bg-card ${
         compact ? "h-full" : ""
       }`}
     >
@@ -121,7 +122,9 @@ function ProjectCard({
         </div>
       )}
 
-      <div className={`p-4 ${compact ? "space-y-3" : "space-y-4 sm:p-5"}`}>
+      <div
+        className={`flex flex-col p-4 ${compact ? "gap-3" : "gap-4 sm:p-5"}`}
+      >
         {/* Header row: title + artifact badge */}
         <div className="flex items-start justify-between gap-2">
           <h3
@@ -148,14 +151,14 @@ function ProjectCard({
         )}
 
         {proofLine && (
-          <div className="rounded-overlay border border-glass-border bg-surface-elevated px-3 py-3">
+          <Card variant="panel" radius="md" padding="xs" className="px-3 py-3">
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
               Proves
             </p>
             <p className="mt-1 text-[12px] leading-5 text-foreground">
               {proofLine}
             </p>
-          </div>
+          </Card>
         )}
 
         {/* URL display for URL-based projects */}
@@ -170,41 +173,29 @@ function ProjectCard({
           {signals.map((signal) => (
             <span
               key={signal}
-              className="rounded-full border border-glass-border bg-background px-2.5 py-1 text-[10px] font-medium text-foreground-secondary"
+              className="rounded-badge border border-border bg-background px-2.5 py-1 text-[10px] font-medium text-foreground-secondary"
             >
               {signal}
             </span>
           ))}
         </div>
 
-        {/* External link (not shown when the whole card is already linked) */}
-        <div className="flex items-center justify-between gap-3 border-t border-glass-border pt-3">
+        {/* External evidence labels stay inside the project card link. */}
+        <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
           <span className="text-[11px] font-medium text-foreground">
             Inspect project
           </span>
           {!compact && hasLink && (
             <div className="flex items-center gap-3">
               {project.projectUrl && (
-                <a
-                  href={project.projectUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="text-xs text-primary/70 transition-colors hover:text-primary"
-                >
+                <span className="text-xs text-foreground-secondary transition-colors hover:text-foreground">
                   View ↗
-                </a>
+                </span>
               )}
               {project.githubRepoUrl && (
-                <a
-                  href={project.githubRepoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="text-xs text-primary/70 transition-colors hover:text-primary"
-                >
+                <span className="text-xs text-foreground-secondary transition-colors hover:text-foreground">
                   GitHub ↗
-                </a>
+                </span>
               )}
             </div>
           )}
@@ -244,7 +235,7 @@ export function ProjectGrid({
   const compact = projects.length >= 3;
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
@@ -258,9 +249,9 @@ export function ProjectGrid({
             and what a reviewer should inspect first.
           </p>
         </div>
-        <span className="rounded-full border border-glass-border bg-background px-3 py-1 text-[12px] text-foreground-secondary">
+        <Badge variant="secondary" appearance="light" size="lg">
           {projects.length} project{projects.length === 1 ? "" : "s"}
-        </span>
+        </Badge>
       </div>
       <div
         className={

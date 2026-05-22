@@ -682,7 +682,7 @@ export default function SettingsPage() {
         <div
           role="status"
           aria-label="Loading settings"
-          className="h-6 w-6 animate-spin rounded-full border-2 border-foreground/20 border-t-primary"
+          className="size-6 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground"
         />
       </div>
     );
@@ -730,7 +730,7 @@ export default function SettingsPage() {
         <div className="flex gap-6">
           <SettingsSidenav active={active} onSelect={onSelect} />
 
-          <div className="max-w-[680px] flex-1 space-y-6">
+          <div className="flex max-w-[680px] flex-1 flex-col gap-6">
             {/* Account */}
             <AccountSection
               userEmail={user?.email}

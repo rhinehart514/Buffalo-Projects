@@ -12,10 +12,9 @@ import { VouchesTab } from "./tabs/VouchesTab";
 import type { BuilderItem, Tab } from "./types";
 
 import { PageShell } from "@/components/page-shell";
-import { ConfirmDialog } from "@/components/ui-next";
+import { ConfirmDialog, Filter, Surface } from "@/components/ui-next";
 import { slideUp, smoothTransition } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
@@ -212,7 +211,7 @@ export function AdminDashboard() {
         <span className="inline-flex items-center gap-2">
           <span
             aria-hidden
-            className="inline-block h-2 w-2 rounded-full bg-success"
+            className="inline-block size-2 rounded-full bg-success"
           />
           <span>Platform operational</span>
         </span>
@@ -220,31 +219,32 @@ export function AdminDashboard() {
       maxWidth="6xl"
     >
       {/* Tab strip */}
-      <div
+      <Surface
+        as="div"
+        variant="panel"
+        padding="sm"
+        radius="lg"
         role="tablist"
         aria-label="Admin sections"
-        className="flex flex-wrap gap-2 rounded-2xl border border-glass-border bg-background p-1.5"
+        className="flex flex-wrap gap-2"
       >
         {TABS.map((t) => {
           const active = tab === t.key;
           return (
-            <button
+            <Filter
               key={t.key}
+              type="button"
               role="tab"
               aria-selected={active}
+              active={active}
+              tone="quiet"
               onClick={() => setTab(t.key)}
-              className={cn(
-                "min-h-[40px] rounded-xl px-4 py-2 text-sm font-medium transition-colors",
-                active
-                  ? "border border-primary/40 bg-primary/10 text-foreground"
-                  : "text-foreground-secondary hover:text-foreground",
-              )}
             >
               {t.label}
-            </button>
+            </Filter>
           );
         })}
-      </div>
+      </Surface>
 
       <AnimatePresence mode="wait">
         <m.div

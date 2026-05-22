@@ -15,12 +15,11 @@ import {
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { Badge, type BadgeProps } from "./Badge";
+import { Button } from "./Button";
 import { SkillChip } from "./Chip";
 
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
-import { BACKGROUND } from "@/tokens";
-
 type RowTone = "neutral" | "success" | "warning" | "destructive" | "info";
 
 interface WorkspaceRowProps extends ComponentPropsWithoutRef<"div"> {
@@ -57,15 +56,15 @@ function WorkspaceRow({
     <div
       data-tone={tone}
       className={cn(
-        "group flex min-w-0 items-start gap-3 border-b border-divider px-3 py-3.5 transition-colors last:border-b-0",
-        selected ? "bg-primary-subtle" : "bg-transparent",
-        interactive && "cursor-pointer hover:bg-surface-elevated",
+        "group flex min-w-0 items-start gap-3 border-b border-border px-3 py-3.5 transition-colors last:border-b-0",
+        selected ? "bg-muted" : "bg-transparent",
+        interactive && "cursor-pointer hover:bg-muted/45",
         className,
       )}
       {...props}
     >
       {icon && (
-        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-control border border-glass-border bg-surface-elevated text-foreground-secondary [&_svg]:size-4">
+        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-control border border-border bg-muted/45 text-foreground-secondary [&_svg]:size-4">
           {icon}
         </span>
       )}
@@ -138,7 +137,7 @@ export function OpportunityRow({
   const animationProps = animated
     ? {
         transition: ANIMATIONS.transition.butter,
-        whileHover: { backgroundColor: BACKGROUND.glass.fillElevated },
+        whileHover: { backgroundColor: "hsl(var(--muted) / 0.45)" },
       }
     : {};
 
@@ -159,26 +158,24 @@ export function OpportunityRow({
       </div>
       <div className="flex items-center gap-3 shrink-0">
         {onSave && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-sm"
             onClick={(e) => {
               e.stopPropagation();
               onSave();
             }}
-            className={cn(
-              "p-2 rounded-lg transition-colors",
-              saved
-                ? "text-primary"
-                : "text-foreground-secondary hover:text-foreground-secondary",
-            )}
+            aria-label={saved ? "Remove saved item" : "Save item"}
+            className={cn(saved && "text-foreground")}
           >
             <Bookmark
-              className="h-5 w-5"
+              className="size-5"
               fill={saved ? "currentColor" : "none"}
             />
-          </button>
+          </Button>
         )}
-        <ChevronRight className="h-5 w-5 text-foreground-secondary" />
+        <ChevronRight className="size-5 text-foreground-secondary" />
       </div>
     </>
   );
@@ -187,10 +184,10 @@ export function OpportunityRow({
     return (
       <m.div
         className={cn(
-          "flex items-center justify-between gap-4 rounded-2xl p-5",
-          "bg-surface-elevated border border-glass-border",
+          "flex items-center justify-between gap-4 rounded-card p-5",
+          "bg-muted/45 border border-border",
           " cursor-pointer transition-[background-color,border-color,box-shadow,opacity,transform] duration-200",
-          "shadow-lg",
+          "shadow-sm",
           className,
         )}
         onClick={onClick}
@@ -205,10 +202,10 @@ export function OpportunityRow({
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-4 rounded-2xl p-5",
-        "bg-surface-elevated border border-glass-border",
+        "flex items-center justify-between gap-4 rounded-card p-5",
+        "bg-muted/45 border border-border",
         " cursor-pointer transition-[background-color,border-color,box-shadow,opacity,transform] duration-200",
-        "shadow-lg",
+        "shadow-sm",
         className,
       )}
       onClick={onClick}
@@ -244,10 +241,10 @@ interface ActivityRowProps extends Omit<
 
 const ACTIVITY_TONE_STYLES: Record<ActivityType, string> = {
   commit: "bg-success/10 text-success ring-success/20",
-  milestone: "bg-primary/10 text-primary ring-primary/20",
-  vouch: "bg-info/10 text-info ring-info/20",
+  milestone: "bg-muted text-foreground ring-border",
+  vouch: "bg-muted text-foreground ring-border",
   opportunity: "bg-warning/10 text-warning ring-warning/20",
-  default: "bg-surface-elevated text-foreground-secondary ring-glass-border",
+  default: "bg-muted/45 text-foreground-secondary ring-border",
 };
 
 export function ActivityRow({
@@ -302,7 +299,7 @@ export function ActivityRow({
       <m.div
         className={cn(
           "flex items-center gap-3 rounded-panel px-3 py-3 transition-colors",
-          "hover:bg-surface-elevated",
+          "hover:bg-muted/45",
           className,
         )}
         {...animationProps}
@@ -317,7 +314,7 @@ export function ActivityRow({
     <div
       className={cn(
         "flex items-center gap-3 rounded-panel px-3 py-3 transition-colors",
-        "hover:bg-surface-elevated",
+        "hover:bg-muted/45",
         className,
       )}
       {...props}
@@ -364,11 +361,11 @@ export function ActionItemRow({
     <>
       <span className="flex shrink-0 items-center justify-center text-foreground-secondary">
         {completed ? (
-          <CheckCircle2 className="h-5 w-5 text-success" />
+          <CheckCircle2 className="size-5 text-success" />
         ) : icon ? (
           icon
         ) : (
-          <Circle className="h-5 w-5" />
+          <Circle className="size-5" />
         )}
       </span>
       <div className="flex flex-col gap-0.5 min-w-0 flex-1">
@@ -388,7 +385,7 @@ export function ActionItemRow({
           </span>
         )}
       </div>
-      <ArrowRight className="h-4 w-4 text-foreground-secondary shrink-0" />
+      <ArrowRight className="size-4 shrink-0 text-foreground-secondary" />
     </>
   );
 
@@ -397,8 +394,8 @@ export function ActionItemRow({
       <m.button
         className={cn(
           "flex items-center gap-3 w-full py-3.5 px-4 text-left",
-          "rounded-xl transition-colors",
-          "hover:bg-surface-elevated",
+          "rounded-card transition-colors",
+          "hover:bg-muted/45",
           completed && "opacity-50",
           className,
         )}
@@ -414,8 +411,8 @@ export function ActionItemRow({
     <button
       className={cn(
         "flex items-center gap-3 w-full py-3.5 px-4 text-left",
-        "rounded-xl transition-colors",
-        "hover:bg-surface-elevated",
+        "rounded-card transition-colors",
+        "hover:bg-muted/45",
         completed && "opacity-50",
         className,
       )}
@@ -459,7 +456,7 @@ export function MilestoneRow({
 
   const content = (
     <>
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-info-muted text-xs font-semibold text-primary">
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-foreground-secondary">
         {week}
       </span>
       <div className="flex flex-col gap-1 min-w-0 flex-1">
@@ -481,7 +478,7 @@ export function MilestoneRow({
       <m.div
         className={cn(
           "flex items-start gap-3 py-3.5 px-4",
-          "border-b border-divider",
+          "border-b border-border",
           className,
         )}
         {...animationProps}
@@ -496,7 +493,7 @@ export function MilestoneRow({
     <div
       className={cn(
         "flex items-start gap-3 py-3.5 px-4",
-        "border-b border-divider",
+        "border-b border-border",
         className,
       )}
       {...props}
@@ -602,14 +599,14 @@ const EVIDENCE_STATE: Record<
   NonNullable<EvidenceRowProps["state"]>,
   { label: string; status: BadgeProps["variant"]; tone: RowTone }
 > = {
-  verified: { label: "Verified", status: "success", tone: "success" },
+  verified: { label: "Verified", status: "secondary", tone: "neutral" },
   "missing-source": {
     label: "Missing source",
-    status: "warning",
-    tone: "warning",
+    status: "secondary",
+    tone: "neutral",
   },
   private: { label: "Private", status: "secondary", tone: "neutral" },
-  weak: { label: "Weak evidence", status: "warning", tone: "warning" },
+  weak: { label: "Weak evidence", status: "secondary", tone: "neutral" },
 };
 
 export function EvidenceRow({
@@ -782,7 +779,7 @@ export function SignalNextAction({
       action={
         action ??
         (actionLabel ? (
-          <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary">
+          <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-foreground-secondary transition-colors group-hover:text-foreground">
             {actionLabel}
             <ArrowRight aria-hidden className="size-3.5" />
           </span>

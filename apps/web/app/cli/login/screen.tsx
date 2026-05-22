@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { Button, Surface } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -161,13 +162,13 @@ export function CliLoginScreen() {
   const signInHref = `/signin?redirect=${encodeURIComponent(redirect)}`;
 
   return (
-    <main className="min-h-screen bg-background px-6 py-16 text-foreground">
-      <div className="mx-auto max-w-xl space-y-6">
-        <div className="space-y-2">
+    <main className="flex min-h-screen items-center bg-background px-5 py-12 text-foreground sm:px-6">
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+        <div className="flex flex-col gap-2">
           <p className="text-sm font-medium uppercase tracking-[0.08em] text-foreground-secondary">
             Buffalo CLI
           </p>
-          <h1 className="text-3xl font-semibold tracking-normal">
+          <h1 className="text-[30px] font-semibold leading-[1.08] tracking-normal text-foreground">
             Connect your terminal.
           </h1>
           <p className="text-sm leading-6 text-foreground-secondary">
@@ -177,47 +178,63 @@ export function CliLoginScreen() {
         </div>
 
         {!callbackUrl || !state ? (
-          <div className="rounded-lg border border-border bg-card p-4 text-sm text-foreground-secondary">
-            This login link is missing its local callback. Run{" "}
-            <code className="rounded bg-muted px-1.5 py-0.5">
-              buffalo login
-            </code>{" "}
-            again from your terminal.
-          </div>
+          <Surface variant="panel" radius="lg" padding="lg">
+            <p className="text-sm leading-6 text-foreground-secondary">
+              This login link is missing its local callback. Run{" "}
+              <code className="rounded-input bg-muted px-1.5 py-0.5 font-mono text-[13px] text-foreground">
+                buffalo login
+              </code>{" "}
+              again from your terminal.
+            </p>
+          </Surface>
         ) : loading && !authTimedOut ? (
-          <div className="rounded-lg border border-border bg-card p-4 text-sm text-foreground-secondary">
+          <Surface
+            variant="panel"
+            radius="lg"
+            padding="lg"
+            className="text-sm text-foreground-secondary"
+          >
             Checking your browser session...
-          </div>
+          </Surface>
         ) : !user ? (
-          <div className="space-y-4 rounded-lg border border-border bg-card p-4">
+          <Surface
+            variant="panel"
+            radius="lg"
+            padding="lg"
+            className="flex flex-col gap-4"
+          >
             <p className="text-sm text-foreground-secondary">
               Sign in first, then Buffalo will finish connecting the CLI.
             </p>
-            <Link
-              href={signInHref}
-              className="inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-            >
-              Sign in to continue
-            </Link>
-          </div>
+            <Button asChild size="md">
+              <Link href={signInHref}>Sign in to continue</Link>
+            </Button>
+          </Surface>
         ) : status === "error" ? (
-          <div className="space-y-4 rounded-lg border border-destructive/40 bg-card p-4">
+          <Surface
+            variant="panel"
+            radius="lg"
+            padding="lg"
+            className="flex flex-col gap-4 border-destructive/40"
+          >
             <p className="text-sm text-foreground-secondary">{error}</p>
             {callbackUrl && state ? (
-              <a
-                href={callbackUrl.toString()}
-                className="inline-flex rounded-md border border-border px-4 py-2 text-sm font-medium"
-              >
-                Return to terminal
-              </a>
+              <Button asChild variant="secondary" size="md">
+                <a href={callbackUrl.toString()}>Return to terminal</a>
+              </Button>
             ) : null}
-          </div>
+          </Surface>
         ) : (
-          <div className="rounded-lg border border-border bg-card p-4 text-sm text-foreground-secondary">
+          <Surface
+            variant="panel"
+            radius="lg"
+            padding="lg"
+            className="text-sm text-foreground-secondary"
+          >
             {status === "done"
               ? "Connected. Returning to your terminal..."
               : "Creating your CLI token..."}
-          </div>
+          </Surface>
         )}
       </div>
     </main>

@@ -26,12 +26,12 @@ export default {
   WithIcon: (
     <div className="flex gap-4">
       <Button>
-        <Plus className="w-4 h-4 mr-2" strokeWidth={1.5} />
+        <Plus className="mr-2 size-4" strokeWidth={1.5} />
         Add Item
       </Button>
       <Button variant="outline">
         Continue
-        <ArrowRight className="w-4 h-4 ml-2" strokeWidth={1.5} />
+        <ArrowRight className="ml-2 size-4" strokeWidth={1.5} />
       </Button>
     </div>
   ),

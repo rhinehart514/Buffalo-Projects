@@ -53,7 +53,7 @@ export function VoiceInput({
       barHeights.map((height, index) => (
         <m.span
           key={`${height}-${index}`}
-          className="w-0.5 rounded-full bg-primary"
+          className="w-0.5 rounded-full bg-foreground"
           initial={{ height: 4, opacity: 0.45 }}
           animate={
             listening
@@ -81,12 +81,12 @@ export function VoiceInput({
         aria-pressed={listening}
         aria-label={listening ? "Stop voice log" : "Start voice log"}
         className={cn(
-          "group inline-flex min-h-12 items-center rounded-full border px-2 pr-4",
-          "border-glass-border bg-background text-foreground shadow-2xl shadow-black/20",
+          "group inline-flex min-h-12 items-center rounded-button border px-2 pr-4",
+          "border-border bg-background text-foreground shadow-sm",
           "transition-[background-color,border-color,box-shadow,opacity] duration-200",
-          "hover:border-glass-border-hover hover:bg-glass-fill-elevated",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          listening && "border-primary/30 bg-primary/10 shadow-primary/10",
+          "hover:border-border-hover hover:bg-muted",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          listening && "border-border-hover bg-muted/45 shadow-none",
         )}
         layout
         onClick={() => setListening((current) => !current)}
@@ -97,7 +97,7 @@ export function VoiceInput({
           className={cn(
             "flex size-9 shrink-0 items-center justify-center rounded-full",
             listening
-              ? "bg-primary text-primary-foreground"
+              ? "bg-foreground text-background"
               : "bg-foreground text-background",
           )}
         >

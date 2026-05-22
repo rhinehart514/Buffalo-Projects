@@ -16,7 +16,7 @@ export function ProjectSupportingEvidence({
   projectTitle,
 }: Props) {
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <SectionHeader
         label="Supporting evidence"
         title="Artifacts behind the claims."

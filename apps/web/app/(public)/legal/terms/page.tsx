@@ -49,17 +49,14 @@ export default function TermsPage() {
       <p className="mt-2 font-body text-[12px] text-foreground-tertiary">
         Last updated April 1, 2026
       </p>
-      <div className="mt-6 border-t border-glass-border" />
-      <div className="mt-6 space-y-8">
+      <div className="mt-6 border-t border-border" />
+      <div className="mt-6 flex flex-col gap-8">
         {SECTIONS.map((section) => (
           <section key={section.heading}>
             <h2 className="font-display text-[18px] font-semibold text-foreground">
               {section.heading}
             </h2>
-            <p
-              className="mt-3 font-body text-[14px] text-foreground-secondary"
-              style={{ lineHeight: 1.7 }}
-            >
+            <p className="mt-3 font-body text-[14px] leading-7 text-foreground-secondary">
               {section.body}
             </p>
           </section>

@@ -18,7 +18,7 @@ import {
  * const { pendingCount, failedCount, isSyncing, retryFailed } = useSyncStatus();
  *
  * if (failedCount > 0) {
- *   return <button onClick={retryFailed}>Retry {failedCount} failed</button>;
+ *   return <Button onClick={retryFailed}>Retry {failedCount} failed</Button>;
  * }
  * ```
  */

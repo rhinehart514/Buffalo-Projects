@@ -247,7 +247,7 @@ export function AgentBriefCard(props: Props) {
     <>
       <section
         id="for-ai"
-        className="scroll-mt-24 rounded-shell border border-glass-border bg-background p-5 sm:p-6"
+        className="scroll-mt-24 rounded-shell border border-border bg-background p-5 sm:p-6"
         aria-labelledby="for-ai-heading"
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -288,7 +288,7 @@ export function AgentBriefCard(props: Props) {
 
       {jsonOpen ? (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-background/85 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex justify-end bg-background/85"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               setJsonOpen(false);
@@ -298,8 +298,8 @@ export function AgentBriefCard(props: Props) {
           aria-modal="true"
           aria-label={`Raw JSON for ${props.project.title}`}
         >
-          <div className="flex h-full w-full max-w-2xl flex-col border-l border-glass-border bg-background shadow-2xl">
-            <header className="flex items-center justify-between border-b border-glass-border px-5 py-4">
+          <div className="flex h-full w-full max-w-2xl flex-col border-l border-border bg-card shadow-sm">
+            <header className="flex items-center justify-between border-b border-border px-5 py-4">
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
                   Raw project JSON
@@ -317,17 +317,19 @@ export function AgentBriefCard(props: Props) {
                 >
                   Copy
                 </Button>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-sm"
                   onClick={() => setJsonOpen(false)}
                   aria-label="Close JSON view"
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-foreground-secondary hover:bg-surface-elevated hover:text-foreground"
+                  className="size-9 text-foreground-secondary hover:text-foreground"
                 >
-                  <X className="h-4 w-4" aria-hidden />
-                </button>
+                  <X className="size-4" aria-hidden />
+                </Button>
               </div>
             </header>
-            <pre className="m-0 flex-1 overflow-auto bg-surface-elevated p-5 text-[12px] leading-relaxed text-foreground">
+            <pre className="m-0 flex-1 overflow-auto bg-card p-5 text-[12px] leading-relaxed text-foreground">
               <code className="block font-mono">
                 <Code2 className="hidden" aria-hidden />
                 {json}

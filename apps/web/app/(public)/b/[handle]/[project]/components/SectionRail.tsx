@@ -14,6 +14,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { Button } from "@/components/ui-next";
 import { cn } from "@/lib/utils";
 
 export interface RailSection {
@@ -86,17 +87,19 @@ export function SectionRail({ sections }: SectionRailProps) {
       aria-label="Section navigation"
       className="group/rail pointer-events-none fixed right-6 top-1/2 z-30 hidden -translate-y-1/2 lg:flex"
     >
-      <ul className="pointer-events-auto flex flex-col gap-1.5 rounded-full border border-glass-border bg-background/70 p-2 backdrop-blur-md transition-[padding,gap] duration-200 group-hover/rail:gap-1 group-hover/rail:p-3">
+      <ul className="pointer-events-auto flex flex-col gap-1.5 rounded-card border border-border bg-card/90 p-2 shadow-sm transition-[padding,gap] duration-200 group-hover/rail:gap-1 group-hover/rail:p-3">
         {items.map((section) => {
           const isActive = section.id === activeId;
           return (
             <li key={section.id} className="flex">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="xs"
                 onClick={() => handleClick(section.id)}
                 aria-label={`Jump to ${section.label}`}
                 aria-current={isActive ? "true" : undefined}
-                className="group/dot flex items-center gap-2 rounded-full px-1 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                className="group/dot h-auto gap-2 px-1 py-1 hover:bg-transparent"
               >
                 <span
                   className={cn(
@@ -115,7 +118,7 @@ export function SectionRail({ sections }: SectionRailProps) {
                 >
                   {section.label}
                 </span>
-              </button>
+              </Button>
             </li>
           );
         })}

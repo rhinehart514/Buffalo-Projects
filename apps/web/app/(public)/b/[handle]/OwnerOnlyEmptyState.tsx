@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { Button, Card, CardDescription } from "@/components/ui-next";
+
 interface Props {
   builderUid: string;
   message: string;
@@ -43,31 +45,39 @@ export function OwnerOnlyEmptyState({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
           THE JOURNEY
         </p>
       </div>
-      <div className="flex flex-col items-center justify-center py-8 text-center rounded-lg border border-dashed border-glass-border">
-        <p className="text-sm text-foreground-secondary mb-3">{message}</p>
+      <Card
+        variant="minimal"
+        padding="lg"
+        radius="lg"
+        className="flex flex-col items-center justify-center border-dashed bg-transparent text-center"
+      >
+        <CardDescription className="mb-3 text-sm">{message}</CardDescription>
         {actionLabel && actionHref && (
           <a
             href={actionHref}
-            className="text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+            className="text-xs font-medium text-foreground-secondary transition-colors hover:text-foreground"
           >
             {actionLabel} &rarr;
           </a>
         )}
         {actionLabel && onAction && !actionHref && (
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
             onClick={onAction}
-            className="text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+            className="h-auto px-0 py-0 text-xs text-foreground-secondary hover:bg-transparent hover:text-foreground"
           >
             {actionLabel}
-          </button>
+          </Button>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

@@ -226,7 +226,7 @@ export function ProjectPage({
 
   return (
     <>
-      <div className="relative mx-auto max-w-[1120px] space-y-12 px-5 py-16 sm:px-6 md:px-8 md:py-24">
+      <div className="relative mx-auto flex max-w-[1120px] flex-col gap-12 px-5 py-16 sm:px-6 md:px-8 md:py-24">
         {/* ── Back link ──────────────────────────────────────────── */}
         {builderHref ? (
           <Link

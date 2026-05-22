@@ -29,23 +29,23 @@ interface ChipProps extends Omit<
 
 const VARIANT_STYLES: Record<ChipVariant, string> = {
   default: `
-    bg-surface-elevated
-    border border-glass-border
+    bg-muted/45
+    border border-border
     text-foreground
   `,
   skill: `
-    bg-primary-subtle
-    border border-primary/20
-    text-primary
+    bg-muted
+    border border-border
+    text-foreground
   `,
   avatar: `
-    bg-surface-elevated
-    border border-glass-border
+    bg-muted/45
+    border border-border
     text-foreground
   `,
   status: `
-    bg-surface-elevated
-    border border-glass-border
+    bg-muted/45
+    border border-border
     text-foreground-secondary
   `,
 };
@@ -95,10 +95,10 @@ export function Chip({
       {avatar && (
         <div
           className={cn(
-            "rounded-full bg-surface-elevated bg-cover bg-center",
-            size === "sm" && "h-5 w-5",
-            size === "md" && "h-7 w-7",
-            size === "lg" && "h-8 w-8",
+            "rounded-full bg-muted/45 bg-cover bg-center",
+            size === "sm" && "size-5",
+            size === "md" && "size-7",
+            size === "lg" && "size-8",
           )}
           style={{ backgroundImage: `url(${avatar})` }}
         />
@@ -115,7 +115,7 @@ export function Chip({
           onClick={onDismiss}
           className="ml-0.5 flex shrink-0 items-center justify-center rounded-full p-0.5 text-current opacity-60 transition-opacity hover:opacity-100"
         >
-          <X className="h-3.5 w-3.5" />
+          <X className="size-3.5" />
         </button>
       )}
     </Component>
@@ -123,7 +123,7 @@ export function Chip({
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SKILL CHIP — blue-tinted for skills/technologies
+// SKILL CHIP — neutral-tinted for skills/technologies
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 interface SkillChipProps extends Omit<ChipProps, "variant"> {

@@ -1,12 +1,13 @@
 "use client";
 
 import { m, AnimatePresence } from "framer-motion";
-import { Check, Link, Loader2, Mail } from "lucide-react";
+import { Check, Link, Mail } from "lucide-react";
 import { useState, useCallback } from "react";
 import { toast } from "sonner";
 
 import { ROLES } from "./TeamRolePicker";
 
+import { Button, Filter, Input } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import type { ProjectRole } from "@/types/accelerator";
@@ -136,7 +137,7 @@ export function InviteForm({
   }, [inviteLink, generateInviteLink]);
 
   return (
-    <div className={cn("space-y-4", className)}>
+    <div className={cn("flex flex-col gap-4", className)}>
       <div className="flex items-center gap-2">
         <p className="text-sm text-foreground-secondary">
           Invite a{" "}
@@ -146,32 +147,28 @@ export function InviteForm({
 
       {/* Mode tabs */}
       <div className="flex gap-2">
-        <button
+        <Filter
           type="button"
           onClick={() => setMode("email")}
-          className={cn(
-            "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
-            mode === "email"
-              ? "bg-surface-elevated text-foreground"
-              : "text-muted-foreground hover:text-foreground-secondary",
-          )}
+          active={mode === "email"}
+          size="sm"
+          tone="quiet"
+          className="gap-2"
         >
           <Mail size={16} strokeWidth={1.5} />
           Email
-        </button>
-        <button
+        </Filter>
+        <Filter
           type="button"
           onClick={() => setMode("link")}
-          className={cn(
-            "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
-            mode === "link"
-              ? "bg-surface-elevated text-foreground"
-              : "text-muted-foreground hover:text-foreground-secondary",
-          )}
+          active={mode === "link"}
+          size="sm"
+          tone="quiet"
+          className="gap-2"
         >
           <Link size={16} strokeWidth={1.5} />
           Copy link
-        </button>
+        </Filter>
       </div>
 
       <AnimatePresence mode="wait">
@@ -184,42 +181,27 @@ export function InviteForm({
             transition={ANIMATIONS.transition.butter}
             className="flex gap-2"
           >
-            <input
+            <Input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="teammate@example.com"
               disabled={submitting}
-              className={cn(
-                "h-11 flex-1 rounded-xl border border-glass-border bg-surface-elevated px-4",
-                "text-sm text-foreground placeholder:text-muted-foreground",
-                "outline-none transition-colors focus:border-primary/40",
-                "disabled:opacity-50",
-              )}
+              className="h-11 flex-1 bg-card"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !submitting) {
                   void sendEmailInvite();
                 }
               }}
             />
-            <m.button
+            <Button
               type="button"
               onClick={() => void sendEmailInvite()}
               disabled={submitting || !email.trim()}
-              className={cn(
-                "h-11 rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground",
-                "transition-colors hover:bg-primary/90",
-                "disabled:opacity-40 disabled:cursor-not-allowed",
-              )}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+              isLoading={submitting}
             >
-              {submitting ? (
-                <Loader2 size={18} strokeWidth={1.5} className="animate-spin" />
-              ) : (
-                "Send"
-              )}
-            </m.button>
+              Send
+            </Button>
           </m.div>
         ) : (
           <m.div
@@ -229,34 +211,29 @@ export function InviteForm({
             exit={{ opacity: 0, y: -4 }}
             transition={ANIMATIONS.transition.butter}
           >
-            <m.button
+            <Button
               type="button"
               onClick={() => void copyLink()}
               disabled={generatingLink}
-              className={cn(
-                "flex h-11 w-full items-center justify-center gap-2 rounded-xl",
-                "border border-glass-border bg-surface-elevated",
-                "text-sm text-foreground transition-colors",
-                "hover:border-glass-border-hover hover:bg-surface-elevated",
-                "disabled:opacity-50",
-              )}
-              whileHover={{ scale: 1.01 }}
-              whileTap={{ scale: 0.99 }}
+              variant="secondary"
+              size="lg"
+              block
+              isLoading={generatingLink}
             >
               {generatingLink ? (
-                <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
+                "Generating..."
               ) : linkCopied ? (
                 <>
-                  <Check size={16} strokeWidth={1.5} className="text-success" />
+                  <Check strokeWidth={1.5} />
                   Copied!
                 </>
               ) : (
                 <>
-                  <Link size={16} strokeWidth={1.5} />
+                  <Link strokeWidth={1.5} />
                   {inviteLink ? "Copy invite link" : "Generate invite link"}
                 </>
               )}
-            </m.button>
+            </Button>
             {inviteLink && (
               <p className="mt-2 truncate text-xs text-muted-foreground">
                 {inviteLink}

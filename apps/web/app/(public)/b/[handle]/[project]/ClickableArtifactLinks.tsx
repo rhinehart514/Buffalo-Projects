@@ -52,7 +52,7 @@ export function ClickableArtifactLinks({
               targetUrl: githubRepoUrl,
             })
           }
-          className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-background px-3 py-1 text-xs text-foreground-secondary hover:text-foreground hover:border-glass-border-hover transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-badge border border-border bg-background px-3 py-1 text-xs text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
         >
           <span className="font-mono text-[10px]">GH</span>
           GitHub
@@ -72,7 +72,7 @@ export function ClickableArtifactLinks({
               targetUrl: projectUrl,
             })
           }
-          className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs text-primary/70 hover:text-primary hover:border-primary/30 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-badge border border-border bg-muted/45 px-3 py-1 text-xs text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
         >
           Try it ↗
         </a>
@@ -92,7 +92,7 @@ export function ClickableArtifactLinks({
               targetUrl: url,
             })
           }
-          className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-background px-3 py-1 text-xs text-foreground-secondary hover:text-foreground hover:border-glass-border-hover transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-badge border border-border bg-background px-3 py-1 text-xs text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
         >
           <span className="font-mono text-[10px]">EV</span>
           {artifactLabel(url)}

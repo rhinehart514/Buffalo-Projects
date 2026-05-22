@@ -81,7 +81,7 @@ export function PasswordStrengthIndicator({
       return "bg-warning";
     }
     if (strength === 3) {
-      return "bg-primary/60";
+      return "bg-foreground/60";
     }
     return "bg-success";
   }, [strength]);
@@ -94,7 +94,7 @@ export function PasswordStrengthIndicator({
       return "text-warning";
     }
     if (strength === 3) {
-      return "text-primary";
+      return "text-foreground";
     }
     return "text-success";
   }, [strength]);
@@ -104,17 +104,17 @@ export function PasswordStrengthIndicator({
   }
 
   return (
-    <div className="space-y-3 mt-2">
+    <div className="mt-2 flex flex-col gap-3">
       {/* Strength Meter */}
-      <div className="space-y-1.5">
+      <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex gap-1.5 flex-1">
+          <div className="flex flex-1 gap-1.5">
             {[1, 2, 3, 4].map((level) => (
               <div
                 key={level}
                 className={cn(
                   "h-1.5 flex-1 rounded-full transition-[background-color,opacity] duration-300",
-                  level <= strength ? strengthColor : "bg-glass-fill-elevated",
+                  level <= strength ? strengthColor : "bg-muted",
                 )}
               />
             ))}
@@ -132,7 +132,7 @@ export function PasswordStrengthIndicator({
 
       {/* Requirements Checklist */}
       {showRequirements && (
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           {requirements.map((req, index) => {
             const passed = req.test(password);
             return (
@@ -142,16 +142,16 @@ export function PasswordStrengthIndicator({
               >
                 <div
                   className={cn(
-                    "flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center transition-[background-color,color,opacity] duration-200",
+                    "flex size-4 flex-shrink-0 items-center justify-center rounded-full transition-[background-color,color,opacity] duration-200",
                     passed
                       ? "bg-success/20 text-success"
-                      : "bg-glass-fill-elevated text-foreground-secondary",
+                      : "bg-muted text-foreground-secondary",
                   )}
                 >
                   {passed ? (
-                    <Check className="w-3 h-3" />
+                    <Check className="size-3" />
                   ) : (
-                    <X className="w-3 h-3" />
+                    <X className="size-3" />
                   )}
                 </div>
                 <span

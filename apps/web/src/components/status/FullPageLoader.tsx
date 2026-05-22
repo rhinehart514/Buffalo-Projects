@@ -17,7 +17,7 @@ export function FullPageLoader({
       role="status"
       aria-live="polite"
     >
-      <Loader2 className="h-8 w-8 animate-spin" aria-hidden />
+      <Loader2 className="size-8 animate-spin" aria-hidden />
       <span className="text-xs uppercase tracking-[0.24em]">{message}</span>
     </div>
   );

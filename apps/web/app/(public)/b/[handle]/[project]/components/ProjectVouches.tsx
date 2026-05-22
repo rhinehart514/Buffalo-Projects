@@ -1,5 +1,6 @@
 import { SectionHeader } from "./SectionHeader";
 
+import { Card, CardDescription, CardMeta } from "@/components/ui-next";
 import type { Vouch } from "@/types/accelerator";
 
 interface Props {
@@ -8,7 +9,7 @@ interface Props {
 
 export function ProjectVouches({ vouches }: Props) {
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <SectionHeader
         label="Vouches"
         title="Outside validation."
@@ -17,29 +18,28 @@ export function ProjectVouches({ vouches }: Props) {
       />
       <div className="grid gap-3">
         {vouches.map((v) => (
-          <div
-            key={v.id}
-            className="space-y-2 rounded-card border border-glass-border bg-background px-5 py-4"
-          >
+          <Card key={v.id} padding="md">
             {v.text && (
               <p className="text-[15px] leading-7 text-foreground">
                 &ldquo;{v.text}&rdquo;
               </p>
             )}
             {v.contribution && (
-              <p className="text-xs text-foreground-secondary">
+              <CardDescription className="text-xs leading-5">
                 {v.contribution}
-              </p>
+              </CardDescription>
             )}
             {v.outcome && (
-              <p className="text-xs text-primary/80">{v.outcome}</p>
+              <CardDescription className="text-xs leading-5">
+                {v.outcome}
+              </CardDescription>
             )}
-            <p className="text-xs font-medium text-foreground">
+            <CardMeta className="normal-case tracking-normal text-foreground">
               {v.authorName ? v.authorName : "Anonymous"}
               {v.authorRole ? `, ${v.authorRole}` : ""}
               {v.relationship ? ` · ${v.relationship}` : ""}
-            </p>
-          </div>
+            </CardMeta>
+          </Card>
         ))}
       </div>
     </div>

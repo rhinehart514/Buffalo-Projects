@@ -1,8 +1,9 @@
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Button } from "@/components/ui-next";
+import { Badge, Button } from "@/components/ui-next";
 import { labelForSource } from "@/services/programParserService";
 import { getProgram } from "@/services/programService";
 import { PROGRAM_CATEGORY_LABELS } from "@/types/program";
@@ -113,34 +114,35 @@ export default async function ProgramDetailPage({
       />
       <div className="mx-auto max-w-[1000px] px-6 pb-20 pt-20 md:px-10 md:pt-24">
         {/* Breadcrumb */}
-        <div className="text-[12px] text-foreground-tertiary">
-          <Link href="/programs" className="hover:text-foreground">
-            ← Programs
+        <Button asChild variant="link" size="sm">
+          <Link href="/programs">
+            <ArrowLeft />
+            Programs
           </Link>
-        </div>
+        </Button>
 
         {/* META row */}
         <div className="mt-8 flex flex-wrap items-center gap-2">
-          <span className="rounded-md border border-glass-border bg-glass-fill px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
+          <Badge variant="secondary" appearance="light" size="sm">
             {PROGRAM_CATEGORY_LABELS[program.category]}
-          </span>
-          <span className="font-mono text-[11px] text-foreground-tertiary">
+          </Badge>
+          <Badge variant="outline" appearance="ghost" size="sm">
             {sourceLabel}
-          </span>
+          </Badge>
           {dateLabel ? (
-            <span className="text-[12px] text-foreground-secondary">
-              · {dateLabel}
-            </span>
+            <Badge variant="outline" appearance="ghost" size="sm">
+              {dateLabel}
+            </Badge>
           ) : null}
           {program.location ? (
-            <span className="text-[12px] text-foreground-secondary">
-              · {program.location}
-            </span>
+            <Badge variant="outline" appearance="ghost" size="sm">
+              {program.location}
+            </Badge>
           ) : null}
         </div>
 
         {/* Title */}
-        <h1 className="mt-5 text-balance text-[36px] font-semibold leading-[1.04] tracking-[-0.025em] text-foreground sm:text-[48px] md:text-[56px]">
+        <h1 className="mt-5 text-balance text-[36px] font-semibold leading-[1.04] tracking-normal text-foreground sm:text-[48px] md:text-[56px]">
           {program.title}
         </h1>
 
@@ -159,12 +161,14 @@ export default async function ProgramDetailPage({
             </span>
           ) : null}
           {program.extractedBy === "ai" ? (
-            <span
+            <Badge
               title={`AI-extracted${program.confidence ? ` (confidence ${Math.round(program.confidence * 100)}%)` : ""}`}
-              className="rounded-md border border-glass-border bg-glass-fill px-1.5 py-0.5 font-mono text-[10px] text-foreground-secondary"
+              variant="secondary"
+              appearance="light"
+              size="xs"
             >
               AI extracted
-            </span>
+            </Badge>
           ) : null}
         </div>
 
@@ -179,7 +183,8 @@ export default async function ProgramDetailPage({
         <div className="mt-10 flex flex-wrap gap-3">
           <Button asChild size="lg">
             <a href={program.url} target="_blank" rel="noopener noreferrer">
-              Open on {sourceLabel} →
+              Open on {sourceLabel}
+              <ExternalLink />
             </a>
           </Button>
           <Button asChild size="lg" variant="secondary">
@@ -193,18 +198,15 @@ export default async function ProgramDetailPage({
         {program.tags && program.tags.length > 0 ? (
           <div className="mt-10 flex flex-wrap gap-2">
             {program.tags.map((t) => (
-              <span
-                key={t}
-                className="rounded-md border border-glass-border bg-glass-fill px-2.5 py-1 text-[12px] text-foreground-secondary"
-              >
+              <Badge key={t} variant="secondary" appearance="light">
                 {t}
-              </span>
+              </Badge>
             ))}
           </div>
         ) : null}
 
         {/* Footer */}
-        <div className="mt-16 border-t border-glass-border pt-8 text-[12px] text-foreground-tertiary">
+        <div className="mt-16 border-t border-border pt-8 text-[12px] text-foreground-tertiary">
           Posted{" "}
           {new Date(program.createdAt).toLocaleDateString("en-US", {
             month: "short",

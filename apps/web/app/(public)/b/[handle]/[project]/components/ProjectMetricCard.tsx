@@ -1,3 +1,5 @@
+import { Card, CardMeta } from "@/components/ui-next";
+
 interface Props {
   metricLabel: string;
   metricValue: string;
@@ -5,14 +7,12 @@ interface Props {
 
 export function ProjectMetricCard({ metricLabel, metricValue }: Props) {
   return (
-    <div className="rounded-3xl border border-glass-border bg-background p-6">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-pen-text-tertiary">
-        Outcome metric
-      </p>
+    <Card padding="lg">
+      <CardMeta>Outcome metric</CardMeta>
       <p className="text-3xl font-bold text-foreground">{metricValue}</p>
-      <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
+      <CardMeta className="mt-1 text-[10px] tracking-wider">
         {metricLabel}
-      </p>
-    </div>
+      </CardMeta>
+    </Card>
   );
 }

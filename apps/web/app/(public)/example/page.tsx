@@ -2,7 +2,17 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-import { Button } from "@/components/ui-next";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+} from "@/components/ui-next";
 
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Example proof page — Buffalo Projects";
@@ -87,8 +97,7 @@ const vouches = [
     text: "Maya made the session feel practical. People left with prompts and workflows they could use the next day.",
     contribution:
       "Planned the event, led the workshop, and handled the follow-up resources.",
-    outcome:
-      "37 students attended and the club asked to repeat the format.",
+    outcome: "37 students attended and the club asked to repeat the format.",
     relationship: "Event partner",
     authorName: "Riley Park",
     authorRole: "Student org officer",
@@ -116,7 +125,7 @@ export default function ExamplePage() {
       />
 
       {/* Example banner — honesty about what this is */}
-      <div className="border-b border-glass-border bg-foreground/[0.03]">
+      <div className="border-b border-border bg-muted/45">
         <div className="mx-auto flex max-w-[1000px] flex-wrap items-center justify-between gap-3 px-5 py-3 text-[12.5px] text-foreground-secondary md:px-8">
           <span>
             <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground-tertiary">
@@ -135,14 +144,14 @@ export default function ExamplePage() {
         </div>
       </div>
 
-      <div className="relative mx-auto max-w-[1000px] space-y-12 px-5 py-16 md:px-8 md:py-20">
+      <div className="relative mx-auto flex max-w-[1000px] flex-col gap-12 px-5 py-16 md:px-8 md:py-20">
         {/* Featured proof — strongest project up top */}
         <section>
           <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             Strongest proof
           </p>
-          <div className="mt-5 overflow-hidden rounded-2xl border border-glass-border bg-background">
-            <div className="relative aspect-[16/9] w-full overflow-hidden bg-glass-fill">
+          <Card padding="none" className="mt-5">
+            <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted/45">
               <Image
                 src={projects[0]!.coverImage}
                 alt={projects[0]!.title}
@@ -152,29 +161,26 @@ export default function ExamplePage() {
                 priority
               />
             </div>
-            <div className="px-6 py-5 md:px-8 md:py-6">
+            <CardContent className="px-6 py-5 md:px-8 md:py-6">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <h2 className="text-[22px] font-semibold leading-[1.15] tracking-[-0.005em] text-foreground md:text-[26px]">
+                <CardTitle as="h2" className="text-[22px] md:text-[26px]">
                   {projects[0]!.title}
-                </h2>
-                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-foreground-tertiary">
+                </CardTitle>
+                <CardMeta>
                   {projects[0]!.stage} · {projects[0]!.role}
-                </span>
+                </CardMeta>
               </div>
-              <p className="mt-3 max-w-[68ch] text-[14.5px] leading-[1.6] text-foreground-secondary">
+              <CardDescription className="max-w-[68ch] text-[14.5px]">
                 {projects[0]!.summary}
-              </p>
+              </CardDescription>
               <div className="mt-5 flex flex-wrap items-center gap-3">
-                <span className="rounded-md border border-glass-border bg-glass-fill px-2.5 py-1 text-[12px] text-foreground-secondary">
+                <Badge variant="secondary" appearance="light">
                   {projects[0]!.metric}
-                </span>
+                </Badge>
                 {projects[0]!.stack.map((s) => (
-                  <span
-                    key={s}
-                    className="font-mono text-[11px] text-foreground-tertiary"
-                  >
+                  <Badge key={s} variant="outline" appearance="ghost" size="sm">
                     {s}
-                  </span>
+                  </Badge>
                 ))}
                 <Link
                   href={projects[0]!.href}
@@ -183,18 +189,18 @@ export default function ExamplePage() {
                   Open project →
                 </Link>
               </div>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
         </section>
 
         {/* Identity — name, oneliner, action bar */}
-        <section className="space-y-5">
+        <section className="flex flex-col gap-5">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
                 Profile · @{builder.handle}
               </p>
-              <h1 className="mt-3 text-[40px] font-semibold leading-[1.03] tracking-[-0.025em] text-foreground md:text-[56px]">
+              <h1 className="mt-3 text-[40px] font-semibold leading-[1.03] tracking-normal text-foreground md:text-[56px]">
                 {builder.name}
               </h1>
               <p className="mt-3 max-w-[58ch] text-[15.5px] leading-[1.55] text-foreground-secondary md:text-[17px]">
@@ -221,15 +227,22 @@ export default function ExamplePage() {
         </section>
 
         {/* Proof summary — quick read */}
-        <section className="rounded-2xl border border-glass-border bg-foreground/[0.02] p-5 md:p-7">
-          <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            What this profile proves
-          </p>
-          <ul className="mt-4 grid gap-2.5 text-[14.5px] leading-[1.55] text-foreground/85 md:grid-cols-3">
-            <li>Organized a practical AI workshop around a current student need.</li>
-            <li>Brought 37 students into a hands-on session and published follow-up resources.</li>
-            <li>Turned participant questions into a repeatable event format.</li>
-          </ul>
+        <section>
+          <Card variant="evidence" padding="lg">
+            <CardMeta>What this profile proves</CardMeta>
+            <ul className="mt-4 grid gap-2.5 text-[14.5px] leading-[1.55] text-foreground/85 md:grid-cols-3">
+              <li>
+                Organized a practical AI workshop around a current student need.
+              </li>
+              <li>
+                Brought 37 students into a hands-on session and published
+                follow-up resources.
+              </li>
+              <li>
+                Turned participant questions into a repeatable event format.
+              </li>
+            </ul>
+          </Card>
         </section>
 
         {/* Milestones — the timeline */}
@@ -237,35 +250,31 @@ export default function ExamplePage() {
           <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             Milestones
           </p>
-          <h2 className="mt-3 text-[22px] font-semibold leading-[1.15] tracking-[-0.005em] text-foreground md:text-[26px]">
+          <h2 className="mt-3 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground md:text-[26px]">
             What she shipped, week by week.
           </h2>
-          <ol className="mt-6 space-y-px overflow-hidden rounded-2xl border border-glass-border bg-glass-border">
-            {milestones.map((m) => (
-              <li key={m.date} className="bg-background p-5 md:p-6">
-                <p className="font-mono text-[11px] text-foreground-tertiary">
-                  {m.date}
-                </p>
-                <p className="mt-2 text-[15.5px] font-medium leading-[1.45] text-foreground">
-                  {m.shipped}
-                </p>
-                <div className="mt-3 grid gap-3 text-[13px] leading-[1.6] text-foreground-secondary md:grid-cols-2">
-                  <p>
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
-                      Learned
-                    </span>
-                    {m.learned}
-                  </p>
-                  <p>
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
-                      Next
-                    </span>
-                    {m.next}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <Card padding="none" className="mt-6">
+            <ol className="divide-y divide-border">
+              {milestones.map((m) => (
+                <li key={m.date} className="p-5 md:p-6">
+                  <CardMeta>{m.date}</CardMeta>
+                  <CardTitle as="h3" className="mt-2 text-[15.5px]">
+                    {m.shipped}
+                  </CardTitle>
+                  <div className="mt-3 grid gap-3 text-[13px] leading-[1.6] text-foreground-secondary md:grid-cols-2">
+                    <div>
+                      <CardMeta className="mb-1">Learned</CardMeta>
+                      <p>{m.learned}</p>
+                    </div>
+                    <div>
+                      <CardMeta className="mb-1">Next</CardMeta>
+                      <p>{m.next}</p>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Card>
         </section>
 
         {/* Vouches */}
@@ -275,24 +284,21 @@ export default function ExamplePage() {
               <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
                 Witnessed work
               </p>
-              <h2 className="mt-3 text-[22px] font-semibold leading-[1.15] tracking-[-0.005em] text-foreground md:text-[26px]">
+              <h2 className="mt-3 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground md:text-[26px]">
                 People who saw the work happen.
               </h2>
             </div>
-            <span className="rounded-full border border-glass-border bg-background px-3 py-1 text-[12px] text-foreground-secondary">
+            <Badge variant="secondary" appearance="light">
               {vouches.length} vouch
-            </span>
+            </Badge>
           </div>
 
-          <div className="mt-6 space-y-3">
+          <div className="mt-6 flex flex-col gap-3">
             {vouches.map((v) => (
-              <div
-                key={v.authorName}
-                className="rounded-shell border border-glass-border bg-background px-5 py-5"
-              >
-                <p className="text-[15px] leading-7 text-foreground">
+              <Card key={v.authorName} radius="xl" padding="md">
+                <CardDescription className="text-[15px] leading-7 text-foreground">
                   &ldquo;{v.text}&rdquo;
-                </p>
+                </CardDescription>
                 <div className="mt-5 grid gap-3 text-[12px] text-foreground-secondary sm:grid-cols-3">
                   <p>
                     <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
@@ -313,54 +319,58 @@ export default function ExamplePage() {
                     {v.relationship}
                   </p>
                 </div>
-                <p className="mt-4 text-[12px] font-medium text-foreground">
+                <CardMeta className="mt-4 normal-case tracking-normal text-foreground">
                   {v.authorName}
                   <span className="font-normal text-foreground-secondary">
                     {" "}
                     / {v.authorRole}
                   </span>
-                </p>
-              </div>
+                </CardMeta>
+              </Card>
             ))}
           </div>
         </section>
 
         {/* Outcome metric */}
-        <section className="rounded-2xl border border-glass-border bg-background p-6 md:p-8">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground-secondary">
-            Impact
-          </p>
-          <p className="mt-3 text-[40px] font-semibold leading-[1] tracking-[-0.02em] text-foreground md:text-[56px]">
-            {builder.metric.value}
-          </p>
-          <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.18em] text-foreground-secondary">
-            {builder.metric.label}
-          </p>
+        <section>
+          <Card padding="lg">
+            <CardMeta>Impact</CardMeta>
+            <p className="mt-3 text-[40px] font-semibold leading-[1] tracking-normal text-foreground md:text-[56px]">
+              {builder.metric.value}
+            </p>
+            <CardMeta className="mt-2">{builder.metric.label}</CardMeta>
+          </Card>
         </section>
 
         {/* For agents — same affordance as real /b/[handle] */}
-        <section className="rounded-2xl border border-glass-border bg-foreground/[0.03] p-6 md:p-8">
-          <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            For AI hiring agents
-          </p>
-          <h2 className="mt-3 text-[20px] font-semibold leading-[1.2] tracking-[-0.005em] text-foreground md:text-[24px]">
-            This page has a JSON twin. Every real profile does too.
-          </h2>
-          <p className="mt-3 max-w-[60ch] text-[14px] leading-[1.6] text-foreground-secondary">
-            Real profiles at <code className="font-mono text-foreground">/b/{"{handle}"}</code>{" "}
-            expose <code className="font-mono text-foreground">/b/{"{handle}"}/json</code>{" "}
-            as a stable structured alternate. The MCP server at{" "}
-            <code className="font-mono text-foreground">/api/mcp</code> serves
-            the same shape.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Button asChild size="sm" variant="secondary">
-              <Link href="/agents">Agent integration guide</Link>
-            </Button>
-            <Button asChild size="sm" variant="ghost">
-              <Link href="/developers">API + MCP + CLI</Link>
-            </Button>
-          </div>
+        <section>
+          <Card variant="evidence" padding="lg">
+            <CardHeader>
+              <CardMeta>For AI hiring agents</CardMeta>
+              <CardTitle as="h2" className="text-[20px] md:text-[24px]">
+                This page has a JSON twin. Every real profile does too.
+              </CardTitle>
+            </CardHeader>
+            <CardDescription className="max-w-[60ch]">
+              Real profiles at{" "}
+              <code className="font-mono text-foreground">/b/{"{handle}"}</code>{" "}
+              expose{" "}
+              <code className="font-mono text-foreground">
+                /b/{"{handle}"}/json
+              </code>{" "}
+              as a stable structured alternate. The MCP server at{" "}
+              <code className="font-mono text-foreground">/api/mcp</code> serves
+              the same shape.
+            </CardDescription>
+            <CardFooter className="gap-3">
+              <Button asChild size="sm" variant="secondary">
+                <Link href="/agents">Agent integration guide</Link>
+              </Button>
+              <Button asChild size="sm" variant="ghost">
+                <Link href="/developers">API + MCP + CLI</Link>
+              </Button>
+            </CardFooter>
+          </Card>
         </section>
 
         {/* Footer — same footer microcopy as a real proof page */}
@@ -376,7 +386,7 @@ export default function ExamplePage() {
             ·{" "}
             <Link
               href="/agents"
-              className="text-foreground-secondary/60 hover:text-primary transition-colors"
+              className="text-foreground-secondary/60 transition-colors hover:text-foreground"
             >
               Agent-readable
             </Link>

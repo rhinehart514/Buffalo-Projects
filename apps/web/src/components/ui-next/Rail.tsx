@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils";
 const railVariants = cva("min-w-0 border text-foreground", {
   variants: {
     variant: {
-      default: "border-glass-border bg-surface-elevated",
-      solid: "border-glass-border bg-surface-elevated",
-      accent: "border-glass-accent-border bg-primary-subtle",
+      default: "border-border bg-muted/45",
+      solid: "border-border bg-muted/45",
+      accent: "border-border bg-muted",
       ghost: "border-transparent bg-transparent",
     },
     radius: {
@@ -107,7 +107,7 @@ export function RailSection({
     <section
       data-slot="rail-section"
       className={cn(
-        "border-t border-glass-border py-4 first:border-t-0 first:pt-0 last:pb-0",
+        "border-t border-border py-4 first:border-t-0 first:pt-0 last:pb-0",
         className,
       )}
       {...props}
@@ -129,7 +129,7 @@ export function RailSection({
           {actions && <div className="shrink-0">{actions}</div>}
         </div>
       )}
-      <div className="space-y-2">{children}</div>
+      <div className="flex flex-col gap-2">{children}</div>
     </section>
   );
 }
@@ -160,7 +160,7 @@ export function RailItem({
       data-slot="rail-item"
       className={cn(
         "flex min-w-0 items-start gap-3 rounded-control px-2.5 py-2 text-sm transition-colors",
-        active ? "bg-primary-subtle" : "hover:bg-glass-fill",
+        active ? "bg-muted" : "hover:bg-muted/45",
         className,
       )}
       {...props}

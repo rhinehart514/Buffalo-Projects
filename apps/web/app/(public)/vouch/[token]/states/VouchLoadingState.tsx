@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 
 import { Card, Shell } from "../VouchShell";
 
+import { Skeleton } from "@/components/ui-next";
+
 interface Props {
   glow: ReactNode;
 }
@@ -12,16 +14,16 @@ export function VouchLoadingState({ glow }: Props) {
   return (
     <Shell glow={glow}>
       <div className="mb-6 flex flex-col items-center">
-        <div className="h-[72px] w-[72px] animate-pulse rounded-full bg-glass-fill-elevated" />
-        <div className="mt-3 h-4 w-32 animate-pulse rounded-full bg-glass-fill-elevated" />
+        <Skeleton variant="avatar" className="size-[72px]" />
+        <Skeleton variant="text" className="mt-3 h-4 w-32 rounded-full" />
       </div>
       <Card>
-        <div className="space-y-5">
-          <div className="h-5 w-2/3 animate-pulse rounded bg-glass-fill-elevated" />
-          <div className="h-3 w-full animate-pulse rounded bg-glass-fill" />
-          <div className="h-24 animate-pulse rounded-xl bg-glass-fill" />
-          <div className="h-24 animate-pulse rounded-xl bg-glass-fill" />
-          <div className="h-10 animate-pulse rounded-xl bg-glass-fill-elevated" />
+        <div className="flex flex-col gap-5">
+          <Skeleton variant="text" className="h-5 w-2/3" />
+          <Skeleton variant="text" className="h-3 w-full" />
+          <Skeleton variant="card" className="h-24" />
+          <Skeleton variant="card" className="h-24" />
+          <Skeleton variant="row" className="h-10" />
         </div>
       </Card>
     </Shell>

@@ -50,12 +50,12 @@ function CommitHeatmapInner({
       return `hsl(var(--muted)${hovered ? " / 0.7" : ""})`;
     }
     if (count <= 3) {
-      return `hsl(var(--primary) / ${hovered ? "0.35" : "0.25"})`;
+      return `hsl(var(--foreground) / ${hovered ? "0.28" : "0.18"})`;
     }
     if (count <= 9) {
-      return `hsl(var(--primary) / ${hovered ? "0.6" : "0.5"})`;
+      return `hsl(var(--foreground) / ${hovered ? "0.48" : "0.38"})`;
     }
-    return `hsl(var(--primary)${hovered ? " / 0.85" : ""})`;
+    return `hsl(var(--foreground) / ${hovered ? "0.78" : "0.64"})`;
   };
 
   const getWeekLabel = (idx: number) => {

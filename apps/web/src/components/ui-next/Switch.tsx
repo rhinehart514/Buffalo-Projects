@@ -31,10 +31,8 @@ export function Switch({
       onClick={() => onChange(!checked)}
       className={cn(
         "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        checked
-          ? "border-primary/40 bg-primary"
-          : "border-glass-border bg-glass-fill-elevated",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        checked ? "border-foreground bg-foreground" : "border-border bg-muted",
         disabled && "cursor-not-allowed opacity-50",
         className,
       )}
@@ -42,10 +40,10 @@ export function Switch({
     >
       <span
         className={cn(
-          "pointer-events-none inline-block h-5 w-5 rounded-full bg-foreground shadow-sm transition-transform",
+          "pointer-events-none inline-block h-5 w-5 rounded-full shadow-sm transition-transform",
           checked
-            ? "translate-x-[21px] translate-y-px"
-            : "translate-x-px translate-y-px",
+            ? "translate-x-[21px] translate-y-px bg-background"
+            : "translate-x-px translate-y-px bg-foreground",
         )}
       />
     </button>

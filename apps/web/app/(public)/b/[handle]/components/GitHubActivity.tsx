@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge, Card, CardMeta } from "@/components/ui-next";
 import type { GitHubStats } from "@/types/accelerator";
 
 function relativeTime(dateStr: string): string {
@@ -70,12 +71,12 @@ export function GitHubActivity({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
+          <CardMeta className="text-foreground-tertiary">
             GitHub summary
-          </p>
+          </CardMeta>
           <h2 className="mt-2 text-[22px] font-semibold text-foreground">
             Source signals reviewers can follow.
           </h2>
@@ -88,10 +89,10 @@ export function GitHubActivity({
       </div>
 
       {latest ? (
-        <div className="rounded-card border border-glass-border bg-background px-4 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
+        <Card variant="panel" padding="sm">
+          <CardMeta className="text-[10px] text-foreground-tertiary">
             Latest
-          </p>
+          </CardMeta>
           <p className="mt-1 truncate text-[13px] text-foreground">
             {latest.type === "commit"
               ? latest.message
@@ -100,16 +101,21 @@ export function GitHubActivity({
           <p className="mt-1 text-[11px] text-foreground-tertiary">
             {latest.repo} · {relativeTime(latest.date)}
           </p>
-        </div>
+        </Card>
       ) : null}
 
-      <div className="divide-y divide-glass-border overflow-hidden rounded-card border border-glass-border bg-background">
+      <Card variant="panel" padding="none" className="divide-y divide-border">
         {items.map((item, i) => (
           <div key={i} className="px-4 py-3 flex items-start gap-3">
             {item.type === "release" ? (
-              <span className="mt-0.5 shrink-0 rounded-full border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[9px] font-mono text-primary">
+              <Badge
+                variant="secondary"
+                appearance="light"
+                size="xs"
+                className="mt-0.5 shrink-0 font-mono"
+              >
                 tag
-              </span>
+              </Badge>
             ) : (
               <span className="mt-0.5 text-[10px] text-foreground/30 font-mono shrink-0 w-5">
                 C
@@ -148,15 +154,15 @@ export function GitHubActivity({
             </div>
           </div>
         ))}
-      </div>
+      </Card>
     </div>
   );
 }
 
 function SummaryPill({ value, label }: { value: number; label: string }) {
   return (
-    <span className="rounded-full border border-glass-border bg-background px-3 py-1 text-[12px] text-foreground-secondary">
+    <Badge variant="secondary" appearance="light" size="lg">
       <span className="font-semibold text-foreground">{value}</span> {label}
-    </span>
+    </Badge>
   );
 }

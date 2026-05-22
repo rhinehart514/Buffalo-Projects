@@ -2,6 +2,8 @@
 
 import type { ReactNode } from "react";
 
+import { Card as SystemCard } from "@/components/ui-next";
+
 export function Shell({
   children,
   glow,
@@ -19,13 +21,8 @@ export function Shell({
 
 export function Card({ children }: { children: ReactNode }) {
   return (
-    <div
-      className="rounded-card border border-glass-border bg-glass-fill p-8 shadow-2xl backdrop-blur-surface"
-      style={{
-        WebkitBackdropFilter: "blur(56px)",
-      }}
-    >
+    <SystemCard variant="panel" radius="lg" padding="xl">
       {children}
-    </div>
+    </SystemCard>
   );
 }

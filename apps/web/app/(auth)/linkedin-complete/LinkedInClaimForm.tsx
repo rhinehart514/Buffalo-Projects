@@ -2,7 +2,11 @@
 
 import { toast } from "sonner";
 
-import { AuthInput, AuthSubmitButton } from "@/components/auth/FocusShell";
+import {
+  AuthInlineButton,
+  AuthInput,
+  AuthSubmitButton,
+} from "@/components/auth/FocusShell";
 import { HandleInput, type HandleStatus } from "@/components/auth/HandleInput";
 import { Button } from "@/components/ui-next";
 import { Lock } from "@/icons";
@@ -42,21 +46,19 @@ export function LinkedInClaimForm({
           <img
             src={avatarUrl}
             alt="Profile"
-            className="h-16 w-16 rounded-full border border-glass-border object-cover"
+            className="size-16 rounded-full border border-border object-cover"
           />
         ) : (
-          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-glass-border bg-glass-fill text-[18px] font-medium text-foreground-secondary">
+          <div className="flex size-16 items-center justify-center rounded-full border border-border bg-muted/45 text-[18px] font-medium text-foreground-secondary">
             {(name || "?").charAt(0).toUpperCase()}
           </div>
         )}
-        <button
-          type="button"
-          className="text-[12px] text-foreground-secondary hover:text-foreground transition-colors"
+        <AuthInlineButton
           aria-label="Change profile photo"
           onClick={() => toast.info("Photo changes are managed from Settings.")}
         >
           Change photo
-        </button>
+        </AuthInlineButton>
       </div>
 
       <form
@@ -64,7 +66,7 @@ export function LinkedInClaimForm({
           e.preventDefault();
           onSubmit();
         }}
-        className="space-y-4"
+        className="flex flex-col gap-4"
       >
         <AuthInput
           id="name"
@@ -78,7 +80,7 @@ export function LinkedInClaimForm({
           disabled={submitting}
         />
 
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <HandleInput
             id="handle"
             label="Choose your handle"
@@ -116,7 +118,7 @@ export function LinkedInClaimForm({
           title="Email comes from your LinkedIn account."
           rightSlot={
             <Lock
-              className="h-3.5 w-3.5 text-foreground-secondary"
+              className="size-3.5 text-foreground-secondary"
               strokeWidth={1.5}
               aria-hidden="true"
             />

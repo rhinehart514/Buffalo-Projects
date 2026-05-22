@@ -211,16 +211,17 @@ test.describe.skip("Mentor form — validation", () => {
       await expect(button).toBeVisible();
 
       // Click to select
+      const initialClassName = await button.getAttribute("class");
       await button.click();
-      // When selected, the button gets border-blue-500 and bg-blue-500 classes
-      await expect(button).toHaveClass(/border-blue-500/, { timeout: 3000 });
+      await expect
+        .poll(() => button.getAttribute("class"), { timeout: 3000 })
+        .not.toBe(initialClassName);
 
       // Click again to deselect
       await button.click();
-      // Should no longer have the selected border style
-      await expect(button).not.toHaveClass(/border-blue-500 bg-blue-500/, {
-        timeout: 3000,
-      });
+      await expect
+        .poll(() => button.getAttribute("class"), { timeout: 3000 })
+        .toBe(initialClassName);
     }
   });
 

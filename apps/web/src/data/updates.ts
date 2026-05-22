@@ -129,7 +129,7 @@ export function getUpdateTypeInfo(type: UpdateType): {
     case "announcement":
       return {
         label: "Announcement",
-        color: COLOR_PRIMITIVES.purple[500],
+        color: COLOR_PRIMITIVES.neutral[600],
         icon: ">",
       };
   }

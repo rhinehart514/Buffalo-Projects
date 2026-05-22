@@ -3,6 +3,8 @@
 import { Eye, EyeOff, GripVertical, Plus } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { Badge, Button, Card, CardMeta } from "@/components/ui-next";
+
 interface EditableSectionProps {
   id: string;
   label: string;
@@ -40,7 +42,11 @@ export function EditableSection({
         onMouseLeave={() => setIsHovered(false)}
         data-section-id={id}
       >
-        <div className="flex items-center gap-2 rounded-lg border border-dashed border-glass-border bg-background px-4 py-3">
+        <Card
+          variant="note"
+          padding="sm"
+          className="flex items-center gap-2 border-dashed bg-background"
+        >
           <GripVertical
             size={14}
             strokeWidth={1.5}
@@ -49,17 +55,20 @@ export function EditableSection({
           <span className="text-xs text-foreground-secondary line-through flex-1">
             {label}
           </span>
-          <span className="text-[10px] text-foreground-secondary/60">
+          <Badge variant="secondary" appearance="ghost" size="xs">
             Hidden from visitors
-          </span>
-          <button
+          </Badge>
+          <Button
+            type="button"
             onClick={onToggleVisibility}
-            className="p-1 text-foreground-secondary/50 hover:text-primary transition-colors"
+            variant="ghost"
+            size="icon-sm"
+            className="size-7 text-foreground-secondary/50"
             aria-label={`Show ${label}`}
           >
-            <EyeOff size={14} strokeWidth={1.5} />
-          </button>
-        </div>
+            <EyeOff strokeWidth={1.5} />
+          </Button>
+        </Card>
       </div>
     );
   }
@@ -75,19 +84,26 @@ export function EditableSection({
       >
         {isHovered && (
           <div className="absolute -top-5 left-0 right-0 flex items-center justify-between">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-primary/40">
+            <CardMeta className="text-[10px] text-foreground-tertiary">
               {label}
-            </span>
-            <button
+            </CardMeta>
+            <Button
+              type="button"
               onClick={onToggleVisibility}
-              className="p-0.5 text-foreground-secondary/40 hover:text-primary transition-colors"
+              variant="ghost"
+              size="icon-sm"
+              className="size-6 text-foreground-secondary/40"
               aria-label={`Hide ${label}`}
             >
-              <Eye size={12} strokeWidth={1.5} />
-            </button>
+              <Eye strokeWidth={1.5} />
+            </Button>
           </div>
         )}
-        <div className="flex items-center gap-3 rounded-lg border border-dashed border-glass-border/60 bg-background px-4 py-6 text-center">
+        <Card
+          variant="note"
+          padding="sm"
+          className="flex items-center gap-3 border-dashed border-border/60 bg-background py-6 text-center"
+        >
           <GripVertical
             size={14}
             strokeWidth={1.5}
@@ -97,7 +113,7 @@ export function EditableSection({
             <Plus size={14} strokeWidth={1.5} />
             <span className="text-xs">Add {label.toLowerCase()}</span>
           </div>
-        </div>
+        </Card>
       </div>
     );
   }
@@ -115,23 +131,26 @@ export function EditableSection({
         <>
           {/* Section label + visibility toggle */}
           <div className="absolute -top-5 left-0 right-0 flex items-center justify-between">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-primary/40">
+            <CardMeta className="text-[10px] text-foreground-tertiary">
               {label}
-            </span>
-            <button
+            </CardMeta>
+            <Button
+              type="button"
               onClick={onToggleVisibility}
-              className="p-0.5 text-foreground-secondary/40 hover:text-primary transition-colors"
+              variant="ghost"
+              size="icon-sm"
+              className="size-6 text-foreground-secondary/40"
               aria-label={`Hide ${label}`}
             >
-              <Eye size={12} strokeWidth={1.5} />
-            </button>
+              <Eye strokeWidth={1.5} />
+            </Button>
           </div>
           {/* Drag handle */}
           <div className="absolute -left-7 top-1/2 -translate-y-1/2 text-foreground-secondary/30 cursor-grab">
             <GripVertical size={16} strokeWidth={1.5} />
           </div>
           {/* Hover border */}
-          <div className="absolute inset-0 -m-2 rounded-lg border border-dashed border-primary/15 pointer-events-none" />
+          <div className="pointer-events-none absolute inset-0 -m-2 rounded-card border border-dashed border-border" />
         </>
       )}
 

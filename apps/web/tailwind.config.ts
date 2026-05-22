@@ -84,8 +84,8 @@ const config = {
           strong: "hsl(var(--divider-strong))",
         },
         glow: {
-          cyan: "hsl(var(--glow-cyan))",
-          purple: "hsl(var(--glow-purple))",
+          neutral: "hsl(var(--glow-neutral))",
+          muted: "hsl(var(--glow-muted))",
           accent: "hsl(var(--glow-accent))",
         },
         nav: {

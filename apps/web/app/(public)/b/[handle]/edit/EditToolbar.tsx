@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+import { Button, Card, Filter } from "@/components/ui-next";
+
 type SaveStatus = "saved" | "saving" | "unsaved" | "error";
 
 interface EditToolbarProps {
@@ -60,58 +62,69 @@ export function EditToolbar({
   handle,
 }: EditToolbarProps) {
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-      <div className="flex items-center gap-3 rounded-2xl border border-glass-border bg-glass-fill/95 backdrop-blur-sm px-4 py-2.5 shadow-lg">
+    <div className="sticky bottom-4 z-50 mt-10 flex justify-center md:fixed md:bottom-6 md:left-1/2 md:mt-0 md:-translate-x-1/2">
+      <Card
+        variant="raised"
+        padding="xs"
+        className="flex max-w-[calc(100vw-2rem)] flex-wrap items-center justify-center gap-3 bg-card/95 px-4 py-2.5"
+      >
         {/* Save status */}
         <SaveIndicator status={saveStatus} />
 
-        <span className="w-px h-4 bg-glass-border" />
+        <span className="w-px h-4 bg-border" />
 
         {/* Edit / Preview toggle */}
-        <div className="flex items-center rounded-full bg-glass-fill-elevated p-0.5">
-          <button
+        <div className="flex items-center rounded-button bg-muted p-0.5">
+          <Filter
+            type="button"
             onClick={() => isPreviewMode && onTogglePreview()}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-              !isPreviewMode
-                ? "bg-glass-fill text-foreground shadow-sm"
-                : "text-foreground-secondary hover:text-foreground"
-            }`}
+            active={!isPreviewMode}
+            animated={false}
+            size="sm"
+            tone="quiet"
+            className="h-7 border-0 px-3"
           >
             Edit
-          </button>
-          <button
+          </Filter>
+          <Filter
+            type="button"
             onClick={() => !isPreviewMode && onTogglePreview()}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-              isPreviewMode
-                ? "bg-glass-fill text-foreground shadow-sm"
-                : "text-foreground-secondary hover:text-foreground"
-            }`}
+            active={isPreviewMode}
+            animated={false}
+            size="sm"
+            tone="quiet"
+            className="h-7 border-0 px-3"
           >
             Preview
-          </button>
+          </Filter>
         </div>
 
-        <span className="w-px h-4 bg-glass-border" />
+        <span className="w-px h-4 bg-border" />
 
         {/* Actions */}
-        <a
-          href={`/b/${handle}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1 text-[11px] text-foreground-secondary hover:text-foreground transition-colors"
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="h-7 px-2 text-[11px]"
         >
-          <ExternalLink size={12} strokeWidth={1.5} />
-          View live
-        </a>
+          <a href={`/b/${handle}`} target="_blank" rel="noopener noreferrer">
+            <ExternalLink strokeWidth={1.5} />
+            View live
+          </a>
+        </Button>
 
-        <Link
-          href="/app"
-          onClick={onExit}
-          className="text-[11px] text-foreground-secondary hover:text-foreground transition-colors no-underline"
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="h-7 px-2 text-[11px]"
         >
-          Exit
-        </Link>
-      </div>
+          <Link href="/app" onClick={onExit}>
+            Exit
+          </Link>
+        </Button>
+      </Card>
     </div>
   );
 }

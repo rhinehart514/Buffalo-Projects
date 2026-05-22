@@ -2,7 +2,15 @@
 
 import { useEffect, useState } from "react";
 
-import { Badge, Surface } from "@/components/ui-next";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+} from "@/components/ui-next";
 import type { ParsedArtifact } from "@/services/artifactParserService";
 
 // ── Shared types ──────────────────────────────────────────────────────
@@ -23,8 +31,8 @@ const TYPE_LABELS: Record<string, string> = {
 const TYPE_VARIANTS = {
   github: "success",
   notion: "secondary",
-  social: "info",
-  url: "info",
+  social: "secondary",
+  url: "secondary",
   text: "warning",
 } as const;
 
@@ -98,7 +106,7 @@ function visibilityPreview(intent: VisibilityIntent) {
     return { label: "Public", variant: "success" as const };
   }
   if (intent === "link") {
-    return { label: "Link-only", variant: "info" as const };
+    return { label: "Link-only", variant: "secondary" as const };
   }
   return { label: "Private", variant: "secondary" as const };
 }
@@ -116,16 +124,12 @@ export function GeneratedPagePreview({
   const visibility = visibilityPreview(visibilityIntent);
 
   return (
-    <Surface variant="panel" radius="md" padding="md" className="space-y-3">
+    <Card variant="panel" radius="md" padding="md">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-foreground-secondary">
-            Generated page preview
-          </p>
-          <h3 className="mt-2 text-[16px] font-semibold leading-tight text-foreground">
-            {artifact.title}
-          </h3>
-        </div>
+        <CardHeader className="mb-0 min-w-0">
+          <CardMeta>Generated page preview</CardMeta>
+          <CardTitle>{artifact.title}</CardTitle>
+        </CardHeader>
         <Badge
           variant={visibility.variant}
           size="sm"
@@ -136,42 +140,43 @@ export function GeneratedPagePreview({
         </Badge>
       </div>
 
-      <p className="text-[13px] leading-relaxed text-foreground-secondary">
-        {artifact.description ||
-          "A focused profile with the first evidence item attached."}
-      </p>
+      <CardContent className="gap-3">
+        <CardDescription>
+          {artifact.description ||
+            "A focused profile with the first evidence item attached."}
+        </CardDescription>
 
-      {evidence.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {evidence.map((item) => (
-            <Badge
-              key={item}
-              variant="secondary"
-              size="sm"
-              animated={false}
-              className="rounded-full"
-            >
-              {item}
-            </Badge>
-          ))}
+        {evidence.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {evidence.map((item) => (
+              <Badge
+                key={item}
+                variant="secondary"
+                appearance="light"
+                size="sm"
+                shape="circle"
+                animated={false}
+              >
+                {item}
+              </Badge>
+            ))}
+          </div>
+        )}
+
+        <div className="border-t border-border pt-3">
+          <CardMeta>Next project action</CardMeta>
+          <p className="mt-1 text-[13px] text-foreground">
+            {nextProofAction(artifact)}
+          </p>
         </div>
-      )}
 
-      <div className="rounded-input border border-glass-border bg-glass-fill px-3 py-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-          Next project action
-        </p>
-        <p className="mt-1 text-[13px] text-foreground">
-          {nextProofAction(artifact)}
-        </p>
-      </div>
-
-      <div className="rounded-input border border-primary/20 bg-primary/5 px-3 py-2">
-        <p className="text-[13px] text-foreground">
-          After the page is created, Buffalo will prompt you to request one
-          vouch for this project.
-        </p>
-      </div>
-    </Surface>
+        <div className="border-t border-border pt-3">
+          <p className="text-[13px] text-foreground">
+            After the page is created, Buffalo will prompt you to request one
+            vouch for this project.
+          </p>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

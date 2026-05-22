@@ -4,7 +4,14 @@ import type { ReactNode } from "react";
 
 import type { SettingsSectionId } from "./SettingsSidenav";
 
-import { Surface, Switch as ToggleSwitch } from "@/components/ui-next";
+import {
+  Button,
+  Card,
+  Input,
+  Surface,
+  Switch as ToggleSwitch,
+} from "@/components/ui-next";
+import { cn } from "@/lib/utils";
 
 // ─── SectionCard ─────────────────────────────────────────────────────
 
@@ -36,7 +43,7 @@ export function SectionCard({ id, title, danger, children }: SectionCardProps) {
       >
         {title}
       </h2>
-      <div className="mt-4 space-y-3">{children}</div>
+      <div className="mt-4 flex flex-col gap-3">{children}</div>
     </Surface>
   );
 }
@@ -50,11 +57,14 @@ interface SettingsRowProps {
 
 export function SettingsRow({ className, children }: SettingsRowProps) {
   return (
-    <div
-      className={`rounded-panel border border-divider bg-background p-4 ${className ?? ""}`}
+    <Card
+      variant="minimal"
+      padding="sm"
+      radius="md"
+      className={cn("bg-background", className)}
     >
       {children}
-    </div>
+    </Card>
   );
 }
 
@@ -86,9 +96,9 @@ export function ToggleRow({
   );
 }
 
-// ─── GlassInput ──────────────────────────────────────────────────────
+// ─── SettingsInput ───────────────────────────────────────────────────
 
-interface GlassInputProps {
+interface SettingsInputProps {
   id: string;
   value: string;
   onChange: (v: string) => void;
@@ -97,23 +107,50 @@ interface GlassInputProps {
   disabled?: boolean;
 }
 
-export function GlassInput({
+export function SettingsInput({
   id,
   value,
   onChange,
   placeholder,
   type = "text",
   disabled,
-}: GlassInputProps) {
+}: SettingsInputProps) {
   return (
-    <input
+    <Input
       id={id}
       type={type}
       value={value}
       placeholder={placeholder}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className="h-10 w-full rounded-input border border-glass-border bg-background px-3 text-[14px] text-foreground placeholder:text-foreground-secondary outline-none focus:border-primary/40 disabled:opacity-60"
+      className="h-10 px-3 py-0 text-[14px]"
     />
+  );
+}
+
+// ─── SettingsInlineAction ────────────────────────────────────────────
+
+interface SettingsInlineActionProps {
+  children: ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+}
+
+export function SettingsInlineAction({
+  children,
+  onClick,
+  disabled,
+}: SettingsInlineActionProps) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      onClick={onClick}
+      disabled={disabled}
+      className="h-auto px-0 py-0 text-[13px] hover:bg-transparent"
+    >
+      {children}
+    </Button>
   );
 }

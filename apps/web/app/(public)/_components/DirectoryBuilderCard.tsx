@@ -1,13 +1,23 @@
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 
-import { Badge, Surface } from "@/components/ui-next";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+} from "@/components/ui-next";
 import type { DiscoveryBuilderProfile } from "@/services/discoverySearchService";
 
 /**
  * Server-component card used by `/at/[school]` and `/in/buffalo` directory
  * routes. Mirrors the shape of `BuilderResultCard` in `DiscoverSearchScreen`
- * — same Surface, same density meter, same chip layout. No client state.
+ * — same Card composition, same density meter, same chip layout. No client
+ * state.
  */
 export function DirectoryBuilderCard({
   builder,
@@ -19,11 +29,11 @@ export function DirectoryBuilderCard({
     Math.min(100, Math.round(builder.proofDensityScore)),
   );
   return (
-    <Surface as="article" variant="glass" radius="xl" padding="lg">
-      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+    <Card variant="panel" radius="xl" padding="lg">
+      <CardHeader className="mb-0 flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-glass-border bg-surface-elevated text-[14px] font-semibold text-primary">
+            <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-card text-[14px] font-semibold text-foreground">
               {builder.avatarUrl ? (
                 <img
                   src={builder.avatarUrl}
@@ -35,9 +45,9 @@ export function DirectoryBuilderCard({
               )}
             </div>
             <div className="min-w-0">
-              <h2 className="truncate text-[18px] font-semibold text-foreground">
+              <CardTitle as="h2" className="truncate text-[18px]">
                 {builder.name}
-              </h2>
+              </CardTitle>
               <p className="truncate text-[13px] text-foreground-secondary">
                 @{builder.handle}
                 {builder.school ? ` · ${builder.school}` : ""}
@@ -46,16 +56,14 @@ export function DirectoryBuilderCard({
             </div>
           </div>
           {builder.oneLiner && (
-            <p className="mt-4 max-w-2xl text-[14px] leading-6 text-foreground-secondary">
+            <CardDescription className="mt-4 max-w-2xl">
               {builder.oneLiner}
-            </p>
+            </CardDescription>
           )}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2 md:min-w-[140px]">
           <div className="text-right">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
-              Density
-            </p>
+            <CardMeta>Density</CardMeta>
             <p className="mt-0.5 text-[22px] font-semibold leading-none tabular-nums text-foreground">
               {density}
               <span className="text-[12px] font-normal text-foreground-tertiary">
@@ -64,15 +72,15 @@ export function DirectoryBuilderCard({
               </span>
             </p>
           </div>
-          <div className="h-1 w-24 overflow-hidden rounded-full bg-glass-fill-strong">
+          <div className="h-1 w-24 overflow-hidden rounded-full bg-card">
             <div
-              className="h-full rounded-full bg-primary"
+              className="h-full rounded-full bg-foreground"
               style={{ width: `${density}%` }}
               aria-hidden
             />
           </div>
           <div className="flex gap-2">
-            <Badge variant="blue" appearance="light" size="sm">
+            <Badge variant="info" appearance="light" size="sm">
               {builder.projectCount} projects
             </Badge>
             <Badge variant="success" appearance="light" size="sm">
@@ -80,49 +88,49 @@ export function DirectoryBuilderCard({
             </Badge>
           </div>
         </div>
-      </div>
+      </CardHeader>
 
-      {builder.matchReasons.length > 0 && (
-        <div className="mt-5 flex flex-wrap gap-2">
-          {builder.matchReasons.map((reason) => (
-            <Badge
-              key={reason}
-              variant="blue"
-              appearance="light"
-              size="md"
-              className="gap-1.5"
-            >
-              <CheckCircle2 size={12} strokeWidth={2} />
-              {reason}
-            </Badge>
-          ))}
-        </div>
-      )}
+      <CardContent className="mt-5">
+        {builder.matchReasons.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {builder.matchReasons.map((reason) => (
+              <Badge
+                key={reason}
+                variant="info"
+                appearance="light"
+                size="md"
+                className="gap-1.5"
+              >
+                <CheckCircle2 size={12} strokeWidth={2} />
+                {reason}
+              </Badge>
+            ))}
+          </div>
+        )}
 
-      {builder.projects.length > 0 && (
-        <div className="mt-5 grid gap-3 md:grid-cols-2">
-          {builder.projects.slice(0, 2).map((project) => (
-            <Surface
-              key={project.id}
-              variant="ghost"
-              radius="md"
-              padding="md"
-              className="border border-glass-border bg-background"
-            >
-              <p className="text-[13px] font-semibold text-foreground">
-                {project.title}
-              </p>
-              <p className="mt-1 text-[12px] text-foreground-secondary">
-                {[project.stage, ...project.evidenceTypes]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-            </Surface>
-          ))}
-        </div>
-      )}
+        {builder.projects.length > 0 && (
+          <div className="grid gap-3 md:grid-cols-2">
+            {builder.projects.slice(0, 2).map((project) => (
+              <Card
+                key={project.id}
+                variant="minimal"
+                radius="md"
+                padding="md"
+                className="border-border bg-background"
+              >
+                <CardTitle className="text-[13px]">{project.title}</CardTitle>
+                <CardDescription className="mt-1 text-[12px] leading-5">
+                  {[project.stage, ...project.evidenceTypes]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </CardDescription>
+              </Card>
+            ))}
+          </div>
+        )}
+      </CardContent>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <CardFooter className="justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {builder.skills.slice(0, 6).map((skill) => (
             <Badge key={skill} variant="secondary" appearance="light" size="sm">
@@ -132,12 +140,12 @@ export function DirectoryBuilderCard({
         </div>
         <Link
           href={`/b/${builder.handle}`}
-          className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:text-primary/80"
+          className="inline-flex items-center gap-1 text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
         >
           View proof
           <ArrowRight size={14} strokeWidth={2} />
         </Link>
-      </div>
-    </Surface>
+      </CardFooter>
+    </Card>
   );
 }

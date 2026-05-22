@@ -26,32 +26,32 @@ export const buttonVariants = cva(
         // Primary - inverted glass-system action
         primary: [
           "bg-foreground text-background",
-          "hover:bg-foreground/90 hover:shadow-md",
+          "hover:bg-foreground/90 hover:shadow-sm",
           "active:opacity-90",
         ].join(" "),
 
         // Secondary - Subtle glass border
         secondary: [
-          "border border-glass-border bg-transparent text-foreground",
-          "hover:border-glass-border-strong hover:bg-glass-fill hover:shadow-sm",
+          "border border-border bg-transparent text-foreground",
+          "hover:border-border hover:bg-muted/45 hover:shadow-sm",
         ].join(" "),
 
         // Outline - Clean and minimal
         outline: [
-          "border border-glass-border bg-transparent text-foreground",
-          "hover:bg-glass-fill",
+          "border border-border bg-transparent text-foreground",
+          "hover:bg-muted/45",
         ].join(" "),
 
         // Ghost - Invisible until hover
         ghost: [
           "bg-transparent text-foreground-secondary",
-          "hover:bg-glass-fill hover:text-foreground",
+          "hover:bg-muted/45 hover:text-foreground",
         ].join(" "),
 
         // Link - Text-only interaction
         link: [
-          "bg-transparent p-0 text-primary underline-offset-4",
-          "hover:underline",
+          "bg-transparent p-0 text-foreground-secondary underline-offset-4",
+          "hover:text-foreground hover:underline",
         ].join(" "),
 
         // Destructive - Error actions
@@ -68,7 +68,7 @@ export const buttonVariants = cva(
         // Tertiary - Extra subtle action
         tertiary: [
           "bg-transparent text-foreground-secondary",
-          "hover:bg-glass-fill hover:text-foreground",
+          "hover:bg-muted/45 hover:text-foreground",
           "border border-transparent",
         ].join(" "),
 
@@ -83,11 +83,11 @@ export const buttonVariants = cva(
         xs: "h-7 px-2.5 text-xs rounded-md gap-1.5 [&_svg]:size-3.5",
         sm: "h-8 px-3 text-sm rounded-md gap-1.5 [&_svg]:size-4",
         md: "h-9 px-4 text-sm rounded-md gap-2 [&_svg]:size-4",
-        lg: "h-10 px-5 text-base rounded-lg gap-2 [&_svg]:size-5",
-        xl: "h-12 px-6 text-base rounded-lg gap-2.5 [&_svg]:size-5",
-        icon: "h-9 w-9 rounded-md p-0 [&_svg]:size-4",
-        "icon-sm": "h-8 w-8 rounded-md p-0 [&_svg]:size-4",
-        "icon-lg": "h-11 w-11 rounded-lg p-0 [&_svg]:size-5",
+        lg: "h-10 px-5 text-base rounded-button gap-2 [&_svg]:size-5",
+        xl: "h-12 px-6 text-base rounded-button gap-2.5 [&_svg]:size-5",
+        icon: "size-9 rounded-md p-0 [&_svg]:size-4",
+        "icon-sm": "size-8 rounded-md p-0 [&_svg]:size-4",
+        "icon-lg": "size-11 rounded-button p-0 [&_svg]:size-5",
         default: "h-9 px-4 text-sm rounded-md gap-2 [&_svg]:size-4",
       },
 

@@ -18,6 +18,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import type { RailSection } from "./SectionRail";
 
+import { Button, Surface } from "@/components/ui-next";
 import { Command as CommandIcon, X } from "@/icons";
 
 interface KeyboardNavProps {
@@ -153,7 +154,7 @@ export function KeyboardNav({ sections, topHref }: KeyboardNavProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-background/70 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-background/80 sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-label="Keyboard shortcuts"
@@ -163,7 +164,12 @@ export function KeyboardNav({ sections, topHref }: KeyboardNavProps) {
         }
       }}
     >
-      <div className="mx-4 mb-6 w-full max-w-sm rounded-xl border border-glass-border bg-background p-5 shadow-2xl sm:mb-0">
+      <Surface
+        variant="raised"
+        radius="lg"
+        padding="md"
+        className="mx-4 mb-6 w-full max-w-sm sm:mb-0"
+      >
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">
             <CommandIcon
@@ -174,20 +180,22 @@ export function KeyboardNav({ sections, topHref }: KeyboardNavProps) {
               Keyboard shortcuts
             </p>
           </div>
-          <button
+          <Button
             type="button"
             onClick={() => setHelpOpen(false)}
             aria-label="Close help"
-            className="flex h-7 w-7 items-center justify-center rounded-full text-foreground-secondary hover:bg-surface-elevated hover:text-foreground"
+            variant="ghost"
+            size="icon-sm"
+            className="size-7 text-foreground-secondary hover:text-foreground"
           >
             <X className="size-3.5" aria-hidden />
-          </button>
+          </Button>
         </div>
         <ul className="mt-4 grid gap-2">
           {HELP.map((row) => (
             <li
               key={row.keys}
-              className="flex items-center justify-between rounded-md border border-glass-border bg-surface-elevated px-3 py-2"
+              className="flex items-center justify-between rounded-card border border-border bg-card px-3 py-2"
             >
               <span className="text-[13px] text-foreground">{row.label}</span>
               <kbd className="font-mono text-[11px] uppercase tracking-wider text-foreground-secondary">
@@ -200,7 +208,7 @@ export function KeyboardNav({ sections, topHref }: KeyboardNavProps) {
           Press <kbd className="font-mono">?</kbd> anywhere on the page to
           toggle this overlay.
         </p>
-      </div>
+      </Surface>
     </div>
   );
 }

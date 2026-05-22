@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { Button, ReadinessGate, Surface } from "@/components/ui-next";
+import { Button, ReadinessGate, Skeleton, Surface } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 import type { ScoreBreakdown } from "@/services/scoring";
 
@@ -100,7 +100,7 @@ export function ScoreCard() {
   if (loading) {
     return (
       <Surface variant="panel" radius="lg" padding="xl">
-        <div className="h-[140px] animate-pulse rounded-panel bg-glass-fill-elevated" />
+        <Skeleton className="h-[140px] rounded-panel" />
       </Surface>
     );
   }
@@ -153,7 +153,7 @@ export function ScoreCard() {
         </Button>
       }
       secondaryAction={
-        <span className="rounded-full border border-glass-border bg-background px-3 py-1.5 text-xs font-medium tabular-nums text-foreground-secondary">
+        <span className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium tabular-nums text-foreground-secondary">
           {score}% ready
         </span>
       }

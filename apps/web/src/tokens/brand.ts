@@ -2,9 +2,9 @@
  * Buffalo Projects Brand Tokens
  *
  * Official Buffalo Projects brand tokens.
- * Primary accent: Buffalo blue (#3B82F6), used for focus, selection,
- * links, and primary actions.
- * Aesthetic: calm evidence workspace with restrained material layers.
+ * Primary accent: neutral ink, used for focus, selection, links,
+ * and primary actions.
+ * Aesthetic: calm evidence workspace with restrained technical layers.
  *
  * @example
  * import { BUFFALO_BRAND } from '@/tokens/brand';
@@ -20,27 +20,27 @@
 
 export const BUFFALO_BRAND = {
   /**
-   * Primary Accent - Blue (#3B82F6)
-   * Used subtly for focus, selection, links, and primary action.
+   * Primary Accent - Neutral ink.
+   * Used for focus, selection, links, and primary action.
    */
   accent: {
-    primary: "#3B82F6",
-    hover: "#2563EB",
-    active: "#1D4ED8",
-    light: "#60A5FA",
-    dark: "#1E40AF",
-    subtle: "rgba(59, 130, 246, 0.06)",
-    glow: "rgba(59, 130, 246, 0.094)",
+    primary: "#171717",
+    hover: "#262626",
+    active: "#0A0A0A",
+    light: "#F5F5F5",
+    dark: "#0A0A0A",
+    subtle: "rgba(0, 0, 0, 0.05)",
+    glow: "rgba(0, 0, 0, 0.08)",
   },
 
   /**
    * Surface system for dense project and evidence workspaces.
    */
   surface: {
-    primary: "#0A0D14",
-    secondary: "#0E1119",
-    elevated: "rgba(20, 24, 36, 0.25)",
-    hover: "#252838",
+    primary: "#111111",
+    secondary: "#171717",
+    elevated: "rgba(255, 255, 255, 0.04)",
+    hover: "#262626",
   },
 
   /**
@@ -48,10 +48,10 @@ export const BUFFALO_BRAND = {
    * Text hierarchy.
    */
   text: {
-    primary: "#EAEDF3",
-    secondary: "#8B8FA5",
-    tertiary: "#5C6078",
-    inverse: "#0A0D14",
+    primary: "#F5F5F5",
+    secondary: "#A3A3A3",
+    tertiary: "#737373",
+    inverse: "#111111",
   },
 
   /**
@@ -61,7 +61,7 @@ export const BUFFALO_BRAND = {
     default: "rgba(255, 255, 255, 0.063)", // #FFFFFF10
     hover: "rgba(255, 255, 255, 0.075)", // #FFFFFF14
     strong: "rgba(255, 255, 255, 0.094)", // #FFFFFF18
-    accent: "rgba(59, 130, 246, 0.094)", // #3B82F618 — subtle blue
+    accent: "rgba(255, 255, 255, 0.12)",
   },
 
   /**
@@ -84,7 +84,7 @@ export const BUFFALO_BRAND = {
     success: "#5CB85C",
     warning: "#F59E0B",
     error: "#E85D5D",
-    info: "#3B82F6",
+    info: "#D4D4D4",
   },
 } as const;
 
@@ -100,20 +100,19 @@ export const BUFFALO_BRAND = {
  * - Use translucent material only when it clarifies layering or inspection.
  * - Keep corner radius consistent across shells, panels, rows, and controls.
  *
- * BLUE ACCENT — SUBTLE, NOT LOUD:
- * - Blue (#3B82F6) is ambient — used at low opacity for backgrounds
- * - Active states: rgba(59,130,246,0.06) background, rgba(59,130,246,0.094) border
- * - Text accents: #3B82F6 at reduced opacity where possible
- * - Never use full saturated blue as a large surface fill
+ * NEUTRAL ACCENT — TECHNICAL, NOT LOUD:
+ * - Ink is used for primary actions and focus
+ * - Active states use quiet neutral backgrounds and borders
+ * - Avoid saturated color as a large surface fill
  *
  * TEXT HIERARCHY:
- * - Primary: #EAEDF3 (near white)
- * - Secondary: #8B8FA5 (muted)
- * - Tertiary: #5C6078 (de-emphasized)
+ * - Primary: #F5F5F5 (near white)
+ * - Secondary: #A3A3A3 (muted)
+ * - Tertiary: #737373 (de-emphasized)
  *
  * ACCESSIBILITY:
  * - All text meets WCAG AA standards (4.5:1 contrast)
- * - Focus states use blue (#3B82F6) ring
+ * - Focus states use a high-contrast neutral ring
  * - Interactive elements minimum 44px touch target
  */
 export const BRAND_GUIDELINES = {

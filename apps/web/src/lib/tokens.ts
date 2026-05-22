@@ -111,8 +111,10 @@ export const TYPOGRAPHY = {
   },
   /** Code - for technical content */
   code: {
-    inline: "font-mono text-sm bg-white/10 px-1.5 py-0.5 rounded",
-    block: "font-mono text-sm bg-white/5 p-4 rounded-lg",
+    inline:
+      "rounded-input bg-muted px-1.5 py-0.5 font-mono text-sm text-foreground",
+    block:
+      "rounded-card border border-border bg-muted p-4 font-mono text-sm text-foreground",
   },
 } as const;
 
@@ -125,10 +127,10 @@ export const TYPOGRAPHY = {
  */
 export const RADIUS = {
   none: "rounded-none",
-  sm: "rounded-lg",
-  md: "rounded-xl",
-  lg: "rounded-2xl",
-  xl: "rounded-3xl",
+  sm: "rounded-input",
+  md: "rounded-card",
+  lg: "rounded-card",
+  xl: "rounded-card",
   full: "rounded-full",
 } as const;
 
@@ -142,9 +144,9 @@ export const RADIUS = {
 export const SHADOW = {
   none: "shadow-none",
   sm: "shadow-sm",
-  md: "shadow-md",
-  lg: "shadow-lg",
-  xl: "shadow-xl",
+  md: "shadow-sm",
+  lg: "shadow-sm",
+  xl: "shadow-sm",
   soft: "shadow-soft",
   glow: "shadow-glow",
 } as const;
@@ -157,10 +159,10 @@ export const SHADOW = {
  * Border styles for consistent visual separation
  */
 export const BORDER = {
-  default: "border border-white/10",
-  emphasized: "border border-white/20",
-  subtle: "border border-white/5",
-  primary: "border border-primary/40",
+  default: "border border-border",
+  emphasized: "border border-border-hover",
+  subtle: "border border-border",
+  primary: "border border-border-hover",
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -172,10 +174,10 @@ export const BORDER = {
  */
 export const BACKGROUND = {
   base: "bg-background",
-  elevated: "bg-white/5",
-  interactive: "bg-white/3 hover:bg-white/5",
-  primary: "bg-primary/15",
-  gradient: "bg-gradient-to-br from-white/10 via-white/5 to-transparent",
+  elevated: "bg-card",
+  interactive: "bg-card hover:bg-muted/45",
+  primary: "bg-muted/45",
+  gradient: "bg-card",
 } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -231,8 +233,8 @@ export const PATTERNS = {
   card: `${RADIUS.lg} ${BORDER.default} ${BACKGROUND.elevated} ${PADDING.lg}`,
   /** Interactive card pattern */
   cardInteractive: `${RADIUS.lg} ${BORDER.default} ${BACKGROUND.interactive} ${PADDING.lg} ${TRANSITION.default} cursor-pointer`,
-  /** Glass effect pattern */
-  glass: `${RADIUS.lg} ${BORDER.default} bg-white/5 backdrop-blur-xl`,
+  /** Legacy alias for a standard bounded panel. */
+  glass: `${RADIUS.lg} ${BORDER.default} ${BACKGROUND.elevated}`,
   /** Section container pattern */
   section: `${SPACING.xl}`,
 } as const;

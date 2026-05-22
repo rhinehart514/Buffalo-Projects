@@ -34,6 +34,7 @@ import { OwnerToolbar } from "./OwnerToolbar";
 import { ProofActionBar } from "./ProofActionBar";
 import { ViewTracker } from "./ViewTracker";
 
+import { Badge, Card, CardMeta } from "@/components/ui-next";
 import { PROOF_PAGE_SECTIONS } from "@/constants/proofPageSections";
 import type { ProofPageSection } from "@/constants/proofPageSections";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
@@ -266,7 +267,7 @@ export default async function BuilderProofPage({
 
     vouches:
       visibleVouches.length > 0 ? (
-        <div className="space-y-3">
+        <div className="flex flex-col gap-3">
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
@@ -276,17 +277,14 @@ export default async function BuilderProofPage({
                 People who saw the work happen.
               </h2>
             </div>
-            <span className="rounded-full border border-glass-border bg-background px-3 py-1 text-[12px] text-foreground-secondary">
+            <Badge variant="secondary" appearance="light" size="lg">
               {visibleVouches.length} vouch
               {visibleVouches.length === 1 ? "" : "es"}
-            </span>
+            </Badge>
           </div>
           <div className="grid gap-3">
             {visibleVouches.map((v) => (
-              <div
-                key={v.id}
-                className="rounded-shell border border-glass-border bg-background px-5 py-4"
-              >
+              <Card key={v.id} variant="panel" padding="md" radius="xl">
                 {v.text ? (
                   <p className="text-[15px] leading-7 text-foreground">
                     &ldquo;{v.text}&rdquo;
@@ -294,28 +292,28 @@ export default async function BuilderProofPage({
                 ) : null}
                 <div className="mt-4 grid gap-3 text-[12px] text-foreground-secondary sm:grid-cols-3">
                   {v.contribution ? (
-                    <p>
-                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
+                    <div>
+                      <CardMeta className="block text-[10px] text-foreground-tertiary">
                         Contribution
-                      </span>
-                      {v.contribution}
-                    </p>
+                      </CardMeta>
+                      <p>{v.contribution}</p>
+                    </div>
                   ) : null}
                   {v.outcome ? (
-                    <p>
-                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
+                    <div>
+                      <CardMeta className="block text-[10px] text-foreground-tertiary">
                         Outcome
-                      </span>
-                      {v.outcome}
-                    </p>
+                      </CardMeta>
+                      <p>{v.outcome}</p>
+                    </div>
                   ) : null}
                   {v.relationship ? (
-                    <p>
-                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
+                    <div>
+                      <CardMeta className="block text-[10px] text-foreground-tertiary">
                         Relationship
-                      </span>
-                      {v.relationship}
-                    </p>
+                      </CardMeta>
+                      <p>{v.relationship}</p>
+                    </div>
                   ) : null}
                 </div>
                 <p className="mt-4 text-[12px] font-medium text-foreground">
@@ -327,7 +325,7 @@ export default async function BuilderProofPage({
                     </span>
                   ) : null}
                 </p>
-              </div>
+              </Card>
             ))}
           </div>
         </div>
@@ -362,18 +360,16 @@ export default async function BuilderProofPage({
 
     metrics:
       builder.metricLabel && builder.metricValue ? (
-        <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
-            IMPACT
-          </p>
-          <div className="rounded-xl border border-glass-border bg-background p-6">
+        <div className="flex flex-col gap-2">
+          <CardMeta>Impact</CardMeta>
+          <Card variant="panel" padding="lg">
             <p className="text-2xl font-semibold text-foreground">
               {builder.metricValue}
             </p>
-            <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
+            <CardMeta className="mt-1 text-[10px] text-foreground-secondary">
               {builder.metricLabel}
-            </p>
-          </div>
+            </CardMeta>
+          </Card>
         </div>
       ) : null,
 
@@ -387,7 +383,7 @@ export default async function BuilderProofPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <EvaluatorBanner />
-      <div className="relative mx-auto max-w-[1000px] space-y-12 px-5 py-20 md:px-8 md:py-28">
+      <div className="relative mx-auto flex max-w-[1000px] flex-col gap-12 px-5 py-20 md:px-8 md:py-28">
         {/* Strongest proof comes before profile decoration. */}
         <FeaturedProofPacket
           handle={handle}
@@ -396,7 +392,7 @@ export default async function BuilderProofPage({
         />
 
         {/* Identity stays close to proof, but no longer outranks it. */}
-        <div className="space-y-5">
+        <div className="flex flex-col gap-5">
           <ProofPageIdentity
             builder={clientBuilder}
             siteUrl={siteUrl}
@@ -457,14 +453,14 @@ export default async function BuilderProofPage({
             Built on Buffalo Projects ·{" "}
             <Link
               href="/"
-              className="text-foreground-secondary/60 hover:text-primary transition-colors"
+              className="text-foreground-secondary/60 transition-colors hover:text-foreground"
             >
               Show your work
             </Link>
             {" · "}
             <Link
               href="/agents"
-              className="text-foreground-secondary/60 hover:text-primary transition-colors"
+              className="text-foreground-secondary/60 transition-colors hover:text-foreground"
               title="JSON + MCP readable for AI hiring agents"
             >
               Agent-readable

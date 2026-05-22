@@ -4,6 +4,13 @@ import { ClickableArtifactLinks } from "../ClickableArtifactLinks";
 import type { InspectStep } from "./projectProofHelpers";
 
 import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardMeta,
+  CardTitle,
   PublicProjectHero,
   type PublicProofVisibility,
 } from "@/components/ui-next";
@@ -24,6 +31,22 @@ interface Props {
   projectPageUrl: string;
 }
 
+function canEmbedProjectUrl(url: string | null | undefined): url is string {
+  if (!url) {
+    return false;
+  }
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.hostname === "www.youtube.com" ||
+      parsed.hostname === "youtube.com" ||
+      parsed.hostname === "player.vimeo.com"
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function ProjectHero({
   builder,
   project,
@@ -38,6 +61,8 @@ export function ProjectHero({
   contactLink,
   projectPageUrl,
 }: Props) {
+  const canEmbedArtifact = canEmbedProjectUrl(project.projectUrl);
+
   return (
     <PublicProjectHero
       maker={builder.name}
@@ -63,9 +88,14 @@ export function ProjectHero({
       }
       strongestArtifact={
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="space-y-4">
+          <div className="flex flex-col gap-4">
             {hasPreview ? (
-              <div className="overflow-hidden rounded-panel border border-glass-border bg-background">
+              <Card
+                variant="minimal"
+                padding="none"
+                radius="md"
+                className="bg-background"
+              >
                 {project.coverImageUrl && !project.projectUrl ? (
                   <img
                     src={project.coverImageUrl}
@@ -73,7 +103,7 @@ export function ProjectHero({
                     className="aspect-video w-full object-cover"
                   />
                 ) : null}
-                {project.projectUrl ? (
+                {canEmbedArtifact ? (
                   <iframe
                     src={project.projectUrl}
                     title={`${project.title} preview`}
@@ -82,7 +112,27 @@ export function ProjectHero({
                     loading="lazy"
                   />
                 ) : null}
-              </div>
+                {project.projectUrl && !canEmbedArtifact ? (
+                  <div className="flex aspect-video flex-col justify-between p-5">
+                    <div>
+                      <CardMeta>Live artifact</CardMeta>
+                      <CardDescription className="mt-3 max-w-md">
+                        This artifact opens in a new tab so reviewers see the
+                        original page without an embedded-frame blocker.
+                      </CardDescription>
+                    </div>
+                    <Button asChild variant="secondary" size="sm">
+                      <a
+                        href={project.projectUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Open artifact
+                      </a>
+                    </Button>
+                  </div>
+                ) : null}
+              </Card>
             ) : null}
             <ClickableArtifactLinks
               githubRepoUrl={project.githubRepoUrl}
@@ -93,32 +143,34 @@ export function ProjectHero({
               projectTitle={project.title}
             />
           </div>
-          <aside className="space-y-4 rounded-panel border border-glass-border bg-background p-4">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
-                Reviewer brief
-              </p>
-              <p className="mt-2 text-sm leading-6 text-foreground">
-                {packetAsk}
-              </p>
-            </div>
-            <ol className="space-y-3">
-              {inspectSteps.map((step, index) => (
-                <li key={step.label} className="flex gap-3">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-glass-border text-[11px] font-semibold text-foreground-secondary">
-                    {index + 1}
-                  </span>
-                  <span>
-                    <span className="block text-sm font-medium text-foreground">
-                      {step.label}
-                    </span>
-                    <span className="mt-0.5 block text-xs leading-5 text-foreground-secondary">
-                      {step.detail}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ol>
+          <aside>
+            <Card variant="panel" padding="sm" radius="md">
+              <CardHeader>
+                <CardMeta>Reviewer brief</CardMeta>
+                <CardDescription className="text-foreground">
+                  {packetAsk}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="gap-3">
+                <ol className="flex flex-col gap-3">
+                  {inspectSteps.map((step, index) => (
+                    <li key={step.label} className="flex gap-3">
+                      <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border text-[11px] font-semibold text-foreground-secondary">
+                        {index + 1}
+                      </span>
+                      <div>
+                        <CardTitle as="h3" className="text-sm">
+                          {step.label}
+                        </CardTitle>
+                        <CardDescription className="mt-0.5 text-xs leading-5">
+                          {step.detail}
+                        </CardDescription>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </CardContent>
+            </Card>
           </aside>
         </div>
       }

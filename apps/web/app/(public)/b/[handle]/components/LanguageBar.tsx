@@ -24,12 +24,12 @@ export function LanguageBar({ languages }: Props) {
     .reduce((sum, [, bytes]) => sum + bytes, 0);
 
   return (
-    <div className="space-y-2">
+    <div className="flex flex-col gap-2">
       <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
         BUILDING WITH
       </p>
 
-      <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-glass-fill-elevated">
+      <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-muted">
         {top.map(([lang, bytes]) => (
           <div
             key={lang}
@@ -60,7 +60,7 @@ export function LanguageBar({ languages }: Props) {
             className="inline-flex items-center gap-1.5 text-xs text-foreground-secondary"
           >
             <span
-              className="inline-block h-2 w-2 rounded-full"
+              className="inline-block size-2 rounded-full"
               style={{
                 backgroundColor:
                   LANGUAGE_COLORS[lang] ?? LANGUAGE_FALLBACK_COLOR,
@@ -75,7 +75,7 @@ export function LanguageBar({ languages }: Props) {
         {otherBytes > 0 && (
           <span className="inline-flex items-center gap-1.5 text-xs text-foreground-secondary">
             <span
-              className="inline-block h-2 w-2 rounded-full"
+              className="inline-block size-2 rounded-full"
               style={{ backgroundColor: LANGUAGE_FALLBACK_COLOR }}
             />
             Other{" "}

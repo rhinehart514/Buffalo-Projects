@@ -7,7 +7,7 @@ import { useState, useMemo, useEffect } from "react";
 import { InviteForm } from "./InviteForm";
 import { TeamRolePicker, ROLES } from "./TeamRolePicker";
 
-import { Surface } from "@/components/ui-next";
+import { Badge, Button, Card, CardMeta, Surface } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import type {
@@ -71,7 +71,7 @@ function MemberAvatar({
     .slice(0, 2)
     .toUpperCase();
 
-  const sizeClasses = size === "sm" ? "h-8 w-8 text-xs" : "h-10 w-10 text-sm";
+  const sizeClasses = size === "sm" ? "size-8 text-xs" : "size-10 text-sm";
 
   if (avatarUrl) {
     return (
@@ -86,7 +86,7 @@ function MemberAvatar({
   return (
     <div
       className={cn(
-        "flex items-center justify-center rounded-full bg-glass-fill-elevated font-medium text-foreground-secondary",
+        "flex items-center justify-center rounded-full bg-muted font-medium text-foreground-secondary",
         sizeClasses,
       )}
     >
@@ -105,16 +105,21 @@ function MemberRow({
   onRemove?: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-glass-fill-elevated">
+    <div className="flex items-center justify-between gap-3 rounded-card px-3 py-2.5 transition-colors hover:bg-muted">
       <div className="flex items-center gap-3">
         <MemberAvatar name={member.name} avatarUrl={member.avatarUrl} />
         <div>
           <p className="text-sm font-medium text-foreground">
             {member.name}
             {member.isOwner && (
-              <span className="ml-2 text-xs text-foreground-secondary">
-                (Owner)
-              </span>
+              <Badge
+                variant="secondary"
+                appearance="ghost"
+                size="xs"
+                className="ml-2"
+              >
+                Owner
+              </Badge>
             )}
           </p>
           <p className="text-xs text-foreground-secondary">
@@ -123,13 +128,15 @@ function MemberRow({
         </div>
       </div>
       {showRemove && !member.isOwner && (
-        <button
+        <Button
           type="button"
           onClick={onRemove}
-          className="rounded-lg p-1.5 text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+          variant="ghost"
+          size="icon-sm"
+          className="text-foreground-secondary"
         >
-          <X size={14} strokeWidth={1.5} />
-        </button>
+          <X strokeWidth={1.5} />
+        </Button>
       )}
     </div>
   );
@@ -143,9 +150,13 @@ function PendingInviteRow({
   onCancel?: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-glass-border px-3 py-2.5">
+    <Card
+      variant="note"
+      padding="xs"
+      className="flex items-center justify-between gap-3 border-dashed"
+    >
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-glass-fill-elevated">
+        <div className="flex size-10 items-center justify-center rounded-full bg-muted">
           <Clock
             size={18}
             strokeWidth={1.5}
@@ -157,20 +168,22 @@ function PendingInviteRow({
             {invite.inviteeEmail ?? "Invite link"}
           </p>
           <p className="text-xs text-foreground-secondary">
-            {getRoleLabel(invite.role)} - Pending
+            {getRoleLabel(invite.role)} - pending
           </p>
         </div>
       </div>
       {onCancel && (
-        <button
+        <Button
           type="button"
           onClick={onCancel}
-          className="rounded-lg p-1.5 text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+          variant="ghost"
+          size="icon-sm"
+          className="text-foreground-secondary"
         >
-          <X size={14} strokeWidth={1.5} />
-        </button>
+          <X strokeWidth={1.5} />
+        </Button>
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -266,28 +279,26 @@ export function ProjectTeamSection({
 
   return (
     <div className={className}>
-      <Surface variant="glass" padding="lg" radius="lg">
-        <div className="space-y-6">
+      <Surface variant="panel" padding="lg" radius="lg">
+        <div className="flex flex-col gap-6">
           {/* Header */}
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-semibold text-foreground">Team</h3>
             {isOwner && (
-              <button
+              <Button
                 type="button"
                 onClick={() => setShowInvitePanel(!showInvitePanel)}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-lg px-3 py-1.5",
-                  "text-sm text-primary transition-colors hover:bg-primary/10",
-                )}
+                variant="ghost"
+                size="sm"
+                leftIcon={<Plus strokeWidth={1.5} />}
               >
-                <Plus size={14} strokeWidth={1.5} />
                 Invite
-              </button>
+              </Button>
             )}
           </div>
 
           {/* Team members */}
-          <div className="space-y-1">
+          <div className="flex flex-col gap-1">
             {teamMembers.map((member) => (
               <MemberRow
                 key={member.id}
@@ -300,10 +311,8 @@ export function ProjectTeamSection({
 
           {/* Pending invites */}
           {pendingInvites.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-xs font-medium uppercase tracking-wider text-foreground-secondary">
-                Pending
-              </p>
+            <div className="flex flex-col gap-2">
+              <CardMeta>Pending</CardMeta>
               {pendingInvites.map((invite) => (
                 <PendingInviteRow
                   key={invite.id}
@@ -318,26 +327,21 @@ export function ProjectTeamSection({
 
           {/* Open roles */}
           {isOwner && openRoles.length > 0 && (
-            <div className="space-y-3">
-              <p className="text-xs font-medium uppercase tracking-wider text-foreground-secondary">
-                Looking for
-              </p>
+            <div className="flex flex-col gap-3">
+              <CardMeta>Looking for</CardMeta>
               <div className="flex flex-wrap gap-2">
                 {openRoles.map((role) => (
-                  <button
+                  <Button
                     key={role}
                     type="button"
                     onClick={() => handleStartInvite(role)}
-                    className={cn(
-                      "flex items-center gap-1.5 rounded-full px-3 py-1.5",
-                      "border border-dashed border-primary/30 bg-primary/5",
-                      "text-sm text-primary transition-colors",
-                      "hover:border-primary/50 hover:bg-primary/10",
-                    )}
+                    variant="secondary"
+                    size="sm"
+                    leftIcon={<Plus strokeWidth={1.5} />}
+                    className="border-dashed"
                   >
-                    <Plus size={12} strokeWidth={1.5} />
                     {getRoleLabel(role)}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -353,9 +357,9 @@ export function ProjectTeamSection({
                 transition={ANIMATIONS.transition.butter}
                 className="overflow-hidden"
               >
-                <div className="space-y-4 border-t border-glass-border pt-4">
+                <div className="flex flex-col gap-4 border-t border-border pt-4">
                   {/* Role selector */}
-                  <div className="space-y-2">
+                  <div className="flex flex-col gap-2">
                     <label className="text-xs font-medium text-foreground-secondary">
                       What role are you looking for?
                     </label>
@@ -370,22 +374,16 @@ export function ProjectTeamSection({
                         }}
                       />
                     ) : (
-                      <button
+                      <Button
                         type="button"
                         onClick={() => setShowRolePicker(true)}
-                        className={cn(
-                          "flex items-center justify-between w-full rounded-xl px-4 py-2.5",
-                          "border border-glass-border bg-glass-fill",
-                          "text-sm text-foreground transition-colors hover:bg-glass-fill-elevated",
-                        )}
+                        variant="secondary"
+                        size="md"
+                        className="w-full justify-between"
+                        rightIcon={<ChevronDown strokeWidth={1.5} />}
                       >
                         {getRoleLabel(inviteRole)}
-                        <ChevronDown
-                          size={16}
-                          strokeWidth={1.5}
-                          className="text-foreground-secondary"
-                        />
-                      </button>
+                      </Button>
                     )}
                   </div>
 
@@ -403,7 +401,7 @@ export function ProjectTeamSection({
 
                   {/* Edit open roles */}
                   {onOpenRolesChange && (
-                    <div className="space-y-2 border-t border-divider pt-4">
+                    <div className="flex flex-col gap-2 border-t border-border pt-4">
                       <label className="text-xs font-medium text-foreground-secondary">
                         Open roles (shown on project page)
                       </label>

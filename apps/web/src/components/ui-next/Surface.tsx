@@ -5,25 +5,22 @@ import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const surfaceVariants = cva(
-  "relative border text-foreground transition-colors duration-200",
+  "relative border bg-card text-card-foreground transition-colors duration-150",
   {
     variants: {
       variant: {
-        glass:
-          "border-glass-border bg-glass-fill shadow-xl shadow-black/10 backdrop-blur-surface",
-        panel: "border-glass-border bg-surface-elevated shadow-inner",
-        raised:
-          "border-glass-border-strong bg-surface-elevated shadow-xl shadow-black/10",
-        solid: "border-glass-border bg-surface-elevated shadow-inner",
-        accent:
-          "border-glass-accent-border bg-primary-subtle shadow-sm shadow-primary/5",
+        glass: "border-border bg-card/95 shadow-sm",
+        panel: "border-border bg-card shadow-none",
+        raised: "border-border bg-card shadow-sm",
+        solid: "border-border bg-card shadow-none",
+        accent: "border-border bg-muted/45 shadow-sm",
         ghost: "border-transparent bg-transparent shadow-none",
       },
       radius: {
         sm: "rounded-input",
         md: "rounded-overlay",
         lg: "rounded-card",
-        xl: "rounded-3xl",
+        xl: "rounded-card",
       },
       padding: {
         none: "p-0",
@@ -33,7 +30,7 @@ const surfaceVariants = cva(
         xl: "p-6",
       },
       interactive: {
-        true: "hover:border-glass-border-hover hover:bg-glass-fill-strong",
+        true: "hover:border-border-hover hover:bg-muted/45",
       },
     },
     defaultVariants: {
@@ -103,7 +100,7 @@ export function PageShell({
       {ambient === "proof" && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,hsl(var(--glass-fill))_0%,transparent_42%)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,hsl(var(--muted)/0.28)_0%,transparent_42%)]"
         />
       )}
       <div

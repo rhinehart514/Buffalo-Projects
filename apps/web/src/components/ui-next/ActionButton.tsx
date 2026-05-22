@@ -28,15 +28,14 @@ export interface ActionButtonProps extends Omit<
 }
 
 const variantStyles: Record<ActionButtonVariant, string> = {
-  primary:
-    "bg-glass-fill text-foreground ring-glass-border hover:ring-glass-border-hover",
+  primary: "bg-muted/45 text-foreground ring-border hover:ring-border-hover",
   secondary:
-    "bg-transparent text-foreground-secondary ring-glass-border hover:text-foreground hover:ring-glass-border-hover",
+    "bg-transparent text-foreground-secondary ring-border hover:text-foreground hover:ring-border-hover",
 };
 
 const fillStyles: Record<ActionButtonVariant, string> = {
   primary: "bg-foreground text-background",
-  secondary: "bg-primary text-primary-foreground",
+  secondary: "bg-foreground text-background",
 };
 
 export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(
@@ -60,7 +59,7 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(
         className={cn(
           "group relative inline-flex min-h-12 min-w-40 cursor-pointer items-center overflow-hidden rounded-full px-1 pr-5",
           "text-sm font-medium ring-1 transition-[color,background-color,box-shadow] duration-200",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "disabled:pointer-events-none disabled:opacity-50",
           variantStyles[variant],
           className,
@@ -73,11 +72,11 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(
         <span
           aria-hidden
           className={cn(
-            "absolute left-1 top-1/2 h-10 w-10 -translate-y-1/2 rounded-full transition-[width] duration-300 ease-out group-hover:w-[calc(100%-0.5rem)]",
+            "absolute left-1 top-1/2 size-10 -translate-y-1/2 rounded-full transition-[width] duration-300 ease-out group-hover:w-[calc(100%-0.5rem)]",
             fillStyles[variant],
           )}
         />
-        <span className="relative z-10 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-background transition-transform duration-300 ease-out group-hover:translate-x-1">
+        <span className="relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-full text-background transition-transform duration-300 ease-out group-hover:translate-x-1">
           {icon}
         </span>
         <span className="relative z-10 ml-3 whitespace-nowrap transition-colors duration-300 group-hover:text-background">

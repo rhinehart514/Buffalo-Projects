@@ -3,6 +3,14 @@ import Link from "next/link";
 
 import { InviteScreen } from "./screen";
 
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardTitle,
+} from "@/components/ui-next";
 import { adminDb } from "@/services/firebaseAdmin";
 import { getInviteByToken } from "@/services/projectInviteService";
 import type { ProjectInvite, Project, Builder } from "@/types/accelerator";
@@ -129,26 +137,22 @@ function ExpiredInviteScreen() {
   return (
     <div className="relative -mt-14 flex min-h-screen items-center justify-center overflow-hidden px-5 py-16 sm:py-24">
       <div className="relative z-10 w-full max-w-[440px]">
-        <div
-          className="rounded-card border border-glass-border bg-glass-fill p-8 text-center shadow-2xl backdrop-blur-surface"
-          style={{
-            WebkitBackdropFilter: "blur(56px)",
-          }}
-        >
-          <h1 className="font-sans text-[18px] font-semibold text-foreground">
-            This invite has expired.
-          </h1>
-          <p className="mx-auto mt-2 max-w-sm text-[14px] leading-relaxed text-foreground-secondary">
-            Invite links expire after 7 days. Ask whoever sent it for a fresh
-            link.
-          </p>
-          <Link
-            href="/"
-            className="mt-6 inline-flex h-10 items-center justify-center rounded-xl border border-glass-border px-4 font-sans text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-          >
-            Back to Buffalo Projects
-          </Link>
-        </div>
+        <Card padding="xl" className="text-center">
+          <CardContent className="items-center gap-2">
+            <CardTitle as="h1" className="text-[18px]">
+              This invite has expired.
+            </CardTitle>
+            <CardDescription className="mx-auto max-w-sm">
+              Invite links expire after 7 days. Ask whoever sent it for a fresh
+              link.
+            </CardDescription>
+          </CardContent>
+          <CardFooter className="justify-center">
+            <Button asChild variant="secondary" size="lg">
+              <Link href="/">Back to Buffalo Projects</Link>
+            </Button>
+          </CardFooter>
+        </Card>
       </div>
     </div>
   );

@@ -8,9 +8,8 @@ import { toast } from "sonner";
 import { InviteForm } from "./InviteForm";
 import { TeamRolePicker, ROLES } from "./TeamRolePicker";
 
-import { Button, Input, Textarea } from "@/components/ui-next";
+import { Button, Filter, Input, Textarea } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
-import { cn } from "@/lib/utils";
 import type { Project, ProjectRole } from "@/types/accelerator";
 
 type Step = "info" | "team";
@@ -102,7 +101,7 @@ export function CreateProjectWithTeam({
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0 }}
-      className="overflow-hidden rounded-card border border-glass-border bg-surface-elevated p-6"
+      className="overflow-hidden rounded-card border border-border bg-card p-6"
     >
       <AnimatePresence mode="wait">
         {step === "info" ? (
@@ -112,7 +111,7 @@ export function CreateProjectWithTeam({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
             transition={ANIMATIONS.transition.butter}
-            className="space-y-5"
+            className="flex flex-col gap-5"
           >
             <div>
               <h3 className="text-lg font-semibold text-foreground">
@@ -123,14 +122,14 @@ export function CreateProjectWithTeam({
               </p>
             </div>
 
-            <div className="space-y-4">
+            <div className="flex flex-col gap-4">
               <Input
                 label="Project name"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="My awesome project"
                 autoFocus
-                className="border-glass-border bg-surface-elevated"
+                className="border-border bg-card"
               />
 
               <Textarea
@@ -139,18 +138,19 @@ export function CreateProjectWithTeam({
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="What problem does it solve? (optional)"
                 rows={3}
-                className="border-glass-border bg-surface-elevated"
+                className="border-border bg-card"
               />
             </div>
 
             <div className="flex items-center justify-between pt-2">
-              <button
+              <Button
                 type="button"
                 onClick={onCancel}
-                className="text-sm text-foreground-secondary transition-colors hover:text-foreground"
+                variant="ghost"
+                size="md"
               >
                 Cancel
-              </button>
+              </Button>
               <Button
                 variant="primary"
                 size="md"
@@ -169,7 +169,7 @@ export function CreateProjectWithTeam({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 20 }}
             transition={ANIMATIONS.transition.butter}
-            className="space-y-5"
+            className="flex flex-col gap-5"
           >
             <div>
               <h3 className="text-lg font-semibold text-foreground">
@@ -188,27 +188,24 @@ export function CreateProjectWithTeam({
 
             {/* Invite section for selected roles */}
             {createdProject && selectedRoles.length > 0 && (
-              <div className="space-y-4 border-t border-glass-border pt-4">
+              <div className="flex flex-col gap-4 border-t border-border pt-4">
                 <p className="text-sm text-foreground-secondary">
                   Invite teammates now or later
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {selectedRoles.map((role) => (
-                    <button
+                    <Filter
                       key={role}
                       type="button"
                       onClick={() =>
                         setInvitingRole(invitingRole === role ? null : role)
                       }
-                      className={cn(
-                        "rounded-full px-3 py-1.5 text-sm transition-colors",
-                        invitingRole === role
-                          ? "bg-primary text-primary-foreground"
-                          : "border border-glass-border text-foreground-secondary hover:bg-surface-elevated",
-                      )}
+                      active={invitingRole === role}
+                      size="sm"
+                      tone="quiet"
                     >
                       {ROLES.find((r) => r.value === role)?.label}
-                    </button>
+                    </Filter>
                   ))}
                 </div>
 
@@ -230,7 +227,7 @@ export function CreateProjectWithTeam({
             )}
 
             <div className="flex items-center justify-between pt-2">
-              <button
+              <Button
                 type="button"
                 onClick={() => {
                   if (createdProject) {
@@ -240,11 +237,12 @@ export function CreateProjectWithTeam({
                     setStep("info");
                   }
                 }}
-                className="flex items-center gap-1 text-sm text-foreground-secondary transition-colors hover:text-foreground"
+                variant="ghost"
+                size="md"
+                leftIcon={<ChevronLeft strokeWidth={1.5} />}
               >
-                <ChevronLeft size={16} strokeWidth={1.5} />
                 Back
-              </button>
+              </Button>
 
               {createdProject ? (
                 <Button variant="primary" size="md" onClick={handleFinish}>
@@ -252,17 +250,18 @@ export function CreateProjectWithTeam({
                 </Button>
               ) : (
                 <div className="flex items-center gap-3">
-                  <button
+                  <Button
                     type="button"
                     onClick={() => {
                       setSelectedRoles([]);
                       void handleCreateProject();
                     }}
                     disabled={submitting}
-                    className="text-sm text-foreground-secondary transition-colors hover:text-foreground"
+                    variant="ghost"
+                    size="md"
                   >
                     Skip, create solo
-                  </button>
+                  </Button>
                   <Button
                     variant="primary"
                     size="md"

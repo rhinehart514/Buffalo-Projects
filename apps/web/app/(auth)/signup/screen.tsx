@@ -9,6 +9,7 @@ import {
   AuthAlert,
   AuthDivider,
   AuthEyebrow,
+  AuthIconButton,
   AuthInput,
   AuthSubmitButton,
   AuthTextLink,
@@ -137,7 +138,7 @@ export function SignUpScreen() {
         </p>
       }
     >
-      <div className="mb-6 space-y-1.5">
+      <div className="mb-6 flex flex-col gap-1.5">
         <AuthEyebrow>
           {proofPageIntent ? "Create page" : "Blank page"}
         </AuthEyebrow>
@@ -161,7 +162,7 @@ export function SignUpScreen() {
         onSubmit={(e) => {
           void handleSubmit(e);
         }}
-        className="space-y-4"
+        className="flex flex-col gap-4"
       >
         {error && (
           <AuthAlert>
@@ -191,7 +192,7 @@ export function SignUpScreen() {
           error={emailError}
         />
 
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <AuthInput
             id="password"
             type={showPassword ? "text" : "password"}
@@ -203,18 +204,16 @@ export function SignUpScreen() {
             autoComplete="new-password"
             disabled={submitting}
             rightSlot={
-              <button
-                type="button"
+              <AuthIconButton
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="flex h-4 w-4 items-center justify-center text-foreground-secondary hover:text-foreground transition-colors"
               >
                 {showPassword ? (
-                  <EyeOff className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <EyeOff className="size-3.5" strokeWidth={1.5} />
                 ) : (
-                  <Eye className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <Eye className="size-3.5" strokeWidth={1.5} />
                 )}
-              </button>
+              </AuthIconButton>
             }
           />
           <PasswordStrengthIndicator

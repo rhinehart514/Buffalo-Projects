@@ -10,7 +10,7 @@ import {
   AuthSubmitButton,
   AuthTextLink,
 } from "@/components/auth/FocusShell";
-import { Surface } from "@/components/ui-next";
+import { Textarea } from "@/components/ui-next";
 import { AlertCircle } from "@/icons";
 import type { ParsedArtifact } from "@/services/artifactParserService";
 import { logger } from "@/utils/logger";
@@ -69,8 +69,8 @@ export function JoinProjectInputStep({
   };
 
   return (
-    <div className="space-y-5">
-      <div className="space-y-1.5">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-1.5">
         <AuthEyebrow>Step 1 of 2 · Drop a project</AuthEyebrow>
         <h1 className="text-[22px] font-semibold tracking-normal text-foreground">
           What did you build?
@@ -82,29 +82,24 @@ export function JoinProjectInputStep({
         </p>
       </div>
 
-      <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3">
-        <Surface
-          variant="panel"
-          radius="md"
-          padding="none"
-          className="transition-colors focus-within:border-glass-border-hover"
-        >
-          <textarea
-            ref={textareaRef}
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            placeholder="Paste a repo, live URL, doc, or describe the project..."
-            disabled={parsing}
-            rows={3}
-            className="block w-full resize-none bg-transparent px-4 py-3.5 text-[14px] text-foreground placeholder:text-foreground-secondary/60 outline-none disabled:opacity-60"
-            style={{ minHeight: "88px" }}
-          />
-        </Surface>
+      <form
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-3"
+      >
+        <Textarea
+          ref={textareaRef}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder="Paste a repo, live URL, doc, or describe the project..."
+          disabled={parsing}
+          rows={3}
+          className="min-h-[88px] text-[14px] disabled:opacity-60"
+        />
 
         {parseError && (
           <AuthAlert className="flex items-start gap-2">
             <AlertCircle
-              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-destructive"
+              className="mt-0.5 size-3.5 shrink-0 text-destructive"
               strokeWidth={1.5}
             />
             <p>{parseError}</p>

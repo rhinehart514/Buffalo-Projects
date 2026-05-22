@@ -176,7 +176,7 @@ export function ProofTimeline({
       className={cn("overflow-hidden", className)}
       {...props}
     >
-      <div className="border-b border-glass-border p-4 sm:p-5">
+      <div className="border-b border-border p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-foreground">
@@ -192,8 +192,8 @@ export function ProofTimeline({
           </Badge>
         </div>
         {strongestArtifact && (
-          <div className="mt-4 rounded-panel border border-primary/15 bg-primary/10 p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+          <div className="mt-4 rounded-panel border border-border bg-muted/45 p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
               Strongest artifact
             </p>
             <div className="mt-1 text-sm leading-6 text-foreground">
@@ -240,9 +240,9 @@ export function ProofTimeline({
           {questions.map((question) => (
             <div
               key={question.id}
-              className="flex items-start gap-3 border-b border-divider px-3 py-3.5 last:border-b-0"
+              className="flex items-start gap-3 border-b border-border px-3 py-3.5 last:border-b-0"
             >
-              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-control border border-glass-border bg-surface-elevated text-foreground-secondary">
+              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-control border border-border bg-muted/45 text-foreground-secondary">
                 <FileQuestion aria-hidden className="size-4" />
               </span>
               <div className="min-w-0 flex-1">
@@ -250,13 +250,7 @@ export function ProofTimeline({
                   <p className="text-sm font-medium text-foreground">
                     {question.question}
                   </p>
-                  <Badge
-                    variant={
-                      question.state === "answered" ? "success" : "warning"
-                    }
-                    appearance="light"
-                    size="sm"
-                  >
+                  <Badge variant="secondary" appearance="light" size="sm">
                     {question.state === "answered" ? "Answered" : "Open"}
                   </Badge>
                 </div>
@@ -282,8 +276,8 @@ function TimelineSection({
   children: ReactNode;
 }) {
   return (
-    <section className="border-b border-glass-border last:border-b-0">
-      <div className="border-b border-glass-border bg-surface-elevated px-4 py-2">
+    <section className="border-b border-border last:border-b-0">
+      <div className="border-b border-border bg-muted/45 px-4 py-2">
         <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
           {title}
         </h3>
@@ -319,17 +313,17 @@ export function EvidenceRail({
   const healthConfig = {
     fresh: {
       label: "Fresh",
-      variant: "success" as BadgeProps["variant"],
+      variant: "secondary" as BadgeProps["variant"],
       icon: <CheckCircle2 aria-hidden />,
     },
     stale: {
       label: "Stale",
-      variant: "warning" as BadgeProps["variant"],
+      variant: "secondary" as BadgeProps["variant"],
       icon: <Calendar aria-hidden />,
     },
     missing: {
       label: "Missing source",
-      variant: "warning" as BadgeProps["variant"],
+      variant: "secondary" as BadgeProps["variant"],
       icon: <AlertTriangle aria-hidden />,
     },
     private: {
@@ -340,12 +334,13 @@ export function EvidenceRail({
   }[sourceHealth];
 
   return (
-    <aside
+    <Surface
+      as="aside"
       data-slot="evidence-rail"
-      className={cn(
-        "rounded-card border border-glass-border bg-surface-elevated p-4 text-foreground",
-        className,
-      )}
+      variant="panel"
+      radius="lg"
+      padding="sm"
+      className={cn("text-foreground", className)}
       {...props}
     >
       <div className="flex items-start justify-between gap-3">
@@ -361,7 +356,7 @@ export function EvidenceRail({
         </Badge>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 border-y border-glass-border">
+      <div className="mt-4 grid grid-cols-2 border-y border-border">
         <EvidenceRailMetric label="Total" value={evidenceCount} />
         <EvidenceRailMetric label="Verified" value={verifiedCount} />
         <EvidenceRailMetric label="Private" value={privateCount} />
@@ -369,7 +364,7 @@ export function EvidenceRail({
       </div>
 
       {freshness && (
-        <div className="mt-4 border-t border-glass-border pt-3">
+        <div className="mt-4 border-t border-border pt-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
             Last checked
           </p>
@@ -377,12 +372,12 @@ export function EvidenceRail({
         </div>
       )}
 
-      <div className="mt-4 space-y-2">
+      <div className="mt-4 flex flex-col gap-2">
         <RailState
           icon={<ShieldCheck aria-hidden />}
           label="Verified proof"
           value={`${verifiedCount} sources`}
-          tone="success"
+          tone="neutral"
         />
         <RailState
           icon={<Lock aria-hidden />}
@@ -394,7 +389,7 @@ export function EvidenceRail({
           icon={<AlertTriangle aria-hidden />}
           label="Needs repair"
           value={`${missingCount + weakCount} gaps`}
-          tone={missingCount + weakCount > 0 ? "warning" : "muted"}
+          tone={missingCount + weakCount > 0 ? "neutral" : "muted"}
         />
       </div>
 
@@ -407,7 +402,7 @@ export function EvidenceRail({
           {missingCount + weakCount > 0 ? "Repair evidence" : "Review sources"}
         </Button>
       )}
-    </aside>
+    </Surface>
   );
 }
 
@@ -419,7 +414,7 @@ function EvidenceRailMetric({
   value: number;
 }) {
   return (
-    <div className="px-3 py-3 even:border-l even:border-glass-border [&:nth-child(n+3)]:border-t [&:nth-child(n+3)]:border-glass-border">
+    <div className="px-3 py-3 even:border-l even:border-border [&:nth-child(n+3)]:border-t [&:nth-child(n+3)]:border-border">
       <p className="text-lg font-semibold tabular-nums text-foreground">
         {value}
       </p>

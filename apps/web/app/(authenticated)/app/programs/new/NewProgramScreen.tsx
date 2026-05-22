@@ -4,7 +4,17 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import { Button, Input, PageHeader, PageShell } from "@/components/ui-next";
+import {
+  Button,
+  Card,
+  CardContent,
+  Input,
+  PageHeader,
+  PageShell,
+  Select,
+  Surface,
+  Textarea,
+} from "@/components/ui-next";
 import { labelForSource } from "@/services/programParserService";
 import {
   PROGRAM_CATEGORIES,
@@ -136,7 +146,7 @@ export function NewProgramScreen() {
       />
 
       {/* URL INPUT */}
-      <div className="mt-10 rounded-2xl border border-glass-border bg-background p-6 md:p-7">
+      <Surface variant="panel" radius="lg" padding="xl" className="mt-10">
         <label
           htmlFor="program-url"
           className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-tertiary"
@@ -144,21 +154,22 @@ export function NewProgramScreen() {
           URL
         </label>
         <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Input
-            id="program-url"
-            type="url"
-            inputMode="url"
-            placeholder="https://lu.ma/..."
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !parsing) {
-                void handleParse();
-              }
-            }}
-            disabled={parsing || submitting}
-            className="flex-1"
-          />
+          <div className="flex-1">
+            <Input
+              id="program-url"
+              type="url"
+              inputMode="url"
+              placeholder="https://lu.ma/..."
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !parsing) {
+                  void handleParse();
+                }
+              }}
+              disabled={parsing || submitting}
+            />
+          </div>
           <Button
             onClick={() => void handleParse()}
             disabled={parsing || submitting || !url.trim()}
@@ -170,39 +181,53 @@ export function NewProgramScreen() {
         <div className="mt-4 flex flex-wrap gap-2 text-[12px]">
           <span className="text-foreground-tertiary">Try:</span>
           {SAMPLE_URLS.map((s) => (
-            <button
+            <Button
               key={s.label}
               type="button"
+              variant="secondary"
+              size="xs"
               onClick={() => setUrl(s.value)}
-              className="rounded-md border border-glass-border bg-glass-fill px-2 py-1 font-mono text-[11px] text-foreground-secondary transition-colors hover:border-glass-border-hover hover:text-foreground"
+              className="h-auto bg-muted/45 px-2 py-1 font-mono text-[11px] text-foreground-secondary hover:text-foreground"
             >
               {s.label}
-            </button>
+            </Button>
           ))}
         </div>
-      </div>
+      </Surface>
 
       {/* PREVIEW + EDIT */}
       {draft ? (
-        <div className="mt-8 space-y-6 rounded-2xl border border-glass-border bg-background p-6 md:p-7">
+        <Surface
+          variant="panel"
+          radius="lg"
+          padding="xl"
+          className="mt-8 flex flex-col gap-6"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-tertiary">
               Preview · extracted via {draft.extractedBy}
               {sourceLabel ? ` · from ${sourceLabel}` : ""}
             </p>
             {draft.confidence !== undefined ? (
-              <span className="rounded-md border border-glass-border bg-glass-fill px-2 py-0.5 font-mono text-[10px] text-foreground-secondary">
+              <span className="rounded-button border border-border bg-muted/45 px-2 py-0.5 font-mono text-[10px] text-foreground-secondary">
                 confidence {Math.round(draft.confidence * 100)}%
               </span>
             ) : null}
           </div>
 
           {warnings.length > 0 ? (
-            <ul className="space-y-1 rounded-lg border border-foreground/15 bg-foreground/[0.03] px-4 py-3 text-[12.5px] leading-[1.55] text-foreground-secondary">
-              {warnings.map((w) => (
-                <li key={w}>· {w}</li>
-              ))}
-            </ul>
+            <Card variant="note" padding="sm">
+              <CardContent className="gap-1">
+                <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
+                  Review before publishing
+                </p>
+                <ul className="flex flex-col gap-1 text-[12.5px] leading-[1.55] text-foreground-secondary">
+                  {warnings.map((w) => (
+                    <li key={w}>· {w}</li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
           ) : null}
 
           <Field label="Title">
@@ -217,20 +242,19 @@ export function NewProgramScreen() {
           </Field>
 
           <Field label="Summary">
-            <textarea
+            <Textarea
               value={draft.summary}
               onChange={(e) =>
                 setDraft({ ...draft, summary: e.target.value.slice(0, 2000) })
               }
               rows={3}
               maxLength={2000}
-              className="w-full rounded-xl border border-glass-border bg-background px-3 py-2.5 text-[14px] leading-[1.55] text-foreground outline-none focus:border-primary/40"
             />
           </Field>
 
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Category">
-              <select
+              <Select
                 value={draft.category}
                 onChange={(e) =>
                   setDraft({
@@ -238,14 +262,13 @@ export function NewProgramScreen() {
                     category: e.target.value as ProgramCategory,
                   })
                 }
-                className="h-10 w-full rounded-xl border border-glass-border bg-background px-3 text-[14px] text-foreground outline-none focus:border-primary/40"
               >
                 {PROGRAM_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
                     {PROGRAM_CATEGORY_LABELS[c]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
 
             <Field label="Place slug (optional)">
@@ -321,7 +344,7 @@ export function NewProgramScreen() {
             </Field>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-glass-border pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
             <p className="font-mono text-[11px] text-foreground-tertiary">
               {draft.url}
             </p>
@@ -346,7 +369,7 @@ export function NewProgramScreen() {
               </Button>
             </div>
           </div>
-        </div>
+        </Surface>
       ) : null}
 
       <p className="mt-10 text-[12px] text-foreground-tertiary">

@@ -6,7 +6,15 @@ import type { ReactNode } from "react";
 
 import { Card, Shell } from "../VouchShell";
 
-import { Button } from "@/components/ui-next";
+import {
+  Button,
+  Card as SystemCard,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+} from "@/components/ui-next";
 
 interface Props {
   glow: ReactNode;
@@ -29,56 +37,57 @@ export function VouchDoneState({
         className="animate-vouch-success"
       >
         <Card>
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-4">
             <CheckCircle2
               size={24}
               strokeWidth={1.5}
               className="text-success"
               aria-hidden
             />
-            <h1 className="mt-4 font-sans text-[22px] font-bold text-foreground">
-              Your vouch is on their page.
-            </h1>
-            <p className="mt-2 text-[14px] leading-relaxed text-foreground-secondary">
-              {builderName
-                ? `${builderName} will see it the next time they open Buffalo Projects.`
-                : "They will see it the next time they open Buffalo Projects."}
-            </p>
+            <div className="flex flex-col gap-2">
+              <h1 className="font-sans text-[22px] font-bold text-foreground">
+                Your vouch is on their page.
+              </h1>
+              <p className="text-[14px] leading-relaxed text-foreground-secondary">
+                {builderName
+                  ? `${builderName} will see it the next time they open Buffalo Projects.`
+                  : "They will see it the next time they open Buffalo Projects."}
+              </p>
+            </div>
             {publicPageUrl && (
-              <Button asChild block size="md" className="mt-5">
+              <Button asChild block size="md">
                 <Link href={publicPageUrl}>
                   View {projectName ? "the project page" : "their profile"}
                 </Link>
               </Button>
             )}
 
-            <div className="my-6 h-px w-full bg-glass-border" />
+            <div className="h-px w-full bg-border" />
 
             {/* Conversion block — only path to convert voucher → user. */}
-            <div className="rounded-2xl border border-primary/10 bg-glass-fill-elevated p-5 shadow-2xl shadow-primary/5">
-              <p
-                className="font-sans text-[11px] font-bold uppercase text-primary"
-                style={{
-                  letterSpacing: "1px",
-                }}
-              >
-                Turn your real student projects into dense, sendable pages that
-                make people actually believe you built something
-              </p>
-              <h2 className="mt-2 font-sans text-[16px] font-semibold text-foreground">
-                Build your own profile. Make the work credible.
-              </h2>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-foreground-secondary">
-                Log your work, collect vouches, and send project pages people
-                can inspect and act on.
-              </p>
-              <Button asChild block size="md" className="mt-4">
-                <Link href="/signup">Start building</Link>
-              </Button>
-              <p className="mt-3 text-center text-[12px] text-foreground-tertiary">
-                Free. No credit card.
-              </p>
-            </div>
+            <SystemCard variant="note" radius="lg" padding="lg">
+              <CardHeader>
+                <CardMeta>
+                  Turn your real student projects into dense, sendable pages
+                  that make people actually believe you built something
+                </CardMeta>
+                <CardTitle className="text-[16px]">
+                  Build your own profile. Make the work credible.
+                </CardTitle>
+                <CardDescription className="text-[13px] leading-relaxed">
+                  Log your work, collect vouches, and send project pages people
+                  can inspect and act on.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button asChild block size="md">
+                  <Link href="/signup">Start building</Link>
+                </Button>
+                <p className="mt-3 text-center text-[12px] text-foreground-tertiary">
+                  Free. No credit card.
+                </p>
+              </CardContent>
+            </SystemCard>
           </div>
         </Card>
       </div>

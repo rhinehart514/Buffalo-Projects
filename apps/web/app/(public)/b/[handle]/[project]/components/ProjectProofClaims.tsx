@@ -1,12 +1,14 @@
 import { SectionHeader } from "./SectionHeader";
 
+import { Card, CardDescription } from "@/components/ui-next";
+
 interface Props {
   statements: string[];
 }
 
 export function ProjectProofClaims({ statements }: Props) {
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <SectionHeader
         label="What this shows"
         title="Claims backed by artifacts."
@@ -14,12 +16,11 @@ export function ProjectProofClaims({ statements }: Props) {
       />
       <div className="grid gap-3 sm:grid-cols-2">
         {statements.map((statement) => (
-          <div
-            key={statement}
-            className="rounded-card border border-glass-border bg-background px-4 py-4 text-sm leading-6 text-foreground"
-          >
-            {statement}
-          </div>
+          <Card key={statement} padding="sm">
+            <CardDescription className="text-sm leading-6 text-foreground">
+              {statement}
+            </CardDescription>
+          </Card>
         ))}
       </div>
     </div>

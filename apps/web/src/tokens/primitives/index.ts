@@ -7,7 +7,7 @@
  * @example
  * // ❌ DON'T use primitives directly
  * import { COLOR_PRIMITIVES } from '@/tokens/primitives';
- * const badButton = <button style={{ color: COLOR_PRIMITIVES.blue[600] }}>Click</button>;
+ * const badButton = <button style={{ color: COLOR_PRIMITIVES.neutral[600] }}>Click</button>;
  *
  * // ✅ DO use semantic tokens
  * import { BUTTON_COLORS } from '@/tokens/semantic';

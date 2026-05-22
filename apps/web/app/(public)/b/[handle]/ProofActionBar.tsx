@@ -13,6 +13,7 @@ import { toast } from "sonner";
 
 import {
   Button,
+  Card,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -239,7 +240,7 @@ export function ProofActionBar({
 
       {qrOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background/85 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-background/85"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               setQrOpen(false);
@@ -249,15 +250,21 @@ export function ProofActionBar({
           aria-modal="true"
           aria-label={`QR code for ${name}'s profile`}
         >
-          <div className="relative mx-4 w-full max-w-sm rounded-xl border border-glass-border bg-background p-8 text-center">
-            <button
+          <Card
+            variant="panel"
+            padding="lg"
+            className="relative mx-4 w-full max-w-sm text-center"
+          >
+            <Button
               type="button"
               onClick={() => setQrOpen(false)}
               aria-label="Close"
-              className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-foreground-secondary transition-colors hover:text-foreground"
+              variant="ghost"
+              size="icon-sm"
+              className="absolute right-3 top-3 text-foreground-secondary"
             >
-              <X className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-            </button>
+              <X strokeWidth={1.5} aria-hidden />
+            </Button>
             <div className="mb-5 flex justify-center">
               {qrSrc ? (
                 // Data-URL output from `qrcode`. next/image cannot optimize
@@ -268,12 +275,12 @@ export function ProofActionBar({
                   alt={`QR code linking to ${name}'s profile`}
                   width={256}
                   height={256}
-                  className="rounded-lg"
+                  className="rounded-card"
                 />
               ) : (
                 <div
                   aria-label="Generating QR code"
-                  className="flex h-64 w-64 items-center justify-center rounded-lg border border-glass-border bg-glass-fill text-xs text-foreground-secondary"
+                  className="flex size-64 items-center justify-center rounded-card border border-border bg-muted/45 text-xs text-foreground-secondary"
                 >
                   Generating QR
                 </div>
@@ -283,7 +290,7 @@ export function ProofActionBar({
               Scan to view {name}&apos;s project-backed profile
             </p>
             <p className="font-mono text-xs text-foreground/30">{displayUrl}</p>
-          </div>
+          </Card>
         </div>
       ) : null}
     </>

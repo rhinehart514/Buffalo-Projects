@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Button } from "@/components/ui-next";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+} from "@/components/ui-next";
 
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Mentors — Buffalo Projects";
@@ -37,7 +45,7 @@ export default function MentorsLandingPage() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             Mentors & recruiters
           </p>
-          <h1 className="mt-6 text-[56px] font-semibold leading-[0.98] tracking-[-0.035em] text-foreground sm:text-[88px] md:text-[112px]">
+          <h1 className="mt-6 text-[56px] font-semibold leading-[0.98] tracking-normal text-foreground sm:text-[88px] md:text-[112px]">
             <span className="block">Vouch for the people</span>
             <span className="block">you watched ship.</span>
           </h1>
@@ -59,14 +67,14 @@ export default function MentorsLandingPage() {
       </section>
 
       {/* ANATOMY OF A VOUCH */}
-      <section className="border-t border-glass-border">
+      <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <div className="grid gap-12 md:grid-cols-[0.45fr_1fr] md:gap-20">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
                 Anatomy of a vouch
               </p>
-              <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-[-0.02em] text-foreground sm:text-[36px]">
+              <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
                 Three fields. No fluff.
               </h2>
               <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.55] text-foreground-secondary">
@@ -75,7 +83,7 @@ export default function MentorsLandingPage() {
                 rec.
               </p>
             </div>
-            <dl className="divide-y divide-glass-border">
+            <dl className="divide-y divide-border">
               {VOUCH_FIELDS.map((f) => (
                 <div
                   key={f.label}
@@ -95,108 +103,104 @@ export default function MentorsLandingPage() {
       </section>
 
       {/* SAMPLE VOUCH */}
-      <section className="border-t border-glass-border bg-foreground/[0.02]">
+      <section className="border-t border-border bg-muted/45">
         <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             Sample
           </p>
-          <h2 className="mt-5 max-w-[20ch] text-[28px] font-semibold leading-[1.05] tracking-[-0.02em] text-foreground sm:text-[36px]">
+          <h2 className="mt-5 max-w-[20ch] text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
             What it looks like on a profile.
           </h2>
 
-          <div className="mt-10 max-w-[760px] rounded-shell border border-glass-border bg-background px-6 py-6">
-            <p className="text-[15px] leading-7 text-foreground">
-              &ldquo;Owned the auth + onboarding rewrite end to end. Cut signup
-              time from 40s to under 8s and shipped through the launch
-              freeze.&rdquo;
-            </p>
-            <div className="mt-5 grid gap-4 text-[12px] text-foreground-secondary sm:grid-cols-3">
-              <div>
-                <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
-                  Contribution
-                </span>
-                Rebuilt auth + onboarding flow
+          <Card variant="evidence" padding="xl" className="mt-10 max-w-[760px]">
+            <CardContent>
+              <p className="text-[15px] leading-7 text-foreground">
+                &ldquo;Owned the auth + onboarding rewrite end to end. Cut
+                signup time from 40s to under 8s and shipped through the launch
+                freeze.&rdquo;
+              </p>
+              <div className="grid gap-4 text-[12px] text-foreground-secondary sm:grid-cols-3">
+                <div>
+                  <CardMeta>Contribution</CardMeta>
+                  Rebuilt auth + onboarding flow
+                </div>
+                <div>
+                  <CardMeta>Outcome</CardMeta>
+                  Signup &minus;80%, shipped before launch
+                </div>
+                <div>
+                  <CardMeta>Relationship</CardMeta>
+                  Direct manager
+                </div>
               </div>
-              <div>
-                <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
-                  Outcome
+              <p className="text-[12px] font-medium text-foreground">
+                Mara Chen{" "}
+                <span className="font-normal text-foreground-secondary">
+                  / Eng manager, Notable
                 </span>
-                Signup &minus;80%, shipped before launch
-              </div>
-              <div>
-                <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
-                  Relationship
-                </span>
-                Direct manager
-              </div>
-            </div>
-            <p className="mt-5 text-[12px] font-medium text-foreground">
-              Mara Chen{" "}
-              <span className="font-normal text-foreground-secondary">
-                / Eng manager, Notable
-              </span>
-            </p>
-          </div>
+              </p>
+            </CardContent>
+          </Card>
         </div>
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="border-t border-glass-border">
+      <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             How it works
           </p>
-          <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-[-0.02em] text-foreground sm:text-[36px]">
+          <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
             Two ways in.
           </h2>
 
-          <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-glass-border bg-glass-border md:grid-cols-2">
-            <div className="bg-background p-8">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-                Token link
-              </p>
-              <h3 className="mt-5 text-[20px] font-semibold leading-[1.2] tracking-[-0.01em] text-foreground">
-                A student sends you a one-time vouch link.
-              </h3>
-              <p className="mt-3 text-[14px] leading-[1.55] text-foreground-secondary">
-                No account needed. Fill three fields, sign your name, done.
-                Lives on their proof page forever.
-              </p>
-            </div>
-            <div className="bg-background p-8">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-                Account
-              </p>
-              <h3 className="mt-5 text-[20px] font-semibold leading-[1.2] tracking-[-0.01em] text-foreground">
-                Follow builders. Get pinged when they ship.
-              </h3>
-              <p className="mt-3 text-[14px] leading-[1.55] text-foreground-secondary">
-                Open someone&rsquo;s proof page, tap{" "}
-                <span className="font-medium text-foreground">Follow</span>, and
-                every time they publish a milestone you get an email. Manage
-                everyone you follow at{" "}
-                <Link
-                  href="/app/network"
-                  className="font-mono underline-offset-2 hover:underline"
-                >
-                  /app/network
-                </Link>
-                .
-              </p>
-            </div>
+          <div className="mt-10 grid gap-3 md:grid-cols-2">
+            <Card variant="interactive" padding="xl">
+              <CardHeader>
+                <CardMeta>Token link</CardMeta>
+                <CardTitle as="h3" className="text-[20px]">
+                  A student sends you a one-time vouch link.
+                </CardTitle>
+                <CardDescription className="text-[14px]">
+                  No account needed. Fill three fields, sign your name, done.
+                  Lives on their proof page forever.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+            <Card variant="interactive" padding="xl">
+              <CardHeader>
+                <CardMeta>Account</CardMeta>
+                <CardTitle as="h3" className="text-[20px]">
+                  Follow builders. Get pinged when they ship.
+                </CardTitle>
+                <CardDescription className="text-[14px]">
+                  Open someone&rsquo;s proof page, tap{" "}
+                  <span className="font-medium text-foreground">Follow</span>,
+                  and every time they publish a milestone you get an email.
+                  Manage everyone you follow at{" "}
+                  <Link
+                    href="/app/network"
+                    className="font-mono text-foreground underline-offset-2 hover:underline"
+                  >
+                    /app/network
+                  </Link>
+                  .
+                </CardDescription>
+              </CardHeader>
+            </Card>
           </div>
         </div>
       </section>
 
       {/* AGENT NOTE */}
-      <section className="border-t border-glass-border bg-foreground/[0.03]">
+      <section className="border-t border-border bg-muted/45">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
           <div className="grid gap-10 md:grid-cols-[0.55fr_1fr] md:items-center md:gap-16">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
                 For recruiter assistants
               </p>
-              <h2 className="mt-5 text-[24px] font-semibold leading-[1.1] tracking-[-0.02em] text-foreground sm:text-[28px]">
+              <h2 className="mt-5 text-[24px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[28px]">
                 Vouches are structured for your agent, too.
               </h2>
             </div>
@@ -217,9 +221,9 @@ export default function MentorsLandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="border-t border-glass-border">
+      <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
-          <h2 className="max-w-[18ch] text-[40px] font-semibold leading-[1.05] tracking-[-0.025em] text-foreground sm:text-[56px] md:text-[64px]">
+          <h2 className="max-w-[18ch] text-[40px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[56px] md:text-[64px]">
             Watched someone ship? Vouch for them.
           </h2>
           <div className="mt-10 flex flex-wrap gap-3">

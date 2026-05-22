@@ -5,6 +5,7 @@ import { Camera } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui-next";
 import { storage } from "@/services/firebase";
 import { logger } from "@/utils/logger";
 
@@ -148,11 +149,12 @@ export function AvatarUpload({
       />
 
       {/* Clickable avatar preview */}
-      <button
+      <Button
         type="button"
+        variant="ghost"
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
-        className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-divider bg-background transition-[border-color,opacity,transform] hover:border-primary/40 disabled:cursor-not-allowed"
+        className="group relative size-20 shrink-0 overflow-hidden rounded-full border-2 border-border bg-background p-0 hover:border-border-hover hover:bg-background disabled:cursor-not-allowed"
         aria-label="Click to upload avatar"
       >
         {displayUrl ? (
@@ -162,9 +164,9 @@ export function AvatarUpload({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-surface-elevated">
+          <div className="flex h-full w-full items-center justify-center bg-muted/45">
             <Camera
-              className="h-6 w-6 text-foreground-secondary"
+              className="size-6 text-foreground-secondary"
               strokeWidth={1.5}
             />
           </div>
@@ -173,7 +175,7 @@ export function AvatarUpload({
         {/* Hover overlay */}
         {!uploading && (
           <div className="absolute inset-0 flex items-center justify-center bg-background/70 opacity-0 transition-opacity group-hover:opacity-100">
-            <Camera className="h-5 w-5 text-foreground" strokeWidth={1.5} />
+            <Camera className="size-5 text-foreground" strokeWidth={1.5} />
           </div>
         )}
 
@@ -187,17 +189,19 @@ export function AvatarUpload({
             </div>
           </div>
         )}
-      </button>
+      </Button>
 
       <div className="min-w-0 flex-1">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground disabled:opacity-50"
+          className="h-auto px-0 py-0 text-[13px] hover:bg-transparent"
         >
           {uploading ? "Uploading..." : "Upload new photo"}
-        </button>
+        </Button>
         <p className="mt-1 text-[12px] text-foreground-secondary">
           JPG, PNG, or WebP. Max 2MB.
         </p>

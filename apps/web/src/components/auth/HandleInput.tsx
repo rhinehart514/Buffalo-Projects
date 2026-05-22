@@ -8,9 +8,9 @@ import {
   type ChangeEvent,
 } from "react";
 
+import { Input } from "@/components/ui-next";
 import { CheckCircle, Loader2, XCircle } from "@/icons";
 import { validateHandle } from "@/lib/handle";
-import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
 
 export type HandleStatus =
@@ -129,68 +129,59 @@ export function HandleInput({
   const showAvailable = status === "available" && value.length > 0;
   const showError =
     (status === "taken" || status === "invalid") && value.length > 0;
+  const statusIcon =
+    status === "checking" ? (
+      <Loader2
+        className="size-3.5 animate-spin text-foreground-secondary"
+        aria-hidden="true"
+      />
+    ) : status === "available" && value.length > 0 ? (
+      <CheckCircle
+        className="size-3.5 text-success"
+        strokeWidth={1.5}
+        aria-hidden="true"
+      />
+    ) : (status === "taken" || status === "invalid") && value.length > 0 ? (
+      <XCircle
+        className="size-3.5 text-destructive"
+        strokeWidth={1.5}
+        aria-hidden="true"
+      />
+    ) : null;
 
   return (
-    <div className="space-y-1.5">
+    <div className="flex flex-col gap-1.5">
       <label
         htmlFor={id}
         className="block text-[13px] font-medium text-foreground-secondary"
       >
         {label}
       </label>
-      <div
-        className={cn(
-          "relative flex h-11 items-center rounded-button border bg-glass-fill",
-          "border-glass-border transition-colors",
-          "focus-within:border-glass-border-hover",
-          showError &&
-            "border-destructive/50 focus-within:border-destructive/50",
-        )}
-      >
-        <span
-          className="pl-3.5 pr-1 text-[13px] font-medium text-foreground-secondary select-none"
-          aria-hidden="true"
-        >
-          b/
-        </span>
-        <input
-          id={id}
-          type="text"
-          value={value}
-          onChange={handleChange}
-          placeholder={placeholder}
-          autoFocus={autoFocus}
-          maxLength={30}
-          autoCapitalize="none"
-          autoComplete="off"
-          spellCheck={false}
-          aria-invalid={showError || undefined}
-          aria-describedby={`${id}-status`}
-          className="flex-1 bg-transparent pr-10 text-[14px] text-foreground placeholder:text-foreground-secondary/60 outline-none"
-        />
-        <div className="absolute right-3 flex h-4 w-4 items-center justify-center">
-          {status === "checking" && (
-            <Loader2
-              className="h-3.5 w-3.5 animate-spin text-foreground-secondary"
-              aria-hidden="true"
-            />
-          )}
-          {status === "available" && value.length > 0 && (
-            <CheckCircle
-              className="h-3.5 w-3.5 text-success"
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
-          )}
-          {(status === "taken" || status === "invalid") && value.length > 0 && (
-            <XCircle
-              className="h-3.5 w-3.5 text-destructive"
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
-          )}
-        </div>
-      </div>
+      <Input
+        id={id}
+        type="text"
+        value={value}
+        onChange={handleChange}
+        placeholder={placeholder}
+        autoFocus={autoFocus}
+        maxLength={30}
+        autoCapitalize="none"
+        autoComplete="off"
+        spellCheck={false}
+        invalid={showError}
+        aria-invalid={showError || undefined}
+        aria-describedby={`${id}-status`}
+        leftIcon={
+          <span
+            className="text-[13px] font-medium text-foreground-secondary select-none"
+            aria-hidden="true"
+          >
+            b/
+          </span>
+        }
+        rightIcon={statusIcon}
+        className="h-11 rounded-button bg-muted/45 py-0 pl-10 pr-10 text-[14px]"
+      />
 
       <div
         id={`${id}-status`}
@@ -200,7 +191,7 @@ export function HandleInput({
         {showAvailable && (
           <p className="text-foreground-secondary">
             buffaloprojects.com/b/
-            <span className="text-primary">{value}</span>
+            <span className="text-foreground">{value}</span>
           </p>
         )}
         {showError && errorMsg && (

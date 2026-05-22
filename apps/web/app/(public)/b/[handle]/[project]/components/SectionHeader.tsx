@@ -1,3 +1,5 @@
+import { Badge } from "@/components/ui-next";
+
 export function SectionHeader({
   label,
   title,
@@ -12,7 +14,7 @@ export function SectionHeader({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-pen-text-tertiary">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
           {label}
         </p>
         <h2 className="mt-2 text-[22px] font-semibold text-foreground">
@@ -25,9 +27,9 @@ export function SectionHeader({
         ) : null}
       </div>
       {count ? (
-        <span className="rounded-full border border-glass-border bg-background px-3 py-1 text-[12px] text-foreground-secondary">
+        <Badge variant="secondary" appearance="light">
           {count}
-        </span>
+        </Badge>
       ) : null}
     </div>
   );

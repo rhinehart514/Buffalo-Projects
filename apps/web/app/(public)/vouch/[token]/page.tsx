@@ -1,6 +1,5 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useEffect, useId, useMemo, useState } from "react";
 
@@ -10,6 +9,17 @@ import { VouchExpiredState } from "./states/VouchExpiredState";
 import { VouchLoadingState } from "./states/VouchLoadingState";
 import { Card, Shell } from "./VouchShell";
 
+import {
+  Button,
+  Card as SystemCard,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardMeta,
+  Input,
+  Select,
+  Textarea,
+} from "@/components/ui-next";
 import { logger } from "@/utils/logger";
 
 type Status =
@@ -39,10 +49,6 @@ export default function VouchPage() {
   const { token } = useParams<{ token: string }>();
   const headingId = useId();
   const relId = useId();
-  const contribId = useId();
-  const outcomeId = useId();
-  const nameId = useId();
-  const roleId = useId();
   const contribCounterId = useId();
   const outcomeCounterId = useId();
 
@@ -66,6 +72,11 @@ export default function VouchPage() {
       return;
     }
     const controller = new AbortController();
+    let timedOut = false;
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 8_000);
 
     void (async () => {
       try {
@@ -98,13 +109,18 @@ export default function VouchPage() {
         setPublicPageUrl(data.publicPageUrl ?? null);
         setStatus("ready");
       } catch (err) {
-        if ((err as Error).name !== "AbortError") {
+        if ((err as Error).name !== "AbortError" || timedOut) {
           setStatus("expired");
         }
+      } finally {
+        window.clearTimeout(timeoutId);
       }
     })();
 
-    return () => controller.abort();
+    return () => {
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, [token]);
 
   const isComplete = useMemo(
@@ -170,11 +186,11 @@ export default function VouchPage() {
     }
   };
 
-  // Ambient blue glow shared by all states (except expired).
+  // Ambient neutral glow shared by all states (except expired).
   const ambientGlow = (
     <div
       aria-hidden
-      className="pointer-events-none absolute left-1/2 top-1/3 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-primary-subtle opacity-35 blur-3xl"
+      className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-muted/45"
     />
   );
 
@@ -217,11 +233,11 @@ export default function VouchPage() {
             alt=""
             width={72}
             height={72}
-            className="h-[72px] w-[72px] rounded-full border border-glass-border object-cover"
+            className="size-[72px] rounded-full border border-border object-cover"
           />
         ) : (
           <div
-            className="flex h-[72px] w-[72px] items-center justify-center rounded-full border border-glass-border bg-glass-fill-elevated font-sans text-[24px] font-semibold text-foreground-secondary"
+            className="flex size-[72px] items-center justify-center rounded-full border border-border bg-muted font-sans text-[24px] font-semibold text-foreground-secondary"
             aria-hidden
           >
             {builderName.charAt(0).toUpperCase() || "·"}
@@ -239,80 +255,68 @@ export default function VouchPage() {
 
       <Card>
         <form
+          className="flex flex-col gap-5"
           onSubmit={(e) => {
             e.preventDefault();
             void handleSubmit();
           }}
           aria-labelledby={headingId}
         >
-          {/* Block 1 — Instruction */}
-          <h1
-            id={headingId}
-            className="font-sans text-[18px] font-semibold text-foreground"
-          >
-            What did they actually do?
-          </h1>
-          <p className="mt-1.5 mb-6 text-[13px] leading-relaxed text-foreground-secondary">
-            {projectName ? (
-              `This vouch will be attached to ${projectName}.`
-            ) : (
-              <>
-                One real vouch is worth more than ten recommendations from
-                people who didn&apos;t watch you build.
-              </>
-            )}
-          </p>
-
-          {witnessNote && (
-            <div className="mb-6 rounded-2xl border border-primary/15 bg-primary/5 p-4">
-              <p className="font-sans text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
-                Requested project claim
-              </p>
-              <p className="mt-2 text-[14px] leading-relaxed text-foreground">
-                {witnessNote}
-              </p>
-              <p className="mt-2 text-[12px] leading-relaxed text-foreground-secondary">
-                Answer based only on what you directly observed.
-              </p>
-            </div>
-          )}
-
-          {/* Block 2 — Relationship */}
-          <div className="mb-5">
-            <label
-              htmlFor={relId}
-              className="mb-1.5 block font-sans text-[13px] font-medium text-foreground-secondary"
+          <div className="flex flex-col gap-1.5">
+            <h1
+              id={headingId}
+              className="font-sans text-[18px] font-semibold text-foreground"
             >
-              How do you know them
-            </label>
-            <select
-              id={relId}
-              value={relationship}
-              onChange={(e) => setRelationship(e.target.value)}
-              required
-              className="vouch-input h-10 w-full appearance-none rounded-xl px-3.5 font-sans text-[14px] text-foreground"
-            >
-              <option value="" disabled>
-                — select one —
-              </option>
-              {RELATIONSHIPS.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
+              What did they actually do?
+            </h1>
+            <p className="text-[13px] leading-relaxed text-foreground-secondary">
+              {projectName ? (
+                `This vouch will be attached to ${projectName}.`
+              ) : (
+                <>
+                  One real vouch is worth more than ten recommendations from
+                  people who didn&apos;t watch you build.
+                </>
+              )}
+            </p>
           </div>
 
-          {/* Block 3 — Contribution */}
-          <div className="mb-5">
-            <label
-              htmlFor={contribId}
-              className="mb-1.5 block font-sans text-[13px] font-medium text-foreground-secondary"
-            >
-              What did they contribute or build?
-            </label>
-            <textarea
-              id={contribId}
+          {witnessNote && (
+            <SystemCard variant="note" radius="md" padding="md">
+              <CardHeader className="mb-2">
+                <CardMeta>Requested project claim</CardMeta>
+              </CardHeader>
+              <CardContent className="gap-2">
+                <p className="text-[14px] leading-relaxed text-foreground">
+                  {witnessNote}
+                </p>
+                <CardDescription className="text-[12px] leading-relaxed">
+                  Answer based only on what you directly observed.
+                </CardDescription>
+              </CardContent>
+            </SystemCard>
+          )}
+
+          <Select
+            label="How do you know them"
+            id={relId}
+            value={relationship}
+            onChange={(e) => setRelationship(e.target.value)}
+            required
+          >
+            <option value="" disabled>
+              Select one
+            </option>
+            {RELATIONSHIPS.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </Select>
+
+          <div className="flex flex-col gap-1">
+            <Textarea
+              label="What did they contribute or build?"
               value={contribution}
               onChange={(e) => {
                 const v = e.target.value;
@@ -326,14 +330,14 @@ export default function VouchPage() {
               rows={4}
               required
               aria-describedby={contribCounterId}
-              className="vouch-input min-h-[80px] w-full resize-y rounded-xl px-3.5 py-2.5 text-[14px] leading-relaxed text-foreground"
+              className="min-h-[80px] resize-y text-[14px] leading-relaxed"
               style={{ maxHeight: 200 }}
             />
             <p
               id={contribCounterId}
               aria-live="polite"
               aria-atomic="true"
-              className={`mt-1 text-right text-[12px] ${
+              className={`text-right text-[12px] ${
                 contributionDanger
                   ? "text-destructive"
                   : contributionWarn
@@ -345,16 +349,9 @@ export default function VouchPage() {
             </p>
           </div>
 
-          {/* Block 4 — Outcome */}
-          <div className="mb-5">
-            <label
-              htmlFor={outcomeId}
-              className="mb-1.5 block font-sans text-[13px] font-medium text-foreground-secondary"
-            >
-              Why did it matter?
-            </label>
-            <textarea
-              id={outcomeId}
+          <div className="flex flex-col gap-1">
+            <Textarea
+              label="Why did it matter?"
               value={outcome}
               onChange={(e) => {
                 const v = e.target.value;
@@ -372,14 +369,14 @@ export default function VouchPage() {
               rows={5}
               required
               aria-describedby={outcomeCounterId}
-              className="vouch-input min-h-[80px] w-full resize-y rounded-xl px-3.5 py-2.5 text-[14px] leading-relaxed text-foreground"
+              className="min-h-[80px] resize-y text-[14px] leading-relaxed"
               style={{ maxHeight: 240 }}
             />
             <p
               id={outcomeCounterId}
               aria-live="polite"
               aria-atomic="true"
-              className={`mt-1 text-right text-[12px] ${
+              className={`text-right text-[12px] ${
                 outcomeDanger
                   ? "text-destructive"
                   : outcomeWarn
@@ -391,66 +388,44 @@ export default function VouchPage() {
             </p>
           </div>
 
-          {/* Block 5 — Identity */}
-          <div className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor={nameId}
-                className="mb-1.5 block font-sans text-[13px] font-medium text-foreground-secondary"
-              >
-                Your name
-              </label>
-              <input
-                id={nameId}
-                type="text"
-                value={authorName}
-                onChange={(e) => setAuthorName(e.target.value)}
-                placeholder="Alex Rivera"
-                required
-                className="vouch-input h-10 w-full rounded-xl px-3.5 text-[14px] text-foreground"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor={roleId}
-                className="mb-1.5 block font-sans text-[13px] font-medium text-foreground-secondary"
-              >
-                Your role or relationship
-              </label>
-              <input
-                id={roleId}
-                type="text"
-                value={authorRole}
-                onChange={(e) => setAuthorRole(e.target.value)}
-                placeholder="Mentor at UB"
-                required
-                className="vouch-input h-10 w-full rounded-xl px-3.5 text-[14px] text-foreground"
-              />
-            </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Input
+              label="Your name"
+              type="text"
+              value={authorName}
+              onChange={(e) => setAuthorName(e.target.value)}
+              placeholder="Alex Rivera"
+              required
+              className="h-10 text-[14px]"
+            />
+            <Input
+              label="Your role or relationship"
+              type="text"
+              value={authorRole}
+              onChange={(e) => setAuthorRole(e.target.value)}
+              placeholder="Mentor at UB"
+              required
+              className="h-10 text-[14px]"
+            />
           </div>
 
           {fieldError && (
-            <p role="alert" className="mb-3 text-[13px] text-destructive">
+            <p role="alert" className="text-[13px] text-destructive">
               {fieldError}
             </p>
           )}
 
-          {/* Block 6 — Submit */}
-          <button
+          <Button
             type="submit"
             aria-disabled={!isComplete || status === "submitting"}
             disabled={status === "submitting"}
-            className="vouch-submit flex h-10 w-full items-center justify-center rounded-xl bg-foreground px-4 font-sans text-[14px] font-medium text-background shadow-lg shadow-primary/10 transition-[background-color,box-shadow,opacity,transform]"
-            style={{
-              opacity: !isComplete || status === "submitting" ? 0.5 : 1,
-            }}
+            isLoading={status === "submitting"}
+            block
+            size="lg"
+            className={!isComplete ? "opacity-50" : undefined}
           >
-            {status === "submitting" ? (
-              <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
-            ) : (
-              "Submit vouch"
-            )}
-          </button>
+            Submit vouch
+          </Button>
         </form>
       </Card>
 

@@ -1,5 +1,6 @@
 import { Globe, Github, FileText } from "lucide-react";
 
+import { Badge } from "@/components/ui-next";
 import type { Project } from "@/types/accelerator";
 
 /**
@@ -42,31 +43,46 @@ export function ArtifactBadge({ project, showLabel = false }: Props) {
         .join("/") || "repo";
 
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-mono text-foreground/50">
-        <Github size={10} strokeWidth={1.5} />
+      <Badge
+        variant="secondary"
+        appearance="light"
+        size="sm"
+        className="font-mono"
+      >
+        <Github strokeWidth={1.5} />
         {showLabel && (
           <span className="truncate max-w-[120px]">{repoName}</span>
         )}
         {!showLabel && <span>github</span>}
-      </span>
+      </Badge>
     );
   }
 
   if (type === "url") {
     const domain = project.projectUrl ? getDomain(project.projectUrl) : "url";
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-mono text-foreground/50">
-        <Globe size={10} strokeWidth={1.5} />
+      <Badge
+        variant="secondary"
+        appearance="light"
+        size="sm"
+        className="font-mono"
+      >
+        <Globe strokeWidth={1.5} />
         {showLabel && <span className="truncate max-w-[120px]">{domain}</span>}
         {!showLabel && <span>url</span>}
-      </span>
+      </Badge>
     );
   }
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-mono text-foreground/50">
-      <FileText size={10} strokeWidth={1.5} />
+    <Badge
+      variant="secondary"
+      appearance="light"
+      size="sm"
+      className="font-mono"
+    >
+      <FileText strokeWidth={1.5} />
       {!showLabel && <span>text</span>}
-    </span>
+    </Badge>
   );
 }

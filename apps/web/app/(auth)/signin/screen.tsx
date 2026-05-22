@@ -8,6 +8,7 @@ import {
   AuthDivider,
   AuthEyebrow,
   AuthInput,
+  AuthInlineButton,
   AuthSubmitButton,
   AuthTextLink,
   FocusShell,
@@ -121,7 +122,7 @@ export function SignInScreen() {
         </p>
       }
     >
-      <div className="mb-6 space-y-1.5">
+      <div className="mb-6 flex flex-col gap-1.5">
         <AuthEyebrow>My work</AuthEyebrow>
         <h1 className="font-sans text-2xl font-semibold tracking-normal text-foreground">
           Pick up where you left off.
@@ -140,7 +141,7 @@ export function SignInScreen() {
         onSubmit={(event) => {
           void handleSubmit(event);
         }}
-        className="space-y-4"
+        className="flex flex-col gap-4"
       >
         <AuthInput
           id="email"
@@ -159,13 +160,9 @@ export function SignInScreen() {
           type="password"
           label="Password"
           labelRightSlot={
-            <button
-              type="button"
-              onClick={() => void handleForgot()}
-              className="text-[12px] font-medium text-primary transition-colors hover:text-primary/80 hover:underline"
-            >
+            <AuthInlineButton onClick={() => void handleForgot()}>
               {resetSent ? "Reset email sent" : "Forgot password?"}
-            </button>
+            </AuthInlineButton>
           }
           placeholder="Password"
           value={password}

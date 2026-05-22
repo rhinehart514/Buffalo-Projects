@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
+import { Badge, Button, Card } from "@/components/ui-next";
+
 interface Props {
   builderUid: string;
 }
@@ -59,67 +61,89 @@ export function OwnerToolbar({ builderUid }: Props) {
       aria-label="Owner-only page tools"
       className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-lg sm:w-auto"
     >
-      <div className="flex flex-col gap-1 rounded-2xl border border-glass-border bg-glass-fill/95 backdrop-blur-sm px-3 py-2.5 sm:px-4 sm:py-3 shadow-lg">
+      <Card
+        variant="raised"
+        padding="sm"
+        className="flex flex-col gap-1 bg-card/95 sm:px-4 sm:py-3"
+      >
         {/* Nav row */}
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-          <span className="mr-1 rounded-full border border-glass-border bg-background px-2 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-foreground-secondary">
+          <Badge
+            variant="secondary"
+            appearance="light"
+            size="xs"
+            className="mr-1 uppercase tracking-[0.12em]"
+          >
             Owner tools
-          </span>
-          <Link
-            href={`/b/${window.location.pathname.split("/b/")[1]}/edit`}
-            className="rounded-full bg-foreground px-4 py-1.5 text-xs font-medium text-background transition-colors hover:bg-foreground/90 no-underline"
-          >
-            Edit page
-          </Link>
+          </Badge>
+          <Button asChild size="sm" className="h-7 px-4 text-xs">
+            <Link href={`/b/${window.location.pathname.split("/b/")[1]}/edit`}>
+              Edit page
+            </Link>
+          </Button>
           <span className="text-border hidden sm:inline">|</span>
-          <Link
-            href="/app"
-            className="text-xs text-foreground-secondary hover:text-foreground transition-colors no-underline py-1"
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-xs"
           >
-            Now
-          </Link>
+            <Link href="/app">Now</Link>
+          </Button>
           <span className="text-border hidden sm:inline">|</span>
-          <Link
-            href="/app/settings"
-            className="text-xs text-foreground-secondary hover:text-foreground transition-colors no-underline py-1"
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-xs"
           >
-            Identity
-          </Link>
+            <Link href="/app/settings">Identity</Link>
+          </Button>
           <span className="text-border hidden sm:inline">|</span>
-          <Link
-            href="/app/projects"
-            className="text-xs text-foreground-secondary hover:text-foreground transition-colors no-underline py-1"
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-xs"
           >
-            Projects
-          </Link>
+            <Link href="/app/projects">Projects</Link>
+          </Button>
           <span className="text-border hidden sm:inline">|</span>
-          <Link
-            href="/app"
-            className="text-xs text-foreground-secondary hover:text-foreground transition-colors no-underline py-1"
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-xs"
           >
-            Add evidence
-          </Link>
+            <Link href="/app">Add evidence</Link>
+          </Button>
         </div>
         {/* Send your work row */}
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-glass-border pt-1.5">
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-border pt-1.5">
           <span className="text-[10px] text-foreground-secondary/50 uppercase tracking-wider mr-1">
             Send your work
           </span>
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => void copyText(pageUrl, "link")}
-            className="text-[11px] text-primary/60 hover:text-primary transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="min-h-11 min-w-11 text-[11px]"
           >
             {copied === "link" ? "Copied!" : "Copy link"}
-          </button>
+          </Button>
           <span className="text-border">·</span>
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => void copyText(applicationSnippet, "app")}
-            className="text-[11px] text-primary/60 hover:text-primary transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="min-h-11 min-w-11 text-[11px]"
           >
             {copied === "app" ? "Copied!" : "Copy for application"}
-          </button>
+          </Button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

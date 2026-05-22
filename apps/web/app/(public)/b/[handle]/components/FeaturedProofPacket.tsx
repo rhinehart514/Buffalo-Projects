@@ -60,10 +60,10 @@ export function FeaturedProofPacket({
       evidenceCount={evidence.length}
       openGapCount={openGapCount}
       strongestArtifact={
-        <div className="space-y-3">
+        <div className="flex flex-col gap-3">
           <p>{strongestArtifact}</p>
           {proofClaims.length > 1 ? (
-            <div className="space-y-2 border-t border-glass-border pt-3">
+            <div className="flex flex-col gap-2 border-t border-border pt-3">
               {proofClaims.slice(1).map((claim) => (
                 <p key={claim} className="text-foreground-secondary">
                   {claim}

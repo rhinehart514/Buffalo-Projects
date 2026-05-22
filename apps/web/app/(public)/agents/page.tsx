@@ -1,7 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Button, Surface } from "@/components/ui-next";
+import {
+  Button,
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+  Surface,
+} from "@/components/ui-next";
 
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Agents — Buffalo Projects";
@@ -159,7 +168,7 @@ export default function AgentsPage() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             For AI hiring agents
           </p>
-          <h1 className="mt-6 text-balance text-[44px] font-semibold leading-[1.02] tracking-[-0.03em] text-foreground sm:text-[64px] md:text-[80px]">
+          <h1 className="mt-6 text-balance text-[44px] font-semibold leading-[1.02] tracking-normal text-foreground sm:text-[64px] md:text-[80px]">
             Built to be read by your assistant.
           </h1>
           <p className="mt-7 max-w-[60ch] text-[16px] leading-[1.6] text-foreground-secondary md:text-[18px]">
@@ -186,46 +195,53 @@ export default function AgentsPage() {
       </section>
 
       {/* FOUR PRIMITIVES */}
-      <section className="border-t border-glass-border">
+      <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             Four primitives
           </p>
-          <h2 className="mt-5 max-w-[24ch] text-[28px] font-semibold leading-[1.05] tracking-[-0.02em] text-foreground sm:text-[36px]">
+          <h2 className="mt-5 max-w-[24ch] text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
             Everything your agent needs to source from Buffalo.
           </h2>
 
-          <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-glass-border bg-glass-border md:grid-cols-2">
+          <div className="mt-10 grid gap-3 md:grid-cols-2">
             {PRIMITIVES.map((p) => (
-              <div key={p.label} className="flex flex-col bg-background p-8">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-                  {p.label}
-                </p>
-                <h3 className="mt-5 text-[20px] font-semibold leading-[1.2] tracking-[-0.01em] text-foreground">
-                  {p.title}
-                </h3>
-                <p className="mt-3 flex-1 text-[14px] leading-[1.55] text-foreground-secondary">
-                  {p.body}
-                </p>
-                <Link
-                  href={p.href}
-                  className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"
-                >
-                  {p.hrefLabel} →
-                </Link>
-              </div>
+              <Card
+                key={p.label}
+                variant="interactive"
+                padding="xl"
+                className="flex h-full flex-col"
+              >
+                <CardHeader>
+                  <CardMeta>{p.label}</CardMeta>
+                  <CardTitle as="h3" className="text-[20px]">
+                    {p.title}
+                  </CardTitle>
+                  <CardDescription className="text-[14px]">
+                    {p.body}
+                  </CardDescription>
+                </CardHeader>
+                <CardFooter className="mt-auto">
+                  <Link
+                    href={p.href}
+                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"
+                  >
+                    {p.hrefLabel} →
+                  </Link>
+                </CardFooter>
+              </Card>
             ))}
           </div>
         </div>
       </section>
 
       {/* WIRE IT UP */}
-      <section className="border-t border-glass-border bg-foreground/[0.02]">
+      <section className="border-t border-border bg-muted/45">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             Wire it up
           </p>
-          <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-[-0.02em] text-foreground sm:text-[36px]">
+          <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
             Two ways to consume Buffalo.
           </h2>
 
@@ -234,31 +250,43 @@ export default function AgentsPage() {
               <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
                 1 · MCP host config
               </p>
-              <pre className="mt-3 overflow-x-auto rounded-2xl border border-glass-border bg-background p-5 font-mono text-[12.5px] leading-[1.7] text-foreground-secondary md:text-[13.5px]">
+              <Surface
+                as="pre"
+                variant="panel"
+                radius="lg"
+                padding="lg"
+                className="mt-3 overflow-x-auto font-mono text-[12.5px] leading-[1.7] text-foreground-secondary md:text-[13.5px]"
+              >
                 {MCP_CONFIG}
-              </pre>
+              </Surface>
             </div>
             <div>
               <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
                 2 · Direct JSON fetch
               </p>
-              <pre className="mt-3 overflow-x-auto rounded-2xl border border-glass-border bg-background p-5 font-mono text-[12.5px] leading-[1.7] text-foreground-secondary md:text-[13.5px]">
+              <Surface
+                as="pre"
+                variant="panel"
+                radius="lg"
+                padding="lg"
+                className="mt-3 overflow-x-auto font-mono text-[12.5px] leading-[1.7] text-foreground-secondary md:text-[13.5px]"
+              >
                 {CURL_PROFILE}
-              </pre>
+              </Surface>
             </div>
           </div>
         </div>
       </section>
 
       {/* SHAPE OF A PROFILE */}
-      <section className="border-t border-glass-border">
+      <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
           <div className="grid gap-12 md:grid-cols-[0.45fr_1fr] md:gap-20">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
                 Shape of a profile
               </p>
-              <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-[-0.02em] text-foreground sm:text-[36px]">
+              <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
                 Stable fields, agent-friendly.
               </h2>
               <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.55] text-foreground-secondary">
@@ -274,7 +302,7 @@ export default function AgentsPage() {
               variant="panel"
               radius="lg"
               padding="md"
-              className="divide-y divide-glass-border"
+              className="divide-y divide-border"
             >
               {SCHEMA_FIELDS.map((f) => (
                 <div
@@ -295,15 +323,15 @@ export default function AgentsPage() {
       </section>
 
       {/* FAQ */}
-      <section className="border-t border-glass-border bg-foreground/[0.02]">
+      <section className="border-t border-border bg-muted/45">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             FAQ for agents
           </p>
-          <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-[-0.02em] text-foreground sm:text-[36px]">
+          <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
             Behavior notes.
           </h2>
-          <dl className="mt-10 divide-y divide-glass-border">
+          <dl className="mt-10 divide-y divide-border">
             {FAQS.map((f) => (
               <div
                 key={f.q}
@@ -322,9 +350,9 @@ export default function AgentsPage() {
       </section>
 
       {/* CTA */}
-      <section className="border-t border-glass-border">
+      <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
-          <h2 className="max-w-[22ch] text-[36px] font-semibold leading-[1.05] tracking-[-0.025em] text-foreground sm:text-[52px]">
+          <h2 className="max-w-[22ch] text-[36px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[52px]">
             Ship your hiring agent on Buffalo.
           </h2>
           <p className="mt-5 max-w-[44ch] text-[16px] leading-[1.6] text-foreground-secondary">

@@ -32,7 +32,7 @@ export function EmptyState({
   return (
     <div
       data-slot="empty-state"
-      className={`rounded-2xl border border-dashed border-glass-border bg-surface-elevated p-8 text-center ${className}`}
+      className={`rounded-card border border-dashed border-border bg-muted/45 p-8 text-center ${className}`}
     >
       {icon && (
         <div className="mb-3 flex justify-center text-foreground-secondary">

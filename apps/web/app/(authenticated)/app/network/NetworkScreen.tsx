@@ -9,6 +9,7 @@ import {
   PageHeader,
   PageShell,
   Skeleton,
+  Surface,
 } from "@/components/ui-next";
 
 interface FollowSummary {
@@ -143,10 +144,10 @@ export function NetworkScreen() {
 
       <div className="mt-10">
         {loading ? (
-          <div className="space-y-3">
-            <Skeleton className="h-20 w-full rounded-2xl" />
-            <Skeleton className="h-20 w-full rounded-2xl" />
-            <Skeleton className="h-20 w-full rounded-2xl" />
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-20 w-full rounded-card" />
+            <Skeleton className="h-20 w-full rounded-card" />
+            <Skeleton className="h-20 w-full rounded-card" />
           </div>
         ) : follows.length === 0 ? (
           <EmptyState
@@ -155,7 +156,12 @@ export function NetworkScreen() {
             action={{ label: "Find someone on Discover", href: "/discover" }}
           />
         ) : (
-          <div className="grid gap-px overflow-hidden rounded-2xl border border-glass-border bg-glass-border">
+          <Surface
+            variant="panel"
+            radius="lg"
+            padding="none"
+            className="grid gap-px overflow-hidden bg-border"
+          >
             {follows.map((f) => {
               const snap = builders.get(f.builderHandle);
               return (
@@ -167,7 +173,7 @@ export function NetworkScreen() {
                 />
               );
             })}
-          </div>
+          </Surface>
         )}
       </div>
 
@@ -201,11 +207,11 @@ function FollowedRow({
   return (
     <Link
       href={`/b/${handle}`}
-      className="group flex flex-col gap-3 bg-background p-5 transition-colors hover:bg-glass-fill md:flex-row md:items-start md:gap-6 md:p-6"
+      className="group flex flex-col gap-3 bg-card p-5 transition-colors hover:bg-muted/45 md:flex-row md:items-start md:gap-6 md:p-6"
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-2">
-          <h3 className="text-[16px] font-semibold leading-[1.2] tracking-[-0.005em] text-foreground transition-colors group-hover:text-primary">
+          <h3 className="text-[16px] font-semibold leading-[1.2] tracking-normal text-foreground transition-colors group-hover:text-foreground/80">
             {name}
           </h3>
           <span className="font-mono text-[11px] text-foreground-tertiary">

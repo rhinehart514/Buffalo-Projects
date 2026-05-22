@@ -4,7 +4,7 @@ import { Eye, TrendingDown, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { Surface } from "@/components/ui-next";
+import { Skeleton, Surface } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 
 interface ProfileViewsData {
@@ -55,16 +55,15 @@ export function ProfileViewsWidget({ handle }: ProfileViewsWidgetProps) {
     void fetchViews();
   }, []);
 
-  // Loading skeleton
   if (loading) {
     return (
       <Surface variant="panel" radius="md" padding="md">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-4 w-4 animate-pulse rounded bg-glass-fill-elevated" />
-            <div className="h-4 w-20 animate-pulse rounded bg-glass-fill-elevated" />
+            <Skeleton className="size-4" />
+            <Skeleton className="h-4 w-20" />
           </div>
-          <div className="h-4 w-16 animate-pulse rounded bg-glass-fill-elevated" />
+          <Skeleton className="h-4 w-16" />
         </div>
       </Surface>
     );
@@ -109,7 +108,7 @@ export function ProfileViewsWidget({ handle }: ProfileViewsWidgetProps) {
               <span
                 className={`flex items-center gap-0.5 text-[11px] ${
                   data.trendDirection === "up"
-                    ? "text-primary"
+                    ? "text-foreground"
                     : "text-foreground-secondary"
                 }`}
               >

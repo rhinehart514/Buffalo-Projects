@@ -20,6 +20,8 @@ import { useAppData } from "./hooks/useAppData";
 
 import {
   Button,
+  Card,
+  CardButton,
   EmptyState,
   PageHeader,
   PageShell,
@@ -86,9 +88,8 @@ function ProjectCard({ project }: ProjectCardProps) {
 
   return (
     <Link href={`/app/projects/${project.id}`}>
-      <Surface
-        variant="glass"
-        interactive
+      <Card
+        variant="interactive"
         padding="sm"
         radius="lg"
         className="flex h-full min-h-[120px] flex-col justify-between"
@@ -110,43 +111,38 @@ function ProjectCard({ project }: ProjectCardProps) {
           <span
             className={cn(
               "flex items-center gap-1.5 text-[12px] font-medium",
-              isLive ? "text-success" : "text-foreground-secondary",
+              isLive ? "text-foreground" : "text-foreground-secondary",
             )}
           >
             <span
               className={cn(
-                "h-1.5 w-1.5 rounded-full",
-                isLive ? "bg-success" : "bg-foreground-secondary/50",
+                "size-1.5 rounded-full",
+                isLive ? "bg-foreground" : "bg-foreground-secondary/50",
               )}
             />
             {isLive ? "live" : "draft"}
           </span>
         </div>
-      </Surface>
+      </Card>
     </Link>
   );
 }
 
 function NewProjectCard({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="h-full min-h-[120px]">
-      <Surface
-        variant="glass"
-        interactive
-        padding="sm"
-        radius="lg"
-        className="flex h-full min-h-[120px] flex-col items-center justify-center gap-2 border-dashed"
-      >
-        <Plus
-          size={20}
-          strokeWidth={1.5}
-          className="text-foreground-secondary"
-        />
-        <span className="text-[13px] font-medium text-foreground-secondary">
-          New project
-        </span>
-      </Surface>
-    </button>
+    <CardButton
+      type="button"
+      variant="interactive"
+      padding="sm"
+      radius="lg"
+      onClick={onClick}
+      className="flex h-full min-h-[120px] flex-col items-center justify-center gap-2 border-dashed text-center"
+    >
+      <Plus size={20} strokeWidth={1.5} className="text-foreground-secondary" />
+      <span className="text-[13px] font-medium text-foreground-secondary">
+        New project
+      </span>
+    </CardButton>
   );
 }
 
@@ -165,7 +161,7 @@ function ShipLogEntry({ entry, projectTitle }: ShipLogEntryProps) {
 
   return (
     <div className="flex items-start gap-3 py-2.5">
-      <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-glass-fill-elevated text-foreground-secondary">
+      <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
         {sourceIcon}
       </div>
       <div className="min-w-0 flex-1">
@@ -197,24 +193,28 @@ interface SourceChipProps {
 
 function SourceChip({ name, connected, icon, onClick }: SourceChipProps) {
   return (
-    <button
+    <Button
       type="button"
+      variant="secondary"
+      size="sm"
       onClick={onClick}
+      leftIcon={icon}
+      rightIcon={
+        connected ? (
+          <span className="size-1.5 rounded-full bg-foreground" />
+        ) : (
+          <Plus size={14} strokeWidth={1.5} />
+        )
+      }
       className={cn(
-        "flex items-center gap-2 rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors",
+        "rounded-full px-3 text-[13px]",
         connected
-          ? "border-success/30 bg-success/10 text-success"
-          : "border-glass-border bg-glass-fill text-foreground-secondary hover:border-glass-border-hover hover:bg-glass-fill-elevated",
+          ? "bg-muted text-foreground hover:bg-muted"
+          : "bg-muted/45 text-foreground-secondary hover:text-foreground",
       )}
     >
-      {icon}
       {name}
-      {connected ? (
-        <span className="h-1.5 w-1.5 rounded-full bg-success" />
-      ) : (
-        <Plus size={14} strokeWidth={1.5} />
-      )}
-    </button>
+    </Button>
   );
 }
 
@@ -380,13 +380,13 @@ export function HomeScreen() {
         <h2 className="mb-4 text-[15px] font-semibold text-foreground">
           This week
         </h2>
-        <Surface variant="glass" padding="md" radius="lg">
+        <Surface variant="panel" padding="md" radius="lg">
           {recentEntries.length === 0 ? (
             <p className="py-4 text-center text-[13px] text-foreground-secondary">
               Activity appears when you ship
             </p>
           ) : (
-            <div className="divide-y divide-glass-border/50">
+            <div className="divide-y divide-border/50">
               {recentEntries.map((entry) => (
                 <ShipLogEntry
                   key={entry.id}

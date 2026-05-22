@@ -46,12 +46,12 @@ const VISIBILITY_COPY: Record<
 > = {
   public: {
     label: "Public",
-    variant: "success",
+    variant: "secondary",
     icon: <Eye aria-hidden />,
   },
   "link-only": {
     label: "Link-only",
-    variant: "info",
+    variant: "secondary",
     icon: <Link2 aria-hidden />,
   },
   private: {
@@ -147,9 +147,9 @@ export function PublicProjectHero({
           </span>
         }
         evidenceCount={evidenceCount}
-        trustState="success"
+        trustState="secondary"
         trustLabel="Evidence visible"
-        reviewState={visibilityState.variant}
+        reviewState="secondary"
         reviewLabel={visibilityState.label}
         strongestArtifact={strongestArtifact}
         primaryAction={
@@ -193,20 +193,18 @@ export function FeaturedProjectProof({
   ...props
 }: FeaturedProjectProofProps) {
   return (
-    <article
+    <Surface
+      as="article"
       data-slot="featured-project-proof"
-      className={cn(
-        "rounded-card border border-glass-border bg-surface-elevated p-5 text-foreground",
-        className,
-      )}
+      variant="panel"
+      radius="lg"
+      padding="lg"
+      className={cn("text-foreground", className)}
       {...props}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Badge
-            variant={openGapCount > 0 ? "warning" : "success"}
-            appearance="light"
-          >
+          <Badge variant="secondary" appearance="light">
             {readinessLabel}
           </Badge>
           <h3 className="mt-3 text-xl font-semibold tracking-normal text-foreground">
@@ -226,7 +224,7 @@ export function FeaturedProjectProof({
         )}
       </div>
 
-      <div className="mt-5 border-t border-glass-border pt-4">
+      <div className="mt-5 border-t border-border pt-4">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
           Strongest artifact
         </p>
@@ -242,18 +240,15 @@ export function FeaturedProjectProof({
           </Badge>
         )}
         {typeof evidenceCount === "number" && (
-          <Badge variant="info" appearance="light">
+          <Badge variant="secondary" appearance="light">
             {evidenceCount} evidence sources
           </Badge>
         )}
-        <Badge
-          variant={openGapCount > 0 ? "warning" : "success"}
-          appearance="light"
-        >
+        <Badge variant="secondary" appearance="light">
           {openGapCount} open gaps
         </Badge>
       </div>
-    </article>
+    </Surface>
   );
 }
 
@@ -310,7 +305,7 @@ export function VouchBlock({
       variant={state === "success" ? "accent" : "solid"}
       radius="xl"
       padding="lg"
-      className={cn("space-y-4", className)}
+      className={cn("flex flex-col gap-4", className)}
       {...props}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -329,7 +324,7 @@ export function VouchBlock({
         {action}
       </div>
       {witness && (
-        <div className="border-t border-glass-border pt-3">
+        <div className="border-t border-border pt-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
             Witness
           </p>

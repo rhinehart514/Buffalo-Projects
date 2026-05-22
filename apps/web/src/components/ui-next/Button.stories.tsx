@@ -24,15 +24,15 @@ export const Sizes: Story = () => (
 export const WithIcons: Story = () => (
   <div className="flex gap-4 flex-wrap">
     <Button>
-      <Plus className="w-4 h-4 mr-2" strokeWidth={1.5} />
+      <Plus className="mr-2 size-4" strokeWidth={1.5} />
       Add Item
     </Button>
     <Button variant="outline">
       Continue
-      <ArrowRight className="w-4 h-4 ml-2" strokeWidth={1.5} />
+      <ArrowRight className="ml-2 size-4" strokeWidth={1.5} />
     </Button>
     <Button variant="secondary">
-      <Check className="w-4 h-4" strokeWidth={1.5} />
+      <Check className="size-4" strokeWidth={1.5} />
     </Button>
   </div>
 );

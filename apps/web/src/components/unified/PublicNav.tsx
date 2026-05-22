@@ -5,10 +5,11 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 export function PublicNav() {
   const pathname = usePathname();
@@ -118,18 +119,17 @@ export function PublicNav() {
   }, [signOut]);
 
   const shellClass = scrolled
-    ? "border-glass-border bg-background/88 shadow-xl backdrop-blur-xl"
-    : "border-glass-border/70 bg-background/66 backdrop-blur-md";
+    ? "border-border bg-background/92 shadow-sm"
+    : "border-border/70 bg-background/90";
 
   const navLinkClass = `text-sm text-foreground-secondary transition-colors hover:text-foreground ${focusRing}`;
-  const primaryLinkClass = `buffalo-nav-action inline-flex h-9 items-center bg-foreground px-4 text-sm font-medium text-background shadow-sm transition-[background-color,opacity,transform] hover:bg-foreground/90 ${focusRing}`;
 
   // Editor — floating pill
   if (isEditor) {
     return (
       <nav
         aria-label="Editor navigation"
-        className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-full border border-glass-border bg-surface-elevated/95 backdrop-blur-sm px-4 py-2"
+        className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-card border border-border bg-card/95 px-4 py-2 shadow-sm"
       >
         <Link
           href={builderHandle ? `/b/${builderHandle}` : "/app"}
@@ -138,18 +138,21 @@ export function PublicNav() {
           &larr; My Project Page
         </Link>
         <span className="text-border">|</span>
-        <button
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
           onClick={handleSignOut}
-          className={`text-xs text-foreground-secondary hover:text-destructive transition-colors ${focusRing}`}
+          className={`h-auto px-0 py-0 text-xs text-foreground-secondary hover:bg-transparent hover:text-destructive ${focusRing}`}
         >
           Sign out
-        </button>
+        </Button>
       </nav>
     );
   }
 
   const hamburgerIcon = (open: boolean) => (
-    <>
+    <span className="flex flex-col items-center justify-center gap-[5px]">
       <span
         className={`block h-0.5 w-4 bg-foreground/60 transition-transform ${open ? "translate-y-[5px] rotate-45" : ""}`}
       />
@@ -159,7 +162,7 @@ export function PublicNav() {
       <span
         className={`block h-0.5 w-4 bg-foreground/60 transition-transform ${open ? "-translate-y-[5px] -rotate-45" : ""}`}
       />
-    </>
+    </span>
   );
 
   return (
@@ -167,7 +170,7 @@ export function PublicNav() {
       <nav aria-label="Main navigation">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-foreground focus:rounded"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-button focus:bg-foreground focus:px-4 focus:py-2 focus:text-background"
         >
           Skip to content
         </a>
@@ -182,7 +185,7 @@ export function PublicNav() {
           >
             <span
               aria-hidden="true"
-              className="h-7 w-7 shrink-0 rounded-control bg-cover bg-center ring-1 ring-glass-border"
+              className="size-7 shrink-0 rounded-control bg-cover bg-center grayscale ring-1 ring-border"
               style={{ backgroundImage: "url('/logo.png')" }}
             />
             <span className="truncate text-sm font-semibold tracking-tight text-foreground">
@@ -224,18 +227,22 @@ export function PublicNav() {
                 >
                   My work
                 </Link>
-                <Link
-                  href="/app"
-                  className={`inline-flex sm:hidden ${primaryLinkClass}`}
+                <Button
+                  asChild
+                  variant="primary"
+                  size="sm"
+                  className={`buffalo-nav-action inline-flex px-4 sm:hidden ${focusRing}`}
                 >
-                  Open
-                </Link>
-                <Link
-                  href="/app"
-                  className={`hidden sm:inline-flex ${primaryLinkClass}`}
+                  <Link href="/app">Open</Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="primary"
+                  size="sm"
+                  className={`buffalo-nav-action hidden px-4 sm:inline-flex ${focusRing}`}
                 >
-                  Open app
-                </Link>
+                  <Link href="/app">Open app</Link>
+                </Button>
               </>
             ) : (
               <>
@@ -269,32 +276,38 @@ export function PublicNav() {
                 >
                   How it works
                 </Link>
-                <Link
-                  href="/signup?intent=project-page"
-                  className={`inline-flex sm:hidden ${primaryLinkClass}`}
+                <Button
+                  asChild
+                  variant="primary"
+                  size="sm"
+                  className={`buffalo-nav-action inline-flex px-4 sm:hidden ${focusRing}`}
                 >
-                  Start
-                </Link>
-                <Link
-                  href="/signup?intent=project-page"
-                  className={`hidden sm:inline-flex ${primaryLinkClass}`}
+                  <Link href="/signup?intent=project-page">Start</Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="primary"
+                  size="sm"
+                  className={`buffalo-nav-action hidden px-4 sm:inline-flex ${focusRing}`}
                 >
-                  Show your work
-                </Link>
+                  <Link href="/signup?intent=project-page">Show your work</Link>
+                </Button>
               </>
             )}
 
             {/* Mobile hamburger */}
-            <button
+            <Button
+              type="button"
               ref={hamburgerRef}
+              variant="ghost"
+              size="icon-lg"
               onClick={() => setMobileOpen(!mobileOpen)}
-              className={`-m-1.5 hidden min-h-11 min-w-11 flex-col items-center justify-center gap-[5px] rounded-control p-2.5 ${focusRing}`}
+              leftIcon={hamburgerIcon(mobileOpen)}
+              className={`-m-1.5 hidden ${focusRing}`}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
               aria-controls="public-mobile-menu"
-            >
-              {hamburgerIcon(mobileOpen)}
-            </button>
+            />
           </div>
         </div>
 
@@ -303,7 +316,7 @@ export function PublicNav() {
           <div
             id="public-mobile-menu"
             ref={menuRef}
-            className="fixed inset-x-3 bottom-3 top-20 flex flex-col gap-1 overflow-y-auto rounded-shell border border-glass-border bg-background/95 px-5 py-5 shadow-2xl backdrop-blur-xl sm:hidden"
+            className="fixed inset-x-3 bottom-3 top-20 flex flex-col gap-1 overflow-y-auto rounded-card border border-border bg-background/95 px-5 py-5 shadow-sm sm:hidden"
           >
             {isAuthenticated ? (
               <>
@@ -370,16 +383,19 @@ export function PublicNav() {
                 >
                   Open app
                 </Link>
-                <div className="border-t border-glass-border/50 mt-2 pt-2">
-                  <button
+                <div className="border-t border-border/50 mt-2 pt-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => {
                       handleSignOut();
                       closeMobile();
                     }}
-                    className={`text-sm text-foreground-secondary/70 hover:text-destructive transition-colors py-2.5 text-left ${focusRing}`}
+                    className={`h-auto justify-start px-0 py-2.5 text-sm text-foreground-secondary/70 hover:bg-transparent hover:text-destructive ${focusRing}`}
                   >
                     Sign out
-                  </button>
+                  </Button>
                 </div>
               </>
             ) : (
@@ -442,7 +458,7 @@ export function PublicNav() {
                 </Link>
                 <Link
                   href="/join"
-                  className={`text-sm text-primary font-medium transition-colors py-2.5 ${focusRing}`}
+                  className={`text-sm text-foreground font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   Drop a project &rarr;

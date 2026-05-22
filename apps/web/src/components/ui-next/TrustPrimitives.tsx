@@ -80,7 +80,7 @@ const CHECK_STYLES: Record<
     label: "Private",
     badge: "secondary",
     icon: <Lock aria-hidden />,
-    className: "border-glass-border bg-glass-fill text-foreground-secondary",
+    className: "border-border bg-muted/45 text-foreground-secondary",
   },
 };
 
@@ -118,7 +118,7 @@ export function ReadinessGate({
       variant={status === "ready" ? "accent" : "solid"}
       radius="xl"
       padding="lg"
-      className={cn("space-y-5", className)}
+      className={cn("flex flex-col gap-5", className)}
       {...props}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -151,7 +151,7 @@ export function ReadinessGate({
           return (
             <div
               key={`${check.label}-${check.status}`}
-              className="flex min-w-0 items-start gap-3 rounded-panel border border-glass-border bg-background p-3"
+              className="flex min-w-0 items-start gap-3 rounded-panel border border-border bg-background p-3"
             >
               <span
                 className={cn(
@@ -224,7 +224,7 @@ export function TrustGapCard({
       className={cn(
         "border-warning/20 bg-warning/10",
         severity === "danger" && "border-destructive/20 bg-destructive/10",
-        severity === "info" && "border-info/20 bg-info/10",
+        severity === "info" && "border-border bg-muted/45",
         className,
       )}
       {...props}
@@ -296,7 +296,7 @@ export function SendKit({
       variant="raised"
       radius="xl"
       padding="lg"
-      className={cn("space-y-5", className)}
+      className={cn("flex flex-col gap-5", className)}
       {...props}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -369,11 +369,11 @@ function SendKitItem({
   return (
     <div
       className={cn(
-        "flex min-w-0 items-start gap-3 rounded-panel border border-glass-border bg-background p-3",
+        "flex min-w-0 items-start gap-3 rounded-panel border border-border bg-background p-3",
         tone === "warning" && "border-warning/20 bg-warning/10",
       )}
     >
-      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border border-glass-border bg-surface-elevated text-foreground-secondary [&_svg]:size-4">
+      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-muted/45 text-foreground-secondary [&_svg]:size-4">
         {icon}
       </span>
       <div className="min-w-0">

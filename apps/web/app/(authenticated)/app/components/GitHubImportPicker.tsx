@@ -1,10 +1,16 @@
 "use client";
 
-import { Check, Github, Lock, X } from "lucide-react";
+import { Github, Lock, X } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 
-import { Button, Surface } from "@/components/ui-next";
+import {
+  Badge,
+  Button,
+  ChoiceCard,
+  Skeleton,
+  Surface,
+} from "@/components/ui-next";
 import type { Project } from "@/types/accelerator";
 
 interface GitHubRepo {
@@ -158,7 +164,12 @@ export function GitHubImportPicker({
   }, [repos, selected, onImported]);
 
   return (
-    <Surface variant="panel" radius="lg" padding="lg" className="space-y-4">
+    <Surface
+      variant="panel"
+      radius="lg"
+      padding="lg"
+      className="flex flex-col gap-4"
+    >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Github
@@ -170,19 +181,22 @@ export function GitHubImportPicker({
             Import from GitHub
           </h3>
         </div>
-        <button
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
           onClick={onClose}
-          className="rounded p-1 text-foreground-secondary hover:text-foreground hover:bg-secondary transition-colors"
+          aria-label="Close GitHub import"
         >
           <X size={16} strokeWidth={1.5} />
-        </button>
+        </Button>
       </div>
 
       {loading && (
-        <div className="space-y-3 py-2">
-          <div className="h-14 animate-pulse rounded-lg bg-input" />
-          <div className="h-14 animate-pulse rounded-lg bg-input" />
-          <div className="h-14 animate-pulse rounded-lg bg-input" />
+        <div className="flex flex-col gap-3 py-2">
+          <Skeleton className="h-14 rounded-card bg-input" />
+          <Skeleton className="h-14 rounded-card bg-input" />
+          <Skeleton className="h-14 rounded-card bg-input" />
         </div>
       )}
 
@@ -206,67 +220,49 @@ export function GitHubImportPicker({
             you can see them until you choose to share.
           </p>
 
-          <div className="space-y-2 max-h-80 overflow-y-auto">
+          <div className="flex max-h-80 flex-col gap-2 overflow-y-auto">
             {repos.map((repo) => {
               const isSelected = selected.has(repo.url);
               return (
-                <button
+                <ChoiceCard
                   key={repo.url}
+                  selected={isSelected}
+                  indicatorVariant="checkbox"
+                  title={
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="truncate">{repo.name}</span>
+                      {repo.private && (
+                        <Badge
+                          variant="secondary"
+                          appearance="light"
+                          size="xs"
+                          className="shrink-0 gap-0.5"
+                        >
+                          <Lock strokeWidth={1.5} />
+                          Private
+                        </Badge>
+                      )}
+                    </span>
+                  }
+                  description={repo.description}
                   onClick={() => toggleRepo(repo.url)}
-                  className={`w-full text-left rounded-lg border p-3 transition-[background-color,border-color,opacity,transform] ${
-                    isSelected
-                      ? "border-primary/40 bg-primary/[0.04]"
-                      : "border-glass-border hover:border-foreground/10"
-                  }`}
                 >
-                  <div className="flex items-start gap-3">
-                    {/* Checkbox */}
-                    <div
-                      className={`mt-0.5 h-4 w-4 shrink-0 rounded border flex items-center justify-center transition-colors ${
-                        isSelected
-                          ? "border-primary bg-primary"
-                          : "border-foreground-secondary/30"
-                      }`}
+                  {repo.language && (
+                    <Badge
+                      variant="secondary"
+                      appearance="ghost"
+                      size="xs"
+                      className="mt-1 font-mono"
                     >
-                      {isSelected && (
-                        <Check
-                          size={10}
-                          strokeWidth={2}
-                          className="text-background"
-                        />
-                      )}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className="text-sm font-medium text-foreground truncate">
-                          {repo.name}
-                        </p>
-                        {repo.private && (
-                          <span className="flex items-center gap-0.5 rounded-full border border-glass-border px-1.5 py-0.5 text-[10px] text-foreground-secondary shrink-0">
-                            <Lock size={10} strokeWidth={1.5} />
-                            Private
-                          </span>
-                        )}
-                      </div>
-                      {repo.description && (
-                        <p className="text-xs text-foreground-secondary mt-0.5 line-clamp-1">
-                          {repo.description}
-                        </p>
-                      )}
-                      {repo.language && (
-                        <span className="inline-block mt-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] text-foreground-secondary">
-                          {repo.language}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </button>
+                      {repo.language}
+                    </Badge>
+                  )}
+                </ChoiceCard>
               );
             })}
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-glass-border/50">
+          <div className="flex items-center justify-between border-t border-border/50 pt-2">
             <p className="text-xs text-foreground-secondary">
               {selected.size} selected
             </p>

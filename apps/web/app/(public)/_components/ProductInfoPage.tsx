@@ -1,7 +1,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Badge, Button, Surface } from "@/components/ui-next";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+} from "@/components/ui-next";
 
 type InfoBlock = {
   label: string;
@@ -46,7 +55,7 @@ export function ProductInfoPage({
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
               {eyebrow}
             </p>
-            <h1 className="mt-4 text-balance text-[40px] font-semibold leading-[1.04] tracking-[-0.02em] text-foreground sm:text-[52px]">
+            <h1 className="mt-4 text-balance text-[40px] font-semibold leading-[1.04] tracking-normal text-foreground sm:text-[52px]">
               {title}
             </h1>
             <p className="mt-5 max-w-[640px] text-[16px] leading-[1.55] text-foreground-secondary md:text-[17px]">
@@ -69,33 +78,35 @@ export function ProductInfoPage({
           </div>
 
           {isExample && (
-            <Surface variant="glass" radius="xl" padding="lg">
-              <div className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground-tertiary">
-                  What&rsquo;s in your work
-                </p>
-              </div>
-              <ul className="mt-5 space-y-3 text-[14px] text-foreground">
-                {[
-                  "Identity, one-liner, and the work track",
-                  "Featured project with stats and a live demo",
-                  "Vouches from people who saw the work happen",
-                  "GitHub activity heatmap and language mix",
-                  "Other shipped projects with stage and evidence",
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-3">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-foreground-tertiary" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-6 border-t border-glass-border pt-4">
+            <Card variant="panel" radius="xl" padding="lg">
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                  <span className="size-1.5 rounded-full bg-foreground" />
+                  <CardMeta>What&rsquo;s in your work</CardMeta>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <ul className="flex flex-col gap-3 text-[14px] text-foreground">
+                  {[
+                    "Identity, one-liner, and the work track",
+                    "Featured project with stats and a live demo",
+                    "Vouches from people who saw the work happen",
+                    "GitHub activity heatmap and language mix",
+                    "Other shipped projects with stage and evidence",
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-3">
+                      <span className="mt-1.5 size-1 shrink-0 rounded-full bg-foreground-tertiary" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+              <div className="mt-6 border-t border-border pt-4">
                 <Badge variant="secondary" appearance="light" size="sm">
                   Live example on the homepage
                 </Badge>
               </div>
-            </Surface>
+            </Card>
           )}
         </section>
 
@@ -110,7 +121,7 @@ export function ProductInfoPage({
           }
         >
           {blocks.map((block) => (
-            <Surface
+            <Card
               key={block.title}
               variant="panel"
               radius="lg"
@@ -119,18 +130,12 @@ export function ProductInfoPage({
                 isProgram ? "grid gap-4 sm:grid-cols-[128px_1fr]" : undefined
               }
             >
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground-tertiary">
-                {block.label}
-              </p>
+              <CardMeta>{block.label}</CardMeta>
               <div>
-                <h2 className="text-[16px] font-semibold text-foreground">
-                  {block.title}
-                </h2>
-                <p className="mt-2 text-[13.5px] leading-6 text-foreground-secondary">
-                  {block.body}
-                </p>
+                <CardTitle>{block.title}</CardTitle>
+                <CardDescription className="mt-2">{block.body}</CardDescription>
               </div>
-            </Surface>
+            </Card>
           ))}
         </section>
 

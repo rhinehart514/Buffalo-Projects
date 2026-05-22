@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 
-import { Chip } from "@/components/ui-next";
+import { Button, Chip, Filter } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
@@ -120,18 +120,17 @@ export function VouchesTab() {
         <h2 className="text-base font-semibold text-foreground">Vouches</h2>
         <div className="flex flex-wrap gap-2">
           {(["all", "visible", "hidden"] as const).map((f) => (
-            <button
+            <Filter
               key={f}
+              type="button"
+              size="sm"
+              tone="quiet"
+              active={filter === f}
               onClick={() => setFilter(f)}
-              className={cn(
-                "min-h-[36px] rounded-full px-3 py-1.5 text-xs font-medium capitalize transition-colors",
-                filter === f
-                  ? "border border-primary/40 bg-primary/10 text-foreground"
-                  : "border border-glass-border text-foreground-secondary hover:text-foreground",
-              )}
+              className="capitalize"
             >
               {f}
-            </button>
+            </Filter>
           ))}
         </div>
       </div>
@@ -155,7 +154,7 @@ export function VouchesTab() {
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-glass-border/60">
+        <ul className="divide-y divide-border/60">
           {filtered.map((v) => {
             const isPending = pending.has(v.id);
             return (
@@ -191,24 +190,22 @@ export function VouchesTab() {
                     {formatTimestamp(v.createdAt)}
                   </p>
                 </div>
-                <button
+                <Button
                   type="button"
                   aria-label={v.visible ? "Hide vouch" : "Show vouch"}
                   title={v.visible ? "Hide vouch" : "Show vouch"}
                   disabled={isPending}
                   onClick={() => void toggleVisibility(v)}
-                  className={cn(
-                    "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-foreground-secondary transition-colors",
-                    "hover:bg-glass-fill-elevated hover:text-foreground",
-                    isPending && "cursor-not-allowed opacity-50",
-                  )}
+                  variant="ghost"
+                  size="icon"
+                  className="shrink-0 text-foreground-secondary hover:text-foreground"
                 >
                   {v.visible ? (
                     <Eye size={16} strokeWidth={1.5} />
                   ) : (
                     <EyeOff size={16} strokeWidth={1.5} />
                   )}
-                </button>
+                </Button>
               </li>
             );
           })}

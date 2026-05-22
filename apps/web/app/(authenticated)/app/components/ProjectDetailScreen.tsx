@@ -10,11 +10,13 @@ import {
   Badge,
   Button,
   EmptyState,
+  Filter,
+  Input,
   PageShell,
   Skeleton,
   Surface,
+  Textarea,
 } from "@/components/ui-next";
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project, WorkEntry } from "@/types/accelerator";
 
@@ -129,41 +131,46 @@ function EditModal({ project, onClose, onSaved }: EditModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="w-full max-w-[480px] rounded-2xl border border-glass-border bg-background p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80">
+      <Surface
+        variant="raised"
+        radius="lg"
+        padding="lg"
+        className="w-full max-w-[480px]"
+      >
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-[17px] font-semibold text-foreground">
             Edit project
           </h2>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-sm"
             onClick={onClose}
-            className="text-foreground-secondary hover:text-foreground"
+            aria-label="Close edit project"
           >
             <X size={18} />
-          </button>
+          </Button>
         </div>
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4">
           <div>
             <label className="mb-1.5 block text-[13px] font-medium text-foreground-secondary">
               Title
             </label>
-            <input
+            <Input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="h-10 w-full rounded-xl border border-glass-border bg-background px-3 text-[14px] text-foreground outline-none placeholder:text-foreground-secondary/50 focus:border-primary/40"
             />
           </div>
           <div>
             <label className="mb-1.5 block text-[13px] font-medium text-foreground-secondary">
               Description
             </label>
-            <textarea
+            <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
-              className="w-full resize-none rounded-xl border border-glass-border bg-background px-3 py-2.5 text-[14px] text-foreground outline-none placeholder:text-foreground-secondary/50 focus:border-primary/40"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -171,24 +178,22 @@ function EditModal({ project, onClose, onSaved }: EditModalProps) {
               <label className="mb-1.5 block text-[13px] font-medium text-foreground-secondary">
                 Repository
               </label>
-              <input
+              <Input
                 type="text"
                 value={repoUrl}
                 onChange={(e) => setRepoUrl(e.target.value)}
                 placeholder="github.com/..."
-                className="h-10 w-full rounded-xl border border-glass-border bg-background px-3 text-[14px] text-foreground outline-none placeholder:text-foreground-secondary/50 focus:border-primary/40"
               />
             </div>
             <div>
               <label className="mb-1.5 block text-[13px] font-medium text-foreground-secondary">
                 Live URL
               </label>
-              <input
+              <Input
                 type="text"
                 value={liveUrl}
                 onChange={(e) => setLiveUrl(e.target.value)}
                 placeholder="yoursite.com"
-                className="h-10 w-full rounded-xl border border-glass-border bg-background px-3 text-[14px] text-foreground outline-none placeholder:text-foreground-secondary/50 focus:border-primary/40"
               />
             </div>
           </div>
@@ -198,19 +203,16 @@ function EditModal({ project, onClose, onSaved }: EditModalProps) {
             </label>
             <div className="flex gap-2">
               {(["building", "launching", "scaling"] as const).map((s) => (
-                <button
+                <Filter
                   key={s}
                   type="button"
+                  active={stage === s}
+                  animated={false}
                   onClick={() => setStage(s)}
-                  className={cn(
-                    "flex-1 rounded-xl border px-3 py-2 text-[13px] font-medium capitalize transition-colors",
-                    stage === s
-                      ? "border-primary/40 bg-primary/10 text-foreground"
-                      : "border-glass-border bg-background text-foreground-secondary hover:bg-glass-fill",
-                  )}
+                  className="flex-1 capitalize"
                 >
                   {s}
-                </button>
+                </Filter>
               ))}
             </div>
           </div>
@@ -228,7 +230,7 @@ function EditModal({ project, onClose, onSaved }: EditModalProps) {
             {saving ? "Saving..." : "Save"}
           </Button>
         </div>
-      </div>
+      </Surface>
     </div>
   );
 }
@@ -358,7 +360,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
           </p>
           <Link
             href="/app"
-            className="mt-4 text-[13px] font-medium text-primary hover:underline"
+            className="mt-4 text-[13px] font-medium text-foreground-secondary underline-offset-4 hover:text-foreground hover:underline"
           >
             Go home
           </Link>
@@ -373,12 +375,12 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
 
   const stageVariant = (
     stage: string,
-  ): "success" | "blue" | "warning" | "secondary" => {
+  ): "success" | "info" | "warning" | "secondary" => {
     if (stage === "building") {
       return "success";
     }
     if (stage === "launching" || stage === "scaling") {
-      return "blue";
+      return "info";
     }
     if (stage === "testing") {
       return "warning";
@@ -399,7 +401,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
       </Link>
 
       {/* Hero */}
-      <Surface variant="glass" padding="lg" radius="lg" className="mb-8">
+      <Surface variant="panel" padding="lg" radius="lg" className="mb-8">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
             <div className="flex flex-wrap items-center gap-3">
@@ -459,13 +461,15 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
               )}
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-sm"
             onClick={() => setEditOpen(true)}
-            className="rounded-lg p-2 text-foreground-secondary transition-colors hover:bg-glass-fill hover:text-foreground"
+            aria-label="Edit project"
           >
             <Pencil size={16} strokeWidth={1.5} />
-          </button>
+          </Button>
         </div>
       </Surface>
 
@@ -480,18 +484,20 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
           {/* Add entry input */}
           <div className="mb-6">
             <div className="flex gap-2">
-              <input
-                type="text"
-                value={newEntry}
-                onChange={(e) => setNewEntry(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    void handleAddEntry();
-                  }
-                }}
-                placeholder="What did you ship?"
-                className="h-11 flex-1 rounded-xl border border-glass-border bg-glass-fill px-4 text-[14px] text-foreground outline-none placeholder:text-foreground-secondary/50 focus:border-primary/40"
-              />
+              <div className="flex-1">
+                <Input
+                  type="text"
+                  value={newEntry}
+                  onChange={(e) => setNewEntry(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      void handleAddEntry();
+                    }
+                  }}
+                  placeholder="What did you ship?"
+                  className="h-11"
+                />
+              </div>
               <Button
                 variant="secondary"
                 size="md"
@@ -511,11 +517,11 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
               description="Add your first update above. Commits and releases also flow in automatically when GitHub is connected."
             />
           ) : (
-            <div className="space-y-1">
+            <div className="flex flex-col gap-1">
               {sortedEntries.map((entry) => (
                 <div
                   key={entry.id}
-                  className="group flex items-start gap-4 rounded-lg px-3 py-3 transition-colors hover:bg-glass-fill/50"
+                  className="group flex items-start gap-4 rounded-card px-3 py-3 transition-colors hover:bg-muted/50"
                 >
                   <span className="w-[60px] shrink-0 pt-0.5 text-[13px] tabular-nums text-foreground-secondary">
                     {formatDate(entry.createdAt)}
@@ -539,13 +545,13 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
         </div>
 
         {/* Sidebar */}
-        <div className="space-y-6">
+        <div className="flex flex-col gap-6">
           {/* Details */}
           <div>
             <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wider text-foreground-secondary">
               Details
             </h3>
-            <div className="space-y-3 text-[14px]">
+            <div className="flex flex-col gap-3 text-[14px]">
               <div className="flex justify-between">
                 <span className="text-foreground-secondary">Started</span>
                 <span className="text-foreground">
@@ -565,16 +571,16 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
             </div>
           </div>
 
-          <div className="h-px bg-glass-border" />
+          <div className="h-px bg-border" />
 
           {/* Sources */}
           <div>
             <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wider text-foreground-secondary">
               Sources
             </h3>
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               {hasGithub ? (
-                <div className="flex items-center gap-2 rounded-lg border border-glass-border bg-glass-fill px-3 py-2.5">
+                <div className="flex items-center gap-2 rounded-card border border-border bg-muted/45 px-3 py-2.5">
                   <Github
                     size={16}
                     strokeWidth={1.5}
@@ -588,7 +594,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
               ) : (
                 <Link
                   href="/app/settings"
-                  className="flex items-center gap-2 rounded-lg border border-dashed border-glass-border px-3 py-2.5 text-[13px] text-foreground-secondary transition-colors hover:border-glass-border-hover hover:bg-glass-fill"
+                  className="flex items-center gap-2 rounded-card border border-dashed border-border px-3 py-2.5 text-[13px] text-foreground-secondary transition-colors hover:border-border-hover hover:bg-muted/45"
                 >
                   <Plus size={14} strokeWidth={1.5} />
                   Connect GitHub

@@ -76,7 +76,7 @@ export function TeamRolePicker({
   };
 
   return (
-    <div className={cn("space-y-3", className)} {...props}>
+    <div className={cn("flex flex-col gap-3", className)} {...props}>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {ROLES.map((role) => {
           const isSelected = selectedRoles.includes(role.value);
@@ -87,12 +87,12 @@ export function TeamRolePicker({
               onClick={() => toggleRole(role.value)}
               disabled={disabled}
               className={cn(
-                "relative flex flex-col items-center gap-2 rounded-xl p-4",
+                "relative flex flex-col items-center gap-2 rounded-card p-4",
                 "border transition-[background-color,border-color,box-shadow,transform] duration-150",
-                "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
+                "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                 isSelected
-                  ? "border-primary/40 bg-primary/10"
-                  : "border-glass-border bg-glass-fill hover:border-glass-border-hover hover:bg-glass-fill-elevated",
+                  ? "border-border-hover bg-muted"
+                  : "border-border bg-muted/45 hover:border-border-hover hover:bg-muted",
                 disabled && "cursor-not-allowed opacity-50",
               )}
               whileHover={!disabled ? { scale: 1.02 } : undefined}
@@ -104,7 +104,7 @@ export function TeamRolePicker({
                 strokeWidth={1.5}
                 className={cn(
                   "transition-colors",
-                  isSelected ? "text-primary" : "text-foreground-secondary",
+                  isSelected ? "text-foreground" : "text-foreground-secondary",
                 )}
               />
               <div className="text-center">
@@ -128,14 +128,14 @@ export function TeamRolePicker({
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     exit={{ scale: 0 }}
-                    className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary"
+                    className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-foreground"
                   >
                     <svg
                       width="10"
                       height="8"
                       viewBox="0 0 10 8"
                       fill="none"
-                      className="text-primary-foreground"
+                      className="text-background"
                     >
                       <path
                         d="M1 4L3.5 6.5L9 1"

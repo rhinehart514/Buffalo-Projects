@@ -65,7 +65,7 @@ export function AccessBoundariesTab({
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <CountTile label="Public" value={stats.publicProfiles} tone="success" />
         <CountTile

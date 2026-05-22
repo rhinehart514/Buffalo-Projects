@@ -40,8 +40,8 @@ export const BOX_SHADOW = {
   glow: "0 8px 24px rgba(0, 0, 0, 0.3)",
   soft: "0 4px 12px rgba(0, 0, 0, 0.25)",
   // Colored shadows (for Vercel-style effects)
-  "glow-blue": "0 8px 24px rgba(37, 99, 235, 0.3)",
-  "glow-purple": "0 8px 24px rgba(124, 58, 237, 0.3)",
+  "glow-neutral": "0 8px 24px rgba(0, 0, 0, 0.3)",
+  "glow-muted": "0 8px 24px rgba(0, 0, 0, 0.3)",
   "glow-green": "0 8px 24px rgba(34, 197, 94, 0.3)",
   "glow-red": "0 8px 24px rgba(239, 68, 68, 0.3)",
 } as const;

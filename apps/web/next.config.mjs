@@ -20,12 +20,14 @@ const useFirebaseEmulator =
 const emulatorConnectSrc = useFirebaseEmulator
   ? " http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*"
   : "";
+const upgradeInsecureRequests =
+  isDev || useFirebaseEmulator ? "" : "upgrade-insecure-requests;";
 
 const CONTENT_SECURITY_POLICY = `
   default-src 'self';
   script-src 'self' ${isDev ? "'unsafe-eval'" : ""} 'unsafe-inline' https://www.gstatic.com https://www.google-analytics.com https://www.googletagmanager.com https://app.posthog.com https://*.firebaseapp.com;
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-  img-src 'self' data: blob: https://lh3.googleusercontent.com https://firebasestorage.googleapis.com https://images.unsplash.com https://*.githubusercontent.com;
+  img-src 'self' data: blob: https://lh3.googleusercontent.com https://firebasestorage.googleapis.com https://images.unsplash.com https://*.githubusercontent.com https://www.google.com;
   font-src 'self' data: https://fonts.gstatic.com;
   connect-src 'self'${emulatorConnectSrc} https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://app.posthog.com https://api.resend.com https://*.upstash.io https://www.google.com https://www.google-analytics.com https://www.googletagmanager.com https://api.github.com https://generativelanguage.googleapis.com;
   frame-src 'self' https://www.youtube.com https://player.vimeo.com;
@@ -34,7 +36,7 @@ const CONTENT_SECURITY_POLICY = `
   base-uri 'self';
   form-action 'self';
   frame-ancestors 'none';
-  upgrade-insecure-requests;
+  ${upgradeInsecureRequests}
 `
   .replace(/\s{2,}/g, " ")
   .trim();

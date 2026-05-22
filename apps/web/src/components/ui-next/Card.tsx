@@ -17,34 +17,30 @@ import { cn } from "@/lib/utils";
 
 const cardVariants = cva(
   [
-    "group/card relative overflow-hidden border text-foreground",
-    "transition-[background-color,border-color,box-shadow,opacity,transform] duration-200",
-    "focus-within:ring-2 focus-within:ring-primary/25 focus-within:ring-offset-2 focus-within:ring-offset-background",
+    "group/card relative overflow-hidden border bg-card text-card-foreground shadow-sm",
+    "transition-[background-color,border-color,box-shadow,opacity,transform] duration-150",
+    "focus-within:ring-2 focus-within:ring-ring/25 focus-within:ring-offset-2 focus-within:ring-offset-background",
   ],
   {
     variants: {
       variant: {
-        default: "border-glass-border bg-surface-elevated",
-        panel: "border-glass-border bg-background shadow-inner",
-        raised:
-          "border-glass-border-strong bg-surface-elevated shadow-xl shadow-black/10",
-        evidence:
-          "border-primary/15 bg-primary/5 shadow-[0_18px_60px_hsl(var(--primary)/0.08)]",
-        note: "border-glass-border bg-glass-fill text-foreground-secondary",
+        default: "border-border",
+        panel: "border-border bg-card shadow-none",
+        raised: "border-border bg-card shadow-sm",
+        evidence: "border-border bg-muted/45 shadow-sm",
+        note: "border-border bg-muted/45 text-muted-foreground shadow-none",
         warning: "border-warning/20 bg-warning/10",
         success: "border-success/20 bg-success/10",
         interactive:
-          "cursor-pointer border-glass-border bg-surface-elevated hover:border-glass-border-hover hover:bg-glass-fill-elevated hover:shadow-xl hover:shadow-black/10",
+          "cursor-pointer border-border hover:border-border-hover hover:bg-muted/45 hover:shadow-sm",
 
         // Compatibility aliases from the previous Card API.
-        elevated:
-          "border-glass-border-strong bg-surface-elevated shadow-xl shadow-black/10",
-        minimal: "border-divider bg-transparent",
+        elevated: "border-border bg-card shadow-sm",
+        minimal: "border-border bg-transparent shadow-none",
         ghost: "border-transparent bg-transparent shadow-none",
-        outline: "border-glass-border-hover bg-transparent",
-        feature:
-          "border-primary/15 bg-primary/5 shadow-[0_18px_60px_hsl(var(--primary)/0.08)]",
-        light: "border-glass-border bg-glass-fill-elevated text-foreground",
+        outline: "border-border bg-transparent shadow-none",
+        feature: "border-border bg-muted/45 shadow-sm",
+        light: "border-border bg-card text-card-foreground",
       },
       padding: {
         none: "p-0",
@@ -61,7 +57,7 @@ const cardVariants = cva(
         xl: "rounded-shell",
       },
       selected: {
-        true: "border-primary/35 ring-1 ring-primary/20",
+        true: "border-border-hover ring-1 ring-ring/30",
       },
       disabled: {
         true: "pointer-events-none opacity-55",
@@ -140,6 +136,79 @@ export function Card({
   );
 }
 
+export interface CardLinkProps
+  extends
+    Omit<ComponentPropsWithoutRef<"a">, "onDrag" | "onDragStart" | "onDragEnd">,
+    VariantProps<typeof cardVariants> {
+  selected?: boolean;
+  disabled?: boolean;
+}
+
+export function CardLink({
+  variant = "interactive",
+  padding = "sm",
+  radius = "lg",
+  selected,
+  disabled,
+  className,
+  children,
+  ...props
+}: CardLinkProps) {
+  return (
+    <a
+      data-slot="card-link"
+      aria-disabled={disabled || undefined}
+      className={cn(
+        cardVariants({ variant, padding, radius, selected, disabled }),
+        "block no-underline",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </a>
+  );
+}
+
+export interface CardButtonProps
+  extends
+    Omit<
+      ComponentPropsWithoutRef<"button">,
+      "onDrag" | "onDragStart" | "onDragEnd"
+    >,
+    VariantProps<typeof cardVariants> {
+  selected?: boolean;
+  disabled?: boolean;
+}
+
+export function CardButton({
+  variant = "interactive",
+  padding = "sm",
+  radius = "lg",
+  selected,
+  disabled,
+  type = "button",
+  className,
+  children,
+  ...props
+}: CardButtonProps) {
+  return (
+    <button
+      data-slot="card-button"
+      type={type}
+      disabled={disabled}
+      className={cn(
+        cardVariants({ variant, padding, radius, selected, disabled }),
+        "block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </button>
+  );
+}
+
 export function CardHeader({
   className,
   children,
@@ -148,7 +217,7 @@ export function CardHeader({
   return (
     <div
       data-slot="card-header"
-      className={cn("mb-4 flex items-start justify-between gap-3", className)}
+      className={cn("mb-4 flex flex-col gap-1.5", className)}
       {...props}
     >
       {children}
@@ -156,13 +225,18 @@ export function CardHeader({
   );
 }
 
+interface CardTitleProps extends ComponentPropsWithoutRef<"h3"> {
+  as?: "h1" | "h2" | "h3" | "h4";
+}
+
 export function CardTitle({
+  as: Component = "h3",
   className,
   children,
   ...props
-}: ComponentPropsWithoutRef<"h3">) {
+}: CardTitleProps) {
   return (
-    <h3
+    <Component
       data-slot="card-title"
       className={cn(
         "text-base font-semibold leading-snug tracking-normal text-foreground",
@@ -171,7 +245,7 @@ export function CardTitle({
       {...props}
     >
       {children}
-    </h3>
+    </Component>
   );
 }
 
@@ -199,7 +273,7 @@ export function CardContent({
   return (
     <div
       data-slot="card-content"
-      className={cn("space-y-4", className)}
+      className={cn("flex flex-col gap-4", className)}
       {...props}
     >
       {children}
@@ -239,6 +313,83 @@ export function CardMeta({ className, children, ...props }: CardMetaProps) {
     >
       {children}
     </p>
+  );
+}
+
+interface ChoiceCardProps extends Omit<
+  ComponentPropsWithoutRef<"button">,
+  "title"
+> {
+  selected?: boolean;
+  title: ReactNode;
+  description?: ReactNode;
+  indicatorPosition?: "start" | "end";
+  indicatorVariant?: "radio" | "checkbox";
+}
+
+export function ChoiceCard({
+  selected = false,
+  title,
+  description,
+  indicatorPosition = "start",
+  indicatorVariant = "radio",
+  type = "button",
+  className,
+  children,
+  ...props
+}: ChoiceCardProps) {
+  const indicator = (
+    <span
+      aria-hidden
+      className={cn(
+        "mt-1 flex shrink-0 items-center justify-center border transition-colors",
+        indicatorVariant === "checkbox"
+          ? "size-4 rounded"
+          : "size-3 rounded-full",
+        selected
+          ? "border-foreground bg-foreground"
+          : "border-foreground-secondary",
+        indicatorPosition === "end" && "mt-0",
+      )}
+    >
+      {selected && indicatorVariant === "checkbox" && (
+        <span className="size-1.5 rounded-sm bg-background" />
+      )}
+    </span>
+  );
+
+  return (
+    <button
+      data-slot="choice-card"
+      data-selected={selected || undefined}
+      type={type}
+      className={cn(
+        "flex w-full rounded-panel border px-4 py-3 text-left transition-[background-color,border-color,color,box-shadow,opacity] duration-150",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        indicatorPosition === "end"
+          ? "items-center justify-between gap-3"
+          : "items-start gap-3",
+        selected
+          ? "border-border-hover bg-muted/45 text-foreground"
+          : "border-border bg-background text-foreground-secondary hover:border-border-hover hover:bg-muted/45 hover:text-foreground",
+        className,
+      )}
+      {...props}
+    >
+      {indicatorPosition === "start" && indicator}
+      <span className="min-w-0">
+        <span className="block text-[14px] font-semibold text-foreground">
+          {title}
+        </span>
+        {description && (
+          <span className="mt-0.5 block text-[13px] leading-5 text-foreground-secondary">
+            {description}
+          </span>
+        )}
+        {children}
+      </span>
+      {indicatorPosition === "end" && indicator}
+    </button>
   );
 }
 

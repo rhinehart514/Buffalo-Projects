@@ -17,6 +17,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import { cn } from "@/lib/utils";
@@ -67,8 +68,8 @@ function NavLink({
       className={cn(
         "group flex min-h-10 items-center gap-3 rounded-control px-3 text-sm font-medium transition-colors",
         active
-          ? "bg-primary/10 text-primary ring-1 ring-inset ring-primary/20"
-          : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground",
+          ? "bg-muted text-foreground ring-1 ring-inset ring-border"
+          : "text-foreground-secondary hover:bg-muted hover:text-foreground",
       )}
       onClick={onClick}
     >
@@ -102,19 +103,14 @@ function ProjectNavLink({
       className={cn(
         "block rounded-control px-3 py-2 transition-colors",
         active
-          ? "bg-foreground text-background"
-          : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground",
+          ? "bg-muted text-foreground ring-1 ring-inset ring-border"
+          : "text-foreground-secondary hover:bg-muted hover:text-foreground",
       )}
     >
       <span className="block truncate text-sm font-medium">
         {project.title || "Untitled project"}
       </span>
-      <span
-        className={cn(
-          "mt-1 block truncate text-[11px]",
-          active ? "text-background/65" : "text-foreground-secondary",
-        )}
-      >
+      <span className="mt-1 block truncate text-[11px] text-foreground-secondary">
         {visibility} · {project.stage || "Project workspace"}
       </span>
     </Link>
@@ -201,27 +197,31 @@ function AccountFooter() {
 
   return (
     <div className="relative">
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="md"
         onClick={() => setOpen((value) => !value)}
         aria-label="Account menu"
         aria-expanded={open}
-        className="flex w-full items-center gap-3 rounded-control px-3 py-2 text-left transition-colors hover:bg-glass-fill-elevated"
+        leftIcon={
+          <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-xs font-semibold text-foreground ring-1 ring-inset ring-border">
+            {user?.photoURL ? (
+              <Image
+                src={user.photoURL}
+                alt=""
+                width={32}
+                height={32}
+                className="h-full w-full object-cover"
+                unoptimized
+              />
+            ) : (
+              initial
+            )}
+          </span>
+        }
+        className="h-auto w-full justify-start gap-3 px-3 py-2 text-left hover:bg-muted"
       >
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-xs font-semibold text-primary ring-1 ring-inset ring-primary/20">
-          {user?.photoURL ? (
-            <Image
-              src={user.photoURL}
-              alt=""
-              width={32}
-              height={32}
-              className="h-full w-full object-cover"
-              unoptimized
-            />
-          ) : (
-            initial
-          )}
-        </span>
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium text-foreground">
             {user?.displayName || user?.email?.split("@")[0] || "Builder"}
@@ -232,15 +232,17 @@ function AccountFooter() {
             </span>
           )}
         </span>
-      </button>
+      </Button>
 
       <AnimatePresence>
         {open && (
           <>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="md"
               aria-label="Close account menu"
-              className="fixed inset-0 z-40 cursor-default"
+              className="fixed inset-0 z-40 h-auto w-auto cursor-default rounded-none bg-transparent p-0 hover:bg-transparent"
               onClick={() => setOpen(false)}
             />
             <m.div
@@ -248,19 +250,21 @@ function AccountFooter() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.98 }}
               transition={ANIMATIONS.transition.micro}
-              className="absolute bottom-full left-0 z-50 mb-2 w-full rounded-panel border border-glass-border bg-surface-elevated p-2 shadow-2xl"
+              className="absolute bottom-full left-0 z-50 mb-2 w-full rounded-panel border border-border bg-card p-2 shadow-sm"
             >
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   setOpen(false);
                   void handleSignOut();
                 }}
-                className="flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-sm text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+                leftIcon={<LogOut size={16} strokeWidth={1.8} />}
+                className="w-full justify-start px-2.5 text-sm text-foreground-secondary hover:bg-muted hover:text-foreground"
               >
-                <LogOut size={16} strokeWidth={1.8} />
                 Sign out
-              </button>
+              </Button>
             </m.div>
           </>
         )}
@@ -285,21 +289,21 @@ export function SidebarDock() {
       aria-label="Product navigation"
       className={cn(
         "fixed inset-y-0 left-0 z-40 hidden w-72 flex-col md:flex",
-        "border-r border-glass-border bg-background/95 shadow-xl",
+        "border-r border-border bg-background/95 shadow-sm",
       )}
     >
       <div className="flex min-h-0 flex-1 flex-col p-4">
         <Link
           href="/app"
           aria-label="Buffalo Projects"
-          className="flex min-h-12 items-center gap-3 rounded-control px-2 transition-colors hover:bg-glass-fill-elevated"
+          className="flex min-h-12 items-center gap-3 rounded-control px-2 transition-colors hover:bg-muted"
         >
           <Image
             src="/logo.png"
             alt=""
             width={34}
             height={34}
-            className="h-8 w-8 rounded-control"
+            className="size-8 rounded-control grayscale"
             priority
           />
           <span className="min-w-0">
@@ -312,8 +316,8 @@ export function SidebarDock() {
           </span>
         </Link>
 
-        <nav className="mt-5 space-y-5" aria-label="Workspace">
-          <div className="space-y-1">
+        <nav className="mt-5 flex flex-col gap-5" aria-label="Workspace">
+          <div className="flex flex-col gap-1">
             <NavLink
               item={{ href: "/app", label: "Now", icon: Home, exact: true }}
               active={isActive(pathname, "/app", true)}
@@ -336,12 +340,12 @@ export function SidebarDock() {
               <Link
                 href="/app/projects/new"
                 aria-label="New project"
-                className="rounded-control p-1 text-foreground-secondary transition-colors hover:bg-glass-fill-elevated hover:text-foreground"
+                className="rounded-control p-1 text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground"
               >
                 <FilePlus2 size={15} strokeWidth={1.8} />
               </Link>
             </div>
-            <div className="space-y-1">
+            <div className="flex flex-col gap-1">
               {recentProjects.map((project) => (
                 <ProjectNavLink
                   key={project.id}
@@ -352,7 +356,7 @@ export function SidebarDock() {
               {loaded && recentProjects.length === 0 && (
                 <Link
                   href="/app/projects/new"
-                  className="block rounded-control border border-dashed border-glass-border px-3 py-3 text-sm text-foreground-secondary transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-foreground"
+                  className="block rounded-control border border-dashed border-border px-3 py-3 text-sm text-foreground-secondary transition-colors hover:border-border-hover hover:bg-muted/45 hover:text-foreground"
                 >
                   Add your first project
                 </Link>
@@ -361,8 +365,8 @@ export function SidebarDock() {
           </div>
         </nav>
 
-        <div className="mt-auto space-y-4 pt-5">
-          <div className="space-y-1">
+        <div className="mt-auto flex flex-col gap-4 pt-5">
+          <div className="flex flex-col gap-1">
             {utilityItems.map((item) => (
               <NavLink
                 key={item.href}
@@ -398,7 +402,7 @@ export function MobileCommandBar() {
       aria-label="Mobile navigation"
       className={cn(
         "fixed inset-x-3 bottom-3 z-50 grid grid-cols-3 gap-1 rounded-shell p-1 md:hidden",
-        "border border-glass-border bg-surface-elevated/95 shadow-2xl backdrop-blur-xl",
+        "border border-border bg-card/95 shadow-sm",
       )}
     >
       {items.map((item) => {
@@ -412,8 +416,8 @@ export function MobileCommandBar() {
             className={cn(
               "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-overlay text-[10px] font-medium transition-colors",
               active
-                ? "bg-primary/10 text-primary"
-                : "text-foreground-secondary hover:bg-glass-fill-elevated hover:text-foreground",
+                ? "bg-muted text-foreground"
+                : "text-foreground-secondary hover:bg-muted hover:text-foreground",
             )}
           >
             <Icon size={18} strokeWidth={1.8} />

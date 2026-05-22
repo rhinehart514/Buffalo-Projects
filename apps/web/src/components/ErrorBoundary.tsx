@@ -3,6 +3,7 @@
 import { Component } from "react";
 import type { ErrorInfo, ReactNode } from "react";
 
+import { Button, Surface } from "@/components/ui-next";
 import { logger } from "@/utils/logger";
 
 interface Props {
@@ -44,19 +45,28 @@ class ErrorBoundary extends Component<Props, State> {
       // Default fallback - don't expose error details in production
       return (
         <div className="flex min-h-screen items-center justify-center bg-background p-4 text-foreground">
-          <div className="text-center max-w-md">
-            <h1 className="text-4xl font-bold mb-4">Something went wrong</h1>
+          <Surface
+            variant="raised"
+            radius="lg"
+            padding="lg"
+            className="max-w-md text-center"
+          >
+            <h1 className="mb-4 text-3xl font-semibold tracking-tight text-foreground">
+              Something went wrong
+            </h1>
             <p className="mb-6 text-foreground-secondary">
               We&apos;re sorry, but something unexpected happened. Please try
               refreshing the page.
             </p>
-            <button
+            <Button
+              type="button"
+              variant="primary"
+              size="lg"
               onClick={() => window.location.reload()}
-              className="rounded-lg bg-primary px-6 py-3 text-primary-foreground transition-colors hover:bg-primary-hover"
             >
               Refresh Page
-            </button>
-          </div>
+            </Button>
+          </Surface>
         </div>
       );
     }

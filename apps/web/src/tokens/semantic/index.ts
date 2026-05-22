@@ -11,7 +11,7 @@
  *
  * // ❌ WRONG - Don't use primitives directly
  * import { COLOR_PRIMITIVES } from '@/tokens/primitives';
- * <button style={{ backgroundColor: COLOR_PRIMITIVES.blue[600] }}>Click</button>
+ * <button style={{ backgroundColor: COLOR_PRIMITIVES.neutral[600] }}>Click</button>
  */
 
 export * from "./colors";

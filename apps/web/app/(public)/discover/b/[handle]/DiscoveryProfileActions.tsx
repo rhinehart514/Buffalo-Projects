@@ -3,7 +3,15 @@
 import { Bookmark, Send } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "@/components/ui-next";
+import {
+  Button,
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Textarea,
+} from "@/components/ui-next";
 
 function getStoredApiKey(): string {
   return window.localStorage.getItem("buffalo_discover_api_key") ?? "";
@@ -64,36 +72,39 @@ export function DiscoveryProfileActions({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-3">
         <Button
           type="button"
           variant="secondary"
-          leftIcon={<Bookmark size={16} />}
+          leftIcon={<Bookmark />}
           onClick={() => void saveBuilder()}
         >
           Save
         </Button>
         <Button
           type="button"
-          leftIcon={<Send size={16} />}
+          leftIcon={<Send />}
           onClick={() => setOpen((value) => !value)}
         >
           Contact {builderName.split(" ")[0] ?? "builder"}
         </Button>
       </div>
       {open && (
-        <div className="rounded-panel border border-divider bg-background p-4">
-          <label className="text-[13px] font-medium text-foreground-secondary">
-            Message
-            <textarea
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              rows={5}
-              className="mt-2 w-full resize-none rounded-input border border-glass-border bg-background px-3 py-3 text-[14px] text-foreground outline-none focus:border-primary/40"
-            />
-          </label>
-          <div className="mt-3 flex justify-end gap-2">
+        <Card variant="note" padding="sm">
+          <CardHeader className="mb-3">
+            <CardTitle className="text-sm">Contact request</CardTitle>
+            <CardDescription>
+              Send a concise note with enough context for the builder to decide.
+            </CardDescription>
+          </CardHeader>
+          <Textarea
+            label="Message"
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            rows={5}
+          />
+          <CardFooter className="mt-3 justify-end">
             <Button
               type="button"
               variant="ghost"
@@ -104,11 +115,13 @@ export function DiscoveryProfileActions({
             <Button type="button" onClick={() => void sendRequest()}>
               Send request
             </Button>
-          </div>
-        </div>
+          </CardFooter>
+        </Card>
       )}
       {status && (
-        <p className="text-[13px] text-foreground-secondary">{status}</p>
+        <CardDescription role="status" aria-live="polite" className="text-xs">
+          {status}
+        </CardDescription>
       )}
     </div>
   );

@@ -47,7 +47,7 @@ export function DevelopersScreen() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             Developers
           </p>
-          <h1 className="mt-4 text-balance text-[40px] font-semibold leading-[1.04] tracking-[-0.02em] text-foreground sm:text-[52px]">
+          <h1 className="mt-4 text-balance text-[40px] font-semibold leading-[1.04] tracking-normal text-foreground sm:text-[52px]">
             Buffalo Projects, machine-readable.
           </h1>
           <p className="mt-5 max-w-[600px] text-[15.5px] leading-[1.6] text-foreground-secondary md:text-[17px]">
@@ -58,12 +58,12 @@ export function DevelopersScreen() {
         </section>
 
         {/* MCP */}
-        <section className="mt-16 grid gap-10 border-t border-glass-border pt-12 md:grid-cols-[0.45fr_1fr] md:gap-16">
+        <section className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-[0.45fr_1fr] md:gap-16">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
               MCP server
             </p>
-            <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-[-0.01em] text-foreground sm:text-[26px]">
+            <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground sm:text-[26px]">
               Add Buffalo Projects to your agent.
             </h2>
             <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.6] text-foreground-secondary">
@@ -72,18 +72,24 @@ export function DevelopersScreen() {
               authenticated when you bring an API key.
             </p>
           </div>
-          <pre className="overflow-x-auto rounded-2xl border border-glass-border bg-background/60 p-5 font-mono text-[12.5px] leading-[1.65] text-foreground-secondary md:text-[13.5px]">
+          <Surface
+            as="pre"
+            variant="panel"
+            radius="lg"
+            padding="lg"
+            className="overflow-x-auto font-mono text-[12.5px] leading-[1.65] text-foreground-secondary md:text-[13.5px]"
+          >
             {MCP_CONFIG}
-          </pre>
+          </Surface>
         </section>
 
         {/* CLI */}
-        <section className="mt-16 grid gap-10 border-t border-glass-border pt-12 md:grid-cols-[0.45fr_1fr] md:gap-16">
+        <section className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-[0.45fr_1fr] md:gap-16">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
               CLI
             </p>
-            <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-[-0.01em] text-foreground sm:text-[26px]">
+            <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground sm:text-[26px]">
               Drive Buffalo Projects from the terminal.
             </h2>
             <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.6] text-foreground-secondary">
@@ -96,24 +102,30 @@ export function DevelopersScreen() {
               diff, pull, status, ci, examples.
             </p>
           </div>
-          <pre className="overflow-x-auto rounded-2xl border border-glass-border bg-background/60 p-5 font-mono text-[12.5px] leading-[1.65] text-foreground-secondary md:text-[13.5px]">
+          <Surface
+            as="pre"
+            variant="panel"
+            radius="lg"
+            padding="lg"
+            className="overflow-x-auto font-mono text-[12.5px] leading-[1.65] text-foreground-secondary md:text-[13.5px]"
+          >
             {CLI_SNIPPET}
-          </pre>
+          </Surface>
         </section>
 
         {/* Resources */}
-        <section className="mt-16 border-t border-glass-border pt-12">
+        <section className="mt-16 border-t border-border pt-12">
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             MCP resources
           </p>
-          <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-[-0.01em] text-foreground sm:text-[26px]">
+          <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground sm:text-[26px]">
             What the server exposes.
           </h2>
           <Surface
             variant="panel"
             radius="lg"
             padding="md"
-            className="mt-6 divide-y divide-glass-border"
+            className="mt-6 divide-y divide-border"
           >
             {RESOURCES.map((resource) => (
               <div
@@ -132,12 +144,12 @@ export function DevelopersScreen() {
         </section>
 
         {/* JSON profile */}
-        <section className="mt-16 grid gap-10 border-t border-glass-border pt-12 md:grid-cols-[0.45fr_1fr] md:gap-16">
+        <section className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-[0.45fr_1fr] md:gap-16">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
               JSON profile
             </p>
-            <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-[-0.01em] text-foreground sm:text-[26px]">
+            <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground sm:text-[26px]">
               Every proof page has a structured twin.
             </h2>
             <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.6] text-foreground-secondary">
@@ -145,15 +157,21 @@ export function DevelopersScreen() {
               consume directly. The schema matches what the MCP and CLI return.
             </p>
           </div>
-          <pre className="overflow-x-auto rounded-2xl border border-glass-border bg-background/60 p-5 font-mono text-[12.5px] leading-[1.65] text-foreground-secondary md:text-[13.5px]">
+          <Surface
+            as="pre"
+            variant="panel"
+            radius="lg"
+            padding="lg"
+            className="overflow-x-auto font-mono text-[12.5px] leading-[1.65] text-foreground-secondary md:text-[13.5px]"
+          >
             {"GET /b/{handle}\n"}
             {'<link rel="alternate" type="application/json"\n'}
             {'      href="/b/{handle}/json" />'}
-          </pre>
+          </Surface>
         </section>
 
         {/* CTA */}
-        <section className="mt-16 flex flex-wrap items-center gap-3 border-t border-glass-border pt-12">
+        <section className="mt-16 flex flex-wrap items-center gap-3 border-t border-border pt-12">
           <Button asChild size="lg">
             <Link href="/signup">Get an API key</Link>
           </Button>

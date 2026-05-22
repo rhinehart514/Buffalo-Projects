@@ -23,7 +23,7 @@ const DISMISSED_DURATION_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
  * const { canPrompt, isInstalled, prompt } = useInstallPrompt();
  *
  * if (canPrompt) {
- *   return <button onClick={prompt}>Install App</button>;
+ *   return <Button onClick={prompt}>Install App</Button>;
  * }
  * ```
  */

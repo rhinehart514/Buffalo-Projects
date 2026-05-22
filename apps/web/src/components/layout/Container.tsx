@@ -76,11 +76,11 @@ interface StackProps {
 
 export function Stack({ children, gap = "md", className }: StackProps) {
   const gapClasses = {
-    xs: "space-y-2",
-    sm: "space-y-4",
-    md: "space-y-6",
-    lg: "space-y-8",
-    xl: "space-y-12",
+    xs: "gap-2",
+    sm: "gap-4",
+    md: "gap-6",
+    lg: "gap-8",
+    xl: "gap-12",
   };
 
   return (

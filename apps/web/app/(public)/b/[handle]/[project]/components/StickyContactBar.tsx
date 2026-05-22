@@ -51,7 +51,7 @@ export function StickyContactBar({
       aria-hidden={!visible}
     >
       <div
-        className="mx-auto flex max-w-md items-center gap-3 rounded-full border border-glass-border bg-background/95 px-4 py-2.5 shadow-2xl backdrop-blur"
+        className="mx-auto flex max-w-md items-center gap-3 rounded-card border border-border bg-card/95 px-4 py-2.5 shadow-sm"
         role="region"
         aria-label={`Sticky contact action for ${projectTitle}`}
       >
@@ -67,7 +67,7 @@ export function StickyContactBar({
           href={contactLink.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-foreground px-4 text-[12px] font-semibold text-background"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-button bg-foreground px-4 text-[12px] font-semibold text-background"
         >
           {contactLink.label}
           <Send aria-hidden className="size-3.5" />

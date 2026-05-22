@@ -20,8 +20,7 @@ interface ConfirmDialogProps {
 }
 
 /**
- * Lightweight glass dialog used for destructive confirms in Admin.
- * Spec: tokenized dark scrim + 8px blur; centered glass-strong card.
+ * Lightweight shadcn-style dialog used for destructive confirms in Admin.
  */
 export function ConfirmDialog({
   open,
@@ -39,7 +38,7 @@ export function ConfirmDialog({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay asChild>
           <m.div
-            className="fixed inset-0 z-50 bg-background/60 backdrop-blur-[8px]"
+            className="fixed inset-0 z-50 bg-background/60"
             initial={{ opacity: 0 }}
             animate={{ opacity: open ? 1 : 0 }}
             transition={{ duration: 0.18 }}
@@ -50,7 +49,7 @@ export function ConfirmDialog({
             initial={{ opacity: 0 }}
             animate={{ opacity: open ? 1 : 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-dialog border border-glass-border-strong bg-surface-elevated p-6 shadow-2xl"
+            className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-dialog border border-border bg-card p-6 shadow-sm"
           >
             <DialogPrimitive.Title className="text-base font-semibold text-foreground">
               {title}

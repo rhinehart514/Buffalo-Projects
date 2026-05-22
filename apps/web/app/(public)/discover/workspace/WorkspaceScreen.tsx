@@ -12,7 +12,14 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
-import { Badge, Button, EmptyState, Surface } from "@/components/ui-next";
+import {
+  Badge,
+  Button,
+  EmptyState,
+  Input,
+  Skeleton,
+  Surface,
+} from "@/components/ui-next";
 
 interface DiscoveryOrg {
   id: string;
@@ -159,28 +166,28 @@ export function DiscoverWorkspaceScreen() {
     return (
       <div className="min-h-[calc(100vh-3.5rem)] bg-background">
         <div className="mx-auto max-w-[560px] px-5 py-20 md:px-8">
-          <Surface variant="glass" radius="xl" padding="xl">
+          <Surface variant="panel" radius="xl" padding="xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
               Discovery workspace
             </p>
-            <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.01em] text-foreground">
+            <h1 className="mt-3 text-[26px] font-semibold tracking-normal text-foreground">
               Open your workspace
             </h1>
             <p className="mt-2 text-[14px] leading-6 text-foreground-secondary">
               Paste the API key you received during organization signup. Stored
               in this browser only.
             </p>
-            <input
+            <Input
               value={inputKey}
               onChange={(event) => setInputKey(event.target.value)}
-              className="mt-5 h-11 w-full rounded-input border border-glass-border bg-background px-3 text-[14px] text-foreground outline-none focus:border-primary/40"
+              className="mt-5 h-11 px-3 py-0 text-[14px]"
               placeholder="bd_live_..."
               autoFocus
             />
             <div className="mt-5 flex items-center justify-between gap-3">
               <Link
                 href="/discover/signup"
-                className="text-[13px] text-foreground-secondary underline underline-offset-4 decoration-glass-border-hover hover:text-foreground"
+                className="text-[13px] text-foreground-secondary underline underline-offset-4 decoration-border-hover hover:text-foreground"
               >
                 Need access?
               </Link>
@@ -208,7 +215,7 @@ export function DiscoverWorkspaceScreen() {
     <div className="min-h-[calc(100vh-3.5rem)] bg-background">
       <div className="mx-auto max-w-[1180px] px-5 py-10 md:px-8 md:py-12">
         {/* Header */}
-        <div className="flex flex-col gap-5 border-b border-glass-border pb-8 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-5 border-b border-border pb-8 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
             <Link
               href="/discover"
@@ -216,7 +223,7 @@ export function DiscoverWorkspaceScreen() {
             >
               ← Back to discovery
             </Link>
-            <h1 className="mt-3 truncate text-[30px] font-semibold tracking-[-0.01em] text-foreground md:text-[36px]">
+            <h1 className="mt-3 truncate text-[30px] font-semibold tracking-normal text-foreground md:text-[36px]">
               {org?.name ?? "Discovery workspace"}
             </h1>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-foreground-secondary">
@@ -225,7 +232,7 @@ export function DiscoverWorkspaceScreen() {
                   <Badge variant="secondary" appearance="light" size="sm">
                     {org.type}
                   </Badge>
-                  <Badge variant="blue" appearance="light" size="sm">
+                  <Badge variant="info" appearance="light" size="sm">
                     {org.plan}
                   </Badge>
                   <span>
@@ -251,9 +258,9 @@ export function DiscoverWorkspaceScreen() {
         {/* Query budget bar */}
         {org && (
           <div className="mt-5">
-            <div className="h-1 w-full overflow-hidden rounded-full bg-glass-fill-strong">
+            <div className="h-1 w-full overflow-hidden rounded-full bg-card">
               <div
-                className="h-full rounded-full bg-primary transition-[width] duration-500"
+                className="h-full rounded-full bg-foreground transition-[width] duration-500"
                 style={{ width: `${queryPercent}%` }}
                 aria-hidden
               />
@@ -285,7 +292,7 @@ export function DiscoverWorkspaceScreen() {
                 {searches.length}
               </Badge>
             </div>
-            <div className="mt-4 flex-1 space-y-2">
+            <div className="mt-4 flex flex-1 flex-col gap-2">
               {loading && <SkeletonRow />}
               {!loading && searches.length === 0 && (
                 <EmptyState
@@ -300,7 +307,7 @@ export function DiscoverWorkspaceScreen() {
                   radius="md"
                   padding="md"
                   interactive
-                  className="border border-glass-border bg-background"
+                  className="border border-border bg-background"
                 >
                   <p className="line-clamp-1 text-[13.5px] font-medium text-foreground">
                     {search.name ?? search.query}
@@ -336,7 +343,7 @@ export function DiscoverWorkspaceScreen() {
                 {builders.length}
               </Badge>
             </div>
-            <div className="mt-4 flex-1 space-y-2">
+            <div className="mt-4 flex flex-1 flex-col gap-2">
               {loading && <SkeletonRow />}
               {!loading && builders.length === 0 && (
                 <EmptyState
@@ -351,7 +358,7 @@ export function DiscoverWorkspaceScreen() {
                   radius="md"
                   padding="md"
                   interactive
-                  className="border border-glass-border bg-background"
+                  className="border border-border bg-background"
                   as={b.builderHandle ? Link : "div"}
                   {...(b.builderHandle
                     ? { href: `/discover/b/${b.builderHandle}` }
@@ -396,7 +403,7 @@ export function DiscoverWorkspaceScreen() {
                 {contacts.length}
               </Badge>
             </div>
-            <div className="mt-4 flex-1 space-y-2">
+            <div className="mt-4 flex flex-1 flex-col gap-2">
               {loading && <SkeletonRow />}
               {!loading && contacts.length === 0 && (
                 <EmptyState
@@ -417,7 +424,7 @@ export function DiscoverWorkspaceScreen() {
                     variant="ghost"
                     radius="md"
                     padding="md"
-                    className="border border-glass-border bg-background"
+                    className="border border-border bg-background"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="line-clamp-1 text-[13.5px] font-medium text-foreground">
@@ -442,7 +449,7 @@ export function DiscoverWorkspaceScreen() {
         </div>
 
         {/* API access (collapsible-ish surface, smaller priority) */}
-        <Surface variant="glass" radius="lg" padding="lg" className="mt-8">
+        <Surface variant="panel" radius="lg" padding="lg" className="mt-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-3">
               <KeyRound
@@ -477,7 +484,7 @@ export function DiscoverWorkspaceScreen() {
               variant="ghost"
               radius="md"
               padding="md"
-              className="mt-4 border border-glass-border bg-background"
+              className="mt-4 border border-border bg-background"
             >
               <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
                 New key — copy now, you won&rsquo;t see it again
@@ -495,12 +502,9 @@ export function DiscoverWorkspaceScreen() {
 
 function SkeletonRow() {
   return (
-    <div className="space-y-2">
+    <div className="flex flex-col gap-2">
       {[0, 1, 2].map((i) => (
-        <div
-          key={i}
-          className="h-14 w-full animate-pulse rounded-panel border border-glass-border bg-glass-fill"
-        />
+        <Skeleton key={i} className="h-14 rounded-panel border border-border" />
       ))}
     </div>
   );

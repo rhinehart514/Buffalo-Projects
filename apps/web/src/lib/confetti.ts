@@ -8,11 +8,11 @@ import confetti from "canvas-confetti";
 import { COLOR_PRIMITIVES } from "@/tokens";
 
 const CONFETTI_COLORS = [
-  COLOR_PRIMITIVES.blue[500],
+  COLOR_PRIMITIVES.neutral[700],
   COLOR_PRIMITIVES.green[500],
   COLOR_PRIMITIVES.amber[500],
   COLOR_PRIMITIVES.red[500],
-  COLOR_PRIMITIVES.purple[500],
+  COLOR_PRIMITIVES.neutral[600],
 ];
 
 export function fireConfetti() {

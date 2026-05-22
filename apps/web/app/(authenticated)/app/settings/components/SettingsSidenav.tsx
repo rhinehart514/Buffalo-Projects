@@ -1,6 +1,7 @@
 "use client";
 
-import { Surface } from "@/components/ui-next";
+import { Button, Surface } from "@/components/ui-next";
+import { cn } from "@/lib/utils";
 
 export const SETTINGS_SECTIONS = [
   { id: "account", label: "Account" },
@@ -29,32 +30,36 @@ export function SettingsSidenav({ active, onSelect }: SidenavProps) {
       padding="md"
       className="sticky top-8 w-[220px] shrink-0 self-start"
     >
-      <ul className="space-y-0.5">
+      <ul className="flex flex-col gap-0.5">
         {SETTINGS_SECTIONS.map((s) => {
           const isActive = s.id === active;
           const isDanger = s.id === "danger";
           return (
             <li key={s.id}>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 onClick={() => onSelect(s.id)}
                 aria-current={isActive ? "true" : undefined}
-                className={`flex w-full items-center rounded-panel px-3 py-3 text-left text-[14px] transition-colors font-[family-name:var(--font-geist)] ${
+                className={cn(
+                  "h-auto w-full justify-start rounded-panel px-3 py-3 text-left text-[14px] font-[family-name:var(--font-geist)]",
                   isActive
-                    ? `bg-glass-fill-elevated font-semibold ring-1 ring-inset ${
+                    ? [
+                        "bg-muted font-semibold ring-1 ring-inset",
                         isDanger
                           ? "text-destructive ring-destructive/30"
-                          : "text-foreground ring-primary/25"
-                      }`
-                    : `font-medium hover:bg-glass-fill-elevated ${
+                          : "text-foreground ring-ring/25",
+                      ]
+                    : [
+                        "font-medium hover:bg-muted",
                         isDanger
                           ? "text-destructive/80 hover:text-destructive"
-                          : "text-foreground-secondary hover:text-foreground"
-                      }`
-                }`}
+                          : "text-foreground-secondary hover:text-foreground",
+                      ],
+                )}
               >
                 {s.label}
-              </button>
+              </Button>
             </li>
           );
         })}

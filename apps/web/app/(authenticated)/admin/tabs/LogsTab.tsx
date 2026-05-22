@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 
-import { Chip } from "@/components/ui-next";
+import { Chip, Filter } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
@@ -24,8 +24,8 @@ const LEVEL_COLORS: Record<string, string> = {
   error: "bg-destructive/15 text-destructive border-destructive/30",
   warn: "bg-warning/15 text-warning border-warning/30",
   warning: "bg-warning/15 text-warning border-warning/30",
-  info: "bg-primary/15 text-primary border-primary/30",
-  debug: "bg-glass-fill-elevated text-foreground-secondary border-glass-border",
+  info: "bg-muted text-foreground border-border",
+  debug: "bg-muted text-foreground-secondary border-border",
 };
 
 export function LogsTab() {
@@ -77,30 +77,27 @@ export function LogsTab() {
           Admin activity log
         </h2>
         <div className="flex flex-wrap gap-2">
-          <button
+          <Filter
+            type="button"
+            size="sm"
+            tone="quiet"
+            active={category === null}
             onClick={() => setCategory(null)}
-            className={cn(
-              "min-h-[36px] rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
-              category === null
-                ? "border border-primary/40 bg-primary/10 text-foreground"
-                : "border border-glass-border text-foreground-secondary hover:text-foreground",
-            )}
           >
             All
-          </button>
+          </Filter>
           {categories.map((c) => (
-            <button
+            <Filter
               key={c}
+              type="button"
+              size="sm"
+              tone="quiet"
+              active={category === c}
               onClick={() => setCategory(c)}
-              className={cn(
-                "min-h-[36px] rounded-full px-3 py-1.5 text-xs font-medium capitalize transition-colors",
-                category === c
-                  ? "border border-primary/40 bg-primary/10 text-foreground"
-                  : "border border-glass-border text-foreground-secondary hover:text-foreground",
-              )}
+              className="capitalize"
             >
               {c}
-            </button>
+            </Filter>
           ))}
         </div>
       </div>
@@ -124,7 +121,7 @@ export function LogsTab() {
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-glass-border/60">
+        <ul className="divide-y divide-border/60">
           {logs.map((log) => {
             const levelClass = LEVEL_COLORS[log.level] ?? LEVEL_COLORS["info"]!;
             return (

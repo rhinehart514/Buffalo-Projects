@@ -66,7 +66,7 @@ export function ProgressRing({
           fill="none"
           stroke="currentColor"
           strokeWidth={strokeWidth}
-          className="text-white/40"
+          className="text-background/40"
         />
 
         {/* Progress circle with glow */}

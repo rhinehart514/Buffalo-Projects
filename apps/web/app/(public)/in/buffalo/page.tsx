@@ -3,7 +3,16 @@ import Link from "next/link";
 
 import { DirectoryBuilderCard } from "../../_components/DirectoryBuilderCard";
 
-import { Button } from "@/components/ui-next";
+import {
+  Badge,
+  Button,
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+} from "@/components/ui-next";
 import { searchBuildersForDiscovery } from "@/services/discoverySearchService";
 import {
   BUFFALO_SCHOOL_LABELS,
@@ -26,12 +35,12 @@ export default async function BuffaloRegionDirectoryPage() {
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-background">
       {/* HERO */}
-      <section className="border-b border-glass-border">
+      <section className="border-b border-border">
         <div className="mx-auto max-w-[1120px] px-6 py-16 md:px-8 md:py-24">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             Community · Buffalo, NY
           </p>
-          <h1 className="mt-4 text-[56px] font-semibold leading-[1.02] tracking-[-0.025em] text-foreground md:text-[80px]">
+          <h1 className="mt-4 text-[56px] font-semibold leading-[1.02] tracking-normal text-foreground md:text-[80px]">
             Buffalo, NY.
           </h1>
           <p className="mt-6 max-w-[640px] text-[16px] leading-[1.55] text-foreground-secondary md:text-[17px]">
@@ -55,13 +64,17 @@ export default async function BuffaloRegionDirectoryPage() {
           <div className="mt-10 flex flex-wrap gap-2 text-[13px]">
             {BUFFALO_SCHOOL_SLUGS.filter((slug) => slug !== "other").map(
               (slug) => (
-                <Link
+                <Badge
                   key={slug}
-                  href={`/at/${slug}`}
-                  className="rounded-md border border-glass-border bg-glass-fill px-3 py-2 font-medium text-foreground-secondary transition-colors hover:border-glass-border-hover hover:text-foreground"
+                  asChild
+                  variant="secondary"
+                  appearance="light"
+                  size="lg"
                 >
-                  {BUFFALO_SCHOOL_LABELS[slug]}
-                </Link>
+                  <Link href={`/at/${slug}`}>
+                    {BUFFALO_SCHOOL_LABELS[slug]}
+                  </Link>
+                </Badge>
               ),
             )}
           </div>
@@ -71,27 +84,30 @@ export default async function BuffaloRegionDirectoryPage() {
       {/* DIRECTORY */}
       <section className="mx-auto max-w-[1120px] px-6 py-12 md:px-8 md:py-16">
         {results.total === 0 ? (
-          <div className="rounded-[24px] border border-glass-border bg-glass-fill p-8">
-            <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-              Be the first
-            </p>
-            <h2 className="mt-3 max-w-[28ch] text-[24px] font-semibold leading-[1.15] tracking-[-0.01em] text-foreground md:text-[28px]">
-              Be the first builder in Buffalo to publish.
-            </h2>
-            <p className="mt-3 max-w-[52ch] text-[14px] leading-[1.55] text-foreground-secondary">
-              Buffalo Projects is new. The first proof page from each city sets
-              the standard for the next 100. Free, agent-readable, yours in
-              three minutes.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+          <Card variant="evidence" padding="xl">
+            <CardHeader>
+              <CardMeta>Be the first</CardMeta>
+              <CardTitle
+                as="h2"
+                className="max-w-[28ch] text-[24px] md:text-[28px]"
+              >
+                Be the first builder in Buffalo to publish.
+              </CardTitle>
+              <CardDescription className="max-w-[52ch]">
+                Buffalo Projects is new. The first proof page from each city
+                sets the standard for the next 100. Free, agent-readable, yours
+                in three minutes.
+              </CardDescription>
+            </CardHeader>
+            <CardFooter>
               <Button asChild size="md">
                 <Link href="/signup">Publish your work</Link>
               </Button>
               <Button asChild size="md" variant="ghost">
                 <Link href="/example">See an example</Link>
               </Button>
-            </div>
-          </div>
+            </CardFooter>
+          </Card>
         ) : (
           <>
             <p className="mb-4 text-[13px] text-foreground-secondary">
@@ -99,7 +115,7 @@ export default async function BuffaloRegionDirectoryPage() {
               {results.total === 1 ? "" : "s"} in Buffalo, NY, ranked by proof
               density.
             </p>
-            <div className="space-y-4">
+            <div className="flex flex-col gap-4">
               {results.builders.map((builder) => (
                 <DirectoryBuilderCard key={builder.id} builder={builder} />
               ))}
@@ -109,68 +125,84 @@ export default async function BuffaloRegionDirectoryPage() {
       </section>
 
       {/* COMMUNITY CTAS — three participants */}
-      <section className="border-t border-glass-border bg-foreground/[0.015]">
+      <section className="border-t border-border bg-muted/45">
         <div className="mx-auto max-w-[1120px] px-6 py-16 md:px-8 md:py-20">
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
             Three doors
           </p>
-          <h2 className="mt-4 max-w-[28ch] text-[26px] font-semibold leading-[1.1] tracking-[-0.015em] text-foreground sm:text-[32px]">
+          <h2 className="mt-4 max-w-[28ch] text-[26px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[32px]">
             Join the Buffalo network.
           </h2>
 
-          <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-glass-border bg-glass-border md:grid-cols-3">
-            <Link
-              href="/signup"
-              className="group flex flex-col bg-background p-7 transition-colors hover:bg-glass-fill"
-            >
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-                Student
-              </p>
-              <h3 className="mt-4 text-[18px] font-semibold leading-[1.2] tracking-[-0.005em] text-foreground">
-                Publish your shipped work.
-              </h3>
-              <p className="mt-2 flex-1 text-[13.5px] leading-[1.55] text-foreground-secondary">
-                Free, forever. Picked up by school + city pages automatically.
-              </p>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
-                Make yours →
-              </span>
+          <div className="mt-8 grid gap-3 md:grid-cols-3">
+            <Link href="/signup" className="group block no-underline">
+              <Card
+                variant="interactive"
+                className="flex h-full flex-col"
+                padding="lg"
+              >
+                <CardHeader>
+                  <CardMeta>Student</CardMeta>
+                  <CardTitle as="h3" className="text-[18px]">
+                    Publish your shipped work.
+                  </CardTitle>
+                  <CardDescription className="text-[13.5px]">
+                    Free, forever. Picked up by school + city pages
+                    automatically.
+                  </CardDescription>
+                </CardHeader>
+                <CardFooter className="mt-auto">
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
+                    Make yours →
+                  </span>
+                </CardFooter>
+              </Card>
             </Link>
-            <Link
-              href="/mentors"
-              className="group flex flex-col bg-background p-7 transition-colors hover:bg-glass-fill"
-            >
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-                Mentor / Recruiter
-              </p>
-              <h3 className="mt-4 text-[18px] font-semibold leading-[1.2] tracking-[-0.005em] text-foreground">
-                Vouch for someone in Buffalo.
-              </h3>
-              <p className="mt-2 flex-1 text-[13.5px] leading-[1.55] text-foreground-secondary">
-                Faculty, hiring manager, teammate. Three short fields on the
-                record.
-              </p>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
-                How vouches work →
-              </span>
+            <Link href="/mentors" className="group block no-underline">
+              <Card
+                variant="interactive"
+                className="flex h-full flex-col"
+                padding="lg"
+              >
+                <CardHeader>
+                  <CardMeta>Mentor / Recruiter</CardMeta>
+                  <CardTitle as="h3" className="text-[18px]">
+                    Vouch for someone in Buffalo.
+                  </CardTitle>
+                  <CardDescription className="text-[13.5px]">
+                    Faculty, hiring manager, teammate. Three short fields on the
+                    record.
+                  </CardDescription>
+                </CardHeader>
+                <CardFooter className="mt-auto">
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
+                    How vouches work →
+                  </span>
+                </CardFooter>
+              </Card>
             </Link>
-            <Link
-              href="/discover/signup"
-              className="group flex flex-col bg-background p-7 transition-colors hover:bg-glass-fill"
-            >
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-                Org / Program
-              </p>
-              <h3 className="mt-4 text-[18px] font-semibold leading-[1.2] tracking-[-0.005em] text-foreground">
-                Post a Buffalo program.
-              </h3>
-              <p className="mt-2 flex-1 text-[13.5px] leading-[1.55] text-foreground-secondary">
-                Cohorts, internships, grants, residencies. Free to post, free
-                for builders to find.
-              </p>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
-                Sign up →
-              </span>
+            <Link href="/discover/signup" className="group block no-underline">
+              <Card
+                variant="interactive"
+                className="flex h-full flex-col"
+                padding="lg"
+              >
+                <CardHeader>
+                  <CardMeta>Org / Program</CardMeta>
+                  <CardTitle as="h3" className="text-[18px]">
+                    Post a Buffalo program.
+                  </CardTitle>
+                  <CardDescription className="text-[13.5px]">
+                    Cohorts, internships, grants, residencies. Free to post,
+                    free for builders to find.
+                  </CardDescription>
+                </CardHeader>
+                <CardFooter className="mt-auto">
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
+                    Sign up →
+                  </span>
+                </CardFooter>
+              </Card>
             </Link>
           </div>
         </div>

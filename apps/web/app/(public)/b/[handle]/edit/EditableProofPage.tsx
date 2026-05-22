@@ -16,7 +16,15 @@ import { SectionEditorDrawer, type EditTarget } from "./SectionEditorDrawer";
 import { EditRegion } from "./SideDrawer";
 import { usePageEditor } from "./usePageEditor";
 
-import { Badge, Button, EmptyState, Skeleton } from "@/components/ui-next";
+import {
+  Badge,
+  Button,
+  Card,
+  CardLink,
+  CardMeta,
+  EmptyState,
+  Skeleton,
+} from "@/components/ui-next";
 import {
   SECTION_LABELS,
   type ProofPageSection,
@@ -67,7 +75,7 @@ export function EditableProofPage({ handle }: Props) {
   // ── Loading state ──────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="mx-auto max-w-[860px] space-y-6 px-6 py-12 md:px-8 md:py-16">
+      <div className="mx-auto flex max-w-[860px] flex-col gap-6 px-6 py-12 md:px-8 md:py-16">
         <div className="flex items-center gap-3 text-foreground-secondary">
           <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
           <span className="text-[13px]">Loading editor…</span>
@@ -112,7 +120,7 @@ export function EditableProofPage({ handle }: Props) {
 
   return (
     <>
-      <div className="mx-auto px-6 md:px-8 py-12 md:py-16 max-w-[860px] space-y-10">
+      <div className="mx-auto flex max-w-[860px] flex-col gap-10 px-6 py-12 md:px-8 md:py-16">
         {/* Page title row. */}
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -139,7 +147,7 @@ export function EditableProofPage({ handle }: Props) {
         <EditRegion
           onEdit={() => openDrawer("identity")}
           label="Edit identity"
-          className="space-y-5"
+          className="flex flex-col gap-5"
         >
           {/* Avatar + Name */}
           <div className="flex items-center gap-5">
@@ -149,10 +157,10 @@ export function EditableProofPage({ handle }: Props) {
                 alt={name}
                 width={96}
                 height={96}
-                className="h-24 w-24 rounded-full object-cover border border-glass-border shrink-0"
+                className="size-24 shrink-0 rounded-full border border-border object-cover"
               />
             ) : (
-              <div className="flex h-24 w-24 items-center justify-center rounded-full bg-primary/15 border border-primary/20 text-3xl font-bold text-primary shrink-0">
+              <div className="flex size-24 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-3xl font-bold text-foreground">
                 {name.charAt(0).toUpperCase()}
               </div>
             )}
@@ -197,17 +205,19 @@ export function EditableProofPage({ handle }: Props) {
             tags.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {tags.slice(0, 6).map((tag) => (
-                  <span
+                  <Badge
                     key={tag}
-                    className="rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs text-primary"
+                    variant="secondary"
+                    appearance="light"
+                    size="sm"
                   >
                     {tag}
-                  </span>
+                  </Badge>
                 ))}
                 {tags.length > 6 && (
-                  <span className="rounded-full bg-glass-fill-elevated border border-glass-border px-3 py-1 text-xs text-foreground-secondary">
+                  <Badge variant="secondary" size="sm">
                     +{tags.length - 6} more
-                  </span>
+                  </Badge>
                 )}
               </div>
             )
@@ -234,44 +244,48 @@ export function EditableProofPage({ handle }: Props) {
           {socialLinks && Object.values(socialLinks).some(Boolean) ? (
             <div className="flex flex-wrap gap-3">
               {socialLinks.website && (
-                <a
-                  href={socialLinks.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-glass-border-hover transition-colors"
-                >
-                  Website &#8599;
-                </a>
+                <Badge asChild variant="secondary" appearance="light" size="lg">
+                  <a
+                    href={socialLinks.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Website &#8599;
+                  </a>
+                </Badge>
               )}
               {socialLinks.github && (
-                <a
-                  href={socialLinks.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-glass-border-hover transition-colors"
-                >
-                  GitHub &#8599;
-                </a>
+                <Badge asChild variant="secondary" appearance="light" size="lg">
+                  <a
+                    href={socialLinks.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub &#8599;
+                  </a>
+                </Badge>
               )}
               {socialLinks.linkedin && (
-                <a
-                  href={socialLinks.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-glass-border-hover transition-colors"
-                >
-                  LinkedIn &#8599;
-                </a>
+                <Badge asChild variant="secondary" appearance="light" size="lg">
+                  <a
+                    href={socialLinks.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    LinkedIn &#8599;
+                  </a>
+                </Badge>
               )}
               {socialLinks.twitter && (
-                <a
-                  href={socialLinks.twitter}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-glass-fill px-3 py-1.5 text-xs text-foreground-secondary hover:text-foreground/70 hover:border-glass-border-hover transition-colors"
-                >
-                  Twitter &#8599;
-                </a>
+                <Badge asChild variant="secondary" appearance="light" size="lg">
+                  <a
+                    href={socialLinks.twitter}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Twitter &#8599;
+                  </a>
+                </Badge>
               )}
             </div>
           ) : (
@@ -288,16 +302,17 @@ export function EditableProofPage({ handle }: Props) {
         >
           <div className="flex items-center gap-3">
             {builder.projectUrl ? (
-              <a
-                href={builder.projectUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-primary text-foreground px-6 py-2.5 text-sm font-medium hover:bg-primary-hover transition-colors"
-              >
-                See live project &#8599;
-              </a>
+              <Button asChild size="md">
+                <a
+                  href={builder.projectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  See live project &#8599;
+                </a>
+              </Button>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-glass-border px-6 py-2.5 text-sm text-foreground-secondary">
+              <span className="inline-flex items-center gap-1.5 rounded-button border border-dashed border-border px-4 py-2 text-sm text-foreground-secondary">
                 Add your project URL
               </span>
             )}
@@ -320,12 +335,12 @@ export function EditableProofPage({ handle }: Props) {
         />
 
         {/* ── Footer ──────────────────────────────────────────────── */}
-        <div className="border-t border-glass-border pt-10 text-center space-y-3">
+        <div className="flex flex-col gap-3 border-t border-border pt-10 text-center">
           <p className="text-xs text-foreground-secondary">
             Built with{" "}
             <Link
               href="/"
-              className="text-foreground-secondary hover:text-primary transition-colors"
+              className="text-foreground-secondary hover:text-foreground transition-colors"
             >
               Buffalo
             </Link>
@@ -388,7 +403,7 @@ function SectionList({
   // For preview mode, filter to visible only and render without drag
   if (isPreviewMode) {
     return (
-      <div className="space-y-12">
+      <div className="flex flex-col gap-12">
         {sectionItems
           .filter((item) => item.visible)
           .map((item) => (
@@ -413,7 +428,7 @@ function SectionList({
       axis="y"
       values={sectionItems}
       onReorder={setSectionItems}
-      className="space-y-12"
+      className="flex flex-col gap-12"
     >
       {sectionItems.map((item) => (
         <Reorder.Item
@@ -502,11 +517,9 @@ function SectionContent({
   switch (sectionId) {
     case "metrics":
       return (
-        <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
-            IMPACT
-          </p>
-          <div className="rounded-xl border border-glass-border bg-background p-6">
+        <div className="flex flex-col gap-2">
+          <CardMeta>Impact</CardMeta>
+          <Card variant="panel" padding="lg">
             <EditableField
               value={metricValue}
               onChange={(v) => updateField("metricValue", v)}
@@ -527,7 +540,7 @@ function SectionContent({
                 maxLength={100}
               />
             </div>
-          </div>
+          </Card>
         </div>
       );
 
@@ -539,25 +552,25 @@ function SectionContent({
         return null;
       }
       return (
-        <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
-            LANGUAGES
-          </p>
-          <div className="rounded-lg border border-glass-border bg-background p-4">
+        <div className="flex flex-col gap-2">
+          <CardMeta>Languages</CardMeta>
+          <Card variant="panel" padding="sm">
             <div className="flex flex-wrap gap-2">
               {Object.entries(builder.githubStats.languages)
                 .sort(([, a], [, b]) => b - a)
                 .slice(0, 8)
                 .map(([lang]) => (
-                  <span
+                  <Badge
                     key={lang}
-                    className="rounded-full bg-surface-elevated px-2.5 py-0.5 text-xs text-foreground-secondary"
+                    variant="secondary"
+                    appearance="light"
+                    size="sm"
                   >
                     {lang}
-                  </span>
+                  </Badge>
                 ))}
             </div>
-          </div>
+          </Card>
         </div>
       );
 
@@ -569,30 +582,26 @@ function SectionContent({
         return null;
       }
       return (
-        <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
-            TOP REPOS
-          </p>
-          <div className="space-y-2">
+        <div className="flex flex-col gap-2">
+          <CardMeta>Top repos</CardMeta>
+          <div className="flex flex-col gap-2">
             {builder.githubStats.topRepos.slice(0, 3).map((repo) => (
-              <div
+              <CardLink
                 key={repo.name}
-                className="rounded-lg border border-glass-border bg-background px-4 py-3"
+                href={repo.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                padding="sm"
               >
-                <a
-                  href={repo.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-foreground/70 hover:text-primary transition-colors"
-                >
+                <span className="text-sm text-foreground/70 transition-colors group-hover/card:text-foreground">
                   {repo.name}
-                </a>
+                </span>
                 {repo.description && (
                   <p className="text-xs text-foreground-secondary mt-0.5">
                     {repo.description}
                   </p>
                 )}
-              </div>
+              </CardLink>
             ))}
           </div>
         </div>
@@ -600,17 +609,15 @@ function SectionContent({
 
     case "journey":
       return (
-        <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
-            JOURNEY
-          </p>
-          <div className="rounded-lg border border-glass-border bg-background p-4 text-sm text-foreground-secondary">
+        <div className="flex flex-col gap-2">
+          <CardMeta>Journey</CardMeta>
+          <Card variant="note" padding="sm" className="text-sm">
             Journey timeline is rendered from milestones and work entries.
             <br />
             <span className="text-[10px] text-foreground-secondary/50">
               Add milestones and raw work from Now to populate this section.
             </span>
-          </div>
+          </Card>
         </div>
       );
 
@@ -619,11 +626,9 @@ function SectionContent({
         return null;
       }
       return (
-        <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
-            GITHUB ACTIVITY
-          </p>
-          <div className="rounded-lg border border-glass-border bg-background p-4 text-sm text-foreground-secondary">
+        <div className="flex flex-col gap-2">
+          <CardMeta>GitHub activity</CardMeta>
+          <Card variant="note" padding="sm" className="text-sm">
             {builder.githubStats.recentCommits?.length
               ? `${builder.githubStats.recentCommits.length} recent commits`
               : "GitHub activity synced"}
@@ -631,13 +636,13 @@ function SectionContent({
             <span className="text-[10px] text-foreground-secondary/50">
               Powered by your GitHub integration.
             </span>
-          </div>
+          </Card>
         </div>
       );
 
     case "projects":
       return (
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           {projects.length > 0 ? (
             <ProjectGrid
               projects={projects.filter((p) => p.privacy !== "private")}
@@ -647,12 +652,14 @@ function SectionContent({
             />
           ) : (
             <>
-              <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
-                PROJECTS
-              </p>
-              <div className="rounded-lg border border-glass-border bg-background p-4 text-sm text-foreground-secondary/50">
+              <CardMeta>Projects</CardMeta>
+              <Card
+                variant="note"
+                padding="sm"
+                className="text-sm text-foreground-secondary/50"
+              >
                 Add projects in the app to show your work here.
-              </div>
+              </Card>
             </>
           )}
         </div>
@@ -660,25 +667,29 @@ function SectionContent({
 
     case "vouches":
       return (
-        <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
-            VOUCHES
-          </p>
-          <div className="rounded-lg border border-glass-border bg-background p-4 text-sm text-foreground-secondary/50">
+        <div className="flex flex-col gap-2">
+          <CardMeta>Vouches</CardMeta>
+          <Card
+            variant="note"
+            padding="sm"
+            className="text-sm text-foreground-secondary/50"
+          >
             Vouches from peers will appear here when someone endorses your work.
-          </div>
+          </Card>
         </div>
       );
 
     case "opportunities":
       return (
-        <div className="space-y-2">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
-            MATCHED OPPORTUNITIES
-          </p>
-          <div className="rounded-lg border border-glass-border bg-background p-4 text-sm text-foreground-secondary/50">
+        <div className="flex flex-col gap-2">
+          <CardMeta>Matched opportunities</CardMeta>
+          <Card
+            variant="note"
+            padding="sm"
+            className="text-sm text-foreground-secondary/50"
+          >
             Opportunities matching your tags will appear here.
-          </div>
+          </Card>
         </div>
       );
 

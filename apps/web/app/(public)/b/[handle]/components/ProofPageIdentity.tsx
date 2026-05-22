@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge, Button, Card, CardMeta, Surface } from "@/components/ui-next";
 import type { Builder, GitHubStats } from "@/types/accelerator";
 
 function relativeTime(date: Date): string {
@@ -91,15 +92,21 @@ export function ProofPageIdentity({
   const trackLabel = builder.track === "operator" ? "Operator" : "Builder";
 
   return (
-    <section className="overflow-hidden rounded-3xl border border-glass-border bg-surface-elevated shadow-inner">
-      <div className="border-b border-glass-border px-5 py-4 sm:px-7">
+    <Surface
+      as="section"
+      variant="raised"
+      radius="lg"
+      padding="none"
+      className="overflow-hidden"
+    >
+      <div className="border-b border-border px-5 py-4 sm:px-7">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-glass-border bg-background px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-foreground-tertiary">
+          <Badge variant="secondary" appearance="ghost" size="sm">
             Live page
-          </span>
-          <span className="rounded-full border border-glass-border bg-background px-3 py-1 text-[11px] text-foreground-secondary">
+          </Badge>
+          <Badge variant="secondary" appearance="light" size="sm">
             {trackLabel}
-          </span>
+          </Badge>
           <span className="text-[11px] text-foreground-tertiary">
             {relativeTime(lastActiveDate)}
           </span>
@@ -116,10 +123,10 @@ export function ProofPageIdentity({
                   alt={builder.name}
                   width={80}
                   height={80}
-                  className="h-16 w-16 shrink-0 rounded-2xl border border-glass-border object-cover sm:h-20 sm:w-20"
+                  className="size-16 shrink-0 rounded-card border border-border object-cover sm:size-20"
                 />
               ) : (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-glass-border bg-background text-2xl font-semibold text-foreground sm:h-20 sm:w-20">
+                <div className="flex size-16 shrink-0 items-center justify-center rounded-card border border-border bg-background text-2xl font-semibold text-foreground sm:size-20">
                   {builder.name.charAt(0).toUpperCase()}
                 </div>
               )}
@@ -142,17 +149,19 @@ export function ProofPageIdentity({
             {uniqueTags.length > 0 && (
               <div className="mt-6 flex flex-wrap gap-2">
                 {visibleTags.map((tag) => (
-                  <span
+                  <Badge
                     key={tag}
-                    className="rounded-full border border-glass-border bg-background px-3 py-1.5 text-[12px] text-foreground"
+                    variant="secondary"
+                    appearance="light"
+                    size="lg"
                   >
                     {tag}
-                  </span>
+                  </Badge>
                 ))}
                 {overflowCount > 0 && (
-                  <span className="rounded-full border border-glass-border bg-background px-3 py-1.5 text-[12px] text-foreground-tertiary">
+                  <Badge variant="secondary" appearance="ghost" size="lg">
                     +{overflowCount} more
-                  </span>
+                  </Badge>
                 )}
               </div>
             )}
@@ -185,35 +194,30 @@ export function ProofPageIdentity({
 
             <div className="mt-7 flex flex-wrap gap-3">
               {builder.projectUrl ? (
-                <a
-                  href={builder.projectUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center rounded-full bg-foreground px-5 text-[13px] font-semibold text-background transition-colors hover:bg-foreground-secondary"
-                >
-                  Open live work
-                </a>
+                <Button asChild size="lg">
+                  <a
+                    href={builder.projectUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open live work
+                  </a>
+                </Button>
               ) : (
-                <a
-                  href="#journey"
-                  className="inline-flex h-10 items-center rounded-full bg-foreground px-5 text-[13px] font-semibold text-background transition-colors hover:bg-foreground-secondary"
-                >
-                  Read the project
-                </a>
+                <Button asChild size="lg">
+                  <a href="#journey">Read the project</a>
+                </Button>
               )}
-              <a
-                href="#projects"
-                className="inline-flex h-10 items-center rounded-full border border-glass-border bg-background px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-elevated"
-              >
-                Inspect work
-              </a>
+              <Button asChild variant="secondary" size="lg">
+                <a href="#projects">Inspect work</a>
+              </Button>
             </div>
           </div>
 
-          <aside className="rounded-shell border border-glass-border bg-background p-4">
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-foreground-tertiary">
+          <aside className="rounded-shell border border-border bg-background p-4">
+            <CardMeta className="text-foreground-tertiary">
               Visibility signals
-            </p>
+            </CardMeta>
             <p className="mt-2 text-[12px] leading-5 text-foreground-secondary">
               {projectCount + workEntryCount + vouchCount > 0
                 ? "Project evidence is attached and ready to inspect."
@@ -225,20 +229,20 @@ export function ProofPageIdentity({
               <ProofSignal value={vouchCount} label="Vouches" />
             </div>
             {builder.githubStats && (
-              <div className="mt-4 border-t border-glass-border pt-4">
+              <div className="mt-4 border-t border-border pt-4">
                 <GitHubStatsRow stats={builder.githubStats} />
               </div>
             )}
           </aside>
         </div>
       </div>
-    </section>
+    </Surface>
   );
 }
 
 function ProofSignal({ value, label }: { value: number; label: string }) {
   return (
-    <div className="rounded-overlay border border-glass-border bg-surface-elevated px-3 py-3">
+    <Card variant="panel" radius="md" padding="xs" className="px-3 py-3">
       <p className="text-[24px] font-semibold leading-none text-foreground">
         {value > 0 ? value : "-"}
       </p>
@@ -246,20 +250,17 @@ function ProofSignal({ value, label }: { value: number; label: string }) {
       {value === 0 && (
         <p className="mt-1 text-[10px] text-foreground-tertiary">Pending</p>
       )}
-    </div>
+    </Card>
   );
 }
 
 function ProofLink({ href, children }: { href: string; children: string }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex h-9 items-center rounded-full border border-glass-border bg-background px-3 text-[12px] text-foreground-secondary transition-colors hover:bg-surface-elevated hover:text-foreground"
-    >
-      {children}
-    </a>
+    <Button asChild variant="secondary" size="sm">
+      <a href={href} target="_blank" rel="noopener noreferrer">
+        {children}
+      </a>
+    </Button>
   );
 }
 
@@ -323,16 +324,19 @@ function GitHubStatsRow({ stats }: { stats: GitHubStats }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       {pills.map((pill, i) => (
-        <span
+        <Badge
           key={i}
-          className="inline-flex items-center gap-1 rounded-full border border-glass-border bg-background px-2.5 py-0.5 text-xs text-foreground/50"
+          variant="secondary"
+          appearance="light"
+          size="sm"
+          className="gap-1 text-foreground/50"
         >
           <span className="font-mono text-[10px] text-foreground/30">
             {pill.icon}
           </span>
           <span className="font-medium text-foreground/70">{pill.value}</span>
           <span className="text-foreground/40">{pill.label}</span>
-        </span>
+        </Badge>
       ))}
     </div>
   );

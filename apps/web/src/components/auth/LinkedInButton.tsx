@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 /**
  * LinkedIn sign-in button — primary auth CTA.
  *
- * Beats email/password through accent + size — never a large blue fill.
+ * Beats email/password through accent + size without turning into a loud fill.
  *
  * Redirects to /api/auth/linkedin which starts the OAuth flow.
  */
@@ -36,7 +36,7 @@ export function LinkedInButton({
       isLoading={loading}
       leftIcon={
         <Linkedin
-          className="h-4 w-4 text-info"
+          className="size-4 text-foreground-secondary"
           strokeWidth={1.5}
           aria-hidden="true"
         />
@@ -44,7 +44,7 @@ export function LinkedInButton({
       onClick={handleClick}
       disabled={loading}
       className={cn(
-        "h-11 border-glass-border bg-glass-fill text-[14px] font-medium text-foreground hover:border-glass-border-hover focus-visible:border-glass-border-hover",
+        "h-11 border-border bg-muted/45 text-[14px] font-medium text-foreground hover:border-border-hover focus-visible:border-border-hover",
         className,
       )}
       aria-label={label}

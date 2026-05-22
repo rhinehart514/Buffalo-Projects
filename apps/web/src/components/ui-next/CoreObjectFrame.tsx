@@ -63,59 +63,61 @@ export function CoreObjectFrame({
     <div
       data-slot="core-object-frame"
       className={cn(
-        "min-w-0 text-foreground",
-        compact ? "space-y-3" : "space-y-4",
+        "flex min-w-0 flex-col text-foreground",
+        compact ? "gap-3" : "gap-4",
         className,
       )}
       {...props}
     >
-      <div className="flex min-w-0 items-start gap-3">
-        {icon && (
-          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-control border border-glass-border bg-surface-elevated text-foreground-secondary [&_svg]:size-4">
-            {icon}
-          </span>
-        )}
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            {eyebrow && (
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
-                {eyebrow}
-              </span>
-            )}
-            {trustState && trustLabel && (
-              <Badge variant={trustState} appearance="light" size="sm">
-                {trustLabel}
-              </Badge>
-            )}
-            {readinessState && readinessLabel && (
-              <Badge variant={readinessState} appearance="light" size="sm">
-                {readinessLabel}
-              </Badge>
-            )}
-            {reviewState && reviewLabel && (
-              <Badge variant={reviewState} appearance="light" size="sm">
-                {reviewLabel}
-              </Badge>
-            )}
-          </div>
-          <div className={compact ? "mt-1" : "mt-2"}>
-            <h3
-              className={cn(
-                "font-semibold leading-snug tracking-normal text-foreground",
-                compact ? "text-sm" : "text-lg",
+      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start">
+        <div className="flex min-w-0 flex-1 gap-3">
+          {icon && (
+            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-control border border-border bg-muted/45 text-foreground-secondary [&_svg]:size-4">
+              {icon}
+            </span>
+          )}
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              {eyebrow && (
+                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
+                  {eyebrow}
+                </span>
               )}
-            >
-              {title}
-            </h3>
-            {description && (
-              <p className="mt-1 max-w-2xl text-sm leading-6 text-foreground-secondary">
-                {description}
-              </p>
-            )}
+              {trustState && trustLabel && (
+                <Badge variant={trustState} appearance="light" size="sm">
+                  {trustLabel}
+                </Badge>
+              )}
+              {readinessState && readinessLabel && (
+                <Badge variant={readinessState} appearance="light" size="sm">
+                  {readinessLabel}
+                </Badge>
+              )}
+              {reviewState && reviewLabel && (
+                <Badge variant={reviewState} appearance="light" size="sm">
+                  {reviewLabel}
+                </Badge>
+              )}
+            </div>
+            <div className={compact ? "mt-1" : "mt-2"}>
+              <h3
+                className={cn(
+                  "font-semibold leading-snug tracking-normal text-foreground",
+                  compact ? "text-sm" : "text-lg",
+                )}
+              >
+                {title}
+              </h3>
+              {description && (
+                <p className="mt-1 max-w-2xl text-sm leading-6 text-foreground-secondary">
+                  {description}
+                </p>
+              )}
+            </div>
           </div>
         </div>
         {(primaryAction || secondaryAction) && (
-          <div className="flex shrink-0 flex-wrap justify-end gap-2">
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
             {secondaryAction}
             {primaryAction}
           </div>
@@ -145,7 +147,7 @@ export function CoreObjectFrame({
       )}
 
       {strongestArtifact && (
-        <div className="border-t border-glass-border pt-3">
+        <div className="border-t border-border pt-3">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
             Strongest artifact
           </p>

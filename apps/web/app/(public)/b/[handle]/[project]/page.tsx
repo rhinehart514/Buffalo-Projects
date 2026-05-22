@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import {
+  toPublicClientBuilder,
+  toPublicClientVouches,
+  toSerializable,
+} from "../components/builderPageHelpers";
 import { ViewTracker } from "../ViewTracker";
 
 import { ProjectPage } from "./ProjectPage";
@@ -256,6 +261,15 @@ export default async function ProjectDetailPage({
   const profileHref = builderProfileHref(builder, handle, token);
   const authorProfileUrl = profileHref ? `${siteUrl}${profileHref}` : undefined;
   const projectPageUrl = projectUrl(siteUrl, handle, projectPath, routeToken);
+  const { shareToken: _shareToken, ...safeProject } =
+    project as PublicProject & {
+      shareToken?: string;
+    };
+  const clientBuilder = toPublicClientBuilder(builder);
+  const clientProject = toSerializable(safeProject) as PublicProject;
+  const clientVouches = toPublicClientVouches(vouches);
+  const clientWorkEntries = toSerializable(workEntries);
+  const clientGitHubActivity = toSerializable(projectGitHubActivity);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -278,14 +292,14 @@ export default async function ProjectDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <ProjectPage
-        builder={builder}
-        project={project}
-        vouches={vouches}
-        workEntries={workEntries}
+        builder={clientBuilder}
+        project={clientProject}
+        vouches={clientVouches}
+        workEntries={clientWorkEntries}
         handle={handle}
         builderHref={profileHref}
         projectPageUrl={projectPageUrl}
-        gitHubActivity={projectGitHubActivity}
+        gitHubActivity={clientGitHubActivity}
       />
       <ViewTracker handle={handle} projectId={project.id} />
     </>

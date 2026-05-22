@@ -3,6 +3,8 @@
 import { Plus, X } from "lucide-react";
 import { type KeyboardEvent, useCallback, useRef, useState } from "react";
 
+import { Badge, BadgeButton, Button, Input } from "@/components/ui-next";
+
 interface EditableTagsProps {
   tags: string[];
   onChange: (tags: string[]) => void;
@@ -67,48 +69,53 @@ export function EditableTags({
   return (
     <div className="flex flex-wrap gap-2">
       {tags.map((tag, index) => (
-        <span
+        <Badge
           key={tag}
-          className="group/tag relative rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-xs text-primary"
+          variant="secondary"
+          appearance="light"
+          size="lg"
+          shape="circle"
         >
           {tag}
           {!disabled && (
-            <button
+            <BadgeButton
+              type="button"
               onClick={() => removeTag(index)}
-              className="ml-1 inline-flex opacity-0 group-hover/tag:opacity-100 transition-opacity text-primary/50 hover:text-primary"
               aria-label={`Remove ${tag}`}
             >
-              <X size={12} strokeWidth={1.5} />
-            </button>
+              <X />
+            </BadgeButton>
           )}
-        </span>
+        </Badge>
       ))}
 
       {!disabled && tags.length < maxTags && (
         <>
           {isAdding ? (
-            <div className="inline-flex items-center rounded-full border border-primary/30 bg-primary/5 px-3 py-1">
-              <input
-                ref={inputRef}
-                type="text"
-                value={newTag}
-                onChange={(e) => setNewTag(e.target.value)}
-                onKeyDown={handleKeyDown}
-                onBlur={addTag}
-                placeholder="new tag"
-                maxLength={30}
-                className="bg-transparent text-xs text-primary outline-none w-20 placeholder:text-primary/30"
-              />
-            </div>
+            <Input
+              ref={inputRef}
+              type="text"
+              value={newTag}
+              onChange={(e) => setNewTag(e.target.value)}
+              onKeyDown={handleKeyDown}
+              onBlur={addTag}
+              placeholder="new tag"
+              maxLength={30}
+              containerClassName="w-24"
+              className="h-7 w-24 rounded-badge px-3 py-0 text-xs"
+            />
           ) : (
-            <button
+            <Button
+              type="button"
               onClick={startAdding}
-              className="inline-flex items-center gap-1 rounded-full border border-dashed border-primary/20 bg-transparent px-3 py-1 text-xs text-primary/40 hover:text-primary/70 hover:border-primary/40 transition-colors"
+              variant="secondary"
+              size="xs"
+              className="h-6 border-dashed bg-transparent text-xs text-foreground-secondary"
               aria-label="Add tag"
             >
-              <Plus size={12} strokeWidth={1.5} />
+              <Plus strokeWidth={1.5} />
               Add
-            </button>
+            </Button>
           )}
         </>
       )}

@@ -5,13 +5,19 @@ import {
   ref as storageRef,
   uploadBytesResumable,
 } from "firebase/storage";
-import { Camera, Globe } from "lucide-react";
+import { Camera, Globe, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui-next";
-import { cn } from "@/lib/utils";
+import {
+  Button,
+  CardButton,
+  Filter,
+  Input,
+  Select,
+  Surface,
+} from "@/components/ui-next";
 import { storage } from "@/services/firebase";
 import type { ProjectCategory } from "@/types/accelerator";
 import { logger } from "@/utils/logger";
@@ -306,49 +312,72 @@ export function NewProjectModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <button
+      <Button
         type="button"
-        className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+        variant="ghost"
+        size="md"
+        className="absolute inset-0 h-auto w-auto rounded-none bg-background/80 p-0 hover:bg-background/80"
         onClick={handleClose}
         aria-label="Close modal"
       />
-      <div className="relative z-10 w-full max-w-md rounded-2xl border border-glass-border bg-glass-fill-strong p-6 shadow-2xl backdrop-blur-surface">
-        <h2 className="text-[18px] font-semibold text-foreground">
+      <Surface
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="new-project-title"
+        variant="raised"
+        radius="lg"
+        padding="lg"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto"
+      >
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          onClick={handleClose}
+          aria-label="Close modal"
+          className="absolute right-4 top-4 text-foreground-secondary hover:text-foreground"
+        >
+          <X size={16} strokeWidth={1.8} />
+        </Button>
+
+        <h2
+          id="new-project-title"
+          className="pr-10 text-[18px] font-semibold text-foreground"
+        >
           New project
         </h2>
 
         {/* Mode tabs */}
-        <div className="mt-4 flex gap-1 rounded-xl border border-glass-border bg-glass-fill p-1">
-          <button
+        <Surface
+          variant="accent"
+          radius="sm"
+          padding="none"
+          className="mt-4 flex gap-1 p-1"
+        >
+          <Filter
             type="button"
+            tone="quiet"
+            active={mode === "url"}
             onClick={() => setMode("url")}
-            className={cn(
-              "flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
-              mode === "url"
-                ? "bg-glass-fill-elevated text-foreground"
-                : "text-foreground-secondary hover:text-foreground",
-            )}
+            className="flex-1 gap-2 text-[13px]"
           >
             <Globe size={14} strokeWidth={1.5} />
             From a link
-          </button>
-          <button
+          </Filter>
+          <Filter
             type="button"
+            tone="quiet"
+            active={mode === "photo"}
             onClick={() => setMode("photo")}
-            className={cn(
-              "flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
-              mode === "photo"
-                ? "bg-glass-fill-elevated text-foreground"
-                : "text-foreground-secondary hover:text-foreground",
-            )}
+            className="flex-1 gap-2 text-[13px]"
           >
             <Camera size={14} strokeWidth={1.5} />
             From a photo
-          </button>
-        </div>
+          </Filter>
+        </Surface>
 
         {mode === "url" ? (
-          <div className="mt-5 space-y-4">
+          <div className="mt-5 flex flex-col gap-4">
             <div>
               <label
                 htmlFor="project-title"
@@ -356,13 +385,12 @@ export function NewProjectModal({
               >
                 Name
               </label>
-              <input
+              <Input
                 id="project-title"
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="My project"
-                className="h-10 w-full rounded-xl border border-glass-border bg-background px-3 text-[14px] text-foreground outline-none placeholder:text-foreground-secondary/50 focus:border-primary/40"
               />
             </div>
             <div>
@@ -372,13 +400,12 @@ export function NewProjectModal({
               >
                 One-liner
               </label>
-              <input
+              <Input
                 id="project-description"
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="What it does in one sentence"
-                className="h-10 w-full rounded-xl border border-glass-border bg-background px-3 text-[14px] text-foreground outline-none placeholder:text-foreground-secondary/50 focus:border-primary/40"
               />
             </div>
             <div>
@@ -391,13 +418,12 @@ export function NewProjectModal({
                   (optional)
                 </span>
               </label>
-              <input
+              <Input
                 id="project-repo"
                 type="url"
                 value={repoUrl}
                 onChange={(e) => setRepoUrl(e.target.value)}
                 placeholder="https://github.com/you/repo"
-                className="h-10 w-full rounded-xl border border-glass-border bg-background px-3 text-[14px] text-foreground outline-none placeholder:text-foreground-secondary/50 focus:border-primary/40"
               />
             </div>
             <div>
@@ -410,18 +436,17 @@ export function NewProjectModal({
                   (optional)
                 </span>
               </label>
-              <input
+              <Input
                 id="project-live"
                 type="url"
                 value={liveUrl}
                 onChange={(e) => setLiveUrl(e.target.value)}
                 placeholder="https://myproject.com"
-                className="h-10 w-full rounded-xl border border-glass-border bg-background px-3 text-[14px] text-foreground outline-none placeholder:text-foreground-secondary/50 focus:border-primary/40"
               />
             </div>
           </div>
         ) : (
-          <div className="mt-5 space-y-4">
+          <div className="mt-5 flex flex-col gap-4">
             <input
               ref={fileInputRef}
               type="file"
@@ -431,14 +456,14 @@ export function NewProjectModal({
               aria-label="Upload project photo"
             />
 
-            <button
+            <CardButton
               type="button"
+              variant="interactive"
+              padding="none"
+              radius="lg"
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
-              className={cn(
-                "relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-glass-border bg-glass-fill transition-colors hover:border-glass-border-hover hover:bg-glass-fill-elevated",
-                uploading && "cursor-not-allowed opacity-80",
-              )}
+              className="relative flex aspect-[4/3] items-center justify-center border-dashed bg-muted/45 hover:bg-muted"
             >
               {displayImage ? (
                 <img
@@ -468,7 +493,7 @@ export function NewProjectModal({
                   </div>
                 </div>
               )}
-            </button>
+            </CardButton>
 
             <div>
               <label
@@ -480,14 +505,13 @@ export function NewProjectModal({
                   (one sentence)
                 </span>
               </label>
-              <input
+              <Input
                 id="project-caption"
                 type="text"
                 value={caption}
                 maxLength={CAPTION_MAX}
                 onChange={(e) => setCaption(e.target.value)}
                 placeholder="A sourdough loaf for the Saturday market"
-                className="h-10 w-full rounded-xl border border-glass-border bg-background px-3 text-[14px] text-foreground outline-none placeholder:text-foreground-secondary/50 focus:border-primary/40"
               />
               <p className="mt-1 text-right text-[11px] text-foreground-secondary">
                 {caption.length}/{CAPTION_MAX}
@@ -501,18 +525,17 @@ export function NewProjectModal({
               >
                 Category
               </label>
-              <select
+              <Select
                 id="project-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as ProjectCategory)}
-                className="h-10 w-full rounded-xl border border-glass-border bg-background px-3 text-[14px] text-foreground outline-none focus:border-primary/40"
               >
                 {CATEGORY_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
         )}
@@ -543,7 +566,7 @@ export function NewProjectModal({
             </Button>
           )}
         </div>
-      </div>
+      </Surface>
     </div>
   );
 }

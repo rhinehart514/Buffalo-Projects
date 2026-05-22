@@ -5,10 +5,11 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { Button, Skeleton } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 /**
  * AdaptiveNav — single nav component for the entire product.
@@ -138,7 +139,7 @@ export function AdaptiveNav() {
 
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + "/")
-      ? "text-foreground font-medium border-b-2 border-primary py-3"
+      ? "text-foreground font-medium border-b-2 border-foreground py-3"
       : "text-foreground-secondary hover:text-foreground border-b-2 border-transparent py-3";
 
   const handleSignOut = useCallback(() => {
@@ -153,7 +154,7 @@ export function AdaptiveNav() {
     return (
       <nav
         aria-label="Main navigation"
-        className="fixed left-0 right-0 top-0 z-50 border-b border-glass-border/50 bg-surface-elevated/80 backdrop-blur-md"
+        className="fixed left-0 right-0 top-0 z-50 border-b border-border/50 bg-card/95"
       >
         <div className="flex items-center justify-between px-6 md:px-12 py-5">
           <Link
@@ -162,8 +163,8 @@ export function AdaptiveNav() {
           >
             Buffalo
           </Link>
-          <div
-            className="h-4 w-20 animate-pulse rounded bg-surface-elevated"
+          <Skeleton
+            className="h-4 w-20 bg-card"
             role="status"
             aria-label="Checking account status"
           />
@@ -177,7 +178,7 @@ export function AdaptiveNav() {
     return (
       <nav
         aria-label="Editor navigation"
-        className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-full border border-glass-border bg-surface-elevated/95 backdrop-blur-sm px-4 py-2"
+        className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-card border border-border bg-card/95 px-4 py-2 shadow-sm"
       >
         <Link
           href={builderHandle ? `/b/${builderHandle}` : "/app"}
@@ -186,19 +187,22 @@ export function AdaptiveNav() {
           ← My Project Page
         </Link>
         <span className="text-border">|</span>
-        <button
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
           onClick={handleSignOut}
-          className={`text-xs text-foreground-secondary hover:text-destructive transition-colors ${focusRing}`}
+          className={`h-auto px-0 py-0 text-xs text-foreground-secondary hover:bg-transparent hover:text-destructive ${focusRing}`}
         >
           Sign out
-        </button>
+        </Button>
       </nav>
     );
   }
 
   // Hamburger icon shared between public/auth
   const hamburgerIcon = (open: boolean) => (
-    <>
+    <span className="flex flex-col items-center justify-center gap-1">
       <span
         className={`block h-0.5 w-5 bg-foreground-secondary transition-transform ${open ? "translate-y-1.5 rotate-45" : ""}`}
       />
@@ -208,15 +212,15 @@ export function AdaptiveNav() {
       <span
         className={`block h-0.5 w-5 bg-foreground-secondary transition-transform ${open ? "-translate-y-1.5 -rotate-45" : ""}`}
       />
-    </>
+    </span>
   );
 
   return (
-    <header className="fixed left-0 right-0 top-0 z-50 border-b border-glass-border/50 bg-surface-elevated/80 backdrop-blur-md">
+    <header className="fixed left-0 right-0 top-0 z-50 border-b border-border/50 bg-card/95">
       <nav aria-label="Main navigation">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-foreground focus:rounded"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-button focus:bg-foreground focus:px-4 focus:py-2 focus:text-background"
         >
           Skip to content
         </a>
@@ -240,21 +244,24 @@ export function AdaptiveNav() {
                 </Link>
                 {/* User avatar dropdown */}
                 <div className="relative hidden sm:block" ref={userMenuRef}>
-                  <button
+                  <Button
+                    type="button"
                     ref={userButtonRef}
+                    variant="secondary"
+                    size="icon-sm"
                     onClick={() => setUserMenuOpen(!userMenuOpen)}
-                    className={`flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 border border-primary/20 text-xs font-medium text-primary hover:bg-primary/25 transition-colors ${focusRing}`}
+                    className={`size-8 rounded-full bg-muted text-xs font-medium text-foreground hover:bg-muted/70 ${focusRing}`}
                     aria-label="User menu"
                     aria-expanded={userMenuOpen}
                     aria-haspopup="true"
                   >
                     {userInitial}
-                  </button>
+                  </Button>
 
                   {userMenuOpen && (
-                    <div className="absolute right-0 top-full mt-2 w-56 rounded-lg border border-glass-border bg-surface-elevated py-1 shadow-lg backdrop-blur-[56px]">
+                    <div className="absolute right-0 top-full mt-2 w-56 rounded-card border border-border bg-card py-1 shadow-sm">
                       {/* Email display */}
-                      <div className="px-3 py-2 border-b border-glass-border">
+                      <div className="px-3 py-2 border-b border-border">
                         <p className="text-xs text-foreground-secondary truncate">
                           {user.email}
                         </p>
@@ -262,40 +269,45 @@ export function AdaptiveNav() {
 
                       <Link
                         href="/app/settings"
-                        className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-surface-elevated transition-colors ${focusRing}`}
+                        className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-card transition-colors ${focusRing}`}
                       >
                         Settings
                       </Link>
                       {builderHandle && (
                         <Link
                           href={`/b/${builderHandle}`}
-                          className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-surface-elevated transition-colors ${focusRing}`}
+                          className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-card transition-colors ${focusRing}`}
                         >
                           Public page
                         </Link>
                       )}
-                      <div className="border-t border-glass-border mt-1 pt-1">
-                        <button
+                      <div className="border-t border-border mt-1 pt-1">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={handleSignOut}
-                          className={`block w-full px-3 py-2 text-left text-sm text-foreground-secondary hover:text-destructive hover:bg-surface-elevated transition-colors ${focusRing}`}
+                          className={`w-full justify-start px-3 text-sm text-foreground-secondary hover:bg-muted hover:text-destructive ${focusRing}`}
                         >
                           Sign out
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   )}
                 </div>
 
                 {/* Mobile hamburger */}
-                <button
+                <Button
+                  type="button"
                   ref={hamburgerAuthRef}
+                  variant="ghost"
+                  size="icon-lg"
                   onClick={() => setMobileOpen(!mobileOpen)}
-                  className={`sm:hidden flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] p-2.5 -m-1.5 ${focusRing}`}
+                  leftIcon={hamburgerIcon(mobileOpen)}
+                  className={`-m-1.5 sm:hidden ${focusRing}`}
                   aria-label="Menu"
                   aria-expanded={mobileOpen}
-                >
-                  {hamburgerIcon(mobileOpen)}
-                </button>
+                />
               </>
             ) : (
               <>
@@ -330,23 +342,27 @@ export function AdaptiveNav() {
                 >
                   Sign in
                 </Link>
-                <Link
-                  href="/join"
-                  className={`hidden rounded-full bg-foreground px-5 py-2 text-sm font-semibold text-background shadow-sm transition-[background-color,opacity,transform] hover:bg-foreground/90 sm:inline-flex ${focusRing}`}
+                <Button
+                  asChild
+                  variant="primary"
+                  size="sm"
+                  className={`hidden rounded-full px-5 text-sm font-semibold sm:inline-flex ${focusRing}`}
                 >
-                  Drop a project
-                </Link>
+                  <Link href="/join">Drop a project</Link>
+                </Button>
 
                 {/* Mobile hamburger */}
-                <button
+                <Button
+                  type="button"
                   ref={hamburgerPublicRef}
+                  variant="ghost"
+                  size="icon-lg"
                   onClick={() => setMobileOpen(!mobileOpen)}
-                  className={`sm:hidden flex flex-col items-center justify-center gap-1 min-w-[44px] min-h-[44px] p-2.5 -m-1.5 ${focusRing}`}
+                  leftIcon={hamburgerIcon(mobileOpen)}
+                  className={`-m-1.5 sm:hidden ${focusRing}`}
                   aria-label="Menu"
                   aria-expanded={mobileOpen}
-                >
-                  {hamburgerIcon(mobileOpen)}
-                </button>
+                />
               </>
             )}
           </div>
@@ -356,7 +372,7 @@ export function AdaptiveNav() {
         {mobileOpen && isAuthenticated && (
           <div
             ref={menuRef}
-            className="border-t border-glass-border px-6 py-4 flex flex-col sm:hidden bg-surface-elevated/95 backdrop-blur-md"
+            className="border-t border-border px-6 py-4 flex flex-col sm:hidden bg-card/95"
           >
             <Link
               href={builderHandle ? `/b/${builderHandle}` : "/app"}
@@ -379,19 +395,22 @@ export function AdaptiveNav() {
             >
               Settings
             </Link>
-            <div className="border-t border-glass-border mt-2 pt-2">
+            <div className="border-t border-border mt-2 pt-2">
               <span className="block max-w-full truncate py-2 text-xs text-foreground-secondary/60">
                 {user?.email}
               </span>
-              <button
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   handleSignOut();
                   closeMobileMenu();
                 }}
-                className={`py-3 text-sm text-foreground-secondary/80 hover:text-destructive transition-colors text-left ${focusRing}`}
+                className={`h-auto justify-start px-0 py-3 text-sm text-foreground-secondary/80 hover:bg-transparent hover:text-destructive ${focusRing}`}
               >
                 Sign out
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -400,7 +419,7 @@ export function AdaptiveNav() {
         {mobileOpen && !isAuthenticated && (
           <div
             ref={menuRef}
-            className="border-t border-glass-border px-6 py-4 flex flex-col sm:hidden bg-surface-elevated/95 backdrop-blur-md"
+            className="border-t border-border px-6 py-4 flex flex-col sm:hidden bg-card/95"
           >
             <Link
               href="/discover"
@@ -439,7 +458,7 @@ export function AdaptiveNav() {
             </Link>
             <Link
               href="/join"
-              className={`text-sm font-medium text-primary hover:text-primary transition-colors py-3 ${focusRing}`}
+              className={`text-sm font-medium text-foreground hover:text-foreground transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
               Drop a project

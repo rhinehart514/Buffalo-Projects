@@ -8,7 +8,7 @@ import type {
   ReactNode,
 } from "react";
 
-import { Button } from "@/components/ui-next";
+import { Button, Input } from "@/components/ui-next";
 import { Surface } from "@/components/ui-next/Surface";
 import { butterTransition, scaleIn } from "@/lib/animations";
 import { cn } from "@/lib/utils";
@@ -35,7 +35,9 @@ export function FocusShell({
     <div
       className={cn(
         "relative flex min-h-[100dvh] flex-col items-center overflow-x-hidden bg-background px-4 text-foreground",
-        align === "top" ? "justify-start pb-12 pt-24" : "justify-center py-12",
+        align === "top"
+          ? "justify-start pb-12 pt-24"
+          : "justify-center pb-12 pt-24",
       )}
     >
       {/* Logo */}
@@ -54,7 +56,7 @@ export function FocusShell({
         animate="animate"
         transition={butterTransition}
         className={cn(
-          "relative z-10 w-full rounded-card border border-glass-border bg-surface-elevated p-8 shadow-2xl",
+          "relative z-10 w-full rounded-card border border-border bg-card p-8 shadow-sm",
           cardClassName,
         )}
         style={{ maxWidth }}
@@ -77,11 +79,11 @@ export function FocusShell({
 export function AuthDivider({ label = "or" }: { label?: string }) {
   return (
     <div className="relative my-6 flex items-center gap-3">
-      <div className="h-px flex-1 bg-glass-border" />
+      <div className="h-px flex-1 bg-border" />
       <span className="text-[12px] font-medium text-foreground-secondary">
         {label}
       </span>
-      <div className="h-px flex-1 bg-glass-border" />
+      <div className="h-px flex-1 bg-border" />
     </div>
   );
 }
@@ -111,9 +113,42 @@ export function AuthTextLink({
   return (
     <Link
       className={cn(
-        "font-medium text-primary underline-offset-2 transition-colors hover:text-primary/80 hover:underline",
+        "font-medium text-foreground-secondary underline-offset-2 transition-colors hover:text-foreground hover:underline",
         className,
       )}
+      {...props}
+    />
+  );
+}
+
+export function AuthInlineButton({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"button">) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      className={cn(
+        "h-auto px-0 py-0 text-[12px] font-medium hover:bg-transparent hover:underline",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function AuthIconButton({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"button">) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      className={cn("size-6 rounded-button p-0 hover:bg-muted", className)}
       {...props}
     />
   );
@@ -162,7 +197,10 @@ export function AuthSubmitButton({
       block
       isLoading={isLoading}
       disabled={disabled}
-      className={cn("h-11 rounded-full text-[14px] font-semibold", className)}
+      className={cn(
+        "h-11 rounded-button text-[14px] font-semibold disabled:bg-muted disabled:text-foreground-secondary disabled:opacity-100",
+        className,
+      )}
       {...props}
     >
       {isLoading ? loadingLabel : children}
@@ -190,7 +228,7 @@ export function AuthInput({
   ...props
 }: AuthInputProps) {
   return (
-    <div className="space-y-1.5">
+    <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
         <label
           htmlFor={id}
@@ -200,27 +238,23 @@ export function AuthInput({
         </label>
         {labelRightSlot}
       </div>
-      <div
-        className={cn(
-          "relative flex h-11 items-center rounded-button border bg-surface-elevated transition-colors",
-          error
-            ? "border-destructive/50"
-            : "border-glass-border focus-within:border-glass-border-hover",
-        )}
-      >
-        <input
+      <div className="relative">
+        <Input
           id={id}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
+          invalid={!!error}
           className={cn(
-            "h-full w-full bg-transparent px-3.5 text-[14px] text-foreground placeholder:text-foreground-secondary/60 outline-none disabled:opacity-60",
+            "h-11 rounded-button bg-card px-3.5 py-0 text-[14px] disabled:opacity-60",
             rightSlot && "pr-10",
             className,
           )}
           {...props}
         />
         {rightSlot && (
-          <div className="absolute right-3 flex items-center">{rightSlot}</div>
+          <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center">
+            {rightSlot}
+          </div>
         )}
       </div>
       {error && (

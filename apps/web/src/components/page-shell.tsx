@@ -39,7 +39,7 @@ export function PageShell({
   hideHeader = false,
 }: PageShellProps) {
   return (
-    <div className="flex-1 text-foreground selection:bg-primary/20">
+    <div className="flex-1 text-foreground selection:bg-foreground/10">
       <div
         className={`mx-auto ${maxWidthClass[maxWidth]} px-6 py-8 md:px-8 md:py-10`}
       >

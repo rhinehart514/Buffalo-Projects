@@ -6,9 +6,8 @@ import { toast } from "sonner";
 
 import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 
-import { Chip, StatusDot } from "@/components/ui-next";
+import { Button, Chip, StatusDot } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
-import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
 
 interface AdminCron {
@@ -113,7 +112,7 @@ export function CronsTab() {
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-glass-border/60">
+        <ul className="divide-y divide-border/60">
           {crons.map((c) => {
             const isRunning = running.has(c.name);
             const dotStatus =
@@ -149,19 +148,17 @@ export function CronsTab() {
                     <span className="text-foreground-tertiary">{c.path}</span>
                   </div>
                 </div>
-                <button
+                <Button
                   type="button"
                   disabled={isRunning}
                   onClick={() => void runNow(c.name)}
-                  className={cn(
-                    "inline-flex h-9 items-center gap-1.5 rounded-md border border-glass-border px-3 text-xs font-medium text-foreground-secondary transition-colors",
-                    "hover:bg-glass-fill-elevated hover:text-foreground",
-                    isRunning && "cursor-not-allowed opacity-50",
-                  )}
+                  variant="secondary"
+                  size="sm"
+                  leftIcon={<Play size={14} strokeWidth={1.5} />}
+                  className="text-xs text-foreground-secondary hover:text-foreground"
                 >
-                  <Play size={14} strokeWidth={1.5} />
                   {isRunning ? "Running..." : "Run now"}
-                </button>
+                </Button>
               </li>
             );
           })}

@@ -14,7 +14,7 @@ export const badgeVariants = cva(
   [
     "inline-flex items-center justify-center border font-medium",
     "whitespace-nowrap leading-none transition-[background-color,border-color,color,opacity,box-shadow] duration-150",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:shrink-0",
   ],
@@ -22,15 +22,13 @@ export const badgeVariants = cva(
     variants: {
       variant: {
         primary: "border-transparent bg-foreground text-background",
-        secondary:
-          "border-glass-border bg-glass-fill text-foreground-secondary",
-        blue: "border-primary/20 bg-primary text-primary-foreground",
+        secondary: "border-border bg-muted/45 text-foreground-secondary",
         success: "border-success/20 bg-success text-success-foreground",
         warning: "border-warning/20 bg-warning text-warning-foreground",
-        info: "border-primary/20 bg-primary text-primary-foreground",
+        info: "border-border bg-muted/45 text-foreground",
         destructive:
           "border-destructive/20 bg-destructive text-destructive-foreground",
-        outline: "border-glass-border bg-transparent text-foreground",
+        outline: "border-border bg-transparent text-foreground",
       },
       appearance: {
         default: "",
@@ -58,17 +56,12 @@ export const badgeVariants = cva(
       {
         variant: "primary",
         appearance: "light",
-        className: "border-primary/10 bg-primary/10 text-primary",
+        className: "border-border bg-muted/45 text-foreground",
       },
       {
         variant: "secondary",
         appearance: "light",
-        className: "border-glass-border bg-glass-fill-elevated text-foreground",
-      },
-      {
-        variant: "blue",
-        appearance: "light",
-        className: "border-primary/15 bg-primary/10 text-primary",
+        className: "border-border bg-muted text-foreground",
       },
       {
         variant: "success",
@@ -83,7 +76,7 @@ export const badgeVariants = cva(
       {
         variant: "info",
         appearance: "light",
-        className: "border-primary/15 bg-primary/10 text-primary",
+        className: "border-border bg-muted text-foreground",
       },
       {
         variant: "destructive",
@@ -93,12 +86,7 @@ export const badgeVariants = cva(
       {
         variant: "primary",
         appearance: "outline",
-        className: "border-primary/20 bg-primary/10 text-primary",
-      },
-      {
-        variant: "blue",
-        appearance: "outline",
-        className: "border-primary/20 bg-primary/10 text-primary",
+        className: "border-border bg-muted/45 text-foreground",
       },
       {
         variant: "success",
@@ -113,7 +101,7 @@ export const badgeVariants = cva(
       {
         variant: "info",
         appearance: "outline",
-        className: "border-primary/20 bg-primary/10 text-primary",
+        className: "border-border bg-muted/45 text-foreground",
       },
       {
         variant: "destructive",
@@ -123,17 +111,12 @@ export const badgeVariants = cva(
       {
         variant: "primary",
         appearance: "ghost",
-        className: "text-primary",
+        className: "text-foreground-secondary",
       },
       {
         variant: "secondary",
         appearance: "ghost",
         className: "text-foreground-secondary",
-      },
-      {
-        variant: "blue",
-        appearance: "ghost",
-        className: "text-primary",
       },
       {
         variant: "success",
@@ -148,7 +131,7 @@ export const badgeVariants = cva(
       {
         variant: "info",
         appearance: "ghost",
-        className: "text-primary",
+        className: "text-foreground-secondary",
       },
       {
         variant: "destructive",
@@ -266,10 +249,9 @@ type DotVariant = BadgeProps["variant"];
 const dotVariantStyles: Record<NonNullable<DotVariant>, string> = {
   primary: "bg-foreground",
   secondary: "bg-foreground-secondary",
-  blue: "bg-primary",
   success: "bg-success",
   warning: "bg-warning",
-  info: "bg-primary",
+  info: "bg-foreground-secondary",
   destructive: "bg-destructive",
   outline: "bg-foreground-secondary",
 };

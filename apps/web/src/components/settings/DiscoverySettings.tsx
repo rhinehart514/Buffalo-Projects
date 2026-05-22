@@ -2,7 +2,17 @@
 
 import { Search, ShieldCheck } from "lucide-react";
 
-import { Switch } from "@/components/ui-next";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+  Switch,
+} from "@/components/ui-next";
 import type {
   BuilderDiscoverySettings,
   DiscoveryOrgType,
@@ -128,7 +138,11 @@ function ToggleOption({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 rounded-panel border border-divider bg-background p-4">
+    <Card
+      variant="panel"
+      padding="sm"
+      className="flex items-start justify-between gap-4"
+    >
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-medium text-foreground">{label}</p>
         <p className="mt-1 text-[12px] leading-5 text-foreground-secondary">
@@ -141,7 +155,7 @@ function ToggleOption({
         label={label}
         disabled={disabled}
       />
-    </div>
+    </Card>
   );
 }
 
@@ -181,15 +195,15 @@ export function DiscoverySettings({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-panel border border-divider bg-background p-4">
+    <div className="flex flex-col gap-4">
+      <Card variant="panel" padding="sm">
         <div className="flex items-start justify-between gap-5">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <ShieldCheck
                 size={16}
                 strokeWidth={1.7}
-                className="text-primary"
+                className="text-foreground"
               />
               <p className="text-[14px] font-semibold text-foreground">
                 Make me discoverable
@@ -207,7 +221,7 @@ export function DiscoverySettings({
             disabled={disabled}
           />
         </div>
-      </div>
+      </Card>
 
       {value.enabled ? (
         <>
@@ -215,7 +229,7 @@ export function DiscoverySettings({
             <p className="mb-2 text-[13px] font-medium text-foreground-secondary">
               Who can find me?
             </p>
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               {ORG_OPTIONS.map((option) => (
                 <ToggleOption
                   key={option.value}
@@ -233,7 +247,7 @@ export function DiscoverySettings({
             <p className="mb-2 text-[13px] font-medium text-foreground-secondary">
               What is searchable?
             </p>
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               {FIELD_OPTIONS.map((option) => (
                 <ToggleOption
                   key={option.value}
@@ -250,7 +264,7 @@ export function DiscoverySettings({
           </div>
         </>
       ) : (
-        <div className="rounded-panel border border-dashed border-divider bg-surface-elevated p-4">
+        <Card variant="note" padding="sm" className="border-dashed">
           <div className="flex items-start gap-3">
             <Search
               size={16}
@@ -267,30 +281,32 @@ export function DiscoverySettings({
               </p>
             </div>
           </div>
-        </div>
+        </Card>
       )}
 
-      <div className="rounded-panel border border-divider bg-background p-4">
-        <p className="text-[14px] font-medium text-foreground">
-          Recent searches that found you
-        </p>
-        <div className="mt-3 space-y-3">
+      <Card variant="panel" padding="none">
+        <CardHeader className="mb-0 px-4 py-4">
+          <CardTitle className="text-[14px]">
+            Recent searches that found you
+          </CardTitle>
+          <CardDescription>
+            Organizations that surfaced this profile through discovery.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="gap-0 divide-y divide-border px-4 pb-4">
           {searchImpressions.length === 0 && (
-            <p className="text-[13px] text-foreground-secondary">
+            <p className="pt-1 text-[13px] text-foreground-secondary">
               No one has searched for you yet.
             </p>
           )}
           {searchImpressions.map((impression) => (
-            <div
-              key={impression.id}
-              className="rounded-panel border border-divider bg-surface-elevated p-3"
-            >
+            <div key={impression.id} className="py-3 first:pt-0 last:pb-0">
               <p className="text-[13px] font-semibold text-foreground">
                 {impression.orgName ?? "Organization"}
               </p>
-              <p className="mt-1 text-[12px] text-foreground-secondary">
+              <CardMeta className="mt-1 text-[10px]">
                 {impression.orgType ?? "org"}
-              </p>
+              </CardMeta>
               {impression.query && (
                 <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-foreground-secondary">
                   &quot;{impression.query}&quot;
@@ -298,49 +314,68 @@ export function DiscoverySettings({
               )}
             </div>
           ))}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
-      <div className="rounded-panel border border-divider bg-background p-4">
-        <p className="text-[14px] font-medium text-foreground">
-          Contact requests
-        </p>
-        <div className="mt-3 space-y-3">
+      <Card variant="panel" padding="none">
+        <CardHeader className="mb-0 px-4 py-4">
+          <CardTitle className="text-[14px]">Contact requests</CardTitle>
+          <CardDescription>
+            Review organization requests before contact details are shared.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="gap-0 divide-y divide-border px-4 pb-4">
           {contactRequests.length === 0 && (
-            <p className="text-[13px] text-foreground-secondary">
+            <p className="pt-1 text-[13px] text-foreground-secondary">
               No contact requests yet.
             </p>
           )}
           {contactRequests.map((request) => (
-            <div
-              key={request.id}
-              className="rounded-panel border border-divider bg-surface-elevated p-3"
-            >
+            <div key={request.id} className="py-3 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-[13px] font-semibold text-foreground">
                     {request.orgName ?? "Organization"}
                   </p>
-                  <p className="mt-1 text-[12px] text-foreground-secondary">
-                    {request.orgType ?? "org"} · {request.status}
-                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <CardMeta className="text-[10px]">
+                      {request.orgType ?? "org"}
+                    </CardMeta>
+                    <Badge
+                      variant={
+                        request.status === "accepted"
+                          ? "success"
+                          : request.status === "declined"
+                            ? "destructive"
+                            : "secondary"
+                      }
+                      appearance="light"
+                      size="xs"
+                    >
+                      {request.status}
+                    </Badge>
+                  </div>
                 </div>
                 {request.status === "pending" && onRespondToContact && (
                   <div className="flex gap-2">
-                    <button
+                    <Button
                       type="button"
                       onClick={() => onRespondToContact(request.id, "declined")}
-                      className="text-[12px] font-medium text-foreground-secondary hover:text-foreground"
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 px-2 text-[12px]"
                     >
                       Decline
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       onClick={() => onRespondToContact(request.id, "accepted")}
-                      className="text-[12px] font-medium text-primary hover:text-primary/80"
+                      variant="secondary"
+                      size="sm"
+                      className="h-7 px-2 text-[12px]"
                     >
                       Accept
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -349,8 +384,8 @@ export function DiscoverySettings({
               </p>
             </div>
           ))}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
