@@ -4,7 +4,18 @@ import Link from "next/link";
 
 import { ArtifactBadge } from "./ArtifactBadge";
 
-import { Badge, Card } from "@/components/ui-next";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardLink,
+  CardMeta,
+  CardTitle,
+} from "@/components/ui-next";
+import { cn } from "@/lib/utils";
 import type { Project, Vouch, WorkEntry } from "@/types/accelerator";
 
 interface Props {
@@ -93,126 +104,115 @@ function ProjectCard({
     project.stage,
   ].filter((signal): signal is string => Boolean(signal));
 
-  const inner = (
-    <div
-      className={`group overflow-hidden rounded-shell border border-border bg-background transition-colors hover:border-border-hover hover:bg-card ${
-        compact ? "h-full" : ""
-      }`}
-    >
-      {/* Cover image — only when available and no code preview needed */}
-      {project.coverImageUrl && !compact && (
-        <div className="aspect-video overflow-hidden">
-          <img
-            src={project.coverImageUrl}
-            alt={project.title}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-            loading="lazy"
-          />
-        </div>
-      )}
-
-      {compact && project.coverImageUrl && (
-        <div className="aspect-[16/7] overflow-hidden">
-          <img
-            src={project.coverImageUrl}
-            alt={project.title}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-            loading="lazy"
-          />
-        </div>
-      )}
-
-      <div
-        className={`flex flex-col p-4 ${compact ? "gap-3" : "gap-4 sm:p-5"}`}
-      >
-        {/* Header row: title + artifact badge */}
-        <div className="flex items-start justify-between gap-2">
-          <h3
-            className={`font-semibold leading-tight text-foreground ${
-              compact ? "text-sm" : "text-base"
-            }`}
-          >
-            {project.title}
-          </h3>
-          <div className="shrink-0 mt-0.5">
-            <ArtifactBadge project={project} />
-          </div>
-        </div>
-
-        {/* Description */}
-        {project.description && (
-          <p
-            className={`line-clamp-2 leading-5 text-foreground-secondary ${
-              compact ? "text-xs" : "text-sm"
-            }`}
-          >
-            {project.description}
-          </p>
-        )}
-
-        {proofLine && (
-          <Card variant="panel" radius="md" padding="xs" className="px-3 py-3">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
-              Proves
-            </p>
-            <p className="mt-1 text-[12px] leading-5 text-foreground">
-              {proofLine}
-            </p>
-          </Card>
-        )}
-
-        {/* URL display for URL-based projects */}
-        {!project.githubRepoUrl && project.projectUrl && (
-          <p className="truncate font-mono text-[10px] text-foreground-tertiary">
-            {project.projectUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}
-          </p>
-        )}
-
-        {/* Stats row */}
-        <div className="flex flex-wrap items-center gap-2 pt-0.5">
-          {signals.map((signal) => (
-            <span
-              key={signal}
-              className="rounded-badge border border-border bg-background px-2.5 py-1 text-[10px] font-medium text-foreground-secondary"
-            >
-              {signal}
-            </span>
-          ))}
-        </div>
-
-        {/* External evidence labels stay inside the project card link. */}
-        <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-          <span className="text-[11px] font-medium text-foreground">
-            Inspect project
-          </span>
-          {!compact && hasLink && (
-            <div className="flex items-center gap-3">
-              {project.projectUrl && (
-                <span className="text-xs text-foreground-secondary transition-colors hover:text-foreground">
-                  View ↗
-                </span>
-              )}
-              {project.githubRepoUrl && (
-                <span className="text-xs text-foreground-secondary transition-colors hover:text-foreground">
-                  GitHub ↗
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-
-  // Link to future project detail page
   return (
-    <Link
-      href={projectHref(handle, project, shareToken)}
-      className="block no-underline"
-      prefetch={false}
+    <CardLink
+      asChild
+      variant="interactive"
+      padding="none"
+      radius="xl"
+      className={cn("bg-background", compact && "h-full")}
     >
-      {inner}
-    </Link>
+      <Link href={projectHref(handle, project, shareToken)} prefetch={false}>
+        {project.coverImageUrl && !compact && (
+          <div className="aspect-video overflow-hidden">
+            <img
+              src={project.coverImageUrl}
+              alt={project.title}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover/card:scale-[1.02]"
+              loading="lazy"
+            />
+          </div>
+        )}
+
+        {compact && project.coverImageUrl && (
+          <div className="aspect-[16/7] overflow-hidden">
+            <img
+              src={project.coverImageUrl}
+              alt={project.title}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover/card:scale-[1.02]"
+              loading="lazy"
+            />
+          </div>
+        )}
+
+        <CardContent className={cn("p-4", compact ? "gap-3" : "gap-4 sm:p-5")}>
+          <CardHeader className="mb-0 flex-row items-start justify-between gap-2">
+            <CardTitle className={cn("min-w-0", compact && "text-sm")}>
+              {project.title}
+            </CardTitle>
+            <div className="mt-0.5 shrink-0">
+              <ArtifactBadge project={project} />
+            </div>
+          </CardHeader>
+
+          {project.description && (
+            <CardDescription
+              className={cn("line-clamp-2 leading-5", compact && "text-xs")}
+            >
+              {project.description}
+            </CardDescription>
+          )}
+
+          {proofLine && (
+            <Card
+              variant="panel"
+              radius="md"
+              padding="xs"
+              className="px-3 py-3"
+            >
+              <CardMeta className="text-[10px] text-foreground-tertiary">
+                Proves
+              </CardMeta>
+              <CardDescription className="mt-1 text-[12px] leading-5 text-foreground">
+                {proofLine}
+              </CardDescription>
+            </Card>
+          )}
+
+          {!project.githubRepoUrl && project.projectUrl && (
+            <p className="truncate font-mono text-[10px] text-foreground-tertiary">
+              {project.projectUrl
+                .replace(/^https?:\/\//, "")
+                .replace(/\/$/, "")}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            {signals.map((signal) => (
+              <Badge
+                key={signal}
+                variant="secondary"
+                appearance="light"
+                size="sm"
+                className="bg-background text-[10px]"
+              >
+                {signal}
+              </Badge>
+            ))}
+          </div>
+
+          <CardFooter className="mt-0 justify-between gap-3 border-t border-border pt-3">
+            <span className="text-[11px] font-medium text-foreground">
+              Inspect project
+            </span>
+            {!compact && hasLink && (
+              <div className="flex items-center gap-3">
+                {project.projectUrl && (
+                  <span className="text-xs text-foreground-secondary">
+                    Live artifact
+                  </span>
+                )}
+                {project.githubRepoUrl && (
+                  <span className="text-xs text-foreground-secondary">
+                    Repository
+                  </span>
+                )}
+              </div>
+            )}
+          </CardFooter>
+        </CardContent>
+      </Link>
+    </CardLink>
   );
 }
 

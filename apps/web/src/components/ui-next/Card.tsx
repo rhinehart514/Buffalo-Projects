@@ -8,6 +8,7 @@
 
 "use client";
 
+import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { m } from "framer-motion";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
@@ -142,6 +143,7 @@ export interface CardLinkProps
     VariantProps<typeof cardVariants> {
   selected?: boolean;
   disabled?: boolean;
+  asChild?: boolean;
 }
 
 export function CardLink({
@@ -150,12 +152,15 @@ export function CardLink({
   radius = "lg",
   selected,
   disabled,
+  asChild = false,
   className,
   children,
   ...props
 }: CardLinkProps) {
+  const Comp = asChild ? Slot : "a";
+
   return (
-    <a
+    <Comp
       data-slot="card-link"
       aria-disabled={disabled || undefined}
       className={cn(
@@ -166,7 +171,7 @@ export function CardLink({
       {...props}
     >
       {children}
-    </a>
+    </Comp>
   );
 }
 
