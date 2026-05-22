@@ -19,16 +19,21 @@ import { NewProjectModal } from "./components/NewProjectModal";
 import { useAppData } from "./hooks/useAppData";
 
 import {
+  Badge,
+  BadgeDot,
   Button,
   Card,
   CardButton,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
   EmptyState,
   PageHeader,
   PageShell,
   Skeleton,
   Surface,
 } from "@/components/ui-next";
-import { cn } from "@/lib/utils";
 import type { Project, WorkEntry } from "@/types/accelerator";
 
 function timeAgo(date: Date | string | undefined | null): string {
@@ -94,35 +99,29 @@ function ProjectCard({ project }: ProjectCardProps) {
         radius="lg"
         className="flex h-full min-h-[120px] flex-col justify-between"
       >
-        <div>
-          <h3 className="line-clamp-1 text-[15px] font-semibold text-foreground">
+        <CardHeader className="mb-0">
+          <CardTitle as="h3" className="line-clamp-1 text-[15px]">
             {project.title}
-          </h3>
+          </CardTitle>
           {project.description && (
-            <p className="mt-1 line-clamp-2 text-[13px] text-foreground-secondary">
+            <CardDescription className="line-clamp-2 text-[13px] leading-5">
               {project.description}
-            </p>
+            </CardDescription>
           )}
-        </div>
-        <div className="mt-3 flex items-center justify-between">
+        </CardHeader>
+        <CardFooter className="mt-3 justify-between">
           <span className="text-[12px] text-foreground-secondary">
             {timeAgo(project.lastActiveAt)}
           </span>
-          <span
-            className={cn(
-              "flex items-center gap-1.5 text-[12px] font-medium",
-              isLive ? "text-foreground" : "text-foreground-secondary",
-            )}
+          <Badge
+            variant={isLive ? "primary" : "secondary"}
+            appearance="light"
+            size="sm"
           >
-            <span
-              className={cn(
-                "size-1.5 rounded-full",
-                isLive ? "bg-foreground" : "bg-foreground-secondary/50",
-              )}
-            />
+            <BadgeDot />
             {isLive ? "live" : "draft"}
-          </span>
-        </div>
+          </Badge>
+        </CardFooter>
       </Card>
     </Link>
   );
@@ -201,17 +200,12 @@ function SourceChip({ name, connected, icon, onClick }: SourceChipProps) {
       leftIcon={icon}
       rightIcon={
         connected ? (
-          <span className="size-1.5 rounded-full bg-foreground" />
+          <BadgeDot aria-hidden />
         ) : (
           <Plus size={14} strokeWidth={1.5} />
         )
       }
-      className={cn(
-        "rounded-full px-3 text-[13px]",
-        connected
-          ? "bg-muted text-foreground hover:bg-muted"
-          : "bg-muted/45 text-foreground-secondary hover:text-foreground",
-      )}
+      className="rounded-full px-3 text-[13px]"
     >
       {name}
     </Button>

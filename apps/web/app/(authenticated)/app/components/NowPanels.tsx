@@ -17,8 +17,15 @@ import {
   Badge,
   Button,
   Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardMeta,
+  CardTitle,
   EmptyState,
   Input,
+  MetricTile,
   Select,
   Surface,
   Textarea,
@@ -141,52 +148,56 @@ export function CurrentProofObjectCard({
             <span className="flex size-11 shrink-0 items-center justify-center rounded-overlay border border-border bg-muted/45 text-foreground-secondary">
               <FolderOpen size={18} strokeWidth={1.6} />
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[18px] font-semibold text-foreground">
-                {project.title}
-              </span>
-              <span className="mt-2 line-clamp-2 block text-sm leading-6 text-foreground-secondary">
-                {project.description ||
-                  "Add role, sources, evidence, and a clear claim so this is easy for a reviewer to inspect."}
-              </span>
-              <span className="mt-4 flex flex-wrap gap-2">
-                <Badge variant="secondary" appearance="light" size="sm">
-                  {receiptCount} receipt{receiptCount === 1 ? "" : "s"}
-                </Badge>
-                <Badge
-                  variant={trustGapCount > 0 ? "warning" : "success"}
-                  appearance="light"
-                  size="sm"
+            <div className="min-w-0 flex-1">
+              <CardHeader className="mb-0 gap-2">
+                <CardTitle
+                  as="h3"
+                  className="truncate text-[18px] leading-snug"
                 >
-                  {trustGapCount} trust gap{trustGapCount === 1 ? "" : "s"}
-                </Badge>
-                {pendingReceiptCount > 0 ? (
-                  <Badge variant="info" appearance="light" size="sm">
-                    {pendingReceiptCount} pending
+                  {project.title}
+                </CardTitle>
+                <CardDescription className="line-clamp-2">
+                  {project.description ||
+                    "Add role, sources, evidence, and a clear claim so this is easy for a reviewer to inspect."}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="mt-4 gap-4">
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="secondary" appearance="light" size="sm">
+                    {receiptCount} receipt{receiptCount === 1 ? "" : "s"}
                   </Badge>
-                ) : null}
-              </span>
-            </span>
+                  <Badge
+                    variant={trustGapCount > 0 ? "warning" : "success"}
+                    appearance="light"
+                    size="sm"
+                  >
+                    {trustGapCount} trust gap{trustGapCount === 1 ? "" : "s"}
+                  </Badge>
+                  {pendingReceiptCount > 0 ? (
+                    <Badge variant="info" appearance="light" size="sm">
+                      {pendingReceiptCount} pending
+                    </Badge>
+                  ) : null}
+                </div>
+                <Surface variant="accent" radius="md" padding="sm">
+                  <CardMeta>Next proof move</CardMeta>
+                  <p className="mt-1 text-xs leading-5 text-foreground-secondary">
+                    {nextAction}
+                  </p>
+                </Surface>
+              </CardContent>
+              <CardFooter className="mt-4">
+                <Button
+                  asChild
+                  variant="secondary"
+                  size="sm"
+                  rightIcon={<ArrowUpRight size={13} />}
+                >
+                  <Link href={`/app/${project.id}`}>Open proof object</Link>
+                </Button>
+              </CardFooter>
+            </div>
           </div>
-
-          <div className="mt-4 rounded-overlay border border-border bg-muted/45 px-3 py-2.5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
-              Next proof move
-            </p>
-            <p className="mt-1 text-xs leading-5 text-foreground-secondary">
-              {nextAction}
-            </p>
-          </div>
-
-          <Button
-            asChild
-            variant="secondary"
-            size="sm"
-            className="mt-4"
-            rightIcon={<ArrowUpRight size={13} />}
-          >
-            <Link href={`/app/${project.id}`}>Open proof object</Link>
-          </Button>
         </Card>
       ) : (
         <EmptyState
@@ -209,14 +220,14 @@ function packetPathStateLabel(state: PacketPathStep["state"]) {
   return "Waiting";
 }
 
-function packetPathStateClass(state: PacketPathStep["state"]) {
+function packetPathStateVariant(state: PacketPathStep["state"]) {
   if (state === "ready") {
-    return "border-success/30 bg-success/10 text-success";
+    return "success";
   }
   if (state === "active") {
-    return "border-border-hover bg-muted text-foreground";
+    return "primary";
   }
-  return "border-border bg-muted/45 text-foreground-secondary";
+  return "secondary";
 }
 
 export function PacketPathPanel({
@@ -250,22 +261,20 @@ export function PacketPathPanel({
         </Button>
       </div>
 
-      <div className="mt-5 rounded-panel border border-border bg-muted/45 px-4 py-3">
+      <Surface variant="accent" radius="md" padding="md" className="mt-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-secondary">
-              Next proof move
-            </p>
+            <CardMeta>Next proof move</CardMeta>
             <p className="mt-1 text-sm leading-6 text-foreground">
               {nextAction}
             </p>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-badge border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground-secondary">
+          <Badge variant="secondary" appearance="light" size="lg">
             <Send size={12} strokeWidth={1.8} />
             Build loop
-          </span>
+          </Badge>
         </div>
-      </div>
+      </Surface>
 
       <div className="mt-4 grid gap-3 md:grid-cols-4">
         {steps.map((step) => {
@@ -279,22 +288,23 @@ export function PacketPathPanel({
                 radius="md"
                 className="min-h-[132px]"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-badge border px-2 py-1 text-[11px] font-semibold ${packetPathStateClass(
-                      step.state,
-                    )}`}
+                <CardHeader className="mb-0 gap-4">
+                  <Badge
+                    variant={packetPathStateVariant(step.state)}
+                    appearance="light"
+                    size="sm"
+                    className="w-fit"
                   >
                     <Icon size={12} strokeWidth={1.8} />
                     {packetPathStateLabel(step.state)}
-                  </span>
-                </div>
-                <p className="mt-4 text-sm font-semibold text-foreground">
-                  {step.label}
-                </p>
-                <p className="mt-2 text-xs leading-5 text-foreground-secondary">
-                  {step.detail}
-                </p>
+                  </Badge>
+                  <CardTitle as="h3" className="text-sm">
+                    {step.label}
+                  </CardTitle>
+                  <CardDescription className="text-xs leading-5">
+                    {step.detail}
+                  </CardDescription>
+                </CardHeader>
               </Card>
             </Link>
           );
@@ -341,16 +351,20 @@ export function NextMovePanel({
         {items.map((item) => (
           <Link key={item.id} href={item.href} className="block">
             <Card variant="interactive" padding="sm" radius="md">
-              <p className="text-sm font-semibold text-foreground">
-                {item.label}
-              </p>
-              <p className="mt-1 text-xs leading-5 text-foreground-secondary">
-                {item.body}
-              </p>
-              <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-foreground">
-                {item.action}
-                <ArrowUpRight size={13} />
-              </span>
+              <CardHeader className="mb-0">
+                <CardTitle as="h3" className="text-sm">
+                  {item.label}
+                </CardTitle>
+                <CardDescription className="text-xs leading-5">
+                  {item.body}
+                </CardDescription>
+              </CardHeader>
+              <CardFooter className="mt-3">
+                <Badge variant="secondary" appearance="light" size="sm">
+                  {item.action}
+                  <ArrowUpRight size={13} />
+                </Badge>
+              </CardFooter>
             </Card>
           </Link>
         ))}
@@ -677,10 +691,10 @@ export function SignalSnapshot({
         Signal snapshot
       </h2>
       <div className="mt-4 grid grid-cols-2 gap-3">
-        <SignalTile value={responses} label="responses" />
-        <SignalTile value={vouches} label="vouches" />
-        <SignalTile value={projects} label="projects" />
-        <SignalTile value={updates} label="updates" />
+        <MetricTile value={responses} label="responses" />
+        <MetricTile value={vouches} label="vouches" />
+        <MetricTile value={projects} label="projects" />
+        <MetricTile value={updates} label="updates" />
       </div>
       <Button asChild variant="secondary" size="sm" className="mt-4">
         <Link href="/app">
@@ -689,16 +703,5 @@ export function SignalSnapshot({
         </Link>
       </Button>
     </Surface>
-  );
-}
-
-function SignalTile({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="rounded-control border border-border bg-background px-3 py-2">
-      <p className="text-[22px] font-semibold leading-none text-foreground tabular-nums">
-        {value}
-      </p>
-      <p className="mt-1 text-xs text-foreground-secondary">{label}</p>
-    </div>
   );
 }
