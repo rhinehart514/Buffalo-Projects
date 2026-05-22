@@ -1,5 +1,9 @@
 "use client";
 
+import { ExternalLink, FileText, Github } from "lucide-react";
+import type { ComponentType, SVGProps } from "react";
+
+import { Badge } from "@/components/ui-next";
 import { trackClick } from "@/lib/trackClick";
 
 interface Props {
@@ -20,6 +24,40 @@ function artifactLabel(value: string) {
   }
 }
 
+interface ArtifactBadgeLinkProps {
+  href: string;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  label: string;
+  onClick: () => void;
+}
+
+function ArtifactBadgeLink({
+  href,
+  icon: Icon,
+  label,
+  onClick,
+}: ArtifactBadgeLinkProps) {
+  return (
+    <Badge
+      asChild
+      variant="secondary"
+      appearance="light"
+      size="lg"
+      className="font-normal no-underline hover:border-border-hover hover:text-foreground"
+    >
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={onClick}
+      >
+        <Icon strokeWidth={1.5} />
+        <span>{label}</span>
+      </a>
+    </Badge>
+  );
+}
+
 export function ClickableArtifactLinks({
   githubRepoUrl,
   projectUrl,
@@ -37,12 +75,12 @@ export function ClickableArtifactLinks({
   }
 
   return (
-    <div className="flex items-center gap-2 flex-wrap">
+    <div className="flex flex-wrap items-center gap-2">
       {hasGitHub && githubRepoUrl && (
-        <a
+        <ArtifactBadgeLink
           href={githubRepoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+          icon={Github}
+          label="GitHub"
           onClick={() =>
             trackClick({
               type: "github",
@@ -52,17 +90,13 @@ export function ClickableArtifactLinks({
               targetUrl: githubRepoUrl,
             })
           }
-          className="inline-flex items-center gap-1.5 rounded-badge border border-border bg-background px-3 py-1 text-xs text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
-        >
-          <span className="font-mono text-[10px]">GH</span>
-          GitHub
-        </a>
+        />
       )}
       {hasUrl && projectUrl && (
-        <a
+        <ArtifactBadgeLink
           href={projectUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+          icon={ExternalLink}
+          label="Try it"
           onClick={() =>
             trackClick({
               type: "demo",
@@ -72,17 +106,14 @@ export function ClickableArtifactLinks({
               targetUrl: projectUrl,
             })
           }
-          className="inline-flex items-center gap-1.5 rounded-badge border border-border bg-muted/45 px-3 py-1 text-xs text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
-        >
-          Try it ↗
-        </a>
+        />
       )}
       {supportingArtifacts.map((url, index) => (
-        <a
+        <ArtifactBadgeLink
           key={`${url}-${index}`}
           href={url}
-          target="_blank"
-          rel="noopener noreferrer"
+          icon={FileText}
+          label={artifactLabel(url)}
           onClick={() =>
             trackClick({
               type: "supporting",
@@ -92,11 +123,7 @@ export function ClickableArtifactLinks({
               targetUrl: url,
             })
           }
-          className="inline-flex items-center gap-1.5 rounded-badge border border-border bg-background px-3 py-1 text-xs text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
-        >
-          <span className="font-mono text-[10px]">EV</span>
-          {artifactLabel(url)}
-        </a>
+        />
       ))}
     </div>
   );
