@@ -119,8 +119,8 @@ export function PublicNav() {
   }, [signOut]);
 
   const shellClass = scrolled
-    ? "border-border bg-background/92 shadow-sm"
-    : "border-border/70 bg-background/90";
+    ? "border-border bg-background shadow-sm"
+    : "border-border/70 bg-background";
 
   const navLinkClass = `text-sm text-foreground-secondary transition-colors hover:text-foreground ${focusRing}`;
 

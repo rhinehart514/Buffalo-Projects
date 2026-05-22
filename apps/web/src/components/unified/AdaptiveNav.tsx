@@ -154,7 +154,7 @@ export function AdaptiveNav() {
     return (
       <nav
         aria-label="Main navigation"
-        className="fixed left-0 right-0 top-0 z-50 border-b border-border/50 bg-card/95"
+        className="fixed left-0 right-0 top-0 z-50 border-b border-border/50 bg-card"
       >
         <div className="flex items-center justify-between px-6 md:px-12 py-5">
           <Link
@@ -178,7 +178,7 @@ export function AdaptiveNav() {
     return (
       <nav
         aria-label="Editor navigation"
-        className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-card border border-border bg-card/95 px-4 py-2 shadow-sm"
+        className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-card border border-border bg-card px-4 py-2 shadow-sm"
       >
         <Link
           href={builderHandle ? `/b/${builderHandle}` : "/app"}
@@ -216,7 +216,7 @@ export function AdaptiveNav() {
   );
 
   return (
-    <header className="fixed left-0 right-0 top-0 z-50 border-b border-border/50 bg-card/95">
+    <header className="fixed left-0 right-0 top-0 z-50 border-b border-border/50 bg-card">
       <nav aria-label="Main navigation">
         <a
           href="#main-content"
@@ -372,7 +372,7 @@ export function AdaptiveNav() {
         {mobileOpen && isAuthenticated && (
           <div
             ref={menuRef}
-            className="border-t border-border px-6 py-4 flex flex-col sm:hidden bg-card/95"
+            className="border-t border-border px-6 py-4 flex flex-col sm:hidden bg-card"
           >
             <Link
               href={builderHandle ? `/b/${builderHandle}` : "/app"}
@@ -419,7 +419,7 @@ export function AdaptiveNav() {
         {mobileOpen && !isAuthenticated && (
           <div
             ref={menuRef}
-            className="border-t border-border px-6 py-4 flex flex-col sm:hidden bg-card/95"
+            className="border-t border-border px-6 py-4 flex flex-col sm:hidden bg-card"
           >
             <Link
               href="/discover"

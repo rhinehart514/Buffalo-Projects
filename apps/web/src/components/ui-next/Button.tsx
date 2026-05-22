@@ -5,7 +5,7 @@
 
 "use client";
 
-import { Slot } from "@radix-ui/react-slot";
+import { Slot, Slottable } from "@radix-ui/react-slot";
 import { m } from "framer-motion";
 import { forwardRef } from "react";
 import type { ComponentPropsWithoutRef } from "react";
@@ -153,10 +153,66 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       className,
     );
 
+    const loadingIndicator = isLoading ? (
+      <m.svg
+        className="shrink-0"
+        viewBox="0 0 24 24"
+        {...ANIMATIONS.variants.spin}
+      >
+        <circle
+          className="opacity-25"
+          cx="12"
+          cy="12"
+          r="10"
+          stroke="currentColor"
+          strokeWidth="3"
+          fill="none"
+        />
+        <path
+          className="opacity-75"
+          fill="currentColor"
+          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+        />
+      </m.svg>
+    ) : null;
+
+    const leftIconNode =
+      !isLoading && leftIcon ? (
+        <m.span
+          className="inline-flex shrink-0"
+          whileHover={{ scale: 1.1 }}
+          transition={ANIMATIONS.transition.micro}
+        >
+          {leftIcon}
+        </m.span>
+      ) : null;
+
+    const rightIconNode = rightIcon ? (
+      <m.span
+        className="inline-flex shrink-0"
+        whileHover={{ scale: 1.1, x: 2 }}
+        transition={ANIMATIONS.transition.micro}
+      >
+        {rightIcon}
+      </m.span>
+    ) : null;
+
+    const buttonContent = (
+      <>
+        {loadingIndicator}
+        {leftIconNode}
+        {children && <span className="relative inline-flex">{children}</span>}
+        {rightIconNode}
+      </>
+    );
+
     if (asChild) {
       return (
         <Slot className={baseClassName} {...props}>
-          {children}
+          {loadingIndicator}
+          {leftIconNode}
+          {children && <Slottable>{children}</Slottable>}
+          {rightIconNode}
         </Slot>
       );
     }
@@ -169,50 +225,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {...motionProps}
         {...motionSafeProps}
       >
-        {isLoading && (
-          <m.svg
-            className="shrink-0"
-            viewBox="0 0 24 24"
-            {...ANIMATIONS.variants.spin}
-          >
-            <circle
-              className="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              strokeWidth="3"
-              fill="none"
-            />
-            <path
-              className="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-            />
-          </m.svg>
-        )}
-
-        {!isLoading && leftIcon && (
-          <m.span
-            className="inline-flex shrink-0"
-            whileHover={{ scale: 1.1 }}
-            transition={ANIMATIONS.transition.micro}
-          >
-            {leftIcon}
-          </m.span>
-        )}
-
-        {children && <span className="inline-flex relative">{children}</span>}
-
-        {rightIcon && (
-          <m.span
-            className="inline-flex shrink-0"
-            whileHover={{ scale: 1.1, x: 2 }}
-            transition={ANIMATIONS.transition.micro}
-          >
-            {rightIcon}
-          </m.span>
-        )}
+        {buttonContent}
       </m.button>
     );
   },
