@@ -15,10 +15,19 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 import type { RailSection } from "./SectionRail";
 
-import { Button, Surface } from "@/components/ui-next";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Surface,
+} from "@/components/ui-next";
 import { Command as CommandIcon, X } from "@/icons";
 
 interface KeyboardNavProps {
@@ -152,33 +161,49 @@ export function KeyboardNav({ sections, topHref }: KeyboardNavProps) {
     return null;
   }
 
-  return (
+  const helpPortalTarget =
+    typeof document !== "undefined" ? document.body : null;
+
+  if (!helpPortalTarget) {
+    return null;
+  }
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-background/80 sm:items-center"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-background/80 sm:items-center"
       role="dialog"
       aria-modal="true"
-      aria-label="Keyboard shortcuts"
+      aria-labelledby="keyboard-shortcuts-title"
+      aria-describedby="keyboard-shortcuts-description"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           setHelpOpen(false);
         }
       }}
     >
-      <Surface
+      <Card
         variant="raised"
         radius="lg"
         padding="md"
-        className="mx-4 mb-6 w-full max-w-sm sm:mb-0"
+        className="mx-4 mb-16 max-h-[calc(100dvh-4rem)] w-full max-w-sm overflow-auto sm:mb-0"
       >
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-2">
+        <CardHeader className="mb-4 flex-row items-start justify-between gap-4">
+          <div className="flex min-w-0 items-start gap-2">
             <CommandIcon
               aria-hidden
-              className="size-4 text-foreground-secondary"
+              className="mt-0.5 size-4 shrink-0 text-foreground-secondary"
             />
-            <p className="text-sm font-semibold text-foreground">
-              Keyboard shortcuts
-            </p>
+            <div className="min-w-0">
+              <CardTitle id="keyboard-shortcuts-title" className="text-sm">
+                Keyboard shortcuts
+              </CardTitle>
+              <CardDescription
+                id="keyboard-shortcuts-description"
+                className="mt-1 text-[12px]"
+              >
+                Jump through proof sections without leaving the page.
+              </CardDescription>
+            </div>
           </div>
           <Button
             type="button"
@@ -190,25 +215,32 @@ export function KeyboardNav({ sections, topHref }: KeyboardNavProps) {
           >
             <X className="size-3.5" aria-hidden />
           </Button>
-        </div>
-        <ul className="mt-4 grid gap-2">
-          {HELP.map((row) => (
-            <li
-              key={row.keys}
-              className="flex items-center justify-between rounded-card border border-border bg-card px-3 py-2"
-            >
-              <span className="text-[13px] text-foreground">{row.label}</span>
-              <kbd className="font-mono text-[11px] uppercase tracking-wider text-foreground-secondary">
-                {row.keys}
-              </kbd>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 text-[11px] leading-5 text-foreground-tertiary">
-          Press <kbd className="font-mono">?</kbd> anywhere on the page to
-          toggle this overlay.
-        </p>
-      </Surface>
-    </div>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2">
+          <ul className="grid gap-2">
+            {HELP.map((row) => (
+              <Surface
+                key={row.keys}
+                as="li"
+                variant="panel"
+                radius="lg"
+                padding="sm"
+                className="flex items-center justify-between gap-4"
+              >
+                <span className="text-[13px] text-foreground">{row.label}</span>
+                <kbd className="shrink-0 font-mono text-[11px] uppercase tracking-normal text-foreground-secondary">
+                  {row.keys}
+                </kbd>
+              </Surface>
+            ))}
+          </ul>
+          <p className="pt-2 text-[11px] leading-5 text-foreground-tertiary">
+            Press <kbd className="font-mono">?</kbd> anywhere on the page to
+            toggle this overlay.
+          </p>
+        </CardContent>
+      </Card>
+    </div>,
+    helpPortalTarget,
   );
 }
