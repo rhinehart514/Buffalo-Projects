@@ -92,6 +92,7 @@ export function EditableProofPage({ handle }: Props) {
     return (
       <div className="mx-auto max-w-[560px] px-6 py-20 md:px-8">
         <EmptyState
+          variant="error"
           title="You don't have permission to edit this page."
           description="Only the page owner can make changes. You can still view it publicly."
           action={{

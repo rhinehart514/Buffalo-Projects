@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { type ReactNode } from "react";
 
+import { cn } from "@/lib/utils";
+
 import { Button } from "./Button";
+
+type EmptyStateVariant = "default" | "error";
+type EmptyStateSize = "sm" | "md";
 
 interface EmptyStateProps {
   title: string;
@@ -13,14 +18,39 @@ interface EmptyStateProps {
       }
     | ReactNode;
   icon?: ReactNode;
+  /** `default` for no-data / onboarding, `error` for failures. */
+  variant?: EmptyStateVariant;
+  /** `sm` for nested panels, `md` for full sections. */
+  size?: EmptyStateSize;
   className?: string;
 }
+
+const sizeStyles: Record<EmptyStateSize, { wrap: string; icon: string }> = {
+  sm: { wrap: "p-6", icon: "size-9" },
+  md: { wrap: "p-10", icon: "size-11" },
+};
+
+const variantStyles: Record<
+  EmptyStateVariant,
+  { wrap: string; icon: string }
+> = {
+  default: {
+    wrap: "border-dashed border-border bg-muted/40",
+    icon: "border-border bg-background text-foreground-secondary",
+  },
+  error: {
+    wrap: "border-solid border-destructive/30 bg-destructive/[0.05]",
+    icon: "border-destructive/30 bg-background text-destructive",
+  },
+};
 
 export function EmptyState({
   title,
   description,
   action,
   icon,
+  variant = "default",
+  size = "md",
   className = "",
 }: EmptyStateProps) {
   const isLinkAction =
@@ -32,21 +62,32 @@ export function EmptyState({
   return (
     <div
       data-slot="empty-state"
-      className={`rounded-card border border-dashed border-border bg-muted/45 p-8 text-center ${className}`}
+      className={cn(
+        "flex flex-col items-center rounded-card border text-center",
+        sizeStyles[size].wrap,
+        variantStyles[variant].wrap,
+        className,
+      )}
     >
       {icon && (
-        <div className="mb-3 flex justify-center text-foreground-secondary">
+        <div
+          className={cn(
+            "mb-4 flex items-center justify-center rounded-full border",
+            sizeStyles[size].icon,
+            variantStyles[variant].icon,
+          )}
+        >
           {icon}
         </div>
       )}
-      <p className="text-sm font-medium text-foreground">{title}</p>
+      <p className="text-[15px] font-semibold text-foreground">{title}</p>
       {description && (
-        <p className="mt-1 text-xs text-foreground-secondary max-w-sm mx-auto">
+        <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-foreground-secondary">
           {description}
         </p>
       )}
       {action && (
-        <div className="mt-4">
+        <div className="mt-5">
           {isLinkAction ? (
             <Button asChild size="sm">
               <Link href={(action as { href: string }).href}>

@@ -295,6 +295,7 @@ export function HomeScreen() {
     return (
       <PageShell contentClassName="max-w-[760px]">
         <EmptyState
+          variant="error"
           title="Could not load"
           description="Something went wrong loading your workspace."
           action={
