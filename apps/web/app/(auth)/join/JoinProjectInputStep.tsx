@@ -6,7 +6,7 @@ import { ParsingDots } from "./JoinShared";
 
 import {
   AuthAlert,
-  AuthEyebrow,
+  AuthHeader,
   AuthSubmitButton,
   AuthTextLink,
 } from "@/components/auth/FocusShell";
@@ -70,17 +70,12 @@ export function JoinProjectInputStep({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1.5">
-        <AuthEyebrow>Step 1 of 2 · Drop a project</AuthEyebrow>
-        <h1 className="text-[22px] font-semibold tracking-normal text-foreground">
-          What did you build?
-        </h1>
-        <p className="text-[13px] text-foreground-secondary">
-          Paste a repo, live URL, doc, workflow, or plain description. Buffalo
-          will structure it into a project page you can inspect, publish, and
-          send.
-        </p>
-      </div>
+      <AuthHeader
+        eyebrow="Step 1 of 2 · Drop a project"
+        title="What did you build?"
+        description="Paste a repo, live URL, doc, workflow, or plain description. Buffalo will structure it into a project page you can inspect, publish, and send."
+        className="mb-0"
+      />
 
       <form
         onSubmit={(e) => void handleSubmit(e)}

@@ -1,6 +1,5 @@
 "use client";
 
-import { m } from "framer-motion";
 import Link from "next/link";
 import type {
   ComponentPropsWithoutRef,
@@ -8,9 +7,16 @@ import type {
   ReactNode,
 } from "react";
 
-import { Button, Input } from "@/components/ui-next";
+import {
+  Button,
+  Card,
+  CardDescription,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+  Input,
+} from "@/components/ui-next";
 import { Surface } from "@/components/ui-next/Surface";
-import { butterTransition, scaleIn } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
 /**
@@ -49,20 +55,16 @@ export function FocusShell({
         Buffalo Projects
       </Link>
 
-      {/* Card */}
-      <m.div
-        variants={scaleIn}
-        initial="initial"
-        animate="animate"
-        transition={butterTransition}
-        className={cn(
-          "relative z-10 w-full rounded-card border border-border bg-card p-8 shadow-sm",
-          cardClassName,
-        )}
+      <Card
+        animated
+        variant="raised"
+        padding="lg"
+        radius="lg"
+        className={cn("relative z-10 w-full", cardClassName)}
         style={{ maxWidth }}
       >
         {children}
-      </m.div>
+      </Card>
 
       {fineprint && (
         <div
@@ -94,15 +96,40 @@ export function AuthEyebrow({
   ...props
 }: ComponentPropsWithoutRef<"p">) {
   return (
-    <p
-      className={cn(
-        "text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-tertiary",
-        className,
-      )}
-      {...props}
-    >
+    <CardMeta className={cn("text-foreground-tertiary", className)} {...props}>
       {children}
-    </p>
+    </CardMeta>
+  );
+}
+
+export function AuthHeader({
+  eyebrow,
+  title,
+  description,
+  titleAs = "h1",
+  className,
+}: {
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
+  titleAs?: "h1" | "h2" | "h3" | "h4";
+  className?: string;
+}) {
+  return (
+    <CardHeader className={cn("mb-6 gap-1.5", className)}>
+      {eyebrow && <AuthEyebrow>{eyebrow}</AuthEyebrow>}
+      <CardTitle
+        as={titleAs}
+        className="font-sans text-2xl font-semibold tracking-normal"
+      >
+        {title}
+      </CardTitle>
+      {description && (
+        <CardDescription className="text-[13px] leading-5">
+          {description}
+        </CardDescription>
+      )}
+    </CardHeader>
   );
 }
 

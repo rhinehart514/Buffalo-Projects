@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import {
   AuthAlert,
   AuthDivider,
-  AuthEyebrow,
+  AuthHeader,
   AuthIconButton,
   AuthInput,
   AuthSubmitButton,
@@ -138,21 +138,19 @@ export function SignUpScreen() {
         </p>
       }
     >
-      <div className="mb-6 flex flex-col gap-1.5">
-        <AuthEyebrow>
-          {proofPageIntent ? "Create page" : "Blank page"}
-        </AuthEyebrow>
-        <h1 className="font-sans text-2xl font-semibold tracking-normal text-foreground">
-          {proofPageIntent
+      <AuthHeader
+        eyebrow={proofPageIntent ? "Create page" : "Blank page"}
+        title={
+          proofPageIntent
             ? "Claim your handle. Add the first project next."
-            : "Claim the page. Add the first project next."}
-        </h1>
-        <p className="text-[13px] text-foreground-secondary">
-          {proofPageIntent
+            : "Claim the page. Add the first project next."
+        }
+        description={
+          proofPageIntent
             ? "You will land on project creation so one real piece of work becomes an inspectable page."
-            : "Use this path if the work is not ready to paste yet. You will land at home with a blank page and clear next steps."}
-        </p>
-      </div>
+            : "Use this path if the work is not ready to paste yet. You will land at home with a blank page and clear next steps."
+        }
+      />
 
       <LinkedInButton label="Sign up with LinkedIn" />
 

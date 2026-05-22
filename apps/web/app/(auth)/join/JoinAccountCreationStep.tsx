@@ -13,7 +13,7 @@ import {
 import {
   AuthAlert,
   AuthDivider,
-  AuthEyebrow,
+  AuthHeader,
   AuthInput,
   AuthSubmitButton,
   AuthTextLink,
@@ -189,16 +189,13 @@ export function JoinAccountCreationStep({
         </Button>
       </Surface>
 
-      <div className="flex flex-col gap-1">
-        <AuthEyebrow>Step 2 of 2 · Claim the project workflow</AuthEyebrow>
-        <h2 className="text-[18px] font-semibold text-foreground">
-          Create the account that owns this profile.
-        </h2>
-        <p className="text-[13px] text-foreground-secondary">
-          Your handle becomes the public route. The artifact above becomes the
-          first project page in your workflow.
-        </p>
-      </div>
+      <AuthHeader
+        eyebrow="Step 2 of 2 · Claim the project workflow"
+        title="Create the account that owns this profile."
+        titleAs="h2"
+        description="Your handle becomes the public route. The artifact above becomes the first project page in your workflow."
+        className="mb-0"
+      />
 
       <GeneratedPagePreview
         artifact={artifact}

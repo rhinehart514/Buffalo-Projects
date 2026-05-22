@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import {
   AuthDivider,
-  AuthEyebrow,
+  AuthHeader,
   AuthInput,
   AuthInlineButton,
   AuthSubmitButton,
@@ -122,16 +122,11 @@ export function SignInScreen() {
         </p>
       }
     >
-      <div className="mb-6 flex flex-col gap-1.5">
-        <AuthEyebrow>My work</AuthEyebrow>
-        <h1 className="font-sans text-2xl font-semibold tracking-normal text-foreground">
-          Pick up where you left off.
-        </h1>
-        <p className="text-[13px] text-foreground-secondary">
-          Keep turning shipped projects, vouches, and outcomes into work people
-          can find.
-        </p>
-      </div>
+      <AuthHeader
+        eyebrow="My work"
+        title="Pick up where you left off."
+        description="Keep turning shipped projects, vouches, and outcomes into work people can find."
+      />
 
       <LinkedInButton />
 

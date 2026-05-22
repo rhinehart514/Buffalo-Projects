@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import {
   AuthAlert,
+  AuthHeader,
   AuthInput,
   AuthSubmitButton,
   AuthTextLink,
@@ -145,14 +146,10 @@ export function JoinTokenInvite({ token }: { token: string }) {
         </p>
       }
     >
-      <div className="mb-6 flex flex-col gap-1.5">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          Welcome, {tokenInfo.name}.
-        </h1>
-        <p className="text-[13px] text-foreground-secondary">
-          Set your password to create your account.
-        </p>
-      </div>
+      <AuthHeader
+        title={`Welcome, ${tokenInfo.name}.`}
+        description="Set your password to create your account."
+      />
 
       <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
         {error && (

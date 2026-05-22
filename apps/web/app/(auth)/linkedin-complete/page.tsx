@@ -7,7 +7,11 @@ import { toast } from "sonner";
 
 import { LinkedInClaimForm } from "./LinkedInClaimForm";
 
-import { AuthTextLink, FocusShell } from "@/components/auth/FocusShell";
+import {
+  AuthHeader,
+  AuthTextLink,
+  FocusShell,
+} from "@/components/auth/FocusShell";
 import { type HandleStatus } from "@/components/auth/HandleInput";
 import { Loader2 } from "@/icons";
 import { suggestHandle } from "@/lib/handle";
@@ -207,14 +211,10 @@ function LinkedInCompleteInner() {
         </p>
       }
     >
-      <div className="mb-6 flex flex-col gap-1.5">
-        <h1 className="font-sans text-2xl font-bold tracking-tight text-foreground">
-          Almost there.
-        </h1>
-        <p className="text-[13px] text-foreground-secondary">
-          We grabbed what we could from LinkedIn. Just set your handle.
-        </p>
-      </div>
+      <AuthHeader
+        title="Almost there."
+        description="We grabbed what we could from LinkedIn. Just set your handle."
+      />
 
       <LinkedInClaimForm
         avatarUrl={avatarUrl}
