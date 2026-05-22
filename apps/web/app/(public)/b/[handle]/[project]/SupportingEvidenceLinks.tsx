@@ -1,5 +1,15 @@
 "use client";
 
+import {
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardLink,
+  CardMeta,
+  CardTitle,
+} from "@/components/ui-next";
+import { ExternalLink } from "@/icons";
 import { trackClick } from "@/lib/trackClick";
 
 interface Props {
@@ -27,7 +37,7 @@ export function SupportingEvidenceLinks({
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {urls.map((url, index) => (
-        <a
+        <CardLink
           key={`${url}-${index}`}
           href={url}
           target="_blank"
@@ -41,15 +51,30 @@ export function SupportingEvidenceLinks({
               targetUrl: url,
             })
           }
-          className="group rounded-card border border-border bg-background px-4 py-4 transition-colors hover:border-border-hover hover:bg-card"
+          className="h-full"
         >
-          <p className="text-sm font-medium text-foreground">
-            {evidenceLabel(url)}
-          </p>
-          <p className="mt-2 truncate text-xs text-foreground-secondary">
-            {url}
-          </p>
-        </a>
+          <CardHeader className="mb-3">
+            <CardMeta>Supporting link</CardMeta>
+            <CardTitle as="h3" className="text-sm">
+              {evidenceLabel(url)}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="gap-0">
+            <CardDescription className="truncate text-xs leading-5">
+              {url}
+            </CardDescription>
+          </CardContent>
+          <CardFooter className="mt-4 justify-between">
+            <CardMeta className="normal-case tracking-normal">
+              Open artifact
+            </CardMeta>
+            <ExternalLink
+              aria-hidden
+              className="size-3.5 text-foreground-secondary transition-colors group-hover/card:text-foreground"
+              strokeWidth={1.5}
+            />
+          </CardFooter>
+        </CardLink>
       ))}
     </div>
   );
