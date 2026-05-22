@@ -18,9 +18,18 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui-next";
+import {
+  Button,
+  Card,
+  CardDescription,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+  Surface,
+} from "@/components/ui-next";
 import { Braces, Code2, Copy, Sparkles, X } from "@/icons";
 import type { Builder, Project, Vouch, WorkEntry } from "@/types/accelerator";
 
@@ -242,31 +251,33 @@ export function AgentBriefCard(props: Props) {
   }, [jsonOpen]);
 
   const json = JSON.stringify(buildJson(props), null, 2);
+  const jsonPortalTarget =
+    typeof document !== "undefined" ? document.body : null;
 
   return (
     <>
-      <section
+      <Card
         id="for-ai"
-        className="scroll-mt-24 rounded-shell border border-border bg-background p-5 sm:p-6"
+        variant="panel"
+        radius="xl"
+        padding="lg"
+        className="scroll-mt-24 sm:p-6"
         aria-labelledby="for-ai-heading"
       >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <CardHeader className="mb-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
+            <CardMeta className="inline-flex items-center gap-1.5">
               <Sparkles aria-hidden className="size-3.5" />
               For AI evaluators
-            </p>
-            <h2
-              id="for-ai-heading"
-              className="mt-2 text-[18px] font-semibold text-foreground"
-            >
+            </CardMeta>
+            <CardTitle as="h2" id="for-ai-heading" className="mt-2 text-[18px]">
               Pipe this project into your AI.
-            </h2>
-            <p className="mt-1 max-w-md text-sm leading-6 text-foreground-secondary">
+            </CardTitle>
+            <CardDescription className="mt-1 max-w-md">
               Copy a structured brief any model can reason about, or inspect the
               underlying JSON. Vouches and evidence URLs are included so an
               evaluator can verify, not just summarise.
-            </p>
+            </CardDescription>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -283,61 +294,74 @@ export function AgentBriefCard(props: Props) {
               View JSON
             </Button>
           </div>
-        </div>
-      </section>
+        </CardHeader>
+      </Card>
 
-      {jsonOpen ? (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-background/85"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setJsonOpen(false);
-            }
-          }}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Raw JSON for ${props.project.title}`}
-        >
-          <div className="flex h-full w-full max-w-2xl flex-col border-l border-border bg-card shadow-sm">
-            <header className="flex items-center justify-between border-b border-border px-5 py-4">
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
-                  Raw project JSON
-                </p>
-                <p className="mt-0.5 truncate text-sm text-foreground">
-                  {props.project.title}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => void handleCopyJson()}
-                  leftIcon={<Copy aria-hidden />}
-                >
-                  Copy
-                </Button>
-                <Button
-                  type="button"
+      {jsonOpen && jsonPortalTarget
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[70] flex justify-end bg-background/85"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) {
+                  setJsonOpen(false);
+                }
+              }}
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Raw JSON for ${props.project.title}`}
+            >
+              <Surface
+                as="aside"
+                variant="panel"
+                radius="sm"
+                padding="none"
+                className="flex h-full w-full max-w-2xl flex-col border-l border-border shadow-sm"
+              >
+                <header className="flex items-center justify-between border-b border-border px-5 py-4">
+                  <div className="min-w-0">
+                    <CardMeta>Raw project JSON</CardMeta>
+                    <CardDescription className="mt-0.5 truncate text-foreground">
+                      {props.project.title}
+                    </CardDescription>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => void handleCopyJson()}
+                      leftIcon={<Copy aria-hidden />}
+                    >
+                      Copy
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => setJsonOpen(false)}
+                      aria-label="Close JSON view"
+                      className="size-9 text-foreground-secondary hover:text-foreground"
+                    >
+                      <X className="size-4" aria-hidden />
+                    </Button>
+                  </div>
+                </header>
+                <Surface
+                  as="pre"
                   variant="ghost"
-                  size="icon-sm"
-                  onClick={() => setJsonOpen(false)}
-                  aria-label="Close JSON view"
-                  className="size-9 text-foreground-secondary hover:text-foreground"
+                  radius="sm"
+                  padding="lg"
+                  className="m-0 flex-1 overflow-auto font-mono text-[12px] leading-relaxed text-foreground"
                 >
-                  <X className="size-4" aria-hidden />
-                </Button>
-              </div>
-            </header>
-            <pre className="m-0 flex-1 overflow-auto bg-card p-5 text-[12px] leading-relaxed text-foreground">
-              <code className="block font-mono">
-                <Code2 className="hidden" aria-hidden />
-                {json}
-              </code>
-            </pre>
-          </div>
-        </div>
-      ) : null}
+                  <code className="block font-mono">
+                    <Code2 className="hidden" aria-hidden />
+                    {json}
+                  </code>
+                </Surface>
+              </Surface>
+            </div>,
+            jsonPortalTarget,
+          )
+        : null}
     </>
   );
 }
