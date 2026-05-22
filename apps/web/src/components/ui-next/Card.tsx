@@ -166,6 +166,7 @@ export function CardLink({
       className={cn(
         cardVariants({ variant, padding, radius, selected, disabled }),
         "block no-underline",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className,
       )}
       {...props}

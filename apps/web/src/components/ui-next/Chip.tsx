@@ -113,7 +113,8 @@ export function Chip({
         <button
           type="button"
           onClick={onDismiss}
-          className="ml-0.5 flex shrink-0 items-center justify-center rounded-full p-0.5 text-current opacity-60 transition-opacity hover:opacity-100"
+          aria-label="Remove"
+          className="ml-0.5 flex shrink-0 items-center justify-center rounded-full p-0.5 text-current opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
         >
           <X className="size-3.5" />
         </button>
