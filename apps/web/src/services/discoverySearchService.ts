@@ -14,8 +14,8 @@ import type {
   DiscoveryOrgType,
   Project,
   Vouch,
-} from "@/types/accelerator";
-import { BUFFALO_SCHOOL_LABELS } from "@/types/accelerator";
+} from "@/types/domain";
+import { BUFFALO_SCHOOL_LABELS } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 const DISCOVERY_ORG_TYPES = [

@@ -1,6 +1,13 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BUFFALO PROJECTS — ACCELERATOR TYPES
+// BUFFALO PROJECTS — DOMAIN TYPES
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Shape of the entities. Rules live in DOMAIN.md.
+// Naming-debt fields kept because consumers still depend on them:
+//   - CachedScores.cohort_readiness    (services/scoring.ts writes it)
+//   - email.coachDrafts                (api/builder/me/notifications)
+//   - NotificationPreference.sms + .quietHours
+//                                      (dispatcher.ts + preferences.ts read)
+// Rename in a focused session that rewrites consumers too.
 
 // ── Privacy ─────────────────────────────────────────────────────────
 
@@ -42,7 +49,7 @@ export interface ProjectInvite {
 
 // ── Tracks ──────────────────────────────────────────────────────────
 
-export type Track = "builder" | "creator" | "explorer" | "operator";
+export type Track = "builder" | "operator";
 
 export type BuilderRole = "builder" | "admin";
 
@@ -379,14 +386,7 @@ export interface Builder {
   linkedinProfile?: LinkedInProfile;
   /** Evidence-source-aware track. Coexists with existing `track`. */
   evidenceTrack?: "code" | "product" | "content" | "service" | "impact";
-  /** Coach Agent preferences. */
-  coach?: {
-    enabled: boolean;
-    nudgeFrequency: "weekly" | "biweekly" | "off";
-    autoDraftMilestones: boolean;
-    autoDraftPitch: boolean;
-  };
-  /** Builder-maintained availability, independent of cohort status. */
+  /** Builder-maintained availability. */
   openTo?: Array<"hiring" | "collab" | "mentoring" | "feedback">;
   /** Cached standout score for decay detection. Updated by score-decay cron. */
   cachedStandoutScore?: number;

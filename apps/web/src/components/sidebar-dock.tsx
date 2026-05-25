@@ -22,7 +22,7 @@ import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
-import type { Builder, Project } from "@/types/accelerator";
+import type { Builder, Project } from "@/types/domain";
 
 interface NavItem {
   href: string;

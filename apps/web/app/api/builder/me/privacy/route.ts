@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { verifyAuth } from "@/lib/auth";
 import { generateShareToken } from "@/lib/privacy";
 import { getBuilder, updateBuilder } from "@/services/acceleratorService";
-import type { ProjectPrivacy } from "@/types/accelerator";
+import type { ProjectPrivacy } from "@/types/domain";
 
 const VALID_PRIVACY = ["private", "link", "public"] as const;
 type Privacy = (typeof VALID_PRIVACY)[number];

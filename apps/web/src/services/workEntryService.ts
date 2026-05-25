@@ -8,7 +8,7 @@ import { FieldValue } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
 import { workEntryId } from "@/services/normalizers/ids";
-import type { Project, WorkEntry } from "@/types/accelerator";
+import type { Project, WorkEntry } from "@/types/domain";
 
 function workEntriesRef(builderId: string) {
   return adminDb

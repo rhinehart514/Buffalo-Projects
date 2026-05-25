@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { PacketPathPanel, type PacketPathStep } from "../NowPanels";
 
-import type { Project } from "@/types/accelerator";
+import type { Project } from "@/types/domain";
 
 const project = {
   id: "project-1",

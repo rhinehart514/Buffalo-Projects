@@ -4,7 +4,7 @@ import type {
   Project,
   Vouch,
   WorkEntry,
-} from "@/types/accelerator";
+} from "@/types/domain";
 
 export type ProductStage = 0 | 1 | 2 | 3 | 4 | 5;
 

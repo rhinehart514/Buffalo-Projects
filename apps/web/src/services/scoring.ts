@@ -13,7 +13,7 @@ import type {
   Project,
   Vouch,
   WorkEntry,
-} from "@/types/accelerator";
+} from "@/types/domain";
 
 export interface ScoringInputs {
   builder: Builder;

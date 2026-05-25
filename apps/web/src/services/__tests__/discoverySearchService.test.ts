@@ -35,7 +35,7 @@ import {
   parseDiscoveryQueryHeuristic,
   searchBuildersForDiscovery,
 } from "@/services/discoverySearchService";
-import type { Builder, Project } from "@/types/accelerator";
+import type { Builder, Project } from "@/types/domain";
 
 describe("discoverySearchService", () => {
   beforeEach(() => {

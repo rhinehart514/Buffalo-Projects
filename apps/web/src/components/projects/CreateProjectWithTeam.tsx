@@ -10,7 +10,7 @@ import { TeamRolePicker, ROLES } from "./TeamRolePicker";
 
 import { Button, Filter, Input, Textarea } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
-import type { Project, ProjectRole } from "@/types/accelerator";
+import type { Project, ProjectRole } from "@/types/domain";
 
 type Step = "info" | "team";
 

@@ -29,7 +29,7 @@ import {
   SECTION_LABELS,
   type ProofPageSection,
 } from "@/constants/proofPageSections";
-import type { Builder, Project } from "@/types/accelerator";
+import type { Builder, Project } from "@/types/domain";
 
 interface Props {
   handle: string;

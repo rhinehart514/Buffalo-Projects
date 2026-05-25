@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { getDiscoveryBuilderProfileByHandle } from "@/services/discoverySearchService";
-import type { DiscoveryOrgType } from "@/types/accelerator";
+import type { DiscoveryOrgType } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 const ORG_TYPES = [

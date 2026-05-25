@@ -7,7 +7,7 @@ import type {
   Project,
   Vouch,
   WorkEntry,
-} from "@/types/accelerator";
+} from "@/types/domain";
 
 const now = new Date("2026-05-01T12:00:00.000Z");
 

@@ -16,7 +16,7 @@ import type {
   BuilderMode,
   DiscoveryOrgType,
   Track,
-} from "@/types/accelerator";
+} from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 const AVAILABILITY_VALUES: readonly Availability[] = [

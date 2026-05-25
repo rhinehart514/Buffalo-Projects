@@ -10,7 +10,7 @@ import { ROLES } from "./TeamRolePicker";
 import { Button, Filter, Input } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
-import type { ProjectRole } from "@/types/accelerator";
+import type { ProjectRole } from "@/types/domain";
 
 interface InviteFormProps {
   projectId: string;

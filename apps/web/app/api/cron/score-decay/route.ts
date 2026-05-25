@@ -9,7 +9,7 @@ import type {
   Milestone,
   Vouch,
   WorkEntry,
-} from "@/types/accelerator";
+} from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 const DAY_MS = 86_400_000;

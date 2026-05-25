@@ -1,17 +1,20 @@
 # DOMAIN.md
 
-Domain logic for Buffalo Projects. Invariants, lifecycles, and named
-constants. The Zod schemas in `@buffalo/schema` describe **shape**;
-this file describes **rules**.
+Domain rules for Buffalo Projects. Invariants, lifecycles, named
+constants. The TypeScript in `apps/web/src/types/domain.ts` and the
+Zod schemas in `@buffalo/schema` describe **shape**; this file
+describes **rules**.
 
 Format per entity:
-1. ERD box (fields with type / PK / FK / nullable markers)
-2. **Invariants** — rules enforced in code, cite `file:line`
+
+1. ERD box — fields with type / PK / FK / nullable markers
+2. **Invariants** — rules enforced in code; cite `file:line`
 3. **Lifecycle** — state machine as arrows
 4. **Constants** — named numbers with the reason they exist
 
 If an invariant has no enforcement, it is a wish. Either add the code
-or delete the line.
+or delete the line. TODOs below are kept honest — find the enforcer
+or strike the rule.
 
 ---
 
@@ -40,18 +43,21 @@ or delete the line.
 │stone│ │Entry │ │(embedded)│ │Evidence  │ │                 │
 └─────┘ └──────┘ └──────────┘ └──────────┘ └─────────────────┘
 
-                            ┌──────────────────────┐
-                            │     Organization     │   (Discover side)
-                            └──────────┬───────────┘
-                                       │ 1
-                                       ∞
-                            ┌──────────────────────┐
-                            │  Contact / Search    │ ──> Builder
-                            └──────────────────────┘
+  ┌──────────────────────┐         ┌──────────────────────┐
+  │     Organization     │         │       Program        │
+  │   (Discover side)    │         │ (posted opportunity) │
+  └──────────┬───────────┘         └──────────────────────┘
+             │ 1                           ▲ posted-by Builder
+             ∞
+  ┌──────────────────────┐
+  │  Contact / Search    │ ──> Builder
+  └──────────────────────┘
 ```
 
-Cross-cutting: `Vouch` references both `Builder` and optionally `Project`.
-`WorkEntry.source` may reference an external GitHub commit/release SHA.
+Cross-cutting: `Vouch` references both `Builder` and optionally
+`Project`. `WorkEntry.source` may reference an external GitHub
+commit/release SHA. `Program` is owned by the posting builder via
+`postedBy` but is not nested under them.
 
 ---
 
@@ -61,18 +67,26 @@ Cross-cutting: `Vouch` references both `Builder` and optionally `Project`.
 ┌────────────────────────────────────────────────┐
 │ Builder                                        │
 │────────────────────────────────────────────────│
-│ id              PK    string                   │
+│ uid             PK    string                   │
 │ handle          UQ    string  min(2)           │
 │ name                  string                   │
 │ email                 string                   │
+│ track                 "builder" | "operator"   │
 │ role                  "builder" | "admin"      │
 │ mode                  "solo" | "alumni"        │
+│ school                BuffaloSchool?  enum     │
+│ schoolName            string?         freetext │
+│ location              BuilderLocation?         │
+│ lifecycleStatus       "student" | "alumni" |   │
+│                       "non-student"  ?         │
 │ avatarUrl             string?  url             │
 │ oneLiner              string?                  │
 │ bio                   string?                  │
-│ school                string?                  │
-│ githubLogin           string?  (1:1 GitHub)    │
-│ linkedInId            string?  (1:1 LinkedIn)  │
+│ githubUsername        string?  (1:1 GitHub)    │
+│ linkedinProfile       LinkedInProfile?         │
+│ privacy               ProjectPrivacy           │
+│ showInDirectory       boolean?  default true   │
+│ discovery             BuilderDiscoverySettings?│
 │ publishedAt           Date?    null=draft      │
 └────────────────────────────────────────────────┘
 ```
@@ -80,12 +94,18 @@ Cross-cutting: `Vouch` references both `Builder` and optionally `Project`.
 ### Invariants
 
 - `handle` is globally unique and case-insensitive. URL is `/b/[handle]`.
-- `handle` is the only stable public identifier — never expose `id`.
+- `handle` is the only stable public identifier — never expose `uid`.
 - A Builder with `publishedAt == null` MUST NOT appear in Discover search.
+- A Builder with `showInDirectory === false` MUST NOT appear in Discover
+  search regardless of `publishedAt`.
 - A Builder cannot have two GitHub accounts linked. The pair
-  `(githubLogin, builderId)` is 1:1.
+  `(githubUsername, uid)` is 1:1.
 - `role = "admin"` is set manually in Firestore. There is no in-product
   promotion flow. Do not add one.
+- `school` (`BuffaloSchool` enum) is the canonical anchor for
+  `/at/[school]` routes; `schoolName` is the free-text the builder
+  typed. Read paths normalize the legacy `school: string` field onto
+  `schoolName` — do not backfill blindly.
 
 ### Lifecycle
 
@@ -99,13 +119,15 @@ signed_up → onboarding → unpublished_draft → published → (paused | activ
 - `onboarding → unpublished_draft`: handle claimed, at least one Project.
 - `unpublished_draft → published`: builder ships `/b/[handle]` (sets
   `publishedAt`).
-- `published → paused`: builder hides profile; Discover excludes.
+- `published → paused`: builder flips `showInDirectory = false`;
+  Discover excludes. Page may still serve at `/b/[handle]` unless
+  `privacy` is also flipped.
 
 ### Constants
 
 - `MIN_HANDLE_LENGTH = 2` — schema minimum (`@buffalo/schema` profileSchema).
-- `RESERVED_HANDLES = [admin, api, app, b, discover, ...]` — handles that
-  collide with route segments. **TODO: cite enforcer.**
+- `RESERVED_HANDLES` — handles colliding with route segments. **TODO:
+  cite the enforcer in `services/` or `lib/handleValidation`.**
 
 ---
 
@@ -116,26 +138,31 @@ signed_up → onboarding → unpublished_draft → published → (paused | activ
 │ Project                                            │
 │────────────────────────────────────────────────────│
 │ id                  PK    string                   │
-│ builderId           FK    → Builder.id  required   │
+│ builderId           FK    → Builder.uid  required  │
 │ slug                      string?                  │
 │ title                     string  required         │
 │ description               string  default=""       │
 │ privacy                   enum    default=private  │
 │                           private|link|public|     │
 │                           encrypted                │
+│ shareToken                string?  nanoid(21)      │
 │ stage                     enum?   idea..scaling    │
 │ category                  enum?   software..other  │
-│ templateType              enum?                    │
 │ primarySkills             string[]?                │
 │ proofStatements           string[]?                │
 │ skillEvidence             SkillEvidence[]?         │
-│ evidence                  ProjectEvidence[]?       │
-│ milestones                ProjectMilestone[]?      │
-│ evidenceBindings          { githubRepo?, ... }     │
+│ applicationAssets         {bullet, paragraph, …}?  │
+│ evidenceBindings          { githubRepo?, … }?      │
 │ projectUrl                string?  url             │
 │ githubRepoUrl             string?  url             │
+│ projectUrlStatus          "live"|"down"|"unknown"? │
 │ coverImageUrl             string?  url             │
 │ metricLabel/Value         string?  (one headline)  │
+│ pageConfig                { showMetrics, … }?      │
+│ collaborators             ProjectCollaborator[]?   │
+│ collaboratorIds           string[]?  (denormalized)│
+│ openRoles                 ProjectRole[]?           │
+│ order                     number                   │
 │ createdAt                 Date     required        │
 │ lastActiveAt              Date     required        │
 └────────────────────────────────────────────────────┘
@@ -144,22 +171,21 @@ signed_up → onboarding → unpublished_draft → published → (paused | activ
 ### Invariants
 
 - Every Project is owned by exactly one Builder (`builderId`, required).
-  Co-builders are tracked separately as `ProjectCollaborator`, not by
-  changing `builderId`.
+  Co-builders are tracked as `ProjectCollaborator` in
+  `Project.collaborators[]` with denormalized `collaboratorIds[]` for
+  Firestore rule checks — they do NOT change `builderId`.
 - `privacy` defaults to `"private"`. A Project is NOT publicly readable
-  until `privacy ∈ {link, public}`. Encrypted is for client-side-only
+  until `privacy ∈ {link, public}`. `encrypted` is for client-side-only
   blobs and MUST NOT be rendered server-side.
-- The proof page `/b/[handle]/[project]` MUST 404 for `privacy=private`
-  unless the requester is the owner or admin.
+- The proof page `/b/[handle]/[project]` MUST 404 for
+  `privacy=private` unless the requester is the owner, a collaborator,
+  or an admin.
 - `evidenceBindings.githubRepo` is the link key for incoming webhook
   deliveries. Two Projects MUST NOT bind the same repo for the same
   Builder.
 - `lastActiveAt` is updated by: new Milestone, new WorkEntry, owner
   edit, GitHub webhook delivery. NOT by view count, NOT by Discover
-  impressions.
-- `milestones` and `evidence` are embedded arrays. They are NOT a
-  separate collection at the schema level. See WorkEntry for the
-  collection-shaped sibling.
+  impressions. See [`lastActiveAt` is load-bearing](#cross-entity-rules).
 
 ### Lifecycle (privacy as state)
 
@@ -176,9 +202,9 @@ draft (private) ──> link-shared ──> public
 
 ### Constants
 
-- `OG_CACHE_TTL_SECONDS = ?` — **TODO: confirm in `/api/og/*`.**
-- `MAX_PRIMARY_SKILLS = ?` — **TODO: confirm UI cap.**
-- `MAX_EVIDENCE_ITEMS = ?` — **TODO: confirm UI cap.**
+- `OG_CACHE_TTL_SECONDS` — **TODO: confirm in `/api/og/*` headers.**
+- `MAX_PRIMARY_SKILLS` — **TODO: confirm UI cap.**
+- `MAX_EVIDENCE_ITEMS` — **TODO: confirm UI cap.**
 
 ---
 
@@ -191,65 +217,85 @@ Two shapes exist. This is real and intentional.
 │ ProjectMilestone (embedded)     │    │ Milestone (collection)          │
 │─────────────────────────────────│    │─────────────────────────────────│
 │ id?       string                │    │ id          PK   string         │
-│ title     string  required      │    │ projectId   FK   → Project.id   │
-│ note      string?               │    │ builderId   FK   → Builder.id   │
-│ date      string  required      │    │ source      enum github|manual  │
-└─────────────────────────────────┘    │ sourceRef   string  commit SHA  │
-   embedded in Project.milestones[]    │ title       string              │
-                                       │ occurredAt  Date                │
+│ title     string  required      │    │ builderId   FK   → Builder.uid  │
+│ note      string?               │    │ projectId   FK?  → Project.id   │
+│ date      string  required      │    │ shipped     string              │
+└─────────────────────────────────┘    │ learned     string              │
+   on Project.milestones[] (legacy)    │ next        string              │
+                                       │ source      "manual"|"github"|  │
+                                       │             "agent-draft"       │
+                                       │ sourceRef   string?  commit SHA │
+                                       │ evidenceLinks string[]?         │
+                                       │ photoUrls   string[]?           │
+                                       │ metric      { label, value, … }?│
+                                       │ comments    Comment[]           │
+                                       │ agentDrafted boolean?           │
+                                       │ publishedAt Date?  null=unpub.  │
+                                       │ editDiffPct number?  0–1        │
+                                       │ createdAt   Date                │
                                        └─────────────────────────────────┘
-                                          standalone, written by webhook
+                                          builders/{uid}/milestones/{id}
 ```
 
 ### Invariants
 
-- `ProjectMilestone` (embedded) is owner-authored, free-form.
-- `Milestone` (collection) is created by the GitHub webhook handler from
-  tagged commits.
-- Webhook-created Milestones are **idempotent on `(projectId, sourceRef)`**.
-  Re-delivery of the same commit MUST NOT create a duplicate. Established
-  in commit `0fefb629`.
-- A Milestone references the Project via `projectId`. If the Project is
-  deleted, Milestones are deleted with it (cascading).
+- The platform Milestone (collection) is the load-bearing shape today.
+  `ProjectMilestone` (embedded) survives on legacy projects.
+- Webhook-created Milestones are **idempotent on `(projectId,
+  sourceRef)`**. Re-delivery of the same commit MUST NOT create a
+  duplicate. Established in commit `0fefb629`.
+- A Milestone is render-visible on `/b/[handle]` iff `publishedAt !=
+  null`. Owner controls publish via
+  `/api/builder/me/milestones/[id]/publish` /
+  `/unpublish`.
+- A Milestone references the Project via `projectId`. If the Project
+  is deleted, Milestones are deleted with it (cascading).
+- `agentDrafted` + `editDiffPct` together let the UI show "AI draft,
+  edited X%" — the field is honest about provenance, do not strip it.
 
 ### Lifecycle
 
 ```
-GitHub commit tagged → webhook → upsert Milestone (idempotent)
-Owner action          → append to Project.milestones[]
+GitHub commit tagged → webhook → upsert Milestone (idempotent, source=github)
+Owner action          → create Milestone (source=manual)
+Coach Agent           → enqueue agent.coach.draft → Milestone (source=agent-draft, agentDrafted=true)
 ```
 
 ### Constants
 
-- `MILESTONE_COMMIT_TAG_PATTERN = ?` — **TODO: cite the parser. The tag
-  prefix that promotes a commit to a Milestone (e.g. `[milestone]`).**
+- `MILESTONE_COMMIT_TAG_PATTERN` — the tag prefix that promotes a
+  commit to a Milestone (e.g. `[ship]`, `[milestone]`).
+  **TODO: cite the parser in `services/normalizers/github.ts`.**
 
 ---
 
 ## WorkEntry
 
 ```
-┌──────────────────────────────────────────┐
-│ WorkEntry                                │
-│──────────────────────────────────────────│
-│ id            PK    string               │
-│ projectId     FK    → Project.id         │
-│ builderId     FK    → Builder.id         │
-│ source        enum  github_commit |      │
-│                     github_release |     │
-│                     manual               │
-│ sourceRef     string? (SHA / tag / null) │
-│ title         string                     │
-│ body          string?                    │
-│ occurredAt    Date                       │
-└──────────────────────────────────────────┘
+┌──────────────────────────────────────────────────┐
+│ WorkEntry                                        │
+│──────────────────────────────────────────────────│
+│ id            PK    string                       │
+│ builderId     FK    → Builder.uid                │
+│ projectId     FK?   → Project.id                 │
+│ source        enum  github_commit |              │
+│                     github_release |             │
+│                     manual                       │
+│ githubData    { sha, repoName, repoUrl, … }?     │
+│ annotation    string?  owner note                │
+│ title         string                             │
+│ visibility    "public" | "private"               │
+│ dateKey       "YYYY-MM-DD" (grouping)            │
+│ occurredAt    Date                               │
+│ createdAt     Date                               │
+└──────────────────────────────────────────────────┘
 ```
 
 ### Invariants
 
-- `(projectId, source, sourceRef)` is unique when `source != "manual"`.
-  Webhook re-delivery does not duplicate.
-- A `manual` WorkEntry has `sourceRef == null` and is owner-editable.
+- `(projectId, source, githubData.sha)` is unique when
+  `source != "manual"`. Webhook re-delivery does not duplicate.
+- A `manual` WorkEntry has no `githubData.sha` and is owner-editable.
 - A `github_*` WorkEntry is read-only in the UI; corrections require a
   new manual entry.
 
@@ -265,18 +311,23 @@ manual                → owner edit → write WorkEntry
 ## Vouch + VouchToken
 
 ```
-┌─────────────────────────────────────┐    ┌────────────────────────────────┐
-│ VouchToken                          │    │ Vouch                          │
-│─────────────────────────────────────│    │────────────────────────────────│
-│ id            PK   string           │    │ id            PK  string       │
-│ builderId     FK   → Builder.id     │    │ builderId     FK  → Builder.id │
-│ projectId     FK?  → Project.id     │ ──>│ projectId     FK? → Project.id │
-│ issuedAt      Date                  │    │ authorName    string  required │
-│ expiresAt     Date                  │    │ authorRole    string?          │
-│ redeemedAt    Date?  null=pending   │    │ text          string  required │
-│ revokedAt     Date?                 │    │ completedAt   Date?            │
-└─────────────────────────────────────┘    └────────────────────────────────┘
-        landing: /vouch/[token]                created when token redeemed
+┌────────────────────────────────────┐    ┌────────────────────────────────┐
+│ VouchToken                         │    │ Vouch                          │
+│────────────────────────────────────│    │────────────────────────────────│
+│ token         PK   string          │    │ id            PK   string      │
+│ builderId     FK   → Builder.uid   │    │ builderId     FK   → Builder.uid│
+│ createdAt     Date                 │ ──>│ projectId     FK?  → Project.id│
+│ redeemedVouchId  string?           │    │ token         string           │
+│ redeemedAt    Date?  null=pending  │    │ authorName    string? required │
+│                                    │    │ authorRole    string?          │
+│                                    │    │ relationship  string?          │
+│                                    │    │ contribution  string?  ≤ 200ch │
+│                                    │    │ outcome       string?  ≤ 300ch │
+│                                    │    │ text          string?          │
+│                                    │    │ createdAt     Date             │
+│                                    │    │ completedAt   Date?            │
+└────────────────────────────────────┘    └────────────────────────────────┘
+       landing: /vouch/[token]                   created on redemption
 ```
 
 ### Invariants
@@ -284,30 +335,30 @@ manual                → owner edit → write WorkEntry
 - A Vouch is created ONLY by redeeming a VouchToken. There is no
   un-tokened vouch path.
 - A VouchToken is single-use: `redeemedAt != null` blocks further use.
-- A VouchToken expires after `VOUCH_TOKEN_TTL_DAYS`. After expiry it
-  cannot be redeemed even if `redeemedAt == null`.
 - `authorName` is supplied by the voucher at redemption time. It is
   trust-by-token, not trust-by-account.
 - A Builder cannot self-vouch: the issuer of the token MUST NOT be the
-  same as the redeemer. **TODO: confirm enforcement.**
+  same as the redeemer. **TODO: confirm enforcement in
+  `services/vouchService.ts` or `/api/vouch/[token]`.**
 - Vouches displayed on `/b/[handle]` are ordered by `completedAt` desc.
 
 ### Lifecycle
 
 ```
-issued ──> (redeemed → Vouch created)
+issued ──> (redeemed → Vouch created, completedAt set)
    │
-   ├──> expired       (after VOUCH_TOKEN_TTL_DAYS)
+   ├──> expired       (if TTL is enforced, see Constants)
    │
    └──> revoked       (admin or issuer action)
 ```
 
 ### Constants
 
-- `VOUCH_TOKEN_TTL_DAYS = ?` — **TODO: confirm. Reason to pin: most
-  vouches land within 72h; longer TTL is stale-trust surface area.**
-- `MAX_PUBLIC_VOUCHES_ABOVE_FOLD = ?` — **TODO: confirm. Trust
-  degrades visually past a small number on the proof page.**
+- `VOUCH_TOKEN_TTL_DAYS` — **TODO: confirm in vouchService. Reason
+  to pin: most vouches land within 72h; longer TTL is stale-trust
+  surface area.**
+- `MAX_PUBLIC_VOUCHES_ABOVE_FOLD` — **TODO: confirm. Trust degrades
+  visually past a small number on the proof page.**
 
 ---
 
@@ -319,10 +370,18 @@ issued ──> (redeemed → Vouch created)
 │────────────────────────────────────────────│
 │ id           PK    string                  │
 │ name               string                  │
-│ orgType            enum  (university,      │
-│                          company, ...)     │
-│ status             enum  pending|approved| │
-│                          active            │
+│ slug         UQ    string                  │
+│ type               OrgType?  accelerator|  │
+│                              vc|employer|  │
+│                              university|…  │
+│ status             OrgStatus? pending|     │
+│                              approved|     │
+│                              active        │
+│ logoUrl            string?  url            │
+│ websiteUrl         string?  url            │
+│ contactEmail       string?                 │
+│ memberUids         string[]                │
+│ createdBy          string                  │
 │ createdAt          Date                    │
 └────────────────────────────────────────────┘
        │ 1
@@ -333,8 +392,8 @@ issued ──> (redeemed → Vouch created)
 │────────────────────────────────────────────│
 │ id           PK    string                  │
 │ orgId        FK    → Organization.id       │
-│ builderId    FK    → Builder.id  (target)  │
-│ initiatedBy        string  (org user id)   │
+│ builderId    FK    → Builder.uid (target)  │
+│ initiatedBy        string  (org user uid)  │
 │ at                 Date                    │
 └────────────────────────────────────────────┘
 ```
@@ -342,7 +401,8 @@ issued ──> (redeemed → Vouch created)
 ### Invariants
 
 - Discover search (`/discover/results`, `/discover/workspace`) MUST
-  exclude Builders where `publishedAt == null`.
+  exclude Builders where `publishedAt == null` or `showInDirectory ==
+  false`.
 - Only Organizations with `status == "active"` can initiate Contact.
 - A Contact write is the billable event (outcome-priced), not search
   itself. Search is free; reaching a builder is the SKU.
@@ -351,14 +411,84 @@ issued ──> (redeemed → Vouch created)
 
 ---
 
+## Program (posted opportunities)
+
+```
+┌────────────────────────────────────────────────┐
+│ Program                                        │
+│────────────────────────────────────────────────│
+│ id            PK    string                     │
+│ title               string                     │
+│ summary             string                     │
+│ url                 string  url                │
+│ source              string  host domain        │
+│ host                string?                    │
+│ category            ProgramCategory  enum      │
+│                     event|hackathon|cohort|    │
+│                     internship|fellowship|     │
+│                     grant|residency|conference│
+│                     |competition|other         │
+│ imageUrl            string?  url               │
+│ startAt             string?  ISO datetime      │
+│ endAt               string?  ISO datetime      │
+│ location            string?  free text         │
+│ placeSlug           string?  e.g. "buffalo"    │
+│ tags                string[]?                  │
+│ extractedBy         json-ld|og|ai|manual       │
+│ confidence          number?  0–1 (ai only)     │
+│ postedBy      FK    → Builder.uid              │
+│ postedByHandle      string?                    │
+│ createdAt           string  ISO                │
+│ updatedAt           string?  ISO               │
+└────────────────────────────────────────────────┘
+```
+
+### Invariants
+
+- Posted via URL paste, normalized through `/api/programs/parse`.
+  Extracted fields carry provenance via `extractedBy`. AI-extracted
+  fields carry a `confidence` score; UI should reflect it.
+- `placeSlug` is the link key into `/in/[place]` directory routes.
+- A Program's `postedBy` is the canonical owner — edits go through
+  that builder only.
+
+---
+
+## The artifact lifecycle
+
+The proof page is the product. The cross-entity flow that pulls
+everything else into orbit:
+
+```
+1. Project (privacy: private)
+   └── owner adds title, link, evidence, optional GitHub binding
+2. Milestones + WorkEntries accrue
+   └── manual + webhook (idempotent on (projectId, source, sourceRef))
+3. Owner hits Publish (privacy: public)
+   └── /b/[handle]/[project] goes live
+   └── lastActiveAt updated
+4. Owner sends the link
+   └── shareToken not required for public; required for link-only
+5. Discover surfaces the same page
+   └── Builder must be publishedAt != null AND showInDirectory == true
+6. Org sends Contact
+   └── billable event, not search
+7. Past collaborator redeems VouchToken
+   └── Vouch created, ordered desc on the proof page by completedAt
+```
+
+If a feature can't be plotted on this arc, it probably shouldn't ship
+this quarter.
+
+---
+
 ## Cross-entity rules
 
-These rules touch more than one entity and have no clean home above.
-
 - **Cascade deletes.** Deleting a Builder cascades to: Projects,
-  Milestones, WorkEntries, Vouches, VouchTokens, Notifications. Org
-  Contacts referencing a deleted Builder are tombstoned, not deleted
-  (audit trail). **TODO: confirm in admin delete flow.**
+  Milestones, WorkEntries, Vouches, VouchTokens, Notifications,
+  Programs they posted. Org Contacts referencing a deleted Builder are
+  tombstoned, not deleted (audit trail). **TODO: confirm in admin
+  delete flow.**
 - **Idempotency keys.** All webhook-driven writes (GitHub
   commit/release → Milestone, WorkEntry) MUST use a stable idempotency
   key derived from `(projectId, source, sourceRef)`. Established
@@ -368,14 +498,33 @@ These rules touch more than one entity and have no clean home above.
   the Builder schema does NOT make it public — it MUST be explicitly
   added to the public serializer. Default = private.
 - **`lastActiveAt` is load-bearing.** Discover ranking, decay scoring,
-  and the "active" badge all depend on it. Anything that writes to a
+  and the "active" badge depend on it. Anything that writes to a
   Project should update `lastActiveAt`. Do not let it drift.
+
+---
+
+## Legacy names still load-bearing
+
+Names that reference deleted scope but whose code is alive. Listed so
+nobody chases a ghost — and so a future rename has a checklist.
+
+| Field / file | Where it's read or written | What to know |
+| --- | --- | --- |
+| `CachedScores.cohort_readiness` | `services/scoring.ts`, `/api/builder/scores` | One of six scores actively computed. Renaming requires updating the score writer + the public surface. |
+| `email.coachDrafts` on `NotificationPreference` | `/api/builder/me/notifications`, `lib/unsubscribeToken.ts`, `services/notifications/dispatcher.ts` | Coach Agent product chrome was removed; the `agent.coach.draft` queue topic + this preference flag are still in flight. |
+| `NotificationPreference.sms`, `.quietHours` | `services/notifications/dispatcher.ts`, `services/notifications/preferences.ts`, `/api/builder/me/notifications` | Twilio sender removed; preference branches still type-checked and read. Don't drop from the type without rewriting the dispatcher. |
+| `Builder.evidenceTrack` | `/api/builder/me/page-strength`, `/api/builders/[handle]` | Renames "code/product/content/service/impact" track. Publicly serialized. |
+| `services/acceleratorService.ts` | imported by app/web routes | File name predates the `accelerator.ts → domain.ts` rename. Rename + update imports in a focused session. |
+
+Rule: if you touch one of these names, rewrite the consumer in the same
+session. Don't half-rename.
 
 ---
 
 ## What this file is NOT
 
-- Not a schema. `@buffalo/schema` is the schema.
+- Not a schema. `apps/web/src/types/domain.ts` and
+  `@buffalo/schema` are the schema.
 - Not a sitemap. `CLAUDE.md` is the sitemap and route contract.
 - Not a changelog. `git log` is the changelog.
 - Not a vision doc. There is no vision doc.

@@ -15,7 +15,7 @@ import {
   PublicProjectHero,
   type PublicProofVisibility,
 } from "@/components/ui-next";
-import type { Builder, Project } from "@/types/accelerator";
+import type { Builder, Project } from "@/types/domain";
 
 interface Props {
   builder: Builder;

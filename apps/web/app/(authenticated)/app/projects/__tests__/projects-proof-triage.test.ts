@@ -8,7 +8,7 @@ import {
   visibilityBadge,
 } from "../projects-proof-triage";
 
-import type { Project } from "@/types/accelerator";
+import type { Project } from "@/types/domain";
 
 function project(overrides: Partial<Project> = {}): Project {
   return {

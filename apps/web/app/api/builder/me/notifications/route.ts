@@ -5,7 +5,7 @@ import { z } from "zod";
 import { verifyAuth } from "@/lib/auth";
 import { enforce } from "@/lib/rateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
-import type { NotificationPreference } from "@/types/accelerator";
+import type { NotificationPreference } from "@/types/domain";
 
 const PreferencePatch = z.object({
   email: z

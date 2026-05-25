@@ -17,7 +17,7 @@ import {
   Textarea,
 } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
-import type { Builder } from "@/types/accelerator";
+import type { Builder } from "@/types/domain";
 
 async function getIdToken(): Promise<string | null> {
   const { getAuth } = await import("firebase/auth");

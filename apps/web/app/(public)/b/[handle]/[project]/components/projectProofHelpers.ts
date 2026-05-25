@@ -1,5 +1,5 @@
 import type { PublicProofVisibility } from "@/components/ui-next";
-import type { Builder, Project, Vouch, WorkEntry } from "@/types/accelerator";
+import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
 
 export function defaultProofStatements({
   project,

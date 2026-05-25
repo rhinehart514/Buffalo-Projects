@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
-import type { ProjectRole } from "@/types/accelerator";
+import type { ProjectRole } from "@/types/domain";
 
 export interface PendingInvite {
   id: string;

@@ -31,7 +31,7 @@ import {
   Surface,
 } from "@/components/ui-next";
 import { Braces, Code2, Copy, Sparkles, X } from "@/icons";
-import type { Builder, Project, Vouch, WorkEntry } from "@/types/accelerator";
+import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
 
 interface Props {
   builder: Builder;

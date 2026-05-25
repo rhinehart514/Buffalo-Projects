@@ -8,7 +8,7 @@ import type {
   Project,
   ProofSuggestion,
   ProofSuggestionKind,
-} from "@/types/accelerator";
+} from "@/types/domain";
 
 type SuggestionDraft = Omit<
   ProofSuggestion,

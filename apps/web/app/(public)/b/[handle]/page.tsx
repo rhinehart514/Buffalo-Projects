@@ -47,7 +47,7 @@ import {
 import { countFollowers } from "@/services/followService";
 import { getMilestones as getNewMilestones } from "@/services/milestoneService";
 import { getWorkEntries } from "@/services/workEntryService";
-import type { Milestone, WorkEntry } from "@/types/accelerator";
+import type { Milestone, WorkEntry } from "@/types/domain";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {

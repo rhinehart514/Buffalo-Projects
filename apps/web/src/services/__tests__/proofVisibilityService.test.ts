@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
-import type { Builder, Project, Vouch, WorkEntry } from "@/types/accelerator";
+import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
 
 const now = new Date("2026-05-12T12:00:00.000Z");
 

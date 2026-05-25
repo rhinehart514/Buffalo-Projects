@@ -13,7 +13,7 @@ import {
 } from "@/components/ui-next";
 import { adminDb } from "@/services/firebaseAdmin";
 import { getInviteByToken } from "@/services/projectInviteService";
-import type { ProjectInvite, Project, Builder } from "@/types/accelerator";
+import type { ProjectInvite, Project, Builder } from "@/types/domain";
 
 interface PageProps {
   params: Promise<{ token: string }>;

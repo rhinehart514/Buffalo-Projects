@@ -21,7 +21,7 @@ import {
   Surface,
 } from "@/components/ui-next";
 import { cn } from "@/lib/utils";
-import type { DiscoveryOrgType } from "@/types/accelerator";
+import type { DiscoveryOrgType } from "@/types/domain";
 
 const ORG_TYPES: Array<{ value: DiscoveryOrgType; label: string }> = [
   { value: "recruiter", label: "Recruiter" },

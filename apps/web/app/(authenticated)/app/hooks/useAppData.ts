@@ -12,7 +12,7 @@ import type {
   ProofSuggestion,
   Vouch,
   WorkEntry,
-} from "@/types/accelerator";
+} from "@/types/domain";
 
 type ViewState =
   | "loading"

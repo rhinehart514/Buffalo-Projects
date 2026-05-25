@@ -14,7 +14,7 @@ import {
 import { Timestamp, type FieldValue } from "firebase/firestore";
 
 import { db } from "@/services/firebase";
-import type { Notification, NotificationType } from "@/types/accelerator";
+import type { Notification, NotificationType } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 const COLLECTION = "notifications";

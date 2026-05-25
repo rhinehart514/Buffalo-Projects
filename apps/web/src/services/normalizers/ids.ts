@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-import type { WorkEntrySource } from "@/types/accelerator";
+import type { WorkEntrySource } from "@/types/domain";
 
 /**
  * Deterministic WorkEntry id: `hash(builderId + source + sourceRef)`.

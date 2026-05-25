@@ -7,7 +7,7 @@ import {
   rejectProofSuggestion,
   updateProofSuggestion,
 } from "@/services/proofSuggestionService";
-import type { ProofSuggestionKind } from "@/types/accelerator";
+import type { ProofSuggestionKind } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {

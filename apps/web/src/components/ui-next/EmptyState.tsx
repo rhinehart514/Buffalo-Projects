@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { type ReactNode } from "react";
 
-import { cn } from "@/lib/utils";
-
 import { Button } from "./Button";
+
+import { cn } from "@/lib/utils";
 
 type EmptyStateVariant = "default" | "error";
 type EmptyStateSize = "sm" | "md";
@@ -30,19 +30,17 @@ const sizeStyles: Record<EmptyStateSize, { wrap: string; icon: string }> = {
   md: { wrap: "p-10", icon: "size-11" },
 };
 
-const variantStyles: Record<
-  EmptyStateVariant,
-  { wrap: string; icon: string }
-> = {
-  default: {
-    wrap: "border-dashed border-border bg-muted/40",
-    icon: "border-border bg-background text-foreground-secondary",
-  },
-  error: {
-    wrap: "border-solid border-destructive/30 bg-destructive/[0.05]",
-    icon: "border-destructive/30 bg-background text-destructive",
-  },
-};
+const variantStyles: Record<EmptyStateVariant, { wrap: string; icon: string }> =
+  {
+    default: {
+      wrap: "border-dashed border-border bg-muted/40",
+      icon: "border-border bg-background text-foreground-secondary",
+    },
+    error: {
+      wrap: "border-solid border-destructive/30 bg-destructive/[0.05]",
+      icon: "border-destructive/30 bg-background text-destructive",
+    },
+  };
 
 export function EmptyState({
   title,

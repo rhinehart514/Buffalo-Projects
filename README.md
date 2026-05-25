@@ -1,103 +1,119 @@
 # Buffalo Projects
 
-**Turn what you ship into proof people can inspect.**
+A single sendable proof page for what you shipped — plus a Discover side
+so recruiters, mentors, accelerators, and grant orgs can find a builder
+by their actual work. Anchored to Buffalo, NY (with national reach).
 
-Buffalo Projects helps builders turn repos, demos, screenshots, and shipped
-work into a single proof page that travels — in DMs, on X, on application
-forms, in cold emails. Recruiters, mentors, grant orgs, and collaborators
-can find builders by their actual work, not their résumé.
+Hosted at [buffaloprojects.com](https://buffaloprojects.com). Open source.
 
-The product is open-source. The hosted instance lives at
-[buffaloprojects.com](https://buffaloprojects.com).
+## The day-one session
 
-## Two surfaces, one artifact
+1. Land on `/`. See a real proof page above the fold.
+2. Sign up at `/signup`. No GitHub required.
+3. Land at `/app`. Add a project at `/app/projects/new` — title, what
+   shipped, the link.
+4. Optional: `/app/settings` → connect GitHub. Commits and releases feed
+   the work log automatically.
+5. Hit **Publish** on `/app/[projectId]`. `/b/[handle]/[project]` goes
+   live.
+6. Send the link. Discover surfaces the same page to orgs. A past
+   collaborator vouches via `/vouch/[token]`.
 
-**Builders** sign in, connect GitHub, publish a project page at `/b/[handle]`.
-The page is the artifact — share the link anywhere.
+If those six steps don't work, nothing else matters.
 
-**Discovery orgs** (recruiters, accelerators, investors, grant programs, mentors)
-sign up at `/discover`, search builders by shipped work, and contact them
-directly. Builders control what shows up in search.
+## Sitemap
 
-## Stack
+```
+Public
+  /                            landing
+  /b/[handle]                  builder proof page
+  /b/[handle]/[project]        single-project proof page
+  /b/[handle]/json             machine-readable export
+  /b/[handle]/edit             owner-only inline editor
+  /discover                    org-side landing
+  /discover/results            search
+  /discover/workspace          org account
+  /discover/b/[handle]         org-side view of a builder
+  /in/buffalo                  builders anchored in Buffalo, NY
+  /at/[school]                 builders at UB, Canisius, Buff State, …
+  /programs                    posted opportunities (hackathons, grants, …)
+  /programs/[id]               program detail
+  /invite/[token]              project collaboration invite
+  /vouch/[token]               vouch redemption
 
-| Layer | Tech |
-| --- | --- |
-| Framework | Next.js 15 (App Router) + React 19 |
-| Language | TypeScript |
-| Styling | Tailwind CSS + Radix UI |
-| Backend | Firebase Auth / Firestore / Storage |
-| AI | Anthropic (Discover search query parsing) |
-| Email | Resend |
-| Cache / Rate limit | Upstash Redis |
-| Deploy | Vercel |
-| Tests | Vitest + Playwright |
+Builder (authenticated)
+  /app                         home
+  /app/[projectId]             project workspace
+  /app/projects/new            add project
+  /app/programs/new            post an opportunity
+  /app/discover                org reach-out inbox
+  /app/network                 connections
+  /app/settings                identity, GitHub, privacy, discovery
 
-## Getting started
-
-```bash
-pnpm install
-cp apps/web/.env.example apps/web/.env.local   # fill in Firebase + Resend + Anthropic + Upstash
-pnpm dev                                       # http://localhost:3000
+Admin              /admin
+Auth               /signin /signup /join /linkedin-complete
+CLI device auth    /cli/login
 ```
 
-Required env (see `apps/web/.env.example`): `NEXT_PUBLIC_FIREBASE_*`,
-`FIREBASE_SERVICE_ACCOUNT_*`, `GITHUB_CLIENT_*`, `UPSTASH_REDIS_*`,
+## Local dev
+
+```
+pnpm install
+cp apps/web/.env.example apps/web/.env.local
+pnpm dev
+```
+
+Required env: `NEXT_PUBLIC_FIREBASE_*`, `FIREBASE_SERVICE_ACCOUNT_*`,
+`GITHUB_CLIENT_*`, `GITHUB_WEBHOOK_SECRET`, `UPSTASH_REDIS_REST_*`,
 `RESEND_API_KEY`, `ANTHROPIC_API_KEY`.
+
+Emulators: `pnpm emulators` (Firestore / Auth / Storage),
+`pnpm seed:emulator`.
 
 ## Commands
 
-```bash
-pnpm dev              # Dev server
-pnpm build            # Production build
-pnpm typecheck        # TypeScript across all @buffalo/* packages
-pnpm lint             # ESLint (apps/web only)
-pnpm test             # Vitest unit + integration tests
-pnpm test:e2e         # Playwright
-pnpm check:deep       # Full quality gate
-pnpm emulators        # Firestore + Auth + Storage emulators
+```
+pnpm dev          dev server
+pnpm build        verify env, then build
+pnpm typecheck    @buffalo/* across the monorepo
+pnpm lint         apps/web, --max-warnings=0
+pnpm test         Vitest unit + integration
+pnpm test:e2e     Playwright
+pnpm check:deep   full gate (typecheck + lint + knip + cycles + depcheck + test)
 ```
 
-## Repo shape
+## Stack
+
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind · Firebase
+(Auth / Firestore / Storage) · Anthropic (Discover query parsing) ·
+Resend · Upstash Redis · Vercel · Vitest + Playwright.
+
+## Repo
 
 ```
 apps/
-  web/       Next.js App Router product (the whole UI + API)
-  cli/       Local project.md linting + AI agent tooling
-  mcp/       MCP server surface for AI agents
+  web/    Next.js 15 — the entire UI + API
+  cli/    `buffalo` CLI: lints local project.md, device-code auth via /cli/login
+  mcp/    @buffalo/mcp-server: builder + project metadata for AI agents
 
 packages/
-  core/      Domain ports and service interfaces
-  density/   Pure project-density scoring
-  firebase/  Firebase adapter boundary
-  projectmd/ project.md serializer
-  schema/    Public Zod schemas for project/profile/vouch data
-  ui/        Shared UI placeholder
+  schema/      Zod schemas + types
+  core/        Repository interfaces, pure helpers (no I/O)
+  density/     Project density scoring
+  projectmd/   project.md parse + serialize
+  firebase/    Firebase adapter boundary
+  ui/          Plain HTML renderer for CLI project preview (not React)
 ```
 
-**Architectural rules:**
-- Domain packages do not import from `apps/web`.
-- Next.js route handlers are thin adapters around plain TypeScript services in `apps/web/src/services/`.
-- UI primitives live in `apps/web/src/components/ui-next/` — import from there, not from primitives directly.
-- Design tokens live in `apps/web/src/tokens/` — import from `@/tokens`, not raw values.
+`apps/web` consumes only `density` and `projectmd` from the workspace.
+React components live in `apps/web/src/components/`.
 
-## What's in scope
+## Working in this repo
 
-- Builder profile + project pages
-- Project density scoring + readiness checks
-- GitHub sync (real-time webhook + polling)
-- Vouches (token-based endorsements)
-- Discover (org-side search + contact)
-
-## What's out of scope
-
-- Cohorts, chapters, sponsors, demo days, partner agreements
-- BMC canvas onboarding
-- Multi-source ingestion (Instagram, Substack, GBP, Square)
-- SMS / Twilio
-- Coach / Operator / Verifier AI agents
-
-If you want to build those, fork — they're not coming back to this branch.
+- `CLAUDE.md` — agent + contributor working note: what to ship, what
+  to refuse, conventions.
+- `DOMAIN.md` — entity ERD, invariants with `file:line` citations,
+  lifecycles, named constants.
 
 ## License
 

@@ -7,7 +7,7 @@
 import type { TemplateKey } from "./templates";
 
 import { adminDb } from "@/services/firebaseAdmin";
-import type { NotificationPreference } from "@/types/accelerator";
+import type { NotificationPreference } from "@/types/domain";
 
 // ── Template → preference-category mapping ─────────────────────────
 

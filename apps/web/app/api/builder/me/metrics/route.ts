@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { adminDb } from "@/services/firebaseAdmin";
-import type { MetricLabel, MetricUnit } from "@/types/accelerator";
+import type { MetricLabel, MetricUnit } from "@/types/domain";
 
 const VALID_LABELS: MetricLabel[] = [
   "monthly_revenue",

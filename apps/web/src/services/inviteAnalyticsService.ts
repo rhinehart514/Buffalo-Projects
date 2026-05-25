@@ -6,7 +6,7 @@
 import { FieldValue } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
-import type { ProjectRole } from "@/types/accelerator";
+import type { ProjectRole } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 // ── Types ─────────────────────────────────────────────────────────────

@@ -6,7 +6,7 @@
 import { create } from "zustand";
 
 import { getIdToken } from "@/lib/getIdToken";
-import type { Project, ProjectPrivacy } from "@/types/accelerator";
+import type { Project, ProjectPrivacy } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 interface ProjectListStore {

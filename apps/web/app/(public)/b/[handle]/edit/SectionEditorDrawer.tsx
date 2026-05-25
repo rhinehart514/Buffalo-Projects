@@ -13,7 +13,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { SideDrawer } from "./SideDrawer";
 
 import { Button, Input, Textarea } from "@/components/ui-next";
-import type { Builder } from "@/types/accelerator";
+import type { Builder } from "@/types/domain";
 
 export type EditTarget = "identity" | "social" | "project" | "metrics" | null;
 

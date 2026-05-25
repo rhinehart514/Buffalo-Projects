@@ -13,7 +13,7 @@ import {
   type DiscoveryProjectStage,
 } from "@/services/discoverySearchService";
 import { adminDb } from "@/services/firebaseAdmin";
-import type { DiscoveryOrgType } from "@/types/accelerator";
+import type { DiscoveryOrgType } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 const ORG_TYPES = [

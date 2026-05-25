@@ -16,7 +16,7 @@ import {
   getVouchesForBuilder,
 } from "@/services/acceleratorService";
 import { getWorkEntries } from "@/services/workEntryService";
-import type { GitHubStats, ProjectPrivacy } from "@/types/accelerator";
+import type { GitHubStats, ProjectPrivacy } from "@/types/domain";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {

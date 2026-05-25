@@ -18,7 +18,7 @@ import {
   CardTitle,
 } from "@/components/ui-next";
 import { auth } from "@/services/firebase";
-import type { ProjectInvite, Project, Builder } from "@/types/accelerator";
+import type { ProjectInvite, Project, Builder } from "@/types/domain";
 
 const ROLE_LABELS: Record<string, string> = {
   lead: "Lead",

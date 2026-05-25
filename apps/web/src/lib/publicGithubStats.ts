@@ -1,4 +1,4 @@
-import type { GitHubStats, Project } from "@/types/accelerator";
+import type { GitHubStats, Project } from "@/types/domain";
 
 type ProjectWithRepo = Pick<Project, "githubRepoUrl">;
 

@@ -1,7 +1,7 @@
 import { Globe, Github, FileText } from "lucide-react";
 
 import { Badge } from "@/components/ui-next";
-import type { Project } from "@/types/accelerator";
+import type { Project } from "@/types/domain";
 
 /**
  * Infers the primary artifact type for a project and renders a compact badge.

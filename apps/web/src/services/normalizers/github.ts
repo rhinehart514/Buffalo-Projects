@@ -13,7 +13,7 @@ import { createMilestoneIdempotent } from "@/services/milestoneService";
 import { externalMilestoneId } from "@/services/normalizers/ids";
 import { enqueue } from "@/services/queue";
 import { createWorkEntryIdempotent } from "@/services/workEntryService";
-import type { Project } from "@/types/accelerator";
+import type { Project } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 export interface GitHubNormalizePayload {

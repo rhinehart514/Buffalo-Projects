@@ -9,7 +9,7 @@ import {
   revokeInvite,
 } from "@/services/projectInviteService";
 import { getProject } from "@/services/projectService";
-import type { ProjectRole } from "@/types/accelerator";
+import type { ProjectRole } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {

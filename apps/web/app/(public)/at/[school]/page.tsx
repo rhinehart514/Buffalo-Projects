@@ -19,7 +19,7 @@ import {
   BUFFALO_SCHOOL_SLUGS,
   isBuffaloSchool,
   type BuffaloSchool,
-} from "@/types/accelerator";
+} from "@/types/domain";
 
 interface SchoolPageProps {
   params: Promise<{ school: string }>;

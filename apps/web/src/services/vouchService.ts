@@ -6,7 +6,7 @@
 import { FieldValue } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
-import type { Vouch } from "@/types/accelerator";
+import type { Vouch } from "@/types/domain";
 
 // ── CRUD ────────────────────────────────────────────────────────────
 

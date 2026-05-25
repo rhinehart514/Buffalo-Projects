@@ -34,7 +34,7 @@ import {
   Skeleton,
   Surface,
 } from "@/components/ui-next";
-import type { Project, WorkEntry } from "@/types/accelerator";
+import type { Project, WorkEntry } from "@/types/domain";
 
 function timeAgo(date: Date | string | undefined | null): string {
   if (!date) {

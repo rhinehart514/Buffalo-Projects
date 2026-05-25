@@ -1,7 +1,7 @@
 import { projectMdFileName, projectToMarkdown } from "@buffalo/projectmd";
 
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
-import type { Project } from "@/types/accelerator";
+import type { Project } from "@/types/domain";
 
 function compact(value: string | undefined | null) {
   return value?.replace(/\s+/g, " ").trim() ?? "";

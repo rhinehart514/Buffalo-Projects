@@ -2,7 +2,7 @@ import { SectionHeader } from "./SectionHeader";
 import { formatGitHubDate } from "./workEntryHelpers";
 
 import { Badge, Card, CardDescription, CardMeta } from "@/components/ui-next";
-import type { Builder, GitHubStats } from "@/types/accelerator";
+import type { Builder, GitHubStats } from "@/types/domain";
 
 type GitHubItem =
   | ({ type: "release" } & GitHubStats["releases"][number])

@@ -1,7 +1,7 @@
 import { scoreProjectDensity } from "@buffalo/density";
 
 import { getProjectDomainDiagnostic } from "@/lib/projectTemplates";
-import type { Project } from "@/types/accelerator";
+import type { Project } from "@/types/domain";
 
 export type ProjectFilterKey =
   | "all"

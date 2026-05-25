@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "crypto";
 import { FieldValue } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
-import type { DiscoveryOrgType } from "@/types/accelerator";
+import type { DiscoveryOrgType } from "@/types/domain";
 
 export type DiscoveryOrgPlan = "free" | "pro" | "enterprise";
 

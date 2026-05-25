@@ -1,147 +1,159 @@
 # CLAUDE.md
 
-Guidance for Claude Code (claude.ai/code) and other AI agents working in
-this repository.
+Working note. Read first when starting in this repo.
 
-## Wedge — one sentence
+## What this is
 
-Buffalo Projects helps builders turn shipped work into a single sendable
-proof page that recruiters, mentors, and orgs can inspect and contact from.
+Buffalo Projects turns shipped work into a single sendable proof page at
+`/b/[handle]`. The Discover side lets recruiters, mentors, accelerators,
+and grant orgs find a builder by what they actually shipped. Anchored
+to Buffalo, NY — `/in/buffalo` is the local directory, `/at/[school]`
+shows builders by school (UB, Canisius, Buff State, …).
 
-## What's in vs. out
+The proof page is the artifact. Everything else exists to feed it, make
+it more credible, and get it in front of the right person.
 
-**In:**
-- Builder loop: sign up → connect GitHub → publish at `/b/[handle]`
-- Public proof pages: `/b/[handle]`, `/b/[handle]/[project]`, owner edit
-- Discover: org accounts, AI-parsed search, contact builders
-- Vouches, milestones, work entries, density scoring
-- Admin (thin): builder moderation, vouches, logs, cron control
-- CLI + MCP server for builders who want to drive Buffalo from the terminal
-  or expose project metadata to AI agents
+## Day-one session (the spec)
 
-**Out — do not add code for these without explicit go-ahead:**
-- Cohorts, pods, chapters, sponsors, partner agreements, demo days
-- 5-week curriculum, week-based milestones, BMC canvas onboarding
-- Multi-source ingestion (Instagram, Substack, GBP, Square)
-- SMS / Twilio / phone verification
-- Coach / Operator / Verifier / Matcher AI agents
-- Employer-matching success-fee billing
+1. Land on `/`. See a real proof page above the fold.
+2. Sign up at `/signup`. **Not GitHub-gated** — operators are a real
+   builder type and must be able to start.
+3. Land at `/app`. Add a project at `/app/projects/new`.
+4. Optional: `/app/settings` → connect GitHub. Commits + releases feed
+   the work log.
+5. Hit Publish on `/app/[projectId]`. `/b/[handle]/[project]` goes
+   live.
+6. Send the link. Discover surfaces the same page to orgs. A past
+   collaborator vouches via `/vouch/[token]`.
 
-These were all deleted in commits `044e3cb0` and after. The deletion was
-deliberate. Restoring any of them needs a real reason.
+If a change makes any of those six steps worse, push back before code.
 
-## Commands
+## Ship rules
 
-```bash
-pnpm dev                # localhost:3000 (apps/web)
-pnpm build              # verify env, then build
-pnpm typecheck          # TS across the app + all @buffalo/* packages
-pnpm lint               # ESLint for apps/web
-pnpm test               # Vitest unit + integration with coverage
-pnpm test:e2e           # Playwright
-pnpm check:deep         # Full quality gate
-pnpm emulators          # Firestore / Auth / Storage emulators
-```
+- Polish the proof page first. It's the only place the user is paying
+  for attention.
+- Builder-controlled visibility beats org reach. A builder must always
+  be able to disappear from Discover.
+- Idempotency on every webhook write — key on `(projectId, source,
+  sourceRef)`.
+- Owner-only writes through `/api/builder/*`. Public reads through
+  `/api/builders/*`. No third "me" namespace.
+- Default privacy is private. Adding a field to the Builder schema
+  does NOT make it public — public exposure is explicit, per field, in
+  the public serializer.
 
-### Run a single test
+## Refuse without asking
 
-```bash
-pnpm --filter @buffalo/web exec vitest run path/to/file.test.ts
-pnpm --filter @buffalo/web exec vitest run -t "test name pattern"
-pnpm --filter @buffalo/web exec playwright test tests/auth.next.spec.ts
-```
+- Cohort / pod / week semantics as new fields on Builder, Project, or
+  Milestone. Naming debt at the type level (e.g. `cohort_readiness`)
+  is documented in `DOMAIN.md` and kept until consumers move — but
+  new cohort scope is out.
+- Coach / Operator / Verifier / Matcher AI agents as new product
+  surfaces. The `agent.coach.draft` queue topic is fine to keep using;
+  new agent product chrome is not.
+- New integrations beyond GitHub / LinkedIn / Resend / Anthropic /
+  Upstash / Firebase.
+- New `/api/me/*` namespace. Current-user endpoints live under
+  `/api/builder/me/*`.
+- Resurrecting deleted route groups: `(operator)`, `/api/organize/*`,
+  `/api/partners/*`, `/api/opportunities/*`, `/api/cohort/*`.
+- Singular/plural duplicates of an existing API path.
 
-## Monorepo layout
+## Monorepo
 
-This is a pnpm + turbo workspace with three apps and a small set of
-shared packages.
+pnpm + turbo. Three apps, six packages.
 
-### Apps
-
-- **`apps/web`** — the Next.js 15 product. Everything user-facing.
-- **`apps/cli`** — the `buffalo` CLI. Lints local `project.md` files,
-  renders a preview. Distributed as a workspace binary. Pairs with the
-  `/cli/login` browser route which exchanges a device code for an API
-  key.
-- **`apps/mcp`** — the Buffalo MCP server (`@buffalo/mcp-server`). Exposes
-  builder/project metadata to AI agents via the Model Context Protocol.
-  Pairs with the `/api/mcp` Next.js route.
-
-### Workspace packages
+| App | Purpose |
+| --- | --- |
+| `apps/web` | Next.js 15 App Router. The entire UI + API. |
+| `apps/cli` | `buffalo` CLI. Lints local `project.md`. Pairs with `/cli/login` for device-code auth. |
+| `apps/mcp` | `@buffalo/mcp-server`. Exposes builder + project metadata to AI agents over MCP. Pairs with `/api/mcp`. |
 
 | Package | Purpose | Consumed by |
 | --- | --- | --- |
-| `@buffalo/schema` | Zod schemas + types for `Project`, `Builder`, `Milestone`. The source of truth for shared types. | core, density, projectmd, ui, cli, mcp |
-| `@buffalo/core` | Repository interfaces (e.g. `ProjectRepository`) and pure domain helpers. No I/O. | cli, mcp, firebase (re-export) |
-| `@buffalo/density` | Density scoring algorithm shared between web and CLI. | web, cli, mcp |
-| `@buffalo/projectmd` | `project.md` parse / serialize. Shared between web and CLI. | web, cli, mcp |
-| `@buffalo/ui` | Plain HTML renderer for project preview (used by CLI). Not a React UI library. | cli |
+| `@buffalo/schema` | Zod schemas + types. Source of truth for shape. | core, density, projectmd, ui, cli, mcp |
+| `@buffalo/core` | Repository interfaces + pure helpers. No I/O. | cli, mcp, firebase |
+| `@buffalo/density` | Density scoring. | web, cli, mcp |
+| `@buffalo/projectmd` | `project.md` parse + serialize. | web, cli, mcp |
+| `@buffalo/firebase` | Firebase adapter boundary. | — |
+| `@buffalo/ui` | Plain HTML renderer for CLI preview. **Not a React UI library.** | cli |
 
-`@buffalo/web` (apps/web) consumes only `density` and `projectmd`. Web's
-React components live in `apps/web/src/components/`, not in packages —
-the workspace packages exist to share logic between web/cli/mcp.
+`apps/web` consumes only `density` and `projectmd` from the workspace.
+Web's React components live in `apps/web/src/components/`, not packages —
+packages exist to share logic with cli/mcp.
 
-## Architecture (apps/web)
+## Live surface (apps/web)
 
-Next.js 15 App Router. Firebase backend. Deployed on Vercel.
+Next.js 15 App Router, Firebase backend (Auth / Firestore / Storage),
+Vercel.
 
 ### Route groups
 
-- `apps/web/app/(public)/` — landing (`/`), proof pages (`/b/[handle]`,
-  `/b/[handle]/[project]`, `/b/[handle]/edit`), Discover
-  (`/discover`, `/discover/results`, `/discover/workspace`,
-  `/discover/signup`, `/discover/b/[handle]`), invite landing
-  (`/invite/[token]`), vouch landing (`/vouch/[token]`), legal, and
-  static marketing (`/example`, `/example/community`, `/how-it-works`).
-- `apps/web/app/(authenticated)/` — `/app` builder hub (with
-  `/app/[projectId]`, `/app/discover`, `/app/projects/new`,
-  `/app/settings`) and `/admin`.
-- `apps/web/app/(auth)/` — `/signin`, `/signup`, `/join`,
-  `/linkedin-complete`.
-- `apps/web/app/cli/login` — out-of-group CLI device auth page.
-- `apps/web/app/offline` — PWA offline fallback.
-- `apps/web/app/api/` — server endpoints.
+```
+app/(public)/                landing, proof pages, Discover, Programs,
+                             /in/[city], /at/[school], invite, vouch,
+                             legal, marketing surfaces
+app/(authenticated)/app      builder hub: projects, programs, network,
+                             discover, settings
+app/(authenticated)/admin    thin admin
+app/(auth)/                  signin, signup, join, linkedin-complete
+app/cli/login                CLI device-code auth
+app/offline                  PWA offline fallback
+```
 
-If you find yourself adding a new top-level route group, ask first. The
-groups above are deliberate.
+Public surface highlights:
+
+- `/b/[handle]` — builder proof page. `/b/[handle]/[project]`, `/b/[handle]/json`, `/b/[handle]/edit` (owner-only)
+- `/discover`, `/discover/results`, `/discover/workspace`, `/discover/b/[handle]`
+- `/in/buffalo`, `/at/[school]` (Buffalo-area schools, see `BuffaloSchool` enum in `domain.ts`)
+- `/programs`, `/programs/[id]`
+- `/invite/[token]`, `/vouch/[token]`
+- Marketing: `/agents`, `/mentors`, `/programs`, `/developers`, `/how-it-works`, `/example`
+
+Builder hub: `/app`, `/app/[projectId]`, `/app/projects/new`,
+`/app/programs/new`, `/app/discover`, `/app/network`, `/app/settings`.
+
+QA-only surfaces (`__qa-proof`, `qa-auth-flow-cards`,
+`qa-dashboard-cards`, `qa-project-proof`, `qa-proof-primitives`,
+`qa-error-state`) exist for manual visual QA. Keep behind robots; don't
+ship links to them.
+
+Adding a new top-level route group needs a conversation first.
 
 ### API namespaces
 
 | Namespace | Auth | Purpose |
 | --- | --- | --- |
-| `/api/admin/*` | admin role | Builder moderation, vouches, logs, cron control |
-| `/api/analytics/*` | public/auth | View + click tracking |
+| `/api/admin/*` | admin role | Moderation, vouches, logs, cron control |
+| `/api/analytics/*` | mixed | View + click tracking |
 | `/api/artifacts/parse` | auth | Server-side URL artifact parsing |
 | `/api/auth/*` | mixed | Sign in, change email/password, LinkedIn OAuth, session cookies |
-| `/api/buffalo/projects/[projectId]/project-md` | auth | Renders a project's `project.md`. Self-namespaced for the CLI / external consumers. |
-| `/api/builder/*` | auth (owner) | The current builder writes / reads their own resources. |
-| `/api/builders/*` | public-read | Any builder by handle. Public-safe fields only. |
-| `/api/cron/*` | Vercel cron header | Scheduled jobs (digest, queue, scoring, URL health) |
+| `/api/buffalo/projects/[projectId]/project-md` | auth | Renders `project.md` for CLI / MCP consumers |
+| `/api/builder/*` | auth (owner) | Current authenticated builder's resources |
+| `/api/builders/*` | public-read | Any builder by handle, public-safe fields only |
+| `/api/cron/*` | Vercel cron header | Scheduled jobs |
 | `/api/discover/*` | mixed | Discover search, org accounts, contacts, impressions |
-| `/api/github/*` | auth (owner) + webhook | GitHub OAuth + repo sync + webhook delivery |
-| `/api/invites/[token]` | public | Public landing for a project invite token |
+| `/api/github/*` | auth (owner) + webhook | OAuth + repo sync + webhook delivery |
+| `/api/invites/[token]` | public | Public project-invite landing |
 | `/api/mcp` | api-key | Backing endpoint for the MCP server |
-| `/api/notifications/*` | public token | Email unsubscribe + view pixel tracking |
-| `/api/og/*` | public | Open Graph image generation |
+| `/api/notifications/*` | public token | Email unsubscribe + view pixel |
+| `/api/og/*` | public | OG image generation |
+| `/api/programs/*` | mixed | Posted opportunities: post, fetch, parse from URL |
 | `/api/vouch/*` | public token | Vouch creation flow |
 | `/api/webhook/resend/events` | webhook | Resend email events |
 
-**Naming conventions, enforce:**
+**Naming rules:**
 
-- **Singular `/api/builder/*`** = owner-facing (the current authenticated
-  user). Includes the `/api/builder/me/*` cluster
-  (`handle`, `invites`, `metrics`, `milestones`, `notifications`,
-  `page-strength`, `privacy`, `profile-views`, `vouch-tokens`).
+- **Singular `/api/builder/*`** = owner-facing (current authenticated
+  user). Includes `/api/builder/me/*` (`follows`, `handle`, `invites`,
+  `metrics`, `milestones`, `notifications`, `page-strength`, `privacy`,
+  `profile-views`, `vouch-tokens`, `api-key`).
 - **Plural `/api/builders/*`** = public-read for any builder by handle.
+- No third "current user" namespace. No `/api/me/*`.
 
-Do not introduce a third "current user" namespace. There was a brief
-`/api/me/*` deviation that has been folded back under
-`/api/builder/me/*`.
-
-Cron endpoints currently live: `digest-weekly-builder`, `process-queue`,
+Active crons: `digest-weekly-builder`, `process-queue`,
 `process-scheduled-notifications`, `score-decay`, `score-snapshot`,
-`url-health`. Adding a new cron requires a corresponding entry in
-`vercel.json`.
+`url-health`. Adding a cron requires a `vercel.json` entry.
 
 ### Layers (do not violate)
 
@@ -155,98 +167,117 @@ User action
   → UI re-render
 ```
 
-- **Business logic lives in `apps/web/src/services/`**, not in components or stores.
-- **API routes** in `apps/web/app/api/` import services. They are adapters, not logic.
-- **Client components** use `firebase.ts` (web SDK).
-- **Server-side** uses `firebaseAdmin.ts`.
-- **Types** for domain entities live in `apps/web/src/types/accelerator.ts`. Do not add new types alongside their consumers — put them in `types/`.
+- Business logic lives in `apps/web/src/services/`. Not in components,
+  not in stores.
+- API routes import services. They are adapters, not logic.
+- Client components use `firebase.ts` (web SDK).
+- Server-side uses `firebaseAdmin.ts`.
+- Domain types for shared entities live in
+  `apps/web/src/types/domain.ts`. Don't colocate domain types with
+  consumers.
 
 ### UI primitives
 
-Import from `@/components/ui-next`. Do not import primitive files directly.
+Import from `@/components/ui-next`. The `index.ts` is the canonical
+re-export. If you add a primitive, add it there. If it isn't exported
+there, it isn't a primitive.
 
-Live primitives:
-- `Surface` (use `variant="glass"` for glass-style cards), `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardMeta`), `Section`, `PageShell`, `PageHeader`, `MetricTile`
-- `Button`, `ActionButton`, `Input`, `Textarea`, `Switch`, `VoiceInput`
-- `Badge`, `BadgeButton`, `BadgeDot`, `Dot`, `Chip`, `SkillChip`, `TagChip`, `AvatarChip`, `StatusDot`, `StatusPill`, `InlineBadge`, `StatBadge`
-- `Drawer`, `ConfirmDialog`, `DropdownMenu` (+ subcomponents)
-- `Filter`, `FilterGroup`
-- `Rail`, `RailItem`, `RailSection`
-- `OpportunityRow`, `ActivityRow`, `ActionItemRow`, `MilestoneRow`, `ProjectRow`, `EvidenceRow`, `SourceHealthRow`, `SignalNextAction`
-- `EmptyState`, `Skeleton`, `DiscoverCard`, `Toaster`
-- `SendKit`, `ReadinessGate`, `TrustGapCard`, `DefaultSendKitActions`
-- `FeaturedProjectProof`, `PublicProjectHero`, `PublicProofTimeline`, `VouchBlock`
+Highlights: `Surface` (use `variant="glass"`, **no `GlassCard`**),
+`Card` family, `Section`, `PageShell`, `PageHeader`, `MetricTile`,
+`Button`, `ActionButton`, `Input`, `Select`, `Textarea`, `Switch`,
+`VoiceInput`, `Badge` family, `Chip` family, `Drawer`, `ConfirmDialog`,
+`DropdownMenu`, `Filter`/`FilterGroup`, `Rail`/`RailItem`/`RailSection`,
+row components (`OpportunityRow`, `ActivityRow`, `MilestoneRow`,
+`ProjectRow`, `EvidenceRow`, …), `EmptyState`, `Skeleton`,
+`DiscoverCard`, `Toaster`, `SendKit`, `ReadinessGate`, `TrustGapCard`,
+`FeaturedProjectProof`, `PublicProjectHero`, `PublicProofTimeline`,
+`VouchBlock`.
 
-There is **no `GlassCard`** anymore (use `Surface variant="glass"`).
-There is no `Composer`, `ProjectComposer`, `Gravity`, `IconGrid`,
-`SpotlightCard`, `HexagonPattern`, `OperatorSurfaces`, or
-`WorkspaceShell` — all retired.
-
-`ui-next/index.ts` is the canonical re-export. If you add a primitive,
-add it there. If a primitive isn't exported there, it isn't a primitive.
+Retired (do not resurrect): `GlassCard`, `Composer`, `ProjectComposer`,
+`Gravity`, `IconGrid`, `SpotlightCard`, `HexagonPattern`,
+`OperatorSurfaces`, `WorkspaceShell`.
 
 ### Design tokens
 
-Import from `@/tokens` (semantic) or `@/tokens/brand` (Buffalo brand
-colors). Never hardcode `rgba(...)` or hex values in route files.
-Token discipline currently sits at 2 of 127 route files holding any
-hardcoded colors — keep it that way.
+Import from `@/tokens` (semantic) or `@/tokens/brand` (Buffalo brand).
+Never hardcode `rgba(...)` or hex values in route files — enforced by
+`pnpm lint:colors` / `scripts/audit-ui-drift.mjs`.
 
-## Git hooks (lefthook)
+Two-tier: primitive tokens (`tokens/primitives/*`) feed semantic tokens
+(`tokens/semantic/*`); components consume semantic.
 
-- **pre-commit:** ESLint (max 150 warnings on staged files) + Prettier on staged files
-- **pre-push:** typecheck + full test suite
-- **commit-msg:** no emoji in commit message (script enforced)
+### Testing layers
 
-If `pnpm` is not on PATH in your shell, hooks fail with exit 127.
-Run `pnpm lint && pnpm format` manually and commit with `--no-verify`,
-but only when the failure is environmental, not a code issue.
-
-## Testing layers
-
-- **Unit / integration:** Vitest + Testing Library — `__tests__/` colocated.
+- **Unit / integration:** Vitest + Testing Library — colocated `__tests__/`.
 - **E2E:** Playwright — `apps/web/tests/*.next.spec.ts`.
 - **Firebase rules:** `apps/web/src/test/integration/`.
 
-## Environment variables
+## Commands
 
-Copy `apps/web/.env.example` to `apps/web/.env.local`. Required:
+```
+pnpm dev           localhost:3000
+pnpm build         verify env, then build
+pnpm typecheck     @buffalo/*
+pnpm lint          apps/web, --max-warnings=0
+pnpm test          Vitest + coverage
+pnpm test:e2e      Playwright
+pnpm check:deep    full quality gate
+pnpm emulators     Firestore / Auth / Storage
+pnpm seed:emulator
+```
 
-- `NEXT_PUBLIC_FIREBASE_*` — client Firebase config
-- `FIREBASE_SERVICE_ACCOUNT_*` — server Firebase admin
-- `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_WEBHOOK_SECRET`
-- `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` — rate limiting + queue
-- `RESEND_API_KEY` — transactional email
-- `ANTHROPIC_API_KEY` — Discover natural-language search
+Single test:
 
-## Deployment
+```
+pnpm --filter @buffalo/web exec vitest run path/to/file.test.ts
+pnpm --filter @buffalo/web exec vitest run -t "test name pattern"
+pnpm --filter @buffalo/web exec playwright test tests/auth.next.spec.ts
+```
 
-Vercel. Build runs `node scripts/verify-env.mjs && next build`. Crons
-defined in `vercel.json` hit the `/api/cron/*` endpoints. Use `vercel
-env pull` for local env sync (the Vercel CLI is not installed by
-default — `npm i -g vercel` if you need it).
+## Git hooks (lefthook)
 
-## What to avoid
+- **pre-commit:** ESLint + Prettier (staged `.ts/.tsx`)
+- **pre-push:** `pnpm typecheck` + `pnpm test`
+- **commit-msg:** no emoji (`apps/web/scripts/check-no-emoji-commit-msg.mjs`)
 
-- **Adding new GlassCard consumers.** Use `Surface variant="glass"` instead.
-- **Reintroducing cohort/week semantics.** `Builder.cohort`, `Builder.podId`,
-  `Builder.currentWeek`, `Milestone.week`, the `Week` type — all deleted.
-  If you find yourself wanting them back, talk to the human first.
-- **Adding new integrations.** GitHub + LinkedIn + Resend + Anthropic +
-  Upstash + Firebase is the integration list. Don't add Twilio, Square,
-  Instagram, Substack, GBP, Stripe, Shopify back without an explicit ask.
-- **Resurrecting deleted route groups** — `(operator)`, `/api/organize/*`,
-  `/api/partners/*`, `/api/opportunities/*`, `/api/cohort/*`, etc.
-- **Creating a `/api/me/*` namespace.** All "current user" endpoints live
-  under `/api/builder/me/*`. Do not start a parallel namespace.
-- **Singular/plural duplicates.** If a `/api/foo` exists, do not add
-  `/api/foos` (or vice versa) without checking whether the existing one
-  already does what you need.
+If `pnpm` isn't on PATH for hooks, they fail with exit 127. Run
+lint/format manually and commit with `--no-verify` only when the failure
+is environmental — never to bypass a real failure.
 
-## When in doubt
+## Environment
 
-The repo went through ~38k LOC of deliberate deletion across 9 commits
-between `677c1c6b` and `c6f987cc`. The intent was to narrow the product to
-"builder publishes proof page + org searches builders." If a change feels
-like it's restoring something deleted, surface that to the human before
-adding it.
+Copy `apps/web/.env.example` → `apps/web/.env.local`. Required:
+`NEXT_PUBLIC_FIREBASE_*`, `FIREBASE_SERVICE_ACCOUNT_*`,
+`GITHUB_CLIENT_*`, `GITHUB_WEBHOOK_SECRET`, `UPSTASH_REDIS_REST_*`,
+`RESEND_API_KEY`, `ANTHROPIC_API_KEY`.
+
+Build runs `node scripts/verify-env.mjs && next build`. Use `vercel env
+pull` to sync from production.
+
+## Naming debt to know about
+
+Fields whose names reference deleted scope but whose code is alive.
+Listed here so doc and reality stop drifting:
+
+- `CachedScores.cohort_readiness` — written by `services/scoring.ts`,
+  exposed via `/api/builder/scores`.
+- `NotificationPreference.email.coachDrafts` — written by
+  `/api/builder/me/notifications`, mapped in `lib/unsubscribeToken.ts`.
+- `NotificationPreference.sms` + `.quietHours` — read by
+  `services/notifications/dispatcher.ts` and
+  `services/notifications/preferences.ts`. Twilio sender was removed;
+  the prefs branch is alive.
+- `Builder.evidenceTrack` — read by `/api/builder/me/page-strength`
+  and exposed via `/api/builders/[handle]`.
+- `services/acceleratorService.ts` — service file name predates the
+  rename of `accelerator.ts → domain.ts`.
+
+If you touch one of these, rewrite the consumer in the same session.
+Don't half-rename.
+
+## Domain reference
+
+`DOMAIN.md` has the entity ERD, invariants with `file:line` citations,
+lifecycles, and named constants. Read it before changing schemas or
+state machines — Zod in `@buffalo/schema` describes shape, `DOMAIN.md`
+describes rules.

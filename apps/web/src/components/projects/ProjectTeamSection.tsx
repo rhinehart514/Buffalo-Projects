@@ -14,7 +14,7 @@ import type {
   ProjectRole,
   ProjectCollaborator,
   ProjectInvite,
-} from "@/types/accelerator";
+} from "@/types/domain";
 
 interface BuilderProfile {
   uid: string;

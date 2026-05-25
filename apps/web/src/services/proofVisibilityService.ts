@@ -4,7 +4,7 @@ import type {
   ProofVisibilitySummary,
   Vouch,
   WorkEntry,
-} from "@/types/accelerator";
+} from "@/types/domain";
 
 function timeOf(value: Date | string | undefined | null): number {
   if (!value) {

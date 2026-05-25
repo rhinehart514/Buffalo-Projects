@@ -30,7 +30,7 @@ import {
   Surface,
   Textarea,
 } from "@/components/ui-next";
-import type { Project, ProofSuggestion, WorkEntry } from "@/types/accelerator";
+import type { Project, ProofSuggestion, WorkEntry } from "@/types/domain";
 
 export type NextMoveSuggestion = {
   id: string;

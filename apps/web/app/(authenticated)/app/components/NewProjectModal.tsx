@@ -19,7 +19,7 @@ import {
   Surface,
 } from "@/components/ui-next";
 import { storage } from "@/services/firebase";
-import type { ProjectCategory } from "@/types/accelerator";
+import type { ProjectCategory } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 interface NewProjectModalProps {

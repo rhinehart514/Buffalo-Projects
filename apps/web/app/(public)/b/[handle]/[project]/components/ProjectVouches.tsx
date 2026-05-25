@@ -1,7 +1,7 @@
 import { SectionHeader } from "./SectionHeader";
 
 import { Card, CardDescription, CardMeta } from "@/components/ui-next";
-import type { Vouch } from "@/types/accelerator";
+import type { Vouch } from "@/types/domain";
 
 interface Props {
   vouches: Vouch[];

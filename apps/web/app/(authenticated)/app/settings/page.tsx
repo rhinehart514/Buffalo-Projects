@@ -30,7 +30,7 @@ import type {
   Builder,
   BuilderDiscoverySettings,
   NotificationPreference,
-} from "@/types/accelerator";
+} from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 // ─── Helpers ─────────────────────────────────────────────────────────

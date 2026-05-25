@@ -6,7 +6,7 @@ import { isFirebaseConfigured } from "../services/firebase";
 import { authService, type User } from "../services/firebaseAuth";
 import { logger } from "../utils/logger";
 
-import type { BuilderMode } from "@/types/accelerator";
+import type { BuilderMode } from "@/types/domain";
 
 interface AuthState {
   user: User | null;

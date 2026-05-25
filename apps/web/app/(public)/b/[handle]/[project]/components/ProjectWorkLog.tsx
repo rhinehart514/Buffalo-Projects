@@ -14,7 +14,7 @@ import {
   CardTitle,
   Dot,
 } from "@/components/ui-next";
-import type { WorkEntry } from "@/types/accelerator";
+import type { WorkEntry } from "@/types/domain";
 
 interface Props {
   entries: WorkEntry[];

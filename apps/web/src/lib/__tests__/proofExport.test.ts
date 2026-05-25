@@ -5,7 +5,7 @@ import {
   projectProofMarkdown,
   projectReadmeSnippet,
 } from "../proofExport";
-import type { Project } from "@/types/accelerator";
+import type { Project } from "@/types/domain";
 
 function project(overrides: Partial<Project> = {}): Project {
   return {

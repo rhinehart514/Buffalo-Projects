@@ -1,7 +1,7 @@
 import type { PublicBuilder, PublicProject, PublicVouch } from "./publicTypes";
 
 import type { PROOF_PAGE_SECTIONS } from "@/constants/proofPageSections";
-import type { Milestone, WorkEntry } from "@/types/accelerator";
+import type { Milestone, WorkEntry } from "@/types/domain";
 
 type ProofPageSection = (typeof PROOF_PAGE_SECTIONS)[number];
 

@@ -14,7 +14,7 @@ import type {
   ProjectInviteStatus,
   ProjectRole,
   ProjectCollaborator,
-} from "@/types/accelerator";
+} from "@/types/domain";
 import { getEmailConfig, getSiteUrl, isEmailConfigured } from "@/utils/env";
 import { logger } from "@/utils/logger";
 

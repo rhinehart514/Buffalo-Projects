@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, Button, Card, CardMeta, Surface } from "@/components/ui-next";
-import type { Builder, GitHubStats } from "@/types/accelerator";
+import type { Builder, GitHubStats } from "@/types/domain";
 
 function relativeTime(date: Date): string {
   const now = new Date();

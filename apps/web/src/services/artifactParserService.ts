@@ -4,7 +4,7 @@
 // into a structured artifact descriptor. No auth required — public fetch only.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import type { ProjectCategory } from "@/types/accelerator";
+import type { ProjectCategory } from "@/types/domain";
 
 const FETCH_TIMEOUT_MS = 8_000;
 const USER_AGENT = "BuffaloProjectsBot/1.0 (+https://buffaloprojects.com)";

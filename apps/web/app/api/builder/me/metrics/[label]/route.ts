@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { adminDb } from "@/services/firebaseAdmin";
-import type { MetricLabel } from "@/types/accelerator";
+import type { MetricLabel } from "@/types/domain";
 
 interface Params {
   params: Promise<{ label: string }>;

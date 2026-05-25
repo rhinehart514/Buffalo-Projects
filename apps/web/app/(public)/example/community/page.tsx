@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { ProjectPage } from "../../b/[handle]/[project]/ProjectPage";
 
-import type { Builder, Project, Vouch, WorkEntry } from "@/types/accelerator";
+import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
 import { getSiteUrl } from "@/utils/env";
 
 export const metadata: Metadata = {

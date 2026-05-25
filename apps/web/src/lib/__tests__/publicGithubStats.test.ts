@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
-import type { GitHubStats, Project } from "@/types/accelerator";
+import type { GitHubStats, Project } from "@/types/domain";
 
 const stats: GitHubStats = {
   commitActivity: Array.from({ length: 52 }, () => 3),

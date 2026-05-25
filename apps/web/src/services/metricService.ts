@@ -9,7 +9,7 @@ import { FieldValue } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
 import { metricId } from "@/services/normalizers/ids";
-import type { Metric } from "@/types/accelerator";
+import type { Metric } from "@/types/domain";
 
 function metricsRef(builderId: string) {
   return adminDb.collection("builders").doc(builderId).collection("metrics");

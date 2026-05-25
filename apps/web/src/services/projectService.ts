@@ -14,7 +14,7 @@ import type {
   ProjectPrivacy,
   ProjectRole,
   ProjectStage,
-} from "@/types/accelerator";
+} from "@/types/domain";
 
 // ── Helpers ──────────────────────────────────────────────────────────
 

@@ -5,7 +5,7 @@ import {
   getBuilderByHandle,
   getProjectById,
 } from "@/services/acceleratorService";
-import type { ProjectPrivacy } from "@/types/accelerator";
+import type { ProjectPrivacy } from "@/types/domain";
 import { getSiteUrl } from "@/utils/env";
 
 export const revalidate = 3600;

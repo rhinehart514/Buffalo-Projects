@@ -25,7 +25,7 @@ import { logger } from "../utils/logger";
 import { failureNotificationService } from "./failureNotificationService";
 import { db, auth } from "./firebase";
 
-import type { User } from "@/types/accelerator";
+import type { User } from "@/types/domain";
 
 class UserDataService {
   private static instance: UserDataService;

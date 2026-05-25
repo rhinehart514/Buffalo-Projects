@@ -1,6 +1,6 @@
 import { Octokit } from "@octokit/rest";
 
-import type { GitHubStats } from "@/types/accelerator";
+import type { GitHubStats } from "@/types/domain";
 
 interface RepoInfo {
   name: string;

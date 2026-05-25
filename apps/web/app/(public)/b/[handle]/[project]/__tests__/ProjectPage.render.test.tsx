@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { ProjectPage } from "../ProjectPage";
 
-import type { Builder, Project, Vouch, WorkEntry } from "@/types/accelerator";
+import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
 
 const builder = {
   uid: "builder-1",

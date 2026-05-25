@@ -9,7 +9,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { getBuilder } from "@/services/acceleratorService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { notifyFollowersOfShip } from "@/services/followService";
-import type { Milestone } from "@/types/accelerator";
+import type { Milestone } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 type MilestoneSource = NonNullable<Milestone["source"]>;

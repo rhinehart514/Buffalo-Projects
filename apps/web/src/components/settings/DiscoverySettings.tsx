@@ -16,7 +16,7 @@ import {
 import type {
   BuilderDiscoverySettings,
   DiscoveryOrgType,
-} from "@/types/accelerator";
+} from "@/types/domain";
 
 export const DEFAULT_DISCOVERY_SETTINGS: BuilderDiscoverySettings = {
   enabled: false,

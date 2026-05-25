@@ -1,7 +1,7 @@
 import { SectionHeader } from "./SectionHeader";
 
 import { Card, CardDescription, CardTitle } from "@/components/ui-next";
-import type { Project } from "@/types/accelerator";
+import type { Project } from "@/types/domain";
 
 interface Props {
   project: Project;

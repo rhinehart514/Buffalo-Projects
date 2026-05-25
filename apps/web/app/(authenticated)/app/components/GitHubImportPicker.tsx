@@ -11,7 +11,7 @@ import {
   Skeleton,
   Surface,
 } from "@/components/ui-next";
-import type { Project } from "@/types/accelerator";
+import type { Project } from "@/types/domain";
 
 interface GitHubRepo {
   name: string;

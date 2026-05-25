@@ -39,7 +39,7 @@ import type {
   Project,
   Vouch,
   WorkEntry,
-} from "@/types/accelerator";
+} from "@/types/domain";
 
 interface Props {
   builder: Builder;

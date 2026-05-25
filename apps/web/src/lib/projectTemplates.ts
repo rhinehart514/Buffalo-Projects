@@ -1,4 +1,4 @@
-import type { Project, ProjectCategory } from "@/types/accelerator";
+import type { Project, ProjectCategory } from "@/types/domain";
 
 export type ProjectTemplateId =
   | "software"

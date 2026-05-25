@@ -7,7 +7,7 @@ import {
   type ProofPageSection,
 } from "@/constants/proofPageSections";
 import { getIdToken } from "@/lib/getIdToken";
-import type { Builder, Project } from "@/types/accelerator";
+import type { Builder, Project } from "@/types/domain";
 
 type SaveStatus = "saved" | "saving" | "unsaved" | "error";
 

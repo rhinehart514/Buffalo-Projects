@@ -16,7 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui-next";
 import { cn } from "@/lib/utils";
-import type { Project, Vouch, WorkEntry } from "@/types/accelerator";
+import type { Project, Vouch, WorkEntry } from "@/types/domain";
 
 interface Props {
   projects: Project[];

@@ -12,7 +12,7 @@ import type { ComponentPropsWithoutRef } from "react";
 
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
-import type { ProjectRole } from "@/types/accelerator";
+import type { ProjectRole } from "@/types/domain";
 
 interface RoleOption {
   value: ProjectRole;

@@ -1,4 +1,4 @@
-import type { WorkEntry } from "@/types/accelerator";
+import type { WorkEntry } from "@/types/domain";
 
 export function sourceLabel(entry: WorkEntry): string {
   switch (entry.source) {

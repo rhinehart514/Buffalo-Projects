@@ -17,7 +17,7 @@ import type {
   Milestone,
   Track,
   BuilderRole,
-} from "@/types/accelerator";
+} from "@/types/domain";
 
 // ── Helpers ─────────────────────────────────────────────────────────
 

@@ -13,7 +13,7 @@ import {
   searchBuildersForDiscovery,
   type DiscoveryProjectStage,
 } from "@/services/discoverySearchService";
-import type { DiscoveryOrgType, Project } from "@/types/accelerator";
+import type { DiscoveryOrgType, Project } from "@/types/domain";
 
 const discoveryProjectStageSchema = z.enum([
   "idea",

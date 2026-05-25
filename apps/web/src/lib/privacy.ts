@@ -10,7 +10,7 @@
 
 import { nanoid } from "nanoid";
 
-import type { ProjectPrivacy } from "@/types/accelerator";
+import type { ProjectPrivacy } from "@/types/domain";
 
 export function generateShareToken(): string {
   return nanoid(21);

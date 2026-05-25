@@ -6,7 +6,7 @@ import type {
   Milestone,
   Project,
   WorkEntry,
-} from "@/types/accelerator";
+} from "@/types/domain";
 
 function safeHostname(url: string): string | null {
   try {
