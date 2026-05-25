@@ -173,7 +173,7 @@ export function DevelopersScreen() {
         {/* CTA */}
         <section className="mt-16 flex flex-wrap items-center gap-3 border-t border-border pt-12">
           <Button asChild size="lg">
-            <Link href="/signup">Get an API key</Link>
+            <Link href="/join">Create your proof page</Link>
           </Button>
           <Button asChild size="lg" variant="secondary">
             <Link href="/example">See a live proof page</Link>

@@ -6,7 +6,7 @@ import { SectionCard, SettingsRow } from "../components/SettingsAtoms";
 
 import { Button } from "@/components/ui-next";
 
-export interface SourcesSectionProps {
+interface SourcesSectionProps {
   connectingGithub: boolean;
   onConnectGithub: () => void;
 }

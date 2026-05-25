@@ -12,13 +12,13 @@ import {
   loadPreference,
 } from "./preferences";
 import { renderTemplate } from "./templates";
-import type { TemplateKey } from "./templates";
 import type {
   Channel,
   NotificationDelivery,
   ScheduledNotification,
   SendInput,
   SendResult,
+  TemplateKey,
 } from "./types";
 
 import { transporter, SMTP_FROM } from "@/services/emailTransport";

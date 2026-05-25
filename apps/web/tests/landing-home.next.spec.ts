@@ -5,78 +5,43 @@ test.describe("Landing Page", () => {
 
   test.beforeEach(async ({ page }) => {
     await page.goto("/", { waitUntil: "load", timeout: 45_000 });
-    await expect(page.locator("h1")).toContainText(
-      "Drop the work. Buffalo turns it into a project people can inspect.",
-      { timeout: 15_000 },
-    );
-    await expect(
-      page.locator("section[data-landing-ready='true']"),
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("h1")).toContainText("Show your work.", {
+      timeout: 15_000,
+    });
     await page.waitForTimeout(750);
   });
 
-  test("renders the chat-input-first landing screen", async ({ page }) => {
-    await expect(page.locator("h1")).toContainText(
-      "Drop the work. Buffalo turns it into a project people can inspect.",
-    );
-    await expect(page.getByLabel("Project intake composer")).toBeVisible();
+  test("renders the proof-page-first landing screen", async ({ page }) => {
+    await expect(page.locator("h1")).toContainText("Show your work.");
+    await expect(page.getByText("Built to be found.")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: /Start page/i }),
+      page.getByRole("link", { name: "Make yours" }).first(),
+    ).toHaveAttribute("href", "/join");
+    await expect(
+      page.getByRole("link", { name: /see an example/i }).first(),
+    ).toHaveAttribute("href", "/example");
+  });
+
+  test("shows the three public doors", async ({ page }) => {
+    await expect(
+      page.getByRole("heading", { name: "Publish your shipped work." }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name: "Vouch for the people you watched ship.",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Find builders by proof." }),
     ).toBeVisible();
   });
 
-  test("shows source commands for project intake", async ({ page }) => {
-    await expect(
-      page.getByRole("button", { name: "GitHub", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Resume", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "LinkedIn", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Project link", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Work note", exact: true }),
-    ).toBeVisible();
-  });
-
-  test("command chip seeds the composer", async ({ page }) => {
-    await page.getByRole("button", { name: "GitHub", exact: true }).click();
-    await expect(page.getByLabel("Project intake composer")).toHaveValue(
-      "/github ",
-    );
-  });
-
-  test("slash command palette is keyboard accessible", async ({ page }) => {
-    const composer = page.getByLabel("Project intake composer");
-    await composer.fill("/");
-    await expect(page.getByText("/github")).toBeVisible();
-    await composer.press("ArrowDown");
-    await composer.press("Enter");
-    await expect(composer).toHaveValue("/resume ");
-  });
-
-  test("start page routes to signup for public visitors", async ({ page }) => {
-    await page.getByRole("button", { name: /Start page/i }).click();
-    await expect(page).toHaveURL(/\/signup\?intent=project-page$/, {
-      timeout: 15_000,
-    });
-  });
-
-  test("desktop landing is a no-scroll first screen", async ({ page }) => {
+  test("desktop landing has no horizontal overflow", async ({ page }) => {
     const dimensions = await page.evaluate(() => ({
-      scrollHeight: document.documentElement.scrollHeight,
-      clientHeight: document.documentElement.clientHeight,
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
     }));
 
-    expect(dimensions.scrollHeight).toBeLessThanOrEqual(
-      dimensions.clientHeight + 1,
-    );
     expect(dimensions.scrollWidth).toBeLessThanOrEqual(
       dimensions.clientWidth + 1,
     );
@@ -108,21 +73,14 @@ test.describe("Landing Page — Mobile (390px)", () => {
 
     await expect(page.locator("h1")).toBeVisible({ timeout: 15_000 });
     await expect(
-      page.locator("section[data-landing-ready='true']"),
-    ).toBeVisible({ timeout: 15_000 });
+      page.getByRole("link", { name: "Make yours" }).first(),
+    ).toHaveAttribute("href", "/join");
     await page.waitForTimeout(750);
-    await expect(page.getByLabel("Project intake composer")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Open menu" })).toBeHidden();
 
     const dimensions = await page.evaluate(() => ({
-      scrollHeight: document.documentElement.scrollHeight,
-      clientHeight: document.documentElement.clientHeight,
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
     }));
-    expect(dimensions.scrollHeight).toBeLessThanOrEqual(
-      dimensions.clientHeight + 1,
-    );
     expect(dimensions.scrollWidth).toBeLessThanOrEqual(
       dimensions.clientWidth + 1,
     );

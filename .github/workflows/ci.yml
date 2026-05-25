@@ -16,26 +16,23 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "pnpm"
 
       - name: Install dependencies
         run: corepack enable && pnpm install --frozen-lockfile
 
-      - name: Typecheck
-        run: pnpm typecheck
+      - name: Run deep release gate
+        run: pnpm check:deep
 
-      - name: Lint
-        run: pnpm lint
-
-      - name: Run unit tests (Vitest)
-        run: pnpm test
+      - name: Build production bundle
+        run: pnpm build:skip-verify
 
       - name: Install Playwright Browsers
         run: pnpm --filter @buffalo/web exec playwright install --with-deps
 
-      - name: Run E2E (Chromium)
+      - name: Run launch E2E (Chromium)
         env:
           CI: "1"
           NEXT_PUBLIC_FIREBASE_EMULATOR: "0"
-        run: pnpm test:e2e -- --project=chromium
+        run: pnpm --filter @buffalo/web test:e2e:launch

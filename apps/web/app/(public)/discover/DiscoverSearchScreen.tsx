@@ -528,14 +528,14 @@ function ResultsInner() {
           {!loading && !error && data?.builders.length === 0 && (
             <EmptyState
               title="No matches yet — Buffalo Projects is brand new."
-              description="The directory fills as students publish. In the meantime, see what a profile looks like, post a program to attract them, or save this search to get pinged when matches arrive."
+              description="The directory fills as students publish. In the meantime, see what a proof page looks like or request org access so you can return when matches arrive."
               action={
                 <div className="flex flex-wrap justify-center gap-3">
                   <Button asChild variant="secondary" size="sm">
                     <Link href="/example">See an example profile</Link>
                   </Button>
                   <Button asChild variant="secondary" size="sm">
-                    <Link href="/discover/signup">Post a program</Link>
+                    <Link href="/discover/signup">Request org access</Link>
                   </Button>
                 </div>
               }

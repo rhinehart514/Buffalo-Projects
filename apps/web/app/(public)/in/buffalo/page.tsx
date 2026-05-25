@@ -48,7 +48,7 @@ export default async function BuffaloRegionDirectoryPage() {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="md">
-              <Link href="/signup">Publish here</Link>
+              <Link href="/join">Publish here</Link>
             </Button>
             <Button asChild size="md" variant="secondary">
               <Link href="/discover">Search by shipped work</Link>
@@ -98,7 +98,7 @@ export default async function BuffaloRegionDirectoryPage() {
             </CardHeader>
             <CardFooter>
               <Button asChild size="md">
-                <Link href="/signup">Publish your work</Link>
+                <Link href="/join">Publish your work</Link>
               </Button>
               <Button asChild size="md" variant="ghost">
                 <Link href="/example">See an example</Link>
@@ -132,7 +132,7 @@ export default async function BuffaloRegionDirectoryPage() {
           </h2>
 
           <div className="mt-8 grid gap-3 md:grid-cols-3">
-            <Link href="/signup" className="group block no-underline">
+            <Link href="/join" className="group block no-underline">
               <Card
                 variant="interactive"
                 className="flex h-full flex-col"
@@ -185,18 +185,18 @@ export default async function BuffaloRegionDirectoryPage() {
                 padding="lg"
               >
                 <CardHeader>
-                  <CardMeta>Org / Program</CardMeta>
+                  <CardMeta>Org / Reviewer</CardMeta>
                   <CardTitle as="h3" className="text-[18px]">
-                    Post a Buffalo program.
+                    Find Buffalo builders.
                   </CardTitle>
                   <CardDescription className="text-[13.5px]">
-                    Cohorts, internships, grants, residencies. Free to post,
-                    free for builders to find.
+                    Search by shipped work, vouches, live demos, and outcomes.
+                    Free.
                   </CardDescription>
                 </CardHeader>
                 <CardFooter className="mt-auto">
                   <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
-                    Sign up →
+                    Request access →
                   </span>
                 </CardFooter>
               </Card>

@@ -6,17 +6,23 @@ import {
   assertSucceeds,
 } from "@firebase/rules-unit-testing";
 import { readFile } from "node:fs/promises";
-import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+} from "firebase/firestore";
 
 let testEnv: RulesTestEnvironment;
 
-describe.skip("Firestore security rules", () => {
+describe("Firestore launch privacy rules", () => {
   beforeAll(async () => {
     testEnv = await initializeTestEnvironment({
-      projectId: "buffalo-projects-e2e",
-      firestore: { rules: await readFile("firestore.rules", "utf8") },
+      projectId: "demo-buffalo",
+      firestore: { rules: await readFile("../../firestore.rules", "utf8") },
     });
-  }, 30_000);
+  });
 
   afterAll(async () => {
     await testEnv.cleanup();
@@ -26,73 +32,115 @@ describe.skip("Firestore security rules", () => {
     await testEnv.clearFirestore();
   });
 
-  it("allows public read of public_projects and denies write for anon", async () => {
-    const anon = testEnv.unauthenticatedContext();
-    const db = anon.firestore();
-    const ref = doc(db, "public_projects/demo");
-    await expect(assertSucceeds(getDoc(ref))).resolves.toBeDefined();
+  it("exposes public builders and keeps private builders private", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "builders/public-builder"), {
+        privacy: "public",
+        role: "builder",
+      });
+      await setDoc(doc(ctx.firestore(), "builders/private-builder"), {
+        privacy: "private",
+        role: "builder",
+      });
+    });
 
+    const anonDb = testEnv.unauthenticatedContext().firestore();
     await expect(
-      assertFails(setDoc(ref, { workspaceCode: "ws-1" })),
+      assertSucceeds(getDoc(doc(anonDb, "builders/public-builder"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(getDoc(doc(anonDb, "builders/private-builder"))),
+    ).resolves.toBeDefined();
+
+    const ownerDb = testEnv.authenticatedContext("private-builder").firestore();
+    await expect(
+      assertSucceeds(getDoc(doc(ownerDb, "builders/private-builder"))),
     ).resolves.toBeDefined();
   });
 
-  it("permits owner to create and update their public_projects entry", async () => {
-    const owner = testEnv.authenticatedContext("user-1");
-    const db = owner.firestore();
+  it("allows public proof project reads but not private work-entry reads", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "builders/public-builder"), {
+        privacy: "public",
+        role: "builder",
+      });
+      await setDoc(
+        doc(ctx.firestore(), "builders/public-builder/projects/project-1"),
+        {
+          title: "Proof project",
+          collaboratorIds: [],
+        },
+      );
+      await setDoc(
+        doc(ctx.firestore(), "builders/public-builder/workEntries/entry-1"),
+        {
+          title: "Private build note",
+        },
+      );
+    });
 
-    // Seed workspace document with ownerId
-    await assertSucceeds(
-      setDoc(doc(db, "workspaces/ws-1"), {
-        ownerId: "user-1",
-        projectName: "Demo",
-        isPublic: true,
-        createdAt: { seconds: 0, nanoseconds: 0 },
-        lastModified: { seconds: 0, nanoseconds: 0 },
-      }),
-    );
-
-    const pubRef = doc(db, "public_projects/react-demo");
+    const anonDb = testEnv.unauthenticatedContext().firestore();
     await expect(
       assertSucceeds(
-        setDoc(pubRef, { workspaceCode: "ws-1", slug: "react-demo" }),
+        getDoc(doc(anonDb, "builders/public-builder/projects/project-1")),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        getDoc(doc(anonDb, "builders/public-builder/workEntries/entry-1")),
       ),
     ).resolves.toBeDefined();
 
+    const ownerDb = testEnv.authenticatedContext("public-builder").firestore();
     await expect(
       assertSucceeds(
-        updateDoc(pubRef as any, { workspaceCode: "ws-1", likes: 1 } as any),
+        getDoc(doc(ownerDb, "builders/public-builder/workEntries/entry-1")),
       ),
     ).resolves.toBeDefined();
   });
 
-  it("denies reading private workspace for non-owner, allows owner and public", async () => {
-    const owner = testEnv.authenticatedContext("owner-9");
-    const dbOwner = owner.firestore();
-    await assertSucceeds(
-      setDoc(doc(dbOwner, "workspaces/secret"), {
-        ownerId: "owner-9",
-        projectName: "Secret",
-        isPublic: false,
-        createdAt: { seconds: 0, nanoseconds: 0 },
-        lastModified: { seconds: 0, nanoseconds: 0 },
-      }),
-    );
+  it("keeps vouch tokens and OAuth evidence sources server-only", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "vouchTokens/token-1"), {
+        builderId: "builder-1",
+      });
+      await setDoc(
+        doc(ctx.firestore(), "builders/builder-1/evidenceSources/github"),
+        {
+          accessToken: "secret",
+        },
+      );
+    });
 
-    const stranger = testEnv.authenticatedContext("user-x").firestore();
+    const ownerDb = testEnv.authenticatedContext("builder-1").firestore();
     await expect(
-      assertFails(getDoc(doc(stranger, "workspaces/secret"))),
+      assertFails(getDoc(doc(ownerDb, "vouchTokens/token-1"))),
     ).resolves.toBeDefined();
-
-    await assertSucceeds(
-      updateDoc(
-        doc(dbOwner, "workspaces/secret") as any,
-        { isPublic: true } as any,
-      ),
-    );
-    const dbPublic = testEnv.unauthenticatedContext().firestore();
     await expect(
-      assertSucceeds(getDoc(doc(dbPublic, "workspaces/secret"))),
+      assertFails(
+        getDoc(doc(ownerDb, "builders/builder-1/evidenceSources/github")),
+      ),
+    ).resolves.toBeDefined();
+  });
+
+  it("keeps deferred programs out of direct Firestore access", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "programs/program-1"), {
+        title: "Paused program",
+      });
+    });
+
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const userDb = testEnv.authenticatedContext("builder-1").firestore();
+    await expect(
+      assertFails(getDocs(collection(anonDb, "programs"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        setDoc(doc(userDb, "programs/program-2"), {
+          title: "Should not write",
+        }),
+      ),
     ).resolves.toBeDefined();
   });
 });

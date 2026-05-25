@@ -66,6 +66,10 @@ const requiredRedirects = [
     source: "/dashboard/analytics",
     destination: "/app",
   },
+  {
+    source: "/programs/:id",
+    destination: "/programs",
+  },
 ];
 
 const failures = [];
@@ -139,6 +143,68 @@ for (const path of forbiddenRouteRoots) {
 }
 
 const nextConfig = readFileSync(join(appRoot, "next.config.mjs"), "utf8");
+const sitemapConfig = readFileSync(
+  join(appRoot, "next-sitemap.config.cjs"),
+  "utf8",
+);
+const programsPage = readFileSync(
+  join(appRoot, "app/(public)/programs/page.tsx"),
+  "utf8",
+);
+const programDetailPage = readFileSync(
+  join(appRoot, "app/(public)/programs/[id]/page.tsx"),
+  "utf8",
+);
+const programsApi = readFileSync(join(appRoot, "app/api/programs/route.ts"), "utf8");
+const programsParseApi = readFileSync(
+  join(appRoot, "app/api/programs/parse/route.ts"),
+  "utf8",
+);
+const programsDetailApi = readFileSync(
+  join(appRoot, "app/api/programs/[id]/route.ts"),
+  "utf8",
+);
+const programPostPagePath = "app/(authenticated)/app/programs/new/page.tsx";
+const programPostPage = readFileSync(join(appRoot, programPostPagePath), "utf8");
+const programPostScreenPath =
+  "app/(authenticated)/app/programs/new/NewProgramScreen.tsx";
+const deferredProgramBackendPaths = [
+  "src/services/programService.ts",
+  "src/services/programParserService.ts",
+  "src/types/program.ts",
+];
+const joinInputStep = readFileSync(
+  join(appRoot, "app/(auth)/join/JoinProjectInputStep.tsx"),
+  "utf8",
+);
+const joinTokenInvite = readFileSync(
+  join(appRoot, "app/(auth)/join/JoinTokenInvite.tsx"),
+  "utf8",
+);
+const signUpPage = readFileSync(
+  join(appRoot, "app/(auth)/signup/page.tsx"),
+  "utf8",
+);
+const signInPage = readFileSync(
+  join(appRoot, "app/(auth)/signin/page.tsx"),
+  "utf8",
+);
+const signInScreen = readFileSync(
+  join(appRoot, "app/(auth)/signin/screen.tsx"),
+  "utf8",
+);
+const buffaloPage = readFileSync(
+  join(appRoot, "app/(public)/in/buffalo/page.tsx"),
+  "utf8",
+);
+const schoolPage = readFileSync(
+  join(appRoot, "app/(public)/at/[school]/page.tsx"),
+  "utf8",
+);
+const seedEmulatorScript = readFileSync(
+  join(appRoot, "scripts/seed-emulator.mjs"),
+  "utf8",
+);
 
 for (const { source, destination } of requiredRedirects) {
   const sourcePattern = new RegExp(`source:\\s*["']${source}["']`);
@@ -149,6 +215,101 @@ for (const { source, destination } of requiredRedirects) {
   if (!sourcePattern.test(nextConfig) || !destinationPattern.test(nextConfig)) {
     failures.push(`Missing legacy redirect: ${source} -> ${destination}`);
   }
+}
+
+for (const requiredProgramDeferral of [
+  '"/programs"',
+  '"/programs/*"',
+  '"/signup"',
+  '"/signin"',
+]) {
+  if (!sitemapConfig.includes(requiredProgramDeferral)) {
+    failures.push(
+      `Launch surface is missing sitemap exclusion: ${requiredProgramDeferral}`,
+    );
+  }
+}
+
+if (!programsPage.includes("Programs are paused.")) {
+  failures.push("Programs index page must present Programs as deferred.");
+}
+
+if (
+  !programsPage.includes("robots: { index: false") ||
+  !programDetailPage.includes("robots: { index: false")
+) {
+  failures.push("Deferred Programs pages must stay noindexed.");
+}
+
+if (!programDetailPage.includes("notFound()")) {
+  failures.push("Deferred Programs detail pages must hard 404.");
+}
+
+for (const [file, contents] of [
+  ["app/api/programs/route.ts", programsApi],
+  ["app/api/programs/parse/route.ts", programsParseApi],
+  ["app/api/programs/[id]/route.ts", programsDetailApi],
+]) {
+  if (!contents.includes("Programs are paused.")) {
+    failures.push(`Deferred Programs API must return a paused response in ${file}.`);
+  }
+  if (/createProgram|listPrograms|parseProgramFromUrl|getProgram|deleteProgram/.test(contents)) {
+    failures.push(`Deferred Programs API must not call active program work in ${file}.`);
+  }
+}
+
+for (const path of deferredProgramBackendPaths) {
+  if (existsSync(join(appRoot, path))) {
+    failures.push(`Deferred Programs backend implementation must stay removed: ${path}`);
+  }
+}
+
+if (
+  !programPostPage.includes('redirect("/app/discover")') &&
+  !programPostPage.includes("redirect('/app/discover')")
+) {
+  failures.push("/app/programs/new must redirect while Programs is deferred.");
+}
+
+if (existsSync(join(appRoot, programPostScreenPath))) {
+  failures.push(
+    "Programs posting screen must stay removed while Programs is deferred.",
+  );
+}
+
+if (joinInputStep.includes('href="/signup"')) {
+  failures.push("/join must not send project-first users to legacy signup.");
+}
+
+if (joinTokenInvite.includes('href="/signup"')) {
+  failures.push("Expired join-token fallback should point to /join, not /signup.");
+}
+
+if (
+  !signUpPage.includes("robots: { index: false") ||
+  !signInPage.includes("robots: { index: false")
+) {
+  failures.push("Legacy auth routes /signup and /signin must stay noindexed.");
+}
+
+if (signInScreen.includes(': "/signup"')) {
+  failures.push("Default sign-in account creation path must point to /join.");
+}
+
+for (const [file, contents] of [
+  ["app/(public)/in/buffalo/page.tsx", buffaloPage],
+  ["app/(public)/at/[school]/page.tsx", schoolPage],
+]) {
+  if (/Post .*program/i.test(contents)) {
+    failures.push(`Programs posting copy must stay deferred in ${file}.`);
+  }
+}
+
+if (
+  !seedEmulatorScript.includes("test-fixture projects only") ||
+  !seedEmulatorScript.includes("Refusing to seed without the Firebase emulator")
+) {
+  failures.push("Seed script must stay explicitly limited to local test fixtures.");
 }
 
 for (const path of launchCopyFiles) {

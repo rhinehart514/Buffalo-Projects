@@ -1,17 +1,18 @@
 # Buffalo Projects
 
-A single sendable proof page for what you shipped — plus a Discover side
-so recruiters, mentors, accelerators, and grant orgs can find a builder
-by their actual work. Anchored to Buffalo, NY (with national reach).
+A free-forever, sendable proof page for what you shipped — plus a
+Discover side so recruiters, mentors, accelerators, and grant orgs can
+find a builder by their actual work. Anchored to Buffalo, NY (with
+national reach).
 
 Hosted at [buffaloprojects.com](https://buffaloprojects.com). Open source.
 
 ## The day-one session
 
 1. Land on `/`. See a real proof page above the fold.
-2. Sign up at `/signup`. No GitHub required.
-3. Land at `/app`. Add a project at `/app/projects/new` — title, what
-   shipped, the link.
+2. Start at `/join`. No GitHub required.
+3. Paste one project, create the account, then land in `/app` with the
+   first proof object ready to finish.
 4. Optional: `/app/settings` → connect GitHub. Commits and releases feed
    the work log automatically.
 5. Hit **Publish** on `/app/[projectId]`. `/b/[handle]/[project]` goes
@@ -36,8 +37,8 @@ Public
   /discover/b/[handle]         org-side view of a builder
   /in/buffalo                  builders anchored in Buffalo, NY
   /at/[school]                 builders at UB, Canisius, Buff State, …
-  /programs                    posted opportunities (hackathons, grants, …)
-  /programs/[id]               program detail
+  /programs                    deferred/noindexed programs placeholder
+  /programs/[id]               deferred/noindexed program detail
   /invite/[token]              project collaboration invite
   /vouch/[token]               vouch redemption
 
@@ -45,7 +46,7 @@ Builder (authenticated)
   /app                         home
   /app/[projectId]             project workspace
   /app/projects/new            add project
-  /app/programs/new            post an opportunity
+  /app/programs/new            redirects to Discover while Programs is deferred
   /app/discover                org reach-out inbox
   /app/network                 connections
   /app/settings                identity, GitHub, privacy, discovery
@@ -67,8 +68,9 @@ Required env: `NEXT_PUBLIC_FIREBASE_*`, `FIREBASE_SERVICE_ACCOUNT_*`,
 `GITHUB_CLIENT_*`, `GITHUB_WEBHOOK_SECRET`, `UPSTASH_REDIS_REST_*`,
 `RESEND_API_KEY`, `ANTHROPIC_API_KEY`.
 
-Emulators: `pnpm emulators` (Firestore / Auth / Storage),
-`pnpm seed:emulator`.
+Emulators: `pnpm emulators` (Firestore / Auth / Storage).
+`pnpm seed:emulator` is local test-fixture data only; do not seed the
+public launch.
 
 ## Commands
 
@@ -78,8 +80,16 @@ pnpm build        verify env, then build
 pnpm typecheck    @buffalo/* across the monorepo
 pnpm lint         apps/web, --max-warnings=0
 pnpm test         Vitest unit + integration
-pnpm test:e2e     Playwright
+pnpm test:e2e     Playwright, all configured browsers
+pnpm test:e2e:chromium
+                  Playwright, Chromium only
 pnpm check:deep   full gate (typecheck + lint + knip + cycles + depcheck + test)
+```
+
+Fresh machine E2E setup:
+
+```
+pnpm --filter @buffalo/web exec playwright install --with-deps
 ```
 
 ## Stack

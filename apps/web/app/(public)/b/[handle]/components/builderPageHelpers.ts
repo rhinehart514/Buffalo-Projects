@@ -7,7 +7,7 @@ type ProofPageSection = (typeof PROOF_PAGE_SECTIONS)[number];
 
 // ── Serialization ───────────────────────────────────────────────────
 
-export function serializeValue(value: unknown): unknown {
+function serializeValue(value: unknown): unknown {
   if (value instanceof Date) {
     return value.toISOString();
   }

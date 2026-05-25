@@ -85,13 +85,6 @@ const PRIMITIVES = [
     hrefLabel: "CLI commands",
   },
   {
-    label: "Programs feed",
-    title: "Agent-readable opportunities",
-    body: "/api/programs is a canonical feed of events, hackathons, cohorts, internships, fellowships, and grants. Posted by anyone via URL paste — Buffalo normalizes Lu.ma, Eventbrite, Linktree, and raw pages into one shape with honest provenance (json-ld | og | ai).",
-    href: "/programs",
-    hrefLabel: "Browse /programs",
-  },
-  {
     label: "Follows",
     title: "Mentor → builder follow graph",
     body: "Signed-in users follow builders. POST/DELETE /api/builders/{handle}/follow. When a builder ships, every follower is emailed (`follow.builderShipped`). My follows: GET /api/builder/me/follows.",
@@ -131,7 +124,7 @@ const SCHEMA_FIELDS = [
 const FAQS = [
   {
     q: "Is there a rate limit?",
-    a: "Yes. Unauthenticated public reads are rate-limited per IP. Bring an API key (free, /signup) for higher limits.",
+    a: "Yes. Unauthenticated public reads are rate-limited per IP. Create a free account from /join when you need higher limits.",
   },
   {
     q: "How do I respect private profiles?",
@@ -144,14 +137,6 @@ const FAQS = [
   {
     q: "Can my hiring tool list itself as an org here?",
     a: "Yes. /discover/signup. Free.",
-  },
-  {
-    q: "How are programs normalized?",
-    a: "Buffalo tries JSON-LD Event first (Lu.ma, Eventbrite, many CMSes emit it), then OG metadata, then Claude (Haiku) for plain pages. The `extractedBy` field tells you which path was taken. Treat `ai` results as drafts.",
-  },
-  {
-    q: "Can my agent post programs?",
-    a: "Yes — `POST /api/programs/parse` then `POST /api/programs` with the returned draft. Auth required.",
   },
   {
     q: "Can my agent follow builders on behalf of a user?",
@@ -182,7 +167,7 @@ export default function AgentsPage() {
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/signup">Get an API key</Link>
+              <Link href="/join">Create your proof page</Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
               <a href="/llms.txt">Read /llms.txt</a>
@@ -356,11 +341,12 @@ export default function AgentsPage() {
             Ship your hiring agent on Buffalo.
           </h2>
           <p className="mt-5 max-w-[44ch] text-[16px] leading-[1.6] text-foreground-secondary">
-            Get an API key in under a minute. Free, with sensible rate limits.
+            Create a proof page in under three minutes. Free, with sensible API
+            limits when you need them.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/signup">Get an API key</Link>
+              <Link href="/join">Create your proof page</Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
               <Link href="/developers">Full developer reference</Link>

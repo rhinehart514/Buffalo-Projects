@@ -110,7 +110,8 @@ export function SignInScreen() {
   const signUpHref =
     redirect && redirect.startsWith("/") && !redirect.startsWith("//")
       ? `/signup?redirect=${encodeURIComponent(redirect)}`
-      : "/signup";
+      : "/join";
+  const signUpLabel = redirect ? "Create account" : "Show your work";
   const canSubmit = email.trim().length > 0 && password.length > 0;
 
   return (
@@ -118,7 +119,7 @@ export function SignInScreen() {
       fineprint={
         <p className="text-[13px] text-foreground-secondary">
           Don&apos;t have an account?{" "}
-          <AuthTextLink href={signUpHref}>Sign up &rarr;</AuthTextLink>
+          <AuthTextLink href={signUpHref}>{signUpLabel} &rarr;</AuthTextLink>
         </p>
       }
     >

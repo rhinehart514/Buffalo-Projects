@@ -19,7 +19,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "pnpm"
 
       - name: Install dependencies
@@ -37,8 +37,8 @@ jobs:
       - name: Seed emulator data
         run: pnpm seed:emulator
 
-      - name: Run E2E (Chromium)
-        run: pnpm test:e2e -- --project=chromium
+      - name: Run launch E2E (Chromium)
+        run: pnpm --filter @buffalo/web test:e2e:launch
 
       - name: Stop emulators
         if: always()

@@ -8,9 +8,9 @@ test.describe("Performance — page load times", () => {
     expect(elapsed).toBeLessThan(5000);
   });
 
-  test("Program page loads in under 5 seconds", async ({ page }) => {
+  test("Join page loads in under 5 seconds", async ({ page }) => {
     const start = Date.now();
-    await page.goto("/program", {
+    await page.goto("/join", {
       waitUntil: "domcontentloaded",
       timeout: 10_000,
     });
@@ -170,15 +170,15 @@ test.describe("Performance — navigation resilience", () => {
   test("Navigate 10 pages without errors", async ({ page }) => {
     const routes = [
       "/",
-      "/program",
-      "/apply",
-      "/mentor",
-      "/opportunities",
-      "/builders",
+      "/join",
+      "/example",
+      "/how-it-works",
+      "/discover",
+      "/programs",
       "/signin",
       "/signup",
       "/",
-      "/program",
+      "/join",
     ];
 
     const errors: string[] = [];

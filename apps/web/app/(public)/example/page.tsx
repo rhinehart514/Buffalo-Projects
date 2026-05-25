@@ -136,7 +136,7 @@ export default function ExamplePage() {
             </span>
           </span>
           <Link
-            href="/signup"
+            href="/join"
             className="font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"
           >
             Make yours →
@@ -220,7 +220,7 @@ export default function ExamplePage() {
                 </a>
               </Button>
               <Button asChild size="md" variant="secondary">
-                <Link href="/signup">Make yours</Link>
+                <Link href="/join">Make yours</Link>
               </Button>
             </div>
           </div>
@@ -378,7 +378,7 @@ export default function ExamplePage() {
           <p className="text-xs text-foreground-secondary/60">
             This is the example shape.{" "}
             <Link
-              href="/signup"
+              href="/join"
               className="font-medium text-foreground-secondary/80 underline-offset-2 hover:text-foreground hover:underline"
             >
               Publish your own →

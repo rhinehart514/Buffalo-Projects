@@ -11,7 +11,7 @@ import { HandleInput, type HandleStatus } from "@/components/auth/HandleInput";
 import { Button } from "@/components/ui-next";
 import { Lock } from "@/icons";
 
-export interface LinkedInClaimFormProps {
+interface LinkedInClaimFormProps {
   avatarUrl: string | null;
   name: string;
   setName: (next: string) => void;

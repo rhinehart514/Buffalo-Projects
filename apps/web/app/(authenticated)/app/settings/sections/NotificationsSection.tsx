@@ -2,7 +2,7 @@
 
 import { SectionCard, ToggleRow } from "../components/SettingsAtoms";
 
-export interface NotificationsSectionProps {
+interface NotificationsSectionProps {
   vouchReceived: boolean;
   pageViewed: boolean;
   weeklyDigest: boolean;

@@ -14,10 +14,10 @@ service firebase.storage {
 
     function hasWorkspaceAccess(workspaceCode) {
       return isAuthenticated() &&
-             exists(/databases/(default)/documents/workspaces/$(workspaceCode)) &&
-             (get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.ownerId == request.auth.uid ||
-              get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.isPublic == true ||
-              request.auth.uid in get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.collaborators);
+             firestore.exists(/databases/(default)/documents/workspaces/$(workspaceCode)) &&
+             (firestore.get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.ownerId == request.auth.uid ||
+              firestore.get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.isPublic == true ||
+              request.auth.uid in firestore.get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.collaborators);
     }
 
     function isValidFileSize(maxSizeInMB) {
@@ -99,10 +99,10 @@ service firebase.storage {
 
       // Write access: workspace owner or collaborators with edit permissions
       allow write: if isAuthenticated() &&
-                       exists(/databases/(default)/documents/workspaces/$(workspaceCode)) &&
-                       (get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.ownerId == request.auth.uid ||
-                        (request.auth.uid in get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.collaborators &&
-                         get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.collaborationSettings.editPermissions == 'collaborators')) &&
+                       firestore.exists(/databases/(default)/documents/workspaces/$(workspaceCode)) &&
+                       (firestore.get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.ownerId == request.auth.uid ||
+                        (request.auth.uid in firestore.get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.collaborators &&
+                         firestore.get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.collaborationSettings.editPermissions == 'collaborators')) &&
                        isValidFileSize(100) && // 100MB limit per file
                        isValidFileType([
                          'application/pdf',
@@ -121,22 +121,22 @@ service firebase.storage {
 
       // Delete: only workspace owner
       allow delete: if isAuthenticated() &&
-                        exists(/databases/(default)/documents/workspaces/$(workspaceCode)) &&
-                        get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.ownerId == request.auth.uid;
+                        firestore.exists(/databases/(default)/documents/workspaces/$(workspaceCode)) &&
+                        firestore.get(/databases/(default)/documents/workspaces/$(workspaceCode)).data.ownerId == request.auth.uid;
     }
 
     // Class materials (for teachers)
     match /class_materials/{classCode}/{fileName} {
       // Read: students in the class or the teacher
       allow read: if isAuthenticated() &&
-                      exists(/databases/(default)/documents/classes/$(classCode)) &&
-                      (get(/databases/(default)/documents/classes/$(classCode)).data.ownerId == request.auth.uid ||
-                       request.auth.uid in get(/databases/(default)/documents/classes/$(classCode)).data.studentIds);
+                      firestore.exists(/databases/(default)/documents/classes/$(classCode)) &&
+                      (firestore.get(/databases/(default)/documents/classes/$(classCode)).data.ownerId == request.auth.uid ||
+                       request.auth.uid in firestore.get(/databases/(default)/documents/classes/$(classCode)).data.studentIds);
 
       // Write/Delete: only the teacher
       allow write, delete: if isAuthenticated() &&
-                               exists(/databases/(default)/documents/classes/$(classCode)) &&
-                               get(/databases/(default)/documents/classes/$(classCode)).data.ownerId == request.auth.uid &&
+                               firestore.exists(/databases/(default)/documents/classes/$(classCode)) &&
+                               firestore.get(/databases/(default)/documents/classes/$(classCode)).data.ownerId == request.auth.uid &&
                                isValidFileSize(50); // 50MB limit for class materials
     }
 
@@ -145,15 +145,15 @@ service firebase.storage {
       // Read: student who submitted or the teacher
       allow read: if isAuthenticated() && (
         request.auth.uid == studentId ||
-        (exists(/databases/(default)/documents/classes/$(classCode)) &&
-         get(/databases/(default)/documents/classes/$(classCode)).data.ownerId == request.auth.uid)
+        (firestore.exists(/databases/(default)/documents/classes/$(classCode)) &&
+         firestore.get(/databases/(default)/documents/classes/$(classCode)).data.ownerId == request.auth.uid)
       );
 
       // Write: only the student submitting
       allow write: if isAuthenticated() &&
                        request.auth.uid == studentId &&
-                       exists(/databases/(default)/documents/classes/$(classCode)) &&
-                       request.auth.uid in get(/databases/(default)/documents/classes/$(classCode)).data.studentIds &&
+                       firestore.exists(/databases/(default)/documents/classes/$(classCode)) &&
+                       request.auth.uid in firestore.get(/databases/(default)/documents/classes/$(classCode)).data.studentIds &&
                        isValidFileSize(25); // 25MB limit for submissions
 
       // Delete: student can delete their own submissions (before deadline)

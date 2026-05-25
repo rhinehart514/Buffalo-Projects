@@ -28,11 +28,12 @@ test.describe("Navigation", () => {
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(
-      page.locator('header a[href="/cohorts"]').first(),
+      page.locator('header a[href="/discover"]').first(),
     ).toBeVisible();
     await expect(
-      page.locator('header a[href="/opportunities"]').first(),
+      page.locator('header a[href="/mentors"]').first(),
     ).toBeVisible();
+    await expect(page.locator('header a[href="/join"]').first()).toBeVisible();
   });
 });
 
@@ -70,14 +71,12 @@ test.describe("Legacy Redirects", () => {
     page,
   }) => {
     await page.goto("/employer", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/opportunities/);
-    await expect(page.locator("h1")).toContainText(
-      "Use your project where it matters.",
-    );
+    await expect(page).toHaveURL(/\/discover/);
+    await expect(page.locator("h1")).toContainText("Find builders by proof.");
 
     await page.goto("/university", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/cohorts/);
-    await expect(page.locator("h1")).toContainText("Five weeks");
+    await expect(page).toHaveURL(/\/discover/);
+    await expect(page.locator("h1")).toContainText("Find builders by proof.");
   });
 
   test("/profile and /gallery end at sign in for anonymous visitors", async ({
@@ -160,7 +159,7 @@ test.describe("Mobile Navigation", () => {
       mobileMenu.getByRole("link", { name: /example/i }),
     ).toBeVisible();
     await expect(
-      mobileMenu.getByRole("link", { name: /opportunities/i }),
+      mobileMenu.getByRole("link", { name: /for orgs/i }),
     ).toBeVisible();
   });
 

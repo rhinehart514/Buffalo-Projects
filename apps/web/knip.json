@@ -1,14 +1,13 @@
 {
   "$schema": "https://unpkg.com/knip@latest/schema.json",
-  "entry": ["src/**/*.{ts,tsx}", "tests/**/*.ts"],
-  "ignore": [
-    "dist/**",
-    "build/**",
-    "coverage/**",
-    "public/**",
-    "next-sitemap.config.js",
-    "next-sitemap.config.cjs"
+  "entry": [
+    "src/**/*.{ts,tsx}",
+    "tests/**/*.ts",
+    "vitest.rules.config.ts",
+    "scripts/check-no-emoji-commit-msg.mjs"
   ],
+  "ignore": ["public/**", "next-sitemap.config.cjs"],
+  "ignoreDependencies": ["@buffalo/density", "@buffalo/projectmd"],
   "rules": {
     "duplicates": "off"
   }

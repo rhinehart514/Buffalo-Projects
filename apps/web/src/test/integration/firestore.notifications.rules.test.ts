@@ -12,90 +12,81 @@ import {
   doc,
   getDocs,
   query,
-  where,
+  serverTimestamp,
   updateDoc,
+  where,
 } from "firebase/firestore";
 
 let testEnv: RulesTestEnvironment;
 
-describe.skip("Firestore rules - notifications", () => {
+describe("Firestore notification rules", () => {
   beforeAll(async () => {
     testEnv = await initializeTestEnvironment({
-      projectId: "buffalo-projects-e2e",
-      firestore: { rules: await readFile("firestore.rules", "utf8") },
+      projectId: "demo-buffalo",
+      firestore: { rules: await readFile("../../firestore.rules", "utf8") },
     });
-  }, 30_000);
+  });
 
   afterAll(async () => {
     await testEnv.cleanup();
   });
+
   beforeEach(async () => {
     await testEnv.clearFirestore();
   });
 
-  it("only actor can create; user can read own; update is mark read only", async () => {
+  it("only lets actors create notifications and recipients read or mark read", async () => {
     const actorDb = testEnv.authenticatedContext("actor").firestore();
-    const targetId = "target";
+    await assertSucceeds(
+      addDoc(collection(actorDb, "notifications"), {
+        userId: "target",
+        projectId: "p1",
+        type: "comment",
+        actorId: "actor",
+        actorName: "Actor",
+        message: "left feedback",
+        read: false,
+        createdAt: serverTimestamp(),
+      }),
+    );
 
-    // Actor creates notification for target
-    await expect(
-      assertSucceeds(
-        addDoc(collection(actorDb, "notifications"), {
-          userId: targetId,
-          projectId: "p1",
-          type: "comment",
-          actorId: "actor",
-          actorName: "Actor",
-          message: "left feedback",
-          read: false,
-          createdAt: { seconds: 0, nanoseconds: 0 },
-        }),
-      ),
-    ).resolves.toBeDefined();
-
-    // Another user cannot create on behalf of actor
     const otherDb = testEnv.authenticatedContext("other").firestore();
     await expect(
       assertFails(
         addDoc(collection(otherDb, "notifications"), {
-          userId: targetId,
+          userId: "target",
           projectId: "p1",
           type: "comment",
           actorId: "actor",
           actorName: "Actor",
-          message: "x",
+          message: "spoofed feedback",
           read: false,
-          createdAt: { seconds: 0, nanoseconds: 0 },
+          createdAt: serverTimestamp(),
         }),
       ),
     ).resolves.toBeDefined();
 
-    // Target can read their notifications
-    const targetDb = testEnv.authenticatedContext(targetId).firestore();
-    const q = query(
+    const targetDb = testEnv.authenticatedContext("target").firestore();
+    const notificationQuery = query(
       collection(targetDb, "notifications"),
-      where("userId", "==", targetId),
+      where("userId", "==", "target"),
     );
-    await expect(assertSucceeds(getDocs(q))).resolves.toBeDefined();
+    await expect(assertSucceeds(getDocs(notificationQuery))).resolves.toBeDefined();
 
-    // Target can mark as read only
-    const docs = await getDocs(q);
-    const first = docs.docs[0]!;
-    await expect(
-      assertSucceeds(
-        updateDoc(doc(targetDb, "notifications", first.id), {
-          read: true,
-          readAt: { seconds: 0, nanoseconds: 0 },
-        } as any),
-      ),
-    ).resolves.toBeDefined();
+    const docs = await getDocs(notificationQuery);
+    const notificationId = docs.docs[0]!.id;
+    await assertSucceeds(
+      updateDoc(doc(targetDb, "notifications", notificationId), {
+        read: true,
+        readAt: serverTimestamp(),
+      }),
+    );
 
-    // Deny random field update
     await expect(
       assertFails(
-        updateDoc(doc(targetDb, "notifications", first.id), {
-          actorName: "Hacker",
-        } as any),
+        updateDoc(doc(targetDb, "notifications", notificationId), {
+          actorName: "Changed",
+        }),
       ),
     ).resolves.toBeDefined();
   });

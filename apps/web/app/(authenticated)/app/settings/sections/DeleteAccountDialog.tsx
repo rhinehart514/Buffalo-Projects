@@ -5,7 +5,7 @@ import { m } from "framer-motion";
 
 import { Button, Card, Input } from "@/components/ui-next";
 
-export interface DeleteAccountDialogProps {
+interface DeleteAccountDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   builderHandle: string;

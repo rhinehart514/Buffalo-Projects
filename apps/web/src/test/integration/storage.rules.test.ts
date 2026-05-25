@@ -6,19 +6,23 @@ import {
   assertSucceeds,
 } from "@firebase/rules-unit-testing";
 import { readFile } from "node:fs/promises";
-import { getStorage, ref, uploadBytes } from "firebase/storage";
+import { ref, uploadBytes } from "firebase/storage";
 import { doc, setDoc } from "firebase/firestore";
 
 let testEnv: RulesTestEnvironment;
 
-describe.skip("Storage security rules", () => {
+describe("Storage launch privacy rules", () => {
   beforeAll(async () => {
     testEnv = await initializeTestEnvironment({
-      projectId: "buffalo-projects-e2e",
-      firestore: { rules: await readFile("firestore.rules", "utf8") },
-      storage: { rules: await readFile("storage.rules", "utf8") },
+      projectId: "demo-buffalo",
+      firestore: { rules: await readFile("../../firestore.rules", "utf8") },
+      storage: {
+        rules: await readFile("../../storage.rules", "utf8"),
+        host: "localhost",
+        port: 9199,
+      },
     });
-  }, 30_000);
+  });
 
   afterAll(async () => {
     await testEnv.cleanup();
@@ -29,67 +33,59 @@ describe.skip("Storage security rules", () => {
     await testEnv.clearStorage();
   });
 
-  it("profile images: owner can upload, other users denied", async () => {
-    const ownerCtx = testEnv.authenticatedContext("u1");
-    const ownerStorage = getStorage((ownerCtx as any).app);
-    const otherStorage = getStorage(
-      (testEnv.authenticatedContext("u2") as any).app,
-    );
+  it("lets builders upload only their own profile images", async () => {
+    const ownerStorage = testEnv.authenticatedContext("u1").storage();
+    const otherStorage = testEnv.authenticatedContext("u2").storage();
 
-    const refOk = ref(ownerStorage, `profile_images/u1/avatar.png`);
     await expect(
       assertSucceeds(
-        uploadBytes(refOk, Buffer.from([1, 2, 3]), {
+        uploadBytes(ref(ownerStorage, "profile_images/u1/avatar.png"), bytes(), {
           contentType: "image/png",
         }),
       ),
     ).resolves.toBeDefined();
 
-    const refDenied = ref(otherStorage, `profile_images/u1/intruder.png`);
     await expect(
       assertFails(
-        uploadBytes(refDenied, Buffer.from([1, 2, 3]), {
-          contentType: "image/png",
-        }),
+        uploadBytes(
+          ref(otherStorage, "profile_images/u1/intruder.png"),
+          bytes(),
+          { contentType: "image/png" },
+        ),
       ),
     ).resolves.toBeDefined();
   });
 
-  it("workspace documents: owner can upload when workspace exists; denies strangers", async () => {
-    // Seed workspace with owner u9
+  it("keeps evidence uploads scoped to the owner path", async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), "workspaces/ws-x"), {
-        ownerId: "u9",
+      await setDoc(doc(ctx.firestore(), "workspaces/ws-1"), {
+        ownerId: "owner",
         isPublic: false,
-        projectName: "WS",
-        createdAt: { seconds: 0, nanoseconds: 0 },
-        lastModified: { seconds: 0, nanoseconds: 0 },
+        collaborators: [],
       });
     });
 
-    const ownerStorage = getStorage(
-      (testEnv.authenticatedContext("u9") as any).app,
-    );
-    const strangerStorage = getStorage(
-      (testEnv.authenticatedContext("u0") as any).app,
-    );
+    const ownerStorage = testEnv.authenticatedContext("owner").storage();
+    const otherStorage = testEnv.authenticatedContext("other").storage();
 
-    const okRef = ref(ownerStorage, `documents/ws-x/spec.pdf`);
     await expect(
       assertSucceeds(
-        uploadBytes(okRef, Buffer.from([0]), {
+        uploadBytes(ref(ownerStorage, "evidence/owner/ws-1/spec.pdf"), bytes(), {
           contentType: "application/pdf",
         }),
       ),
     ).resolves.toBeDefined();
 
-    const deniedRef = ref(strangerStorage, `documents/ws-x/spec.pdf`);
     await expect(
       assertFails(
-        uploadBytes(deniedRef, Buffer.from([0]), {
+        uploadBytes(ref(otherStorage, "evidence/owner/ws-1/spec.pdf"), bytes(), {
           contentType: "application/pdf",
         }),
       ),
     ).resolves.toBeDefined();
   });
 });
+
+function bytes() {
+  return Buffer.from([1, 2, 3]);
+}

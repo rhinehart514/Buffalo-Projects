@@ -3,30 +3,9 @@
 // Template key union, per-key renderers, and the shared email wrapper.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import type { Channel } from "./types";
+import type { Channel, TemplateKey } from "./types";
 
 import { EMAIL_THEME as EMAIL } from "@/tokens/email";
-
-// ── Template key union ─────────────────────────────────────────────
-
-export type TemplateKey =
-  // Transactional
-  | "transactional.emailVerify"
-  | "transactional.passwordReset"
-  | "transactional.inviteOrg"
-  // Vouch
-  | "vouch.thankYou"
-  | "vouch.received"
-  // Views
-  | "view.notification"
-  // Coach
-  | "coach.draftsPending"
-  // Follows
-  | "follow.builderShipped"
-  // Digests
-  | "digest.weeklyBuilder"
-  // Inbound ack
-  | "inbound.ack";
 
 // ── Rendered template shape ────────────────────────────────────────
 

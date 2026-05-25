@@ -3,33 +3,24 @@ import { scoreProjectDensity } from "@buffalo/density";
 import { getProjectDomainDiagnostic } from "@/lib/projectTemplates";
 import type { Project } from "@/types/domain";
 
-export type ProjectFilterKey =
+type ProjectFilterKey =
   | "all"
   | "ready"
   | "needs-evidence"
   | "private-risk"
   | "recent"
   | "draft";
-export type ProofStatus = "active" | "shipped" | "archived";
-export type ProjectProofFilterStatus = Exclude<
+type ProofStatus = "active" | "shipped" | "archived";
+type ProjectProofFilterStatus = Exclude<
   ProjectFilterKey,
   "all" | "recent"
 >;
-export type ProofBadgeVariant =
+type ProofBadgeVariant =
   | "secondary"
   | "info"
   | "success"
   | "warning"
   | "destructive";
-
-export const PROJECT_FILTERS: { key: ProjectFilterKey; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "ready", label: "Ready" },
-  { key: "needs-evidence", label: "Needs evidence" },
-  { key: "private-risk", label: "Private risk" },
-  { key: "recent", label: "Recently updated" },
-  { key: "draft", label: "Drafts" },
-];
 
 function hasEvidence(project: Project) {
   return Boolean(
@@ -194,7 +185,7 @@ export function filterStatusOf(project: Project): ProjectProofFilterStatus {
   return "needs-evidence";
 }
 
-export function dateToTime(d: Date | string | undefined | null): number {
+function dateToTime(d: Date | string | undefined | null): number {
   if (!d) {
     return 0;
   }
@@ -214,26 +205,6 @@ export function isRecentlyUpdated(
     return false;
   }
   return now - time <= 14 * 24 * 60 * 60 * 1000;
-}
-
-export function lastActiveText(d: Date | string | undefined | null): string {
-  const time = dateToTime(d);
-  if (time === 0) {
-    return "No activity yet";
-  }
-  const diff = Date.now() - time;
-  const hours = Math.floor(diff / 3600000);
-  if (hours < 1) {
-    return "Active just now";
-  }
-  if (hours < 24) {
-    return `Active ${hours}h ago`;
-  }
-  const days = Math.floor(hours / 24);
-  if (days === 1) {
-    return "Last logged 1 day ago";
-  }
-  return `Last logged ${days} days ago`;
 }
 
 export function projectStatusPill(status: ProofStatus) {

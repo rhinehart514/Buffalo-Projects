@@ -16,9 +16,10 @@ it more credible, and get it in front of the right person.
 ## Day-one session (the spec)
 
 1. Land on `/`. See a real proof page above the fold.
-2. Sign up at `/signup`. **Not GitHub-gated** — operators are a real
-   builder type and must be able to start.
-3. Land at `/app`. Add a project at `/app/projects/new`.
+2. Start at `/join`. **Not GitHub-gated** — builders must be able to
+   start by pasting one shipped thing.
+3. Create the account from that project-first flow, then land at `/app`
+   with the first proof object ready to finish.
 4. Optional: `/app/settings` → connect GitHub. Commits + releases feed
    the work log.
 5. Hit Publish on `/app/[projectId]`. `/b/[handle]/[project]` goes
@@ -32,6 +33,7 @@ If a change makes any of those six steps worse, push back before code.
 
 - Polish the proof page first. It's the only place the user is paying
   for attention.
+- Buffalo Projects is public now and free forever for builders.
 - Builder-controlled visibility beats org reach. A builder must always
   be able to disappear from Discover.
 - Idempotency on every webhook write — key on `(projectId, source,
@@ -90,10 +92,10 @@ Vercel.
 ### Route groups
 
 ```
-app/(public)/                landing, proof pages, Discover, Programs,
+app/(public)/                landing, proof pages, Discover,
                              /in/[city], /at/[school], invite, vouch,
                              legal, marketing surfaces
-app/(authenticated)/app      builder hub: projects, programs, network,
+app/(authenticated)/app      builder hub: projects, network,
                              discover, settings
 app/(authenticated)/admin    thin admin
 app/(auth)/                  signin, signup, join, linkedin-complete
@@ -106,12 +108,18 @@ Public surface highlights:
 - `/b/[handle]` — builder proof page. `/b/[handle]/[project]`, `/b/[handle]/json`, `/b/[handle]/edit` (owner-only)
 - `/discover`, `/discover/results`, `/discover/workspace`, `/discover/b/[handle]`
 - `/in/buffalo`, `/at/[school]` (Buffalo-area schools, see `BuffaloSchool` enum in `domain.ts`)
-- `/programs`, `/programs/[id]`
 - `/invite/[token]`, `/vouch/[token]`
-- Marketing: `/agents`, `/mentors`, `/programs`, `/developers`, `/how-it-works`, `/example`
+- Marketing: `/agents`, `/mentors`, `/developers`, `/how-it-works`, `/example`
+- Deferred/noindexed: `/programs`, `/programs/[id]`
 
 Builder hub: `/app`, `/app/[projectId]`, `/app/projects/new`,
-`/app/programs/new`, `/app/discover`, `/app/network`, `/app/settings`.
+`/app/discover`, `/app/network`, `/app/settings`.
+
+Programs work is intentionally deferred for the public-now launch. Keep
+program routes noindexed and out of navigation/sitemaps until a founder
+explicitly reactivates that workflow. `/app/programs/new` should redirect
+to `/app/discover` while Programs is deferred; do not restore the posting
+form as part of this launch.
 
 QA-only surfaces (`__qa-proof`, `qa-auth-flow-cards`,
 `qa-dashboard-cards`, `qa-project-proof`, `qa-proof-primitives`,
@@ -138,7 +146,7 @@ Adding a new top-level route group needs a conversation first.
 | `/api/mcp` | api-key | Backing endpoint for the MCP server |
 | `/api/notifications/*` | public token | Email unsubscribe + view pixel |
 | `/api/og/*` | public | OG image generation |
-| `/api/programs/*` | mixed | Posted opportunities: post, fetch, parse from URL |
+| `/api/programs/*` | paused | Returns paused responses while Programs stays deferred |
 | `/api/vouch/*` | public token | Vouch creation flow |
 | `/api/webhook/resend/events` | webhook | Resend email events |
 
@@ -223,7 +231,7 @@ pnpm test          Vitest + coverage
 pnpm test:e2e      Playwright
 pnpm check:deep    full quality gate
 pnpm emulators     Firestore / Auth / Storage
-pnpm seed:emulator
+pnpm seed:emulator local test fixtures only; never seed public launch data
 ```
 
 Single test:

@@ -11,7 +11,7 @@ import {
 
 import { Button } from "@/components/ui-next";
 
-export interface AccountSectionProps {
+interface AccountSectionProps {
   userEmail: string | null | undefined;
 
   // Email edit

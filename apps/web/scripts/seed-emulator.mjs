@@ -1,4 +1,4 @@
-// Seed Firebase emulator with cross-discipline Buffalo sample projects.
+// Seed the local Firebase emulator with test-fixture projects only.
 // Usage: NEXT_PUBLIC_FIREBASE_EMULATOR=1 node scripts/seed-emulator.mjs
 
 import { doc, setDoc } from "firebase/firestore";
@@ -14,6 +14,15 @@ const projectId =
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const repoRoot = join(__dirname, "../../..");
+
+if (
+  process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] !== "1" &&
+  !process.env["FIRESTORE_EMULATOR_HOST"]
+) {
+  throw new Error(
+    "Refusing to seed without the Firebase emulator flag or FIRESTORE_EMULATOR_HOST.",
+  );
+}
 
 function date(value) {
   return new Date(value);

@@ -6,6 +6,7 @@ import { SignInScreen } from "./screen";
 export const metadata: Metadata = {
   title: "Sign in • Buffalo Projects",
   description: "Sign in to your Buffalo Projects account.",
+  robots: { index: false, follow: true },
 };
 
 export const dynamic = "force-dynamic";

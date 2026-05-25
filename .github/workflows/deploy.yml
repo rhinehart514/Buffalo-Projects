@@ -14,20 +14,17 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "pnpm"
 
       - name: Install dependencies
         run: corepack enable && pnpm install --frozen-lockfile
 
-      - name: Run quality gate
-        run: pnpm check
-
-      - name: Run tests
-        run: pnpm test -- --passWithNoTests
+      - name: Run deep release gate
+        run: pnpm check:deep
 
       - name: Build production bundle
-        run: pnpm build
+        run: pnpm build:skip-verify
 
   deploy-vercel:
     needs: test
@@ -40,7 +37,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "pnpm"
 
       - name: Install dependencies
@@ -66,6 +63,8 @@ jobs:
         with:
           urls: |
             https://buffaloprojects.com
-            https://buffaloprojects.com/opportunities
+            https://buffaloprojects.com/join
+            https://buffaloprojects.com/example
+            https://buffaloprojects.com/how-it-works
           uploadArtifacts: true
           temporaryPublicStorage: true

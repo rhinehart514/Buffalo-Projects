@@ -17,6 +17,7 @@
     "lint": "pnpm --filter @buffalo/web lint",
     "test": "pnpm --filter @buffalo/web test",
     "test:e2e": "pnpm --filter @buffalo/web test:e2e",
+    "test:e2e:chromium": "pnpm --filter @buffalo/web test:e2e:chromium",
     "check": "pnpm --filter @buffalo/web check && pnpm -r --filter '@buffalo/*' typecheck",
     "check:deep": "pnpm --filter @buffalo/web check:deep && pnpm -r --filter '@buffalo/*' typecheck",
     "emulators": "pnpm --filter @buffalo/web emulators",

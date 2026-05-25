@@ -59,10 +59,10 @@ test.describe("Responsive — Mobile Viewport", () => {
       page.getByRole("link", { name: /create page/i }).first(),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /cohorts/i }).first(),
+      page.getByRole("link", { name: /for orgs/i }).first(),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /opportunities/i }).first(),
+      page.getByRole("link", { name: /for mentors/i }).first(),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: /sign in/i }).first(),
@@ -72,9 +72,12 @@ test.describe("Responsive — Mobile Viewport", () => {
     await menuButton.click();
   });
 
-  test("opportunities: cards stack vertically on mobile", async ({ page }) => {
-    await page.goto("/opportunities");
+  test("join page stays usable on mobile", async ({ page }) => {
+    await page.goto("/join");
     await page.waitForLoadState("networkidle");
+    await expect(
+      page.getByRole("heading", { name: "What did you build?" }),
+    ).toBeVisible();
 
     // No horizontal overflow
     const scrollWidth = await page.evaluate(
@@ -85,8 +88,6 @@ test.describe("Responsive — Mobile Viewport", () => {
     );
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
-
-  test.skip("apply form: usable on mobile, fields full-width", async () => {});
 
   test("touch targets: all nav buttons/links >= 44px height on mobile", async ({
     page,

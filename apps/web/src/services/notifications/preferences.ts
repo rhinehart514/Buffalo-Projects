@@ -4,7 +4,7 @@
 // quiet-hours evaluation.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import type { TemplateKey } from "./templates";
+import type { TemplateKey } from "./types";
 
 import { adminDb } from "@/services/firebaseAdmin";
 import type { NotificationPreference } from "@/types/domain";

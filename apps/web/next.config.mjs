@@ -121,6 +121,26 @@ const nextConfig = {
         permanent: false,
       },
       {
+        source: "/curriculum",
+        destination: "/how-it-works",
+        permanent: true,
+      },
+      {
+        source: "/program",
+        destination: "/how-it-works",
+        permanent: true,
+      },
+      {
+        source: "/builders",
+        destination: "/example",
+        permanent: true,
+      },
+      {
+        source: "/mentor",
+        destination: "/join",
+        permanent: true,
+      },
+      {
         source: "/opportunities",
         destination: "/discover",
         permanent: true,
@@ -139,6 +159,11 @@ const nextConfig = {
         source: "/cohorts/:path*",
         destination: "/discover",
         permanent: true,
+      },
+      {
+        source: "/programs/:id",
+        destination: "/programs",
+        permanent: false,
       },
       {
         source: "/operator",

@@ -6,104 +6,111 @@ import {
   assertSucceeds,
 } from "@firebase/rules-unit-testing";
 import { readFile } from "node:fs/promises";
-import { doc, setDoc, addDoc, collection, updateDoc } from "firebase/firestore";
+import {
+  addDoc,
+  collection,
+  doc,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from "firebase/firestore";
 
 let testEnv: RulesTestEnvironment;
 
-describe.skip("Firestore rules - comments", () => {
+describe("Firestore comment rules", () => {
   beforeAll(async () => {
     testEnv = await initializeTestEnvironment({
-      projectId: "buffalo-projects-e2e",
-      firestore: { rules: await readFile("firestore.rules", "utf8") },
+      projectId: "demo-buffalo",
+      firestore: { rules: await readFile("../../firestore.rules", "utf8") },
     });
-  }, 30_000);
+  });
 
   afterAll(async () => {
     await testEnv.cleanup();
   });
+
   beforeEach(async () => {
     await testEnv.clearFirestore();
   });
 
-  it("denies create when project not public; allows when public", async () => {
-    // Seed workspace as not public
+  it("allows comments only on public projects by their authenticated author", async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), "workspaces/private"), {
-        ownerId: "o1",
+        ownerId: "owner",
         isPublic: false,
       });
       await setDoc(doc(ctx.firestore(), "workspaces/public"), {
-        ownerId: "o1",
+        ownerId: "owner",
         isPublic: true,
       });
     });
 
-    const user = testEnv.authenticatedContext("c1").firestore();
+    const userDb = testEnv
+      .authenticatedContext("commenter", { name: "Commenter" })
+      .firestore();
+    const validComment = {
+      projectId: "public",
+      userId: "commenter",
+      userDisplayName: "Commenter",
+      content: "Real feedback",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      isEdited: false,
+      mentions: [],
+    };
+
     await expect(
       assertFails(
-        addDoc(collection(user, "comments"), {
+        addDoc(collection(userDb, "comments"), {
+          ...validComment,
           projectId: "private",
-          userId: "c1",
-          userDisplayName: "X",
-          content: "hi",
-          createdAt: { seconds: 0, nanoseconds: 0 },
-          updatedAt: { seconds: 0, nanoseconds: 0 },
         }),
       ),
     ).resolves.toBeDefined();
 
-    await expect(
-      assertSucceeds(
-        addDoc(collection(user, "comments"), {
-          projectId: "public",
-          userId: "c1",
-          userDisplayName: "X",
-          content: "valid content",
-          createdAt: { seconds: 0, nanoseconds: 0 },
-          updatedAt: { seconds: 0, nanoseconds: 0 },
-        }),
-      ),
-    ).resolves.toBeDefined();
+    await assertSucceeds(addDoc(collection(userDb, "comments"), validComment));
   });
 
-  it("enforces author-only update and delete", async () => {
-    // Seed public workspace
+  it("allows author edits without changing immutable identity fields", async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), "workspaces/p1"), {
-        ownerId: "o1",
+      await setDoc(doc(ctx.firestore(), "workspaces/public"), {
+        ownerId: "owner",
         isPublic: true,
       });
     });
 
-    const authorCtx = testEnv.authenticatedContext("author");
-    const dbAuthor = authorCtx.firestore();
-    const commentRef = await addDoc(collection(dbAuthor, "comments"), {
-      projectId: "p1",
+    const authorDb = testEnv
+      .authenticatedContext("author", { name: "Author" })
+      .firestore();
+    const commentRef = await addDoc(collection(authorDb, "comments"), {
+      projectId: "public",
       userId: "author",
       userDisplayName: "Author",
-      content: "hello",
-      createdAt: { seconds: 0, nanoseconds: 0 },
-      updatedAt: { seconds: 0, nanoseconds: 0 },
+      content: "First pass",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      isEdited: false,
+      mentions: [],
     });
 
-    // Other user cannot update/delete
-    const other = testEnv.authenticatedContext("other").firestore();
+    const otherDb = testEnv.authenticatedContext("other").firestore();
     await expect(
       assertFails(
-        updateDoc(doc(other, "comments", commentRef.id), {
-          content: "edit",
-        } as any),
+        updateDoc(doc(otherDb, "comments", commentRef.id), {
+          content: "Not yours",
+          updatedAt: serverTimestamp(),
+          isEdited: true,
+        }),
       ),
     ).resolves.toBeDefined();
 
-    // Author can update
-    await expect(
-      assertSucceeds(
-        updateDoc(doc(dbAuthor, "comments", commentRef.id), {
-          content: "edit",
-          updatedAt: { seconds: 0, nanoseconds: 0 },
-        } as any),
-      ),
-    ).resolves.toBeDefined();
+    await assertSucceeds(
+      updateDoc(doc(authorDb, "comments", commentRef.id), {
+        content: "Edited pass",
+        updatedAt: serverTimestamp(),
+        isEdited: true,
+        mentions: [],
+      }),
+    );
   });
 });

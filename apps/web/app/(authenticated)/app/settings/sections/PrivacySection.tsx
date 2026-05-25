@@ -10,10 +10,10 @@ import {
 
 import { Badge, ChoiceCard } from "@/components/ui-next";
 
-export type Visibility = "private" | "link" | "public";
-export type VouchPolicy = "anyone" | "approved";
+type Visibility = "private" | "link" | "public";
+type VouchPolicy = "anyone" | "approved";
 
-export interface PrivacySectionProps {
+interface PrivacySectionProps {
   visibility: Visibility;
   showInDirectory: boolean;
   logVisible: boolean;

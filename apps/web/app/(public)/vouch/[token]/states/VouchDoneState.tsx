@@ -81,7 +81,7 @@ export function VouchDoneState({
               </CardHeader>
               <CardContent>
                 <Button asChild block size="md">
-                  <Link href="/signup">Start building</Link>
+                  <Link href="/join">Start building</Link>
                 </Button>
                 <p className="mt-3 text-center text-[12px] text-foreground-tertiary">
                   Free. No credit card.

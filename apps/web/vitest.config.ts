@@ -39,6 +39,7 @@ export default defineConfig(({ mode }) => {
         "**/dist/**",
         ".dev/**",
         "tests/**",
+        "src/test/integration/**",
         "playwright-report/**",
         ".next/**",
         "context/**",

@@ -16,7 +16,7 @@ export {
 } from "./notifications/dispatcher";
 export { TEMPLATE_PREFERENCE_MAP } from "./notifications/preferences";
 export { renderTemplate } from "./notifications/templates";
-export type { TemplateKey, RenderedTemplate } from "./notifications/templates";
+export type { RenderedTemplate } from "./notifications/templates";
 export type {
   Channel,
   DeliveryStatus,
@@ -24,5 +24,6 @@ export type {
   ScheduledNotification,
   SendInput,
   SendResult,
+  TemplateKey,
   TriggerKind,
 } from "./notifications/types";

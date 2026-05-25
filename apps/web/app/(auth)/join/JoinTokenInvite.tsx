@@ -122,7 +122,7 @@ export function JoinTokenInvite({ token }: { token: string }) {
           </div>
           <p className="text-[13px] text-foreground-secondary">{error}</p>
           <div className="flex gap-3 pt-2">
-            <AuthTextLink href="/signup" className="text-[13px]">
+            <AuthTextLink href="/join" className="text-[13px]">
               Create an account
             </AuthTextLink>
             <AuthTextLink

@@ -198,12 +198,6 @@ export function PublicNav() {
             {isAuthenticated ? (
               <>
                 <Link
-                  href="/programs"
-                  className={`hidden md:block ${navLinkClass}`}
-                >
-                  Programs
-                </Link>
-                <Link
                   href="/discover"
                   className={`hidden md:block ${navLinkClass}`}
                 >
@@ -247,12 +241,6 @@ export function PublicNav() {
             ) : (
               <>
                 <Link
-                  href="/programs"
-                  className={`hidden md:block ${navLinkClass}`}
-                >
-                  Programs
-                </Link>
-                <Link
                   href="/discover"
                   className={`hidden md:block ${navLinkClass}`}
                 >
@@ -282,7 +270,7 @@ export function PublicNav() {
                   size="sm"
                   className={`buffalo-nav-action inline-flex px-4 sm:hidden ${focusRing}`}
                 >
-                  <Link href="/signup?intent=project-page">Start</Link>
+                  <Link href="/join">Start</Link>
                 </Button>
                 <Button
                   asChild
@@ -290,7 +278,7 @@ export function PublicNav() {
                   size="sm"
                   className={`buffalo-nav-action hidden px-4 sm:inline-flex ${focusRing}`}
                 >
-                  <Link href="/signup?intent=project-page">Show your work</Link>
+                  <Link href="/join">Show your work</Link>
                 </Button>
               </>
             )}
@@ -320,13 +308,6 @@ export function PublicNav() {
           >
             {isAuthenticated ? (
               <>
-                <Link
-                  href="/programs"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  Programs
-                </Link>
                 <Link
                   href="/discover"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
@@ -400,13 +381,6 @@ export function PublicNav() {
               </>
             ) : (
               <>
-                <Link
-                  href="/programs"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  Programs
-                </Link>
                 <Link
                   href="/discover"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}

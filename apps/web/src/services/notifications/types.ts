@@ -4,9 +4,19 @@
 // scheduled notification entries.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import type { TemplateKey } from "./templates";
-
 export type Channel = "email" | "sms" | "push";
+
+export type TemplateKey =
+  | "transactional.emailVerify"
+  | "transactional.passwordReset"
+  | "transactional.inviteOrg"
+  | "vouch.thankYou"
+  | "vouch.received"
+  | "view.notification"
+  | "coach.draftsPending"
+  | "follow.builderShipped"
+  | "digest.weeklyBuilder"
+  | "inbound.ack";
 
 export type TriggerKind =
   | "transactional"

@@ -17,9 +17,9 @@ import {
   Input,
 } from "@/components/ui-next";
 
-export type IdentityTrack = "builder" | "impact";
+type IdentityTrack = "builder" | "impact";
 
-export interface IdentitySectionProps {
+interface IdentitySectionProps {
   userId: string;
   name: string;
   setName: Dispatch<SetStateAction<string>>;

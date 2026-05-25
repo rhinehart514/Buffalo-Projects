@@ -76,7 +76,7 @@ export default async function SchoolDirectoryPage({ params }: SchoolPageProps) {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="md">
-              <Link href={`/signup?school=${slug}`}>Publish here</Link>
+              <Link href="/join">Publish here</Link>
             </Button>
             <Button asChild size="md" variant="secondary">
               <Link href="/in/buffalo">All Buffalo builders</Link>
@@ -107,7 +107,7 @@ export default async function SchoolDirectoryPage({ params }: SchoolPageProps) {
             </CardHeader>
             <CardFooter>
               <Button asChild size="md">
-                <Link href={`/signup?school=${slug}`}>Publish your work</Link>
+                <Link href="/join">Publish your work</Link>
               </Button>
               <Button asChild size="md" variant="ghost">
                 <Link href="/example">See an example</Link>
@@ -141,7 +141,7 @@ export default async function SchoolDirectoryPage({ params }: SchoolPageProps) {
 
           <div className="mt-8 grid gap-3 md:grid-cols-3">
             <Link
-              href={`/signup?school=${slug}`}
+              href="/join"
               className="group block no-underline"
             >
               <Card
@@ -199,12 +199,13 @@ export default async function SchoolDirectoryPage({ params }: SchoolPageProps) {
                     Find {label} talent.
                   </CardTitle>
                   <CardDescription className="text-[13.5px]">
-                    Search by shipped work. Post programs and internships. Free.
+                    Search by shipped work, vouches, live demos, and outcomes.
+                    Free.
                   </CardDescription>
                 </CardHeader>
                 <CardFooter className="mt-auto">
                   <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
-                    Sign up →
+                    Request access →
                   </span>
                 </CardFooter>
               </Card>

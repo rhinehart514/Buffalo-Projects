@@ -4,7 +4,7 @@ import { SectionCard, SettingsRow } from "../components/SettingsAtoms";
 
 import { Button } from "@/components/ui-next";
 
-export interface DangerSectionProps {
+interface DangerSectionProps {
   onDelete: () => void;
 }
 

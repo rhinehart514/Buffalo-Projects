@@ -8,7 +8,6 @@ import {
   AuthAlert,
   AuthHeader,
   AuthSubmitButton,
-  AuthTextLink,
 } from "@/components/auth/FocusShell";
 import { Textarea } from "@/components/ui-next";
 import { AlertCircle } from "@/icons";
@@ -112,9 +111,9 @@ export function JoinProjectInputStep({
       </form>
 
       <div className="text-center">
-        <AuthTextLink href="/signup" className="text-[13px]">
-          I need to describe it manually &rarr;
-        </AuthTextLink>
+        <p className="text-[13px] text-foreground-secondary">
+          Plain descriptions work here too. No repo or GitHub required.
+        </p>
       </div>
     </div>
   );

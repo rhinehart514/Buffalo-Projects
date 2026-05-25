@@ -16,7 +16,7 @@ import {
 import { ANIMATIONS } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 
-export interface BuilderShowcaseData {
+interface BuilderShowcaseData {
   name: string;
   handle: string;
   featuredHref?: string;
@@ -35,7 +35,7 @@ interface HomeScreenProps {
 export function HomeScreen(_props: HomeScreenProps) {
   const { user, loading, initialized } = useAuthStore();
   const isAuthenticated = initialized && !loading && !!user;
-  const startHref = isAuthenticated ? "/app" : "/signup";
+  const startHref = isAuthenticated ? "/app" : "/join";
   const startLabel = isAuthenticated ? "Open workspace" : "Make yours";
 
   return (
@@ -290,7 +290,7 @@ const DOORS = [
     title: "Publish your shipped work.",
     body: "Free, forever. One link to send to recruiters, mentors, and the next person who matters.",
     cta: "Make yours",
-    href: "/signup",
+    href: "/join",
   },
   {
     id: "mentors",
@@ -302,11 +302,11 @@ const DOORS = [
   },
   {
     id: "orgs",
-    eyebrow: "Org / Program",
-    title: "Post a program. Find a student.",
-    body: "Paste a Lu.ma, Eventbrite, or Linktree URL — Buffalo extracts the rest. Free to post, free to search.",
-    cta: "See programs",
-    href: "/programs",
+    eyebrow: "Org / Reviewer",
+    title: "Find builders by proof.",
+    body: "Search shipped work, vouches, live demos, and outcomes. Free for recruiters, mentors, accelerators, and grant reviewers.",
+    cta: "Open Discover",
+    href: "/discover",
   },
 ];
 
