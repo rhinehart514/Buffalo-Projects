@@ -14,10 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui-next";
 import { searchBuildersForDiscovery } from "@/services/discoverySearchService";
-import {
-  BUFFALO_SCHOOL_LABELS,
-  BUFFALO_SCHOOL_SLUGS,
-} from "@/types/domain";
+import { BUFFALO_SCHOOL_LABELS, BUFFALO_SCHOOL_SLUGS } from "@/types/domain";
 
 export const metadata: Metadata = {
   title: "Builders in Buffalo, NY — Buffalo Projects",

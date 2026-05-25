@@ -1,12 +1,7 @@
 import { OwnerOnlyEmptyState } from "../OwnerOnlyEmptyState";
 
 import { Badge, Card, CardMeta, Dot } from "@/components/ui-next";
-import type {
-  Builder,
-  Milestone,
-  Project,
-  WorkEntry,
-} from "@/types/domain";
+import type { Builder, Milestone, Project, WorkEntry } from "@/types/domain";
 
 function safeHostname(url: string): string | null {
   try {
