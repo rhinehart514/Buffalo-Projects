@@ -63,7 +63,7 @@ If a change makes any of those six steps worse, push back before code.
 
 ## Monorepo
 
-pnpm + turbo. Three apps, six packages.
+pnpm + turbo. Three apps, five packages.
 
 | App | Purpose |
 | --- | --- |
@@ -74,11 +74,15 @@ pnpm + turbo. Three apps, six packages.
 | Package | Purpose | Consumed by |
 | --- | --- | --- |
 | `@buffalo/schema` | Zod schemas + types. Source of truth for shape. | core, density, projectmd, ui, cli, mcp |
-| `@buffalo/core` | Repository interfaces + pure helpers. No I/O. | cli, mcp, firebase |
+| `@buffalo/core` | Repository interfaces + pure helpers. No I/O. | cli, mcp |
 | `@buffalo/density` | Density scoring. | web, cli, mcp |
 | `@buffalo/projectmd` | `project.md` parse + serialize. | web, cli, mcp |
-| `@buffalo/firebase` | Firebase adapter boundary. | — |
 | `@buffalo/ui` | Plain HTML renderer for CLI preview. **Not a React UI library.** | cli |
+
+Firebase access is inline in `apps/web/src/services/firebase.ts`
+(client) and `firebaseAdmin.ts` (server). There is no `@buffalo/firebase`
+adapter package — it was an empty stub and has been removed. If web ever
+needs to share Firebase calls with cli/mcp, build the package then.
 
 `apps/web` consumes only `density` and `projectmd` from the workspace.
 Web's React components live in `apps/web/src/components/`, not packages —
@@ -121,10 +125,10 @@ explicitly reactivates that workflow. `/app/programs/new` should redirect
 to `/app/discover` while Programs is deferred; do not restore the posting
 form as part of this launch.
 
-QA-only surfaces (`__qa-proof`, `qa-auth-flow-cards`,
-`qa-dashboard-cards`, `qa-project-proof`, `qa-proof-primitives`,
-`qa-error-state`) exist for manual visual QA. Keep behind robots; don't
-ship links to them.
+QA-only fixture pages have been removed. `robots.txt` keeps
+`/qa-*` and `/__qa-*` disallowed in case anyone re-introduces one; if
+you need a visual QA fixture, drop it under `apps/web/app/(qa)/` and
+add a noindex `metadata` export.
 
 Adding a new top-level route group needs a conversation first.
 
@@ -159,9 +163,19 @@ Adding a new top-level route group needs a conversation first.
 - **Plural `/api/builders/*`** = public-read for any builder by handle.
 - No third "current user" namespace. No `/api/me/*`.
 
-Active crons: `digest-weekly-builder`, `process-queue`,
-`process-scheduled-notifications`, `score-decay`, `score-snapshot`,
-`url-health`. Adding a cron requires a `vercel.json` entry.
+Active crons (scheduled in `vercel.json`): `notifications/views`
+(weekly Mon 14:00 UTC), `process-queue` (daily 00:00),
+`process-scheduled-notifications` (daily 08:00), `score-decay`
+(daily 07:00), `score-snapshot` (daily 06:00), `url-health`
+(daily 15:00). Note `score-snapshot` runs an hour before
+`score-decay` so the historical series is recorded before decay
+is applied.
+
+Unscheduled cron routes (implemented but not in `vercel.json`):
+`digest-weekly-builder` — sends Friday weekly digest emails to all
+active builders. Decide explicitly before scheduling; it's a real
+user-visible behavior change. Adding a cron requires a
+`vercel.json` entry.
 
 ### Layers (do not violate)
 

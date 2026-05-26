@@ -514,10 +514,18 @@ nobody chases a ghost — and so a future rename has a checklist.
 | `email.coachDrafts` on `NotificationPreference` | `/api/builder/me/notifications`, `lib/unsubscribeToken.ts`, `services/notifications/dispatcher.ts` | Coach Agent product chrome was removed; the `agent.coach.draft` queue topic + this preference flag are still in flight. |
 | `NotificationPreference.sms`, `.quietHours` | `services/notifications/dispatcher.ts`, `services/notifications/preferences.ts`, `/api/builder/me/notifications` | Twilio sender removed; preference branches still type-checked and read. Don't drop from the type without rewriting the dispatcher. |
 | `Builder.evidenceTrack` | `/api/builder/me/page-strength`, `/api/builders/[handle]` | Renames "code/product/content/service/impact" track. Publicly serialized. |
-| `services/acceleratorService.ts` | imported by app/web routes | File name predates the `accelerator.ts → domain.ts` rename. Rename + update imports in a focused session. |
 
 Rule: if you touch one of these names, rewrite the consumer in the same
 session. Don't half-rename.
+
+The four field renames above (`cohort_readiness`, `coachDrafts`, `sms`,
+`evidenceTrack`) are **post-launch** work. They rename
+Firestore-stored fields, so a clean rename needs: writer update, reader
+update, public-serializer update, a read-compat shim for the old key,
+and a backfill of existing documents. Don't start any of that pre-launch.
+
+`services/acceleratorService.ts` was renamed and removed in commit
+`74d4e925`. Domain types live at `apps/web/src/types/domain.ts`.
 
 ---
 
