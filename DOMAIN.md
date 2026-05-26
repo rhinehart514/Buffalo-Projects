@@ -404,8 +404,11 @@ issued ──> (redeemed → Vouch created, completedAt set)
   exclude Builders where `publishedAt == null` or `showInDirectory ==
   false`.
 - Only Organizations with `status == "active"` can initiate Contact.
-- A Contact write is the billable event (outcome-priced), not search
-  itself. Search is free; reaching a builder is the SKU.
+- A Contact write is **engineering substrate** for outcome-priced
+  reach. Per `STRATEGY.md` the product is currently free forever for
+  all org actions; Contact writes are the meter that could be turned
+  on later. Search is free, Contact is free, but the entity semantics
+  are preserved so a future flip needs no data migration.
 - A Builder MUST be able to mark themselves "not discoverable" and
   disappear from Org search — owner-controlled gate beats org access.
 
@@ -456,29 +459,36 @@ issued ──> (redeemed → Vouch created, completedAt set)
 
 ## The artifact lifecycle
 
-The proof page is the product. The cross-entity flow that pulls
-everything else into orbit:
+The **profile** at `/b/[handle]` is the product. Projects, Milestones,
+WorkEntries, and Vouches all feed it. `/b/[handle]/[project]` is a
+drill-down off the profile, not a peer surface. The cross-entity flow:
 
 ```
-1. Project (privacy: private)
+0. Builder claims handle → profile draft at /b/[handle]
+1. Project created (privacy: private)
    └── owner adds title, link, evidence, optional GitHub binding
-2. Milestones + WorkEntries accrue
+   └── OR the agent loop logs it: `buffalo push` from CLI, or
+       Claude/Cursor via MCP, or GitHub commit webhook
+2. Milestones + WorkEntries accrue against the project
    └── manual + webhook (idempotent on (projectId, source, sourceRef))
+   └── roll up into the profile's aggregate signal
 3. Owner hits Publish (privacy: public)
-   └── /b/[handle]/[project] goes live
+   └── /b/[handle]/[project] goes live as drill-down
+   └── /b/[handle] reflects the new project in the profile
    └── lastActiveAt updated
-4. Owner sends the link
+4. Owner sends the profile link (the primary share unit)
    └── shareToken not required for public; required for link-only
-5. Discover surfaces the same page
+5. Discover surfaces the profile to orgs
    └── Builder must be publishedAt != null AND showInDirectory == true
-6. Org sends Contact
-   └── billable event, not search
-7. Past collaborator redeems VouchToken
-   └── Vouch created, ordered desc on the proof page by completedAt
+6. Past collaborator redeems VouchToken
+   └── Vouch created, ordered desc on the profile by completedAt
+   └── strengthens profile-level trust signal
+7. (Engineering substrate, not currently priced) Org writes Contact
+   → outreach to the builder. See Organization invariants.
 ```
 
 If a feature can't be plotted on this arc, it probably shouldn't ship
-this quarter.
+this quarter. The profile is the unit; everything else feeds it.
 
 ---
 

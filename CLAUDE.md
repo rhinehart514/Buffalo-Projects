@@ -4,14 +4,19 @@ Working note. Read first when starting in this repo.
 
 ## What this is
 
-Buffalo Projects turns shipped work into a single sendable proof page at
-`/b/[handle]`. The Discover side lets recruiters, mentors, accelerators,
-and grant orgs find a builder by what they actually shipped. Anchored
-to Buffalo, NY — `/in/buffalo` is the local directory, `/at/[school]`
-shows builders by school (UB, Canisius, Buff State, …).
+Buffalo Projects is the proof page Buffalo college builders send. A
+profile at `/b/[handle]` that auto-populates from a builder's terminal,
+their AI co-pilot (via MCP at `/api/mcp`), and GitHub. Inspectable by
+people, machine-readable by hiring agents. Free forever for everyone
+(builders, mentors, orgs).
 
-The proof page is the artifact. Everything else exists to feed it, make
-it more credible, and get it in front of the right person.
+The profile is the artifact. Projects + Milestones + Vouches feed it;
+the agent loop keeps it current. Buffalo is the identity — UB, Buff
+State, Canisius, and the rest. CS-first wedge; non-CS builders aren't
+blocked but aren't the launch pitch.
+
+See `STRATEGY.md` for the full bet. Read it before product, copy, or
+scope decisions.
 
 ## Day-one session (the spec)
 
@@ -31,9 +36,16 @@ If a change makes any of those six steps worse, push back before code.
 
 ## Ship rules
 
-- Polish the proof page first. It's the only place the user is paying
-  for attention.
-- Buffalo Projects is public now and free forever for builders.
+- Polish the proof page first. It's the canonical artifact — the
+  `/b/[handle]` profile that builders send. Per-project pages
+  (`/b/[handle]/[project]`) are drill-downs.
+- Buffalo Projects is free (table stakes — do **not** lead
+  user-facing copy with "free"). See `STRATEGY.md` copy principles.
+  The `Organization → Contact` SKU in `DOMAIN.md` is engineering
+  substrate for future outcome-priced reach, not current pricing.
+- Pure outbound. No peer-browsing, follow, feed, or social chrome.
+  Community visibility comes through copy and public surfaces (weekly
+  digest, `/in/buffalo` as directory), not through social mechanics.
 - Builder-controlled visibility beats org reach. A builder must always
   be able to disappear from Discover.
 - Idempotency on every webhook write — key on `(projectId, source,
@@ -46,6 +58,15 @@ If a change makes any of those six steps worse, push back before code.
 
 ## Refuse without asking
 
+- **Leading user-facing copy with "free" or "free forever."** Free
+  is table stakes. Differentiation lives in Buffalo identity, the
+  agent loop, and the auto-log. See `STRATEGY.md` copy principles.
+- Peer-browsing or social product chrome: follow, feed, reactions,
+  comments, notifications on other builders' work. Pure outbound is
+  the contract; community feeling is carried by copy + digest.
+- Templatable-city build-out. `/in/[city]` and `/at/[school]` routing
+  exists but Buffalo is the identity, not a wedge into a multi-city
+  network. New cities are refused.
 - Cohort / pod / week semantics as new fields on Builder, Project, or
   Milestone. Naming debt at the type level (e.g. `cohort_readiness`)
   is documented in `DOMAIN.md` and kept until consumers move — but
@@ -173,9 +194,10 @@ is applied.
 
 Unscheduled cron routes (implemented but not in `vercel.json`):
 `digest-weekly-builder` — sends Friday weekly digest emails to all
-active builders. Decide explicitly before scheduling; it's a real
-user-visible behavior change. Adding a cron requires a
-`vercel.json` entry.
+active builders. **Deferred indefinitely** per `STRATEGY.md`.
+Revisit only when the public "what shipped in Buffalo this week"
+surface ships post-launch — the digest is the email seed of that
+surface, not a standalone send.
 
 ### Layers (do not violate)
 
