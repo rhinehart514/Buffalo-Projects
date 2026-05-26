@@ -56,8 +56,8 @@ export function HomeScreen(_props: HomeScreenProps) {
           </m.h1>
 
           <p className="mt-8 max-w-[40ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]">
-            The proof page college builders send. Free forever for students,
-            mentors, and orgs.
+            The proof page for college builders shipping in Buffalo. One link,
+            kept current by your tools.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -72,7 +72,7 @@ export function HomeScreen(_props: HomeScreenProps) {
             </Link>
           </div>
           <p className="mt-3 font-mono text-[11px] text-foreground-tertiary">
-            Your proof page · free forever · 3 minutes
+            Your proof page · Buffalo college builders · 3 minutes
           </p>
 
           <p className="eyebrow mt-16">
@@ -104,7 +104,7 @@ export function HomeScreen(_props: HomeScreenProps) {
                     Publish what you shipped.
                   </CardTitle>
                   <CardDescription className="max-w-[28ch] text-[13.5px]">
-                    Free, forever. One link to send.
+                    One link to send. Kept current by your tools.
                   </CardDescription>
                 </CardHeader>
                 <CardFooter className="mt-auto">
@@ -115,7 +115,7 @@ export function HomeScreen(_props: HomeScreenProps) {
               </Card>
             </Link>
 
-            {/* Mentor door — quote-led with attribution */}
+            {/* Mentor door — discovery-led with vouching as secondary action */}
             <Link href="/mentors" className="group block no-underline">
               <Card
                 variant="interactive"
@@ -124,17 +124,16 @@ export function HomeScreen(_props: HomeScreenProps) {
               >
                 <CardHeader>
                   <CardMeta>Mentor / Recruiter</CardMeta>
-                  <blockquote className="mt-1 text-[15px] leading-[1.5] text-foreground">
-                    &ldquo;Shipped twice with a real client. Owned the Stripe
-                    integration end to end.&rdquo;
-                  </blockquote>
-                  <p className="mt-3 text-[12px] text-foreground-secondary">
-                    — Vouch on a UB junior. On the record.
-                  </p>
+                  <CardTitle as="h3" className="text-[26px] leading-[1.08]">
+                    Find Buffalo builders worth backing.
+                  </CardTitle>
+                  <CardDescription className="max-w-[28ch] text-[13.5px]">
+                    See what students actually shipped — not what they claim.
+                  </CardDescription>
                 </CardHeader>
                 <CardFooter className="mt-auto">
                   <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
-                    How vouches work <ArrowRight className="size-3.5" />
+                    See how mentors plug in <ArrowRight className="size-3.5" />
                   </span>
                 </CardFooter>
               </Card>
@@ -210,7 +209,7 @@ export function HomeScreen(_props: HomeScreenProps) {
           </h2>
           <p className="mt-6 max-w-[44ch] text-[16px] leading-[1.55] text-foreground-secondary md:text-[18px]">
             Plain English in Discover. Filter by shipped work, not keywords on a
-            resume. Free forever for orgs, mentors, and recruiters.
+            resume. Anchored to Buffalo&rsquo;s schools and the local ecosystem.
           </p>
 
           <ul className="mt-10 grid max-w-[640px] gap-2.5 text-[14px] text-foreground-secondary md:text-[15px]">
@@ -242,6 +241,54 @@ export function HomeScreen(_props: HomeScreenProps) {
         </div>
       </section>
 
+      {/* ───────────────────  BUILDER AUTOMATION  ─────────────────── */}
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
+          <div className="grid gap-12 md:grid-cols-[0.55fr_1fr] md:items-start md:gap-16">
+            <div>
+              <p className="eyebrow">Your work logs itself</p>
+              <h2 className="mt-5 text-[28px] font-semibold leading-[1.08] tracking-normal text-foreground sm:text-[36px]">
+                Your terminal updates your profile.
+              </h2>
+              <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.6] text-foreground-secondary">
+                No manual logging. Hook MCP up to Claude or Cursor and your AI
+                co-pilot writes shipped work into your profile as you build. Run{" "}
+                <span className="font-mono text-foreground">buffalo push</span>{" "}
+                from the terminal. Connect GitHub once and your commits show up
+                as milestones automatically.
+              </p>
+            </div>
+            <div className="flex flex-col gap-6 text-[14.5px] leading-[1.6] text-foreground-secondary">
+              <dl className="divide-y divide-border">
+                {BUILDER_AUTOMATION.map((item) => (
+                  <div
+                    key={item.label}
+                    className="grid grid-cols-[120px_1fr] gap-6 py-4 first:pt-0 last:pb-0"
+                  >
+                    <dt className="eyebrow-mono">{item.label}</dt>
+                    <dd>{item.body}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2">
+                <Link
+                  href="/developers"
+                  className="text-[13.5px] font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"
+                >
+                  CLI + MCP guide
+                </Link>
+                <Link
+                  href="/app/settings"
+                  className="text-[13.5px] font-medium text-foreground-secondary underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  Connect GitHub
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ───────────────────  AGENTS — the moat  ─────────────────── */}
       <section className="border-t border-border bg-background">
         <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
@@ -252,9 +299,9 @@ export function HomeScreen(_props: HomeScreenProps) {
                 Built to be read by your assistant.
               </h2>
               <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.6] text-foreground-secondary">
-                LinkedIn locks down its API. Resumes are PDF noise. Buffalo
-                Projects is the canonical, machine-readable shape of a student
-                who ships.
+                LinkedIn locks down its API. Resumes are PDF noise. We make it
+                easy for AI hiring tools to read your profile and know what
+                you&rsquo;ve actually shipped.
               </p>
             </div>
             <div className="flex flex-col gap-6 text-[14.5px] leading-[1.6] text-foreground-secondary">
@@ -349,5 +396,20 @@ const AGENT_PRIMITIVES = [
   {
     label: "CLI",
     body: "buffalo init · lint · push. Author proof from the terminal, ship to your handle.",
+  },
+];
+
+const BUILDER_AUTOMATION = [
+  {
+    label: "buffalo CLI",
+    body: "buffalo init · lint · push. Author proof from the terminal, sync to your handle.",
+  },
+  {
+    label: "Claude / Cursor",
+    body: "MCP lets your AI co-pilot write milestones into your profile as you build. /api/mcp.",
+  },
+  {
+    label: "GitHub",
+    body: "Connect once. Commits and releases auto-aggregate as milestones. Idempotent, no duplicates.",
   },
 ];

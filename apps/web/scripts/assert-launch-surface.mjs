@@ -118,7 +118,7 @@ const forbiddenPublicEntrypointPatterns = [
 const requiredLaunchCopy = [
   {
     file: "apps/web/app/(public)/_components/HomeScreen.tsx",
-    phrase: "Free forever for students, mentors, and orgs.",
+    phrase: "The proof page for college builders shipping in Buffalo.",
   },
   {
     file: "apps/web/app/(auth)/join/JoinProjectInputStep.tsx",
