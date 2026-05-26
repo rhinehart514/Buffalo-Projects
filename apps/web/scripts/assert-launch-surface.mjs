@@ -384,9 +384,11 @@ for (const file of ["public/manifest.json", "public/service-worker.js"]) {
   }
 }
 
+const collapseWhitespace = (s) => s.replace(/\s+/g, " ");
+
 for (const { file, phrase } of requiredLaunchCopy) {
   const contents = readFileSync(join(repoRoot, file), "utf8");
-  if (!contents.includes(phrase)) {
+  if (!collapseWhitespace(contents).includes(collapseWhitespace(phrase))) {
     failures.push(`Missing required launch copy in ${file}: "${phrase}"`);
   }
 }
