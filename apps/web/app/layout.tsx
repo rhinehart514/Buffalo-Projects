@@ -20,20 +20,19 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
   title: {
     default:
-      "Buffalo Projects - Turn your real student projects into dense, sendable pages that make people actually believe you built something",
+      "Buffalo Projects — The proof page for college builders shipping in Buffalo",
     template: "%s | Buffalo Projects",
   },
   description:
-    "Buffalo Projects is an open-source project accelerator that helps students turn scattered projects, evidence, milestones, and outcomes into project pages they can inspect, share, and improve.",
+    "The proof page for college builders shipping in Buffalo. Auto-populated from your terminal, GitHub, and AI tools. Built for the Buffalo builder community.",
   keywords: [
-    "student builders",
+    "Buffalo college builders",
     "Buffalo NY",
-    "college opportunities",
-    "student project profile",
-    "WNY internships",
-    "project infrastructure",
-    "project accelerator",
-    "peer vouches",
+    "student proof page",
+    "UB Buff State Canisius",
+    "agent-readable profile",
+    "MCP profile",
+    "WNY students who ship",
   ],
   authors: [{ name: "Buffalo Projects" }],
   creator: "Buffalo Projects",
@@ -54,24 +53,24 @@ export const metadata: Metadata = {
     url: "https://buffaloprojects.com",
     siteName: "Buffalo Projects",
     title:
-      "Buffalo Projects - Turn your real student projects into dense, sendable pages that make people actually believe you built something",
+      "Buffalo Projects — The proof page for college builders shipping in Buffalo",
     description:
-      "Capture one real project, make it dense, publish it, send it, and improve from signals.",
+      "Show your work. The proof page for college builders shipping in Buffalo — auto-populated from your terminal, GitHub, and AI tools.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects - Turn your real student projects into dense, sendable pages that make people actually believe you built something",
+        alt: "Buffalo Projects — The proof page for college builders shipping in Buffalo",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title:
-      "Buffalo Projects - Turn your real student projects into dense, sendable pages that make people actually believe you built something",
+      "Buffalo Projects — The proof page for college builders shipping in Buffalo",
     description:
-      "Drop a project, make it dense, publish it, and send the strongest link.",
+      "The proof page for college builders shipping in Buffalo. Auto-populated from your terminal, GitHub, and AI tools.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },

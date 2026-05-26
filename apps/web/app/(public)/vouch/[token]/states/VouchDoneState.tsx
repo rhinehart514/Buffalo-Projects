@@ -84,7 +84,7 @@ export function VouchDoneState({
                   <Link href="/join">Start building</Link>
                 </Button>
                 <p className="mt-3 text-center text-[12px] text-foreground-tertiary">
-                  Free. No credit card.
+                  3 minutes to set up.
                 </p>
               </CardContent>
             </SystemCard>

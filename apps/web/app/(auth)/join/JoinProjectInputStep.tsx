@@ -72,7 +72,7 @@ export function JoinProjectInputStep({
       <AuthHeader
         eyebrow="Step 1 of 2 · Drop a project"
         title="What did you build?"
-        description="Paste a repo, live URL, doc, workflow, or plain description. Buffalo will structure it into a free-forever project page you can inspect, publish, and send."
+        description="Paste a repo, live URL, doc, workflow, or plain description. Buffalo will structure it into a proof page you can inspect, publish, and send."
         className="mb-0"
       />
 

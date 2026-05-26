@@ -148,7 +148,7 @@ export default async function SchoolDirectoryPage({ params }: SchoolPageProps) {
                     Publish your shipped work.
                   </CardTitle>
                   <CardDescription className="text-[13.5px]">
-                    Free, forever. Appears on the {label} page automatically.
+                    Appears on the {label} page automatically.
                   </CardDescription>
                 </CardHeader>
                 <CardFooter className="mt-auto">
@@ -193,7 +193,6 @@ export default async function SchoolDirectoryPage({ params }: SchoolPageProps) {
                   </CardTitle>
                   <CardDescription className="text-[13.5px]">
                     Search by shipped work, vouches, live demos, and outcomes.
-                    Free.
                   </CardDescription>
                 </CardHeader>
                 <CardFooter className="mt-auto">

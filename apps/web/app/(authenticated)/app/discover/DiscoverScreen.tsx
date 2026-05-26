@@ -25,7 +25,7 @@ export function DiscoverScreen() {
       <PageHeader
         eyebrow="Buffalo Projects"
         title="Discover"
-        description="Community, vouches, and agent-readable proof. Free forever."
+        description="Community, vouches, and agent-readable proof — anchored to Buffalo."
       />
 
       <Card

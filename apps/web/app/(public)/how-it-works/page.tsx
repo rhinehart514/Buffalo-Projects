@@ -13,7 +13,7 @@ export default function HowItWorksPage() {
     <ProductInfoPage
       eyebrow="How it works"
       title="Start with what you built. Make it findable."
-      body="Buffalo Projects turns shipped work into structured proof — readable by people, by agents, and by whoever comes looking next. It is free forever."
+      body="Buffalo Projects turns shipped work into structured proof — readable by people, by agents, and by whoever comes looking next. Built for college builders shipping in Buffalo."
       primaryCta={{
         href: "/join",
         label: "Show your work",

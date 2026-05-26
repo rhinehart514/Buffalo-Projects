@@ -140,8 +140,7 @@ export default async function BuffaloRegionDirectoryPage() {
                     Publish your shipped work.
                   </CardTitle>
                   <CardDescription className="text-[13.5px]">
-                    Free, forever. Picked up by school + city pages
-                    automatically.
+                    Picked up by school + city pages automatically.
                   </CardDescription>
                 </CardHeader>
                 <CardFooter className="mt-auto">
@@ -187,7 +186,6 @@ export default async function BuffaloRegionDirectoryPage() {
                   </CardTitle>
                   <CardDescription className="text-[13.5px]">
                     Search by shipped work, vouches, live demos, and outcomes.
-                    Free.
                   </CardDescription>
                 </CardHeader>
                 <CardFooter className="mt-auto">

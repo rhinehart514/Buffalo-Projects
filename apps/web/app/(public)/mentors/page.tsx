@@ -157,27 +157,6 @@ export default function MentorsLandingPage() {
                 </CardDescription>
               </CardHeader>
             </Card>
-            <Card variant="interactive" padding="xl">
-              <CardHeader>
-                <CardMeta>Account</CardMeta>
-                <CardTitle as="h3" className="text-[20px]">
-                  Follow builders. Get pinged when they ship.
-                </CardTitle>
-                <CardDescription className="text-[14px]">
-                  Open someone&rsquo;s proof page, tap{" "}
-                  <span className="font-medium text-foreground">Follow</span>,
-                  and every time they publish a milestone you get an email.
-                  Manage everyone you follow at{" "}
-                  <Link
-                    href="/app/network"
-                    className="font-mono text-foreground underline-offset-2 hover:underline"
-                  >
-                    /app/network
-                  </Link>
-                  .
-                </CardDescription>
-              </CardHeader>
-            </Card>
           </div>
         </div>
       </section>

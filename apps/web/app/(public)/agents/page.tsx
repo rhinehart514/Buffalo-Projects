@@ -15,7 +15,7 @@ import {
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Agents — Buffalo Projects";
 const DESCRIPTION =
-  "Buffalo Projects is built to be read by AI hiring agents. MCP server, JSON profile twin, project.md, and a CLI. Free, canonical, machine-readable.";
+  "Buffalo Projects is built to be read by AI hiring agents. MCP server, JSON profile twin, project.md, and a CLI for builders shipping in Buffalo.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -84,13 +84,6 @@ const PRIMITIVES = [
     href: "/developers",
     hrefLabel: "CLI commands",
   },
-  {
-    label: "Follows",
-    title: "Mentor → builder follow graph",
-    body: "Signed-in users follow builders. POST/DELETE /api/builders/{handle}/follow. When a builder ships, every follower is emailed (`follow.builderShipped`). My follows: GET /api/builder/me/follows.",
-    href: "/mentors",
-    hrefLabel: "How vouches + follows work",
-  },
 ];
 
 const SCHEMA_FIELDS = [
@@ -136,11 +129,7 @@ const FAQS = [
   },
   {
     q: "Can my hiring tool list itself as an org here?",
-    a: "Yes. /discover/signup. Free.",
-  },
-  {
-    q: "Can my agent follow builders on behalf of a user?",
-    a: "Yes — `POST /api/builders/{handle}/follow` with an auth token. The user receives `follow.builderShipped` emails when the followed builder publishes a milestone. Default-on for users with no preference set; respect `email.follows = false` if present.",
+    a: "Yes. /discover/signup.",
   },
 ];
 
@@ -155,9 +144,10 @@ export default function AgentsPage() {
             Built to be read by your assistant.
           </h1>
           <p className="mt-7 max-w-[60ch] text-[16px] leading-[1.6] text-foreground-secondary md:text-[18px]">
-            LinkedIn locks down its API. Resumes are PDF noise. Buffalo Projects
-            is the canonical, machine-readable shape of a student who ships —
-            MCP server, JSON twin per profile, lintable{" "}
+            LinkedIn locks down its API. Resumes are PDF noise. We make it
+            easy for AI hiring tools to read a Buffalo builder&rsquo;s profile
+            and see exactly what they&rsquo;ve shipped — MCP server, JSON twin
+            per profile, lintable{" "}
             <code className="font-mono text-[0.92em] text-foreground">
               project.md
             </code>
@@ -327,8 +317,8 @@ export default function AgentsPage() {
             Ship your hiring agent on Buffalo.
           </h2>
           <p className="mt-5 max-w-[44ch] text-[16px] leading-[1.6] text-foreground-secondary">
-            Create a proof page in under three minutes. Free, with sensible API
-            limits when you need them.
+            Create a proof page in under three minutes. Sensible API limits
+            when you need them.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">

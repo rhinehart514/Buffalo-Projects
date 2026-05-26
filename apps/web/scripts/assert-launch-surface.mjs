@@ -85,11 +85,20 @@ const forbiddenLaunchCopy = [
   "Your projects, your vouches",
   "open-source accelerator for student entrepreneurs",
   "student entrepreneur accelerator",
+  "open-source project accelerator",
   "operators are watching",
   "reviewer network is waiting",
   "Photo change coming soon",
   "pdf coming soon",
   "coming soon",
+  // Free-as-pitch drift — free is table stakes per STRATEGY.md; do not
+  // lead user-facing copy with it. legal/terms uses lowercase "free
+  // forever" intentionally and is not caught by these capitalized forms.
+  "Free forever",
+  "Free, forever",
+  "free-forever",
+  // Social-product drift — pure outbound per STRATEGY.md.
+  "peer vouches",
 ];
 
 const forbiddenActiveRoutePatterns = [
@@ -119,10 +128,6 @@ const requiredLaunchCopy = [
   {
     file: "apps/web/app/(public)/_components/HomeScreen.tsx",
     phrase: "The proof page for college builders shipping in Buffalo.",
-  },
-  {
-    file: "apps/web/app/(auth)/join/JoinProjectInputStep.tsx",
-    phrase: "free-forever project page",
   },
   {
     file: "apps/web/app/(public)/legal/terms/page.tsx",
