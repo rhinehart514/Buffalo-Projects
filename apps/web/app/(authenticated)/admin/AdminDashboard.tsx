@@ -13,7 +13,7 @@ import type { BuilderItem, Tab } from "./types";
 
 import { PageShell } from "@/components/page-shell";
 import { ConfirmDialog, Filter, Surface } from "@/components/ui-next";
-import { slideUp, smoothTransition } from "@/lib/animations";
+import { slideUp, butterTransition } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
@@ -253,7 +253,7 @@ export function AdminDashboard() {
           initial="initial"
           animate="animate"
           exit="exit"
-          transition={smoothTransition}
+          transition={butterTransition}
           className="mt-6"
         >
           {tab === "users" && (

@@ -119,10 +119,6 @@ export const springTransition: Transition = SPRING.default;
 // Quick spring (interactive elements)
 export const snapTransition: Transition = SPRING.snappy;
 
-// Legacy alias
-export const smoothTransition: Transition = butterTransition;
-export const quickTransition: Transition = microTransition;
-
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // ANIMATION VARIANTS
 // Reusable motion patterns with Apple-style values
