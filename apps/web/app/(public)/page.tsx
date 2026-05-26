@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 
+import { ComingSoon } from "./_components/ComingSoon";
 import { HomeScreen } from "./_components/HomeScreen";
 
 export const revalidate = 300;
+
+const COMING_SOON_MODE = process.env["COMING_SOON_MODE"] === "true";
 
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
@@ -34,7 +37,14 @@ const jsonLd = {
   ],
 };
 
-export const metadata: Metadata = {
+const COMING_SOON_METADATA: Metadata = {
+  title: "Buffalo Projects — coming soon",
+  description: "jacob is workin — comin soon 5/27",
+  alternates: { canonical: SITE_URL },
+  robots: { index: false, follow: false },
+};
+
+const DEFAULT_METADATA: Metadata = {
   title: "Buffalo Projects — Show your work.",
   description: DESCRIPTION,
   openGraph: {
@@ -75,7 +85,15 @@ export const metadata: Metadata = {
   },
 };
 
+export const metadata: Metadata = COMING_SOON_MODE
+  ? COMING_SOON_METADATA
+  : DEFAULT_METADATA;
+
 export default function LandingPage() {
+  if (COMING_SOON_MODE) {
+    return <ComingSoon />;
+  }
+
   return (
     <>
       <script
