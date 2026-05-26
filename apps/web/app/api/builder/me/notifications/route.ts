@@ -19,26 +19,6 @@ const PreferencePatch = z.object({
       marketing: z.boolean().optional(),
     })
     .optional(),
-  sms: z
-    .object({
-      enabled: z.boolean().optional(),
-      driftNudge: z.boolean().optional(),
-      demoDayReminder: z.boolean().optional(),
-    })
-    .optional(),
-  quietHours: z
-    .object({
-      start: z
-        .string()
-        .regex(/^\d{2}:\d{2}$/)
-        .optional(),
-      end: z
-        .string()
-        .regex(/^\d{2}:\d{2}$/)
-        .optional(),
-      timezone: z.string().optional(),
-    })
-    .optional(),
 });
 
 /**
@@ -130,20 +110,6 @@ export async function PATCH(request: Request) {
     for (const [key, value] of Object.entries(parsed.data.email)) {
       if (value !== undefined) {
         updates[`email.${key}`] = value;
-      }
-    }
-  }
-  if (parsed.data.sms) {
-    for (const [key, value] of Object.entries(parsed.data.sms)) {
-      if (value !== undefined) {
-        updates[`sms.${key}`] = value;
-      }
-    }
-  }
-  if (parsed.data.quietHours) {
-    for (const [key, value] of Object.entries(parsed.data.quietHours)) {
-      if (value !== undefined) {
-        updates[`quietHours.${key}`] = value;
       }
     }
   }

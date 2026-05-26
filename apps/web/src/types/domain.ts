@@ -5,8 +5,8 @@
 // Naming-debt fields kept because consumers still depend on them:
 //   - CachedScores.cohort_readiness    (services/scoring.ts writes it)
 //   - email.coachDrafts                (api/builder/me/notifications)
-//   - NotificationPreference.sms + .quietHours
-//                                      (dispatcher.ts + preferences.ts read)
+//   - Builder.evidenceTrack            (api/builder/me/page-strength,
+//                                       api/builders/[handle])
 // Rename in a focused session that rewrites consumers too.
 
 // ── Privacy ─────────────────────────────────────────────────────────
@@ -649,26 +649,6 @@ export interface NotificationPreference {
     marketing?: boolean;
     /** Email me when a builder I follow ships a milestone. Default on. */
     follows?: boolean;
-  };
-  /**
-   * Legacy SMS prefs. SMS sending is no longer wired (Twilio integration
-   * deleted) but the field stays so existing outboundNotificationService
-   * branches type-check; they are all unreachable for `channel: "sms"`
-   * after the Twilio removal.
-   */
-  sms?: {
-    enabled?: boolean;
-    phoneNumber?: string;
-    phoneVerified?: boolean;
-    phoneVerifiedAt?: Date;
-    driftNudge?: boolean;
-    demoDayReminder?: boolean;
-  };
-  /** Legacy quiet-hours config. Unused after SMS removal. */
-  quietHours?: {
-    start?: string;
-    end?: string;
-    timezone?: string;
   };
   updatedAt: Date;
 }

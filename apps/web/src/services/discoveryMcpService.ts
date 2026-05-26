@@ -1,18 +1,18 @@
 import { z } from "zod";
 
-import {
-  getBuilder,
-  getBuilderProjects,
-  getMilestones,
-  getProjectById,
-  getVouchesForBuilder,
-} from "@/services/acceleratorService";
 import type { DiscoveryOrgIdentity } from "@/services/discoveryOrgService";
 import {
   getDiscoveryBuilderProfileByHandle,
   searchBuildersForDiscovery,
   type DiscoveryProjectStage,
 } from "@/services/discoverySearchService";
+import {
+  getBuilder,
+  getBuilderProjects,
+  getMilestones,
+  getProjectById,
+  getVouchesForBuilder,
+} from "@/services/domainService";
 import type { DiscoveryOrgType, Project } from "@/types/domain";
 
 const discoveryProjectStageSchema = z.enum([

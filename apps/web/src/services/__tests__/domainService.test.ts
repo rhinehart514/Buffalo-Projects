@@ -118,7 +118,7 @@ import {
   listBuilders,
   listPublicBuilders,
   getMilestones,
-} from "../acceleratorService";
+} from "../domainService";
 
 // ── Helpers ──────────────────────────────────────────────────────────
 function makeDocSnap(id: string, data: Record<string, any>) {

@@ -271,17 +271,11 @@ Listed here so doc and reality stop drifting:
   exposed via `/api/builder/scores`.
 - `NotificationPreference.email.coachDrafts` — written by
   `/api/builder/me/notifications`, mapped in `lib/unsubscribeToken.ts`.
-- `NotificationPreference.sms` + `.quietHours` — read by
-  `services/notifications/dispatcher.ts` and
-  `services/notifications/preferences.ts`. Twilio sender was removed;
-  the prefs branch is alive.
 - `Builder.evidenceTrack` — read by `/api/builder/me/page-strength`
   and exposed via `/api/builders/[handle]`.
-- `services/acceleratorService.ts` — service file name predates the
-  rename of `accelerator.ts → domain.ts`.
 
-If you touch one of these, rewrite the consumer in the same session.
-Don't half-rename.
+All three rename Firestore-stored fields. Either backfill or read-compat
+shim before flipping — don't half-rename.
 
 ## Domain reference
 

@@ -6,11 +6,7 @@
 
 import { FieldValue } from "firebase-admin/firestore";
 
-import {
-  TEMPLATE_PREFERENCE_MAP,
-  checkQuietHours,
-  loadPreference,
-} from "./preferences";
+import { TEMPLATE_PREFERENCE_MAP, loadPreference } from "./preferences";
 import { renderTemplate } from "./templates";
 import type {
   Channel,
@@ -81,32 +77,6 @@ export async function getDeliveryByProviderId(
   return { id: doc.id, data: doc.data() as NotificationDelivery };
 }
 
-// ── Scheduled notification storage ─────────────────────────────────
-
-async function scheduleNotification(opts: {
-  channel: Channel;
-  template: TemplateKey;
-  to: string;
-  recipientBuilderId?: string;
-  triggerSource: SendInput["triggerSource"];
-  data: Record<string, unknown>;
-  scheduledFor: Date;
-  reason: "quiet_hours" | "scheduled";
-}): Promise<string> {
-  const ref = await adminDb.collection("scheduledNotifications").add({
-    channel: opts.channel,
-    template: opts.template,
-    to: opts.to,
-    recipientBuilderId: opts.recipientBuilderId,
-    triggerSource: opts.triggerSource,
-    data: opts.data,
-    scheduledFor: opts.scheduledFor,
-    reason: opts.reason,
-    createdAt: FieldValue.serverTimestamp(),
-  });
-  return ref.id;
-}
-
 /**
  * Process scheduled notifications that are ready to send.
  * Call this from a cron job that runs every 5-15 minutes.
@@ -132,28 +102,6 @@ export async function processScheduledNotifications(): Promise<{
     const notification = doc.data() as Omit<ScheduledNotification, "id">;
 
     try {
-      // Re-check quiet hours if this was scheduled due to quiet hours
-      if (
-        notification.reason === "quiet_hours" &&
-        notification.recipientBuilderId
-      ) {
-        const prefs = await loadPreference(notification.recipientBuilderId);
-        if (prefs) {
-          const quietCheck = checkQuietHours(prefs);
-          if (quietCheck.isQuiet && quietCheck.quietEndsAt) {
-            // Still in quiet hours, reschedule
-            await adminDb
-              .collection("scheduledNotifications")
-              .doc(doc.id)
-              .update({
-                scheduledFor: quietCheck.quietEndsAt,
-              });
-            continue;
-          }
-        }
-      }
-
-      // Render and send
       const rendered = renderTemplate(
         notification.template,
         notification.channel,
@@ -167,7 +115,7 @@ export async function processScheduledNotifications(): Promise<{
         recipientBuilderId: notification.recipientBuilderId,
         triggerSource: notification.triggerSource,
         status: "queued",
-        provider: notification.channel === "sms" ? "twilio" : "smtp",
+        provider: "smtp",
         scheduledFor: notification.scheduledFor,
       });
 
@@ -183,11 +131,6 @@ export async function processScheduledNotifications(): Promise<{
           rendered.subject ?? "Buffalo Notification",
           rendered.html,
           rendered.text,
-        );
-      } else if (notification.channel === "sms") {
-        sendResult = await sendSms(
-          notification.to,
-          rendered.smsBody ?? rendered.text,
         );
       } else {
         sendResult = { success: false, error: "push_not_implemented" };
@@ -292,48 +235,6 @@ export async function recordBounce(opts: {
   }
 }
 
-// ── SMS sending ────────────────────────────────────────────────────
-// Twilio is gone from the product. The SMS branch is kept for type-level
-// completeness; the live env has no credentials, so it short-circuits.
-
-async function sendSms(
-  to: string,
-  body: string,
-): Promise<{ success: boolean; messageId?: string; error?: string }> {
-  const accountSid = process.env["TWILIO_ACCOUNT_SID"];
-  const authToken = process.env["TWILIO_AUTH_TOKEN"];
-  const fromNumber = process.env["TWILIO_FROM_NUMBER"];
-  if (!accountSid || !authToken || !fromNumber) {
-    return { success: false, error: "SMS not configured" };
-  }
-  try {
-    const auth = Buffer.from(`${accountSid}:${authToken}`).toString("base64");
-    const form = new URLSearchParams({ To: to, From: fromNumber, Body: body });
-    const res = await fetch(
-      `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Basic ${auth}`,
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: form,
-      },
-    );
-    if (!res.ok) {
-      const text = await res.text();
-      return { success: false, error: `Twilio error: ${res.status} ${text}` };
-    }
-    const json = (await res.json()) as { sid?: string };
-    return { success: true, messageId: json.sid };
-  } catch (err) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : String(err),
-    };
-  }
-}
-
 // ── Email sending ──────────────────────────────────────────────────
 
 async function sendEmail(
@@ -377,8 +278,6 @@ export async function dispatchNotification(
 
     if (input.recipients.type === "email") {
       address = recipientId;
-    } else if (input.recipients.type === "phone") {
-      address = recipientId;
     } else {
       // builder
       builderId = recipientId;
@@ -393,14 +292,6 @@ export async function dispatchNotification(
       }
       if (input.channel === "email") {
         address = builder["email"] as string;
-      } else if (input.channel === "sms") {
-        // Get phone from notification prefs
-        const prefs = await loadPreference(recipientId);
-        if (!prefs?.sms?.phoneNumber || !prefs.sms.phoneVerified) {
-          result.skipped.push({ recipientId, reason: "sms_not_verified" });
-          continue;
-        }
-        address = prefs.sms.phoneNumber;
       }
     }
 
@@ -416,10 +307,7 @@ export async function dispatchNotification(
         // Default prefs: allow digest, view notifications, and follow
         // pings (mentors who never set prefs still want these). Skip
         // other types without explicit opt-in.
-        const categoryKey =
-          input.channel === "email"
-            ? templateConfig?.email
-            : templateConfig?.sms;
+        const categoryKey = templateConfig?.email;
         if (
           categoryKey &&
           categoryKey !== "weeklyDigest" &&
@@ -429,47 +317,14 @@ export async function dispatchNotification(
           result.skipped.push({ recipientId, reason: "no_prefs_non_default" });
           continue;
         }
-      } else {
-        // Check specific preference
-        if (input.channel === "email" && templateConfig?.email) {
-          const enabled = prefs.email?.[templateConfig.email];
-          if (enabled === false) {
-            result.skipped.push({
-              recipientId,
-              reason: `email_${templateConfig.email}_disabled`,
-            });
-            continue;
-          }
-        }
-        if (input.channel === "sms" && templateConfig?.sms) {
-          const enabled = prefs.sms?.[templateConfig.sms];
-          if (enabled === false) {
-            result.skipped.push({
-              recipientId,
-              reason: `sms_${String(templateConfig.sms)}_disabled`,
-            });
-            continue;
-          }
-        }
-        // Quiet hours - schedule for after quiet hours end instead of skipping
-        if (input.respectQuietHours !== false) {
-          const quietCheck = checkQuietHours(prefs);
-          if (quietCheck.isQuiet && quietCheck.quietEndsAt) {
-            // Schedule for delivery after quiet hours
-            const scheduledId = await scheduleNotification({
-              channel: input.channel,
-              template: input.template,
-              to: address,
-              recipientBuilderId: builderId,
-              triggerSource: input.triggerSource,
-              data: input.data,
-              scheduledFor: quietCheck.quietEndsAt,
-              reason: "quiet_hours",
-            });
-            result.queued++;
-            result.deliveryIds.push(`scheduled:${scheduledId}`);
-            continue;
-          }
+      } else if (templateConfig?.email) {
+        const enabled = prefs.email?.[templateConfig.email];
+        if (enabled === false) {
+          result.skipped.push({
+            recipientId,
+            reason: `email_${templateConfig.email}_disabled`,
+          });
+          continue;
         }
       }
     }
@@ -491,7 +346,7 @@ export async function dispatchNotification(
       recipientBuilderId: builderId,
       triggerSource: input.triggerSource,
       status: "queued",
-      provider: input.channel === "sms" ? "twilio" : "smtp",
+      provider: "smtp",
     });
     result.deliveryIds.push(deliveryId);
 
@@ -511,11 +366,6 @@ export async function dispatchNotification(
             rendered.subject ?? "Buffalo Notification",
             rendered.html,
             rendered.text,
-          );
-        } else if (input.channel === "sms") {
-          sendResult = await sendSms(
-            address,
-            rendered.smsBody ?? rendered.text,
           );
         } else {
           sendResult = { success: false, error: "push_not_implemented" };
@@ -573,7 +423,6 @@ export async function sendTransactionalEmail(
     recipients: { type: "email", ids: [to] },
     data,
     triggerSource: { kind: "transactional" },
-    respectQuietHours: false,
     bypassPreferences: true,
   });
 }
@@ -589,7 +438,6 @@ export async function sendDigestEmail(
     recipients: { type: "builder", ids: [builderId] },
     data,
     triggerSource: { kind: "digest" },
-    respectQuietHours: true,
     bypassPreferences: false,
   });
 }

@@ -1,11 +1,11 @@
 import { FieldValue } from "firebase-admin/firestore";
 
+import { createMessage, extractJson, MODELS } from "@/services/anthropicClient";
 import {
   getBuilder,
   getBuilderProjects,
   getVouchesForBuilder,
-} from "@/services/acceleratorService";
-import { createMessage, extractJson, MODELS } from "@/services/anthropicClient";
+} from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import type {
   Builder,
