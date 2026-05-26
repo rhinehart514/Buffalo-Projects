@@ -122,12 +122,12 @@ const nextConfig = {
       },
       {
         source: "/curriculum",
-        destination: "/how-it-works",
+        destination: "/",
         permanent: true,
       },
       {
         source: "/program",
-        destination: "/how-it-works",
+        destination: "/",
         permanent: true,
       },
       {
