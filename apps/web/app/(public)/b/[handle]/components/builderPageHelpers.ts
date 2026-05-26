@@ -142,6 +142,27 @@ export async function withPublicLookupTimeout<T>(
   }
 }
 
+// ── Display-name formatting ─────────────────────────────────────────
+
+/**
+ * Title-cases a name when it appears to be all-lowercase. Some legacy
+ * accounts have lowercase stored names (handle-derived). The proof page
+ * is the artifact people send — they expect "Jane Doe", not "jane doe".
+ * Intentionally-cased names ("iOS Builder Inc", "Jane O'Connell") pass
+ * through untouched.
+ */
+export function formatDisplayName(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) {
+    return trimmed;
+  }
+  const alpha = trimmed.replace(/[^A-Za-z]/g, "");
+  if (alpha.length === 0 || alpha !== alpha.toLowerCase()) {
+    return trimmed;
+  }
+  return trimmed.replace(/\b\p{L}/gu, (ch) => ch.toUpperCase());
+}
+
 // ── Owner empty-state copy ──────────────────────────────────────────
 
 /**

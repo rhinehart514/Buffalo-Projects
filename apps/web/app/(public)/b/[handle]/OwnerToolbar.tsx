@@ -88,7 +88,7 @@ export function OwnerToolbar({ builderUid }: Props) {
             size="sm"
             className="h-7 px-2 text-xs"
           >
-            <Link href="/app">Now</Link>
+            <Link href="/app">Workspace</Link>
           </Button>
           <span className="text-border hidden sm:inline">|</span>
           <Button

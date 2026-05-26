@@ -1,5 +1,7 @@
 "use client";
 
+import { formatDisplayName } from "./builderPageHelpers";
+
 import { Badge, Button, Card, CardMeta, Surface } from "@/components/ui-next";
 import type { Builder, GitHubStats } from "@/types/domain";
 
@@ -81,9 +83,7 @@ export function ProofPageIdentity({
     ? "Turning shipped work, source signals, and outside validation into one page built to travel."
     : builder.oneLiner;
   const displayBio =
-    builder.bio && builder.bio.trim().length > 24
-      ? builder.bio
-      : "This page is built to make the work visible: what exists, what changed, who saw it, and what project evidence can be inspected.";
+    builder.bio && builder.bio.trim().length > 24 ? builder.bio : null;
   const uniqueTags = [...new Set(builder.tags)];
   const maxTags = 6;
   const visibleTags = uniqueTags.slice(0, maxTags);
@@ -132,7 +132,7 @@ export function ProofPageIdentity({
               )}
               <div className="min-w-0">
                 <h1 className="text-[28px] font-semibold leading-[1.08] tracking-normal text-foreground sm:text-[36px]">
-                  {builder.name}
+                  {formatDisplayName(builder.name)}
                 </h1>
                 {displayOneLiner && (
                   <p className="mt-2 max-w-[680px] text-[15px] leading-6 text-foreground-secondary sm:text-[17px]">
@@ -142,9 +142,11 @@ export function ProofPageIdentity({
               </div>
             </div>
 
-            <p className="mt-6 max-w-[720px] text-[14px] leading-6 text-foreground-secondary">
-              {displayBio}
-            </p>
+            {displayBio && (
+              <p className="mt-6 max-w-[720px] text-[14px] leading-6 text-foreground-secondary">
+                {displayBio}
+              </p>
+            )}
 
             {uniqueTags.length > 0 && (
               <div className="mt-6 flex flex-wrap gap-2">
@@ -192,48 +194,53 @@ export function ProofPageIdentity({
                 </div>
               )}
 
-            <div className="mt-7 flex flex-wrap gap-3">
-              {builder.projectUrl ? (
-                <Button asChild size="lg">
-                  <a
-                    href={builder.projectUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Open live work
-                  </a>
-                </Button>
-              ) : (
-                <Button asChild size="lg">
-                  <a href="#journey">Read the project</a>
-                </Button>
-              )}
-              <Button asChild variant="secondary" size="lg">
-                <a href="#projects">Inspect work</a>
-              </Button>
-            </div>
-          </div>
-
-          <aside className="rounded-shell border border-border bg-background p-4">
-            <CardMeta className="text-foreground-tertiary">
-              Visibility signals
-            </CardMeta>
-            <p className="mt-2 text-[12px] leading-5 text-foreground-secondary">
-              {projectCount + workEntryCount + vouchCount > 0
-                ? "Project evidence is attached and ready to inspect."
-                : "The page is live; work, updates, and vouches come next."}
-            </p>
-            <div className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-1">
-              <ProofSignal value={projectCount} label="Work" />
-              <ProofSignal value={workEntryCount} label="Updates" />
-              <ProofSignal value={vouchCount} label="Vouches" />
-            </div>
-            {builder.githubStats && (
-              <div className="mt-4 border-t border-border pt-4">
-                <GitHubStatsRow stats={builder.githubStats} />
+            {(builder.projectUrl ||
+              projectCount + workEntryCount + vouchCount > 0) && (
+              <div className="mt-7 flex flex-wrap gap-3">
+                {builder.projectUrl ? (
+                  <Button asChild size="lg">
+                    <a
+                      href={builder.projectUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open live work
+                    </a>
+                  </Button>
+                ) : (
+                  <Button asChild size="lg">
+                    <a href="#journey">Read the project</a>
+                  </Button>
+                )}
+                {projectCount > 0 && (
+                  <Button asChild variant="secondary" size="lg">
+                    <a href="#projects">Inspect work</a>
+                  </Button>
+                )}
               </div>
             )}
-          </aside>
+          </div>
+
+          {projectCount + workEntryCount + vouchCount > 0 ? (
+            <aside className="rounded-shell border border-border bg-background p-4">
+              <CardMeta className="text-foreground-tertiary">
+                Visibility signals
+              </CardMeta>
+              <p className="mt-2 text-[12px] leading-5 text-foreground-secondary">
+                Project evidence is attached and ready to inspect.
+              </p>
+              <div className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-1">
+                <ProofSignal value={projectCount} label="Work" />
+                <ProofSignal value={workEntryCount} label="Updates" />
+                <ProofSignal value={vouchCount} label="Vouches" />
+              </div>
+              {builder.githubStats && (
+                <div className="mt-4 border-t border-border pt-4">
+                  <GitHubStatsRow stats={builder.githubStats} />
+                </div>
+              )}
+            </aside>
+          ) : null}
         </div>
       </div>
     </Surface>

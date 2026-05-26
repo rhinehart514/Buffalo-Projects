@@ -1,4 +1,4 @@
-import { OwnerOnlyEmptyState } from "../OwnerOnlyEmptyState";
+import { ProofPageJourneyOwnerEmpty } from "./ProofPageJourneyOwnerEmpty";
 
 import { Badge, Card, CardMeta, Dot } from "@/components/ui-next";
 import type { Builder, Milestone, Project, WorkEntry } from "@/types/domain";
@@ -162,6 +162,8 @@ interface Props {
   workEntries?: WorkEntry[];
   handle: string;
   commitActivity?: number[];
+  /** Draft project count — used only for the owner-only empty state nudge. */
+  draftCount?: number;
 }
 
 export function ProofPageJourney({
@@ -171,6 +173,7 @@ export function ProofPageJourney({
   projects = [],
   workEntries = [],
   commitActivity,
+  draftCount = 0,
 }: Props) {
   const hasWorkEntries = workEntries.length > 0;
   const entryGroups = groupEntriesByDate(workEntries);
@@ -414,54 +417,10 @@ export function ProofPageJourney({
 
       {/* ── Empty state (owner only — visitors see nothing) ───── */}
       {!hasAnyMilestones && !hasWorkEntries && (
-        <>
-          <Card variant="panel" padding="md" className="sm:p-6">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-              <div className="max-w-[620px]">
-                <CardMeta className="text-foreground-tertiary">
-                  Evidence queue
-                </CardMeta>
-                <h2 className="mt-2 text-[22px] font-semibold text-foreground">
-                  Project in progress.
-                </h2>
-                <p className="mt-3 text-[14px] leading-6 text-foreground-secondary">
-                  This page is live before it is finished. The next useful
-                  project evidence will be shipped artifacts, dated work logs,
-                  and named witnesses attached here as they appear.
-                </p>
-              </div>
-              <div className="grid min-w-[220px] gap-2 text-[12px] text-foreground-secondary">
-                <Badge
-                  variant="outline"
-                  size="lg"
-                  className="h-auto justify-start py-2"
-                >
-                  Artifact links
-                </Badge>
-                <Badge
-                  variant="outline"
-                  size="lg"
-                  className="h-auto justify-start py-2"
-                >
-                  Dated progress
-                </Badge>
-                <Badge
-                  variant="outline"
-                  size="lg"
-                  className="h-auto justify-start py-2"
-                >
-                  External vouches
-                </Badge>
-              </div>
-            </div>
-          </Card>
-          <OwnerOnlyEmptyState
-            builderUid={builder.uid}
-            message="Your journey starts with your first milestone."
-            actionLabel="Add a milestone"
-            actionHref="/app"
-          />
-        </>
+        <ProofPageJourneyOwnerEmpty
+          builderUid={builder.uid}
+          draftCount={draftCount}
+        />
       )}
     </div>
   );

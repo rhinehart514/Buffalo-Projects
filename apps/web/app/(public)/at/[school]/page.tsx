@@ -35,7 +35,7 @@ export async function generateMetadata({
   const label = BUFFALO_SCHOOL_LABELS[school];
   return {
     title: `${label} — Buffalo Projects`,
-    description: `Students at ${label} shipping real work in Buffalo, NY. Software, research, food, design, civic, and creative projects — with proof. Free, agent-readable.`,
+    description: `Students at ${label} shipping real work in Buffalo, NY. Software, research, food, design, civic, and creative projects — with proof. Agent-readable.`,
   };
 }
 
@@ -100,7 +100,7 @@ export default async function SchoolDirectoryPage({ params }: SchoolPageProps) {
               </CardTitle>
               <CardDescription className="max-w-[52ch]">
                 The first proof page from {label} sets the standard for the next
-                100 students. Free, agent-readable, yours in three minutes.
+                100 students — agent-readable, yours in three minutes.
               </CardDescription>
             </CardHeader>
             <CardFooter>

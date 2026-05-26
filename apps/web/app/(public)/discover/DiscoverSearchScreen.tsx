@@ -32,9 +32,9 @@ const ORG_TYPES: Array<{ value: DiscoveryOrgType; label: string }> = [
 ];
 
 const EXAMPLE_QUERIES = [
-  "CS students graduating 2027 who shipped products with real users",
-  "founders with revenue evidence and vouches",
-  "React builders with GitHub proof and live demos",
+  "UB CS students graduating 2027 who shipped products with real users",
+  "Buffalo founders with revenue evidence and a faculty vouch",
+  "Buff State designers with a deployed portfolio and live demos",
 ];
 
 interface DiscoveryBuilderResult {

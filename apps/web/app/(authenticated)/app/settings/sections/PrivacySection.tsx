@@ -89,8 +89,8 @@ export function PrivacySection({
       </div>
 
       <ToggleRow
-        label="Allow public discovery"
-        description="Let Buffalo surface your public projects in examples and discovery. Private and link-only pages stay hidden."
+        label="Show in public directories"
+        description="Surface your public projects on the Buffalo + school directory pages. Private and link-only pages stay hidden."
         checked={showInDirectory}
         onChange={(v) => onPrivacyToggle("directory", v)}
       />

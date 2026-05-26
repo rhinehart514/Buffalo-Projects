@@ -84,6 +84,24 @@ describe("artifactParserService", () => {
       expect(result.metadata).toBeUndefined();
       expect(mockFetch).not.toHaveBeenCalled();
     });
+
+    it("does not URL-encode URL+prose pastes with em-dashes", async () => {
+      // Regression: `new URL()` would silently accept the whole string and
+      // percent-encode the whitespace and em-dash, producing a gibberish title
+      // like "https://github.com/vercel/next.js%20%E2%80%94%20I%20shipped...".
+      const result = await parseArtifact(
+        "https://github.com/vercel/next.js — I shipped a portfolio site with 200 weekly visitors.",
+      );
+
+      expect(result.type).toBe("github");
+      expect(result.sourceUrl).toBe("https://github.com/vercel/next.js");
+      expect(result.title).not.toContain("%20");
+      expect(result.title).not.toContain("%E2%80%94");
+      expect(result.title).toBe(
+        "I shipped a portfolio site with 200 weekly visitors.",
+      );
+      expect(mockFetch).not.toHaveBeenCalled();
+    });
   });
 
   describe("parseArtifact - URL detection", () => {

@@ -206,7 +206,7 @@ export function DiscoverySettings({
                 className="text-foreground"
               />
               <p className="text-[14px] font-semibold text-foreground">
-                Make me discoverable
+                Let organizations find me
               </p>
             </div>
             <p className="mt-2 text-[13px] leading-5 text-foreground-secondary">
@@ -217,7 +217,7 @@ export function DiscoverySettings({
           <Switch
             checked={value.enabled}
             onChange={(enabled) => onChange({ ...value, enabled })}
-            label="Make me discoverable"
+            label="Let organizations find me"
             disabled={disabled}
           />
         </div>

@@ -49,7 +49,7 @@ export default function MentorsLandingPage() {
           </h1>
           <p className="mt-8 max-w-[44ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]">
             On the record. Three short fields that carry more weight than a
-            skill endorsement ever will. Free, no plan, no seats.
+            skill endorsement ever will.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
@@ -154,6 +154,18 @@ export default function MentorsLandingPage() {
                 <CardDescription className="text-[14px]">
                   No account needed. Fill three fields, sign your name, done.
                   Lives on their proof page forever.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+            <Card variant="interactive" padding="xl">
+              <CardHeader>
+                <CardMeta>Signed in</CardMeta>
+                <CardTitle as="h3" className="text-[20px]">
+                  Find a student in Discover and vouch directly.
+                </CardTitle>
+                <CardDescription className="text-[14px]">
+                  Sign in once, search for someone you&rsquo;ve worked with, and
+                  attach a structured vouch to their proof page.
                 </CardDescription>
               </CardHeader>
             </Card>

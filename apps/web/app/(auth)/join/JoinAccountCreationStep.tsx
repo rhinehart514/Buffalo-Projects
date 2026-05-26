@@ -158,7 +158,7 @@ export function JoinAccountCreationStep({
     } catch (err) {
       logger.error("Failed to create builder profile:", err);
       toast.error(
-        "Account created, but profile setup had an issue. You can fix this from Now.",
+        "Account created, but profile setup had an issue. You can fix this from your workspace.",
       );
       router.push("/app/settings");
       return;
@@ -190,10 +190,10 @@ export function JoinAccountCreationStep({
       </Surface>
 
       <AuthHeader
-        eyebrow="Step 2 of 2 · Claim the project workflow"
+        eyebrow="Step 2 of 2 · Create your account"
         title="Create the account that owns this profile."
         titleAs="h2"
-        description="Your handle becomes the public route. The artifact above becomes the first project page in your workflow."
+        description="Your handle becomes the public route. The project above becomes the first page you can send."
         className="mb-0"
       />
 

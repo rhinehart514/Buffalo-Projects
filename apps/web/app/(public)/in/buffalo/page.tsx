@@ -19,7 +19,7 @@ import { BUFFALO_SCHOOL_LABELS, BUFFALO_SCHOOL_SLUGS } from "@/types/domain";
 export const metadata: Metadata = {
   title: "Builders in Buffalo, NY — Buffalo Projects",
   description:
-    "College builders in Buffalo, NY shipping software, research, food, design, civic, and creative work. Free, agent-readable proof pages. Browse by school.",
+    "College builders in Buffalo, NY shipping software, research, food, design, civic, and creative work. Agent-readable proof pages. Browse by school.",
 };
 
 export default async function BuffaloRegionDirectoryPage() {
@@ -89,8 +89,8 @@ export default async function BuffaloRegionDirectoryPage() {
                 Be the first builder in Buffalo to publish.
               </CardTitle>
               <CardDescription className="max-w-[52ch]">
-                Buffalo Projects is new. The first proof page from each city
-                sets the standard for the next 100. Free, agent-readable, yours
+                Buffalo Projects is new. The first proof page from Buffalo sets
+                the standard for the next 100 builders — agent-readable, yours
                 in three minutes.
               </CardDescription>
             </CardHeader>

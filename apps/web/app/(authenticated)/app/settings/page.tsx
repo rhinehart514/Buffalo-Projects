@@ -104,7 +104,6 @@ export default function SettingsPage() {
   // Notifications (immediate save)
   const [vouchReceived, setVouchReceived] = useState(true);
   const [pageViewed, setPageViewed] = useState(true);
-  const [weeklyDigest, setWeeklyDigest] = useState(true);
   const [marketing, setMarketing] = useState(false);
 
   // Danger zone — typed-handle confirm
@@ -193,7 +192,6 @@ export default function SettingsPage() {
           if (prefs) {
             setVouchReceived(prefs.vouchRequests ?? true);
             setPageViewed(prefs.viewNotifications ?? true);
-            setWeeklyDigest(prefs.weeklyDigest ?? true);
             setMarketing(prefs.marketing ?? false);
           }
         }
@@ -620,7 +618,11 @@ export default function SettingsPage() {
   const notifSetters: Record<NotifKey, (v: boolean) => void> = {
     vouchReceived: setVouchReceived,
     pageViewed: setPageViewed,
-    weeklyDigest: setWeeklyDigest,
+    // weeklyDigest is no longer surfaced in the UI (cron is deferred), but
+    // the backend field stays so server-side writes can still toggle it.
+    weeklyDigest: () => {
+      /* no-op */
+    },
     marketing: setMarketing,
   };
 
@@ -832,7 +834,6 @@ export default function SettingsPage() {
             <NotificationsSection
               vouchReceived={vouchReceived}
               pageViewed={pageViewed}
-              weeklyDigest={weeklyDigest}
               marketing={marketing}
               onNotifChange={onNotifChange}
             />

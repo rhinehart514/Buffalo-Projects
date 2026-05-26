@@ -5,7 +5,6 @@ import { SectionCard, ToggleRow } from "../components/SettingsAtoms";
 interface NotificationsSectionProps {
   vouchReceived: boolean;
   pageViewed: boolean;
-  weeklyDigest: boolean;
   marketing: boolean;
   onNotifChange: (
     key: "vouchReceived" | "pageViewed" | "weeklyDigest" | "marketing",
@@ -16,7 +15,6 @@ interface NotificationsSectionProps {
 export function NotificationsSection({
   vouchReceived,
   pageViewed,
-  weeklyDigest,
   marketing,
   onNotifChange,
 }: NotificationsSectionProps) {
@@ -33,12 +31,6 @@ export function NotificationsSection({
         description="When someone opens your work."
         checked={pageViewed}
         onChange={(v) => onNotifChange("pageViewed", v)}
-      />
-      <ToggleRow
-        label="Weekly digest email"
-        description="Sent every Sunday with your weekly summary."
-        checked={weeklyDigest}
-        onChange={(v) => onNotifChange("weeklyDigest", v)}
       />
       <ToggleRow
         label="Marketing emails"

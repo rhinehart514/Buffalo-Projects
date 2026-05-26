@@ -37,7 +37,7 @@ export function JoinScreen() {
             You already have an account.
           </p>
           <AuthTextLink href="/app" className="block text-[13px]">
-            Go to Now &rarr;
+            Open workspace &rarr;
           </AuthTextLink>
         </div>
       </FocusShell>

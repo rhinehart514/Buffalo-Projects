@@ -87,12 +87,14 @@ function ProjectNavLink({
   active: boolean;
   onClick?: () => void;
 }) {
-  const visibility =
-    project.privacy === "public"
-      ? "Public"
-      : project.privacy === "link"
-        ? "Link"
-        : "Private";
+  // Single source of truth for the sublabel: lifecycle (Draft / Published),
+  // then optional stage. Avoids the previous "Link · Project workspace"
+  // pattern where the visibility chip read like a stage word and the
+  // fallback ("Project workspace") was internal jargon.
+  const lifecycle = project.privacy === "public" ? "Published" : "Draft";
+  const sublabel = project.stage
+    ? `${lifecycle} · ${project.stage}`
+    : lifecycle;
 
   return (
     <Link
@@ -110,7 +112,7 @@ function ProjectNavLink({
         {project.title || "Untitled project"}
       </span>
       <span className="mt-1 block truncate text-[11px] text-foreground-secondary">
-        {visibility} · {project.stage || "Project workspace"}
+        {sublabel}
       </span>
     </Link>
   );
@@ -310,7 +312,7 @@ export function SidebarDock() {
               Buffalo Projects
             </span>
             <span className="block truncate text-xs text-foreground-secondary">
-              Evidence workspace
+              Your workspace
             </span>
           </span>
         </Link>
@@ -318,7 +320,7 @@ export function SidebarDock() {
         <nav className="mt-5 flex flex-col gap-5" aria-label="Workspace">
           <div className="flex flex-col gap-1">
             <NavLink
-              item={{ href: "/app", label: "Now", icon: Home, exact: true }}
+              item={{ href: "/app", label: "Home", icon: Home, exact: true }}
               active={isActive(pathname, "/app", true)}
             />
             <NavLink
@@ -382,7 +384,7 @@ export function MobileCommandBar() {
   const { recentProjects } = useSidebarData();
   const currentProject = recentProjects[0];
   const items: NavItem[] = [
-    { href: "/app", label: "Now", icon: Home, exact: true },
+    { href: "/app", label: "Home", icon: Home, exact: true },
     { href: "/app/discover", label: "Discover", icon: Compass },
     {
       href: currentProject ? projectHref(currentProject) : "/app/projects/new",

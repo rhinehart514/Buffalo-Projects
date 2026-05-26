@@ -258,12 +258,6 @@ export function PublicNav() {
                 >
                   For developers
                 </Link>
-                <Link
-                  href="/how-it-works"
-                  className={`hidden sm:block ${navLinkClass}`}
-                >
-                  How it works
-                </Link>
                 <Button
                   asChild
                   variant="primary"
@@ -344,13 +338,6 @@ export function PublicNav() {
                   Example
                 </Link>
                 <Link
-                  href="/how-it-works"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  How it works
-                </Link>
-                <Link
                   href={builderHandle ? `/b/${builderHandle}` : "/app"}
                   className={`text-sm text-foreground font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
@@ -415,13 +402,6 @@ export function PublicNav() {
                   onClick={closeMobile}
                 >
                   Example
-                </Link>
-                <Link
-                  href="/how-it-works"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  How it works
                 </Link>
                 <Link
                   href="/signin"

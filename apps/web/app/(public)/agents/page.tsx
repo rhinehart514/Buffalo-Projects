@@ -9,7 +9,6 @@ import {
   CardHeader,
   CardMeta,
   CardTitle,
-  Surface,
 } from "@/components/ui-next";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -43,18 +42,6 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const MCP_CONFIG = `// ~/.claude/mcp.json
-{
-  "mcpServers": {
-    "buffalo": {
-      "url": "https://buffaloprojects.com/api/mcp"
-    }
-  }
-}`;
-
-const CURL_PROFILE = `curl https://buffaloprojects.com/b/{handle}/json \\
-  -H "Accept: application/json"`;
-
 const PRIMITIVES = [
   {
     label: "MCP",
@@ -83,34 +70,6 @@ const PRIMITIVES = [
     body: "buffalo login → init → lint → push. Auth is a browser hand-off into the OS keychain. Same shape on disk as in the API.",
     href: "/developers",
     hrefLabel: "CLI commands",
-  },
-];
-
-const SCHEMA_FIELDS = [
-  {
-    name: "handle",
-    body: "Lowercase URL slug — the canonical profile identifier.",
-  },
-  { name: "name, oneLiner, bio", body: "Identity fields. Public-safe." },
-  {
-    name: "projects[]",
-    body: "Shipped work. Each project carries title, summary, stack, status, demoUrl, repoUrl, evidence[].",
-  },
-  {
-    name: "milestones[]",
-    body: "Time-stamped events. GitHub-tagged commits create milestones idempotently when published.",
-  },
-  {
-    name: "vouches[]",
-    body: "Structured: contribution / outcome / relationship + author. Treat as primary signal.",
-  },
-  {
-    name: "workEntries[]",
-    body: "Granular updates inside a project (PRs, releases, public artifacts).",
-  },
-  {
-    name: "githubStats",
-    body: "Languages, top repos, recent commits, release cadence. Optional — only present if GitHub is connected.",
   },
 ];
 
@@ -144,10 +103,10 @@ export default function AgentsPage() {
             Built to be read by your assistant.
           </h1>
           <p className="mt-7 max-w-[60ch] text-[16px] leading-[1.6] text-foreground-secondary md:text-[18px]">
-            LinkedIn locks down its API. Resumes are PDF noise. We make it
-            easy for AI hiring tools to read a Buffalo builder&rsquo;s profile
-            and see exactly what they&rsquo;ve shipped — MCP server, JSON twin
-            per profile, lintable{" "}
+            LinkedIn locks down its API. Resumes are PDF noise. We make it easy
+            for AI hiring tools to read a Buffalo builder&rsquo;s profile and
+            see exactly what they&rsquo;ve shipped — MCP server, JSON twin per
+            profile, lintable{" "}
             <code className="font-mono text-[0.92em] text-foreground">
               project.md
             </code>
@@ -206,81 +165,21 @@ export default function AgentsPage() {
         </div>
       </section>
 
-      {/* WIRE IT UP */}
+      {/* REFERENCE POINTER */}
       <section className="border-t border-border bg-muted/45">
-        <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
+        <div className="mx-auto max-w-[1100px] px-6 py-16 md:px-10 md:py-20">
           <p className="eyebrow">Wire it up</p>
-          <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
-            Two ways to consume Buffalo.
+          <h2 className="mt-5 max-w-[28ch] text-[24px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[30px]">
+            MCP config, JSON shape, and CLI commands live in the developer
+            reference.
           </h2>
-
-          <div className="mt-10 grid gap-8 md:grid-cols-2">
-            <div>
-              <p className="eyebrow-strong">1 · MCP host config</p>
-              <Surface
-                as="pre"
-                variant="panel"
-                radius="lg"
-                padding="lg"
-                className="mt-3 overflow-x-auto font-mono text-[12.5px] leading-[1.7] text-foreground-secondary md:text-[13.5px]"
-              >
-                {MCP_CONFIG}
-              </Surface>
-            </div>
-            <div>
-              <p className="eyebrow-strong">2 · Direct JSON fetch</p>
-              <Surface
-                as="pre"
-                variant="panel"
-                radius="lg"
-                padding="lg"
-                className="mt-3 overflow-x-auto font-mono text-[12.5px] leading-[1.7] text-foreground-secondary md:text-[13.5px]"
-              >
-                {CURL_PROFILE}
-              </Surface>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SHAPE OF A PROFILE */}
-      <section className="border-t border-border">
-        <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
-          <div className="grid gap-12 md:grid-cols-[0.45fr_1fr] md:gap-20">
-            <div>
-              <p className="eyebrow">Shape of a profile</p>
-              <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
-                Stable fields, agent-friendly.
-              </h2>
-              <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.55] text-foreground-secondary">
-                The shape your agent gets from{" "}
-                <code className="font-mono text-foreground">
-                  /b/{"{handle}"}/json
-                </code>
-                , from the MCP server, and from the CLI is the same shape.
-                Vouches and projects are first-class.
-              </p>
-            </div>
-            <Surface
-              variant="panel"
-              radius="lg"
-              padding="md"
-              className="divide-y divide-border"
-            >
-              {SCHEMA_FIELDS.map((f) => (
-                <div
-                  key={f.name}
-                  className="grid grid-cols-1 gap-2 py-4 first:pt-2 last:pb-2 md:grid-cols-[220px_1fr] md:gap-8"
-                >
-                  <code className="font-mono text-[12.5px] text-foreground md:text-[13px]">
-                    {f.name}
-                  </code>
-                  <p className="text-[13.5px] leading-[1.55] text-foreground-secondary">
-                    {f.body}
-                  </p>
-                </div>
-              ))}
-            </Surface>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Button asChild size="md">
+              <Link href="/developers">Open developer reference</Link>
+            </Button>
+            <Button asChild size="md" variant="ghost">
+              <a href="/llms.txt">Read /llms.txt</a>
+            </Button>
           </div>
         </div>
       </section>
@@ -317,8 +216,8 @@ export default function AgentsPage() {
             Ship your hiring agent on Buffalo.
           </h2>
           <p className="mt-5 max-w-[44ch] text-[16px] leading-[1.6] text-foreground-secondary">
-            Create a proof page in under three minutes. Sensible API limits
-            when you need them.
+            Create a proof page in under three minutes. Sensible API limits when
+            you need them.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">

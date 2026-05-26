@@ -54,6 +54,12 @@ export interface ImageArtifactInput {
 function isValidUrl(input: string): URL | null {
   try {
     const trimmed = input.trim();
+    // Reject mixed paste — "<url> — <prose>" inputs. `new URL()` silently
+    // percent-encodes whitespace, which would produce a gibberish title.
+    // Force those inputs down the embedded-source path instead.
+    if (/\s/.test(trimmed)) {
+      return null;
+    }
     if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) {
       return null;
     }
@@ -286,6 +292,12 @@ function parseTextWithEmbeddedSource(
     .replace(/[:;]\s*([,.!?])/g, "$1")
     .replace(/\s+([,.!?])/g, "$1")
     .replace(/\s{2,}/g, " ")
+    .trim()
+    // After removing the URL, strip leftover connective punctuation at the
+    // boundary — em/en-dashes, hyphens, colons, commas — so titles don't
+    // start or end with stranded "— prose" / "prose —".
+    .replace(/^[\s‐-―\-:,;|]+/, "")
+    .replace(/[\s‐-―\-:,;|]+$/, "")
     .trim();
   const artifact = parseText(cleaned || input);
 

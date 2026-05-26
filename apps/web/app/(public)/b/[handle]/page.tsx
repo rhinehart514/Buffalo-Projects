@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import {
   SECTION_EMPTY_COPY,
+  formatDisplayName,
   getContactLink,
   getProfileJsonUrl,
   getProfileUrl,
@@ -26,7 +27,6 @@ import { ProofPageJourney } from "./components/ProofPageJourney";
 import { ProofSummary } from "./components/ProofSummary";
 import type { PublicBuilder } from "./components/publicTypes";
 import { TopRepos } from "./components/TopRepos";
-import EvaluatorBanner from "./EvaluatorBanner";
 import { OwnerOnlyEmptyState } from "./OwnerOnlyEmptyState";
 import { OwnerToolbar } from "./OwnerToolbar";
 import { ProofActionBar } from "./ProofActionBar";
@@ -72,14 +72,15 @@ export async function generateMetadata({
     return { title: "Not found — Buffalo Projects" };
   }
 
-  const description = builder.oneLiner || `${builder.name}'s builder journey`;
+  const displayName = formatDisplayName(builder.name);
+  const description = builder.oneLiner || `${displayName}'s builder journey`;
 
   const siteUrl = getSiteUrl();
   const profileToken = isProfileShareToken(builder, token) ? token : undefined;
   const profileUrl = getProfileUrl(siteUrl, handle, profileToken);
 
   return {
-    title: `${builder.name} — Buffalo Projects`,
+    title: `${displayName} — Buffalo Projects`,
     description,
     alternates: {
       types: {
@@ -87,14 +88,14 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: `${builder.name} — Buffalo Projects`,
+      title: `${displayName} — Buffalo Projects`,
       description,
       url: profileUrl,
       images: [`${siteUrl}/api/og/builder/${handle}`],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${builder.name} — Buffalo Projects`,
+      title: `${displayName} — Buffalo Projects`,
       description,
       images: [`${siteUrl}/api/og/builder/${handle}`],
     },
@@ -326,6 +327,7 @@ export default async function BuilderProofPage({
         // heatmap should not render an empty GitHub chart for
         // builders who aren't developers.
         commitActivity={clientBuilder.githubStats?.commitActivity}
+        draftCount={projects.length - visibleProjects.length}
       />
     ),
 
@@ -362,7 +364,6 @@ export default async function BuilderProofPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <EvaluatorBanner />
       <div className="relative mx-auto flex max-w-[1000px] flex-col gap-10 px-6 py-14 sm:py-20 md:gap-12 md:px-8 md:py-28">
         {/* Strongest proof comes before profile decoration. */}
         <FeaturedProofPacket

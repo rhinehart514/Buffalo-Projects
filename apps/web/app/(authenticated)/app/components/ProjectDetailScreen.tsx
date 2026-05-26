@@ -1,6 +1,14 @@
 "use client";
 
-import { ArrowLeft, ArrowUpRight, Github, Pencil, Plus, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  Github,
+  Pencil,
+  Plus,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -252,6 +260,8 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
   const [hasGithub, setHasGithub] = useState(false);
   const [newEntry, setNewEntry] = useState("");
   const [addingEntry, setAddingEntry] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [builderHandle, setBuilderHandle] = useState<string | null>(null);
 
   const fetchProject = useCallback(async () => {
     setLoading(true);
@@ -288,9 +298,10 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
 
       if (builderRes.ok) {
         const builderData = (await builderRes.json()) as {
-          builder: { githubUsername?: string } | null;
+          builder: { githubUsername?: string; handle?: string } | null;
         };
         setHasGithub(Boolean(builderData.builder?.githubUsername));
+        setBuilderHandle(builderData.builder?.handle ?? null);
       }
     } catch {
       toast.error("Could not load project");
@@ -309,6 +320,40 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
     }
     void fetchProject();
   }, [user, authLoading, fetchProject, router]);
+
+  const handleTogglePublish = async () => {
+    if (!project || publishing) {
+      return;
+    }
+    const nextPrivacy = project.privacy === "public" ? "private" : "public";
+    setPublishing(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        return;
+      }
+      const res = await fetch(`/api/builder/projects/${project.id}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ privacy: nextPrivacy }),
+      });
+      if (!res.ok) {
+        toast.error("Could not update visibility");
+        return;
+      }
+      toast.success(
+        nextPrivacy === "public" ? "Project published" : "Project made private",
+      );
+      void fetchProject();
+    } catch {
+      toast.error("Could not update visibility");
+    } finally {
+      setPublishing(false);
+    }
+  };
 
   const handleAddEntry = async () => {
     if (!newEntry.trim() || addingEntry) {
@@ -461,15 +506,49 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
               )}
             </div>
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => setEditOpen(true)}
-            aria-label="Edit project"
-          >
-            <Pencil size={16} strokeWidth={1.5} />
-          </Button>
+          <div className="flex items-center gap-2">
+            {project.privacy === "public" && builderHandle ? (
+              <Button
+                asChild
+                variant="secondary"
+                size="sm"
+                rightIcon={<ArrowUpRight />}
+              >
+                <a
+                  href={`/b/${builderHandle}/${project.slug ?? project.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View live
+                </a>
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              variant={project.privacy === "public" ? "ghost" : "primary"}
+              size="sm"
+              onClick={() => void handleTogglePublish()}
+              disabled={publishing}
+              leftIcon={project.privacy === "public" ? <Check /> : undefined}
+            >
+              {project.privacy === "public"
+                ? publishing
+                  ? "Updating..."
+                  : "Published"
+                : publishing
+                  ? "Publishing..."
+                  : "Publish"}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setEditOpen(true)}
+              aria-label="Edit project"
+            >
+              <Pencil size={16} strokeWidth={1.5} />
+            </Button>
+          </div>
         </div>
       </Surface>
 
