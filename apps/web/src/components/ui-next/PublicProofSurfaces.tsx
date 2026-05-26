@@ -225,9 +225,7 @@ export function FeaturedProjectProof({
       </div>
 
       <div className="mt-5 border-t border-border pt-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
-          Strongest artifact
-        </p>
+        <p className="eyebrow-strong">Strongest artifact</p>
         <div className="mt-1 text-sm leading-6 text-foreground">
           {strongestArtifact}
         </div>
@@ -325,9 +323,7 @@ export function VouchBlock({
       </div>
       {witness && (
         <div className="border-t border-border pt-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
-            Witness
-          </p>
+          <p className="eyebrow-strong">Witness</p>
           <p className="mt-1 text-sm text-foreground">{witness}</p>
         </div>
       )}

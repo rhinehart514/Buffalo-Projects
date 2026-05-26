@@ -6,7 +6,7 @@ import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   getBuilderByHandle,
   getBuilderProjects,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 
 interface Params {
   params: Promise<{ handle: string }>;

@@ -1,7 +1,6 @@
 import type { PublicBuilder, PublicProject, PublicVouch } from "./publicTypes";
 
 import type { PROOF_PAGE_SECTIONS } from "@/constants/proofPageSections";
-import type { Milestone, WorkEntry } from "@/types/domain";
 
 type ProofPageSection = (typeof PROOF_PAGE_SECTIONS)[number];
 
@@ -190,74 +189,4 @@ export function getContactLink(builder: PublicBuilder) {
     return { href: builder.projectUrl, label: "Open live work" };
   }
   return null;
-}
-
-export function getProofHighlights({
-  builder,
-  projects,
-  workEntries,
-  vouches,
-  milestones,
-}: {
-  builder: PublicBuilder;
-  projects: PublicProject[];
-  workEntries: WorkEntry[];
-  vouches: PublicVouch[];
-  milestones: Milestone[];
-}) {
-  const highlights: Array<{ value: string; label: string; detail: string }> =
-    [];
-  const githubCommits =
-    builder.githubStats?.recentCommits?.length ??
-    builder.githubStats?.commitActivity?.reduce(
-      (sum, count) => sum + count,
-      0,
-    ) ??
-    0;
-  const githubReleases = builder.githubStats?.releases?.length ?? 0;
-  const evidenceEvents = workEntries.length + milestones.length;
-
-  if (projects.length > 0) {
-    highlights.push({
-      value: projects.length.toString(),
-      label: "Inspectable project",
-      detail:
-        "Live links, repos, screenshots, and project notes in one project trail.",
-    });
-  }
-
-  if (evidenceEvents > 0) {
-    highlights.push({
-      value: evidenceEvents.toString(),
-      label: "Dated evidence",
-      detail: "Work logs and milestones show when progress happened.",
-    });
-  }
-
-  if (githubCommits + githubReleases > 0) {
-    highlights.push({
-      value: (githubCommits + githubReleases).toString(),
-      label: "GitHub signals",
-      detail:
-        "Recent commits and releases connect source activity to the work.",
-    });
-  }
-
-  if (vouches.length > 0) {
-    highlights.push({
-      value: vouches.length.toString(),
-      label: "Named vouch",
-      detail: "People who saw the work can validate contribution and outcome.",
-    });
-  }
-
-  if (builder.metricLabel && builder.metricValue) {
-    highlights.push({
-      value: builder.metricValue,
-      label: builder.metricLabel,
-      detail: "A concrete outcome is attached to this project.",
-    });
-  }
-
-  return highlights.slice(0, 4);
 }

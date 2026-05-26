@@ -377,9 +377,7 @@ function SendKitItem({
         {icon}
       </span>
       <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
-          {label}
-        </p>
+        <p className="eyebrow-strong">{label}</p>
         <p className="mt-1 text-sm leading-6 text-foreground">{value}</p>
       </div>
     </div>

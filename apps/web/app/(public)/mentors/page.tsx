@@ -42,9 +42,7 @@ export default function MentorsLandingPage() {
       {/* HERO */}
       <section>
         <div className="mx-auto flex min-h-[72vh] max-w-[1100px] flex-col justify-center px-6 pt-20 md:px-10 md:pt-24">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            Mentors & recruiters
-          </p>
+          <p className="eyebrow">Mentors & recruiters</p>
           <h1 className="mt-6 text-[56px] font-semibold leading-[0.98] tracking-normal text-foreground sm:text-[88px] md:text-[112px]">
             <span className="block">Vouch for the people</span>
             <span className="block">you watched ship.</span>
@@ -71,9 +69,7 @@ export default function MentorsLandingPage() {
         <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <div className="grid gap-12 md:grid-cols-[0.45fr_1fr] md:gap-20">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-                Anatomy of a vouch
-              </p>
+              <p className="eyebrow">Anatomy of a vouch</p>
               <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
                 Three fields. No fluff.
               </h2>
@@ -89,9 +85,7 @@ export default function MentorsLandingPage() {
                   key={f.label}
                   className="grid grid-cols-[120px_1fr] gap-6 py-5 first:pt-0 last:pb-0"
                 >
-                  <dt className="font-mono text-[12px] uppercase tracking-[0.16em] text-foreground">
-                    {f.label}
-                  </dt>
+                  <dt className="eyebrow-mono">{f.label}</dt>
                   <dd className="text-[14px] leading-6 text-foreground-secondary">
                     {f.body}
                   </dd>
@@ -105,9 +99,7 @@ export default function MentorsLandingPage() {
       {/* SAMPLE VOUCH */}
       <section className="border-t border-border bg-muted/45">
         <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            Sample
-          </p>
+          <p className="eyebrow">Sample</p>
           <h2 className="mt-5 max-w-[20ch] text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
             What it looks like on a profile.
           </h2>
@@ -147,9 +139,7 @@ export default function MentorsLandingPage() {
       {/* HOW IT WORKS */}
       <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            How it works
-          </p>
+          <p className="eyebrow">How it works</p>
           <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
             Two ways in.
           </h2>
@@ -197,9 +187,7 @@ export default function MentorsLandingPage() {
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
           <div className="grid gap-10 md:grid-cols-[0.55fr_1fr] md:items-center md:gap-16">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-                For recruiter assistants
-              </p>
+              <p className="eyebrow">For recruiter assistants</p>
               <h2 className="mt-5 text-[24px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[28px]">
                 Vouches are structured for your agent, too.
               </h2>

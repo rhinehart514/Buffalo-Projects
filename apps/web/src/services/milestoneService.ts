@@ -6,7 +6,7 @@
 import type { firestore } from "firebase-admin";
 import { FieldValue } from "firebase-admin/firestore";
 
-import { getBuilder } from "@/services/acceleratorService";
+import { getBuilder } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { notifyFollowersOfShip } from "@/services/followService";
 import type { Milestone } from "@/types/domain";

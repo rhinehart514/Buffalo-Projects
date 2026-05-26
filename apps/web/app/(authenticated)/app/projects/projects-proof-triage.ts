@@ -11,10 +11,7 @@ type ProjectFilterKey =
   | "recent"
   | "draft";
 type ProofStatus = "active" | "shipped" | "archived";
-type ProjectProofFilterStatus = Exclude<
-  ProjectFilterKey,
-  "all" | "recent"
->;
+type ProjectProofFilterStatus = Exclude<ProjectFilterKey, "all" | "recent">;
 type ProofBadgeVariant =
   | "secondary"
   | "info"

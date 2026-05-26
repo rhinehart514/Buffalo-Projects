@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
-import { getVouchesForBuilder } from "@/services/acceleratorService";
+import { getVouchesForBuilder } from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {

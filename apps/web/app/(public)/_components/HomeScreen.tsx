@@ -43,6 +43,9 @@ export function HomeScreen(_props: HomeScreenProps) {
       {/* ─────────────────────────  HERO  ───────────────────────── */}
       <section>
         <div className="mx-auto flex min-h-[82vh] max-w-[1100px] flex-col justify-center px-6 pt-20 md:px-10 md:pt-24">
+          <p className="eyebrow mb-6">
+            Buffalo, NY&nbsp; ·&nbsp; For college builders who ship
+          </p>
           <m.h1
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -53,7 +56,8 @@ export function HomeScreen(_props: HomeScreenProps) {
           </m.h1>
 
           <p className="mt-8 max-w-[40ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]">
-            Built to be found. Free for students, mentors, and orgs.
+            The proof page college builders send. Free forever for students,
+            mentors, and orgs.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -68,10 +72,10 @@ export function HomeScreen(_props: HomeScreenProps) {
             </Link>
           </div>
           <p className="mt-3 font-mono text-[11px] text-foreground-tertiary">
-            Your proof page · free · 3 minutes
+            Your proof page · free forever · 3 minutes
           </p>
 
-          <p className="mt-16 text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
+          <p className="eyebrow mt-16">
             Projects&nbsp; ·&nbsp; Vouches&nbsp; ·&nbsp; Outcomes&nbsp; ·&nbsp;
             Agent-readable
           </p>
@@ -81,42 +85,85 @@ export function HomeScreen(_props: HomeScreenProps) {
       {/* ───────────────────  THREE DOORS  ─────────────────── */}
       <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            Three doors, one network
-          </p>
+          <p className="eyebrow">Three doors, one network</p>
           <h2 className="mt-5 max-w-[28ch] text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[34px]">
             Students publish. Mentors vouch. Orgs find.
           </h2>
 
           <div className="mt-10 grid gap-3 md:grid-cols-3">
-            {DOORS.map((door) => (
-              <Link
-                key={door.id}
-                href={door.href}
-                className="group block no-underline"
+            {/* Student door — type-led, headline as anchor */}
+            <Link href="/join" className="group block no-underline">
+              <Card
+                variant="interactive"
+                padding="xl"
+                className="flex h-full flex-col"
               >
-                <Card
-                  variant="interactive"
-                  padding="xl"
-                  className="flex h-full flex-col"
-                >
-                  <CardHeader>
-                    <CardMeta>{door.eyebrow}</CardMeta>
-                    <CardTitle as="h3" className="text-[22px]">
-                      {door.title}
-                    </CardTitle>
-                    <CardDescription className="max-w-[34ch] text-[14px]">
-                      {door.body}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardFooter className="mt-auto">
-                    <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
-                      {door.cta} <ArrowRight className="size-3.5" />
-                    </span>
-                  </CardFooter>
-                </Card>
-              </Link>
-            ))}
+                <CardHeader>
+                  <CardMeta>Student</CardMeta>
+                  <CardTitle as="h3" className="text-[26px] leading-[1.08]">
+                    Publish what you shipped.
+                  </CardTitle>
+                  <CardDescription className="max-w-[28ch] text-[13.5px]">
+                    Free, forever. One link to send.
+                  </CardDescription>
+                </CardHeader>
+                <CardFooter className="mt-auto">
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
+                    Make yours <ArrowRight className="size-3.5" />
+                  </span>
+                </CardFooter>
+              </Card>
+            </Link>
+
+            {/* Mentor door — quote-led with attribution */}
+            <Link href="/mentors" className="group block no-underline">
+              <Card
+                variant="interactive"
+                padding="xl"
+                className="flex h-full flex-col"
+              >
+                <CardHeader>
+                  <CardMeta>Mentor / Recruiter</CardMeta>
+                  <blockquote className="mt-1 text-[15px] leading-[1.5] text-foreground">
+                    &ldquo;Shipped twice with a real client. Owned the Stripe
+                    integration end to end.&rdquo;
+                  </blockquote>
+                  <p className="mt-3 text-[12px] text-foreground-secondary">
+                    — Vouch on a UB junior. On the record.
+                  </p>
+                </CardHeader>
+                <CardFooter className="mt-auto">
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
+                    How vouches work <ArrowRight className="size-3.5" />
+                  </span>
+                </CardFooter>
+              </Card>
+            </Link>
+
+            {/* Org door — live query preview */}
+            <Link href="/discover" className="group block no-underline">
+              <Card
+                variant="interactive"
+                padding="xl"
+                className="flex h-full flex-col"
+              >
+                <CardHeader>
+                  <CardMeta>Org / Reviewer</CardMeta>
+                  <p className="mt-1 font-mono text-[12.5px] leading-[1.5] text-foreground">
+                    students at UB who shipped a Stripe integration this
+                    semester
+                  </p>
+                  <CardDescription className="mt-3 max-w-[34ch] text-[13px]">
+                    Plain English. Filter by shipped work, not keywords.
+                  </CardDescription>
+                </CardHeader>
+                <CardFooter className="mt-auto">
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
+                    Open Discover <ArrowRight className="size-3.5" />
+                  </span>
+                </CardFooter>
+              </Card>
+            </Link>
           </div>
         </div>
       </section>
@@ -126,9 +173,7 @@ export function HomeScreen(_props: HomeScreenProps) {
         <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <div className="grid gap-12 md:grid-cols-[0.45fr_1fr] md:gap-20">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-                When someone comes looking
-              </p>
+              <p className="eyebrow">When someone comes looking</p>
               <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
                 After the demo day. After the launch. After it caught.
               </h2>
@@ -159,15 +204,13 @@ export function HomeScreen(_props: HomeScreenProps) {
       {/* ───────────────────  ORGS — Discover  ─────────────────── */}
       <section className="border-t border-border bg-muted/45">
         <div className="mx-auto flex min-h-[60vh] max-w-[1100px] flex-col justify-center px-6 py-28 md:px-10 md:py-32">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            Need a builder?
-          </p>
+          <p className="eyebrow">Need a builder?</p>
           <h2 className="mt-6 max-w-[16ch] text-[44px] font-semibold leading-[1.02] tracking-normal text-foreground sm:text-[60px] md:text-[72px]">
             Search by what they shipped.
           </h2>
           <p className="mt-6 max-w-[44ch] text-[16px] leading-[1.55] text-foreground-secondary md:text-[18px]">
             Plain English in Discover. Filter by shipped work, not keywords on a
-            resume. Free for orgs, mentors, and recruiters.
+            resume. Free forever for orgs, mentors, and recruiters.
           </p>
 
           <ul className="mt-10 grid max-w-[640px] gap-2.5 text-[14px] text-foreground-secondary md:text-[15px]">
@@ -204,9 +247,7 @@ export function HomeScreen(_props: HomeScreenProps) {
         <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <div className="grid gap-12 md:grid-cols-[0.55fr_1fr] md:items-start md:gap-16">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-                For AI hiring agents
-              </p>
+              <p className="eyebrow">For AI hiring agents</p>
               <h2 className="mt-5 text-[28px] font-semibold leading-[1.08] tracking-normal text-foreground sm:text-[36px]">
                 Built to be read by your assistant.
               </h2>
@@ -223,9 +264,7 @@ export function HomeScreen(_props: HomeScreenProps) {
                     key={item.label}
                     className="grid grid-cols-[120px_1fr] gap-6 py-4 first:pt-0 last:pb-0"
                   >
-                    <dt className="font-mono text-[12px] uppercase tracking-[0.16em] text-foreground">
-                      {item.label}
-                    </dt>
+                    <dt className="eyebrow-mono">{item.label}</dt>
                     <dd>{item.body}</dd>
                   </div>
                 ))}
@@ -258,9 +297,7 @@ export function HomeScreen(_props: HomeScreenProps) {
       {/* ───────────────────  CLOSER  (Buffalo, NY anchor)  ─────────────────── */}
       <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-28 md:px-10 md:py-36">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            Buffalo, NY
-          </p>
+          <p className="eyebrow">Buffalo, NY</p>
           <h2 className="mt-6 text-[40px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[56px] md:text-[72px]">
             <span className="block">Built by college builders,</span>
             <span className="block">in Buffalo.</span>
@@ -282,33 +319,6 @@ export function HomeScreen(_props: HomeScreenProps) {
     </div>
   );
 }
-
-const DOORS = [
-  {
-    id: "students",
-    eyebrow: "Student",
-    title: "Publish your shipped work.",
-    body: "Free, forever. One link to send to recruiters, mentors, and the next person who matters.",
-    cta: "Make yours",
-    href: "/join",
-  },
-  {
-    id: "mentors",
-    eyebrow: "Mentor / Recruiter",
-    title: "Vouch for the people you watched ship.",
-    body: "On the record. Contribution, outcome, relationship — more weight than a skill endorsement could ever carry.",
-    cta: "How vouches work",
-    href: "/mentors",
-  },
-  {
-    id: "orgs",
-    eyebrow: "Org / Reviewer",
-    title: "Find builders by proof.",
-    body: "Search shipped work, vouches, live demos, and outcomes. Free for recruiters, mentors, accelerators, and grant reviewers.",
-    cta: "Open Discover",
-    href: "/discover",
-  },
-];
 
 const ANATOMY = [
   { label: "Projects", body: "What you built. Stage, stack, live demo." },

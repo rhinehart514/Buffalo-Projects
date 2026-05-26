@@ -4,7 +4,7 @@ import {
   getVouchesForBuilder,
   listActiveBuilders,
   updateBuilderScores,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 import { getMilestones } from "@/services/milestoneService";
 import { getProjects } from "@/services/projectService";
 import { computeScores } from "@/services/scoring";

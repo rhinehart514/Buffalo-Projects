@@ -4,7 +4,7 @@
 // scheduled notification entries.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export type Channel = "email" | "sms" | "push";
+export type Channel = "email" | "push";
 
 export type TemplateKey =
   | "transactional.emailVerify"
@@ -31,7 +31,7 @@ export interface SendInput {
   channel: Channel;
   template: TemplateKey;
   recipients: {
-    type: "builder" | "email" | "phone";
+    type: "builder" | "email";
     ids: string[];
   };
   data: Record<string, unknown>;
@@ -41,7 +41,6 @@ export interface SendInput {
     organizerUid?: string;
   };
   scheduleAt?: Date;
-  respectQuietHours?: boolean;
   bypassPreferences?: boolean;
 }
 
@@ -69,7 +68,7 @@ export interface NotificationDelivery {
   recipientBuilderId?: string;
   triggerSource: SendInput["triggerSource"];
   status: DeliveryStatus;
-  provider: "resend" | "smtp" | "twilio";
+  provider: "resend" | "smtp";
   providerMessageId?: string;
   attempts: number;
   queuedAt: Date;
@@ -92,7 +91,7 @@ export interface ScheduledNotification {
   triggerSource: SendInput["triggerSource"];
   data: Record<string, unknown>;
   scheduledFor: Date;
-  reason: "quiet_hours" | "scheduled";
+  reason: "scheduled";
   createdAt: Date;
   processedAt?: Date;
   deliveryId?: string;

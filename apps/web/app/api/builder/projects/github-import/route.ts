@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
-import { getBuilder } from "@/services/acceleratorService";
+import { getBuilder } from "@/services/domainService";
 import { getProjects, createProject } from "@/services/projectService";
 
 /**

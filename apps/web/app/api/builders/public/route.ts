@@ -5,7 +5,7 @@ import {
   getBuilderProjects,
   getVouchesForBuilder,
   listPublicBuilders,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
 import { getWorkEntries } from "@/services/workEntryService";
 import { logger } from "@/utils/logger";

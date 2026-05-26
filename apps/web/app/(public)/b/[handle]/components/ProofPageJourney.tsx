@@ -200,9 +200,7 @@ export function ProofPageJourney({
       {hasAnyContent && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
-              Timeline
-            </p>
+            <p className="eyebrow">Timeline</p>
             <h2 className="mt-2 text-[22px] font-semibold text-foreground">
               Dated project evidence, newest first.
             </h2>
@@ -246,9 +244,7 @@ export function ProofPageJourney({
                   className="absolute -left-[21px] top-5 size-2.5 border border-border shadow-sm sm:-left-[25px]"
                 />
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
-                    {formatDateKey(dateKey)}
-                  </p>
+                  <p className="eyebrow-strong">{formatDateKey(dateKey)}</p>
                   {commitCount > 0 && (
                     <span className="text-[11px] text-foreground-tertiary">
                       {commitCount} commit{commitCount !== 1 ? "s" : ""}

@@ -52,9 +52,7 @@ export function ProductInfoPage({
           }
         >
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
-              {eyebrow}
-            </p>
+            <p className="eyebrow-strong">{eyebrow}</p>
             <h1 className="mt-4 text-balance text-[40px] font-semibold leading-[1.04] tracking-normal text-foreground sm:text-[52px]">
               {title}
             </h1>

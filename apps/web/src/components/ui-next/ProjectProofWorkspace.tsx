@@ -193,9 +193,7 @@ export function ProofTimeline({
         </div>
         {strongestArtifact && (
           <div className="mt-4 rounded-panel border border-border bg-muted/45 p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
-              Strongest artifact
-            </p>
+            <p className="eyebrow-strong">Strongest artifact</p>
             <div className="mt-1 text-sm leading-6 text-foreground">
               {strongestArtifact}
             </div>
@@ -278,9 +276,7 @@ function TimelineSection({
   return (
     <section className="border-b border-border last:border-b-0">
       <div className="border-b border-border bg-muted/45 px-4 py-2">
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
-          {title}
-        </h3>
+        <h3 className="eyebrow-strong">{title}</h3>
       </div>
       {children}
     </section>
@@ -365,9 +361,7 @@ export function EvidenceRail({
 
       {freshness && (
         <div className="mt-4 border-t border-border pt-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
-            Last checked
-          </p>
+          <p className="eyebrow-strong">Last checked</p>
           <p className="mt-1 text-sm text-foreground">{freshness}</p>
         </div>
       )}

@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
-import { listBuilders, createBuilder } from "@/services/acceleratorService";
+import { listBuilders, createBuilder } from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {

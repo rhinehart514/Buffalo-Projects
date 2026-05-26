@@ -13,7 +13,6 @@ export interface RenderedTemplate {
   subject?: string;
   html: string;
   text: string;
-  smsBody?: string;
 }
 
 // ── Render helpers ─────────────────────────────────────────────────
@@ -229,7 +228,6 @@ const TEMPLATE_RENDERERS: Record<
       <p style="color: ${EMAIL.text.secondary}; margin: 0 0 24px;">Thanks for reaching out. We'll get back to you soon.</p>
     `),
     text: `Thanks for your message. We'll get back to you soon.`,
-    smsBody: `Got your message! We'll follow up soon. - Buffalo`,
   }),
 };
 

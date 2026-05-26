@@ -106,9 +106,9 @@ export const TEXT = {
   inverse: COLOR_PRIMITIVES.neutral[0],
 
   // Semantic text colors.
-  success: COLOR_PRIMITIVES.green[500], // #5CB85C
-  warning: COLOR_PRIMITIVES.amber[500], // #F59E0B
-  error: COLOR_PRIMITIVES.red[500], // #E85D5D
+  success: COLOR_PRIMITIVES.green[500], // #5CA368
+  warning: COLOR_PRIMITIVES.amber[500], // #D99126
+  error: COLOR_PRIMITIVES.red[500], // #C76060
   info: COLOR_PRIMITIVES.neutral[700],
 
   // Interactive text (neutral primary)
@@ -170,9 +170,9 @@ export const ICON = {
   inverse: COLOR_PRIMITIVES.neutral[0],
 
   // Semantic icons.
-  success: COLOR_PRIMITIVES.green[500], // #5CB85C
-  warning: COLOR_PRIMITIVES.amber[500], // #F59E0B
-  error: COLOR_PRIMITIVES.red[500], // #E85D5D
+  success: COLOR_PRIMITIVES.green[500], // #5CA368
+  warning: COLOR_PRIMITIVES.amber[500], // #D99126
+  error: COLOR_PRIMITIVES.red[500], // #C76060
   info: COLOR_PRIMITIVES.neutral[700],
 } as const;
 

@@ -39,9 +39,13 @@ describe("Storage launch privacy rules", () => {
 
     await expect(
       assertSucceeds(
-        uploadBytes(ref(ownerStorage, "profile_images/u1/avatar.png"), bytes(), {
-          contentType: "image/png",
-        }),
+        uploadBytes(
+          ref(ownerStorage, "profile_images/u1/avatar.png"),
+          bytes(),
+          {
+            contentType: "image/png",
+          },
+        ),
       ),
     ).resolves.toBeDefined();
 
@@ -70,17 +74,25 @@ describe("Storage launch privacy rules", () => {
 
     await expect(
       assertSucceeds(
-        uploadBytes(ref(ownerStorage, "evidence/owner/ws-1/spec.pdf"), bytes(), {
-          contentType: "application/pdf",
-        }),
+        uploadBytes(
+          ref(ownerStorage, "evidence/owner/ws-1/spec.pdf"),
+          bytes(),
+          {
+            contentType: "application/pdf",
+          },
+        ),
       ),
     ).resolves.toBeDefined();
 
     await expect(
       assertFails(
-        uploadBytes(ref(otherStorage, "evidence/owner/ws-1/spec.pdf"), bytes(), {
-          contentType: "application/pdf",
-        }),
+        uploadBytes(
+          ref(otherStorage, "evidence/owner/ws-1/spec.pdf"),
+          bytes(),
+          {
+            contentType: "application/pdf",
+          },
+        ),
       ),
     ).resolves.toBeDefined();
   });

@@ -70,11 +70,7 @@ function WorkspaceRow({
       )}
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          {eyebrow && (
-            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
-              {eyebrow}
-            </span>
-          )}
+          {eyebrow && <span className="eyebrow-strong">{eyebrow}</span>}
           {status && statusLabel && (
             <Badge variant={status} appearance="light" size="sm">
               {statusLabel}

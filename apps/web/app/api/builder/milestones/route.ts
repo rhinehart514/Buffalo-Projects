@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import { getBuilder } from "@/services/acceleratorService";
+import { getBuilder } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import {
   createMilestone,

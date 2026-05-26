@@ -5,7 +5,7 @@ import {
   getBuilder,
   getBuilderProjects,
   getVouchesForBuilder,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { getMilestones } from "@/services/milestoneService";
 import {

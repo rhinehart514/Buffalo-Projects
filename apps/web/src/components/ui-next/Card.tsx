@@ -311,10 +311,7 @@ export function CardMeta({ className, children, ...props }: CardMetaProps) {
   return (
     <p
       data-slot="card-meta"
-      className={cn(
-        "text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground-secondary",
-        className,
-      )}
+      className={cn("eyebrow-strong", className)}
       {...props}
     >
       {children}

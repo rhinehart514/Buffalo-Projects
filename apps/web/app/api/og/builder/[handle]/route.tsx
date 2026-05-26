@@ -5,7 +5,7 @@ import {
   getBuilderByHandle,
   getBuilderProjects,
   getVouchesForBuilder,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 
 export const revalidate = 3600;

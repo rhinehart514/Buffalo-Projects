@@ -34,9 +34,7 @@ export default async function BuffaloRegionDirectoryPage() {
       {/* HERO */}
       <section className="border-b border-border">
         <div className="mx-auto max-w-[1120px] px-6 py-16 md:px-8 md:py-24">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            Community · Buffalo, NY
-          </p>
+          <p className="eyebrow">Community · Buffalo, NY</p>
           <h1 className="mt-4 text-[56px] font-semibold leading-[1.02] tracking-normal text-foreground md:text-[80px]">
             Buffalo, NY.
           </h1>
@@ -124,9 +122,7 @@ export default async function BuffaloRegionDirectoryPage() {
       {/* COMMUNITY CTAS — three participants */}
       <section className="border-t border-border bg-muted/45">
         <div className="mx-auto max-w-[1120px] px-6 py-16 md:px-8 md:py-20">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            Three doors
-          </p>
+          <p className="eyebrow font-mono">Three doors</p>
           <h2 className="mt-4 max-w-[28ch] text-[26px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[32px]">
             Join the Buffalo network.
           </h2>

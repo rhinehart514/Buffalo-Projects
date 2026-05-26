@@ -8,7 +8,7 @@ import {
   getBuilderByHandle,
   getVouchesForBuilder,
   updateBuilderScores,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 import { getMilestones } from "@/services/milestoneService";
 import { computeProductJudgment } from "@/services/productJudgment";
 import { getProjects } from "@/services/projectService";

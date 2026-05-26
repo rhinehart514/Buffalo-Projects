@@ -150,9 +150,7 @@ export default function AgentsPage() {
       {/* HERO */}
       <section>
         <div className="mx-auto max-w-[1100px] px-6 pb-12 pt-20 md:px-10 md:pb-16 md:pt-28">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            For AI hiring agents
-          </p>
+          <p className="eyebrow">For AI hiring agents</p>
           <h1 className="mt-6 text-balance text-[44px] font-semibold leading-[1.02] tracking-normal text-foreground sm:text-[64px] md:text-[80px]">
             Built to be read by your assistant.
           </h1>
@@ -182,9 +180,7 @@ export default function AgentsPage() {
       {/* FOUR PRIMITIVES */}
       <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            Four primitives
-          </p>
+          <p className="eyebrow">Four primitives</p>
           <h2 className="mt-5 max-w-[24ch] text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
             Everything your agent needs to source from Buffalo.
           </h2>
@@ -223,18 +219,14 @@ export default function AgentsPage() {
       {/* WIRE IT UP */}
       <section className="border-t border-border bg-muted/45">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            Wire it up
-          </p>
+          <p className="eyebrow">Wire it up</p>
           <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
             Two ways to consume Buffalo.
           </h2>
 
           <div className="mt-10 grid gap-8 md:grid-cols-2">
             <div>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
-                1 · MCP host config
-              </p>
+              <p className="eyebrow-strong">1 · MCP host config</p>
               <Surface
                 as="pre"
                 variant="panel"
@@ -246,9 +238,7 @@ export default function AgentsPage() {
               </Surface>
             </div>
             <div>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
-                2 · Direct JSON fetch
-              </p>
+              <p className="eyebrow-strong">2 · Direct JSON fetch</p>
               <Surface
                 as="pre"
                 variant="panel"
@@ -268,9 +258,7 @@ export default function AgentsPage() {
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
           <div className="grid gap-12 md:grid-cols-[0.45fr_1fr] md:gap-20">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-                Shape of a profile
-              </p>
+              <p className="eyebrow">Shape of a profile</p>
               <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
                 Stable fields, agent-friendly.
               </h2>
@@ -310,9 +298,7 @@ export default function AgentsPage() {
       {/* FAQ */}
       <section className="border-t border-border bg-muted/45">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            FAQ for agents
-          </p>
+          <p className="eyebrow">FAQ for agents</p>
           <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
             Behavior notes.
           </h2>

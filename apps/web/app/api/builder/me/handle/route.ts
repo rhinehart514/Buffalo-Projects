@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { validateHandle, suggestHandle } from "@/lib/handle";
-import { getBuilder } from "@/services/acceleratorService";
+import { getBuilder } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 

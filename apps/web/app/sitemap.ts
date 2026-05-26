@@ -4,7 +4,7 @@ import type { MetadataRoute } from "next";
 import {
   listPublicBuilders,
   getBuilderProjects,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 
 function toDate(value: unknown): Date {

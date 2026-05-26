@@ -6,7 +6,7 @@ export const EMAIL_THEME = {
   divider: "rgba(255,255,255,0.06)",
   primary: "#F5F5F5",
   primarySoft: "rgba(245,245,245,0.72)",
-  warning: "#F59E0B",
+  warning: "#D99126",
   text: {
     primary: "#F5F5F5",
     secondary: "#A3A3A3",

@@ -167,9 +167,7 @@ export function DiscoverWorkspaceScreen() {
       <div className="min-h-[calc(100vh-3.5rem)] bg-background">
         <div className="mx-auto max-w-[560px] px-5 py-20 md:px-8">
           <Surface variant="panel" radius="xl" padding="xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
-              Discovery workspace
-            </p>
+            <p className="eyebrow-strong">Discovery workspace</p>
             <h1 className="mt-3 text-[26px] font-semibold tracking-normal text-foreground">
               Open your workspace
             </h1>
@@ -486,7 +484,7 @@ export function DiscoverWorkspaceScreen() {
               padding="md"
               className="mt-4 border border-border bg-background"
             >
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
+              <p className="eyebrow">
                 New key — copy now, you won&rsquo;t see it again
               </p>
               <code className="mt-2 block break-all text-[12.5px] text-foreground">

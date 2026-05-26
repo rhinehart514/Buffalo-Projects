@@ -39,13 +39,13 @@ export const COLOR_PRIMITIVES = {
     100: "#dcfce7",
     200: "#bbf7d0",
     300: "#86efac",
-    400: "#5CB85C",
-    500: "#5CB85C", // Primary success
-    600: "#4CA64C",
-    700: "#3D8B3D",
-    800: "#2E6B2E",
-    900: "#1F4A1F",
-    950: "#14331A",
+    400: "#5CA368",
+    500: "#5CA368", // Primary success — desaturated field-green
+    600: "#4C8B5A",
+    700: "#3D7349",
+    800: "#2E5538",
+    900: "#1F3A26",
+    950: "#142918",
   },
 
   // Alias for backwards compatibility
@@ -54,13 +54,13 @@ export const COLOR_PRIMITIVES = {
     100: "#dcfce7",
     200: "#bbf7d0",
     300: "#86efac",
-    400: "#5CB85C",
-    500: "#5CB85C",
-    600: "#4CA64C",
-    700: "#3D8B3D",
-    800: "#2E6B2E",
-    900: "#1F4A1F",
-    950: "#14331A",
+    400: "#5CA368",
+    500: "#5CA368",
+    600: "#4C8B5A",
+    700: "#3D7349",
+    800: "#2E5538",
+    900: "#1F3A26",
+    950: "#142918",
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -71,13 +71,13 @@ export const COLOR_PRIMITIVES = {
     100: "#fee2e2",
     200: "#fecaca",
     300: "#fca5a5",
-    400: "#E85D5D",
-    500: "#E85D5D", // Primary danger
-    600: "#D64545",
-    700: "#B93333",
-    800: "#991b1b",
-    900: "#7f1d1d",
-    950: "#450a0a",
+    400: "#C76060",
+    500: "#C76060", // Primary danger — desaturated brick red
+    600: "#A84F4F",
+    700: "#883F3F",
+    800: "#682F2F",
+    900: "#481F1F",
+    950: "#2B1414",
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -105,13 +105,13 @@ export const COLOR_PRIMITIVES = {
     100: "#fef3c7",
     200: "#fde68a",
     300: "#fcd34d",
-    400: "#fbbf24",
-    500: "#f59e0b",
-    600: "#d97706",
-    700: "#b45309",
-    800: "#92400e",
-    900: "#78350f",
-    950: "#451a03",
+    400: "#E0A33A",
+    500: "#D99126", // Primary warning — muted repair amber
+    600: "#B8771E",
+    700: "#965E18",
+    800: "#754812",
+    900: "#54330C",
+    950: "#2E1C06",
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -133,12 +133,12 @@ export const COLOR_PRIMITIVES = {
   // SEMANTIC MUTED/GLOW TOKENS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   semantic: {
-    successMuted: "rgba(92, 184, 92, 0.1)", // #5CB85C1A
-    successGlow: "rgba(92, 184, 92, 0.4)", // #5CB85C66
-    warningMuted: "rgba(245, 158, 11, 0.1)", // #F59E0B1A
-    warningGlow: "rgba(245, 158, 11, 0.4)", // #F59E0B66
-    dangerMuted: "rgba(232, 93, 93, 0.1)", // #E85D5D1A
-    dangerGlow: "rgba(232, 93, 93, 0.4)", // #E85D5D66
+    successMuted: "rgba(92, 163, 104, 0.1)", // #5CA3681A
+    successGlow: "rgba(92, 163, 104, 0.4)", // #5CA36866
+    warningMuted: "rgba(217, 145, 38, 0.1)", // #D991261A
+    warningGlow: "rgba(217, 145, 38, 0.4)", // #D9912666
+    dangerMuted: "rgba(199, 96, 96, 0.1)", // #C760601A
+    dangerGlow: "rgba(199, 96, 96, 0.4)", // #C7606066
     infoMuted: "rgba(255, 255, 255, 0.08)",
     infoGlow: "rgba(255, 255, 255, 0.2)",
   },

@@ -44,9 +44,7 @@ export function DevelopersScreen() {
       <div className="mx-auto max-w-[1100px] px-6 pb-24 pt-20 md:px-10 md:pt-28">
         {/* Hero */}
         <section className="max-w-[720px]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            Developers
-          </p>
+          <p className="eyebrow">Developers</p>
           <h1 className="mt-4 text-balance text-[40px] font-semibold leading-[1.04] tracking-normal text-foreground sm:text-[52px]">
             Buffalo Projects, machine-readable.
           </h1>
@@ -60,9 +58,7 @@ export function DevelopersScreen() {
         {/* MCP */}
         <section className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-[0.45fr_1fr] md:gap-16">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-              MCP server
-            </p>
+            <p className="eyebrow">MCP server</p>
             <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground sm:text-[26px]">
               Add Buffalo Projects to your agent.
             </h2>
@@ -86,9 +82,7 @@ export function DevelopersScreen() {
         {/* CLI */}
         <section className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-[0.45fr_1fr] md:gap-16">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-              CLI
-            </p>
+            <p className="eyebrow">CLI</p>
             <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground sm:text-[26px]">
               Drive Buffalo Projects from the terminal.
             </h2>
@@ -115,9 +109,7 @@ export function DevelopersScreen() {
 
         {/* Resources */}
         <section className="mt-16 border-t border-border pt-12">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            MCP resources
-          </p>
+          <p className="eyebrow">MCP resources</p>
           <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground sm:text-[26px]">
             What the server exposes.
           </h2>
@@ -146,9 +138,7 @@ export function DevelopersScreen() {
         {/* JSON profile */}
         <section className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-[0.45fr_1fr] md:gap-16">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-              JSON profile
-            </p>
+            <p className="eyebrow">JSON profile</p>
             <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground sm:text-[26px]">
               Every proof page has a structured twin.
             </h2>

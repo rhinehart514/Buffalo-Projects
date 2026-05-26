@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  CircleDot,
-  Send,
-} from "lucide-react";
+import { ArrowUpRight, CheckCircle2, CircleDot, Send } from "lucide-react";
 import Link from "next/link";
 
 import {
@@ -79,20 +74,16 @@ export function PacketPathPanel({
         </Button>
       </div>
 
-      <Surface variant="accent" radius="md" padding="md" className="mt-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <CardMeta>Next proof move</CardMeta>
-            <p className="mt-1 text-sm leading-6 text-foreground">
-              {nextAction}
-            </p>
-          </div>
-          <Badge variant="secondary" appearance="light" size="lg">
-            <Send size={12} strokeWidth={1.8} />
-            Build loop
-          </Badge>
+      <div className="mt-5 flex flex-wrap items-start justify-between gap-3 rounded-overlay border-t border-border pt-4">
+        <div className="min-w-0">
+          <CardMeta>Next proof move</CardMeta>
+          <p className="mt-1 text-sm leading-6 text-foreground">{nextAction}</p>
         </div>
-      </Surface>
+        <Badge variant="secondary" appearance="light" size="lg">
+          <Send size={12} strokeWidth={1.8} />
+          Build loop
+        </Badge>
+      </div>
 
       <div className="mt-4 grid gap-3 md:grid-cols-4">
         {steps.map((step) => {

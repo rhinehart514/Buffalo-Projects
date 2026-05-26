@@ -81,9 +81,9 @@ export const BUFFALO_BRAND = {
    * Semantic status colors.
    */
   status: {
-    success: "#5CB85C",
-    warning: "#F59E0B",
-    error: "#E85D5D",
+    success: "#5CA368",
+    warning: "#D99126",
+    error: "#C76060",
     info: "#D4D4D4",
   },
 } as const;

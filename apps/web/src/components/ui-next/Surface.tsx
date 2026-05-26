@@ -139,9 +139,7 @@ export function PageHeader({
       {...props}
     >
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
-          {eyebrow}
-        </p>
+        <p className="eyebrow-strong">{eyebrow}</p>
         <h1 className="mt-3 max-w-[780px] text-[30px] font-semibold leading-[1.08] tracking-normal text-foreground [text-wrap:balance] sm:text-[38px]">
           {title}
         </h1>

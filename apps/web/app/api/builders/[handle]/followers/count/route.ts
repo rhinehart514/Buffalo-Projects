@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { getBuilderByHandle } from "@/services/acceleratorService";
+import { getBuilderByHandle } from "@/services/domainService";
 import { countFollowers } from "@/services/followService";
 import { logger } from "@/utils/logger";
 

@@ -6,9 +6,7 @@ export function ProofStat({ value, label }: { value: string; label: string }) {
       <p className="text-[24px] font-semibold leading-none text-foreground">
         {value}
       </p>
-      <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-foreground-secondary">
-        {label}
-      </p>
+      <p className="eyebrow-strong mt-2">{label}</p>
     </Card>
   );
 }

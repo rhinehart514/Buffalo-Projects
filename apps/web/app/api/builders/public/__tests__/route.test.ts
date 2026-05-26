@@ -4,7 +4,7 @@ vi.mock("@/middleware/rateLimit", () => ({
   enforceApiRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
 }));
 
-vi.mock("@/services/acceleratorService", () => ({
+vi.mock("@/services/domainService", () => ({
   getBuilderProjects: vi.fn().mockResolvedValue([]),
   getVouchesForBuilder: vi.fn().mockResolvedValue([]),
   listPublicBuilders: vi.fn(),
@@ -18,7 +18,7 @@ import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   getBuilderProjects,
   listPublicBuilders,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 import { GET } from "../route";
 
 function makeGetRequest(): Request {

@@ -115,7 +115,20 @@ const forbiddenPublicEntrypointPatterns = [
   /\/app\/signals/,
 ];
 
-const requiredLaunchCopy = [];
+const requiredLaunchCopy = [
+  {
+    file: "apps/web/app/(public)/_components/HomeScreen.tsx",
+    phrase: "Free forever for students, mentors, and orgs.",
+  },
+  {
+    file: "apps/web/app/(auth)/join/JoinProjectInputStep.tsx",
+    phrase: "free-forever project page",
+  },
+  {
+    file: "apps/web/app/(public)/legal/terms/page.tsx",
+    phrase: "free forever",
+  },
+];
 
 function listFiles(path, base = appRoot) {
   const absolutePath = join(base, path);
@@ -155,7 +168,10 @@ const programDetailPage = readFileSync(
   join(appRoot, "app/(public)/programs/[id]/page.tsx"),
   "utf8",
 );
-const programsApi = readFileSync(join(appRoot, "app/api/programs/route.ts"), "utf8");
+const programsApi = readFileSync(
+  join(appRoot, "app/api/programs/route.ts"),
+  "utf8",
+);
 const programsParseApi = readFileSync(
   join(appRoot, "app/api/programs/parse/route.ts"),
   "utf8",
@@ -165,7 +181,10 @@ const programsDetailApi = readFileSync(
   "utf8",
 );
 const programPostPagePath = "app/(authenticated)/app/programs/new/page.tsx";
-const programPostPage = readFileSync(join(appRoot, programPostPagePath), "utf8");
+const programPostPage = readFileSync(
+  join(appRoot, programPostPagePath),
+  "utf8",
+);
 const programPostScreenPath =
   "app/(authenticated)/app/programs/new/NewProgramScreen.tsx";
 const deferredProgramBackendPaths = [
@@ -251,16 +270,26 @@ for (const [file, contents] of [
   ["app/api/programs/[id]/route.ts", programsDetailApi],
 ]) {
   if (!contents.includes("Programs are paused.")) {
-    failures.push(`Deferred Programs API must return a paused response in ${file}.`);
+    failures.push(
+      `Deferred Programs API must return a paused response in ${file}.`,
+    );
   }
-  if (/createProgram|listPrograms|parseProgramFromUrl|getProgram|deleteProgram/.test(contents)) {
-    failures.push(`Deferred Programs API must not call active program work in ${file}.`);
+  if (
+    /createProgram|listPrograms|parseProgramFromUrl|getProgram|deleteProgram/.test(
+      contents,
+    )
+  ) {
+    failures.push(
+      `Deferred Programs API must not call active program work in ${file}.`,
+    );
   }
 }
 
 for (const path of deferredProgramBackendPaths) {
   if (existsSync(join(appRoot, path))) {
-    failures.push(`Deferred Programs backend implementation must stay removed: ${path}`);
+    failures.push(
+      `Deferred Programs backend implementation must stay removed: ${path}`,
+    );
   }
 }
 
@@ -282,7 +311,9 @@ if (joinInputStep.includes('href="/signup"')) {
 }
 
 if (joinTokenInvite.includes('href="/signup"')) {
-  failures.push("Expired join-token fallback should point to /join, not /signup.");
+  failures.push(
+    "Expired join-token fallback should point to /join, not /signup.",
+  );
 }
 
 if (
@@ -309,7 +340,9 @@ if (
   !seedEmulatorScript.includes("test-fixture projects only") ||
   !seedEmulatorScript.includes("Refusing to seed without the Firebase emulator")
 ) {
-  failures.push("Seed script must stay explicitly limited to local test fixtures.");
+  failures.push(
+    "Seed script must stay explicitly limited to local test fixtures.",
+  );
 }
 
 for (const path of launchCopyFiles) {

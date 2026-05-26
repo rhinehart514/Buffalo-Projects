@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { decryptToken } from "@/lib/tokenEncryption";
-import { getBuilderWithToken } from "@/services/acceleratorService";
+import { getBuilderWithToken } from "@/services/domainService";
 import { getProjects } from "@/services/projectService";
 import { logger } from "@/utils/logger";
 

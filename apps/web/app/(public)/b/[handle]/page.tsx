@@ -8,7 +8,6 @@ import {
   getContactLink,
   getProfileJsonUrl,
   getProfileUrl,
-  getProofHighlights,
   hasVisibleProjectScope,
   isProfileShareToken,
   isProjectVisible,
@@ -43,7 +42,7 @@ import {
   getBuilderProjects,
   getMilestones as getLegacyMilestones,
   getVouchesForBuilder,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 import { countFollowers } from "@/services/followService";
 import { getMilestones as getNewMilestones } from "@/services/milestoneService";
 import { getWorkEntries } from "@/services/workEntryService";
@@ -203,13 +202,6 @@ export default async function BuilderProofPage({
     githubStats: visibleGithubStats ?? undefined,
   };
   const contactLink = getContactLink(publicBuilder);
-  const proofHighlights = getProofHighlights({
-    builder: publicBuilder,
-    projects: visibleProjects,
-    workEntries: visibleWorkEntries,
-    vouches: visibleVouches,
-    milestones: publishedNewMilestones,
-  });
   const clientBuilder = toPublicClientBuilder(publicBuilder);
   const clientLegacyMilestones = toSerializable(visibleLegacyMilestones);
   const clientNewMilestones = toSerializable(publishedNewMilestones);
@@ -270,9 +262,7 @@ export default async function BuilderProofPage({
         <div className="flex flex-col gap-3">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
-                Witnessed work
-              </p>
+              <p className="eyebrow">Witnessed work</p>
               <h2 className="mt-2 text-[22px] font-semibold text-foreground">
                 People who saw the work happen.
               </h2>
@@ -414,8 +404,9 @@ export default async function BuilderProofPage({
         </div>
 
         <ProofSummary
-          builder={builder}
-          highlights={proofHighlights}
+          builder={publicBuilder}
+          vouches={visibleVouches}
+          featuredProject={visibleProjects[0]}
           contactLink={contactLink}
         />
 

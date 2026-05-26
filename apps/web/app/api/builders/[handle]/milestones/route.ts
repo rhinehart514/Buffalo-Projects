@@ -5,7 +5,7 @@ import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   getBuilderByHandle,
   getBuilderProjects,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 
 interface Params {

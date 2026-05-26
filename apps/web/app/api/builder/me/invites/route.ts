@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { enforce } from "@/lib/rateLimit";
-import { getBuilder } from "@/services/acceleratorService";
+import { getBuilder } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { listPendingInvitesForUser } from "@/services/projectInviteService";
 import { logger } from "@/utils/logger";

@@ -91,8 +91,8 @@ export function verifyUnsubscribeToken(token: string): VerifyResult {
  */
 export function templateToPreferenceField(
   templateKey: string,
-): { path: string; scope: "email" | "sms" } | null {
-  const mapping: Record<string, { path: string; scope: "email" | "sms" }> = {
+): { path: string; scope: "email" } | null {
+  const mapping: Record<string, { path: string; scope: "email" }> = {
     global: { path: "all", scope: "email" },
     "digest.weeklyBuilder": { path: "email.weeklyDigest", scope: "email" },
     "view.notification": { path: "email.viewNotifications", scope: "email" },

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
-import { createVouch, getBuilder } from "@/services/acceleratorService";
+import { createVouch, getBuilder } from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 export async function POST(request: Request) {

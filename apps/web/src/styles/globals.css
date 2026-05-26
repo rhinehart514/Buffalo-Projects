@@ -147,44 +147,46 @@
   }
 
   .dark {
-    /* Buffalo Projects: dark evidence workspace with restrained neutral focus */
+    /* Buffalo Projects: dark evidence workspace with restrained neutral focus.
+       Neutrals carry a 220° / 2% cool-paper tint to avoid the flat-gray
+       reflex — same restrained register, with subtle directional warmth. */
 
     /* Surfaces */
-    --background: 0 0% 7%;
-    --foreground: 0 0% 94%;
-    --card: 0 0% 9%;
-    --card-foreground: 0 0% 94%;
-    --popover: 0 0% 9%;
-    --popover-foreground: 0 0% 94%;
+    --background: 220 2% 7%;
+    --foreground: 220 2% 94%;
+    --card: 220 2% 9%;
+    --card-foreground: 220 2% 94%;
+    --popover: 220 2% 9%;
+    --popover-foreground: 220 2% 94%;
 
     /* Primary accent */
-    --primary: 0 0% 94%;
-    --primary-foreground: 0 0% 7%;
-    --primary-hover: 0 0% 86%;
+    --primary: 220 2% 94%;
+    --primary-foreground: 220 2% 7%;
+    --primary-hover: 220 2% 86%;
 
     /* Secondary surfaces */
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 94%;
+    --secondary: 220 2% 12%;
+    --secondary-foreground: 220 2% 94%;
 
     /* Muted / subdued */
-    --muted: 0 0% 12%;
-    --muted-foreground: 0 0% 63%;
+    --muted: 220 2% 12%;
+    --muted-foreground: 220 2% 63%;
 
     /* Accent */
-    --accent: 0 0% 16%;
-    --accent-foreground: 0 0% 94%;
+    --accent: 220 2% 16%;
+    --accent-foreground: 220 2% 94%;
 
     /* Text hierarchy */
-    --foreground-secondary: 0 0% 63%;
-    --foreground-muted: 0 0% 45% / 0.33;
-    --text-tertiary: 0 0% 45%;
+    --foreground-secondary: 220 2% 63%;
+    --foreground-muted: 220 2% 45% / 0.33;
+    --text-tertiary: 220 2% 45%;
 
     /* Surface variants */
-    --surface: 0 0% 7%;
-    --surface-elevated: 0 0% 10%;
-    --surface-hover: 0 0% 14%;
-    --skeleton-base: 0 0% 13%;
-    --skeleton-sheen: 0 0% 20%;
+    --surface: 220 2% 7%;
+    --surface-elevated: 220 2% 10%;
+    --surface-hover: 220 2% 14%;
+    --skeleton-base: 220 2% 13%;
+    --skeleton-sheen: 220 2% 20%;
 
     /* Borders */
     --border: 0 0% 100% / 0.063;
@@ -192,7 +194,8 @@
     --input: 0 0% 12%;
     --ring: 0 0% 84%;
 
-    /* Translucent material surfaces */
+    /* Translucent material surfaces — kept at hue 0 so overlays inherit
+       tint from the surfaces beneath; tinting them again would double-up. */
     --glass-fill: 0 0% 100% / 0.024;
     --glass-fill-elevated: 0 0% 100% / 0.04;
     --glass-fill-strong: 0 0% 100% / 0.05;
@@ -201,30 +204,31 @@
     --glass-border-strong: 0 0% 100% / 0.094;
     --glass-accent-border: 0 0% 100% / 0.12;
 
-    /* Semantic colors */
-    --success: 120 39% 54%;
+    /* Semantic colors — desaturated toward evidence-workspace tones.
+       Hues unchanged; chroma pulled in so they don't read Bootstrap. */
+    --success: 130 28% 50%;
     --success-foreground: 0 0% 100%;
-    --success-muted: 120 39% 54% / 0.1;
-    --success-glow: 120 39% 54% / 0.4;
-    --warning: 38 92% 50%;
+    --success-muted: 130 28% 50% / 0.1;
+    --success-glow: 130 28% 50% / 0.4;
+    --warning: 36 70% 50%;
     --warning-foreground: 0 0% 0%;
-    --warning-muted: 38 92% 50% / 0.1;
-    --warning-glow: 38 92% 50% / 0.4;
-    --destructive: 0 64% 64%;
+    --warning-muted: 36 70% 50% / 0.1;
+    --warning-glow: 36 70% 50% / 0.4;
+    --destructive: 0 48% 58%;
     --destructive-foreground: 0 0% 100%;
-    --destructive-muted: 0 64% 64% / 0.1;
-    --info: 0 0% 82%;
-    --info-foreground: 0 0% 7%;
+    --destructive-muted: 0 48% 58% / 0.1;
+    --info: 220 2% 82%;
+    --info-foreground: 220 2% 7%;
     --info-muted: 0 0% 100% / 0.07;
 
-    /* Dividers */
+    /* Dividers — translucent white, picks up tint from beneath. */
     --divider: 0 0% 100% / 0.04;
     --divider-strong: 0 0% 100% / 0.08;
     --border-light: 0 0% 100% / 0.05;
 
     /* Navigation */
-    --nav-active: 0 0% 94%;
-    --nav-active-text: 0 0% 7%;
+    --nav-active: 220 2% 94%;
+    --nav-active-text: 220 2% 7%;
 
     /* Low-emphasis glow effects */
     --glow-neutral: 0 0% 100% / 0.06;
@@ -245,13 +249,13 @@
 
     /* Sidebar / dock (glass) */
     --sidebar-background: 0 0% 100% / 0.04;
-    --sidebar-foreground: 0 0% 93%;
-    --sidebar-primary: 0 0% 94%;
-    --sidebar-primary-foreground: 0 0% 7%;
+    --sidebar-foreground: 220 2% 93%;
+    --sidebar-primary: 220 2% 94%;
+    --sidebar-primary-foreground: 220 2% 7%;
     --sidebar-accent: 0 0% 100% / 0.06;
-    --sidebar-accent-foreground: 0 0% 94%;
+    --sidebar-accent-foreground: 220 2% 94%;
     --sidebar-border: 0 0% 100% / 0.063;
-    --sidebar-ring: 0 0% 84%;
+    --sidebar-ring: 220 2% 84%;
 
     /* Semantic tokens (VA audit additions) */
     --primary-subtle: 0 0% 100% / 0.06;
@@ -411,6 +415,43 @@
 
   .focus-ring {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  /* Section eyebrow — small caps label above marketing/proof sections.
+     Defers to the heading it precedes (tertiary color). One canonical
+     size + tracking so /b/* and marketing surfaces stay aligned. */
+  .eyebrow {
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: hsl(var(--text-tertiary));
+  }
+
+  /* Component-level label — used by CardMeta, PageHeader, Rail headings,
+     and other in-card labels that need slightly more presence than a
+     section eyebrow (secondary color, not tertiary). */
+  .eyebrow-strong {
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: hsl(var(--foreground-secondary));
+  }
+
+  /* Mono variant for <dt> data labels and structural keys. */
+  .eyebrow-mono {
+    font-family:
+      var(--font-geist-mono), Consolas, ui-monospace, SFMono-Regular, Menlo,
+      monospace;
+    font-size: 12px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: hsl(var(--foreground));
   }
 
   .animate-in {

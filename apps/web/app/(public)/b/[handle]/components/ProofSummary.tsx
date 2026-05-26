@@ -1,80 +1,94 @@
-import type { PublicBuilder } from "./publicTypes";
+import type { PublicBuilder, PublicProject, PublicVouch } from "./publicTypes";
 
-import { Button, Card, CardMeta, Surface } from "@/components/ui-next";
+import { Button, Surface } from "@/components/ui-next";
 
 interface ProofSummaryProps {
   builder: PublicBuilder;
-  highlights: Array<{ value: string; label: string; detail: string }>;
+  vouches: PublicVouch[];
+  featuredProject: PublicProject | undefined;
   contactLink: { href: string; label: string } | null;
+}
+
+type Pull =
+  | { kind: "vouch"; text: string; author: string; role?: string }
+  | { kind: "ask"; text: string }
+  | { kind: "claim"; text: string };
+
+function pickPull(
+  vouches: PublicVouch[],
+  featuredProject: PublicProject | undefined,
+): Pull | null {
+  for (const vouch of vouches) {
+    const text = vouch.text?.trim();
+    const author = vouch.authorName?.trim();
+    if (text && author) {
+      return {
+        kind: "vouch",
+        text,
+        author,
+        role: vouch.authorRole ?? undefined,
+      };
+    }
+  }
+  const ask = featuredProject?.currentAsk?.trim();
+  if (ask) {
+    return { kind: "ask", text: ask };
+  }
+  const firstClaim = featuredProject?.proofStatements?.[0]?.trim();
+  if (firstClaim) {
+    return { kind: "claim", text: firstClaim };
+  }
+  return null;
 }
 
 export function ProofSummary({
   builder,
-  highlights,
+  vouches,
+  featuredProject,
   contactLink,
 }: ProofSummaryProps) {
-  if (highlights.length === 0) {
+  const pull = pickPull(vouches, featuredProject);
+  if (!pull) {
     return null;
   }
 
-  return (
-    <Surface
-      as="section"
-      variant="raised"
-      radius="lg"
-      padding="lg"
-      className="sm:p-6"
-    >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:items-start">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
-            What this shows
-          </p>
-          <h2 className="mt-2 text-[24px] font-semibold leading-tight text-foreground sm:text-[28px]">
-            A compact project page for {builder.name}.
-          </h2>
-          <p className="mt-3 max-w-[560px] text-[14px] leading-6 text-foreground-secondary">
-            The page is organized around inspectable work, dated progress,
-            source signals, and third-party validation, so reviewers can scan
-            project evidence before asking for a resume.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Button asChild size="lg">
-              <a href="#projects">Inspect work</a>
-            </Button>
-            {contactLink ? (
-              <Button asChild variant="secondary" size="lg">
-                <a
-                  href={contactLink.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {contactLink.label}
-                </a>
-              </Button>
-            ) : null}
-          </div>
-        </div>
+  const eyebrowLabel =
+    pull.kind === "vouch"
+      ? "On the record"
+      : pull.kind === "ask"
+        ? `${builder.name.split(" ")[0]}'s current ask`
+        : "Strongest claim";
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          {highlights.map((highlight) => (
-            <Card
-              key={`${highlight.label}-${highlight.value}`}
-              variant="panel"
-              padding="sm"
+  return (
+    <Surface as="section" variant="raised" radius="lg" padding="lg">
+      <p className="eyebrow">{eyebrowLabel}</p>
+      <blockquote className="mt-4 max-w-[58ch] text-[22px] font-medium leading-[1.35] text-foreground sm:text-[26px]">
+        &ldquo;{pull.text}&rdquo;
+      </blockquote>
+      {pull.kind === "vouch" ? (
+        <p className="mt-5 text-[13px] text-foreground-secondary">
+          — {pull.author}
+          {pull.role ? (
+            <span className="text-foreground-tertiary"> / {pull.role}</span>
+          ) : null}
+        </p>
+      ) : null}
+
+      <div className="mt-7 flex flex-wrap gap-2">
+        <Button asChild size="lg">
+          <a href="#projects">Inspect work</a>
+        </Button>
+        {contactLink ? (
+          <Button asChild variant="secondary" size="lg">
+            <a
+              href={contactLink.href}
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              <p className="text-[28px] font-semibold leading-none text-foreground">
-                {highlight.value}
-              </p>
-              <CardMeta className="mt-2 text-foreground-tertiary">
-                {highlight.label}
-              </CardMeta>
-              <p className="mt-2 text-[12px] leading-5 text-foreground-secondary">
-                {highlight.detail}
-              </p>
-            </Card>
-          ))}
-        </div>
+              {contactLink.label}
+            </a>
+          </Button>
+        ) : null}
       </div>
     </Surface>
   );

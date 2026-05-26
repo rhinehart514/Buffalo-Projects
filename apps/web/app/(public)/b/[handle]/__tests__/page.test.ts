@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/services/acceleratorService", () => ({
+vi.mock("@/services/domainService", () => ({
   getBuilderByHandle: vi.fn(),
   getBuilderProjects: vi.fn(),
   getMilestones: vi.fn(),
@@ -29,7 +29,7 @@ vi.mock("@/utils/env", () => ({
 }));
 
 import { generateMetadata } from "../page";
-import { getBuilderByHandle } from "@/services/acceleratorService";
+import { getBuilderByHandle } from "@/services/domainService";
 
 describe("builder project page metadata", () => {
   beforeEach(() => {

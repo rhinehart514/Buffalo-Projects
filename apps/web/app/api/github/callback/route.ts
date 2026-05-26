@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { encryptToken } from "@/lib/tokenEncryption";
-import { getBuilder, updateBuilder } from "@/services/acceleratorService";
+import { getBuilder, updateBuilder } from "@/services/domainService";
 import { fetchGitHubStats } from "@/services/githubStatsService";
 import { logger } from "@/utils/logger";
 

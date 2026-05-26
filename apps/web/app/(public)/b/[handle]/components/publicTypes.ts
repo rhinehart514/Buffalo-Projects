@@ -2,7 +2,7 @@ import type {
   getBuilderByHandle,
   getBuilderProjects,
   getVouchesForBuilder,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 
 export type PublicBuilder = NonNullable<
   Awaited<ReturnType<typeof getBuilderByHandle>>

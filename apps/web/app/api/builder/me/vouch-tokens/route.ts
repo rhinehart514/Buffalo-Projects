@@ -3,7 +3,7 @@ import { nanoid } from "nanoid";
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
-import { createVouch } from "@/services/acceleratorService";
+import { createVouch } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { getProject } from "@/services/projectService";
 import { getSiteUrl } from "@/utils/env";

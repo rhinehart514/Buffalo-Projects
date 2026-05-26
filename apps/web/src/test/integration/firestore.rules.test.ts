@@ -6,13 +6,7 @@ import {
   assertSucceeds,
 } from "@firebase/rules-unit-testing";
 import { readFile } from "node:fs/promises";
-import {
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  setDoc,
-} from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, setDoc } from "firebase/firestore";
 
 let testEnv: RulesTestEnvironment;
 

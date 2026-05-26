@@ -72,7 +72,7 @@ export function JoinProjectInputStep({
       <AuthHeader
         eyebrow="Step 1 of 2 · Drop a project"
         title="What did you build?"
-        description="Paste a repo, live URL, doc, workflow, or plain description. Buffalo will structure it into a project page you can inspect, publish, and send."
+        description="Paste a repo, live URL, doc, workflow, or plain description. Buffalo will structure it into a free-forever project page you can inspect, publish, and send."
         className="mb-0"
       />
 
@@ -112,7 +112,8 @@ export function JoinProjectInputStep({
 
       <div className="text-center">
         <p className="text-[13px] text-foreground-secondary">
-          Plain descriptions work here too. No repo or GitHub required.
+          Plain descriptions work here too. No repo, GitHub, or payment
+          required.
         </p>
       </div>
     </div>

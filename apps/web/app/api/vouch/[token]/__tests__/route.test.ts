@@ -16,7 +16,7 @@ const {
   mockTokenSet: vi.fn(),
 }));
 
-vi.mock("@/services/acceleratorService", () => ({
+vi.mock("@/services/domainService", () => ({
   getBuilder: mockGetBuilder,
   getVouchByToken: mockGetVouchByToken,
   completeVouch: mockCompleteVouch,

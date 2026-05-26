@@ -5,7 +5,7 @@ vi.mock("@/lib/auth", () => ({
   verifyAuth: vi.fn(),
 }));
 
-vi.mock("@/services/acceleratorService", () => ({
+vi.mock("@/services/domainService", () => ({
   getBuilder: vi.fn(),
   createBuilder: vi.fn(),
   updateBuilder: vi.fn(),
@@ -53,7 +53,7 @@ import {
   getBuilder,
   createBuilder,
   updateBuilder,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 import { createProject } from "@/services/projectService";
 
 const mockUser = { uid: "user-1", email: "test@example.com" };

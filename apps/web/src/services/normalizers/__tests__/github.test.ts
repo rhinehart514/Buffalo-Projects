@@ -28,7 +28,7 @@ const {
   };
 });
 
-vi.mock("@/services/acceleratorService", () => ({
+vi.mock("@/services/domainService", () => ({
   getBuilderProjects: getBuilderProjectsMock,
   updateBuilder: updateBuilderMock,
 }));

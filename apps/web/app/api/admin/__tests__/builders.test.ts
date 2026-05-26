@@ -4,13 +4,13 @@ vi.mock("@/lib/adminAuth", () => ({
   verifyAdmin: vi.fn(),
 }));
 
-vi.mock("@/services/acceleratorService", () => ({
+vi.mock("@/services/domainService", () => ({
   listBuilders: vi.fn(),
   createBuilder: vi.fn(),
 }));
 
 import { verifyAdmin } from "@/lib/adminAuth";
-import { listBuilders, createBuilder } from "@/services/acceleratorService";
+import { listBuilders, createBuilder } from "@/services/domainService";
 import { GET, POST } from "../../admin/builders/route";
 
 const mockAdmin = { uid: "admin-1", email: "admin@test.com" };

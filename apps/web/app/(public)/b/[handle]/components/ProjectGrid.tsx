@@ -238,9 +238,7 @@ export function ProjectGrid({
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-tertiary">
-            Projects
-          </p>
+          <p className="eyebrow">Projects</p>
           <h2 className="mt-2 text-[22px] font-semibold text-foreground">
             Projects people can inspect.
           </h2>

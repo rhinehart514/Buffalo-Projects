@@ -62,9 +62,7 @@ export default async function SchoolDirectoryPage({ params }: SchoolPageProps) {
       {/* HERO */}
       <section className="border-b border-border">
         <div className="mx-auto max-w-[1120px] px-6 py-16 md:px-8 md:py-24">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            Community · Buffalo, NY
-          </p>
+          <p className="eyebrow">Community · Buffalo, NY</p>
           <h1 className="mt-4 text-balance text-[40px] font-semibold leading-[1.04] tracking-normal text-foreground md:text-[56px]">
             {label}
           </h1>
@@ -132,18 +130,13 @@ export default async function SchoolDirectoryPage({ params }: SchoolPageProps) {
       {/* COMMUNITY — three doors scoped to this school */}
       <section className="border-t border-border bg-muted/45">
         <div className="mx-auto max-w-[1120px] px-6 py-16 md:px-8 md:py-20">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            Three doors
-          </p>
+          <p className="eyebrow font-mono">Three doors</p>
           <h2 className="mt-4 max-w-[34ch] text-[26px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[32px]">
             Join the {label} community.
           </h2>
 
           <div className="mt-8 grid gap-3 md:grid-cols-3">
-            <Link
-              href="/join"
-              className="group block no-underline"
-            >
+            <Link href="/join" className="group block no-underline">
               <Card
                 variant="interactive"
                 padding="lg"

@@ -18,7 +18,7 @@ vi.mock("@/services/firebaseAdmin", () => ({
   },
 }));
 
-vi.mock("@/services/acceleratorService", () => ({
+vi.mock("@/services/domainService", () => ({
   getBuilder: vi.fn(),
   getBuilderProjects: vi.fn(),
   getVouchesForBuilder: vi.fn(),

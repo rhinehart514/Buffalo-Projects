@@ -6,7 +6,7 @@ import {
   getBuilder,
   createBuilder,
   updateBuilder,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { createProject } from "@/services/projectService";
 import type {

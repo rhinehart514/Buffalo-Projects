@@ -27,7 +27,7 @@ vi.mock("@/lib/auth", () => ({
   verifyAuth: vi.fn(),
 }));
 
-vi.mock("@/services/acceleratorService", () => ({
+vi.mock("@/services/domainService", () => ({
   createVouch: vi.fn(),
 }));
 
@@ -47,7 +47,7 @@ vi.mock("@/utils/env", () => ({
 
 import { POST } from "../route";
 import { verifyAuth } from "@/lib/auth";
-import { createVouch } from "@/services/acceleratorService";
+import { createVouch } from "@/services/domainService";
 import { getProject } from "@/services/projectService";
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };

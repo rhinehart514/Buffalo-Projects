@@ -6,7 +6,7 @@ import {
   getBuilderWithToken,
   getBuilderProjects,
   updateBuilder,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 import { fetchGitHubStats } from "@/services/githubStatsService";
 import {
   createWorkEntriesFromCommits,

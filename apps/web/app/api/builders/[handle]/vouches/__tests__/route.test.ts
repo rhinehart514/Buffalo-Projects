@@ -4,7 +4,7 @@ vi.mock("@/middleware/rateLimit", () => ({
   enforceApiRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
 }));
 
-vi.mock("@/services/acceleratorService", () => ({
+vi.mock("@/services/domainService", () => ({
   getBuilderByHandle: vi.fn(),
   getBuilderProjects: vi.fn(),
   getVouchesForBuilder: vi.fn(),
@@ -15,7 +15,7 @@ import {
   getBuilderByHandle,
   getBuilderProjects,
   getVouchesForBuilder,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 import { GET } from "../route";
 
 const params = { params: Promise.resolve({ handle: "jordan" }) };

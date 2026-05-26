@@ -1,4 +1,4 @@
-import { getBuilder } from "@/services/acceleratorService";
+import { getBuilder } from "@/services/domainService";
 import { SMTP_FROM, transporter } from "@/services/emailTransport";
 import { logger } from "@/utils/logger";
 

@@ -5,7 +5,7 @@ import {
   getBuilder,
   getVouchByToken,
   completeVouch,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { getProject } from "@/services/projectService";
 import { logger } from "@/utils/logger";

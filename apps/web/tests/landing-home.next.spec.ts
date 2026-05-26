@@ -14,6 +14,7 @@ test.describe("Landing Page", () => {
   test("renders the proof-page-first landing screen", async ({ page }) => {
     await expect(page.locator("h1")).toContainText("Show your work.");
     await expect(page.getByText("Built to be found.")).toBeVisible();
+    await expect(page.getByText(/free forever/i).first()).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Make yours" }).first(),
     ).toHaveAttribute("href", "/join");

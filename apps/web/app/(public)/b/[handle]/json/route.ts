@@ -5,7 +5,7 @@ import {
   getBuilderByHandle,
   getBuilderProjects,
   getVouchesForBuilder,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 import { getWorkEntries } from "@/services/workEntryService";
 import { getSiteUrl } from "@/utils/env";
 

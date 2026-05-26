@@ -115,11 +115,7 @@ export function RailSection({
       {(title || description || actions) && (
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            {title && (
-              <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
-                {title}
-              </h3>
-            )}
+            {title && <h3 className="eyebrow-strong">{title}</h3>}
             {description && (
               <p className="mt-1 text-xs leading-5 text-foreground-secondary">
                 {description}

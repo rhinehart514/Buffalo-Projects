@@ -4,10 +4,7 @@
 // and produces WorkEntry rows + optional Coach draft triggers.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import {
-  getBuilderProjects,
-  updateBuilder,
-} from "@/services/acceleratorService";
+import { getBuilderProjects, updateBuilder } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { createMilestoneIdempotent } from "@/services/milestoneService";
 import { externalMilestoneId } from "@/services/normalizers/ids";

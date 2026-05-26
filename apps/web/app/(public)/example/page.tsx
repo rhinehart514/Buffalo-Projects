@@ -128,9 +128,7 @@ export default function ExamplePage() {
       <div className="border-b border-border bg-muted/45">
         <div className="mx-auto flex max-w-[1000px] flex-wrap items-center justify-between gap-3 px-5 py-3 text-[12.5px] text-foreground-secondary md:px-8">
           <span>
-            <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground-tertiary">
-              Example
-            </span>
+            <span className="eyebrow font-mono">Example</span>
             <span className="ml-3">
               This is what a Buffalo Projects proof page looks like.
             </span>
@@ -147,9 +145,7 @@ export default function ExamplePage() {
       <div className="relative mx-auto flex max-w-[1000px] flex-col gap-12 px-5 py-16 md:px-8 md:py-20">
         {/* Featured proof — strongest project up top */}
         <section>
-          <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            Strongest proof
-          </p>
+          <p className="eyebrow font-mono">Strongest proof</p>
           <Card padding="none" className="mt-5">
             <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted/45">
               <Image
@@ -197,9 +193,7 @@ export default function ExamplePage() {
         <section className="flex flex-col gap-5">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-                Profile · @{builder.handle}
-              </p>
+              <p className="eyebrow font-mono">Profile · @{builder.handle}</p>
               <h1 className="mt-3 text-[40px] font-semibold leading-[1.03] tracking-normal text-foreground md:text-[56px]">
                 {builder.name}
               </h1>
@@ -247,9 +241,7 @@ export default function ExamplePage() {
 
         {/* Milestones — the timeline */}
         <section>
-          <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-            Milestones
-          </p>
+          <p className="eyebrow font-mono">Milestones</p>
           <h2 className="mt-3 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground md:text-[26px]">
             What she shipped, week by week.
           </h2>
@@ -281,9 +273,7 @@ export default function ExamplePage() {
         <section>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground-tertiary">
-                Witnessed work
-              </p>
+              <p className="eyebrow font-mono">Witnessed work</p>
               <h2 className="mt-3 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground md:text-[26px]">
                 People who saw the work happen.
               </h2>
@@ -301,21 +291,15 @@ export default function ExamplePage() {
                 </CardDescription>
                 <div className="mt-5 grid gap-3 text-[12px] text-foreground-secondary sm:grid-cols-3">
                   <p>
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
-                      Contribution
-                    </span>
+                    <span className="eyebrow block">Contribution</span>
                     {v.contribution}
                   </p>
                   <p>
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
-                      Outcome
-                    </span>
+                    <span className="eyebrow block">Outcome</span>
                     {v.outcome}
                   </p>
                   <p>
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground-tertiary">
-                      Relationship
-                    </span>
+                    <span className="eyebrow block">Relationship</span>
                     {v.relationship}
                   </p>
                 </div>

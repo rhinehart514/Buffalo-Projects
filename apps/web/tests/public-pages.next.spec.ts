@@ -167,6 +167,7 @@ test.describe("Public Pages — Join", () => {
         name: "What did you build?",
       }),
     ).toBeVisible();
+    await expect(page.getByText(/free-forever project page/i)).toBeVisible();
     await expect(
       page.getByPlaceholder(
         "Paste a repo, live URL, doc, or describe the project...",

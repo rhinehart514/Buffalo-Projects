@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
-vi.mock("@/services/acceleratorService", () => ({
+vi.mock("@/services/domainService", () => ({
   getBuilderByHandle: vi.fn(),
   getProjectById: vi.fn(),
   getVouchesForBuilder: vi.fn(),
@@ -20,10 +20,7 @@ vi.mock("@/utils/env", () => ({
 }));
 
 import { generateMetadata } from "../page";
-import {
-  getBuilderByHandle,
-  getProjectById,
-} from "@/services/acceleratorService";
+import { getBuilderByHandle, getProjectById } from "@/services/domainService";
 
 const baseProps = {
   params: Promise.resolve({ handle: "jordan", project: "project-1" }),

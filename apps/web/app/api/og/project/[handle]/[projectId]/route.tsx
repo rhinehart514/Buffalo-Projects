@@ -1,10 +1,7 @@
 import { ImageResponse } from "next/og";
 
 import { OG_THEME } from "@/lib/ogTheme";
-import {
-  getBuilderByHandle,
-  getProjectById,
-} from "@/services/acceleratorService";
+import { getBuilderByHandle, getProjectById } from "@/services/domainService";
 import type { ProjectPrivacy } from "@/types/domain";
 import { getSiteUrl } from "@/utils/env";
 

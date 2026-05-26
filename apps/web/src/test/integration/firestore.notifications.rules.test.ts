@@ -71,7 +71,9 @@ describe("Firestore notification rules", () => {
       collection(targetDb, "notifications"),
       where("userId", "==", "target"),
     );
-    await expect(assertSucceeds(getDocs(notificationQuery))).resolves.toBeDefined();
+    await expect(
+      assertSucceeds(getDocs(notificationQuery)),
+    ).resolves.toBeDefined();
 
     const docs = await getDocs(notificationQuery);
     const notificationId = docs.docs[0]!.id;

@@ -6,7 +6,7 @@ import {
   getBuilderByHandle,
   getBuilderProjects,
   getVouchesForBuilder,
-} from "@/services/acceleratorService";
+} from "@/services/domainService";
 
 interface Params {
   params: Promise<{ handle: string }>;

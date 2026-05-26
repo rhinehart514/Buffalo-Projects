@@ -2,7 +2,7 @@ import type { firestore } from "firebase-admin";
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
-import { getBuilder } from "@/services/acceleratorService";
+import { getBuilder } from "@/services/domainService";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 

@@ -273,9 +273,7 @@ export function DiscoverLandingScreen() {
       <section className="border-b border-border">
         <div className="mx-auto max-w-[1180px] px-5 py-16 md:px-8 md:py-24">
           <div className="max-w-3xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-secondary">
-              Discover
-            </p>
+            <p className="eyebrow-strong">Discover</p>
             <h1 className="mt-4 text-balance text-[40px] font-semibold leading-[1.04] tracking-normal text-foreground md:text-[56px]">
               Search builders by what they shipped.
             </h1>
@@ -289,9 +287,7 @@ export function DiscoverLandingScreen() {
             <DiscoverySearchForm />
           </div>
           <div className="mt-6">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-tertiary">
-              Try one
-            </p>
+            <p className="eyebrow mb-2">Try one</p>
             <div className="flex flex-wrap gap-2">
               {EXAMPLE_QUERIES.map((query) => (
                 <Button

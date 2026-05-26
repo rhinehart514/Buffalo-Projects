@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import { getBuilder, getBuilderByHandle } from "@/services/acceleratorService";
+import { getBuilder, getBuilderByHandle } from "@/services/domainService";
 import {
   countFollowers,
   createFollow,

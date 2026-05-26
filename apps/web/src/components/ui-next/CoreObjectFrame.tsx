@@ -78,11 +78,7 @@ export function CoreObjectFrame({
           )}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              {eyebrow && (
-                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
-                  {eyebrow}
-                </span>
-              )}
+              {eyebrow && <span className="eyebrow-strong">{eyebrow}</span>}
               {trustState && trustLabel && (
                 <Badge variant={trustState} appearance="light" size="sm">
                   {trustLabel}
@@ -148,9 +144,7 @@ export function CoreObjectFrame({
 
       {strongestArtifact && (
         <div className="border-t border-border pt-3">
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-secondary">
-            Strongest artifact
-          </p>
+          <p className="eyebrow-strong mb-1">Strongest artifact</p>
           <div className="text-sm text-foreground">{strongestArtifact}</div>
         </div>
       )}
