@@ -45,7 +45,7 @@ export default function NotFound() {
               <Link href="/">Go home</Link>
             </Button>
             <Button asChild variant="ghost" size="lg" block>
-              <Link href="/example">View example profile</Link>
+              <Link href="/join">Show your work</Link>
             </Button>
           </CardFooter>
         </Card>

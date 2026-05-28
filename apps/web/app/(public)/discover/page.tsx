@@ -41,9 +41,6 @@ export default function DiscoverPage() {
             <Button asChild size="lg">
               <Link href="/join">Show your work</Link>
             </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href="/example">See an example</Link>
-            </Button>
           </div>
 
           <Card variant="panel" padding="lg" className="mt-12 max-w-[620px]">

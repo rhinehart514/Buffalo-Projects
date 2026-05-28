@@ -137,11 +137,11 @@ app/offline                  PWA offline fallback
 Public surface highlights:
 
 - `/b/[handle]` — builder work page. `/b/[handle]/[project]`, `/b/[handle]/json`, `/b/[handle]/edit` (owner-only)
-- `/in/buffalo`, `/at/[school]` (Buffalo-area schools, see `BuffaloSchool` enum in `domain.ts`)
 - `/invite/[token]`, `/vouch/[token]`
-- Marketing: `/agents`, `/mentors`, `/developers`, `/how-it-works`, `/example`
-- Deferred/noindexed: `/programs`, `/programs/[id]`, and `/discover/*`
-  (org discovery — see below)
+- Marketing: `/agents`, `/mentors`, `/developers`, `/how-it-works`
+- Deferred/noindexed: `/programs`, `/programs/[id]`, `/discover/*` (org
+  discovery), and the public-browse surfaces `/example`, `/in/*`,
+  `/at/*` — see "Public approach deferred" below
 
 Builder hub: `/app`, `/app/[projectId]`, `/app/projects/new`,
 `/app/network`, `/app/settings`.
@@ -161,6 +161,16 @@ is a noindexed deferral notice, `/app/discover` redirects to `/app`,
 responses. The route group + components + `discoverySearchService.ts`
 stay in the repo so this is reversible when supply exists. See
 `WORK-SPEC.md` §4.4.
+
+**Public approach deferred.** There is no public browse/showcase right
+now — the product is purely outbound (make your page, send the link).
+The public sample (`/example`) and the directory pages (`/in/buffalo`,
+`/at/[school]`) redirect to `/` and are `Disallow`ed in `robots.txt`.
+All "See an example" / "See Buffalo builders" entry points are removed
+from navs, landing, and marketing. The original page bodies +
+`DirectoryBuilderCard` stay in git/repo so this is reversible. See
+`WORK-SPEC.md` §4.5. Do not re-add public-browse links or surfaces as
+part of this launch.
 
 QA-only fixture pages have been removed. `robots.txt` keeps
 `/qa-*` and `/__qa-*` disallowed in case anyone re-introduces one; if

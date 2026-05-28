@@ -1,8 +1,11 @@
 # *
 User-agent: *
 Allow: /
-# Discover (org discovery) is deferred for the public-now launch.
+# Deferred for the public-now launch (outbound-first; no public browse).
 Disallow: /discover
+Disallow: /example
+Disallow: /in
+Disallow: /at
 
 # Host
 Host: https://buffaloprojects.com

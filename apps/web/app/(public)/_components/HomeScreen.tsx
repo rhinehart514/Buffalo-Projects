@@ -227,27 +227,11 @@ export function HomeScreen(_props: HomeScreenProps) {
             className="mt-10"
           >
             {isAuthenticated ? (
-              <div className="flex flex-wrap items-center gap-4">
-                <Button asChild size="lg" rightIcon={<ArrowRight />}>
-                  <Link href="/app">Open workspace</Link>
-                </Button>
-                <Link
-                  href="/example"
-                  className="text-[14px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
-                >
-                  See an example →
-                </Link>
-              </div>
+              <Button asChild size="lg" rightIcon={<ArrowRight />}>
+                <Link href="/app">Open workspace</Link>
+              </Button>
             ) : (
-              <div className="flex flex-col gap-4">
-                <HeroStarter />
-                <Link
-                  href="/example"
-                  className="text-[13.5px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
-                >
-                  Or see an example →
-                </Link>
-              </div>
+              <HeroStarter />
             )}
           </m.div>
 
@@ -471,9 +455,6 @@ export function HomeScreen(_props: HomeScreenProps) {
           <div className="mt-12 flex flex-wrap gap-3">
             <Button asChild size="lg" rightIcon={<ArrowRight />}>
               <Link href={startHref}>{startLabel}</Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href="/in/buffalo">See Buffalo builders</Link>
             </Button>
           </div>
         </Reveal>

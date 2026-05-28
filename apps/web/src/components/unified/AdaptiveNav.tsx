@@ -14,7 +14,7 @@ const focusRing =
 /**
  * AdaptiveNav — single nav component for the entire product.
  * Morphs based on auth state:
- *   - Public: For developers | Example | Sign in | [Show your work]
+ *   - Public: For developers | Sign in | [Show your work]
  *   - Authenticated: Work | [user dropdown]
  *   - Editor: floating pill (← Your work page | Sign out)
  */
@@ -319,12 +319,6 @@ export function AdaptiveNav() {
                   For developers
                 </Link>
                 <Link
-                  href="/example"
-                  className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 lg:block ${focusRing}`}
-                >
-                  Example
-                </Link>
-                <Link
                   href="/signin"
                   className={`hidden text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 sm:block ${focusRing}`}
                 >
@@ -415,13 +409,6 @@ export function AdaptiveNav() {
               onClick={closeMobileMenu}
             >
               For developers
-            </Link>
-            <Link
-              href="/example"
-              className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
-              onClick={closeMobileMenu}
-            >
-              Example
             </Link>
             <Link
               href="/signin"

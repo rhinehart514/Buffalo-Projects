@@ -165,9 +165,6 @@ export function DevelopersScreen() {
           <Button asChild size="lg">
             <Link href="/join">Show your work</Link>
           </Button>
-          <Button asChild size="lg" variant="secondary">
-            <Link href="/example">See a live example</Link>
-          </Button>
         </section>
       </div>
     </div>

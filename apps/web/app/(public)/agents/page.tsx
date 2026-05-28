@@ -226,9 +226,6 @@ export default function AgentsPage() {
             <Button asChild size="lg" variant="secondary">
               <Link href="/developers">Full developer reference</Link>
             </Button>
-            <Button asChild size="lg" variant="ghost">
-              <Link href="/example">See a live example</Link>
-            </Button>
           </div>
         </div>
       </section>

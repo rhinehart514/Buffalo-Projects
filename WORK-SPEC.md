@@ -199,6 +199,21 @@ handled — fully reversible, code kept:
 - **Do not** rebuild semantic search. Reactivate only with real supply +
   demonstrated org demand (Phase 2 / signal-gated).
 
+### 4.5 Public browse/showcase — deferred (done 2026-05-28)
+
+No public browse or showcase right now. The product is purely outbound:
+make your page, send the link. Deferred, reversible, code kept in git:
+
+- The public sample `/example` and the directory pages `/in/buffalo` and
+  `/at/[school]` now `redirect("/")`. Original page bodies +
+  `DirectoryBuilderCard` preserved in git history.
+- `Disallow: /example`, `/in`, `/at` added to `robots.txt`.
+- All entry points removed: "See an example" / "See a live example"
+  (landing hero both branches, nav desktop+mobile, agents, developers,
+  404, discover notice) and "See Buffalo builders" (landing closer).
+- Reactivation = restore the page bodies from git, re-add the links,
+  drop the robots `Disallow`s.
+
 ## 5. Constraints preserved (do not break)
 
 - **Not GitHub-gated** — paste-one-thing stays the entry path.

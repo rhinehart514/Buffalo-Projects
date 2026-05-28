@@ -312,13 +312,6 @@ export function PublicNav() {
                   For agents
                 </Link>
                 <Link
-                  href="/example"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  Example
-                </Link>
-                <Link
                   href={builderHandle ? `/b/${builderHandle}` : "/app"}
                   className={`text-sm text-foreground font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
@@ -369,13 +362,6 @@ export function PublicNav() {
                   onClick={closeMobile}
                 >
                   For agents
-                </Link>
-                <Link
-                  href="/example"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  Example
                 </Link>
                 <Link
                   href="/signin"
