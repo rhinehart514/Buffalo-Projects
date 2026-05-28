@@ -24,6 +24,16 @@ export function JoinProjectInputStep({
   const [parseError, setParseError] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  // Seed from the landing hero's inline starter (paste-to-start), then focus.
+  useEffect(() => {
+    const draft = window.sessionStorage.getItem("bp:join-draft");
+    if (draft) {
+      window.sessionStorage.removeItem("bp:join-draft");
+      setValue(draft);
+    }
+    textareaRef.current?.focus();
+  }, []);
+
   // Auto-resize textarea
   useEffect(() => {
     const el = textareaRef.current;

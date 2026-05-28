@@ -1,8 +1,15 @@
 "use client";
 
-import { m } from "framer-motion";
+import {
+  m,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef, useState, type ReactNode } from "react";
 
 import {
   Button,
@@ -12,8 +19,8 @@ import {
   CardHeader,
   CardMeta,
   CardTitle,
+  Input,
 } from "@/components/ui-next";
-import { ANIMATIONS } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 
 interface BuilderShowcaseData {
@@ -32,59 +39,232 @@ interface HomeScreenProps {
   variant?: "landing" | "compressed";
 }
 
+// Confident exponential ease-out. No bounce, no elastic.
+const EASE_EXPO = [0.16, 1, 0.3, 1] as const;
+
+const HEADLINE_WORDS = ["Show", "your", "work."];
+
+// Section enters once on scroll: fade + rise, decisive easing.
+function Reveal({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const reduce = useReducedMotion();
+  return (
+    <m.div
+      className={className}
+      initial={reduce ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.7, ease: EASE_EXPO, delay }}
+    >
+      {children}
+    </m.div>
+  );
+}
+
+// Inline paste-to-start: the hero IS the funnel. Text carries into /join.
+function HeroStarter() {
+  const router = useRouter();
+  const [draft, setDraft] = useState("");
+
+  const start = () => {
+    const trimmed = draft.trim();
+    try {
+      if (trimmed) {
+        window.sessionStorage.setItem("bp:join-draft", trimmed);
+      }
+    } catch {
+      // sessionStorage blocked; /join still opens, just not prefilled.
+    }
+    router.push("/join");
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          start();
+        }}
+        className="flex w-full max-w-[560px] flex-col gap-2.5 sm:flex-row sm:items-center"
+      >
+        <Input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Paste a repo, link, or what you shipped"
+          aria-label="Paste a repo, link, or describe what you shipped"
+          className="h-12 flex-1 text-[15px]"
+        />
+        <Button
+          type="submit"
+          size="lg"
+          rightIcon={<ArrowRight />}
+          className="sm:shrink-0"
+        >
+          Start
+        </Button>
+      </form>
+      <p className="font-mono text-[11px] text-foreground-tertiary">
+        No repo or login needed · 3 minutes
+      </p>
+    </div>
+  );
+}
+
 export function HomeScreen(_props: HomeScreenProps) {
   const { user, loading, initialized } = useAuthStore();
   const isAuthenticated = initialized && !loading && !!user;
   const startHref = isAuthenticated ? "/app" : "/join";
   const startLabel = isAuthenticated ? "Open workspace" : "Make yours";
 
+  const reduce = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -70]);
+  const heroOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.85],
+    [1, reduce ? 1 : 0.5],
+  );
+
   return (
     <div className="bg-background text-foreground">
       {/* ─────────────────────────  HERO  ───────────────────────── */}
-      <section>
-        <div className="mx-auto flex min-h-[82vh] max-w-[1100px] flex-col justify-center px-6 pt-20 md:px-10 md:pt-24">
-          <p className="eyebrow mb-6">
-            Buffalo, NY&nbsp; ·&nbsp; For college builders who ship
-          </p>
-          <m.h1
-            initial={{ opacity: 0, y: 8 }}
+      <section ref={heroRef} className="relative">
+        <m.div
+          style={{ y: heroY, opacity: heroOpacity }}
+          className="mx-auto flex min-h-[88vh] max-w-[1100px] flex-col justify-center px-6 pt-20 md:px-10 md:pt-24"
+        >
+          <m.p
+            initial={reduce ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={ANIMATIONS.transition.butter}
-            className="text-[64px] font-semibold leading-[0.95] tracking-normal text-foreground sm:text-[96px] md:text-[128px] lg:text-[152px]"
+            transition={{ duration: 0.6, ease: EASE_EXPO, delay: 0.05 }}
+            className="eyebrow mb-6"
           >
-            Show your work.
-          </m.h1>
+            Buffalo, NY&nbsp; ·&nbsp; For college builders who ship
+          </m.p>
 
-          <p className="mt-8 max-w-[40ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]">
+          <h1 className="text-[64px] font-semibold leading-[0.95] tracking-normal text-foreground sm:text-[96px] md:text-[128px] lg:text-[152px]">
+            {HEADLINE_WORDS.map((word, i) => {
+              const isLast = i === HEADLINE_WORDS.length - 1;
+              const inner = (
+                <span className="block overflow-hidden pb-[0.12em]">
+                  <m.span
+                    initial={reduce ? false : { y: "110%" }}
+                    animate={{ y: "0%" }}
+                    transition={{
+                      duration: 0.8,
+                      ease: EASE_EXPO,
+                      delay: 0.15 + i * 0.11,
+                    }}
+                    className="inline-block"
+                  >
+                    {word}
+                  </m.span>
+                </span>
+              );
+              return isLast ? (
+                <span key={word} className="relative inline-block align-bottom">
+                  {inner}
+                  <m.span
+                    aria-hidden
+                    className="absolute inset-x-0 bottom-[0.1em] h-[0.055em] origin-left rounded-full bg-foreground"
+                    initial={{ scaleX: reduce ? 1 : 0, opacity: reduce ? 1 : 0 }}
+                    animate={{
+                      scaleX: 1,
+                      opacity: reduce ? 1 : [0, 1, 0.72, 1],
+                    }}
+                    transition={{
+                      scaleX: {
+                        delay: reduce ? 0 : 1.05,
+                        duration: 0.7,
+                        ease: EASE_EXPO,
+                      },
+                      opacity: reduce
+                        ? { duration: 0 }
+                        : {
+                            delay: 1.05,
+                            duration: 4,
+                            times: [0, 0.2, 0.6, 1],
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                          },
+                    }}
+                  />
+                </span>
+              ) : (
+                <span key={word} className="mr-[0.22em] inline-block align-bottom">
+                  {inner}
+                </span>
+              );
+            })}
+          </h1>
+
+          <m.p
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.5 }}
+            className="mt-8 max-w-[42ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]"
+          >
             Your work, for college builders shipping in Buffalo. One link, kept
             current by your tools.
-          </p>
+          </m.p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Button asChild size="lg" rightIcon={<ArrowRight />}>
-              <Link href={startHref}>{startLabel}</Link>
-            </Button>
-            <Link
-              href="/example"
-              className="text-[14px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
-            >
-              See an example →
-            </Link>
-          </div>
-          <p className="mt-3 font-mono text-[11px] text-foreground-tertiary">
-            Your work page · Buffalo college builders · 3 minutes
-          </p>
+          <m.div
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.62 }}
+            className="mt-10"
+          >
+            {isAuthenticated ? (
+              <div className="flex flex-wrap items-center gap-4">
+                <Button asChild size="lg" rightIcon={<ArrowRight />}>
+                  <Link href="/app">Open workspace</Link>
+                </Button>
+                <Link
+                  href="/example"
+                  className="text-[14px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                >
+                  See an example →
+                </Link>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-4">
+                <HeroStarter />
+                <Link
+                  href="/example"
+                  className="text-[13.5px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                >
+                  Or see an example →
+                </Link>
+              </div>
+            )}
+          </m.div>
 
-          <p className="eyebrow mt-16">
+          <m.p
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.8 }}
+            className="eyebrow mt-16"
+          >
             Projects&nbsp; ·&nbsp; Vouches&nbsp; ·&nbsp; Outcomes&nbsp; ·&nbsp;
             Agent-readable
-          </p>
-        </div>
+          </m.p>
+        </m.div>
       </section>
 
-      {/* ───────────────────  THREE DOORS  ─────────────────── */}
+      {/* ───────────────────  TWO WAYS IN  ─────────────────── */}
       <section className="border-t border-border">
-        <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
+        <Reveal className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
           <p className="eyebrow">Two ways in</p>
           <h2 className="mt-5 max-w-[28ch] text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[34px]">
             Students publish. Mentors vouch.
@@ -96,7 +276,7 @@ export function HomeScreen(_props: HomeScreenProps) {
               <Card
                 variant="interactive"
                 padding="xl"
-                className="flex h-full flex-col"
+                className="flex h-full flex-col transition-transform duration-300 ease-out group-hover:-translate-y-1"
               >
                 <CardHeader>
                   <CardMeta>Student</CardMeta>
@@ -120,7 +300,7 @@ export function HomeScreen(_props: HomeScreenProps) {
               <Card
                 variant="interactive"
                 padding="xl"
-                className="flex h-full flex-col"
+                className="flex h-full flex-col transition-transform duration-300 ease-out group-hover:-translate-y-1"
               >
                 <CardHeader>
                   <CardMeta>Mentor / Recruiter</CardMeta>
@@ -139,12 +319,12 @@ export function HomeScreen(_props: HomeScreenProps) {
               </Card>
             </Link>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* ───────────────────  WHEN SOMEONE COMES LOOKING  ─────────────────── */}
       <section className="border-t border-border">
-        <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
+        <Reveal className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <div className="grid gap-12 md:grid-cols-[0.45fr_1fr] md:gap-20">
             <div>
               <p className="eyebrow">When someone comes looking</p>
@@ -172,12 +352,12 @@ export function HomeScreen(_props: HomeScreenProps) {
               ))}
             </dl>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* ───────────────────  BUILDER AUTOMATION  ─────────────────── */}
       <section className="border-t border-border">
-        <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
+        <Reveal className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <div className="grid gap-12 md:grid-cols-[0.55fr_1fr] md:items-start md:gap-16">
             <div>
               <p className="eyebrow">Your work logs itself</p>
@@ -220,12 +400,12 @@ export function HomeScreen(_props: HomeScreenProps) {
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* ───────────────────  AGENTS — the moat  ─────────────────── */}
       <section className="border-t border-border bg-background">
-        <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
+        <Reveal className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <div className="grid gap-12 md:grid-cols-[0.55fr_1fr] md:items-start md:gap-16">
             <div>
               <p className="eyebrow">For AI hiring agents</p>
@@ -272,12 +452,12 @@ export function HomeScreen(_props: HomeScreenProps) {
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* ───────────────────  CLOSER  (Buffalo, NY anchor)  ─────────────────── */}
       <section className="border-t border-border">
-        <div className="mx-auto max-w-[1100px] px-6 py-28 md:px-10 md:py-36">
+        <Reveal className="mx-auto max-w-[1100px] px-6 py-28 md:px-10 md:py-36">
           <p className="eyebrow">Buffalo, NY</p>
           <h2 className="mt-6 text-[40px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[56px] md:text-[72px]">
             <span className="block">Built by college builders,</span>
@@ -295,7 +475,7 @@ export function HomeScreen(_props: HomeScreenProps) {
               <Link href="/in/buffalo">See Buffalo builders</Link>
             </Button>
           </div>
-        </div>
+        </Reveal>
       </section>
     </div>
   );
