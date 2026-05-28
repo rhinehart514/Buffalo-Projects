@@ -25,14 +25,20 @@ function toMilestone(
   builderId: string,
 ): Milestone {
   const raw = doc.data() as Record<string, unknown>;
-  const createdAtField = raw["createdAt"] as
-    | { toDate?: () => Date }
-    | undefined;
+  const toDate = (field: unknown): Date | undefined =>
+    (field as { toDate?: () => Date } | undefined)?.toDate?.();
   return {
     id: doc.id,
     builderId,
     ...raw,
-    createdAt: createdAtField?.toDate?.() ?? new Date(),
+    createdAt: toDate(raw["createdAt"]) ?? new Date(),
+    // publishedAt is a Firestore Timestamp on disk. Convert it so the
+    // returned object honors its `publishedAt?: Date` type — otherwise it
+    // leaks as a raw Timestamp and any consumer that reads it through plain
+    // JSON (the hub work log via /api/builder/milestones) gets an
+    // unparseable value. Public paths happen to survive via their own
+    // Timestamp-aware serializers; this makes the service honest for all.
+    publishedAt: toDate(raw["publishedAt"]),
   } as Milestone;
 }
 

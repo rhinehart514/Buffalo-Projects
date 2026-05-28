@@ -19,7 +19,12 @@ import { toast } from "sonner";
 
 import { NewProjectModal } from "./components/NewProjectModal";
 import { useAppData } from "./hooks/useAppData";
-import { buildWorkLog, type LogActorKind, type LogEntry } from "./lib/workLog";
+import {
+  buildWorkLog,
+  groupLogEntries,
+  type LogActorKind,
+  type LogEntry,
+} from "./lib/workLog";
 
 import {
   Badge,
@@ -247,7 +252,7 @@ export function HomeScreen() {
   }, []);
 
   const projectMap = new Map(projects.map((p) => [p.id, p]));
-  const logEntries = buildWorkLog(workEntries, milestones).slice(0, 12);
+  const logGroups = groupLogEntries(buildWorkLog(workEntries, milestones));
 
   const sortedProjects = [...projects].sort(
     (a, b) =>
@@ -372,7 +377,7 @@ export function HomeScreen() {
           </Button>
         </div>
         <Surface variant="panel" padding="md" radius="lg">
-          {logEntries.length === 0 ? (
+          {logGroups.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-8 text-center">
               <p className="text-[13px] text-foreground-secondary">
                 Nothing logged yet. Paste one thing you shipped.
@@ -386,17 +391,26 @@ export function HomeScreen() {
               </Button>
             </div>
           ) : (
-            <div className="divide-y divide-border/50">
-              {logEntries.map((entry) => (
-                <LogRow
-                  key={entry.id}
-                  entry={entry}
-                  projectTitle={
-                    entry.projectId
-                      ? projectMap.get(entry.projectId)?.title
-                      : undefined
-                  }
-                />
+            <div className="space-y-5">
+              {logGroups.map((group) => (
+                <div key={group.label}>
+                  <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-foreground-secondary">
+                    {group.label}
+                  </p>
+                  <div className="divide-y divide-border/50">
+                    {group.entries.map((entry) => (
+                      <LogRow
+                        key={entry.id}
+                        entry={entry}
+                        projectTitle={
+                          entry.projectId
+                            ? projectMap.get(entry.projectId)?.title
+                            : undefined
+                        }
+                      />
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           )}
