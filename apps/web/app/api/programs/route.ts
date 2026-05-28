@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 const pausedResponse = {
   error: "Programs are paused.",
   message:
-    "Buffalo Projects is focused on proof pages, vouches, and builder discovery for this public launch.",
+    "Buffalo Projects is focused on builder pages, vouches, and discovery for this public launch.",
   programs: [],
 };
 

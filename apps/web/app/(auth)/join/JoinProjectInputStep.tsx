@@ -70,9 +70,9 @@ export function JoinProjectInputStep({
   return (
     <div className="flex flex-col gap-5">
       <AuthHeader
-        eyebrow="Step 1 of 2 · Drop a project"
+        eyebrow="Step 1 of 2 · Show your work"
         title="What did you build?"
-        description="Paste a repo, live URL, doc, workflow, or plain description. Buffalo will structure it into a proof page you can inspect, publish, and send."
+        description="Paste a repo, live URL, doc, workflow, or plain description. Buffalo will structure it into a page you can inspect, publish, and send."
         className="mb-0"
       />
 

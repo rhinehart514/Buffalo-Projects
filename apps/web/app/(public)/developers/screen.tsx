@@ -34,7 +34,7 @@ const RESOURCES: { uri: string; description: string }[] = [
   },
   {
     uri: "buffalo://rubric",
-    description: "Density-scoring rubric used to grade proof pages.",
+    description: "Density-scoring rubric used to grade builder pages.",
   },
 ];
 
@@ -50,8 +50,8 @@ export function DevelopersScreen() {
           </h1>
           <p className="mt-5 max-w-[600px] text-[15.5px] leading-[1.6] text-foreground-secondary md:text-[17px]">
             An MCP server, a CLI, and a JSON profile alternate-link on every
-            proof page. Wire builder and project metadata into Claude, Cursor,
-            or your own tools.
+            page. Wire builder and project metadata into Claude, Cursor, or your
+            own tools.
           </p>
         </section>
 
@@ -88,8 +88,8 @@ export function DevelopersScreen() {
             </h2>
             <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.6] text-foreground-secondary">
               Write project.md locally, lint it against the schema, preview the
-              proof page, and push to your handle. Auth is a browser hand-off
-              into the OS keychain.
+              page, and push to your handle. Auth is a browser hand-off into the
+              OS keychain.
             </p>
             <p className="mt-4 max-w-[40ch] text-[13px] leading-[1.6] text-foreground-tertiary">
               Other commands: new, config, add evidence, add milestone, capture,
@@ -140,11 +140,11 @@ export function DevelopersScreen() {
           <div>
             <p className="eyebrow">JSON profile</p>
             <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground sm:text-[26px]">
-              Every proof page has a structured twin.
+              Every page has a structured twin.
             </h2>
             <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.6] text-foreground-secondary">
-              Each proof page links an alternate JSON document agents can
-              consume directly. The schema matches what the MCP and CLI return.
+              Each page links an alternate JSON document agents can consume
+              directly. The schema matches what the MCP and CLI return.
             </p>
           </div>
           <Surface
@@ -163,10 +163,10 @@ export function DevelopersScreen() {
         {/* CTA */}
         <section className="mt-16 flex flex-wrap items-center gap-3 border-t border-border pt-12">
           <Button asChild size="lg">
-            <Link href="/join">Create your proof page</Link>
+            <Link href="/join">Show your work</Link>
           </Button>
           <Button asChild size="lg" variant="secondary">
-            <Link href="/example">See a live proof page</Link>
+            <Link href="/example">See a live example</Link>
           </Button>
         </section>
       </div>

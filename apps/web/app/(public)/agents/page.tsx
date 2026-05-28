@@ -52,15 +52,15 @@ const PRIMITIVES = [
   },
   {
     label: "JSON twin",
-    title: "Every proof page has a JSON alternate",
-    body: '/b/{handle}/json mirrors the proof page in a stable structure. Declared as a <link rel="alternate"> tag so agents discover it without sniffing.',
+    title: "Every page has a JSON alternate",
+    body: '/b/{handle}/json mirrors the page in a stable structure. Declared as a <link rel="alternate"> tag so agents discover it without sniffing.',
     href: "/developers",
     hrefLabel: "JSON profile",
   },
   {
     label: "project.md",
     title: "Canonical markdown per project",
-    body: "Each project has a machine-parseable project.md at /api/buffalo/projects/{projectId}/project-md. Versioned, lintable, and the source of truth for the proof page.",
+    body: "Each project has a machine-parseable project.md at /api/buffalo/projects/{projectId}/project-md. Versioned, lintable, and the source of truth for the page.",
     href: "/developers",
     hrefLabel: "project.md format",
   },
@@ -114,7 +114,7 @@ export default function AgentsPage() {
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/join">Create your proof page</Link>
+              <Link href="/join">Show your work</Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
               <a href="/llms.txt">Read /llms.txt</a>
@@ -216,18 +216,18 @@ export default function AgentsPage() {
             Ship your hiring agent on Buffalo.
           </h2>
           <p className="mt-5 max-w-[44ch] text-[16px] leading-[1.6] text-foreground-secondary">
-            Create a proof page in under three minutes. Sensible API limits when
-            you need them.
+            Show your work in under three minutes. Sensible API limits when you
+            need them.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/join">Create your proof page</Link>
+              <Link href="/join">Show your work</Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
               <Link href="/developers">Full developer reference</Link>
             </Button>
             <Button asChild size="lg" variant="ghost">
-              <Link href="/example">See a live proof page</Link>
+              <Link href="/example">See a live example</Link>
             </Button>
           </div>
         </div>

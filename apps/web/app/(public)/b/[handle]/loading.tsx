@@ -4,7 +4,7 @@ export default function BuilderProofLoading() {
   return (
     <div
       role="status"
-      aria-label="Loading proof page"
+      aria-label="Loading work page"
       className="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-16 md:px-12 md:py-24 lg:px-20"
     >
       <Skeleton className="h-4 w-20" />

@@ -1,13 +1,15 @@
 "use client";
 
 import {
+  Bot,
   Camera,
   ExternalLink,
   Github,
   Globe,
+  PenLine,
   Plus,
   Settings,
-  Zap,
+  Terminal,
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -17,6 +19,11 @@ import { toast } from "sonner";
 
 import { NewProjectModal } from "./components/NewProjectModal";
 import { useAppData } from "./hooks/useAppData";
+import {
+  buildWorkLog,
+  type LogActorKind,
+  type LogEntry,
+} from "./lib/workLog";
 
 import {
   Badge,
@@ -34,7 +41,7 @@ import {
   Skeleton,
   Surface,
 } from "@/components/ui-next";
-import type { Project, WorkEntry } from "@/types/domain";
+import type { Project } from "@/types/domain";
 
 function timeAgo(date: Date | string | undefined | null): string {
   if (!date) {
@@ -145,23 +152,29 @@ function NewProjectCard({ onClick }: { onClick: () => void }) {
   );
 }
 
-interface ShipLogEntryProps {
-  entry: WorkEntry;
+function actorIcon(kind: LogActorKind) {
+  switch (kind) {
+    case "github":
+      return <Github size={14} strokeWidth={1.5} />;
+    case "agent":
+      return <Bot size={14} strokeWidth={1.5} />;
+    case "cli":
+      return <Terminal size={14} strokeWidth={1.5} />;
+    default:
+      return <PenLine size={14} strokeWidth={1.5} />;
+  }
+}
+
+interface LogRowProps {
+  entry: LogEntry;
   projectTitle?: string;
 }
 
-function ShipLogEntry({ entry, projectTitle }: ShipLogEntryProps) {
-  const sourceIcon =
-    entry.source === "github_commit" || entry.source === "github_release" ? (
-      <Github size={14} strokeWidth={1.5} />
-    ) : (
-      <Zap size={14} strokeWidth={1.5} />
-    );
-
+function LogRow({ entry, projectTitle }: LogRowProps) {
   return (
     <div className="flex items-start gap-3 py-2.5">
       <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
-        {sourceIcon}
+        {actorIcon(entry.actor.kind)}
       </div>
       <div className="min-w-0 flex-1">
         <p className="line-clamp-1 text-[13px] text-foreground">
@@ -171,12 +184,8 @@ function ShipLogEntry({ entry, projectTitle }: ShipLogEntryProps) {
           )}
         </p>
         <p className="mt-0.5 text-[12px] text-foreground-secondary">
-          {formatActivityDate(entry.createdAt)}
-          {entry.source !== "manual" && (
-            <span className="ml-1.5 opacity-60">
-              via {entry.source.replace("_", " ")}
-            </span>
-          )}
+          {formatActivityDate(entry.date)}
+          <span className="ml-1.5 opacity-60">{entry.actor.label}</span>
         </p>
       </div>
     </div>
@@ -214,8 +223,15 @@ function SourceChip({ name, connected, icon, onClick }: SourceChipProps) {
 
 export function HomeScreen() {
   const searchParams = useSearchParams();
-  const { viewState, setViewState, builder, projects, workEntries, fetchData } =
-    useAppData();
+  const {
+    viewState,
+    setViewState,
+    builder,
+    projects,
+    milestones,
+    workEntries,
+    fetchData,
+  } = useAppData();
 
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [newProjectMode, setNewProjectMode] = useState<"url" | "photo">("url");
@@ -235,12 +251,7 @@ export function HomeScreen() {
   }, []);
 
   const projectMap = new Map(projects.map((p) => [p.id, p]));
-  const recentEntries = [...workEntries]
-    .sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    )
-    .slice(0, 7);
+  const logEntries = buildWorkLog(workEntries, milestones).slice(0, 12);
 
   const sortedProjects = [...projects].sort(
     (a, b) =>
@@ -332,7 +343,7 @@ export function HomeScreen() {
       <PageHeader
         eyebrow="Buffalo Projects"
         title={`Welcome back${builder.name ? `, ${builder.name.split(" ")[0]}` : ""}`}
-        description="Track what you build, publish proof, and send the strongest project link."
+        description="Everything you've shipped, in one place. Your page updates itself as you build."
         actions={
           <>
             <Button asChild variant="ghost" leftIcon={<Settings size={16} />}>
@@ -343,13 +354,61 @@ export function HomeScreen() {
               variant="secondary"
               leftIcon={<ExternalLink size={16} />}
             >
-              <Link href={publicHref}>My work</Link>
+              <Link href={publicHref}>Your public page</Link>
             </Button>
           </>
         }
       />
 
+      {/* The work log leads — one stream over commits, milestones, and logs. */}
       <section className="mt-8">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-[15px] font-semibold text-foreground">
+            Your work
+          </h2>
+          <Button
+            variant="ghost"
+            size="sm"
+            leftIcon={<Plus size={14} />}
+            onClick={() => openNewProject("url")}
+          >
+            Log something
+          </Button>
+        </div>
+        <Surface variant="panel" padding="md" radius="lg">
+          {logEntries.length === 0 ? (
+            <div className="flex flex-col items-center gap-3 py-8 text-center">
+              <p className="text-[13px] text-foreground-secondary">
+                Nothing logged yet. Paste one thing you shipped.
+              </p>
+              <Button
+                size="sm"
+                leftIcon={<Plus size={14} />}
+                onClick={() => openNewProject("url")}
+              >
+                Log something
+              </Button>
+            </div>
+          ) : (
+            <div className="divide-y divide-border/50">
+              {logEntries.map((entry) => (
+                <LogRow
+                  key={entry.id}
+                  entry={entry}
+                  projectTitle={
+                    entry.projectId
+                      ? projectMap.get(entry.projectId)?.title
+                      : undefined
+                  }
+                />
+              ))}
+            </div>
+          )}
+        </Surface>
+      </section>
+
+      {/* Projects are a collection over the log, not the lead. */}
+      <section className="mt-10">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-[15px] font-semibold text-foreground">
             Projects
@@ -369,33 +428,6 @@ export function HomeScreen() {
           ))}
           <NewProjectCard onClick={() => openNewProject("url")} />
         </div>
-      </section>
-
-      <section className="mt-10">
-        <h2 className="mb-4 text-[15px] font-semibold text-foreground">
-          This week
-        </h2>
-        <Surface variant="panel" padding="md" radius="lg">
-          {recentEntries.length === 0 ? (
-            <p className="py-4 text-center text-[13px] text-foreground-secondary">
-              Activity appears when you ship
-            </p>
-          ) : (
-            <div className="divide-y divide-border/50">
-              {recentEntries.map((entry) => (
-                <ShipLogEntry
-                  key={entry.id}
-                  entry={entry}
-                  projectTitle={
-                    entry.projectId
-                      ? projectMap.get(entry.projectId)?.title
-                      : undefined
-                  }
-                />
-              ))}
-            </div>
-          )}
-        </Surface>
       </section>
 
       <section className="mt-10">

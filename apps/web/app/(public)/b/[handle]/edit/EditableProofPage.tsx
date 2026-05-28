@@ -611,9 +611,9 @@ function SectionContent({
     case "journey":
       return (
         <div className="flex flex-col gap-2">
-          <CardMeta>Journey</CardMeta>
+          <CardMeta>Timeline</CardMeta>
           <Card variant="note" padding="sm" className="text-sm">
-            Journey timeline is rendered from milestones and work entries.
+            The timeline is rendered from milestones and work entries.
             <br />
             <span className="text-[10px] text-foreground-secondary/50">
               Add milestones and raw work from Now to populate this section.

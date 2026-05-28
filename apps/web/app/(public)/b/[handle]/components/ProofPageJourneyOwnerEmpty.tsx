@@ -41,10 +41,10 @@ export function ProofPageJourneyOwnerEmpty({ builderUid, draftCount }: Props) {
   const draftNoun = draftCount === 1 ? "draft project" : "draft projects";
   const title = hasDrafts
     ? `Publish a project to fill this page.`
-    : "Your proof page is ready. Start with what you built.";
+    : "Your work page is ready. Start with what you built.";
   const description = hasDrafts
     ? `You have ${draftCount} ${draftNoun} in your workspace. Publishing one fills this page with shipped work, milestones, and a link you can send.`
-    : "Drop a repo, a live URL, or a description in your workspace. Buffalo will structure it into a sendable proof page.";
+    : "Drop a repo, a live URL, or a description in your workspace. Buffalo will structure it into a sendable page.";
   const actionLabel = hasDrafts ? "Open workspace" : "Add your first project";
   const actionHref = hasDrafts ? "/app" : "/app/projects/new";
 

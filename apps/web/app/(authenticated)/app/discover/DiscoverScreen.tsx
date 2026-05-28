@@ -40,9 +40,8 @@ export function DiscoverScreen() {
             Make the work findable first.
           </CardTitle>
           <CardDescription className="mt-3 text-[14px] leading-6">
-            This launch is about proof pages, vouches, and builder discovery.
-            Programs are paused until that workflow is ready to stand on its
-            own.
+            This launch is about builder pages, vouches, and discovery. Programs
+            are paused until that workflow is ready to stand on its own.
           </CardDescription>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -94,10 +93,10 @@ export function DiscoverScreen() {
         <div className="max-w-[60ch]">
           <CardMeta>For developers + agents</CardMeta>
           <CardTitle className="mt-4 text-[20px] md:text-[22px]">
-            Proof pages are MCP-readable.
+            Builder pages are MCP-readable.
           </CardTitle>
           <CardDescription className="mt-3 text-[14px]">
-            Each proof page has a JSON twin, project.md export, and MCP shape.
+            Each page has a JSON twin, project.md export, and MCP shape.
             Hook Buffalo into Claude or Cursor — same schema everywhere.
           </CardDescription>
         </div>

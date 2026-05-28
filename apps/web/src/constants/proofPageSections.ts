@@ -19,7 +19,7 @@ export const SECTION_LABELS: Record<ProofPageSection, string> = {
   "top-repos": "Top Repos",
   projects: "Projects",
   vouches: "Vouches",
-  journey: "Journey",
+  journey: "Timeline",
   "github-activity": "GitHub Activity",
   metrics: "Metrics",
   opportunities: "Opportunities",

@@ -283,7 +283,7 @@ export function ProofActionBar({
                     id="proof-qr-description"
                     className="text-[13px]"
                   >
-                    Scan to open the project-backed proof page.
+                    Scan to open this work page.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="items-center">

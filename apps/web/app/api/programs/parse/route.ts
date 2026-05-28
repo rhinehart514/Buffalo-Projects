@@ -5,7 +5,7 @@ export function POST() {
     {
       error: "Programs are paused.",
       message:
-        "Program parsing is deferred while Buffalo Projects focuses this launch on proof pages, vouches, and builder discovery.",
+        "Program parsing is deferred while Buffalo Projects focuses this launch on builder pages, vouches, and discovery.",
     },
     { status: 410 },
   );

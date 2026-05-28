@@ -153,7 +153,7 @@ export default function MentorsLandingPage() {
                 </CardTitle>
                 <CardDescription className="text-[14px]">
                   No account needed. Fill three fields, sign your name, done.
-                  Lives on their proof page forever.
+                  Lives on their page forever.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -165,7 +165,7 @@ export default function MentorsLandingPage() {
                 </CardTitle>
                 <CardDescription className="text-[14px]">
                   Sign in once, search for someone you&rsquo;ve worked with, and
-                  attach a structured vouch to their proof page.
+                  attach a structured vouch to their page.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -184,7 +184,7 @@ export default function MentorsLandingPage() {
               </h2>
             </div>
             <p className="text-[14.5px] leading-[1.6] text-foreground-secondary">
-              Every vouch is in the JSON profile alternate, every proof page is
+              Every vouch is in the JSON profile alternate, every page is
               MCP-reachable. If you&rsquo;re using Claude or Cursor to source
               candidates,{" "}
               <Link

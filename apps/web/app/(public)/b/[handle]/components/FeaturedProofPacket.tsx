@@ -37,28 +37,16 @@ export function FeaturedProofPacket({
       : null,
     ...(project.primarySkills ?? []).slice(0, 2),
   ].filter((item): item is string => Boolean(item));
-  const openGapCount = [
-    project.projectUrl ? null : "live artifact",
-    project.githubRepoUrl ? null : "source link",
-    project.currentAsk ? null : "reviewer ask",
-    evidence.length > 0 ? null : "evidence",
-  ].filter(Boolean).length;
   const strongestArtifact =
     evidence.length > 0
       ? evidence.join(" / ")
-      : "This project still needs a live artifact, source link, metric, or vouch before it becomes strong reviewer proof.";
+      : project.description || "Open the work to see what shipped.";
 
   return (
     <FeaturedProjectProof
       title={project.title}
       claim={proofClaims[0] ?? project.description}
-      maker="Strongest public proof"
       href={href}
-      readinessLabel={
-        openGapCount > 0 ? "Needs proof repair" : "Reviewer ready"
-      }
-      evidenceCount={evidence.length}
-      openGapCount={openGapCount}
       strongestArtifact={
         <div className="flex flex-col gap-3">
           <p>{strongestArtifact}</p>

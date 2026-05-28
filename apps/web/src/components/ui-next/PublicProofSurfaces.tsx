@@ -174,9 +174,6 @@ export interface FeaturedProjectProofProps extends ComponentPropsWithoutRef<"art
   claim: string;
   maker?: string;
   href?: string;
-  readinessLabel?: string;
-  evidenceCount?: number;
-  openGapCount?: number;
   strongestArtifact: ReactNode;
 }
 
@@ -185,9 +182,6 @@ export function FeaturedProjectProof({
   claim,
   maker,
   href,
-  readinessLabel = "Reviewer ready",
-  evidenceCount,
-  openGapCount = 0,
   strongestArtifact,
   className,
   ...props
@@ -204,10 +198,7 @@ export function FeaturedProjectProof({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Badge variant="secondary" appearance="light">
-            {readinessLabel}
-          </Badge>
-          <h3 className="mt-3 text-xl font-semibold tracking-normal text-foreground">
+          <h3 className="text-xl font-semibold tracking-normal text-foreground">
             {title}
           </h3>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground-secondary">
@@ -231,21 +222,13 @@ export function FeaturedProjectProof({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2 text-xs text-foreground-secondary">
-        {maker && (
+      {maker && (
+        <div className="mt-4 flex flex-wrap gap-2 text-xs text-foreground-secondary">
           <Badge variant="secondary" appearance="light">
             {maker}
           </Badge>
-        )}
-        {typeof evidenceCount === "number" && (
-          <Badge variant="secondary" appearance="light">
-            {evidenceCount} evidence sources
-          </Badge>
-        )}
-        <Badge variant="secondary" appearance="light">
-          {openGapCount} open gaps
-        </Badge>
-      </div>
+        </div>
+      )}
     </Surface>
   );
 }

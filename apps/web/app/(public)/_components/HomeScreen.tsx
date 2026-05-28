@@ -56,8 +56,8 @@ export function HomeScreen(_props: HomeScreenProps) {
           </m.h1>
 
           <p className="mt-8 max-w-[40ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]">
-            The proof page for college builders shipping in Buffalo. One link,
-            kept current by your tools.
+            Your work, for college builders shipping in Buffalo. One link, kept
+            current by your tools.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -72,7 +72,7 @@ export function HomeScreen(_props: HomeScreenProps) {
             </Link>
           </div>
           <p className="mt-3 font-mono text-[11px] text-foreground-tertiary">
-            Your proof page · Buffalo college builders · 3 minutes
+            Your work page · Buffalo college builders · 3 minutes
           </p>
 
           <p className="eyebrow mt-16">
@@ -153,7 +153,7 @@ export function HomeScreen(_props: HomeScreenProps) {
                     semester
                   </p>
                   <CardDescription className="mt-3 max-w-[34ch] text-[13px]">
-                    Plain English. Filter by shipped work, not keywords.
+                    Describe who you&rsquo;re looking for, in plain English.
                   </CardDescription>
                 </CardHeader>
                 <CardFooter className="mt-auto">
@@ -208,8 +208,9 @@ export function HomeScreen(_props: HomeScreenProps) {
             Search by what they shipped.
           </h2>
           <p className="mt-6 max-w-[44ch] text-[16px] leading-[1.55] text-foreground-secondary md:text-[18px]">
-            Plain English in Discover. Filter by shipped work, not keywords on a
-            resume. Anchored to Buffalo&rsquo;s schools and the local ecosystem.
+            Describe who you&rsquo;re looking for, in plain English. Anchored to
+            Buffalo&rsquo;s schools and the local ecosystem — new, and filling as
+            students publish.
           </p>
 
           <ul className="mt-10 grid max-w-[640px] gap-2.5 text-[14px] text-foreground-secondary md:text-[15px]">
@@ -387,7 +388,7 @@ const AGENT_PRIMITIVES = [
   },
   {
     label: "JSON twin",
-    body: "Every proof page links a JSON alternate. Structured, stable, agent-friendly.",
+    body: "Every page links a JSON alternate. Structured, stable, agent-friendly.",
   },
   {
     label: "project.md",

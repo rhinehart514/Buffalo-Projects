@@ -68,7 +68,7 @@ export default async function SchoolDirectoryPage({ params }: SchoolPageProps) {
           </h1>
           <p className="mt-5 max-w-[640px] text-[16px] leading-[1.55] text-foreground-secondary md:text-[17px]">
             Students at {label} shipping software, research, food, design,
-            civic, and creative work. Public proof pages, ranked by what they
+            civic, and creative work. Public builder pages, ranked by what they
             actually shipped.
           </p>
 
@@ -99,8 +99,8 @@ export default async function SchoolDirectoryPage({ params }: SchoolPageProps) {
                 Be the first {label} student to publish.
               </CardTitle>
               <CardDescription className="max-w-[52ch]">
-                The first proof page from {label} sets the standard for the next
-                100 students — agent-readable, yours in three minutes.
+                The first published page from {label} sets the standard for the
+                next 100 students — agent-readable, yours in three minutes.
               </CardDescription>
             </CardHeader>
             <CardFooter>

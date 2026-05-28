@@ -11,7 +11,7 @@ import {
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Programs paused — Buffalo Projects";
 const DESCRIPTION =
-  "Programs are deferred while Buffalo Projects focuses this public launch on proof pages, vouches, and builder discovery.";
+  "Programs are deferred while Buffalo Projects focuses this public launch on builder pages, vouches, and discovery.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -32,9 +32,9 @@ export default function ProgramsPage() {
             Programs are paused.
           </h1>
           <p className="mt-7 max-w-[58ch] text-[16px] leading-[1.6] text-foreground-secondary md:text-[18px]">
-            Buffalo Projects is launching around proof pages, vouches, and
-            builder discovery first. Program posting stays out of the public
-            launch surface until that workflow is ready.
+            Buffalo Projects is launching around builder pages, vouches, and
+            discovery first. Program posting stays out of the public launch
+            surface until that workflow is ready.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Button asChild size="lg">

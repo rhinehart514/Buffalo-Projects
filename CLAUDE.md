@@ -2,16 +2,22 @@
 
 Working note. Read first when starting in this repo.
 
+> **Noun update (2026-05-28).** The primary product noun is **work**, not
+> "proof page." The public page is "[Name]'s work"; you *log* your work
+> and *show* your work. "Proof page" is retired (nav, landing, marketing,
+> the `/b/[handle]` page, and these docs). Full IA contract: `WORK-SPEC.md`.
+
 ## What this is
 
-Buffalo Projects is the proof page Buffalo college builders send. A
-profile at `/b/[handle]` that auto-populates from a builder's terminal,
-their AI co-pilot (via MCP at `/api/mcp`), and GitHub. Inspectable by
-people, machine-readable by hiring agents. Free forever for everyone
-(builders, mentors, orgs).
+Buffalo Projects is the work page Buffalo college builders send — where
+they show their work. A page at `/b/[handle]` that auto-populates from a
+builder's terminal, their AI co-pilot (via MCP at `/api/mcp`), and
+GitHub. Inspectable by people, machine-readable by hiring agents. Free
+forever for everyone (builders, mentors, orgs).
 
-The profile is the artifact. Projects + Milestones + Vouches feed it;
-the agent loop keeps it current. Buffalo is the identity — UB, Buff
+The page is the artifact — the public view of the builder's work log.
+Projects + Milestones + Vouches feed it; the agent loop keeps it
+current. Buffalo is the identity — UB, Buff
 State, Canisius, and the rest. CS-first wedge; non-CS builders aren't
 blocked but aren't the launch pitch.
 
@@ -20,7 +26,7 @@ scope decisions.
 
 ## Day-one session (the spec)
 
-1. Land on `/`. See a real proof page above the fold.
+1. Land on `/`. See a real work page above the fold.
 2. Start at `/join`. **Not GitHub-gated** — builders must be able to
    start by pasting one shipped thing.
 3. Create the account from that project-first flow, then land at `/app`
@@ -36,8 +42,8 @@ If a change makes any of those six steps worse, push back before code.
 
 ## Ship rules
 
-- Polish the proof page first. It's the canonical artifact — the
-  `/b/[handle]` profile that builders send. Per-project pages
+- Polish the work page first. It's the canonical artifact — the
+  `/b/[handle]` page that builders send. Per-project pages
   (`/b/[handle]/[project]`) are drill-downs.
 - Buffalo Projects is free (table stakes — do **not** lead
   user-facing copy with "free"). See `STRATEGY.md` copy principles.
@@ -117,7 +123,7 @@ Vercel.
 ### Route groups
 
 ```
-app/(public)/                landing, proof pages, Discover,
+app/(public)/                landing, work pages, Discover,
                              /in/[city], /at/[school], invite, vouch,
                              legal, marketing surfaces
 app/(authenticated)/app      builder hub: projects, network,
@@ -130,7 +136,7 @@ app/offline                  PWA offline fallback
 
 Public surface highlights:
 
-- `/b/[handle]` — builder proof page. `/b/[handle]/[project]`, `/b/[handle]/json`, `/b/[handle]/edit` (owner-only)
+- `/b/[handle]` — builder work page. `/b/[handle]/[project]`, `/b/[handle]/json`, `/b/[handle]/edit` (owner-only)
 - `/discover`, `/discover/results`, `/discover/workspace`, `/discover/b/[handle]`
 - `/in/buffalo`, `/at/[school]` (Buffalo-area schools, see `BuffaloSchool` enum in `domain.ts`)
 - `/invite/[token]`, `/vouch/[token]`

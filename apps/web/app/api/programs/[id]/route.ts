@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 const pausedResponse = {
   error: "Programs are paused.",
   message:
-    "Program detail APIs are deferred while Buffalo Projects focuses this launch on proof pages, vouches, and builder discovery.",
+    "Program detail APIs are deferred while Buffalo Projects focuses this launch on builder pages, vouches, and discovery.",
 };
 
 export function GET() {

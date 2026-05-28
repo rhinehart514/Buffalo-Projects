@@ -24,7 +24,6 @@ import { LanguageBar } from "./components/LanguageBar";
 import { ProjectGrid } from "./components/ProjectGrid";
 import { ProofPageIdentity } from "./components/ProofPageIdentity";
 import { ProofPageJourney } from "./components/ProofPageJourney";
-import { ProofSummary } from "./components/ProofSummary";
 import type { PublicBuilder } from "./components/publicTypes";
 import { TopRepos } from "./components/TopRepos";
 import { OwnerOnlyEmptyState } from "./OwnerOnlyEmptyState";
@@ -365,14 +364,7 @@ export default async function BuilderProofPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <div className="relative mx-auto flex max-w-[1000px] flex-col gap-10 px-6 py-14 sm:py-20 md:gap-12 md:px-8 md:py-28">
-        {/* Strongest proof comes before profile decoration. */}
-        <FeaturedProofPacket
-          handle={handle}
-          project={clientVisibleProjects[0]}
-          token={token}
-        />
-
-        {/* Identity stays close to proof, but no longer outranks it. */}
+        {/* Identity leads, then one confident proof object. */}
         <div className="flex flex-col gap-5">
           <ProofPageIdentity
             builder={clientBuilder}
@@ -389,11 +381,10 @@ export default async function BuilderProofPage({
           />
         </div>
 
-        <ProofSummary
-          builder={publicBuilder}
-          vouches={visibleVouches}
-          featuredProject={visibleProjects[0]}
-          contactLink={contactLink}
+        <FeaturedProofPacket
+          handle={handle}
+          project={clientVisibleProjects[0]}
+          token={token}
         />
 
         {/* Ordered sections. */}

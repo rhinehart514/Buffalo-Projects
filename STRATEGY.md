@@ -6,10 +6,15 @@ truth when the product, copy, and other docs disagree with each other.
 `CLAUDE.md` describes how to work in this repo. `DOMAIN.md` describes
 the data model and invariants. **This file describes the bet.**
 
+> **Noun update (2026-05-28).** The primary noun is **work** — the public
+> page is "[Name]'s work" (you *log* your work, others *see* your work,
+> the headline is *Show your work*). "Proof page" is retired. The full IA
+> contract is in `WORK-SPEC.md`.
+
 ## Position
 
-Buffalo Projects is the proof page for college builders shipping in
-Buffalo.
+Buffalo Projects is where college builders shipping in Buffalo show
+their work — one page they send to land work.
 
 A profile at `/b/[handle]` that auto-populates from a builder's
 terminal, their AI co-pilot (via MCP), and GitHub. Inspectable by
@@ -24,7 +29,7 @@ College builders in Buffalo, NY. UB, Buff State, Canisius, and the
 rest. **CS-first wedge** — the substrate (commits, repos, MCP, CLI)
 assumes code. Non-CS builders aren't blocked: a film student with a
 Vimeo link, a research student with a paper, a civic organizer with
-press coverage all produce a usable proof page. But CS is the sharp
+press coverage all produce a usable work page. But CS is the sharp
 edge we lead with at launch.
 
 **Future audience expansion (post-launch):** Buffalo's wider
@@ -78,7 +83,7 @@ Buff State), sponsored events, Buffalo accelerator partnerships
 ## Copy principles
 
 - **Lead with Buffalo identity** (place) over capability (auto-log)
-  over price (free). The hero pitch is "The proof page for college
+  over price (free). The hero pitch is "Show your work — for college
   builders shipping in Buffalo."
 - **Free is table stakes.** Never lead with free in user-facing
   copy. Surface free in `/legal/terms` and FAQ only.

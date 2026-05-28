@@ -177,7 +177,7 @@ signed_up → onboarding → unpublished_draft → published → (paused | activ
 - `privacy` defaults to `"private"`. A Project is NOT publicly readable
   until `privacy ∈ {link, public}`. `encrypted` is for client-side-only
   blobs and MUST NOT be rendered server-side.
-- The proof page `/b/[handle]/[project]` MUST 404 for
+- The work page `/b/[handle]/[project]` MUST 404 for
   `privacy=private` unless the requester is the owner, a collaborator,
   or an admin.
 - `evidenceBindings.githubRepo` is the link key for incoming webhook
@@ -358,7 +358,7 @@ issued ──> (redeemed → Vouch created, completedAt set)
   to pin: most vouches land within 72h; longer TTL is stale-trust
   surface area.**
 - `MAX_PUBLIC_VOUCHES_ABOVE_FOLD` — **TODO: confirm. Trust degrades
-  visually past a small number on the proof page.**
+  visually past a small number on the work page.**
 
 ---
 

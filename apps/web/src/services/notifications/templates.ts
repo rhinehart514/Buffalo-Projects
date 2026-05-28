@@ -174,7 +174,7 @@ const TEMPLATE_RENDERERS: Record<
       <blockquote style="margin: 0 0 24px; padding: 16px; background: ${EMAIL.surfaceElevated}; border-left: 3px solid ${EMAIL.primary}; border-radius: 8px; color: ${EMAIL.text.primary};">
         "${get(data, "shipped")}"
       </blockquote>
-      <a href="${get(data, "profileUrl")}" style="${buttonStyle}">See the proof page</a>
+      <a href="${get(data, "profileUrl")}" style="${buttonStyle}">See their work</a>
       <p style="color: ${EMAIL.text.tertiary}; margin: 24px 0 0; font-size: 13px;">You're getting this because you followed ${get(data, "builderName")}. <a href="${get(data, "settingsUrl")}" style="color: ${EMAIL.text.tertiary};">Manage follow notifications</a>.</p>
     `),
     text: `${raw(data, "builderName")} just shipped: "${raw(data, "shipped")}". See it: ${raw(data, "profileUrl")}`,

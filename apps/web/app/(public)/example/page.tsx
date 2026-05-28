@@ -15,9 +15,9 @@ import {
 } from "@/components/ui-next";
 
 const SITE_URL = "https://buffaloprojects.com";
-const TITLE = "Example proof page — Buffalo Projects";
+const TITLE = "Example builder page — Buffalo Projects";
 const DESCRIPTION =
-  "What a Buffalo Projects proof page looks like. Maya Chen, a sample student profile — identity, projects, vouches, milestones, evidence. Free, agent-readable.";
+  "What a Buffalo Projects builder page looks like. Maya Chen, a sample student profile — identity, projects, vouches, milestones, evidence. Free, agent-readable.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -130,7 +130,7 @@ export default function ExamplePage() {
           <span>
             <span className="eyebrow font-mono">Example</span>
             <span className="ml-3">
-              This is what a Buffalo Projects proof page looks like.
+              This is what a Buffalo Projects builder page looks like.
             </span>
           </span>
           <Link

@@ -14,9 +14,9 @@ const focusRing =
 /**
  * AdaptiveNav — single nav component for the entire product.
  * Morphs based on auth state:
- *   - Public: How it works | Example | Sign in | [Drop a project]
- *   - Authenticated: Now | [user dropdown]
- *   - Editor: floating pill (← My Project Page | Sign out)
+ *   - Public: For orgs | For developers | Example | Sign in | [Show your work]
+ *   - Authenticated: Work | [user dropdown]
+ *   - Editor: floating pill (← Your work page | Sign out)
  */
 export function AdaptiveNav() {
   const pathname = usePathname();
@@ -161,7 +161,7 @@ export function AdaptiveNav() {
             href="/"
             className={`text-sm font-mono text-foreground-secondary tracking-wider hover:text-foreground transition-colors ${focusRing}`}
           >
-            Buffalo
+            Buffalo Projects
           </Link>
           <Skeleton
             className="h-4 w-20 bg-card"
@@ -184,7 +184,7 @@ export function AdaptiveNav() {
           href={builderHandle ? `/b/${builderHandle}` : "/app"}
           className={`text-xs text-foreground-secondary/80 hover:text-foreground transition-colors ${focusRing}`}
         >
-          ← My Project Page
+          ← Your work page
         </Link>
         <span className="text-border">|</span>
         <Button
@@ -229,7 +229,7 @@ export function AdaptiveNav() {
             href="/"
             className={`text-sm font-mono text-foreground-secondary tracking-wider hover:text-foreground transition-colors py-3 ${focusRing}`}
           >
-            Buffalo
+            Buffalo Projects
           </Link>
 
           <div className="flex items-center gap-6">
@@ -240,7 +240,7 @@ export function AdaptiveNav() {
                   href="/app"
                   className={`text-sm transition-colors ${isActive("/app")} hidden sm:block ${focusRing}`}
                 >
-                  Now
+                  Work
                 </Link>
                 {/* User avatar dropdown */}
                 <div className="relative hidden sm:block" ref={userMenuRef}>
@@ -278,7 +278,7 @@ export function AdaptiveNav() {
                           href={`/b/${builderHandle}`}
                           className={`block px-3 py-2 text-sm text-foreground-secondary hover:text-foreground hover:bg-card transition-colors ${focusRing}`}
                         >
-                          Public page
+                          Your public page
                         </Link>
                       )}
                       <div className="border-t border-border mt-1 pt-1">
@@ -342,7 +342,7 @@ export function AdaptiveNav() {
                   size="sm"
                   className={`hidden rounded-full px-5 text-sm font-semibold sm:inline-flex ${focusRing}`}
                 >
-                  <Link href="/join">Drop a project</Link>
+                  <Link href="/join">Show your work</Link>
                 </Button>
 
                 {/* Mobile hamburger */}
@@ -369,18 +369,18 @@ export function AdaptiveNav() {
             className="border-t border-border px-6 py-4 flex flex-col sm:hidden bg-card"
           >
             <Link
-              href={builderHandle ? `/b/${builderHandle}` : "/app"}
-              className={`text-sm transition-colors ${isActive("/b")} ${focusRing}`}
+              href="/app"
+              className={`text-sm transition-colors ${isActive("/app")} ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              My work
+              Work
             </Link>
             <Link
-              href="/app"
+              href={builderHandle ? `/b/${builderHandle}` : "/app"}
               className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              Now
+              Your public page
             </Link>
             <Link
               href="/app/settings"
@@ -448,7 +448,7 @@ export function AdaptiveNav() {
               className={`text-sm font-medium text-foreground hover:text-foreground transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              Drop a project
+              Show your work
             </Link>
           </div>
         )}

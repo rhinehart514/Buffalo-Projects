@@ -524,7 +524,7 @@ function ResultsInner() {
           {!loading && !error && data?.builders.length === 0 && (
             <EmptyState
               title="No matches yet — Buffalo Projects is brand new."
-              description="The directory fills as students publish. In the meantime, see what a proof page looks like or request org access so you can return when matches arrive."
+              description="The directory fills as students publish. In the meantime, see what a builder page looks like or request org access so you can return when matches arrive."
               action={
                 <div className="flex flex-wrap justify-center gap-3">
                   <Button asChild variant="secondary" size="sm">

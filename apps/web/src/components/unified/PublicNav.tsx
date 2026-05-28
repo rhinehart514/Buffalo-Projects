@@ -135,7 +135,7 @@ export function PublicNav() {
           href={builderHandle ? `/b/${builderHandle}` : "/app"}
           className={`text-xs text-foreground-secondary/80 hover:text-foreground transition-colors ${focusRing}`}
         >
-          &larr; My Project Page
+          &larr; Your work page
         </Link>
         <span className="text-border">|</span>
         <Button
@@ -219,7 +219,7 @@ export function PublicNav() {
                   href={builderHandle ? `/b/${builderHandle}` : "/app"}
                   className={`hidden sm:block ${navLinkClass}`}
                 >
-                  My work
+                  Your public page
                 </Link>
                 <Button
                   asChild
@@ -227,7 +227,7 @@ export function PublicNav() {
                   size="sm"
                   className={`buffalo-nav-action inline-flex px-4 sm:hidden ${focusRing}`}
                 >
-                  <Link href="/app">Open</Link>
+                  <Link href="/app">Your work</Link>
                 </Button>
                 <Button
                   asChild
@@ -235,7 +235,7 @@ export function PublicNav() {
                   size="sm"
                   className={`buffalo-nav-action hidden px-4 sm:inline-flex ${focusRing}`}
                 >
-                  <Link href="/app">Open app</Link>
+                  <Link href="/app">Your work</Link>
                 </Button>
               </>
             ) : (
@@ -342,14 +342,14 @@ export function PublicNav() {
                   className={`text-sm text-foreground font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  My work
+                  Your public page
                 </Link>
                 <Link
                   href="/app"
                   className={`text-sm text-foreground font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Open app
+                  Your work
                 </Link>
                 <div className="border-t border-border/50 mt-2 pt-2">
                   <Button
@@ -415,7 +415,7 @@ export function PublicNav() {
                   className={`text-sm text-foreground font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Drop a project &rarr;
+                  Show your work &rarr;
                 </Link>
               </>
             )}
