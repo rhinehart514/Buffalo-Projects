@@ -1,0 +1,23 @@
+# .movement/project.yaml
+# Created by movement init on 2026-05-27
+# Updated 2026-05-27: type corrected, product-truth pointer added.
+id: project_1779856611891
+name: Buffalo-Projects
+type: startup_product
+stage: eighty_five_percent
+created_at: 2026-05-27T04:36:51.891Z
+product_truth: .movement/context/product-truth.md
+strategy: STRATEGY.md
+domain: DOMAIN.md
+notes: |
+  Buffalo Projects is the proof page college builders in Buffalo, NY
+  send to land work. Live Next.js 15 app at apps/web with 93 API
+  routes, 36 pages, MCP server (apps/mcp), and CLI (apps/cli).
+
+  Source-of-truth for movement reasoning is .movement/context/product-truth.md.
+  The auto-scanner's surface-map.md is a structural read of the repo
+  shape; it misreads npm scripts as product features. Always anchor on
+  product-truth.md when running daily / portfolio / promote / shape.
+
+  Evidence decision is collect_market_evidence. Next push that counts
+  must produce, record, or threshold external signal — not just polish.

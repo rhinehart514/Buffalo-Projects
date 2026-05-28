@@ -1,0 +1,625 @@
+{
+  "scan": {
+    "id": "scan_8dbc546f2e69376c",
+    "scanned_at": "2026-05-27T19:06:03.563Z",
+    "target_path": "/Users/laneyfraass/Buffalo-Projects",
+    "project_type": "startup_product",
+    "stage": {
+      "stage": "eighty_five_percent",
+      "confidence": 0.82,
+      "rationale": "Claude Code workflow and source surfaces exist. Semantic read: The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface. Adoption still depends on proof, exposure, signal, and learning loops.",
+      "roadmap_objective": "Make the workflow launchable, semantically legible, and repeatable through receipts, distribution, signal, and graduation rules."
+    },
+    "stack": [
+      "Next.js",
+      "Node.js",
+      "Turborepo",
+      "Vercel"
+    ],
+    "surfaces": [
+      {
+        "kind": "agent",
+        "path": ".claude",
+        "evidence": "directory '.claude/' — Claude Code agent surface"
+      },
+      {
+        "kind": "automation",
+        "path": ".github",
+        "evidence": "directory '.github/'"
+      },
+      {
+        "kind": "docs",
+        "path": "README.md",
+        "evidence": "root README"
+      },
+      {
+        "kind": "code",
+        "path": "apps",
+        "evidence": "directory 'apps/'"
+      },
+      {
+        "kind": "gtm",
+        "path": "gtm",
+        "evidence": "directory 'gtm/'"
+      },
+      {
+        "kind": "code",
+        "path": "packages",
+        "evidence": "directory 'packages/'"
+      },
+      {
+        "kind": "deploy",
+        "path": "vercel.json",
+        "evidence": "deploy config 'vercel.json'"
+      }
+    ],
+    "semantic": {
+      "product_thesis": "The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface.",
+      "primary_audiences": [
+        "builders"
+      ],
+      "capabilities": [
+        {
+          "name": "dev script",
+          "kind": "proof",
+          "evidence_path": "package.json",
+          "evidence": "npm script dev"
+        },
+        {
+          "name": "build script",
+          "kind": "proof",
+          "evidence_path": "package.json",
+          "evidence": "npm script build"
+        },
+        {
+          "name": "build:skip-verify script",
+          "kind": "proof",
+          "evidence_path": "package.json",
+          "evidence": "npm script build:skip-verify"
+        },
+        {
+          "name": "start script",
+          "kind": "proof",
+          "evidence_path": "package.json",
+          "evidence": "npm script start"
+        },
+        {
+          "name": "test script",
+          "kind": "proof",
+          "evidence_path": "package.json",
+          "evidence": "npm script test"
+        },
+        {
+          "name": "test:e2e script",
+          "kind": "proof",
+          "evidence_path": "package.json",
+          "evidence": "npm script test:e2e"
+        },
+        {
+          "name": "test:e2e:chromium script",
+          "kind": "proof",
+          "evidence_path": "package.json",
+          "evidence": "npm script test:e2e:chromium"
+        }
+      ],
+      "product_features": [
+        {
+          "name": "Dev Script",
+          "kind": "proof_artifact",
+          "user_job": "Provide durable proof that the product claim or workflow can be verified.",
+          "entrypoints": [
+            "dev script"
+          ],
+          "evidence_paths": [
+            "package.json"
+          ],
+          "behavior": [],
+          "linked_surface": null,
+          "linked_journey": null,
+          "proof_state": "repo_claimed",
+          "missing_for_gtm": [
+            "external signal proving a target user cares"
+          ],
+          "confidence": 0.64
+        },
+        {
+          "name": "Build Script",
+          "kind": "proof_artifact",
+          "user_job": "Provide durable proof that the product claim or workflow can be verified.",
+          "entrypoints": [
+            "build script"
+          ],
+          "evidence_paths": [
+            "package.json"
+          ],
+          "behavior": [],
+          "linked_surface": null,
+          "linked_journey": null,
+          "proof_state": "repo_claimed",
+          "missing_for_gtm": [
+            "external signal proving a target user cares"
+          ],
+          "confidence": 0.64
+        },
+        {
+          "name": "Build:Skip Verify Script",
+          "kind": "proof_artifact",
+          "user_job": "Provide durable proof that the product claim or workflow can be verified.",
+          "entrypoints": [
+            "build:skip-verify script"
+          ],
+          "evidence_paths": [
+            "package.json"
+          ],
+          "behavior": [],
+          "linked_surface": null,
+          "linked_journey": null,
+          "proof_state": "repo_claimed",
+          "missing_for_gtm": [
+            "external signal proving a target user cares"
+          ],
+          "confidence": 0.64
+        },
+        {
+          "name": "Start Script",
+          "kind": "proof_artifact",
+          "user_job": "Provide durable proof that the product claim or workflow can be verified.",
+          "entrypoints": [
+            "start script"
+          ],
+          "evidence_paths": [
+            "package.json"
+          ],
+          "behavior": [],
+          "linked_surface": null,
+          "linked_journey": null,
+          "proof_state": "repo_claimed",
+          "missing_for_gtm": [
+            "external signal proving a target user cares"
+          ],
+          "confidence": 0.64
+        },
+        {
+          "name": "Test Script",
+          "kind": "proof_artifact",
+          "user_job": "Provide durable proof that the product claim or workflow can be verified.",
+          "entrypoints": [
+            "test script"
+          ],
+          "evidence_paths": [
+            "package.json"
+          ],
+          "behavior": [],
+          "linked_surface": null,
+          "linked_journey": null,
+          "proof_state": "repo_claimed",
+          "missing_for_gtm": [
+            "external signal proving a target user cares"
+          ],
+          "confidence": 0.64
+        },
+        {
+          "name": "Test:E2e Script",
+          "kind": "proof_artifact",
+          "user_job": "Provide durable proof that the product claim or workflow can be verified.",
+          "entrypoints": [
+            "test:e2e script"
+          ],
+          "evidence_paths": [
+            "package.json"
+          ],
+          "behavior": [],
+          "linked_surface": null,
+          "linked_journey": null,
+          "proof_state": "repo_claimed",
+          "missing_for_gtm": [
+            "external signal proving a target user cares"
+          ],
+          "confidence": 0.64
+        },
+        {
+          "name": "Test:E2e:Chromium Script",
+          "kind": "proof_artifact",
+          "user_job": "Provide durable proof that the product claim or workflow can be verified.",
+          "entrypoints": [
+            "test:e2e:chromium script"
+          ],
+          "evidence_paths": [
+            "package.json"
+          ],
+          "behavior": [],
+          "linked_surface": null,
+          "linked_journey": null,
+          "proof_state": "repo_claimed",
+          "missing_for_gtm": [
+            "external signal proving a target user cares"
+          ],
+          "confidence": 0.64
+        }
+      ],
+      "product_surfaces": [],
+      "product_journeys": [],
+      "proof_surfaces": [
+        {
+          "kind": "proof",
+          "path": ".github",
+          "excerpt": "CI/workflow directory exists"
+        }
+      ],
+      "market_evidence": [
+        {
+          "signal": "Repo language names a market/signal loop: # Buffalo Projects A free-forever, sendable proof page for what you shipped — plus a Discover side so recruiters, mentors, accelerators, and grant orgs can find a builder by their...",
+          "source": "repo",
+          "strength": "repo_claim",
+          "evidence_path": "README.md"
+        }
+      ],
+      "evidence_grade": "repo_claims_only",
+      "evidence_decision": {
+        "decision": "collect_market_evidence",
+        "confidence": 0.56,
+        "rationale": "The repo claims a market loop, but there is no saved research, internal proof, or observed user signal yet. Top unknown: No external research or observed user signal was found; market pull is still a hypothesis.",
+        "supported_by": [
+          "repo_claim at README.md"
+        ],
+        "next_evidence_needed": "A direct response from builders or a saved research packet showing this pain is real outside the repo.",
+        "recommended_artifact": "85% Feature Gap Report or repo-to-launch teardown",
+        "roadmap_action": "Keep the roadmap hypothesis open; use the next push to gather signal before promoting more product surface.",
+        "claude_code_instruction": "Generate a useful artifact from the current repo and attach a concrete external ask, threshold, and time window."
+      },
+      "truths": [
+        "Repo docs/metadata state the thesis: The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface.",
+        "Audience language appears in repo docs: builders.",
+        "Product features inferred: Dev Script, Build Script, Build:Skip Verify Script, Start Script, Test Script, Test:E2e Script.",
+        "Proof surfaces exist: .github."
+      ],
+      "taste_hypotheses": [
+        "dev script should be packaged as a proof artifact for builders, not only as an internal command.",
+        "Because the repo is developer-tooling-oriented, the strongest GTM surface is likely an artifact an agent and a builder can both understand.",
+        "The thesis \"The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface.\" becomes sharper if every generated push carries exposure, signal, and graduation rules."
+      ],
+      "unknowns": [
+        "No external research or observed user signal was found; market pull is still a hypothesis."
+      ],
+      "critique": [
+        {
+          "lens": "product",
+          "read": "Truth basis: Dev Script exists as a detected proof_artifact. Thesis: The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface.",
+          "recommendation": "Make the next product push prove \"Dev Script\" can create the user job: Provide durable proof that the product claim or workflow can be verified."
+        },
+        {
+          "lens": "gtm",
+          "read": "Evidence grade is repo_claims_only; strongest signal is repo_claim: Repo language names a market/signal loop: # Buffalo Projects A free-forever, sendable proof page for what you shipped — plus a Discover side so recruiters, mentors, accelerators, and grant orgs can find a builder by their...",
+          "recommendation": "Use the next GTM micro-product to collect direct user signal, not just more positioning language."
+        },
+        {
+          "lens": "builder_velocity",
+          "read": "Frontier coding speed makes implementation cheap; evidence quality and roadmap promotion are the scarce decisions.",
+          "recommendation": "Generate a useful artifact from the current repo and attach a concrete external ask, threshold, and time window."
+        },
+        {
+          "lens": "roadmap",
+          "read": "Evidence decision is collect_market_evidence: The repo claims a market loop, but there is no saved research, internal proof, or observed user signal yet. Top unknown: No external research or observed user signal was found; market pull is still a hypothesis.",
+          "recommendation": "Keep the roadmap hypothesis open; use the next push to gather signal before promoting more product surface."
+        },
+        {
+          "lens": "distribution",
+          "read": "The artifact should travel through the strongest current evidence: repo_claim.",
+          "recommendation": "Ship 85% Feature Gap Report or repo-to-launch teardown to collect: A direct response from builders or a saved research packet showing this pain is real outside the repo."
+        },
+        {
+          "lens": "skeptic",
+          "read": "No external research or observed user signal was found; market pull is still a hypothesis.",
+          "recommendation": "Do not call the next push intelligent unless it either strengthens repo truth, collects market evidence, or changes the roadmap decision."
+        }
+      ],
+      "decision_notes": [
+        {
+          "lens": "product",
+          "decision": "build",
+          "target": "Dev Script",
+          "truth_basis": "Feature inferred from package.json; linked surface none; proof state repo_claimed.",
+          "taste_hypothesis": "This feature is the best next proof surface because its user job is concrete: Provide durable proof that the product claim or workflow can be verified.",
+          "action": "Create an activation proof for \"Dev Script\" with a receipt, exposure path, and signal threshold.",
+          "evidence_that_changes_decision": "external signal proving a target user cares"
+        },
+        {
+          "lens": "gtm",
+          "decision": "research",
+          "target": "target builders",
+          "truth_basis": "repo_claim: Repo language names a market/signal loop: # Buffalo Projects A free-forever, sendable proof page for what you shipped — plus a Discover side so recruiters, mentors, accelerators, and grant orgs can find a builder by their...",
+          "taste_hypothesis": "A useful artifact will create better evidence than another positioning pass.",
+          "action": "Ship or shape 85% Feature Gap Report or repo-to-launch teardown for the strongest available audience/channel.",
+          "evidence_that_changes_decision": "A direct response from builders or a saved research packet showing this pain is real outside the repo."
+        },
+        {
+          "lens": "skeptic",
+          "decision": "instrument",
+          "target": "Dev Script",
+          "truth_basis": "Open unknown: No external research or observed user signal was found; market pull is still a hypothesis.",
+          "taste_hypothesis": "The main failure mode is confusing completed code with validated product movement.",
+          "action": "Do not count the push as roadmap progress until the signal rule resolves the current unknown.",
+          "evidence_that_changes_decision": "No external research or observed user signal was found; market pull is still a hypothesis."
+        }
+      ]
+    },
+    "missing": [
+      {
+        "code": "no_env_example",
+        "description": "No .env.example — onboarding friction for new contributors"
+      },
+      {
+        "code": "no_signal_surface",
+        "description": "No analytics SDK or explicit signal/learning surface detected"
+      },
+      {
+        "code": "no_changelog",
+        "description": "No CHANGELOG — distribution signal harder to maintain"
+      },
+      {
+        "code": "no_llms_txt",
+        "description": "No llms.txt — not agent-readable for cross-agent distribution"
+      }
+    ],
+    "feature_gaps": [
+      {
+        "surface": "Claude Code workflow",
+        "current_state": "Workflow code/plugin surface exists, but packaging and proof are not complete.",
+        "missing_15_percent": [
+          "Plugin manifest does not expose a Claude Code skill.",
+          "Claude Code skill directory is missing.",
+          "No llms.txt for agent-readable distribution.",
+          "No changelog or launch receipt surface.",
+          "Semantic unknowns remain: No external research or observed user signal was found; market pull is still a hypothesis."
+        ],
+        "best_push": "Make /movement the canonical Claude Code workflow and prove it with a launch receipt.",
+        "readiness": {
+          "code": 85,
+          "product": 62,
+          "gtm": 42,
+          "signal": 25,
+          "scale": 48
+        }
+      },
+      {
+        "surface": "Repo-to-launch readiness",
+        "current_state": "The repo has buildable surfaces, but the scan needs to explain what makes them launchable, adoptable, and measurable.",
+        "missing_15_percent": [
+          "No signal instrumentation or explicit manual signal path."
+        ],
+        "best_push": "Generate an 85% Feature Gap Report from the scan result.",
+        "readiness": {
+          "code": 78,
+          "product": 58,
+          "gtm": 38,
+          "signal": 20,
+          "scale": 52
+        }
+      }
+    ],
+    "portfolio": [
+      {
+        "type": "core_product",
+        "title": "Make /movement the semantic Claude Code workflow",
+        "artifact_type": "claude_code_workflow",
+        "roadmap_stage": "eighty_five_percent",
+        "why_now": "Make the workflow launchable, semantically legible, and repeatable through receipts, distribution, signal, and graduation rules. Current semantic thesis: The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface.",
+        "build_time": "one_day",
+        "exposure_path": "Claude Code plugin manifest, README, and local self-scan receipt",
+        "signal_rule": "3 builders ask to run /movement on a repo within 7 days",
+        "graduation_rule": "If the core push creates clear usage or requests, fold its pattern into the default /movement scan and shape workflow."
+      },
+      {
+        "type": "gtm_micro_product",
+        "title": "Ship the 85% Feature Gap Report",
+        "artifact_type": "readiness_report",
+        "roadmap_stage": "eighty_five_percent",
+        "why_now": "Completed code is not enough; the report should explain the semantic gap between \"The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface.\" and what is actually launchable, measurable, and scalable.",
+        "build_time": "half_day",
+        "exposure_path": "Generated .movement surface map plus one shareable repo-to-launch example",
+        "signal_rule": "5 builders recognize the 85% gap or ask for the report on their own repo within 7 days",
+        "graduation_rule": "If this resonates, promote readiness scoring into the primary scan output and push scoring model."
+      },
+      {
+        "type": "trust_surface",
+        "title": "Add agent-readable distribution with llms.txt",
+        "artifact_type": "agent_readable_docs",
+        "roadmap_stage": "eighty_five_percent",
+        "why_now": "Builder culture increasingly evaluates tools through agents, docs, examples, and installable proof surfaces.",
+        "build_time": "under_2_hours",
+        "exposure_path": "Root llms.txt, README, and plugin metadata",
+        "signal_rule": "Agent/user can summarize install, usage, and next push from project docs without extra context",
+        "graduation_rule": "If it reduces onboarding friction, make llms.txt a default launch artifact for agent/distribution projects."
+      },
+      {
+        "type": "distribution_probe",
+        "title": "Publish a repo-to-launch teardown",
+        "artifact_type": "teardown_page",
+        "roadmap_stage": "portfolio_velocity",
+        "why_now": "A teardown makes the thesis concrete: product work, GTM artifact, proof, and signal are one loop.",
+        "build_time": "half_day",
+        "exposure_path": "One community-native post or page anchored in a useful artifact, not a vague announcement",
+        "signal_rule": "3 meaningful replies, repo scans requested, installs, stars, or DMs from target builders in 7 days",
+        "graduation_rule": "If teardown demand appears, turn it into a repeatable micro-product and portfolio surface."
+      }
+    ],
+    "opportunities": [
+      {
+        "title": "Generate the 85% Feature Gap Report",
+        "reason": "Claude Code can build quickly, so the scarce layer is knowing which coded surfaces are not yet launchable, adoptable, measurable, or scalable for the actual thesis: The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface.",
+        "artifact_hint": "readiness_report",
+        "push_type": "gtm_micro_product",
+        "roadmap_stage": "eighty_five_percent",
+        "market_hypothesis": "Builders feel the gap between code completion and product/GTM completion.",
+        "graduation_rule": "If builders ask to run the report on their own projects, promote readiness scoring into the default scan."
+      },
+      {
+        "title": "Add llms.txt for agent-readable docs",
+        "reason": "Code + docs are present but the project is not agent-readable. Cheapest distribution mechanic in 2026.",
+        "artifact_hint": "agent_readable_docs",
+        "push_type": "trust_surface",
+        "roadmap_stage": "eighty_five_percent"
+      },
+      {
+        "title": "Package as semantic marketplace plugin",
+        "reason": "Agent surface present. The plugin should market the workflow it actually performs: dev script, build script, build:skip-verify script, start script, test script.",
+        "artifact_hint": "public_tool",
+        "push_type": "core_product",
+        "roadmap_stage": "eighty_five_percent"
+      },
+      {
+        "title": "Publish weekly changelog",
+        "reason": "No changelog detected. Weekly receipts compound — distribution lever.",
+        "artifact_hint": "launch_post",
+        "push_type": "proof_artifact",
+        "roadmap_stage": "eighty_five_percent"
+      },
+      {
+        "title": "Make /movement the semantic Claude Code workflow",
+        "reason": "Make the workflow launchable, semantically legible, and repeatable through receipts, distribution, signal, and graduation rules. Current semantic thesis: The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface.",
+        "artifact_hint": "claude_code_workflow",
+        "push_type": "core_product",
+        "roadmap_stage": "eighty_five_percent",
+        "market_hypothesis": "3 builders ask to run /movement on a repo within 7 days",
+        "graduation_rule": "If the core push creates clear usage or requests, fold its pattern into the default /movement scan and shape workflow."
+      },
+      {
+        "title": "Publish a repo-to-launch teardown",
+        "reason": "A teardown makes the thesis concrete: product work, GTM artifact, proof, and signal are one loop.",
+        "artifact_hint": "teardown_page",
+        "push_type": "distribution_probe",
+        "roadmap_stage": "portfolio_velocity",
+        "market_hypothesis": "3 meaningful replies, repo scans requested, installs, stars, or DMs from target builders in 7 days",
+        "graduation_rule": "If teardown demand appears, turn it into a repeatable micro-product and portfolio surface."
+      }
+    ]
+  },
+  "ranked": [
+    {
+      "id": "push_cc3052daf0d0c370",
+      "title": "Generate the 85% Feature Gap Report",
+      "description": "Generate an 85% Feature Gap Report: what is coded, what is not yet product/GTM complete, and which push moves the project up the ladder.",
+      "artifact_type": "readiness_report",
+      "rationale": "Claude Code can build quickly, so the scarce layer is knowing which coded surfaces are not yet launchable, adoptable, measurable, or scalable for the actual thesis: The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface.",
+      "push_type": "gtm_micro_product",
+      "roadmap_stage": "eighty_five_percent",
+      "market_hypothesis": "Builders feel the gap between code completion and product/GTM completion.",
+      "graduation_rule": "If builders ask to run the report on their own projects, promote readiness scoring into the default scan.",
+      "scores": {
+        "speed": 9,
+        "movement_potential": 9,
+        "strategic_learning": 8,
+        "revenue_proximity": 5,
+        "distribution_potential": 8,
+        "artifact_reuse": 8,
+        "product_relevance": 5,
+        "internal_leverage": 5
+      },
+      "total": 7.125
+    },
+    {
+      "id": "push_41bf95e9cd41bd3b",
+      "title": "Add llms.txt for agent-readable docs",
+      "description": "Generate llms.txt + a structured /docs index that agents can fetch. Smallest viable: one file at root summarising the project for LLMs.",
+      "artifact_type": "agent_readable_docs",
+      "rationale": "Code + docs are present but the project is not agent-readable. Cheapest distribution mechanic in 2026.",
+      "push_type": "trust_surface",
+      "roadmap_stage": "eighty_five_percent",
+      "scores": {
+        "speed": 9,
+        "movement_potential": 5,
+        "strategic_learning": 5,
+        "revenue_proximity": 5,
+        "distribution_potential": 7,
+        "artifact_reuse": 8,
+        "product_relevance": 5,
+        "internal_leverage": 8
+      },
+      "total": 6.5
+    },
+    {
+      "id": "push_927002e014c7bd9e",
+      "title": "Make /movement the semantic Claude Code workflow",
+      "description": "Make the Claude Code workflow canonical: one installable skill, aligned docs, proof receipt, exposure path, and signal rule.",
+      "artifact_type": "claude_code_workflow",
+      "rationale": "Make the workflow launchable, semantically legible, and repeatable through receipts, distribution, signal, and graduation rules. Current semantic thesis: The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface.",
+      "push_type": "core_product",
+      "roadmap_stage": "eighty_five_percent",
+      "market_hypothesis": "3 builders ask to run /movement on a repo within 7 days",
+      "graduation_rule": "If the core push creates clear usage or requests, fold its pattern into the default /movement scan and shape workflow.",
+      "scores": {
+        "speed": 5,
+        "movement_potential": 8,
+        "strategic_learning": 7,
+        "revenue_proximity": 5,
+        "distribution_potential": 5,
+        "artifact_reuse": 5,
+        "product_relevance": 9,
+        "internal_leverage": 8
+      },
+      "total": 6.5
+    },
+    {
+      "id": "push_0dc7e839c4a82c65",
+      "title": "Publish a repo-to-launch teardown",
+      "description": "Publish a repo-to-launch teardown that turns the project state into a useful artifact for builders and a distribution probe for the main product.",
+      "artifact_type": "teardown_page",
+      "rationale": "A teardown makes the thesis concrete: product work, GTM artifact, proof, and signal are one loop.",
+      "push_type": "distribution_probe",
+      "roadmap_stage": "portfolio_velocity",
+      "market_hypothesis": "3 meaningful replies, repo scans requested, installs, stars, or DMs from target builders in 7 days",
+      "graduation_rule": "If teardown demand appears, turn it into a repeatable micro-product and portfolio surface.",
+      "scores": {
+        "speed": 7,
+        "movement_potential": 8,
+        "strategic_learning": 7,
+        "revenue_proximity": 5,
+        "distribution_potential": 8,
+        "artifact_reuse": 5,
+        "product_relevance": 5,
+        "internal_leverage": 5
+      },
+      "total": 6.25
+    },
+    {
+      "id": "push_5a5c003b6bc86a3c",
+      "title": "Package as semantic marketplace plugin",
+      "description": "Package the existing surface as a Claude Code marketplace plugin. Smallest viable: plugin.json + 1 skill + README.",
+      "artifact_type": "public_tool",
+      "rationale": "Agent surface present. The plugin should market the workflow it actually performs: dev script, build script, build:skip-verify script, start script, test script.",
+      "push_type": "core_product",
+      "roadmap_stage": "eighty_five_percent",
+      "scores": {
+        "speed": 5,
+        "movement_potential": 8,
+        "strategic_learning": 7,
+        "revenue_proximity": 5,
+        "distribution_potential": 9,
+        "artifact_reuse": 5,
+        "product_relevance": 5,
+        "internal_leverage": 5
+      },
+      "total": 6.125
+    },
+    {
+      "id": "push_38d7554c824f756d",
+      "title": "Publish weekly changelog",
+      "description": "Write the launch / thesis post. Forces clarity on the wedge and produces a distribution receipt in one move.",
+      "artifact_type": "launch_post",
+      "rationale": "No changelog detected. Weekly receipts compound — distribution lever.",
+      "push_type": "proof_artifact",
+      "roadmap_stage": "eighty_five_percent",
+      "scores": {
+        "speed": 10,
+        "movement_potential": 7,
+        "strategic_learning": 5,
+        "revenue_proximity": 5,
+        "distribution_potential": 8,
+        "artifact_reuse": 5,
+        "product_relevance": 5,
+        "internal_leverage": 4
+      },
+      "total": 6.125
+    }
+  ]
+}
