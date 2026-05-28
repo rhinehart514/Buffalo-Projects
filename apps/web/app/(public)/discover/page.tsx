@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Button, Card, CardDescription, CardHeader } from "@/components/ui-next";
+import {
+  Button,
+  Card,
+  CardDescription,
+  CardHeader,
+} from "@/components/ui-next";
 
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Discovery paused — Buffalo Projects";

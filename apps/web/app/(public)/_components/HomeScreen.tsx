@@ -138,7 +138,6 @@ export function HomeScreen(_props: HomeScreenProps) {
                 </CardFooter>
               </Card>
             </Link>
-
           </div>
         </div>
       </section>
@@ -175,7 +174,6 @@ export function HomeScreen(_props: HomeScreenProps) {
           </div>
         </div>
       </section>
-
 
       {/* ───────────────────  BUILDER AUTOMATION  ─────────────────── */}
       <section className="border-t border-border">
@@ -309,7 +307,6 @@ const ANATOMY = [
   { label: "Outcomes", body: "Numbers that actually moved." },
   { label: "Access", body: "Send a link. Or let agents find it." },
 ];
-
 
 const AGENT_PRIMITIVES = [
   {
