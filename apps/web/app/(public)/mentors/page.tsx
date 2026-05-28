@@ -55,11 +55,6 @@ export default function MentorsLandingPage() {
             <Button asChild size="lg">
               <Link href="/signin">Sign in to vouch</Link>
             </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href="/discover">
-                Find a student you&rsquo;ve worked with
-              </Link>
-            </Button>
           </div>
         </div>
       </section>
@@ -161,11 +156,11 @@ export default function MentorsLandingPage() {
               <CardHeader>
                 <CardMeta>Signed in</CardMeta>
                 <CardTitle as="h3" className="text-[20px]">
-                  Find a student in Discover and vouch directly.
+                  Open their page and vouch directly.
                 </CardTitle>
                 <CardDescription className="text-[14px]">
-                  Sign in once, search for someone you&rsquo;ve worked with, and
-                  attach a structured vouch to their page.
+                  Sign in once, open the page of someone you&rsquo;ve worked
+                  with, and attach a structured vouch to their page.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -207,10 +202,7 @@ export default function MentorsLandingPage() {
           </h2>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/signin">Sign in</Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href="/discover">Find a student in Discover</Link>
+              <Link href="/signin">Sign in to vouch</Link>
             </Button>
           </div>
         </div>

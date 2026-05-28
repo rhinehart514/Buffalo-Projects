@@ -1,6 +1,8 @@
 # *
 User-agent: *
 Allow: /
+# Discover (org discovery) is deferred for the public-now launch.
+Disallow: /discover
 
 # Host
 Host: https://buffaloprojects.com

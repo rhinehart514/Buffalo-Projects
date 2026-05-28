@@ -40,16 +40,12 @@ export default async function BuffaloRegionDirectoryPage() {
           </h1>
           <p className="mt-6 max-w-[640px] text-[16px] leading-[1.55] text-foreground-secondary md:text-[17px]">
             College builders across the city, shipping software, research, food,
-            design, civic, and creative work. Browse by school below or rank by
-            shipped work over in Discover.
+            design, civic, and creative work. Browse by school below.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="md">
               <Link href="/join">Publish here</Link>
-            </Button>
-            <Button asChild size="md" variant="secondary">
-              <Link href="/discover">Search by shipped work</Link>
             </Button>
             <Button asChild size="md" variant="ghost">
               <Link href="/mentors">Vouch for someone</Link>
@@ -122,12 +118,12 @@ export default async function BuffaloRegionDirectoryPage() {
       {/* COMMUNITY CTAS — three participants */}
       <section className="border-t border-border bg-muted/45">
         <div className="mx-auto max-w-[1120px] px-6 py-16 md:px-8 md:py-20">
-          <p className="eyebrow font-mono">Three doors</p>
+          <p className="eyebrow font-mono">Two ways in</p>
           <h2 className="mt-4 max-w-[28ch] text-[26px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[32px]">
             Join the Buffalo network.
           </h2>
 
-          <div className="mt-8 grid gap-3 md:grid-cols-3">
+          <div className="mt-8 grid gap-3 md:grid-cols-2">
             <Link href="/join" className="group block no-underline">
               <Card
                 variant="interactive"
@@ -169,28 +165,6 @@ export default async function BuffaloRegionDirectoryPage() {
                 <CardFooter className="mt-auto">
                   <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
                     How vouches work →
-                  </span>
-                </CardFooter>
-              </Card>
-            </Link>
-            <Link href="/discover/signup" className="group block no-underline">
-              <Card
-                variant="interactive"
-                className="flex h-full flex-col"
-                padding="lg"
-              >
-                <CardHeader>
-                  <CardMeta>Org / Reviewer</CardMeta>
-                  <CardTitle as="h3" className="text-[18px]">
-                    Find Buffalo builders.
-                  </CardTitle>
-                  <CardDescription className="text-[13.5px]">
-                    Search by shipped work, vouches, live demos, and outcomes.
-                  </CardDescription>
-                </CardHeader>
-                <CardFooter className="mt-auto">
-                  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
-                    Request access →
                   </span>
                 </CardFooter>
               </Card>

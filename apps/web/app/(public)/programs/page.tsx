@@ -38,10 +38,7 @@ export default function ProgramsPage() {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/discover">Open Discover</Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href="/join">Publish your work</Link>
+              <Link href="/join">Show your work</Link>
             </Button>
           </div>
 

@@ -137,20 +137,30 @@ app/offline                  PWA offline fallback
 Public surface highlights:
 
 - `/b/[handle]` — builder work page. `/b/[handle]/[project]`, `/b/[handle]/json`, `/b/[handle]/edit` (owner-only)
-- `/discover`, `/discover/results`, `/discover/workspace`, `/discover/b/[handle]`
 - `/in/buffalo`, `/at/[school]` (Buffalo-area schools, see `BuffaloSchool` enum in `domain.ts`)
 - `/invite/[token]`, `/vouch/[token]`
 - Marketing: `/agents`, `/mentors`, `/developers`, `/how-it-works`, `/example`
-- Deferred/noindexed: `/programs`, `/programs/[id]`
+- Deferred/noindexed: `/programs`, `/programs/[id]`, and `/discover/*`
+  (org discovery — see below)
 
 Builder hub: `/app`, `/app/[projectId]`, `/app/projects/new`,
-`/app/discover`, `/app/network`, `/app/settings`.
+`/app/network`, `/app/settings`.
 
 Programs work is intentionally deferred for the public-now launch. Keep
 program routes noindexed and out of navigation/sitemaps until a founder
-explicitly reactivates that workflow. `/app/programs/new` should redirect
-to `/app/discover` while Programs is deferred; do not restore the posting
-form as part of this launch.
+explicitly reactivates that workflow. `/app/programs/new` redirects to
+`/app` while Programs is deferred; do not restore the posting form as
+part of this launch.
+
+Discover (org-facing discovery) is also deferred for the public-now
+launch — the bet is pure outbound (builders show their work and send one
+link), not orgs searching a directory that has no supply yet. `/discover`
+is a noindexed deferral notice, `/app/discover` redirects to `/app`,
+`Disallow: /discover` is set in `robots.txt`, and the public discover API
+(`/api/discover/{search,parse-query,org/signup}`) returns paused
+responses. The route group + components + `discoverySearchService.ts`
+stay in the repo so this is reversible when supply exists. See
+`WORK-SPEC.md` §4.4.
 
 QA-only fixture pages have been removed. `robots.txt` keeps
 `/qa-*` and `/__qa-*` disallowed in case anyone re-introduces one; if
@@ -171,7 +181,7 @@ Adding a new top-level route group needs a conversation first.
 | `/api/builder/*` | auth (owner) | Current authenticated builder's resources |
 | `/api/builders/*` | public-read | Any builder by handle, public-safe fields only |
 | `/api/cron/*` | Vercel cron header | Scheduled jobs |
-| `/api/discover/*` | mixed | Discover search, org accounts, contacts, impressions |
+| `/api/discover/*` | paused | Deferred — public search/parse-query/org-signup return paused responses; org-auth endpoints unreachable (no UI) |
 | `/api/github/*` | auth (owner) + webhook | OAuth + repo sync + webhook delivery |
 | `/api/invites/[token]` | public | Public project-invite landing |
 | `/api/mcp` | api-key | Backing endpoint for the MCP server |

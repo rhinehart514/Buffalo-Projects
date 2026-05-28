@@ -85,12 +85,12 @@ export function HomeScreen(_props: HomeScreenProps) {
       {/* ───────────────────  THREE DOORS  ─────────────────── */}
       <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
-          <p className="eyebrow">Three doors, one network</p>
+          <p className="eyebrow">Two ways in</p>
           <h2 className="mt-5 max-w-[28ch] text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[34px]">
-            Students publish. Mentors vouch. Orgs find.
+            Students publish. Mentors vouch.
           </h2>
 
-          <div className="mt-10 grid gap-3 md:grid-cols-3">
+          <div className="mt-10 grid gap-3 md:grid-cols-2">
             {/* Student door — type-led, headline as anchor */}
             <Link href="/join" className="group block no-underline">
               <Card
@@ -139,30 +139,6 @@ export function HomeScreen(_props: HomeScreenProps) {
               </Card>
             </Link>
 
-            {/* Org door — live query preview */}
-            <Link href="/discover" className="group block no-underline">
-              <Card
-                variant="interactive"
-                padding="xl"
-                className="flex h-full flex-col"
-              >
-                <CardHeader>
-                  <CardMeta>Org / Reviewer</CardMeta>
-                  <p className="mt-1 font-mono text-[12.5px] leading-[1.5] text-foreground">
-                    students at UB who shipped a Stripe integration this
-                    semester
-                  </p>
-                  <CardDescription className="mt-3 max-w-[34ch] text-[13px]">
-                    Describe who you&rsquo;re looking for, in plain English.
-                  </CardDescription>
-                </CardHeader>
-                <CardFooter className="mt-auto">
-                  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
-                    Open Discover <ArrowRight className="size-3.5" />
-                  </span>
-                </CardFooter>
-              </Card>
-            </Link>
           </div>
         </div>
       </section>
@@ -200,47 +176,6 @@ export function HomeScreen(_props: HomeScreenProps) {
         </div>
       </section>
 
-      {/* ───────────────────  ORGS — Discover  ─────────────────── */}
-      <section className="border-t border-border bg-muted/45">
-        <div className="mx-auto flex min-h-[60vh] max-w-[1100px] flex-col justify-center px-6 py-28 md:px-10 md:py-32">
-          <p className="eyebrow">Need a builder?</p>
-          <h2 className="mt-6 max-w-[16ch] text-[44px] font-semibold leading-[1.02] tracking-normal text-foreground sm:text-[60px] md:text-[72px]">
-            Search by what they shipped.
-          </h2>
-          <p className="mt-6 max-w-[44ch] text-[16px] leading-[1.55] text-foreground-secondary md:text-[18px]">
-            Describe who you&rsquo;re looking for, in plain English. Anchored to
-            Buffalo&rsquo;s schools and the local ecosystem — new, and filling
-            as students publish.
-          </p>
-
-          <ul className="mt-10 grid max-w-[640px] gap-2.5 text-[14px] text-foreground-secondary md:text-[15px]">
-            {EXAMPLE_QUERIES.map((q) => (
-              <li key={q}>
-                <Card
-                  variant="panel"
-                  padding="sm"
-                  radius="md"
-                  className="font-mono text-foreground-secondary"
-                >
-                  {q}
-                </Card>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-10 flex flex-col items-start gap-4">
-            <Button asChild size="lg" rightIcon={<ArrowRight />}>
-              <Link href="/discover">Open Discover</Link>
-            </Button>
-            <Link
-              href="/mentors"
-              className="text-[13.5px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
-            >
-              Recruiter or mentor? Vouch for someone you watched ship →
-            </Link>
-          </div>
-        </div>
-      </section>
 
       {/* ───────────────────  BUILDER AUTOMATION  ─────────────────── */}
       <section className="border-t border-border">
@@ -375,11 +310,6 @@ const ANATOMY = [
   { label: "Access", body: "Send a link. Or let agents find it." },
 ];
 
-const EXAMPLE_QUERIES = [
-  "students at UB who shipped a Stripe integration this semester",
-  "designers in Buffalo with vouches from a hiring manager",
-  "anyone with a deployed RAG demo and a faculty vouch",
-];
 
 const AGENT_PRIMITIVES = [
   {

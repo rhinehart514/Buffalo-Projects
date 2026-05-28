@@ -2,7 +2,6 @@
 
 import { AnimatePresence, m } from "framer-motion";
 import {
-  Compass,
   FilePlus2,
   FolderOpen,
   Home,
@@ -323,10 +322,6 @@ export function SidebarDock() {
               item={{ href: "/app", label: "Home", icon: Home, exact: true }}
               active={isActive(pathname, "/app", true)}
             />
-            <NavLink
-              item={{ href: "/app/discover", label: "Discover", icon: Compass }}
-              active={isActive(pathname, "/app/discover")}
-            />
           </div>
 
           <div>
@@ -385,7 +380,6 @@ export function MobileCommandBar() {
   const currentProject = recentProjects[0];
   const items: NavItem[] = [
     { href: "/app", label: "Home", icon: Home, exact: true },
-    { href: "/app/discover", label: "Discover", icon: Compass },
     {
       href: currentProject ? projectHref(currentProject) : "/app/projects/new",
       label: currentProject ? "Project" : "New",

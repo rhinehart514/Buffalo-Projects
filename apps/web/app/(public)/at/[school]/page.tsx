@@ -130,12 +130,12 @@ export default async function SchoolDirectoryPage({ params }: SchoolPageProps) {
       {/* COMMUNITY — three doors scoped to this school */}
       <section className="border-t border-border bg-muted/45">
         <div className="mx-auto max-w-[1120px] px-6 py-16 md:px-8 md:py-20">
-          <p className="eyebrow font-mono">Three doors</p>
+          <p className="eyebrow font-mono">Two ways in</p>
           <h2 className="mt-4 max-w-[34ch] text-[26px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[32px]">
             Join the {label} community.
           </h2>
 
-          <div className="mt-8 grid gap-3 md:grid-cols-3">
+          <div className="mt-8 grid gap-3 md:grid-cols-2">
             <Link href="/join" className="group block no-underline">
               <Card
                 variant="interactive"
@@ -176,28 +176,6 @@ export default async function SchoolDirectoryPage({ params }: SchoolPageProps) {
                 <CardFooter className="mt-auto">
                   <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
                     How vouches work →
-                  </span>
-                </CardFooter>
-              </Card>
-            </Link>
-            <Link href="/discover/signup" className="group block no-underline">
-              <Card
-                variant="interactive"
-                padding="lg"
-                className="flex h-full flex-col"
-              >
-                <CardHeader>
-                  <CardMeta>Org / Recruiter</CardMeta>
-                  <CardTitle as="h3" className="text-[18px]">
-                    Find {label} talent.
-                  </CardTitle>
-                  <CardDescription className="text-[13.5px]">
-                    Search by shipped work, vouches, live demos, and outcomes.
-                  </CardDescription>
-                </CardHeader>
-                <CardFooter className="mt-auto">
-                  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
-                    Request access →
                   </span>
                 </CardFooter>
               </Card>

@@ -198,12 +198,6 @@ export function PublicNav() {
             {isAuthenticated ? (
               <>
                 <Link
-                  href="/discover"
-                  className={`hidden md:block ${navLinkClass}`}
-                >
-                  For orgs
-                </Link>
-                <Link
                   href="/mentors"
                   className={`hidden md:block ${navLinkClass}`}
                 >
@@ -240,12 +234,6 @@ export function PublicNav() {
               </>
             ) : (
               <>
-                <Link
-                  href="/discover"
-                  className={`hidden md:block ${navLinkClass}`}
-                >
-                  For orgs
-                </Link>
                 <Link
                   href="/mentors"
                   className={`hidden md:block ${navLinkClass}`}
@@ -302,13 +290,6 @@ export function PublicNav() {
           >
             {isAuthenticated ? (
               <>
-                <Link
-                  href="/discover"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  For orgs
-                </Link>
                 <Link
                   href="/mentors"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
@@ -368,13 +349,6 @@ export function PublicNav() {
               </>
             ) : (
               <>
-                <Link
-                  href="/discover"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
-                  onClick={closeMobile}
-                >
-                  For orgs
-                </Link>
                 <Link
                   href="/mentors"
                   className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}

@@ -176,17 +176,28 @@ Lead with the log, not the projects grid.
   Order` is *stored*, so renaming keys in `proofPageSections.ts` needs a
   read-compat shim, not a hard rename.
 
-### 4.4 Discover (`/discover`) — demoted, not rebuilt
+### 4.4 Discover (`/discover`) — deferred (done 2026-05-28)
 
-Discover stays for orgs but is no longer a co-equal headline door. Its
-copy overclaims: "filter by shipped work, not keywords," while retrieval
-is substring matching (`discoverySearchService.ts:536`) against a
-near-empty directory.
+Discover overclaimed ("filter by shipped work, not keywords" while
+retrieval is substring matching, `discoverySearchService.ts:536`) against
+a near-empty directory, and it's off the pure-outbound critical path. It
+is now **deferred for the public-now launch**, mirroring how Programs is
+handled — fully reversible, code kept:
 
-- Nip the copy to match reality (early directory, honest expectations).
-- Reduce its nav/landing weight relative to the outbound flow.
-- **Do not** rebuild semantic search. No supply to search yet; that is
-  Phase 2 / signal-gated.
+- Removed from both navs ("For orgs") and the `/app` hub sidebar.
+- Removed from the landing (Org door → three-doors is now two; the
+  "Need a builder? Search by what they shipped" section deleted) and from
+  the `/in/buffalo` + `/at/[school]` community door grids.
+- `/discover` is a noindexed deferral notice; `/app/discover` redirects to
+  `/app`; `Disallow: /discover` added to `robots.txt`.
+- Public API paused: `/api/discover/{search,parse-query,org/signup}`
+  return paused responses. Org-auth `/api/discover/org/*` left intact but
+  unreachable (no UI).
+- Kept in repo: the `/discover` route group, `DiscoverScreen`,
+  `DiscoverSearchScreen`, `discoverySearchService.ts`. Reactivation =
+  rewire `/discover/page.tsx`, restore nav/landing entries, unpause API.
+- **Do not** rebuild semantic search. Reactivate only with real supply +
+  demonstrated org demand (Phase 2 / signal-gated).
 
 ## 5. Constraints preserved (do not break)
 
