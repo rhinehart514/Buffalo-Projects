@@ -96,8 +96,8 @@ export function DiscoverScreen() {
             Builder pages are MCP-readable.
           </CardTitle>
           <CardDescription className="mt-3 text-[14px]">
-            Each page has a JSON twin, project.md export, and MCP shape.
-            Hook Buffalo into Claude or Cursor — same schema everywhere.
+            Each page has a JSON twin, project.md export, and MCP shape. Hook
+            Buffalo into Claude or Cursor — same schema everywhere.
           </CardDescription>
         </div>
         <div className="flex flex-wrap gap-2">

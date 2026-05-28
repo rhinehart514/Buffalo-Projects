@@ -19,11 +19,7 @@ import { toast } from "sonner";
 
 import { NewProjectModal } from "./components/NewProjectModal";
 import { useAppData } from "./hooks/useAppData";
-import {
-  buildWorkLog,
-  type LogActorKind,
-  type LogEntry,
-} from "./lib/workLog";
+import { buildWorkLog, type LogActorKind, type LogEntry } from "./lib/workLog";
 
 import {
   Badge,

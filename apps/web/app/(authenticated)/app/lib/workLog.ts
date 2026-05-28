@@ -24,7 +24,10 @@ export interface LogEntry {
  * plain string so future MCP/CLI sources attribute correctly before the
  * WorkEntrySource type is widened to write them.
  */
-export function describeActor(source?: string, agentDrafted?: boolean): LogActor {
+export function describeActor(
+  source?: string,
+  agentDrafted?: boolean,
+): LogActor {
   if (agentDrafted) {
     return { kind: "agent", label: "logged by your AI co-pilot" };
   }

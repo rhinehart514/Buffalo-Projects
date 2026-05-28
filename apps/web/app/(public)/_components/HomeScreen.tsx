@@ -209,8 +209,8 @@ export function HomeScreen(_props: HomeScreenProps) {
           </h2>
           <p className="mt-6 max-w-[44ch] text-[16px] leading-[1.55] text-foreground-secondary md:text-[18px]">
             Describe who you&rsquo;re looking for, in plain English. Anchored to
-            Buffalo&rsquo;s schools and the local ecosystem — new, and filling as
-            students publish.
+            Buffalo&rsquo;s schools and the local ecosystem — new, and filling
+            as students publish.
           </p>
 
           <ul className="mt-10 grid max-w-[640px] gap-2.5 text-[14px] text-foreground-secondary md:text-[15px]">
