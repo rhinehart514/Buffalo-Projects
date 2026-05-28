@@ -114,7 +114,12 @@ describe("buildWorkLog date coercion across a JSON boundary", () => {
   it("falls an unparseable date to the epoch instead of NaN", () => {
     const log = buildWorkLog(
       [workEntry({ id: "w-real", occurredAt: new Date("2026-03-01") })],
-      [milestone({ id: "m-bad", publishedAt: "not-a-date" as unknown as Date })],
+      [
+        milestone({
+          id: "m-bad",
+          publishedAt: "not-a-date" as unknown as Date,
+        }),
+      ],
     );
     expect(log[0]?.id).toBe("we_w-real"); // real date wins; bad date sinks
     expect(Number.isNaN(log[0]?.date.getTime() ?? NaN)).toBe(false);
@@ -165,7 +170,10 @@ describe("groupLogEntries", () => {
   });
 
   it("treats an entry exactly 7 days old as no longer 'This week'", () => {
-    const [group] = groupLogEntries([entry("edge", "2026-05-21T12:00:00Z")], now);
+    const [group] = groupLogEntries(
+      [entry("edge", "2026-05-21T12:00:00Z")],
+      now,
+    );
     expect(group?.label).toBe("May 2026");
   });
 });
