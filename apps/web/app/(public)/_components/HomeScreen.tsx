@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  m,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "framer-motion";
+import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -178,7 +173,10 @@ export function HomeScreen(_props: HomeScreenProps) {
                   <m.span
                     aria-hidden
                     className="absolute inset-x-0 bottom-[0.1em] h-[0.055em] origin-left rounded-full bg-foreground"
-                    initial={{ scaleX: reduce ? 1 : 0, opacity: reduce ? 1 : 0 }}
+                    initial={{
+                      scaleX: reduce ? 1 : 0,
+                      opacity: reduce ? 1 : 0,
+                    }}
                     animate={{
                       scaleX: 1,
                       opacity: reduce ? 1 : [0, 1, 0.72, 1],
@@ -202,7 +200,10 @@ export function HomeScreen(_props: HomeScreenProps) {
                   />
                 </span>
               ) : (
-                <span key={word} className="mr-[0.22em] inline-block align-bottom">
+                <span
+                  key={word}
+                  className="mr-[0.22em] inline-block align-bottom"
+                >
                   {inner}
                 </span>
               );
