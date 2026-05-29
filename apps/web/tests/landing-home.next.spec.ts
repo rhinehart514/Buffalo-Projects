@@ -5,35 +5,48 @@ test.describe("Landing Page", () => {
 
   test.beforeEach(async ({ page }) => {
     await page.goto("/", { waitUntil: "load", timeout: 45_000 });
-    await expect(page.locator("h1")).toContainText("Show your work.", {
-      timeout: 15_000,
-    });
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Show your work." }),
+    ).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(750);
   });
 
-  test("renders the proof-page-first landing screen", async ({ page }) => {
-    await expect(page.locator("h1")).toContainText("Show your work.");
-    await expect(page.getByText("Built to be found.")).toBeVisible();
-    await expect(page.getByText(/free forever/i).first()).toBeVisible();
+  test("renders the work-first landing screen", async ({ page }) => {
     await expect(
-      page.getByRole("link", { name: "Make yours" }).first(),
-    ).toHaveAttribute("href", "/join");
+      page.getByRole("heading", { level: 1, name: "Show your work." }),
+    ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /see an example/i }).first(),
-    ).toHaveAttribute("href", "/example");
+      page.getByText("For college builders who ship"),
+    ).toBeVisible();
+    await expect(page.getByPlaceholder(/paste a repo/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
+    await expect(page.locator('header a[href="/join"]:visible')).toBeVisible();
+    await expect(page.locator('main a[href="/join"]').first()).toBeVisible();
+    await expect(page.locator('main a[href="/mentors"]').first()).toBeVisible();
   });
 
-  test("shows the three public doors", async ({ page }) => {
+  test("shows the current public doors", async ({ page }) => {
     await expect(
-      page.getByRole("heading", { name: "Publish your shipped work." }),
+      page.getByRole("heading", { name: "Students publish. Mentors vouch." }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Publish what you shipped." }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
-        name: "Vouch for the people you watched ship.",
+        name: "Find Buffalo builders worth backing.",
       }),
     ).toBeVisible();
+  });
+
+  test("hero start routes into the project-first join flow", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: "Start" }).click();
+
+    await expect(page).toHaveURL(/\/join$/, { timeout: 15_000 });
     await expect(
-      page.getByRole("heading", { name: "Find builders by proof." }),
+      page.getByRole("heading", { name: "What did you build?" }),
     ).toBeVisible();
   });
 
@@ -52,6 +65,7 @@ test.describe("Landing Page", () => {
     await expect(page.getByText("From scattered work")).toHaveCount(0);
     await expect(page.getByText("Capture the work")).toHaveCount(0);
     await expect(page.getByText("Example project paths")).toHaveCount(0);
+    await expect(page.getByText(/see an example/i)).toHaveCount(0);
   });
 
   test("no console errors", async ({ page }) => {
@@ -59,7 +73,9 @@ test.describe("Landing Page", () => {
     page.on("pageerror", (err) => errors.push(err.message));
 
     await page.reload({ waitUntil: "domcontentloaded" });
-    await expect(page.locator("h1")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Show your work." }),
+    ).toBeVisible();
 
     expect(errors).toEqual([]);
   });
@@ -72,10 +88,11 @@ test.describe("Landing Page — Mobile (390px)", () => {
   test("composer visible, no viewport overflow", async ({ page }) => {
     await page.goto("/", { waitUntil: "load", timeout: 45_000 });
 
-    await expect(page.locator("h1")).toBeVisible({ timeout: 15_000 });
     await expect(
-      page.getByRole("link", { name: "Make yours" }).first(),
-    ).toHaveAttribute("href", "/join");
+      page.getByRole("heading", { level: 1, name: "Show your work." }),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByPlaceholder(/paste a repo/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
     await page.waitForTimeout(750);
 
     const dimensions = await page.evaluate(() => ({

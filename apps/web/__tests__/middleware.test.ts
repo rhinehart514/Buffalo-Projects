@@ -331,23 +331,47 @@ describe("middleware — legacy redirects", () => {
 // Maintenance mode
 // =====================================================================
 describe("middleware — coming soon mode", () => {
-  it("redirects non-exempt paths to the launch surface", async () => {
+  it("redirects non-launch paths to the launch surface", async () => {
     process.env["COMING_SOON_MODE"] = "true";
     const middleware = await getMiddleware();
-    const request = createMockRequest("http://localhost:3000/app");
+    const request = createMockRequest("http://localhost:3000/programs");
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
     expect(response.redirectUrl).toBe("http://localhost:3000/");
   });
 
-  it("allows the launch surface itself", async () => {
+  it("allows public launch routes", async () => {
     process.env["COMING_SOON_MODE"] = "true";
     const middleware = await getMiddleware();
-    const request = createMockRequest("http://localhost:3000/");
+    const paths = [
+      "/",
+      "/join",
+      "/mentors",
+      "/developers",
+      "/agents",
+      "/b/test-builder",
+      "/llms.txt",
+      "/.well-known/buffalo.json",
+    ];
+
+    for (const path of paths) {
+      const request = createMockRequest(`http://localhost:3000${path}`);
+      const response = middleware(request as any);
+
+      expect(response.type).toBe("next");
+    }
+  });
+
+  it("keeps the normal auth guard for protected launch routes", async () => {
+    process.env["COMING_SOON_MODE"] = "true";
+    const middleware = await getMiddleware();
+    const request = createMockRequest("http://localhost:3000/app/settings");
     const response = middleware(request as any);
 
-    expect(response.type).toBe("next");
+    expect(response.type).toBe("redirect");
+    expect(response.redirectUrl).toContain("/signin");
+    expect(response.redirectUrl).toContain("redirect=%2Fapp%2Fsettings");
   });
 
   it("allows /_next static assets in coming soon mode", async () => {

@@ -22,6 +22,45 @@ const SECURITY_HEADERS = {
 // ============================================
 const COMING_SOON_MODE = process.env.COMING_SOON_MODE === "true";
 
+const STATIC_FILE_PATTERN =
+  /\.(png|jpg|jpeg|gif|svg|ico|webp|css|js|txt|json|xml|webmanifest)$/i;
+
+const COMING_SOON_PASS_THROUGH_PREFIXES = [
+  "/_next",
+  "/api",
+  "/favicon",
+  "/icons",
+  "/.well-known",
+  "/agents",
+  "/app",
+  "/b",
+  "/cli/login",
+  "/developers",
+  "/invite",
+  "/join",
+  "/legal",
+  "/linkedin-complete",
+  "/mentors",
+  "/offline",
+  "/signin",
+  "/signup",
+  "/vouch",
+] as const;
+
+function isPathOrChild(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+function isComingSoonPassThroughPath(pathname: string): boolean {
+  return (
+    pathname === "/" ||
+    STATIC_FILE_PATTERN.test(pathname) ||
+    COMING_SOON_PASS_THROUGH_PREFIXES.some((prefix) =>
+      isPathOrChild(pathname, prefix),
+    )
+  );
+}
+
 /**
  * Apply security headers to response
  */
@@ -36,21 +75,13 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // In maintenance mode, keep the real launch surface available instead of
-  // redirecting to a removed placeholder page.
+  // redirecting every landing CTA back to the home page.
   if (COMING_SOON_MODE) {
-    if (
-      pathname === "/" ||
-      pathname.startsWith("/_next") ||
-      pathname.startsWith("/api") ||
-      pathname.startsWith("/favicon") ||
-      pathname.match(/\.(png|jpg|jpeg|gif|svg|ico|webp|css|js)$/)
-    ) {
-      return applySecurityHeaders(NextResponse.next());
+    if (!isComingSoonPassThroughPath(pathname)) {
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL("/", request.url)),
+      );
     }
-
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/", request.url)),
-    );
   }
 
   // ============================================
@@ -263,7 +294,7 @@ export function middleware(request: NextRequest) {
   }
 
   // ============================================
-  // NORMAL AUTH MIDDLEWARE (disabled when COMING_SOON_MODE = true)
+  // NORMAL AUTH MIDDLEWARE
   // ============================================
   const PROTECTED_PATHS = [
     "/app", // Canonical authenticated hub
