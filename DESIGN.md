@@ -132,6 +132,13 @@ components:
     typography: "{typography.mono}"
 ---
 
+> **⚠ PARTIALLY STALE — verify against tokens + `CLAUDE.md` (2026-05-29) before trusting.**
+> This doc drifted from the code. Known-stale items (the rest still holds — neutral ink is still the primary/brand accent per `apps/web/src/tokens/brand.ts`):
+> 1. **Status accent is now brand blue `#2F73F0`**, not field-green `#5CA368` (retired, kept only as a dead primitive). The §2 success color, "The Restrained Status Rule," and "info is never blue / blue would import a tone the system doesn't carry" are wrong — blue is now in the system as the live/active/success/done **status** accent (not a brand fill). "The One Ink Rule" needs amending to: one neutral *brand* accent + one blue *status* accent.
+> 2. **The product noun is "work," not "proof page"** (proof page retired 2026-05-28). Prose using "proof page" is stale; the `Proof*` component names are still real.
+> 3. Landing/movement framing shifted (Buffalo-ecosystem movement, recruiter framing deferred) — but that's still placeholder in `CLAUDE.md`, so not yet documentable.
+> Refresh the stale parts; preserve the structure and named rules.
+
 # Design System: Buffalo Projects
 
 ## 1. Overview
