@@ -127,7 +127,8 @@ const forbiddenPublicEntrypointPatterns = [
 const requiredLaunchCopy = [
   {
     file: "apps/web/app/(public)/_components/HomeScreen.tsx",
-    phrase: "The proof page for college builders shipping in Buffalo.",
+    phrase:
+      "Your work, for college builders shipping in Buffalo. One link, kept current by your tools.",
   },
   {
     file: "apps/web/app/(public)/legal/terms/page.tsx",
@@ -299,10 +300,10 @@ for (const path of deferredProgramBackendPaths) {
 }
 
 if (
-  !programPostPage.includes('redirect("/app/discover")') &&
-  !programPostPage.includes("redirect('/app/discover')")
+  !programPostPage.includes('redirect("/app")') &&
+  !programPostPage.includes("redirect('/app')")
 ) {
-  failures.push("/app/programs/new must redirect while Programs is deferred.");
+  failures.push("/app/programs/new must redirect to the builder hub while Programs is deferred.");
 }
 
 if (existsSync(join(appRoot, programPostScreenPath))) {

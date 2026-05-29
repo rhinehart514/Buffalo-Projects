@@ -1,22 +1,20 @@
 import { NextResponse } from "next/server";
 
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
-import {
-  getBuilderByHandle,
-  getBuilderProjects,
-  getVouchesForBuilder,
-} from "@/services/domainService";
-import { getWorkEntries } from "@/services/workEntryService";
 import { getSiteUrl } from "@/utils/env";
+
+export const dynamic = "force-dynamic";
 
 interface RouteParams {
   params: Promise<{ handle: string }>;
 }
 
-function isProjectVisible(
-  project: Awaited<ReturnType<typeof getBuilderProjects>>[number],
-  token?: string,
-) {
+interface ProjectVisibility {
+  privacy?: string;
+  shareToken?: string | null;
+}
+
+function isProjectVisible(project: ProjectVisibility, token?: string) {
   if (project.privacy === "public") {
     return true;
   }
@@ -31,6 +29,10 @@ function hasVisibleProjectScope(
 }
 
 export async function GET(request: Request, { params }: RouteParams) {
+  const { getBuilderByHandle, getBuilderProjects, getVouchesForBuilder } =
+    await import("@/services/domainService");
+  const { getWorkEntries } = await import("@/services/workEntryService");
+
   const { handle } = await params;
   const url = new URL(request.url);
   const token = url.searchParams.get("token") ?? undefined;
