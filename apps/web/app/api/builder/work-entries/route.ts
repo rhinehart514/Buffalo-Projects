@@ -57,9 +57,9 @@ export async function POST(request: Request) {
   const INTEGRATION_SOURCES = ["mcp", "cli", "agent"] as const;
   const source: WorkEntrySource = session
     ? "manual"
-    : ((INTEGRATION_SOURCES as readonly string[]).includes(body.source ?? "")
-        ? (body.source as WorkEntrySource)
-        : "mcp");
+    : (INTEGRATION_SOURCES as readonly string[]).includes(body.source ?? "")
+      ? (body.source as WorkEntrySource)
+      : "mcp";
 
   try {
     const entry = await createManualWorkEntry(decoded.uid, {
