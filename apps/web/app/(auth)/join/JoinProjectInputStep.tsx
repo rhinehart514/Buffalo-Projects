@@ -2,14 +2,18 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import { LiveWorkPreview, ParsingDots } from "./JoinShared";
+import {
+  LiveWorkPreview,
+  ParsingDots,
+  type OwnershipIntent,
+} from "./JoinShared";
 
 import {
   AuthAlert,
   AuthHeader,
   AuthSubmitButton,
 } from "@/components/auth/FocusShell";
-import { Textarea } from "@/components/ui-next";
+import { Button, Textarea } from "@/components/ui-next";
 import { AlertCircle } from "@/icons";
 import type { ParsedArtifact } from "@/services/artifactParserService";
 import { logger } from "@/utils/logger";
@@ -17,9 +21,15 @@ import { logger } from "@/utils/logger";
 export function JoinProjectInputStep({
   onArtifact,
 }: {
-  onArtifact: (artifact: ParsedArtifact, raw: string) => void;
+  onArtifact: (
+    artifact: ParsedArtifact,
+    raw: string,
+    ownershipIntent: OwnershipIntent,
+  ) => void;
 }) {
   const [value, setValue] = useState("");
+  const [ownershipIntent, setOwnershipIntent] =
+    useState<OwnershipIntent>("owned");
   const [parsing, setParsing] = useState(false);
   const [parseError, setParseError] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -68,7 +78,7 @@ export function JoinProjectInputStep({
       }
 
       const data = (await res.json()) as { artifact: ParsedArtifact };
-      onArtifact(data.artifact, trimmed);
+      onArtifact(data.artifact, trimmed, ownershipIntent);
     } catch (err) {
       logger.error("Artifact parse failed:", err);
       setParseError("Network error. Check your connection and try again.");
@@ -101,6 +111,29 @@ export function JoinProjectInputStep({
             rows={4}
             className="min-h-[120px] text-[14px] focus-visible:border-success focus-visible:ring-success/30 disabled:opacity-60"
           />
+
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              type="button"
+              variant={ownershipIntent === "owned" ? "primary" : "secondary"}
+              size="sm"
+              onClick={() => setOwnershipIntent("owned")}
+              aria-pressed={ownershipIntent === "owned"}
+            >
+              My project
+            </Button>
+            <Button
+              type="button"
+              variant={
+                ownershipIntent === "contributed" ? "primary" : "secondary"
+              }
+              size="sm"
+              onClick={() => setOwnershipIntent("contributed")}
+              aria-pressed={ownershipIntent === "contributed"}
+            >
+              I contributed
+            </Button>
+          </div>
 
           {parseError && (
             <AuthAlert className="flex items-start gap-2">

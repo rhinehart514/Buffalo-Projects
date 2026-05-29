@@ -8,7 +8,15 @@ import { FieldValue } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
 import { workEntryId } from "@/services/normalizers/ids";
-import type { Project, WorkEntry, WorkEntrySource } from "@/types/domain";
+import { createRawWorkEventIdempotent } from "@/services/rawWorkEventService";
+import type {
+  Project,
+  RawWorkEventSource,
+  WorkEntry,
+  WorkEntryContributionStatus,
+  WorkEntryExtractionConfidence,
+  WorkEntrySource,
+} from "@/types/domain";
 
 function workEntriesRef(builderId: string) {
   return adminDb
@@ -29,6 +37,34 @@ function matchProject(
   return projects.find(
     (p) => p.githubRepoUrl?.replace(/\/$/, "").toLowerCase() === normalized,
   )?.id;
+}
+
+function rawSourceForWorkEntry(source: WorkEntrySource): RawWorkEventSource {
+  if (source === "github_commit") {
+    return "github_commit";
+  }
+  if (source === "github_release") {
+    return "github_release";
+  }
+  if (source === "cli") {
+    return "cli_push";
+  }
+  if (source === "mcp" || source === "agent") {
+    return "mcp_call";
+  }
+  return "manual";
+}
+
+function rawSourceRefForManualEntry(
+  source: WorkEntrySource,
+  data: { title: string; projectId?: string; sourceRef?: string },
+  now: Date,
+): string {
+  if (data.sourceRef?.trim()) {
+    return data.sourceRef.trim();
+  }
+  const minute = Math.floor(now.getTime() / 60_000);
+  return `${source}:${data.projectId ?? "unlinked"}:${data.title.trim()}:${minute}`;
 }
 
 // ── Idempotent creation (canonical for v1 evidence ingestion) ────
@@ -106,11 +142,28 @@ export async function createWorkEntriesFromCommits(
     const repoUrl = commit.repoUrl || `https://github.com/${commit.repo}`;
     const occurredAt = new Date(commit.date);
     const title = (commit.message || "").split("\n")[0]!.slice(0, 120);
+    const rawEvent = await createRawWorkEventIdempotent(builderId, {
+      source: "github_commit",
+      sourceRef: commit.sha,
+      projectId: matchProject(repoUrl, projects),
+      rawTitle: title,
+      rawSummary: commit.message,
+      rawUrl: repoUrl,
+      occurredAt,
+      extractionStatus: "extracted",
+      providerData: {
+        repo: commit.repo,
+        repoUrl,
+        sha: commit.sha,
+        message: commit.message,
+      },
+    });
 
     const entry: Omit<WorkEntry, "id"> = {
       builderId,
       source: "github_commit",
       projectId: matchProject(repoUrl, projects),
+      rawEventIds: [rawEvent.id],
       githubData: {
         sha: commit.sha.slice(0, 7),
         repoName: commit.repo,
@@ -169,11 +222,27 @@ export async function createWorkEntriesFromReleases(
     const repoUrl = release.repoUrl || `https://github.com/${release.repo}`;
     const occurredAt = new Date(release.date);
     const title = release.name || `Release ${release.tag}`;
+    const rawEvent = await createRawWorkEventIdempotent(builderId, {
+      source: "github_release",
+      sourceRef: `${release.repo}:${release.tag}`,
+      projectId: matchProject(repoUrl, projects),
+      rawTitle: title,
+      rawUrl: repoUrl,
+      occurredAt,
+      extractionStatus: "extracted",
+      providerData: {
+        repo: release.repo,
+        repoUrl,
+        tag: release.tag,
+        name: release.name,
+      },
+    });
 
     const entry: Omit<WorkEntry, "id"> = {
       builderId,
       source: "github_release",
       projectId: matchProject(repoUrl, projects),
+      rawEventIds: [rawEvent.id],
       githubData: {
         repoName: release.repo,
         repoUrl,
@@ -257,16 +326,46 @@ export async function createManualWorkEntry(
     annotation?: string;
     /** Who logged it. Defaults to a hand-typed entry; integrations pass their own. */
     source?: WorkEntrySource;
+    visibility?: "public" | "private";
+    sourceRef?: string;
+    rawEventSource?: RawWorkEventSource;
+    rawTitle?: string;
+    rawSummary?: string;
+    rawUrl?: string;
+    providerData?: Record<string, unknown>;
+    externalProjectRefId?: string;
+    contributionRequestId?: string;
+    contributionStatus?: WorkEntryContributionStatus;
+    extractionConfidence?: WorkEntryExtractionConfidence;
   },
 ): Promise<WorkEntry> {
   const now = new Date();
+  const source = data.source ?? "manual";
+  const rawEvent = await createRawWorkEventIdempotent(builderId, {
+    source: data.rawEventSource ?? rawSourceForWorkEntry(source),
+    sourceRef: rawSourceRefForManualEntry(source, data, now),
+    projectId: data.projectId,
+    externalProjectRefId: data.externalProjectRefId,
+    contributionRequestId: data.contributionRequestId,
+    rawTitle: data.rawTitle ?? data.title,
+    rawSummary: data.rawSummary ?? data.annotation,
+    rawUrl: data.rawUrl,
+    providerData: data.providerData,
+    occurredAt: now,
+    extractionStatus: "extracted",
+  });
   const entry: Omit<WorkEntry, "id"> = {
     builderId,
-    source: data.source ?? "manual",
+    source,
     projectId: data.projectId,
+    rawEventIds: [rawEvent.id],
+    externalProjectRefId: data.externalProjectRefId,
+    contributionRequestId: data.contributionRequestId,
+    contributionStatus: data.contributionStatus ?? "owned",
+    extractionConfidence: data.extractionConfidence ?? "medium",
     title: data.title,
     annotation: data.annotation,
-    visibility: "public",
+    visibility: data.visibility ?? "private",
     dateKey: toDateKey(now),
     occurredAt: now,
     createdAt: now,

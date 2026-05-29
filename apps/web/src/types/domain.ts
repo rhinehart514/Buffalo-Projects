@@ -459,10 +459,74 @@ export type WorkEntrySource =
   | "cli"
   | "agent";
 
+export type RawWorkEventSource =
+  | "github_push"
+  | "github_commit"
+  | "github_release"
+  | "mcp_call"
+  | "cli_push"
+  | "manual"
+  | "artifact_parse";
+
+export type RawWorkEventExtractionStatus =
+  | "pending"
+  | "extracted"
+  | "ignored"
+  | "needs_review";
+
+export type WorkEntryContributionStatus =
+  | "owned"
+  | "self_logged_external"
+  | "owner_requested"
+  | "owner_email_verified"
+  | "owner_claimed_project"
+  | "contribution_confirmed"
+  | "declined"
+  | "expired"
+  | "revoked";
+
+export type WorkEntryExtractionConfidence = "high" | "medium" | "low";
+
+export interface RawWorkEvent {
+  id: string;
+  builderId: string;
+  source: RawWorkEventSource;
+  sourceRef: string;
+  occurredAt: Date;
+  dateKey: string;
+  projectId?: string;
+  externalProjectRefId?: string;
+  contributionRequestId?: string;
+  rawTitle?: string;
+  rawSummary?: string;
+  rawUrl?: string;
+  providerData?: Record<string, unknown>;
+  extractionStatus: RawWorkEventExtractionStatus;
+  visibility: "private";
+  createdAt: Date;
+}
+
+export interface WorkActivityHeatMapDay {
+  dateKey: string;
+  total: number;
+  sources: {
+    github: number;
+    mcp: number;
+    cli: number;
+    manual: number;
+    artifact: number;
+  };
+}
+
 export interface WorkEntry {
   id: string;
   builderId: string;
   projectId?: string; // linked via repo URL → Project.githubRepoUrl match
+  rawEventIds?: string[];
+  externalProjectRefId?: string;
+  contributionRequestId?: string;
+  contributionStatus?: WorkEntryContributionStatus;
+  extractionConfidence?: WorkEntryExtractionConfidence;
 
   source: WorkEntrySource;
 
@@ -482,6 +546,56 @@ export interface WorkEntry {
 
   occurredAt: Date; // when work happened
   createdAt: Date; // when captured in our system
+}
+
+export interface ExternalProjectRef {
+  id: string;
+  builderId: string;
+  title: string;
+  description?: string;
+  sourceUrl?: string;
+  githubRepoUrl?: string;
+  ownerEmail?: string;
+  ownerName?: string;
+  canonicalOwnerId?: string;
+  canonicalProjectId?: string;
+  ownershipStatus:
+    | "unclaimed"
+    | "owner_requested"
+    | "owner_email_verified"
+    | "owner_claimed_project"
+    | "declined"
+    | "expired";
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ContributionRequest {
+  id: string;
+  requesterId: string;
+  externalProjectRefId: string;
+  workEntryIds: string[];
+  ownerEmail: string;
+  ownerName?: string;
+  tokenHash: string;
+  tokenExpiresAt: Date;
+  status:
+    | "draft"
+    | "owner_requested"
+    | "owner_email_verified"
+    | "owner_claimed_project"
+    | "contribution_confirmed"
+    | "declined"
+    | "expired"
+    | "revoked";
+  canonicalOwnerId?: string;
+  canonicalProjectId?: string;
+  confirmedRole?: ProjectRole;
+  declinedReason?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  requestedAt?: Date;
+  reviewedAt?: Date;
 }
 
 // ── ProofSuggestion ─────────────────────────────────────────────────

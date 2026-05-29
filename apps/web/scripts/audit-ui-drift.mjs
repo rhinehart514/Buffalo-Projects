@@ -35,6 +35,10 @@ const checks = [
     name: "suppressed focus style",
     pattern: /focus-visible:ring-0|:focus-visible\s*\{\s*outline:\s*none/g,
   },
+  {
+    name: "pulsing UI affordance",
+    pattern: /\banimate-(?:ping|pulse)\b/g,
+  },
 ];
 
 const nativeControlPattern =

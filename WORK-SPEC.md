@@ -10,15 +10,23 @@ locked docs.
 
 ## 0. The decision in one paragraph
 
+**Direction update (2026-05-29).** The product focus is **work
+velocity**, not "a public work page." `/b/[handle]` remains the
+inspectable output, but Buffalo Projects is valuable because it shows
+progression: what a builder keeps shipping, which sources support it,
+and who can validate it. Use the full product name **Buffalo Projects**
+in product copy; "Buffalo" is the place/ecosystem identity, not the
+product name.
+
 The product has no stable primary noun. The same loop is called "Drop a
 project," "Now," "My work," "Journey," and "proof page" across nav, hub,
 and the public page. That incoherence — not the pixels — is what reads as
 confusing and generic. This spec picks **one noun: Work.** A student
-*logs their work*; others *see their work*; the headline already says
-*show your work*. The public artifact is no longer a "proof page" you
-assemble and send — it is the public view of a log that fills itself as
-you build. Agents (your AI co-pilot via MCP, your terminal via CLI) become
-*visible actors* on that log, not invisible plumbing.
+*logs their work*; others *see their work*; the headline should make the
+velocity promise clear. The public output is no longer a "proof page" you
+assemble and send - it is the readable view of a record that shows pace,
+sources, and validation. Agents (your AI co-pilot via MCP, your terminal
+via CLI) become *visible actors* on that log, not invisible plumbing.
 
 **Verdict: build, scoped and phased.** Phase 0 (vocabulary + trust fix)
 is pre-launch and cheap. Phase 1 (the log re-architecture + actor model)
@@ -37,8 +45,8 @@ part — it cures the incoherence directly.
 | Public page | **[Name]'s work** |
 | Input verb | **log** your work |
 | Output verb | **show** your work |
-| Landing headline | **Show your work.** (already live) |
-| Primary CTA | **Show your work →** (`/join`) |
+| Landing headline | **Show your work velocity.** |
+| Primary CTA | **Start with one project** or **Show your work** (`/join`) |
 
 Banned synonyms — delete on sight:
 
@@ -66,7 +74,8 @@ Your work  (the object)
 ```
 
 - **The log** = the reverse-chronological stream of entries.
-- **The public page** = the public slice of the log + identity + vouches.
+- **The public page** = the readable output of the velocity record: the
+  public slice of the log + identity + vouches.
 - **A project** survives, demoted: a quiet grouping/filter over entries,
   never the first thing a builder sees. (Resolves prior open question 1.)
 
@@ -75,8 +84,9 @@ Your work  (the object)
 Today "the log" is split across two storage objects with mismatched
 source vocabularies:
 
-- `WorkEntrySource = "github_commit" | "github_release" | "manual"`
-  (`domain.ts:445`) — **cannot represent an MCP, CLI, or agent write.**
+- `WorkEntrySource = "github_commit" | "github_release" | "manual" |
+  "mcp" | "cli" | "agent"` (`domain.ts:454`) — can represent manual,
+  GitHub, MCP, CLI, and agent writes.
 - `Milestone.source = "manual" | "github" | "agent-draft"`
   (`domain.ts:423`) — *can* represent agent writes.
 
@@ -131,6 +141,37 @@ trap.
 
 ## 4. Surface map
 
+### 4.0 Landing next-push chooser
+
+The landing timer is a choice surface. It should count down to a
+decision point and let people pick which next push Buffalo Projects
+should ship, instead of presenting one predetermined artifact.
+
+The surrounding marketing narrative should be future-tense and
+continuous: Buffalo Projects will keep shipping public GTM pushes, and
+the community can help choose what ships next. Do not make the timer feel
+like a one-off launch countdown.
+
+Approved option set:
+
+1. **Link projects to past Buffalo events** - builders attach projects
+   to hackathons, showcases, classes, pitch nights, and competitions.
+2. **Event organizers validate outcomes** - organizers can confirm
+   winners, finalists, demos, prizes, or participation.
+3. **Developer and agent docs** - a direct docs page for MCP, GitHub,
+   links, resumes/docs, JSON, `project.md`, and agent consumption.
+
+Rules:
+
+- Explain "push" in plain language before using it as a noun.
+- Use explicit shipping language: "what should Buffalo Projects ship
+  next?", "next public push", and "shipping continuously."
+- If votes/selections are not persisted yet, do not fake persistence.
+- The chooser must not create a peer feed, popularity leaderboard, or
+  generic browse surface.
+- The winner becomes the next GTM artifact only after founder approval
+  and implementation scope review.
+
 ### 4.1 Nav (`AdaptiveNav.tsx`)
 
 - **Logged out:** brand "Buffalo Projects" · "For orgs" (`/discover`) ·
@@ -152,6 +193,10 @@ Lead with the log, not the projects grid.
   log; not the first thing shown.
 - **Sources panel:** GitHub / CLI / MCP connection state — connecting
   sources must be visible and easy, or "logs itself" is hollow.
+- **Owner activity heat map:** private source-ledger counts from
+  RawWorkEvents across GitHub, MCP, CLI, manual, and artifact-parse
+  inputs. It shows "Buffalo Projects saw work activity," not public
+  verification.
 - **Empty state:** "Nothing logged yet. Paste one thing you shipped."
   (Preserves the not-GitHub-gated entry — a hard constraint.)
 - **Publish:** folds into the log — visibility is per entry/project. No
@@ -221,6 +266,8 @@ make your page, send the link. Deferred, reversible, code kept in git:
   feed. A reverse-chron stream risks *looking* social; no follow / feed /
   reactions / comments.
 - **Builder-controlled visibility** — per entry/project; default private.
+- **Raw source privacy** — RawWorkEvents and contribution requests are
+  owner/admin-only substrate. Public pages never serialize them.
 - **Buffalo identity** — `BuffaloSchool` enum stays hardcoded; no new
   cities.
 - **Naming debt** — rename *labels*, shim *stored keys*. Don't casually
@@ -242,7 +289,7 @@ pre-launch; the heavy log work is not.
   → Work / Show your work / Your public page / Your work, across both
   `AdaptiveNav` and `PublicNav`; brand "Buffalo" → "Buffalo Projects".
 - [x] Stripped the public-page trust leak (scoring vocab) and collapsed
-  the hero to identity-led + one proof object; removed `ProofSummary`
+  the hero to identity-led + one work object; removed `ProofSummary`
   from the hero (§4.3). Verified on `/b/jacob-rhinehart`.
 - [x] Nipped Discover overclaim copy ("filter by shipped work, not
   keywords") to honest plain-English + early-directory framing (§4.4).
@@ -268,17 +315,17 @@ pre-launch; the heavy log work is not.
 - [x] Hub `/app` re-leads with the **Your work** log; **Projects**
   demoted to a collection below; header reframed to the log; "My work" →
   "Your public page" (§4.2). Browser-verified on `/app` as a real builder.
-- **Deferred (intentional):** widening `WorkEntrySource` with
-  `mcp`/`cli`/`agent`. No writer produces those yet, so the type stays
-  as-is to avoid dead capability; `describeActor` already accepts those
-  string values, so the day a writer lands no UI change is needed. Agent
-  attribution works today via the `Milestone` `agent-draft` source.
+- **Shipped:** `WorkEntrySource` now includes `mcp`/`cli`/`agent`; API-key
+  writers can name themselves, and the CLI writes `source: "cli"` so the
+  hub renders those entries as "via buffalo push."
 - Verification: full `typecheck` + `lint --max-warnings=0` clean; 5
   `workLog` unit tests pass; `/app` rendered + screenshot-checked.
 
 ### Phase 2 — signal-gated, post-launch (only if pull)
 
 - Converge log storage onto one object.
+- Expand contributed-project owner claim UX after the private
+  ExternalProjectRef / ContributionRequest foundation proves useful.
 - Deeper Discover / two-sided discovery — only with real supply +
   demonstrated org demand.
 - Agent-reader GTM surfaces (see §9), driven by `/gtm`.
@@ -306,22 +353,29 @@ pre-launch; the heavy log work is not.
   noun-update note pointing here. Zero stray "proof page" prose remains
   (only the notes' explicit "'proof page' is retired" mentions).
 
-## 8a. Positioning line — locked
+## 8a. Positioning line
 
-The hero/positioning line is **"Show your work — for college builders
-shipping in Buffalo."** Live in `app/layout.tsx` meta, the landing, and
-the marketing surfaces. `/gtm` may still sharpen audience/channel/proof,
-but the noun and hero sentence are committed, not provisional.
+The hero/positioning line is now **"Show your work velocity."** The
+supporting line should explain Buffalo Projects plainly: it connects
+projects, GitHub, links, resumes/docs, MCP/CLI, and validation into a
+record of what a builder keeps shipping. `/gtm` may sharpen audience,
+channel, and proof, but it should not return to "public work page" as the
+primary promise.
 
 ## 9. GTM handoff (for `/gtm`)
 
 The noun is the positioning, so `/product` and `/gtm` share this input:
 
-- **Positioning:** "Show your work — it logs itself as you build."
+- **Positioning:** "Show your work velocity."
+- **Marketing tense:** future-facing and continuous. Landing copy should
+  describe what Buffalo Projects will ship next, not only what exists
+  today.
 - **Audience:** Buffalo CS builders *mid-build* (not job-hunting).
-- **Agent-as-reader:** the hiring agent as an audience to position and
-  build a funnel for (JSON twin, `/api/mcp`, `/llms.txt`). push_85ec
-  (llms.txt + agent-fetch instrumentation) is the first probe.
+- **Inputs:** MCP, GitHub, links, resumes/docs, CLI, manual work, and
+  validation.
+- **Agent/docs path:** a straight-to-the-point docs page is a valid next
+  push option. JSON twin, `/api/mcp`, `/llms.txt`, and `project.md`
+  remain capabilities, not the landing headline.
 - **Signal that matters:** return-to-log retention, not one-time publish.
 
 Invoke `/gtm` to turn this into audience / channel / threshold. Do not

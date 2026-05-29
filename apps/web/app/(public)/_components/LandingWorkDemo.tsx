@@ -102,17 +102,6 @@ function useTypewriter(text: string, active: boolean, cps = 42) {
   return text.slice(0, n);
 }
 
-function Dot({ pulse = false }: { pulse?: boolean }) {
-  return (
-    <span className="relative flex size-1.5">
-      {pulse && (
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-success/70" />
-      )}
-      <span className="relative inline-flex size-1.5 rounded-full bg-success" />
-    </span>
-  );
-}
-
 function ToolCard({
   name,
   state,
@@ -186,7 +175,6 @@ function Terminal({ step }: { step: number }) {
         <span>claude code</span>
         <span className="flex-1" />
         <span className="text-foreground/40">buffalo mcp</span>
-        <Dot pulse />
       </div>
 
       {/* conversation — bottom anchored */}
@@ -202,7 +190,7 @@ function Terminal({ step }: { step: number }) {
           <span className="flex-1 text-pretty text-foreground">
             {step === 0 ? typed1 : PROMPT_1}
             {step === 0 && typed1.length < PROMPT_1.length && (
-              <span className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 animate-pulse bg-success" />
+              <span className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 bg-success" />
             )}
           </span>
         </div>
@@ -268,7 +256,7 @@ function Terminal({ step }: { step: number }) {
             <span className="flex-1 text-foreground">
               {step === 9 ? typed2 : PROMPT_2}
               {step === 9 && typed2.length < PROMPT_2.length && (
-                <span className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 animate-pulse bg-success" />
+                <span className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 bg-success" />
               )}
             </span>
           </div>
@@ -339,8 +327,8 @@ function WorkPanel({ step }: { step: number }) {
           <span className="text-foreground">/b/zachbenson</span>
         </span>
         <span className="flex-1" />
-        <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-success">
-          <Dot pulse /> Live
+        <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-success">
+          Live
         </span>
       </div>
 
@@ -444,13 +432,13 @@ function WorkPanel({ step }: { step: number }) {
                       className="flex flex-wrap gap-1.5 overflow-hidden"
                     >
                       <span className="inline-flex items-center gap-1.5 rounded border border-border px-2 py-1 font-mono text-[10px] text-foreground-secondary">
-                        <Dot /> Repo{" "}
+                        Repo{" "}
                         <span className="text-foreground/40">
                           github.com/zb/ridematch
                         </span>
                       </span>
                       <span className="inline-flex items-center gap-1.5 rounded border border-border px-2 py-1 font-mono text-[10px] text-foreground-secondary">
-                        <Dot /> Demo{" "}
+                        Demo{" "}
                         <span className="text-foreground/40">
                           devpost.com/ridematch
                         </span>
@@ -475,10 +463,7 @@ function WorkPanel({ step }: { step: number }) {
               <div className="mb-2 font-mono text-[9px] uppercase tracking-[0.16em] text-foreground/40">
                 Milestones
               </div>
-              <div className="flex items-start gap-2">
-                <span className="mt-1">
-                  <Dot />
-                </span>
+              <div>
                 <div>
                   <div className="text-[12px] font-semibold text-foreground">
                     1st place — Mobility track
@@ -501,7 +486,7 @@ function WorkPanel({ step }: { step: number }) {
               transition={{ duration: 0.5, ease: EASE }}
               className="mt-4 flex items-center gap-1.5 border-t border-border pt-3 font-mono text-[10px] text-foreground-secondary"
             >
-              <Dot /> Auto-updated from your tools · just now
+              Auto-updated from your tools · just now
             </m.div>
           )}
         </AnimatePresence>

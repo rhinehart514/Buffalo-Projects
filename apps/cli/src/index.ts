@@ -962,6 +962,7 @@ async function logWork(title: string, options: CliOptions): Promise<number> {
         annotation: options.note,
         projectId: options.project,
         source: "cli",
+        operationId: randomUUID(),
       }),
     },
   );

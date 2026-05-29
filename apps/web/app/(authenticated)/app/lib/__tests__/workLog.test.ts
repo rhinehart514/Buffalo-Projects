@@ -77,6 +77,20 @@ describe("buildWorkLog", () => {
     expect(entry?.actor.kind).toBe("agent");
     expect(entry?.date.toISOString()).toContain("2026-05-01");
   });
+
+  it("carries contribution status from work entries", () => {
+    const [entry] = buildWorkLog(
+      [
+        workEntry({
+          title: "Built importer on a teammate project",
+          contributionStatus: "self_logged_external",
+        }),
+      ],
+      [],
+    );
+
+    expect(entry?.contributionStatus).toBe("self_logged_external");
+  });
 });
 
 // Regression: a published milestone's publishedAt is a Firestore Timestamp on

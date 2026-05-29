@@ -2,15 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardMeta,
-  CardTitle,
-} from "@/components/ui-next";
+import { Badge, Card, CardDescription, CardMeta } from "@/components/ui-next";
+import { FileText, Github, Link2, Linkedin, MessageSquare } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { ParsedArtifact } from "@/services/artifactParserService";
 
@@ -18,6 +11,7 @@ import type { ParsedArtifact } from "@/services/artifactParserService";
 
 export type JoinStep = "input" | "account";
 export type VisibilityIntent = "link" | "publish" | "draft";
+export type OwnershipIntent = "owned" | "contributed";
 
 // ── Type badge ────────────────────────────────────────────────────────
 
@@ -99,7 +93,7 @@ function nextProofAction(artifact: ParsedArtifact) {
   if (!artifact.sourceUrl) {
     return "Attach a repo, live URL, screenshot, or doc people can inspect.";
   }
-  return "Ask one user, teammate, mentor, or classmate to vouch for what they saw.";
+  return "Clarify what changed, then choose when this work should be shared.";
 }
 
 function visibilityPreview(intent: VisibilityIntent) {
@@ -112,48 +106,412 @@ function visibilityPreview(intent: VisibilityIntent) {
   return { label: "Private", variant: "secondary" as const };
 }
 
-// ── Live work-page preview (join input step) ──────────────────────────
-//
-// Reacts to the raw input as the builder types. Honest by construction:
-// it only echoes what was actually typed (first line → title) plus a
-// cheap client-side guess at the source kind. Everything we haven't
-// verified stays skeleton — no fabricated parse results. The blue pulse
-// reads as "live" (the brand's success/active channel).
+// Live work-page preview (join input step). This stays client-side and honest:
+// it only reacts to text the builder has typed, then leaves richer parsing to
+// the server step after Continue.
 
-function detectSource(input: string): {
+type LiveSourceKind =
+  | "empty"
+  | "github"
+  | "resume"
+  | "linkedin"
+  | "document"
+  | "website"
+  | "text";
+
+type LiveBadgeVariant = "success" | "secondary" | "warning";
+
+interface LiveSource {
+  kind: LiveSourceKind;
   label: string;
-  variant: "success" | "secondary" | "warning";
-} {
-  const t = input.trim();
-  if (!t) {
-    return { label: "Work page", variant: "secondary" };
-  }
-  if (/github\.com/i.test(t)) {
-    return { label: "GitHub", variant: "success" };
-  }
-  if (
-    /^https?:\/\//i.test(t) ||
-    /\b[\w-]+\.(com|org|io|dev|app|net|ai|co|xyz|sh)\b/i.test(t)
-  ) {
-    return { label: "Website", variant: "secondary" };
-  }
-  return { label: "Description", variant: "warning" };
+  variant: LiveBadgeVariant;
+  Icon?: typeof Github;
+  helper: string;
+  nextAction: string;
 }
 
-function deriveTitle(input: string): string {
-  const firstLine = input.trim().split("\n")[0]?.trim() ?? "";
-  if (!firstLine) {
+interface LivePreviewModel {
+  source: LiveSource;
+  title: string;
+  description: string;
+  chips: string[];
+  isEmpty: boolean;
+}
+
+const SOURCE_CONFIG: Record<LiveSourceKind, LiveSource> = {
+  empty: {
+    kind: "empty",
+    label: "Work page",
+    variant: "secondary",
+    helper: "Paste a repo, resume, link, or one shipped thing.",
+    nextAction: "Add one concrete artifact to start the page.",
+  },
+  github: {
+    kind: "github",
+    label: "GitHub",
+    variant: "success",
+    Icon: Github,
+    helper:
+      "Repo signal detected. Buffalo can turn this into inspectable work.",
+    nextAction: "Add what changed, who used it, or why the repo matters.",
+  },
+  resume: {
+    kind: "resume",
+    label: "Resume",
+    variant: "success",
+    Icon: FileText,
+    helper:
+      "Resume signal detected. The page should anchor it to shipped work.",
+    nextAction: "Add one project link or outcome so the resume has evidence.",
+  },
+  linkedin: {
+    kind: "linkedin",
+    label: "LinkedIn",
+    variant: "secondary",
+    Icon: Linkedin,
+    helper:
+      "Profile link detected. This can support identity, not replace work.",
+    nextAction: "Add a project, repo, or shipped artifact beside the profile.",
+  },
+  document: {
+    kind: "document",
+    label: "Document",
+    variant: "secondary",
+    Icon: FileText,
+    helper:
+      "Document link detected. Buffalo will keep it attached as evidence.",
+    nextAction: "Add a short note about what this document proves.",
+  },
+  website: {
+    kind: "website",
+    label: "Website",
+    variant: "secondary",
+    Icon: Link2,
+    helper: "Live link detected. This can become an inspectable project entry.",
+    nextAction: "Add the shipped change, audience, or result behind the link.",
+  },
+  text: {
+    kind: "text",
+    label: "Description",
+    variant: "warning",
+    Icon: MessageSquare,
+    helper: "Description detected. This is enough to start without a link.",
+    nextAction:
+      "Attach a repo, live URL, screenshot, resume, or collaborator next.",
+  },
+};
+
+function truncate(value: string, length: number) {
+  const trimmed = value.trim();
+  if (trimmed.length <= length) {
+    return trimmed;
+  }
+  return `${trimmed.slice(0, length - 1).trimEnd()}...`;
+}
+
+function normalizeDraftText(value: string) {
+  return value
+    .replace(/\bfocused\s+on([a-z])/gi, "focused on $1")
+    .split("\n")
+    .map((line) => line.replace(/[^\S\r\n]+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
+function extractGithub(input: string) {
+  return input.match(/github\.com\/([\w.-]+)\/([\w.-]+)/i);
+}
+
+function extractUrl(input: string): URL | null {
+  const rawUrl = input.match(/https?:\/\/[^\s)]+/i)?.[0];
+  if (!rawUrl) {
+    return null;
+  }
+  try {
+    return new URL(rawUrl);
+  } catch {
+    return null;
+  }
+}
+
+function detectSource(input: string): LiveSource {
+  const text = input.trim();
+  if (!text) {
+    return SOURCE_CONFIG.empty;
+  }
+  if (extractGithub(text)) {
+    return SOURCE_CONFIG.github;
+  }
+  if (/\b(resume|cv|curriculum vitae)\b/i.test(text) || /\.pdf\b/i.test(text)) {
+    return SOURCE_CONFIG.resume;
+  }
+  if (/linkedin\.com/i.test(text)) {
+    return SOURCE_CONFIG.linkedin;
+  }
+  if (/docs\.google\.com|notion\.site|notion\.so/i.test(text)) {
+    return SOURCE_CONFIG.document;
+  }
+  if (
+    /^https?:\/\//i.test(text) ||
+    /\b[\w-]+\.(com|org|io|dev|app|net|ai|co|xyz|sh|edu)\b/i.test(text)
+  ) {
+    return SOURCE_CONFIG.website;
+  }
+  return SOURCE_CONFIG.text;
+}
+
+function prettifySlug(value: string) {
+  return value
+    .replace(/\.git$/i, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function cleanTitleCandidate(value: string) {
+  return value
+    .replace(/\s+\b(?:for|with|that|to|because)\b.*$/i, "")
+    .replace(/[.!?].*$/, "")
+    .trim();
+}
+
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function titleFromDefinition(input: string) {
+  const firstLine = normalizeDraftText(input).split("\n")[0]?.trim() ?? "";
+  const definition = firstLine.match(
+    /^([A-Za-z][A-Za-z0-9 .'-]{1,42}?)\s+(?:is|was|will be|became|becomes)\s+(?:a|an|the)\s+(.{8,})$/i,
+  );
+  if (definition?.[1]) {
+    const title = cleanTitleCandidate(definition[1]);
+    if (title.split(/\s+/).length <= 4) {
+      return title;
+    }
+  }
+
+  const action = firstLine.match(
+    /^([A-Za-z][A-Za-z0-9 .'-]{1,42}?)\s+(?:helps|lets|allows|enables|connects|tracks|manages|organizes|automates|supports)\b/i,
+  );
+  if (action?.[1]) {
+    const title = cleanTitleCandidate(action[1]);
+    if (title.split(/\s+/).length <= 4) {
+      return title;
+    }
+  }
+
+  return "";
+}
+
+function titleFromStatement(input: string) {
+  const definitionTitle = titleFromDefinition(input);
+  if (definitionTitle) {
+    return definitionTitle;
+  }
+
+  const firstLine = normalizeDraftText(input).split("\n")[0]?.trim() ?? "";
+  const called = firstLine.match(
+    /\b(?:called|named)\s+["']?([A-Za-z0-9][\w .-]{1,64})["']?/i,
+  );
+  if (called?.[1]) {
+    return cleanTitleCandidate(called[1]);
+  }
+
+  const shipped = firstLine.match(
+    /\b(?:built|building|made|shipped|launched|created)\s+(?:a|an|the)?\s*(?:project|app|site|tool)?\s*(?:called|named)?\s*["']?([A-Za-z0-9][\w .-]{2,64})["']?/i,
+  );
+  if (shipped?.[1]) {
+    return cleanTitleCandidate(shipped[1]);
+  }
+
+  return firstLine;
+}
+
+function sentenceCase(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) {
     return "";
   }
-  const gh = firstLine.match(/github\.com\/[\w.-]+\/([\w.-]+)/i);
-  if (gh?.[1]) {
-    return gh[1].replace(/\.git$/i, "");
+  return `${trimmed.charAt(0).toUpperCase()}${trimmed.slice(1)}`;
+}
+
+function polishDescription(value: string) {
+  const cleaned = normalizeDraftText(value)
+    .replace(/\s*\n\s*/g, " ")
+    .replace(/^(?:a|an|the)\s+/i, (article) => article.toLowerCase())
+    .replace(/\bthat\s+(?:is|was|will be)\s+/gi, "")
+    .replace(/\s+\./g, ".")
+    .trim();
+  if (!cleaned) {
+    return "";
   }
-  const url = firstLine.match(/^https?:\/\/(?:www\.)?([^/\s]+)/i);
-  if (url?.[1] && firstLine.length < 64) {
-    return url[1];
+  const withPeriod = /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`;
+  return sentenceCase(withPeriod);
+}
+
+function descriptionFromDefinition(input: string, title: string) {
+  if (!title) {
+    return "";
   }
-  return firstLine.length > 60 ? `${firstLine.slice(0, 60)}…` : firstLine;
+
+  const firstLine = normalizeDraftText(input).split("\n")[0]?.trim() ?? "";
+  const titlePattern = escapeRegex(title);
+  const definition = firstLine.match(
+    new RegExp(
+      `^${titlePattern}\\s+(?:is|was|will be|became|becomes)\\s+(.+)$`,
+      "i",
+    ),
+  );
+  if (definition?.[1]) {
+    return polishDescription(definition[1]);
+  }
+
+  const calledContext = firstLine.match(
+    new RegExp(
+      `\\b(?:called|named)\\s+["']?${titlePattern}["']?\\s+(.+)$`,
+      "i",
+    ),
+  );
+  if (calledContext?.[1]) {
+    return polishDescription(calledContext[1]);
+  }
+
+  return "";
+}
+
+function deriveTitle(input: string, source: LiveSource): string {
+  const text = normalizeDraftText(input);
+  if (!text) {
+    return "Your work page starts here";
+  }
+
+  const github = extractGithub(text);
+  if (github?.[2]) {
+    return prettifySlug(github[2]);
+  }
+
+  const url = extractUrl(text);
+  if (source.kind === "resume") {
+    const fileName = url?.pathname.split("/").filter(Boolean).pop();
+    if (fileName) {
+      return prettifySlug(decodeURIComponent(fileName).replace(/\.pdf$/i, ""));
+    }
+    return "Resume";
+  }
+
+  const statementTitle = titleFromStatement(text);
+  if (statementTitle && statementTitle !== text) {
+    return truncate(statementTitle, 64);
+  }
+
+  if (url) {
+    return url.hostname.replace(/^www\./i, "");
+  }
+
+  return truncate(statementTitle || text, 64);
+}
+
+function deriveDescription(input: string, source: LiveSource, title: string) {
+  const definitionDescription = descriptionFromDefinition(input, title);
+  if (definitionDescription) {
+    return truncate(definitionDescription, 120);
+  }
+
+  const lines = normalizeDraftText(input)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const candidate =
+    lines.find(
+      (line) =>
+        !/^https?:\/\//i.test(line) &&
+        line.toLocaleLowerCase() !== title.toLocaleLowerCase() &&
+        !line.toLocaleLowerCase().startsWith(`${title.toLocaleLowerCase()} `),
+    ) ??
+    lines[0] ??
+    "";
+
+  if (!candidate || source.kind === "empty") {
+    return source.helper;
+  }
+  if (candidate === title) {
+    return source.helper;
+  }
+  return truncate(polishDescription(candidate), 120);
+}
+
+function buildChips(input: string, source: LiveSource) {
+  const chips: string[] = [];
+  const text = normalizeDraftText(input);
+  const github = extractGithub(text);
+  const url = extractUrl(text);
+  const addChip = (chip: string) => {
+    if (!chips.includes(chip)) {
+      chips.push(chip);
+    }
+  };
+
+  if (source.kind === "github" && github?.[1] && github[2]) {
+    addChip(`${github[1]}/${github[2].replace(/\.git$/i, "")}`);
+    addChip("Repo linked");
+  } else if (source.kind === "resume") {
+    addChip("Resume attached");
+    if (/\.pdf\b/i.test(text)) {
+      addChip("PDF");
+    }
+  } else if (source.kind === "website" && url) {
+    addChip(url.hostname.replace(/^www\./i, ""));
+    addChip("Live link");
+  } else if (source.kind === "linkedin") {
+    addChip("Profile link");
+  } else if (source.kind === "document") {
+    addChip("Doc linked");
+  } else if (source.kind === "text" && text) {
+    addChip("Manual note");
+  }
+
+  if (
+    /\b(user|users|customer|customers|mentor|mentors|teammate|teammates|classmate|classmates|student|students|client|clients|team)\b/i.test(
+      text,
+    )
+  ) {
+    addChip("Audience mentioned");
+  }
+  if (/\b(shipped|launched|released|deployed|built|fixed)\b/i.test(text)) {
+    addChip("Ship signal");
+  }
+  if (/\b(result|increased|reduced|saved|won|used by|improved)\b/i.test(text)) {
+    addChip("Outcome signal");
+  }
+  if (/\b(?:campus|college|university|school|student|students)\b/i.test(text)) {
+    addChip("Campus");
+  }
+  if (
+    /\b(?:edtech|education|learning|classroom|course|courses)\b/i.test(text)
+  ) {
+    addChip("EdTech");
+  }
+  if (/\b(?:platform|marketplace|network|portal|workspace)\b/i.test(text)) {
+    addChip("Platform");
+  }
+
+  if (chips.length === 0) {
+    addChip("Drafting");
+  }
+  return chips.slice(0, 4);
+}
+
+function buildPreviewModel(input: string): LivePreviewModel {
+  const source = detectSource(input);
+  const title = deriveTitle(input, source);
+  return {
+    source,
+    title,
+    description: deriveDescription(input, source, title),
+    chips: buildChips(input, source),
+    isEmpty: !input.trim(),
+  };
 }
 
 function ShimmerBar({ className }: { className?: string }) {
@@ -161,25 +519,45 @@ function ShimmerBar({ className }: { className?: string }) {
 }
 
 export function LiveWorkPreview({ input }: { input: string }) {
-  const hasInput = input.trim().length > 0;
-  const source = detectSource(input);
-  const title = deriveTitle(input);
+  const preview = buildPreviewModel(input);
+  const { source } = preview;
+  const SourceIcon = source.Icon;
 
   return (
     <Card
       variant="panel"
       radius="md"
       padding="md"
-      className="h-full"
+      className="h-full min-h-[270px] overflow-hidden"
       aria-hidden="true"
     >
       <div className="flex h-full flex-col gap-4">
         {/* Identity row */}
         <div className="flex items-center gap-2.5">
-          <div className="size-8 shrink-0 rounded-full bg-muted" />
+          {SourceIcon && (
+            <div
+              className={cn(
+                "flex size-9 shrink-0 items-center justify-center rounded-control border transition-[background-color,border-color,color] duration-200",
+                source.kind === "github" &&
+                  "border-success/20 bg-success/10 text-success",
+                source.kind === "resume" &&
+                  "border-success/20 bg-success/10 text-success",
+                source.kind === "text" &&
+                  "border-warning/20 bg-warning/10 text-warning",
+                !["github", "resume", "text"].includes(source.kind) &&
+                  "border-border bg-muted/45 text-foreground-secondary",
+              )}
+            >
+              <SourceIcon aria-hidden="true" className="size-4" />
+            </div>
+          )}
           <div className="flex flex-1 flex-col gap-1.5">
-            <ShimmerBar className="w-24" />
-            <ShimmerBar className="h-2 w-16 opacity-60" />
+            <span className="text-[12px] font-semibold leading-none text-foreground">
+              {source.label}
+            </span>
+            <span className="text-[11px] leading-none text-foreground-secondary">
+              {preview.isEmpty ? "Waiting for input" : "Detected from draft"}
+            </span>
           </div>
           <Badge
             variant="secondary"
@@ -187,56 +565,85 @@ export function LiveWorkPreview({ input }: { input: string }) {
             animated={false}
             className="rounded-full"
           >
-            Link-only
+            Private
           </Badge>
         </div>
 
         <div className="h-px bg-border" />
 
-        {/* Project title — fills in from the input */}
-        <div className="flex flex-col gap-2">
-          <div>
+        {/* Project title fills in from the input */}
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex items-center gap-2">
             <Badge
               variant={source.variant}
+              appearance="light"
               size="sm"
               animated={false}
               className="rounded-full font-semibold uppercase tracking-[0.06em]"
             >
               {source.label}
             </Badge>
+            {!preview.isEmpty && (
+              <span className="text-[11px] text-foreground-secondary">
+                auto-shaped
+              </span>
+            )}
           </div>
-          {hasInput ? (
-            <p className="text-[15px] font-semibold leading-snug text-foreground transition-opacity duration-200">
-              {title}
-            </p>
-          ) : (
+          {preview.isEmpty ? (
             <ShimmerBar className="h-3.5 w-3/4" />
+          ) : (
+            <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-foreground transition-opacity duration-200">
+              {preview.title}
+            </p>
           )}
         </div>
 
-        {/* Description skeleton */}
-        <div className="flex flex-col gap-2">
-          <ShimmerBar className="h-2 w-full opacity-70" />
-          <ShimmerBar className="h-2 w-5/6 opacity-70" />
-          <ShimmerBar className="h-2 w-2/3 opacity-50" />
+        {/* Description */}
+        <div className="min-h-[54px] rounded-control bg-muted/35 px-3 py-2.5">
+          {preview.isEmpty ? (
+            <div className="flex flex-col gap-2">
+              <ShimmerBar className="h-2 w-full opacity-70" />
+              <ShimmerBar className="h-2 w-5/6 opacity-70" />
+              <ShimmerBar className="h-2 w-2/3 opacity-50" />
+            </div>
+          ) : (
+            <p className="line-clamp-2 text-[12px] leading-5 text-foreground-secondary">
+              {preview.description}
+            </p>
+          )}
         </div>
 
-        {/* Evidence chips skeleton */}
-        <div className="flex flex-wrap gap-1.5">
-          <ShimmerBar className="h-5 w-16 rounded-full" />
-          <ShimmerBar className="h-5 w-20 rounded-full" />
-          <ShimmerBar className="h-5 w-12 rounded-full" />
+        {/* Evidence chips */}
+        <div className="flex min-h-5 flex-wrap gap-1.5">
+          {preview.isEmpty ? (
+            <>
+              <ShimmerBar className="h-5 w-16 rounded-full" />
+              <ShimmerBar className="h-5 w-20 rounded-full" />
+              <ShimmerBar className="h-5 w-12 rounded-full" />
+            </>
+          ) : (
+            preview.chips.map((chip) => (
+              <Badge
+                key={chip}
+                variant="secondary"
+                appearance="light"
+                size="sm"
+                shape="circle"
+                animated={false}
+              >
+                {chip}
+              </Badge>
+            ))
+          )}
         </div>
 
         {/* Live footer */}
-        <div className="mt-auto flex items-center gap-2 pt-2">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-success" />
-          </span>
-          <span className="text-[12px] text-foreground-secondary">
-            {hasInput ? "building your page…" : "your page builds as you type"}
-          </span>
+        <div className="mt-auto border-t border-border pt-3">
+          <p className="text-[12px] leading-5 text-foreground-secondary">
+            {preview.isEmpty
+              ? "your page builds as you type"
+              : source.nextAction}
+          </p>
         </div>
       </div>
     </Card>
@@ -256,26 +663,29 @@ export function GeneratedPagePreview({
   const visibility = visibilityPreview(visibilityIntent);
 
   return (
-    <Card variant="panel" radius="md" padding="md">
+    <div className="rounded-control border border-border bg-muted/25 p-4">
       <div className="flex items-start justify-between gap-3">
-        <CardHeader className="mb-0 min-w-0">
-          <CardMeta>Generated page preview</CardMeta>
-          <CardTitle>{artifact.title}</CardTitle>
-        </CardHeader>
+        <div className="min-w-0">
+          <CardMeta>First private work item</CardMeta>
+          <p className="mt-1 line-clamp-2 text-[15px] font-semibold leading-5 text-foreground">
+            {artifact.title}
+          </p>
+        </div>
         <Badge
           variant={visibility.variant}
+          appearance="light"
           size="sm"
           animated={false}
-          className="rounded-full"
+          className="shrink-0 rounded-full"
         >
           {visibility.label}
         </Badge>
       </div>
 
-      <CardContent className="gap-3">
-        <CardDescription>
+      <div className="mt-3 flex flex-col gap-3">
+        <CardDescription className="line-clamp-2 text-[13px] leading-5">
           {artifact.description ||
-            "A focused profile with the first evidence item attached."}
+            "A private work record with the first source packet attached."}
         </CardDescription>
 
         {evidence.length > 0 && (
@@ -296,19 +706,12 @@ export function GeneratedPagePreview({
         )}
 
         <div className="border-t border-border pt-3">
-          <CardMeta>Next project action</CardMeta>
-          <p className="mt-1 text-[13px] text-foreground">
+          <CardMeta>Next</CardMeta>
+          <p className="mt-1 text-[13px] leading-5 text-foreground-secondary">
             {nextProofAction(artifact)}
           </p>
         </div>
-
-        <div className="border-t border-border pt-3">
-          <p className="text-[13px] text-foreground">
-            After the page is created, Buffalo will prompt you to request one
-            vouch for this project.
-          </p>
-        </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

@@ -44,7 +44,7 @@ import {
   Skeleton,
   Surface,
 } from "@/components/ui-next";
-import type { Project } from "@/types/domain";
+import type { Project, WorkActivityHeatMapDay } from "@/types/domain";
 
 function timeAgo(date: Date | string | undefined | null): string {
   if (!date) {
@@ -243,10 +243,25 @@ function LogRow({ entry, projectTitle }: LogRowProps) {
             <span className="text-foreground-secondary"> → {projectTitle}</span>
           )}
         </p>
-        <p className="mt-0.5 text-[12px] text-foreground-secondary">
-          {formatActivityDate(entry.date)}
-          <span className="ml-1.5 opacity-60">{entry.actor.label}</span>
-        </p>
+        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-foreground-secondary">
+          <span>{formatActivityDate(entry.date)}</span>
+          <span className="opacity-60">{entry.actor.label}</span>
+          {contributionLabel(entry.contributionStatus) && (
+            <Badge
+              variant={
+                entry.contributionStatus === "contribution_confirmed"
+                  ? "success"
+                  : "secondary"
+              }
+              appearance="light"
+              size="sm"
+              animated={false}
+              className="rounded-full"
+            >
+              {contributionLabel(entry.contributionStatus)}
+            </Badge>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -296,6 +311,92 @@ function PipePill({ label, connected }: { label: string; connected: boolean }) {
   );
 }
 
+function heatIntensity(total: number): string {
+  if (total >= 8) {
+    return "bg-success";
+  }
+  if (total >= 4) {
+    return "bg-success/70";
+  }
+  if (total >= 2) {
+    return "bg-success/45";
+  }
+  if (total >= 1) {
+    return "bg-success/25";
+  }
+  return "bg-muted";
+}
+
+function sourceBreakdown(day: WorkActivityHeatMapDay): string {
+  const parts = [
+    ["GitHub", day.sources.github],
+    ["MCP", day.sources.mcp],
+    ["CLI", day.sources.cli],
+    ["Manual", day.sources.manual],
+    ["Artifact", day.sources.artifact],
+  ]
+    .filter(([, count]) => Number(count) > 0)
+    .map(([label, count]) => `${label}: ${count}`);
+  return parts.length ? parts.join(", ") : "No activity";
+}
+
+function contributionLabel(status: LogEntry["contributionStatus"]): string {
+  switch (status) {
+    case "self_logged_external":
+      return "Unconfirmed contribution";
+    case "owner_requested":
+      return "Owner review requested";
+    case "owner_email_verified":
+      return "Owner email opened";
+    case "owner_claimed_project":
+      return "Owner claimed";
+    case "contribution_confirmed":
+      return "Confirmed by owner";
+    case "declined":
+      return "Not confirmed";
+    case "expired":
+      return "Request expired";
+    case "revoked":
+      return "Request cancelled";
+    default:
+      return "";
+  }
+}
+
+function WorkActivityHeatMap({ days }: { days: WorkActivityHeatMapDay[] }) {
+  const activeDays = days.filter((day) => day.total > 0).length;
+  const total = days.reduce((sum, day) => sum + day.total, 0);
+  const recent = days.slice(-91);
+
+  return (
+    <Surface variant="panel" padding="md" radius="lg" className="mt-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-[15px] font-semibold text-foreground">
+            Work activity
+          </h2>
+          <p className="mt-1 text-[12px] text-foreground-secondary">
+            Private source ledger across GitHub, MCP, CLI, and manual logs.
+          </p>
+        </div>
+        <div className="text-right text-[12px] text-foreground-secondary">
+          <p className="font-medium text-foreground">{total} events</p>
+          <p>{activeDays} active days</p>
+        </div>
+      </div>
+      <div className="mt-4 grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto pb-1">
+        {recent.map((day) => (
+          <div
+            key={day.dateKey}
+            title={`${day.dateKey}: ${day.total} event${day.total === 1 ? "" : "s"} · ${sourceBreakdown(day)}`}
+            className={`size-3 shrink-0 rounded-[3px] ${heatIntensity(day.total)}`}
+          />
+        ))}
+      </div>
+    </Surface>
+  );
+}
+
 export function HomeScreen() {
   const searchParams = useSearchParams();
   const {
@@ -305,6 +406,7 @@ export function HomeScreen() {
     projects,
     milestones,
     workEntries,
+    workHeatMap,
     fetchData,
   } = useAppData();
 
@@ -468,6 +570,8 @@ export function HomeScreen() {
           </div>
         </div>
       </Surface>
+
+      <WorkActivityHeatMap days={workHeatMap} />
 
       <section className="mt-8">
         <div className="mb-4 flex items-center justify-between">

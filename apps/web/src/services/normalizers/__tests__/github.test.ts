@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const {
   getBuilderProjectsMock,
   updateBuilderMock,
+  createRawWorkEventIdempotentMock,
   createWorkEntryIdempotentMock,
   enqueueMock,
   createMilestoneIdempotentMock,
@@ -15,6 +16,10 @@ const {
   return {
     getBuilderProjectsMock: vi.fn(async () => []),
     updateBuilderMock: vi.fn(async () => {}),
+    createRawWorkEventIdempotentMock: vi.fn(async (_b: string, data: any) => ({
+      id: `rwe_${data.sourceRef}`,
+      created: true,
+    })),
     createWorkEntryIdempotentMock: vi.fn(async (_b: string, ref: string) => ({
       id: `we_${ref}`,
       created: true,
@@ -35,6 +40,10 @@ vi.mock("@/services/domainService", () => ({
 
 vi.mock("@/services/workEntryService", () => ({
   createWorkEntryIdempotent: createWorkEntryIdempotentMock,
+}));
+
+vi.mock("@/services/rawWorkEventService", () => ({
+  createRawWorkEventIdempotent: createRawWorkEventIdempotentMock,
 }));
 
 vi.mock("@/services/queue", () => ({
@@ -73,6 +82,7 @@ beforeEach(() => {
   getBuilderProjectsMock.mockClear();
   getBuilderProjectsMock.mockResolvedValue([]);
   updateBuilderMock.mockClear();
+  createRawWorkEventIdempotentMock.mockClear();
   createWorkEntryIdempotentMock.mockClear();
   createWorkEntryIdempotentMock.mockImplementation(
     async (_b: string, ref: string) => ({ id: `we_${ref}`, created: true }),

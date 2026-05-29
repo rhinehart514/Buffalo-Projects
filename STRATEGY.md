@@ -1,192 +1,224 @@
 # STRATEGY.md
 
-Strategic position for Buffalo Projects. Working doc — the source of
-truth when the product, copy, and other docs disagree with each other.
-
-`CLAUDE.md` describes how to work in this repo. `DOMAIN.md` describes
-the data model and invariants. **This file describes the bet.**
-
-> **Noun update (2026-05-28).** The primary noun is **work** — the public
-> page is "[Name]'s work" (you *log* your work, others *see* your work,
-> the headline is *Show your work*). "Proof page" is retired. The full IA
-> contract is in `WORK-SPEC.md`.
-
-> **Direction update (2026-05-29).** Pulling the Buffalo-ecosystem energy
-> (see "Post-launch direction" and "ecosystem partnerships" below)
-> **forward into the launch narrative.** The landing now leads with
-> movement — *"the start of something big," "get on the map,"* and a live
-> countdown to a continuous cadence of **pushes** — instead of the
-> individual *"send one link to land work"* / recruiter frame.
-> **Recruiters are deferred ("down the road"):** the machine-readable /
-> hiring-agent moat (bet #2) still stands as product capability, but it is
-> no longer the landing pitch. **The next push is a Buffalo *events* GTM
-> asset** — one public surface of all Buffalo events, where builders attach
-> projects to the past events they shipped at and show progression since.
-> This is a sanctioned upcoming GTM artifact (**teased** on the landing now,
-> **not built**), and it *qualifies* the "No peer browsing / pure outbound"
-> line below: a curated **events** directory is allowed as a GTM asset;
-> general peer feeds / follows / reactions are still refused. The bet's
-> three commitments — profile is the artifact, the agent loop is the moat,
-> Buffalo is the identity — are unchanged.
+This file describes the Buffalo Projects bet. `AGENTS.md` describes how
+to work in the repo. `DOMAIN.md` describes entity rules. `DESIGN.md`
+describes visual judgment.
 
 ## Position
 
-Buffalo Projects is where college builders shipping in Buffalo show
-their work — one page they send to land work.
+Buffalo Projects shows the work velocity of college builders in
+Buffalo: what they built, what changed, where it came from, and who can
+validate it.
 
-A profile at `/b/[handle]` that auto-populates from a builder's
-terminal, their AI co-pilot (via MCP), and GitHub. Inspectable by
-people, machine-readable by hiring agents. Built for the Buffalo
-college builder community — and, in time, the wider Buffalo
-entrepreneurship ecosystem (43North, Beta Boom, BNMC, Z80 Labs,
-UB Blackstone Launchpad, and the rest).
+The canonical readable output is `/b/[handle]`: a work record fed by
+projects, GitHub, MCP, CLI logs, links, resumes/docs, work entries,
+milestones, and vouches. Project pages are drill-downs. The page is how
+the record is inspected and sent; the product focus is velocity, not a
+static page.
 
-## Who it's for
+Buffalo Projects is the product name. Buffalo is the place identity, not
+a shorthand for the product and not a temporary wedge. The initial
+market is college builders in Buffalo, NY: UB, Buffalo State, Canisius,
+D'Youville, Daemen, Niagara, ECC, and nearby schools.
 
-College builders in Buffalo, NY. UB, Buff State, Canisius, and the
-rest. **CS-first wedge** — the substrate (commits, repos, MCP, CLI)
-assumes code. Non-CS builders aren't blocked: a film student with a
-Vimeo link, a research student with a paper, a civic organizer with
-press coverage all produce a usable work page. But CS is the sharp
-edge we lead with at launch.
+## Current Launch Narrative
 
-**Future audience expansion (post-launch):** Buffalo's wider
-entrepreneurship ecosystem. Accelerator alumni, school founders'
-programs, civic-tech projects, local startup hires. Buffalo Projects
-becomes the proof-feeder for the Buffalo accelerator pipeline.
+The launch story is future-tense and shipping-forward: Buffalo Projects
+will become the velocity layer for local builders. It will show what
+builders keep shipping, connect the sources that prove it, and make the
+local builder scene more visible through real work.
 
-## The bet — three things we are committing to
+Marketing should feel like a continuous GTM cadence, not a static launch
+page. The narrative is: Buffalo Projects will keep shipping public
+pushes, builders will help choose what ships next, and each push should
+make the ecosystem more inspectable.
 
-1. **The profile is the artifact.** Not the project. Projects feed
-   the profile; the profile is what builders send and what orgs
-   find. `/b/[handle]` is canonical; `/b/[handle]/[project]` is a
-   drill-down.
+Recruiter and hiring-agent language is intentionally quieter for launch.
+Machine-readable pages, JSON, MCP, and `project.md` are still strategic
+capabilities, but the landing page should not feel like a recruiter
+search product. The builder's first reason to care is simpler: when
+someone asks what you have been building, Buffalo Projects shows the
+pace and progression.
 
-2. **The agent loop is bidirectional and is the moat.**
-   - **Builders write** to the profile through the `buffalo` CLI,
-     GitHub webhooks (commit → milestone), and MCP (Claude / Cursor /
-     any agent host writes shipped work via `/api/mcp`).
-   - **Hiring agents read** the profile through MCP, the JSON twin
-     at `/b/[handle]/json`, `project.md`, and `/llms.txt`.
-   - LinkedIn locks down its API. Resumes are PDF noise. We are the
-     canonical, machine-readable shape of a student who ships.
+The landing "next push" timer is a choice surface, not a fixed teaser.
+It should let people pick which next push Buffalo Projects should ship.
+Approved options:
 
-3. **Buffalo is the identity, not a wedge.** We are not "Buffalo
-   first, then Pittsburgh." We are the platform for the Buffalo
-   college builder community. The `BuffaloSchool` enum is correctly
-   hardcoded. Templatable-city routing is deferred and may never
-   ship.
+1. Link projects to past Buffalo events so builders can attach work to
+   hackathons, showcases, classes, pitch nights, and competitions.
+2. Let event organizers validate winners, finalists, demos, prizes, or
+   participation.
+3. Ship a straight-to-the-point docs page for developers and agents:
+   MCP, GitHub, links, resumes/docs, JSON, and `project.md`.
 
-## How money works
+These are GTM artifacts, not generic browsing surfaces. They do not
+reopen peer feeds, follows, reactions, or broad city/school directories.
+The timer copy should be explicit about shipping: "what should Buffalo
+Projects ship next?", "next public push", "shipping continuously", and
+"help choose the next push" are the right family of phrases.
 
-**Free is table stakes, not a pitch.** Buffalo Projects is free
-forever for everyone — builders, mentors, orgs, recruiters. No paid
-tiers, no hidden fees. `/legal/terms` is the contract.
+## Audience
 
-Free is implicit. **Do not lead user-facing copy with "free" or
-"free forever."** Differentiation lives in Buffalo identity, the
-agent loop, and the auto-log. Free belongs in `/legal/terms` and
-FAQ surfaces only.
+Primary:
 
-The `Organization → Contact` write semantics in `DOMAIN.md` are
-**engineering substrate, not current pricing.** They preserve the
-option to flip outcome-priced reach on later without a data
-migration. They are not how the product makes money today.
+- college builders in Buffalo
+- CS and software builders first
+- students building projects, startups, automations, research tools,
+  community projects, creative tools, and local ventures
 
-Future monetization (TBD, not on the launch surface): agent / API
-tier for enterprise consumers, school partnerships (UB / Canisius /
-Buff State), sponsored events, Buffalo accelerator partnerships
-(43North, Beta Boom). Not from individual builders, ever.
+Accepted but not the launch headline:
 
-## Copy principles
+- non-CS builders with a live link, doc, resume, screenshot, video, or
+  plain description
+- mentors and collaborators who vouch
+- Buffalo ecosystem partners who want to understand who is shipping
 
-- **Lead with Buffalo identity** (place) over capability (auto-log)
-  over price (free). The hero pitch is "Show your work — for college
-  builders shipping in Buffalo."
-- **Free is table stakes.** Never lead with free in user-facing
-  copy. Surface free in `/legal/terms` and FAQ only.
-- **Use language students understand.** Avoid SaaS-marketing
-  abstractions ("canonical machine-readable shape"). Lead with
-  concrete moments and verbs ("when someone asks what you shipped,
-  send one link").
-- **Vouches stay, but don't headline.** Vouching is a real action
-  in the product; it isn't the differentiator. De-emphasize on
-  profile and landing.
+Deferred:
 
-## Open source posture
+- recruiters as the main landing-page audience
+- broad org discovery/search
+- public city/school directories
+- multi-city expansion
 
-**Protocols only.** Open source `@buffalo/schema`,
-`@buffalo/projectmd`, `apps/cli`, `apps/mcp`. Keep `apps/web`
-(the product itself, the discovery search, the Firebase data layer)
-closed. Standard open-core pattern.
+## The Bet
 
-Why: technical trust + community contribution + spec-level
-portability. The moat is the data, the network, and Buffalo
-identity — not the rendering code or the search service.
+1. **The velocity record is the artifact.** Projects, milestones,
+   vouches, source integrations, links, and resumes/docs all feed the
+   same record. `/b/[handle]` is the readable output.
 
-Timing: post-launch. Extract the four packages into a public
-repository, write public READMEs and a `project.md` spec page,
-publish when there's bandwidth. Not a launch-week priority.
+2. **The source loop is the moat.** Builders can log or connect work
+   through the product, GitHub, links, resumes/docs, CLI, and MCP.
+   Agents can read the public page, JSON, and `project.md`. Buffalo
+   Projects becomes the structured velocity record resumes and LinkedIn
+   do not provide.
 
-## What we won't do
+3. **Buffalo Projects is the product; Buffalo is the ecosystem.** This
+   is not a templated city network. Buffalo's schools, events, and local
+   builder ecosystem are the differentiator.
 
-- **No peer browsing or social product.** Pure outbound. Builders
-  publish + send. `/discover`, `/in/buffalo`, `/at/[school]` are
-  org-facing browsers — not peer surfaces. No follow / feed /
-  comments / reactions / notifications-on-other-builders'-work.
-- **No templatable-city build-out** until Buffalo is dominant. New
-  cities are refused.
-- **No Programs UI** while Programs is deferred. Backend stays warm
-  (see `/api/programs/*` paused responses).
-- **No cohort / pod / week semantics.** Legacy field names survive
-  per `DOMAIN.md` naming-debt table; new cohort scope is refused.
-- **No Coach / Operator / Verifier / Matcher AI agent product
-  chrome.** Backend `agent.coach.draft` queue topic survives;
-  user-facing agent chrome does not.
-- **No new integrations** beyond GitHub / LinkedIn / Resend /
-  Anthropic / Upstash / Firebase.
+4. **Outbound beats browsing for launch.** Builders need one page they
+   can send. We should not build a marketplace before supply and trust
+   exist.
 
-## Post-launch direction — Indie Hackers public building
+## Money
 
-After launch lands and the profile + Discover loop is real, we add
-public-building energy in this order. Each step adds a community
-signal without introducing moderation / abuse / notification-fatigue
-surface area.
+Buffalo Projects is free for builders. Do not lead user-facing copy with
+"free" or "free forever." Free is table stakes and belongs in legal,
+FAQ, and support surfaces.
 
-1. **Public "what shipped in Buffalo this week"** — a public page
-   rendering the same content that the `digest-weekly-builder` cron
-   sends as email. First social signal without a feed UI.
-2. **Schedule `digest-weekly-builder`** — currently **deferred
-   indefinitely**. Revisit when the public surface above ships, not
-   before. The cron is the email seed of the public-building loop.
-3. **Builder status / "now" updates** — "what I'm working on this
-   week," visible on the profile.
-4. **Follow other Buffalo builders** — only if usage suggests
-   demand. Smallest viable form. We are not building a social
-   network; community visibility carries the social loop.
-5. **Profile-page vouch reshuffle.** `/b/[handle]` currently
-   surfaces vouches as a top-level block. Move below the work
-   surface so projects + outcomes lead. Schema unchanged.
-6. **Open source the protocols.** Extract `@buffalo/schema`,
-   `@buffalo/projectmd`, `apps/cli`, `apps/mcp` into a public
-   repository (see "Open source posture" above).
-7. **Buffalo entrepreneurship ecosystem partnerships.** 43North,
-   Beta Boom, BNMC, Z80 Labs, UB Blackstone Launchpad, Canisius
-   business school. Buffalo Projects becomes the proof-feeder for
-   accelerator applications.
+Do not monetize individual builders.
 
-If a future surface doesn't help one of those seven steps land,
-push back before code.
+Future monetization is optional and post-launch:
 
-## Day-one session (unchanged, see `CLAUDE.md`)
+- school or ecosystem partnerships
+- sponsored Buffalo builder events
+- API/agent access for institutional consumers
+- outcome-priced org reach if the discovery substrate earns it
 
-The six-step session in `CLAUDE.md` is the load-bearing user flow.
-Any product or copy change should make those steps better, not worse.
+Existing Organization and Contact semantics are engineering substrate,
+not current pricing.
 
-## What this file is NOT
+## Copy Principles
 
-- Not a roadmap with dates.
-- Not a sitemap. `CLAUDE.md` has the route contract.
-- Not a schema. `@buffalo/schema` + `DOMAIN.md` describe entity
-  shape and rules.
-- Not a pitch deck. Decks bend to audience; this file does not.
+- Lead with Buffalo Projects and work velocity, then shipped work, then
+  source/agent utility.
+- Prefer future-tense marketing on the landing: "will ship", "will
+  connect", "will let builders choose", "next push". Product UI can stay
+  present-tense for clarity.
+- Use student-understandable verbs: built, shipped, logged, sent,
+  vouched, connected.
+- Avoid abstract startup phrasing in product UI.
+- Avoid "proof page" in new copy.
+- Avoid leading with recruiter/search language.
+- Do not lead with "public work page" as the product promise. The page
+  is the output; velocity is the reason to care.
+- Vouches matter, but they should support the work rather than headline
+  the product.
+
+Approved directional lines:
+
+- "Show your work velocity."
+- "For college builders shipping in Buffalo."
+- "Buffalo Projects will keep shipping for Buffalo builders."
+- "Help choose what Buffalo Projects ships next."
+- "What you built, what changed, and who can validate it."
+- "Start with one project. Connect GitHub, links, resumes, or MCP when
+  you are ready."
+
+## What We Are Building Now
+
+- `/join`: project-first onboarding that understands GitHub, resumes,
+  links, docs, contributed work, and descriptions. It creates the first
+  private work entry/source packet instead of a vouch-first request.
+- `/app`: the builder hub for work, projects, next actions, and source
+  connection, including the owner-side work activity heat map.
+- `/app/[projectId]`: finish and publish the project page.
+- `/b/[handle]`: the canonical readable output of the velocity record.
+- `/b/[handle]/[project]`: project drill-down.
+- Vouch request and redemption.
+- Private contributed-project context and owner claim/request substrate.
+- GitHub, LinkedIn, MCP, CLI, and email notification substrate.
+- Public JSON and `project.md` machine-readable surfaces.
+- Landing next-push chooser: a timer with selectable options for what
+  Buffalo Projects should ship next.
+
+## What We Are Not Building Now
+
+- public browse/showcase
+- vouch-first onboarding
+- `/discover` UI
+- `/programs` UI
+- `/in/*` or `/at/*` directories
+- peer feeds, follows, reactions, comments, or social notifications
+- new city launches
+- cohort/pod/week semantics
+- new agent product chrome
+- integrations beyond GitHub, LinkedIn, Resend, Anthropic, Upstash, and
+  Firebase
+
+Backend substrate for deferred surfaces can remain if tests and routes
+make the pause explicit.
+
+## Open Source Posture
+
+Open source protocols, not the full product.
+
+Good future candidates:
+
+- `@buffalo/schema`
+- `@buffalo/projectmd`
+- `apps/cli`
+- `apps/mcp`
+
+Keep `apps/web`, Firebase data access, discovery search, and product UI
+closed unless the business reason changes.
+
+This is post-launch work. Do not let it distract from activation and the
+work page.
+
+## Post-Launch Gates
+
+Consider these only after the day-one flow is working and people are
+actually building velocity records:
+
+1. Next-push chooser results: ship the winning option, not a founder
+   pet artifact.
+2. Event attachment for past Buffalo events.
+3. Event organizer validation for winners, finalists, demos, prizes, or
+   participation.
+4. Straight-to-the-point developer/agent docs.
+5. Public "what shipped in Buffalo this week" surface.
+6. Carefully scoped org discovery/search.
+7. Protocol open source extraction.
+8. Buffalo ecosystem partnerships.
+
+Every future surface must strengthen trust, activation, distribution, or
+the work record. If it mainly creates browsing, moderation, or social
+maintenance, refuse it.
+
+## Day-One Success
+
+A new builder can paste one shipped thing, create an account, land in
+the app with that work preserved, publish a project, send a Buffalo
+Projects link, and request a vouch without connecting GitHub or
+understanding the data model.

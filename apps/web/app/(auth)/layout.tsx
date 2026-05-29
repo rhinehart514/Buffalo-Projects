@@ -8,7 +8,7 @@ const focusRing =
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="relative min-h-screen bg-background text-foreground selection:bg-foreground/10">
+    <div className="relative min-h-screen bg-background text-foreground selection:bg-success/20">
       <header className="fixed left-0 right-0 top-0 z-50 bg-background/85 px-4 pt-3 backdrop-blur supports-[backdrop-filter]:bg-background/70 md:px-6">
         <nav
           aria-label="Authentication navigation"

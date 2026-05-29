@@ -1,3 +1,6 @@
+#!/usr/bin/env node
+
+import { randomUUID } from "node:crypto";
 import {
   McpServer,
   ResourceTemplate,
@@ -355,6 +358,8 @@ export const buffaloTools = {
             title: input.title,
             annotation: input.note,
             projectId: input.projectId,
+            source: "mcp",
+            operationId: randomUUID(),
           }),
         },
       );

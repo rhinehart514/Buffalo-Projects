@@ -9,6 +9,7 @@ import { adminDb } from "@/services/firebaseAdmin";
 import { createMilestoneIdempotent } from "@/services/milestoneService";
 import { externalMilestoneId } from "@/services/normalizers/ids";
 import { enqueue } from "@/services/queue";
+import { createRawWorkEventIdempotent } from "@/services/rawWorkEventService";
 import { createWorkEntryIdempotent } from "@/services/workEntryService";
 import type { Project } from "@/types/domain";
 import { logger } from "@/utils/logger";
@@ -80,10 +81,10 @@ export async function normalizeGitHub(
   const projects = await getBuilderProjects(builderId);
 
   if (event === "push") {
-    return handlePush(builderId, body, projects);
+    return handlePush(builderId, payload.deliveryId, body, projects);
   }
   if (event === "release") {
-    return handleRelease(builderId, body, projects);
+    return handleRelease(builderId, payload.deliveryId, body, projects);
   }
   if (event === "deployment_status") {
     return handleDeploymentStatus(builderId, body);
@@ -98,6 +99,7 @@ export async function normalizeGitHub(
 
 async function handlePush(
   builderId: string,
+  deliveryId: string,
   body: GitHubWebhookBody,
   projects: Project[],
 ): Promise<NormalizeResult> {
@@ -111,6 +113,20 @@ async function handlePush(
     ...(repoUrl ? { githubRepoUrl: repoUrl } : {}),
   }).catch(() => {
     /* non-fatal */
+  });
+  await createRawWorkEventIdempotent(builderId, {
+    source: "github_push",
+    sourceRef: `delivery:${deliveryId}`,
+    rawTitle: repoName ? `Push to ${repoName}` : "GitHub push",
+    rawUrl: repoUrl,
+    extractionStatus: "extracted",
+    providerData: {
+      deliveryId,
+      repoName,
+      repoUrl,
+      sender: body.sender?.login,
+      commitCount: commits.length,
+    },
   });
 
   const workEntryIds: string[] = [];
@@ -130,9 +146,27 @@ async function handlePush(
     const occurredAt = commit.timestamp
       ? new Date(commit.timestamp)
       : new Date();
+    const rawEvent = await createRawWorkEventIdempotent(builderId, {
+      source: "github_commit",
+      sourceRef: commit.id,
+      ...(projectId ? { projectId } : {}),
+      rawTitle: message,
+      rawSummary: commit.message ?? "",
+      rawUrl: commit.url ?? repoUrl,
+      occurredAt,
+      extractionStatus: "extracted",
+      providerData: {
+        deliveryId,
+        repoName,
+        repoUrl,
+        sha: commit.id,
+        message: commit.message ?? "",
+      },
+    });
     const result = await createWorkEntryIdempotent(builderId, commit.id, {
       source: "github_commit",
       ...(projectId ? { projectId } : {}),
+      rawEventIds: [rawEvent.id],
       githubData: {
         sha: commit.id.slice(0, 7),
         repoName,
@@ -200,6 +234,7 @@ async function handlePush(
 
 async function handleRelease(
   builderId: string,
+  deliveryId: string,
   body: GitHubWebhookBody,
   projects: Project[],
 ): Promise<NormalizeResult> {
@@ -221,6 +256,23 @@ async function handleRelease(
       ? new Date(release.created_at)
       : new Date();
   const title = release.name || `Release ${release.tag_name}`;
+  const rawEvent = await createRawWorkEventIdempotent(builderId, {
+    source: "github_release",
+    sourceRef: `release:${release.id}`,
+    ...(projectId ? { projectId } : {}),
+    rawTitle: title,
+    rawUrl: release.html_url ?? repoUrl,
+    occurredAt,
+    extractionStatus: "extracted",
+    providerData: {
+      deliveryId,
+      repoName,
+      repoUrl,
+      releaseId: release.id,
+      tag: release.tag_name,
+      name: release.name ?? release.tag_name,
+    },
+  });
 
   const result = await createWorkEntryIdempotent(
     builderId,
@@ -228,6 +280,7 @@ async function handleRelease(
     {
       source: "github_release",
       ...(projectId ? { projectId } : {}),
+      rawEventIds: [rawEvent.id],
       githubData: {
         repoName,
         repoUrl,

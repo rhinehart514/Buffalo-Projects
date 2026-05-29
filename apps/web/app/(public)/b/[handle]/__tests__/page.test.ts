@@ -26,6 +26,7 @@ vi.mock("@/utils/env", () => ({
   })),
   getSiteUrl: vi.fn(() => "https://buffalo.test"),
   isDevelopment: vi.fn(() => false),
+  isFirebaseEmulatorEnabled: vi.fn(() => false),
 }));
 
 import { generateMetadata } from "../page";

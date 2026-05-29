@@ -1,18 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import {
   GeneratedPagePreview,
   TypeBadge,
+  type OwnershipIntent,
   type VisibilityIntent,
 } from "./JoinShared";
 
 import {
   AuthAlert,
-  AuthDivider,
   AuthHeader,
   AuthInput,
   AuthSubmitButton,
@@ -29,12 +29,19 @@ import { logger } from "@/utils/logger";
 export function JoinAccountCreationStep({
   artifact,
   rawInput,
+  ownershipIntent,
   visibilityIntent,
+  existingBuilder,
   onBack,
 }: {
   artifact: ParsedArtifact;
   rawInput: string;
+  ownershipIntent: OwnershipIntent;
   visibilityIntent: VisibilityIntent;
+  existingBuilder?: {
+    handle?: string | null;
+    defaultProjectId?: string | null;
+  } | null;
   onBack: () => void;
 }) {
   const router = useRouter();
@@ -45,15 +52,27 @@ export function JoinAccountCreationStep({
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
   const [submitting, setSubmitting] = useState(false);
   const signedIn = Boolean(user);
+  const existingHandle =
+    signedIn && existingBuilder?.handle ? existingBuilder.handle : "";
+  const usingExistingHandle = Boolean(
+    existingHandle && handle === existingHandle,
+  );
+  const handleReady = handleStatus === "available" || usingExistingHandle;
 
   const canSubmit =
-    handleStatus === "available" &&
+    handleReady &&
     (signedIn ||
       (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
         password.length >= 8 &&
         /[A-Z]/.test(password) &&
         /\d/.test(password))) &&
     !submitting;
+
+  useEffect(() => {
+    if (existingHandle && !handle) {
+      setHandle(existingHandle);
+    }
+  }, [existingHandle, handle]);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -91,12 +110,14 @@ export function JoinAccountCreationStep({
           body: JSON.stringify({
             handle,
             mode: "solo",
+            ownershipIntent,
             artifact: {
               type: artifact.type,
               title: artifact.title,
               description: artifact.description,
               sourceUrl: artifact.sourceUrl,
               rawInput,
+              metadata: artifact.metadata,
             },
           }),
         });
@@ -117,51 +138,18 @@ export function JoinAccountCreationStep({
           defaultProject?: { id?: string };
         };
         firstProjectId = data.defaultProject?.id ?? null;
-        if (firstProjectId && visibilityIntent !== "draft") {
-          await fetch(`/api/builder/projects/${firstProjectId}`, {
-            method: "PATCH",
-            headers: {
-              Authorization: `Bearer ${idToken}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              privacy: visibilityIntent === "link" ? "link" : "public",
-            }),
-          });
-        }
-        if (firstProjectId) {
-          const vouchRes = await fetch("/api/builder/me/vouch-tokens", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${idToken}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              projectId: firstProjectId,
-              note: `Project vouch for ${artifact.title}`,
-            }),
-          });
-          if (vouchRes.ok && typeof navigator !== "undefined") {
-            const vouchData = (await vouchRes.json().catch(() => ({}))) as {
-              url?: string;
-            };
-            if (vouchData.url && navigator.clipboard) {
-              await navigator.clipboard.writeText(vouchData.url).catch(() => {
-                /* Clipboard can be unavailable after async account creation. */
-              });
-            }
-          }
-        }
       }
 
       toast.success(
-        visibilityIntent === "publish"
-          ? "Project page published. Next: send the strongest link or request one vouch."
-          : visibilityIntent === "link"
-            ? "Link-only project page created. Next: send the strongest link or request one vouch."
-            : "Project draft saved. Next: add one piece of evidence, then send it.",
+        ownershipIntent === "contributed"
+          ? "Contribution saved privately. Next: ask the project owner to claim and confirm when ready."
+          : "Work saved privately. Next: clarify what changed, then publish when ready.",
       );
-      router.push(firstProjectId ? `/app/${firstProjectId}` : "/app");
+      router.push(
+        firstProjectId && ownershipIntent !== "contributed"
+          ? `/app/${firstProjectId}`
+          : "/app",
+      );
     } catch (err) {
       logger.error("Failed to create builder profile:", err);
       toast.error(
@@ -174,16 +162,40 @@ export function JoinAccountCreationStep({
     }
   };
 
+  const formIntro = signedIn ? (
+    <Surface
+      variant="panel"
+      radius="sm"
+      padding="sm"
+      className="text-[13px] text-foreground-secondary"
+    >
+      Signed in as {user?.email ?? "your account"}. We&apos;ll use this same
+      account.
+    </Surface>
+  ) : (
+    <div className="flex flex-col gap-3">
+      <LinkedInButton label="Sign up with LinkedIn" />
+      <div className="flex items-center gap-3 py-1">
+        <div className="h-px flex-1 bg-border" />
+        <span className="text-[12px] font-medium text-foreground-secondary">
+          or
+        </span>
+        <div className="h-px flex-1 bg-border" />
+      </div>
+    </div>
+  );
+
   return (
-    <div className="flex flex-col gap-5">
-      {/* Project summary pill */}
+    <div className="flex flex-col gap-6">
       <Surface
         variant="panel"
         radius="sm"
         padding="sm"
         className="flex items-center gap-2"
       >
-        <TypeBadge type={artifact.type} />
+        <span className="hidden shrink-0 sm:inline-flex">
+          <TypeBadge type={artifact.type} />
+        </span>
         <span className="truncate text-[13px] text-foreground-secondary">
           {artifact.title}
         </span>
@@ -201,119 +213,119 @@ export function JoinAccountCreationStep({
       <AuthHeader
         eyebrow={
           signedIn
-            ? "Step 2 of 2 - Create your page"
+            ? "Step 2 of 2 - Finish your page"
             : "Step 2 of 2 - Create your account"
         }
         title={
           signedIn
-            ? "Create the page owned by this account."
+            ? "Keep this account and create its work page."
             : "Create the account that owns this profile."
         }
         titleAs="h2"
         description={
           signedIn
-            ? "Choose the handle for your public link. The project above becomes the first page you can send."
-            : "Your handle becomes your public link. The project above becomes the first page you can send."
+            ? ownershipIntent === "contributed"
+              ? "The work above is saved as a private contributed-project context."
+              : "The project above becomes your first private work entry, with its source packet preserved."
+            : ownershipIntent === "contributed"
+              ? "Your account owns the contribution record. The project owner can claim it later."
+              : "Your handle becomes the route. The project above starts privately until you choose to share it."
         }
-        className="mb-0"
+        className="mb-0 max-w-[520px]"
       />
 
-      <GeneratedPagePreview
-        artifact={artifact}
-        visibilityIntent={visibilityIntent}
-      />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:items-start">
+        <div className="order-2 min-w-0 lg:order-1">
+          <GeneratedPagePreview
+            artifact={artifact}
+            visibilityIntent={visibilityIntent}
+          />
+        </div>
 
-      {signedIn ? (
-        <Surface
-          variant="panel"
-          radius="sm"
-          padding="sm"
-          className="text-center text-[13px] text-foreground-secondary"
-        >
-          Signed in as {user?.email ?? "your account"}.
-        </Surface>
-      ) : (
-        <>
-          <LinkedInButton label="Sign up with LinkedIn" />
-          <AuthDivider />
-        </>
-      )}
+        <div className="order-1 flex min-w-0 flex-col gap-4 lg:order-2 lg:border-l lg:border-border lg:pl-6">
+          {formIntro}
 
-      <form
-        onSubmit={(e) => void handleSubmit(e)}
-        className="flex flex-col gap-4"
-      >
-        {!signedIn && error && (
-          <AuthAlert>
-            <p>{error}</p>
-          </AuthAlert>
-        )}
+          <form
+            onSubmit={(e) => void handleSubmit(e)}
+            className="flex flex-col gap-4"
+          >
+            {!signedIn && error && (
+              <AuthAlert>
+                <p>{error}</p>
+              </AuthAlert>
+            )}
 
-        {!signedIn && (
-          <>
-            <AuthInput
-              id="join-email"
-              type="email"
-              label="Email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-              disabled={submitting}
+            {!signedIn && (
+              <>
+                <AuthInput
+                  id="join-email"
+                  type="email"
+                  label="Email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                  disabled={submitting}
+                />
+
+                <div className="flex flex-col gap-2">
+                  <AuthInput
+                    id="join-password"
+                    type="password"
+                    label="Password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    autoComplete="new-password"
+                    disabled={submitting}
+                  />
+                  <PasswordStrengthIndicator
+                    password={password}
+                    showRequirements={false}
+                  />
+                </div>
+              </>
+            )}
+
+            <HandleInput
+              id="join-handle"
+              label="Your handle"
+              value={handle}
+              onChange={setHandle}
+              onStatusChange={setHandleStatus}
             />
 
-            <div className="flex flex-col gap-2">
-              <AuthInput
-                id="join-password"
-                type="password"
-                label="Password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                autoComplete="new-password"
-                disabled={submitting}
-              />
-              <PasswordStrengthIndicator
-                password={password}
-                showRequirements={false}
-              />
-            </div>
-          </>
-        )}
+            <AuthSubmitButton
+              aria-label={
+                submitting
+                  ? "Creating profile"
+                  : signedIn
+                    ? "Create my work page"
+                    : "Create my profile"
+              }
+              disabled={!canSubmit}
+              isLoading={submitting}
+              loadingLabel="Creating profile"
+              className="mt-1"
+            >
+              {signedIn ? "Create my work page" : "Create my profile"}
+            </AuthSubmitButton>
 
-        <HandleInput
-          id="join-handle"
-          label="Your handle"
-          value={handle}
-          onChange={setHandle}
-          onStatusChange={setHandleStatus}
-        />
-
-        <AuthSubmitButton
-          aria-label={
-            submitting
-              ? "Creating profile"
-              : signedIn
-                ? "Create my work page"
-                : "Create my profile"
-          }
-          disabled={!canSubmit}
-          isLoading={submitting}
-          loadingLabel="Creating profile"
-        >
-          {signedIn ? "Create my work page" : "Create my profile"}
-        </AuthSubmitButton>
-
-        {!signedIn && (
-          <p className="text-center text-[12px] text-foreground-secondary">
-            By creating an account, you agree to our{" "}
-            <AuthTextLink href="/legal/terms">Terms</AuthTextLink> and{" "}
-            <AuthTextLink href="/legal/privacy">Privacy Policy</AuthTextLink>.
-          </p>
-        )}
-      </form>
+            {!signedIn && (
+              <p className="text-center text-[12px] text-foreground-secondary">
+                By creating an account, you agree to our{" "}
+                <AuthTextLink href="/legal/terms">Terms</AuthTextLink> and{" "}
+                <AuthTextLink href="/legal/privacy">
+                  Privacy Policy
+                </AuthTextLink>
+                .
+              </p>
+            )}
+          </form>
+        </div>
+      </div>
     </div>
   );
 }

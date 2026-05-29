@@ -1,103 +1,109 @@
 # AGENTS.md
 
-Working note. Read first when starting in this repo.
+Read this first when working in Buffalo Projects.
 
-> **Noun update (2026-05-28).** The primary product noun is **work**, not
-> "proof page." The public page is "[Name]'s work"; you *log* your work
-> and *show* your work. "Proof page" is retired (nav, landing, marketing,
-> the `/b/[handle]` page, and these docs). Full IA contract: `WORK-SPEC.md`.
+Global agent rules are installed from `rhinehart514/agent-global-rules`.
+This file is only the Buffalo Projects repo contract: product invariants,
+architecture, routes, commands, and known local drift.
 
-## What this is
+## Source Order
 
-Buffalo Projects is the work page Buffalo college builders send — where
-they show their work. A page at `/b/[handle]` that auto-populates from a
-builder's terminal, their AI co-pilot (via MCP at `/api/mcp`), and
-GitHub. Inspectable by people, machine-readable by hiring agents. Free
-forever for everyone (builders, mentors, orgs).
+Use local evidence first: files, tests, browser behavior, route trees,
+schemas, service code, and current diffs. When docs disagree:
 
-The page is the artifact — the public view of the builder's work log.
-Projects + Milestones + Vouches feed it; the agent loop keeps it
-current. Buffalo is the identity — UB, Buff
-State, Canisius, and the rest. CS-first wedge; non-CS builders aren't
-blocked but aren't the launch pitch.
+1. Code and tests describe current behavior.
+2. `WORK-SPEC.md` owns the work velocity IA and vocabulary contract.
+3. `STRATEGY.md` owns the product bet and copy posture.
+4. `DOMAIN.md` owns entity rules and naming debt.
+5. `DESIGN.md` owns visual and interaction rules.
 
-See `STRATEGY.md` for the full bet. Read it before product, copy, or
-scope decisions.
+The primary product noun is **work**, not "proof page." The core promise
+is **work velocity**: Buffalo Projects shows what a builder keeps
+shipping over time. The public page is an output of that record, not the
+product focus. Builders log work, connect sources, and show work. Only
+mention "proof page" when referring to retired wording or legacy code
+names.
 
-## Day-one session (the spec)
+## Product Contract
 
-1. Land on `/`. See a real work page above the fold.
-2. Start at `/join`. **Not GitHub-gated** — builders must be able to
-   start by pasting one shipped thing.
-3. Create the account from that project-first flow, then land at `/app`
-   with the first proof object ready to finish.
-4. Optional: `/app/settings` → connect GitHub. Commits + releases feed
-   the work log.
-5. Hit Publish on `/app/[projectId]`. `/b/[handle]/[project]` goes
-   live.
-6. Send the link. Discover surfaces the same page to orgs. A past
-   collaborator vouches via `/vouch/[token]`.
+Buffalo Projects shows work velocity for college builders in Buffalo:
+what they built, what changed, where it came from, and who can validate
+it.
 
-If a change makes any of those six steps worse, push back before code.
+The readable output is `/b/[handle]`. It is fed by projects, work
+entries, milestones, GitHub, MCP, CLI, links, resumes/docs, and vouches.
+Project pages at `/b/[handle]/[project]` are drill-downs. The JSON twin
+at `/b/[handle]/json` is for agents and machines.
 
-## Ship rules
+Use the full product name **Buffalo Projects** in user-facing product
+copy. Do not shorten the product to "Buffalo"; Buffalo is the place and
+ecosystem identity.
 
-- Polish the work page first. It's the canonical artifact — the
-  `/b/[handle]` page that builders send. Per-project pages
-  (`/b/[handle]/[project]`) are drill-downs.
-- Buffalo Projects is free (table stakes — do **not** lead
-  user-facing copy with "free"). See `STRATEGY.md` copy principles.
-  The `Organization → Contact` SKU in `DOMAIN.md` is engineering
-  substrate for future outcome-priced reach, not current pricing.
-- Pure outbound. No peer-browsing, follow, feed, or social chrome.
-  Community visibility comes through copy and public surfaces (weekly
-  digest, `/in/buffalo` as directory), not through social mechanics.
-- Builder-controlled visibility beats org reach. A builder must always
-  be able to disappear from Discover.
-- Idempotency on every webhook write — key on `(projectId, source,
-  sourceRef)`.
-- Owner-only writes through `/api/builder/*`. Public reads through
-  `/api/builders/*`. No third "me" namespace.
-- Privacy is two-tier, and the tiers are independent:
-  - **Profile reachability** defaults to **public** (`createBuilder`
-    sets `privacy: "public"`, `domainService.ts`). The page *is* the
-    artifact a builder sends, so `/b/[handle]` is reachable as soon as a
-    handle exists. A builder can always flip to `link`/`private`.
-  - **Content** defaults to **private**: projects are created `link`
-    (not `public`) and only go live on explicit Publish; and adding a
-    field to the Builder schema does NOT make it public — per-field
-    public exposure is explicit in the public serializer
-    (`stripSensitiveFields` + the `/b/[handle]` serializer).
-  - So a brand-new builder's page is reachable but shows only
-    self-entered identity and nothing they haven't chosen to publish.
-    If profile-public-by-default is ever reconsidered, the one-line
-    change is the `privacy:` default in `createBuilder`.
+Launch wedge:
 
-## Refuse without asking
+- Buffalo, NY is the identity.
+- College builders are the first audience.
+- CS/code builders are the sharpest wedge, but links, docs, resumes,
+  screenshots, and plain descriptions must still work.
+- The product is pure outbound: build a velocity record, send the link,
+  request a vouch. No peer feed.
 
-- **Leading user-facing copy with "free" or "free forever."** Free
-  is table stakes. Differentiation lives in Buffalo identity, the
-  agent loop, and the auto-log. See `STRATEGY.md` copy principles.
-- Peer-browsing or social product chrome: follow, feed, reactions,
-  comments, notifications on other builders' work. Pure outbound is
-  the contract; community feeling is carried by copy + digest.
-- Templatable-city build-out. `/in/[city]` and `/at/[school]` routing
-  exists but Buffalo is the identity, not a wedge into a multi-city
-  network. New cities are refused.
-- Cohort / pod / week semantics as new fields on Builder, Project, or
-  Milestone. Naming debt at the type level (e.g. `cohort_readiness`)
-  is documented in `DOMAIN.md` and kept until consumers move — but
-  new cohort scope is out.
-- Coach / Operator / Verifier / Matcher AI agents as new product
-  surfaces. The `agent.coach.draft` queue topic is fine to keep using;
-  new agent product chrome is not.
-- New integrations beyond GitHub / LinkedIn / Resend / Anthropic /
-  Upstash / Firebase.
-- New `/api/me/*` namespace. Current-user endpoints live under
-  `/api/builder/me/*`.
-- Resurrecting deleted route groups: `(operator)`, `/api/organize/*`,
-  `/api/partners/*`, `/api/opportunities/*`, `/api/cohort/*`.
-- Singular/plural duplicates of an existing API path.
+## Day-One Flow
+
+Keep this flow fast and intact:
+
+1. Land on `/` and understand Buffalo Projects through a real work
+   velocity signal above the fold.
+2. Start at `/join`. It must not be GitHub-gated. A builder can paste a
+   repo, live URL, document, resume, screenshot context, or plain
+   description of something shipped.
+3. Create the account from that project-first flow.
+4. Land in `/app` with the first project/work object ready to finish.
+5. Optionally connect GitHub or LinkedIn from `/app/settings`.
+6. Publish the project from `/app/[projectId]`, then send the Buffalo
+   Projects link at `/b/[handle]` or `/b/[handle]/[project]`.
+7. Request a vouch through `/vouch/[token]`.
+
+If a change makes this flow slower, less intelligible, or more gated,
+push back before coding.
+
+## Product Rules
+
+- Polish the work velocity story first. `/b/[handle]` is the canonical
+  readable output, not the product's only value.
+- Landing push timers are choice surfaces. If the landing shows a
+  countdown to the next push, it should let people pick from next-push
+  options rather than tease one fixed artifact.
+- Landing and marketing narrative should be future-tense and
+  shipping-forward: Buffalo Projects will keep shipping public GTM
+  pushes, and visitors can help choose what ships next.
+- Free is table stakes. Do not lead user-facing copy with "free" or
+  "free forever"; keep that in legal/FAQ-level surfaces.
+- Builder-controlled visibility beats org reach.
+- Public browse, generic directory, and org discovery UI are not part
+  of the current launch surface.
+- GitHub is optional. The join flow must understand non-GitHub work.
+- Idempotency is required for webhook writes. Key on stable provider
+  references such as `(projectId, source, sourceRef)`.
+- Owner writes live under `/api/builder/*`.
+- Public reads live under `/api/builders/*`.
+- Do not add a third current-user namespace such as `/api/me/*`.
+
+## Refuse Without Asking
+
+- Social product chrome: feed, follow, reactions, comments, peer
+  browsing, or notifications about other builders' work.
+- Templatable city expansion. Do not add new `/in/[city]` or
+  `/at/[school]` UI surfaces.
+- Restoring deleted UI routes: `/discover`, `/discover/*`, `/programs`,
+  `/programs/[id]`, `/app/discover`, `/app/programs/new`, `/example`,
+  `/example/*`, `/in/*`, or `/at/*`.
+- New cohort, pod, week, coach, operator, verifier, or matcher product
+  surfaces. Existing legacy field names are documented in `DOMAIN.md`.
+- New integrations beyond GitHub, LinkedIn, Resend, Anthropic, Upstash,
+  and Firebase.
+- New top-level route groups without a conversation.
+- Singular/plural API duplicates of an existing route.
 
 ## Monorepo
 
@@ -105,197 +111,135 @@ pnpm + turbo. Three apps, five packages.
 
 | App | Purpose |
 | --- | --- |
-| `apps/web` | Next.js 15 App Router. The entire UI + API. |
-| `apps/cli` | `buffalo` CLI. Lints local `project.md`. Pairs with `/cli/login` for device-code auth. |
-| `apps/mcp` | `@buffalo/mcp-server`. Exposes builder + project metadata to AI agents over MCP. Pairs with `/api/mcp`. |
+| `apps/web` | Next.js 15 App Router. UI, API, Firebase integration. |
+| `apps/cli` | `buffalo` CLI. Local project inspection and device-code auth. |
+| `apps/mcp` | MCP server for builder/project metadata and agent workflows. |
 
-| Package | Purpose | Consumed by |
+| Package | Purpose |
+| --- | --- |
+| `@buffalo/schema` | Zod schemas and shared entity shape. |
+| `@buffalo/core` | Repository interfaces and pure helpers. No I/O. |
+| `@buffalo/density` | Density/readiness scoring. |
+| `@buffalo/projectmd` | `project.md` parse and serialize. |
+| `@buffalo/ui` | Plain HTML renderer for CLI preview. Not a React UI library. |
+
+Firebase access is inline in `apps/web/src/services/firebase.ts` and
+`apps/web/src/services/firebaseAdmin.ts`. Do not invent a Firebase
+adapter package unless web, CLI, and MCP genuinely need shared I/O.
+
+## Current Web Surface
+
+Next.js App Router, Firebase Auth/Firestore/Storage, Vercel.
+
+Current route groups:
+
+```text
+app/(public)/                 landing, marketing, work pages, invite, vouch, legal
+app/(auth)/                   join, signin, signup, linkedin-complete
+app/(authenticated)/app       hub, project detail, project create, settings
+app/(authenticated)/admin     admin dashboard
+app/cli/login                 CLI device-code login
+app/offline                   PWA offline fallback
+```
+
+Current public UI:
+
+- `/`
+- `/agents`
+- `/developers`
+- `/mentors`
+- `/b/[handle]`
+- `/b/[handle]/[project]`
+- `/b/[handle]/json`
+- `/b/[handle]/edit` owner-only
+- `/invite/[token]`
+- `/vouch/[token]`
+- `/legal/privacy`
+- `/legal/terms`
+
+Current authenticated UI:
+
+- `/app`
+- `/app/[projectId]`
+- `/app/projects/new`
+- `/app/settings`
+- `/admin`
+
+Deleted/deferred UI routes must stay deleted unless strategy changes:
+`/discover`, `/programs`, `/app/discover`, `/app/programs/new`,
+`/example`, `/in/*`, and `/at/*`.
+
+## API Namespaces
+
+| Namespace | Status | Purpose |
 | --- | --- | --- |
-| `@buffalo/schema` | Zod schemas + types. Source of truth for shape. | core, density, projectmd, ui, cli, mcp |
-| `@buffalo/core` | Repository interfaces + pure helpers. No I/O. | cli, mcp |
-| `@buffalo/density` | Density scoring. | web, cli, mcp |
-| `@buffalo/projectmd` | `project.md` parse + serialize. | web, cli, mcp |
-| `@buffalo/ui` | Plain HTML renderer for CLI preview. **Not a React UI library.** | cli |
+| `/api/admin/*` | active | Admin moderation, counts, cron controls, logs. |
+| `/api/analytics/*` | active | Views and clicks. |
+| `/api/artifacts/parse` | active | Server-side artifact URL parsing. |
+| `/api/auth/*` | active | Auth, session cookies, LinkedIn, join. |
+| `/api/buffalo/projects/[projectId]/project-md` | active | Render `project.md`. |
+| `/api/builder/*` | active | Owner-facing current-builder writes and reads. |
+| `/api/builders/*` | active | Public-safe builder reads by handle. |
+| `/api/cron/*` | active/mixed | Scheduled jobs. See `vercel.json`. |
+| `/api/discover/*` | substrate/deferred | Search, parse, org signup are paused; contact/settings/MCP substrate remains. |
+| `/api/github/*` | active | OAuth, repo sync, webhook delivery. |
+| `/api/invites/[token]` | active | Public invite landing. |
+| `/api/mcp` | active | MCP endpoint; includes discovery tools for authorized clients. |
+| `/api/notifications/*` | active | Unsubscribe and view notifications. |
+| `/api/og/*` | active | OG images. |
+| `/api/programs/*` | paused | Returns paused responses. No Programs UI. |
+| `/api/vouch/*` | active | Vouch token flow. |
+| `/api/webhook/resend/events` | active | Resend events. |
 
-Firebase access is inline in `apps/web/src/services/firebase.ts`
-(client) and `firebaseAdmin.ts` (server). There is no `@buffalo/firebase`
-adapter package — it was an empty stub and has been removed. If web ever
-needs to share Firebase calls with cli/mcp, build the package then.
+Naming rule: singular `/api/builder/*` is owner/current-user. Plural
+`/api/builders/*` is public-read. No `/api/me/*`.
 
-`apps/web` consumes only `density` and `projectmd` from the workspace.
-Web's React components live in `apps/web/src/components/`, not packages —
-packages exist to share logic with cli/mcp.
+## Architecture Boundaries
 
-## Live surface (apps/web)
+Keep this flow:
 
-Next.js 15 App Router, Firebase backend (Auth / Firestore / Storage),
-Vercel.
-
-### Route groups
-
-```
-app/(public)/                landing, work pages, Discover,
-                             /in/[city], /at/[school], invite, vouch,
-                             legal, marketing surfaces
-app/(authenticated)/app      builder hub: projects, network,
-                             discover, settings
-app/(authenticated)/admin    thin admin
-app/(auth)/                  signin, signup, join, linkedin-complete
-app/cli/login                CLI device-code auth
-app/offline                  PWA offline fallback
-```
-
-Public surface highlights:
-
-- `/b/[handle]` — builder work page. `/b/[handle]/[project]`, `/b/[handle]/json`, `/b/[handle]/edit` (owner-only)
-- `/invite/[token]`, `/vouch/[token]`
-- Marketing: `/agents`, `/mentors`, `/developers`, `/how-it-works`
-- Deferred/noindexed: `/programs`, `/programs/[id]`, `/discover/*` (org
-  discovery), and the public-browse surfaces `/example`, `/in/*`,
-  `/at/*` — see "Public approach deferred" below
-
-Builder hub: `/app`, `/app/[projectId]`, `/app/projects/new`,
-`/app/network`, `/app/settings`.
-
-Programs work is intentionally deferred for the public-now launch. Keep
-program routes noindexed and out of navigation/sitemaps until a founder
-explicitly reactivates that workflow. `/app/programs/new` redirects to
-`/app` while Programs is deferred; do not restore the posting form as
-part of this launch.
-
-Discover (org-facing discovery) is also deferred for the public-now
-launch — the bet is pure outbound (builders show their work and send one
-link), not orgs searching a directory that has no supply yet. `/discover`
-is a noindexed deferral notice, `/app/discover` redirects to `/app`,
-`Disallow: /discover` is set in `robots.txt`, and the public discover API
-(`/api/discover/{search,parse-query,org/signup}`) returns paused
-responses. The route group + components + `discoverySearchService.ts`
-stay in the repo so this is reversible when supply exists. See
-`WORK-SPEC.md` §4.4.
-
-**Public approach deferred.** There is no public browse/showcase right
-now — the product is purely outbound (make your page, send the link).
-The public sample (`/example`) and the directory pages (`/in/buffalo`,
-`/at/[school]`) redirect to `/` and are `Disallow`ed in `robots.txt`.
-All "See an example" / "See Buffalo builders" entry points are removed
-from navs, landing, and marketing. The original page bodies +
-`DirectoryBuilderCard` stay in git/repo so this is reversible. See
-`WORK-SPEC.md` §4.5. Do not re-add public-browse links or surfaces as
-part of this launch.
-
-QA-only fixture pages have been removed. `robots.txt` keeps
-`/qa-*` and `/__qa-*` disallowed in case anyone re-introduces one; if
-you need a visual QA fixture, drop it under `apps/web/app/(qa)/` and
-add a noindex `metadata` export.
-
-Adding a new top-level route group needs a conversation first.
-
-### API namespaces
-
-| Namespace | Auth | Purpose |
-| --- | --- | --- |
-| `/api/admin/*` | admin role | Moderation, vouches, logs, cron control |
-| `/api/analytics/*` | mixed | View + click tracking |
-| `/api/artifacts/parse` | auth | Server-side URL artifact parsing |
-| `/api/auth/*` | mixed | Sign in, change email/password, LinkedIn OAuth, session cookies |
-| `/api/buffalo/projects/[projectId]/project-md` | auth | Renders `project.md` for CLI / MCP consumers |
-| `/api/builder/*` | auth (owner) | Current authenticated builder's resources |
-| `/api/builders/*` | public-read | Any builder by handle, public-safe fields only |
-| `/api/cron/*` | Vercel cron header | Scheduled jobs |
-| `/api/discover/*` | paused | Deferred — public search/parse-query/org-signup return paused responses; org-auth endpoints unreachable (no UI) |
-| `/api/github/*` | auth (owner) + webhook | OAuth + repo sync + webhook delivery |
-| `/api/invites/[token]` | public | Public project-invite landing |
-| `/api/mcp` | api-key | Backing endpoint for the MCP server |
-| `/api/notifications/*` | public token | Email unsubscribe + view pixel |
-| `/api/og/*` | public | OG image generation |
-| `/api/programs/*` | paused | Returns paused responses while Programs stays deferred |
-| `/api/vouch/*` | public token | Vouch creation flow |
-| `/api/webhook/resend/events` | webhook | Resend email events |
-
-**Naming rules:**
-
-- **Singular `/api/builder/*`** = owner-facing (current authenticated
-  user). Includes `/api/builder/me/*` (`follows`, `handle`, `invites`,
-  `metrics`, `milestones`, `notifications`, `page-strength`, `privacy`,
-  `profile-views`, `vouch-tokens`, `api-key`).
-- **Plural `/api/builders/*`** = public-read for any builder by handle.
-- No third "current user" namespace. No `/api/me/*`.
-
-Active crons (scheduled in `vercel.json`): `notifications/views`
-(weekly Mon 14:00 UTC), `process-queue` (daily 00:00),
-`process-scheduled-notifications` (daily 08:00), `score-decay`
-(daily 07:00), `score-snapshot` (daily 06:00), `url-health`
-(daily 15:00). Note `score-snapshot` runs an hour before
-`score-decay` so the historical series is recorded before decay
-is applied.
-
-Unscheduled cron routes (implemented but not in `vercel.json`):
-`digest-weekly-builder` — sends Friday weekly digest emails to all
-active builders. **Deferred indefinitely** per `STRATEGY.md`.
-Revisit only when the public "what shipped in Buffalo this week"
-surface ships post-launch — the digest is the email seed of that
-surface, not a standalone send.
-
-### Layers (do not violate)
-
-```
-User action
-  → client component
-  → Zustand store (apps/web/src/stores/, thin)
-  → service module (apps/web/src/services/)
-  → Firebase / external API
-  → store update
-  → UI re-render
+```text
+user action
+-> client component
+-> Zustand store when needed
+-> service module in apps/web/src/services
+-> Firebase or external API
+-> store/UI update
 ```
 
-- Business logic lives in `apps/web/src/services/`. Not in components,
-  not in stores.
-- API routes import services. They are adapters, not logic.
-- Client components use `firebase.ts` (web SDK).
-- Server-side uses `firebaseAdmin.ts`.
-- Domain types for shared entities live in
-  `apps/web/src/types/domain.ts`. Don't colocate domain types with
-  consumers.
+- Business logic lives in `apps/web/src/services/`.
+- API routes are adapters around services.
+- Client components use the Firebase web SDK wrapper.
+- Server code uses `firebaseAdmin.ts`.
+- Shared domain shape lives in `apps/web/src/types/domain.ts` and
+  `@buffalo/schema`.
+- Public serialization is explicit. Adding a field to `Builder` does
+  not make it public.
 
-### UI primitives
+## UI Rules
 
-Import from `@/components/ui-next`. The `index.ts` is the canonical
-re-export. If you add a primitive, add it there. If it isn't exported
-there, it isn't a primitive.
+- Import primitives from `@/components/ui-next`. The `index.ts` export
+  is the canonical primitive surface.
+- Use tokens from `@/tokens` or `@/tokens/brand`.
+- Do not hardcode hex or `rgba(...)` in route files.
+- Use `Surface`; do not resurrect `GlassCard`.
+- Cards are for inspectable repeated objects, not page-section wrappers.
+- Do not put cards inside cards.
+- Lucide icons are for controls, source identity, navigation, and clear
+  actions. They are not filler art.
+- No pulsing affordances. Avoid `animate-ping` and `animate-pulse` for
+  status dots, source badges, or decorative UI.
+- `/join` preview must respond intelligently as the builder types:
+  GitHub links, resumes/PDFs, LinkedIn, documents, live URLs, and plain
+  descriptions should each get appropriate source treatment.
 
-Highlights: `Surface` (use `variant="glass"`, **no `GlassCard`**),
-`Card` family, `Section`, `PageShell`, `PageHeader`, `MetricTile`,
-`Button`, `ActionButton`, `Input`, `Select`, `Textarea`, `Switch`,
-`VoiceInput`, `Badge` family, `Chip` family, `Drawer`, `ConfirmDialog`,
-`DropdownMenu`, `Filter`/`FilterGroup`, `Rail`/`RailItem`/`RailSection`,
-row components (`OpportunityRow`, `ActivityRow`, `MilestoneRow`,
-`ProjectRow`, `EvidenceRow`, …), `EmptyState`, `Skeleton`,
-`DiscoverCard`, `Toaster`, `SendKit`, `ReadinessGate`, `TrustGapCard`,
-`FeaturedProjectProof`, `PublicProjectHero`, `PublicProofTimeline`,
-`VouchBlock`.
-
-Retired (do not resurrect): `GlassCard`, `Composer`, `ProjectComposer`,
-`Gravity`, `IconGrid`, `SpotlightCard`, `HexagonPattern`,
-`OperatorSurfaces`, `WorkspaceShell`.
-
-### Design tokens
-
-Import from `@/tokens` (semantic) or `@/tokens/brand` (Buffalo brand).
-Never hardcode `rgba(...)` or hex values in route files — enforced by
-`pnpm lint:colors` / `scripts/audit-ui-drift.mjs`.
-
-Two-tier: primitive tokens (`tokens/primitives/*`) feed semantic tokens
-(`tokens/semantic/*`); components consume semantic.
-
-### Testing layers
-
-- **Unit / integration:** Vitest + Testing Library — colocated `__tests__/`.
-- **E2E:** Playwright — `apps/web/tests/*.next.spec.ts`.
-- **Firebase rules:** `apps/web/src/test/integration/`.
+Retired primitives and patterns: `GlassCard`, `Composer`,
+`ProjectComposer`, `Gravity`, `IconGrid`, `SpotlightCard`,
+`HexagonPattern`, `OperatorSurfaces`, and `WorkspaceShell`.
 
 ## Commands
 
-```
+```text
 pnpm dev           localhost:3000
 pnpm build         verify env, then build
 pnpm typecheck     @buffalo/*
@@ -304,55 +248,56 @@ pnpm test          Vitest + coverage
 pnpm test:e2e      Playwright
 pnpm check:deep    full quality gate
 pnpm emulators     Firestore / Auth / Storage
-pnpm seed:emulator local test fixtures only; never seed public launch data
+pnpm seed:emulator local test fixtures only
 ```
 
-Single test:
+Focused checks:
 
-```
+```text
 pnpm --filter @buffalo/web exec vitest run path/to/file.test.ts
 pnpm --filter @buffalo/web exec vitest run -t "test name pattern"
 pnpm --filter @buffalo/web exec playwright test tests/auth.next.spec.ts
 ```
 
-## Git hooks (lefthook)
-
-- **pre-commit:** ESLint + Prettier (staged `.ts/.tsx`)
-- **pre-push:** `pnpm typecheck` + `pnpm test`
-- **commit-msg:** no emoji (`apps/web/scripts/check-no-emoji-commit-msg.mjs`)
-
-If `pnpm` isn't on PATH for hooks, they fail with exit 127. Run
-lint/format manually and commit with `--no-verify` only when the failure
-is environmental — never to bypass a real failure.
+For UI work, run a browser check against the actual local route. The
+current user often has `localhost:3000` open in the in-app browser.
 
 ## Environment
 
-Copy `apps/web/.env.example` → `apps/web/.env.local`. Required:
-`NEXT_PUBLIC_FIREBASE_*`, `FIREBASE_SERVICE_ACCOUNT_*`,
-`GITHUB_CLIENT_*`, `GITHUB_WEBHOOK_SECRET`, `UPSTASH_REDIS_REST_*`,
-`RESEND_API_KEY`, `ANTHROPIC_API_KEY`.
+Copy `apps/web/.env.example` to `apps/web/.env.local`. Required groups:
 
-Build runs `node scripts/verify-env.mjs && next build`. Use `vercel env
-pull` to sync from production.
+- `NEXT_PUBLIC_FIREBASE_*`
+- `FIREBASE_SERVICE_ACCOUNT_*`
+- `GITHUB_CLIENT_*`
+- `GITHUB_WEBHOOK_SECRET`
+- `UPSTASH_REDIS_REST_*`
+- `RESEND_API_KEY`
+- `ANTHROPIC_API_KEY`
 
-## Naming debt to know about
+`pnpm build` runs `node scripts/verify-env.mjs && next build`.
 
-Fields whose names reference deleted scope but whose code is alive.
-Listed here so doc and reality stop drifting:
+## Known Drift To Check Before Editing
 
-- `CachedScores.cohort_readiness` — written by `services/scoring.ts`,
-  exposed via `/api/builder/scores`.
-- `NotificationPreference.email.coachDrafts` — written by
-  `/api/builder/me/notifications`, mapped in `lib/unsubscribeToken.ts`.
-- `Builder.evidenceTrack` — read by `/api/builder/me/page-strength`
-  and exposed via `/api/builders/[handle]`.
+- Builder privacy defaults are split: `createBuilder` sets `privacy:
+  "public"`, while `/api/auth/join` currently writes `privacy:
+  "private"` directly. Do not change onboarding/privacy without
+  reconciling this deliberately.
+- Project privacy defaults are layered: schema/service default to
+  `private`, while `/api/builder/projects` defaults omitted privacy to
+  `link`.
+- Discovery UI is deleted/deferred, but discovery settings, some org
+  APIs, indexing services, and MCP discovery tools still exist.
+- Legacy names still in active code: `CachedScores.cohort_readiness`,
+  `NotificationPreference.email.coachDrafts`, notification `sms` /
+  `quietHours`, and `Builder.evidenceTrack`. See `DOMAIN.md`.
 
-All three rename Firestore-stored fields. Either backfill or read-compat
-shim before flipping — don't half-rename.
+## Git Hooks
 
-## Domain reference
+lefthook:
 
-`DOMAIN.md` has the entity ERD, invariants with `file:line` citations,
-lifecycles, and named constants. Read it before changing schemas or
-state machines — Zod in `@buffalo/schema` describes shape, `DOMAIN.md`
-describes rules.
+- pre-commit: ESLint + Prettier for staged `.ts/.tsx`.
+- pre-push: `pnpm typecheck` + `pnpm test`.
+- commit-msg: no emoji.
+
+If hooks fail because `pnpm` is not on PATH, run the relevant checks
+manually. Do not bypass real failures.

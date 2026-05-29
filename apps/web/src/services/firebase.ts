@@ -15,7 +15,7 @@ import {
 import type { FirebaseStorage } from "firebase/storage";
 import { getStorage, connectStorageEmulator } from "firebase/storage";
 
-import { getFirebaseConfig } from "../utils/env";
+import { getFirebaseConfig, isFirebaseEmulatorEnabled } from "../utils/env";
 import { logger } from "../utils/logger";
 
 const firebaseConfig: FirebaseOptions = getFirebaseConfig();
@@ -24,11 +24,7 @@ const hasMeasurementId =
   firebaseConfig.measurementId.trim().length > 0;
 
 // Opt-in flag to force emulator usage in dev/test
-const useEmulator =
-  (process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] ?? "").toString() === "1" ||
-  (process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] ?? "")
-    .toString()
-    .toLowerCase() === "true";
+const useEmulator = isFirebaseEmulatorEnabled();
 
 const validateFirebaseConfig = () => {
   const requiredFields = [
@@ -51,7 +47,7 @@ const validateFirebaseConfig = () => {
     if (isDev || isBuildPhase) {
       logger.warn(`Missing Firebase configuration: ${missing.join(", ")}`);
       logger.warn(
-        "Firebase features will be disabled during build. Add environment variables to enable.",
+        "Firebase features will be disabled. Add environment variables or set NEXT_PUBLIC_FIREBASE_EMULATOR=1 to use local emulators.",
       );
       return false;
     } else {

@@ -7,20 +7,32 @@ import {
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 
+const isFirebaseEmulatorEnabled =
+  process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] === "1" ||
+  process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"]?.toLowerCase() === "true";
+
+function authEmulatorHostFromUrl(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch (_err) {
+    return url.replace(/^https?:\/\//, "");
+  }
+}
+
 // Clear emulator env vars when not using emulators, so the Admin SDK
 // connects to production Firestore instead of a non-running local emulator.
-if (process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] !== "1") {
+if (!isFirebaseEmulatorEnabled) {
   delete process.env["FIRESTORE_EMULATOR_HOST"];
   delete process.env["FIREBASE_AUTH_EMULATOR_HOST"];
   delete process.env["FIREBASE_AUTH_EMULATOR_URL"];
   delete process.env["FIREBASE_STORAGE_EMULATOR_HOST"];
-} else if (
-  !process.env["FIREBASE_AUTH_EMULATOR_HOST"] &&
-  process.env["FIREBASE_AUTH_EMULATOR_URL"]
-) {
-  process.env["FIREBASE_AUTH_EMULATOR_HOST"] = new URL(
+} else {
+  process.env["FIRESTORE_EMULATOR_HOST"] ??= "localhost:8080";
+  process.env["FIREBASE_AUTH_EMULATOR_URL"] ??= "http://localhost:9099";
+  process.env["FIREBASE_AUTH_EMULATOR_HOST"] ??= authEmulatorHostFromUrl(
     process.env["FIREBASE_AUTH_EMULATOR_URL"],
-  ).host;
+  );
+  process.env["FIREBASE_STORAGE_EMULATOR_HOST"] ??= "localhost:9199";
 }
 
 function initAdmin() {
@@ -28,7 +40,7 @@ function initAdmin() {
     return { auth: getAuth(), db: getFirestore() };
   }
 
-  if (process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] === "1") {
+  if (isFirebaseEmulatorEnabled) {
     initializeApp({
       projectId:
         process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] ?? "demo-buffalo",

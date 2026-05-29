@@ -15,11 +15,10 @@ type VouchPolicy = "anyone" | "approved";
 
 interface PrivacySectionProps {
   visibility: Visibility;
-  showInDirectory: boolean;
   logVisible: boolean;
   vouchPolicy: VouchPolicy;
   onVisibilityChange: (next: Visibility) => void;
-  onPrivacyToggle: (key: "directory" | "log", next: boolean) => void;
+  onLogVisibilityChange: (next: boolean) => void;
   onVouchPolicyChange: (next: VouchPolicy) => void;
 }
 
@@ -36,9 +35,8 @@ const VISIBILITY_OPTIONS = [
   },
   {
     value: "public" as const,
-    label: "Public (discoverable)",
-    description:
-      "Your work can be opened, indexed by agents, and surfaced in Buffalo Projects discovery.",
+    label: "Public",
+    description: "Your work can be opened directly and indexed by agents.",
   },
 ];
 
@@ -58,15 +56,14 @@ const VOUCH_POLICY_OPTIONS = [
 
 export function PrivacySection({
   visibility,
-  showInDirectory,
   logVisible,
   vouchPolicy,
   onVisibilityChange,
-  onPrivacyToggle,
+  onLogVisibilityChange,
   onVouchPolicyChange,
 }: PrivacySectionProps) {
   return (
-    <SectionCard id="privacy" title="Privacy">
+    <SectionCard id="privacy" title="Visibility">
       <div
         role="radiogroup"
         aria-label="Work visibility"
@@ -89,16 +86,10 @@ export function PrivacySection({
       </div>
 
       <ToggleRow
-        label="Show in public directories"
-        description="Surface your public projects on the Buffalo + school directory pages. Private and link-only pages stay hidden."
-        checked={showInDirectory}
-        onChange={(v) => onPrivacyToggle("directory", v)}
-      />
-      <ToggleRow
         label="Work log visibility"
         description="Show approved project updates on your public page."
         checked={logVisible}
-        onChange={(v) => onPrivacyToggle("log", v)}
+        onChange={onLogVisibilityChange}
       />
 
       <SettingsRow>

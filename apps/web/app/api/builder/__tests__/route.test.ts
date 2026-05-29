@@ -18,6 +18,22 @@ vi.mock("@/services/projectService", () => ({
   updateProject: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock("@/services/workEntryService", () => ({
+  createManualWorkEntry: vi.fn().mockResolvedValue({
+    id: "entry-1",
+    title: "Launch Kit",
+    visibility: "private",
+  }),
+}));
+
+vi.mock("@/services/contributionAttributionService", () => ({
+  createExternalProjectRef: vi.fn().mockResolvedValue({
+    id: "external-1",
+    title: "Contributed Launch Kit",
+    ownershipStatus: "unclaimed",
+  }),
+}));
+
 // Dynamic import of firebaseAdmin in the route (for check_application + workspace creation)
 const { mockWhere, mockLimit, mockGet, mockDoc, mockSet, mockAppCollection } =
   vi.hoisted(() => {
@@ -55,6 +71,8 @@ import {
   updateBuilder,
 } from "@/services/domainService";
 import { createProject } from "@/services/projectService";
+import { createExternalProjectRef } from "@/services/contributionAttributionService";
+import { createManualWorkEntry } from "@/services/workEntryService";
 
 const mockUser = { uid: "user-1", email: "test@example.com" };
 
@@ -234,10 +252,23 @@ describe("POST /api/builder", () => {
         defaultProjectId: "proj-1",
       }),
     );
+    expect(vi.mocked(createManualWorkEntry)).toHaveBeenCalledWith(
+      "user-1",
+      expect.objectContaining({
+        projectId: "proj-1",
+        visibility: "private",
+        rawEventSource: "artifact_parse",
+      }),
+    );
   });
 
   it("returns existing builder without creating a new one", async () => {
-    const existing = { uid: "user-1", name: "Jane" };
+    const existing = {
+      uid: "user-1",
+      name: "Jane",
+      handle: "jane",
+      defaultProjectId: "proj-existing",
+    };
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(existing as any);
 
@@ -247,6 +278,56 @@ describe("POST /api/builder", () => {
     expect(res.status).toBe(200);
     expect(data.builder).toEqual(existing);
     expect(vi.mocked(createBuilder)).not.toHaveBeenCalled();
+  });
+
+  it("finishes a legacy builder by adding a handle and first project", async () => {
+    const existing = {
+      uid: "user-1",
+      name: "Legacy User",
+      track: "builder",
+      tags: [],
+    };
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(existing as any);
+    vi.mocked(updateBuilder).mockResolvedValue(undefined);
+
+    const res = await POST(
+      makePostRequest({
+        handle: "legacy-builder",
+        artifact: {
+          type: "github",
+          title: "Legacy Launch",
+          description: "A project from the old account.",
+          sourceUrl: "https://github.com/acme/legacy-launch",
+        },
+      }),
+    );
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(vi.mocked(createBuilder)).not.toHaveBeenCalled();
+    expect(vi.mocked(createProject)).toHaveBeenCalledWith(
+      "user-1",
+      expect.objectContaining({
+        title: "Legacy Launch",
+        description: "A project from the old account.",
+        privacy: "private",
+        githubRepoUrl: "https://github.com/acme/legacy-launch",
+      }),
+    );
+    expect(vi.mocked(updateBuilder)).toHaveBeenCalledWith("user-1", {
+      handle: "legacy-builder",
+      defaultProjectId: "proj-1",
+    });
+    expect(data.builder).toEqual({
+      ...existing,
+      handle: "legacy-builder",
+      defaultProjectId: "proj-1",
+    });
+    expect(data.defaultProject).toEqual({
+      id: "proj-1",
+      title: "My Project",
+    });
   });
 
   it("returns 400 when name is missing", async () => {
@@ -357,6 +438,62 @@ describe("POST /api/builder", () => {
     expect(vi.mocked(updateBuilder)).toHaveBeenCalledWith("user-1", {
       defaultProjectId: "proj-1",
     });
+    expect(vi.mocked(createManualWorkEntry)).toHaveBeenCalledWith(
+      "user-1",
+      expect.objectContaining({
+        projectId: "proj-1",
+        visibility: "private",
+      }),
+    );
+  });
+
+  it("creates contributed work as an external project ref without an owned project", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+    vi.mocked(createBuilder).mockResolvedValue({
+      uid: "user-1",
+      name: "contributor",
+      handle: "contributor",
+      tags: [],
+    } as any);
+
+    const res = await POST(
+      makePostRequest({
+        handle: "contributor",
+        ownershipIntent: "contributed",
+        artifact: {
+          type: "url",
+          title: "Campus Tool",
+          description: "I built the import flow.",
+          sourceUrl: "https://example.com/campus-tool",
+          rawInput: "I built the import flow for Campus Tool.",
+        },
+      }),
+    );
+    const data = await res.json();
+
+    expect(res.status).toBe(201);
+    expect(vi.mocked(createProject)).not.toHaveBeenCalled();
+    expect(vi.mocked(updateBuilder)).not.toHaveBeenCalledWith(
+      "user-1",
+      expect.objectContaining({ defaultProjectId: expect.any(String) }),
+    );
+    expect(vi.mocked(createExternalProjectRef)).toHaveBeenCalledWith(
+      "user-1",
+      expect.objectContaining({
+        title: "Campus Tool",
+        sourceUrl: "https://example.com/campus-tool",
+      }),
+    );
+    expect(vi.mocked(createManualWorkEntry)).toHaveBeenCalledWith(
+      "user-1",
+      expect.objectContaining({
+        externalProjectRefId: "external-1",
+        contributionStatus: "self_logged_external",
+        visibility: "private",
+      }),
+    );
+    expect(data.externalProjectRef.id).toBe("external-1");
   });
 
   it("defaults track to builder when invalid", async () => {

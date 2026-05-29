@@ -20,6 +20,20 @@ const firebaseConfigSchema = z.object({
   measurementId: z.string().optional(),
 });
 
+type FirebaseClientConfig = z.infer<typeof firebaseConfigSchema>;
+
+const firebaseEmulatorProjectId = "demo-buffalo";
+
+const firebaseEmulatorDefaults: FirebaseClientConfig = {
+  apiKey: "demo-api-key",
+  authDomain: `${firebaseEmulatorProjectId}.firebaseapp.com`,
+  projectId: firebaseEmulatorProjectId,
+  storageBucket: `${firebaseEmulatorProjectId}.appspot.com`,
+  messagingSenderId: "000000000000",
+  appId: "1:000000000000:web:demo",
+  measurementId: "",
+};
+
 const emailConfigSchema = z.object({
   provider: z.string().min(1),
   apiKey: z.string().min(1),
@@ -69,6 +83,32 @@ const getImportMetaEnvValue = (key: string): EnvPrimitive => {
     // `import.meta` is not available in some runtimes (like Node during tests)
   }
   return undefined;
+};
+
+const getInlinedNextPublicEnvValue = (key: string): EnvPrimitive => {
+  // Next.js only inlines exact NEXT_PUBLIC_ references into browser bundles.
+  // Dynamic lookups such as process.env[key] can evaluate to undefined on the
+  // client even when the env var exists at build/dev-server start.
+  switch (key) {
+    case "NEXT_PUBLIC_FIREBASE_API_KEY":
+      return process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+    case "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN":
+      return process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN;
+    case "NEXT_PUBLIC_FIREBASE_PROJECT_ID":
+      return process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+    case "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET":
+      return process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
+    case "NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID":
+      return process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID;
+    case "NEXT_PUBLIC_FIREBASE_APP_ID":
+      return process.env.NEXT_PUBLIC_FIREBASE_APP_ID;
+    case "NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID":
+      return process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID;
+    case "NEXT_PUBLIC_FIREBASE_EMULATOR":
+      return process.env.NEXT_PUBLIC_FIREBASE_EMULATOR;
+    default:
+      return undefined;
+  }
 };
 
 const getNextDataEnvValue = (key: string): EnvPrimitive => {
@@ -135,6 +175,14 @@ export function getEnvVar(key: string): string | undefined {
   const candidates = normalizeEnvKeys(key);
 
   for (const candidate of candidates) {
+    const inlinedNextPublicValue = getInlinedNextPublicEnvValue(candidate);
+    if (typeof inlinedNextPublicValue === "string") {
+      return inlinedNextPublicValue;
+    }
+    if (typeof inlinedNextPublicValue === "boolean") {
+      return inlinedNextPublicValue ? "true" : "false";
+    }
+
     const processValue = getProcessEnvValue(candidate);
     if (typeof processValue === "string") {
       // Warn if using deprecated VITE_ prefix
@@ -224,40 +272,54 @@ export function allowDemoContent(): boolean {
   return isDevelopment();
 }
 
+function isTruthyEnvValue(value: EnvPrimitive): boolean {
+  if (typeof value === "boolean") {
+    return value;
+  }
+
+  if (typeof value !== "string") {
+    return false;
+  }
+
+  return ["1", "true", "yes", "on"].includes(value.trim().toLowerCase());
+}
+
+export function isFirebaseEmulatorEnabled(): boolean {
+  return isTruthyEnvValue(getEnvVar("NEXT_PUBLIC_FIREBASE_EMULATOR"));
+}
+
 /**
  * Get Firebase configuration from environment
  * Note: Direct process.env access is required for Next.js static replacement to work
  */
 export function getFirebaseConfig() {
-  return {
-    apiKey:
-      process.env["NEXT_PUBLIC_FIREBASE_API_KEY"] ||
-      getEnvVar("VITE_FIREBASE_API_KEY") ||
-      "",
-    authDomain:
-      process.env["NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN"] ||
-      getEnvVar("VITE_FIREBASE_AUTH_DOMAIN") ||
-      "",
-    projectId:
-      process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] ||
-      getEnvVar("VITE_FIREBASE_PROJECT_ID") ||
-      "",
-    storageBucket:
-      process.env["NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET"] ||
-      getEnvVar("VITE_FIREBASE_STORAGE_BUCKET") ||
-      "",
+  const config = {
+    apiKey: getEnvVar("NEXT_PUBLIC_FIREBASE_API_KEY") || "",
+    authDomain: getEnvVar("NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN") || "",
+    projectId: getEnvVar("NEXT_PUBLIC_FIREBASE_PROJECT_ID") || "",
+    storageBucket: getEnvVar("NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET") || "",
     messagingSenderId:
-      process.env["NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID"] ||
-      getEnvVar("VITE_FIREBASE_MESSAGING_SENDER_ID") ||
-      "",
-    appId:
-      process.env["NEXT_PUBLIC_FIREBASE_APP_ID"] ||
-      getEnvVar("VITE_FIREBASE_APP_ID") ||
-      "",
+      getEnvVar("NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID") || "",
+    appId: getEnvVar("NEXT_PUBLIC_FIREBASE_APP_ID") || "",
+    measurementId: getEnvVar("NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID") || "",
+  };
+
+  if (!isFirebaseEmulatorEnabled()) {
+    return config;
+  }
+
+  const projectId = config.projectId || firebaseEmulatorDefaults.projectId;
+
+  return {
+    apiKey: config.apiKey || firebaseEmulatorDefaults.apiKey,
+    authDomain: config.authDomain || `${projectId}.firebaseapp.com`,
+    projectId,
+    storageBucket: config.storageBucket || `${projectId}.appspot.com`,
+    messagingSenderId:
+      config.messagingSenderId || firebaseEmulatorDefaults.messagingSenderId,
+    appId: config.appId || firebaseEmulatorDefaults.appId,
     measurementId:
-      process.env["NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID"] ||
-      getEnvVar("VITE_FIREBASE_MEASUREMENT_ID") ||
-      "",
+      config.measurementId || firebaseEmulatorDefaults.measurementId,
   };
 }
 

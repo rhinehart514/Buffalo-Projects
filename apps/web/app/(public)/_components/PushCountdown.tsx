@@ -207,12 +207,8 @@ export function PushCountdown() {
               transition={{ duration: 0.4, ease: EASE }}
               className="flex max-w-[230px] flex-col gap-1.5"
             >
-              <div className="flex items-center gap-2">
-                <span className="relative flex size-1.5">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-success/70" />
-                  <span className="relative inline-flex size-1.5 rounded-full bg-success" />
-                </span>
-                <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-success">
+              <div>
+                <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-foreground-secondary">
                   Just dropped
                 </span>
               </div>
@@ -251,13 +247,9 @@ export function PushCountdown() {
                 )}
               </AnimatePresence>
 
-              <div className="flex items-center gap-2">
-                <span className="relative flex size-1.5">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-success/70" />
-                  <span className="relative inline-flex size-1.5 rounded-full bg-success" />
-                </span>
-                <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-success">
-                  Next drop
+              <div>
+                <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-foreground-secondary">
+                  Next push
                 </span>
               </div>
               <div className="flex items-end gap-2">

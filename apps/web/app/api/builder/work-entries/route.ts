@@ -47,6 +47,8 @@ export async function POST(request: Request) {
     projectId?: string;
     annotation?: string;
     source?: string;
+    visibility?: string;
+    operationId?: string;
   };
 
   if (!body.title?.trim()) {
@@ -68,6 +70,11 @@ export async function POST(request: Request) {
       projectId: body.projectId,
       annotation: body.annotation?.slice(0, 4000),
       source,
+      visibility: body.visibility === "public" ? "public" : "private",
+      sourceRef: body.operationId,
+      providerData: {
+        writer: session ? "session" : source,
+      },
     });
 
     // Return the builder's handle so terminal/agent callers (CLI, MCP) can

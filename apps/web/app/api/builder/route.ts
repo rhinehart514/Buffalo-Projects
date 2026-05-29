@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
+import { createExternalProjectRef } from "@/services/contributionAttributionService";
 import {
   getBuilder,
   createBuilder,
@@ -9,6 +10,7 @@ import {
 } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { createProject } from "@/services/projectService";
+import { createManualWorkEntry } from "@/services/workEntryService";
 import type {
   AITool,
   Availability,
@@ -223,9 +225,46 @@ interface ParsedArtifactPayload {
   description?: string;
   imageUrl?: string;
   sourceUrl?: string;
+  rawInput?: string;
   metadata?: {
     topics?: string[];
   };
+}
+
+async function createFirstWorkEntryFromArtifact(args: {
+  builderId: string;
+  projectId?: string;
+  externalProjectRefId?: string;
+  artifact?: ParsedArtifactPayload;
+  title: string;
+  description?: string;
+  contributionStatus?: "owned" | "self_logged_external";
+}): Promise<Awaited<ReturnType<typeof createManualWorkEntry>>> {
+  const artifact = args.artifact;
+  const rawInput = artifact?.rawInput?.trim();
+  return createManualWorkEntry(args.builderId, {
+    title: args.title.slice(0, 200),
+    projectId: args.projectId,
+    externalProjectRefId: args.externalProjectRefId,
+    annotation: args.description,
+    visibility: "private",
+    rawEventSource: "artifact_parse",
+    rawTitle: args.title,
+    rawSummary: rawInput || args.description,
+    rawUrl: artifact?.sourceUrl,
+    providerData: {
+      artifact: {
+        type: artifact?.type,
+        title: artifact?.title,
+        description: artifact?.description,
+        sourceUrl: artifact?.sourceUrl,
+        metadata: artifact?.metadata,
+      },
+      rawInput,
+    },
+    extractionConfidence: artifact?.sourceUrl ? "high" : "medium",
+    contributionStatus: args.contributionStatus ?? "owned",
+  });
 }
 
 export async function GET(request: Request) {
@@ -287,12 +326,6 @@ export async function POST(request: Request) {
   }
 
   try {
-    // Don't create if already exists
-    const existing = await getBuilder(decoded.uid);
-    if (existing) {
-      return NextResponse.json({ builder: existing });
-    }
-
     const body = (await request.json()) as {
       name?: string;
       handle?: string;
@@ -311,6 +344,7 @@ export async function POST(request: Request) {
       targetRoles?: string[];
       aiTools?: string[];
       availability?: string;
+      ownershipIntent?: string;
     };
 
     const requestedHandle = body.handle?.trim()
@@ -338,19 +372,11 @@ export async function POST(request: Request) {
     const mode: BuilderMode = "solo";
 
     const artifact = body.artifact;
+    const ownershipIntent =
+      body.ownershipIntent === "contributed" ? "contributed" : "owned";
     const artifactTitle = artifact?.title?.trim() ?? "";
     const artifactDescription = artifact?.description?.trim() ?? "";
     const artifactSourceUrl = artifact?.sourceUrl?.trim() ?? "";
-    if (!body.name?.trim() && !requestedHandle && !artifactTitle) {
-      return NextResponse.json({ error: "name is required" }, { status: 400 });
-    }
-
-    const fallbackName =
-      requestedHandle ||
-      artifactTitle ||
-      decoded.email?.split("@")[0] ||
-      "Builder";
-    const builderName = body.name?.trim() || fallbackName;
     const projectTitle = body.projectTitle?.trim() || artifactTitle;
     const projectDescription =
       body.projectDescription?.trim() || artifactDescription || undefined;
@@ -372,6 +398,97 @@ export async function POST(request: Request) {
       .filter((r): r is string => typeof r === "string" && r.trim().length > 0)
       .map((r) => r.trim())
       .slice(0, 5);
+
+    const existing = await getBuilder(decoded.uid);
+    if (existing) {
+      const existingHandle = existing.handle?.trim() || undefined;
+      const effectiveHandle = requestedHandle ?? existingHandle;
+      if (!effectiveHandle) {
+        return NextResponse.json(
+          { error: "handle is required to finish this account" },
+          { status: 400 },
+        );
+      }
+
+      const updates: Record<string, unknown> = {};
+      if (requestedHandle && requestedHandle !== existingHandle) {
+        updates["handle"] = requestedHandle;
+      }
+
+      let defaultProject: Awaited<ReturnType<typeof createProject>> | null =
+        null;
+      let externalProjectRef: Awaited<
+        ReturnType<typeof createExternalProjectRef>
+      > | null = null;
+      let firstWorkEntry: Awaited<
+        ReturnType<typeof createManualWorkEntry>
+      > | null = null;
+      if (ownershipIntent === "contributed") {
+        externalProjectRef = await createExternalProjectRef(decoded.uid, {
+          title: projectTitle || "Contributed work",
+          description: projectDescription,
+          sourceUrl: artifactSourceUrl,
+          githubRepoUrl:
+            artifactSourceUrl && artifact?.type === "github"
+              ? artifactSourceUrl
+              : undefined,
+        });
+        firstWorkEntry = await createFirstWorkEntryFromArtifact({
+          builderId: decoded.uid,
+          externalProjectRefId: externalProjectRef.id,
+          artifact,
+          title: projectTitle || externalProjectRef.title,
+          description: projectDescription,
+          contributionStatus: "self_logged_external",
+        });
+      } else if (!existing.defaultProjectId) {
+        defaultProject = await createProject(decoded.uid, {
+          title: projectTitle || "My Project",
+          description: projectDescription,
+          privacy: "private",
+          projectUrl:
+            artifactSourceUrl && artifact?.type !== "github"
+              ? artifactSourceUrl
+              : undefined,
+          githubRepoUrl:
+            artifactSourceUrl && artifact?.type === "github"
+              ? artifactSourceUrl
+              : undefined,
+          coverImageUrl: artifact?.imageUrl,
+          primarySkills: artifactTopics.length ? artifactTopics : undefined,
+        });
+        updates["defaultProjectId"] = defaultProject.id;
+        firstWorkEntry = await createFirstWorkEntryFromArtifact({
+          builderId: decoded.uid,
+          projectId: defaultProject.id,
+          artifact,
+          title: projectTitle || defaultProject.title,
+          description: projectDescription,
+        });
+      }
+
+      if (Object.keys(updates).length > 0) {
+        await updateBuilder(decoded.uid, updates);
+      }
+
+      return NextResponse.json({
+        builder: { ...existing, ...updates },
+        ...(defaultProject ? { defaultProject } : {}),
+        ...(externalProjectRef ? { externalProjectRef } : {}),
+        ...(firstWorkEntry ? { firstWorkEntry } : {}),
+      });
+    }
+
+    if (!body.name?.trim() && !requestedHandle && !artifactTitle) {
+      return NextResponse.json({ error: "name is required" }, { status: 400 });
+    }
+
+    const fallbackName =
+      requestedHandle ||
+      artifactTitle ||
+      decoded.email?.split("@")[0] ||
+      "Builder";
+    const builderName = body.name?.trim() || fallbackName;
 
     const builder = await createBuilder({
       uid: decoded.uid,
@@ -396,7 +513,31 @@ export async function POST(request: Request) {
       ...(availability ? { availability } : {}),
     });
 
-    // Create default project in subcollection
+    if (ownershipIntent === "contributed") {
+      const externalProjectRef = await createExternalProjectRef(decoded.uid, {
+        title: projectTitle || "Contributed work",
+        description: projectDescription,
+        sourceUrl: artifactSourceUrl,
+        githubRepoUrl:
+          artifactSourceUrl && artifact?.type === "github"
+            ? artifactSourceUrl
+            : undefined,
+      });
+      const firstWorkEntry = await createFirstWorkEntryFromArtifact({
+        builderId: decoded.uid,
+        externalProjectRefId: externalProjectRef.id,
+        artifact,
+        title: projectTitle || externalProjectRef.title,
+        description: projectDescription,
+        contributionStatus: "self_logged_external",
+      });
+
+      return NextResponse.json(
+        { builder, externalProjectRef, firstWorkEntry },
+        { status: 201 },
+      );
+    }
+
     const defaultProject = await createProject(decoded.uid, {
       title: projectTitle || "My Project",
       description: projectDescription,
@@ -412,9 +553,19 @@ export async function POST(request: Request) {
       coverImageUrl: artifact?.imageUrl,
       primarySkills: artifactTopics.length ? artifactTopics : undefined,
     });
+    const firstWorkEntry = await createFirstWorkEntryFromArtifact({
+      builderId: decoded.uid,
+      projectId: defaultProject.id,
+      artifact,
+      title: projectTitle || defaultProject.title,
+      description: projectDescription,
+    });
     await updateBuilder(decoded.uid, { defaultProjectId: defaultProject.id });
 
-    return NextResponse.json({ builder, defaultProject }, { status: 201 });
+    return NextResponse.json(
+      { builder, defaultProject, firstWorkEntry },
+      { status: 201 },
+    );
   } catch (err) {
     logger.error("Error creating builder:", err);
     return NextResponse.json(

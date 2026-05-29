@@ -546,6 +546,18 @@ service cloud.firestore {
         allow write: if false;
       }
 
+      // Raw source events and contributed-project contexts are private owner
+      // substrate. Public pages and anonymous clients must never read them.
+      match /rawWorkEvents/{eventId} {
+        allow read: if isSelf(uid) || isAccAdmin();
+        allow write: if false;
+      }
+
+      match /externalProjectRefs/{refId} {
+        allow read: if isSelf(uid) || isAccAdmin();
+        allow write: if false;
+      }
+
       // Metrics: public on public builder pages; webhooks write via admin.
       match /metrics/{metricId} {
         allow read: if isSelf(uid) ||
@@ -694,6 +706,10 @@ service cloud.firestore {
     }
 
     match /vouchTokens/{token} {
+      allow read, write: if false;
+    }
+
+    match /contribution_requests/{requestId} {
       allow read, write: if false;
     }
 

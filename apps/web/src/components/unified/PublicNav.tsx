@@ -17,6 +17,7 @@ export function PublicNav() {
   const isEditor = pathname.startsWith("/edit/");
   const [mounted, setMounted] = useState(false);
   const isAuthenticated = mounted && initialized && !!user;
+  const isLanding = pathname === "/";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -197,18 +198,22 @@ export function PublicNav() {
           <div className="flex items-center gap-3 md:gap-5">
             {isAuthenticated ? (
               <>
-                <Link
-                  href="/mentors"
-                  className={`hidden md:block ${navLinkClass}`}
-                >
-                  For mentors
-                </Link>
-                <Link
-                  href="/developers"
-                  className={`hidden lg:block ${navLinkClass}`}
-                >
-                  For developers
-                </Link>
+                {!isLanding && (
+                  <>
+                    <Link
+                      href="/mentors"
+                      className={`hidden md:block ${navLinkClass}`}
+                    >
+                      For mentors
+                    </Link>
+                    <Link
+                      href="/developers"
+                      className={`hidden lg:block ${navLinkClass}`}
+                    >
+                      For developers
+                    </Link>
+                  </>
+                )}
                 <Link
                   href={builderHandle ? `/b/${builderHandle}` : "/app"}
                   className={`hidden sm:block ${navLinkClass}`}
@@ -234,18 +239,30 @@ export function PublicNav() {
               </>
             ) : (
               <>
-                <Link
-                  href="/mentors"
-                  className={`hidden md:block ${navLinkClass}`}
-                >
-                  For mentors
-                </Link>
-                <Link
-                  href="/developers"
-                  className={`hidden lg:block ${navLinkClass}`}
-                >
-                  For developers
-                </Link>
+                {!isLanding && (
+                  <>
+                    <Link
+                      href="/mentors"
+                      className={`hidden md:block ${navLinkClass}`}
+                    >
+                      For mentors
+                    </Link>
+                    <Link
+                      href="/developers"
+                      className={`hidden lg:block ${navLinkClass}`}
+                    >
+                      For developers
+                    </Link>
+                  </>
+                )}
+                {isLanding && (
+                  <Link
+                    href="/signin"
+                    className={`hidden sm:block ${navLinkClass}`}
+                  >
+                    Sign in
+                  </Link>
+                )}
                 <Button
                   asChild
                   variant="primary"
@@ -260,7 +277,9 @@ export function PublicNav() {
                   size="sm"
                   className={`buffalo-nav-action hidden px-4 sm:inline-flex ${focusRing}`}
                 >
-                  <Link href="/join">Get on the map</Link>
+                  <Link href="/join">
+                    {isLanding ? "Get on the map" : "Show your work"}
+                  </Link>
                 </Button>
               </>
             )}

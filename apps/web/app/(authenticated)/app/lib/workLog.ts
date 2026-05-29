@@ -1,4 +1,8 @@
-import type { Milestone, WorkEntry } from "@/types/domain";
+import type {
+  Milestone,
+  WorkEntry,
+  WorkEntryContributionStatus,
+} from "@/types/domain";
 
 // Unified "work log" read-model: one stream over WorkEntry + Milestone.
 // Per WORK-SPEC.md §2.1 this is a view, not a storage merge — no migration.
@@ -17,6 +21,7 @@ export interface LogEntry {
   date: Date;
   actor: LogActor;
   projectId?: string;
+  contributionStatus?: WorkEntryContributionStatus;
 }
 
 /** A time-bucketed slice of the log, e.g. "This week" or "May 2026". */
@@ -101,6 +106,7 @@ export function buildWorkLog(
     date: toDate(entry.occurredAt ?? entry.createdAt),
     actor: describeActor(entry.source),
     projectId: entry.projectId,
+    contributionStatus: entry.contributionStatus,
   }));
 
   const fromMilestones: LogEntry[] = milestones.map((milestone) => ({

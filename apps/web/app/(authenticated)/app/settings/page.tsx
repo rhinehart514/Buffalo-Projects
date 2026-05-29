@@ -6,7 +6,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { SectionCard } from "./components/SettingsAtoms";
 import {
   SETTINGS_SECTIONS,
   SettingsSidenav,
@@ -20,19 +19,9 @@ import { NotificationsSection } from "./sections/NotificationsSection";
 import { PrivacySection } from "./sections/PrivacySection";
 import { SourcesSection } from "./sections/SourcesSection";
 
-import {
-  DiscoverySettings,
-  type DiscoveryContactRequestSummary,
-  type DiscoverySearchImpressionSummary,
-  normalizeDiscoverySettings,
-} from "@/components/settings/DiscoverySettings";
 import { Button, PageHeader, PageShell } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
-import type {
-  Builder,
-  BuilderDiscoverySettings,
-  NotificationPreference,
-} from "@/types/domain";
+import type { Builder, NotificationPreference } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 // ─── Helpers ─────────────────────────────────────────────────────────
@@ -90,18 +79,8 @@ export default function SettingsPage() {
 
   // Privacy (immediate save)
   const [visibility, setVisibility] = useState<Visibility>("link");
-  const [showInDirectory, setShowInDirectory] = useState(true);
   const [logVisible, setLogVisible] = useState(true);
   const [vouchPolicy, setVouchPolicy] = useState<VouchPolicy>("anyone");
-  const [discovery, setDiscovery] = useState<BuilderDiscoverySettings>(
-    normalizeDiscoverySettings(),
-  );
-  const [discoveryContacts, setDiscoveryContacts] = useState<
-    DiscoveryContactRequestSummary[]
-  >([]);
-  const [discoveryImpressions, setDiscoveryImpressions] = useState<
-    DiscoverySearchImpressionSummary[]
-  >([]);
 
   // Notifications (immediate save)
   const [vouchReceived, setVouchReceived] = useState(true);
@@ -146,10 +125,7 @@ export default function SettingsPage() {
     setVisibility(
       privacy === "link" ? "link" : privacy === "public" ? "public" : "private",
     );
-    // Privacy toggles default to true if not set
-    setShowInDirectory(b.showInDirectory ?? true);
     setLogVisible(b.logVisible ?? true);
-    setDiscovery(normalizeDiscoverySettings(b.discovery));
     setVouchPolicy(
       (b.openTo?.includes("feedback") ?? true) ? "anyone" : "approved",
     );
@@ -201,26 +177,6 @@ export default function SettingsPage() {
             setMarketing(prefs.marketing ?? false);
           }
         }
-        const contactsRes = await fetch("/api/discover/contacts", {
-          headers: { Authorization: `Bearer ${token}` },
-          signal: controller.signal,
-        });
-        if (contactsRes.ok) {
-          const contactsData = (await contactsRes.json()) as {
-            requests: DiscoveryContactRequestSummary[];
-          };
-          setDiscoveryContacts(contactsData.requests ?? []);
-        }
-        const impressionsRes = await fetch("/api/discover/impressions", {
-          headers: { Authorization: `Bearer ${token}` },
-          signal: controller.signal,
-        });
-        if (impressionsRes.ok) {
-          const impressionsData = (await impressionsRes.json()) as {
-            impressions: DiscoverySearchImpressionSummary[];
-          };
-          setDiscoveryImpressions(impressionsData.impressions ?? []);
-        }
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
           toast.error("Failed to load your identity.");
@@ -232,12 +188,11 @@ export default function SettingsPage() {
     return () => controller.abort();
   }, [user, authLoading, initialized, populateForm]);
 
-  // ── Smooth-scroll sidenav ──
+  // ── Sticky section navigation ──
   const onSelect = useCallback((id: SettingsSectionId) => {
     setActive(id);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", `#${id}`);
     }
   }, []);
 
@@ -250,35 +205,8 @@ export default function SettingsPage() {
       (section) => section.id === sectionId,
     );
     if (hasSection) {
-      window.requestAnimationFrame(() =>
-        onSelect(sectionId as SettingsSectionId),
-      );
+      setActive(sectionId as SettingsSectionId);
     }
-  }, [loading, onSelect]);
-
-  // Highlight active section on scroll using IntersectionObserver
-  useEffect(() => {
-    if (loading) {
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible?.target.id) {
-          setActive(visible.target.id as SettingsSectionId);
-        }
-      },
-      { rootMargin: "-20% 0px -60% 0px", threshold: [0, 0.25, 0.5, 1] },
-    );
-    SETTINGS_SECTIONS.forEach((s) => {
-      const el = document.getElementById(s.id);
-      if (el) {
-        observer.observe(el);
-      }
-    });
-    return () => observer.disconnect();
   }, [loading]);
 
   // ── Persist helpers ──
@@ -537,24 +465,14 @@ export default function SettingsPage() {
     });
   };
 
-  const onPrivacyToggle = (key: "directory" | "log", next: boolean) => {
-    // Optimistic update
-    if (key === "directory") {
-      setShowInDirectory(next);
-    } else {
-      setLogVisible(next);
-    }
-    const field = key === "directory" ? "showInDirectory" : "logVisible";
-    void persistBuilder({ [field]: next }).then((ok) => {
+  const onLogVisibilityChange = (next: boolean) => {
+    const previous = logVisible;
+    setLogVisible(next);
+    void persistBuilder({ logVisible: next }).then((ok) => {
       if (ok) {
         toast.success("Privacy updated");
       } else {
-        // Rollback on failure
-        if (key === "directory") {
-          setShowInDirectory(!next);
-        } else {
-          setLogVisible(!next);
-        }
+        setLogVisible(previous);
       }
     });
   };
@@ -574,53 +492,6 @@ export default function SettingsPage() {
       } else {
         setVouchPolicy(previous);
       }
-    });
-  };
-
-  const onDiscoveryChange = (next: BuilderDiscoverySettings) => {
-    const previous = discovery;
-    setDiscovery(next);
-    void persistBuilder({ discovery: next }).then((ok) => {
-      if (ok) {
-        toast.success("Discovery preferences updated.");
-      } else {
-        setDiscovery(previous);
-      }
-    });
-  };
-
-  const onDiscoveryContactResponse = (
-    id: string,
-    status: "accepted" | "declined",
-  ) => {
-    const previous = discoveryContacts;
-    setDiscoveryContacts((requests) =>
-      requests.map((request) =>
-        request.id === id ? { ...request, status } : request,
-      ),
-    );
-    void (async () => {
-      const token = await getIdToken();
-      if (!token) {
-        throw new Error("Missing token");
-      }
-      const res = await fetch(`/api/discover/contacts/${id}`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ status }),
-      });
-      if (!res.ok) {
-        setDiscoveryContacts(previous);
-        toast.error("Could not update contact request.");
-        return;
-      }
-      toast.success("Contact request updated.");
-    })().catch(() => {
-      setDiscoveryContacts(previous);
-      toast.error("Could not update contact request.");
     });
   };
 
@@ -785,116 +656,114 @@ export default function SettingsPage() {
           }
         />
 
-        <div className="flex gap-6">
+        <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,680px)]">
           <SettingsSidenav active={active} onSelect={onSelect} />
 
-          <div className="flex max-w-[680px] flex-1 flex-col gap-6">
-            {/* Account */}
-            <AccountSection
-              userEmail={user?.email}
-              emailEdit={emailEdit}
-              setEmailEdit={setEmailEdit}
-              newEmail={newEmail}
-              setNewEmail={setNewEmail}
-              confirmEmail={confirmEmail}
-              setConfirmEmail={setConfirmEmail}
-              emailCurrentPwd={emailCurrentPwd}
-              setEmailCurrentPwd={setEmailCurrentPwd}
-              emailError={emailError}
-              savingEmail={savingEmail}
-              onChangeEmail={() => void handleChangeEmail()}
-              pwdEdit={pwdEdit}
-              setPwdEdit={setPwdEdit}
-              currentPwd={currentPwd}
-              setCurrentPwd={setCurrentPwd}
-              newPwd={newPwd}
-              setNewPwd={setNewPwd}
-              confirmPwd={confirmPwd}
-              setConfirmPwd={setConfirmPwd}
-              pwdError={pwdError}
-              savingPwd={savingPwd}
-              onChangePassword={() => void handleChangePassword()}
-              handleEdit={handleEdit}
-              setHandleEdit={setHandleEdit}
-              handle={handle}
-              setHandle={setHandle}
-              linkedinConnected={linkedinConnected}
-              onLinkedInToggle={() => {
-                void (async () => {
-                  if (linkedinConnected) {
-                    const ok = await persistBuilder({
-                      socialLinks: {
-                        ...(originalBuilder?.socialLinks ?? {}),
-                        linkedin: "",
-                      },
-                    });
-                    if (ok) {
-                      setLinkedinConnected(false);
-                      toast.success("LinkedIn disconnected.");
+          <div className="min-w-0 max-w-[680px] flex-1">
+            <div hidden={active !== "account"}>
+              <AccountSection
+                userEmail={user?.email}
+                emailEdit={emailEdit}
+                setEmailEdit={setEmailEdit}
+                newEmail={newEmail}
+                setNewEmail={setNewEmail}
+                confirmEmail={confirmEmail}
+                setConfirmEmail={setConfirmEmail}
+                emailCurrentPwd={emailCurrentPwd}
+                setEmailCurrentPwd={setEmailCurrentPwd}
+                emailError={emailError}
+                savingEmail={savingEmail}
+                onChangeEmail={() => void handleChangeEmail()}
+                pwdEdit={pwdEdit}
+                setPwdEdit={setPwdEdit}
+                currentPwd={currentPwd}
+                setCurrentPwd={setCurrentPwd}
+                newPwd={newPwd}
+                setNewPwd={setNewPwd}
+                confirmPwd={confirmPwd}
+                setConfirmPwd={setConfirmPwd}
+                pwdError={pwdError}
+                savingPwd={savingPwd}
+                onChangePassword={() => void handleChangePassword()}
+                handleEdit={handleEdit}
+                setHandleEdit={setHandleEdit}
+                handle={handle}
+                setHandle={setHandle}
+                linkedinConnected={linkedinConnected}
+                onLinkedInToggle={() => {
+                  void (async () => {
+                    if (linkedinConnected) {
+                      const ok = await persistBuilder({
+                        socialLinks: {
+                          ...(originalBuilder?.socialLinks ?? {}),
+                          linkedin: "",
+                        },
+                      });
+                      if (ok) {
+                        setLinkedinConnected(false);
+                        toast.success("LinkedIn disconnected.");
+                      }
+                    } else {
+                      window.location.href = "/api/auth/linkedin";
                     }
-                  } else {
-                    window.location.href = "/api/auth/linkedin";
-                  }
-                })();
-              }}
-              accountDirty={accountDirty}
-              savingAccount={savingAccount}
-              onSaveAccount={() => void handleSaveAccount()}
-            />
-
-            <SourcesSection
-              connectingGithub={connectingGithub}
-              onConnectGithub={() => void handleGitHubConnect()}
-            />
-
-            <IdentitySection
-              userId={user?.uid ?? ""}
-              name={name}
-              setName={setName}
-              oneLiner={oneLiner}
-              setOneLiner={setOneLiner}
-              track={track}
-              setTrack={setTrack}
-              skills={skills}
-              setSkills={setSkills}
-              skillDraft={skillDraft}
-              setSkillDraft={setSkillDraft}
-              avatarUrl={avatarUrl}
-              setAvatarUrl={setAvatarUrl}
-              savingProfile={savingProfile}
-              onSaveProfile={() => void handleSaveProfile()}
-            />
-
-            <PrivacySection
-              visibility={visibility}
-              showInDirectory={showInDirectory}
-              logVisible={logVisible}
-              vouchPolicy={vouchPolicy}
-              onVisibilityChange={onVisibilityChange}
-              onPrivacyToggle={onPrivacyToggle}
-              onVouchPolicyChange={onVouchPolicyChange}
-            />
-
-            {/* Discovery */}
-            <SectionCard id="discovery" title="Discovery">
-              <DiscoverySettings
-                value={discovery}
-                contactRequests={discoveryContacts}
-                searchImpressions={discoveryImpressions}
-                onChange={onDiscoveryChange}
-                onRespondToContact={onDiscoveryContactResponse}
+                  })();
+                }}
+                accountDirty={accountDirty}
+                savingAccount={savingAccount}
+                onSaveAccount={() => void handleSaveAccount()}
               />
-            </SectionCard>
+            </div>
 
-            {/* Notifications */}
-            <NotificationsSection
-              vouchReceived={vouchReceived}
-              pageViewed={pageViewed}
-              marketing={marketing}
-              onNotifChange={onNotifChange}
-            />
+            <div hidden={active !== "profile"}>
+              <IdentitySection
+                userId={user?.uid ?? ""}
+                name={name}
+                setName={setName}
+                oneLiner={oneLiner}
+                setOneLiner={setOneLiner}
+                track={track}
+                setTrack={setTrack}
+                skills={skills}
+                setSkills={setSkills}
+                skillDraft={skillDraft}
+                setSkillDraft={setSkillDraft}
+                avatarUrl={avatarUrl}
+                setAvatarUrl={setAvatarUrl}
+                savingProfile={savingProfile}
+                onSaveProfile={() => void handleSaveProfile()}
+              />
+            </div>
 
-            <DangerSection onDelete={() => setDeleteOpen(true)} />
+            <div hidden={active !== "sources"}>
+              <SourcesSection
+                connectingGithub={connectingGithub}
+                onConnectGithub={() => void handleGitHubConnect()}
+              />
+            </div>
+
+            <div hidden={active !== "privacy"}>
+              <PrivacySection
+                visibility={visibility}
+                logVisible={logVisible}
+                vouchPolicy={vouchPolicy}
+                onVisibilityChange={onVisibilityChange}
+                onLogVisibilityChange={onLogVisibilityChange}
+                onVouchPolicyChange={onVouchPolicyChange}
+              />
+            </div>
+
+            <div hidden={active !== "notifications"}>
+              <NotificationsSection
+                vouchReceived={vouchReceived}
+                pageViewed={pageViewed}
+                marketing={marketing}
+                onNotifChange={onNotifChange}
+              />
+            </div>
+
+            <div hidden={active !== "danger"}>
+              <DangerSection onDelete={() => setDeleteOpen(true)} />
+            </div>
           </div>
         </div>
       </div>

@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import {
+  AuthAlert,
   AuthDivider,
   AuthHeader,
   AuthInput,
@@ -70,6 +71,10 @@ export function SignInScreen() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!email.trim() || !password) {
+      return;
+    }
+
     clearError();
     setTimeoutError(null);
     setHasSubmitted(true);
@@ -85,6 +90,28 @@ export function SignInScreen() {
       // handled by store
       setSubmitting(false);
     }
+  };
+
+  const clearAttemptFeedback = () => {
+    if (hasSubmitted) {
+      setHasSubmitted(false);
+    }
+    if (timeoutError) {
+      setTimeoutError(null);
+    }
+    if (error) {
+      clearError();
+    }
+  };
+
+  const handleEmailChange = (value: string) => {
+    setEmail(value);
+    clearAttemptFeedback();
+  };
+
+  const handlePasswordChange = (value: string) => {
+    setPassword(value);
+    clearAttemptFeedback();
   };
 
   const handleForgot = async () => {
@@ -104,15 +131,23 @@ export function SignInScreen() {
     }
   };
 
-  const authError = error || timeoutError;
-  const passwordError = authError ? "Incorrect email or password." : null;
+  const showSubmittedError = hasSubmitted && !submitting && Boolean(error);
+  const isCredentialError = error === "Invalid email or password";
+  const passwordError =
+    showSubmittedError && isCredentialError
+      ? "Incorrect email or password."
+      : null;
+  const formError =
+    showSubmittedError && error && !isCredentialError ? error : timeoutError;
+  const liveMessage = passwordError
+    ? "Sign in failed. Incorrect email or password."
+    : formError;
   const redirect = searchParams.get("redirect");
   const signUpHref =
     redirect && redirect.startsWith("/") && !redirect.startsWith("//")
       ? `/signup?redirect=${encodeURIComponent(redirect)}`
       : "/join";
   const signUpLabel = redirect ? "Create account" : "Show your work";
-  const canSubmit = email.trim().length > 0 && password.length > 0;
 
   return (
     <FocusShell
@@ -139,13 +174,19 @@ export function SignInScreen() {
         }}
         className="flex flex-col gap-4"
       >
+        {formError && (
+          <AuthAlert>
+            <p>{formError}</p>
+          </AuthAlert>
+        )}
+
         <AuthInput
           id="email"
           type="email"
           label="Email"
           placeholder="you@example.com"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => handleEmailChange(e.target.value)}
           required
           autoComplete="email"
           disabled={submitting}
@@ -162,7 +203,7 @@ export function SignInScreen() {
           }
           placeholder="Password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => handlePasswordChange(e.target.value)}
           required
           autoComplete="current-password"
           disabled={submitting}
@@ -171,12 +212,12 @@ export function SignInScreen() {
 
         {/* Visually-hidden live region for screen readers */}
         <div aria-live="polite" className="sr-only">
-          {authError ? "Sign in failed. Incorrect email or password." : ""}
+          {liveMessage ?? ""}
         </div>
 
         <AuthSubmitButton
           aria-label={submitting ? "Signing in" : "Sign in"}
-          disabled={submitting || !canSubmit}
+          disabled={submitting}
           isLoading={submitting}
           loadingLabel="Signing in"
         >

@@ -71,7 +71,7 @@
     --border: 0 0% 92%;
     --border-hover: 0 0% 28%;
     --input: 0 0% 96%;
-    --ring: 0 0% 8%;
+    --ring: 219 87% 56%;
     --divider: 0 0% 90%;
     --divider-strong: 0 0% 84%;
     --border-light: 0 0% 94%;
@@ -83,15 +83,15 @@
     --glass-border: 0 0% 0% / 0.08;
     --glass-border-hover: 0 0% 0% / 0.14;
     --glass-border-strong: 0 0% 0% / 0.12;
-    --glass-accent-border: 0 0% 0% / 0.16;
-    --primary-subtle: 0 0% 0% / 0.05;
+    --glass-accent-border: 219 87% 56% / 0.18;
+    --primary-subtle: 219 87% 56% / 0.07;
     --success-muted: 219 87% 56% / 0.1;
     --skeleton: 0 0% 0% / 0.06;
     --nav-active: 0 0% 8%;
     --nav-active-text: 0 0% 100%;
     --glow-neutral: 0 0% 0% / 0.04;
     --glow-muted: 0 0% 0% / 0.04;
-    --glow-accent: 0 0% 0% / 0.05;
+    --glow-accent: 219 87% 56% / 0.08;
 
     --blur: 12px;
 
@@ -193,7 +193,7 @@
     --border: 0 0% 100% / 0.063;
     --border-hover: 0 0% 38%;
     --input: 0 0% 12%;
-    --ring: 0 0% 84%;
+    --ring: 219 89% 60%;
 
     /* Translucent material surfaces — kept at hue 0 so overlays inherit
        tint from the surfaces beneath; tinting them again would double-up. */
@@ -203,7 +203,7 @@
     --glass-border: 0 0% 100% / 0.063;
     --glass-border-hover: 0 0% 100% / 0.075;
     --glass-border-strong: 0 0% 100% / 0.094;
-    --glass-accent-border: 0 0% 100% / 0.12;
+    --glass-accent-border: 219 89% 60% / 0.16;
 
     /* Semantic colors — desaturated toward evidence-workspace tones.
        Hues unchanged; chroma pulled in so they don't read Bootstrap. */
@@ -236,7 +236,7 @@
     /* Low-emphasis glow effects */
     --glow-neutral: 0 0% 100% / 0.06;
     --glow-muted: 0 0% 100% / 0.05;
-    --glow-accent: 0 0% 100% / 0.07;
+    --glow-accent: 219 89% 60% / 0.12;
 
     --blur: 56px;
 
@@ -261,7 +261,7 @@
     --sidebar-ring: 220 2% 84%;
 
     /* Semantic tokens (VA audit additions) */
-    --primary-subtle: 0 0% 100% / 0.06;
+    --primary-subtle: 219 89% 60% / 0.08;
     --skeleton: 0 0% 100% / 0.03;
   }
 
@@ -444,17 +444,17 @@
     color: hsl(var(--foreground-secondary));
   }
 
-  /* Mono variant for <dt> data labels and structural keys. */
+  /* Rare mono variant for code/path/API/file keys, not page chrome. */
   .eyebrow-mono {
     font-family:
       var(--font-geist-mono), Consolas, ui-monospace, SFMono-Regular, Menlo,
       monospace;
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1;
-    font-weight: 600;
-    letter-spacing: 0.14em;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: hsl(var(--foreground));
+    color: hsl(var(--foreground-secondary));
   }
 
   .animate-in {
@@ -488,7 +488,8 @@
   }
 
   ::selection {
-    @apply bg-foreground/20 text-foreground;
+    background: hsl(var(--success) / 0.2);
+    color: hsl(var(--foreground));
   }
 
   :focus-visible {

@@ -11,6 +11,7 @@ import type {
   Project,
   ProofSuggestion,
   Vouch,
+  WorkActivityHeatMapDay,
   WorkEntry,
 } from "@/types/domain";
 
@@ -30,6 +31,7 @@ export function useAppData() {
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [vouches, setVouches] = useState<Vouch[]>([]);
   const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
+  const [workHeatMap, setWorkHeatMap] = useState<WorkActivityHeatMapDay[]>([]);
   const [proofSuggestions, setProofSuggestions] = useState<ProofSuggestion[]>(
     [],
   );
@@ -111,6 +113,9 @@ export function useAppData() {
         fetch("/api/builder/work-entries?limit=50", { headers, signal }).catch(
           () => null,
         ),
+        fetch("/api/builder/work-events?days=91", { headers, signal }).catch(
+          () => null,
+        ),
         fetch("/api/builder/proof-suggestions?status=pending&limit=20", {
           headers,
           signal,
@@ -122,6 +127,7 @@ export function useAppData() {
         projectsRes,
         vouchesRes,
         workEntriesRes,
+        workEventsRes,
         proofSuggestionsRes,
       ] = await Promise.all(parallelFetches);
 
@@ -153,6 +159,13 @@ export function useAppData() {
           entries: WorkEntry[];
         };
         setWorkEntries(workEntriesData.entries ?? []);
+      }
+
+      if (workEventsRes?.ok) {
+        const workEventsData = (await workEventsRes.json()) as {
+          heatMap: WorkActivityHeatMapDay[];
+        };
+        setWorkHeatMap(workEventsData.heatMap ?? []);
       }
 
       if (proofSuggestionsRes?.ok) {
@@ -324,6 +337,7 @@ export function useAppData() {
     setMilestones,
     vouches,
     workEntries,
+    workHeatMap,
     proofSuggestions,
     setProofSuggestions,
     refreshAgo,

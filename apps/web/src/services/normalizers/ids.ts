@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-import type { WorkEntrySource } from "@/types/domain";
+import type { RawWorkEventSource, WorkEntrySource } from "@/types/domain";
 
 /**
  * Deterministic WorkEntry id: `hash(builderId + source + sourceRef)`.
@@ -17,6 +17,22 @@ export function workEntryId(
     .digest("hex");
   // 32 hex chars is plenty for collision resistance + shorter than full 64.
   return `we_${hash.slice(0, 32)}`;
+}
+
+/**
+ * Deterministic RawWorkEvent id: `hash(builderId + source + sourceRef)`.
+ * Raw events are the private source ledger behind owner-side activity views.
+ */
+export function rawWorkEventId(
+  builderId: string,
+  source: RawWorkEventSource,
+  sourceRef: string,
+): string {
+  const hash = crypto
+    .createHash("sha256")
+    .update(`${builderId}|${source}|${sourceRef}`)
+    .digest("hex");
+  return `rwe_${hash.slice(0, 32)}`;
 }
 
 /**

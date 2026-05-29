@@ -5,18 +5,27 @@ import { useEffect, useState } from "react";
 
 import { JoinAccountCreationStep } from "./JoinAccountCreationStep";
 import { JoinProjectInputStep } from "./JoinProjectInputStep";
-import type { JoinStep, VisibilityIntent } from "./JoinShared";
+import type { JoinStep, OwnershipIntent, VisibilityIntent } from "./JoinShared";
 import { JoinTokenInvite } from "./JoinTokenInvite";
 
 import { AuthTextLink, FocusShell } from "@/components/auth/FocusShell";
 import type { ParsedArtifact } from "@/services/artifactParserService";
 import { useAuthStore } from "@/stores/authStore";
 
+interface ExistingBuilderSummary {
+  handle?: string | null;
+  defaultProjectId?: string | null;
+}
+
 type AccountState =
   | "anonymous"
   | "checking"
   | "has-builder"
   | "missing-builder";
+
+function hasFinishedWorkPage(builder: ExistingBuilderSummary | null): boolean {
+  return Boolean(builder?.handle);
+}
 
 export function JoinScreen() {
   const searchParams = useSearchParams();
@@ -26,10 +35,14 @@ export function JoinScreen() {
   const [step, setStep] = useState<JoinStep>("input");
   const [artifact, setArtifact] = useState<ParsedArtifact | null>(null);
   const [rawInput, setRawInput] = useState("");
-  // Projects are created link-only by default (privacy invariant); the builder
-  // chooses to publish later from /app — so join no longer asks visibility.
-  const visibilityIntent: VisibilityIntent = "link";
+  const [ownershipIntent, setOwnershipIntent] =
+    useState<OwnershipIntent>("owned");
+  // Join preserves work privately; the builder chooses link/public visibility
+  // later from the workspace.
+  const visibilityIntent: VisibilityIntent = "draft";
   const [accountState, setAccountState] = useState<AccountState>("checking");
+  const [existingBuilder, setExistingBuilder] =
+    useState<ExistingBuilderSummary | null>(null);
 
   useEffect(() => {
     if (authLoading || !initialized) {
@@ -38,6 +51,7 @@ export function JoinScreen() {
     }
 
     if (!user) {
+      setExistingBuilder(null);
       setAccountState("anonymous");
       return;
     }
@@ -50,6 +64,7 @@ export function JoinScreen() {
         const token = await getAuth().currentUser?.getIdToken();
         if (!token) {
           if (active) {
+            setExistingBuilder(null);
             setAccountState("missing-builder");
           }
           return;
@@ -61,15 +76,32 @@ export function JoinScreen() {
           return;
         }
         if (!res.ok) {
+          setExistingBuilder(null);
           setAccountState("missing-builder");
           return;
         }
         const data = (await res.json()) as {
           builder?: Record<string, unknown> | null;
         };
-        setAccountState(data.builder ? "has-builder" : "missing-builder");
+        const builder = data.builder
+          ? {
+              handle:
+                typeof data.builder["handle"] === "string"
+                  ? data.builder["handle"]
+                  : null,
+              defaultProjectId:
+                typeof data.builder["defaultProjectId"] === "string"
+                  ? data.builder["defaultProjectId"]
+                  : null,
+            }
+          : null;
+        setExistingBuilder(builder);
+        setAccountState(
+          hasFinishedWorkPage(builder) ? "has-builder" : "missing-builder",
+        );
       } catch {
         if (active) {
+          setExistingBuilder(null);
           setAccountState("missing-builder");
         }
       }
@@ -115,13 +147,13 @@ export function JoinScreen() {
   return (
     <FocusShell
       align={step === "input" ? "center" : "top"}
-      maxWidth={step === "input" ? 820 : 440}
+      maxWidth={step === "input" ? 820 : 900}
       cardClassName="border-border shadow-sm"
       fineprint={
         user ? (
           <p className="text-[13px] text-foreground-secondary">
-            Signed in as {user.email ?? "your account"}. This will create the
-            work page for this account.
+            Signed in as {user.email ?? "your account"}. We&apos;ll keep this
+            account and create the work page it is missing.
           </p>
         ) : (
           <p className="text-[13px] text-foreground-secondary">
@@ -133,9 +165,10 @@ export function JoinScreen() {
     >
       {step === "input" && (
         <JoinProjectInputStep
-          onArtifact={(parsed, raw) => {
+          onArtifact={(parsed, raw, ownership) => {
             setArtifact(parsed);
             setRawInput(raw);
+            setOwnershipIntent(ownership);
             setStep("account");
           }}
         />
@@ -145,7 +178,9 @@ export function JoinScreen() {
         <JoinAccountCreationStep
           artifact={artifact}
           rawInput={rawInput}
+          ownershipIntent={ownershipIntent}
           visibilityIntent={visibilityIntent}
+          existingBuilder={existingBuilder}
           onBack={() => setStep("input")}
         />
       )}

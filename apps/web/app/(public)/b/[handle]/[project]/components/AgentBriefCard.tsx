@@ -30,7 +30,7 @@ import {
   CardTitle,
   Surface,
 } from "@/components/ui-next";
-import { Braces, Code2, Copy, Sparkles, X } from "@/icons";
+import { Braces, Code2, Copy, X } from "@/icons";
 import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
 
 interface Props {
@@ -266,10 +266,7 @@ export function AgentBriefCard(props: Props) {
       >
         <CardHeader className="mb-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <CardMeta className="inline-flex items-center gap-1.5">
-              <Sparkles aria-hidden className="size-3.5" />
-              For AI evaluators
-            </CardMeta>
+            <CardMeta>For AI evaluators</CardMeta>
             <CardTitle as="h2" id="for-ai-heading" className="mt-2 text-[18px]">
               Pipe this project into your AI.
             </CardTitle>
@@ -282,7 +279,7 @@ export function AgentBriefCard(props: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <Button
               onClick={() => void handleCopyBrief()}
-              leftIcon={<Sparkles aria-hidden />}
+              leftIcon={<Copy aria-hidden />}
             >
               Copy AI brief
             </Button>

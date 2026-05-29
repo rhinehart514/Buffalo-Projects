@@ -36,6 +36,63 @@ export const projectPrivacySchema = z.enum([
   "encrypted",
 ]);
 
+export const workEntrySourceSchema = z.enum([
+  "github_commit",
+  "github_release",
+  "manual",
+  "mcp",
+  "cli",
+  "agent",
+]);
+
+export const rawWorkEventSourceSchema = z.enum([
+  "github_push",
+  "github_commit",
+  "github_release",
+  "mcp_call",
+  "cli_push",
+  "manual",
+  "artifact_parse",
+]);
+
+export const rawWorkEventExtractionStatusSchema = z.enum([
+  "pending",
+  "extracted",
+  "ignored",
+  "needs_review",
+]);
+
+export const workEntryContributionStatusSchema = z.enum([
+  "owned",
+  "self_logged_external",
+  "owner_requested",
+  "owner_email_verified",
+  "owner_claimed_project",
+  "contribution_confirmed",
+  "declined",
+  "expired",
+  "revoked",
+]);
+
+export const rawWorkEventSchema = z.object({
+  id: z.string().min(1),
+  builderId: z.string().min(1),
+  source: rawWorkEventSourceSchema,
+  sourceRef: z.string().min(1),
+  occurredAt: z.coerce.date(),
+  dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  projectId: z.string().optional(),
+  externalProjectRefId: z.string().optional(),
+  contributionRequestId: z.string().optional(),
+  rawTitle: z.string().optional(),
+  rawSummary: z.string().optional(),
+  rawUrl: z.string().url().optional(),
+  providerData: z.record(z.string(), z.unknown()).optional(),
+  extractionStatus: rawWorkEventExtractionStatusSchema,
+  visibility: z.literal("private"),
+  createdAt: z.coerce.date(),
+});
+
 export const projectRoleSchema = z.enum([
   "lead",
   "developer",
@@ -144,6 +201,12 @@ export const vouchSchema = z.object({
 export type ProjectCategory = z.infer<typeof projectCategorySchema>;
 export type ProjectStage = z.infer<typeof projectStageSchema>;
 export type ProjectPrivacy = z.infer<typeof projectPrivacySchema>;
+export type WorkEntrySource = z.infer<typeof workEntrySourceSchema>;
+export type RawWorkEventSource = z.infer<typeof rawWorkEventSourceSchema>;
+export type RawWorkEvent = z.infer<typeof rawWorkEventSchema>;
+export type WorkEntryContributionStatus = z.infer<
+  typeof workEntryContributionStatusSchema
+>;
 export type ProjectRole = z.infer<typeof projectRoleSchema>;
 export type ProjectTemplateType = z.infer<typeof projectTemplateTypeSchema>;
 export type SkillEvidence = z.infer<typeof skillEvidenceSchema>;

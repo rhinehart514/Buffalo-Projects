@@ -17,6 +17,7 @@ describe("env utilities", () => {
     delete process.env["NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID"];
     delete process.env["NEXT_PUBLIC_FIREBASE_APP_ID"];
     delete process.env["NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID"];
+    delete process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"];
     delete process.env["VITE_FIREBASE_API_KEY"];
     delete process.env["EMAIL_PROVIDER"];
     delete process.env["EMAIL_API_KEY"];
@@ -138,6 +139,33 @@ describe("env utilities", () => {
       const config = getFirebaseConfig();
       expect(config.apiKey).toBe("");
       expect(config.projectId).toBe("");
+    });
+
+    it("returns demo config when the Firebase emulator is enabled", async () => {
+      process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] = "1";
+
+      const { getFirebaseConfig, isFirebaseEmulatorEnabled } =
+        await import("@/utils/env");
+      const config = getFirebaseConfig();
+
+      expect(isFirebaseEmulatorEnabled()).toBe(true);
+      expect(config.apiKey).toBe("demo-api-key");
+      expect(config.projectId).toBe("demo-buffalo");
+      expect(config.storageBucket).toBe("demo-buffalo.appspot.com");
+    });
+
+    it("keeps explicit Firebase values in emulator mode", async () => {
+      process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] = "true";
+      process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] = "custom-demo";
+      process.env["NEXT_PUBLIC_FIREBASE_API_KEY"] = "custom-api-key";
+
+      const { getFirebaseConfig } = await import("@/utils/env");
+      const config = getFirebaseConfig();
+
+      expect(config.apiKey).toBe("custom-api-key");
+      expect(config.projectId).toBe("custom-demo");
+      expect(config.authDomain).toBe("custom-demo.firebaseapp.com");
+      expect(config.storageBucket).toBe("custom-demo.appspot.com");
     });
   });
 

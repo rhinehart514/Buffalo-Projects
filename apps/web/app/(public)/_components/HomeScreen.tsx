@@ -179,26 +179,11 @@ export function HomeScreen(_props: HomeScreenProps) {
                   <Link href="/app">Open workspace</Link>
                 </Button>
               ) : (
-                <div className="flex flex-col gap-2.5">
-                  <Button asChild size="lg" rightIcon={<ArrowRight />}>
-                    <Link href={startHref}>Get on the map</Link>
-                  </Button>
-                  <p className="font-mono text-[11px] text-foreground/45">
-                    Free · claim your handle · no login wall
-                  </p>
-                </div>
+                <Button asChild size="lg" rightIcon={<ArrowRight />}>
+                  <Link href={startHref}>Get on the map</Link>
+                </Button>
               )}
             </m.div>
-
-            <m.p
-              initial={reduce ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.8 }}
-              className="eyebrow mt-12"
-            >
-              Projects&nbsp; ·&nbsp; Vouches&nbsp; ·&nbsp; Outcomes&nbsp;
-              ·&nbsp; Agent-readable
-            </m.p>
           </div>
 
           {/* The film, on the page: copilot logs work, the page builds itself. */}

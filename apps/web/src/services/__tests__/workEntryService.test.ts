@@ -76,6 +76,13 @@ vi.mock("@/services/normalizers/ids", () => ({
     `${builderId}-${source}-${ref}`,
 }));
 
+vi.mock("@/services/rawWorkEventService", () => ({
+  createRawWorkEventIdempotent: vi.fn(async () => ({
+    id: "raw-event-1",
+    created: true,
+  })),
+}));
+
 // ── Import under test ────────────────────────────────────────────────
 import {
   createWorkEntryIdempotent,

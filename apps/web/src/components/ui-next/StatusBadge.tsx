@@ -24,7 +24,6 @@ type StatusVariant =
 
 interface StatusDotProps extends ComponentPropsWithoutRef<"span"> {
   status: "online" | "offline" | "away" | "busy";
-  pulse?: boolean;
   size?: "sm" | "md" | "lg";
 }
 
@@ -43,7 +42,6 @@ const DOT_SIZES = {
 
 export function StatusDot({
   status,
-  pulse = false,
   size = "md",
   className,
   ...props
@@ -57,17 +55,7 @@ export function StatusDot({
         className,
       )}
       {...props}
-    >
-      {pulse && status === "online" && (
-        <span
-          className={cn(
-            "absolute inset-0 rounded-full animate-ping",
-            DOT_COLORS[status],
-            "opacity-75",
-          )}
-        />
-      )}
-    </span>
+    />
   );
 }
 

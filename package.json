@@ -11,6 +11,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @buffalo/web dev",
+    "dev:emulator": "pnpm --filter @buffalo/web dev:emulator",
     "build": "pnpm --filter @buffalo/web build",
     "build:skip-verify": "pnpm --filter @buffalo/web build:skip-verify",
     "start": "pnpm --filter @buffalo/web start",

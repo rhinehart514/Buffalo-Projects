@@ -52,7 +52,10 @@ export function FocusShell({
         variant="raised"
         padding="lg"
         radius="lg"
-        className={cn("relative z-10 w-full", cardClassName)}
+        className={cn(
+          "relative z-10 w-full ring-1 ring-success/10",
+          cardClassName,
+        )}
         style={{ maxWidth }}
       >
         {children}
@@ -88,7 +91,7 @@ export function AuthEyebrow({
   ...props
 }: ComponentPropsWithoutRef<"p">) {
   return (
-    <CardMeta className={cn("text-foreground-tertiary", className)} {...props}>
+    <CardMeta className={cn("text-success/90", className)} {...props}>
       {children}
     </CardMeta>
   );
@@ -132,7 +135,7 @@ export function AuthTextLink({
   return (
     <Link
       className={cn(
-        "font-medium text-foreground-secondary underline-offset-2 transition-colors hover:text-foreground hover:underline",
+        "font-medium text-success underline-offset-2 transition-colors hover:text-success/80 hover:underline",
         className,
       )}
       {...props}
@@ -150,7 +153,7 @@ export function AuthInlineButton({
       variant="ghost"
       size="sm"
       className={cn(
-        "h-auto px-0 py-0 text-[12px] font-medium hover:bg-transparent hover:underline",
+        "h-auto px-0 py-0 text-[12px] font-medium hover:bg-transparent hover:text-success hover:underline",
         className,
       )}
       {...props}
