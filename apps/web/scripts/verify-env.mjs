@@ -159,10 +159,15 @@ for (const varName of EXPECTED_VARS) {
   }
 }
 
-// Production-critical runtime vars fail in production verification mode.
+// Production-critical runtime vars fail only for real production deploys.
+// Next.js sets NODE_ENV=production for Vercel preview builds too, so use
+// VERCEL_ENV to avoid blocking disposable preview deployments on production-only
+// cron/OAuth secrets that are intentionally scoped to production.
+const isVercelPreview =
+  process.env.VERCEL === "1" && process.env.VERCEL_ENV !== "production";
 const isProduction =
-  process.env.NODE_ENV === "production" ||
-  process.argv.includes("--production");
+  process.argv.includes("--production") ||
+  (!isVercelPreview && process.env.NODE_ENV === "production");
 
 if (isProduction) {
   console.log("\n🔒 Production Environment Checks\n");

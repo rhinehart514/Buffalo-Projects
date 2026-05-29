@@ -20,7 +20,7 @@ export interface LogEntry {
 }
 
 /** A time-bucketed slice of the log, e.g. "This week" or "May 2026". */
-export interface LogGroup {
+interface LogGroup {
   label: string;
   entries: LogEntry[];
 }

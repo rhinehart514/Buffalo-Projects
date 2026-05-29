@@ -40,7 +40,8 @@ function initAdmin() {
   if (!base64) {
     if (
       process.env["VITEST"] === "true" ||
-      process.env["NODE_ENV"] === "test"
+      process.env["NODE_ENV"] === "test" ||
+      process.env["NEXT_PHASE"] === "phase-production-build"
     ) {
       initializeApp({
         projectId:

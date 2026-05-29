@@ -31,12 +31,6 @@ const ORG_TYPES: Array<{ value: DiscoveryOrgType; label: string }> = [
   { value: "mentor", label: "Mentor" },
 ];
 
-const EXAMPLE_QUERIES = [
-  "UB CS students graduating 2027 who shipped products with real users",
-  "Buffalo founders with revenue evidence and a faculty vouch",
-  "Buff State designers with a deployed portfolio and live demos",
-];
-
 interface DiscoveryBuilderResult {
   id: string;
   handle: string;
@@ -264,95 +258,6 @@ function BuilderResultCard({ builder }: { builder: DiscoveryBuilderResult }) {
         </Link>
       </CardFooter>
     </Card>
-  );
-}
-
-export function DiscoverLandingScreen() {
-  return (
-    <div className="min-h-[calc(100vh-3.5rem)] bg-background">
-      <section className="border-b border-border">
-        <div className="mx-auto max-w-[1180px] px-5 py-16 md:px-8 md:py-24">
-          <div className="max-w-3xl">
-            <p className="eyebrow-strong">Discover</p>
-            <h1 className="mt-4 text-balance text-[40px] font-semibold leading-[1.04] tracking-normal text-foreground md:text-[56px]">
-              Search builders by what they shipped.
-            </h1>
-            <p className="mt-5 max-w-[640px] text-[16px] leading-[1.55] text-foreground-secondary md:text-[17px]">
-              Search shipped work with a sentence. Ranked by projects, vouches,
-              live demos, and outcomes — not resume keywords. Plain search, MCP,
-              or API.
-            </p>
-          </div>
-          <div className="mt-10 max-w-4xl">
-            <DiscoverySearchForm />
-          </div>
-          <div className="mt-6">
-            <p className="eyebrow mb-2">Try one</p>
-            <div className="flex flex-wrap gap-2">
-              {EXAMPLE_QUERIES.map((query) => (
-                <Button
-                  key={query}
-                  asChild
-                  variant="secondary"
-                  size="sm"
-                  className="h-auto whitespace-normal py-2 text-left"
-                >
-                  <Link
-                    href={`/discover/results?q=${encodeURIComponent(query)}&orgType=recruiter`}
-                  >
-                    {query}
-                  </Link>
-                </Button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-[1180px] px-5 py-12 md:px-8 md:py-16">
-        <Surface
-          variant="panel"
-          radius="xl"
-          padding="xl"
-          className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between"
-        >
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-foreground-secondary">
-            <span className="inline-flex items-center gap-2">
-              <CheckCircle2
-                size={14}
-                strokeWidth={1.8}
-                className="text-foreground"
-              />
-              Consent-filtered results
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <CheckCircle2
-                size={14}
-                strokeWidth={1.8}
-                className="text-foreground"
-              />
-              Evidence-ranked, not keyword-ranked
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <CheckCircle2
-                size={14}
-                strokeWidth={1.8}
-                className="text-foreground"
-              />
-              MCP &amp; API access
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button asChild variant="secondary">
-              <Link href="/discover/workspace">Open workspace</Link>
-            </Button>
-            <Button asChild rightIcon={<ArrowRight />}>
-              <Link href="/discover/signup">Request org access</Link>
-            </Button>
-          </div>
-        </Surface>
-      </section>
-    </div>
   );
 }
 
