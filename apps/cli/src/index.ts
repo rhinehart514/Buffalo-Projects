@@ -30,7 +30,9 @@ import {
   projectTemplateTypes,
 } from "@buffalo/projectmd";
 import { projectSchema, type ProjectTemplateType } from "@buffalo/schema";
-import { renderProjectPreviewHtml } from "@buffalo/ui";
+// @buffalo/ui pulls in react-dom (~1MB) for HTML rendering. It's only used by
+// `buffalo preview`, so it's lazy-imported there (see previewProject) to keep
+// it out of the hot `scan`/`log` path and the eager bundle.
 
 const execFileAsync = promisify(execFile);
 const defaultHostedBaseUrl = "https://buffaloprojects.com";
@@ -1957,6 +1959,7 @@ async function previewProject(options: CliOptions): Promise<number> {
   const { inputPath, markdown } = await readProjectMarkdown();
   const project = projectSchema.parse(projectFromMarkdown(markdown));
   const previewPath = cwdPath(".buffalo", "preview.html");
+  const { renderProjectPreviewHtml } = await import("@buffalo/ui");
   const html = renderProjectPreviewHtml({ project, markdown });
 
   await mkdir(dirname(previewPath), { recursive: true });
