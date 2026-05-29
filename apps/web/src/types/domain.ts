@@ -442,7 +442,17 @@ export interface Milestone {
 
 // ── Work Entries ──────────────────────────────────────────────────
 
-export type WorkEntrySource = "github_commit" | "github_release" | "manual";
+// "mcp" | "cli" | "agent" are integration writers (a builder's AI co-pilot or
+// terminal). describeActor() in the hub work log renders them as "logged by
+// your AI co-pilot" / "via buffalo push". Added per WORK-SPEC §2.1 step 2 now
+// that the MCP server actually persists entries.
+export type WorkEntrySource =
+  | "github_commit"
+  | "github_release"
+  | "manual"
+  | "mcp"
+  | "cli"
+  | "agent";
 
 export interface WorkEntry {
   id: string;

@@ -43,6 +43,7 @@ interface CliOptions {
   remote?: string;
   from?: string;
   accept?: string;
+  project?: string;
   push: boolean;
 }
 
@@ -72,6 +73,7 @@ function usage(): string {
     "  buffalo lint [project.md] [--json]",
     "  buffalo add evidence <file-or-url> [--caption <text>] [--milestone <id>] [--json]",
     "  buffalo add milestone <title> [--note <text>] [--json]",
+    "  buffalo log <what you shipped> [--note <text>] [--project <id>] [--json]",
     "  buffalo capture [--days <n>] [--accept <id,id|all>] [--json]",
     "  buffalo diff [--remote <path>] [--json]",
     "  buffalo preview [--json]",
@@ -126,6 +128,7 @@ function parseOptions(argv: string[]): CliOptions {
     remote: optionValue(argv, "--remote"),
     from: optionValue(argv, "--from"),
     accept: optionValue(argv, "--accept"),
+    project: optionValue(argv, "--project"),
     push: argv.includes("--push"),
   };
 }
@@ -826,6 +829,65 @@ async function addMilestone(title: string | undefined, options: CliOptions): Pro
   return 0;
 }
 
+/**
+ * Log one shipped thing straight to the hosted Buffalo work page from the
+ * terminal — the CLI half of "your work logs itself". Posts a WorkEntry with
+ * source "cli" (rendered "via buffalo push" on the log), so it shows up
+ * attributed to the terminal, not as a hand-typed entry. Unlike `add
+ * milestone`, this does not touch the local project.md — it appends to the
+ * living record directly.
+ */
+async function logWork(title: string, options: CliOptions): Promise<number> {
+  const trimmed = title.trim();
+  if (!trimmed) {
+    printUsageError(
+      options,
+      'Missing work entry. Try: buffalo log "shipped the onboarding flow".',
+    );
+    return 1;
+  }
+
+  const config = await readConfig();
+  const token = await readAuthToken(config);
+  if (!token) {
+    throw new Error("Not logged in. Run `buffalo login` first.");
+  }
+  const baseUrl = loginBaseUrl(options, config);
+
+  const response = await fetch(
+    `${baseUrl.replace(/\/+$/g, "")}/api/builder/work-entries`,
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        title: trimmed,
+        annotation: options.note,
+        projectId: options.project,
+        source: "cli",
+      }),
+    },
+  );
+
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(detail || `Logging failed with ${response.status}.`);
+  }
+
+  const data = (await response.json()) as { entry?: { id?: string } };
+  const result = {
+    ok: true,
+    logged: { title: trimmed, note: options.note, projectId: options.project },
+    entryId: data.entry?.id,
+  };
+  options.json
+    ? printJson(result)
+    : console.log(`Logged to your work page: ${trimmed}`);
+  return 0;
+}
+
 async function statusProject(options: CliOptions): Promise<number> {
   const projectPath = cwdPath("project.md");
   const metadataPath = statePath();
@@ -1510,6 +1572,10 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
 
     if (command === "add" && subcommand === "milestone") {
       return await addMilestone(rest.join(" "), options);
+    }
+
+    if (command === "log") {
+      return await logWork([subcommand, ...rest].join(" "), options);
     }
 
     printUsageError(options);

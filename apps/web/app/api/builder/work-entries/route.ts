@@ -6,6 +6,7 @@ import {
   getWorkEntries,
   createManualWorkEntry,
 } from "@/services/workEntryService";
+import type { WorkEntrySource } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 /**
@@ -31,7 +32,11 @@ export async function GET(request: Request) {
  * Create a manual work entry.
  */
 export async function POST(request: Request) {
-  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
+  // A Firebase session is the builder typing it themselves; an API key is an
+  // integration (the MCP server / CLI) logging on the builder's behalf. The
+  // auth path that succeeds decides the actor shown on the work log.
+  const session = await verifyAuth(request);
+  const decoded = session ?? (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -40,17 +45,28 @@ export async function POST(request: Request) {
     title?: string;
     projectId?: string;
     annotation?: string;
+    source?: string;
   };
 
   if (!body.title?.trim()) {
     return NextResponse.json({ error: "Title is required" }, { status: 400 });
   }
 
+  // Integration writers may name themselves (mcp/cli/agent); anything else from
+  // an API key defaults to "mcp". Session writes are always "manual".
+  const INTEGRATION_SOURCES = ["mcp", "cli", "agent"] as const;
+  const source: WorkEntrySource = session
+    ? "manual"
+    : ((INTEGRATION_SOURCES as readonly string[]).includes(body.source ?? "")
+        ? (body.source as WorkEntrySource)
+        : "mcp");
+
   try {
     const entry = await createManualWorkEntry(decoded.uid, {
       title: body.title.trim().slice(0, 200),
       projectId: body.projectId,
       annotation: body.annotation?.slice(0, 4000),
+      source,
     });
 
     return NextResponse.json({ entry }, { status: 201 });

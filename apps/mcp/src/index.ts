@@ -89,6 +89,12 @@ const getProjectInputSchema = hostedReadInputSchema.extend({
   projectId: z.string().min(1),
 });
 
+const saveWorkInputSchema = hostedReadInputSchema.extend({
+  title: z.string().min(1).max(200),
+  note: z.string().max(4000).optional(),
+  projectId: z.string().min(1).optional(),
+});
+
 function jsonText(value: unknown): string {
   return JSON.stringify(value, null, 2);
 }
@@ -268,7 +274,7 @@ export const buffaloTools = {
   },
   "buffalo.log_milestone": {
     description:
-      "Return project.md with a dated milestone appended. The agent should show the edit before saving.",
+      "Return project.md with a dated milestone appended, for preview. Show the edit to the builder, then persist it with buffalo.save_work.",
     handler: (input: z.infer<typeof logMilestoneInputSchema>) => ({
       markdown: appendMilestoneMarkdown(input.markdown, {
         title: input.title,
@@ -276,6 +282,35 @@ export const buffaloTools = {
         date: input.date ?? localDateString(),
       }),
     }),
+  },
+  "buffalo.save_work": {
+    description:
+      "Persist a logged work entry to the authenticated builder's Buffalo work log. It appears on the builder's page attributed to their AI co-pilot. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+    handler: async (input: z.infer<typeof saveWorkInputSchema>) => {
+      const { baseUrl, token } = hostedReadConfig(input);
+      const response = await fetch(
+        `${baseUrl.replace(/\/+$/g, "")}/api/builder/work-entries`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            title: input.title,
+            annotation: input.note,
+            projectId: input.projectId,
+          }),
+        },
+      );
+      if (!response.ok) {
+        const detail = await response.text().catch(() => "");
+        throw new Error(
+          detail || `Saving work entry failed with ${response.status}.`,
+        );
+      }
+      return (await response.json()) as { entry: unknown };
+    },
   },
   "buffalo.lint_section": {
     description:
@@ -364,6 +399,20 @@ export function createBuffaloMcpServer(): McpServer {
       },
     },
     async (input) => content(buffaloTools["buffalo.log_milestone"].handler(input)),
+  );
+
+  server.registerTool(
+    "buffalo.save_work",
+    {
+      title: "Save Buffalo work entry",
+      description: buffaloTools["buffalo.save_work"].description,
+      inputSchema: saveWorkInputSchema,
+      annotations: {
+        readOnlyHint: false,
+      },
+    },
+    async (input) =>
+      content(await buffaloTools["buffalo.save_work"].handler(input)),
   );
 
   server.registerTool(

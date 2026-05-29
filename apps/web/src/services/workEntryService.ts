@@ -8,7 +8,7 @@ import { FieldValue } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
 import { workEntryId } from "@/services/normalizers/ids";
-import type { Project, WorkEntry } from "@/types/domain";
+import type { Project, WorkEntry, WorkEntrySource } from "@/types/domain";
 
 function workEntriesRef(builderId: string) {
   return adminDb
@@ -251,12 +251,18 @@ export async function deleteWorkEntry(
 
 export async function createManualWorkEntry(
   builderId: string,
-  data: { title: string; projectId?: string; annotation?: string },
+  data: {
+    title: string;
+    projectId?: string;
+    annotation?: string;
+    /** Who logged it. Defaults to a hand-typed entry; integrations pass their own. */
+    source?: WorkEntrySource;
+  },
 ): Promise<WorkEntry> {
   const now = new Date();
   const entry: Omit<WorkEntry, "id"> = {
     builderId,
-    source: "manual",
+    source: data.source ?? "manual",
     projectId: data.projectId,
     title: data.title,
     annotation: data.annotation,
