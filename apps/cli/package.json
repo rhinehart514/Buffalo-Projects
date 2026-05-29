@@ -1,25 +1,49 @@
 {
-  "name": "@buffalo/cli",
+  "name": "buffalo-projects",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
+  "description": "Buffalo Projects CLI — scan a codebase for projects, log work, and keep your Buffalo work page current from the terminal.",
+  "keywords": [
+    "buffalo",
+    "portfolio",
+    "cli",
+    "developer-tools",
+    "work-log"
+  ],
   "bin": {
-    "buffalo": "./src/index.ts"
+    "buffalo": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rhinehart514/Buffalo-Projects.git",
+    "directory": "apps/cli"
   },
   "scripts": {
+    "build": "tsup",
+    "prepublishOnly": "tsup",
     "lint:project": "tsx src/index.ts lint",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@clack/prompts": "1.4.0"
+  },
+  "devDependencies": {
     "@buffalo/core": "workspace:*",
     "@buffalo/density": "workspace:*",
     "@buffalo/projectmd": "workspace:*",
     "@buffalo/schema": "workspace:*",
     "@buffalo/ui": "workspace:*",
-    "@clack/prompts": "1.4.0"
-  },
-  "devDependencies": {
     "@types/node": "^22.19.15",
+    "tsup": "8.5.1",
     "tsx": "^4.20.6",
     "typescript": "~5.8.2"
   }

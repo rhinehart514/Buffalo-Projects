@@ -1,26 +1,50 @@
 {
-  "name": "@buffalo/mcp-server",
+  "name": "buffalo-projects-mcp",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
+  "description": "Buffalo Projects MCP server — lets an AI co-pilot scan a codebase, add projects, and keep a builder's Buffalo work page current.",
+  "keywords": [
+    "buffalo",
+    "mcp",
+    "model-context-protocol",
+    "portfolio",
+    "ai"
+  ],
   "bin": {
-    "buffalo-mcp": "./src/index.ts"
+    "buffalo-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rhinehart514/Buffalo-Projects.git",
+    "directory": "apps/mcp"
   },
   "scripts": {
+    "build": "tsup",
+    "prepublishOnly": "tsup",
     "start": "tsx src/index.ts",
     "smoke": "tsx src/smoke.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@buffalo/core": "workspace:*",
-    "@buffalo/density": "workspace:*",
-    "@buffalo/projectmd": "workspace:*",
-    "@buffalo/schema": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.27.1",
     "zod": "^4.1.12"
   },
   "devDependencies": {
+    "@buffalo/core": "workspace:*",
+    "@buffalo/density": "workspace:*",
+    "@buffalo/projectmd": "workspace:*",
+    "@buffalo/schema": "workspace:*",
     "@types/node": "^22.19.15",
+    "tsup": "8.5.1",
     "typescript": "~5.8.2"
   }
 }
