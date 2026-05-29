@@ -2,6 +2,7 @@
   "name": "buffalo-projects",
   "version": "0.1.0",
   "type": "module",
+  "license": "MIT",
   "description": "Buffalo Projects CLI — scan a codebase for projects, log work, and keep your Buffalo work page current from the terminal.",
   "keywords": [
     "buffalo",
