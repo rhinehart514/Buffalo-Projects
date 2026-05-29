@@ -3,6 +3,8 @@ import {
   ResourceTemplate,
 } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import {
   checkDensity,
@@ -915,6 +917,21 @@ export async function runStdioServer(): Promise<void> {
   await server.connect(transport);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run when invoked as a bin. A raw `import.meta.url === file://argv[1]` check
+// breaks under a global/npx symlink (e.g. Claude Code launching the server via
+// `npx buffalo-projects-mcp`), so compare real paths.
+function invokedAsBin(): boolean {
+  const entry = process.argv[1];
+  if (!entry) {
+    return false;
+  }
+  try {
+    return realpathSync(entry) === fileURLToPath(import.meta.url);
+  } catch {
+    return false;
+  }
+}
+
+if (invokedAsBin()) {
   await runStdioServer();
 }

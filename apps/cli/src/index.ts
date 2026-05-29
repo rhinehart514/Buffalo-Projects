@@ -3,8 +3,10 @@ import { execFile } from "node:child_process";
 import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { createInterface } from "node:readline/promises";
+import { realpathSync } from "node:fs";
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import * as clack from "@clack/prompts";
 import {
@@ -2098,6 +2100,21 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run when invoked as a bin. A raw `import.meta.url === file://argv[1]` check
+// breaks under a global/npx symlink (argv[1] is the symlink, import.meta.url is
+// the resolved target), so compare real paths.
+function invokedAsBin(): boolean {
+  const entry = process.argv[1];
+  if (!entry) {
+    return false;
+  }
+  try {
+    return realpathSync(entry) === fileURLToPath(import.meta.url);
+  } catch {
+    return false;
+  }
+}
+
+if (invokedAsBin()) {
   process.exitCode = await run();
 }
