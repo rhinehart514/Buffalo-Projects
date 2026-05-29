@@ -1,8 +1,8 @@
 # Movement Map
 
 - **Target:** `/Users/laneyfraass/Buffalo-Projects`
-- **Scanned at:** 2026-05-27T19:06:03.563Z
-- **Scan ID:** scan_8dbc546f2e69376c
+- **Scanned at:** 2026-05-28T19:55:22.048Z
+- **Scan ID:** scan_b0b5cb6cc2d0da1b
 
 ## 1. Stage
 
@@ -28,17 +28,26 @@
 - **code** — `packages` (directory 'packages/')
 - **deploy** — `vercel.json` (deploy config 'vercel.json')
 
-## 4. Product intelligence
+## 4. Product read
 
 - **Product thesis:** The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface.
 - **Primary audiences:** builders
-- **Evidence grade:** `repo_claims_only`
-- **Evidence decision:** `collect_market_evidence` (56% confidence)
-- **Decision rationale:** The repo claims a market loop, but there is no saved research, internal proof, or observed user signal yet. Top unknown: No external research or observed user signal was found; market pull is still a hypothesis.
+- **Proof level:** repo claims only
+- **Next proof move:** collect market evidence (56% confidence)
+- **Why:** The repo claims a market loop, but there is no saved research, internal proof, or observed user signal yet. Top unknown: No external research or observed user signal was found; market pull is still a hypothesis.
 - **Next evidence needed:** A direct response from builders or a saved research packet showing this pain is real outside the repo.
-- **Claude Code instruction:** Generate a useful artifact from the current repo and attach a concrete external ask, threshold, and time window.
+- **Agent instruction:** Generate a useful artifact from the current repo and attach a concrete external ask, threshold, and time window.
 
-### Capabilities detected
+### Product motion
+
+- **Trajectory:** The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface. is still becoming legible; Dev Script is the clearest current center of gravity.
+- **Taste:** distinctiveness 4/10 · generic risk 6/10 · IA clarity 4/10 · ambition unclear
+- **Magic moment:** Provide durable proof that the product claim or workflow can be verified.
+- **Operating stack:** Operating stack is visible across 5 areas; MovementOS can reason beyond code without live connectors.
+- **Market stack:** Market stack has 4 visible surfaces; Motion can choose between product, agent distribution, and market entry moves.
+- **Next Motion prompt:** What Motion would make "Dev Script" feel more inevitable as part of the company trajectory?
+
+### What the repo can do
 
 - **dev script** — proof, `package.json` (npm script dev)
 - **build script** — proof, `package.json` (npm script build)
@@ -48,7 +57,7 @@
 - **test:e2e script** — proof, `package.json` (npm script test:e2e)
 - **test:e2e:chromium script** — proof, `package.json` (npm script test:e2e:chromium)
 
-### Product features inferred
+### Product features
 
 - **Dev Script** (proof_artifact, 64% confidence) — Provide durable proof that the product claim or workflow can be verified.
   - Entrypoints: dev script
@@ -93,60 +102,65 @@
   - Proof: repo_claimed
   - Missing for GTM: external signal proving a target user cares
 
-### Product surfaces inferred
+### Product surfaces
 
 _no product surfaces inferred_
 
-### Product journeys inferred
+### Product journeys
 
 _no product journeys inferred_
 
-### Truths vs taste
+### What is known and what is a bet
 
-Truths:
+Known from repo:
 - Repo docs/metadata state the thesis: The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface.
 - Audience language appears in repo docs: builders.
 - Product features inferred: Dev Script, Build Script, Build:Skip Verify Script, Start Script, Test Script, Test:E2e Script.
+- Product taste read: distinctiveness 4/10, generic risk 6/10, ambition unclear.
+- Operating stack surfaces detected: auth, docs, deploy, agent_tools, workflows.
+- Market stack surfaces detected: marketplaces, claude_openai_mcp, direct_sales, docs.
 - Proof surfaces exist: .github.
 
-Taste hypotheses:
-- dev script should be packaged as a proof artifact for builders, not only as an internal command.
+Product bets:
+- dev script should become part of a Product Motion for builders, not only an internal command or isolated artifact.
 - Because the repo is developer-tooling-oriented, the strongest GTM surface is likely an artifact an agent and a builder can both understand.
-- The thesis "The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface." becomes sharper if every generated push carries exposure, signal, and graduation rules.
+- The thesis "The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface." becomes sharper when product taste, operating stack, market stack, and agent execution point in the same direction.
+- The next Motion can amplify the product's specific taste: Provide durable proof that the product claim or workflow can be verified.
+- The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface. is still becoming legible; Dev Script is the clearest current center of gravity.
 
 Unknowns:
 - No external research or observed user signal was found; market pull is still a hypothesis.
 
-### Fanout critique
+### Product reads
 
-- **product:** Truth basis: Dev Script exists as a detected proof_artifact. Thesis: The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface. Recommendation: Make the next product push prove "Dev Script" can create the user job: Provide durable proof that the product claim or workflow can be verified.
-- **gtm:** Evidence grade is repo_claims_only; strongest signal is repo_claim: Repo language names a market/signal loop: # Buffalo Projects A free-forever, sendable proof page for what you shipped — plus a Discover side so recruiters, mentors, accelerators, and grant orgs can find a builder by their... Recommendation: Use the next GTM micro-product to collect direct user signal, not just more positioning language.
-- **builder_velocity:** Frontier coding speed makes implementation cheap; evidence quality and roadmap promotion are the scarce decisions. Recommendation: Generate a useful artifact from the current repo and attach a concrete external ask, threshold, and time window.
-- **roadmap:** Evidence decision is collect_market_evidence: The repo claims a market loop, but there is no saved research, internal proof, or observed user signal yet. Top unknown: No external research or observed user signal was found; market pull is still a hypothesis. Recommendation: Keep the roadmap hypothesis open; use the next push to gather signal before promoting more product surface.
-- **distribution:** The artifact should travel through the strongest current evidence: repo_claim. Recommendation: Ship 85% Feature Gap Report or repo-to-launch teardown to collect: A direct response from builders or a saved research packet showing this pain is real outside the repo.
-- **skeptic:** No external research or observed user signal was found; market pull is still a hypothesis. Recommendation: Do not call the next push intelligent unless it either strengthens repo truth, collects market evidence, or changes the roadmap decision.
+- **Product:** Truth basis: Dev Script exists as a detected proof_artifact. Thesis: The product exposes dev script, build script, build:skip-verify script, start script as its strongest current capability surface. Recommendation: Make the next product push prove "Dev Script" can create the user job: Provide durable proof that the product claim or workflow can be verified.
+- **Gtm:** Proof level is repo claims only; strongest signal is repo claim: Repo language names a market/signal loop: # Buffalo Projects A free-forever, sendable proof page for what you shipped — plus a Discover side so recruiters, mentors, accelerators, and grant orgs can find a builder by their... Recommendation: Use the next GTM micro-product to collect direct user signal, not just more positioning language.
+- **Builder Velocity:** Frontier coding speed makes implementation cheap; evidence quality and roadmap promotion are the scarce decisions. Recommendation: Generate a useful artifact from the current repo and attach a concrete external ask, threshold, and time window.
+- **Roadmap:** Next proof move is collect market evidence: The repo claims a market loop, but there is no saved research, internal proof, or observed user signal yet. Top unknown: No external research or observed user signal was found; market pull is still a hypothesis. Recommendation: Keep the roadmap hypothesis open; use the next push to gather signal before promoting more product surface.
+- **Distribution:** The artifact should travel through the strongest current evidence: repo claim. Recommendation: Ship 85% Feature Gap Report or repo-to-launch teardown to collect: A direct response from builders or a saved research packet showing this pain is real outside the repo.
+- **Skeptic:** No external research or observed user signal was found; market pull is still a hypothesis. Recommendation: Do not call the next push intelligent unless it either strengthens repo truth, collects market evidence, or changes the roadmap decision.
 
-### Decision notes
+### Decision guide
 
-- **product/build: Dev Script**
-  - Truth: Feature inferred from package.json; linked surface none; proof state repo_claimed.
-  - Taste/hypothesis: This feature is the best next proof surface because its user job is concrete: Provide durable proof that the product claim or workflow can be verified.
+- **Product / build: Dev Script**
+  - Known from repo: Feature inferred from package.json; linked surface none; proof state repo_claimed.
+  - Product bet: This feature is the best next proof surface because its user job is concrete: Provide durable proof that the product claim or workflow can be verified.
   - Action: Create an activation proof for "Dev Script" with a receipt, exposure path, and signal threshold.
   - Changes if: external signal proving a target user cares
-- **gtm/research: target builders**
-  - Truth: repo_claim: Repo language names a market/signal loop: # Buffalo Projects A free-forever, sendable proof page for what you shipped — plus a Discover side so recruiters, mentors, accelerators, and grant orgs can find a builder by their...
-  - Taste/hypothesis: A useful artifact will create better evidence than another positioning pass.
+- **Gtm / research: target builders**
+  - Known from repo: repo claim: Repo language names a market/signal loop: # Buffalo Projects A free-forever, sendable proof page for what you shipped — plus a Discover side so recruiters, mentors, accelerators, and grant orgs can find a builder by their...
+  - Product bet: A useful artifact will create better evidence than another positioning pass.
   - Action: Ship or shape 85% Feature Gap Report or repo-to-launch teardown for the strongest available audience/channel.
   - Changes if: A direct response from builders or a saved research packet showing this pain is real outside the repo.
-- **skeptic/instrument: Dev Script**
-  - Truth: Open unknown: No external research or observed user signal was found; market pull is still a hypothesis.
-  - Taste/hypothesis: The main failure mode is confusing completed code with validated product movement.
+- **Skeptic / instrument: Dev Script**
+  - Known from repo: Open unknown: No external research or observed user signal was found; market pull is still a hypothesis.
+  - Product bet: The main failure mode is confusing completed code with validated product movement.
   - Action: Do not count the push as roadmap progress until the signal rule resolves the current unknown.
   - Changes if: No external research or observed user signal was found; market pull is still a hypothesis.
 
-### Market and proof evidence
+### Proof and signal
 
-- **repo/repo_claim** `README.md`: Repo language names a market/signal loop: # Buffalo Projects A free-forever, sendable proof page for what you shipped — plus a Discover side so recruiters, mentors, accelerators, and grant orgs can find a builder by their...
+- **repo / repo claim** `README.md`: Repo language names a market/signal loop: # Buffalo Projects A free-forever, sendable proof page for what you shipped — plus a Discover side so recruiters, mentors, accelerators, and grant orgs can find a builder by their...
 
 Proof surfaces:
 - **proof** — `.github` (CI/workflow directory exists)
