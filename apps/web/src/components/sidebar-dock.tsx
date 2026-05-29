@@ -7,6 +7,7 @@ import {
   Home,
   LogOut,
   Settings,
+  UserRound,
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
@@ -42,10 +43,11 @@ function projectHref(project: Project) {
 }
 
 function isActive(pathname: string, href: string, exact?: boolean): boolean {
+  const matchHref = href.split("#")[0] || href;
   if (exact) {
-    return pathname === href;
+    return pathname === matchHref;
   }
-  return pathname === href || pathname.startsWith(`${href}/`);
+  return pathname === matchHref || pathname.startsWith(`${matchHref}/`);
 }
 
 function NavLink({
@@ -157,6 +159,11 @@ function useSidebarData() {
           const data = (await projectsRes.json()) as { projects: Project[] };
           setProjects(data.projects ?? []);
         }
+      } catch {
+        if (!cancelled) {
+          setBuilder(null);
+          setProjects([]);
+        }
       } finally {
         if (!cancelled) {
           setLoaded(true);
@@ -180,12 +187,15 @@ function useSidebarData() {
   return { builder, recentProjects, loaded };
 }
 
-function AccountFooter() {
+function AccountFooter({ builderHandle }: { builderHandle?: string | null }) {
   const { user, signOut } = useAuthStore();
   const [open, setOpen] = useState(false);
   const initial = (user?.displayName || user?.email || "U")
     .charAt(0)
     .toUpperCase();
+  const profileHref = builderHandle
+    ? `/b/${builderHandle}`
+    : "/app/settings#profile";
 
   const handleSignOut = async () => {
     try {
@@ -253,6 +263,28 @@ function AccountFooter() {
               className="absolute bottom-full left-0 z-50 mb-2 w-full rounded-panel border border-border bg-card p-2 shadow-sm"
             >
               <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                leftIcon={<UserRound size={16} strokeWidth={1.8} />}
+                className="w-full justify-start px-2.5 text-sm text-foreground-secondary hover:bg-muted hover:text-foreground"
+              >
+                <Link href={profileHref} onClick={() => setOpen(false)}>
+                  {builderHandle ? "View your page" : "Complete profile"}
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                leftIcon={<Settings size={16} strokeWidth={1.8} />}
+                className="w-full justify-start px-2.5 text-sm text-foreground-secondary hover:bg-muted hover:text-foreground"
+              >
+                <Link href="/app/settings" onClick={() => setOpen(false)}>
+                  Settings
+                </Link>
+              </Button>
+              <Button
                 type="button"
                 variant="ghost"
                 size="sm"
@@ -275,9 +307,17 @@ function AccountFooter() {
 
 export function SidebarDock() {
   const pathname = usePathname();
-  const { recentProjects, loaded } = useSidebarData();
+  const { builder, recentProjects, loaded } = useSidebarData();
+  const profileHref = builder?.handle
+    ? `/b/${builder.handle}`
+    : "/app/settings#profile";
 
   const utilityItems: NavItem[] = [
+    {
+      href: profileHref,
+      label: builder?.handle ? "View page" : "Profile",
+      icon: UserRound,
+    },
     { href: "/app/settings", label: "Settings", icon: Settings },
   ];
 
@@ -367,7 +407,7 @@ export function SidebarDock() {
               />
             ))}
           </div>
-          <AccountFooter />
+          <AccountFooter builderHandle={builder?.handle} />
         </div>
       </div>
     </m.aside>
@@ -376,8 +416,11 @@ export function SidebarDock() {
 
 export function MobileCommandBar() {
   const pathname = usePathname();
-  const { recentProjects } = useSidebarData();
+  const { builder, recentProjects } = useSidebarData();
   const currentProject = recentProjects[0];
+  const profileHref = builder?.handle
+    ? `/b/${builder.handle}`
+    : "/app/settings#profile";
   const items: NavItem[] = [
     { href: "/app", label: "Home", icon: Home, exact: true },
     {
@@ -386,6 +429,7 @@ export function MobileCommandBar() {
       icon: currentProject ? FolderOpen : FilePlus2,
       exact: true,
     },
+    { href: profileHref, label: "Profile", icon: UserRound, exact: true },
   ];
 
   return (

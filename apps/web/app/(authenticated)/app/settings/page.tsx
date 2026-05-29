@@ -1,5 +1,7 @@
 "use client";
 
+import { ExternalLink, Home } from "lucide-react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -113,11 +115,15 @@ export default function SettingsPage() {
   // ── Toast on GitHub redirect callback (preserve existing flow) ──
   useEffect(() => {
     const github = searchParams.get("github");
+    const linkedin = searchParams.get("linkedin");
     if (github === "connected") {
       toast.success("GitHub connected. Your tags and activity will auto-sync.");
     } else if (github === "error") {
       const reason = searchParams.get("reason") || "unknown";
       toast.error(`GitHub connection failed: ${reason.replace(/_/g, " ")}`);
+    }
+    if (linkedin === "not_configured") {
+      toast.error("LinkedIn connection is not available in this environment.");
     }
   }, [searchParams]);
 
@@ -227,13 +233,28 @@ export default function SettingsPage() {
   }, [user, authLoading, initialized, populateForm]);
 
   // ── Smooth-scroll sidenav ──
-  const onSelect = (id: SettingsSectionId) => {
+  const onSelect = useCallback((id: SettingsSectionId) => {
     setActive(id);
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (loading) {
+      return;
+    }
+    const sectionId = window.location.hash.slice(1);
+    const hasSection = SETTINGS_SECTIONS.some(
+      (section) => section.id === sectionId,
+    );
+    if (hasSection) {
+      window.requestAnimationFrame(() =>
+        onSelect(sectionId as SettingsSectionId),
+      );
+    }
+  }, [loading, onSelect]);
 
   // Highlight active section on scroll using IntersectionObserver
   useEffect(() => {
@@ -711,13 +732,32 @@ export default function SettingsPage() {
 
   if (!originalBuilder) {
     return (
-      <div className="flex min-h-dvh items-center justify-center px-6">
-        <p className="text-[14px] text-foreground-secondary">
-          No project identity found.
-        </p>
-      </div>
+      <PageShell contentClassName="max-w-[760px]">
+        <div className="flex min-h-[60dvh] flex-col items-center justify-center px-6 text-center">
+          <h1 className="text-[22px] font-semibold tracking-tight text-foreground">
+            Create the work page for this account.
+          </h1>
+          <p className="mt-3 max-w-[480px] text-[14px] leading-6 text-foreground-secondary">
+            This signed-in account does not have a builder profile yet. Start
+            with one shipped thing so Buffalo can create the page and first
+            project together.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <Button asChild>
+              <Link href="/join">Show your work</Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link href="/app">Back to workspace</Link>
+            </Button>
+          </div>
+        </div>
+      </PageShell>
     );
   }
+
+  const publicProfileHref = originalBuilder.handle
+    ? `/b/${originalBuilder.handle}`
+    : "/app/settings#account";
 
   return (
     <PageShell contentClassName="max-w-[1000px]">
@@ -727,6 +767,22 @@ export default function SettingsPage() {
           title="Account and page settings."
           description="Edit the basics: account, identity, visibility, and notifications."
           className="mb-8"
+          actions={
+            <>
+              <Button asChild variant="ghost" leftIcon={<Home size={16} />}>
+                <Link href="/app">Work</Link>
+              </Button>
+              <Button
+                asChild
+                variant="secondary"
+                leftIcon={<ExternalLink size={16} />}
+              >
+                <Link href={publicProfileHref}>
+                  {originalBuilder.handle ? "View page" : "Claim handle"}
+                </Link>
+              </Button>
+            </>
+          }
         />
 
         <div className="flex gap-6">

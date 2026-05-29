@@ -1,5 +1,7 @@
 "use client";
 
+import { ExternalLink } from "lucide-react";
+import Link from "next/link";
 import type { Dispatch, SetStateAction } from "react";
 
 import {
@@ -91,6 +93,7 @@ export function AccountSection(props: AccountSectionProps) {
     savingAccount,
     onSaveAccount,
   } = props;
+  const normalizedHandle = handle.trim();
 
   return (
     <SectionCard id="account" title="Account">
@@ -222,9 +225,21 @@ export function AccountSection(props: AccountSectionProps) {
               buffaloprojects.com/b/{handle || "—"}
             </p>
           </div>
-          <SettingsInlineAction onClick={() => setHandleEdit((v) => !v)}>
-            {handleEdit ? "Cancel" : "Change"}
-          </SettingsInlineAction>
+          <div className="flex shrink-0 items-center gap-2">
+            {normalizedHandle && (
+              <Button
+                asChild
+                variant="secondary"
+                size="sm"
+                leftIcon={<ExternalLink size={14} />}
+              >
+                <Link href={`/b/${normalizedHandle}`}>Open page</Link>
+              </Button>
+            )}
+            <SettingsInlineAction onClick={() => setHandleEdit((v) => !v)}>
+              {handleEdit ? "Cancel" : "Change"}
+            </SettingsInlineAction>
+          </div>
         </div>
         {handleEdit && (
           <div className="mt-3 flex items-center gap-3">
@@ -257,7 +272,7 @@ export function AccountSection(props: AccountSectionProps) {
           <p className="text-[14px] text-foreground">LinkedIn</p>
         </div>
         <SettingsInlineAction onClick={onLinkedInToggle}>
-          {linkedinConnected ? "Disconnect" : "Reconnect"}
+          {linkedinConnected ? "Disconnect" : "Connect"}
         </SettingsInlineAction>
       </SettingsRow>
 

@@ -4,7 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { TypeBadge, type VisibilityIntent } from "./JoinShared";
+import {
+  GeneratedPagePreview,
+  TypeBadge,
+  type VisibilityIntent,
+} from "./JoinShared";
 
 import {
   AuthAlert,
@@ -34,19 +38,21 @@ export function JoinAccountCreationStep({
   onBack: () => void;
 }) {
   const router = useRouter();
-  const { signUp, error, clearError } = useAuthStore();
+  const { signUp, user, error, clearError } = useAuthStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [handle, setHandle] = useState("");
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
   const [submitting, setSubmitting] = useState(false);
+  const signedIn = Boolean(user);
 
   const canSubmit =
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
-    password.length >= 8 &&
-    /[A-Z]/.test(password) &&
-    /\d/.test(password) &&
     handleStatus === "available" &&
+    (signedIn ||
+      (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+        password.length >= 8 &&
+        /[A-Z]/.test(password) &&
+        /\d/.test(password))) &&
     !submitting;
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -57,17 +63,24 @@ export function JoinAccountCreationStep({
     }
     setSubmitting(true);
 
-    try {
-      await signUp(email, password, {});
-    } catch {
-      setSubmitting(false);
-      return;
+    if (!signedIn) {
+      try {
+        await signUp(email, password, {});
+      } catch {
+        setSubmitting(false);
+        return;
+      }
     }
 
     try {
       const { getAuth } = await import("firebase/auth");
       const idToken = await getAuth().currentUser?.getIdToken();
       let firstProjectId: string | null = null;
+      if (!idToken) {
+        toast.error("Sign in required.");
+        setSubmitting(false);
+        return;
+      }
       if (idToken) {
         const res = await fetch("/api/builder", {
           method: "POST",
@@ -93,7 +106,9 @@ export function JoinAccountCreationStep({
           };
           toast.error(
             data.error ??
-              "Account created, but we couldn't create your project-backed profile.",
+              (signedIn
+                ? "We couldn't create your project-backed profile."
+                : "Account created, but we couldn't create your project-backed profile."),
           );
           router.push("/app/settings");
           return;
@@ -150,7 +165,9 @@ export function JoinAccountCreationStep({
     } catch (err) {
       logger.error("Failed to create builder profile:", err);
       toast.error(
-        "Account created, but profile setup had an issue. You can fix this from your workspace.",
+        signedIn
+          ? "Profile setup had an issue. You can try again from your workspace."
+          : "Account created, but profile setup had an issue. You can fix this from your workspace.",
       );
       router.push("/app/settings");
       return;
@@ -182,55 +199,89 @@ export function JoinAccountCreationStep({
       </Surface>
 
       <AuthHeader
-        eyebrow="Step 2 of 2 · Create your account"
-        title="Create the account that owns this page."
+        eyebrow={
+          signedIn
+            ? "Step 2 of 2 - Create your page"
+            : "Step 2 of 2 - Create your account"
+        }
+        title={
+          signedIn
+            ? "Create the page owned by this account."
+            : "Create the account that owns this profile."
+        }
         titleAs="h2"
-        description="Your handle becomes your public link. The project above becomes the first page you can send."
+        description={
+          signedIn
+            ? "Choose the handle for your public link. The project above becomes the first page you can send."
+            : "Your handle becomes your public link. The project above becomes the first page you can send."
+        }
         className="mb-0"
       />
 
-      <LinkedInButton label="Sign up with LinkedIn" />
-      <AuthDivider />
+      <GeneratedPagePreview
+        artifact={artifact}
+        visibilityIntent={visibilityIntent}
+      />
+
+      {signedIn ? (
+        <Surface
+          variant="panel"
+          radius="sm"
+          padding="sm"
+          className="text-center text-[13px] text-foreground-secondary"
+        >
+          Signed in as {user?.email ?? "your account"}.
+        </Surface>
+      ) : (
+        <>
+          <LinkedInButton label="Sign up with LinkedIn" />
+          <AuthDivider />
+        </>
+      )}
 
       <form
         onSubmit={(e) => void handleSubmit(e)}
         className="flex flex-col gap-4"
       >
-        {error && (
+        {!signedIn && error && (
           <AuthAlert>
             <p>{error}</p>
           </AuthAlert>
         )}
 
-        <AuthInput
-          id="join-email"
-          type="email"
-          label="Email"
-          placeholder="you@example.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          autoComplete="email"
-          disabled={submitting}
-        />
+        {!signedIn && (
+          <>
+            <AuthInput
+              id="join-email"
+              type="email"
+              label="Email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+              disabled={submitting}
+            />
 
-        <div className="flex flex-col gap-2">
-          <AuthInput
-            id="join-password"
-            type="password"
-            label="Password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete="new-password"
-            disabled={submitting}
-          />
-          <PasswordStrengthIndicator
-            password={password}
-            showRequirements={false}
-          />
-        </div>
+            <div className="flex flex-col gap-2">
+              <AuthInput
+                id="join-password"
+                type="password"
+                label="Password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="new-password"
+                disabled={submitting}
+              />
+              <PasswordStrengthIndicator
+                password={password}
+                showRequirements={false}
+              />
+            </div>
+          </>
+        )}
 
         <HandleInput
           id="join-handle"
@@ -241,19 +292,27 @@ export function JoinAccountCreationStep({
         />
 
         <AuthSubmitButton
-          aria-label={submitting ? "Creating profile" : "Create my profile"}
+          aria-label={
+            submitting
+              ? "Creating profile"
+              : signedIn
+                ? "Create my work page"
+                : "Create my profile"
+          }
           disabled={!canSubmit}
           isLoading={submitting}
           loadingLabel="Creating profile"
         >
-          Create my profile
+          {signedIn ? "Create my work page" : "Create my profile"}
         </AuthSubmitButton>
 
-        <p className="text-center text-[12px] text-foreground-secondary">
-          By creating an account, you agree to our{" "}
-          <AuthTextLink href="/legal/terms">Terms</AuthTextLink> and{" "}
-          <AuthTextLink href="/legal/privacy">Privacy Policy</AuthTextLink>.
-        </p>
+        {!signedIn && (
+          <p className="text-center text-[12px] text-foreground-secondary">
+            By creating an account, you agree to our{" "}
+            <AuthTextLink href="/legal/terms">Terms</AuthTextLink> and{" "}
+            <AuthTextLink href="/legal/privacy">Privacy Policy</AuthTextLink>.
+          </p>
+        )}
       </form>
     </div>
   );

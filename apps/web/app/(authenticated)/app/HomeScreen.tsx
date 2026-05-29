@@ -10,6 +10,7 @@ import {
   Plus,
   Settings,
   Terminal,
+  UserRound,
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -35,6 +36,7 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
+  CardLink,
   CardTitle,
   EmptyState,
   PageHeader,
@@ -149,6 +151,63 @@ function NewProjectCard({ onClick }: { onClick: () => void }) {
       <span className="text-[13px] font-medium text-foreground-secondary">
         New project
       </span>
+    </CardButton>
+  );
+}
+
+interface ActionTileProps {
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+  href?: string;
+  onClick?: () => void;
+}
+
+function ActionTile({
+  title,
+  description,
+  icon,
+  href,
+  onClick,
+}: ActionTileProps) {
+  const content = (
+    <>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-muted text-foreground-secondary">
+        {icon}
+      </span>
+      <span className="mt-4 block text-[14px] font-semibold leading-5 text-foreground">
+        {title}
+      </span>
+      <span className="mt-1.5 block text-[12px] leading-5 text-foreground-secondary">
+        {description}
+      </span>
+    </>
+  );
+
+  if (href) {
+    return (
+      <CardLink
+        asChild
+        variant="interactive"
+        padding="sm"
+        radius="lg"
+        className="flex min-h-[128px] flex-col"
+      >
+        <Link href={href}>{content}</Link>
+      </CardLink>
+    );
+  }
+
+  return (
+    <CardButton
+      type="button"
+      variant="interactive"
+      padding="sm"
+      radius="lg"
+      onClick={onClick}
+      className="min-h-[128px]"
+    >
+      {content}
     </CardButton>
   );
 }
@@ -332,14 +391,19 @@ export function HomeScreen() {
           title="Could not load"
           description="Something went wrong loading your workspace."
           action={
-            <Button
-              onClick={() => {
-                setViewState("loading");
-                void fetchData();
-              }}
-            >
-              Retry
-            </Button>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button
+                onClick={() => {
+                  setViewState("loading");
+                  void fetchData();
+                }}
+              >
+                Retry
+              </Button>
+              <Button asChild variant="secondary">
+                <Link href="/app/settings#profile">Profile settings</Link>
+              </Button>
+            </div>
           }
         />
       </PageShell>
@@ -350,9 +414,9 @@ export function HomeScreen() {
     return (
       <PageShell contentClassName="max-w-[760px]">
         <EmptyState
-          title="Create your identity"
-          description="Set up your builder profile to start tracking projects."
-          action={{ label: "Get started", href: "/app/settings" }}
+          title="Start with one piece of work"
+          description="Paste something you shipped to create the work page owned by this account."
+          action={{ label: "Show your work", href: "/join" }}
         />
       </PageShell>
     );
@@ -404,6 +468,44 @@ export function HomeScreen() {
           </div>
         </div>
       </Surface>
+
+      <section className="mt-8">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-[15px] font-semibold text-foreground">
+            Start here
+          </h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ActionTile
+            title="Edit profile"
+            description="Name, one-liner, skills, photo, and handle."
+            href="/app/settings#profile"
+            icon={<UserRound size={17} strokeWidth={1.7} />}
+          />
+          <ActionTile
+            title="Log work"
+            description="Paste one shipped thing, live URL, or progress note."
+            onClick={() => openNewProject("url")}
+            icon={<Plus size={17} strokeWidth={1.7} />}
+          />
+          <ActionTile
+            title="Connect sources"
+            description="GitHub and project links can keep the log current."
+            href="/app/settings#sources"
+            icon={<Github size={17} strokeWidth={1.7} />}
+          />
+          <ActionTile
+            title="Share page"
+            description={
+              builder.handle
+                ? "Open the work page people see from your link."
+                : "Choose a handle to create your work page link."
+            }
+            href={publicHref}
+            icon={<ExternalLink size={17} strokeWidth={1.7} />}
+          />
+        </div>
+      </section>
 
       {/* The work log leads — one stream over commits, milestones, and logs. */}
       <section className="mt-8">

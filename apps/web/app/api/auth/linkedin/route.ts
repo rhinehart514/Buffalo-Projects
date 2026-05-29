@@ -1,6 +1,31 @@
 import crypto from "crypto";
 
+import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+
+function getLinkedInFallbackUrl(request: NextRequest) {
+  const fallback = new URL("/signin", request.nextUrl.origin);
+  fallback.searchParams.set("linkedin", "not_configured");
+
+  const referer = request.headers.get("referer");
+  if (!referer) {
+    return fallback;
+  }
+
+  try {
+    const refererUrl = new URL(referer);
+    if (refererUrl.origin !== request.nextUrl.origin) {
+      return fallback;
+    }
+    refererUrl.searchParams.set("linkedin", "not_configured");
+    if (!refererUrl.hash && refererUrl.pathname === "/app/settings") {
+      refererUrl.hash = "account";
+    }
+    return refererUrl;
+  } catch {
+    return fallback;
+  }
+}
 
 /**
  * GET /api/auth/linkedin — Redirect to LinkedIn OAuth authorization page.
@@ -8,13 +33,10 @@ import { NextResponse } from "next/server";
  * Generates a CSRF state token, stores it in a short-lived cookie,
  * and redirects the user to LinkedIn's OpenID Connect authorization endpoint.
  */
-export function GET() {
+export function GET(request: NextRequest) {
   const clientId = process.env["LINKEDIN_CLIENT_ID"];
   if (!clientId) {
-    return NextResponse.json(
-      { error: "LinkedIn integration is not configured" },
-      { status: 500 },
-    );
+    return NextResponse.redirect(getLinkedInFallbackUrl(request));
   }
 
   const siteUrl =
