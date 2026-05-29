@@ -18,11 +18,6 @@ const MCP_CONFIG = `{
   }
 }`;
 
-const CLI_SNIPPET = `npm install -g @buffalo/cli
-buffalo login
-buffalo init
-buffalo push`;
-
 interface SourcesSectionProps {
   connectingGithub: boolean;
   onConnectGithub: () => void;
@@ -146,8 +141,7 @@ export function SourcesSection({
           <p className="text-[13px] leading-relaxed text-foreground-secondary">
             Generate a key, add the server to your agent host, and your co-pilot
             can log shipped work and read your projects. The key is your{" "}
-            <span className="font-mono text-foreground">BUFFALO_TOKEN</span> —
-            the CLI uses the same one.
+            <span className="font-mono text-foreground">BUFFALO_TOKEN</span>.
           </p>
 
           <div>
@@ -207,20 +201,19 @@ export function SourcesSection({
         </div>
       </SettingsRow>
 
-      {/* ── CLI ─────────────────────────────────────────────── */}
+      {/* ── CLI (coming soon) ───────────────────────────────── */}
       <SettingsRow>
         <div className="flex flex-col gap-3">
           <ConnectionHeader
             icon={<Terminal size={16} strokeWidth={1.7} />}
             name="CLI"
             detail="author from the terminal"
+            status={{ label: "Coming soon", connected: false }}
           />
           <p className="text-[13px] leading-relaxed text-foreground-secondary">
-            Install once, sign in, and push work straight from your shell.{" "}
-            <span className="font-mono text-foreground">buffalo login</span>{" "}
-            pairs this device with your account.
+            A terminal CLI to scan repos, log work, and push from your shell is
+            on the way. For now, your AI co-pilot does the same over MCP above.
           </p>
-          <CodeBlock code={CLI_SNIPPET} label="CLI commands" />
         </div>
       </SettingsRow>
 

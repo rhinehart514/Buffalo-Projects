@@ -15,7 +15,7 @@ import {
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Agents — Buffalo Projects";
 const DESCRIPTION =
-  "Buffalo Projects is built to be read by AI hiring agents. MCP server, JSON profile twin, project.md, and a CLI for builders shipping in Buffalo.";
+  "Buffalo Projects is built to be read by AI hiring agents. MCP server, JSON profile twin, and project.md for builders shipping in Buffalo.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -75,10 +75,10 @@ const PRIMITIVES = [
   },
   {
     label: "CLI",
-    title: "Author from the terminal",
-    body: "buffalo login → init → lint → push. Auth is a browser hand-off into the OS keychain. Same shape on disk as in the API.",
+    title: "Author from the terminal (coming soon)",
+    body: "A terminal CLI to scan repos for projects, log work, and push from your shell — same schema as the API. Until it ships, your AI co-pilot does the same over MCP.",
     href: "/developers",
-    hrefLabel: "CLI commands",
+    hrefLabel: "MCP reference",
   },
 ];
 
@@ -146,7 +146,7 @@ export default function AgentsPage() {
             <code className="font-mono text-[0.92em] text-foreground">
               project.md
             </code>
-            , and a CLI that round-trips the same schema your agent sees.
+            , all round-tripping the same schema your agent sees.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
@@ -256,9 +256,9 @@ export default function AgentsPage() {
                 How do I connect my agent?
               </h2>
               <p className="mt-5 max-w-[62ch] text-[15px] leading-[1.6] text-foreground-secondary">
-                MCP config, the JSON shape, and CLI commands live in the
-                developer reference. Point your host at the MCP server, or read
-                the JSON twin directly — both round-trip the same schema.
+                MCP config and the JSON shape live in the developer reference.
+                Point your host at the MCP server, or read the JSON twin
+                directly — both round-trip the same schema.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Button asChild size="md">

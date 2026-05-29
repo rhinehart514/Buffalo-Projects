@@ -13,12 +13,6 @@ const MCP_CONFIG = `// ~/.claude/mcp.json
   }
 }`;
 
-const CLI_SNIPPET = `npm install -g @buffalo/cli
-buffalo login
-buffalo init
-buffalo lint
-buffalo push`;
-
 const RESOURCES: { uri: string; description: string }[] = [
   {
     uri: "buffalo://schema/project",
@@ -49,9 +43,9 @@ export function DevelopersScreen() {
             Buffalo Projects, machine-readable.
           </h1>
           <p className="mt-5 max-w-[600px] text-[15.5px] leading-[1.6] text-foreground-secondary md:text-[17px]">
-            An MCP server, a CLI, and a JSON profile alternate-link on every
-            page. Wire builder and project metadata into Claude, Cursor, or your
-            own tools.
+            An MCP server and a JSON profile alternate-link on every page. Wire
+            builder and project metadata into Claude, Cursor, or your own tools.
+            A terminal CLI is coming soon.
           </p>
         </section>
 
@@ -79,7 +73,7 @@ export function DevelopersScreen() {
           </Surface>
         </section>
 
-        {/* CLI */}
+        {/* CLI — coming soon */}
         <section className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-[0.45fr_1fr] md:gap-16">
           <div>
             <p className="eyebrow">CLI</p>
@@ -87,23 +81,20 @@ export function DevelopersScreen() {
               Drive Buffalo Projects from the terminal.
             </h2>
             <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.6] text-foreground-secondary">
-              Write project.md locally, lint it against the schema, preview the
-              page, and push to your handle. Auth is a browser hand-off into the
-              OS keychain.
-            </p>
-            <p className="mt-4 max-w-[40ch] text-[13px] leading-[1.6] text-foreground-tertiary">
-              Other commands: new, config, add evidence, add milestone, capture,
-              diff, pull, status, ci, examples.
+              Scan a repo for projects, log work, and push straight from your
+              shell. Until it lands, your AI co-pilot does the same over MCP.
             </p>
           </div>
           <Surface
-            as="pre"
             variant="panel"
             radius="lg"
             padding="lg"
-            className="overflow-x-auto font-mono text-[12.5px] leading-[1.65] text-foreground-secondary md:text-[13.5px]"
+            className="flex items-center gap-3 text-[14px] text-foreground-secondary"
           >
-            {CLI_SNIPPET}
+            <span className="rounded-full border border-border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-foreground-tertiary">
+              Coming soon
+            </span>
+            <span>Use the MCP server above in the meantime.</span>
           </Surface>
         </section>
 

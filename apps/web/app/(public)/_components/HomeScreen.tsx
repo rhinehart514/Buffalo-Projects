@@ -270,15 +270,13 @@ export function HomeScreen(_props: HomeScreenProps) {
             <div>
               <p className="eyebrow">Your tools, your page</p>
               <h2 className="mt-5 text-[28px] font-semibold leading-[1.08] tracking-normal text-foreground sm:text-[36px]">
-                Your terminal updates your page.
+                Your co-pilot updates your page.
               </h2>
               <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.6] text-foreground-secondary">
                 Wire MCP into Claude or Cursor and your agent writes shipped
-                work to your page as you build. Run{" "}
-                <span className="font-mono text-foreground">buffalo push</span>{" "}
-                from the terminal. Connect GitHub once — commits become
-                milestones. Your AI represents your work directly, to
-                whoever&rsquo;s looking.
+                work to your page as you build. Connect GitHub once — commits
+                become milestones. Your AI represents your work directly, to
+                whoever&rsquo;s looking. A terminal CLI is coming soon.
               </p>
             </div>
             <div className="flex flex-col gap-6 text-[14.5px] leading-[1.6] text-foreground-secondary">
@@ -298,7 +296,7 @@ export function HomeScreen(_props: HomeScreenProps) {
                   href="/developers"
                   className="text-[13.5px] font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"
                 >
-                  CLI + MCP guide
+                  MCP + API guide
                 </Link>
                 <Link
                   href="/app/settings"
@@ -355,7 +353,7 @@ export function HomeScreen(_props: HomeScreenProps) {
                   href="/developers"
                   className="text-[13.5px] font-medium text-foreground-secondary underline-offset-4 hover:text-foreground hover:underline"
                 >
-                  API + MCP + CLI
+                  API + MCP
                 </Link>
                 <Link
                   href="/llms.txt"
@@ -416,22 +414,22 @@ const AGENT_PRIMITIVES = [
     body: "Canonical markdown shape per project. Versioned, lintable, machine-parseable.",
   },
   {
-    label: "CLI",
-    body: "buffalo init · lint · push. Author proof from the terminal, ship to your handle.",
+    label: "CLI (soon)",
+    body: "A terminal CLI to author and push from your shell — coming soon. The MCP server does the same today.",
   },
 ];
 
 const BUILDER_AUTOMATION = [
   {
-    label: "buffalo CLI",
-    body: "buffalo init · lint · push. Author proof from the terminal, sync to your handle.",
-  },
-  {
     label: "Claude / Cursor",
-    body: "MCP lets your AI co-pilot write milestones into your profile as you build. /api/mcp.",
+    body: "MCP lets your AI co-pilot write shipped work into your page as you build. /api/mcp.",
   },
   {
     label: "GitHub",
     body: "Connect once. Commits and releases auto-aggregate as milestones. Idempotent, no duplicates.",
+  },
+  {
+    label: "CLI (soon)",
+    body: "A terminal CLI to scan repos and push work from your shell — coming soon.",
   },
 ];
