@@ -289,7 +289,7 @@ describe("artifactParserService", () => {
       expect(result.title).toBe("Page Title");
     });
 
-    it("uses URL as fallback when no metadata found", async () => {
+    it("derives a readable label (not the raw URL) when no metadata found", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
         text: async () => "<html></html>",
@@ -297,7 +297,9 @@ describe("artifactParserService", () => {
 
       const result = await parseArtifact("https://example.com/page");
 
-      expect(result.title).toBe("https://example.com/page");
+      // No longer the silent URL-as-title; a human-ish fallback + enriched flag.
+      expect(result.title).toBe("page (example.com)");
+      expect(result.enriched).toBe(false);
     });
 
     it("handles fetch failures gracefully", async () => {
@@ -306,7 +308,8 @@ describe("artifactParserService", () => {
       const result = await parseArtifact("https://example.com/page");
 
       expect(result.type).toBe("url");
-      expect(result.title).toBe("https://example.com/page");
+      expect(result.title).toBe("page (example.com)");
+      expect(result.enriched).toBe(false);
       expect(result.description).toBe("");
     });
 
@@ -318,7 +321,8 @@ describe("artifactParserService", () => {
 
       const result = await parseArtifact("https://example.com/not-found");
 
-      expect(result.title).toBe("https://example.com/not-found");
+      expect(result.title).toBe("not found (example.com)");
+      expect(result.enriched).toBe(false);
     });
   });
 

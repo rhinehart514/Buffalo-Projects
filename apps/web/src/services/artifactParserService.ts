@@ -41,6 +41,12 @@ export interface ParsedArtifact {
   category?: ProjectCategory;
   coverImageUrl?: string;
   evidenceLinks?: string[];
+  /**
+   * False when we couldn't read a real title/description from the link and fell
+   * back to a URL-derived label. Consumers should nudge the builder to fill in
+   * a name instead of silently accepting it. Undefined = treat as enriched.
+   */
+  enriched?: boolean;
 }
 
 export interface ImageArtifactInput {
@@ -329,7 +335,14 @@ export async function parseArtifact(input: string): Promise<ParsedArtifact> {
     if (!repoPath) {
       // Just a github.com link without owner/repo
       const og = await fetchOgTags(trimmed);
-      return { type: "github", ...og, sourceUrl: trimmed };
+      const enriched = Boolean(og.title && og.title !== trimmed);
+      return {
+        type: "github",
+        ...og,
+        title: enriched ? og.title : titleFromUrl(trimmed),
+        sourceUrl: trimmed,
+        enriched,
+      };
     }
 
     const { owner, repo } = repoPath;
@@ -346,13 +359,40 @@ export async function parseArtifact(input: string): Promise<ParsedArtifact> {
 
   // notion, social, url — all use OG scrape
   const og = await fetchOgTags(trimmed);
+  const enriched = Boolean(og.title && og.title !== trimmed);
   return {
     type,
-    title: og.title || trimmed,
+    title: enriched ? og.title : titleFromUrl(trimmed),
     description: og.description,
     imageUrl: og.imageUrl,
     sourceUrl: trimmed,
+    enriched,
   };
+}
+
+/**
+ * Human-ish label from a URL when no real title could be scraped — e.g.
+ * "my short film (vimeo.com)" instead of the raw URL. Keeps the long tail
+ * (Vimeo/arXiv/news) from landing as a URL-named project.
+ */
+function titleFromUrl(rawUrl: string): string {
+  try {
+    const u = new URL(rawUrl);
+    const host = u.hostname.replace(/^www\./, "");
+    const seg = u.pathname.split("/").filter(Boolean).pop();
+    if (seg) {
+      const words = decodeURIComponent(seg)
+        .replace(/\.[a-z0-9]+$/i, "")
+        .replace(/[-_]+/g, " ")
+        .trim();
+      if (words) {
+        return `${words} (${host})`;
+      }
+    }
+    return host;
+  } catch {
+    return rawUrl;
+  }
 }
 
 // ─── Image Artifact ──────────────────────────────────────────────────

@@ -7,7 +7,13 @@ import {
 } from "firebase/storage";
 import { Camera, Globe, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from "react";
 import { toast } from "sonner";
 
 import {
@@ -79,6 +85,53 @@ export function NewProjectModal({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [creating, setCreating] = useState(false);
+  const [parsing, setParsing] = useState(false);
+
+  // Paste a repo/live URL and we read its title + one-liner — the same
+  // enrichment the /join flow does, so adding a project in-app isn't manual.
+  // Only fills blank fields (never clobbers what the builder typed) and skips
+  // the URL-as-title fallback when the link couldn't be read.
+  const autofillFromUrl = useCallback(
+    async (url: string) => {
+      const trimmed = url.trim();
+      if (!trimmed || (title.trim() && description.trim())) {
+        return;
+      }
+      setParsing(true);
+      try {
+        const res = await fetch("/api/artifacts/parse", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ input: trimmed }),
+        });
+        if (!res.ok) {
+          return; // leave fields for manual entry
+        }
+        const data = (await res.json()) as {
+          artifact?: {
+            title?: string;
+            description?: string;
+            enriched?: boolean;
+          };
+        };
+        const artifact = data.artifact;
+        if (!artifact) {
+          return;
+        }
+        if (artifact.enriched !== false && artifact.title) {
+          setTitle((current) => current || artifact.title!);
+        }
+        if (artifact.description) {
+          setDescription((current) => current || artifact.description!);
+        }
+      } catch (err) {
+        logger.error("Project autofill failed:", err);
+      } finally {
+        setParsing(false);
+      }
+    },
+    [title, description],
+  );
 
   // Reset to initialMode whenever the modal opens
   useEffect(() => {
@@ -384,6 +437,11 @@ export function NewProjectModal({
                 className="mb-1.5 block text-[13px] font-medium text-foreground-secondary"
               >
                 Name
+                {parsing && (
+                  <span className="ml-2 font-normal text-foreground-secondary/60">
+                    reading link…
+                  </span>
+                )}
               </label>
               <Input
                 id="project-title"
@@ -423,6 +481,7 @@ export function NewProjectModal({
                 type="url"
                 value={repoUrl}
                 onChange={(e) => setRepoUrl(e.target.value)}
+                onBlur={(e) => void autofillFromUrl(e.target.value)}
                 placeholder="https://github.com/you/repo"
               />
             </div>
@@ -441,6 +500,7 @@ export function NewProjectModal({
                 type="url"
                 value={liveUrl}
                 onChange={(e) => setLiveUrl(e.target.value)}
+                onBlur={(e) => void autofillFromUrl(e.target.value)}
                 placeholder="https://myproject.com"
               />
             </div>
