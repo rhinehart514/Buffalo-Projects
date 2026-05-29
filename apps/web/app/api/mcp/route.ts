@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 
+import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import {
   callDiscoveryMcpTool,
   discoveryMcpTools,
 } from "@/services/discoveryMcpService";
-import { verifyDiscoveryOrgRequest } from "@/services/discoveryOrgService";
+import {
+  incrementDiscoveryOrgUsage,
+  verifyDiscoveryOrgRequest,
+} from "@/services/discoveryOrgService";
 import { logger } from "@/utils/logger";
 
 interface JsonRpcRequest {
@@ -57,6 +61,13 @@ export async function POST(request: Request) {
     return jsonRpcError(null, -32001, "Unauthorized", 401);
   }
 
+  // Per-org burst protection (keyed by org, not IP, so a shared agent runtime
+  // can't be throttled by another org's traffic).
+  const rateLimit = await enforceApiRateLimit(request, `mcp:${identity.orgId}`);
+  if (!rateLimit.allowed && rateLimit.response) {
+    return rateLimit.response;
+  }
+
   let body: JsonRpcRequest;
   try {
     body = (await request.json()) as JsonRpcRequest;
@@ -89,9 +100,20 @@ export async function POST(request: Request) {
       return jsonRpcError(body.id, -32601, "Unsupported MCP method");
     }
 
+    // Billable tool calls are quota-gated; initialize/tools/list are not.
+    if (identity.org.queryCount >= identity.org.queryLimit) {
+      return jsonRpcError(
+        body.id,
+        -32002,
+        "Query quota exceeded. Contact Buffalo Projects to raise your limit.",
+        429,
+      );
+    }
+
     const args =
       body.method === "tools/call" ? body.params?.arguments : body.arguments;
     const result = await callDiscoveryMcpTool(identity, calledTool, args);
+    await incrementDiscoveryOrgUsage(identity.orgId);
     await recordDiscoveryEvent("discovery_mcp_tool_called", {
       orgId: identity.orgId,
       tool: calledTool,

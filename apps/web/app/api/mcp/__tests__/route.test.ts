@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/services/discoveryOrgService", () => ({
   verifyDiscoveryOrgRequest: vi.fn(),
+  incrementDiscoveryOrgUsage: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock("@/services/discoveryMcpService", () => ({
@@ -21,7 +22,10 @@ vi.mock("@/services/discoveryAnalyticsService", () => ({
 
 import { GET, POST } from "../route";
 import { callDiscoveryMcpTool } from "@/services/discoveryMcpService";
-import { verifyDiscoveryOrgRequest } from "@/services/discoveryOrgService";
+import {
+  incrementDiscoveryOrgUsage,
+  verifyDiscoveryOrgRequest,
+} from "@/services/discoveryOrgService";
 
 const identity = {
   orgId: "org-1",
@@ -93,6 +97,29 @@ describe("/api/mcp", () => {
       { query: "react founders" },
     );
     expect(data.result.content[0].text).toContain('"total": 1');
+    expect(incrementDiscoveryOrgUsage).toHaveBeenCalledWith("org-1");
+  });
+
+  it("rejects a tool call once the org's query quota is exhausted", async () => {
+    vi.mocked(verifyDiscoveryOrgRequest).mockResolvedValue({
+      ...identity,
+      org: { ...identity.org, queryCount: 100, queryLimit: 100 },
+    });
+
+    const res = await POST(
+      makeRequest({
+        jsonrpc: "2.0",
+        id: 4,
+        method: "tools/call",
+        params: { name: "search_builders", arguments: {} },
+      }),
+    );
+    const data = await res.json();
+
+    expect(res.status).toBe(429);
+    expect(data.error.code).toBe(-32002);
+    expect(callDiscoveryMcpTool).not.toHaveBeenCalled();
+    expect(incrementDiscoveryOrgUsage).not.toHaveBeenCalled();
   });
 
   it("rejects unauthenticated requests", async () => {
