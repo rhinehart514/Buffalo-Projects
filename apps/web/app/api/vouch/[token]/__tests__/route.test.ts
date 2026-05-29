@@ -3,14 +3,14 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 const {
   mockGetBuilder,
   mockGetVouchByToken,
-  mockCompleteVouch,
+  mockRedeemVouch,
   mockGetProject,
   mockTokenGet,
   mockTokenSet,
 } = vi.hoisted(() => ({
   mockGetBuilder: vi.fn(),
   mockGetVouchByToken: vi.fn(),
-  mockCompleteVouch: vi.fn(),
+  mockRedeemVouch: vi.fn(),
   mockGetProject: vi.fn(),
   mockTokenGet: vi.fn(),
   mockTokenSet: vi.fn(),
@@ -19,7 +19,7 @@ const {
 vi.mock("@/services/domainService", () => ({
   getBuilder: mockGetBuilder,
   getVouchByToken: mockGetVouchByToken,
-  completeVouch: mockCompleteVouch,
+  redeemVouch: mockRedeemVouch,
 }));
 
 vi.mock("@/services/projectService", () => ({
@@ -151,18 +151,17 @@ describe("/api/vouch/[token]", () => {
 
     expect(res.status).toBe(410);
     expect(body.reason).toBe("expired");
-    expect(mockCompleteVouch).not.toHaveBeenCalled();
-    expect(mockTokenSet).not.toHaveBeenCalled();
+    expect(mockRedeemVouch).not.toHaveBeenCalled();
   });
 
-  it("marks the token redeemed after a successful submission", async () => {
+  it("redeems the vouch atomically after a successful submission", async () => {
     mockGetVouchByToken.mockResolvedValue({
       id: "vouch-1",
       builderId: "builder-1",
       projectId: "project-1",
       completedAt: null,
     });
-    mockCompleteVouch.mockResolvedValue(undefined);
+    mockRedeemVouch.mockResolvedValue({ ok: true });
 
     const res = await POST(
       new Request("http://test.local", {
@@ -181,7 +180,7 @@ describe("/api/vouch/[token]", () => {
 
     expect(res.status).toBe(200);
     expect(body.success).toBe(true);
-    expect(mockCompleteVouch).toHaveBeenCalledWith("vouch-token", {
+    expect(mockRedeemVouch).toHaveBeenCalledWith("vouch-token", "vouch-1", {
       authorName: "Alex",
       authorRole: "Mentor",
       text: "Shipped a useful project.\n\nThe team could verify real progress.",
@@ -189,13 +188,36 @@ describe("/api/vouch/[token]", () => {
       contribution: "Shipped a useful project.",
       outcome: "The team could verify real progress.",
     });
-    expect(mockTokenSet).toHaveBeenCalledWith(
-      {
-        redeemed: true,
-        redeemedAt: "SERVER_TIMESTAMP",
-        redeemedVouchId: "vouch-1",
-      },
-      { merge: true },
+  });
+
+  it("rejects a double-submission when redemption lost the race", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+    mockRedeemVouch.mockResolvedValue({
+      ok: false,
+      reason: "already_redeemed",
+    });
+
+    const res = await POST(
+      new Request("http://test.local", {
+        method: "POST",
+        body: JSON.stringify({
+          authorName: "Alex",
+          authorRole: "Mentor",
+          relationship: "Mentor",
+          contribution: "Shipped a useful project.",
+          outcome: "The team could verify real progress.",
+        }),
+      }),
+      params,
     );
+    const body = (await res.json()) as { reason?: string };
+
+    expect(res.status).toBe(400);
+    expect(body.reason).toBe("already_submitted");
   });
 });

@@ -80,6 +80,62 @@ export async function completeVouch(
     });
 }
 
+/**
+ * Atomically redeem a vouch: mark the vouch complete AND the token redeemed in
+ * one transaction. Returns `{ ok: false }` if either was already redeemed —
+ * which closes the check-then-act race two concurrent submitters could exploit,
+ * and guarantees the vouch + token can never end up half-written.
+ */
+export async function redeemVouch(
+  token: string,
+  vouchId: string,
+  data: {
+    authorName: string;
+    authorRole: string;
+    text: string;
+    relationship?: string;
+    contribution?: string;
+    outcome?: string;
+  },
+): Promise<{ ok: true } | { ok: false; reason: "already_redeemed" }> {
+  const vouchRef = adminDb.collection("vouches").doc(vouchId);
+  const tokenRef = adminDb.collection("vouchTokens").doc(token);
+
+  return adminDb.runTransaction(async (txn) => {
+    const [vouchSnap, tokenSnap] = await txn.getAll(vouchRef, tokenRef);
+
+    const alreadyCompleted = Boolean(vouchSnap?.data()?.["completedAt"]);
+    const alreadyRedeemed = Boolean(tokenSnap?.data()?.["redeemedVouchId"]);
+    if (alreadyCompleted || alreadyRedeemed) {
+      return { ok: false, reason: "already_redeemed" as const };
+    }
+
+    txn.update(vouchRef, {
+      authorName: data.authorName,
+      authorRole: data.authorRole,
+      text: data.text,
+      ...(data.relationship !== undefined && {
+        relationship: data.relationship,
+      }),
+      ...(data.contribution !== undefined && {
+        contribution: data.contribution,
+      }),
+      ...(data.outcome !== undefined && { outcome: data.outcome }),
+      completedAt: FieldValue.serverTimestamp(),
+    });
+    txn.set(
+      tokenRef,
+      {
+        redeemed: true,
+        redeemedAt: FieldValue.serverTimestamp(),
+        redeemedVouchId: vouchId,
+      },
+      { merge: true },
+    );
+    return { ok: true as const };
+  });
+}
+
 export async function getVouchesForBuilder(
   builderId: string,
 ): Promise<Vouch[]> {

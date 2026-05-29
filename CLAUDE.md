@@ -58,9 +58,20 @@ If a change makes any of those six steps worse, push back before code.
   sourceRef)`.
 - Owner-only writes through `/api/builder/*`. Public reads through
   `/api/builders/*`. No third "me" namespace.
-- Default privacy is private. Adding a field to the Builder schema
-  does NOT make it public — public exposure is explicit, per field, in
-  the public serializer.
+- Privacy is two-tier, and the tiers are independent:
+  - **Profile reachability** defaults to **public** (`createBuilder`
+    sets `privacy: "public"`, `domainService.ts`). The page *is* the
+    artifact a builder sends, so `/b/[handle]` is reachable as soon as a
+    handle exists. A builder can always flip to `link`/`private`.
+  - **Content** defaults to **private**: projects are created `link`
+    (not `public`) and only go live on explicit Publish; and adding a
+    field to the Builder schema does NOT make it public — per-field
+    public exposure is explicit in the public serializer
+    (`stripSensitiveFields` + the `/b/[handle]` serializer).
+  - So a brand-new builder's page is reachable but shows only
+    self-entered identity and nothing they haven't chosen to publish.
+    If profile-public-by-default is ever reconsidered, the one-line
+    change is the `privacy:` default in `createBuilder`.
 
 ## Refuse without asking
 

@@ -265,6 +265,11 @@ export async function createBuilder(data: {
     ...(data.targetRoles?.length ? { targetRoles: data.targetRoles } : {}),
     ...(data.aiTools?.length ? { aiTools: data.aiTools } : {}),
     ...(data.availability ? { availability: data.availability } : {}),
+    // Profile reachability is public by default — the page is the artifact a
+    // builder sends, so /b/[handle] works the moment a handle exists. Content
+    // still gates separately (projects default to "link"; the public serializer
+    // strips the rest). See CLAUDE.md "Privacy is two-tier". Flip this one line
+    // to make profiles private-by-default.
     privacy: "public",
     discovery: {
       enabled: false,
@@ -419,6 +424,7 @@ export {
   createVouch,
   getVouchByToken,
   completeVouch,
+  redeemVouch,
   getVouchesForBuilder,
 } from "@/services/vouchService";
 

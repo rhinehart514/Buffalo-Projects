@@ -1,10 +1,9 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import {
   getBuilder,
   getVouchByToken,
-  completeVouch,
+  redeemVouch,
 } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import { getProject } from "@/services/projectService";
@@ -54,17 +53,6 @@ async function getTokenState(token: string): Promise<TokenState> {
   }
 
   return { state: "active", note };
-}
-
-async function markTokenRedeemed(token: string, vouchId: string) {
-  await adminDb.collection("vouchTokens").doc(token).set(
-    {
-      redeemed: true,
-      redeemedAt: FieldValue.serverTimestamp(),
-      redeemedVouchId: vouchId,
-    },
-    { merge: true },
-  );
 }
 
 export async function GET(_request: Request, { params }: Params) {
@@ -216,7 +204,7 @@ export async function POST(request: Request, { params }: Params) {
       );
     }
 
-    await completeVouch(token, {
+    const redemption = await redeemVouch(token, vouch.id, {
       authorName,
       authorRole,
       text,
@@ -224,7 +212,16 @@ export async function POST(request: Request, { params }: Params) {
       contribution,
       outcome,
     });
-    await markTokenRedeemed(token, vouch.id);
+    if (!redemption.ok) {
+      // Lost the race to a concurrent submit (or a retry after a partial write).
+      return NextResponse.json(
+        {
+          error: "This vouch has already been submitted",
+          reason: "already_submitted",
+        },
+        { status: 400 },
+      );
+    }
 
     const builder = await getBuilder(vouch.builderId);
     const publicPageUrl = builder?.handle
