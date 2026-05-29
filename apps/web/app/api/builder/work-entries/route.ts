@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
+import { getBuilder } from "@/services/domainService";
 import {
   getWorkEntries,
   createManualWorkEntry,
@@ -69,7 +70,15 @@ export async function POST(request: Request) {
       source,
     });
 
-    return NextResponse.json({ entry }, { status: 201 });
+    // Return the builder's handle so terminal/agent callers (CLI, MCP) can
+    // echo the live page URL — "logged · live at /b/<handle>" — instead of a
+    // bare success. The page is the payoff; surface where it landed.
+    const builder = await getBuilder(decoded.uid);
+
+    return NextResponse.json(
+      { entry, handle: builder?.handle ?? null },
+      { status: 201 },
+    );
   } catch (err) {
     logger.error("Failed to create work entry:", err);
     return NextResponse.json(

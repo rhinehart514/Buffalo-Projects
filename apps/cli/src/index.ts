@@ -91,6 +91,29 @@ function printJson(value: unknown): void {
   console.log(JSON.stringify(value, null, 2));
 }
 
+// ── Human-friendly terminal output ─────────────────────────────────────
+// Calm, legible confirmations that mirror the landing demo: a ✓ for done,
+// the work itself, then the live page URL as the payoff. Plain text only —
+// no ANSI/color, so it stays readable when piped or in CI. The --json
+// branch is never routed through here, so machine output is unchanged.
+
+function ok(title: string, details: string[] = []): void {
+  console.log(`\n  ✓ ${title}`);
+  for (const detail of details) {
+    console.log(`    ${detail}`);
+  }
+}
+
+/** Strip protocol/trailing slash so a URL reads cleanly on a terminal line. */
+function displayUrl(url: string): string {
+  return url.replace(/^https?:\/\//, "").replace(/\/+$/, "");
+}
+
+/** The builder's public work page — the link they send. */
+function publicPageUrl(baseUrl: string, handle: string): string {
+  return `${displayUrl(baseUrl)}/b/${handle}`;
+}
+
 function usageResult(message = "Invalid Buffalo CLI command or arguments.") {
   return {
     ok: false,
@@ -147,7 +170,9 @@ async function promptForTemplateType(
   });
 
   try {
-    console.log(`Choose a project template: ${projectTemplateTypes.join(", ")}`);
+    console.log(
+      `Choose a project template: ${projectTemplateTypes.join(", ")}`,
+    );
     const answer = await prompt.question(`Template (${fallback}): `);
     const value = answer.trim();
 
@@ -211,7 +236,10 @@ function parseConfigToml(value: string): BuffaloConfig {
     if (key === "defaultVisibility") {
       config.defaultVisibility = rawValue as BuffaloConfig["defaultVisibility"];
     }
-    if (key === "defaultTemplate" && projectTemplateTypes.includes(rawValue as ProjectTemplateType)) {
+    if (
+      key === "defaultTemplate" &&
+      projectTemplateTypes.includes(rawValue as ProjectTemplateType)
+    ) {
       config.defaultTemplate = rawValue as ProjectTemplateType;
     }
     if (key === "editor") {
@@ -293,8 +321,12 @@ async function writeKeychainToken(token: string): Promise<boolean> {
   }
 }
 
-async function readAuthToken(config: BuffaloConfig): Promise<string | undefined> {
-  return process.env["BUFFALO_TOKEN"] ?? (await readKeychainToken()) ?? config.token;
+async function readAuthToken(
+  config: BuffaloConfig,
+): Promise<string | undefined> {
+  return (
+    process.env["BUFFALO_TOKEN"] ?? (await readKeychainToken()) ?? config.token
+  );
 }
 
 async function exists(path: string): Promise<boolean> {
@@ -351,7 +383,10 @@ async function writeState(state: ProjectSyncState): Promise<void> {
   await writeFile(statePath(), `${JSON.stringify(state, null, 2)}\n`);
 }
 
-async function writeMetadata(projectId: string, markdown: string): Promise<void> {
+async function writeMetadata(
+  projectId: string,
+  markdown: string,
+): Promise<void> {
   await writeState({
     projectId,
     syncState: "local-only",
@@ -377,7 +412,10 @@ async function updateLocalHash(markdown: string): Promise<void> {
   });
 }
 
-function resolveRemotePath(options: CliOptions, state: ProjectSyncState | null): string {
+function resolveRemotePath(
+  options: CliOptions,
+  state: ProjectSyncState | null,
+): string {
   return resolve(options.remote ?? state?.remotePath ?? defaultRemotePath());
 }
 
@@ -385,7 +423,10 @@ function isHttpUrl(value: string | undefined): boolean {
   return Boolean(value && /^https?:\/\//i.test(value));
 }
 
-function hostedBaseUrl(options: CliOptions, config: BuffaloConfig): string | undefined {
+function hostedBaseUrl(
+  options: CliOptions,
+  config: BuffaloConfig,
+): string | undefined {
   return isHttpUrl(options.remote) ? options.remote : config.syncBaseUrl;
 }
 
@@ -393,7 +434,11 @@ function loginBaseUrl(options: CliOptions, config: BuffaloConfig): string {
   return hostedBaseUrl(options, config) ?? defaultHostedBaseUrl;
 }
 
-function cliLoginUrl(baseUrl: string, callbackUrl: string, state: string): string {
+function cliLoginUrl(
+  baseUrl: string,
+  callbackUrl: string,
+  state: string,
+): string {
   const url = new URL("/cli/login", baseUrl);
   url.searchParams.set("callback", callbackUrl);
   url.searchParams.set("state", state);
@@ -408,10 +453,7 @@ async function openBrowser(url: string): Promise<boolean> {
       : process.platform === "win32"
         ? "cmd"
         : "xdg-open";
-  const args =
-    process.platform === "win32"
-      ? ["/c", "start", "", url]
-      : [url];
+  const args = process.platform === "win32" ? ["/c", "start", "", url] : [url];
 
   try {
     await execFileAsync(command, args);
@@ -449,22 +491,30 @@ async function waitForBrowserLogin(options: {
 
       if (returnedState !== state) {
         response.writeHead(400, { "content-type": "text/html" });
-        response.end("<h1>Buffalo login failed</h1><p>The login state did not match.</p>");
-        reject(new Error("Login failed because the callback state did not match."));
+        response.end(
+          "<h1>Buffalo login failed</h1><p>The login state did not match.</p>",
+        );
+        reject(
+          new Error("Login failed because the callback state did not match."),
+        );
         server.close();
         return;
       }
 
       if (error || !token) {
         response.writeHead(400, { "content-type": "text/html" });
-        response.end("<h1>Buffalo login failed</h1><p>Return to the terminal and try again.</p>");
+        response.end(
+          "<h1>Buffalo login failed</h1><p>Return to the terminal and try again.</p>",
+        );
         reject(new Error(error ?? "Login callback did not include a token."));
         server.close();
         return;
       }
 
       response.writeHead(200, { "content-type": "text/html" });
-      response.end("<h1>Buffalo CLI is connected.</h1><p>You can close this tab.</p>");
+      response.end(
+        "<h1>Buffalo CLI is connected.</h1><p>You can close this tab.</p>",
+      );
       resolvePromise({
         token,
         callbackUrl: `http://127.0.0.1:${addressPort(server)}/callback`,
@@ -553,7 +603,9 @@ async function initProject(options: CliOptions): Promise<number> {
     projectId,
   };
 
-  options.json ? printJson(result) : console.log(`Created ${projectPath}`);
+  options.json
+    ? printJson(result)
+    : ok("created project.md", ["next: buffalo lint, then buffalo push"]);
   return 0;
 }
 
@@ -583,7 +635,8 @@ async function newFromExample(options: CliOptions): Promise<number> {
     const result = {
       ok: false,
       projectPath,
-      error: "project.md already exists. Re-run with --force to replace it deliberately.",
+      error:
+        "project.md already exists. Re-run with --force to replace it deliberately.",
     };
 
     options.json ? printJson(result) : console.error(result.error);
@@ -604,7 +657,11 @@ async function newFromExample(options: CliOptions): Promise<number> {
     from: example.id,
   };
 
-  options.json ? printJson(result) : console.log(`Created ${projectPath} from ${example.id}`);
+  options.json
+    ? printJson(result)
+    : ok(`created project.md from ${example.id}`, [
+        "next: buffalo lint, then buffalo push",
+      ]);
   return 0;
 }
 
@@ -618,7 +675,9 @@ function coerceConfigValue(key: string, value: string): Partial<BuffaloConfig> {
 
   if (key === "defaultTemplate") {
     if (!projectTemplateTypes.includes(value as ProjectTemplateType)) {
-      throw new Error(`defaultTemplate must be one of: ${projectTemplateTypes.join(", ")}.`);
+      throw new Error(
+        `defaultTemplate must be one of: ${projectTemplateTypes.join(", ")}.`,
+      );
     }
     return { defaultTemplate: value as ProjectTemplateType };
   }
@@ -636,16 +695,23 @@ function coerceConfigValue(key: string, value: string): Partial<BuffaloConfig> {
     return { syncBaseUrl: value };
   }
 
-  throw new Error("Supported config keys: defaultVisibility, defaultTemplate, editor, syncBaseUrl.");
+  throw new Error(
+    "Supported config keys: defaultVisibility, defaultTemplate, editor, syncBaseUrl.",
+  );
 }
 
-async function configCommand(args: string[], options: CliOptions): Promise<number> {
+async function configCommand(
+  args: string[],
+  options: CliOptions,
+): Promise<number> {
   const [action, key, ...valueParts] = args;
   const config = await readConfig();
 
   if (!action) {
     const result = { ok: true, path: configPath(), config };
-    options.json ? printJson(result) : console.log(serializeConfigToml(config).trim());
+    options.json
+      ? printJson(result)
+      : console.log(serializeConfigToml(config).trim());
     return 0;
   }
 
@@ -662,7 +728,12 @@ async function configCommand(args: string[], options: CliOptions): Promise<numbe
 
     await writeConfig(nextConfig);
 
-    const result = { ok: true, changed: true, path: configPath(), config: nextConfig };
+    const result = {
+      ok: true,
+      changed: true,
+      path: configPath(),
+      config: nextConfig,
+    };
     options.json ? printJson(result) : console.log(`Updated ${key}`);
     return 0;
   }
@@ -689,7 +760,7 @@ async function loginCommand(options: CliOptions): Promise<number> {
         message: "Already logged in.",
       };
 
-      options.json ? printJson(result) : console.log(result.message);
+      options.json ? printJson(result) : ok("already connected");
       return 0;
     }
   }
@@ -726,13 +797,16 @@ async function loginCommand(options: CliOptions): Promise<number> {
   if (options.json) {
     printJson(result);
   } else {
-    console.log(result.message);
+    ok("connected", ['log your next ship: buffalo log "what you shipped"']);
   }
 
   return 0;
 }
 
-async function lintProject(filePath: string | undefined, options: CliOptions): Promise<number> {
+async function lintProject(
+  filePath: string | undefined,
+  options: CliOptions,
+): Promise<number> {
   const { inputPath, markdown } = await readProjectMarkdown(filePath);
   const project = projectSchema.parse(
     projectFromMarkdown(markdown, {
@@ -768,7 +842,10 @@ async function lintProject(filePath: string | undefined, options: CliOptions): P
   return report.passes ? 0 : 1;
 }
 
-async function addEvidence(source: string | undefined, options: CliOptions): Promise<number> {
+async function addEvidence(
+  source: string | undefined,
+  options: CliOptions,
+): Promise<number> {
   if (!source) {
     printUsageError(options, "Missing evidence file or URL.");
     return 1;
@@ -795,11 +872,14 @@ async function addEvidence(source: string | undefined, options: CliOptions): Pro
     },
   };
 
-  options.json ? printJson(result) : console.log(`Added evidence to ${inputPath}`);
+  options.json ? printJson(result) : ok("added evidence", [source]);
   return 0;
 }
 
-async function addMilestone(title: string | undefined, options: CliOptions): Promise<number> {
+async function addMilestone(
+  title: string | undefined,
+  options: CliOptions,
+): Promise<number> {
   if (!title) {
     printUsageError(options, "Missing milestone title.");
     return 1;
@@ -825,7 +905,7 @@ async function addMilestone(title: string | undefined, options: CliOptions): Pro
     },
   };
 
-  options.json ? printJson(result) : console.log(`Added milestone to ${inputPath}`);
+  options.json ? printJson(result) : ok("added milestone", [title]);
   return 0;
 }
 
@@ -876,15 +956,25 @@ async function logWork(title: string, options: CliOptions): Promise<number> {
     throw new Error(detail || `Logging failed with ${response.status}.`);
   }
 
-  const data = (await response.json()) as { entry?: { id?: string } };
+  const data = (await response.json()) as {
+    entry?: { id?: string };
+    handle?: string | null;
+  };
   const result = {
     ok: true,
     logged: { title: trimmed, note: options.note, projectId: options.project },
     entryId: data.entry?.id,
+    handle: data.handle ?? null,
   };
-  options.json
-    ? printJson(result)
-    : console.log(`Logged to your work page: ${trimmed}`);
+  if (options.json) {
+    printJson(result);
+  } else {
+    const details = [trimmed];
+    if (data.handle) {
+      details.push(`→ live at ${publicPageUrl(baseUrl, data.handle)}`);
+    }
+    ok("logged to your work page", details);
+  }
   return 0;
 }
 
@@ -907,8 +997,11 @@ async function statusProject(options: CliOptions): Promise<number> {
         token,
       }).read()
     : null;
-  const remoteMarkdown = baseUrl ? remoteSnapshot?.markdown ?? null : await readOptional(remotePath);
-  const remoteHash = remoteSnapshot?.hash ?? (remoteMarkdown ? hash(remoteMarkdown) : null);
+  const remoteMarkdown = baseUrl
+    ? (remoteSnapshot?.markdown ?? null)
+    : await readOptional(remotePath);
+  const remoteHash =
+    remoteSnapshot?.hash ?? (remoteMarkdown ? hash(remoteMarkdown) : null);
   const syncState = classifyProjectSyncState({
     hasProject,
     hasMetadata,
@@ -948,7 +1041,11 @@ async function listFiles(root: string, maxDepth = 3): Promise<string[]> {
     const entries = await readdir(directory, { withFileTypes: true });
 
     for (const entry of entries) {
-      if (entry.name === "node_modules" || entry.name === ".git" || entry.name === ".buffalo") {
+      if (
+        entry.name === "node_modules" ||
+        entry.name === ".git" ||
+        entry.name === ".buffalo"
+      ) {
         continue;
       }
 
@@ -975,7 +1072,10 @@ interface CaptureProposal {
   reason?: string;
 }
 
-function acceptedProposalIds(value: string | undefined, proposals: CaptureProposal[]): Set<string> {
+function acceptedProposalIds(
+  value: string | undefined,
+  proposals: CaptureProposal[],
+): Set<string> {
   if (!value) {
     return new Set();
   }
@@ -1024,7 +1124,8 @@ async function applyCaptureProposals(
       nextMarkdown = appendEvidenceMarkdown(nextMarkdown, {
         source: proposal.source,
         caption:
-          proposal.title === proposal.source || proposal.title === basename(proposal.source)
+          proposal.title === proposal.source ||
+          proposal.title === basename(proposal.source)
             ? undefined
             : proposal.title,
       });
@@ -1047,16 +1148,21 @@ async function applyCaptureProposals(
 async function captureProject(options: CliOptions): Promise<number> {
   const root = process.cwd();
   const requestedDays = options.days ?? 7;
-  const days = Number.isFinite(requestedDays) && requestedDays > 0 ? requestedDays : 7;
+  const days =
+    Number.isFinite(requestedDays) && requestedDays > 0 ? requestedDays : 7;
   const proposals: CaptureProposal[] = [];
 
   try {
-    const { stdout } = await execFileAsync("git", [
-      "log",
-      `--since=${days} days ago`,
-      "--pretty=format:%h %s",
-      "--max-count=8",
-    ], { cwd: root });
+    const { stdout } = await execFileAsync(
+      "git",
+      [
+        "log",
+        `--since=${days} days ago`,
+        "--pretty=format:%h %s",
+        "--max-count=8",
+      ],
+      { cwd: root },
+    );
 
     for (const line of stdout.split(/\r?\n/).filter(Boolean)) {
       proposals.push({
@@ -1072,10 +1178,9 @@ async function captureProject(options: CliOptions): Promise<number> {
   }
 
   try {
-    const { stdout } = await execFileAsync("git", [
-      "status",
-      "--short",
-    ], { cwd: root });
+    const { stdout } = await execFileAsync("git", ["status", "--short"], {
+      cwd: root,
+    });
 
     for (const line of stdout.split(/\r?\n/).filter(Boolean).slice(0, 12)) {
       const filePath = line.slice(3).trim();
@@ -1115,7 +1220,9 @@ async function captureProject(options: CliOptions): Promise<number> {
       kind: "evidence",
       title: basename(filePath),
       source: relative(root, filePath),
-      confidence: /\.(png|jpg|jpeg|webp|gif|pdf)$/i.test(filePath) ? 0.82 : 0.58,
+      confidence: /\.(png|jpg|jpeg|webp|gif|pdf)$/i.test(filePath)
+        ? 0.82
+        : 0.58,
       reason: "The file looks inspectable as project evidence.",
     });
   }
@@ -1143,7 +1250,8 @@ async function captureProject(options: CliOptions): Promise<number> {
         title: `Metric mention: ${matches.join(", ")}`,
         source: relative(root, filePath),
         confidence: 0.64,
-        reason: "The file mentions measurable outcomes that may strengthen the project page.",
+        reason:
+          "The file mentions measurable outcomes that may strengthen the project page.",
       });
     } catch {
       // Ignore files that cannot be read as text.
@@ -1151,16 +1259,18 @@ async function captureProject(options: CliOptions): Promise<number> {
   }
 
   const application = await applyCaptureProposals(proposals, options.accept);
-  const unknownAccepted = [...acceptedProposalIds(options.accept, proposals)].filter(
-    (id) => !proposals.some((proposal) => proposal.id === id),
-  );
+  const unknownAccepted = [
+    ...acceptedProposalIds(options.accept, proposals),
+  ].filter((id) => !proposals.some((proposal) => proposal.id === id));
   const result = {
     ok: true,
     days,
     proposals,
     applied: application.applied,
     rejected: proposals.filter(
-      (proposal) => options.accept && !application.applied.some((item) => item.id === proposal.id),
+      (proposal) =>
+        options.accept &&
+        !application.applied.some((item) => item.id === proposal.id),
     ),
     unknownAccepted,
     changed: application.applied.length > 0,
@@ -1185,7 +1295,10 @@ async function captureProject(options: CliOptions): Promise<number> {
   return unknownAccepted.length ? 1 : 0;
 }
 
-async function examplesCommand(type: string | undefined, options: CliOptions): Promise<number> {
+async function examplesCommand(
+  type: string | undefined,
+  options: CliOptions,
+): Promise<number> {
   const templateType = type as ProjectTemplateType | undefined;
 
   if (!templateType || !projectTemplateTypes.includes(templateType)) {
@@ -1204,7 +1317,11 @@ async function examplesCommand(type: string | undefined, options: CliOptions): P
   await mkdir(examplesDir, { recursive: true });
 
   for (const example of examples) {
-    await writeFile(join(examplesDir, `${example.id}.project.md`), example.markdown, "utf8");
+    await writeFile(
+      join(examplesDir, `${example.id}.project.md`),
+      example.markdown,
+      "utf8",
+    );
   }
 
   const result = {
@@ -1232,7 +1349,10 @@ async function examplesCommand(type: string | undefined, options: CliOptions): P
   return 0;
 }
 
-function simpleLineDiff(local: string, remote: string): Array<{
+function simpleLineDiff(
+  local: string,
+  remote: string,
+): Array<{
   type: "same" | "local" | "remote";
   line: string;
 }> {
@@ -1274,7 +1394,9 @@ async function diffProject(options: CliOptions): Promise<number> {
         token,
       }).read()
     : null;
-  const remoteMarkdown = baseUrl ? remoteSnapshot?.markdown ?? null : await readOptional(remotePath);
+  const remoteMarkdown = baseUrl
+    ? (remoteSnapshot?.markdown ?? null)
+    : await readOptional(remotePath);
 
   if (!remoteMarkdown) {
     const result = {
@@ -1288,7 +1410,9 @@ async function diffProject(options: CliOptions): Promise<number> {
     return 1;
   }
 
-  const diff = simpleLineDiff(markdown, remoteMarkdown).filter((row) => row.type !== "same");
+  const diff = simpleLineDiff(markdown, remoteMarkdown).filter(
+    (row) => row.type !== "same",
+  );
   const result = {
     ok: true,
     filePath: inputPath,
@@ -1325,8 +1449,11 @@ async function pushProject(options: CliOptions): Promise<number> {
       })
     : null;
   const remoteSnapshot = repository ? await repository.read() : null;
-  const remoteMarkdown = repository ? remoteSnapshot?.markdown ?? null : await readOptional(remotePath);
-  const remoteHash = remoteSnapshot?.hash ?? (remoteMarkdown ? hash(remoteMarkdown) : null);
+  const remoteMarkdown = repository
+    ? (remoteSnapshot?.markdown ?? null)
+    : await readOptional(remotePath);
+  const remoteHash =
+    remoteSnapshot?.hash ?? (remoteMarkdown ? hash(remoteMarkdown) : null);
 
   const decision = decideProjectPush({
     remoteHash,
@@ -1376,10 +1503,17 @@ async function pushProject(options: CliOptions): Promise<number> {
     filePath: inputPath,
     remotePath,
     remoteKind: repository ? "hosted-http" : "local-file",
-    publicUrl: pushed?.url ?? (repository ? remotePath : `file://${remotePath}`),
+    publicUrl:
+      pushed?.url ?? (repository ? remotePath : `file://${remotePath}`),
   };
 
-  options.json ? printJson(result) : console.log(`Pushed to ${remotePath}`);
+  if (options.json) {
+    printJson(result);
+  } else if (repository && pushed?.url) {
+    ok("pushed to your work page", [`→ live at ${displayUrl(pushed.url)}`]);
+  } else {
+    ok("pushed", [remotePath]);
+  }
   return 0;
 }
 
@@ -1399,7 +1533,9 @@ async function pullProject(options: CliOptions): Promise<number> {
       })
     : null;
   const remoteSnapshot = repository ? await repository.read() : null;
-  const remoteMarkdown = repository ? remoteSnapshot?.markdown ?? null : await readOptional(remotePath);
+  const remoteMarkdown = repository
+    ? (remoteSnapshot?.markdown ?? null)
+    : await readOptional(remotePath);
 
   if (!remoteMarkdown) {
     const result = {
@@ -1481,7 +1617,7 @@ async function previewProject(options: CliOptions): Promise<number> {
     } catch {
       // Opening a browser is a convenience; the preview file is still the durable output.
     }
-    console.log(`Preview written to ${previewPath}`);
+    ok("preview ready", [previewPath]);
   }
   return 0;
 }
@@ -1525,7 +1661,9 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
 
     if (command === "config") {
       return await configCommand(
-        [subcommand, ...rest].filter((value): value is string => Boolean(value)),
+        [subcommand, ...rest].filter((value): value is string =>
+          Boolean(value),
+        ),
         options,
       );
     }

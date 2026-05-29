@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 
-import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
+import {
+  McpServer,
+  ResourceTemplate,
+} from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import {
@@ -99,15 +102,17 @@ function jsonText(value: unknown): string {
   return JSON.stringify(value, null, 2);
 }
 
-function content(value: unknown) {
-  return {
-    content: [
-      {
-        type: "text" as const,
-        text: jsonText(value),
-      },
-    ],
-  };
+// Lead a tool result with a short, human-readable confirmation (the demo's
+// "✓ page updated · live at …" register) and keep the structured JSON as a
+// second block, so the co-pilot has something legible to relay AND the full
+// data to act on. summary is optional — callers without one are unchanged.
+function content(value: unknown, summary?: string) {
+  const blocks: { type: "text"; text: string }[] = [];
+  if (summary) {
+    blocks.push({ type: "text" as const, text: summary });
+  }
+  blocks.push({ type: "text" as const, text: jsonText(value) });
+  return { content: blocks };
 }
 
 function resourceContents(uri: string, value: unknown) {
@@ -122,14 +127,18 @@ function resourceContents(uri: string, value: unknown) {
   };
 }
 
-function densityInput(input: z.infer<typeof inlineProjectInputSchema>): CheckDensityInput {
+function densityInput(
+  input: z.infer<typeof inlineProjectInputSchema>,
+): CheckDensityInput {
   return {
     markdown: input.markdown,
     project: input.project ? projectSchema.parse(input.project) : undefined,
   };
 }
 
-function evidenceInput(input: z.infer<typeof suggestEvidenceInputSchema>): SuggestEvidenceInput {
+function evidenceInput(
+  input: z.infer<typeof suggestEvidenceInputSchema>,
+): SuggestEvidenceInput {
   return {
     markdown: input.markdown,
     context: input.context,
@@ -147,9 +156,16 @@ function localDateString(date = new Date()): string {
 
 function sectionMarkdown(markdown: string, section: string): string {
   const lines = markdown.split(/\r?\n/);
-  const heading = section.trim().replace(/^#+\s*/, "").toLowerCase();
+  const heading = section
+    .trim()
+    .replace(/^#+\s*/, "")
+    .toLowerCase();
   const start = lines.findIndex(
-    (line) => line.replace(/^#+\s*/, "").trim().toLowerCase() === heading,
+    (line) =>
+      line
+        .replace(/^#+\s*/, "")
+        .trim()
+        .toLowerCase() === heading,
   );
 
   if (start === -1) {
@@ -163,14 +179,18 @@ function sectionMarkdown(markdown: string, section: string): string {
   return lines.slice(start, end === -1 ? undefined : end).join("\n");
 }
 
-function compareToExamples(input: z.infer<typeof compareToExamplesInputSchema>) {
+function compareToExamples(
+  input: z.infer<typeof compareToExamplesInputSchema>,
+) {
   const project = input.project
     ? projectSchema.parse(input.project)
     : projectFromMarkdown(input.markdown ?? "", {
         id: "inline-project",
         builderId: "inline-builder",
       });
-  const examples = examplesForTemplate(input.templateType as ProjectTemplateType);
+  const examples = examplesForTemplate(
+    input.templateType as ProjectTemplateType,
+  );
   const report = checkDensity({
     project,
     markdown: input.markdown,
@@ -239,7 +259,9 @@ export function readBuffaloResource(uri: string): unknown {
   const examplesMatch = /^buffalo:\/\/examples\/([^/]+)$/.exec(uri);
 
   if (examplesMatch) {
-    return examplesForTemplate(examplesMatch[1] as keyof typeof projectTemplates);
+    return examplesForTemplate(
+      examplesMatch[1] as keyof typeof projectTemplates,
+    );
   }
 
   return null;
@@ -309,7 +331,16 @@ export const buffaloTools = {
           detail || `Saving work entry failed with ${response.status}.`,
         );
       }
-      return (await response.json()) as { entry: unknown };
+      const data = (await response.json()) as {
+        entry: unknown;
+        handle?: string | null;
+      };
+      const host = baseUrl.replace(/^https?:\/\//, "").replace(/\/+$/g, "");
+      return {
+        entry: data.entry,
+        handle: data.handle ?? null,
+        url: data.handle ? `${host}/b/${data.handle}` : null,
+      };
     },
   },
   "buffalo.lint_section": {
@@ -362,7 +393,14 @@ export function createBuffaloMcpServer(): McpServer {
       description: buffaloTools["buffalo.draft_project"].description,
       inputSchema: draftProjectInputSchema,
     },
-    async (input) => content(draftProject(input)),
+    async (input) => {
+      const drafted = draftProject(input);
+      const title = drafted.project?.title ?? "your project";
+      return content(
+        drafted,
+        `✓ drafted "${title}" (${drafted.project?.templateType ?? "generic"} template). Show it to the builder, then persist with buffalo.save_work.`,
+      );
+    },
   );
 
   server.registerTool(
@@ -372,7 +410,13 @@ export function createBuffaloMcpServer(): McpServer {
       description: buffaloTools["buffalo.check_density"].description,
       inputSchema: inlineProjectInputSchema,
     },
-    async (input) => content(checkDensity(densityInput(input))),
+    async (input) => {
+      const report = checkDensity(densityInput(input));
+      return content(
+        report,
+        `Density ${report.score}/100 · ${report.gapItems.length} gap(s) to address.`,
+      );
+    },
   );
 
   server.registerTool(
@@ -398,7 +442,11 @@ export function createBuffaloMcpServer(): McpServer {
         readOnlyHint: false,
       },
     },
-    async (input) => content(buffaloTools["buffalo.log_milestone"].handler(input)),
+    async (input) =>
+      content(
+        buffaloTools["buffalo.log_milestone"].handler(input),
+        `✓ milestone "${input.title}" added to the project draft. Show the edit to the builder, then persist with buffalo.save_work.`,
+      ),
   );
 
   server.registerTool(
@@ -411,8 +459,15 @@ export function createBuffaloMcpServer(): McpServer {
         readOnlyHint: false,
       },
     },
-    async (input) =>
-      content(await buffaloTools["buffalo.save_work"].handler(input)),
+    async (input) => {
+      const saved = await buffaloTools["buffalo.save_work"].handler(input);
+      return content(
+        saved,
+        saved.url
+          ? `✓ saved to your work log — live at ${saved.url}`
+          : "✓ saved to your work log. Your page is updated.",
+      );
+    },
   );
 
   server.registerTool(
@@ -425,7 +480,8 @@ export function createBuffaloMcpServer(): McpServer {
         readOnlyHint: true,
       },
     },
-    async (input) => content(buffaloTools["buffalo.lint_section"].handler(input)),
+    async (input) =>
+      content(buffaloTools["buffalo.lint_section"].handler(input)),
   );
 
   server.registerTool(
@@ -451,7 +507,13 @@ export function createBuffaloMcpServer(): McpServer {
         readOnlyHint: true,
       },
     },
-    async (input) => content(await buffaloTools["buffalo.list_projects"].handler(input)),
+    async (input) => {
+      const listed = await buffaloTools["buffalo.list_projects"].handler(input);
+      return content(
+        listed,
+        `${listed.projects.length} project(s) on your Buffalo page.`,
+      );
+    },
   );
 
   server.registerTool(
@@ -464,7 +526,8 @@ export function createBuffaloMcpServer(): McpServer {
         readOnlyHint: true,
       },
     },
-    async (input) => content(await buffaloTools["buffalo.get_project"].handler(input)),
+    async (input) =>
+      content(await buffaloTools["buffalo.get_project"].handler(input)),
   );
 
   server.registerResource(
@@ -507,7 +570,11 @@ export function createBuffaloMcpServer(): McpServer {
       mimeType: "application/json",
     },
     async (uri, variables) =>
-      resourceContents(uri.href, projectTemplates[variables["type"] as keyof typeof projectTemplates] ?? null),
+      resourceContents(
+        uri.href,
+        projectTemplates[variables["type"] as keyof typeof projectTemplates] ??
+          null,
+      ),
   );
 
   server.registerResource(
@@ -528,7 +595,10 @@ export function createBuffaloMcpServer(): McpServer {
       mimeType: "application/json",
     },
     async (uri, variables) =>
-      resourceContents(uri.href, examplesForTemplate(variables["type"] as keyof typeof projectTemplates)),
+      resourceContents(
+        uri.href,
+        examplesForTemplate(variables["type"] as keyof typeof projectTemplates),
+      ),
   );
 
   server.registerPrompt(
@@ -549,8 +619,12 @@ export function createBuffaloMcpServer(): McpServer {
             type: "text",
             text: [
               "Help me draft a Buffalo project page from scratch.",
-              templateType ? `Template type: ${templateType}.` : "Start by choosing the best template type.",
-              notes ? `Existing notes: ${notes}` : "Ask for the minimum details needed before drafting.",
+              templateType
+                ? `Template type: ${templateType}.`
+                : "Start by choosing the best template type.",
+              notes
+                ? `Existing notes: ${notes}`
+                : "Ask for the minimum details needed before drafting.",
               "Do not publish or attach evidence without explicit confirmation.",
             ].join("\n"),
           },
@@ -596,7 +670,9 @@ export function createBuffaloMcpServer(): McpServer {
             text: [
               "Strengthen this Buffalo project for recruiter review.",
               "Focus on clarity, inspectable evidence, outcomes, skills backed by evidence, and a concrete current ask.",
-              projectMarkdown ? `Project markdown:\n${projectMarkdown}` : "Ask me for the current project draft first.",
+              projectMarkdown
+                ? `Project markdown:\n${projectMarkdown}`
+                : "Ask me for the current project draft first.",
             ].join("\n"),
           },
         },
