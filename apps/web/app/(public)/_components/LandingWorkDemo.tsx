@@ -23,7 +23,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 
 const PROMPT_1 =
   "I just shipped a ride-share matcher at the hackathon — add it to my Buffalo page.";
-const PROMPT_2 = "ship it to this week’s push.";
+const PROMPT_2 = "ship it to this week’s drop.";
 
 // Discrete timeline. Each entry advances `step` at its cumulative offset (ms).
 // Steps gate what the terminal and the work page show.
@@ -358,7 +358,7 @@ function WorkPanel({ step }: { step: number }) {
               className="flex items-center justify-between gap-2 overflow-hidden rounded-md border border-success/30 bg-success/[0.07] px-3 py-2"
             >
               <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-success">
-                ✓ In this week’s push
+                ✓ In this week’s drop
               </span>
               <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-foreground-secondary">
                 Buffalo · on the map
@@ -517,7 +517,7 @@ export function LandingWorkDemo() {
   // Caption tracks the story beat, mirroring the film's caption band.
   const caption =
     step >= 10
-      ? "Ship it to the next push. You’re on the map."
+      ? "Ship it to the next drop. You’re on the map."
       : step >= 1
         ? "Your copilot writes it. You don’t touch a form."
         : "Your work page builds itself from where you already work.";

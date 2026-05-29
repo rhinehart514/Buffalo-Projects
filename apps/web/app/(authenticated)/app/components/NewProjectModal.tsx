@@ -364,265 +364,262 @@ export function NewProjectModal({
   const displayImage = previewUrl ?? uploadedUrl;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <Button
-        type="button"
-        variant="ghost"
-        size="md"
-        className="absolute inset-0 h-auto w-auto rounded-none bg-background/80 p-0 hover:bg-background/80"
-        onClick={handleClose}
-        aria-label="Close modal"
-      />
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) {
+          handleClose();
+        }
+      }}
+    >
       <Surface
         role="dialog"
         aria-modal="true"
         aria-labelledby="new-project-title"
         variant="raised"
         radius="lg"
-        padding="lg"
-        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto"
+        padding="none"
+        className="animate-in max-h-[88vh] w-full max-w-[480px] overflow-y-auto"
       >
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={handleClose}
-          aria-label="Close modal"
-          className="absolute right-4 top-4 text-foreground-secondary hover:text-foreground"
-        >
-          <X size={16} strokeWidth={1.8} />
-        </Button>
-
-        <h2
-          id="new-project-title"
-          className="pr-10 text-[18px] font-semibold text-foreground"
-        >
-          New project
-        </h2>
-
-        {/* Mode tabs */}
-        <Surface
-          variant="accent"
-          radius="sm"
-          padding="none"
-          className="mt-4 flex gap-1 p-1"
-        >
-          <Filter
-            type="button"
-            tone="quiet"
-            active={mode === "url"}
-            onClick={() => setMode("url")}
-            className="flex-1 gap-2 text-[13px]"
-          >
-            <Globe size={14} strokeWidth={1.5} />
-            From a link
-          </Filter>
-          <Filter
-            type="button"
-            tone="quiet"
-            active={mode === "photo"}
-            onClick={() => setMode("photo")}
-            className="flex-1 gap-2 text-[13px]"
-          >
-            <Camera size={14} strokeWidth={1.5} />
-            From a photo
-          </Filter>
-        </Surface>
-
-        {mode === "url" ? (
-          <div className="mt-5 flex flex-col gap-4">
-            <div>
-              <label
-                htmlFor="project-title"
-                className="mb-1.5 block text-[13px] font-medium text-foreground-secondary"
-              >
-                Name
-                {parsing && (
-                  <span className="ml-2 font-normal text-foreground-secondary/60">
-                    reading link…
-                  </span>
-                )}
-              </label>
-              <Input
-                id="project-title"
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="My project"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="project-description"
-                className="mb-1.5 block text-[13px] font-medium text-foreground-secondary"
-              >
-                One-liner
-              </label>
-              <Input
-                id="project-description"
-                type="text"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="What it does in one sentence"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="project-repo"
-                className="mb-1.5 block text-[13px] font-medium text-foreground-secondary"
-              >
-                Repo URL{" "}
-                <span className="font-normal text-foreground-secondary/60">
-                  (optional)
-                </span>
-              </label>
-              <Input
-                id="project-repo"
-                type="url"
-                value={repoUrl}
-                onChange={(e) => setRepoUrl(e.target.value)}
-                onBlur={(e) => void autofillFromUrl(e.target.value)}
-                placeholder="https://github.com/you/repo"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="project-live"
-                className="mb-1.5 block text-[13px] font-medium text-foreground-secondary"
-              >
-                Live URL{" "}
-                <span className="font-normal text-foreground-secondary/60">
-                  (optional)
-                </span>
-              </label>
-              <Input
-                id="project-live"
-                type="url"
-                value={liveUrl}
-                onChange={(e) => setLiveUrl(e.target.value)}
-                onBlur={(e) => void autofillFromUrl(e.target.value)}
-                placeholder="https://myproject.com"
-              />
-            </div>
-          </div>
-        ) : (
-          <div className="mt-5 flex flex-col gap-4">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={handleFileSelect}
-              className="hidden"
-              aria-label="Upload project photo"
-            />
-
-            <CardButton
-              type="button"
-              variant="interactive"
-              padding="none"
-              radius="lg"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploading}
-              className="relative flex aspect-[4/3] items-center justify-center border-dashed bg-muted/45 hover:bg-muted"
+        {/* Header */}
+        <div className="flex items-start justify-between border-b border-border px-5 py-4">
+          <div>
+            <p className="eyebrow">Project</p>
+            <h2
+              id="new-project-title"
+              className="mt-1 text-[17px] font-semibold text-foreground"
             >
-              {displayImage ? (
-                <img
-                  src={displayImage}
-                  alt="Project photo preview"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex flex-col items-center gap-2 px-6 py-8 text-center">
-                  <Camera
-                    size={28}
-                    strokeWidth={1.5}
-                    className="text-foreground-secondary"
-                  />
-                  <span className="text-[13px] font-medium text-foreground">
-                    Tap to add a photo
-                  </span>
-                  <span className="text-[12px] text-foreground-secondary">
-                    JPG, PNG, or WebP. Max 10MB.
-                  </span>
-                </div>
-              )}
-              {uploading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-background/70">
-                  <div className="text-[14px] font-medium text-foreground">
-                    {uploadProgress}%
-                  </div>
-                </div>
-              )}
-            </CardButton>
-
-            <div>
-              <label
-                htmlFor="project-caption"
-                className="mb-1.5 block text-[13px] font-medium text-foreground-secondary"
-              >
-                What did you build?{" "}
-                <span className="font-normal text-foreground-secondary/60">
-                  (one sentence)
-                </span>
-              </label>
-              <Input
-                id="project-caption"
-                type="text"
-                value={caption}
-                maxLength={CAPTION_MAX}
-                onChange={(e) => setCaption(e.target.value)}
-                placeholder="A sourdough loaf for the Saturday market"
-              />
-              <p className="mt-1 text-right text-[11px] text-foreground-secondary">
-                {caption.length}/{CAPTION_MAX}
-              </p>
-            </div>
-
-            <div>
-              <label
-                htmlFor="project-category"
-                className="mb-1.5 block text-[13px] font-medium text-foreground-secondary"
-              >
-                Category
-              </label>
-              <Select
-                id="project-category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value as ProjectCategory)}
-              >
-                {CATEGORY_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </Select>
-            </div>
+              New project
+            </h2>
           </div>
-        )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={handleClose}
+            aria-label="Close modal"
+          >
+            <X size={18} strokeWidth={1.8} />
+          </Button>
+        </div>
 
-        <div className="mt-6 flex justify-end gap-3">
+        {/* Body */}
+        <div className="px-5 py-5">
+          {/* Mode tabs */}
+          <Surface
+            variant="accent"
+            radius="sm"
+            padding="none"
+            className="flex gap-1 p-1"
+          >
+            <Filter
+              type="button"
+              tone="quiet"
+              active={mode === "url"}
+              onClick={() => setMode("url")}
+              className="flex-1 gap-2 text-[13px]"
+            >
+              <Globe size={14} strokeWidth={1.5} />
+              From a link
+            </Filter>
+            <Filter
+              type="button"
+              tone="quiet"
+              active={mode === "photo"}
+              onClick={() => setMode("photo")}
+              className="flex-1 gap-2 text-[13px]"
+            >
+              <Camera size={14} strokeWidth={1.5} />
+              From a photo
+            </Filter>
+          </Surface>
+
+          {mode === "url" ? (
+            <div className="mt-5 flex flex-col gap-4">
+              <div>
+                <label htmlFor="project-title" className="eyebrow mb-2 block">
+                  Name
+                  {parsing && (
+                    <span className="ml-2 font-normal text-foreground-secondary/60">
+                      reading link…
+                    </span>
+                  )}
+                </label>
+                <Input
+                  id="project-title"
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="My project"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="project-description"
+                  className="eyebrow mb-2 block"
+                >
+                  One-liner
+                </label>
+                <Input
+                  id="project-description"
+                  type="text"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="What it does in one sentence"
+                />
+              </div>
+              <div>
+                <label htmlFor="project-repo" className="eyebrow mb-2 block">
+                  Repo URL{" "}
+                  <span className="font-normal text-foreground-secondary/60">
+                    (optional)
+                  </span>
+                </label>
+                <Input
+                  id="project-repo"
+                  type="url"
+                  value={repoUrl}
+                  onChange={(e) => setRepoUrl(e.target.value)}
+                  onBlur={(e) => void autofillFromUrl(e.target.value)}
+                  placeholder="https://github.com/you/repo"
+                />
+              </div>
+              <div>
+                <label htmlFor="project-live" className="eyebrow mb-2 block">
+                  Live URL{" "}
+                  <span className="font-normal text-foreground-secondary/60">
+                    (optional)
+                  </span>
+                </label>
+                <Input
+                  id="project-live"
+                  type="url"
+                  value={liveUrl}
+                  onChange={(e) => setLiveUrl(e.target.value)}
+                  onBlur={(e) => void autofillFromUrl(e.target.value)}
+                  placeholder="https://myproject.com"
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="mt-5 flex flex-col gap-4">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleFileSelect}
+                className="hidden"
+                aria-label="Upload project photo"
+              />
+
+              <CardButton
+                type="button"
+                variant="interactive"
+                padding="none"
+                radius="lg"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+                className="relative flex aspect-[4/3] items-center justify-center border-dashed bg-muted/45 hover:bg-muted"
+              >
+                {displayImage ? (
+                  <img
+                    src={displayImage}
+                    alt="Project photo preview"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center gap-2 px-6 py-8 text-center">
+                    <Camera
+                      size={28}
+                      strokeWidth={1.5}
+                      className="text-foreground-secondary"
+                    />
+                    <span className="text-[13px] font-medium text-foreground">
+                      Tap to add a photo
+                    </span>
+                    <span className="text-[12px] text-foreground-secondary">
+                      JPG, PNG, or WebP. Max 10MB.
+                    </span>
+                  </div>
+                )}
+                {uploading && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-background/70">
+                    <div className="text-[14px] font-medium text-foreground">
+                      {uploadProgress}%
+                    </div>
+                  </div>
+                )}
+              </CardButton>
+
+              <div>
+                <label htmlFor="project-caption" className="eyebrow mb-2 block">
+                  What did you build?{" "}
+                  <span className="font-normal text-foreground-secondary/60">
+                    (one sentence)
+                  </span>
+                </label>
+                <Input
+                  id="project-caption"
+                  type="text"
+                  value={caption}
+                  maxLength={CAPTION_MAX}
+                  onChange={(e) => setCaption(e.target.value)}
+                  placeholder="A sourdough loaf for the Saturday market"
+                />
+                <p className="mt-1 text-right text-[11px] text-foreground-secondary">
+                  {caption.length}/{CAPTION_MAX}
+                </p>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="project-category"
+                  className="eyebrow mb-2 block"
+                >
+                  Category
+                </label>
+                <Select
+                  id="project-category"
+                  value={category}
+                  onChange={(e) =>
+                    setCategory(e.target.value as ProjectCategory)
+                  }
+                >
+                  {CATEGORY_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="flex justify-end gap-2 border-t border-border px-5 py-4">
           <Button variant="ghost" size="md" onClick={handleClose}>
             Cancel
           </Button>
           {mode === "url" ? (
             <Button
-              variant="secondary"
+              variant="primary"
               size="md"
               onClick={() => void handleCreateFromUrl()}
               disabled={creating}
             >
-              {creating ? "Creating..." : "Create"}
+              {creating ? "Creating…" : "Create"}
             </Button>
           ) : (
             <Button
-              variant="secondary"
+              variant="primary"
               size="md"
               onClick={() => void handleCreateFromPhoto()}
               disabled={
                 creating || uploading || !uploadedUrl || !caption.trim()
               }
             >
-              {creating ? "Creating..." : "Create from photo"}
+              {creating ? "Creating…" : "Create from photo"}
             </Button>
           )}
         </div>

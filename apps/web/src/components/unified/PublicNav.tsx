@@ -252,7 +252,7 @@ export function PublicNav() {
                   size="sm"
                   className={`buffalo-nav-action inline-flex px-4 sm:hidden ${focusRing}`}
                 >
-                  <Link href="/join">Start</Link>
+                  <Link href="/join">Get on the map</Link>
                 </Button>
                 <Button
                   asChild
@@ -260,7 +260,7 @@ export function PublicNav() {
                   size="sm"
                   className={`buffalo-nav-action hidden px-4 sm:inline-flex ${focusRing}`}
                 >
-                  <Link href="/join">Show your work</Link>
+                  <Link href="/join">Get on the map</Link>
                 </Button>
               </>
             )}
@@ -273,7 +273,7 @@ export function PublicNav() {
               size="icon-lg"
               onClick={() => setMobileOpen(!mobileOpen)}
               leftIcon={hamburgerIcon(mobileOpen)}
-              className={`-m-1.5 hidden ${focusRing}`}
+              className={`-m-1.5 sm:hidden ${focusRing}`}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
               aria-controls="public-mobile-menu"
@@ -375,7 +375,7 @@ export function PublicNav() {
                   className={`text-sm text-foreground font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Show your work &rarr;
+                  Get on the map &rarr;
                 </Link>
               </>
             )}

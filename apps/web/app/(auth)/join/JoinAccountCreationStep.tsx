@@ -144,7 +144,7 @@ export function JoinAccountCreationStep({
           ? "Project page published. Next: send the strongest link or request one vouch."
           : visibilityIntent === "link"
             ? "Link-only project page created. Next: send the strongest link or request one vouch."
-            : "Project draft saved. Next: fix the biggest density gap, then send it.",
+            : "Project draft saved. Next: add one piece of evidence, then send it.",
       );
       router.push(firstProjectId ? `/app/${firstProjectId}` : "/app");
     } catch (err) {
@@ -185,7 +185,7 @@ export function JoinAccountCreationStep({
         eyebrow="Step 2 of 2 · Create your account"
         title="Create the account that owns this page."
         titleAs="h2"
-        description="Your handle becomes the public route. The project above becomes the first page you can send."
+        description="Your handle becomes your public link. The project above becomes the first page you can send."
         className="mb-0"
       />
 

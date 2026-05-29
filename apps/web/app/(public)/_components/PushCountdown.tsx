@@ -257,7 +257,7 @@ export function PushCountdown() {
                   <span className="relative inline-flex size-1.5 rounded-full bg-success" />
                 </span>
                 <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-success">
-                  Next push
+                  Next drop
                 </span>
               </div>
               <div className="flex items-end gap-2">

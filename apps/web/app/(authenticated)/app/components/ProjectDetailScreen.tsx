@@ -20,10 +20,8 @@ import { toast } from "sonner";
 import { describeActor, type LogActorKind } from "../lib/workLog";
 
 import {
-  Badge,
   Button,
   EmptyState,
-  Filter,
   Input,
   PageShell,
   Skeleton,
@@ -40,6 +38,25 @@ async function getIdToken(): Promise<string | null> {
     return null;
   }
   return currentUser.getIdToken();
+}
+
+// Evidence link as a dotted chip — mirrors the public work-page card.
+function EvidenceChip({ href, label }: { href: string; label: string }) {
+  const display = href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  return (
+    <a
+      href={href.startsWith("http") ? href : `https://${href}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1.5 rounded-card border border-border px-2.5 py-1.5 font-mono text-[12px] text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
+    >
+      <span className="size-1.5 rounded-full bg-success" />
+      <span className="font-semibold text-foreground">{label}</span>
+      <span className="max-w-[200px] truncate text-foreground/40">
+        {display}
+      </span>
+    </a>
+  );
 }
 
 // Which tool logged this entry — so MCP / CLI / GitHub vs. manual is visible.
@@ -158,17 +175,28 @@ function EditModal({ project, onClose, onSaved }: EditModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+    >
       <Surface
         variant="raised"
         radius="lg"
-        padding="lg"
-        className="w-full max-w-[480px]"
+        padding="none"
+        className="animate-in max-h-[88vh] w-full max-w-[600px] overflow-y-auto"
       >
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-[17px] font-semibold text-foreground">
-            Edit project
-          </h2>
+        {/* Header */}
+        <div className="flex items-start justify-between border-b border-border px-5 py-4">
+          <div>
+            <p className="eyebrow">Project</p>
+            <h2 className="mt-1 text-[17px] font-semibold text-foreground">
+              Edit details
+            </h2>
+          </div>
           <Button
             type="button"
             variant="ghost"
@@ -179,82 +207,84 @@ function EditModal({ project, onClose, onSaved }: EditModalProps) {
             <X size={18} />
           </Button>
         </div>
-        <div className="flex flex-col gap-4">
-          <div>
-            <label className="mb-1.5 block text-[13px] font-medium text-foreground-secondary">
-              Title
-            </label>
-            <Input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-[13px] font-medium text-foreground-secondary">
-              Description
-            </label>
-            <Textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={2}
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1.5 block text-[13px] font-medium text-foreground-secondary">
-                Repository
-              </label>
-              <Input
-                type="text"
-                value={repoUrl}
-                onChange={(e) => setRepoUrl(e.target.value)}
-                placeholder="github.com/..."
+
+        {/* Body — title spans the top, then narrative beside metadata */}
+        <div className="px-5 py-5">
+          <label className="eyebrow mb-2 block">Title</label>
+          <Input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+
+          <div className="mt-5 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-[1.15fr_1fr]">
+            {/* Narrative */}
+            <div className="flex flex-col">
+              <label className="eyebrow mb-2 block">Description</label>
+              <Textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="What it does, what changed because of it."
+                className="min-h-[160px] flex-1"
               />
             </div>
-            <div>
-              <label className="mb-1.5 block text-[13px] font-medium text-foreground-secondary">
-                Live URL
-              </label>
-              <Input
-                type="text"
-                value={liveUrl}
-                onChange={(e) => setLiveUrl(e.target.value)}
-                placeholder="yoursite.com"
-              />
-            </div>
-          </div>
-          <div>
-            <label className="mb-1.5 block text-[13px] font-medium text-foreground-secondary">
-              Stage
-            </label>
-            <div className="flex gap-2">
-              {(["building", "launching", "scaling"] as const).map((s) => (
-                <Filter
-                  key={s}
-                  type="button"
-                  active={stage === s}
-                  animated={false}
-                  onClick={() => setStage(s)}
-                  className="flex-1 capitalize"
-                >
-                  {s}
-                </Filter>
-              ))}
+
+            {/* Metadata */}
+            <div className="flex flex-col gap-4">
+              <div>
+                <label className="eyebrow mb-2 block">Repository</label>
+                <Input
+                  type="text"
+                  value={repoUrl}
+                  onChange={(e) => setRepoUrl(e.target.value)}
+                  placeholder="github.com/…"
+                />
+              </div>
+              <div>
+                <label className="eyebrow mb-2 block">Live URL</label>
+                <Input
+                  type="text"
+                  value={liveUrl}
+                  onChange={(e) => setLiveUrl(e.target.value)}
+                  placeholder="yoursite.com"
+                />
+              </div>
+              <div>
+                <label className="eyebrow mb-2 block">Stage</label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(["building", "launching", "scaling"] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setStage(s)}
+                      aria-pressed={stage === s}
+                      className={`rounded-control border px-2 py-2 text-[12px] font-medium capitalize transition-colors ${
+                        stage === s
+                          ? "border-success/50 bg-success/10 text-foreground"
+                          : "border-border text-foreground-secondary hover:border-border-hover hover:text-foreground"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
-        <div className="mt-6 flex justify-end gap-3">
+
+        {/* Footer */}
+        <div className="flex justify-end gap-2 border-t border-border px-5 py-4">
           <Button variant="ghost" size="md" onClick={onClose}>
             Cancel
           </Button>
           <Button
-            variant="secondary"
+            variant="primary"
             size="md"
             onClick={() => void handleSave()}
             disabled={saving}
           >
-            {saving ? "Saving..." : "Save"}
+            {saving ? "Saving…" : "Save changes"}
           </Button>
         </div>
       </Surface>
@@ -437,20 +467,6 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
 
-  const stageVariant = (
-    stage: string,
-  ): "success" | "info" | "warning" | "secondary" => {
-    if (stage === "building") {
-      return "success";
-    }
-    if (stage === "launching" || stage === "scaling") {
-      return "info";
-    }
-    if (stage === "testing") {
-      return "warning";
-    }
-    return "secondary";
-  };
   const projectStage = project.stage ?? "building";
 
   return (
@@ -468,19 +484,28 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
       <Surface variant="panel" padding="lg" radius="lg" className="mb-8">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-[24px] font-semibold tracking-tight text-foreground">
-                {project.title}
-              </h1>
-              <Badge
-                variant={stageVariant(projectStage)}
-                appearance="light"
-                size="md"
-                className="capitalize"
-              >
+            <div className="flex items-center gap-2.5">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/40">
                 {projectStage}
-              </Badge>
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em]">
+                <span
+                  className={`size-1.5 rounded-full ${project.privacy === "public" ? "bg-success" : "bg-foreground/25"}`}
+                />
+                <span
+                  className={
+                    project.privacy === "public"
+                      ? "text-success"
+                      : "text-foreground-secondary"
+                  }
+                >
+                  {project.privacy === "public" ? "Live" : "Draft"}
+                </span>
+              </span>
             </div>
+            <h1 className="mt-1.5 text-[28px] font-semibold tracking-tight text-foreground">
+              {project.title}
+            </h1>
             {project.description && (
               <p className="mt-2 max-w-[500px] text-[14px] leading-relaxed text-foreground-secondary">
                 {project.description}
@@ -488,40 +513,10 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
             )}
             <div className="mt-4 flex flex-wrap gap-2">
               {project.githubRepoUrl && (
-                <Button
-                  asChild
-                  variant="secondary"
-                  size="sm"
-                  rightIcon={<ArrowUpRight />}
-                >
-                  <a
-                    href={project.githubRepoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Repository
-                  </a>
-                </Button>
+                <EvidenceChip href={project.githubRepoUrl} label="Repo" />
               )}
               {project.projectUrl && (
-                <Button
-                  asChild
-                  variant="secondary"
-                  size="sm"
-                  rightIcon={<ArrowUpRight />}
-                >
-                  <a
-                    href={
-                      project.projectUrl.startsWith("http")
-                        ? project.projectUrl
-                        : `https://${project.projectUrl}`
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Live site
-                  </a>
-                </Button>
+                <EvidenceChip href={project.projectUrl} label="Live" />
               )}
             </div>
           </div>
@@ -576,7 +571,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
         {/* Work log */}
         <div>
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold text-foreground">Work</h2>
+            <h2 className="eyebrow">Logged by your tools</h2>
           </div>
 
           {/* Add entry input */}
@@ -648,9 +643,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
         <div className="flex flex-col gap-6">
           {/* Details */}
           <div>
-            <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wider text-foreground-secondary">
-              Details
-            </h3>
+            <h3 className="eyebrow mb-3">Details</h3>
             <div className="flex flex-col gap-3 text-[14px]">
               <div className="flex justify-between">
                 <span className="text-foreground-secondary">Started</span>
@@ -675,9 +668,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
 
           {/* Sources */}
           <div>
-            <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-wider text-foreground-secondary">
-              Sources
-            </h3>
+            <h3 className="eyebrow mb-3">Sources</h3>
             <div className="flex flex-col gap-2">
               {hasGithub ? (
                 <div className="flex items-center gap-2 rounded-card border border-border bg-muted/45 px-3 py-2.5">

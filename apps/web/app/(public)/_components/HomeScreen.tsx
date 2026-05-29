@@ -60,7 +60,7 @@ export function HomeScreen(_props: HomeScreenProps) {
   const { user, loading, initialized } = useAuthStore();
   const isAuthenticated = initialized && !loading && !!user;
   const startHref = isAuthenticated ? "/app" : "/join";
-  const startLabel = isAuthenticated ? "Open workspace" : "Make yours";
+  const startLabel = isAuthenticated ? "Open workspace" : "Get on the map";
 
   const reduce = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
@@ -164,9 +164,8 @@ export function HomeScreen(_props: HomeScreenProps) {
               transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.5 }}
               className="mt-8 max-w-[44ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]"
             >
-              Buffalo builders will get on the map — and we&rsquo;ll ship
-              continuously, every push something new, straight to the people who
-              matter.
+              Buffalo builders get on the map. Every week we drop something new
+              — straight to the people who can change your trajectory.
             </m.p>
 
             <m.div
@@ -269,7 +268,7 @@ export function HomeScreen(_props: HomeScreenProps) {
         <Reveal className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <div className="grid gap-12 md:grid-cols-[0.55fr_1fr] md:items-start md:gap-16">
             <div>
-              <p className="eyebrow">It&rsquo;s your pipe</p>
+              <p className="eyebrow">Your tools, your page</p>
               <h2 className="mt-5 text-[28px] font-semibold leading-[1.08] tracking-normal text-foreground sm:text-[36px]">
                 Your terminal updates your page.
               </h2>
