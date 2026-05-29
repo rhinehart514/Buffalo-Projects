@@ -314,6 +314,11 @@ export interface Builder {
   cachedScores?: CachedScores;
   /** When scores were last computed. */
   lastScoreAt?: Date;
+  /**
+   * Scan candidate keys the builder marked "never" — excluded from future
+   * `buffalo scan` proposals. Synced from the CLI; see /api/builder/me/scan-ignore.
+   */
+  scanIgnoreKeys?: string[];
   /** Previous score snapshot for delta calculation. */
   previousScores?: CachedScores;
   // Student identity — optional for legacy docs

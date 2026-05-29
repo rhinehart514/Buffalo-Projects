@@ -60,7 +60,8 @@ const ALLOWED_FIELDS = [
 ] as const;
 
 export async function PUT(request: Request, context: RouteContext) {
-  const decoded = await verifyAuth(request);
+  // Owner-scoped update: session (web) or API key (CLI/MCP enrichment).
+  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

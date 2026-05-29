@@ -15,7 +15,8 @@
     "@buffalo/density": "workspace:*",
     "@buffalo/projectmd": "workspace:*",
     "@buffalo/schema": "workspace:*",
-    "@buffalo/ui": "workspace:*"
+    "@buffalo/ui": "workspace:*",
+    "@clack/prompts": "1.4.0"
   },
   "devDependencies": {
     "@types/node": "^22.19.15",

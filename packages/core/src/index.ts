@@ -14,6 +14,9 @@ import {
   type Vouch,
 } from "@buffalo/schema";
 
+// Codebase scan engine (filesystem + git, deterministic, no quality scoring).
+export * from "./scan.js";
+
 export interface ProjectRepository {
   listByBuilder(builderId: string): Promise<Project[]>;
   getBySlug(builderHandle: string, slug: string): Promise<Project | null>;
@@ -141,7 +144,10 @@ export function createHttpProjectSyncRepository(
   options: HttpProjectSyncRepositoryOptions,
 ): ProjectMarkdownSyncRepository {
   const fetcher = options.fetchImpl ?? fetch;
-  const endpoint = projectSyncEndpoint(options.baseUrl, trimSlashes(options.projectId));
+  const endpoint = projectSyncEndpoint(
+    options.baseUrl,
+    trimSlashes(options.projectId),
+  );
   const headers = {
     "content-type": "application/json",
     ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
@@ -178,7 +184,9 @@ export function createHttpProjectSyncRepository(
 
       if (!response.ok) {
         const body = await response.text().catch(() => "");
-        throw new Error(body || `Hosted sync write failed with ${response.status}.`);
+        throw new Error(
+          body || `Hosted sync write failed with ${response.status}.`,
+        );
       }
 
       return snapshotFromJson(await response.json());
@@ -207,7 +215,9 @@ export function createHttpProjectReadRepository(
       }
 
       const data = (await response.json()) as { projects?: unknown[] };
-      return (data.projects ?? []).map((project) => projectSchema.parse(project));
+      return (data.projects ?? []).map((project) =>
+        projectSchema.parse(project),
+      );
     },
 
     async get(projectId) {
@@ -234,7 +244,9 @@ export function createHttpProjectReadRepository(
   };
 }
 
-export function classifyProjectSyncState(input: ProjectSyncStatusInput): ProjectSyncStateName {
+export function classifyProjectSyncState(
+  input: ProjectSyncStatusInput,
+): ProjectSyncStateName {
   if (!input.hasProject && input.remoteHash) {
     return "remote-only";
   }
@@ -263,7 +275,11 @@ export function decideProjectPush(input: {
   lastPulledHash: string | null | undefined;
   force?: boolean;
 }): SyncDecision {
-  if (input.remoteHash && input.remoteHash !== (input.lastPulledHash ?? null) && !input.force) {
+  if (
+    input.remoteHash &&
+    input.remoteHash !== (input.lastPulledHash ?? null) &&
+    !input.force
+  ) {
     return {
       ok: false,
       error:
@@ -357,14 +373,17 @@ function localDateString(date = new Date()): string {
 }
 
 function titleFromDescription(description: string): string {
-  const firstSentence = compact(description).split(/[.!?]/)[0] ?? "Untitled project";
+  const firstSentence =
+    compact(description).split(/[.!?]/)[0] ?? "Untitled project";
   const words = firstSentence.split(/\s+/).slice(0, 8).join(" ");
 
   return words || "Untitled project";
 }
 
 function extractUrls(value: string): string[] {
-  return [...value.matchAll(/https?:\/\/[^\s)]+/g)].map((match) => match[0] ?? "");
+  return [...value.matchAll(/https?:\/\/[^\s)]+/g)].map(
+    (match) => match[0] ?? "",
+  );
 }
 
 function inferEvidenceType(source: string): ProjectEvidence["type"] {
@@ -386,7 +405,9 @@ function inferEvidenceType(source: string): ProjectEvidence["type"] {
   return "link";
 }
 
-function projectFromInput(input: CheckDensityInput | SuggestEvidenceInput): Project {
+function projectFromInput(
+  input: CheckDensityInput | SuggestEvidenceInput,
+): Project {
   if (input.project) {
     return projectSchema.parse(input.project);
   }
@@ -405,18 +426,25 @@ export function draftProject(input: DraftProjectInput): DraftProjectResult {
   const description = compact(input.description);
   const context = compact(input.context);
   const title = titleFromDescription(description || context);
-  const evidence = extractUrls(`${description} ${context}`).map((source, index) => ({
-    id: `evidence-${index + 1}`,
-    type: inferEvidenceType(source),
-    source,
-    caption: "Source mentioned during intake.",
-    createdAt: now,
-  }));
+  const evidence = extractUrls(`${description} ${context}`).map(
+    (source, index) => ({
+      id: `evidence-${index + 1}`,
+      type: inferEvidenceType(source),
+      source,
+      caption: "Source mentioned during intake.",
+      createdAt: now,
+    }),
+  );
   const project = projectSchema.parse({
-    id: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "local-project",
+    id:
+      title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "local-project",
     builderId: input.builderId ?? "local-builder",
     title,
-    description: description || "Add a direct summary of what this project does.",
+    description:
+      description || "Add a direct summary of what this project does.",
     templateType,
     privacy: "private",
     stage: "planning",
@@ -457,7 +485,9 @@ export function checkDensity(input: CheckDensityInput): DensityReport {
     ...dimension,
     gaps: dimension.gaps.map((gap) => ({
       ...gap,
-      line: gap.line ?? projectMarkdownLineHint(input.markdown ?? "", gap.dimension),
+      line:
+        gap.line ??
+        projectMarkdownLineHint(input.markdown ?? "", gap.dimension),
     })),
   }));
   const gapItems = dimensions.flatMap((dimension) => dimension.gaps);
@@ -469,14 +499,18 @@ export function checkDensity(input: CheckDensityInput): DensityReport {
   };
 }
 
-export function suggestEvidence(input: SuggestEvidenceInput): EvidenceSuggestion[] {
+export function suggestEvidence(
+  input: SuggestEvidenceInput,
+): EvidenceSuggestion[] {
   const project = projectFromInput(input);
-  const existingSources = new Set([
-    project.projectUrl,
-    project.githubRepoUrl,
-    project.coverImageUrl,
-    ...(project.evidence?.map((item) => item.source) ?? []),
-  ].filter(Boolean));
+  const existingSources = new Set(
+    [
+      project.projectUrl,
+      project.githubRepoUrl,
+      project.coverImageUrl,
+      ...(project.evidence?.map((item) => item.source) ?? []),
+    ].filter(Boolean),
+  );
   const suggestions: EvidenceSuggestion[] = [];
   const context = input.context ?? input.markdown ?? "";
 
@@ -490,30 +524,42 @@ export function suggestEvidence(input: SuggestEvidenceInput): EvidenceSuggestion
       type: inferEvidenceType(source),
       source,
       caption: "Potential evidence found in the provided context.",
-      confidence: source.includes("github.com") || source.includes("loom.com") ? 0.86 : 0.68,
-      reason: "The source is an inspectable URL that is not already attached to the project.",
+      confidence:
+        source.includes("github.com") || source.includes("loom.com")
+          ? 0.86
+          : 0.68,
+      reason:
+        "The source is an inspectable URL that is not already attached to the project.",
     });
   }
 
-  if (!project.githubRepoUrl && /commit|pull request|repository|github/i.test(context)) {
+  if (
+    !project.githubRepoUrl &&
+    /commit|pull request|repository|github/i.test(context)
+  ) {
     suggestions.push({
       id: `suggestion-${suggestions.length + 1}`,
       type: "repo",
       source: "current repository",
       caption: "Attach the working repository or relevant pull request.",
       confidence: 0.72,
-      reason: "The context mentions repo activity but the project has no repository evidence.",
+      reason:
+        "The context mentions repo activity but the project has no repository evidence.",
     });
   }
 
-  if ((project.milestones?.length ?? 0) === 0 && /finished|shipped|built|launched/i.test(context)) {
+  if (
+    (project.milestones?.length ?? 0) === 0 &&
+    /finished|shipped|built|launched/i.test(context)
+  ) {
     suggestions.push({
       id: `suggestion-${suggestions.length + 1}`,
       type: "metric",
       source: "work-session milestone",
       caption: "Log the completed work as a dated milestone.",
       confidence: 0.62,
-      reason: "The context includes completion language but the project has no milestones.",
+      reason:
+        "The context includes completion language but the project has no milestones.",
     });
   }
 

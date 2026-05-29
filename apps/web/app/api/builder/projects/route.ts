@@ -26,7 +26,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const decoded = await verifyAuth(request);
+  // Owner-scoped: a session is the builder in the web app; an API key is the
+  // CLI/MCP acting on the builder's behalf (e.g. `buffalo scan`). Either may
+  // create projects for their own account.
+  const decoded = (await verifyAuth(request)) ?? (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

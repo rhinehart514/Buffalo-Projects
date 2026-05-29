@@ -8,13 +8,18 @@ import { createInterface } from "node:readline/promises";
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { promisify } from "node:util";
+import * as clack from "@clack/prompts";
 import {
+  candidateToProjectInput,
   checkDensity,
   classifyProjectSyncState,
+  createHttpProjectReadRepository,
   createHttpProjectSyncRepository,
   decideProjectPull,
   decideProjectPush,
+  scanCodebase,
   type ProjectSyncState,
+  type ScanCandidate,
 } from "@buffalo/core";
 import {
   appendEvidenceMarkdown,
@@ -45,6 +50,9 @@ interface CliOptions {
   accept?: string;
   project?: string;
   push: boolean;
+  dryRun: boolean;
+  yes: boolean;
+  daysSet: boolean;
 }
 
 interface BuffaloConfig {
@@ -74,6 +82,7 @@ function usage(): string {
     "  buffalo add evidence <file-or-url> [--caption <text>] [--milestone <id>] [--json]",
     "  buffalo add milestone <title> [--note <text>] [--json]",
     "  buffalo log <what you shipped> [--note <text>] [--project <id>] [--json]",
+    "  buffalo scan [--days <n>] [--dry-run] [--yes] [--json]",
     "  buffalo capture [--days <n>] [--accept <id,id|all>] [--json]",
     "  buffalo diff [--remote <path>] [--json]",
     "  buffalo preview [--json]",
@@ -153,6 +162,9 @@ function parseOptions(argv: string[]): CliOptions {
     accept: optionValue(argv, "--accept"),
     project: optionValue(argv, "--project"),
     push: argv.includes("--push"),
+    dryRun: argv.includes("--dry-run"),
+    yes: argv.includes("--yes"),
+    daysSet: argv.includes("--days"),
   };
 }
 
@@ -197,7 +209,8 @@ function positional(argv: string[]): string[] {
     }
 
     if (value.startsWith("--")) {
-      index += value === "--json" || value === "--force" ? 0 : 1;
+      const valueless = ["--json", "--force", "--dry-run", "--yes", "--push"];
+      index += valueless.includes(value) ? 0 : 1;
       continue;
     }
 
@@ -978,6 +991,355 @@ async function logWork(title: string, options: CliOptions): Promise<number> {
   return 0;
 }
 
+// ── buffalo scan ────────────────────────────────────────────────────────
+//
+// Detect the distinct projects in a codebase and add the ones you choose.
+// Reflects what you built — it does NOT judge quality. Candidates are ranked
+// by recency/activity only; you curate (use / skip / never). Chosen ones are
+// created link-only (publishing stays explicit).
+
+function ignorePath(): string {
+  return cwdPath(".buffalo", "ignore.json");
+}
+
+async function readLocalIgnore(): Promise<string[]> {
+  try {
+    const data = JSON.parse(await readFile(ignorePath(), "utf8")) as {
+      never?: unknown;
+    };
+    return Array.isArray(data.never)
+      ? data.never.filter((k): k is string => typeof k === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeLocalIgnore(keys: string[]): Promise<void> {
+  await mkdir(cwdPath(".buffalo"), { recursive: true });
+  await writeFile(
+    ignorePath(),
+    `${JSON.stringify({ never: [...new Set(keys)] }, null, 2)}\n`,
+  );
+}
+
+async function readRemoteIgnore(
+  baseUrl: string,
+  token: string,
+): Promise<string[]> {
+  try {
+    const res = await fetch(`${baseUrl}/api/builder/me/scan-ignore`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      return [];
+    }
+    const data = (await res.json()) as { keys?: string[] };
+    return Array.isArray(data.keys) ? data.keys : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeRemoteIgnore(
+  baseUrl: string,
+  token: string,
+  keys: string[],
+): Promise<boolean> {
+  try {
+    const res = await fetch(`${baseUrl}/api/builder/me/scan-ignore`, {
+      method: "PUT",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ keys }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function createHostedProject(
+  baseUrl: string,
+  token: string,
+  body: ReturnType<typeof candidateToProjectInput>,
+): Promise<{ id: string }> {
+  const res = await fetch(`${baseUrl}/api/builder/projects`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(detail || `Creating project failed with ${res.status}.`);
+  }
+  const data = (await res.json()) as { project: { id: string } };
+  return data.project;
+}
+
+function candidateHint(candidate: ScanCandidate): string {
+  const bits: string[] = [candidate.groupingKind];
+  if (candidate.recency.commitCount > 0) {
+    bits.push(`${candidate.recency.commitCount} commits`);
+  }
+  if (candidate.skills.length > 0) {
+    bits.push(candidate.skills.slice(0, 3).join("/"));
+  }
+  if (candidate.dedupe) {
+    bits.push("already on your page");
+  }
+  return bits.join(" · ");
+}
+
+async function enrichProjects(
+  baseUrl: string,
+  token: string,
+  created: { title: string; projectId: string }[],
+): Promise<void> {
+  for (const project of created) {
+    clack.note(project.title, "Add detail");
+
+    const description = await clack.text({
+      message: "One-line summary (enter to skip)",
+    });
+    if (clack.isCancel(description)) {
+      return;
+    }
+    const skills = await clack.text({
+      message: "Key skills, comma-separated (enter to skip)",
+    });
+    if (clack.isCancel(skills)) {
+      return;
+    }
+    const currentAsk = await clack.text({
+      message: "Current ask — what do you want a viewer to do? (enter to skip)",
+    });
+    if (clack.isCancel(currentAsk)) {
+      return;
+    }
+
+    const body: Record<string, unknown> = {};
+    if (typeof description === "string" && description.trim()) {
+      body["description"] = description.trim();
+    }
+    if (typeof skills === "string" && skills.trim()) {
+      body["primarySkills"] = skills
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 8);
+    }
+    if (typeof currentAsk === "string" && currentAsk.trim()) {
+      body["currentAsk"] = currentAsk.trim();
+    }
+    if (Object.keys(body).length === 0) {
+      continue;
+    }
+
+    const res = await fetch(
+      `${baseUrl}/api/builder/projects/${project.projectId}`,
+      {
+        method: "PATCH",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+      },
+    );
+    if (res.ok) {
+      clack.log.success(`Updated ${project.title}`);
+    } else {
+      clack.log.error(`Couldn't update ${project.title}`);
+    }
+  }
+}
+
+async function scanCommand(options: CliOptions): Promise<number> {
+  const config = await readConfig();
+  const token = await readAuthToken(config);
+  // A dry run is a local preview, so it doesn't require auth; everything that
+  // touches the account (dedupe, never-list sync, creation) is token-gated.
+  if (!token && !options.dryRun) {
+    throw new Error("Not logged in. Run `buffalo login` first.");
+  }
+  const baseUrl = loginBaseUrl(options, config);
+  const host = baseUrl.replace(/\/+$/g, "");
+
+  // Existing projects → dedupe signal (best-effort).
+  let existingRepoUrls: string[] = [];
+  let existingTitles: string[] = [];
+  if (token) {
+    try {
+      const projects = await createHttpProjectReadRepository({
+        baseUrl: host,
+        token,
+      }).list();
+      existingRepoUrls = projects
+        .map((p) => p.githubRepoUrl)
+        .filter((u): u is string => Boolean(u));
+      existingTitles = projects.map((p) => p.title);
+    } catch {
+      // Listing is best-effort; the scan still runs without dedupe.
+    }
+  }
+
+  // Never-list = local ∪ remote.
+  const ignoreKeys = [
+    ...new Set([
+      ...(await readLocalIgnore()),
+      ...(token ? await readRemoteIgnore(host, token) : []),
+    ]),
+  ];
+
+  const result = await scanCodebase({
+    cwd: process.cwd(),
+    sinceDays: options.daysSet ? options.days : undefined,
+    existingRepoUrls,
+    existingTitles,
+    ignoreKeys,
+  });
+
+  if (result.candidates.length === 0) {
+    options.json
+      ? printJson({ ok: true, created: [], candidates: [] })
+      : console.log("No new projects detected in this codebase.");
+    return 0;
+  }
+
+  if (options.dryRun) {
+    if (options.json) {
+      printJson({ ok: true, dryRun: true, ...result });
+    } else {
+      console.log(`\nWould add ${result.candidates.length} project(s):`);
+      for (const candidate of result.candidates) {
+        console.log(`  - ${candidate.title}  [${candidateHint(candidate)}]`);
+      }
+    }
+    return 0;
+  }
+
+  // Past the dry-run gate, everything writes — require auth.
+  if (!token) {
+    throw new Error("Not logged in. Run `buffalo login` first.");
+  }
+
+  const interactive =
+    !options.json &&
+    !options.yes &&
+    Boolean(process.stdin.isTTY) &&
+    Boolean(process.stdout.isTTY);
+
+  let toCreate: ScanCandidate[];
+  let toNever: ScanCandidate[] = [];
+
+  if (!interactive) {
+    // Non-TTY / --yes / --json: take every non-deduped candidate.
+    toCreate = result.candidates.filter((c) => !c.dedupe);
+  } else {
+    clack.intro("buffalo scan");
+    const useSel = await clack.multiselect({
+      message: "Which projects should we add? (space toggles, enter confirms)",
+      options: result.candidates.map((c) => ({
+        value: c.key,
+        label: c.title,
+        hint: candidateHint(c),
+      })),
+      initialValues: result.candidates
+        .filter((c) => !c.dedupe)
+        .map((c) => c.key),
+      required: false,
+    });
+    if (clack.isCancel(useSel)) {
+      clack.cancel("Cancelled — nothing added.");
+      return 1;
+    }
+    const useKeys = new Set(useSel as string[]);
+    toCreate = result.candidates.filter((c) => useKeys.has(c.key));
+
+    const rest = result.candidates.filter((c) => !useKeys.has(c.key));
+    if (rest.length > 0) {
+      const neverSel = await clack.multiselect({
+        message:
+          "Mark any of the rest as NEVER? (won't reappear on future scans)",
+        options: rest.map((c) => ({
+          value: c.key,
+          label: c.title,
+          hint: candidateHint(c),
+        })),
+        initialValues: [],
+        required: false,
+      });
+      if (clack.isCancel(neverSel)) {
+        clack.cancel("Cancelled — nothing added.");
+        return 1;
+      }
+      const neverKeys = new Set(neverSel as string[]);
+      toNever = rest.filter((c) => neverKeys.has(c.key));
+    }
+  }
+
+  // Create chosen projects (link-only).
+  const created: { title: string; projectId: string; url: string }[] = [];
+  for (const candidate of toCreate) {
+    const project = await createHostedProject(
+      host,
+      token,
+      candidateToProjectInput(candidate),
+    );
+    created.push({
+      title: candidate.title,
+      projectId: project.id,
+      url: `${displayUrl(host)}/app/${project.id}`,
+    });
+  }
+
+  // Persist never-list (local + remote).
+  let remoteSynced = true;
+  if (toNever.length > 0) {
+    const allNever = [...ignoreKeys, ...toNever.map((c) => c.key)];
+    await writeLocalIgnore(allNever);
+    remoteSynced = await writeRemoteIgnore(host, token, allNever);
+  }
+
+  if (options.json) {
+    printJson({
+      ok: true,
+      created,
+      never: toNever.map((c) => c.key),
+      remoteSynced,
+    });
+    return 0;
+  }
+
+  if (created.length === 0) {
+    console.log("\nNothing added.");
+  } else {
+    ok(
+      `added ${created.length} project(s) (link-only)`,
+      created.map((c) => `${c.title} → ${c.url}`),
+    );
+  }
+
+  if (interactive && created.length > 0) {
+    const go = await clack.confirm({
+      message: "Go into further detail on these now?",
+      initialValue: false,
+    });
+    if (!clack.isCancel(go) && go) {
+      await enrichProjects(host, token, created);
+    }
+    clack.outro("Done.");
+  }
+
+  return 0;
+}
+
 async function statusProject(options: CliOptions): Promise<number> {
   const projectPath = cwdPath("project.md");
   const metadataPath = statePath();
@@ -1714,6 +2076,10 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
 
     if (command === "log") {
       return await logWork([subcommand, ...rest].join(" "), options);
+    }
+
+    if (command === "scan") {
+      return await scanCommand(options);
     }
 
     printUsageError(options);

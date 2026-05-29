@@ -10,6 +10,7 @@ import {
   checkDensity,
   createHttpProjectReadRepository,
   draftProject,
+  scanCodebase,
   suggestEvidence,
   type CheckDensityInput,
   type DraftProjectInput,
@@ -96,6 +97,38 @@ const saveWorkInputSchema = hostedReadInputSchema.extend({
   title: z.string().min(1).max(200),
   note: z.string().max(4000).optional(),
   projectId: z.string().min(1).optional(),
+});
+
+const scanRepoInputSchema = hostedReadInputSchema.extend({
+  cwd: z.string().optional(),
+  sinceDays: z.number().int().positive().optional(),
+  maxCandidates: z.number().int().positive().optional(),
+});
+
+const addProjectsInputSchema = hostedReadInputSchema.extend({
+  projects: z
+    .array(
+      z.object({
+        title: z.string().min(1).max(500),
+        description: z.string().max(2000).optional(),
+        primarySkills: z.array(z.string()).optional(),
+        githubRepoUrl: z.string().url().optional(),
+        evidenceUrls: z.array(z.string().url()).optional(),
+        sourceKey: z.string().optional(),
+      }),
+    )
+    .min(1)
+    .max(25),
+});
+
+const updateProjectInputSchema = hostedReadInputSchema.extend({
+  projectId: z.string().min(1),
+  description: z.string().max(2000).optional(),
+  primarySkills: z.array(z.string()).optional(),
+  currentAsk: z.string().max(500).optional(),
+  proofStatements: z.array(z.string()).optional(),
+  githubRepoUrl: z.string().url().optional(),
+  evidenceUrls: z.array(z.string().url()).optional(),
 });
 
 function jsonText(value: unknown): string {
@@ -378,6 +411,118 @@ export const buffaloTools = {
       project: await hostedProjectRepository(input).get(input.projectId),
     }),
   },
+  "buffalo.scan_repo": {
+    description:
+      "Scan a local codebase and propose the distinct projects worth adding to the builder's Buffalo page. Read-only. Detects coherent efforts (monorepo packages, standalone tools, subprojects); does NOT judge quality. cwd resolves from the cwd arg, BUFFALO_SCAN_CWD, or the server's working directory.",
+    handler: async (input: z.infer<typeof scanRepoInputSchema>) => {
+      const cwd = input.cwd ?? process.env["BUFFALO_SCAN_CWD"] ?? process.cwd();
+      let existingRepoUrls: string[] = [];
+      let existingTitles: string[] = [];
+      try {
+        const projects = await hostedProjectRepository(input).list();
+        existingRepoUrls = projects
+          .map((p) => p.githubRepoUrl)
+          .filter((u): u is string => Boolean(u));
+        existingTitles = projects.map((p) => p.title);
+      } catch {
+        // Dedupe is best-effort: no creds or fetch failed → scan without it.
+      }
+      return scanCodebase({
+        cwd,
+        sinceDays: input.sinceDays,
+        maxCandidates: input.maxCandidates,
+        existingRepoUrls,
+        existingTitles,
+      });
+    },
+  },
+  "buffalo.add_projects": {
+    description:
+      "Persist chosen scan candidates as link-only Buffalo projects (publishing stays explicit). Accepts free-form title/description so the co-pilot can refine the scan output. Returns new project IDs and the workspace URL to finish + publish each. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+    handler: async (input: z.infer<typeof addProjectsInputSchema>) => {
+      const { baseUrl, token } = hostedReadConfig(input);
+      const host = baseUrl.replace(/\/+$/g, "");
+      const created: { title: string; projectId: string; url: string }[] = [];
+      for (const project of input.projects) {
+        const response = await fetch(`${host}/api/builder/projects`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            title: project.title,
+            description: project.description,
+            privacy: "link",
+            primarySkills: project.primarySkills,
+            githubRepoUrl: project.githubRepoUrl,
+            evidenceBindings: project.evidenceUrls
+              ? { customUrls: project.evidenceUrls }
+              : undefined,
+          }),
+        });
+        if (!response.ok) {
+          const detail = await response.text().catch(() => "");
+          throw new Error(
+            detail ||
+              `Creating "${project.title}" failed with ${response.status}.`,
+          );
+        }
+        const data = (await response.json()) as { project: { id: string } };
+        created.push({
+          title: project.title,
+          projectId: data.project.id,
+          url: `${host}/app/${data.project.id}`,
+        });
+      }
+      return { created };
+    },
+  },
+  "buffalo.update_project": {
+    description:
+      "Add builder-provided detail to an existing Buffalo project — description, skills, current ask, proof statements, evidence links, repo URL. Nothing is scored or gated. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+    handler: async (input: z.infer<typeof updateProjectInputSchema>) => {
+      const { baseUrl, token } = hostedReadConfig(input);
+      const host = baseUrl.replace(/\/+$/g, "");
+      const body: Record<string, unknown> = {};
+      if (input.description !== undefined) {
+        body["description"] = input.description;
+      }
+      if (input.primarySkills) {
+        body["primarySkills"] = input.primarySkills;
+      }
+      if (input.currentAsk !== undefined) {
+        body["currentAsk"] = input.currentAsk;
+      }
+      if (input.proofStatements) {
+        body["proofStatements"] = input.proofStatements;
+      }
+      if (input.githubRepoUrl) {
+        body["githubRepoUrl"] = input.githubRepoUrl;
+      }
+      if (input.evidenceUrls) {
+        body["evidenceBindings"] = { customUrls: input.evidenceUrls };
+      }
+      const response = await fetch(
+        `${host}/api/builder/projects/${input.projectId}`,
+        {
+          method: "PATCH",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(body),
+        },
+      );
+      if (!response.ok) {
+        const detail = await response.text().catch(() => "");
+        throw new Error(
+          detail || `Updating project failed with ${response.status}.`,
+        );
+      }
+      return (await response.json()) as { project: unknown };
+    },
+  },
 } as const;
 
 export function createBuffaloMcpServer(): McpServer {
@@ -528,6 +673,69 @@ export function createBuffaloMcpServer(): McpServer {
     },
     async (input) =>
       content(await buffaloTools["buffalo.get_project"].handler(input)),
+  );
+
+  server.registerTool(
+    "buffalo.scan_repo",
+    {
+      title: "Scan codebase for projects",
+      description: buffaloTools["buffalo.scan_repo"].description,
+      inputSchema: scanRepoInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => {
+      const result = await buffaloTools["buffalo.scan_repo"].handler(input);
+      const workspaces = result.candidates.filter(
+        (c) => c.groupingKind === "workspace-package",
+      ).length;
+      return content(
+        result,
+        `✓ found ${result.candidates.length} candidate project(s)${
+          workspaces ? ` (${workspaces} workspace packages)` : ""
+        } in ${result.cwd}. Review with the builder, then add the chosen ones with buffalo.add_projects.`,
+      );
+    },
+  );
+
+  server.registerTool(
+    "buffalo.add_projects",
+    {
+      title: "Add Buffalo projects",
+      description: buffaloTools["buffalo.add_projects"].description,
+      inputSchema: addProjectsInputSchema,
+      annotations: {
+        readOnlyHint: false,
+      },
+    },
+    async (input) => {
+      const result = await buffaloTools["buffalo.add_projects"].handler(input);
+      const lines = result.created
+        .map((c) => `  • ${c.title} → ${c.url}`)
+        .join("\n");
+      return content(
+        result,
+        `✓ added ${result.created.length} project(s) (link-only — finish + publish in your workspace):\n${lines}`,
+      );
+    },
+  );
+
+  server.registerTool(
+    "buffalo.update_project",
+    {
+      title: "Add detail to a Buffalo project",
+      description: buffaloTools["buffalo.update_project"].description,
+      inputSchema: updateProjectInputSchema,
+      annotations: {
+        readOnlyHint: false,
+      },
+    },
+    async (input) =>
+      content(
+        await buffaloTools["buffalo.update_project"].handler(input),
+        `✓ updated project ${input.projectId}.`,
+      ),
   );
 
   server.registerResource(

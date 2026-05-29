@@ -1,8 +1,4 @@
-import {
-  buffaloPrompts,
-  buffaloTools,
-  readBuffaloResource,
-} from "./index.js";
+import { buffaloPrompts, buffaloTools, readBuffaloResource } from "./index.js";
 import { createServer } from "node:http";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -18,8 +14,14 @@ const draft = buffaloTools["buffalo.draft_project"].handler({
   context: "The repo includes screenshots and a working prototype.",
 });
 
-assert(draft.project.templateType === "engineering", "draft_project kept template type");
-assert(draft.markdown.includes("# I built a campus lab inventory tracker"), "draft_project returned markdown");
+assert(
+  draft.project.templateType === "engineering",
+  "draft_project kept template type",
+);
+assert(
+  draft.markdown.includes("# I built a campus lab inventory tracker"),
+  "draft_project returned markdown",
+);
 
 const density = buffaloTools["buffalo.check_density"].handler({
   markdown: draft.markdown,
@@ -34,27 +36,48 @@ const suggestions = buffaloTools["buffalo.suggest_evidence"].handler({
     "The latest demo is at https://loom.com/share/buffalo-demo and the repo has a merged pull request.",
 });
 
-assert(suggestions.some((item) => item.source.includes("loom.com")), "suggest_evidence found context URL");
+assert(
+  suggestions.some((item) => item.source.includes("loom.com")),
+  "suggest_evidence found context URL",
+);
 const milestone = buffaloTools["buffalo.log_milestone"].handler({
   markdown: draft.markdown,
   title: "Shipped prototype",
   date: "2026-05-17",
 });
-assert(milestone.markdown.includes("Shipped prototype"), "log_milestone returned edited markdown");
+assert(
+  milestone.markdown.includes("Shipped prototype"),
+  "log_milestone returned edited markdown",
+);
 
 const sectionLint = buffaloTools["buffalo.lint_section"].handler({
   markdown: draft.markdown,
   section: "Evidence",
 });
 assert(sectionLint.found, "lint_section found the requested section");
-assert(typeof sectionLint.report.score === "number", "lint_section returned a score");
+assert(
+  typeof sectionLint.report.score === "number",
+  "lint_section returned a score",
+);
 
 const comparison = buffaloTools["buffalo.compare_to_examples"].handler({
   markdown: draft.markdown,
   templateType: "engineering",
 });
 assert(comparison.examples.length > 0, "compare_to_examples returned examples");
-assert(comparison.comparison.projectScore >= 0, "compare_to_examples returned comparison data");
+assert(
+  comparison.comparison.projectScore >= 0,
+  "compare_to_examples returned comparison data",
+);
+
+const scan = await buffaloTools["buffalo.scan_repo"].handler({
+  cwd: process.cwd(),
+});
+assert(scan.candidates.length >= 1, "scan_repo found at least one candidate");
+assert(
+  scan.candidates.every((c) => typeof c.key === "string" && c.key.length > 0),
+  "scan_repo candidates have stable keys",
+);
 
 const hostedProject = {
   ...draft.project,
@@ -73,6 +96,11 @@ const hostedServer = createServer((request, response) => {
   }
 
   if (request.url === "/api/builder/projects") {
+    if (request.method === "POST") {
+      response.statusCode = 201;
+      response.end(JSON.stringify({ project: { id: "new-1", slug: "new-1" } }));
+      return;
+    }
     response.end(JSON.stringify({ projects: [hostedProject] }));
     return;
   }
@@ -105,19 +133,41 @@ const fetched = await buffaloTools["buffalo.get_project"].handler({
   token: "bp_smoke",
   projectId: "project-1",
 });
+const added = await buffaloTools["buffalo.add_projects"].handler({
+  baseUrl: hostedBaseUrl,
+  token: "bp_smoke",
+  projects: [{ title: "Lab Inventory", description: "A scanned project." }],
+});
 hostedServer.close();
 
 assert(listed.projects.length === 1, "list_projects returned hosted projects");
-assert(fetched.project?.id === "project-1", "get_project returned hosted project");
+assert(
+  fetched.project?.id === "project-1",
+  "get_project returned hosted project",
+);
+assert(added.created.length === 1, "add_projects created a project");
+assert(
+  added.created[0]?.url.includes("/app/new-1"),
+  "add_projects returned the workspace URL",
+);
 
-assert(readBuffaloResource("buffalo://schema/project"), "schema resource is readable");
+assert(
+  readBuffaloResource("buffalo://schema/project"),
+  "schema resource is readable",
+);
 assert(readBuffaloResource("buffalo://rubric"), "rubric resource is readable");
-assert(readBuffaloResource("buffalo://templates/engineering"), "template resource is readable");
+assert(
+  readBuffaloResource("buffalo://templates/engineering"),
+  "template resource is readable",
+);
 assert(
   Array.isArray(readBuffaloResource("buffalo://examples/engineering")),
   "examples resource is readable",
 );
-assert(buffaloPrompts["buffalo:intake"].includes("draft"), "intake prompt is registered");
+assert(
+  buffaloPrompts["buffalo:intake"].includes("draft"),
+  "intake prompt is registered",
+);
 
 console.log(
   JSON.stringify(
