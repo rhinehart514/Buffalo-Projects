@@ -100,7 +100,7 @@ function ProjectCard({ project }: ProjectCardProps) {
   const isLive = project.projectUrl || project.privacy === "public";
 
   return (
-    <Link href={`/app/projects/${project.id}`}>
+    <Link href={`/app/${project.id}`}>
       <Card
         variant="interactive"
         padding="sm"
@@ -222,6 +222,21 @@ function SourceChip({ name, connected, icon, onClick }: SourceChipProps) {
   );
 }
 
+function PipePill({ label, connected }: { label: string; connected: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[12px]">
+      <span
+        className={`size-1.5 rounded-full ${connected ? "bg-success" : "bg-foreground/25"}`}
+      />
+      <span
+        className={connected ? "text-foreground" : "text-foreground-secondary"}
+      >
+        {label}
+      </span>
+    </span>
+  );
+}
+
 export function HomeScreen() {
   const searchParams = useSearchParams();
   const {
@@ -252,7 +267,13 @@ export function HomeScreen() {
   }, []);
 
   const projectMap = new Map(projects.map((p) => [p.id, p]));
-  const logGroups = groupLogEntries(buildWorkLog(workEntries, milestones));
+  const allLog = buildWorkLog(workEntries, milestones);
+  const logGroups = groupLogEntries(allLog);
+
+  const weekAgo = Date.now() - 7 * 86_400_000;
+  const loggedThisWeek = allLog.filter(
+    (e) => e.date && new Date(e.date).getTime() >= weekAgo,
+  ).length;
 
   const sortedProjects = [...projects].sort(
     (a, b) =>
@@ -360,6 +381,29 @@ export function HomeScreen() {
           </>
         }
       />
+
+      {/* Pipe status — proof the auto-log loop is live the moment you land. */}
+      <Surface variant="panel" padding="md" radius="lg" className="mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <PipePill label="MCP" connected={Boolean(builder.hasApiKey)} />
+            <PipePill label="CLI" connected={Boolean(builder.hasApiKey)} />
+            <PipePill label="GitHub" connected={hasGithub} />
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-[13px] text-foreground-secondary">
+              {loggedThisWeek > 0
+                ? `${loggedThisWeek} logged this week`
+                : "Nothing logged yet"}
+            </span>
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/app/settings#sources">
+                {builder.hasApiKey || hasGithub ? "Manage" : "Connect"}
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </Surface>
 
       {/* The work log leads — one stream over commits, milestones, and logs. */}
       <section className="mt-8">

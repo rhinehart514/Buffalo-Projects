@@ -303,7 +303,7 @@ export function SidebarDock() {
             alt=""
             width={34}
             height={34}
-            className="size-8 rounded-control grayscale"
+            className="size-8 rounded-control"
             priority
           />
           <span className="min-w-0">

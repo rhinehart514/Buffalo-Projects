@@ -348,7 +348,7 @@ export function NewProjectModal({
       onClose();
       onCreated();
       if (newProjectId) {
-        router.push(`/app/projects/${newProjectId}`);
+        router.push(`/app/${newProjectId}`);
       }
     } catch {
       toast.error("Could not create project");

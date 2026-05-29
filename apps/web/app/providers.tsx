@@ -29,8 +29,7 @@ export function Providers({ children }: ProvidersProps) {
     <NuqsAdapter>
       <ThemeProvider
         attribute="class"
-        defaultTheme="system"
-        enableSystem
+        defaultTheme="dark"
         storageKey="buffalo-theme"
       >
         <AccessibilityProvider>

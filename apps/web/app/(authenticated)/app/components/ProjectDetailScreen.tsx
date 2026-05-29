@@ -3,16 +3,21 @@
 import {
   ArrowLeft,
   ArrowUpRight,
+  Bot,
   Check,
   Github,
+  PenLine,
   Pencil,
   Plus,
+  Terminal,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+
+import { describeActor, type LogActorKind } from "../lib/workLog";
 
 import {
   Badge,
@@ -35,6 +40,20 @@ async function getIdToken(): Promise<string | null> {
     return null;
   }
   return currentUser.getIdToken();
+}
+
+// Which tool logged this entry — so MCP / CLI / GitHub vs. manual is visible.
+function actorIcon(kind: LogActorKind) {
+  switch (kind) {
+    case "github":
+      return <Github size={12} strokeWidth={1.6} />;
+    case "agent":
+      return <Bot size={12} strokeWidth={1.6} />;
+    case "cli":
+      return <Terminal size={12} strokeWidth={1.6} />;
+    default:
+      return <PenLine size={12} strokeWidth={1.6} />;
+  }
 }
 
 function formatDate(date: Date | string | undefined | null): string {
@@ -609,13 +628,15 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
                     <p className="text-[14px] text-foreground">
                       {entry.title || entry.githubData?.message || "Update"}
                     </p>
-                    <p className="mt-0.5 text-[12px] text-foreground-secondary/60">
-                      {entry.source === "github_commit"
-                        ? "github"
-                        : entry.source === "github_release"
-                          ? "github release"
-                          : entry.source}
-                    </p>
+                    {(() => {
+                      const actor = describeActor(entry.source);
+                      return (
+                        <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-foreground-secondary/70">
+                          {actorIcon(actor.kind)}
+                          {actor.label}
+                        </p>
+                      );
+                    })()}
                   </div>
                 </div>
               ))}

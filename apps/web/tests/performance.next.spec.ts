@@ -171,14 +171,14 @@ test.describe("Performance — navigation resilience", () => {
     const routes = [
       "/",
       "/join",
-      "/example",
-      "/how-it-works",
-      "/discover",
-      "/programs",
+      "/agents",
+      "/mentors",
+      "/developers",
       "/signin",
       "/signup",
       "/",
       "/join",
+      "/agents",
     ];
 
     const errors: string[] = [];

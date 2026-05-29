@@ -46,15 +46,7 @@ export function FocusShell({
           : "justify-center pb-12 pt-24",
       )}
     >
-      {/* Logo */}
-      <Link
-        href="/"
-        className="relative z-10 mb-6 text-[15px] font-semibold tracking-tight text-foreground transition-opacity hover:opacity-80"
-        aria-label="Buffalo Projects home"
-      >
-        Buffalo Projects
-      </Link>
-
+      {/* Brand wordmark lives in the (auth) nav header — no duplicate here. */}
       <Card
         animated
         variant="raised"

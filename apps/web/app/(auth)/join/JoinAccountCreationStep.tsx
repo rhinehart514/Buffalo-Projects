@@ -4,11 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import {
-  GeneratedPagePreview,
-  TypeBadge,
-  type VisibilityIntent,
-} from "./JoinShared";
+import { TypeBadge, type VisibilityIntent } from "./JoinShared";
 
 import {
   AuthAlert,
@@ -150,11 +146,7 @@ export function JoinAccountCreationStep({
             ? "Link-only project page created. Next: send the strongest link or request one vouch."
             : "Project draft saved. Next: fix the biggest density gap, then send it.",
       );
-      router.push(
-        firstProjectId
-          ? `/app/projects/${firstProjectId}/readiness`
-          : "/app/projects",
-      );
+      router.push(firstProjectId ? `/app/${firstProjectId}` : "/app");
     } catch (err) {
       logger.error("Failed to create builder profile:", err);
       toast.error(
@@ -191,15 +183,10 @@ export function JoinAccountCreationStep({
 
       <AuthHeader
         eyebrow="Step 2 of 2 · Create your account"
-        title="Create the account that owns this profile."
+        title="Create the account that owns this page."
         titleAs="h2"
         description="Your handle becomes the public route. The project above becomes the first page you can send."
         className="mb-0"
-      />
-
-      <GeneratedPagePreview
-        artifact={artifact}
-        visibilityIntent={visibilityIntent}
       />
 
       <LinkedInButton label="Sign up with LinkedIn" />

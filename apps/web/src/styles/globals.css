@@ -48,9 +48,10 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --destructive-muted: 0 72% 51% / 0.1;
-    --success: 142 76% 36%;
+    /* Live/active/done signal — brand blue #2F73F0 (was field-green). */
+    --success: 219 87% 56%;
     --success-foreground: 0 0% 100%;
-    --success-glow: 142 76% 36% / 0.18;
+    --success-glow: 219 87% 56% / 0.18;
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 0%;
     --warning-muted: 38 92% 50% / 0.12;
@@ -84,7 +85,7 @@
     --glass-border-strong: 0 0% 0% / 0.12;
     --glass-accent-border: 0 0% 0% / 0.16;
     --primary-subtle: 0 0% 0% / 0.05;
-    --success-muted: 142 76% 36% / 0.1;
+    --success-muted: 219 87% 56% / 0.1;
     --skeleton: 0 0% 0% / 0.06;
     --nav-active: 0 0% 8%;
     --nav-active-text: 0 0% 100%;
@@ -206,10 +207,12 @@
 
     /* Semantic colors — desaturated toward evidence-workspace tones.
        Hues unchanged; chroma pulled in so they don't read Bootstrap. */
-    --success: 130 28% 50%;
+    /* Live/active/done signal — brand blue #2F73F0 (was field-green).
+       Slightly lifted lightness so it holds on the near-black surface. */
+    --success: 219 89% 60%;
     --success-foreground: 0 0% 100%;
-    --success-muted: 130 28% 50% / 0.1;
-    --success-glow: 130 28% 50% / 0.4;
+    --success-muted: 219 89% 60% / 0.1;
+    --success-glow: 219 89% 60% / 0.4;
     --warning: 36 70% 50%;
     --warning-foreground: 0 0% 0%;
     --warning-muted: 36 70% 50% / 0.1;

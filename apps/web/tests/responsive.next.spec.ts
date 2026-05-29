@@ -110,8 +110,8 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(ctaBox?.height).toBeGreaterThanOrEqual(40);
   });
 
-  test("example page content reflows to single column", async ({ page }) => {
-    await page.goto("/example");
+  test("agents page content reflows to single column", async ({ page }) => {
+    await page.goto("/agents");
     await page.waitForLoadState("networkidle");
 
     // Heading visible

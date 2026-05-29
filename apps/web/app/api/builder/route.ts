@@ -265,7 +265,12 @@ export async function GET(request: Request) {
       }
       return NextResponse.json({ builder: null });
     }
-    return NextResponse.json({ builder });
+    // Never ship the api-key hash to the client; expose only whether a key
+    // exists so the workspace can show MCP/CLI connection status.
+    const { apiKeyHash, ...safeBuilder } = builder;
+    return NextResponse.json({
+      builder: { ...safeBuilder, hasApiKey: Boolean(apiKeyHash) },
+    });
   } catch (err) {
     logger.error("Error fetching builder:", err);
     return NextResponse.json(

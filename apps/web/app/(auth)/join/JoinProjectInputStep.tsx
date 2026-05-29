@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import { ParsingDots } from "./JoinShared";
+import { LiveWorkPreview, ParsingDots } from "./JoinShared";
 
 import {
   AuthAlert,
@@ -78,54 +78,57 @@ export function JoinProjectInputStep({
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      <AuthHeader
-        eyebrow="Step 1 of 2 · Show your work"
-        title="What did you build?"
-        description="Paste a repo, live URL, doc, workflow, or plain description. Buffalo will structure it into a page you can inspect, publish, and send."
-        className="mb-0"
-      />
-
-      <form
-        onSubmit={(e) => void handleSubmit(e)}
-        className="flex flex-col gap-3"
-      >
-        <Textarea
-          ref={textareaRef}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="Paste a repo, live URL, doc, or describe the project..."
-          disabled={parsing}
-          rows={3}
-          className="min-h-[88px] text-[14px] disabled:opacity-60"
+    <div className="grid gap-6 md:grid-cols-2 md:items-stretch md:gap-8">
+      {/* Left: the input */}
+      <div className="flex flex-col gap-5">
+        <AuthHeader
+          eyebrow="Step 1 of 2 · Show your work"
+          title="What did you build?"
+          description="Paste a repo, link, or doc — or just describe what you shipped. We'll shape it into a page you can inspect, publish, and send."
+          className="mb-0"
         />
 
-        {parseError && (
-          <AuthAlert className="flex items-start gap-2">
-            <AlertCircle
-              className="mt-0.5 size-3.5 shrink-0 text-destructive"
-              strokeWidth={1.5}
-            />
-            <p>{parseError}</p>
-          </AuthAlert>
-        )}
-
-        <AuthSubmitButton
-          aria-label={parsing ? "Parsing project" : "Preview project"}
-          disabled={!value.trim() || parsing}
-          isLoading={parsing}
-          loadingLabel={<ParsingDots />}
+        <form
+          onSubmit={(e) => void handleSubmit(e)}
+          className="flex flex-col gap-3"
         >
-          Preview project
-        </AuthSubmitButton>
-      </form>
+          <Textarea
+            ref={textareaRef}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="paste a link, or describe what you shipped…"
+            disabled={parsing}
+            rows={4}
+            className="min-h-[120px] text-[14px] focus-visible:border-success focus-visible:ring-success/30 disabled:opacity-60"
+          />
 
-      <div className="text-center">
-        <p className="text-[13px] text-foreground-secondary">
-          Plain descriptions work here too. No repo, GitHub, or payment
-          required.
+          {parseError && (
+            <AuthAlert className="flex items-start gap-2">
+              <AlertCircle
+                className="mt-0.5 size-3.5 shrink-0 text-destructive"
+                strokeWidth={1.5}
+              />
+              <p>{parseError}</p>
+            </AuthAlert>
+          )}
+
+          <AuthSubmitButton
+            aria-label={parsing ? "Parsing project" : "Continue"}
+            disabled={!value.trim() || parsing}
+            isLoading={parsing}
+            loadingLabel={<ParsingDots />}
+          >
+            Continue
+          </AuthSubmitButton>
+        </form>
+
+        <p className="text-[12px] text-foreground-secondary">
+          No repo, GitHub, or payment required.
         </p>
       </div>
+
+      {/* Right: the page taking shape as you type */}
+      <LiveWorkPreview input={value} />
     </div>
   );
 }

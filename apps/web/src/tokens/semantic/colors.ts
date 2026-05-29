@@ -55,8 +55,8 @@ export const BACKGROUND = {
   },
 
   success: {
-    default: COLOR_PRIMITIVES.green[500],
-    hover: COLOR_PRIMITIVES.green[600],
+    default: COLOR_PRIMITIVES.blue[500],
+    hover: COLOR_PRIMITIVES.blue[600],
     subtle: COLOR_PRIMITIVES.semantic.successMuted,
     glow: COLOR_PRIMITIVES.semantic.successGlow,
   },
@@ -106,7 +106,7 @@ export const TEXT = {
   inverse: COLOR_PRIMITIVES.neutral[0],
 
   // Semantic text colors.
-  success: COLOR_PRIMITIVES.green[500], // #5CA368
+  success: COLOR_PRIMITIVES.blue[500], // #2F73F0 — brand blue (live/active)
   warning: COLOR_PRIMITIVES.amber[500], // #D99126
   error: COLOR_PRIMITIVES.red[500], // #C76060
   info: COLOR_PRIMITIVES.neutral[700],
@@ -152,7 +152,7 @@ export const BORDER = {
 
   // Semantic borders
   primary: COLOR_PRIMITIVES.neutral[900],
-  success: COLOR_PRIMITIVES.emerald[400], // #34D399
+  success: COLOR_PRIMITIVES.blue[400], // #4C86F4 — brand blue (live/active)
   warning: COLOR_PRIMITIVES.amber[500],
   error: COLOR_PRIMITIVES.red[600],
   info: COLOR_PRIMITIVES.neutral[700],
@@ -170,7 +170,7 @@ export const ICON = {
   inverse: COLOR_PRIMITIVES.neutral[0],
 
   // Semantic icons.
-  success: COLOR_PRIMITIVES.green[500], // #5CA368
+  success: COLOR_PRIMITIVES.blue[500], // #2F73F0 — brand blue (live/active)
   warning: COLOR_PRIMITIVES.amber[500], // #D99126
   error: COLOR_PRIMITIVES.red[500], // #C76060
   info: COLOR_PRIMITIVES.neutral[700],

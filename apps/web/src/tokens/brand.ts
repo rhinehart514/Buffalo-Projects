@@ -81,7 +81,7 @@ export const BUFFALO_BRAND = {
    * Semantic status colors.
    */
   status: {
-    success: "#5CA368",
+    success: "#2F73F0", // brand blue — live/active/done (was field-green)
     warning: "#D99126",
     error: "#C76060",
     info: "#D4D4D4",

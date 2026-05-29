@@ -1,8 +1,0 @@
-import { redirect } from "next/navigation";
-
-// Public city directory is deferred for the public-now launch (no public
-// browse; outbound-first). See WORK-SPEC.md §4.5. Original directory page
-// preserved in git history; reactivate by restoring it.
-export default function BuffaloDirectoryPage() {
-  redirect("/");
-}

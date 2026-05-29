@@ -32,7 +32,30 @@ export const COLOR_PRIMITIVES = {
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // GREEN SCALE
+  // BLUE SCALE (Live / active / success accent — brand #2F73F0)
+  // The single chromatic accent. Carries "live", "done", and active
+  // states across the product. Reserved-blue from the brand mark,
+  // promoted to the system accent.
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  blue: {
+    50: "#eef4fe",
+    100: "#d8e6fc",
+    200: "#b3ccf9",
+    300: "#7fa9f5",
+    400: "#4C86F4", // lifted for legibility on near-black surfaces
+    500: "#2F73F0", // Brand blue — the live/active/success accent
+    600: "#2563D4",
+    700: "#1E4FA8",
+    800: "#1A3F80",
+    900: "#16315E",
+    950: "#0F1F3B",
+  },
+
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // GREEN SCALE — RETIRED as an accent (2026-05-29). No longer wired
+  // into any semantic token; kept defined only so a stray reference
+  // doesn't crash. Use `blue` for live/active/success. Safe to delete
+  // once nothing imports it.
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   green: {
     50: "#f0fdf4",
@@ -133,8 +156,8 @@ export const COLOR_PRIMITIVES = {
   // SEMANTIC MUTED/GLOW TOKENS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   semantic: {
-    successMuted: "rgba(92, 163, 104, 0.1)", // #5CA3681A
-    successGlow: "rgba(92, 163, 104, 0.4)", // #5CA36866
+    successMuted: "rgba(47, 115, 240, 0.1)", // #2F73F01A — brand blue
+    successGlow: "rgba(47, 115, 240, 0.4)", // #2F73F066 — brand blue
     warningMuted: "rgba(217, 145, 38, 0.1)", // #D991261A
     warningGlow: "rgba(217, 145, 38, 0.4)", // #D9912666
     dangerMuted: "rgba(199, 96, 96, 0.1)", // #C760601A

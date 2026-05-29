@@ -3,19 +3,12 @@
 import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
-import {
-  Button,
-  Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardMeta,
-  CardTitle,
-  Input,
-} from "@/components/ui-next";
+import { LandingWorkDemo } from "./LandingWorkDemo";
+import { PushCountdown } from "./PushCountdown";
+
+import { Button } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
 
 interface BuilderShowcaseData {
@@ -63,55 +56,6 @@ function Reveal({
   );
 }
 
-// Inline paste-to-start: the hero IS the funnel. Text carries into /join.
-function HeroStarter() {
-  const router = useRouter();
-  const [draft, setDraft] = useState("");
-
-  const start = () => {
-    const trimmed = draft.trim();
-    try {
-      if (trimmed) {
-        window.sessionStorage.setItem("bp:join-draft", trimmed);
-      }
-    } catch {
-      // sessionStorage blocked; /join still opens, just not prefilled.
-    }
-    router.push("/join");
-  };
-
-  return (
-    <div className="flex flex-col gap-3">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          start();
-        }}
-        className="flex w-full max-w-[560px] flex-col gap-2.5 sm:flex-row sm:items-center"
-      >
-        <Input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder="Paste a repo, link, or what you shipped"
-          aria-label="Paste a repo, link, or describe what you shipped"
-          className="h-12 flex-1 text-[15px]"
-        />
-        <Button
-          type="submit"
-          size="lg"
-          rightIcon={<ArrowRight />}
-          className="sm:shrink-0"
-        >
-          Start
-        </Button>
-      </form>
-      <p className="font-mono text-[11px] text-foreground-tertiary">
-        No repo or login needed · 3 minutes
-      </p>
-    </div>
-  );
-}
-
 export function HomeScreen(_props: HomeScreenProps) {
   const { user, loading, initialized } = useAuthStore();
   const isAuthenticated = initialized && !loading && !!user;
@@ -137,173 +81,153 @@ export function HomeScreen(_props: HomeScreenProps) {
       <section ref={heroRef} className="relative">
         <m.div
           style={{ y: heroY, opacity: heroOpacity }}
-          className="mx-auto flex min-h-[88vh] max-w-[1100px] flex-col justify-center px-6 pt-20 md:px-10 md:pt-24"
+          className="mx-auto grid min-h-[88vh] max-w-[1180px] grid-cols-1 items-center gap-y-12 px-6 pb-16 pt-24 md:px-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-x-12"
         >
-          <m.p
-            initial={reduce ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: EASE_EXPO, delay: 0.05 }}
-            className="eyebrow mb-6"
-          >
-            Buffalo, NY&nbsp; ·&nbsp; For college builders who ship
-          </m.p>
+          <div>
+            <m.p
+              initial={reduce ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: EASE_EXPO, delay: 0.05 }}
+              className="eyebrow mb-6"
+            >
+              Buffalo, NY&nbsp; ·&nbsp; The start of something big
+            </m.p>
 
-          <h1 className="text-[64px] font-semibold leading-[0.95] tracking-normal text-foreground sm:text-[96px] md:text-[128px] lg:text-[152px]">
-            {HEADLINE_WORDS.map((word, i) => {
-              const isLast = i === HEADLINE_WORDS.length - 1;
-              const inner = (
-                <span className="block overflow-hidden pb-[0.12em]">
-                  <m.span
-                    initial={reduce ? false : { y: "110%" }}
-                    animate={{ y: "0%" }}
-                    transition={{
-                      duration: 0.8,
-                      ease: EASE_EXPO,
-                      delay: 0.15 + i * 0.11,
-                    }}
-                    className="inline-block"
-                  >
-                    {word}
-                  </m.span>
-                </span>
-              );
-              return isLast ? (
-                <span key={word} className="relative inline-block align-bottom">
-                  {inner}
-                  <m.span
-                    aria-hidden
-                    className="absolute inset-x-0 bottom-[0.1em] h-[0.055em] origin-left rounded-full bg-foreground"
-                    initial={{
-                      scaleX: reduce ? 1 : 0,
-                      opacity: reduce ? 1 : 0,
-                    }}
-                    animate={{
-                      scaleX: 1,
-                      opacity: reduce ? 1 : [0, 1, 0.72, 1],
-                    }}
-                    transition={{
-                      scaleX: {
-                        delay: reduce ? 0 : 1.05,
-                        duration: 0.7,
+            <h1 className="text-[56px] font-semibold leading-[0.95] tracking-normal text-foreground sm:text-[72px] lg:text-[80px]">
+              {HEADLINE_WORDS.map((word, i) => {
+                const isLast = i === HEADLINE_WORDS.length - 1;
+                const inner = (
+                  <span className="block overflow-hidden pb-[0.12em]">
+                    <m.span
+                      initial={reduce ? false : { y: "110%" }}
+                      animate={{ y: "0%" }}
+                      transition={{
+                        duration: 0.8,
                         ease: EASE_EXPO,
-                      },
-                      opacity: reduce
-                        ? { duration: 0 }
-                        : {
-                            delay: 1.05,
-                            duration: 4,
-                            times: [0, 0.2, 0.6, 1],
-                            repeat: Infinity,
-                            ease: "easeInOut",
-                          },
-                    }}
-                  />
-                </span>
+                        delay: 0.15 + i * 0.11,
+                      }}
+                      className="inline-block"
+                    >
+                      {word}
+                    </m.span>
+                  </span>
+                );
+                return isLast ? (
+                  <span
+                    key={word}
+                    className="relative inline-block align-bottom"
+                  >
+                    {inner}
+                    <m.span
+                      aria-hidden
+                      className="absolute inset-x-0 bottom-[0.1em] h-[0.055em] origin-left rounded-full bg-foreground"
+                      initial={{
+                        scaleX: reduce ? 1 : 0,
+                        opacity: reduce ? 1 : 0,
+                      }}
+                      animate={{
+                        scaleX: 1,
+                        opacity: reduce ? 1 : [0, 1, 0.72, 1],
+                      }}
+                      transition={{
+                        scaleX: {
+                          delay: reduce ? 0 : 1.05,
+                          duration: 0.7,
+                          ease: EASE_EXPO,
+                        },
+                        opacity: reduce
+                          ? { duration: 0 }
+                          : {
+                              delay: 1.05,
+                              duration: 4,
+                              times: [0, 0.2, 0.6, 1],
+                              repeat: Infinity,
+                              ease: "easeInOut",
+                            },
+                      }}
+                    />
+                  </span>
+                ) : (
+                  <span
+                    key={word}
+                    className="mr-[0.22em] inline-block align-bottom"
+                  >
+                    {inner}
+                  </span>
+                );
+              })}
+            </h1>
+
+            <m.p
+              initial={reduce ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.5 }}
+              className="mt-8 max-w-[44ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]"
+            >
+              Buffalo builders will get on the map — and we&rsquo;ll ship
+              continuously, every push something new, straight to the people who
+              matter.
+            </m.p>
+
+            <m.div
+              initial={reduce ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.62 }}
+              className="mt-10"
+            >
+              {isAuthenticated ? (
+                <Button asChild size="lg" rightIcon={<ArrowRight />}>
+                  <Link href="/app">Open workspace</Link>
+                </Button>
               ) : (
-                <span
-                  key={word}
-                  className="mr-[0.22em] inline-block align-bottom"
-                >
-                  {inner}
-                </span>
-              );
-            })}
-          </h1>
+                <div className="flex flex-col gap-2.5">
+                  <Button asChild size="lg" rightIcon={<ArrowRight />}>
+                    <Link href={startHref}>Get on the map</Link>
+                  </Button>
+                  <p className="font-mono text-[11px] text-foreground/45">
+                    Free · claim your handle · no login wall
+                  </p>
+                </div>
+              )}
+            </m.div>
 
-          <m.p
-            initial={reduce ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.5 }}
-            className="mt-8 max-w-[42ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]"
-          >
-            Your work, for college builders shipping in Buffalo. One link, kept
-            current by your tools.
-          </m.p>
+            <m.p
+              initial={reduce ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.8 }}
+              className="eyebrow mt-12"
+            >
+              Projects&nbsp; ·&nbsp; Vouches&nbsp; ·&nbsp; Outcomes&nbsp;
+              ·&nbsp; Agent-readable
+            </m.p>
+          </div>
 
+          {/* The film, on the page: copilot logs work, the page builds itself. */}
           <m.div
-            initial={reduce ? false : { opacity: 0, y: 14 }}
+            initial={reduce ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.62 }}
-            className="mt-10"
+            transition={{ duration: 0.8, ease: EASE_EXPO, delay: 0.7 }}
+            className="w-full"
           >
-            {isAuthenticated ? (
-              <Button asChild size="lg" rightIcon={<ArrowRight />}>
-                <Link href="/app">Open workspace</Link>
-              </Button>
-            ) : (
-              <HeroStarter />
-            )}
+            <LandingWorkDemo />
           </m.div>
-
-          <m.p
-            initial={reduce ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.8 }}
-            className="eyebrow mt-16"
-          >
-            Projects&nbsp; ·&nbsp; Vouches&nbsp; ·&nbsp; Outcomes&nbsp; ·&nbsp;
-            Agent-readable
-          </m.p>
         </m.div>
       </section>
 
-      {/* ───────────────────  TWO WAYS IN  ─────────────────── */}
+      {/* ───────────────────  MISSION  ─────────────────── */}
       <section className="border-t border-border">
-        <Reveal className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
-          <p className="eyebrow">Two ways in</p>
-          <h2 className="mt-5 max-w-[28ch] text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[34px]">
-            Students publish. Mentors vouch.
+        <Reveal className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
+          <p className="eyebrow">Why we&rsquo;re building this</p>
+          <h2 className="mt-5 max-w-[18ch] text-[32px] font-semibold leading-[1.04] tracking-normal text-foreground sm:text-[46px]">
+            Builders shouldn&rsquo;t have to wait to be found.
           </h2>
-
-          <div className="mt-10 grid gap-3 md:grid-cols-2">
-            {/* Student door — type-led, headline as anchor */}
-            <Link href="/join" className="group block no-underline">
-              <Card
-                variant="interactive"
-                padding="xl"
-                className="flex h-full flex-col transition-transform duration-300 ease-out group-hover:-translate-y-1"
-              >
-                <CardHeader>
-                  <CardMeta>Student</CardMeta>
-                  <CardTitle as="h3" className="text-[26px] leading-[1.08]">
-                    Publish what you shipped.
-                  </CardTitle>
-                  <CardDescription className="max-w-[28ch] text-[13.5px]">
-                    One link to send. Kept current by your tools.
-                  </CardDescription>
-                </CardHeader>
-                <CardFooter className="mt-auto">
-                  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
-                    Make yours <ArrowRight className="size-3.5" />
-                  </span>
-                </CardFooter>
-              </Card>
-            </Link>
-
-            {/* Mentor door — discovery-led with vouching as secondary action */}
-            <Link href="/mentors" className="group block no-underline">
-              <Card
-                variant="interactive"
-                padding="xl"
-                className="flex h-full flex-col transition-transform duration-300 ease-out group-hover:-translate-y-1"
-              >
-                <CardHeader>
-                  <CardMeta>Mentor / Recruiter</CardMeta>
-                  <CardTitle as="h3" className="text-[26px] leading-[1.08]">
-                    Find Buffalo builders worth backing.
-                  </CardTitle>
-                  <CardDescription className="max-w-[28ch] text-[13.5px]">
-                    See what students actually shipped — not what they claim.
-                  </CardDescription>
-                </CardHeader>
-                <CardFooter className="mt-auto">
-                  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-all group-hover:gap-2.5">
-                    See how mentors plug in <ArrowRight className="size-3.5" />
-                  </span>
-                </CardFooter>
-              </Card>
-            </Link>
-          </div>
+          <p className="mt-6 max-w-[52ch] text-[16px] leading-[1.6] text-foreground-secondary md:text-[18px]">
+            The mentors, recruiters, and collaborators who change your
+            trajectory sit behind résumé piles and locked inboxes. We flip it:
+            your work reaches them directly, through tools you control.
+            You&rsquo;re not waiting to get discovered — you&rsquo;re the one
+            making the opportunity.
+          </p>
         </Reveal>
       </section>
 
@@ -314,11 +238,11 @@ export function HomeScreen(_props: HomeScreenProps) {
             <div>
               <p className="eyebrow">When someone comes looking</p>
               <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
-                After the demo day. After the launch. After it caught.
+                One link. Everything you&rsquo;ve actually shipped.
               </h2>
               <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.55] text-foreground-secondary">
-                One link. Built to be read by the next person who matters — or
-                by their assistant.
+                Built to be read by the next person who matters — or the agent
+                they send first.
               </p>
             </div>
             <dl className="divide-y divide-border">
@@ -345,16 +269,17 @@ export function HomeScreen(_props: HomeScreenProps) {
         <Reveal className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <div className="grid gap-12 md:grid-cols-[0.55fr_1fr] md:items-start md:gap-16">
             <div>
-              <p className="eyebrow">Your work logs itself</p>
+              <p className="eyebrow">It&rsquo;s your pipe</p>
               <h2 className="mt-5 text-[28px] font-semibold leading-[1.08] tracking-normal text-foreground sm:text-[36px]">
-                Your terminal updates your profile.
+                Your terminal updates your page.
               </h2>
               <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.6] text-foreground-secondary">
-                No manual logging. Hook MCP up to Claude or Cursor and your AI
-                co-pilot writes shipped work into your profile as you build. Run{" "}
+                Wire MCP into Claude or Cursor and your agent writes shipped
+                work to your page as you build. Run{" "}
                 <span className="font-mono text-foreground">buffalo push</span>{" "}
-                from the terminal. Connect GitHub once and your commits show up
-                as milestones automatically.
+                from the terminal. Connect GitHub once — commits become
+                milestones. Your AI represents your work directly, to
+                whoever&rsquo;s looking.
               </p>
             </div>
             <div className="flex flex-col gap-6 text-[14.5px] leading-[1.6] text-foreground-secondary">
@@ -393,14 +318,19 @@ export function HomeScreen(_props: HomeScreenProps) {
         <Reveal className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <div className="grid gap-12 md:grid-cols-[0.55fr_1fr] md:items-start md:gap-16">
             <div>
-              <p className="eyebrow">For AI hiring agents</p>
+              <p className="eyebrow">No middleman</p>
               <h2 className="mt-5 text-[28px] font-semibold leading-[1.08] tracking-normal text-foreground sm:text-[36px]">
-                Built to be read by your assistant.
+                Your work talks to their agents — directly.
               </h2>
-              <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.6] text-foreground-secondary">
-                LinkedIn locks down its API. Resumes are PDF noise. We make it
-                easy for AI hiring tools to read your profile and know what
-                you&rsquo;ve actually shipped.
+              <p className="mt-5 max-w-[38ch] text-[14px] leading-[1.6] text-foreground-secondary">
+                The old way: your résumé waits in a pile, a platform rents you
+                access to your own network, someone else decides if you&rsquo;re
+                seen. The new way: your work is machine-readable —{" "}
+                <span className="font-mono text-foreground">MCP</span>, a JSON
+                twin,{" "}
+                <span className="font-mono text-foreground">project.md</span> —
+                so the agents doing the looking read it straight from the
+                source. You represent yourself.
               </p>
             </div>
             <div className="flex flex-col gap-6 text-[14.5px] leading-[1.6] text-foreground-secondary">
@@ -459,6 +389,9 @@ export function HomeScreen(_props: HomeScreenProps) {
           </div>
         </Reveal>
       </section>
+
+      {/* Floating cadence signal — pinned bottom-right across the landing. */}
+      <PushCountdown />
     </div>
   );
 }

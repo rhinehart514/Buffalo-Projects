@@ -11,6 +11,24 @@ the data model and invariants. **This file describes the bet.**
 > the headline is *Show your work*). "Proof page" is retired. The full IA
 > contract is in `WORK-SPEC.md`.
 
+> **Direction update (2026-05-29).** Pulling the Buffalo-ecosystem energy
+> (see "Post-launch direction" and "ecosystem partnerships" below)
+> **forward into the launch narrative.** The landing now leads with
+> movement — *"the start of something big," "get on the map,"* and a live
+> countdown to a continuous cadence of **pushes** — instead of the
+> individual *"send one link to land work"* / recruiter frame.
+> **Recruiters are deferred ("down the road"):** the machine-readable /
+> hiring-agent moat (bet #2) still stands as product capability, but it is
+> no longer the landing pitch. **The next push is a Buffalo *events* GTM
+> asset** — one public surface of all Buffalo events, where builders attach
+> projects to the past events they shipped at and show progression since.
+> This is a sanctioned upcoming GTM artifact (**teased** on the landing now,
+> **not built**), and it *qualifies* the "No peer browsing / pure outbound"
+> line below: a curated **events** directory is allowed as a GTM asset;
+> general peer feeds / follows / reactions are still refused. The bet's
+> three commitments — profile is the artifact, the agent loop is the moat,
+> Buffalo is the identity — are unchanged.
+
 ## Position
 
 Buffalo Projects is where college builders shipping in Buffalo show

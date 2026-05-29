@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 export const SETTINGS_SECTIONS = [
   { id: "account", label: "Account" },
-  { id: "sources", label: "Sources" },
+  { id: "sources", label: "Connections" },
   { id: "profile", label: "Identity" },
   { id: "privacy", label: "Privacy" },
   { id: "discovery", label: "Discovery" },

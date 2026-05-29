@@ -7,6 +7,58 @@ Working note. Read first when starting in this repo.
 > and *show* your work. "Proof page" is retired (nav, landing, marketing,
 > the `/b/[handle]` page, and these docs). Full IA contract: `WORK-SPEC.md`.
 
+> **Direction update (2026-05-29).** The landing (`/`) now leads with a
+> **Buffalo-ecosystem movement** frame, not "make a page and send the link
+> to a recruiter." Hero: *"the start of something big"* + **"Get on the
+> map"** (→ `/join`); a rolling **countdown to the next push** (continuous
+> cadence — `app/(public)/_components/PushCountdown.tsx`, floats
+> bottom-right, **placeholder cadence: set the real anchor/interval before
+> shipping public**); and `LandingWorkDemo.tsx`, a looped demo of the
+> copilot logging work → the page building itself → shipping into the push.
+> **Recruiter / hiring framing is deferred** ("down the road") — pulled from
+> landing + demo copy; the capability and the agent-readable moat stay in
+> the product. **The next push = a Buffalo *events* GTM asset** (all Buffalo
+> events in one place; builders attach projects to the past events they
+> shipped at; show progression since the event). It is **teased only** —
+> do NOT build the events directory or add an `Event` entity to
+> `@buffalo/schema` without an explicit go (it bumps the "no peer browsing /
+> no directory" lines and the schema). Visual: **dark is the
+> product-wide default** (`next-themes` `defaultTheme="dark"`, no toggle in
+> UI; the landing's old force-dark workaround was removed) and the single
+> chromatic accent is **brand blue `#2F73F0`** — the sage green is retired
+> across the tokens (the `success` channel is now blue at both the CSS-var
+> and TS layers). Movement/landing copy voice: lowercase, wry, insider,
+> locally-rooted ("around here," the rhetorical "right?"). The six-step
+> day-one session and the product mechanics below are unchanged. The bet:
+> `STRATEGY.md`.
+>
+> **Landing copy (done 2026-05-29).** The whole landing now tells one
+> movement story: hero (future-tense cadence promise) → Mission
+> ("Builders shouldn't have to wait to be found" — mentors/recruiters are
+> the *who*, present-tense mission, not a coming-soon door) → "One link" →
+> "It's your pipe" (autonomy) → "No middleman" (agent-readable thesis,
+> attacks the *process* not any party — stays pro-Buffalo-tech). The
+> "Two ways in" Student/Mentor cards were replaced by the Mission section.
+> Still placeholder before shipping `/` public: countdown cadence + anchor
+> + `PUSHES[]` drops in `PushCountdown.tsx`.
+>
+> **IA cleanup (done 2026-05-29).** `/join` compressed 3→2 steps (removed the
+> redundant preview screen + premature visibility chooser; deleted
+> `JoinArtifactPreviewStep.tsx`). `/agents` rebuilt as a side-rail AEO docs
+> page (FAQPage JSON-LD). Project links now hit canonical `/app/{id}` (no
+> redirect hop). **Deleted** the deferred routes `/in/*`, `/at/*`,
+> `/programs` (+`[id]`), `/app/discover`, `/app/programs/new`, **and**
+> `/example*` + `/discover/*`. Coordinated change: middleware redirects that
+> targeted them were repointed (`/builders`→`/`, `/opportunities`+`/cohorts`
+> →`/app`, removed the `/discover/dashboard*` legacy hops); the stale e2e
+> specs (`navigation-and-redirects`, `public-pages`, `accessibility`,
+> `performance`, `responsive`) were rewritten to the current IA (they had
+> drifted to a long-gone IA regardless). Verified: typecheck green; e2e
+> passes on Chromium/Mobile Chrome (webkit binaries aren't installed locally,
+> so those are launch errors not assertion failures). Reversible via git; the
+> `/api/programs` + `/api/discover` paused APIs **stay**. The "Resurrecting
+> deleted route groups" refusal below now also covers these UI routes.
+
 ## What this is
 
 Buffalo Projects is the work page Buffalo college builders send — where

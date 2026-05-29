@@ -22,8 +22,8 @@ test.describe("Accessibility — axe-core Audits", () => {
     });
   });
 
-  test("/example has no accessibility violations", async ({ page }) => {
-    await page.goto("/example", { waitUntil: "domcontentloaded" });
+  test("/agents has no accessibility violations", async ({ page }) => {
+    await page.goto("/agents", { waitUntil: "domcontentloaded" });
     await injectAxe(page);
     await checkA11y(page, undefined, {
       axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
@@ -32,8 +32,8 @@ test.describe("Accessibility — axe-core Audits", () => {
     });
   });
 
-  test("/programs has no accessibility violations", async ({ page }) => {
-    await page.goto("/programs", { waitUntil: "domcontentloaded" });
+  test("/developers has no accessibility violations", async ({ page }) => {
+    await page.goto("/developers", { waitUntil: "domcontentloaded" });
     await injectAxe(page);
     await checkA11y(page, undefined, {
       axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
@@ -119,8 +119,8 @@ test.describe("Accessibility — Heading Hierarchy", () => {
   const pages = [
     { path: "/", name: "Home" },
     { path: "/join", name: "Join" },
-    { path: "/example", name: "Example" },
-    { path: "/programs", name: "Programs" },
+    { path: "/agents", name: "Agents" },
+    { path: "/developers", name: "Developers" },
   ];
 
   for (const { path, name } of pages) {

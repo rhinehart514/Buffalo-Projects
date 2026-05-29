@@ -271,8 +271,8 @@ export const BADGE = {
     radius: BORDER_RADIUS.md,
   },
   success: {
-    background: COLOR_PRIMITIVES.semantic.successMuted, // #5CA3681A
-    text: COLOR_PRIMITIVES.green[500], // #5CA368
+    background: COLOR_PRIMITIVES.semantic.successMuted, // #2F73F01A — brand blue
+    text: COLOR_PRIMITIVES.blue[500], // #2F73F0 — brand blue
     border: "transparent",
     radius: BORDER_RADIUS.md,
   },
@@ -517,9 +517,9 @@ export const WEDGE = {
       text: COLOR_PRIMITIVES.neutral[700],
     },
     supported: {
-      background: COLOR_PRIMITIVES.semantic.successMuted, // #5CA3681A
-      border: "rgba(92, 163, 104, 0.3)", // #5CA3684D
-      text: COLOR_PRIMITIVES.green[500], // #5CA368
+      background: COLOR_PRIMITIVES.semantic.successMuted, // #2F73F01A — brand blue
+      border: "rgba(47, 115, 240, 0.3)", // #2F73F04D — brand blue
+      text: COLOR_PRIMITIVES.blue[500], // #2F73F0 — brand blue
     },
   },
 

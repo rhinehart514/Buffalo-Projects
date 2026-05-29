@@ -15,9 +15,7 @@ test.describe("Landing Page", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Show your work." }),
     ).toBeVisible();
-    await expect(
-      page.getByText("For college builders who ship"),
-    ).toBeVisible();
+    await expect(page.getByText("For college builders who ship")).toBeVisible();
     await expect(page.getByPlaceholder(/paste a repo/i)).toBeVisible();
     await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
     await expect(page.locator('header a[href="/join"]:visible')).toBeVisible();

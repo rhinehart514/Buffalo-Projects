@@ -104,22 +104,7 @@ export function middleware(request: NextRequest) {
 
   if (pathname === "/builders") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/example", request.url), 301),
-    );
-  }
-
-  if (pathname === "/discover/dashboard") {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/discover/workspace", request.url), 301),
-    );
-  }
-
-  if (pathname === "/discover/dashboard/settings") {
-    return applySecurityHeaders(
-      NextResponse.redirect(
-        new URL("/discover/workspace/settings", request.url),
-        301,
-      ),
+      NextResponse.redirect(new URL("/", request.url), 301),
     );
   }
 
@@ -138,13 +123,13 @@ export function middleware(request: NextRequest) {
 
   if (pathname === "/opportunities" || pathname.startsWith("/opportunities/")) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/discover", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 301),
     );
   }
 
   if (pathname === "/cohorts" || pathname.startsWith("/cohorts/")) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/discover", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 301),
     );
   }
 

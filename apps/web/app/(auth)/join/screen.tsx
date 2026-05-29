@@ -4,7 +4,6 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { JoinAccountCreationStep } from "./JoinAccountCreationStep";
-import { JoinArtifactPreviewStep } from "./JoinArtifactPreviewStep";
 import { JoinProjectInputStep } from "./JoinProjectInputStep";
 import type { JoinStep, VisibilityIntent } from "./JoinShared";
 import { JoinTokenInvite } from "./JoinTokenInvite";
@@ -21,8 +20,9 @@ export function JoinScreen() {
   const [step, setStep] = useState<JoinStep>("input");
   const [artifact, setArtifact] = useState<ParsedArtifact | null>(null);
   const [rawInput, setRawInput] = useState("");
-  const [visibilityIntent, setVisibilityIntent] =
-    useState<VisibilityIntent>("link");
+  // Projects are created link-only by default (privacy invariant); the builder
+  // chooses to publish later from /app — so join no longer asks visibility.
+  const visibilityIntent: VisibilityIntent = "link";
 
   // Token invite flow is preserved unchanged
   if (token) {
@@ -47,6 +47,7 @@ export function JoinScreen() {
   return (
     <FocusShell
       align={step === "input" ? "center" : "top"}
+      maxWidth={step === "input" ? 820 : 440}
       cardClassName="border-border shadow-sm"
       fineprint={
         <p className="text-[13px] text-foreground-secondary">
@@ -60,21 +61,8 @@ export function JoinScreen() {
           onArtifact={(parsed, raw) => {
             setArtifact(parsed);
             setRawInput(raw);
-            setStep("preview");
-          }}
-        />
-      )}
-
-      {step === "preview" && artifact && (
-        <JoinArtifactPreviewStep
-          artifact={artifact}
-          visibilityIntent={visibilityIntent}
-          onVisibilityIntent={setVisibilityIntent}
-          onConfirm={(intent) => {
-            setVisibilityIntent(intent);
             setStep("account");
           }}
-          onBack={() => setStep("input")}
         />
       )}
 

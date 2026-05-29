@@ -303,7 +303,9 @@ if (
   !programPostPage.includes('redirect("/app")') &&
   !programPostPage.includes("redirect('/app')")
 ) {
-  failures.push("/app/programs/new must redirect to the builder hub while Programs is deferred.");
+  failures.push(
+    "/app/programs/new must redirect to the builder hub while Programs is deferred.",
+  );
 }
 
 if (existsSync(join(appRoot, programPostScreenPath))) {

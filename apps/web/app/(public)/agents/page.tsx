@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardMeta,
   CardTitle,
+  Rail,
 } from "@/components/ui-next";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -41,6 +42,14 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
 };
+
+// Side-rail nav targets — labels point at the question-shaped section ids.
+const SECTIONS = [
+  { id: "overview", label: "Overview" },
+  { id: "primitives", label: "The primitives" },
+  { id: "wire-up", label: "Wire it up" },
+  { id: "behavior", label: "Behavior notes" },
+];
 
 const PRIMITIVES = [
   {
@@ -83,18 +92,45 @@ const FAQS = [
     a: "A profile or project that returns 404 without a ?token=… query is intentionally gated. Do not retry or guess tokens — treat as not-public.",
   },
   {
+    q: "Which format should I read?",
+    a: "Prefer the JSON twin at /b/{handle}/json or the MCP server. Treat the HTML page as the human view of the same data.",
+  },
+  {
     q: "Does Buffalo cache, embed, or rank candidates?",
     a: "No. Buffalo is the source of truth. Ranking and embedding live in your agent.",
   },
-  {
-    q: "Can my hiring tool list itself as an org here?",
-    a: "Yes. /discover/signup.",
-  },
 ];
+
+// FAQPage structured data — lets answer engines lift the Q&A directly (AEO).
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQS.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+
+function RailLink({ href, children }: { href: string; children: string }) {
+  return (
+    <a
+      href={href}
+      className="block rounded-control px-2.5 py-1.5 text-[13px] text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground"
+    >
+      {children}
+    </a>
+  );
+}
 
 export default function AgentsPage() {
   return (
     <div className="bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+
       {/* HERO */}
       <section>
         <div className="mx-auto max-w-[1100px] px-6 pb-12 pt-20 md:px-10 md:pb-16 md:pt-28">
@@ -104,9 +140,9 @@ export default function AgentsPage() {
           </h1>
           <p className="mt-7 max-w-[60ch] text-[16px] leading-[1.6] text-foreground-secondary md:text-[18px]">
             LinkedIn locks down its API. Resumes are PDF noise. We make it easy
-            for AI hiring tools to read a Buffalo builder&rsquo;s profile and
-            see exactly what they&rsquo;ve shipped — MCP server, JSON twin per
-            profile, lintable{" "}
+            for AI hiring tools to read a Buffalo builder&rsquo;s page and see
+            exactly what they&rsquo;ve shipped — MCP server, JSON twin per page,
+            lintable{" "}
             <code className="font-mono text-[0.92em] text-foreground">
               project.md
             </code>
@@ -126,86 +162,137 @@ export default function AgentsPage() {
         </div>
       </section>
 
-      {/* FOUR PRIMITIVES */}
+      {/* DOCS BODY — sticky side rail + question-shaped sections */}
       <section className="border-t border-border">
-        <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
-          <p className="eyebrow">Four primitives</p>
-          <h2 className="mt-5 max-w-[24ch] text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
-            Everything your agent needs to source from Buffalo.
-          </h2>
-
-          <div className="mt-10 grid gap-3 md:grid-cols-2">
-            {PRIMITIVES.map((p) => (
-              <Card
-                key={p.label}
-                variant="interactive"
-                padding="xl"
-                className="flex h-full flex-col"
+        <div className="mx-auto grid max-w-[1100px] gap-x-12 gap-y-10 px-6 py-16 md:px-10 md:py-20 lg:grid-cols-[210px_1fr]">
+          {/* Side rail */}
+          <Rail
+            title="On this page"
+            className="hidden self-start lg:sticky lg:top-24 lg:block"
+          >
+            <nav className="flex flex-col gap-0.5">
+              {SECTIONS.map((s) => (
+                <RailLink key={s.id} href={`#${s.id}`}>
+                  {s.label}
+                </RailLink>
+              ))}
+            </nav>
+            <div className="mt-4 flex flex-col gap-0.5 border-t border-border pt-4">
+              <a
+                href="/llms.txt"
+                className="block rounded-control px-2.5 py-1.5 font-mono text-[12px] text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground"
               >
-                <CardHeader>
-                  <CardMeta>{p.label}</CardMeta>
-                  <CardTitle as="h3" className="text-[20px]">
-                    {p.title}
-                  </CardTitle>
-                  <CardDescription className="text-[14px]">
-                    {p.body}
-                  </CardDescription>
-                </CardHeader>
-                <CardFooter className="mt-auto">
-                  <Link
-                    href={p.href}
-                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"
+                /llms.txt
+              </a>
+              <a
+                href="/.well-known/buffalo.json"
+                className="block rounded-control px-2.5 py-1.5 font-mono text-[12px] text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground"
+              >
+                /.well-known/buffalo.json
+              </a>
+            </div>
+          </Rail>
+
+          {/* Content */}
+          <div className="flex min-w-0 flex-col gap-16">
+            {/* Overview */}
+            <section id="overview" className="scroll-mt-24">
+              <p className="eyebrow">Overview</p>
+              <h2 className="mt-5 max-w-[24ch] text-[26px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[32px]">
+                What is Buffalo Projects, for an agent?
+              </h2>
+              <p className="mt-5 max-w-[62ch] text-[15px] leading-[1.6] text-foreground-secondary">
+                Buffalo Projects is the canonical, machine-readable record of
+                what a Buffalo builder has shipped — a stable JSON twin, an MCP
+                server, and a lintable{" "}
+                <code className="font-mono text-[0.92em] text-foreground">
+                  project.md
+                </code>{" "}
+                behind every public page. Your agent reads the real work
+                straight from the source, not a scraped résumé.
+              </p>
+            </section>
+
+            {/* Primitives */}
+            <section id="primitives" className="scroll-mt-24">
+              <p className="eyebrow">The primitives</p>
+              <h2 className="mt-5 max-w-[24ch] text-[26px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[32px]">
+                How does an agent read a builder&rsquo;s work?
+              </h2>
+              <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                {PRIMITIVES.map((p) => (
+                  <Card
+                    key={p.label}
+                    variant="interactive"
+                    padding="xl"
+                    className="flex h-full flex-col"
                   >
-                    {p.hrefLabel} →
-                  </Link>
-                </CardFooter>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* REFERENCE POINTER */}
-      <section className="border-t border-border bg-muted/45">
-        <div className="mx-auto max-w-[1100px] px-6 py-16 md:px-10 md:py-20">
-          <p className="eyebrow">Wire it up</p>
-          <h2 className="mt-5 max-w-[28ch] text-[24px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[30px]">
-            MCP config, JSON shape, and CLI commands live in the developer
-            reference.
-          </h2>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Button asChild size="md">
-              <Link href="/developers">Open developer reference</Link>
-            </Button>
-            <Button asChild size="md" variant="ghost">
-              <a href="/llms.txt">Read /llms.txt</a>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="border-t border-border bg-muted/45">
-        <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
-          <p className="eyebrow">FAQ for agents</p>
-          <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
-            Behavior notes.
-          </h2>
-          <dl className="mt-10 divide-y divide-border">
-            {FAQS.map((f) => (
-              <div
-                key={f.q}
-                className="grid gap-3 py-6 first:pt-0 last:pb-0 md:grid-cols-[0.55fr_1fr] md:gap-12"
-              >
-                <dt className="text-[15px] font-semibold leading-[1.35] text-foreground">
-                  {f.q}
-                </dt>
-                <dd className="text-[14px] leading-[1.6] text-foreground-secondary">
-                  {f.a}
-                </dd>
+                    <CardHeader>
+                      <CardMeta>{p.label}</CardMeta>
+                      <CardTitle as="h3" className="text-[19px]">
+                        {p.title}
+                      </CardTitle>
+                      <CardDescription className="text-[13.5px]">
+                        {p.body}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardFooter className="mt-auto">
+                      <Link
+                        href={p.href}
+                        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"
+                      >
+                        {p.hrefLabel} →
+                      </Link>
+                    </CardFooter>
+                  </Card>
+                ))}
               </div>
-            ))}
-          </dl>
+            </section>
+
+            {/* Wire it up */}
+            <section id="wire-up" className="scroll-mt-24">
+              <p className="eyebrow">Wire it up</p>
+              <h2 className="mt-5 max-w-[24ch] text-[26px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[32px]">
+                How do I connect my agent?
+              </h2>
+              <p className="mt-5 max-w-[62ch] text-[15px] leading-[1.6] text-foreground-secondary">
+                MCP config, the JSON shape, and CLI commands live in the
+                developer reference. Point your host at the MCP server, or read
+                the JSON twin directly — both round-trip the same schema.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Button asChild size="md">
+                  <Link href="/developers">Open developer reference</Link>
+                </Button>
+                <Button asChild size="md" variant="ghost">
+                  <a href="/llms.txt">Read /llms.txt</a>
+                </Button>
+              </div>
+            </section>
+
+            {/* Behavior notes */}
+            <section id="behavior" className="scroll-mt-24">
+              <p className="eyebrow">Behavior notes</p>
+              <h2 className="mt-5 max-w-[24ch] text-[26px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[32px]">
+                How should an agent behave here?
+              </h2>
+              <dl className="mt-8 divide-y divide-border">
+                {FAQS.map((f) => (
+                  <div
+                    key={f.q}
+                    className="grid gap-3 py-6 first:pt-0 last:pb-0 md:grid-cols-[0.5fr_1fr] md:gap-10"
+                  >
+                    <dt className="text-[15px] font-semibold leading-[1.35] text-foreground">
+                      {f.q}
+                    </dt>
+                    <dd className="text-[14px] leading-[1.6] text-foreground-secondary">
+                      {f.a}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          </div>
         </div>
       </section>
 

@@ -2,38 +2,22 @@ import { expect, test } from "@playwright/test";
 
 test.describe("Navigation", () => {
   test("brand links to home", async ({ page }) => {
-    await page.goto("/how-it-works", { waitUntil: "domcontentloaded" });
+    await page.goto("/agents", { waitUntil: "domcontentloaded" });
 
     const brand = page.locator('header a[href="/"]').first();
     await expect(brand).toBeVisible();
     await expect(brand).toHaveAccessibleName(/buffalo projects/i);
   });
 
-  test("nav links work for current public IA", async ({ page }) => {
+  test("current public nav links are present", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    await page.locator('header a[href="/how-it-works"]').click();
-    await expect(page).toHaveURL(/\/how-it-works/);
-    await expect(page.locator("h1")).toContainText(
-      "Drop a project. Make it dense.",
-    );
-
-    await page.goto("/", { waitUntil: "domcontentloaded" });
-
-    await page.locator('header a[href="/example"]').click();
-    await expect(page).toHaveURL(/\/example/);
-    await expect(page.locator("h1")).toContainText(
-      "A project page should make real work inspectable.",
-    );
-
-    await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(
-      page.locator('header a[href="/discover"]').first(),
-    ).toBeVisible();
     await expect(
       page.locator('header a[href="/mentors"]').first(),
     ).toBeVisible();
-    await expect(page.locator('header a[href="/join"]').first()).toBeVisible();
+    await expect(
+      page.locator('header a[href="/developers"]').first(),
+    ).toBeVisible();
   });
 });
 
@@ -57,9 +41,9 @@ test.describe("Legacy Redirects", () => {
     await expect(page).toHaveURL(/\/how-it-works/);
   });
 
-  test("/builders redirects to /example", async ({ page }) => {
+  test("/builders redirects home", async ({ page }) => {
     await page.goto("/builders", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/example/);
+    expect(new URL(page.url()).pathname).toBe("/");
   });
 
   test("/mentor redirects to /join", async ({ page }) => {
@@ -67,16 +51,12 @@ test.describe("Legacy Redirects", () => {
     await expect(page).toHaveURL(/\/join/);
   });
 
-  test("removed B2B stubs redirect to active public surfaces", async ({
-    page,
-  }) => {
-    await page.goto("/employer", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/discover/);
-    await expect(page.locator("h1")).toContainText("Find builders by proof.");
+  test("deferred B2B stubs redirect into the app", async ({ page }) => {
+    await page.goto("/opportunities", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/signin|\/app/);
 
-    await page.goto("/university", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/discover/);
-    await expect(page.locator("h1")).toContainText("Find builders by proof.");
+    await page.goto("/cohorts", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/signin|\/app/);
   });
 
   test("/profile and /gallery end at sign in for anonymous visitors", async ({
@@ -153,13 +133,7 @@ test.describe("Mobile Navigation", () => {
     const mobileMenu = page.locator("#public-mobile-menu");
     await expect(mobileMenu).toBeVisible();
     await expect(
-      mobileMenu.getByRole("link", { name: /how it works/i }),
-    ).toBeVisible();
-    await expect(
-      mobileMenu.getByRole("link", { name: /example/i }),
-    ).toBeVisible();
-    await expect(
-      mobileMenu.getByRole("link", { name: /for orgs/i }),
+      mobileMenu.getByRole("link", { name: /for mentors/i }),
     ).toBeVisible();
   });
 

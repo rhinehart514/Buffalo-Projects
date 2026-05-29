@@ -115,7 +115,9 @@ describe("GET /api/builder", () => {
     const data = await res.json();
 
     expect(res.status).toBe(200);
-    expect(data.builder).toEqual(builder);
+    // The route strips apiKeyHash and surfaces a hasApiKey flag for the
+    // hub pipe-status strip; the mock builder has no apiKeyHash → false.
+    expect(data.builder).toEqual({ ...builder, hasApiKey: false });
   });
 
   it("returns { builder: null } when builder does not exist", async () => {

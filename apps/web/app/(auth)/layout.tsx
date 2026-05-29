@@ -20,7 +20,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           >
             <span
               aria-hidden="true"
-              className="size-7 shrink-0 rounded-control bg-cover bg-center grayscale ring-1 ring-border"
+              className="size-7 shrink-0 rounded-control bg-cover bg-center ring-1 ring-border"
               style={{ backgroundImage: "url('/logo.png')" }}
             />
             <span className="truncate text-sm font-semibold tracking-tight text-foreground">
