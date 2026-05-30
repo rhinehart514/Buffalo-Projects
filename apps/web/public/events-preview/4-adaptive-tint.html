@@ -1,0 +1,1783 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Buffalo Projects — Ecosystem Map</title>
+    <style>
+      :root {
+        --header-h: 48px;
+        --rail-h: 40px;
+        --canvas: #080808;
+        --surface: #111111;
+        --surface-el: #171717;
+        --text: #f5f5f5;
+        --text-2: #a3a3a3;
+        --text-3: #737373;
+        --brand: #2f73f0;
+        --brand-soft: rgba(47, 115, 240, 0.12);
+        --hairline: rgba(255, 255, 255, 0.06);
+        --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+          system-ui, sans-serif;
+        background: var(--canvas);
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* hide scrollbars but keep scroll */
+      .noscroll {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      .noscroll::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* ─────────── TOP BAR ─────────── */
+      .topbar {
+        height: var(--header-h);
+        flex: 0 0 var(--header-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        background: rgba(8, 8, 8, 0.82);
+        backdrop-filter: blur(40px) saturate(1.6);
+        -webkit-backdrop-filter: blur(40px) saturate(1.6);
+        border-bottom: 1px solid var(--hairline);
+        position: relative;
+        z-index: 50;
+      }
+      .lockup {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .mark {
+        width: 20px;
+        height: 20px;
+        border-radius: 5px;
+        background: var(--brand);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 12px;
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.18) inset,
+          0 2px 8px rgba(47, 115, 240, 0.4);
+      }
+      .wordmark {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      /* view toggle pill */
+      .toggle {
+        position: relative;
+        display: flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--hairline);
+        border-radius: 999px;
+        padding: 3px;
+        gap: 0;
+      }
+      .toggle-ind {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        height: calc(100% - 6px);
+        width: calc(50% - 3px);
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 999px;
+        transition: transform 320ms cubic-bezier(0.2, 0.9, 0.25, 1);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      }
+      .toggle.cal .toggle-ind {
+        transform: translateX(100%);
+      }
+      .toggle button {
+        position: relative;
+        z-index: 1;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-2);
+        padding: 5px 18px;
+        border-radius: 999px;
+        transition: color 200ms ease;
+        font-family: inherit;
+      }
+      .toggle button.active {
+        color: var(--text);
+      }
+      .topbar-right {
+        width: 120px;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .corner-label {
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        color: var(--text-3);
+        text-transform: uppercase;
+      }
+
+      /* ─────────── FILTER RAIL ─────────── */
+      .rail {
+        height: var(--rail-h);
+        flex: 0 0 var(--rail-h);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 16px;
+        overflow-x: auto;
+        background: rgba(17, 17, 17, 0.6);
+        backdrop-filter: blur(20px) saturate(1.3);
+        -webkit-backdrop-filter: blur(20px) saturate(1.3);
+        border-bottom: 1px solid var(--hairline);
+        -webkit-overflow-scrolling: touch;
+        position: relative;
+        z-index: 40;
+      }
+      .chip {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        height: 26px;
+        padding: 0 11px;
+        border-radius: 999px;
+        border: 1px solid var(--hairline);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text-2);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          background 200ms ease,
+          color 200ms ease,
+          border-color 200ms ease;
+      }
+      .chip:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .chip .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: oklch(55% 0.18 var(--cat-hue));
+        flex: 0 0 auto;
+      }
+      .chip.active {
+        background: oklch(22% 0.05 var(--cat-hue) / 0.85);
+        border-color: oklch(45% 0.1 var(--cat-hue) / 0.6);
+        color: var(--text);
+      }
+      .chip.all.active {
+        background: var(--brand-soft);
+        border-color: rgba(47, 115, 240, 0.4);
+        color: var(--text);
+      }
+      .chip.all .dot {
+        background: var(--brand);
+      }
+
+      /* ─────────── MAIN ─────────── */
+      .main {
+        flex: 1 1 auto;
+        min-height: 0;
+        position: relative;
+      }
+      .view {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 300ms var(--ease-out),
+          filter 300ms var(--ease-out);
+        filter: blur(8px);
+      }
+      .view.active {
+        opacity: 1;
+        pointer-events: auto;
+        filter: blur(0);
+      }
+
+      /* ─────────── LIST VIEW ─────────── */
+      .list-grid {
+        display: grid;
+        grid-template-columns: 400px 1fr;
+        height: 100%;
+        overflow: hidden;
+      }
+      .list-col {
+        overflow-y: auto;
+        border-right: 1px solid var(--hairline);
+        background: var(--canvas);
+      }
+      .section {
+        --cat-hue: 277;
+        background: oklch(18% 0.03 var(--cat-hue));
+      }
+      .section + .section {
+        border-top: 1px solid oklch(38% 0.09 var(--cat-hue) / 0.5);
+      }
+      .sec-head {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 24px 9px;
+        background: oklch(18% 0.03 var(--cat-hue) / 0.92);
+        backdrop-filter: blur(20px) saturate(1.4);
+        -webkit-backdrop-filter: blur(20px) saturate(1.4);
+        border-bottom: 1px solid oklch(38% 0.09 var(--cat-hue) / 0.35);
+        cursor: pointer;
+        user-select: none;
+      }
+      .sec-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: oklch(55% 0.18 var(--cat-hue));
+        box-shadow: 0 0 10px oklch(55% 0.18 var(--cat-hue) / 0.5);
+      }
+      .sec-title {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: oklch(68% 0.16 var(--cat-hue));
+        flex: 1 1 auto;
+      }
+      .sec-count {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-3);
+        font-variant-numeric: tabular-nums;
+      }
+      .sec-caret {
+        color: oklch(60% 0.12 var(--cat-hue));
+        transition: transform 280ms var(--ease-out);
+        font-size: 10px;
+      }
+      .section.collapsed .sec-caret {
+        transform: rotate(-90deg);
+      }
+      .sec-body {
+        overflow: hidden;
+        transition: height 360ms var(--spring);
+      }
+
+      .fam {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      }
+      .fam-row {
+        --cat-hue: 277;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 0 24px;
+        cursor: pointer;
+        border-left: 3px solid transparent;
+        transition:
+          background 150ms var(--ease-out),
+          border-color 200ms ease;
+        position: relative;
+      }
+      .fam-row:hover {
+        background: oklch(28% 0.06 var(--cat-hue) / 0.4);
+      }
+      .fam-row.open {
+        border-left-color: oklch(55% 0.18 var(--cat-hue));
+      }
+      .fam-title {
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--text);
+        flex: 1 1 auto;
+      }
+      .fam-badge {
+        font-size: 12px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        color: oklch(72% 0.1 var(--cat-hue));
+        background: oklch(40% 0.1 var(--cat-hue) / 0.25);
+        padding: 2px 8px;
+        border-radius: 999px;
+        min-width: 22px;
+        text-align: center;
+      }
+      .fam-caret {
+        color: var(--text-3);
+        font-size: 9px;
+        transition: transform 300ms var(--spring);
+      }
+      .fam-row.open .fam-caret {
+        transform: rotate(90deg);
+      }
+
+      .instances {
+        overflow: hidden;
+        transition: height 380ms var(--spring);
+        height: 0;
+      }
+      .inst {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 36px;
+        padding: 0 24px 0 52px;
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+          opacity 350ms var(--ease-out),
+          transform 350ms var(--ease-out);
+      }
+      .fam-row.open ~ .instances .inst.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .inst-yr {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-2);
+        font-variant-numeric: tabular-nums;
+        width: 64px;
+        flex: 0 0 64px;
+      }
+      .inst-name {
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--text-2);
+        flex: 1 1 auto;
+      }
+      .claim-chip {
+        flex: 0 0 auto;
+        height: 24px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        border: 1px solid rgba(47, 115, 240, 0.35);
+        color: #9cc0ff;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+          transform 200ms var(--ease-out),
+          background 200ms ease;
+      }
+      .claim-chip:hover {
+        transform: translateY(-2px);
+        background: rgba(47, 115, 240, 0.2);
+      }
+      .claim-chip:active {
+        transform: scale(0.97);
+      }
+
+      /* single-instance families show a claim chip on the row directly */
+      .fam-row .row-claim {
+        flex: 0 0 auto;
+        height: 24px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        border: 1px solid rgba(47, 115, 240, 0.35);
+        color: #9cc0ff;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+          transform 200ms var(--ease-out),
+          background 200ms ease;
+      }
+      .fam-row .row-claim:hover {
+        transform: translateY(-2px);
+        background: rgba(47, 115, 240, 0.2);
+      }
+
+      /* ─────────── PREVIEW PANE ─────────── */
+      .preview {
+        --cat-hue: 277;
+        height: 100%;
+        overflow-y: auto;
+        padding: 40px 48px;
+        background:
+          radial-gradient(
+            120% 80% at 50% -10%,
+            oklch(20% 0.04 var(--cat-hue) / 0.6),
+            transparent 60%
+          ),
+          var(--canvas);
+        transition: background 400ms var(--ease-out);
+        display: flex;
+        flex-direction: column;
+      }
+      .preview.default {
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .pv-empty-mark {
+        width: 44px;
+        height: 44px;
+        border-radius: 11px;
+        background: var(--brand);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 22px;
+        margin: 0 auto 20px;
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.2) inset,
+          0 8px 28px rgba(47, 115, 240, 0.35);
+      }
+      .pv-empty h2 {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        margin-bottom: 10px;
+      }
+      .pv-empty p {
+        font-size: 14px;
+        color: var(--text-2);
+        max-width: 380px;
+        line-height: 1.55;
+        margin: 0 auto;
+      }
+      .pv-stat-row {
+        display: flex;
+        gap: 28px;
+        justify-content: center;
+        margin-top: 32px;
+      }
+      .pv-stat .n {
+        font-size: 26px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .pv-stat .l {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-3);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-top: 4px;
+      }
+
+      .pv-detail {
+        display: none;
+      }
+      .preview.detail .pv-detail {
+        display: flex;
+        flex-direction: column;
+      }
+      .preview.detail .pv-empty {
+        display: none;
+      }
+      .pv-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 6px;
+      }
+      .pv-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: oklch(55% 0.18 var(--cat-hue));
+        box-shadow: 0 0 14px oklch(55% 0.18 var(--cat-hue) / 0.6);
+      }
+      .pv-title {
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .pv-meta {
+        font-size: 13px;
+        color: var(--text-2);
+        margin-bottom: 28px;
+      }
+      .pv-group-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: oklch(68% 0.16 var(--cat-hue));
+        margin-bottom: 24px;
+      }
+      .pv-timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .pv-tl-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: oklch(22% 0.045 var(--cat-hue) / 0.5);
+        border: 1px solid oklch(40% 0.09 var(--cat-hue) / 0.3);
+        margin-bottom: 8px;
+        transition: background 200ms ease;
+      }
+      .pv-tl-item:hover {
+        background: oklch(28% 0.06 var(--cat-hue) / 0.6);
+      }
+      .pv-tl-yr {
+        font-size: 14px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
+        width: 80px;
+        flex: 0 0 80px;
+      }
+      .pv-tl-name {
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--text-2);
+        flex: 1 1 auto;
+      }
+      .pv-tl-date {
+        font-size: 12px;
+        color: var(--text-3);
+        font-variant-numeric: tabular-nums;
+      }
+      .pv-claim-all {
+        margin-top: 16px;
+        align-self: flex-start;
+        height: 38px;
+        padding: 0 22px;
+        border-radius: 10px;
+        background: var(--brand);
+        border: none;
+        color: #fff;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.18) inset,
+          0 6px 20px rgba(47, 115, 240, 0.3);
+        transition:
+          transform 200ms var(--ease-out),
+          box-shadow 200ms ease;
+      }
+      .pv-claim-all:hover {
+        transform: translateY(-2px);
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.18) inset,
+          0 10px 28px rgba(47, 115, 240, 0.4);
+      }
+      .pv-claim-all:active {
+        transform: scale(0.98);
+      }
+
+      /* ─────────── CALENDAR VIEW ─────────── */
+      .cal {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: #0d0d0f;
+      }
+      .cal-head {
+        height: 48px;
+        flex: 0 0 48px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 24px;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .cal-nav {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--hairline);
+        color: var(--text-2);
+        cursor: pointer;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          background 180ms ease,
+          color 180ms ease;
+      }
+      .cal-nav:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text);
+      }
+      .cal-month {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        min-width: 150px;
+      }
+      .cal-today {
+        margin-left: auto;
+        height: 28px;
+        padding: 0 14px;
+        border-radius: 8px;
+        background: var(--brand-soft);
+        border: 1px solid rgba(47, 115, 240, 0.3);
+        color: #9cc0ff;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 180ms ease;
+      }
+      .cal-today:hover {
+        background: rgba(47, 115, 240, 0.2);
+      }
+
+      /* recurring rooms band */
+      .rooms-band {
+        height: 56px;
+        flex: 0 0 56px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 0 24px;
+        overflow-x: auto;
+        border-bottom: 1px solid var(--hairline);
+        background: rgba(13, 13, 15, 0.8);
+      }
+      .room-chip {
+        --cat-hue: 277;
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        padding: 0 13px;
+        border-radius: 999px;
+        background: oklch(20% 0.04 var(--cat-hue) / 0.7);
+        border: 1px solid oklch(40% 0.09 var(--cat-hue) / 0.4);
+        scroll-snap-align: start;
+        cursor: pointer;
+        transition: background 180ms ease;
+      }
+      .room-chip:hover {
+        background: oklch(26% 0.05 var(--cat-hue) / 0.8);
+      }
+      .room-chip .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: oklch(55% 0.18 var(--cat-hue));
+      }
+      .room-chip .nm {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text);
+        white-space: nowrap;
+      }
+      .room-chip .sub {
+        font-size: 11px;
+        color: var(--text-3);
+        white-space: nowrap;
+      }
+
+      /* month grid */
+      .cal-grid-wrap {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+        padding: 8px 24px 16px;
+        display: flex;
+        flex-direction: column;
+      }
+      .cal-dow {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        margin-bottom: 4px;
+      }
+      .cal-dow span {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-3);
+        text-align: left;
+        padding: 4px 6px;
+      }
+      .cal-grid {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        grid-auto-rows: 1fr;
+        gap: 4px;
+        transition:
+          transform 360ms var(--ease-out),
+          opacity 360ms var(--ease-out);
+      }
+      .cal-grid.slide-l {
+        transform: translateX(-40px);
+        opacity: 0;
+      }
+      .cal-grid.slide-r {
+        transform: translateX(40px);
+        opacity: 0;
+      }
+      .day {
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        background: rgba(255, 255, 255, 0.012);
+        padding: 6px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-height: 0;
+        cursor: default;
+      }
+      .day.empty {
+        background: transparent;
+        border-color: transparent;
+      }
+      .day.has-ev {
+        cursor: pointer;
+      }
+      .day-num {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .day.today {
+        background: rgba(47, 115, 240, 0.12);
+        border-color: rgba(47, 115, 240, 0.35);
+      }
+      .day.today .day-num {
+        color: var(--brand);
+        font-weight: 700;
+      }
+      .ev-pill {
+        --cat-hue: 277;
+        font-size: 10px;
+        font-weight: 500;
+        color: oklch(82% 0.1 var(--cat-hue));
+        background: oklch(55% 0.18 var(--cat-hue) / 0.18);
+        border: 1px solid oklch(55% 0.18 var(--cat-hue) / 0.45);
+        border-radius: 5px;
+        padding: 2px 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ev-more {
+        font-size: 10px;
+        color: var(--text-3);
+        font-weight: 500;
+        padding-left: 2px;
+      }
+
+      /* day events popover */
+      .day-pop {
+        position: fixed;
+        z-index: 200;
+        width: 240px;
+        background: #1a1a1f;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 14px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+        padding: 14px;
+        opacity: 0;
+        transform: scale(0.96);
+        pointer-events: none;
+        transition:
+          opacity 220ms var(--ease-out),
+          transform 220ms var(--spring);
+      }
+      .day-pop.show {
+        opacity: 1;
+        transform: scale(1);
+        pointer-events: auto;
+      }
+      .day-pop h4 {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+      .pop-ev {
+        --cat-hue: 277;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 0;
+      }
+      .pop-ev .d {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: oklch(55% 0.18 var(--cat-hue));
+        flex: 0 0 auto;
+      }
+      .pop-ev .t {
+        font-size: 13px;
+        color: var(--text);
+        flex: 1 1 auto;
+      }
+
+      /* ─────────── CLAIM MODAL ─────────── */
+      .backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        background: rgba(0, 0, 0, 0.72);
+        backdrop-filter: blur(32px);
+        -webkit-backdrop-filter: blur(32px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 280ms var(--ease-out);
+      }
+      .backdrop.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .modal {
+        width: 420px;
+        max-width: calc(100vw - 32px);
+        background: #1a1a1f;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 16px;
+        box-shadow:
+          0 32px 80px rgba(0, 0, 0, 0.6),
+          0 0 0 1px rgba(255, 255, 255, 0.04);
+        padding: 28px;
+        transform: scale(0.96);
+        opacity: 0;
+        transition:
+          transform 320ms var(--spring),
+          opacity 280ms var(--ease-out);
+      }
+      .backdrop.show .modal {
+        transform: scale(1);
+        opacity: 1;
+      }
+      .modal-head {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 6px;
+      }
+      .modal-dot {
+        --cat-hue: 277;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: oklch(55% 0.18 var(--cat-hue));
+      }
+      .modal h3 {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .modal-sub {
+        font-size: 13px;
+        color: var(--text-2);
+        margin-bottom: 22px;
+      }
+      .field-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-2);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 9px;
+        display: block;
+      }
+      .rel-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .rel-chip {
+        --cat-hue: 277;
+        height: 32px;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--hairline);
+        color: var(--text-3);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 180ms var(--ease-out);
+      }
+      .rel-chip.sel {
+        background: oklch(28% 0.07 var(--cat-hue) / 0.6);
+        border-color: oklch(50% 0.12 var(--cat-hue) / 0.7);
+        color: oklch(78% 0.12 var(--cat-hue));
+      }
+      .input {
+        width: 100%;
+        height: 42px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+        padding: 0 14px;
+        color: var(--text);
+        font: inherit;
+        font-size: 15px;
+        margin-bottom: 14px;
+        transition:
+          border-color 180ms ease,
+          background 180ms ease;
+      }
+      .input::placeholder {
+        color: var(--text-3);
+      }
+      .input:focus {
+        outline: none;
+        border-color: rgba(47, 115, 240, 0.6);
+        background: rgba(47, 115, 240, 0.05);
+      }
+      .submit {
+        width: 100%;
+        height: 44px;
+        background: var(--brand);
+        border: none;
+        border-radius: 10px;
+        color: #fff;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 6px;
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.18) inset,
+          0 6px 20px rgba(47, 115, 240, 0.3);
+        transition:
+          transform 200ms var(--ease-out),
+          box-shadow 200ms ease;
+      }
+      .submit:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.18) inset,
+          0 10px 28px rgba(47, 115, 240, 0.45);
+      }
+      .submit:active {
+        transform: scale(0.98);
+      }
+      .modal-done {
+        text-align: center;
+        padding: 8px 0;
+      }
+      .modal-done .check {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        margin: 0 auto 16px;
+        background: rgba(47, 115, 240, 0.15);
+        border: 1px solid rgba(47, 115, 240, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--brand);
+        font-size: 22px;
+      }
+      .modal-done h3 {
+        margin-bottom: 8px;
+      }
+      .modal-done p {
+        font-size: 14px;
+        color: var(--text-2);
+      }
+      .remembered-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 500;
+        color: #9cc0ff;
+        background: var(--brand-soft);
+        border: 1px solid rgba(47, 115, 240, 0.3);
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-top: 14px;
+      }
+
+      /* corner label fixed */
+      .dir-label {
+        position: fixed;
+        bottom: 12px;
+        right: 14px;
+        z-index: 400;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        color: var(--text-3);
+        background: rgba(8, 8, 8, 0.7);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--hairline);
+        padding: 5px 10px;
+        border-radius: 8px;
+        pointer-events: none;
+      }
+
+      @media (max-width: 1023px) {
+        .list-grid {
+          grid-template-columns: 1fr;
+        }
+        .list-col {
+          border-right: none;
+        }
+        .preview {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="lockup">
+        <div class="mark">B</div>
+        <span class="wordmark">Buffalo Projects</span>
+      </div>
+      <div class="toggle" id="toggle">
+        <div class="toggle-ind"></div>
+        <button class="active" data-view="list">List</button>
+        <button data-view="cal">Calendar</button>
+      </div>
+      <div class="topbar-right">
+        <span class="corner-label">Ecosystem map</span>
+      </div>
+    </div>
+
+    <div class="rail noscroll" id="rail"></div>
+
+    <div class="main">
+      <!-- LIST VIEW -->
+      <div class="view active" id="view-list">
+        <div class="list-grid">
+          <div class="list-col noscroll" id="list-col"></div>
+          <div class="preview default" id="preview">
+            <div class="pv-empty">
+              <div class="pv-empty-mark">B</div>
+              <h2>The Buffalo builder ecosystem</h2>
+              <p>
+                Nine ecosystem rooms, one map. Find the hackathon you ran, the
+                demo day you presented at, the startup week you showed up for —
+                and claim it.
+              </p>
+              <div class="pv-stat-row">
+                <div class="pv-stat">
+                  <div class="n">9</div>
+                  <div class="l">Ecosystems</div>
+                </div>
+                <div class="pv-stat">
+                  <div class="n">10</div>
+                  <div class="l">Families</div>
+                </div>
+                <div class="pv-stat">
+                  <div class="n">23</div>
+                  <div class="l">Instances</div>
+                </div>
+              </div>
+            </div>
+            <div class="pv-detail">
+              <div class="pv-group-tag">
+                <span class="pv-dot"></span><span id="pv-group"></span>
+              </div>
+              <div class="pv-head">
+                <div class="pv-title" id="pv-title"></div>
+              </div>
+              <div class="pv-meta" id="pv-meta"></div>
+              <div class="pv-timeline" id="pv-timeline"></div>
+              <button class="pv-claim-all" id="pv-claim-all">
+                Claim any instance
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CALENDAR VIEW -->
+      <div class="view" id="view-cal">
+        <div class="cal">
+          <div class="cal-head">
+            <button class="cal-nav" id="prev">‹</button>
+            <button class="cal-nav" id="next">›</button>
+            <div class="cal-month" id="cal-month">June 2026</div>
+            <button class="cal-today" id="cal-today">Today</button>
+          </div>
+          <div class="rooms-band noscroll" id="rooms-band"></div>
+          <div class="cal-grid-wrap">
+            <div class="cal-dow">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span
+              ><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY POPOVER -->
+    <div class="day-pop" id="day-pop">
+      <h4 id="pop-title"></h4>
+      <div id="pop-list"></div>
+    </div>
+
+    <!-- CLAIM MODAL -->
+    <div class="backdrop" id="backdrop">
+      <div class="modal" id="modal">
+        <div id="modal-form">
+          <div class="modal-head">
+            <span class="modal-dot" id="modal-dot"></span>
+            <h3 id="modal-title">Claim this</h3>
+          </div>
+          <p class="modal-sub" id="modal-sub">
+            Tell us how you were part of it. We'll remember you for next time.
+          </p>
+          <span class="field-label">Your relationship</span>
+          <div class="rel-chips" id="rel-chips"></div>
+          <span class="field-label">Name</span>
+          <input class="input" id="in-name" placeholder="Your name" />
+          <span class="field-label">Email</span>
+          <input
+            class="input"
+            id="in-email"
+            placeholder="you@email.com"
+            type="email"
+          />
+          <button class="submit" id="submit">Claim</button>
+        </div>
+        <div class="modal-done" id="modal-done" style="display: none">
+          <div class="check">✓</div>
+          <h3>Claimed</h3>
+          <p id="done-msg"></p>
+          <div class="remembered-badge">● Remembered on this device</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dir-label">
+      Direction 4 · Adaptive Tint System — System Colorful
+    </div>
+
+    <script>
+      /* ─────────── DATA ─────────── */
+      const GROUPS = {
+        "project-producing": { name: "Project-producing", hue: 277 },
+        "recognition-story-surface": { name: "Recognition + story", hue: 340 },
+        "student-founder-pipeline": {
+          name: "Student-founder pipeline",
+          hue: 180,
+        },
+        "capital-investor-room": { name: "Capital + investor room", hue: 55 },
+        "technical-community-room": { name: "Technical community", hue: 232 },
+        "founder-build-room": { name: "Founder build room", hue: 145 },
+      };
+      // hue overrides per spec category mapping (using direction's 9-hue intent)
+      const HUE = {
+        "project-producing": 277,
+        "student-founder-pipeline": 180,
+        "founder-build-room": 145,
+        "capital-investor-room": 55,
+        "incubator-support-infrastructure": 145,
+        "talent-hiring-surface": 26,
+        "technical-community-room": 232,
+        "recognition-story-surface": 340,
+        "main-street-business-builder": 90,
+      };
+      const GROUP_NAME = {
+        "project-producing": "Project-producing",
+        "student-founder-pipeline": "Student-founder pipeline",
+        "founder-build-room": "Founder build room",
+        "capital-investor-room": "Capital + investor room",
+        "incubator-support-infrastructure": "Incubator + support",
+        "talent-hiring-surface": "Talent + hiring",
+        "technical-community-room": "Technical community",
+        "recognition-story-surface": "Recognition + story",
+        "main-street-business-builder": "Main street builder",
+      };
+
+      const FAMILIES = [
+        {
+          name: "UB Hacking",
+          group: "project-producing",
+          instances: [
+            { yr: "2025", name: "Fall 2025", date: "2025-11-08" },
+            { yr: "2024", name: "Fall 2024", date: "2024-11-09" },
+            { yr: "2023", name: "Fall 2023", date: "2023-11-04" },
+            { yr: "2019", name: "2019", date: "2019-11-02" },
+          ],
+        },
+        {
+          name: "Buffalo Startup Week",
+          group: "recognition-story-surface",
+          instances: [
+            { yr: "2026", name: "2026", date: "2026-04-15" },
+            { yr: "—", name: "Founder Day" },
+            { yr: "—", name: "Capital Track" },
+            { yr: "—", name: "Right to Invest" },
+            { yr: "—", name: "Startup Draft" },
+          ],
+        },
+        {
+          name: "UB CoLab",
+          group: "student-founder-pipeline",
+          instances: [
+            { yr: "—", name: "Bulls Launch" },
+            { yr: "—", name: "Get Seeded (monthly)" },
+            { yr: "—", name: "Startup Bootcamp" },
+            { yr: "—", name: "Innovation Sprints" },
+          ],
+        },
+        {
+          name: "43North",
+          group: "capital-investor-room",
+          instances: [
+            { yr: "2026", name: "Finals 2026", date: "2026-10-05" },
+            { yr: "2026", name: "Application Webinars", date: "2026-06-03" },
+            { yr: "2026", name: "Compass Career Fair", date: "2026-04-15" },
+          ],
+        },
+        {
+          name: "CSE Demo Day",
+          group: "project-producing",
+          instances: [
+            { yr: "—", name: "CSE Demo Day (each semester)" },
+            { yr: "—", name: "EL/R Demo Day" },
+          ],
+        },
+        {
+          name: "BSides Buffalo 5.0",
+          group: "technical-community-room",
+          instances: [
+            { yr: "2026", name: "BSides Buffalo 5.0", date: "2026-06-06" },
+          ],
+        },
+        {
+          name: "Buffalo Open Coffee Club",
+          group: "founder-build-room",
+          instances: [{ yr: "—", name: "Tuesdays 7:30am · Seneca One" }],
+        },
+        {
+          name: "WNY Venture Association",
+          group: "capital-investor-room",
+          instances: [
+            { yr: "2026", name: "Spring Pitch", date: "2026-05-13" },
+            { yr: "2026", name: "Fall Pitch", date: "2026-09-16" },
+            { yr: "2026", name: "November Pitch", date: "2026-11-04" },
+          ],
+        },
+        {
+          name: "MakeOpenSource",
+          group: "student-founder-pipeline",
+          instances: [{ yr: "—", name: "Wednesdays 4pm · O'Brian Hall" }],
+        },
+        {
+          name: "BuffAIo Tech Meetup",
+          group: "technical-community-room",
+          instances: [{ yr: "—", name: "Sterling Tavern" }],
+        },
+      ];
+
+      // recurring / undated rooms for calendar band
+      const ROOMS = [
+        {
+          name: "Buffalo Open Coffee Club",
+          sub: "Tue 7:30am",
+          group: "founder-build-room",
+        },
+        {
+          name: "MakeOpenSource",
+          sub: "Wed 4pm",
+          group: "student-founder-pipeline",
+        },
+        {
+          name: "UB CoLab · Get Seeded",
+          sub: "monthly",
+          group: "student-founder-pipeline",
+        },
+        {
+          name: "BuffAIo Tech Meetup",
+          sub: "Sterling Tavern",
+          group: "technical-community-room",
+        },
+        {
+          name: "CSE Demo Day",
+          sub: "each semester",
+          group: "project-producing",
+        },
+        {
+          name: "Buffalo Startup Week",
+          sub: "tracks ongoing",
+          group: "recognition-story-surface",
+        },
+      ];
+
+      /* ─────────── BUILD FILTER RAIL ─────────── */
+      const rail = document.getElementById("rail");
+      let activeFilter = "all";
+      const groupsInUse = [...new Set(FAMILIES.map((f) => f.group))];
+      function buildRail() {
+        rail.innerHTML = "";
+        const all = document.createElement("button");
+        all.className = "chip all" + (activeFilter === "all" ? " active" : "");
+        all.innerHTML = '<span class="dot"></span>All';
+        all.onclick = () => {
+          activeFilter = "all";
+          buildRail();
+          buildList();
+        };
+        rail.appendChild(all);
+        groupsInUse.forEach((g) => {
+          const c = document.createElement("button");
+          c.className = "chip" + (activeFilter === g ? " active" : "");
+          c.style.setProperty("--cat-hue", HUE[g]);
+          c.innerHTML = `<span class="dot"></span>${GROUP_NAME[g]}`;
+          c.onclick = () => {
+            activeFilter = g;
+            buildRail();
+            buildList();
+          };
+          rail.appendChild(c);
+        });
+      }
+
+      /* ─────────── BUILD LIST ─────────── */
+      const listCol = document.getElementById("list-col");
+      function buildList() {
+        listCol.innerHTML = "";
+        const shownGroups =
+          activeFilter === "all" ? groupsInUse : [activeFilter];
+        shownGroups.forEach((g) => {
+          const fams = FAMILIES.filter((f) => f.group === g);
+          if (!fams.length) return;
+          const sec = document.createElement("div");
+          sec.className = "section";
+          // collapse all but active when filtering all; if specific filter, expand
+          const collapsed = activeFilter === "all" && g !== groupsInUse[0];
+          if (collapsed) sec.classList.add("collapsed");
+          sec.style.setProperty("--cat-hue", HUE[g]);
+          const totalInst = fams.reduce((a, f) => a + f.instances.length, 0);
+
+          const head = document.createElement("div");
+          head.className = "sec-head";
+          head.innerHTML = `<span class="sec-dot"></span>
+      <span class="sec-title">${GROUP_NAME[g]}</span>
+      <span class="sec-count">${fams.length} · ${totalInst}</span>
+      <span class="sec-caret">▼</span>`;
+          sec.appendChild(head);
+
+          const body = document.createElement("div");
+          body.className = "sec-body";
+          fams.forEach((f) => body.appendChild(buildFamily(f, g)));
+          sec.appendChild(body);
+
+          // set body height
+          requestAnimationFrame(() => {
+            body.style.height = collapsed ? "0px" : body.scrollHeight + "px";
+          });
+          head.onclick = () => {
+            const isColl = sec.classList.toggle("collapsed");
+            if (isColl) {
+              body.style.height = body.scrollHeight + "px";
+              requestAnimationFrame(() => (body.style.height = "0px"));
+            } else {
+              body.style.height = body.scrollHeight + "px";
+            }
+          };
+          listCol.appendChild(sec);
+        });
+      }
+
+      function buildFamily(f, g) {
+        const wrap = document.createElement("div");
+        wrap.className = "fam";
+        const multi = f.instances.length > 1;
+
+        const row = document.createElement("div");
+        row.className = "fam-row";
+        row.style.setProperty("--cat-hue", HUE[g]);
+        if (multi) {
+          row.innerHTML = `<span class="fam-caret">▶</span>
+      <span class="fam-title">${f.name}</span>
+      <span class="fam-badge">${f.instances.length}</span>`;
+        } else {
+          row.innerHTML = `<span class="fam-title">${f.name}</span>
+      <button class="row-claim">Claim</button>`;
+        }
+        wrap.appendChild(row);
+
+        // hover -> preview
+        row.addEventListener("mouseenter", () => showPreview(f, g));
+
+        if (multi) {
+          const inst = document.createElement("div");
+          inst.className = "instances";
+          inst.style.setProperty("--cat-hue", HUE[g]);
+          f.instances.forEach((i) => {
+            const ir = document.createElement("div");
+            ir.className = "inst";
+            ir.innerHTML = `<span class="inst-yr">${i.yr}</span>
+        <span class="inst-name">${i.name}</span>
+        <button class="claim-chip">Claim</button>`;
+            ir.querySelector(".claim-chip").onclick = (e) => {
+              e.stopPropagation();
+              openModal(f, i, g);
+            };
+            inst.appendChild(ir);
+          });
+          wrap.appendChild(inst);
+
+          row.onclick = () => {
+            const open = row.classList.toggle("open");
+            const items = inst.querySelectorAll(".inst");
+            if (open) {
+              inst.style.height = inst.scrollHeight + "px";
+              items.forEach((it, idx) =>
+                setTimeout(() => it.classList.add("show"), 40 * idx + 60),
+              );
+            } else {
+              items.forEach((it) => it.classList.remove("show"));
+              inst.style.height = "0px";
+            }
+            // resize parent section body
+            resizeSection(wrap);
+          };
+        } else {
+          row.querySelector(".row-claim").onclick = (e) => {
+            e.stopPropagation();
+            openModal(f, f.instances[0], g);
+          };
+        }
+        return wrap;
+      }
+
+      function resizeSection(node) {
+        // walk up to .sec-body and recompute height after fan-out transition
+        const body = node.closest(".sec-body");
+        if (!body) return;
+        setTimeout(() => {
+          body.style.height = body.scrollHeight + "px";
+        }, 10);
+        setTimeout(() => {
+          body.style.height = body.scrollHeight + "px";
+        }, 420);
+      }
+
+      /* ─────────── PREVIEW PANE ─────────── */
+      const preview = document.getElementById("preview");
+      function showPreview(f, g) {
+        preview.classList.remove("default");
+        preview.classList.add("detail");
+        preview.style.setProperty("--cat-hue", HUE[g]);
+        document.getElementById("pv-group").textContent = GROUP_NAME[g];
+        document.getElementById("pv-title").textContent = f.name;
+        const dated = f.instances
+          .filter((i) => i.date)
+          .map((i) => i.date.slice(0, 4));
+        const span = dated.length
+          ? `${Math.min(...dated)}–${Math.max(...dated)}`
+          : "recurring / ongoing";
+        document.getElementById("pv-meta").textContent =
+          `${f.instances.length} instance${f.instances.length > 1 ? "s" : ""} · ${span}`;
+        const tl = document.getElementById("pv-timeline");
+        tl.innerHTML = "";
+        f.instances.forEach((i) => {
+          const el = document.createElement("div");
+          el.className = "pv-tl-item";
+          el.innerHTML = `<span class="pv-tl-yr">${i.yr}</span>
+      <span class="pv-tl-name">${i.name}</span>
+      <span class="pv-tl-date">${i.date || "ongoing"}</span>`;
+          tl.appendChild(el);
+        });
+        document.getElementById("pv-claim-all").onclick = () =>
+          openModal(f, f.instances[0], g);
+      }
+
+      /* ─────────── VIEW TOGGLE ─────────── */
+      const toggle = document.getElementById("toggle");
+      toggle.querySelectorAll("button").forEach((b) => {
+        b.onclick = () => {
+          const v = b.dataset.view;
+          toggle
+            .querySelectorAll("button")
+            .forEach((x) => x.classList.toggle("active", x === b));
+          toggle.classList.toggle("cal", v === "cal");
+          document
+            .getElementById("view-list")
+            .classList.toggle("active", v === "list");
+          document
+            .getElementById("view-cal")
+            .classList.toggle("active", v === "cal");
+        };
+      });
+
+      /* ─────────── CALENDAR ─────────── */
+      let calY = 2026,
+        calM = 5; // June 2026 (0-indexed)
+      const MONTHS = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+      const TODAY = { y: 2026, m: 5, d: 29 };
+
+      // build dated events index from families
+      function eventsForMonth(y, m) {
+        const map = {};
+        FAMILIES.forEach((f) =>
+          f.instances.forEach((i) => {
+            if (!i.date) return;
+            const d = new Date(i.date + "T00:00:00");
+            if (d.getFullYear() === y && d.getMonth() === m) {
+              const day = d.getDate();
+              (map[day] = map[day] || []).push({
+                title: f.name + (i.name !== f.name ? " · " + i.name : ""),
+                group: f.group,
+              });
+            }
+          }),
+        );
+        return map;
+      }
+
+      const calGrid = document.getElementById("cal-grid");
+      const dayPop = document.getElementById("day-pop");
+
+      function buildCalendar(dir) {
+        document.getElementById("cal-month").textContent =
+          `${MONTHS[calM]} ${calY}`;
+        const evs = eventsForMonth(calY, calM);
+        const first = new Date(calY, calM, 1).getDay();
+        const daysIn = new Date(calY, calM + 1, 0).getDate();
+
+        const render = () => {
+          calGrid.innerHTML = "";
+          for (let i = 0; i < first; i++) {
+            const e = document.createElement("div");
+            e.className = "day empty";
+            calGrid.appendChild(e);
+          }
+          for (let d = 1; d <= daysIn; d++) {
+            const cell = document.createElement("div");
+            cell.className = "day";
+            const isToday =
+              calY === TODAY.y && calM === TODAY.m && d === TODAY.d;
+            if (isToday) cell.classList.add("today");
+            let html = `<span class="day-num">${d}</span>`;
+            const dayEvs = evs[d] || [];
+            if (dayEvs.length) cell.classList.add("has-ev");
+            const shown = dayEvs.slice(0, 3);
+            shown.forEach((e) => {
+              html += `<div class="ev-pill" style="--cat-hue:${HUE[e.group]}">${e.title}</div>`;
+            });
+            if (dayEvs.length > 3)
+              html += `<span class="ev-more">+${dayEvs.length - 3} more</span>`;
+            cell.innerHTML = html;
+            if (dayEvs.length) cell.onclick = (ev) => openDayPop(ev, d, dayEvs);
+            calGrid.appendChild(cell);
+          }
+        };
+
+        if (dir) {
+          calGrid.classList.add(dir === "next" ? "slide-r" : "slide-l");
+          setTimeout(() => {
+            render();
+            calGrid.classList.remove("slide-r", "slide-l");
+            // force reflow then slide in from opposite
+            calGrid.classList.add(dir === "next" ? "slide-l" : "slide-r");
+            requestAnimationFrame(() => {
+              void calGrid.offsetWidth;
+              calGrid.classList.remove("slide-l", "slide-r");
+            });
+          }, 200);
+        } else {
+          render();
+        }
+      }
+
+      function openDayPop(ev, d, list) {
+        ev.stopPropagation();
+        document.getElementById("pop-title").textContent =
+          `${MONTHS[calM]} ${d}`;
+        const pl = document.getElementById("pop-list");
+        pl.innerHTML = "";
+        list.forEach((e) => {
+          const r = document.createElement("div");
+          r.className = "pop-ev";
+          r.style.setProperty("--cat-hue", HUE[e.group]);
+          r.innerHTML = `<span class="d"></span><span class="t">${e.title}</span>`;
+          pl.appendChild(r);
+        });
+        const rect = ev.currentTarget.getBoundingClientRect();
+        let left = rect.left;
+        if (left + 240 > window.innerWidth - 16) left = window.innerWidth - 256;
+        let top = rect.bottom + 6;
+        if (top + 160 > window.innerHeight - 16) top = rect.top - 160;
+        dayPop.style.left = left + "px";
+        dayPop.style.top = top + "px";
+        dayPop.classList.add("show");
+      }
+      document.addEventListener("click", (e) => {
+        if (!dayPop.contains(e.target) && !e.target.closest(".day.has-ev"))
+          dayPop.classList.remove("show");
+      });
+
+      document.getElementById("prev").onclick = () => {
+        calM--;
+        if (calM < 0) {
+          calM = 11;
+          calY--;
+        }
+        dayPop.classList.remove("show");
+        buildCalendar("prev");
+      };
+      document.getElementById("next").onclick = () => {
+        calM++;
+        if (calM > 11) {
+          calM = 0;
+          calY++;
+        }
+        dayPop.classList.remove("show");
+        buildCalendar("next");
+      };
+      document.getElementById("cal-today").onclick = () => {
+        calY = TODAY.y;
+        calM = TODAY.m;
+        dayPop.classList.remove("show");
+        buildCalendar();
+      };
+
+      // recurring rooms band
+      const band = document.getElementById("rooms-band");
+      ROOMS.forEach((r) => {
+        const c = document.createElement("div");
+        c.className = "room-chip";
+        c.style.setProperty("--cat-hue", HUE[r.group]);
+        c.innerHTML = `<span class="dot"></span><span class="nm">${r.name}</span><span class="sub">${r.sub}</span>`;
+        band.appendChild(c);
+      });
+
+      /* ─────────── CLAIM MODAL ─────────── */
+      const RELS = ["Attended", "Started", "Volunteered", "Hosted"];
+      const backdrop = document.getElementById("backdrop");
+      const relChips = document.getElementById("rel-chips");
+      let selRel = null,
+        modalCtx = null;
+      RELS.forEach((r) => {
+        const c = document.createElement("button");
+        c.className = "rel-chip";
+        c.textContent = r;
+        c.onclick = () => {
+          selRel = r;
+          relChips
+            .querySelectorAll(".rel-chip")
+            .forEach((x) => x.classList.toggle("sel", x === c));
+        };
+        relChips.appendChild(c);
+      });
+      function openModal(f, inst, g) {
+        modalCtx = { f, inst, g };
+        document
+          .getElementById("modal-dot")
+          .style.setProperty("--cat-hue", HUE[g]);
+        RELS.forEach((_, i) => {}); // reset
+        document.querySelectorAll(".rel-chip").forEach((x) => {
+          x.classList.remove("sel");
+          x.style.setProperty("--cat-hue", HUE[g]);
+        });
+        selRel = null;
+        document.getElementById("modal-title").textContent = `Claim ${f.name}`;
+        document.getElementById("modal-sub").textContent =
+          inst.name && inst.name !== f.name
+            ? `${inst.name}. Tell us how you were part of it — we'll remember you.`
+            : `Tell us how you were part of it — we'll remember you next time.`;
+        document.getElementById("modal-form").style.display = "";
+        document.getElementById("modal-done").style.display = "none";
+        backdrop.classList.add("show");
+        setTimeout(() => document.getElementById("in-name").focus(), 320);
+      }
+      function closeModal() {
+        backdrop.classList.remove("show");
+      }
+      backdrop.onclick = (e) => {
+        if (e.target === backdrop) closeModal();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+      });
+      document.getElementById("submit").onclick = () => {
+        const name = document.getElementById("in-name").value.trim() || "you";
+        const rel = (selRel || "were part of it").toLowerCase();
+        document.getElementById("done-msg").textContent =
+          `Thanks ${name === "you" ? "" : name + ", "}we logged that you ${selRel ? rel : "were part of"} ${modalCtx.f.name}.`;
+        document.getElementById("modal-form").style.display = "none";
+        document.getElementById("modal-done").style.display = "";
+        document.getElementById("in-name").value = "";
+        document.getElementById("in-email").value = "";
+      };
+
+      /* ─────────── INIT ─────────── */
+      buildRail();
+      buildList();
+      buildCalendar();
+    </script>
+  </body>
+</html>

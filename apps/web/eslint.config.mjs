@@ -128,6 +128,9 @@ export default [
       "src/styles/theme.ts",
       "src/styles/typography.ts",
       "src/styles/animation-variants.ts",
+      // Generated palette + data source for the /events GTM map. This is the
+      // single place the ecosystem-group hues are defined (see SPEC).
+      "src/data/buffalo-events.ts",
     ],
     rules: {
       "no-restricted-syntax": ["error", colorLiteralRestriction],

@@ -182,7 +182,10 @@ export function FamilyCard({ family }: { family: Family }) {
 
       {/* Series: expandable instance list. */}
       {kind === "series" ? (
-        <div className="grid" style={{ gridTemplateRows: open ? "1fr" : "0fr" }}>
+        <div
+          className="grid"
+          style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
+        >
           <AnimatePresence initial={false}>
             {open ? (
               <m.div
