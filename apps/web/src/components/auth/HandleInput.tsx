@@ -1,24 +1,17 @@
 "use client";
 
+import { useEffect, type ChangeEvent } from "react";
+
 import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-} from "react";
+  useHandleAvailability,
+  type HandleStatus,
+} from "./useHandleAvailability";
 
 import { Input } from "@/components/ui-next";
 import { CheckCircle, Loader2, XCircle } from "@/icons";
-import { validateHandle } from "@/lib/handle";
-import { logger } from "@/utils/logger";
+import { sanitizeHandle } from "@/lib/handle";
 
-export type HandleStatus =
-  | "idle"
-  | "checking"
-  | "available"
-  | "taken"
-  | "invalid";
+export type { HandleStatus };
 
 interface HandleInputProps {
   value: string;
@@ -34,6 +27,9 @@ interface HandleInputProps {
  * Handle input with live availability check (400ms debounce),
  * status indicator inside input, and URL preview below.
  *
+ * The availability logic lives in {@link useHandleAvailability}; this is the
+ * compact form-field rendering. The join flow renders the same hook as the
+ * larger HandleClaimer.
  */
 export function HandleInput({
   value,
@@ -44,87 +40,15 @@ export function HandleInput({
   placeholder = "yourhandle",
   autoFocus = false,
 }: HandleInputProps) {
-  const [status, setStatus] = useState<HandleStatus>("idle");
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
+  const { status, error: errorMsg } = useHandleAvailability(value);
 
-  const updateStatus = useCallback(
-    (s: HandleStatus, err: string | null = null) => {
-      setStatus(s);
-      setErrorMsg(err);
-      onStatusChange?.(s);
-    },
-    [onStatusChange],
-  );
-
-  const checkAvailability = useCallback(
-    async (h: string) => {
-      const validationError = validateHandle(h);
-      if (validationError) {
-        updateStatus("invalid", validationError);
-        return;
-      }
-
-      abortRef.current?.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
-
-      updateStatus("checking");
-      try {
-        const res = await fetch(
-          `/api/builder/handle-check?handle=${encodeURIComponent(h)}`,
-          { signal: controller.signal },
-        );
-        const data = (await res.json()) as {
-          available: boolean;
-          error?: string;
-        };
-        if (data.available) {
-          updateStatus("available");
-        } else {
-          updateStatus("taken", data.error ?? `${h} is taken.`);
-        }
-      } catch (err) {
-        if ((err as Error)?.name === "AbortError") {
-          return;
-        }
-        logger.error("Handle availability check failed:", err);
-        updateStatus("invalid", "Could not check availability.");
-      }
-    },
-    [updateStatus],
-  );
+  useEffect(() => {
+    onStatusChange?.(status);
+  }, [status, onStatusChange]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const sanitized = e.target.value
-      .toLowerCase()
-      .replace(/[^a-z0-9-]/g, "")
-      .replace(/-{2,}/g, "-")
-      .slice(0, 30);
-    onChange(sanitized);
-    updateStatus("idle");
-
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
-    if (sanitized.length === 0) {
-      return;
-    }
-    debounceRef.current = setTimeout(() => {
-      void checkAvailability(sanitized);
-    }, 400);
+    onChange(sanitizeHandle(e.target.value));
   };
-
-  // Re-check when value is set externally (e.g. suggestion chip clicked)
-  useEffect(() => {
-    return () => {
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current);
-      }
-      abortRef.current?.abort();
-    };
-  }, []);
 
   const showAvailable = status === "available" && value.length > 0;
   const showError =

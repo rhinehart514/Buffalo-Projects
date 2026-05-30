@@ -51,6 +51,19 @@ export const RESERVED_HANDLES = new Set([
   "www",
 ]);
 
+/**
+ * Sanitize raw keystrokes into a partial handle as the user types.
+ * Lenient (keeps a trailing hyphen) — full validity is enforced by
+ * {@link validateHandle}. Shared by the handle input and the join claimer.
+ */
+export function sanitizeHandle(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/-{2,}/g, "-")
+    .slice(0, 30);
+}
+
 /** Derive a URL-safe handle suggestion from a display name. */
 export function suggestHandle(name: string): string {
   return name

@@ -9,7 +9,7 @@ import type { ParsedArtifact } from "@/services/artifactParserService";
 
 // ── Shared types ──────────────────────────────────────────────────────
 
-export type JoinStep = "input" | "account";
+export type JoinStep = "claim" | "input" | "account";
 export type VisibilityIntent = "link" | "publish" | "draft";
 export type OwnershipIntent = "owned" | "contributed";
 

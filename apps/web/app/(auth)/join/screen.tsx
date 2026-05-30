@@ -4,11 +4,14 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { JoinAccountCreationStep } from "./JoinAccountCreationStep";
+import { JoinHandleClaimStep } from "./JoinHandleClaimStep";
 import { JoinProjectInputStep } from "./JoinProjectInputStep";
 import type { JoinStep, OwnershipIntent, VisibilityIntent } from "./JoinShared";
 import { JoinTokenInvite } from "./JoinTokenInvite";
 
 import { AuthTextLink, FocusShell } from "@/components/auth/FocusShell";
+import type { HandleStatus } from "@/components/auth/useHandleAvailability";
+import { suggestHandle } from "@/lib/handle";
 import type { ParsedArtifact } from "@/services/artifactParserService";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -32,7 +35,9 @@ export function JoinScreen() {
   const token = searchParams.get("token");
   const { user, loading: authLoading, initialized } = useAuthStore();
 
-  const [step, setStep] = useState<JoinStep>("input");
+  const [step, setStep] = useState<JoinStep>("claim");
+  const [handle, setHandle] = useState("");
+  const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
   const [artifact, setArtifact] = useState<ParsedArtifact | null>(null);
   const [rawInput, setRawInput] = useState("");
   const [ownershipIntent, setOwnershipIntent] =
@@ -144,10 +149,17 @@ export function JoinScreen() {
     );
   }
 
+  const emailLocal = user?.email ? user.email.split("@")[0] : "";
+  const handleSuggestions = emailLocal
+    ? [suggestHandle(emailLocal.replace(/[._-]+/g, " "))].filter(
+        (s) => s.length >= 3,
+      )
+    : [];
+
   return (
     <FocusShell
-      align={step === "input" ? "center" : "top"}
-      maxWidth={step === "input" ? 820 : 900}
+      align={step === "account" ? "top" : "center"}
+      maxWidth={step === "claim" ? 620 : step === "input" ? 820 : 900}
       cardClassName="border-border shadow-sm"
       fineprint={
         user ? (
@@ -163,6 +175,17 @@ export function JoinScreen() {
         )
       }
     >
+      {step === "claim" && (
+        <JoinHandleClaimStep
+          handle={handle}
+          setHandle={setHandle}
+          status={handleStatus}
+          setStatus={setHandleStatus}
+          suggestions={handleSuggestions}
+          onContinue={() => setStep("input")}
+        />
+      )}
+
       {step === "input" && (
         <JoinProjectInputStep
           onArtifact={(parsed, raw, ownership) => {
@@ -171,6 +194,7 @@ export function JoinScreen() {
             setOwnershipIntent(ownership);
             setStep("account");
           }}
+          onBack={() => setStep("claim")}
         />
       )}
 
@@ -181,6 +205,9 @@ export function JoinScreen() {
           ownershipIntent={ownershipIntent}
           visibilityIntent={visibilityIntent}
           existingBuilder={existingBuilder}
+          handle={handle}
+          handleStatus={handleStatus}
+          onEditHandle={() => setStep("claim")}
           onBack={() => setStep("input")}
         />
       )}

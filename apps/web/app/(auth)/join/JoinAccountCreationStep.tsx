@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import {
@@ -18,10 +18,11 @@ import {
   AuthSubmitButton,
   AuthTextLink,
 } from "@/components/auth/FocusShell";
-import { HandleInput, type HandleStatus } from "@/components/auth/HandleInput";
 import { LinkedInButton } from "@/components/auth/LinkedInButton";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
+import type { HandleStatus } from "@/components/auth/useHandleAvailability";
 import { Button, Surface } from "@/components/ui-next";
+import { CheckCircle } from "@/icons";
 import type { ParsedArtifact } from "@/services/artifactParserService";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
@@ -32,6 +33,9 @@ export function JoinAccountCreationStep({
   ownershipIntent,
   visibilityIntent,
   existingBuilder,
+  handle,
+  handleStatus,
+  onEditHandle,
   onBack,
 }: {
   artifact: ParsedArtifact;
@@ -42,14 +46,17 @@ export function JoinAccountCreationStep({
     handle?: string | null;
     defaultProjectId?: string | null;
   } | null;
+  /** Handle already claimed in step 1. */
+  handle: string;
+  handleStatus: HandleStatus;
+  /** Jump back to the claim step to change the handle. */
+  onEditHandle: () => void;
   onBack: () => void;
 }) {
   const router = useRouter();
   const { signUp, user, error, clearError } = useAuthStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [handle, setHandle] = useState("");
-  const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
   const [submitting, setSubmitting] = useState(false);
   const signedIn = Boolean(user);
   const existingHandle =
@@ -67,12 +74,6 @@ export function JoinAccountCreationStep({
         /[A-Z]/.test(password) &&
         /\d/.test(password))) &&
     !submitting;
-
-  useEffect(() => {
-    if (existingHandle && !handle) {
-      setHandle(existingHandle);
-    }
-  }, [existingHandle, handle]);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -213,8 +214,8 @@ export function JoinAccountCreationStep({
       <AuthHeader
         eyebrow={
           signedIn
-            ? "Step 2 of 2 - Finish your page"
-            : "Step 2 of 2 - Create your account"
+            ? "Step 3 of 3 · Finish your page"
+            : "Step 3 of 3 · Create your account"
         }
         title={
           signedIn
@@ -289,13 +290,36 @@ export function JoinAccountCreationStep({
               </>
             )}
 
-            <HandleInput
-              id="join-handle"
-              label="Your handle"
-              value={handle}
-              onChange={setHandle}
-              onStatusChange={setHandleStatus}
-            />
+            <div className="flex flex-col gap-1.5">
+              <span className="block text-[13px] font-medium text-foreground-secondary">
+                Your page
+              </span>
+              <Surface
+                variant="panel"
+                radius="sm"
+                padding="sm"
+                className="flex items-center gap-2"
+              >
+                <CheckCircle
+                  className="size-4 shrink-0 text-success"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-foreground-secondary">
+                  buffaloprojects.com/b/
+                  <span className="text-foreground">{handle}</span>
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={onEditHandle}
+                  className="h-auto shrink-0 px-0 py-0 text-[12px] hover:bg-transparent"
+                >
+                  Change
+                </Button>
+              </Surface>
+            </div>
 
             <AuthSubmitButton
               aria-label={
