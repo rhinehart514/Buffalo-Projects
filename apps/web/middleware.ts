@@ -1,6 +1,14 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import {
+  ACCESS_GATE_COOKIE,
+  ACCESS_GATE_UNLOCK_PATH,
+  isAccessGateActive,
+  isAccessGatedPath,
+  isValidAccessCode,
+} from "@/lib/accessGate";
+
 // ============================================
 // SECURITY HEADERS
 // ============================================
@@ -81,6 +89,24 @@ export function middleware(request: NextRequest) {
       return applySecurityHeaders(
         NextResponse.redirect(new URL("/", request.url)),
       );
+    }
+  }
+
+  // ============================================
+  // SOFT-LAUNCH ACCESS GATE - code required until Monday
+  // ============================================
+  // Temporary: product-entry routes need a shared code until 2026-06-01.
+  // Self-lifts after that instant (see src/lib/accessGate.ts). Public proof
+  // pages and the landing page stay open so already-shared links keep working.
+  if (isAccessGateActive() && isAccessGatedPath(pathname)) {
+    const gateCookie = request.cookies.get(ACCESS_GATE_COOKIE)?.value;
+    if (!isValidAccessCode(gateCookie)) {
+      const unlockUrl = new URL(ACCESS_GATE_UNLOCK_PATH, request.url);
+      unlockUrl.searchParams.set(
+        "redirect",
+        `${pathname}${request.nextUrl.search}`,
+      );
+      return applySecurityHeaders(NextResponse.redirect(unlockUrl));
     }
   }
 

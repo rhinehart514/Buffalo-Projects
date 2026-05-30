@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 // ── Mock next/server ─────────────────────────────────────────────────
 // We need to simulate NextRequest and NextResponse for the middleware.
@@ -89,6 +89,15 @@ beforeEach(() => {
   nextResponseCalls = [];
   process.env = { ...originalEnv };
   delete process.env["COMING_SOON_MODE"];
+  // Default the clock to AFTER the soft-launch gate lifts (2026-06-01) so the
+  // temporary access gate is transparent to every test below. The gate's own
+  // tests wind the clock back. Keeps the suite independent of the wall clock.
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-06-02T00:00:00Z"));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 // Use a fresh import for each describe block to reset COMING_SOON_MODE evaluation
@@ -427,5 +436,75 @@ describe("middleware — local project cookie", () => {
 
     expect(response.type).toBe("redirect");
     expect(response.redirectUrl).toContain("/app/invalid-code");
+  });
+});
+
+// =====================================================================
+// Soft-launch access gate (temporary, self-lifts 2026-06-01)
+// =====================================================================
+describe("middleware — soft-launch access gate", () => {
+  // Wind the clock back to before the gate lifts so it is active.
+  const BEFORE_LIFT = new Date("2026-05-30T12:00:00Z");
+
+  it("redirects gated entry routes to /unlock when no code cookie", async () => {
+    const middleware = await getMiddleware();
+    vi.setSystemTime(BEFORE_LIFT);
+    for (const path of ["/app", "/app/settings", "/signin", "/signup", "/join"]) {
+      const request = createMockRequest(`http://localhost:3000${path}`);
+      const response = middleware(request as any);
+
+      expect(response.type).toBe("redirect");
+      expect(response.redirectUrl).toContain("/unlock");
+      expect(response.redirectUrl).toContain(
+        `redirect=${encodeURIComponent(path)}`,
+      );
+    }
+  });
+
+  it("lets a visitor with the valid code cookie through to the auth guard", async () => {
+    const middleware = await getMiddleware();
+    vi.setSystemTime(BEFORE_LIFT);
+    const request = createMockRequest("http://localhost:3000/app", {
+      bp_gate: "buffalo2026",
+    });
+    const response = middleware(request as any);
+
+    // Past the gate, the normal auth guard kicks in (no auth cookie → /signin).
+    expect(response.type).toBe("redirect");
+    expect(response.redirectUrl).toContain("/signin");
+  });
+
+  it("ignores a forged/invalid code cookie and still sends to /unlock", async () => {
+    const middleware = await getMiddleware();
+    vi.setSystemTime(BEFORE_LIFT);
+    const request = createMockRequest("http://localhost:3000/app", {
+      bp_gate: "1",
+    });
+    const response = middleware(request as any);
+
+    expect(response.type).toBe("redirect");
+    expect(response.redirectUrl).toContain("/unlock");
+  });
+
+  it("leaves public routes reachable while the gate is up", async () => {
+    const middleware = await getMiddleware();
+    vi.setSystemTime(BEFORE_LIFT);
+    for (const path of ["/", "/b/test-builder", "/legal", "/developers"]) {
+      const request = createMockRequest(`http://localhost:3000${path}`);
+      const response = middleware(request as any);
+
+      expect(response.type).toBe("next");
+    }
+  });
+
+  it("stops gating once the lift date has passed", async () => {
+    const middleware = await getMiddleware();
+    vi.setSystemTime(new Date("2026-06-02T00:00:00Z"));
+    const request = createMockRequest("http://localhost:3000/app");
+    const response = middleware(request as any);
+
+    // Gate inert → falls through to the auth guard, not /unlock.
+    expect(response.redirectUrl).not.toContain("/unlock");
+    expect(response.redirectUrl).toContain("/signin");
   });
 });
