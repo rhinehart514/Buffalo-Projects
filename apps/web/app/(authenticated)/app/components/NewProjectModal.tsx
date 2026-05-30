@@ -436,6 +436,44 @@ export function NewProjectModal({
 
           {mode === "url" ? (
             <div className="mt-5 flex flex-col gap-4">
+              {/* Paste-first: the link drives autofill, so it leads. Name and
+                  one-liner sit below where the parsed values land. */}
+              <p className="text-[12px] leading-5 text-foreground-secondary">
+                Paste a repo or live link and we&rsquo;ll read the name and
+                one-liner. You can edit anything.
+              </p>
+              <div>
+                <label htmlFor="project-live" className="eyebrow mb-2 block">
+                  Live URL{" "}
+                  <span className="font-normal text-foreground-secondary/60">
+                    (optional)
+                  </span>
+                </label>
+                <Input
+                  id="project-live"
+                  type="url"
+                  value={liveUrl}
+                  onChange={(e) => setLiveUrl(e.target.value)}
+                  onBlur={(e) => void autofillFromUrl(e.target.value)}
+                  placeholder="https://myproject.com"
+                />
+              </div>
+              <div>
+                <label htmlFor="project-repo" className="eyebrow mb-2 block">
+                  Repo URL{" "}
+                  <span className="font-normal text-foreground-secondary/60">
+                    (optional)
+                  </span>
+                </label>
+                <Input
+                  id="project-repo"
+                  type="url"
+                  value={repoUrl}
+                  onChange={(e) => setRepoUrl(e.target.value)}
+                  onBlur={(e) => void autofillFromUrl(e.target.value)}
+                  placeholder="https://github.com/you/repo"
+                />
+              </div>
               <div>
                 <label htmlFor="project-title" className="eyebrow mb-2 block">
                   Name
@@ -466,38 +504,6 @@ export function NewProjectModal({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="What it does in one sentence"
-                />
-              </div>
-              <div>
-                <label htmlFor="project-repo" className="eyebrow mb-2 block">
-                  Repo URL{" "}
-                  <span className="font-normal text-foreground-secondary/60">
-                    (optional)
-                  </span>
-                </label>
-                <Input
-                  id="project-repo"
-                  type="url"
-                  value={repoUrl}
-                  onChange={(e) => setRepoUrl(e.target.value)}
-                  onBlur={(e) => void autofillFromUrl(e.target.value)}
-                  placeholder="https://github.com/you/repo"
-                />
-              </div>
-              <div>
-                <label htmlFor="project-live" className="eyebrow mb-2 block">
-                  Live URL{" "}
-                  <span className="font-normal text-foreground-secondary/60">
-                    (optional)
-                  </span>
-                </label>
-                <Input
-                  id="project-live"
-                  type="url"
-                  value={liveUrl}
-                  onChange={(e) => setLiveUrl(e.target.value)}
-                  onBlur={(e) => void autofillFromUrl(e.target.value)}
-                  placeholder="https://myproject.com"
                 />
               </div>
             </div>
@@ -606,7 +612,7 @@ export function NewProjectModal({
               variant="primary"
               size="md"
               onClick={() => void handleCreateFromUrl()}
-              disabled={creating}
+              disabled={creating || !title.trim()}
             >
               {creating ? "Creating…" : "Create"}
             </Button>

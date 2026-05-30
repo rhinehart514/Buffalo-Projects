@@ -21,6 +21,9 @@ export type RateLimitClass =
   | "api.agent" //  agent invocations     → 10/min per uid
   | "api.oauth-callback" // 5/hour per uid
   | "api.vouch-public" //   5/hour per IP
+  | "api.extract-public" // 10/hour per IP (paid LLM file extraction)
+  | "api.events-claim-public-min" // 5/min per IP  (events GTM capture burst)
+  | "api.events-claim-public-day" // 20/day per IP (events GTM capture daily)
   | "api.admin"; //         60/min per uid
 
 interface ClassConfig {
@@ -35,6 +38,17 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.agent": { limit: 10, window: "60 s", windowSeconds: 60 },
   "api.oauth-callback": { limit: 5, window: "3600 s", windowSeconds: 3600 },
   "api.vouch-public": { limit: 5, window: "3600 s", windowSeconds: 3600 },
+  "api.extract-public": { limit: 10, window: "3600 s", windowSeconds: 3600 },
+  "api.events-claim-public-min": {
+    limit: 5,
+    window: "60 s",
+    windowSeconds: 60,
+  },
+  "api.events-claim-public-day": {
+    limit: 20,
+    window: "86400 s",
+    windowSeconds: 86400,
+  },
   "api.admin": { limit: 60, window: "60 s", windowSeconds: 60 },
 };
 

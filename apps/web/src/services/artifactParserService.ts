@@ -276,40 +276,141 @@ async function fetchGitHubRepo(
 
 // ─── Plain Text Parser ───────────────────────────────────────────────
 
+/** Strip common inline markdown so a heading/sentence reads as clean prose. */
+function stripInlineMarkdown(s: string): string {
+  return s
+    .replace(/`([^`]+)`/g, "$1") // `code`
+    .replace(/\*\*([^*]+)\*\*/g, "$1") // **bold**
+    .replace(/\*([^*]+)\*/g, "$1") // *italic*
+    .replace(/_([^_]+)_/g, "$1") // _italic_
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // [text](url) → text
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "") // ![alt](img) → (drop)
+    .replace(/^\s{0,3}#{1,6}\s+/, "") // leading heading hashes
+    .replace(/^\s*[-*+]\s+/, "") // leading bullet
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+const HEADING_RE = /^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$/;
+
+/** First markdown heading (`# Title`), cleaned — README-style input leads with one. */
+function firstHeading(input: string): string | null {
+  for (const line of input.split(/\r?\n/)) {
+    const m = HEADING_RE.exec(line);
+    if (m?.[1]) {
+      const cleaned = stripInlineMarkdown(m[1]);
+      if (cleaned) {
+        return cleaned.slice(0, 120);
+      }
+    }
+  }
+  return null;
+}
+
+/** First real paragraph after any leading headings — the README's opening blurb. */
+function firstParagraph(input: string): string {
+  const out: string[] = [];
+  let started = false;
+  for (const raw of input.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (HEADING_RE.test(raw)) {
+      if (started) {
+        break; // next heading ends the opening paragraph
+      }
+      continue; // skip headings before content
+    }
+    if (line === "") {
+      if (started) {
+        break;
+      }
+      continue;
+    }
+    if (/^([-=*_])\1{2,}$/.test(line) || /^\s*!\[/.test(line)) {
+      continue; // horizontal rules / badge images
+    }
+    out.push(stripInlineMarkdown(line));
+    started = true;
+  }
+  return out
+    .join(" ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 function parseText(input: string): ParsedArtifact {
   const trimmed = input.trim();
-  // First sentence is title; the rest is description
-  const sentenceEnd = trimmed.search(/[.!?]\s/);
-  if (sentenceEnd === -1) {
-    return { type: "text", title: trimmed.slice(0, 120), description: "" };
+
+  // Markdown-aware: a leading `# Heading` becomes the title and the opening
+  // paragraph the description — so a dropped README reads cleanly instead of
+  // mashing the `#` and first sentence into one title.
+  const heading = firstHeading(trimmed);
+  if (heading) {
+    return {
+      type: "text",
+      title: heading,
+      description: firstParagraph(trimmed).slice(0, 600),
+    };
   }
-  const title = trimmed.slice(0, sentenceEnd + 1).trim();
-  const description = trimmed.slice(sentenceEnd + 1).trim();
+
+  // No heading: first sentence is the title, the rest the description.
+  const flat = stripInlineMarkdown(trimmed);
+  const sentenceEnd = flat.search(/[.!?]\s/);
+  if (sentenceEnd === -1) {
+    return { type: "text", title: flat.slice(0, 120), description: "" };
+  }
+  const title = flat.slice(0, sentenceEnd + 1).trim();
+  const description = flat.slice(sentenceEnd + 1).trim();
   return { type: "text", title: title.slice(0, 120), description };
 }
 
-function parseTextWithEmbeddedSource(
+async function parseTextWithEmbeddedSource(
   input: string,
   source: { raw: string; url: URL },
-): ParsedArtifact {
-  const cleaned = input
-    .replace(source.raw, "")
-    .replace(/\s+(at|from|via|on)\s*([,.!?])/gi, "$2")
-    .replace(/[:;]\s*([,.!?])/g, "$1")
-    .replace(/\s+([,.!?])/g, "$1")
-    .replace(/\s{2,}/g, " ")
-    .trim()
-    // After removing the URL, strip leftover connective punctuation at the
-    // boundary — em/en-dashes, hyphens, colons, commas — so titles don't
-    // start or end with stranded "— prose" / "prose —".
-    .replace(/^[\s‐-―\-:,;|]+/, "")
-    .replace(/[\s‐-―\-:,;|]+$/, "")
-    .trim();
-  const artifact = parseText(cleaned || input);
+): Promise<ParsedArtifact> {
+  const withoutUrl = input.replace(source.raw, "");
+
+  let artifact: ParsedArtifact;
+  if (firstHeading(withoutUrl)) {
+    // README/markdown-style — keep line breaks so the heading + opening
+    // paragraph survive; flattening would mash the `#` line into the title.
+    artifact = parseText(withoutUrl);
+  } else {
+    const cleaned = withoutUrl
+      .replace(/\s+(at|from|via|on)\s*([,.!?])/gi, "$2")
+      .replace(/[:;]\s*([,.!?])/g, "$1")
+      .replace(/\s+([,.!?])/g, "$1")
+      .replace(/\s{2,}/g, " ")
+      .trim()
+      // After removing the URL, strip leftover connective punctuation at the
+      // boundary — em/en-dashes, hyphens, colons, commas — so titles don't
+      // start or end with stranded "— prose" / "prose —".
+      .replace(/^[\s‐-―\-:,;|]+/, "")
+      .replace(/[\s‐-―\-:,;|]+$/, "")
+      .trim();
+    artifact = parseText(cleaned || input);
+  }
+  const type = detectType(source.url);
+
+  // Embedded GitHub link → enrich with the real repo metadata (stars, topics,
+  // language), keeping the surrounding prose as title/description when present.
+  if (type === "github") {
+    const repoPath = parseGitHubPath(source.url);
+    if (repoPath) {
+      const { og, meta } = await fetchGitHubRepo(repoPath.owner, repoPath.repo);
+      return {
+        ...artifact,
+        type: "github",
+        title: artifact.title || og.title,
+        description: artifact.description || og.description,
+        sourceUrl: `https://github.com/${repoPath.owner}/${repoPath.repo}`,
+        metadata: meta,
+      };
+    }
+  }
 
   return {
     ...artifact,
-    type: detectType(source.url),
+    type,
     sourceUrl: source.raw,
   };
 }
