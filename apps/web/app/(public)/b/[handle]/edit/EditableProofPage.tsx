@@ -355,7 +355,6 @@ export function EditableProofPage({ handle }: Props) {
         isPreviewMode={isPreviewMode}
         onTogglePreview={togglePreview}
         onExit={handleExit}
-        handle={handle}
       />
 
       {/* ── Right-side section editor drawer ───────────────────────── */}

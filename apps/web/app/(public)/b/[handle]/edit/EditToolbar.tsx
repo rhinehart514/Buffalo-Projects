@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  AlertCircle,
-  Check,
-  CircleDot,
-  ExternalLink,
-  Loader2,
-} from "lucide-react";
+import { AlertCircle, Check, CircleDot, Loader2 } from "lucide-react";
 import Link from "next/link";
 
 import { Button, Card, Filter } from "@/components/ui-next";
@@ -18,7 +12,6 @@ interface EditToolbarProps {
   isPreviewMode: boolean;
   onTogglePreview: () => void;
   onExit: () => void;
-  handle: string;
 }
 
 function SaveIndicator({ status }: { status: SaveStatus }) {
@@ -59,7 +52,6 @@ export function EditToolbar({
   isPreviewMode,
   onTogglePreview,
   onExit,
-  handle,
 }: EditToolbarProps) {
   return (
     <div className="sticky bottom-4 z-50 mt-10 flex justify-center md:fixed md:bottom-6 md:left-1/2 md:mt-0 md:-translate-x-1/2">
@@ -102,18 +94,6 @@ export function EditToolbar({
         <span className="w-px h-4 bg-border" />
 
         {/* Actions */}
-        <Button
-          asChild
-          variant="ghost"
-          size="sm"
-          className="h-7 px-2 text-[11px]"
-        >
-          <a href={`/b/${handle}`} target="_blank" rel="noopener noreferrer">
-            <ExternalLink strokeWidth={1.5} />
-            View live
-          </a>
-        </Button>
-
         <Button
           asChild
           variant="ghost"

@@ -16,7 +16,7 @@ const focusRing =
  * Morphs based on auth state:
  *   - Public: For developers | Sign in | [Show your work]
  *   - Authenticated: Work | [user dropdown]
- *   - Editor: floating pill (← Your work page | Sign out)
+ *   - Editor: floating pill (Sign out)
  */
 export function AdaptiveNav() {
   const pathname = usePathname();
@@ -180,13 +180,6 @@ export function AdaptiveNav() {
         aria-label="Editor navigation"
         className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-card border border-border bg-card px-4 py-2 shadow-sm"
       >
-        <Link
-          href={builderHandle ? `/b/${builderHandle}` : "/app"}
-          className={`text-xs text-foreground-secondary/80 hover:text-foreground transition-colors ${focusRing}`}
-        >
-          ← Your work page
-        </Link>
-        <span className="text-border">|</span>
         <Button
           type="button"
           variant="ghost"
