@@ -2,19 +2,15 @@
 
 import {
   Bot,
-  Camera,
   ExternalLink,
   Github,
-  Globe,
   PenLine,
   Plus,
   Settings,
   Terminal,
-  UserRound,
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import type React from "react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -36,7 +32,6 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
-  CardLink,
   CardTitle,
   EmptyState,
   PageHeader,
@@ -155,63 +150,6 @@ function NewProjectCard({ onClick }: { onClick: () => void }) {
   );
 }
 
-interface ActionTileProps {
-  title: string;
-  description: string;
-  icon: React.ReactNode;
-  href?: string;
-  onClick?: () => void;
-}
-
-function ActionTile({
-  title,
-  description,
-  icon,
-  href,
-  onClick,
-}: ActionTileProps) {
-  const content = (
-    <>
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-muted text-foreground-secondary">
-        {icon}
-      </span>
-      <span className="mt-4 block text-[14px] font-semibold leading-5 text-foreground">
-        {title}
-      </span>
-      <span className="mt-1.5 block text-[12px] leading-5 text-foreground-secondary">
-        {description}
-      </span>
-    </>
-  );
-
-  if (href) {
-    return (
-      <CardLink
-        asChild
-        variant="interactive"
-        padding="sm"
-        radius="lg"
-        className="flex min-h-[128px] flex-col"
-      >
-        <Link href={href}>{content}</Link>
-      </CardLink>
-    );
-  }
-
-  return (
-    <CardButton
-      type="button"
-      variant="interactive"
-      padding="sm"
-      radius="lg"
-      onClick={onClick}
-      className="min-h-[128px]"
-    >
-      {content}
-    </CardButton>
-  );
-}
-
 function actorIcon(kind: LogActorKind) {
   switch (kind) {
     case "github":
@@ -267,36 +205,29 @@ function LogRow({ entry, projectTitle }: LogRowProps) {
   );
 }
 
-interface SourceChipProps {
-  name: string;
+function PipePill({
+  label,
+  connected,
+  soon,
+}: {
+  label: string;
   connected: boolean;
-  icon: React.ReactNode;
-  onClick?: () => void;
-}
-
-function SourceChip({ name, connected, icon, onClick }: SourceChipProps) {
-  return (
-    <Button
-      type="button"
-      variant="secondary"
-      size="sm"
-      onClick={onClick}
-      leftIcon={icon}
-      rightIcon={
-        connected ? (
-          <BadgeDot aria-hidden />
-        ) : (
-          <Plus size={14} strokeWidth={1.5} />
-        )
-      }
-      className="rounded-full px-3 text-[13px]"
-    >
-      {name}
-    </Button>
-  );
-}
-
-function PipePill({ label, connected }: { label: string; connected: boolean }) {
+  // `soon` overrides connected state: the pipe isn't shippable yet, so it
+  // must never read as live (the CLI opens Monday, June 1 — showing it green off
+  // the MCP key would claim a capability that doesn't exist).
+  soon?: boolean;
+}) {
+  if (soon) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border bg-background px-2.5 py-1 text-[12px] text-foreground-secondary">
+        <span className="size-1.5 rounded-full bg-foreground/20" />
+        <span>{label}</span>
+        <span className="rounded-full bg-muted px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-foreground-secondary">
+          soon
+        </span>
+      </span>
+    );
+  }
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[12px]">
       <span
@@ -443,30 +374,6 @@ export function HomeScreen() {
 
   const hasGithub = Boolean(builder?.githubUsername);
 
-  const handleGitHubConnect = useCallback(async () => {
-    try {
-      const { getAuth } = await import("firebase/auth");
-      const token = await getAuth().currentUser?.getIdToken();
-      if (!token) {
-        toast.error("Sign in required");
-        return;
-      }
-      const res = await fetch("/api/github/connect", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) {
-        toast.error("GitHub connection unavailable");
-        return;
-      }
-      const data = (await res.json()) as { url?: string };
-      if (data.url) {
-        window.location.href = data.url;
-      }
-    } catch {
-      toast.error("GitHub connection failed");
-    }
-  }, []);
-
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("github") === "connected") {
@@ -553,7 +460,7 @@ export function HomeScreen() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <PipePill label="MCP" connected={Boolean(builder.hasApiKey)} />
-            <PipePill label="CLI" connected={Boolean(builder.hasApiKey)} />
+            <PipePill label="CLI" connected={false} soon />
             <PipePill label="GitHub" connected={hasGithub} />
           </div>
           <div className="flex items-center gap-3">
@@ -572,44 +479,6 @@ export function HomeScreen() {
       </Surface>
 
       <WorkActivityHeatMap days={workHeatMap} />
-
-      <section className="mt-8">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold text-foreground">
-            Start here
-          </h2>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <ActionTile
-            title="Edit profile"
-            description="Name, one-liner, skills, photo, and handle."
-            href="/app/settings#profile"
-            icon={<UserRound size={17} strokeWidth={1.7} />}
-          />
-          <ActionTile
-            title="Log work"
-            description="Paste one shipped thing, live URL, or progress note."
-            onClick={() => openNewProject("url")}
-            icon={<Plus size={17} strokeWidth={1.7} />}
-          />
-          <ActionTile
-            title="Connect sources"
-            description="GitHub and project links can keep the log current."
-            href="/app/settings#sources"
-            icon={<Github size={17} strokeWidth={1.7} />}
-          />
-          <ActionTile
-            title="Share page"
-            description={
-              builder.handle
-                ? "Open the work page people see from your link."
-                : "Choose a handle to create your work page link."
-            }
-            href={publicHref}
-            icon={<ExternalLink size={17} strokeWidth={1.7} />}
-          />
-        </div>
-      </section>
 
       {/* The work log leads — one stream over commits, milestones, and logs. */}
       <section className="mt-8">
@@ -687,38 +556,6 @@ export function HomeScreen() {
             <ProjectCard key={project.id} project={project} />
           ))}
           <NewProjectCard onClick={() => openNewProject("url")} />
-        </div>
-      </section>
-
-      <section className="mt-10">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold text-foreground">Sources</h2>
-          <Link
-            href="/app/settings"
-            className="text-[13px] font-medium text-foreground-secondary hover:text-foreground"
-          >
-            Manage
-          </Link>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <SourceChip
-            name="GitHub"
-            connected={hasGithub}
-            icon={<Github size={14} strokeWidth={1.5} />}
-            onClick={hasGithub ? undefined : () => void handleGitHubConnect()}
-          />
-          <SourceChip
-            name="Live URL"
-            connected={projects.some((p) => p.projectUrl)}
-            icon={<Globe size={14} strokeWidth={1.5} />}
-            onClick={() => openNewProject("url")}
-          />
-          <SourceChip
-            name="Photos"
-            connected={projects.some((p) => p.coverImageUrl)}
-            icon={<Camera size={14} strokeWidth={1.5} />}
-            onClick={() => openNewProject("photo")}
-          />
         </div>
       </section>
 

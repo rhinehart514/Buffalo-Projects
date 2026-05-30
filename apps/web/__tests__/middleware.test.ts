@@ -449,7 +449,13 @@ describe("middleware — soft-launch access gate", () => {
   it("redirects gated entry routes to /unlock when no code cookie", async () => {
     const middleware = await getMiddleware();
     vi.setSystemTime(BEFORE_LIFT);
-    for (const path of ["/app", "/app/settings", "/signin", "/signup", "/join"]) {
+    for (const path of [
+      "/app",
+      "/app/settings",
+      "/signin",
+      "/signup",
+      "/join",
+    ]) {
       const request = createMockRequest(`http://localhost:3000${path}`);
       const response = middleware(request as any);
 

@@ -201,7 +201,7 @@ export function SourcesSection({
         </div>
       </SettingsRow>
 
-      {/* ── CLI (coming soon) ───────────────────────────────── */}
+      {/* ── CLI (opens Monday, June 1) ───────────────────────── */}
       <SettingsRow>
         <div className="flex flex-col gap-3">
           <ConnectionHeader

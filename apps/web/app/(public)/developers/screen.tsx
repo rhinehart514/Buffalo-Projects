@@ -45,7 +45,7 @@ export function DevelopersScreen() {
           <p className="mt-5 max-w-[600px] text-[15.5px] leading-[1.6] text-foreground-secondary md:text-[17px]">
             An MCP server and a JSON profile alternate-link on every page. Wire
             builder and project metadata into Claude, Cursor, or your own tools.
-            A terminal CLI is coming soon.
+            A terminal CLI opens Monday, June 1.
           </p>
         </section>
 
@@ -73,7 +73,7 @@ export function DevelopersScreen() {
           </Surface>
         </section>
 
-        {/* CLI — coming soon */}
+        {/* CLI — opens Monday, June 1 */}
         <section className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-[0.45fr_1fr] md:gap-16">
           <div>
             <p className="eyebrow">CLI</p>

@@ -75,7 +75,7 @@ const PRIMITIVES = [
   },
   {
     label: "CLI",
-    title: "Author from the terminal (coming soon)",
+    title: "Author from the terminal (opens Monday, June 1)",
     body: "A terminal CLI to scan repos for projects, log work, and push from your shell — same schema as the API. Until it ships, your AI co-pilot does the same over MCP.",
     href: "/developers",
     hrefLabel: "MCP reference",

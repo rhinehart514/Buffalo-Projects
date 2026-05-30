@@ -166,14 +166,6 @@ const sitemapConfig = readFileSync(
   join(appRoot, "next-sitemap.config.cjs"),
   "utf8",
 );
-const programsPage = readFileSync(
-  join(appRoot, "app/(public)/programs/page.tsx"),
-  "utf8",
-);
-const programDetailPage = readFileSync(
-  join(appRoot, "app/(public)/programs/[id]/page.tsx"),
-  "utf8",
-);
 const programsApi = readFileSync(
   join(appRoot, "app/api/programs/route.ts"),
   "utf8",
@@ -186,13 +178,18 @@ const programsDetailApi = readFileSync(
   join(appRoot, "app/api/programs/[id]/route.ts"),
   "utf8",
 );
-const programPostPagePath = "app/(authenticated)/app/programs/new/page.tsx";
-const programPostPage = readFileSync(
-  join(appRoot, programPostPagePath),
-  "utf8",
-);
-const programPostScreenPath =
-  "app/(authenticated)/app/programs/new/NewProgramScreen.tsx";
+// Deferred IA routes (/programs, /programs/[id], /app/programs/new, /in/buffalo,
+// /at/[school]) were deleted in commit f1081eff. They are now gone from the
+// filesystem entirely, enforced by the deferredRoutePaths existsSync check
+// below, so there is nothing left to readFileSync for copy assertions here.
+const deferredRoutePaths = [
+  "app/(public)/programs/page.tsx",
+  "app/(public)/programs/[id]/page.tsx",
+  "app/(authenticated)/app/programs/new/page.tsx",
+  "app/(authenticated)/app/programs/new/NewProgramScreen.tsx",
+  "app/(public)/in/buffalo/page.tsx",
+  "app/(public)/at/[school]/page.tsx",
+];
 const deferredProgramBackendPaths = [
   "src/services/programService.ts",
   "src/services/programParserService.ts",
@@ -216,14 +213,6 @@ const signInPage = readFileSync(
 );
 const signInScreen = readFileSync(
   join(appRoot, "app/(auth)/signin/screen.tsx"),
-  "utf8",
-);
-const buffaloPage = readFileSync(
-  join(appRoot, "app/(public)/in/buffalo/page.tsx"),
-  "utf8",
-);
-const schoolPage = readFileSync(
-  join(appRoot, "app/(public)/at/[school]/page.tsx"),
   "utf8",
 );
 const seedEmulatorScript = readFileSync(
@@ -255,19 +244,12 @@ for (const requiredProgramDeferral of [
   }
 }
 
-if (!programsPage.includes("Programs are paused.")) {
-  failures.push("Programs index page must present Programs as deferred.");
-}
-
-if (
-  !programsPage.includes("robots: { index: false") ||
-  !programDetailPage.includes("robots: { index: false")
-) {
-  failures.push("Deferred Programs pages must stay noindexed.");
-}
-
-if (!programDetailPage.includes("notFound()")) {
-  failures.push("Deferred Programs detail pages must hard 404.");
+for (const path of deferredRoutePaths) {
+  if (existsSync(join(appRoot, path))) {
+    failures.push(
+      `Deferred IA route must stay removed (deleted in f1081eff): ${path}`,
+    );
+  }
 }
 
 for (const [file, contents] of [
@@ -299,21 +281,6 @@ for (const path of deferredProgramBackendPaths) {
   }
 }
 
-if (
-  !programPostPage.includes('redirect("/app")') &&
-  !programPostPage.includes("redirect('/app')")
-) {
-  failures.push(
-    "/app/programs/new must redirect to the builder hub while Programs is deferred.",
-  );
-}
-
-if (existsSync(join(appRoot, programPostScreenPath))) {
-  failures.push(
-    "Programs posting screen must stay removed while Programs is deferred.",
-  );
-}
-
 if (joinInputStep.includes('href="/signup"')) {
   failures.push("/join must not send project-first users to legacy signup.");
 }
@@ -333,15 +300,6 @@ if (
 
 if (signInScreen.includes(': "/signup"')) {
   failures.push("Default sign-in account creation path must point to /join.");
-}
-
-for (const [file, contents] of [
-  ["app/(public)/in/buffalo/page.tsx", buffaloPage],
-  ["app/(public)/at/[school]/page.tsx", schoolPage],
-]) {
-  if (/Post .*program/i.test(contents)) {
-    failures.push(`Programs posting copy must stay deferred in ${file}.`);
-  }
 }
 
 if (
