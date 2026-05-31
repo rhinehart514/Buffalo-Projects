@@ -1,239 +1,436 @@
 "use client";
 
-import { m, type Variants } from "framer-motion";
-import { type ReactNode, useMemo, useState } from "react";
+import { AnimatePresence, m, type Variants } from "framer-motion";
+import { ArrowUpRight, ChevronDown, Search } from "lucide-react";
+import { useMemo, useState } from "react";
 
 import { ClaimButton } from "./_components/ClaimCapture";
-import { DeckRail, type RailDestination } from "./_components/DeckRail";
-import { FamilyCard } from "./_components/FamilyCard";
-import { MonthCalendar } from "./_components/MonthCalendar";
-import { RecurringBand } from "./_components/RecurringBand";
-import { cadenceBucket, type Family, todayIso } from "./_components/shared";
-import { SpaceCanvas, SpaceHeader } from "./_components/SpaceCanvas";
+import { cadenceBucket, todayIso } from "./_components/shared";
 
 import {
   BRAND_BLUE,
-  ECOSYSTEM_GROUPS,
-  type EcosystemGroupId,
+  ECOSYSTEM_GROUP_BY_ID,
   ROOMS,
+  type EcosystemGroupId,
   type Room,
 } from "@/data/buffalo-events";
 import { EASE } from "@/lib/animations";
 
-const gridVariants: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.025 } },
+type TimeTab = "upcoming" | "recurring" | "past" | "all";
+
+const timeTabs: Array<{ id: TimeTab; label: string }> = [
+  { id: "upcoming", label: "Upcoming" },
+  { id: "recurring", label: "Recurring" },
+  { id: "past", label: "Past" },
+  { id: "all", label: "All" },
+];
+
+// A small, meaningful slice of the nine ecosystem groups — enough to steer the
+// list without turning the filter bar into its own wall of labels.
+const categoryFilters: Array<{ id: EcosystemGroupId | "all"; label: string }> =
+  [
+    { id: "all", label: "All kinds" },
+    { id: "project-producing", label: "Project-producing" },
+    { id: "student-founder-pipeline", label: "Student founder" },
+    { id: "founder-build-room", label: "Founder rooms" },
+    { id: "capital-investor-room", label: "Capital" },
+    { id: "technical-community-room", label: "Technical" },
+  ];
+
+const priorityRank: Record<Room["priority"], number> = {
+  P0: 0,
+  P1: 1,
+  P2: 2,
+  P3: 3,
 };
 
-const PURPOSE =
-  "A seasonal map of the Buffalo rooms where builders ship — so projects don't disappear after the event ends. Buffalo Projects opens Monday, June 1.";
+const monthAbbrev = [
+  "JAN",
+  "FEB",
+  "MAR",
+  "APR",
+  "MAY",
+  "JUN",
+  "JUL",
+  "AUG",
+  "SEP",
+  "OCT",
+  "NOV",
+  "DEC",
+];
 
-function MobileWordmark() {
-  return (
-    <div className="flex items-center justify-between gap-2 px-6 pt-4 md:hidden">
-      <div className="flex items-center gap-1.5 text-[14px] font-semibold tracking-tight text-foreground">
-        Buffalo Projects
-        <span
-          aria-hidden
-          className="inline-block h-[5px] w-[5px] rounded-full"
-          style={{ backgroundColor: BRAND_BLUE }}
-        />
+const weekdayAbbrev = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+const listVariants: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.02 } },
+};
+
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 6 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.26, ease: EASE.out } },
+};
+
+function matchesTimeTab(room: Room, tab: TimeTab, today: string): boolean {
+  if (tab === "all") {
+    return true;
+  }
+  return cadenceBucket(room, today) === tab;
+}
+
+function matchesCategory(
+  room: Room,
+  category: EcosystemGroupId | "all",
+): boolean {
+  return category === "all" || room.ecosystemGroup === category;
+}
+
+function matchesQuery(room: Room, query: string): boolean {
+  if (!query.trim()) {
+    return true;
+  }
+  const haystack = [
+    room.name,
+    room.eventFamily,
+    room.type,
+    room.host,
+    room.venue,
+    room.audience,
+    room.dateOrCadence,
+    ECOSYSTEM_GROUP_BY_ID[room.ecosystemGroup].label,
+  ]
+    .join(" ")
+    .toLowerCase();
+  return haystack.includes(query.trim().toLowerCase());
+}
+
+function sortForTab(tab: TimeTab) {
+  return (a: Room, b: Room): number => {
+    // Upcoming reads soonest-first; past and the full map read most-recent
+    // first; recurring rooms have no date, so fall back to priority + name.
+    if (tab === "upcoming") {
+      return (a.startDate ?? "9999").localeCompare(b.startDate ?? "9999");
+    }
+    if (tab === "recurring") {
+      const p = priorityRank[a.priority] - priorityRank[b.priority];
+      return p !== 0 ? p : a.name.localeCompare(b.name);
+    }
+    return (b.startDate ?? "").localeCompare(a.startDate ?? "");
+  };
+}
+
+function stateLabel(room: Room, today: string): string {
+  const bucket = cadenceBucket(room, today);
+  if (bucket === "recurring") {
+    return "Recurring";
+  }
+  return bucket === "upcoming" ? "Upcoming" : "Past";
+}
+
+function DateRail({ room, today }: { room: Room; today: string }) {
+  const upcoming = cadenceBucket(room, today) === "upcoming";
+
+  if (!room.startDate) {
+    return (
+      <div className="w-[52px] shrink-0 text-center">
+        <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground-tertiary">
+          {room.isRecurring ? "Every" : "When"}
+        </span>
+        <span className="mt-1 block text-[19px] font-semibold leading-none text-foreground">
+          {room.isRecurring ? "↻" : "TBD"}
+        </span>
+        {room.isRecurring ? (
+          <span className="mt-1 block text-[10px] text-foreground-tertiary">
+            ongoing
+          </span>
+        ) : null}
       </div>
+    );
+  }
+
+  const [yearStr, month, day] = room.startDate.split("-");
+  const m = Number(month);
+  const d = Number(day);
+  const weekday = weekdayAbbrev[new Date(Number(yearStr), m - 1, d).getDay()];
+
+  return (
+    <div
+      className={`w-[52px] shrink-0 rounded-card px-1 py-1.5 text-center ${
+        upcoming ? "bg-foreground text-background" : ""
+      }`}
+    >
       <span
-        className="rounded-full border px-2 py-0.5 text-[9.5px] font-medium uppercase tracking-wide"
-        style={{
-          borderColor: `${BRAND_BLUE}59`,
-          color: BRAND_BLUE,
-          backgroundColor: `${BRAND_BLUE}1a`,
-        }}
+        className={`block text-[10px] font-semibold uppercase tracking-[0.1em] ${
+          upcoming ? "text-background/70" : "text-foreground-tertiary"
+        }`}
       >
-        Seasonal · Spring 2026
+        {monthAbbrev[m - 1]}
+      </span>
+      <span className="mt-0.5 block text-[21px] font-semibold leading-none tabular-nums">
+        {String(d).padStart(2, "0")}
+      </span>
+      <span
+        className={`mt-0.5 block text-[10px] ${
+          upcoming ? "text-background/70" : "text-foreground-tertiary"
+        }`}
+      >
+        {weekday}
       </span>
     </div>
   );
 }
 
-export function EventsScreen() {
-  const [active, setActive] = useState<string>(ECOSYSTEM_GROUPS[0]!.id);
-
-  const today = useMemo(() => todayIso(), []);
-
-  // Build families: group instances by event family, pick the dominant
-  // ecosystem group, sort instances newest-first, capture a primary sourceUrl.
-  const allFamilies = useMemo<Family[]>(() => {
-    const map = new Map<string, Room[]>();
-    for (const room of ROOMS) {
-      const list = map.get(room.eventFamily) ?? [];
-      list.push(room);
-      map.set(room.eventFamily, list);
-    }
-    const families: Family[] = [];
-    for (const [family, instances] of map) {
-      const counts = new Map<EcosystemGroupId, number>();
-      for (const r of instances) {
-        counts.set(r.ecosystemGroup, (counts.get(r.ecosystemGroup) ?? 0) + 1);
-      }
-      let dominant = instances[0]!.ecosystemGroup;
-      let best = -1;
-      for (const meta of ECOSYSTEM_GROUPS) {
-        const c = counts.get(meta.id) ?? 0;
-        if (c > best) {
-          best = c;
-          dominant = meta.id;
-        }
-      }
-      const sorted = instances
-        .slice()
-        .sort((a, b) => (b.startDate ?? "").localeCompare(a.startDate ?? ""));
-      const sourceUrl = sorted.find((r) => r.sourceUrl)?.sourceUrl ?? null;
-      families.push({ family, dominant, instances: sorted, sourceUrl });
-    }
-    return families;
-  }, []);
-
-  const familiesByGroup = useMemo(() => {
-    const map = new Map<EcosystemGroupId, Family[]>();
-    for (const meta of ECOSYSTEM_GROUPS) {
-      map.set(meta.id, []);
-    }
-    for (const f of allFamilies) {
-      map.get(f.dominant)!.push(f);
-    }
-    for (const list of map.values()) {
-      list.sort((a, b) => a.family.localeCompare(b.family));
-    }
-    return map;
-  }, [allFamilies]);
-
-  const { dated, recurring } = useMemo(() => {
-    const d: Room[] = [];
-    const r: Room[] = [];
-    for (const room of ROOMS) {
-      if (room.startDate && cadenceBucket(room, today) !== "recurring") {
-        d.push(room);
-      } else {
-        r.push(room);
-      }
-    }
-    r.sort((a, b) => a.name.localeCompare(b.name));
-    return { dated: d, recurring: r };
-  }, [today]);
-
-  const groupDests = useMemo<RailDestination[]>(
-    () =>
-      ECOSYSTEM_GROUPS.map((meta) => ({
-        id: meta.id,
-        label: meta.label,
-        hue: meta.hue,
-        count: familiesByGroup.get(meta.id)!.length,
-      })),
-    [familiesByGroup],
-  );
-
-  const activeGroup = ECOSYSTEM_GROUPS.find((g) => g.id === active);
-
-  let spaceContent: ReactNode;
-  let spaceHue = BRAND_BLUE;
-  let tinted = true;
-
-  if (activeGroup) {
-    spaceHue = activeGroup.hue;
-    const families = familiesByGroup.get(activeGroup.id)!;
-    spaceContent = (
-      <>
-        <SpaceHeader
-          title={activeGroup.label}
-          blurb={activeGroup.blurb}
-          hue={activeGroup.hue}
-        />
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-9 pt-1 md:px-9">
-          {families.length > 0 ? (
-            <m.div
-              variants={gridVariants}
-              initial="hidden"
-              animate="show"
-              className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3"
-            >
-              {families.map((f) => (
-                <FamilyCard key={f.family} family={f} />
-              ))}
-            </m.div>
-          ) : (
-            <p className="text-[13.5px] text-foreground-secondary">
-              No families mapped to this room yet.
-            </p>
-          )}
-        </div>
-      </>
-    );
-  } else if (active === "calendar") {
-    spaceHue = BRAND_BLUE;
-    spaceContent = (
-      <>
-        <SpaceHeader
-          title="Calendar"
-          blurb="Every room's dated events, one bounded month. Defaults to June 2026 — launch month."
-          hue={BRAND_BLUE}
-        />
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-9 pt-1 md:px-9">
-          <MonthCalendar dated={dated} defaultYm="2026-06" />
-          <RecurringBand recurring={recurring} />
-        </div>
-      </>
-    );
-  } else {
-    // suggest
-    tinted = false;
-    spaceHue = BRAND_BLUE;
-    spaceContent = (
-      <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-6 py-9">
-        <m.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: EASE.out }}
-          className="w-full max-w-sm rounded-card border border-white/10 bg-white/[0.04] p-7 backdrop-blur-md"
-        >
-          <h1 className="text-[20px] font-semibold tracking-tight text-foreground">
-            Claim a room — or suggest one
-          </h1>
-          <p className="mt-2 text-[13px] leading-relaxed text-foreground-secondary">
-            Tell us which room is yours, or point us at one we&apos;re missing.
-            Claiming tags you for follow-up only — it never attaches you to a
-            project or page.
-          </p>
-          <div className="mt-5 flex flex-col gap-2.5">
-            <ClaimButton
-              target={{ kind: "suggest" }}
-              label="Suggest an event"
-              size="sm"
-              className="w-full justify-center"
-            />
-            <ClaimButton
-              target={{ kind: "notify" }}
-              label="Notify me when more opens"
-              size="sm"
-              variant="ghost"
-              className="w-full justify-center"
-            />
-          </div>
-        </m.div>
-      </div>
-    );
+function Fact({ label, value }: { label: string; value: string }) {
+  if (!value) {
+    return null;
   }
+  return (
+    <div className="min-w-0">
+      <dt className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-foreground-tertiary">
+        {label}
+      </dt>
+      <dd className="mt-0.5 text-[12.5px] leading-snug text-foreground-secondary">
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function EventRow({ room, today }: { room: Room; today: string }) {
+  const [open, setOpen] = useState(false);
+  const group = ECOSYSTEM_GROUP_BY_ID[room.ecosystemGroup];
 
   return (
-    <div className="flex h-full flex-col-reverse md:flex-row">
-      <DeckRail groupDests={groupDests} active={active} onSelect={setActive} />
-      <div className="flex min-h-0 flex-1 flex-col">
-        <MobileWordmark />
-        {/* purpose statement — honest, seasonal framing on every space */}
-        <p className="shrink-0 px-6 pt-3 text-[11.5px] leading-relaxed text-foreground-tertiary md:px-9 md:pt-3">
-          {PURPOSE}
-        </p>
-        <SpaceCanvas spaceKey={active} hue={spaceHue} tinted={tinted}>
-          {spaceContent}
-        </SpaceCanvas>
-      </div>
-    </div>
+    <m.article variants={itemVariants} className="border-t border-border">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-3 py-4 text-left sm:gap-4"
+      >
+        <DateRail room={room} today={today} />
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-[16px] font-semibold leading-tight tracking-tight text-foreground">
+            {room.name}
+          </h2>
+          <p className="mt-1 truncate text-[12.5px] leading-snug text-foreground-tertiary">
+            {room.dateOrCadence}
+            {room.host ? <span className="px-1.5">·</span> : null}
+            {room.host}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2.5">
+          <span className="hidden text-[11.5px] font-medium text-foreground-tertiary sm:inline">
+            {stateLabel(room, today)}
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 text-foreground-tertiary transition-transform ${
+              open ? "rotate-180" : ""
+            }`}
+          />
+        </div>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {open ? (
+          <m.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: EASE.out }}
+            className="overflow-hidden"
+          >
+            <div className="pb-5 pl-[64px] sm:pl-[112px]">
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+                <Fact label="Host" value={room.host} />
+                <Fact label="Venue" value={room.venue} />
+                <Fact label="Audience" value={room.audience} />
+                <Fact label="Kind" value={room.type} />
+              </dl>
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span className="inline-flex items-center gap-1.5 text-[12px] text-foreground-tertiary">
+                  <span
+                    aria-hidden
+                    className="inline-block h-2 w-2 rounded-full"
+                    style={{ backgroundColor: group.hue }}
+                  />
+                  {group.label}
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <ClaimButton
+                    target={{
+                      kind: "room",
+                      eventId: room.id,
+                      eventName: room.name,
+                    }}
+                    label="Add detail / I was there"
+                    size="xs"
+                    variant="ghost"
+                  />
+                  {room.sourceUrl ? (
+                    <a
+                      href={room.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex h-7 items-center gap-1 rounded-button border border-border px-2.5 text-xs font-medium text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
+                    >
+                      Source <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          </m.div>
+        ) : null}
+      </AnimatePresence>
+    </m.article>
+  );
+}
+
+export function EventsScreen() {
+  const [timeTab, setTimeTab] = useState<TimeTab>("upcoming");
+  const [category, setCategory] = useState<EcosystemGroupId | "all">("all");
+  const [query, setQuery] = useState("");
+  const today = useMemo(() => todayIso(), []);
+
+  const sourceDomains = useMemo(() => {
+    const domains = new Set(
+      ROOMS.map((room) => {
+        try {
+          return new URL(room.sourceUrl).hostname.replace(/^www\./, "");
+        } catch {
+          return null;
+        }
+      }).filter(Boolean),
+    );
+    return domains.size;
+  }, []);
+
+  const filtered = useMemo(
+    () =>
+      ROOMS.filter((room) => matchesTimeTab(room, timeTab, today))
+        .filter((room) => matchesCategory(room, category))
+        .filter((room) => matchesQuery(room, query))
+        .sort(sortForTab(timeTab)),
+    [category, query, timeTab, today],
+  );
+
+  return (
+    <main className="min-h-screen bg-background text-foreground">
+      <section className="mx-auto flex w-full max-w-[920px] flex-col gap-8 px-5 pb-16 pt-8 md:px-8 md:pt-12">
+        <header>
+          <div className="flex items-center gap-2 text-[14px] font-semibold tracking-tight text-foreground">
+            Buffalo Projects
+            <span
+              aria-hidden
+              className="inline-block h-[5px] w-[5px] rounded-full"
+              style={{ backgroundColor: BRAND_BLUE }}
+            />
+          </div>
+          <h1 className="mt-6 max-w-[760px] text-[40px] font-semibold leading-[1.0] tracking-tight text-foreground md:text-[60px]">
+            Buffalo builder events
+          </h1>
+          <p className="mt-4 max-w-[560px] text-[14px] leading-relaxed text-foreground-secondary">
+            Hackathons, demo days, pitch nights, and recurring builder rooms
+            across Western New York.{" "}
+            <span className="text-foreground-tertiary">
+              {ROOMS.length} mapped · {sourceDomains} sources.
+            </span>
+          </p>
+          <div className="mt-5">
+            <ClaimButton
+              target={{ kind: "suggest" }}
+              label="Add a missing event"
+              size="sm"
+            />
+          </div>
+        </header>
+
+        <section>
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex gap-1.5">
+              {timeTabs.map((tab) => {
+                const active = tab.id === timeTab;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setTimeTab(tab.id)}
+                    className={`rounded-button px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                      active
+                        ? "bg-foreground text-background"
+                        : "text-foreground-secondary hover:text-foreground"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+            <label className="relative block w-full lg:w-[280px]">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground-tertiary" />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search event, host, venue..."
+                className="h-9 w-full rounded-input border border-border bg-background pl-9 pr-3 text-[13px] text-foreground outline-none transition-colors placeholder:text-foreground-tertiary focus:border-border-hover focus:ring-2 focus:ring-foreground/15"
+              />
+            </label>
+          </div>
+
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+            {categoryFilters.map((filter) => {
+              const active = filter.id === category;
+              return (
+                <button
+                  key={filter.id}
+                  type="button"
+                  onClick={() => setCategory(filter.id)}
+                  className={`shrink-0 rounded-badge border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                    active
+                      ? "border-border-hover bg-card text-foreground"
+                      : "border-border text-foreground-tertiary hover:border-border-hover hover:text-foreground-secondary"
+                  }`}
+                >
+                  {filter.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <m.div
+            key={`${timeTab}-${category}`}
+            variants={listVariants}
+            initial="hidden"
+            animate="show"
+            className="mt-2"
+          >
+            {filtered.length > 0 ? (
+              <>
+                {filtered.map((room) => (
+                  <EventRow key={room.id} room={room} today={today} />
+                ))}
+                <div className="border-t border-border" />
+              </>
+            ) : (
+              <div className="border-t border-border py-10 text-center text-[13px] text-foreground-secondary">
+                Nothing here matches.{" "}
+                <span className="text-foreground-tertiary">
+                  If we are missing it, add it.
+                </span>
+              </div>
+            )}
+          </m.div>
+        </section>
+
+        <footer className="border-t border-border pt-6">
+          <p className="max-w-[560px] text-[12px] leading-relaxed text-foreground-tertiary">
+            A temporary Buffalo Projects map. Submissions are reviewed manually;
+            nothing renders as verified or connected. We are finding gaps before
+            event-to-project linking ships.
+          </p>
+        </footer>
+      </section>
+    </main>
   );
 }
