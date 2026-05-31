@@ -1,23 +1,27 @@
 "use client";
 
 import {
+  ArrowRight,
   Bot,
   ExternalLink,
   Github,
   PenLine,
+  Plug,
   Plus,
   Settings,
   Terminal,
+  Upload,
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { NewProjectModal } from "./components/NewProjectModal";
 import { useAppData } from "./hooks/useAppData";
 import {
   buildWorkLog,
+  collapseBursts,
   groupLogEntries,
   type LogActorKind,
   type LogEntry,
@@ -242,6 +246,53 @@ function PipePill({
   );
 }
 
+interface NeedItem {
+  key: string;
+  icon: ReactNode;
+  text: string;
+  actionLabel: string;
+  href?: string;
+  onClick?: () => void;
+}
+
+function NeedRow({
+  icon,
+  text,
+  actionLabel,
+  href,
+  onClick,
+}: Omit<NeedItem, "key">) {
+  return (
+    <div className="flex items-center justify-between gap-3 py-2.5">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
+          {icon}
+        </span>
+        <span className="text-[13px] text-foreground">{text}</span>
+      </div>
+      {href ? (
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          rightIcon={<ArrowRight size={14} />}
+        >
+          <Link href={href}>{actionLabel}</Link>
+        </Button>
+      ) : (
+        <Button
+          variant="ghost"
+          size="sm"
+          rightIcon={<ArrowRight size={14} />}
+          onClick={onClick}
+        >
+          {actionLabel}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 function heatIntensity(total: number): string {
   if (total >= 8) {
     return "bg-success";
@@ -323,6 +374,20 @@ function WorkActivityHeatMap({ days }: { days: WorkActivityHeatMapDay[] }) {
             className={`size-3 shrink-0 rounded-[3px] ${heatIntensity(day.total)}`}
           />
         ))}
+      </div>
+      {/* Scale legend — mirrors heatIntensity() thresholds exactly. */}
+      <div className="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-foreground-secondary">
+        <span>Less</span>
+        {[
+          "bg-muted",
+          "bg-success/25",
+          "bg-success/45",
+          "bg-success/70",
+          "bg-success",
+        ].map((c) => (
+          <span key={c} className={`size-3 rounded-[3px] ${c}`} />
+        ))}
+        <span>More</span>
       </div>
     </Surface>
   );
@@ -433,6 +498,37 @@ export function HomeScreen() {
 
   const publicHref = builder.handle ? `/b/${builder.handle}` : "/app/settings";
 
+  // "Needs you" — synthesized next actions, only from facts that are true.
+  const drafts = sortedProjects.filter((p) => p.privacy !== "public");
+  const needs: NeedItem[] = [];
+  if (drafts[0]) {
+    needs.push({
+      key: "drafts",
+      icon: <Upload size={13} strokeWidth={1.7} />,
+      text: `${drafts.length} project${drafts.length > 1 ? "s" : ""} ready to publish`,
+      actionLabel: drafts.length > 1 ? "Review" : "Publish",
+      href: `/app/${drafts[0].id}`,
+    });
+  }
+  if (!builder.hasApiKey && !hasGithub) {
+    needs.push({
+      key: "connect",
+      icon: <Plug size={13} strokeWidth={1.7} />,
+      text: "Connect a source so your work logs itself",
+      actionLabel: "Connect",
+      href: "/app/settings#sources",
+    });
+  }
+  if (allLog.length > 0 && loggedThisWeek === 0) {
+    needs.push({
+      key: "stale",
+      icon: <PenLine size={13} strokeWidth={1.7} />,
+      text: "Nothing logged this week — add what you shipped",
+      actionLabel: "Log",
+      onClick: () => openNewProject("url"),
+    });
+  }
+
   return (
     <PageShell contentClassName="max-w-[1000px] pb-24">
       <PageHeader
@@ -478,6 +574,20 @@ export function HomeScreen() {
         </div>
       </Surface>
 
+      {/* Needs you — synthesized next actions, rendered only when real. */}
+      {needs.length > 0 && (
+        <Surface variant="panel" padding="md" radius="lg" className="mt-6">
+          <h2 className="text-[15px] font-semibold text-foreground">
+            Needs you
+          </h2>
+          <div className="mt-1 divide-y divide-border/50">
+            {needs.map(({ key, ...rest }) => (
+              <NeedRow key={key} {...rest} />
+            ))}
+          </div>
+        </Surface>
+      )}
+
       <WorkActivityHeatMap days={workHeatMap} />
 
       {/* The work log leads — one stream over commits, milestones, and logs. */}
@@ -517,7 +627,7 @@ export function HomeScreen() {
                     {group.label}
                   </p>
                   <div className="divide-y divide-border/50">
-                    {group.entries.map((entry) => (
+                    {collapseBursts(group.entries).map((entry) => (
                       <LogRow
                         key={entry.id}
                         entry={entry}

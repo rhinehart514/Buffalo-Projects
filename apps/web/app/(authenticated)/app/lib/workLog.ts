@@ -22,6 +22,8 @@ export interface LogEntry {
   actor: LogActor;
   projectId?: string;
   contributionStatus?: WorkEntryContributionStatus;
+  /** When > 1, this row summarizes a collapsed burst (e.g. "12 commits"). */
+  count?: number;
 }
 
 /** A time-bucketed slice of the log, e.g. "This week" or "May 2026". */
@@ -160,4 +162,46 @@ export function groupLogEntries(
   }
 
   return groups;
+}
+
+function sameDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
+/**
+ * Collapse a GitHub firehose: consecutive same-day, same-project commit rows
+ * merge into one "N commits" summary (GitHub's own activity pattern). Only
+ * runs of github-sourced entries collapse; manual, agent, CLI, and milestone
+ * entries always stay as individual rows. Input is assumed newest-first.
+ */
+export function collapseBursts(entries: LogEntry[]): LogEntry[] {
+  const out: LogEntry[] = [];
+  let i = 0;
+  while (i < entries.length) {
+    const head = entries[i]!;
+    if (head.actor.kind === "github") {
+      let j = i + 1;
+      while (
+        j < entries.length &&
+        entries[j]!.actor.kind === "github" &&
+        entries[j]!.projectId === head.projectId &&
+        sameDay(entries[j]!.date, head.date)
+      ) {
+        j++;
+      }
+      const run = j - i;
+      if (run > 1) {
+        out.push({ ...head, title: `${run} commits`, count: run });
+        i = j;
+        continue;
+      }
+    }
+    out.push(head);
+    i++;
+  }
+  return out;
 }

@@ -469,6 +469,19 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
 
   const projectStage = project.stage ?? "building";
 
+  // Publish readiness — derived from real fields, turns Publish into a
+  // guided state instead of a lone button.
+  const readiness = [
+    { label: "Description added", done: Boolean(project.description?.trim()) },
+    {
+      label: "Live link or repo",
+      done: Boolean(project.projectUrl || project.githubRepoUrl),
+    },
+    { label: "At least one update", done: workEntries.length > 0 },
+    { label: "Published", done: project.privacy === "public" },
+  ];
+  const readyContent = readiness.slice(0, 3).every((item) => item.done);
+
   return (
     <PageShell contentClassName="max-w-[900px] pb-24">
       {/* Back link */}
@@ -641,6 +654,45 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
 
         {/* Sidebar */}
         <div className="flex flex-col gap-6">
+          {/* Publish readiness */}
+          <div>
+            <h3 className="eyebrow mb-3">Publish readiness</h3>
+            <div className="flex flex-col gap-2">
+              {readiness.map((item) => (
+                <div
+                  key={item.label}
+                  className="flex items-center gap-2 text-[13px]"
+                >
+                  {item.done ? (
+                    <Check
+                      size={14}
+                      strokeWidth={2}
+                      className="shrink-0 text-success"
+                    />
+                  ) : (
+                    <span className="size-3.5 shrink-0 rounded-full border border-border" />
+                  )}
+                  <span
+                    className={
+                      item.done
+                        ? "text-foreground"
+                        : "text-foreground-secondary"
+                    }
+                  >
+                    {item.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+            {readyContent && project.privacy !== "public" && (
+              <p className="mt-3 text-[12px] text-success">
+                Looking strong — ready to publish.
+              </p>
+            )}
+          </div>
+
+          <div className="h-px bg-border" />
+
           {/* Details */}
           <div>
             <h3 className="eyebrow mb-3">Details</h3>

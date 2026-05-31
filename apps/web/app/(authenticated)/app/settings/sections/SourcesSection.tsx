@@ -21,6 +21,10 @@ const MCP_CONFIG = `{
 interface SourcesSectionProps {
   connectingGithub: boolean;
   onConnectGithub: () => void;
+  /** Connected GitHub handle, when OAuth is linked. */
+  githubUsername?: string;
+  /** Whether an MCP key already exists for this builder (derived, client-safe). */
+  hasApiKey?: boolean;
 }
 
 function copy(value: string, label: string) {
@@ -87,9 +91,15 @@ function ConnectionHeader({
 export function SourcesSection({
   connectingGithub,
   onConnectGithub,
+  githubUsername,
+  hasApiKey,
 }: SourcesSectionProps) {
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
+
+  // A key is "active" if the server says one exists, or we just minted one.
+  const keyActive = Boolean(hasApiKey) || Boolean(apiKey);
+  const githubConnected = Boolean(githubUsername);
 
   const generateKey = async () => {
     if (generating) {
@@ -137,6 +147,11 @@ export function SourcesSection({
             icon={<Bot size={16} strokeWidth={1.7} />}
             name="MCP"
             detail="Claude, Cursor, any agent host"
+            status={
+              keyActive
+                ? { label: "Key active", connected: true }
+                : { label: "No key yet", connected: false }
+            }
           />
           <p className="text-[13px] leading-relaxed text-foreground-secondary">
             Generate a key, add the server to your agent host, and your co-pilot
@@ -154,11 +169,17 @@ export function SourcesSection({
             >
               {generating
                 ? "Generating…"
-                : apiKey
+                : keyActive
                   ? "Regenerate key"
                   : "Generate key"}
             </Button>
           </div>
+          {keyActive && !apiKey && (
+            <p className="text-[12px] text-foreground-secondary">
+              A key is active. It&rsquo;s shown only once at creation —
+              regenerate to get a new one (the old one stops working).
+            </p>
+          )}
 
           {apiKey && (
             <div className="flex flex-col gap-1.5">
@@ -224,21 +245,33 @@ export function SourcesSection({
             <ConnectionHeader
               icon={<Github size={16} strokeWidth={1.7} />}
               name="GitHub"
-              detail="commits → milestones"
+              detail={
+                githubConnected ? `@${githubUsername}` : "commits → milestones"
+              }
+              status={
+                githubConnected
+                  ? { label: "Connected", connected: true }
+                  : undefined
+              }
             />
             <p className="mt-1 text-[13px] text-foreground-secondary">
-              Connect once and commits + releases aggregate onto your projects
-              automatically.
+              {githubConnected
+                ? "Commits and releases aggregate onto your projects automatically."
+                : "Connect once and commits + releases aggregate onto your projects automatically."}
             </p>
           </div>
           <Button
             type="button"
-            variant="secondary"
+            variant={githubConnected ? "ghost" : "secondary"}
             size="md"
             disabled={connectingGithub}
             onClick={onConnectGithub}
           >
-            {connectingGithub ? "Connecting…" : "Connect"}
+            {connectingGithub
+              ? "Connecting…"
+              : githubConnected
+                ? "Reconnect"
+                : "Connect"}
           </Button>
         </div>
       </SettingsRow>

@@ -738,6 +738,8 @@ export default function SettingsPage() {
               <SourcesSection
                 connectingGithub={connectingGithub}
                 onConnectGithub={() => void handleGitHubConnect()}
+                githubUsername={originalBuilder.githubUsername}
+                hasApiKey={originalBuilder.hasApiKey}
               />
             </div>
 
