@@ -27,6 +27,10 @@ vi.mock("@/lib/auth", () => ({
   verifyAuth: vi.fn(),
 }));
 
+vi.mock("@/lib/apiKeyAuth", () => ({
+  verifyApiKey: vi.fn(),
+}));
+
 vi.mock("@/services/domainService", () => ({
   createVouch: vi.fn(),
 }));
@@ -46,6 +50,7 @@ vi.mock("@/utils/env", () => ({
 }));
 
 import { POST } from "../route";
+import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
 import { createVouch } from "@/services/domainService";
 import { getProject } from "@/services/projectService";
@@ -67,6 +72,7 @@ describe("POST /api/builder/me/vouch-tokens", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyApiKey).mockResolvedValue(null);
     vi.mocked(getProject).mockResolvedValue({
       id: "project-1",
       builderId: "builder-1",
@@ -107,5 +113,20 @@ describe("POST /api/builder/me/vouch-tokens", () => {
     expect(res.status).toBe(404);
     expect(data.error).toBe("Project not found");
     expect(createVouch).not.toHaveBeenCalled();
+  });
+
+  it("allows MCP API keys to create vouch tokens", async () => {
+    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyApiKey).mockResolvedValue(mockUser);
+
+    const res = await POST(
+      makePostRequest({ projectId: "project-1", note: "MCP asks for review" }),
+    );
+    const data = (await res.json()) as { url?: string; token?: string };
+
+    expect(res.status).toBe(201);
+    expect(data.token).toBe("vouch-token");
+    expect(data.url).toBe("https://buffaloprojects.com/vouch/vouch-token");
+    expect(createVouch).toHaveBeenCalledWith("builder-1", "project-1");
   });
 });

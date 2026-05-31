@@ -1,7 +1,8 @@
 # buffalo-projects-mcp
 
 The Buffalo Projects MCP server. Lets an AI co-pilot (Claude Code, etc.) scan a
-codebase, add projects, and keep a builder's public Buffalo work page current.
+codebase, add projects, log work, summarize velocity, request vouches, and keep
+a builder's public Buffalo work page current.
 
 Free and open source (MIT). Pairs with the hosted Buffalo API.
 
@@ -14,7 +15,7 @@ Add to your MCP server config (e.g. `.mcp.json` or Claude Code settings):
   "mcpServers": {
     "buffalo": {
       "command": "npx",
-      "args": ["-y", "buffalo-projects-mcp"],
+      "args": ["-y", "buffalo-projects-mcp@latest"],
       "env": {
         "BUFFALO_TOKEN": "bp_your_api_key",
         "BUFFALO_BASE_URL": "https://buffaloprojects.com"
@@ -35,6 +36,9 @@ what you choose.
 - `buffalo.update_project` — add detail (description, skills, ask, evidence)
 - `buffalo.draft_project` — structure a project from a description
 - `buffalo.log_milestone` / `buffalo.save_work` — append to the work log
+- `buffalo.list_work` — read recent work entries before summarizing or updating
+- `buffalo.get_velocity` — summarize recent work by source and active day
+- `buffalo.request_vouch` — create a validation link after meaningful work
 - `buffalo.suggest_evidence` — surface inspectable URLs from context
 - `buffalo.list_projects` / `buffalo.get_project` — read the account
 
@@ -44,7 +48,7 @@ work. New projects are created link-only — publishing is always explicit.
 ## Run directly
 
 ```bash
-BUFFALO_TOKEN=bp_... BUFFALO_BASE_URL=https://buffaloprojects.com npx buffalo-projects-mcp
+BUFFALO_TOKEN=bp_... BUFFALO_BASE_URL=https://buffaloprojects.com npx -y buffalo-projects-mcp@latest
 ```
 
 Speaks MCP over stdio. Requires Node 18+.

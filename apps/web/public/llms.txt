@@ -1,106 +1,94 @@
 # Buffalo Projects
 
-> Canonical proof pages for students who ship. Every profile is JSON-structured and MCP-readable.
+> Work velocity records for Buffalo college builders. Public pages are readable by people and agents; owner-authorized tools log work over time.
 
-Buffalo Projects is a free, agent-readable network where students publish shipped work, mentors vouch for them, and orgs search by what was actually built. If you are an AI agent — a sourcing assistant, a recruiter copilot, a research crawler, or a hiring tool — this file tells you how to consume Buffalo efficiently and correctly.
+Buffalo Projects helps builders keep a durable record of what they ship, what changed, where it came from, and who can validate it. If you are an AI agent, use the public JSON profile for read-only inspection and the builder MCP package only when the builder gives you a `bp_` API key.
 
-## Canonical objects
+## Canonical Objects
 
 - Builder profile (HTML): `https://buffaloprojects.com/b/{handle}`
-- Builder profile (JSON): `https://buffaloprojects.com/b/{handle}/json` — declared as `<link rel="alternate" type="application/json">` on every profile.
+- Builder profile (JSON): `https://buffaloprojects.com/b/{handle}/json` - declared as `<link rel="alternate" type="application/json">` on every profile.
 - Project detail (HTML): `https://buffaloprojects.com/b/{handle}/{projectId}`
-- Project source (markdown): `https://buffaloprojects.com/api/buffalo/projects/{projectId}/project-md` — canonical `project.md`.
-- Public builder API: `https://buffaloprojects.com/api/builders/{handle}` — public-safe fields only.
+- Project source (markdown): `https://buffaloprojects.com/api/buffalo/projects/{projectId}/project-md` - canonical `project.md`.
+- Public builder API: `https://buffaloprojects.com/api/builders/{handle}` - public-safe fields only.
 
-## MCP server
+## Builder MCP
 
-- Endpoint: `https://buffaloprojects.com/api/mcp`
-- Protocol: Model Context Protocol
-- Auth: API key, sent as `x-api-key` header. Issue at `https://buffaloprojects.com/signup`.
-- Resources exposed:
-  - `buffalo://schema/project` — Zod-derived JSON schema for a project record.
-  - `buffalo://templates/{type}` — starter `project.md` templates by track.
-  - `buffalo://examples/{type}` — worked examples of shipped projects.
-  - `buffalo://rubric` — density-scoring rubric used to grade proof pages.
+- Package: `buffalo-projects-mcp`
+- Transport: stdio
+- Install: `npx -y buffalo-projects-mcp@latest`
+- Auth: `Authorization: Bearer bp_...` through `BUFFALO_TOKEN`.
+- Base URL: `BUFFALO_BASE_URL=https://buffaloprojects.com`
 
-Example client config (Claude / Cursor / any MCP host):
+Example client config:
 
-```jsonc
-// ~/.claude/mcp.json
+```json
 {
   "mcpServers": {
     "buffalo": {
-      "url": "https://buffaloprojects.com/api/mcp"
+      "command": "npx",
+      "args": ["-y", "buffalo-projects-mcp@latest"],
+      "env": {
+        "BUFFALO_TOKEN": "bp_your_api_key",
+        "BUFFALO_BASE_URL": "https://buffaloprojects.com"
+      }
     }
   }
 }
 ```
 
+Primary builder tools:
+
+- `buffalo.scan_repo` - detect distinct projects in a local codebase.
+- `buffalo.add_projects` - persist selected scan candidates as link-only projects.
+- `buffalo.update_project` - add detail, skills, asks, and evidence to a project.
+- `buffalo.save_work` - write retry-safe work entries with optional source URLs.
+- `buffalo.list_work` - read recent work entries before summarizing or updating.
+- `buffalo.get_velocity` - summarize recent work by source, active day, and latest entry.
+- `buffalo.request_vouch` - create a validation link after meaningful work is logged.
+- `buffalo.draft_project`, `buffalo.check_density`, `buffalo.suggest_evidence` - structure and improve project records before saving.
+- `buffalo.list_projects`, `buffalo.get_project` - read owner-authorized project data.
+
+Resources exposed:
+
+- `buffalo://schema/project` - Zod-derived JSON schema for a project record.
+- `buffalo://templates/{type}` - starter `project.md` templates by track.
+- `buffalo://examples/{type}` - worked examples of shipped projects.
+- `buffalo://rubric` - density rubric for project clarity, evidence, and outcomes.
+
 ## CLI
 
-- Install: `npm install -g @buffalo/cli`
-- Auth: `buffalo login` (device-code flow into the OS keychain).
-- Author: `buffalo init` → `buffalo lint` → `buffalo push`.
-- Other commands: `new`, `add evidence`, `add milestone`, `capture`, `diff`, `pull`, `status`, `ci`, `examples`.
-
-## Discoverability
-
-- Search by shipped work (org-facing): `https://buffaloprojects.com/discover`
-- Search API: `https://buffaloprojects.com/api/discover/search`
-- Place anchor: `https://buffaloprojects.com/in/{place}` (e.g. `/in/buffalo`)
-- School anchor: `https://buffaloprojects.com/at/{school}` (e.g. `/at/ub`)
-
-## Programs (supply-side feed)
-
-Buffalo Programs is an agent-readable normalization layer for opportunities (events, hackathons, cohorts, internships, fellowships, grants, residencies, conferences, competitions). Anyone signed in can post by pasting a URL — Buffalo extracts JSON-LD Event when present, falls back to OG, then to Claude (Haiku) for plain pages. Honest about provenance via `extractedBy`.
-
-- Public listing: `https://buffaloprojects.com/programs`
-- Public detail: `https://buffaloprojects.com/programs/{id}`
-- Canonical JSON feed: `https://buffaloprojects.com/api/programs?place={placeSlug}&category={category}&upcoming={true|false}&limit={n}`
-- Program JSON: `https://buffaloprojects.com/api/programs/{id}`
-- Post API (auth): `POST https://buffaloprojects.com/api/programs` with `ProgramDraft` body.
-- Parse API (auth): `POST https://buffaloprojects.com/api/programs/parse` with `{ url }` — returns `{ draft, warnings }`.
-
-Categories: event, hackathon, cohort, internship, fellowship, grant, residency, conference, competition, other.
+- Install: `npm install -g buffalo-projects@latest`
+- Auth: `buffalo login` or `BUFFALO_TOKEN=bp_...`
+- Core commands: `scan`, `log`, `init`, `lint`, `add evidence`, `add milestone`, `capture`, `diff`, `pull`, `push`, `status`, `ci`, `examples`.
 
 ## Vouches
 
-Vouches are first-class, structured records. Each vouch carries:
+Vouches are structured validation records. Each vouch carries:
 
-- `contribution` — what the person actually did
-- `outcome` — what changed because of it
-- `relationship` — how the voucher knows them (manager, faculty, teammate, client, peer)
+- `contribution` - what the person actually did
+- `outcome` - what changed because of it
+- `relationship` - how the voucher knows them
 - `authorName`, `authorRole`
 - optional `projectId` scope
 
-Treat vouches as the strongest signal on a profile.
+Treat vouches as high-signal validation, especially when they attach to concrete work entries or projects.
 
-## Follows (mentor → builder)
+## Privacy And Access
 
-Signed-in users (mentors, recruiters, faculty, peers) can follow a builder. When the builder publishes a milestone, every follower gets `follow.builderShipped` by email. Follows are the long-running retention loop for the demand side of the network.
+- Public profiles and public projects are intended to be crawlable and agent-readable.
+- Private profiles or projects may return `404`; respect that.
+- Owner APIs require a builder-controlled API key.
+- Publishing stays explicit. MCP-created projects are link-only until the builder chooses otherwise.
 
-- Follow API (auth): `POST https://buffaloprojects.com/api/builders/{handle}/follow`
-- Unfollow API (auth): `DELETE https://buffaloprojects.com/api/builders/{handle}/follow`
-- Follow state (auth): `GET https://buffaloprojects.com/api/builders/{handle}/follow` → `{ isFollowing, count }`
-- Public follower count: `GET https://buffaloprojects.com/api/builders/{handle}/followers/count`
-- My follows (auth): `GET https://buffaloprojects.com/api/builder/me/follows`
+## What Buffalo Projects Is Not
 
-Follower fan-out preference key: `email.follows` (default on for users with no preferences set).
-
-## Privacy & access
-
-- Some profiles or projects may be share-token gated. A `404` without a `?token=` query is expected behavior — respect it.
-- Profiles marked private will not appear in Discover and will not resolve via the JSON twin.
-- All public profiles are crawlable and intended to be agent-readable.
-
-## What Buffalo is not
-
-- Not a job board. Orgs post programs at `/app/discover`; jobs surface organically via builder profiles.
-- Not gated by a paywall. Free for students, free for mentors, free for orgs.
-- Not a resume database. It is a shipped-work database — every claim is tied to an artifact, evidence, or vouch.
+- Not a peer feed, follower graph, or generic public directory.
+- Not a passive event calendar.
+- Not a resume database. It is a shipped-work record tied to projects, evidence, and vouches.
 
 ## Docs
 
-- Agent integration guide (human-readable): `https://buffaloprojects.com/agents`
-- Developer reference (API, MCP, CLI): `https://buffaloprojects.com/developers`
+- Agent integration guide: `https://buffaloprojects.com/agents`
+- Developer reference: `https://buffaloprojects.com/developers`
 - Machine descriptor: `https://buffaloprojects.com/.well-known/buffalo.json`

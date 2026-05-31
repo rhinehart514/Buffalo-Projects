@@ -92,6 +92,7 @@ import {
   getWorkEntries,
   updateWorkEntry,
 } from "../workEntryService";
+import { createRawWorkEventIdempotent } from "@/services/rawWorkEventService";
 
 // ── Helpers ──────────────────────────────────────────────────────────
 function makeWorkEntryDoc(id: string, data: Record<string, any>) {
@@ -393,6 +394,57 @@ describe("workEntryService", () => {
       expect(result.source).toBe("manual");
       expect(result.title).toBe("Wrote documentation");
       expect(mockAdd).toHaveBeenCalled();
+    });
+
+    it("returns the existing entry when a retry reuses the same raw event", async () => {
+      vi.mocked(createRawWorkEventIdempotent).mockResolvedValueOnce({
+        id: "raw-event-existing",
+        created: false,
+      } as any);
+
+      const mockAdd = vi.fn(async () => ({ id: "should-not-create" }));
+      const mockGet = vi.fn(async () => ({
+        empty: false,
+        docs: [
+          makeWorkEntryDoc("existing-entry-id", {
+            source: "mcp",
+            title: "Existing MCP work",
+            visibility: "private",
+          }),
+        ],
+      }));
+
+      mockAdminDb.collection = vi.fn((name: string) => {
+        if (name === "builders") {
+          return {
+            doc: vi.fn(() => ({
+              collection: vi.fn((subName: string) => {
+                if (subName === "workEntries") {
+                  return {
+                    add: mockAdd,
+                    where: vi.fn(() => ({
+                      limit: vi.fn(() => ({ get: mockGet })),
+                    })),
+                  };
+                }
+                return {};
+              }),
+            })),
+          };
+        }
+        return {};
+      });
+
+      const result = await createManualWorkEntry("builder-1", {
+        title: "Existing MCP work",
+        source: "mcp",
+        sourceRef: "mcp:stable-op",
+      });
+
+      expect(result.id).toBe("existing-entry-id");
+      expect(result.title).toBe("Existing MCP work");
+      expect(mockGet).toHaveBeenCalled();
+      expect(mockAdd).not.toHaveBeenCalled();
     });
 
     it("updates project lastActiveAt when projectId is provided", async () => {

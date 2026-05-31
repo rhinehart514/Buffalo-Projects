@@ -1,5 +1,5 @@
 import { buffaloPrompts, buffaloTools, readBuffaloResource } from "./index.js";
-import { createServer } from "node:http";
+import { createServer, type IncomingMessage } from "node:http";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {
@@ -86,7 +86,25 @@ const hostedProject = {
   createdAt: draft.project.createdAt.toISOString(),
   lastActiveAt: draft.project.lastActiveAt.toISOString(),
 };
-const hostedServer = createServer((request, response) => {
+const today = new Date().toISOString().slice(0, 10);
+let savedWorkPayload: Record<string, unknown> = {};
+let vouchPayload: Record<string, unknown> = {};
+
+async function readJsonBody(request: IncomingMessage) {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  if (chunks.length === 0) {
+    return {};
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8")) as Record<
+    string,
+    unknown
+  >;
+}
+
+const hostedServer = createServer(async (request, response) => {
   response.setHeader("content-type", "application/json");
 
   if (request.headers.authorization !== "Bearer bp_smoke") {
@@ -95,7 +113,9 @@ const hostedServer = createServer((request, response) => {
     return;
   }
 
-  if (request.url === "/api/builder/projects") {
+  const url = new URL(request.url ?? "/", "http://127.0.0.1");
+
+  if (url.pathname === "/api/builder/projects") {
     if (request.method === "POST") {
       response.statusCode = 201;
       response.end(JSON.stringify({ project: { id: "new-1", slug: "new-1" } }));
@@ -105,8 +125,69 @@ const hostedServer = createServer((request, response) => {
     return;
   }
 
-  if (request.url === "/api/builder/projects/project-1") {
+  if (url.pathname === "/api/builder/projects/project-1") {
     response.end(JSON.stringify({ project: hostedProject }));
+    return;
+  }
+
+  if (url.pathname === "/api/builder/work-entries") {
+    if (request.method === "POST") {
+      savedWorkPayload = await readJsonBody(request);
+      response.statusCode = 201;
+      response.end(
+        JSON.stringify({
+          handle: "smoke-builder",
+          entry: {
+            id: "work-1",
+            projectId: savedWorkPayload["projectId"],
+            source: savedWorkPayload["source"],
+            title: savedWorkPayload["title"],
+            annotation: savedWorkPayload["annotation"],
+            visibility: savedWorkPayload["visibility"],
+            dateKey: today,
+            occurredAt: new Date().toISOString(),
+            createdAt: new Date().toISOString(),
+          },
+        }),
+      );
+      return;
+    }
+
+    response.end(
+      JSON.stringify({
+        entries: [
+          {
+            id: "work-1",
+            projectId: "project-1",
+            source: "mcp",
+            title: "Shipped MCP smoke path",
+            visibility: "private",
+            dateKey: today,
+          },
+          {
+            id: "work-2",
+            projectId: "project-1",
+            source: "github_commit",
+            title: "Wire velocity view",
+            visibility: "public",
+            dateKey: today,
+          },
+        ],
+      }),
+    );
+    return;
+  }
+
+  if (url.pathname === "/api/builder/me/vouch-tokens") {
+    vouchPayload = await readJsonBody(request);
+    response.statusCode = 201;
+    response.end(
+      JSON.stringify({
+        token: "vouch-smoke",
+        url: "https://buffaloprojects.com/vouch/vouch-smoke",
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+      }),
+    );
     return;
   }
 
@@ -138,6 +219,34 @@ const added = await buffaloTools["buffalo.add_projects"].handler({
   token: "bp_smoke",
   projects: [{ title: "Lab Inventory", description: "A scanned project." }],
 });
+const savedWork = await buffaloTools["buffalo.save_work"].handler({
+  baseUrl: hostedBaseUrl,
+  token: "bp_smoke",
+  projectId: "project-1",
+  title: "Shipped MCP smoke path",
+  note: "The agent captured a concrete work entry.",
+  sourceUrl: "https://github.com/rhinehart514/Buffalo-Projects/pull/1",
+  visibility: "private",
+});
+const listedWork = await buffaloTools["buffalo.list_work"].handler({
+  baseUrl: hostedBaseUrl,
+  token: "bp_smoke",
+  projectId: "project-1",
+  source: "mcp",
+});
+const velocity = await buffaloTools["buffalo.get_velocity"].handler({
+  baseUrl: hostedBaseUrl,
+  token: "bp_smoke",
+  projectId: "project-1",
+  days: 7,
+});
+const vouch = await buffaloTools["buffalo.request_vouch"].handler({
+  baseUrl: hostedBaseUrl,
+  token: "bp_smoke",
+  projectId: "project-1",
+  note: "Please validate this work.",
+  expiresInDays: 7,
+});
 hostedServer.close();
 
 assert(listed.projects.length === 1, "list_projects returned hosted projects");
@@ -149,6 +258,33 @@ assert(added.created.length === 1, "add_projects created a project");
 assert(
   added.created[0]?.url.includes("/app/new-1"),
   "add_projects returned the workspace URL",
+);
+assert(
+  savedWork.handle === "smoke-builder",
+  "save_work returned builder handle",
+);
+assert(
+  savedWork.url?.includes("/b/smoke-builder"),
+  "save_work returned page URL",
+);
+assert(savedWorkPayload["source"] === "mcp", "save_work writes MCP source");
+const savedOperationId = savedWorkPayload["operationId"];
+assert(
+  typeof savedOperationId === "string" && savedOperationId.startsWith("mcp:"),
+  "save_work sends stable operation id",
+);
+assert(
+  savedWorkPayload["sourceUrl"] ===
+    "https://github.com/rhinehart514/Buffalo-Projects/pull/1",
+  "save_work sends sourceUrl",
+);
+assert(listedWork.count === 1, "list_work filters by source");
+assert(velocity.totalEntries === 2, "get_velocity counts recent work entries");
+assert(velocity.bySource["github"] === 1, "get_velocity buckets GitHub work");
+assert(vouch.token === "vouch-smoke", "request_vouch returned token");
+assert(
+  vouchPayload["projectId"] === "project-1",
+  "request_vouch sends project id",
 );
 
 assert(
@@ -179,6 +315,8 @@ console.log(
       suggestions: suggestions.length,
       comparisonExamples: comparison.examples.length,
       hostedProjects: listed.projects.length,
+      hostedWorkEntries: listedWork.count,
+      velocityEntries: velocity.totalEntries,
     },
     null,
     2,

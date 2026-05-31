@@ -11,10 +11,10 @@ your AI co-pilot, and GitHub.
 
 ```bash
 # one-off
-npx buffalo-projects scan
+npx -y buffalo-projects@latest scan
 
 # or install the `buffalo` command globally
-npm i -g buffalo-projects
+npm i -g buffalo-projects@latest
 ```
 
 Requires Node 18+.

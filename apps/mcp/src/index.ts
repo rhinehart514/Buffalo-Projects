@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import {
   McpServer,
   ResourceTemplate,
@@ -34,7 +34,7 @@ import {
 } from "@buffalo/schema";
 
 export const buffaloMcpPackage = {
-  name: "@buffalo/mcp-server",
+  name: "buffalo-projects-mcp",
   status: "stdio-server",
 } as const;
 
@@ -100,6 +100,26 @@ const saveWorkInputSchema = hostedReadInputSchema.extend({
   title: z.string().min(1).max(200),
   note: z.string().max(4000).optional(),
   projectId: z.string().min(1).optional(),
+  sourceUrl: z.string().url().optional(),
+  operationId: z.string().min(1).optional(),
+  visibility: z.enum(["private", "public"]).optional(),
+});
+
+const listWorkInputSchema = hostedReadInputSchema.extend({
+  projectId: z.string().min(1).optional(),
+  source: z.enum(["manual", "github", "mcp", "cli", "agent"]).optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+});
+
+const velocityInputSchema = hostedReadInputSchema.extend({
+  projectId: z.string().min(1).optional(),
+  days: z.number().int().min(1).max(90).optional(),
+});
+
+const requestVouchInputSchema = hostedReadInputSchema.extend({
+  projectId: z.string().min(1).optional(),
+  note: z.string().max(200).optional(),
+  expiresInDays: z.number().int().min(1).max(90).optional(),
 });
 
 const scanRepoInputSchema = hostedReadInputSchema.extend({
@@ -275,6 +295,98 @@ function hostedProjectRepository(input: z.infer<typeof hostedReadInputSchema>) {
   return createHttpProjectReadRepository(hostedReadConfig(input));
 }
 
+function stableWorkOperationId(input: z.infer<typeof saveWorkInputSchema>) {
+  if (input.operationId?.trim()) {
+    return input.operationId.trim();
+  }
+  const day = localDateString();
+  const stable = [
+    "mcp",
+    day,
+    input.projectId ?? "unlinked",
+    input.title.trim(),
+    input.note?.trim() ?? "",
+    input.sourceUrl ?? "",
+  ].join("\n");
+  return `mcp:${createHash("sha256").update(stable).digest("hex").slice(0, 24)}`;
+}
+
+function sourceBucket(source: string | undefined): string {
+  if (source === "github_commit" || source === "github_release") {
+    return "github";
+  }
+  if (source === "mcp" || source === "cli" || source === "agent") {
+    return source;
+  }
+  return "manual";
+}
+
+function entryDate(value: unknown): Date | null {
+  if (value instanceof Date) {
+    return value;
+  }
+  if (typeof value === "string") {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+  if (value && typeof value === "object" && "seconds" in value) {
+    const seconds = Number((value as { seconds?: unknown }).seconds);
+    return Number.isFinite(seconds) ? new Date(seconds * 1000) : null;
+  }
+  return null;
+}
+
+function summarizeVelocity(
+  entries: Array<Record<string, unknown>>,
+  days: number,
+) {
+  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+  const recent = entries.filter((entry) => {
+    const date =
+      entryDate(entry["occurredAt"]) ?? entryDate(entry["createdAt"]);
+    return date ? date.getTime() >= cutoff : true;
+  });
+  const bySource: Record<string, number> = {
+    github: 0,
+    mcp: 0,
+    cli: 0,
+    agent: 0,
+    manual: 0,
+  };
+  const byDay: Record<string, number> = {};
+  for (const entry of recent) {
+    const bucket = sourceBucket(String(entry["source"] ?? "manual"));
+    bySource[bucket] = (bySource[bucket] ?? 0) + 1;
+    const date =
+      typeof entry["dateKey"] === "string"
+        ? entry["dateKey"]
+        : (entryDate(entry["occurredAt"]) ?? entryDate(entry["createdAt"]))
+            ?.toISOString()
+            .slice(0, 10);
+    if (date) {
+      byDay[date] = (byDay[date] ?? 0) + 1;
+    }
+  }
+  const activeDays = Object.keys(byDay).length;
+  return {
+    days,
+    totalEntries: recent.length,
+    activeDays,
+    averagePerActiveDay: activeDays
+      ? Number((recent.length / activeDays).toFixed(2))
+      : 0,
+    bySource,
+    latest: recent.slice(0, 5).map((entry) => ({
+      id: entry["id"],
+      title: entry["title"],
+      source: entry["source"],
+      projectId: entry["projectId"],
+      visibility: entry["visibility"],
+      dateKey: entry["dateKey"],
+    })),
+  };
+}
+
 export function readBuffaloResource(uri: string): unknown {
   if (uri === "buffalo://schema/project") {
     return projectJsonSchema;
@@ -343,7 +455,7 @@ export const buffaloTools = {
   },
   "buffalo.save_work": {
     description:
-      "Persist a logged work entry to the authenticated builder's Buffalo work log. It appears on the builder's page attributed to their AI co-pilot. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+      "Persist a logged work entry to the authenticated builder's Buffalo work log. Includes retry-safe idempotency and optional sourceUrl. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
     handler: async (input: z.infer<typeof saveWorkInputSchema>) => {
       const { baseUrl, token } = hostedReadConfig(input);
       const response = await fetch(
@@ -359,7 +471,9 @@ export const buffaloTools = {
             annotation: input.note,
             projectId: input.projectId,
             source: "mcp",
-            operationId: randomUUID(),
+            operationId: stableWorkOperationId(input),
+            sourceUrl: input.sourceUrl,
+            visibility: input.visibility,
           }),
         },
       );
@@ -378,6 +492,84 @@ export const buffaloTools = {
         entry: data.entry,
         handle: data.handle ?? null,
         url: data.handle ? `${host}/b/${data.handle}` : null,
+      };
+    },
+  },
+  "buffalo.list_work": {
+    description:
+      "Read the authenticated builder's recent work log entries. Use this before deciding what to update, summarize, or ask validation for.",
+    handler: async (input: z.infer<typeof listWorkInputSchema>) => {
+      const { baseUrl, token } = hostedReadConfig(input);
+      const params = new URLSearchParams();
+      params.set("limit", String(input.limit ?? 50));
+      if (input.projectId) {
+        params.set("projectId", input.projectId);
+      }
+      const response = await fetch(
+        `${baseUrl.replace(/\/+$/g, "")}/api/builder/work-entries?${params.toString()}`,
+        { headers: { authorization: `Bearer ${token}` } },
+      );
+      if (!response.ok) {
+        const detail = await response.text().catch(() => "");
+        throw new Error(
+          detail || `Reading work entries failed with ${response.status}.`,
+        );
+      }
+      const data = (await response.json()) as {
+        entries: Array<Record<string, unknown>>;
+      };
+      const entries = input.source
+        ? data.entries.filter(
+            (entry) => sourceBucket(String(entry["source"])) === input.source,
+          )
+        : data.entries;
+      return { entries, count: entries.length };
+    },
+  },
+  "buffalo.get_velocity": {
+    description:
+      "Summarize recent work velocity by source, active day, and latest entries from the authenticated builder's work log.",
+    handler: async (input: z.infer<typeof velocityInputSchema>) => {
+      const listed = await buffaloTools["buffalo.list_work"].handler({
+        ...input,
+        limit: 100,
+      });
+      return summarizeVelocity(
+        listed.entries as Array<Record<string, unknown>>,
+        input.days ?? 30,
+      );
+    },
+  },
+  "buffalo.request_vouch": {
+    description:
+      "Create a vouch request link for the authenticated builder or a specific project. Use after meaningful work is logged and the builder wants external validation.",
+    handler: async (input: z.infer<typeof requestVouchInputSchema>) => {
+      const { baseUrl, token } = hostedReadConfig(input);
+      const response = await fetch(
+        `${baseUrl.replace(/\/+$/g, "")}/api/builder/me/vouch-tokens`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            projectId: input.projectId,
+            note: input.note,
+            expiresInDays: input.expiresInDays,
+          }),
+        },
+      );
+      if (!response.ok) {
+        const detail = await response.text().catch(() => "");
+        throw new Error(
+          detail || `Creating vouch link failed with ${response.status}.`,
+        );
+      }
+      return (await response.json()) as {
+        token: string;
+        url: string;
+        expiresAt: string;
       };
     },
   },
@@ -617,6 +809,58 @@ export function createBuffaloMcpServer(): McpServer {
           ? `✓ saved to your work log — live at ${saved.url}`
           : "✓ saved to your work log. Your page is updated.",
       );
+    },
+  );
+
+  server.registerTool(
+    "buffalo.list_work",
+    {
+      title: "List Buffalo work entries",
+      description: buffaloTools["buffalo.list_work"].description,
+      inputSchema: listWorkInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => {
+      const listed = await buffaloTools["buffalo.list_work"].handler(input);
+      return content(listed, `${listed.count} work entries found.`);
+    },
+  );
+
+  server.registerTool(
+    "buffalo.get_velocity",
+    {
+      title: "Get Buffalo work velocity",
+      description: buffaloTools["buffalo.get_velocity"].description,
+      inputSchema: velocityInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => {
+      const velocity =
+        await buffaloTools["buffalo.get_velocity"].handler(input);
+      return content(
+        velocity,
+        `${velocity.totalEntries} work entries across ${velocity.activeDays} active day(s).`,
+      );
+    },
+  );
+
+  server.registerTool(
+    "buffalo.request_vouch",
+    {
+      title: "Request Buffalo vouch",
+      description: buffaloTools["buffalo.request_vouch"].description,
+      inputSchema: requestVouchInputSchema,
+      annotations: {
+        readOnlyHint: false,
+      },
+    },
+    async (input) => {
+      const result = await buffaloTools["buffalo.request_vouch"].handler(input);
+      return content(result, `✓ vouch link created — ${result.url}`);
     },
   );
 
@@ -924,7 +1168,7 @@ export async function runStdioServer(): Promise<void> {
 
 // Run when invoked as a bin. A raw `import.meta.url === file://argv[1]` check
 // breaks under a global/npx symlink (e.g. Claude Code launching the server via
-// `npx buffalo-projects-mcp`), so compare real paths.
+// `npx buffalo-projects-mcp@latest`), so compare real paths.
 function invokedAsBin(): boolean {
   const entry = process.argv[1];
   if (!entry) {

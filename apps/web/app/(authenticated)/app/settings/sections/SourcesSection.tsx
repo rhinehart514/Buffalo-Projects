@@ -13,7 +13,12 @@ import { Badge, Button } from "@/components/ui-next";
 const MCP_CONFIG = `{
   "mcpServers": {
     "buffalo": {
-      "url": "https://buffaloprojects.com/api/mcp"
+      "command": "npx",
+      "args": ["-y", "buffalo-projects-mcp@latest"],
+      "env": {
+        "BUFFALO_TOKEN": "bp_your_api_key",
+        "BUFFALO_BASE_URL": "https://buffaloprojects.com"
+      }
     }
   }
 }`;
@@ -155,7 +160,8 @@ export function SourcesSection({
           />
           <p className="text-[13px] leading-relaxed text-foreground-secondary">
             Generate a key, add the server to your agent host, and your co-pilot
-            can log shipped work and read your projects. The key is your{" "}
+            can log shipped work, read recent velocity, request vouches, and
+            read your projects. The key is your{" "}
             <span className="font-mono text-foreground">BUFFALO_TOKEN</span>.
           </p>
 

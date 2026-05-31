@@ -9,7 +9,7 @@ const MCP_CONFIG = `// ~/.claude/mcp.json
   "mcpServers": {
     "buffalo": {
       "command": "npx",
-      "args": ["-y", "buffalo-projects-mcp"],
+      "args": ["-y", "buffalo-projects-mcp@latest"],
       "env": {
         "BUFFALO_TOKEN": "bp_your_api_key",
         "BUFFALO_BASE_URL": "https://buffaloprojects.com"
@@ -34,6 +34,34 @@ const RESOURCES: { uri: string; description: string }[] = [
   {
     uri: "buffalo://rubric",
     description: "Density-scoring rubric used to grade builder pages.",
+  },
+];
+
+const TOOLS: { name: string; description: string }[] = [
+  {
+    name: "buffalo.scan_repo",
+    description: "Detect distinct projects in a local codebase.",
+  },
+  {
+    name: "buffalo.add_projects",
+    description: "Persist selected scan candidates as link-only projects.",
+  },
+  {
+    name: "buffalo.save_work",
+    description: "Write retry-safe work entries with optional source URLs.",
+  },
+  {
+    name: "buffalo.list_work",
+    description: "Read recent work entries before summarizing or updating.",
+  },
+  {
+    name: "buffalo.get_velocity",
+    description:
+      "Summarize recent work by source, active day, and latest entry.",
+  },
+  {
+    name: "buffalo.request_vouch",
+    description: "Create a validation link after meaningful work is logged.",
   },
 ];
 
@@ -79,6 +107,34 @@ export function DevelopersScreen() {
             className="overflow-x-auto font-mono text-[12.5px] leading-[1.65] text-foreground-secondary md:text-[13.5px]"
           >
             {MCP_CONFIG}
+          </Surface>
+        </section>
+
+        {/* Tools */}
+        <section className="mt-16 border-t border-border pt-12">
+          <p className="eyebrow">Builder tools</p>
+          <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground sm:text-[26px]">
+            Work velocity is the main write path.
+          </h2>
+          <Surface
+            variant="panel"
+            radius="lg"
+            padding="md"
+            className="mt-6 divide-y divide-border"
+          >
+            {TOOLS.map((tool) => (
+              <div
+                key={tool.name}
+                className="grid grid-cols-1 gap-2 py-4 first:pt-2 last:pb-2 md:grid-cols-[260px_1fr] md:gap-8"
+              >
+                <code className="font-mono text-[12.5px] text-foreground md:text-[13px]">
+                  {tool.name}
+                </code>
+                <p className="text-[13.5px] leading-[1.55] text-foreground-secondary">
+                  {tool.description}
+                </p>
+              </div>
+            ))}
           </Surface>
         </section>
 

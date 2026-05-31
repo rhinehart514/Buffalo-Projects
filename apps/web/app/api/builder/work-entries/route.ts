@@ -49,6 +49,7 @@ export async function POST(request: Request) {
     source?: string;
     visibility?: string;
     operationId?: string;
+    sourceUrl?: string;
   };
 
   if (!body.title?.trim()) {
@@ -63,6 +64,17 @@ export async function POST(request: Request) {
     : (INTEGRATION_SOURCES as readonly string[]).includes(body.source ?? "")
       ? (body.source as WorkEntrySource)
       : "mcp";
+  const sourceUrl = body.sourceUrl?.trim();
+  if (sourceUrl) {
+    try {
+      new URL(sourceUrl);
+    } catch {
+      return NextResponse.json(
+        { error: "sourceUrl must be a valid URL" },
+        { status: 400 },
+      );
+    }
+  }
 
   try {
     const entry = await createManualWorkEntry(decoded.uid, {
@@ -72,8 +84,10 @@ export async function POST(request: Request) {
       source,
       visibility: body.visibility === "public" ? "public" : "private",
       sourceRef: body.operationId,
+      rawUrl: sourceUrl,
       providerData: {
         writer: session ? "session" : source,
+        sourceUrl,
       },
     });
 

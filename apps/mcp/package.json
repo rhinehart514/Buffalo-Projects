@@ -12,7 +12,7 @@
     "ai"
   ],
   "bin": {
-    "buffalo-mcp": "./dist/index.js"
+    "buffalo-mcp": "dist/index.js"
   },
   "files": [
     "dist"

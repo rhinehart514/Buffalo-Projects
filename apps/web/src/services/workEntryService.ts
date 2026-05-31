@@ -67,6 +67,17 @@ function rawSourceRefForManualEntry(
   return `${source}:${data.projectId ?? "unlinked"}:${data.title.trim()}:${minute}`;
 }
 
+function hydrateWorkEntry(id: string, raw: Record<string, unknown>): WorkEntry {
+  const occurredAt = raw["occurredAt"] as { toDate?: () => Date } | undefined;
+  const createdAt = raw["createdAt"] as { toDate?: () => Date } | undefined;
+  return {
+    id,
+    ...raw,
+    occurredAt: occurredAt?.toDate?.() ?? new Date(),
+    createdAt: createdAt?.toDate?.() ?? new Date(),
+  } as WorkEntry;
+}
+
 // ── Idempotent creation (canonical for v1 evidence ingestion) ────
 
 /**
@@ -286,17 +297,9 @@ export async function getWorkEntries(
   }
 
   const snap = await q.get();
-  return snap.docs.map((d) => {
-    const raw = d.data() as Record<string, unknown>;
-    const occurredAt = raw["occurredAt"] as { toDate?: () => Date } | undefined;
-    const createdAt = raw["createdAt"] as { toDate?: () => Date } | undefined;
-    return {
-      id: d.id,
-      ...raw,
-      occurredAt: occurredAt?.toDate?.() ?? new Date(),
-      createdAt: createdAt?.toDate?.() ?? new Date(),
-    } as WorkEntry;
-  });
+  return snap.docs.map((d) =>
+    hydrateWorkEntry(d.id, d.data() as Record<string, unknown>),
+  );
 }
 
 // ── Update / delete ───────────────────────────────────────────────
@@ -373,6 +376,18 @@ export async function createManualWorkEntry(
     occurredAt: now,
     extractionStatus: "extracted",
   });
+
+  if (!rawEvent.created) {
+    const existing = await workEntriesRef(builderId)
+      .where("rawEventIds", "array-contains", rawEvent.id)
+      .limit(1)
+      .get();
+    if (!existing.empty) {
+      const doc = existing.docs[0]!;
+      return hydrateWorkEntry(doc.id, doc.data() as Record<string, unknown>);
+    }
+  }
+
   const entry: Omit<WorkEntry, "id"> = {
     builderId,
     source,

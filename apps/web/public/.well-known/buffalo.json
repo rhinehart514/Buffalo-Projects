@@ -1,34 +1,46 @@
 {
   "name": "Buffalo Projects",
-  "description": "Canonical proof pages for students who ship. Free, agent-readable.",
+  "description": "Work velocity records for Buffalo college builders. Public pages are readable by people and agents; owner-authorized tools log work over time.",
   "version": "1",
   "site": "https://buffaloprojects.com",
-  "free": true,
   "endpoints": {
-    "mcp": "https://buffaloprojects.com/api/mcp",
-    "discover_search": "https://buffaloprojects.com/api/discover/search",
     "profile_html": "https://buffaloprojects.com/b/{handle}",
     "profile_json": "https://buffaloprojects.com/b/{handle}/json",
     "profile_api": "https://buffaloprojects.com/api/builders/{handle}",
     "project_html": "https://buffaloprojects.com/b/{handle}/{projectId}",
     "project_md": "https://buffaloprojects.com/api/buffalo/projects/{projectId}/project-md",
-    "programs_html": "https://buffaloprojects.com/programs",
-    "programs_feed": "https://buffaloprojects.com/api/programs",
-    "program_html": "https://buffaloprojects.com/programs/{id}",
-    "program_json": "https://buffaloprojects.com/api/programs/{id}",
-    "program_post": "https://buffaloprojects.com/api/programs",
-    "program_parse": "https://buffaloprojects.com/api/programs/parse",
-    "follow_toggle": "https://buffaloprojects.com/api/builders/{handle}/follow",
-    "follower_count": "https://buffaloprojects.com/api/builders/{handle}/followers/count",
-    "my_follows": "https://buffaloprojects.com/api/builder/me/follows"
+    "builder_projects": "https://buffaloprojects.com/api/builder/projects",
+    "builder_work_entries": "https://buffaloprojects.com/api/builder/work-entries",
+    "builder_vouch_tokens": "https://buffaloprojects.com/api/builder/me/vouch-tokens",
+    "vouch_html": "https://buffaloprojects.com/vouch/{token}"
   },
   "auth": {
     "type": "api-key",
-    "header": "x-api-key",
-    "issue_url": "https://buffaloprojects.com/signup"
+    "header": "Authorization: Bearer bp_...",
+    "issue_url": "https://buffaloprojects.com/app/settings"
   },
-  "mcp": {
-    "url": "https://buffaloprojects.com/api/mcp",
+  "builder_mcp": {
+    "package": "buffalo-projects-mcp",
+    "transport": "stdio",
+    "install": "npx -y buffalo-projects-mcp@latest",
+    "env": {
+      "BUFFALO_TOKEN": "bp_...",
+      "BUFFALO_BASE_URL": "https://buffaloprojects.com"
+    },
+    "tools": [
+      "buffalo.scan_repo",
+      "buffalo.add_projects",
+      "buffalo.update_project",
+      "buffalo.save_work",
+      "buffalo.list_work",
+      "buffalo.get_velocity",
+      "buffalo.request_vouch",
+      "buffalo.draft_project",
+      "buffalo.check_density",
+      "buffalo.suggest_evidence",
+      "buffalo.list_projects",
+      "buffalo.get_project"
+    ],
     "resources": [
       {
         "uri": "buffalo://schema/project",
@@ -44,23 +56,14 @@
       },
       {
         "uri": "buffalo://rubric",
-        "description": "Density-scoring rubric used to grade proof pages."
+        "description": "Density rubric for project clarity, evidence, and outcomes."
       }
     ]
   },
   "cli": {
-    "package": "@buffalo/cli",
-    "install": "npm install -g @buffalo/cli",
+    "package": "buffalo-projects",
+    "install": "npm install -g buffalo-projects@latest",
     "login_url": "https://buffaloprojects.com/cli/login"
-  },
-  "anchors": {
-    "place": "https://buffaloprojects.com/in/{place}",
-    "school": "https://buffaloprojects.com/at/{school}"
-  },
-  "docs": {
-    "agents": "https://buffaloprojects.com/agents",
-    "developers": "https://buffaloprojects.com/developers",
-    "llms_txt": "https://buffaloprojects.com/llms.txt"
   },
   "vouch_schema": {
     "fields": [
@@ -73,50 +76,9 @@
     ],
     "required": ["contribution", "authorName", "relationship"]
   },
-  "follow_schema": {
-    "fields": [
-      "followerUid",
-      "followerHandle",
-      "builderUid",
-      "builderHandle",
-      "createdAt"
-    ],
-    "id_format": "{followerUid}_{builderUid}",
-    "notification_template": "follow.builderShipped"
-  },
-  "program_schema": {
-    "fields": [
-      "title",
-      "summary",
-      "url",
-      "source",
-      "host",
-      "category",
-      "imageUrl",
-      "startAt",
-      "endAt",
-      "location",
-      "placeSlug",
-      "tags",
-      "extractedBy",
-      "confidence",
-      "postedBy",
-      "postedByHandle",
-      "createdAt"
-    ],
-    "required": ["title", "url", "source", "category", "extractedBy"],
-    "categories": [
-      "event",
-      "hackathon",
-      "cohort",
-      "internship",
-      "fellowship",
-      "grant",
-      "residency",
-      "conference",
-      "competition",
-      "other"
-    ],
-    "extracted_by": ["json-ld", "og", "ai", "manual"]
+  "docs": {
+    "agents": "https://buffaloprojects.com/agents",
+    "developers": "https://buffaloprojects.com/developers",
+    "llms_txt": "https://buffaloprojects.com/llms.txt"
   }
 }
