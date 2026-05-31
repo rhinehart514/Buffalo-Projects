@@ -164,25 +164,26 @@ export function HomeScreen(_props: HomeScreenProps) {
               transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.5 }}
               className="mt-8 max-w-[44ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]"
             >
-              Buffalo builders get on the map. Every week we drop something new
-              — straight to the people who can change your trajectory.
+              Buffalo builders get on the map — your work, straight to the
+              people who can change your trajectory.
             </m.p>
 
             <m.div
               initial={reduce ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.62 }}
-              className="mt-10"
+              className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-4"
             >
-              {isAuthenticated ? (
-                <Button asChild size="lg" rightIcon={<ArrowRight />}>
-                  <Link href="/app">Open workspace</Link>
-                </Button>
-              ) : (
-                <Button asChild size="lg" rightIcon={<ArrowRight />}>
-                  <Link href={startHref}>Get on the map</Link>
-                </Button>
-              )}
+              <Button asChild size="lg" rightIcon={<ArrowRight />}>
+                <Link href={startHref}>{startLabel}</Link>
+              </Button>
+              <Button asChild variant="link" size="lg">
+                <a href="#how">How it works</a>
+              </Button>
+              <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-[12.5px] text-foreground-secondary">
+                <span className="size-1.5 rounded-full bg-success" />
+                Shipping weekly
+              </span>
             </m.div>
           </div>
 
@@ -249,7 +250,7 @@ export function HomeScreen(_props: HomeScreenProps) {
       </section>
 
       {/* ───────────────────  BUILDER AUTOMATION  ─────────────────── */}
-      <section className="border-t border-border">
+      <section id="how" className="scroll-mt-24 border-t border-border">
         <Reveal className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <div className="grid gap-12 md:grid-cols-[0.55fr_1fr] md:items-start md:gap-16">
             <div>
@@ -316,18 +317,34 @@ export function HomeScreen(_props: HomeScreenProps) {
               </p>
             </div>
             <div className="flex flex-col gap-6 text-[14.5px] leading-[1.6] text-foreground-secondary">
-              <dl className="divide-y divide-border">
-                {AGENT_PRIMITIVES.map((item) => (
-                  <div
-                    key={item.label}
-                    className="grid grid-cols-[120px_1fr] gap-6 py-4 first:pt-0 last:pb-0"
+              <div className="overflow-hidden rounded-lg border border-border bg-card/40 font-mono">
+                <div className="flex items-center gap-2 border-b border-border bg-background/40 px-4 py-2.5">
+                  <span className="eyebrow-mono">agent-readable</span>
+                  <span className="flex-1" />
+                  <Link
+                    href="/llms.txt"
+                    className="text-[12px] text-foreground-secondary underline-offset-2 hover:text-foreground hover:underline"
                   >
-                    <dt className="eyebrow-mono">{item.label}</dt>
-                    <dd>{item.body}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2">
+                    /llms.txt
+                  </Link>
+                </div>
+                <dl>
+                  {AGENT_SURFACE.map((item) => (
+                    <div
+                      key={item.label}
+                      className="grid grid-cols-[112px_1fr] gap-4 border-b border-border px-4 py-3 last:border-0"
+                    >
+                      <dt className="text-[12.5px] text-foreground">
+                        {item.label}
+                      </dt>
+                      <dd className="text-[12.5px] leading-relaxed text-foreground-secondary">
+                        {item.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <Link
                   href="/agents"
                   className="text-[13.5px] font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"
@@ -339,12 +356,6 @@ export function HomeScreen(_props: HomeScreenProps) {
                   className="text-[13.5px] font-medium text-foreground-secondary underline-offset-4 hover:text-foreground hover:underline"
                 >
                   API + MCP
-                </Link>
-                <Link
-                  href="/llms.txt"
-                  className="font-mono text-[13px] text-foreground-secondary underline-offset-4 hover:text-foreground hover:underline"
-                >
-                  /llms.txt
                 </Link>
               </div>
             </div>
@@ -364,9 +375,12 @@ export function HomeScreen(_props: HomeScreenProps) {
             UB, Buff State, Canisius, and the rest. Software, research, food,
             design, civic.
           </p>
-          <div className="mt-12 flex flex-wrap gap-3">
+          <div className="mt-12 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Button asChild size="lg" rightIcon={<ArrowRight />}>
               <Link href={startHref}>{startLabel}</Link>
+            </Button>
+            <Button asChild variant="link" size="lg">
+              <Link href="/developers">Read the developer guide</Link>
             </Button>
           </div>
         </Reveal>
@@ -385,23 +399,11 @@ const ANATOMY = [
   { label: "Access", body: "Send a link. Or let agents find it." },
 ];
 
-const AGENT_PRIMITIVES = [
-  {
-    label: "MCP",
-    body: "An MCP server at /api/mcp. Wire Buffalo into Claude, Cursor, or any agent host.",
-  },
-  {
-    label: "JSON twin",
-    body: "Every page links a JSON alternate. Structured, stable, agent-friendly.",
-  },
-  {
-    label: "project.md",
-    body: "Canonical markdown shape per project. Versioned, lintable, machine-parseable.",
-  },
-  {
-    label: "CLI (soon)",
-    body: "A terminal CLI to author and push from your shell — coming soon. The MCP server does the same today.",
-  },
+const AGENT_SURFACE = [
+  { label: "MCP", value: "/api/mcp · Claude, Cursor, any agent host" },
+  { label: "JSON twin", value: "every page ships a .json alternate" },
+  { label: "project.md", value: "canonical · versioned · lintable" },
+  { label: "CLI", value: "coming soon" },
 ];
 
 const BUILDER_AUTOMATION = [
