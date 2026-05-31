@@ -86,22 +86,35 @@ const EXAMPLES = [
 // Turn a free-text "what I shipped" line into a Draft. Heuristic, not magic —
 // honest enough for a preview that only echoes the visitor's own words.
 
-// Leading filler stripped when deriving a title from a separator-less line.
-const FILLER = new Set([
-  "a",
-  "an",
-  "the",
+// Leading lead-in / connector tokens stripped from the front before we look
+// for the head noun ("I just shipped a …", "I've been working on a …").
+const FRONT = new Set([
+  "i",
+  "im",
+  "ive",
+  "we",
+  "weve",
+  "just",
+  "finally",
+  "recently",
+  "today",
+  "tonight",
+  "this",
+  "week",
   "my",
   "our",
-  "this",
-  "i",
-  "we",
-  "just",
+  "been",
+  "working",
+  "work",
+  "also",
+  "then",
+  "so",
   "built",
   "build",
   "building",
   "shipped",
   "ship",
+  "shipping",
   "made",
   "make",
   "making",
@@ -110,18 +123,82 @@ const FILLER = new Set([
   "creating",
   "launched",
   "launch",
+  "launching",
   "wrote",
+  "write",
   "writing",
   "designed",
+  "design",
   "developed",
-  "added",
-  "finally",
-  "new",
-  "some",
-  "kind",
-  "of",
+  "develop",
+  "developing",
+  "hacked",
+  "put",
+  "together",
+  "did",
+  "prototyped",
+  "prototype",
+  "started",
+  "finished",
+  "released",
+  "coded",
+  "a",
+  "an",
+  "the",
+  "on",
+  "for",
   "to",
+  "with",
+  "of",
+  "about",
+  "in",
+  "at",
+  "by",
+  "up",
 ]);
+
+// Words that end the head noun phrase (a modifier/clause begins here).
+const BOUNDARY = new Set([
+  "that",
+  "which",
+  "who",
+  "whom",
+  "whose",
+  "to",
+  "for",
+  "with",
+  "using",
+  "in",
+  "on",
+  "at",
+  "of",
+  "so",
+  "and",
+  "but",
+  "because",
+  "while",
+  "where",
+  "when",
+  "after",
+  "before",
+  "from",
+  "as",
+  "plus",
+]);
+
+// Generic subject heads where the object after of/on/for/about is the real
+// title ("research on protein folding" → "Protein Folding").
+const RESCUE_HEADS = new Set([
+  "research",
+  "study",
+  "analysis",
+  "paper",
+  "thesis",
+  "writeup",
+  "report",
+  "deep",
+]);
+const OBJECT_PREPS = new Set(["of", "on", "for", "about"]);
 
 // alias (matched as a whole word) → canonical tag label. Ordered so the most
 // distinctive tokens win the 4-tag budget first.
@@ -188,12 +265,87 @@ function escapeRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+const norm = (w: string): string => w.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+function stripPunctEnds(s: string): string {
+  return s.replace(/^[^a-z0-9(<"']+/i, "").replace(/[.,!?;:]+$/g, "");
+}
+
 function clamp(s: string, n: number): string {
   return s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s;
 }
 
 function titleCase(s: string): string {
   return s.replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+// Derive a short project title from a free-text "what I shipped" line:
+// CamelCase product name → head noun phrase → object rescue for generic heads.
+function deriveNounPhrase(input: string): string {
+  const toks = input
+    .replace(/[.?!,]+$/, "")
+    .split(/\s+/)
+    .filter(Boolean);
+
+  const camel = toks.find((w) =>
+    /^[A-Za-z][a-z0-9]*[A-Z]/.test(stripPunctEnds(w)),
+  );
+  if (camel) {
+    return clamp(stripPunctEnds(camel), 42);
+  }
+
+  let i = 0;
+  while (i < toks.length && FRONT.has(norm(toks[i]!))) {
+    i++;
+  }
+  const rest = toks.slice(i);
+  if (!rest.length) {
+    return titleCase(clamp(toks.slice(0, 4).join(" ") || "Your project", 42));
+  }
+
+  const phrase: string[] = [];
+  let boundaryAt = -1;
+  for (let j = 0; j < rest.length; j++) {
+    if (BOUNDARY.has(norm(rest[j]!))) {
+      boundaryAt = j;
+      break;
+    }
+    phrase.push(stripPunctEnds(rest[j]!));
+    if (phrase.length >= 5) {
+      break;
+    }
+  }
+
+  // "research on protein folding" → "Protein Folding".
+  if (
+    phrase.length <= 2 &&
+    boundaryAt >= 0 &&
+    OBJECT_PREPS.has(norm(rest[boundaryAt]!)) &&
+    phrase.every((w) => RESCUE_HEADS.has(norm(w)))
+  ) {
+    const obj: string[] = [];
+    for (let j = boundaryAt + 1; j < rest.length; j++) {
+      if (FRONT.has(norm(rest[j]!)) && obj.length === 0) {
+        continue;
+      }
+      if (BOUNDARY.has(norm(rest[j]!))) {
+        break;
+      }
+      obj.push(stripPunctEnds(rest[j]!));
+      if (obj.length >= 4) {
+        break;
+      }
+    }
+    if (obj.length) {
+      return titleCase(clamp(obj.join(" "), 42));
+    }
+  }
+
+  let p = phrase.join(" ").trim();
+  if (p.length < 2) {
+    p = rest.slice(0, 4).map(stripPunctEnds).join(" ");
+  }
+  return titleCase(clamp(p || "Your project", 42));
 }
 
 function detectTags(input: string): string[] {
@@ -228,35 +380,30 @@ function detectCategory(input: string): string {
 
 function parseShip(raw: string): Draft {
   const input = raw.trim().replace(/\s+/g, " ");
-  const sep = input.match(/\s[—–\-:]\s/);
+  const sep = input.match(/\s[—–]\s|\s-\s|:\s/);
 
   let title: string;
-  let summary: string;
+  let summary = input;
 
+  // "Name — what it does" only when the left side reads like a name, not a
+  // whole sentence. Otherwise the whole line is prose and we derive the title.
   if (sep && sep.index !== undefined) {
-    // "Name — what it does" → clean split.
-    title = clamp(
-      input
-        .slice(0, sep.index)
-        .replace(/[.?!,]+$/, "")
-        .trim(),
-      42,
-    );
-    summary = input.slice(sep.index + sep[0].length).trim() || input;
-  } else {
-    summary = input;
-    const tokens = input.replace(/[.?!,]+$/, "").split(" ");
-    // Prefer a CamelCase product name ("RideMatch", "PondPing", "iOS").
-    const camel = tokens.find((w) => /^[A-Za-z][a-z0-9]*[A-Z]/.test(w));
-    if (camel) {
-      title = clamp(camel, 42);
-    } else {
-      // Strip leading filler, Title-Case the first few significant words.
-      const sig = tokens.filter(
-        (w) => !FILLER.has(w.toLowerCase().replace(/[^a-z0-9]/g, "")),
+    const left = input.slice(0, sep.index).trim();
+    const right = input.slice(sep.index + sep[0].length).trim();
+    const looksLikeName =
+      left.length > 0 &&
+      left.split(/\s+/).length <= 4 &&
+      !/\b(shipped|built|made|created|launched|building|is|are|that|which|a|an|the)\b/i.test(
+        left,
       );
-      title = titleCase(clamp(sig.slice(0, 3).join(" ") || "Your project", 42));
+    if (looksLikeName) {
+      title = clamp(stripPunctEnds(left), 42);
+      summary = right || input;
+    } else {
+      title = deriveNounPhrase(input);
     }
+  } else {
+    title = deriveNounPhrase(input);
   }
   if (!title) {
     title = "Your project";
