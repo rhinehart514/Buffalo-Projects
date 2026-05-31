@@ -51,6 +51,8 @@ export default defineConfig(({ mode }) => {
       coverage: {
         provider: "v8", // Faster coverage collection than istanbul
         reporter: ["text", "json-summary", "html", "lcov"],
+        clean: false,
+        cleanOnRerun: false,
         exclude: [
           "**/node_modules/**",
           "**/.next/**",
@@ -84,6 +86,7 @@ export default defineConfig(({ mode }) => {
           statements: 6,
         },
       },
+      fileParallelism: false,
     },
   };
 });
