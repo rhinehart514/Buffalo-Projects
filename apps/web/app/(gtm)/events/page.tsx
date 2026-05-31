@@ -10,13 +10,13 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "A map of the Buffalo rooms where students, founders, developers, and operators build real work — so projects don't disappear after the event ends.";
+  "A temporary Buffalo Projects audit map for finding missing Buffalo builder events before future project-event linking ships.";
 
 export const metadata: Metadata = {
-  title: "Where Buffalo Builders Ship — Buffalo Projects",
+  title: "Buffalo Event Audit Map — Buffalo Projects",
   description: DESCRIPTION,
   openGraph: {
-    title: "Where Buffalo Builders Ship — Buffalo Projects",
+    title: "Buffalo Event Audit Map — Buffalo Projects",
     description: DESCRIPTION,
     url: `${SITE_URL}/events`,
     siteName: SITE_NAME,
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Where Buffalo Builders Ship — Buffalo Projects",
+    title: "Buffalo Event Audit Map — Buffalo Projects",
     description: DESCRIPTION,
   },
   alternates: {
@@ -53,7 +53,7 @@ const ITEM_LIST_JSON_LD = {
 
 export default function EventsPage() {
   return (
-    <div className="h-[100svh] overflow-hidden bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ITEM_LIST_JSON_LD) }}

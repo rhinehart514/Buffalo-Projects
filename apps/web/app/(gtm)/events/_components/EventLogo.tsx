@@ -35,6 +35,7 @@ export function EventLogo({
 }) {
   const domain = deriveDomain(sourceUrl);
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const px = `${size}px`;
   const radius = size >= 40 ? "12px" : "10px";
 
@@ -68,6 +69,7 @@ export function EventLogo({
         backgroundImage: `linear-gradient(140deg, ${hue}, ${hue}bb)`,
       }}
     >
+      {!loaded ? monoTile : null}
       <img
         src={`https://www.google.com/s2/favicons?domain=${domain}&sz=64`}
         alt=""
@@ -76,7 +78,10 @@ export function EventLogo({
         loading="lazy"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className="h-full w-full object-cover"
+        onLoad={() => setLoaded(true)}
+        className={`absolute inset-0 h-full w-full object-cover transition-opacity ${
+          loaded ? "opacity-100" : "opacity-0"
+        }`}
         style={{ borderRadius: radius }}
       />
     </span>

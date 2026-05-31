@@ -5,15 +5,14 @@ import { ArrowUpRight, Check, X } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { Button, Filter, Input } from "@/components/ui-next";
+import { Button, Filter, Input, Textarea } from "@/components/ui-next";
 import { BRAND_BLUE, ROOMS } from "@/data/buffalo-events";
 import { EASE } from "@/lib/animations";
 
 /**
- * One button → one small modal. A claim is an interest tag for manual
- * follow-up — NEVER an attachment to a project or a /b page. The relationship
- * comes from the chip you tap; identity (name + email) is asked once and
- * cached, so repeat claims collapse to a single "Send" tap.
+ * One button -> one small modal. A claim is an interest tag for manual
+ * follow-up. Event additions and corrections enter a review queue; they are
+ * never rendered as live or verified until a human confirms them.
  */
 export type Relationship =
   | "attended"
@@ -25,7 +24,7 @@ export type Relationship =
 
 const MODE_LABEL: Record<Relationship, string> = {
   attended: "Attended",
-  started_project: "Started a project here",
+  started_project: "Saw projects here",
   volunteered: "Volunteered",
   hosted: "Hosted / organized",
   adding_event: "Suggesting an event",
@@ -129,6 +128,7 @@ function ClaimForm({
     }
   }, []);
 
+  const noteShown = target.kind === "suggest" || target.kind === "room";
   const noteRequired = target.kind === "suggest";
   const fieldsShown = editing || !identity;
   const source =
@@ -214,14 +214,21 @@ function ClaimForm({
         </div>
       ) : null}
 
-      {noteRequired ? (
-        <Input
+      {noteShown ? (
+        <Textarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Event name, link, and cadence"
-          aria-label="Event details"
-          required
+          placeholder={
+            target.kind === "suggest"
+              ? "Event name, link, date, and host"
+              : "What should we add or correct?"
+          }
+          aria-label={
+            target.kind === "suggest" ? "Event details" : "Event correction"
+          }
+          required={noteRequired}
           maxLength={1000}
+          rows={4}
         />
       ) : null}
 
@@ -311,7 +318,7 @@ function ClaimForm({
 
       {target.kind !== "notify" ? (
         <p className="text-[11px] leading-[1.45] text-foreground-tertiary">
-          Tags you for follow-up only — never attaches you to a project or page.
+          Review queue only. Nothing is added to the map until we confirm it.
         </p>
       ) : null}
     </form>
@@ -354,7 +361,7 @@ function ClaimModal({
       ? "Suggest an event"
       : target.kind === "notify"
         ? "Keep me posted"
-        : (target.eventName ?? "Tag yourself");
+        : (target.eventName ?? "Add event detail");
 
   return createPortal(
     <AnimatePresence>

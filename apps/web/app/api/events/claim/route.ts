@@ -10,10 +10,10 @@ import { logger } from "@/utils/logger";
 /**
  * Public capture endpoint for the temporary /events GTM map.
  *
- * A "claim" here is an interest tag for manual follow-up — NEVER an
- * attachment to a project or a /b/[handle] page. No automated email is
- * sent; the founder reaches out by hand. Writes land in the dedicated
- * "eventClaims" Firestore collection.
+ * A "claim" here is an interest tag for manual follow-up. Event suggestions
+ * and corrections enter a review queue; this endpoint never renders an event
+ * as live or verified. No automated email is sent; the founder reaches out by
+ * hand. Writes land in the dedicated "eventClaims" collection.
  */
 
 const RELATIONSHIPS = [
