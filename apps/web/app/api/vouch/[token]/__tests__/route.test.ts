@@ -7,6 +7,8 @@ const {
   mockGetProject,
   mockTokenGet,
   mockTokenSet,
+  mockEnforce,
+  rateLimitedResponse,
 } = vi.hoisted(() => ({
   mockGetBuilder: vi.fn(),
   mockGetVouchByToken: vi.fn(),
@@ -14,6 +16,11 @@ const {
   mockGetProject: vi.fn(),
   mockTokenGet: vi.fn(),
   mockTokenSet: vi.fn(),
+  mockEnforce: vi.fn(),
+  rateLimitedResponse: Response.json(
+    { error: "Too many requests", code: "RATE_LIMITED" },
+    { status: 429 },
+  ),
 }));
 
 vi.mock("@/services/domainService", () => ({
@@ -37,6 +44,11 @@ vi.mock("@/services/firebaseAdmin", () => ({
   },
 }));
 
+vi.mock("@/lib/rateLimit", () => ({
+  enforce: mockEnforce,
+  ipIdentifier: vi.fn(() => "ip:1.2.3.4"),
+}));
+
 vi.mock("firebase-admin/firestore", () => ({
   FieldValue: {
     serverTimestamp: vi.fn(() => "SERVER_TIMESTAMP"),
@@ -56,6 +68,7 @@ const params = { params: Promise.resolve({ token: "vouch-token" }) };
 describe("/api/vouch/[token]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockEnforce.mockResolvedValue(null);
     mockGetBuilder.mockResolvedValue({
       uid: "builder-1",
       name: "Jordan Builder",
@@ -93,6 +106,19 @@ describe("/api/vouch/[token]", () => {
     expect(body.witnessNote).toBe(
       "Witness for Launch Kit: shipped the onboarding prototype",
     );
+    expect(mockEnforce).toHaveBeenCalledWith(
+      "api.vouch-read-public",
+      "ip:1.2.3.4",
+    );
+  });
+
+  it("rate-limits public vouch reads before hitting Firebase", async () => {
+    mockEnforce.mockResolvedValueOnce(rateLimitedResponse);
+
+    const res = await GET(new Request("http://test.local"), params);
+
+    expect(res.status).toBe(429);
+    expect(mockGetVouchByToken).not.toHaveBeenCalled();
   });
 
   it("returns expired when the vouch token is past its expiry", async () => {
@@ -152,6 +178,28 @@ describe("/api/vouch/[token]", () => {
     expect(res.status).toBe(410);
     expect(body.reason).toBe("expired");
     expect(mockRedeemVouch).not.toHaveBeenCalled();
+    expect(mockEnforce).toHaveBeenCalledWith("api.vouch-public", "ip:1.2.3.4");
+  });
+
+  it("rate-limits public vouch submissions before hitting Firebase", async () => {
+    mockEnforce.mockResolvedValueOnce(rateLimitedResponse);
+
+    const res = await POST(
+      new Request("http://test.local", {
+        method: "POST",
+        body: JSON.stringify({
+          authorName: "Alex",
+          authorRole: "Mentor",
+          relationship: "Mentor",
+          contribution: "Shipped a useful project.",
+          outcome: "The team could verify real progress.",
+        }),
+      }),
+      params,
+    );
+
+    expect(res.status).toBe(429);
+    expect(mockGetVouchByToken).not.toHaveBeenCalled();
   });
 
   it("redeems the vouch atomically after a successful submission", async () => {

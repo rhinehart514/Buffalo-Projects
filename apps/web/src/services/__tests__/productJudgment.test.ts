@@ -104,7 +104,7 @@ describe("computeProductJudgment", () => {
     expect(judgment.confidence).toBe("self_reported");
   });
 
-  it("treats an inspectable artifact as hasProduct", () => {
+  it("treats an inspectable work source as hasProduct", () => {
     const judgment = computeProductJudgment({
       builder: builder(),
       projects: [project({ projectUrl: "https://example.com/demo" })],

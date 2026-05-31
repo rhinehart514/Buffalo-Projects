@@ -1,5 +1,5 @@
 /**
- * CoreObjectFrame - shared identity grammar for projects, evidence, sources,
+ * CoreObjectFrame - shared identity grammar for projects, work, sources,
  * sends, vouches, review items, voice logs, and signals.
  */
 
@@ -135,7 +135,7 @@ export function CoreObjectFrame({
             <ObjectMetaItem label="Visibility">{visibility}</ObjectMetaItem>
           )}
           {typeof evidenceCount === "number" && (
-            <ObjectMetaItem label="Evidence">
+            <ObjectMetaItem label="Sources">
               {evidenceCount} sources
             </ObjectMetaItem>
           )}
@@ -144,7 +144,7 @@ export function CoreObjectFrame({
 
       {strongestArtifact && (
         <div className="border-t border-border pt-3">
-          <p className="eyebrow-strong mb-1">Strongest artifact</p>
+          <p className="eyebrow-strong mb-1">Primary work source</p>
           <div className="text-sm text-foreground">{strongestArtifact}</div>
         </div>
       )}

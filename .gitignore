@@ -61,6 +61,7 @@ coverage/
 # Playwright test artifacts
 test-results/
 playwright-report/
+.playwright-cli/
 ruthless-audit-*.png
 audit-*.png
 fix-*.png

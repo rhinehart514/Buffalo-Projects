@@ -81,7 +81,6 @@ vi.mock("next/server", () => {
 });
 
 // ── Import middleware after mocks ────────────────────────────────────
-// We need to handle the COMING_SOON_MODE env var
 const originalEnv = { ...process.env };
 
 beforeEach(() => {
@@ -89,9 +88,6 @@ beforeEach(() => {
   nextResponseCalls = [];
   process.env = { ...originalEnv };
   delete process.env["COMING_SOON_MODE"];
-  // Default the clock to AFTER the soft-launch gate lifts (2026-06-01) so the
-  // temporary access gate is transparent to every test below. The gate's own
-  // tests wind the clock back. Keeps the suite independent of the wall clock.
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-06-02T00:00:00Z"));
 });
@@ -100,9 +96,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-// Use a fresh import for each describe block to reset COMING_SOON_MODE evaluation
+// Use a fresh import for each describe block so env-dependent modules reset.
 async function getMiddleware() {
-  // Reset module cache so COMING_SOON_MODE is re-evaluated
+  // Reset module cache between middleware assertions.
   vi.resetModules();
 
   // Re-mock next/server since resetModules clears it
@@ -337,70 +333,22 @@ describe("middleware — legacy redirects", () => {
 });
 
 // =====================================================================
-// Maintenance mode
+// Retired maintenance mode
 // =====================================================================
-describe("middleware — coming soon mode", () => {
-  it("redirects non-launch paths to the launch surface", async () => {
+describe("middleware — retired coming soon mode", () => {
+  it("ignores COMING_SOON_MODE so real routes remain open", async () => {
     process.env["COMING_SOON_MODE"] = "true";
     const middleware = await getMiddleware();
-    const request = createMockRequest("http://localhost:3000/programs");
-    const response = middleware(request as any);
 
-    expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toBe("http://localhost:3000/");
-  });
+    const programsRequest = createMockRequest("http://localhost:3000/programs");
+    const programsResponse = middleware(programsRequest as any);
+    expect(programsResponse.type).toBe("next");
 
-  it("allows public launch routes", async () => {
-    process.env["COMING_SOON_MODE"] = "true";
-    const middleware = await getMiddleware();
-    const paths = [
-      "/",
-      "/join",
-      "/mentors",
-      "/developers",
-      "/agents",
-      "/b/test-builder",
-      "/llms.txt",
-      "/.well-known/buffalo.json",
-    ];
-
-    for (const path of paths) {
-      const request = createMockRequest(`http://localhost:3000${path}`);
-      const response = middleware(request as any);
-
-      expect(response.type).toBe("next");
-    }
-  });
-
-  it("keeps the normal auth guard for protected launch routes", async () => {
-    process.env["COMING_SOON_MODE"] = "true";
-    const middleware = await getMiddleware();
-    const request = createMockRequest("http://localhost:3000/app/settings");
-    const response = middleware(request as any);
-
-    expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/signin");
-    expect(response.redirectUrl).toContain("redirect=%2Fapp%2Fsettings");
-  });
-
-  it("allows /_next static assets in coming soon mode", async () => {
-    process.env["COMING_SOON_MODE"] = "true";
-    const middleware = await getMiddleware();
-    const request = createMockRequest(
-      "http://localhost:3000/_next/static/chunk.js",
-    );
-    const response = middleware(request as any);
-
-    expect(response.type).toBe("next");
-  });
-
-  it("allows /api routes in coming soon mode", async () => {
-    process.env["COMING_SOON_MODE"] = "true";
-    const middleware = await getMiddleware();
-    const request = createMockRequest("http://localhost:3000/api/health");
-    const response = middleware(request as any);
-
-    expect(response.type).toBe("next");
+    const appRequest = createMockRequest("http://localhost:3000/app/settings");
+    const appResponse = middleware(appRequest as any);
+    expect(appResponse.type).toBe("redirect");
+    expect(appResponse.redirectUrl).toContain("/signin");
+    expect(appResponse.redirectUrl).toContain("redirect=%2Fapp%2Fsettings");
   });
 });
 
@@ -440,77 +388,25 @@ describe("middleware — local project cookie", () => {
 });
 
 // =====================================================================
-// Soft-launch access gate (temporary, self-lifts 2026-06-01)
+// Retired soft-launch access gate
 // =====================================================================
-describe("middleware — soft-launch access gate", () => {
-  // Wind the clock back to before the gate lifts so it is active.
-  const BEFORE_LIFT = new Date("2026-05-30T12:00:00Z");
-
-  it("redirects gated entry routes to /unlock when no code cookie", async () => {
+describe("middleware — retired soft-launch access gate", () => {
+  it("does not redirect product-entry routes to /unlock", async () => {
     const middleware = await getMiddleware();
-    vi.setSystemTime(BEFORE_LIFT);
-    for (const path of [
-      "/app",
-      "/app/settings",
-      "/signin",
-      "/signup",
-      "/join",
-    ]) {
-      const request = createMockRequest(`http://localhost:3000${path}`);
-      const response = middleware(request as any);
+    vi.setSystemTime(new Date("2026-05-30T12:00:00Z"));
 
-      expect(response.type).toBe("redirect");
-      expect(response.redirectUrl).toContain("/unlock");
-      expect(response.redirectUrl).toContain(
-        `redirect=${encodeURIComponent(path)}`,
-      );
-    }
-  });
-
-  it("lets a visitor with the valid code cookie through to the auth guard", async () => {
-    const middleware = await getMiddleware();
-    vi.setSystemTime(BEFORE_LIFT);
-    const request = createMockRequest("http://localhost:3000/app", {
-      bp_gate: "buffalo2026",
-    });
-    const response = middleware(request as any);
-
-    // Past the gate, the normal auth guard kicks in (no auth cookie → /signin).
-    expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/signin");
-  });
-
-  it("ignores a forged/invalid code cookie and still sends to /unlock", async () => {
-    const middleware = await getMiddleware();
-    vi.setSystemTime(BEFORE_LIFT);
-    const request = createMockRequest("http://localhost:3000/app", {
-      bp_gate: "1",
-    });
-    const response = middleware(request as any);
-
-    expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/unlock");
-  });
-
-  it("leaves public routes reachable while the gate is up", async () => {
-    const middleware = await getMiddleware();
-    vi.setSystemTime(BEFORE_LIFT);
-    for (const path of ["/", "/b/test-builder", "/legal", "/developers"]) {
+    for (const path of ["/signin", "/signup", "/join"]) {
       const request = createMockRequest(`http://localhost:3000${path}`);
       const response = middleware(request as any);
 
       expect(response.type).toBe("next");
     }
-  });
 
-  it("stops gating once the lift date has passed", async () => {
-    const middleware = await getMiddleware();
-    vi.setSystemTime(new Date("2026-06-02T00:00:00Z"));
-    const request = createMockRequest("http://localhost:3000/app");
-    const response = middleware(request as any);
+    const appRequest = createMockRequest("http://localhost:3000/app");
+    const appResponse = middleware(appRequest as any);
 
-    // Gate inert → falls through to the auth guard, not /unlock.
-    expect(response.redirectUrl).not.toContain("/unlock");
-    expect(response.redirectUrl).toContain("/signin");
+    expect(appResponse.type).toBe("redirect");
+    expect(appResponse.redirectUrl).toContain("/signin");
+    expect(appResponse.redirectUrl).not.toContain("/unlock");
   });
 });

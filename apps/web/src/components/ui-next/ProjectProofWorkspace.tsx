@@ -1,8 +1,8 @@
 /**
- * Project proof workspace primitives.
+ * Project work record primitives.
  *
- * These primitives shape the project-detail surface: claim header, proof
- * timeline, and evidence rail. They keep proof hierarchy stable across app
+ * These primitives shape the project-detail surface: work signal header,
+ * timeline, and source rail. They keep source hierarchy stable across app
  * routes and public reviewer pages.
  */
 
@@ -179,21 +179,19 @@ export function ProofTimeline({
       <div className="border-b border-border p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-semibold text-foreground">
-              Proof timeline
-            </p>
+            <p className="text-sm font-semibold text-foreground">Work record</p>
             <p className="mt-1 text-xs leading-5 text-foreground-secondary">
-              Strongest artifact, milestones, evidence, and reviewer questions
-              in one inspectable path.
+              Recent work, milestones, sources, and reviewer questions in one
+              inspectable path.
             </p>
           </div>
           <Badge variant="info" appearance="light">
-            Reviewer order
+            Source order
           </Badge>
         </div>
         {strongestArtifact && (
           <div className="mt-4 rounded-panel border border-border bg-muted/45 p-3">
-            <p className="eyebrow-strong">Strongest artifact</p>
+            <p className="eyebrow-strong">Primary work source</p>
             <div className="mt-1 text-sm leading-6 text-foreground">
               {strongestArtifact}
             </div>
@@ -217,7 +215,7 @@ export function ProofTimeline({
       )}
 
       {evidence.length > 0 && (
-        <TimelineSection title="Evidence">
+        <TimelineSection title="Work sources">
           {evidence.map((item) => (
             <EvidenceRow
               key={item.id}
@@ -341,9 +339,9 @@ export function EvidenceRail({
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-foreground">Evidence rail</p>
+          <p className="text-sm font-semibold text-foreground">Source rail</p>
           <p className="mt-1 text-xs leading-5 text-foreground-secondary">
-            Source count, verification, privacy, missing proof, and freshness.
+            Source count, validation, privacy, missing links, and freshness.
           </p>
         </div>
         <Badge variant={healthConfig.variant} appearance="light">
@@ -369,13 +367,13 @@ export function EvidenceRail({
       <div className="mt-4 flex flex-col gap-2">
         <RailState
           icon={<ShieldCheck aria-hidden />}
-          label="Verified proof"
+          label="Validated sources"
           value={`${verifiedCount} sources`}
           tone="neutral"
         />
         <RailState
           icon={<Lock aria-hidden />}
-          label="Private proof"
+          label="Private sources"
           value={`${privateCount} items`}
           tone={privateCount > 0 ? "neutral" : "muted"}
         />
@@ -393,7 +391,7 @@ export function EvidenceRail({
           size="sm"
           variant={missingCount + weakCount > 0 ? "primary" : "secondary"}
         >
-          {missingCount + weakCount > 0 ? "Repair evidence" : "Review sources"}
+          {missingCount + weakCount > 0 ? "Repair sources" : "Review sources"}
         </Button>
       )}
     </Surface>

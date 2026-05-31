@@ -263,7 +263,7 @@ function EventRow({ room, today }: { room: Room; today: string }) {
                       eventId: room.id,
                       eventName: room.name,
                     }}
-                    label="Add detail / I was there"
+                    label="I know this one"
                     size="xs"
                     variant="ghost"
                   />
@@ -328,11 +328,13 @@ export function EventsScreen() {
             />
           </div>
           <h1 className="mt-6 max-w-[760px] text-[40px] font-semibold leading-[1.0] tracking-tight text-foreground md:text-[60px]">
-            Buffalo builder events
+            Did we get them all?
           </h1>
           <p className="mt-4 max-w-[560px] text-[14px] leading-relaxed text-foreground-secondary">
-            Hackathons, demo days, pitch nights, and recurring builder rooms
-            across Western New York.{" "}
+            Every hackathon, demo day, pitch night, and recurring builder room
+            we could find across Western New York. Hosting one we missed? Did
+            your work come out of one? Tell us — we&rsquo;re getting the map
+            right before events link up to projects.{" "}
             <span className="text-foreground-tertiary">
               {ROOMS.length} mapped · {sourceDomains} sources.
             </span>
@@ -340,7 +342,7 @@ export function EventsScreen() {
           <div className="mt-5">
             <ClaimButton
               target={{ kind: "suggest" }}
-              label="Add a missing event"
+              label="Add one we missed"
               size="sm"
             />
           </div>
@@ -416,18 +418,43 @@ export function EventsScreen() {
               <div className="border-t border-border py-10 text-center text-[13px] text-foreground-secondary">
                 Nothing here matches.{" "}
                 <span className="text-foreground-tertiary">
-                  If we are missing it, add it.
+                  If we missed one, add it — past, upcoming, or recurring.
                 </span>
               </div>
             )}
           </m.div>
         </section>
 
+        <section className="rounded-card border border-border bg-card px-5 py-7 text-center sm:px-8">
+          <h2 className="text-[19px] font-semibold tracking-tight text-foreground">
+            Did we get them all?
+          </h2>
+          <p className="mx-auto mt-2 max-w-[440px] text-[13px] leading-relaxed text-foreground-secondary">
+            That&rsquo;s the whole map as we have it — {ROOMS.length} rooms from{" "}
+            {sourceDomains} sources. If we missed one, add it. If it looks
+            complete to you, that&rsquo;s just as useful to know.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <ClaimButton
+              target={{ kind: "suggest" }}
+              label="Add one we missed"
+              size="sm"
+            />
+            <ClaimButton
+              target={{ kind: "confirm" }}
+              label="Looks complete to me"
+              size="sm"
+              variant="secondary"
+            />
+          </div>
+        </section>
+
         <footer className="border-t border-border pt-6">
           <p className="max-w-[560px] text-[12px] leading-relaxed text-foreground-tertiary">
-            A temporary Buffalo Projects map. Submissions are reviewed manually;
-            nothing renders as verified or connected. We are finding gaps before
-            event-to-project linking ships.
+            A temporary Buffalo Projects map. We check every submission by hand
+            — nothing shows as verified, claimed, or connected until we confirm
+            it. We&rsquo;re finding the gaps now, before events link up to
+            projects.
           </p>
         </footer>
       </section>

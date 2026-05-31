@@ -345,6 +345,7 @@ export async function POST(request: Request) {
       aiTools?: string[];
       availability?: string;
       ownershipIntent?: string;
+      avatarUrl?: string;
     };
 
     const requestedHandle = body.handle?.trim()
@@ -398,6 +399,8 @@ export async function POST(request: Request) {
       .filter((r): r is string => typeof r === "string" && r.trim().length > 0)
       .map((r) => r.trim())
       .slice(0, 5);
+    const avatarUrl =
+      typeof body.avatarUrl === "string" ? body.avatarUrl.trim() : "";
 
     const existing = await getBuilder(decoded.uid);
     if (existing) {
@@ -413,6 +416,9 @@ export async function POST(request: Request) {
       const updates: Record<string, unknown> = {};
       if (requestedHandle && requestedHandle !== existingHandle) {
         updates["handle"] = requestedHandle;
+      }
+      if (avatarUrl && !existing.avatarUrl) {
+        updates["avatarUrl"] = avatarUrl;
       }
 
       let defaultProject: Awaited<ReturnType<typeof createProject>> | null =
@@ -511,6 +517,7 @@ export async function POST(request: Request) {
       ...(targetRoles.length ? { targetRoles } : {}),
       ...(aiTools.length ? { aiTools } : {}),
       ...(availability ? { availability } : {}),
+      ...(avatarUrl ? { avatarUrl } : {}),
     });
 
     if (ownershipIntent === "contributed") {

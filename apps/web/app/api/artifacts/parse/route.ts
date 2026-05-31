@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { enforce, ipIdentifier } from "@/lib/rateLimit";
 import { parseArtifact } from "@/services/artifactParserService";
 import { logger } from "@/utils/logger";
 
@@ -10,6 +11,14 @@ import { logger } from "@/utils/logger";
  * No auth required — caller controls what they submit.
  */
 export async function POST(request: Request) {
+  const limited = await enforce(
+    "api.artifact-parse-public",
+    ipIdentifier(request),
+  );
+  if (limited) {
+    return limited;
+  }
+
   let body: unknown;
   try {
     body = await request.json();

@@ -69,7 +69,23 @@ describe("artifactParserService", () => {
       expect(mockFetch).not.toHaveBeenCalled();
     });
 
-    it("keeps an embedded GitHub repo as source evidence without fetching", async () => {
+    it("keeps an embedded GitHub repo as source evidence and enriches metadata", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          name: "proof-workspace",
+          description: "Reviewer-ready project pages",
+          owner: { login: "buffalo" },
+          stargazers_count: 12,
+          forks_count: 2,
+          language: "TypeScript",
+          topics: ["work"],
+          default_branch: "main",
+          private: false,
+          pushed_at: "2026-05-31T12:00:00Z",
+        }),
+      });
+
       const result = await parseArtifact(
         "I shipped the proof workspace: https://github.com/buffalo/proof-workspace, with reviewer-ready project pages.",
       );
@@ -81,11 +97,30 @@ describe("artifactParserService", () => {
       expect(result.title).toBe(
         "I shipped the proof workspace, with reviewer-ready project pages.",
       );
-      expect(result.metadata).toBeUndefined();
-      expect(mockFetch).not.toHaveBeenCalled();
+      expect(result.metadata?.repo).toBe("proof-workspace");
+      expect(mockFetch).toHaveBeenCalledWith(
+        "https://api.github.com/repos/buffalo/proof-workspace",
+        expect.any(Object),
+      );
     });
 
     it("does not URL-encode URL+prose pastes with em-dashes", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          name: "next.js",
+          description: "The React Framework",
+          owner: { login: "vercel" },
+          stargazers_count: 0,
+          forks_count: 0,
+          language: "JavaScript",
+          topics: [],
+          default_branch: "canary",
+          private: false,
+          pushed_at: "2026-05-31T12:00:00Z",
+        }),
+      });
+
       // Regression: `new URL()` would silently accept the whole string and
       // percent-encode the whitespace and em-dash, producing a gibberish title
       // like "https://github.com/vercel/next.js%20%E2%80%94%20I%20shipped...".
@@ -100,7 +135,7 @@ describe("artifactParserService", () => {
       expect(result.title).toBe(
         "I shipped a portfolio site with 200 weekly visitors.",
       );
-      expect(mockFetch).not.toHaveBeenCalled();
+      expect(result.metadata?.repo).toBe("next.js");
     });
   });
 

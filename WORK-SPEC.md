@@ -1,12 +1,24 @@
 # WORK-SPEC.md
 
+Company context:
+
+`WORK-SPEC.md` owns the work-velocity product IA. It does not own the
+full company ambition.
+
+Buffalo Projects is building the execution layer for Buffalo's startup
+ecosystem. The first product primitive is work because work is concrete,
+inspectable, source-backed, and durable after events end.
+
+Use `COMPANY-THESIS.md` for long-term company direction, `GTM-ENGINE.md`
+for daily public shipping, and `ECOSYSTEM-MODEL.md` for the
+event-builder-project-opportunity loop.
+
 The redesign contract. Read before implementing the "Work" reframe.
 
-Sits alongside `STRATEGY.md` (the bet), `DOMAIN.md` (data model), and
-`CLAUDE.md` (how to work). Where this spec and those docs disagree on the
-primary noun, **this spec is the newer decision** — but the override is
-not yet propagated (see §8). Get founder sign-off before editing the
-locked docs.
+Sits alongside `STRATEGY.md` (current product strategy), `DOMAIN.md`
+(data model), and `CLAUDE.md` (how to work). Where this spec and those
+docs disagree on the primary noun, **work** wins; the override was
+propagated to the locked docs in §8.
 
 ## 0. The decision in one paragraph
 
@@ -174,9 +186,10 @@ Rules:
 
 ### 4.1 Nav (`AdaptiveNav.tsx`)
 
-- **Logged out:** brand "Buffalo Projects" · "For orgs" (`/discover`) ·
-  "For developers" · "Example" · "Sign in" · **[Show your work]**
-  (`/join`)
+- **Logged out:** brand "Buffalo Projects" · "For mentors" · "For
+  developers" · "Sign in" · **[Show your work]** (`/join`). Landing may
+  use a campaign-specific CTA such as "Get on the map" when the active
+  GTM push supports it.
 - **Authenticated:** **Work** (`/app`) · avatar ▾ (Settings · "Your
   public page" → `/b/[handle]` · Sign out)
 - **Editor pill:** "← Your work page"
@@ -221,43 +234,41 @@ Lead with the log, not the projects grid.
   Order` is *stored*, so renaming keys in `proofPageSections.ts` needs a
   read-compat shim, not a hard rename.
 
-### 4.4 Discover (`/discover`) — deferred (done 2026-05-28)
+### 4.4 Discover (`/discover`) — deleted/deferred (updated 2026-05-31)
 
 Discover overclaimed ("filter by shipped work, not keywords" while
 retrieval is substring matching, `discoverySearchService.ts:536`) against
 a near-empty directory, and it's off the pure-outbound critical path. It
-is now **deferred for the public-now launch**, mirroring how Programs is
-handled — fully reversible, code kept:
+is now **deleted/deferred for the public-now launch**, mirroring how
+Programs UI is handled:
 
-- Removed from both navs ("For orgs") and the `/app` hub sidebar.
-- Removed from the landing (Org door → three-doors is now two; the
+- Removed the old org-facing nav entry and the `/app` hub sidebar entry.
+- Removed from the landing (Org door / three-door framing removed; the
   "Need a builder? Search by what they shipped" section deleted) and from
   the `/in/buffalo` + `/at/[school]` community door grids.
-- `/discover` is a noindexed deferral notice; `/app/discover` redirects to
-  `/app`; `Disallow: /discover` added to `robots.txt`.
+- `/discover` and `/app/discover` are not active UI routes.
 - Public API paused: `/api/discover/{search,parse-query,org/signup}`
   return paused responses. Org-auth `/api/discover/org/*` left intact but
   unreachable (no UI).
-- Kept in repo: the `/discover` route group, `DiscoverScreen`,
-  `DiscoverSearchScreen`, `discoverySearchService.ts`. Reactivation =
-  rewire `/discover/page.tsx`, restore nav/landing entries, unpause API.
+- Kept in repo: API/service substrate where tests still cover it.
+  Reactivation = founder strategy review, route review, restore UI from
+  git history, restore nav/landing entries, and unpause relevant API.
 - **Do not** rebuild semantic search. Reactivate only with real supply +
   demonstrated org demand (Phase 2 / signal-gated).
 
-### 4.5 Public browse/showcase — deferred (done 2026-05-28)
+### 4.5 Public browse/showcase — deleted/deferred (updated 2026-05-31)
 
 No public browse or showcase right now. The product is purely outbound:
-make your page, send the link. Deferred, reversible, code kept in git:
+make your page, send the link.
 
-- The public sample `/example` and the directory pages `/in/buffalo` and
-  `/at/[school]` now `redirect("/")`. Original page bodies +
-  `DirectoryBuilderCard` preserved in git history.
-- `Disallow: /example`, `/in`, `/at` added to `robots.txt`.
+- The public sample `/example` and directory pages `/in/buffalo` and
+  `/at/[school]` are not active UI routes. Original page bodies are
+  preserved in git history.
 - All entry points removed: "See an example" / "See a live example"
   (landing hero both branches, nav desktop+mobile, agents, developers,
   404, discover notice) and "See Buffalo builders" (landing closer).
-- Reactivation = restore the page bodies from git, re-add the links,
-  drop the robots `Disallow`s.
+- Reactivation = founder strategy review, route review, restore page
+  bodies from git history, and re-add links deliberately.
 
 ## 5. Constraints preserved (do not break)
 
@@ -297,9 +308,10 @@ pre-launch; the heavy log work is not.
   in-product strings; relabelled the "Journey" section → "Timeline".
 - [x] Positioning line locked (§8a): "Show your work — for college
   builders shipping in Buffalo."
-- Verification: full `typecheck` + `lint --max-warnings=0` clean; 16
-  Vitest tests in touched areas pass; landing, `/example`, and a real
-  `/b/[handle]` page rendered and screenshot-checked.
+- Verification at the time: full `typecheck` + `lint --max-warnings=0`
+  clean; 16 Vitest tests in touched areas passed; landing and a real
+  `/b/[handle]` page rendered and screenshot-checked. `/example` was
+  later removed as part of the public browse deferral.
 
 ### Phase 1 — the log re-architecture (this-week / two-week)
 
@@ -330,6 +342,80 @@ pre-launch; the heavy log work is not.
   demonstrated org demand.
 - Agent-reader GTM surfaces (see §9), driven by `/gtm`.
 
+### Current checkpoint — 2026-05-31
+
+This checkpoint reflects the current repo surface after the work-record pass.
+It is the actionable implementation path until a founder strategy review
+changes the focus.
+
+**What is now true in product:**
+
+- `/join` starts from one work source and previews a first private work record.
+  The rendered route says "work record" and "Sources found," not "proof page"
+  or "Evidence found."
+- `/app` leads with the owner work log, includes a composer for logging work,
+  shows a source activity heat map, and lets the builder edit, publish/private,
+  attach projects, and request vouches from individual log rows.
+- `/app/[projectId]` is a focused work-record workspace. It shows the project
+  work log, source connection state, publish readiness, and source filters
+  across GitHub, MCP, CLI, manual, and agent entries. Project work rows now
+  support the same edit, visibility, and vouch controls as the hub log.
+- `/b/[handle]` and `/b/[handle]/[project]` read as public work velocity
+  records: work entries, sources, vouches, public velocity, and source-backed
+  project drill-downs.
+- `/b/[handle]/json`, `project.md`, density/product-judgment guidance, and the
+  vouch flow now use work signals and sources as the product language.
+- RawWorkEvents, ExternalProjectRefs, ContributionRequests, and first WorkEntry
+  creation from join exist as the private substrate for source ingestion and
+  contributed work.
+
+**Remaining product gaps:**
+
+- The public builder page still has multiple work objects near the top. The
+  direction is right, but the page should eventually collapse into one
+  unmistakable first-viewport work record with latest work, strongest work,
+  source coverage, and validation in one frame.
+- The owner heat map is present, but source filters and date drill-downs are
+  still basic. The next pass should let a builder click a day/source and see the
+  exact work events behind it.
+- Contribution requests have data/API substrate, but email/token review UX is
+  not complete enough to present as an end-to-end owner confirmation loop.
+- Legacy internal names such as `proofSuggestions`, `evidenceBindings`, and
+  `artifact_parse` remain as storage/API naming debt. Keep compatibility and
+  translate labels at the UI/serialization boundary.
+
+**Mobbin pattern input:**
+
+Use Vercel/Render-style activity feeds and Airtable/ClickUp-style row controls
+as the closest pattern family: dense log rows, source/status filters, inline
+actions, and an adjacent inspector. Avoid portfolio or marketing-page patterns
+for the core work-record surface.
+
+**Next implementation path:**
+
+1. **Make heat-map drill-down real.** Clicking a day/source should filter the
+   owner log to the underlying RawWorkEvents/WorkEntries and show source counts
+   without exposing private payloads publicly.
+2. **Complete contribution confirmation only after owner review UX is honest.**
+   Build token review, owner claim, confirm/decline, and contributor status
+   before any public contributed-work display.
+3. **Collapse the public first viewport.** Replace stacked public summary
+   surfaces with a single work-record frame that answers: latest work, strongest
+   work, source coverage, validation, and what to inspect next.
+4. **Keep deleted/deferred surfaces deleted.** Do not rebuild browse, discover,
+   feed, comments, reactions, directories, or passive event calendars while the
+   work-log loop is still the launch bottleneck.
+
+**Verification evidence for this checkpoint:**
+
+- Focused Vitest coverage for join, hub work log, project workspace, public
+  builder page, public project drill-down, public JSON, export helpers,
+  product judgment, and proof-suggestion compatibility.
+- `@buffalo/web` typecheck and lint pass.
+- `@buffalo/density` and `@buffalo/projectmd` typecheck pass.
+- Browser-rendered `/join` confirms the work-record/source copy in the actual
+  route.
+
 ## 7. Code contract (where the work lands)
 
 | Change | File |
@@ -349,9 +435,8 @@ pre-launch; the heavy log work is not.
 
 - `STRATEGY.md`, `CLAUDE.md`, `DOMAIN.md`, and
   `.movement/context/product-truth.md` — every in-body "proof page"
-  prose reference rewritten to the "work" noun, plus a top-of-file
-  noun-update note pointing here. Zero stray "proof page" prose remains
-  (only the notes' explicit "'proof page' is retired" mentions).
+  product noun reference rewritten to the "work" noun. Current docs may
+  mention "proof page" only to ban or retire the phrase.
 
 ## 8a. Positioning line
 
@@ -377,6 +462,13 @@ The noun is the positioning, so `/product` and `/gtm` share this input:
   push option. JSON twin, `/api/mcp`, `/llms.txt`, and `project.md`
   remain capabilities, not the landing headline.
 - **Signal that matters:** return-to-log retention, not one-time publish.
+
+The GTM engine should treat work velocity as the product foundation, not
+the entire company ceiling. Valid GTM pushes may include event output
+pages, Buffalo Problem Bounties, weekly shipped-work artifacts, mentor
+asks, and ecosystem intelligence surfaces when they feed builder
+activation, project creation, work logging, validation, or opportunity
+routing.
 
 Invoke `/gtm` to turn this into audience / channel / threshold. Do not
 plan the launch here.

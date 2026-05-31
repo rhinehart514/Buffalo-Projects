@@ -30,7 +30,7 @@ export function FeaturedProofPacket({
             "This project turns shipped work into an inspectable project page.",
         ];
   const evidence = [
-    project.projectUrl ? "Live artifact" : null,
+    project.projectUrl ? "Live work" : null,
     project.githubRepoUrl ? "Repository" : null,
     project.metricLabel && project.metricValue
       ? `${project.metricValue} ${project.metricLabel}`
@@ -47,6 +47,8 @@ export function FeaturedProofPacket({
       title={project.title}
       claim={proofClaims[0] ?? project.description}
       href={href}
+      actionLabel="Open work"
+      artifactLabel="Strongest work signal"
       strongestArtifact={
         <div className="flex flex-col gap-3">
           <p>{strongestArtifact}</p>

@@ -5,10 +5,14 @@ import {
   ArrowUpRight,
   Bot,
   Check,
+  CheckCircle2,
+  ExternalLink,
   Github,
+  Lock,
   PenLine,
   Pencil,
   Plus,
+  Save,
   Terminal,
   X,
 } from "lucide-react";
@@ -23,13 +27,17 @@ import {
   Button,
   EmptyState,
   Input,
+  MaterialLayer,
+  MobileActionDock,
   PageShell,
   Skeleton,
+  SourceStatusDock,
   Surface,
   Textarea,
+  type SourceDockItem,
 } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
-import type { Project, WorkEntry } from "@/types/domain";
+import type { Project, WorkEntry, WorkEntrySource } from "@/types/domain";
 
 async function getIdToken(): Promise<string | null> {
   const { getAuth } = await import("firebase/auth");
@@ -71,6 +79,175 @@ function actorIcon(kind: LogActorKind) {
     default:
       return <PenLine size={12} strokeWidth={1.6} />;
   }
+}
+
+type SourceFilter = "all" | "github" | "mcp" | "cli" | "manual" | "agent";
+
+const SOURCE_FILTERS: Array<{ id: SourceFilter; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "github", label: "GitHub" },
+  { id: "mcp", label: "MCP" },
+  { id: "cli", label: "CLI" },
+  { id: "manual", label: "Manual" },
+  { id: "agent", label: "Agent" },
+];
+
+function sourceFilterForEntry(source: WorkEntrySource): SourceFilter {
+  if (source === "github_commit" || source === "github_release") {
+    return "github";
+  }
+  if (source === "mcp" || source === "cli" || source === "agent") {
+    return source;
+  }
+  return "manual";
+}
+
+interface WorkEntryRowProps {
+  entry: WorkEntry;
+  onSave: (
+    entry: WorkEntry,
+    data: { title: string; annotation: string },
+  ) => void;
+  onToggleVisibility: (entry: WorkEntry) => void;
+  onRequestVouch: (entry: WorkEntry) => void;
+  saving?: boolean;
+  updatingVisibility?: boolean;
+  requestingVouch?: boolean;
+}
+
+function WorkEntryRow({
+  entry,
+  onSave,
+  onToggleVisibility,
+  onRequestVouch,
+  saving,
+  updatingVisibility,
+  requestingVouch,
+}: WorkEntryRowProps) {
+  const [editing, setEditing] = useState(false);
+  const [draftTitle, setDraftTitle] = useState(entry.title);
+  const [draftAnnotation, setDraftAnnotation] = useState(
+    entry.annotation ?? "",
+  );
+  const actor = describeActor(entry.source);
+  const nextVisibility = entry.visibility === "public" ? "private" : "public";
+
+  const resetDraft = () => {
+    setDraftTitle(entry.title);
+    setDraftAnnotation(entry.annotation ?? "");
+  };
+
+  return (
+    <div className="rounded-card px-3 py-3 transition-colors hover:bg-muted/50">
+      <div className="group flex items-start gap-4">
+        <span className="w-[60px] shrink-0 pt-0.5 text-[13px] tabular-nums text-foreground-secondary">
+          {formatDate(entry.createdAt)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[14px] text-foreground">
+            {entry.title || entry.githubData?.message || "Update"}
+          </p>
+          {entry.annotation ? (
+            <p className="mt-1 line-clamp-2 text-[12px] leading-5 text-foreground-secondary">
+              {entry.annotation}
+            </p>
+          ) : null}
+          <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-foreground-secondary/70">
+            {actorIcon(actor.kind)}
+            {actor.label}
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap justify-end gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            leftIcon={<PenLine size={13} />}
+            aria-label={`Edit "${entry.title}"`}
+            disabled={saving}
+            onClick={() => {
+              resetDraft();
+              setEditing((value) => !value);
+            }}
+          >
+            Edit
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            leftIcon={<CheckCircle2 size={13} />}
+            aria-label={`Request vouch for "${entry.title}"`}
+            disabled={requestingVouch}
+            onClick={() => onRequestVouch(entry)}
+          >
+            {requestingVouch ? "Creating" : "Vouch"}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            leftIcon={
+              entry.visibility === "public" ? (
+                <ExternalLink size={13} />
+              ) : (
+                <Lock size={13} />
+              )
+            }
+            aria-label={`Make "${entry.title}" ${nextVisibility}`}
+            disabled={updatingVisibility}
+            onClick={() => onToggleVisibility(entry)}
+          >
+            {updatingVisibility
+              ? "Saving"
+              : entry.visibility === "public"
+                ? "Public"
+                : "Private"}
+          </Button>
+        </div>
+      </div>
+      {editing ? (
+        <div className="ml-[76px] mt-3 rounded-card border border-glass-border bg-background/40 p-3">
+          <div className="grid gap-3">
+            <Textarea
+              label="Work entry"
+              value={draftTitle}
+              onChange={(event) => setDraftTitle(event.target.value)}
+              maxLength={200}
+              rows={2}
+            />
+            <Textarea
+              label="Notes"
+              value={draftAnnotation}
+              onChange={(event) => setDraftAnnotation(event.target.value)}
+              maxLength={4000}
+              rows={3}
+            />
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  resetDraft();
+                  setEditing(false);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                leftIcon={<Save size={14} />}
+                disabled={!draftTitle.trim() || saving}
+                onClick={() =>
+                  onSave(entry, {
+                    title: draftTitle,
+                    annotation: draftAnnotation,
+                  })
+                }
+              >
+                {saving ? "Saving" : "Save"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function formatDate(date: Date | string | undefined | null): string {
@@ -307,10 +484,19 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
   const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
   const [editOpen, setEditOpen] = useState(false);
   const [hasGithub, setHasGithub] = useState(false);
+  const [hasApiKey, setHasApiKey] = useState(false);
   const [newEntry, setNewEntry] = useState("");
   const [addingEntry, setAddingEntry] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [builderHandle, setBuilderHandle] = useState<string | null>(null);
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
+  const [savingEntryId, setSavingEntryId] = useState<string | null>(null);
+  const [updatingEntryVisibilityId, setUpdatingEntryVisibilityId] = useState<
+    string | null
+  >(null);
+  const [requestingVouchEntryId, setRequestingVouchEntryId] = useState<
+    string | null
+  >(null);
 
   const fetchProject = useCallback(async () => {
     setLoading(true);
@@ -347,9 +533,14 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
 
       if (builderRes.ok) {
         const builderData = (await builderRes.json()) as {
-          builder: { githubUsername?: string; handle?: string } | null;
+          builder: {
+            githubUsername?: string;
+            handle?: string;
+            hasApiKey?: boolean;
+          } | null;
         };
         setHasGithub(Boolean(builderData.builder?.githubUsername));
+        setHasApiKey(Boolean(builderData.builder?.hasApiKey));
         setBuilderHandle(builderData.builder?.handle ?? null);
       }
     } catch {
@@ -437,6 +628,130 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
     }
   };
 
+  const handleSaveEntry = async (
+    entry: WorkEntry,
+    data: { title: string; annotation: string },
+  ) => {
+    const title = data.title.trim();
+    if (!title || savingEntryId) {
+      return;
+    }
+
+    setSavingEntryId(entry.id);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Sign in required");
+        return;
+      }
+      const res = await fetch(`/api/builder/work-entries/${entry.id}`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title,
+          annotation: data.annotation.trim(),
+          projectId,
+        }),
+      });
+      if (!res.ok) {
+        toast.error("Could not update work entry");
+        return;
+      }
+      toast.success("Work entry updated");
+      void fetchProject();
+    } catch {
+      toast.error("Could not update work entry");
+    } finally {
+      setSavingEntryId(null);
+    }
+  };
+
+  const handleToggleEntryVisibility = async (entry: WorkEntry) => {
+    if (updatingEntryVisibilityId) {
+      return;
+    }
+
+    const nextVisibility = entry.visibility === "public" ? "private" : "public";
+    setUpdatingEntryVisibilityId(entry.id);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Sign in required");
+        return;
+      }
+      const res = await fetch(`/api/builder/work-entries/${entry.id}`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ visibility: nextVisibility }),
+      });
+      if (!res.ok) {
+        toast.error("Could not update visibility");
+        return;
+      }
+      toast.success(
+        nextVisibility === "public"
+          ? "Work entry is public"
+          : "Work entry is private",
+      );
+      void fetchProject();
+    } catch {
+      toast.error("Could not update visibility");
+    } finally {
+      setUpdatingEntryVisibilityId(null);
+    }
+  };
+
+  const handleRequestVouch = async (entry: WorkEntry) => {
+    if (requestingVouchEntryId) {
+      return;
+    }
+
+    setRequestingVouchEntryId(entry.id);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Sign in required");
+        return;
+      }
+      const res = await fetch("/api/builder/me/vouch-tokens", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          projectId,
+          note: `Can you vouch for this work: ${entry.title}`,
+        }),
+      });
+      if (!res.ok) {
+        toast.error("Could not create vouch link");
+        return;
+      }
+      const data = (await res.json()) as { url?: string };
+      if (!data.url) {
+        toast.error("Could not create vouch link");
+        return;
+      }
+      if (typeof navigator !== "undefined" && navigator.clipboard) {
+        await navigator.clipboard.writeText(data.url);
+        toast.success("Vouch link copied");
+      } else {
+        toast.success("Vouch link created");
+      }
+    } catch {
+      toast.error("Could not create vouch link");
+    } finally {
+      setRequestingVouchEntryId(null);
+    }
+  };
+
   if (loading || authLoading) {
     return (
       <PageShell contentClassName="max-w-[900px]">
@@ -466,6 +781,31 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
   const sortedEntries = [...workEntries].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
+  const sourceCounts = SOURCE_FILTERS.reduce<Record<SourceFilter, number>>(
+    (counts, filter) => {
+      counts[filter.id] =
+        filter.id === "all"
+          ? sortedEntries.length
+          : sortedEntries.filter(
+              (entry) => sourceFilterForEntry(entry.source) === filter.id,
+            ).length;
+      return counts;
+    },
+    {
+      all: 0,
+      github: 0,
+      mcp: 0,
+      cli: 0,
+      manual: 0,
+      agent: 0,
+    },
+  );
+  const visibleEntries =
+    sourceFilter === "all"
+      ? sortedEntries
+      : sortedEntries.filter(
+          (entry) => sourceFilterForEntry(entry.source) === sourceFilter,
+        );
 
   const projectStage = project.stage ?? "building";
 
@@ -481,6 +821,39 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
     { label: "Published", done: project.privacy === "public" },
   ];
   const readyContent = readiness.slice(0, 3).every((item) => item.done);
+  const publicProjectHref =
+    project.privacy === "public" && builderHandle
+      ? `/b/${builderHandle}/${project.slug ?? project.id}`
+      : null;
+  const sourceItems: SourceDockItem[] = [
+    {
+      id: "manual",
+      label: "Manual",
+      detail: "You can add shipped updates directly to this project.",
+      state: "connected",
+      icon: <PenLine size={15} strokeWidth={1.6} />,
+    },
+    {
+      id: "github",
+      label: "GitHub",
+      detail: hasGithub
+        ? "Repo activity can support this work."
+        : "Connect GitHub when this project has repo activity.",
+      state: hasGithub ? "connected" : "idle",
+      icon: <Github size={15} strokeWidth={1.6} />,
+      href: "/app/settings#sources",
+    },
+    {
+      id: "mcp",
+      label: "MCP",
+      detail: hasApiKey
+        ? "Agents can log work against your record."
+        : "Create an API key when agents should write updates.",
+      state: hasApiKey ? "connected" : "idle",
+      icon: <Bot size={15} strokeWidth={1.6} />,
+      href: "/app/settings#sources",
+    },
+  ];
 
   return (
     <PageShell contentClassName="max-w-[900px] pb-24">
@@ -534,7 +907,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {project.privacy === "public" && builderHandle ? (
+            {publicProjectHref ? (
               <Button
                 asChild
                 variant="secondary"
@@ -542,7 +915,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
                 rightIcon={<ArrowUpRight />}
               >
                 <a
-                  href={`/b/${builderHandle}/${project.slug ?? project.id}`}
+                  href={publicProjectHref}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -583,8 +956,38 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
       <div className="grid gap-8 lg:grid-cols-[1fr,280px]">
         {/* Work log */}
         <div>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="eyebrow">Logged by your tools</h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="eyebrow">Work log</h2>
+              <p className="mt-1 text-[12px] text-foreground-secondary">
+                Filter this project by the source that logged the work.
+              </p>
+            </div>
+            <div
+              className="flex flex-wrap items-center gap-1.5"
+              aria-label="Filter work log by source"
+            >
+              {SOURCE_FILTERS.filter(
+                (filter) => filter.id === "all" || sourceCounts[filter.id] > 0,
+              ).map((filter) => {
+                const active = sourceFilter === filter.id;
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    onClick={() => setSourceFilter(filter.id)}
+                    aria-pressed={active}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                      active
+                        ? "border-success/50 bg-success/10 text-foreground"
+                        : "border-border bg-background/35 text-foreground-secondary hover:border-border-hover hover:text-foreground"
+                    }`}
+                  >
+                    {filter.label} {sourceCounts[filter.id]}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Add entry input */}
@@ -622,131 +1025,161 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
               title="No entries yet"
               description="Add your first update above. Commits and releases also flow in automatically when GitHub is connected."
             />
+          ) : visibleEntries.length === 0 ? (
+            <EmptyState
+              title="No entries for this source"
+              description="Switch filters or log a new update from this source."
+            />
           ) : (
             <div className="flex flex-col gap-1">
-              {sortedEntries.map((entry) => (
-                <div
+              {visibleEntries.map((entry) => (
+                <WorkEntryRow
                   key={entry.id}
-                  className="group flex items-start gap-4 rounded-card px-3 py-3 transition-colors hover:bg-muted/50"
-                >
-                  <span className="w-[60px] shrink-0 pt-0.5 text-[13px] tabular-nums text-foreground-secondary">
-                    {formatDate(entry.createdAt)}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[14px] text-foreground">
-                      {entry.title || entry.githubData?.message || "Update"}
-                    </p>
-                    {(() => {
-                      const actor = describeActor(entry.source);
-                      return (
-                        <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-foreground-secondary/70">
-                          {actorIcon(actor.kind)}
-                          {actor.label}
-                        </p>
-                      );
-                    })()}
-                  </div>
-                </div>
+                  entry={entry}
+                  onSave={(item, data) => void handleSaveEntry(item, data)}
+                  onToggleVisibility={(item) =>
+                    void handleToggleEntryVisibility(item)
+                  }
+                  onRequestVouch={(item) => void handleRequestVouch(item)}
+                  saving={savingEntryId === entry.id}
+                  updatingVisibility={updatingEntryVisibilityId === entry.id}
+                  requestingVouch={requestingVouchEntryId === entry.id}
+                />
               ))}
             </div>
           )}
         </div>
 
-        {/* Sidebar */}
-        <div className="flex flex-col gap-6">
-          {/* Publish readiness */}
-          <div>
-            <h3 className="eyebrow mb-3">Publish readiness</h3>
-            <div className="flex flex-col gap-2">
-              {readiness.map((item) => (
-                <div
-                  key={item.label}
-                  className="flex items-center gap-2 text-[13px]"
-                >
-                  {item.done ? (
-                    <Check
-                      size={14}
-                      strokeWidth={2}
-                      className="shrink-0 text-success"
-                    />
-                  ) : (
-                    <span className="size-3.5 shrink-0 rounded-full border border-border" />
-                  )}
-                  <span
-                    className={
-                      item.done
-                        ? "text-foreground"
-                        : "text-foreground-secondary"
-                    }
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <MaterialLayer tone="strong" className="rounded-shell p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 className="text-[15px] font-semibold text-foreground">
+                  Project inspector
+                </h3>
+                <p className="mt-1 text-[12px] leading-5 text-foreground-secondary">
+                  Publish state, source coverage, and what changed.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-background/40 px-2 py-1 text-[11px] text-foreground-secondary">
+                <span
+                  className={`size-1.5 rounded-full ${project.privacy === "public" ? "bg-success" : "bg-foreground/25"}`}
+                />
+                {project.privacy === "public" ? "Public" : "Draft"}
+              </span>
+            </div>
+
+            <div className="mt-5">
+              <h4 className="eyebrow mb-3">Publish readiness</h4>
+              <div className="flex flex-col gap-2">
+                {readiness.map((item) => (
+                  <div
+                    key={item.label}
+                    className="flex items-center gap-2 text-[13px]"
                   >
-                    {item.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-            {readyContent && project.privacy !== "public" && (
-              <p className="mt-3 text-[12px] text-success">
-                Looking strong — ready to publish.
-              </p>
-            )}
-          </div>
-
-          <div className="h-px bg-border" />
-
-          {/* Details */}
-          <div>
-            <h3 className="eyebrow mb-3">Details</h3>
-            <div className="flex flex-col gap-3 text-[14px]">
-              <div className="flex justify-between">
-                <span className="text-foreground-secondary">Started</span>
-                <span className="text-foreground">
-                  {formatMonth(project.createdAt)}
-                </span>
+                    {item.done ? (
+                      <Check
+                        size={14}
+                        strokeWidth={2}
+                        className="shrink-0 text-success"
+                      />
+                    ) : (
+                      <span className="size-3.5 shrink-0 rounded-full border border-border" />
+                    )}
+                    <span
+                      className={
+                        item.done
+                          ? "text-foreground"
+                          : "text-foreground-secondary"
+                      }
+                    >
+                      {item.label}
+                    </span>
+                  </div>
+                ))}
               </div>
-              <div className="flex justify-between">
-                <span className="text-foreground-secondary">Last update</span>
-                <span className="text-foreground">
-                  {sortedEntries[0] ? timeAgo(sortedEntries[0].createdAt) : "—"}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-foreground-secondary">Entries</span>
-                <span className="text-foreground">{workEntries.length}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="h-px bg-border" />
-
-          {/* Sources */}
-          <div>
-            <h3 className="eyebrow mb-3">Sources</h3>
-            <div className="flex flex-col gap-2">
-              {hasGithub ? (
-                <div className="flex items-center gap-2 rounded-card border border-border bg-muted/45 px-3 py-2.5">
-                  <Github
-                    size={16}
-                    strokeWidth={1.5}
-                    className="text-foreground"
-                  />
-                  <span className="text-[13px] text-foreground">GitHub</span>
-                  <span className="ml-auto text-[11px] text-success">
-                    Connected
-                  </span>
-                </div>
-              ) : (
-                <Link
-                  href="/app/settings"
-                  className="flex items-center gap-2 rounded-card border border-dashed border-border px-3 py-2.5 text-[13px] text-foreground-secondary transition-colors hover:border-border-hover hover:bg-muted/45"
-                >
-                  <Plus size={14} strokeWidth={1.5} />
-                  Connect GitHub
-                </Link>
+              {readyContent && project.privacy !== "public" && (
+                <p className="mt-3 text-[12px] text-success">
+                  Looking strong. Ready to publish.
+                </p>
               )}
             </div>
-          </div>
-        </div>
+
+            <div className="my-5 h-px bg-border" />
+
+            <div>
+              <h4 className="eyebrow mb-3">Details</h4>
+              <div className="flex flex-col gap-3 text-[14px]">
+                <div className="flex justify-between gap-4">
+                  <span className="text-foreground-secondary">Started</span>
+                  <span className="text-foreground">
+                    {formatMonth(project.createdAt)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-foreground-secondary">Last update</span>
+                  <span className="text-foreground">
+                    {sortedEntries[0]
+                      ? timeAgo(sortedEntries[0].createdAt)
+                      : "-"}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-foreground-secondary">Entries</span>
+                  <span className="text-foreground">{workEntries.length}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="my-5 h-px bg-border" />
+
+            <SourceStatusDock
+              title="Sources"
+              caption="Only connected sources can claim live input."
+              items={sourceItems}
+              layout="stack"
+              className="border-0 bg-transparent p-0 shadow-none"
+            />
+          </MaterialLayer>
+        </aside>
       </div>
+
+      <MobileActionDock
+        actions={[
+          {
+            id: "publish",
+            label:
+              project.privacy === "public"
+                ? publishing
+                  ? "Updating"
+                  : "Published"
+                : publishing
+                  ? "Publishing"
+                  : "Publish",
+            icon:
+              project.privacy === "public" ? <Check size={14} /> : undefined,
+            onClick: () => void handleTogglePublish(),
+            disabled: publishing,
+            primary: project.privacy !== "public",
+          },
+          {
+            id: "edit",
+            label: "Edit",
+            icon: <Pencil size={14} />,
+            onClick: () => setEditOpen(true),
+          },
+          ...(publicProjectHref
+            ? [
+                {
+                  id: "live",
+                  label: "Live",
+                  icon: <ArrowUpRight size={14} />,
+                  href: publicProjectHref,
+                },
+              ]
+            : []),
+        ]}
+      />
 
       {/* Edit modal */}
       {editOpen && (

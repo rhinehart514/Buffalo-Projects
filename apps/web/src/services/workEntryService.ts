@@ -304,9 +304,28 @@ export async function getWorkEntries(
 export async function updateWorkEntry(
   builderId: string,
   entryId: string,
-  data: { annotation?: string; visibility?: "public" | "private" },
+  data: {
+    title?: string;
+    annotation?: string;
+    visibility?: "public" | "private";
+    projectId?: string | null;
+  },
 ): Promise<void> {
-  await workEntriesRef(builderId).doc(entryId).update(data);
+  const updates: Record<string, unknown> = { ...data };
+  if (data.projectId === null) {
+    updates["projectId"] = FieldValue.delete();
+  }
+
+  await workEntriesRef(builderId).doc(entryId).update(updates);
+
+  if (data.projectId) {
+    await adminDb
+      .collection("builders")
+      .doc(builderId)
+      .collection("projects")
+      .doc(data.projectId)
+      .update({ lastActiveAt: FieldValue.serverTimestamp() });
+  }
 }
 
 export async function deleteWorkEntry(

@@ -51,6 +51,31 @@ Program
   UI is deleted/deferred
 ```
 
+## Company Context
+
+Buffalo Projects is building the execution layer for Buffalo's startup
+ecosystem.
+
+The current domain starts with Builder, Project, WorkEntry, Milestone,
+Vouch, and source ingestion. These remain the launch-critical entities.
+
+Future ecosystem surfaces may introduce event, opportunity, bounty,
+sponsor, mentor, or program-adjacent concepts. Do not overload existing
+entities casually.
+
+Before adding new entity families, answer:
+
+- Does this strengthen builder activation, work logging, event
+  continuity, validation, ecosystem data, or opportunity routing?
+- Is this an owned product primitive or a GTM artifact?
+- Does it need persistent storage, or can it be a generated/public
+  artifact?
+- What privacy boundary applies?
+- Does this accidentally create social feed, passive event calendar, or
+  generic directory behavior?
+
+Work remains the first durable ecosystem primitive.
+
 ## Builder
 
 Builder is the profile/user entity for a Buffalo Projects work velocity

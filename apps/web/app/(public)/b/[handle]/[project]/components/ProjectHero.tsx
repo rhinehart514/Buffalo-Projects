@@ -74,10 +74,10 @@ export function ProjectHero({
       primaryInspectionHref={primaryInspectionHref}
       primaryInspectionLabel={
         project.projectUrl
-          ? "Open live artifact"
+          ? "Open live work"
           : project.githubRepoUrl
             ? "Inspect source"
-            : "Inspect proof"
+            : "Inspect work"
       }
       secondaryAction={
         <ProofActionBar
@@ -116,9 +116,9 @@ export function ProjectHero({
                 {project.projectUrl && !canEmbedArtifact ? (
                   <div className="flex aspect-video flex-col justify-between p-5">
                     <div>
-                      <CardMeta>Live artifact</CardMeta>
+                      <CardMeta>Live work</CardMeta>
                       <CardDescription className="mt-3 max-w-md">
-                        This artifact opens in a new tab so reviewers see the
+                        This work source opens in a new tab so reviewers see the
                         original page without an embedded-frame blocker.
                       </CardDescription>
                     </div>
@@ -128,7 +128,7 @@ export function ProjectHero({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Open artifact
+                        Open work
                       </a>
                     </Button>
                   </div>
@@ -147,7 +147,7 @@ export function ProjectHero({
           <aside>
             <Card variant="panel" padding="sm" radius="md">
               <CardHeader>
-                <CardMeta>Reviewer brief</CardMeta>
+                <CardMeta>What to inspect</CardMeta>
                 <CardDescription className="text-foreground">
                   {packetAsk}
                 </CardDescription>

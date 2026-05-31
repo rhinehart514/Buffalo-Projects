@@ -238,7 +238,11 @@
     --glow-muted: 0 0% 100% / 0.05;
     --glow-accent: 219 89% 60% / 0.12;
 
-    --blur: 56px;
+    /* Flat material: blur only legibilizes floating docks over scrolling
+       content. Heavy frost (56px) read as a 2021 glass slab on static
+       panels; the open-source-ecosystem register gets depth from a
+       hairline border + one fill step, not frost. */
+    --blur: 10px;
 
     /* Radius */
     --radius-button: 0.375rem;
@@ -420,7 +424,7 @@
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 
-  /* Section eyebrow — small caps label above marketing/proof sections.
+  /* Section eyebrow — small caps label above marketing/work sections.
      Defers to the heading it precedes (tertiary color). One canonical
      size + tracking so /b/* and marketing surfaces stay aligned. */
   .eyebrow {

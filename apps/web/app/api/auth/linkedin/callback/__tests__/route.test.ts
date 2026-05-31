@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // ── Hoisted mocks ────────────────────────────────────────────────────
-const { mockAdminAuth, mockAdminDb, mockFetch, _mockCookiesGet } = vi.hoisted(
-  () => {
+const { mockAdminAuth, mockAdminDb, mockDocRef, mockFetch, _mockCookiesGet } =
+  vi.hoisted(() => {
     const _mockUserRecord = {
       uid: "test-uid-123",
       email: "test@example.com",
@@ -18,6 +18,10 @@ const { mockAdminAuth, mockAdminDb, mockFetch, _mockCookiesGet } = vi.hoisted(
     };
 
     const _mockDocRef = {
+      get: vi.fn(async () => ({
+        exists: false,
+        data: () => ({}),
+      })),
       set: vi.fn(async () => {}),
     };
 
@@ -35,8 +39,7 @@ const { mockAdminAuth, mockAdminDb, mockFetch, _mockCookiesGet } = vi.hoisted(
       mockFetch: vi.fn(),
       _mockCookiesGet: vi.fn(),
     };
-  },
-);
+  });
 
 vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: mockAdminAuth,
@@ -281,6 +284,48 @@ describe("GET /api/auth/linkedin/callback", () => {
         displayName: "Test User",
         photoURL: "https://example.com/photo.jpg",
       }),
+    );
+    expect(response.status).toBe(307);
+  });
+
+  it("backfills the builder avatar from LinkedIn when missing", async () => {
+    mockSuccessfulTokenExchange();
+    mockDocRef.get.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ avatarUrl: null }),
+    });
+
+    const request = createMockRequest(
+      { code: "valid-code", state: "valid-state" },
+      "valid-state",
+    );
+
+    const response = await GET(request);
+
+    expect(mockDocRef.set).toHaveBeenCalledWith(
+      { avatarUrl: "https://example.com/photo.jpg" },
+      { merge: true },
+    );
+    expect(response.status).toBe(307);
+  });
+
+  it("does not overwrite an existing builder avatar with LinkedIn", async () => {
+    mockSuccessfulTokenExchange();
+    mockDocRef.get.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ avatarUrl: "https://example.com/custom-avatar.jpg" }),
+    });
+
+    const request = createMockRequest(
+      { code: "valid-code", state: "valid-state" },
+      "valid-state",
+    );
+
+    const response = await GET(request);
+
+    expect(mockDocRef.set).not.toHaveBeenCalledWith(
+      { avatarUrl: "https://example.com/photo.jpg" },
+      { merge: true },
     );
     expect(response.status).toBe(307);
   });

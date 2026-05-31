@@ -195,6 +195,86 @@ export function StatusPill({
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// STATUS TAG — compact CI/log-grade telemetry pill
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//
+// The open-source-ecosystem register: a dense, ~20px status pill that
+// reads like CI/deploy state, not a decorative SaaS chip. One blue
+// accent carries live/done; amber=building, red=failed, neutral=idle.
+// Static dot only — no pulse (DESIGN.md bans pulsing affordances).
+
+export type TelemetryTone =
+  | "live"
+  | "done"
+  | "building"
+  | "queued"
+  | "failed"
+  | "idle";
+
+interface StatusTagProps extends ComponentPropsWithoutRef<"span"> {
+  tone: TelemetryTone;
+  /** Render value in monospace + tabular-nums (status codes, durations, hashes). */
+  mono?: boolean;
+  /** Show the leading state dot. Defaults to true. */
+  dot?: boolean;
+}
+
+const TELEMETRY_STYLES: Record<TelemetryTone, { pill: string; dot: string }> = {
+  live: {
+    pill: "border-success/25 bg-success-muted text-success",
+    dot: "bg-success",
+  },
+  done: {
+    pill: "border-success/25 bg-success-muted text-success",
+    dot: "bg-success",
+  },
+  building: {
+    pill: "border-warning/25 bg-warning-muted text-warning",
+    dot: "bg-warning",
+  },
+  queued: {
+    pill: "border-border bg-muted/40 text-foreground-secondary",
+    dot: "bg-foreground/35",
+  },
+  failed: {
+    pill: "border-destructive/25 bg-destructive-muted text-destructive",
+    dot: "bg-destructive",
+  },
+  idle: {
+    pill: "border-border bg-transparent text-foreground-tertiary",
+    dot: "bg-foreground/25",
+  },
+};
+
+export function StatusTag({
+  tone,
+  mono = false,
+  dot = true,
+  className,
+  children,
+  ...props
+}: StatusTagProps) {
+  const styles = TELEMETRY_STYLES[tone];
+
+  return (
+    <span
+      className={cn(
+        "inline-flex h-5 items-center gap-1.5 rounded-badge border px-2 text-[11px] font-medium leading-none",
+        mono && "font-mono tabular-nums tracking-tight",
+        styles.pill,
+        className,
+      )}
+      {...props}
+    >
+      {dot ? (
+        <span className={cn("size-1.5 shrink-0 rounded-full", styles.dot)} />
+      ) : null}
+      {children}
+    </span>
+  );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // STAT BADGE — for stat cards with change indicator
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 

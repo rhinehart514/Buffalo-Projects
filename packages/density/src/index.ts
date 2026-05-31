@@ -92,10 +92,10 @@ const checks: DensityCheck[] = [
     label: "Evidence",
     question: "Can someone inspect that the work exists?",
     points: 15,
-    strength: "Inspectable artifact",
-    gap: "Add a live artifact, repository, screenshot, deck, notebook, or doc.",
+    strength: "Inspectable source",
+    gap: "Add live work, a repository, screenshot, deck, notebook, or doc.",
     suggestedFix:
-      "Add the strongest inspectable artifact: demo, screenshot, repo, doc, file, metric, or project link.",
+      "Add the strongest inspectable source: demo, screenshot, repo, doc, file, metric, or project link.",
     passes: (project: Project) =>
       Boolean(
         !isPlaceholder(project.projectUrl) ||

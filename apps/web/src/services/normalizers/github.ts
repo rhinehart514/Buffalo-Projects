@@ -200,7 +200,7 @@ async function handlePush(
   }
 
   // Auto-publish a milestone for the matched project so the public
-  // proof page (/b/[handle]) reflects the [ship]/[log]/[launch] commit
+  // work record (/b/[handle]) reflects the [ship]/[log]/[launch] commit
   // without the builder ever opening a tab. Deterministic id keeps this
   // safe under webhook re-delivery.
   if (projectId && milestoneCandidates.length > 0) {

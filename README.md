@@ -1,11 +1,20 @@
 # Buffalo Projects
 
-Buffalo Projects shows work velocity for college builders in Buffalo:
-what they built, what changed, where it came from, and who can validate
-it. Builders can start with one project, then connect GitHub, links,
-resumes/docs, MCP/CLI, and vouches over time.
+Buffalo Projects is building the execution layer for Buffalo's startup
+ecosystem.
 
-Hosted at [buffaloprojects.com](https://buffaloprojects.com). Open source.
+The first product is a work-velocity record for college builders in
+Buffalo: what they built, what changed, where it came from, and who can
+validate it. Builders can start with one project, then connect GitHub,
+links, resumes/docs, MCP/CLI, and vouches over time.
+
+The broader company vision is larger than software alone. Buffalo
+Projects starts with work records and daily public shipping, then
+expands toward the infrastructure that helps Buffalo builders move
+through events, projects, validation, opportunity, and ecosystem
+momentum.
+
+Hosted at [buffaloprojects.com](https://buffaloprojects.com).
 
 ## The day-one session
 
@@ -33,17 +42,19 @@ Public
   /b/[handle]/edit             owner-only inline editor
   /agents                      agent-facing overview
   /developers                  developer-facing overview
-  /programs                    deferred/noindexed programs placeholder
-  /programs/[id]               deferred/noindexed program detail
+  /mentors                     mentor/recruiter-facing overview
+  /events                      temporary GTM event map with claim capture
   /invite/[token]              project collaboration invite
   /vouch/[token]               vouch redemption
+  /legal/privacy               privacy policy
+  /legal/terms                 terms
+  /unlock                      retired noindexed unlock route; redirects to join
+  /offline                     PWA offline fallback
 
 Builder (authenticated)
   /app                         home
   /app/[projectId]             project workspace
   /app/projects/new            add project
-  /app/programs/new            deferred/redirected
-  /app/discover                deferred/redirected
   /app/settings                identity, GitHub, privacy, discovery
 
 Admin              /admin
@@ -114,9 +125,14 @@ React components live in `apps/web/src/components/`.
 
 ## Working in this repo
 
-- `CLAUDE.md` — agent + contributor working note: what to ship, what
+- `COMPANY-THESIS.md` - company-level ambition: software is the first
+  wedge, not the whole company.
+- `PROJECT_DOCS.md` - documentation map and ownership table.
+- `STRATEGY.md` - current product strategy and launch focus.
+- `WORK-SPEC.md` - work velocity vocabulary and IA contract.
+- `CLAUDE.md` - agent + contributor working note: what to ship, what
   to refuse, conventions.
-- `DOMAIN.md` — entity ERD, invariants with `file:line` citations,
+- `DOMAIN.md` - entity ERD, invariants with `file:line` citations,
   lifecycles, named constants.
 
 ## License

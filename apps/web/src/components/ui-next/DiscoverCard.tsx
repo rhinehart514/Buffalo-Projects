@@ -72,7 +72,7 @@ export function DiscoverCard({
         }}
       />
 
-      {/* Coming soon overlay */}
+      {/* Deferred overlay */}
       {comingSoon && <div className="absolute inset-0 bg-background/30" />}
 
       {/* Content */}

@@ -13,8 +13,8 @@
  *      data. For developers who want to inspect the underlying schema.
  *
  * Why this is the differentiator: every other portfolio in 2026 ships
- * generated copy. This card says "here is verifiable, machine-readable
- * proof a model can reason about." Nobody else exposes that to evaluators.
+ * generated copy. This card says "here is a verifiable, machine-readable
+ * work record a model can reason about." Nobody else exposes that to evaluators.
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -101,21 +101,21 @@ function buildBrief({
     lines.push("");
   }
 
-  const artifacts: string[] = [];
+  const sources: string[] = [];
   if (project.projectUrl) {
-    artifacts.push(`- Live artifact: ${project.projectUrl}`);
+    sources.push(`- Live work: ${project.projectUrl}`);
   }
   if (project.githubRepoUrl) {
-    artifacts.push(`- Source repository: ${project.githubRepoUrl}`);
+    sources.push(`- Source repository: ${project.githubRepoUrl}`);
   }
-  if (artifacts.length > 0) {
-    lines.push(`## Artifacts you can inspect`);
-    lines.push(...artifacts);
+  if (sources.length > 0) {
+    lines.push(`## Work sources you can inspect`);
+    lines.push(...sources);
     lines.push("");
   }
 
   if (project.proofStatements && project.proofStatements.length > 0) {
-    lines.push(`## Proof claims the builder is making`);
+    lines.push(`## Work signals the builder is making`);
     for (const s of project.proofStatements) {
       lines.push(`- ${s}`);
     }
@@ -156,7 +156,7 @@ function buildBrief({
 
   lines.push(`---`);
   lines.push(
-    `When answering, ground every claim in the artifacts and vouches above. ` +
+    `When answering, ground every claim in the work sources and vouches above. ` +
       `If something cannot be verified, say so.`,
   );
 
@@ -272,7 +272,7 @@ export function AgentBriefCard(props: Props) {
             </CardTitle>
             <CardDescription className="mt-1 max-w-md">
               Copy a structured brief any model can reason about, or inspect the
-              underlying JSON. Vouches and evidence URLs are included so an
+              underlying JSON. Vouches and source URLs are included so an
               evaluator can verify, not just summarise.
             </CardDescription>
           </div>

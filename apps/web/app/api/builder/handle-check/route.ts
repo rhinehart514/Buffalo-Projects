@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { enforce, ipIdentifier } from "@/lib/rateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -24,6 +25,14 @@ const RESERVED_HANDLES = new Set([
 ]);
 
 export async function GET(request: Request) {
+  const limited = await enforce(
+    "api.handle-check-public",
+    ipIdentifier(request),
+  );
+  if (limited) {
+    return limited;
+  }
+
   const url = new URL(request.url);
   const handle = url.searchParams.get("handle")?.trim().toLowerCase() ?? "";
 

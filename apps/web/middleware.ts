@@ -1,14 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import {
-  ACCESS_GATE_COOKIE,
-  ACCESS_GATE_UNLOCK_PATH,
-  isAccessGateActive,
-  isAccessGatedPath,
-  isValidAccessCode,
-} from "@/lib/accessGate";
-
 // ============================================
 // SECURITY HEADERS
 // ============================================
@@ -25,50 +17,6 @@ const SECURITY_HEADERS = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 } as const;
 
-// ============================================
-// MAINTENANCE MODE - REDIRECT ALL TRAFFIC
-// ============================================
-const COMING_SOON_MODE = process.env.COMING_SOON_MODE === "true";
-
-const STATIC_FILE_PATTERN =
-  /\.(png|jpg|jpeg|gif|svg|ico|webp|css|js|txt|json|xml|webmanifest)$/i;
-
-const COMING_SOON_PASS_THROUGH_PREFIXES = [
-  "/_next",
-  "/api",
-  "/favicon",
-  "/icons",
-  "/.well-known",
-  "/agents",
-  "/app",
-  "/b",
-  "/cli/login",
-  "/developers",
-  "/invite",
-  "/join",
-  "/legal",
-  "/linkedin-complete",
-  "/mentors",
-  "/offline",
-  "/signin",
-  "/signup",
-  "/vouch",
-] as const;
-
-function isPathOrChild(pathname: string, prefix: string): boolean {
-  return pathname === prefix || pathname.startsWith(`${prefix}/`);
-}
-
-function isComingSoonPassThroughPath(pathname: string): boolean {
-  return (
-    pathname === "/" ||
-    STATIC_FILE_PATTERN.test(pathname) ||
-    COMING_SOON_PASS_THROUGH_PREFIXES.some((prefix) =>
-      isPathOrChild(pathname, prefix),
-    )
-  );
-}
-
 /**
  * Apply security headers to response
  */
@@ -81,34 +29,6 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-
-  // In maintenance mode, keep the real launch surface available instead of
-  // redirecting every landing CTA back to the home page.
-  if (COMING_SOON_MODE) {
-    if (!isComingSoonPassThroughPath(pathname)) {
-      return applySecurityHeaders(
-        NextResponse.redirect(new URL("/", request.url)),
-      );
-    }
-  }
-
-  // ============================================
-  // SOFT-LAUNCH ACCESS GATE - code required until Monday
-  // ============================================
-  // Temporary: product-entry routes need a shared code until 2026-06-01.
-  // Self-lifts after that instant (see src/lib/accessGate.ts). Public proof
-  // pages and the landing page stay open so already-shared links keep working.
-  if (isAccessGateActive() && isAccessGatedPath(pathname)) {
-    const gateCookie = request.cookies.get(ACCESS_GATE_COOKIE)?.value;
-    if (!isValidAccessCode(gateCookie)) {
-      const unlockUrl = new URL(ACCESS_GATE_UNLOCK_PATH, request.url);
-      unlockUrl.searchParams.set(
-        "redirect",
-        `${pathname}${request.nextUrl.search}`,
-      );
-      return applySecurityHeaders(NextResponse.redirect(unlockUrl));
-    }
-  }
 
   // ============================================
   // URL REDIRECTS - Legacy routes → Clean unified IA
@@ -415,7 +335,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Match all routes when in coming soon mode
+    // Match all routes so legacy redirects and auth guards apply consistently.
     "/((?!_next/static|_next/image|favicon.ico).*)",
   ],
 };

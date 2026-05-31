@@ -60,7 +60,7 @@ export function HomeScreen(_props: HomeScreenProps) {
   const { user, loading, initialized } = useAuthStore();
   const isAuthenticated = initialized && !loading && !!user;
   const startHref = isAuthenticated ? "/app" : "/join";
-  const startLabel = isAuthenticated ? "Open workspace" : "Get on the map";
+  const startLabel = isAuthenticated ? "Open workspace" : "Show your work";
 
   const reduce = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
@@ -164,8 +164,8 @@ export function HomeScreen(_props: HomeScreenProps) {
               transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.5 }}
               className="mt-8 max-w-[44ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]"
             >
-              Buffalo builders get on the map — your work, straight to the
-              people who can change your trajectory.
+              Your work, for college builders shipping in Buffalo. One link,
+              kept current by your tools.
             </m.p>
 
             <m.div
@@ -259,10 +259,10 @@ export function HomeScreen(_props: HomeScreenProps) {
                 Your co-pilot updates your page.
               </h2>
               <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.6] text-foreground-secondary">
-                Wire MCP into Claude or Cursor and your agent writes shipped
-                work to your page as you build. Connect GitHub once — commits
-                become milestones. Your AI represents your work directly, to
-                whoever&rsquo;s looking. A terminal CLI is coming soon.
+                Wire the Buffalo Projects MCP package into Claude or Cursor and
+                your agent writes shipped work to your record as you build.
+                Connect GitHub once — commits become milestones. The CLI uses
+                the same work-entry schema from your terminal.
               </p>
             </div>
             <div className="flex flex-col gap-6 text-[14.5px] leading-[1.6] text-foreground-secondary">
@@ -400,23 +400,23 @@ const ANATOMY = [
 ];
 
 const AGENT_SURFACE = [
-  { label: "MCP", value: "/api/mcp · Claude, Cursor, any agent host" },
-  { label: "JSON twin", value: "every page ships a .json alternate" },
-  { label: "project.md", value: "canonical · versioned · lintable" },
-  { label: "CLI", value: "coming soon" },
+  { label: "JSON twin", value: "/b/{handle}/json · public work packet" },
+  { label: "MCP", value: "buffalo-projects-mcp · builder-authorized writes" },
+  { label: "project.md", value: "owner sync · versioned · lintable" },
+  { label: "CLI", value: "same API-key path as MCP" },
 ];
 
 const BUILDER_AUTOMATION = [
   {
     label: "Claude / Cursor",
-    body: "MCP lets your AI co-pilot write shipped work into your page as you build. /api/mcp.",
+    body: "The buffalo-projects-mcp package lets your AI co-pilot write shipped work into your record with your builder token.",
   },
   {
     label: "GitHub",
     body: "Connect once. Commits and releases auto-aggregate as milestones. Idempotent, no duplicates.",
   },
   {
-    label: "CLI (soon)",
-    body: "A terminal CLI to scan repos and push work from your shell — coming soon.",
+    label: "CLI",
+    body: "Terminal logging and repo scanning use the same public schema and owner-authenticated write path.",
   },
 ];

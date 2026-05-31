@@ -19,15 +19,15 @@ const project = {
 const steps = [
   {
     id: "capture",
-    label: "Receipts",
-    detail: "2 receipts waiting in the queue.",
+    label: "Work log",
+    detail: "2 work entries waiting in the queue.",
     href: "/app",
     state: "ready",
   },
   {
     id: "compile",
-    label: "Proof",
-    detail: "4 evidence signals attached to this proof page.",
+    label: "Sources",
+    detail: "4 source signals attached to this work record.",
     href: "/app/project-1",
     state: "ready",
   },
@@ -48,7 +48,7 @@ const steps = [
 ] satisfies PacketPathStep[];
 
 describe("PacketPathPanel", () => {
-  it("renders the receipt-to-proof loop for the active proof object", () => {
+  it("renders the work loop for the active work record", () => {
     render(
       <PacketPathPanel
         project={project}
@@ -58,15 +58,17 @@ describe("PacketPathPanel", () => {
       />,
     );
 
-    expect(screen.getByText("Receipt loop")).toBeInTheDocument();
+    expect(screen.getByText("Work loop")).toBeInTheDocument();
     expect(
-      screen.getByText("Receipts are compounding into Campus Food Prototype."),
+      screen.getByText(
+        "Work entries are compounding into Campus Food Prototype.",
+      ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("2 receipts waiting in the queue."),
+      screen.getByText("2 work entries waiting in the queue."),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("4 evidence signals attached to this proof page."),
+      screen.getByText("4 source signals attached to this work record."),
     ).toBeInTheDocument();
     expect(
       screen.getByText("1 missing gap and 2 medium gaps before sending."),
@@ -75,7 +77,7 @@ describe("PacketPathPanel", () => {
       screen.getByText("Add one outcome signal before sending."),
     ).toBeInTheDocument();
 
-    expect(screen.getByRole("link", { name: /Open proof/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Open work/i })).toHaveAttribute(
       "href",
       "/app/project-1",
     );

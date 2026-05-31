@@ -25,7 +25,7 @@ export function defaultProofStatements({
     statements.push("Connected implementation activity to the project record.");
   }
   if (workEntries.length > 0) {
-    statements.push("Documented progress through evidence-backed work logs.");
+    statements.push("Documented progress through source-backed work logs.");
   }
   if (vouches.length > 0) {
     statements.push(
@@ -91,25 +91,25 @@ export function getInspectSteps({
 
   if (project.projectUrl) {
     steps.push({
-      label: "Try the live artifact",
-      detail: "Open the working project before reading the claims.",
+      label: "Open live work",
+      detail: "Open the working project before reading the work log.",
     });
   }
   if (project.githubRepoUrl) {
     steps.push({
       label: "Inspect the source",
-      detail: "Check implementation evidence and recent technical choices.",
+      detail: "Check implementation source and recent technical choices.",
     });
   }
   if (supportingUrls.length > 0) {
     steps.push({
-      label: "Review supporting artifacts",
-      detail: "Open the docs, decks, prototypes, or research behind the claim.",
+      label: "Review supporting sources",
+      detail: "Open the docs, decks, prototypes, or research behind the work.",
     });
   }
   if (proofStatements.length > 0) {
     steps.push({
-      label: "Scan project claims",
+      label: "Scan work signals",
       detail: "See what this builder says the work demonstrates.",
     });
   }
@@ -137,7 +137,7 @@ export function getInspectSteps({
     : [
         {
           label: "Read the project summary",
-          detail: "Start with the builder's context, then ask for evidence.",
+          detail: "Start with the builder's context, then ask for sources.",
         },
       ];
 }

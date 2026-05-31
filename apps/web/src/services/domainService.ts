@@ -239,6 +239,7 @@ export async function createBuilder(data: {
   targetRoles?: string[];
   aiTools?: AITool[];
   availability?: Availability;
+  avatarUrl?: string;
 }): Promise<Builder> {
   const handle =
     data.handle ??
@@ -265,6 +266,7 @@ export async function createBuilder(data: {
     ...(data.targetRoles?.length ? { targetRoles: data.targetRoles } : {}),
     ...(data.aiTools?.length ? { aiTools: data.aiTools } : {}),
     ...(data.availability ? { availability: data.availability } : {}),
+    ...(data.avatarUrl ? { avatarUrl: data.avatarUrl } : {}),
     // Profile reachability is public by default — the page is the artifact a
     // builder sends, so /b/[handle] works the moment a handle exists. Content
     // still gates separately (projects default to "link"; the public serializer

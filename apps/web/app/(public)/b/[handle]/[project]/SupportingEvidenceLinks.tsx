@@ -54,7 +54,7 @@ export function SupportingEvidenceLinks({
           className="h-full"
         >
           <CardHeader className="mb-3">
-            <CardMeta>Supporting link</CardMeta>
+            <CardMeta>Supporting source</CardMeta>
             <CardTitle as="h3" className="text-sm">
               {evidenceLabel(url)}
             </CardTitle>
@@ -66,7 +66,7 @@ export function SupportingEvidenceLinks({
           </CardContent>
           <CardFooter className="mt-4 justify-between">
             <CardMeta className="normal-case tracking-normal">
-              Open artifact
+              Open source
             </CardMeta>
             <ExternalLink
               aria-hidden

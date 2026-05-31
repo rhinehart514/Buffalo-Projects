@@ -8,7 +8,12 @@ const MCP_CONFIG = `// ~/.claude/mcp.json
 {
   "mcpServers": {
     "buffalo": {
-      "url": "https://buffaloprojects.com/api/mcp"
+      "command": "npx",
+      "args": ["-y", "buffalo-projects-mcp"],
+      "env": {
+        "BUFFALO_TOKEN": "bp_your_api_key",
+        "BUFFALO_BASE_URL": "https://buffaloprojects.com"
+      }
     }
   }
 }`;
@@ -43,9 +48,12 @@ export function DevelopersScreen() {
             Buffalo Projects, machine-readable.
           </h1>
           <p className="mt-5 max-w-[600px] text-[15.5px] leading-[1.6] text-foreground-secondary md:text-[17px]">
-            An MCP server and a JSON profile alternate-link on every page. Wire
-            builder and project metadata into Claude, Cursor, or your own tools.
-            A terminal CLI opens Monday, June 1.
+            Public pages expose a Work Velocity Packet at{" "}
+            <span className="font-mono text-foreground">
+              /b/{"{handle}"}/json
+            </span>
+            . Builder-authorized tools use the Buffalo Projects MCP package and
+            the same API-key write path as the CLI.
           </p>
         </section>
 
@@ -57,9 +65,10 @@ export function DevelopersScreen() {
               Add Buffalo Projects to your agent.
             </h2>
             <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.6] text-foreground-secondary">
-              Drop the server into your MCP client config. Claude, Cursor, and
-              any MCP-compatible host will pick it up. The endpoint is
-              authenticated when you bring an API key.
+              Drop the stdio package into your MCP client config. Claude,
+              Cursor, and any MCP-compatible host can scan projects, read your
+              owner data, and write work entries when you provide a builder API
+              key.
             </p>
           </div>
           <Surface
@@ -73,7 +82,7 @@ export function DevelopersScreen() {
           </Surface>
         </section>
 
-        {/* CLI — opens Monday, June 1 */}
+        {/* CLI */}
         <section className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-[0.45fr_1fr] md:gap-16">
           <div>
             <p className="eyebrow">CLI</p>
@@ -82,7 +91,8 @@ export function DevelopersScreen() {
             </h2>
             <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.6] text-foreground-secondary">
               Scan a repo for projects, log work, and push straight from your
-              shell. Until it lands, your AI co-pilot does the same over MCP.
+              shell. The CLI and MCP package share the same project schema and
+              owner-authenticated APIs.
             </p>
           </div>
           <Surface
@@ -92,9 +102,9 @@ export function DevelopersScreen() {
             className="flex items-center gap-3 text-[14px] text-foreground-secondary"
           >
             <span className="rounded-full border border-border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-foreground-tertiary">
-              Coming soon
+              Owner-auth
             </span>
-            <span>Use the MCP server above in the meantime.</span>
+            <span>Use BUFFALO_TOKEN for CLI and MCP writes.</span>
           </Surface>
         </section>
 
@@ -134,8 +144,10 @@ export function DevelopersScreen() {
               Every page has a structured twin.
             </h2>
             <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.6] text-foreground-secondary">
-              Each page links an alternate JSON document agents can consume
-              directly. The schema matches what the MCP and CLI return.
+              Each public page links an alternate JSON document agents can
+              consume directly. It includes an agent brief, trust graph, project
+              evidence, public work log, and the interfaces available for deeper
+              authenticated writes.
             </p>
           </div>
           <Surface

@@ -201,7 +201,7 @@ export function KeyboardNav({ sections, topHref }: KeyboardNavProps) {
                 id="keyboard-shortcuts-description"
                 className="mt-1 text-[12px]"
               >
-                Jump through proof sections without leaving the page.
+                Jump through work record sections without leaving the page.
               </CardDescription>
             </div>
           </div>

@@ -5,7 +5,7 @@ import { deleteWorkEntry, updateWorkEntry } from "@/services/workEntryService";
 
 /**
  * PUT/PATCH /api/builder/work-entries/[entryId]
- * Update annotation or visibility on a work entry.
+ * Update owner-editable fields on a work entry.
  */
 async function handle(
   request: Request,
@@ -19,14 +19,34 @@ async function handle(
   const { entryId } = await params;
 
   const body = (await request.json()) as {
+    title?: string;
     annotation?: string;
+    projectId?: string | null;
     visibility?: "public" | "private";
   };
 
-  const updates: { annotation?: string; visibility?: "public" | "private" } =
-    {};
+  const updates: {
+    title?: string;
+    annotation?: string;
+    projectId?: string | null;
+    visibility?: "public" | "private";
+  } = {};
+  if (body.title !== undefined) {
+    const title = body.title.trim().slice(0, 200);
+    if (title) {
+      updates.title = title;
+    }
+  }
   if (body.annotation !== undefined) {
     updates.annotation = body.annotation.slice(0, 4000);
+  }
+  if (body.projectId === null || body.projectId === "") {
+    updates.projectId = null;
+  } else if (typeof body.projectId === "string") {
+    const projectId = body.projectId.trim();
+    if (projectId) {
+      updates.projectId = projectId;
+    }
   }
   if (body.visibility === "public" || body.visibility === "private") {
     updates.visibility = body.visibility;

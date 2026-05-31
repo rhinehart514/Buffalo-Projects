@@ -209,7 +209,7 @@ export function ProofPageIdentity({
                   </Button>
                 ) : (
                   <Button asChild size="lg">
-                    <a href="#journey">Read the project</a>
+                    <a href="#journey">Read the work log</a>
                   </Button>
                 )}
                 {projectCount > 0 && (
@@ -224,14 +224,14 @@ export function ProofPageIdentity({
           {projectCount + workEntryCount + vouchCount > 0 ? (
             <aside className="rounded-shell border border-border bg-background p-4">
               <CardMeta className="text-foreground-tertiary">
-                Visibility signals
+                Work velocity
               </CardMeta>
               <p className="mt-2 text-[12px] leading-5 text-foreground-secondary">
-                Project evidence is attached and ready to inspect.
+                Public work, sources, and validation are ready to inspect.
               </p>
               <div className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-1">
                 <ProofSignal value={projectCount} label="Work" />
-                <ProofSignal value={workEntryCount} label="Updates" />
+                <ProofSignal value={workEntryCount} label="Entries" />
                 <ProofSignal value={vouchCount} label="Vouches" />
               </div>
               {builder.githubStats && (

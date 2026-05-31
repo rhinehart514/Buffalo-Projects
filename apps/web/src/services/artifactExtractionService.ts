@@ -1,7 +1,7 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // ARTIFACT EXTRACTION SERVICE
 // Gemini-backed extraction of an uploaded document (résumé, project doc,
-// README, screenshot) into one structured work artifact. Distinct from
+// README, screenshot) into one structured work source. Distinct from
 // artifactParserService, which is pure fetch/heuristic on text + URLs.
 // Faithful by instruction: never invents projects, metrics, or links.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -48,11 +48,11 @@ export function isExtractionConfigured(): boolean {
   return isGeminiConfigured();
 }
 
-const SYSTEM_INSTRUCTION = `You extract a builder's work from an uploaded document — often a résumé, a project write-up, a README, or a screenshot — into ONE structured "work artifact" for a portfolio called Buffalo Projects.
+const SYSTEM_INSTRUCTION = `You extract a builder's work from an uploaded document — often a résumé, a project write-up, a README, or a screenshot — into ONE structured work source for Buffalo Projects.
 
 Rules:
 - Be strictly faithful to the document. Never invent projects, employers, metrics, dates, or links that are not present.
-- Choose the single most significant or most recent project/role as the primary artifact.
+- Choose the single most significant or most recent project/role as the primary work source.
 - Prefer the builder's own words for the description; keep it concrete.
 - If a field is not present in the document, return "" or [] or null. Do not guess.`;
 

@@ -284,7 +284,7 @@ export default function VouchPage() {
           {witnessNote && (
             <SystemCard variant="note" radius="md" padding="md">
               <CardHeader className="mb-2">
-                <CardMeta>Requested project claim</CardMeta>
+                <CardMeta>Requested work signal</CardMeta>
               </CardHeader>
               <CardContent className="gap-2">
                 <p className="text-[14px] leading-relaxed text-foreground">

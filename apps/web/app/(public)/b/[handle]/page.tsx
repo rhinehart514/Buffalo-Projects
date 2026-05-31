@@ -326,6 +326,7 @@ export default async function BuilderProofPage({
         // heatmap should not render an empty GitHub chart for
         // builders who aren't developers.
         commitActivity={clientBuilder.githubStats?.commitActivity}
+        vouchCount={visibleVouches.length}
         draftCount={projects.length - visibleProjects.length}
       />
     ),

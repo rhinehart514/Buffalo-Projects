@@ -21,7 +21,7 @@ export function ProjectSkillEvidence({ project }: Props) {
     <div className="flex flex-col gap-4">
       <SectionHeader
         label="Skills demonstrated"
-        title="Skill claims with evidence."
+        title="Skills tied to work."
         count={`${count} skill${count === 1 ? "" : "s"}`}
       />
       <div className="grid gap-3 sm:grid-cols-2">

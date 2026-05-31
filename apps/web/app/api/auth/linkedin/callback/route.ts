@@ -18,6 +18,27 @@ interface LinkedInUserInfo {
   locale?: string;
 }
 
+async function syncLinkedInPictureToBuilder(
+  uid: string,
+  picture: string | undefined,
+) {
+  const linkedinPicture = picture?.trim();
+  if (!linkedinPicture) {
+    return;
+  }
+
+  const builderRef = adminDb.collection("builders").doc(uid);
+  const builderSnap = await builderRef.get();
+  if (!builderSnap.exists) {
+    return;
+  }
+
+  const builder = builderSnap.data() as { avatarUrl?: string | null };
+  if (!builder.avatarUrl) {
+    await builderRef.set({ avatarUrl: linkedinPicture }, { merge: true });
+  }
+}
+
 /**
  * GET /api/auth/linkedin/callback — LinkedIn OAuth callback handler.
  *
@@ -180,6 +201,8 @@ export async function GET(request: NextRequest) {
         },
         { merge: true },
       );
+
+    await syncLinkedInPictureToBuilder(firebaseUser.uid, profile.picture);
 
     // ── 5. Generate Firebase custom token ─────────────────────────────
     const customToken = await adminAuth.createCustomToken(firebaseUser.uid);

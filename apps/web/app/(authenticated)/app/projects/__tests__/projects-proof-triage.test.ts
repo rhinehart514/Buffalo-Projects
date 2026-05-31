@@ -73,7 +73,7 @@ describe("projects density triage", () => {
     });
   });
 
-  it("surfaces missing evidence for shareable but weak projects", () => {
+  it("surfaces missing sources for shareable but weak projects", () => {
     const readiness = proofReadinessOf(
       project({
         description: "",
@@ -88,13 +88,13 @@ describe("projects density triage", () => {
     expect(readiness).toMatchObject({
       status: "active",
       score: 20,
-      label: "Needs evidence",
+      label: "Needs sources",
       variant: "destructive",
     });
     expect(readiness.missing).toEqual([
       "summary",
       "evidence",
-      "project claim",
+      "work signal",
       "role or skills",
     ]);
     expect(readiness.nextAction).toBe("Add a one-sentence summary.");

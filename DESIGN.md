@@ -16,12 +16,7 @@ colors:
   status-error: "#C76060"
 ---
 
-> **⚠ PARTIALLY STALE — verify against tokens + `CLAUDE.md` (2026-05-29) before trusting.**
-> This doc drifted from the code. Known-stale items (the rest still holds — neutral ink is still the primary/brand accent per `apps/web/src/tokens/brand.ts`):
-> 1. **Status accent is now brand blue `#2F73F0`**, not field-green `#5CA368` (retired, kept only as a dead primitive). The §2 success color, "The Restrained Status Rule," and "info is never blue / blue would import a tone the system doesn't carry" are wrong — blue is now in the system as the live/active/success/done **status** accent (not a brand fill). "The One Ink Rule" needs amending to: one neutral *brand* accent + one blue *status* accent.
-> 2. **The product noun is "work," not "proof page"** (proof page retired 2026-05-28). Prose using "proof page" is stale; the `Proof*` component names are still real.
-> 3. Landing/movement framing shifted (Buffalo-ecosystem movement, recruiter framing deferred) — but that's still placeholder in `CLAUDE.md`, so not yet documentable.
-> Refresh the stale parts; preserve the structure and named rules.
+Last aligned with product direction: 2026-05-31.
 
 # DESIGN.md
 
@@ -47,6 +42,36 @@ The product should feel like a quiet evidence workspace:
 
 The product noun is **work**. Do not use retired "proof page" language
 in new UI copy.
+
+## Ecosystem Direction
+
+Buffalo Projects is not only a private workspace.
+
+It is the public execution layer for Buffalo's startup ecosystem.
+
+The interface should make ecosystem momentum visible without becoming a
+feed, event calendar, or generic community site.
+
+Design should support:
+
+- builders starting from one project
+- events turning into durable project/work output
+- work becoming inspectable and source-backed
+- validation supporting real progress
+- opportunity routing from actual activity
+- daily public shipping artifacts
+
+The product should feel Buffalo-native, software-fast, and
+ecosystem-aware.
+
+Avoid generic startup-community aesthetics.
+
+Avoid event-site aesthetics.
+
+Avoid portfolio-template aesthetics.
+
+The interface should make Buffalo startup activity feel concrete,
+inspectable, and in motion.
 
 ## Current Direction
 
@@ -77,6 +102,12 @@ new product direction.
   options, not a fixed teaser.
 - The countdown should communicate shipping cadence: what ships next,
   when the next public push lands, and how the visitor can influence it.
+- The landing should communicate both the product wedge and the company
+  ambition: work velocity now, ecosystem execution layer long term.
+- Public-push surfaces should feel participatory. A visitor should be
+  able to choose, submit, nominate, claim, validate, or route something.
+- Do not make the next-push countdown a fake artifact teaser. It should
+  be a real choice surface or a real shipped artifact.
 - Avoid recruiter-first framing.
 - Avoid making "public work page" the hero promise.
 - Avoid oversized card grids and abstract feature blocks.
@@ -221,6 +252,15 @@ intelligence that is not happening.
 - Avoid "proof page" in new UI.
 - Avoid abstract SaaS language.
 - Do not lead with "free."
+- Use ecosystem language carefully: momentum, projects, builders,
+  events, validation, opportunity.
+- Events are on-ramps. Do not describe Buffalo Projects as an event
+  calendar.
+- Use "execution layer" in strategic surfaces, not in every product UI
+  label.
+- Use "work velocity" for the builder-facing product promise.
+- Use "startup ecosystem" for company/landing/GTM framing when
+  appropriate.
 - Be concrete: repo, live link, resume, screenshot, vouch, shipped,
   changed, built, sent.
 - Student-facing copy should sound useful, not institutional.

@@ -7,7 +7,11 @@ agents. Do not duplicate it here; duplicate instructions drift.
 
 Use the other root docs by task:
 
+- `COMPANY-THESIS.md` for the broader company thesis beyond the current
+  software wedge.
 - `STRATEGY.md` for product and copy direction.
+- `GTM-ENGINE.md` for daily public shipping and GTM push judgment.
+- `ECOSYSTEM-MODEL.md` for event-builder-project-opportunity loops.
 - `DESIGN.md` for UI direction.
 - `DOMAIN.md` before changing schemas, services, privacy, source
   ingestion, or state machines.

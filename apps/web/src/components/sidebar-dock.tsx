@@ -13,7 +13,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui-next";
@@ -48,6 +48,26 @@ function isActive(pathname: string, href: string, exact?: boolean): boolean {
     return pathname === matchHref;
   }
   return pathname === matchHref || pathname.startsWith(`${matchHref}/`);
+}
+
+// Operator-shell section label — one consistent eyebrow over every nav
+// group so the rail reads as grouped sections (Vapi BUILD/TEST/OBSERVE
+// lineage), not three differently-styled clusters.
+function NavSectionLabel({
+  children,
+  action,
+}: {
+  children: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="mb-2 flex items-center justify-between px-3">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
+        {children}
+      </p>
+      {action}
+    </div>
+  );
 }
 
 function NavLink({
@@ -357,26 +377,30 @@ export function SidebarDock() {
         </Link>
 
         <nav className="mt-5 flex flex-col gap-5" aria-label="Workspace">
-          <div className="flex flex-col gap-1">
-            <NavLink
-              item={{ href: "/app", label: "Home", icon: Home, exact: true }}
-              active={isActive(pathname, "/app", true)}
-            />
+          <div>
+            <NavSectionLabel>Workspace</NavSectionLabel>
+            <div className="flex flex-col gap-1">
+              <NavLink
+                item={{ href: "/app", label: "Home", icon: Home, exact: true }}
+                active={isActive(pathname, "/app", true)}
+              />
+            </div>
           </div>
 
           <div>
-            <div className="mb-2 flex items-center justify-between px-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-secondary">
-                Projects
-              </p>
-              <Link
-                href="/app/projects/new"
-                aria-label="New project"
-                className="rounded-control p-1 text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground"
-              >
-                <FilePlus2 size={15} strokeWidth={1.8} />
-              </Link>
-            </div>
+            <NavSectionLabel
+              action={
+                <Link
+                  href="/app/projects/new"
+                  aria-label="New project"
+                  className="rounded-control p-1 text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  <FilePlus2 size={15} strokeWidth={1.8} />
+                </Link>
+              }
+            >
+              Projects
+            </NavSectionLabel>
             <div className="flex flex-col gap-1">
               {recentProjects.map((project) => (
                 <ProjectNavLink
@@ -398,14 +422,17 @@ export function SidebarDock() {
         </nav>
 
         <div className="mt-auto flex flex-col gap-4 pt-5">
-          <div className="flex flex-col gap-1">
-            {utilityItems.map((item) => (
-              <NavLink
-                key={item.href}
-                item={item}
-                active={isActive(pathname, item.href)}
-              />
-            ))}
+          <div>
+            <NavSectionLabel>Account</NavSectionLabel>
+            <div className="flex flex-col gap-1">
+              {utilityItems.map((item) => (
+                <NavLink
+                  key={item.href}
+                  item={item}
+                  active={isActive(pathname, item.href)}
+                />
+              ))}
+            </div>
           </div>
           <AccountFooter builderHandle={builder?.handle} />
         </div>

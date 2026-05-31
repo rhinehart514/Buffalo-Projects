@@ -126,9 +126,9 @@ export function ProjectPage({
     (project.githubRepoUrl ? 1 : 0) +
     (hasMetric ? 1 : 0);
   const evidenceStats = [
-    { value: proofStatements.length.toString(), label: "Project claims" },
+    { value: proofStatements.length.toString(), label: "Work signals" },
     { value: workEntries.length.toString(), label: "Work entries" },
-    { value: supportingUrls.length.toString(), label: "Supporting links" },
+    { value: supportingUrls.length.toString(), label: "Source links" },
     { value: githubEventCount.toString(), label: "GitHub events" },
     { value: projectVouches.length.toString(), label: "Vouches" },
   ];
@@ -139,16 +139,16 @@ export function ProjectPage({
       title: statement,
       description:
         index === 0
-          ? "Primary proof claim for this project."
-          : "Supporting claim to inspect against artifacts.",
+          ? "Primary work signal for this project."
+          : "Supporting signal to inspect against sources.",
       date: index === 0 ? formatPacketDate(project.lastActiveAt) : undefined,
     }));
   const reviewerTimelineEvidence = [
     project.projectUrl
       ? {
           id: "live-artifact",
-          title: "Live artifact",
-          sourceType: "Artifact",
+          title: "Live work",
+          sourceType: "Live source",
           description: project.projectUrl,
           state: "verified" as const,
           freshness: `Updated ${formatPacketDate(project.lastActiveAt)}`,
@@ -166,7 +166,7 @@ export function ProjectPage({
       : null,
     ...supportingUrls.slice(0, 3).map((url, index) => ({
       id: `supporting-${index}`,
-      title: "Supporting artifact",
+      title: "Supporting source",
       sourceType: "Link",
       description: url,
       state: "verified" as const,
@@ -213,10 +213,10 @@ export function ProjectPage({
   const sections: RailSection[] = [
     { id: "hero", label: "Overview" },
     { id: "for-ai", label: "For AI" },
-    ...(hasProofStatements ? [{ id: "claims", label: "Claims" }] : []),
+    ...(hasProofStatements ? [{ id: "claims", label: "Signals" }] : []),
     { id: "timeline", label: "Timeline" },
     ...(hasAskSection ? [{ id: "ask", label: "Ask" }] : []),
-    ...(hasSupportingUrls ? [{ id: "evidence", label: "Evidence" }] : []),
+    ...(hasSupportingUrls ? [{ id: "evidence", label: "Sources" }] : []),
     ...(hasSkillSection ? [{ id: "skills", label: "Skills" }] : []),
     ...(hasMetric ? [{ id: "metric", label: "Impact" }] : []),
     ...(hasGitHubActivity ? [{ id: "github", label: "Activity" }] : []),
@@ -276,7 +276,7 @@ export function ProjectPage({
           projectPageUrl={projectPageUrl}
         />
 
-        {/* ── Proof claims (moved up — what the project says) ───── */}
+        {/* ── Work signals (moved up — what the work demonstrates) ─ */}
         {hasProofStatements && (
           <section id="claims" className="scroll-mt-24">
             <ProjectProofClaims statements={proofStatements} />
@@ -288,8 +288,8 @@ export function ProjectPage({
           <PublicProofTimeline
             strongestArtifact={
               primaryInspectionHref
-                ? `Start with ${project.projectUrl ? "the live artifact" : project.githubRepoUrl ? "the source repository" : "the first supporting artifact"}, then compare it against the proof claims.`
-                : "Start with the project claims, then ask for a live artifact, source link, or vouch."
+                ? `Start with ${project.projectUrl ? "the live work" : project.githubRepoUrl ? "the source repository" : "the first supporting source"}, then compare it against the work log.`
+                : "Start with the work signals, then ask for a live source, source link, or vouch."
             }
             milestones={reviewerTimelineMilestones}
             evidence={reviewerTimelineEvidence}
@@ -307,7 +307,7 @@ export function ProjectPage({
           </section>
         )}
 
-        {/* ── Supporting evidence ──────────────────────────────── */}
+        {/* ── Supporting sources ───────────────────────────────── */}
         {hasSupportingUrls && (
           <section id="evidence" className="scroll-mt-24">
             <ProjectSupportingEvidence
@@ -319,7 +319,7 @@ export function ProjectPage({
           </section>
         )}
 
-        {/* ── Skill evidence map ───────────────────────────────── */}
+        {/* ── Skill source map ─────────────────────────────────── */}
         {hasSkillSection && (
           <section id="skills" className="scroll-mt-24">
             <ProjectSkillEvidence project={project} />

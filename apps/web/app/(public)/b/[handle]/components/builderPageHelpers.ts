@@ -146,8 +146,8 @@ export async function withPublicLookupTimeout<T>(
 
 /**
  * Title-cases a name when it appears to be all-lowercase. Some legacy
- * accounts have lowercase stored names (handle-derived). The proof page
- * is the artifact people send — they expect "Jane Doe", not "jane doe".
+ * accounts have lowercase stored names (handle-derived). The work record
+ * is the link people send — they expect "Jane Doe", not "jane doe".
  * Intentionally-cased names ("iOS Builder Inc", "Jane O'Connell") pass
  * through untouched.
  */

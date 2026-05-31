@@ -46,7 +46,7 @@ describe("project page export", () => {
       "- Repository: https://github.com/acme/signal-board",
     );
     expect(markdown).toContain(
-      "- Supporting artifact: https://docs.example.com/signal-board-notes",
+      "- Supporting source: https://docs.example.com/signal-board-notes",
     );
     expect(markdown.match(/https:\/\/signal\.example\.com/g)).toHaveLength(1);
     expect(markdown).toContain(
@@ -82,9 +82,9 @@ describe("project page export", () => {
 
     expect(snippet).toContain("## Project: Signal Board");
     expect(snippet).toContain("### What this shows");
-    expect(snippet).toContain("- Live artifact: https://signal.example.com");
+    expect(snippet).toContain("- Live work: https://signal.example.com");
     expect(snippet).toContain(
-      "- Supporting artifact: https://figma.example.com/prototype",
+      "- Supporting source: https://figma.example.com/prototype",
     );
     expect(snippet).toContain(
       "- Buffalo project page: https://buffalo.test/b/jordan/signal-board",

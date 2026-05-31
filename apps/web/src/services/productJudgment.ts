@@ -277,7 +277,7 @@ export function computeProductJudgment(
 
   const evidence: string[] = [];
   if (inspectableProjects.length > 0) {
-    evidence.push(`${inspectableProjects.length} inspectable project artifact`);
+    evidence.push(`${inspectableProjects.length} inspectable work source`);
   }
   if (evidenceMilestones.length > 0) {
     evidence.push(`${evidenceMilestones.length} evidence-backed milestone`);
@@ -295,7 +295,7 @@ export function computeProductJudgment(
   const gaps: string[] = [];
   if (!hasProduct) {
     gaps.push(
-      "Add one inspectable artifact: demo, repo, prototype, workflow, or evidence-backed service.",
+      "Add one inspectable work source: demo, repo, prototype, workflow, or source-backed service.",
     );
   }
   if (signals.usage < 0.4) {

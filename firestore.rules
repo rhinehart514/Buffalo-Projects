@@ -608,8 +608,9 @@ service cloud.firestore {
       allow read: if (isAuthenticated() &&
                       resource.data.email == request.auth.token.email) ||
                      isAccAdmin();
-      // Anyone can create (public application form)
-      allow create: if true;
+      // Public application writes are closed; current signup/join writes run
+      // through API routes with Admin SDK validation and rate limiting.
+      allow create: if false;
       allow update, delete: if isAccAdmin();
     }
 
@@ -699,13 +700,30 @@ service cloud.firestore {
     // Target builder determines visibility; vouches on public builders
     // are public for the proof page.
     match /vouches/{vouchId} {
-      allow read: if true;
+      allow read: if isAccAdmin() ||
+                     isSelf(resource.data.builderId) ||
+                     builderIsPublic(
+                       get(/databases/$(database)/documents/builders/$(resource.data.builderId)).data);
       // Public create blocked at rules — server endpoint redeems vouchToken
       // and writes via admin SDK.
       allow create, update, delete: if isAccAdmin();
     }
 
     match /vouchTokens/{token} {
+      allow read, write: if false;
+    }
+
+    // Server-only public-event and analytics writes. The API routes validate
+    // shape, rate-limit by IP, and write through Admin SDK.
+    match /eventClaims/{claimId} {
+      allow read, write: if false;
+    }
+
+    match /page_views/{viewId} {
+      allow read, write: if false;
+    }
+
+    match /proof_clicks/{clickId} {
       allow read, write: if false;
     }
 

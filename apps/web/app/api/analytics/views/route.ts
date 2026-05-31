@@ -2,6 +2,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
+import { enforce, ipIdentifier } from "@/lib/rateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
 import { createViewNotification } from "@/services/profileViewService";
 import { logger } from "@/utils/logger";
@@ -42,6 +43,16 @@ function isMissingFirestoreIndex(error: unknown): boolean {
 
 export async function POST(request: Request) {
   try {
+    const ip = ipIdentifier(request);
+    const burst = await enforce("api.analytics-public-min", ip);
+    if (burst) {
+      return burst;
+    }
+    const daily = await enforce("api.analytics-public-day", ip);
+    if (daily) {
+      return daily;
+    }
+
     let body: ViewRequestBody;
 
     try {

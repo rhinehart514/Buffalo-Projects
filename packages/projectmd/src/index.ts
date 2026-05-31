@@ -717,12 +717,12 @@ function evidenceLines(project: Project, href?: string | null): string[] {
     lines.push(bullet(`${label}: ${cleaned}`));
   };
 
-  addLine("Live artifact", project.projectUrl);
+  addLine("Live work", project.projectUrl);
   addLine("Repository", project.githubRepoUrl);
-  addLine("Visual evidence", project.coverImageUrl);
+  addLine("Visual source", project.coverImageUrl);
 
   for (const url of unique(project.evidenceBindings?.customUrls ?? [])) {
-    addLine("Supporting artifact", url);
+    addLine("Supporting source", url);
   }
 
   addLine("Buffalo project page", href);
@@ -894,13 +894,13 @@ export function createProjectMarkdownTemplate(
     "- Add one outcome, decision, or learning signal.",
     "",
     "## Evidence",
-    "- Add a demo, repo, screenshot, doc, metric, deck, notebook, or other inspectable artifact.",
+    "- Add a demo, repo, screenshot, doc, metric, deck, notebook, or other inspectable source.",
     "",
     "## Milestones",
     `- ${today} - Created project record.`,
     "",
     "## Skills demonstrated",
-    "- Skill: concrete action or artifact that proves it.",
+    "- Skill: concrete action or source that shows it.",
     "",
     "## Current ask",
     "Add the next action you want from a reviewer.",

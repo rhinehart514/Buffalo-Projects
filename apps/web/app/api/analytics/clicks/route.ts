@@ -2,11 +2,12 @@ import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
+import { enforce, ipIdentifier } from "@/lib/rateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
 // ── POST /api/analytics/clicks — public, no auth ────────────────────
-// Records project artifact clicks for analytics.
+// Records project source clicks for analytics.
 
 export type ClickType = "demo" | "github" | "supporting" | "contact" | "share";
 
@@ -46,6 +47,16 @@ const CLICK_COUNTER_FIELDS: Record<ClickType, string> = {
 
 export async function POST(request: Request) {
   try {
+    const ip = ipIdentifier(request);
+    const burst = await enforce("api.analytics-public-min", ip);
+    if (burst) {
+      return burst;
+    }
+    const daily = await enforce("api.analytics-public-day", ip);
+    if (daily) {
+      return daily;
+    }
+
     const body = (await request.json()) as ClickPayload;
 
     if (!body.type || !CLICK_TYPES.includes(body.type)) {

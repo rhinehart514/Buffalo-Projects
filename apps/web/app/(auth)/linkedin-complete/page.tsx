@@ -151,7 +151,9 @@ function LinkedInCompleteInner() {
       // Create or update builder profile, then set handle
       const exists = profile != null;
       const method = exists ? "PUT" : "POST";
-      const body = exists ? { name, handle } : { name, mode: "solo", handle };
+      const body = exists
+        ? { name, handle, avatarUrl }
+        : { name, mode: "solo", handle, avatarUrl };
       const res = await fetch("/api/builder", {
         method,
         headers: {

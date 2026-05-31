@@ -67,13 +67,13 @@ export const SourceAndSignalRows: Story = () => (
     />
     <SignalNextAction
       title="Reviewer opened the project twice but did not click the repo"
-      description="Move the strongest artifact above the fold and draft a shorter send note."
+      description="Move the strongest work source above the fold and draft a shorter send note."
       signal="viewed"
       actionLabel="Draft send"
     />
     <SignalNextAction
       title="Mentor asked for source behind the outcome claim"
-      description="Attach the organizer note before sending the public proof page again."
+      description="Attach the organizer note before sending the public work record again."
       signal="asked"
       actionLabel="Fix gap"
     />

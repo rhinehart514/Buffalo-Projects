@@ -31,7 +31,7 @@ const existingProject = {
   builderId: "builder-1",
   title: "Launch Kit",
   description:
-    "I built a launch kit that helps student founders prepare a credible project proof page.",
+    "I built a launch kit that helps student founders prepare a credible work record.",
   privacy: "private",
   stage: "building",
   category: "software",
@@ -101,7 +101,7 @@ describe("/api/buffalo/projects/[projectId]/project-md", () => {
           "# Updated Kit",
           "",
           "## Summary",
-          "I built an updated launch kit for students preparing credible project proof pages.",
+          "I built an updated launch kit for students preparing credible work records.",
           "",
           "## What this shows",
           "- Built a cleaner proof flow.",

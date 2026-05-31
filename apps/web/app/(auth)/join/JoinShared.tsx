@@ -9,7 +9,7 @@ import type { ParsedArtifact } from "@/services/artifactParserService";
 
 // ── Shared types ──────────────────────────────────────────────────────
 
-export type JoinStep = "claim" | "input" | "account";
+export type JoinStep = "input" | "account";
 export type VisibilityIntent = "link" | "publish" | "draft";
 export type OwnershipIntent = "owned" | "contributed";
 
@@ -86,7 +86,7 @@ function artifactEvidence(artifact: ParsedArtifact) {
   return evidence.slice(0, 4);
 }
 
-function nextProofAction(artifact: ParsedArtifact) {
+function nextWorkAction(artifact: ParsedArtifact) {
   if (!artifact.description) {
     return "Add one sentence about what changed because of the work.";
   }
@@ -141,10 +141,10 @@ interface LivePreviewModel {
 const SOURCE_CONFIG: Record<LiveSourceKind, LiveSource> = {
   empty: {
     kind: "empty",
-    label: "Work page",
+    label: "Work record",
     variant: "secondary",
     helper: "Paste a repo, resume, link, or one shipped thing.",
-    nextAction: "Add one concrete artifact to start the page.",
+    nextAction: "Add one concrete source to start the record.",
   },
   github: {
     kind: "github",
@@ -161,8 +161,8 @@ const SOURCE_CONFIG: Record<LiveSourceKind, LiveSource> = {
     variant: "success",
     Icon: FileText,
     helper:
-      "Resume signal detected. The page should anchor it to shipped work.",
-    nextAction: "Add one project link or outcome so the resume has evidence.",
+      "Resume signal detected. The record should anchor it to shipped work.",
+    nextAction: "Add one project link or outcome so the resume has a source.",
   },
   linkedin: {
     kind: "linkedin",
@@ -171,7 +171,7 @@ const SOURCE_CONFIG: Record<LiveSourceKind, LiveSource> = {
     Icon: Linkedin,
     helper:
       "Profile link detected. This can support identity, not replace work.",
-    nextAction: "Add a project, repo, or shipped artifact beside the profile.",
+    nextAction: "Add a project, repo, or shipped work beside the profile.",
   },
   document: {
     kind: "document",
@@ -180,7 +180,7 @@ const SOURCE_CONFIG: Record<LiveSourceKind, LiveSource> = {
     Icon: FileText,
     helper:
       "Document link detected. Buffalo will keep it attached as evidence.",
-    nextAction: "Add a short note about what this document proves.",
+    nextAction: "Add a short note about what this document supports.",
   },
   website: {
     kind: "website",
@@ -532,7 +532,6 @@ export function LiveWorkPreview({ input }: { input: string }) {
       aria-hidden="true"
     >
       <div className="flex h-full flex-col gap-4">
-        {/* Identity row */}
         <div className="flex items-center gap-2.5">
           {SourceIcon && (
             <div
@@ -553,10 +552,12 @@ export function LiveWorkPreview({ input }: { input: string }) {
           )}
           <div className="flex flex-1 flex-col gap-1.5">
             <span className="text-[12px] font-semibold leading-none text-foreground">
-              {source.label}
+              First private work record
             </span>
             <span className="text-[11px] leading-none text-foreground-secondary">
-              {preview.isEmpty ? "Waiting for input" : "Detected from draft"}
+              {preview.isEmpty
+                ? "Waiting for one shipped thing"
+                : `${source.label} signal detected`}
             </span>
           </div>
           <Badge
@@ -571,7 +572,6 @@ export function LiveWorkPreview({ input }: { input: string }) {
 
         <div className="h-px bg-border" />
 
-        {/* Project title fills in from the input */}
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex items-center gap-2">
             <Badge
@@ -598,7 +598,6 @@ export function LiveWorkPreview({ input }: { input: string }) {
           )}
         </div>
 
-        {/* Description */}
         <div className="min-h-[54px] rounded-control bg-muted/35 px-3 py-2.5">
           {preview.isEmpty ? (
             <div className="flex flex-col gap-2">
@@ -613,35 +612,41 @@ export function LiveWorkPreview({ input }: { input: string }) {
           )}
         </div>
 
-        {/* Evidence chips */}
-        <div className="flex min-h-5 flex-wrap gap-1.5">
-          {preview.isEmpty ? (
-            <>
-              <ShimmerBar className="h-5 w-16 rounded-full" />
-              <ShimmerBar className="h-5 w-20 rounded-full" />
-              <ShimmerBar className="h-5 w-12 rounded-full" />
-            </>
-          ) : (
-            preview.chips.map((chip) => (
-              <Badge
-                key={chip}
-                variant="secondary"
-                appearance="light"
-                size="sm"
-                shape="circle"
-                animated={false}
-              >
-                {chip}
-              </Badge>
-            ))
-          )}
+        <div className="rounded-control border border-border bg-background/35 px-3 py-2.5">
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-foreground-tertiary">
+            Sources found
+          </p>
+          <div className="mt-2 flex min-h-5 flex-wrap gap-1.5">
+            {preview.isEmpty ? (
+              <>
+                <ShimmerBar className="h-5 w-16 rounded-full" />
+                <ShimmerBar className="h-5 w-20 rounded-full" />
+                <ShimmerBar className="h-5 w-12 rounded-full" />
+              </>
+            ) : (
+              preview.chips.map((chip) => (
+                <Badge
+                  key={chip}
+                  variant="secondary"
+                  appearance="light"
+                  size="sm"
+                  shape="circle"
+                  animated={false}
+                >
+                  {chip}
+                </Badge>
+              ))
+            )}
+          </div>
         </div>
 
-        {/* Live footer */}
         <div className="mt-auto border-t border-border pt-3">
+          <p className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-foreground-tertiary">
+            Next best action
+          </p>
           <p className="text-[12px] leading-5 text-foreground-secondary">
             {preview.isEmpty
-              ? "your page builds as you type"
+              ? "Paste one work source and Buffalo Projects will shape the first record before signup."
               : source.nextAction}
           </p>
         </div>
@@ -708,7 +713,7 @@ export function GeneratedPagePreview({
         <div className="border-t border-border pt-3">
           <CardMeta>Next</CardMeta>
           <p className="mt-1 text-[13px] leading-5 text-foreground-secondary">
-            {nextProofAction(artifact)}
+            {nextWorkAction(artifact)}
           </p>
         </div>
       </div>

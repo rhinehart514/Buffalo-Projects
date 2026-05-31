@@ -150,7 +150,7 @@ describe("proofSuggestionService draft extraction", () => {
     });
   });
 
-  it("approves suggestions into project claims, skills, and sanitized supporting evidence", async () => {
+  it("approves suggestions into work signals, skills, and sanitized supporting sources", async () => {
     const update = vi.fn().mockResolvedValue(undefined);
     const get = vi
       .fn()

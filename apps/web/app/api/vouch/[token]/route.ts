@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { enforce, ipIdentifier } from "@/lib/rateLimit";
 import {
   getBuilder,
   getVouchByToken,
@@ -55,7 +56,12 @@ async function getTokenState(token: string): Promise<TokenState> {
   return { state: "active", note };
 }
 
-export async function GET(_request: Request, { params }: Params) {
+export async function GET(request: Request, { params }: Params) {
+  const limited = await enforce("api.vouch-read-public", ipIdentifier(request));
+  if (limited) {
+    return limited;
+  }
+
   const { token } = await params;
 
   try {
@@ -122,6 +128,11 @@ export async function GET(_request: Request, { params }: Params) {
 }
 
 export async function POST(request: Request, { params }: Params) {
+  const limited = await enforce("api.vouch-public", ipIdentifier(request));
+  if (limited) {
+    return limited;
+  }
+
   const { token } = await params;
 
   try {

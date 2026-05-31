@@ -59,24 +59,22 @@ export function PacketPathPanel({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-[16px] font-semibold text-foreground">
-            Receipt loop
+            Work loop
           </h2>
           <p className="mt-1 max-w-[680px] text-sm leading-6 text-foreground-secondary">
             {project
-              ? `Receipts are compounding into ${project.title}.`
-              : "Start with one shipped thing, then make it believable enough to send."}
+              ? `Work entries are compounding into ${project.title}.`
+              : "Start with one shipped thing, then make it clear enough to send."}
           </p>
         </div>
         <Button asChild size="sm" rightIcon={<ArrowUpRight size={14} />}>
-          <Link href={primaryHref}>
-            {project ? "Open proof" : "Drop receipt"}
-          </Link>
+          <Link href={primaryHref}>{project ? "Open work" : "Log work"}</Link>
         </Button>
       </div>
 
       <div className="mt-5 flex flex-wrap items-start justify-between gap-3 rounded-overlay border-t border-border pt-4">
         <div className="min-w-0">
-          <CardMeta>Next proof move</CardMeta>
+          <CardMeta>Next work move</CardMeta>
           <p className="mt-1 text-sm leading-6 text-foreground">{nextAction}</p>
         </div>
         <Badge variant="secondary" appearance="light" size="lg">

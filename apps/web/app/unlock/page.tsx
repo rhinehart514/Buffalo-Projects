@@ -1,31 +1,14 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-
-import { UnlockScreen } from "./screen";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "Enter code • Buffalo Projects",
-  description: "Buffalo Projects is opening soon. Enter your code to get in.",
+  title: "Buffalo Projects is open",
+  description: "Buffalo Projects is open. Start with one project.",
   robots: { index: false, follow: false },
 };
 
 export const dynamic = "force-dynamic";
 
 export default function UnlockPage() {
-  return (
-    <Suspense
-      fallback={
-        <div
-          className="min-h-screen bg-background flex items-center justify-center px-4"
-          role="status"
-          aria-live="polite"
-          aria-label="Loading"
-        >
-          <p className="text-foreground-secondary">Loading…</p>
-        </div>
-      }
-    >
-      <UnlockScreen />
-    </Suspense>
-  );
+  redirect("/join");
 }

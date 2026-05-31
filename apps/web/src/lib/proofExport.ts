@@ -24,13 +24,13 @@ function evidenceLines(project: Project, href: string | null) {
     lines.push(bullet(`${label}: ${cleaned}`));
   };
 
-  addLine("Live artifact", project.projectUrl);
+  addLine("Live work", project.projectUrl);
   addLine("Repository", project.githubRepoUrl);
-  addLine("Visual evidence", project.coverImageUrl);
+  addLine("Visual source", project.coverImageUrl);
   for (const url of sanitizeEvidenceUrls(
     project.evidenceBindings?.customUrls,
   )) {
-    addLine("Supporting artifact", url);
+    addLine("Supporting source", url);
   }
   addLine("Buffalo project page", href);
 
@@ -72,11 +72,7 @@ export function projectReadmeSnippet(project: Project, href: string | null) {
     "### Inspect it",
     ...(evidence.length > 0
       ? evidence
-      : [
-          bullet(
-            "Add a live artifact, repository, screenshot, or project link.",
-          ),
-        ]),
+      : [bullet("Add live work, a repository, screenshot, or project link.")]),
     "",
   ].join("\n");
 }

@@ -10,13 +10,13 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "A temporary Buffalo Projects audit map for finding missing Buffalo builder events before future project-event linking ships.";
+  "A temporary, community-checked map of Buffalo builder events — hackathons, demo days, pitch nights, and recurring rooms. Did we get them all? Tell us what we missed.";
 
 export const metadata: Metadata = {
-  title: "Buffalo Event Audit Map — Buffalo Projects",
+  title: "Buffalo Builder Events — did we get them all?",
   description: DESCRIPTION,
   openGraph: {
-    title: "Buffalo Event Audit Map — Buffalo Projects",
+    title: "Buffalo Builder Events — did we get them all? — Buffalo Projects",
     description: DESCRIPTION,
     url: `${SITE_URL}/events`,
     siteName: SITE_NAME,
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Event Audit Map — Buffalo Projects",
+    title: "Buffalo Builder Events — did we get them all? — Buffalo Projects",
     description: DESCRIPTION,
   },
   alternates: {

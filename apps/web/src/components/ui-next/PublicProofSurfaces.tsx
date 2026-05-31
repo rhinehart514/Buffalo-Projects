@@ -1,8 +1,8 @@
 /**
- * Public proof surfaces.
+ * Public work record surfaces.
  *
- * Reviewer-facing primitives for public profiles and project proof pages. These
- * keep public pages evidence-first instead of portfolio-decoration-first.
+ * Reviewer-facing primitives for public profiles and project work pages. These
+ * keep public pages source-first instead of portfolio-decoration-first.
  */
 
 import {
@@ -116,7 +116,7 @@ export function PublicProjectHero({
   visibility,
   strongestArtifact,
   evidenceCount,
-  primaryInspectionLabel = "Inspect proof",
+  primaryInspectionLabel = "Inspect work",
   primaryInspectionHref,
   secondaryAction,
   className,
@@ -135,7 +135,7 @@ export function PublicProjectHero({
       {...props}
     >
       <CoreObjectFrame
-        eyebrow="Public proof"
+        eyebrow="Project work record"
         icon={<UserRound aria-hidden />}
         title={title}
         description={claim}
@@ -148,7 +148,7 @@ export function PublicProjectHero({
         }
         evidenceCount={evidenceCount}
         trustState="secondary"
-        trustLabel="Evidence visible"
+        trustLabel="Sources visible"
         reviewState="secondary"
         reviewLabel={visibilityState.label}
         strongestArtifact={strongestArtifact}
@@ -174,6 +174,8 @@ export interface FeaturedProjectProofProps extends ComponentPropsWithoutRef<"art
   claim: string;
   maker?: string;
   href?: string;
+  actionLabel?: string;
+  artifactLabel?: string;
   strongestArtifact: ReactNode;
 }
 
@@ -182,6 +184,8 @@ export function FeaturedProjectProof({
   claim,
   maker,
   href,
+  actionLabel = "Open work",
+  artifactLabel = "Strongest work signal",
   strongestArtifact,
   className,
   ...props
@@ -208,7 +212,7 @@ export function FeaturedProjectProof({
         {href && (
           <Button asChild size="sm" variant="secondary">
             <a href={href}>
-              Open proof
+              {actionLabel}
               <ExternalLink aria-hidden />
             </a>
           </Button>
@@ -216,7 +220,7 @@ export function FeaturedProjectProof({
       </div>
 
       <div className="mt-5 border-t border-border pt-4">
-        <p className="eyebrow-strong">Strongest artifact</p>
+        <p className="eyebrow-strong">{artifactLabel}</p>
         <div className="mt-1 text-sm leading-6 text-foreground">
           {strongestArtifact}
         </div>

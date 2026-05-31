@@ -1,6 +1,13 @@
 import { ProofPageJourneyOwnerEmpty } from "./ProofPageJourneyOwnerEmpty";
 
-import { Badge, Card, CardMeta, Dot } from "@/components/ui-next";
+import {
+  Badge,
+  Card,
+  CardMeta,
+  Dot,
+  VelocityGraph,
+  type VelocityDay,
+} from "@/components/ui-next";
 import type { Builder, Milestone, Project, WorkEntry } from "@/types/domain";
 
 function safeHostname(url: string): string | null {
@@ -39,6 +46,23 @@ function groupEntriesByDate(entries: WorkEntry[]): Map<string, WorkEntry[]> {
   return groups;
 }
 
+function sourceLabel(source: WorkEntry["source"]): string {
+  switch (source) {
+    case "github_commit":
+      return "GitHub commit";
+    case "github_release":
+      return "GitHub release";
+    case "mcp":
+      return "Logged by agent";
+    case "cli":
+      return "Via CLI";
+    case "agent":
+      return "Logged by AI";
+    default:
+      return "Logged by builder";
+  }
+}
+
 function toDate(d: unknown): Date {
   if (d instanceof Date) {
     return d;
@@ -61,6 +85,100 @@ function formatDate(d: Date): string {
         day: "numeric",
         year: "numeric",
       });
+}
+
+function publicVelocityDays(entries: WorkEntry[]): VelocityDay[] {
+  const byDate = new Map<string, number>();
+  for (const entry of entries) {
+    byDate.set(entry.dateKey, (byDate.get(entry.dateKey) ?? 0) + 1);
+  }
+  const dates = [...byDate.keys()].sort();
+  if (dates.length === 0) {
+    return [];
+  }
+
+  const first = new Date(dates[0]! + "T12:00:00");
+  const last = new Date(dates[dates.length - 1]! + "T12:00:00");
+  const days: VelocityDay[] = [];
+  for (
+    let cursor = new Date(first);
+    cursor.getTime() <= last.getTime();
+    cursor.setDate(cursor.getDate() + 1)
+  ) {
+    const date = cursor.toISOString().slice(0, 10);
+    const count = byDate.get(date) ?? 0;
+    days.push({
+      date,
+      count,
+      title: `${date}: ${count} public work ${count === 1 ? "entry" : "entries"}`,
+    });
+  }
+  return days.slice(-91);
+}
+
+function PublicVelocityRecord({
+  entries,
+  vouchCount,
+}: {
+  entries: WorkEntry[];
+  vouchCount: number;
+}) {
+  if (entries.length === 0) {
+    return null;
+  }
+
+  const velocityDays = publicVelocityDays(entries);
+  const activeDays = new Set(entries.map((entry) => entry.dateKey)).size;
+  const sourceCount = new Set(entries.map((entry) => entry.source)).size;
+  const latest = [...entries].sort((a, b) =>
+    b.dateKey.localeCompare(a.dateKey),
+  )[0];
+  const latestDate = latest ? formatDateKey(latest.dateKey) : null;
+
+  return (
+    <Card variant="panel" padding="md" radius="xl">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+        <div className="min-w-0 flex-1">
+          <CardMeta>Public work velocity</CardMeta>
+          <h3 className="mt-2 text-[18px] font-semibold text-foreground">
+            {latest?.title ?? "Recent work"}
+          </h3>
+          {latestDate ? (
+            <p className="mt-1 text-[12px] text-foreground-secondary">
+              Latest public entry on {latestDate}.
+            </p>
+          ) : null}
+          <div className="mt-4 overflow-x-auto pb-1">
+            <VelocityGraph
+              data={velocityDays}
+              intensity="absolute"
+              caption={`Public work activity across ${activeDays} active day${
+                activeDays === 1 ? "" : "s"
+              }`}
+            />
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-2 lg:w-[260px]">
+          <VelocitySignal value={entries.length} label="Work entries" />
+          <VelocitySignal value={sourceCount} label="Sources" />
+          <VelocitySignal value={vouchCount} label="Vouches" />
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function VelocitySignal({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="rounded-card border border-border bg-background/50 px-3 py-3">
+      <p className="text-[22px] font-semibold leading-none text-foreground">
+        {value}
+      </p>
+      <p className="mt-1 text-[10px] leading-4 text-foreground-tertiary">
+        {label}
+      </p>
+    </div>
+  );
 }
 
 // ── Evidence rendering (shared between legacy and new milestones) ───
@@ -162,6 +280,7 @@ interface Props {
   workEntries?: WorkEntry[];
   handle: string;
   commitActivity?: number[];
+  vouchCount?: number;
   /** Draft project count — used only for the owner-only empty state nudge. */
   draftCount?: number;
 }
@@ -173,6 +292,7 @@ export function ProofPageJourney({
   projects = [],
   workEntries = [],
   commitActivity,
+  vouchCount = 0,
   draftCount = 0,
 }: Props) {
   const hasWorkEntries = workEntries.length > 0;
@@ -194,7 +314,7 @@ export function ProofPageJourney({
   const hasAnyMilestones = hasNewMilestones || hasLegacyMilestones;
   const hasCommitActivity = commitActivity && commitActivity.some((c) => c > 0);
   const hasAnyContent = hasAnyMilestones || hasWorkEntries || hasCommitActivity;
-  const evidenceCount =
+  const workItemCount =
     workEntries.length + newMilestones.length + milestones.length;
 
   return (
@@ -205,21 +325,23 @@ export function ProofPageJourney({
           <div>
             <p className="eyebrow">Timeline</p>
             <h2 className="mt-2 text-[22px] font-semibold text-foreground">
-              Dated project evidence, newest first.
+              Public work velocity, newest first.
             </h2>
             <p className="mt-2 max-w-[620px] text-[13px] leading-5 text-foreground-secondary">
-              Milestones, source imports, and logged updates are grouped by when
-              the work happened.
+              Logged work, project milestones, sources, and validation are
+              grouped by when the work happened.
             </p>
           </div>
-          {evidenceCount > 0 && (
+          {workItemCount > 0 && (
             <Badge variant="secondary" appearance="light" size="lg">
-              {evidenceCount} evidence item
-              {evidenceCount === 1 ? "" : "s"}
+              {workItemCount} work item
+              {workItemCount === 1 ? "" : "s"}
             </Badge>
           )}
         </div>
       )}
+
+      <PublicVelocityRecord entries={workEntries} vouchCount={vouchCount} />
 
       {/* ── Work Entries (auto-logged activity) ────────────────── */}
       {hasWorkEntries && (
@@ -265,6 +387,12 @@ export function ProofPageJourney({
                       <div className="min-w-0">
                         <p className="text-sm leading-snug text-foreground">
                           {entry.title}
+                        </p>
+                        <p className="mt-1 text-[11px] text-foreground-tertiary">
+                          {sourceLabel(entry.source)}
+                          {entry.projectId && projectNames.get(entry.projectId)
+                            ? ` · ${projectNames.get(entry.projectId)}`
+                            : ""}
                         </p>
                         {entry.annotation && (
                           <p className="mt-1 text-xs leading-5 text-foreground-secondary">

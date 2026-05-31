@@ -25,6 +25,14 @@ export {
   cardVariants,
 } from "./Card";
 export { Section } from "./Section";
+export {
+  MaterialLayer,
+  MobileActionDock,
+  SourceStatusDock,
+  type MaterialAction,
+  type SourceDockItem,
+  type SourceDockState,
+} from "./Material";
 export { MetricTile, PageHeader, PageShell, Surface } from "./Surface";
 export { Rail, RailItem, RailSection, railVariants } from "./Rail";
 
@@ -44,7 +52,15 @@ export {
   SourceHealthRow,
   SignalNextAction,
 } from "./Row";
-export { StatusDot, InlineBadge, StatusPill, StatBadge } from "./StatusBadge";
+export {
+  StatusDot,
+  InlineBadge,
+  StatusPill,
+  StatBadge,
+  StatusTag,
+  type TelemetryTone,
+} from "./StatusBadge";
+export { VelocityGraph, type VelocityDay } from "./VelocityGraph";
 
 // Drawers + dialogs + menus
 export { Drawer } from "./Drawer";
@@ -73,7 +89,7 @@ export {
   type ReadinessCheck,
 } from "./TrustPrimitives";
 
-// Public proof surfaces — /b/[handle] + /b/[handle]/[project]
+// Public work record surfaces — /b/[handle] + /b/[handle]/[project]
 export {
   FeaturedProjectProof,
   PublicProjectHero,

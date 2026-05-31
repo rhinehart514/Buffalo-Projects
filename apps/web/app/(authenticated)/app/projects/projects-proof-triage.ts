@@ -79,9 +79,9 @@ export function proofReadinessOf(project: Project): {
         ]
       : []),
     {
-      label: "project claim",
+      label: "work signal",
       passed: hasProofClaim(project),
-      nextAction: "Add the what-this-shows statement.",
+      nextAction: "Add one statement about what the work demonstrates.",
     },
     {
       label: "role or skills",
@@ -133,8 +133,7 @@ export function proofReadinessOf(project: Project): {
       variant: "warning",
       missing: missingChecks.map((check) => check.label),
       nextAction:
-        missingChecks[0]?.nextAction ??
-        "Add one more evidence item before use.",
+        missingChecks[0]?.nextAction ?? "Add one more source before use.",
       densityReport,
     };
   }
@@ -142,12 +141,12 @@ export function proofReadinessOf(project: Project): {
   return {
     status: "active",
     score,
-    label: "Needs evidence",
+    label: "Needs sources",
     variant: "destructive",
     missing: missingChecks.map((check) => check.label),
     nextAction:
       missingChecks[0]?.nextAction ??
-      "Add one inspectable evidence item before sending.",
+      "Add one inspectable source before sending.",
     densityReport,
   };
 }
@@ -211,5 +210,5 @@ export function projectStatusPill(status: ProofStatus) {
   if (status === "archived") {
     return { status: "archived" as const, label: "Draft" };
   }
-  return { status: "building" as const, label: "Needs evidence" };
+  return { status: "building" as const, label: "Needs sources" };
 }

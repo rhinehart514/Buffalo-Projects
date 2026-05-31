@@ -60,6 +60,18 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
     expect(deltaMs).toBeGreaterThan(3500_000);
     expect(deltaMs).toBeLessThan(3700_000);
   });
+
+  it("uses tighter limits for public database write surfaces", async () => {
+    await expect(
+      checkRateLimit("api.analytics-public-min", "ip:1.2.3.4"),
+    ).resolves.toMatchObject({ allowed: true, limit: 60 });
+    await expect(
+      checkRateLimit("api.vouch-public", "ip:1.2.3.4"),
+    ).resolves.toMatchObject({ allowed: true, limit: 5 });
+    await expect(
+      checkRateLimit("api.handle-check-public", "ip:1.2.3.4"),
+    ).resolves.toMatchObject({ allowed: true, limit: 90 });
+  });
 });
 
 describe("enforce", () => {

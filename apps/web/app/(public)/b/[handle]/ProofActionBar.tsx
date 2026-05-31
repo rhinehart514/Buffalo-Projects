@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ProofActionBar — the public CTA row on a proof page.
+ * ProofActionBar — the public CTA row on a work record.
  *
  * One primary action (Contact, or Copy link if no contact channel),
  * one Share dropdown, one QR trigger. Replaces the previous loose
@@ -23,6 +23,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  MaterialLayer,
   Surface,
 } from "@/components/ui-next";
 import { Linkedin, Link2, QrCode, Share2, Send, X } from "@/icons";
@@ -35,7 +36,7 @@ interface ContactLink {
 interface ProofActionBarProps {
   /** Builder's display name. Used for QR alt + share copy. */
   name: string;
-  /** Canonical proof page URL. Used for clipboard + socials + QR. */
+  /** Canonical work record URL. Used for clipboard + socials + QR. */
   profileUrl: string;
   /** Resolved contact channel, if the builder published one. */
   contactLink: ContactLink | null;
@@ -198,52 +199,64 @@ export function ProofActionBar({
       : "flex flex-wrap items-center gap-2";
   const primaryWrapperClass =
     density === "hero" ? "sm:w-auto sm:min-w-[200px]" : "";
+  const controls = (
+    <div className={containerClass}>
+      <div className={primaryWrapperClass}>{primary}</div>
+      <div className="flex items-center gap-2">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="secondary"
+              size={density === "hero" ? "md" : "sm"}
+              leftIcon={<Share2 aria-hidden />}
+            >
+              Share
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuItem onSelect={() => void handleCopyLink()}>
+              <Link2 aria-hidden className="size-4" />
+              Copy link
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => void handleCopyAsApplication()}>
+              <Send aria-hidden className="size-4" />
+              Copy as application
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={handleLinkedInShare}>
+              <Linkedin aria-hidden className="size-4" />
+              Share on LinkedIn
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={handleXShare}>
+              <X aria-hidden className="size-4" />
+              Share on X
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <Button
+          variant="secondary"
+          size={density === "hero" ? "icon" : "icon-sm"}
+          aria-label="Show QR code"
+          onClick={() => setQrOpen(true)}
+        >
+          <QrCode aria-hidden />
+        </Button>
+      </div>
+    </div>
+  );
 
   return (
     <>
-      <div className={containerClass}>
-        <div className={primaryWrapperClass}>{primary}</div>
-        <div className="flex items-center gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="secondary"
-                size={density === "hero" ? "md" : "sm"}
-                leftIcon={<Share2 aria-hidden />}
-              >
-                Share
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuItem onSelect={() => void handleCopyLink()}>
-                <Link2 aria-hidden className="size-4" />
-                Copy link
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => void handleCopyAsApplication()}>
-                <Send aria-hidden className="size-4" />
-                Copy as application
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={handleLinkedInShare}>
-                <Linkedin aria-hidden className="size-4" />
-                Share on LinkedIn
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={handleXShare}>
-                <X aria-hidden className="size-4" />
-                Share on X
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <Button
-            variant="secondary"
-            size={density === "hero" ? "icon" : "icon-sm"}
-            aria-label="Show QR code"
-            onClick={() => setQrOpen(true)}
-          >
-            <QrCode aria-hidden />
-          </Button>
-        </div>
-      </div>
+      {density === "hero" ? (
+        <MaterialLayer
+          tone="strong"
+          className="sticky bottom-4 z-40 rounded-shell p-2 sm:p-2.5"
+        >
+          {controls}
+        </MaterialLayer>
+      ) : (
+        controls
+      )}
 
       {qrOpen && qrPortalTarget
         ? createPortal(

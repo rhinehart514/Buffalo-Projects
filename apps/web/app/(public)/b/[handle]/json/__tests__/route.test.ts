@@ -133,6 +133,121 @@ describe("GET /b/[handle]/json", () => {
     ]);
   });
 
+  it("emits a richer Work Velocity Packet for agents", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue({
+      uid: "builder-1",
+      name: "Jordan Builder",
+      handle: "jordan",
+      track: "builder",
+      tags: ["nextjs"],
+      oneLiner: "Builds useful tools fast.",
+      lastActiveAt: new Date("2026-05-10T12:00:00.000Z"),
+      createdAt: new Date("2026-05-01T12:00:00.000Z"),
+    } as any);
+    vi.mocked(getBuilderProjects).mockResolvedValue([
+      {
+        id: "project-1",
+        slug: "ride-match",
+        title: "RideMatch",
+        description: "Real-time ride matching.",
+        privacy: "public",
+        projectUrl: "https://ride.example",
+        githubRepoUrl: "https://github.com/jordan/ride-match",
+        proofStatements: ["Matched riders in under 200ms."],
+        evidenceBindings: {
+          customUrls: ["https://docs.example/ride-match"],
+        },
+        lastActiveAt: new Date("2026-05-09T12:00:00.000Z"),
+      },
+    ] as any);
+    vi.mocked(getWorkEntries).mockResolvedValue([
+      {
+        id: "entry-1",
+        projectId: "project-1",
+        title: "Shipped dispatch queue",
+        annotation: "Reduced pairing latency.",
+        source: "mcp",
+        occurredAt: new Date("2026-05-09T14:00:00.000Z"),
+      },
+    ] as any);
+    vi.mocked(getVouchesForBuilder).mockResolvedValue([
+      {
+        id: "vouch-1",
+        projectId: "project-1",
+        authorName: "Mentor",
+        authorRole: "TA",
+        relationship: "Observed build",
+        text: "Saw Jordan demo it.",
+        contribution: "Built the matching logic.",
+        outcome: "Working demo.",
+        completedAt: new Date("2026-05-10T14:00:00.000Z"),
+      },
+    ] as any);
+
+    const res = await GET(
+      new Request("https://buffalo.test/b/jordan/json"),
+      params,
+    );
+    const data = (await res.json()) as {
+      schemaVersion: string;
+      profile: { links: { html: string; json: string } };
+      agentBrief: {
+        strongestWork: { title: string; pageUrl: string };
+        recentVelocity: { activeSourceTypes: string[] };
+      };
+      trustGraph: { loggedByMcp: number; vouchedByPerson: number };
+      interfaces: { builderMcp: { package: string } };
+      projects: Array<{
+        pageUrl: string;
+        evidence: Array<{ type: string; trust: string }>;
+      }>;
+      workLog: Array<{
+        title: string;
+        annotation: string | null;
+        actor: string;
+        trust: string;
+        project: { title: string; pageUrl: string } | null;
+      }>;
+    };
+
+    expect(res.status).toBe(200);
+    expect(data.schemaVersion).toBe("2026-06-01");
+    expect(data.profile.links).toEqual({
+      html: "https://buffalo.test/b/jordan",
+      json: "https://buffalo.test/b/jordan/json",
+    });
+    expect(data.agentBrief.strongestWork).toEqual({
+      title: "RideMatch",
+      pageUrl: "https://buffalo.test/b/jordan/ride-match",
+      why: "Has inspectable live work or a source repository.",
+      evidenceCount: 9,
+    });
+    expect(data.agentBrief.recentVelocity.activeSourceTypes).toEqual(["mcp"]);
+    expect(data.trustGraph.loggedByMcp).toBe(1);
+    expect(data.trustGraph.vouchedByPerson).toBe(1);
+    expect(data.interfaces.builderMcp.package).toBe("buffalo-projects-mcp");
+    expect(data.projects[0]?.pageUrl).toBe(
+      "https://buffalo.test/b/jordan/ride-match",
+    );
+    expect(data.projects[0]?.evidence.map((item) => item.type)).toEqual([
+      "live_artifact",
+      "source_repository",
+      "supporting_link",
+      "vouch",
+      "work_log",
+    ]);
+    expect(data.workLog[0]).toMatchObject({
+      title: "Shipped dispatch queue",
+      annotation: "Reduced pairing latency.",
+      actor: "logged by AI co-pilot",
+      trust: "logged_by_mcp",
+      project: {
+        title: "RideMatch",
+        pageUrl: "https://buffalo.test/b/jordan/ride-match",
+      },
+    });
+  });
+
   it("filters project-linked work logs and vouches to visible projects", async () => {
     vi.mocked(getBuilderByHandle).mockResolvedValue({
       uid: "builder-1",

@@ -12,10 +12,22 @@ Use local evidence first: files, tests, browser behavior, route trees,
 schemas, service code, and current diffs. When docs disagree:
 
 1. Code and tests describe current behavior.
-2. `WORK-SPEC.md` owns the work velocity IA and vocabulary contract.
-3. `STRATEGY.md` owns the product bet and copy posture.
-4. `DOMAIN.md` owns entity rules and naming debt.
-5. `DESIGN.md` owns visual and interaction rules.
+2. `COMPANY-THESIS.md` owns the company-level thesis: software is the
+   first wedge, not the whole company.
+3. `STRATEGY.md` owns the current product strategy and launch focus.
+4. `WORK-SPEC.md` owns the work velocity IA and vocabulary contract.
+5. `DOMAIN.md` owns entity rules and naming debt.
+6. `DESIGN.md` owns visual and interaction rules.
+
+Use `COMPANY-THESIS.md` to avoid mistaking the current software wedge
+for the whole company. Do not use its future layers as permission to add
+programs, events, directories, social surfaces, or new product routes
+without a conversation. `STRATEGY.md`, `WORK-SPEC.md`, and this file
+still constrain what is being built now.
+
+Use `GTM-ENGINE.md` for daily public shipping and `ECOSYSTEM-MODEL.md`
+for event-builder-project-opportunity loops when the work touches GTM or
+ecosystem strategy.
 
 The primary product noun is **work**, not "proof page." The core promise
 is **work velocity**: Buffalo Projects shows what a builder keeps
@@ -26,14 +38,37 @@ names.
 
 ## Product Contract
 
-Buffalo Projects shows work velocity for college builders in Buffalo:
-what they built, what changed, where it came from, and who can validate
-it.
+Buffalo Projects is building the execution layer for Buffalo's startup
+ecosystem.
+
+The first product is a work-velocity record for college builders in
+Buffalo: what they built, what changed, where it came from, and who can
+validate it.
 
 The readable output is `/b/[handle]`. It is fed by projects, work
-entries, milestones, GitHub, MCP, CLI, links, resumes/docs, and vouches.
-Project pages at `/b/[handle]/[project]` are drill-downs. The JSON twin
-at `/b/[handle]/json` is for agents and machines.
+entries, milestones, GitHub, MCP, CLI, links, resumes/docs, event
+context, and vouches. Project pages at `/b/[handle]/[project]` are
+drill-downs. The JSON twin at `/b/[handle]/json` is for agents and
+machines.
+
+The primary product noun is **work**, not "proof page." The core promise
+is **work velocity**: Buffalo Projects shows what a builder keeps
+shipping over time.
+
+The broader company thesis is ecosystem momentum:
+
+```text
+events
+-> builders
+-> projects
+-> work
+-> validation
+-> opportunity
+-> stronger ecosystem
+```
+
+The product starts with work records because work is the first durable
+ecosystem primitive.
 
 Use the full product name **Buffalo Projects** in user-facing product
 copy. Do not shorten the product to "Buffalo"; Buffalo is the place and
@@ -71,9 +106,13 @@ push back before coding.
 
 - Polish the work velocity story first. `/b/[handle]` is the canonical
   readable output, not the product's only value.
-- Landing push timers are choice surfaces. If the landing shows a
-  countdown to the next push, it should let people pick from next-push
-  options rather than tease one fixed artifact.
+- The larger company direction is ecosystem infrastructure: events,
+  projects, validation, opportunity routing, and daily public shipping.
+- Product surfaces must strengthen one of: builder activation, work
+  logging, event continuity, validation, ecosystem data, opportunity
+  routing, or return-to-log retention.
+- Landing push timers are choice surfaces. They should let people pick
+  from next-push options rather than tease one fixed artifact.
 - Landing and marketing narrative should be future-tense and
   shipping-forward: Buffalo Projects will keep shipping public GTM
   pushes, and visitors can help choose what ships next.
@@ -83,6 +122,11 @@ push back before coding.
 - Public browse, generic directory, and org discovery UI are not part
   of the current launch surface.
 - GitHub is optional. The join flow must understand non-GitHub work.
+- Events are on-ramps, not the whole product. Do not ship a passive
+  event calendar.
+- The current `/events` surface is a temporary GTM map with claim
+  capture. Keep it participatory and severed from core app IA unless a
+  strategy review promotes it.
 - Idempotency is required for webhook writes. Key on stable provider
   references such as `(projectId, source, sourceRef)`.
 - Owner writes live under `/api/builder/*`.
@@ -91,19 +135,39 @@ push back before coding.
 
 ## Refuse Without Asking
 
+Refuse these unless the founder explicitly changes strategy:
+
 - Social product chrome: feed, follow, reactions, comments, peer
   browsing, or notifications about other builders' work.
+- Passive event-calendar surfaces that do not create projects, work
+  records, validation, or opportunity routing.
+- Generic startup/community directory surfaces with no builder/work
+  participation path.
 - Templatable city expansion. Do not add new `/in/[city]` or
   `/at/[school]` UI surfaces.
 - Restoring deleted UI routes: `/discover`, `/discover/*`, `/programs`,
   `/programs/[id]`, `/app/discover`, `/app/programs/new`, `/example`,
   `/example/*`, `/in/*`, or `/at/*`.
 - New cohort, pod, week, coach, operator, verifier, or matcher product
-  surfaces. Existing legacy field names are documented in `DOMAIN.md`.
+  surfaces unless they are part of a reviewed ecosystem/program strategy.
+  Existing legacy field names are documented in `DOMAIN.md`.
 - New integrations beyond GitHub, LinkedIn, Resend, Anthropic, Upstash,
   and Firebase.
 - New top-level route groups without a conversation.
 - Singular/plural API duplicates of an existing route.
+
+Allowed with strategy review:
+
+- event output pages
+- Buffalo Problem Bounties
+- What Shipped in Buffalo This Week
+- mentor ask surfaces
+- project-to-event routing
+- sponsor challenges
+- local startup intelligence artifacts
+
+These must create participation and feed the work/project/opportunity
+loop.
 
 ## Monorepo
 
@@ -135,11 +199,13 @@ Current route groups:
 
 ```text
 app/(public)/                 landing, marketing, work pages, invite, vouch, legal
+app/(gtm)/                    temporary public GTM artifacts such as /events
 app/(auth)/                   join, signin, signup, linkedin-complete
 app/(authenticated)/app       hub, project detail, project create, settings
 app/(authenticated)/admin     admin dashboard
 app/cli/login                 CLI device-code login
 app/offline                   PWA offline fallback
+app/unlock                    retired noindexed unlock route; redirects to join
 ```
 
 Current public UI:
@@ -148,6 +214,7 @@ Current public UI:
 - `/agents`
 - `/developers`
 - `/mentors`
+- `/events` temporary GTM event map with claim capture
 - `/b/[handle]`
 - `/b/[handle]/[project]`
 - `/b/[handle]/json`
@@ -156,6 +223,8 @@ Current public UI:
 - `/vouch/[token]`
 - `/legal/privacy`
 - `/legal/terms`
+- `/unlock` retired noindexed unlock route; redirects to join
+- `/offline` PWA offline fallback
 
 Current authenticated UI:
 
@@ -175,19 +244,21 @@ Deleted/deferred UI routes must stay deleted unless strategy changes:
 | --- | --- | --- |
 | `/api/admin/*` | active | Admin moderation, counts, cron controls, logs. |
 | `/api/analytics/*` | active | Views and clicks. |
-| `/api/artifacts/parse` | active | Server-side artifact URL parsing. |
+| `/api/artifacts/*` | active | Server-side artifact URL parsing/extraction. |
 | `/api/auth/*` | active | Auth, session cookies, LinkedIn, join. |
 | `/api/buffalo/projects/[projectId]/project-md` | active | Render `project.md`. |
 | `/api/builder/*` | active | Owner-facing current-builder writes and reads. |
 | `/api/builders/*` | active | Public-safe builder reads by handle. |
 | `/api/cron/*` | active/mixed | Scheduled jobs. See `vercel.json`. |
 | `/api/discover/*` | substrate/deferred | Search, parse, org signup are paused; contact/settings/MCP substrate remains. |
+| `/api/events/claim` | active/GTM | Temporary event-map claim capture endpoint. |
 | `/api/github/*` | active | OAuth, repo sync, webhook delivery. |
 | `/api/invites/[token]` | active | Public invite landing. |
 | `/api/mcp` | active | MCP endpoint; includes discovery tools for authorized clients. |
 | `/api/notifications/*` | active | Unsubscribe and view notifications. |
 | `/api/og/*` | active | OG images. |
 | `/api/programs/*` | paused | Returns paused responses. No Programs UI. |
+| `/api/unlock` | legacy | Retired unlock endpoint; returns lifted for stale tabs. |
 | `/api/vouch/*` | active | Vouch token flow. |
 | `/api/webhook/resend/events` | active | Resend events. |
 

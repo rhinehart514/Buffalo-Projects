@@ -5,6 +5,8 @@ import { ArrowUpRight, Check, X } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { cadenceBucket, todayIso } from "./shared";
+
 import { Button, Filter, Input, Textarea } from "@/components/ui-next";
 import { BRAND_BLUE, ROOMS } from "@/data/buffalo-events";
 import { EASE } from "@/lib/animations";
@@ -20,23 +22,58 @@ export type Relationship =
   | "volunteered"
   | "hosted"
   | "adding_event"
-  | "notify_me";
+  | "notify_me"
+  | "looks_complete";
 
-const MODE_LABEL: Record<Relationship, string> = {
-  attended: "Attended",
-  started_project: "Saw projects here",
-  volunteered: "Volunteered",
-  hosted: "Hosted / organized",
-  adding_event: "Suggesting an event",
-  notify_me: "Keep me posted",
+const MODE_LABELS: Record<
+  "upcoming" | "recurring" | "past",
+  Record<Relationship, string>
+> = {
+  upcoming: {
+    attended: "I am going",
+    started_project: "Work may come from it",
+    volunteered: "I am helping run it",
+    hosted: "I host this",
+    adding_event: "Adding an event",
+    notify_me: "Keep me posted",
+    looks_complete: "Looks complete",
+  },
+  recurring: {
+    attended: "I go here",
+    started_project: "Work comes from it",
+    volunteered: "I help run it",
+    hosted: "I host this",
+    adding_event: "Adding an event",
+    notify_me: "Keep me posted",
+    looks_complete: "Looks complete",
+  },
+  past: {
+    attended: "I was there",
+    started_project: "Work came from it",
+    volunteered: "I helped run it",
+    hosted: "I hosted this",
+    adding_event: "Adding an event",
+    notify_me: "Keep me posted",
+    looks_complete: "Looks complete",
+  },
 };
 
-export type ClaimKind = "room" | "suggest" | "notify";
+export type ClaimKind = "room" | "suggest" | "notify" | "confirm";
 
 export interface ClaimTarget {
   kind: ClaimKind;
   eventId?: string | null;
   eventName?: string | null;
+}
+
+function getTargetBucket(
+  target: ClaimTarget,
+): "upcoming" | "recurring" | "past" {
+  if (target.kind !== "room" || !target.eventId) {
+    return "upcoming";
+  }
+  const room = ROOMS.find((r) => r.id === target.eventId);
+  return room ? cadenceBucket(room, todayIso()) : "upcoming";
 }
 
 const ROOM_RELATIONSHIPS: Relationship[] = [
@@ -102,7 +139,9 @@ function ClaimForm({
       ? "adding_event"
       : target.kind === "notify"
         ? "notify_me"
-        : "attended";
+        : target.kind === "confirm"
+          ? "looks_complete"
+          : "attended";
 
   const [relationship, setRelationship] =
     useState<Relationship>(defaultRelationship);
@@ -131,6 +170,8 @@ function ClaimForm({
   const noteShown = target.kind === "suggest" || target.kind === "room";
   const noteRequired = target.kind === "suggest";
   const fieldsShown = editing || !identity;
+  const targetBucket = getTargetBucket(target);
+  const modeLabels = MODE_LABELS[targetBucket];
   const source =
     target.kind === "room" && target.eventId
       ? ROOMS.find((r) => r.id === target.eventId)?.sourceUrl
@@ -169,16 +210,22 @@ function ClaimForm({
     }
   }
 
+  const doneMessage =
+    target.kind === "confirm"
+      ? "Good to know — thank you."
+      : target.kind === "suggest"
+        ? "Got it. We'll take a look."
+        : target.kind === "notify"
+          ? "You're on the list."
+          : "See you Monday.";
+
   if (status === "done") {
     return (
       <div className="py-2">
         <div className="flex items-center gap-2 text-[14px] text-foreground">
           <Check className="h-4 w-4" style={{ color: BRAND_BLUE }} />
-          <span className="font-medium">Got it — we&apos;ll be in touch.</span>
+          <span className="font-medium">{doneMessage}</span>
         </div>
-        <p className="mt-1 text-[12.5px] text-foreground-tertiary">
-          A real person reads these. No automated email goes out.
-        </p>
         <Button
           type="button"
           size="sm"
@@ -197,6 +244,14 @@ function ClaimForm({
       onSubmit={(e) => void handleSubmit(e)}
       className="flex flex-col gap-3"
     >
+      {target.kind === "confirm" ? (
+        <p className="text-[12.5px] leading-relaxed text-foreground-secondary">
+          That&rsquo;s the whole map as we have it. If it looks complete to you,
+          tell us — that&rsquo;s the signal we&rsquo;re looking for. We&rsquo;ll
+          only email if we have a question.
+        </p>
+      ) : null}
+
       {target.kind === "room" ? (
         <div className="flex flex-wrap items-center gap-1.5">
           {ROOM_RELATIONSHIPS.map((mode) => (
@@ -208,7 +263,7 @@ function ClaimForm({
               active={relationship === mode}
               onClick={() => setRelationship(mode)}
             >
-              {MODE_LABEL[mode]}
+              {modeLabels[mode]}
             </Filter>
           ))}
         </div>
@@ -220,8 +275,12 @@ function ClaimForm({
           onChange={(e) => setNote(e.target.value)}
           placeholder={
             target.kind === "suggest"
-              ? "Event name, link, date, and host"
-              : "What should we add or correct?"
+              ? "Event name, link, date or cadence, and host. Past or upcoming is fine."
+              : targetBucket === "upcoming"
+                ? "What should people know before it happens?"
+                : targetBucket === "recurring"
+                  ? "What should we add or correct about this recurring event?"
+                  : "What should we add or correct about what happened?"
           }
           aria-label={
             target.kind === "suggest" ? "Event details" : "Event correction"
@@ -298,7 +357,11 @@ function ClaimForm({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Button type="submit" size="sm" isLoading={status === "submitting"}>
-            {target.kind === "notify" ? "Notify me" : "Send"}
+            {target.kind === "notify"
+              ? "Notify me"
+              : target.kind === "confirm"
+                ? "Yep, looks complete"
+                : "Send"}
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={onClose}>
             Cancel
@@ -316,9 +379,10 @@ function ClaimForm({
         ) : null}
       </div>
 
-      {target.kind !== "notify" ? (
+      {target.kind === "suggest" || target.kind === "room" ? (
         <p className="text-[11px] leading-[1.45] text-foreground-tertiary">
-          Review queue only. Nothing is added to the map until we confirm it.
+          We read every one by hand. Nothing hits the map until we&rsquo;ve
+          checked it.
         </p>
       ) : null}
     </form>
@@ -358,10 +422,12 @@ function ClaimModal({
 
   const title =
     target.kind === "suggest"
-      ? "Suggest an event"
+      ? "What did we miss?"
       : target.kind === "notify"
         ? "Keep me posted"
-        : (target.eventName ?? "Add event detail");
+        : target.kind === "confirm"
+          ? "Did we get them all?"
+          : (target.eventName ?? "Add event detail");
 
   return createPortal(
     <AnimatePresence>

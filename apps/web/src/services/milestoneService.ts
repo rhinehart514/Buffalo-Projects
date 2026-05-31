@@ -129,7 +129,7 @@ export async function createMilestone(
  * Returns `{ created: false }` if the milestone already exists.
  *
  * Use for webhook-driven milestones (e.g. a tagged GitHub commit) where
- * we want the proof page to update as a side effect of the push.
+ * we want the work record to update as a side effect of the push.
  */
 export async function createMilestoneIdempotent(
   builderId: string,

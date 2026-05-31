@@ -54,8 +54,8 @@ const SECTIONS = [
 const PRIMITIVES = [
   {
     label: "MCP",
-    title: "Model Context Protocol server",
-    body: "Drop the Buffalo MCP into Claude, Cursor, or any MCP-compatible host. Your agent can read schemas, templates, rubrics, and worked examples directly.",
+    title: "Builder-authorized MCP package",
+    body: "Use buffalo-projects-mcp inside Claude, Cursor, or any MCP-compatible host when the builder provides a Buffalo Projects API key. It can scan projects and write work entries back to the builder's record.",
     href: "/developers",
     hrefLabel: "MCP reference",
   },
@@ -68,15 +68,15 @@ const PRIMITIVES = [
   },
   {
     label: "project.md",
-    title: "Canonical markdown per project",
-    body: "Each project has a machine-parseable project.md at /api/buffalo/projects/{projectId}/project-md. Versioned, lintable, and the source of truth for the page.",
+    title: "Canonical owner-sync markdown",
+    body: "Authenticated builder tools can read and write project.md at /api/buffalo/projects/{projectId}/project-md. Public readers should start from the JSON packet.",
     href: "/developers",
     hrefLabel: "project.md format",
   },
   {
     label: "CLI",
-    title: "Author from the terminal (opens Monday, June 1)",
-    body: "A terminal CLI to scan repos for projects, log work, and push from your shell — same schema as the API. Until it ships, your AI co-pilot does the same over MCP.",
+    title: "Author from the terminal",
+    body: "The CLI scans repos, logs work, and pushes from your shell through the same owner-authenticated API path as the MCP package.",
     href: "/developers",
     hrefLabel: "MCP reference",
   },
@@ -141,12 +141,12 @@ export default function AgentsPage() {
           <p className="mt-7 max-w-[60ch] text-[16px] leading-[1.6] text-foreground-secondary md:text-[18px]">
             LinkedIn locks down its API. Resumes are PDF noise. We make it easy
             for AI hiring tools to read a Buffalo builder&rsquo;s page and see
-            exactly what they&rsquo;ve shipped — MCP server, JSON twin per page,
-            lintable{" "}
+            what they&rsquo;ve shipped — a JSON Work Velocity Packet per page,
+            builder-authorized MCP, and lintable{" "}
             <code className="font-mono text-[0.92em] text-foreground">
               project.md
-            </code>
-            , all round-tripping the same schema your agent sees.
+            </code>{" "}
+            for owner-sync workflows.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
@@ -203,13 +203,13 @@ export default function AgentsPage() {
               </h2>
               <p className="mt-5 max-w-[62ch] text-[15px] leading-[1.6] text-foreground-secondary">
                 Buffalo Projects is the canonical, machine-readable record of
-                what a Buffalo builder has shipped — a stable JSON twin, an MCP
-                server, and a lintable{" "}
+                what a Buffalo builder has shipped — a stable JSON Work Velocity
+                Packet, builder-authorized MCP, and a lintable{" "}
                 <code className="font-mono text-[0.92em] text-foreground">
                   project.md
                 </code>{" "}
-                behind every public page. Your agent reads the real work
-                straight from the source, not a scraped résumé.
+                owner-sync path. Public agents read the real work straight from
+                the JSON packet, not a scraped résumé.
               </p>
             </section>
 
@@ -256,9 +256,10 @@ export default function AgentsPage() {
                 How do I connect my agent?
               </h2>
               <p className="mt-5 max-w-[62ch] text-[15px] leading-[1.6] text-foreground-secondary">
-                MCP config and the JSON shape live in the developer reference.
-                Point your host at the MCP server, or read the JSON twin
-                directly — both round-trip the same schema.
+                Public readers should start with the JSON packet. Builders can
+                point Claude, Cursor, or another MCP host at the
+                buffalo-projects-mcp package when they want their own agent to
+                write work back into the record.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Button asChild size="md">

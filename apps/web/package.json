@@ -38,6 +38,7 @@
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
     "smoke:launch": "node scripts/smoke-launch-surface.mjs",
+    "firebase:legacy:delete": "tsx scripts/delete-legacy-accounts.ts",
     "coverage:check": "vitest run --coverage",
     "coverage:hotspots": "node scripts/coverage-summary.mjs 80",
     "//3": "—— Style ——",

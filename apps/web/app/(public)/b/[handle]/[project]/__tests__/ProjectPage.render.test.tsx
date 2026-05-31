@@ -83,7 +83,7 @@ const vouches = [
 ] satisfies Vouch[];
 
 describe("ProjectPage reviewer project", () => {
-  it("leads with public proof, trust state, and reviewer inspection order", () => {
+  it("leads with the project work record, source state, and reviewer inspection order", () => {
     render(
       <ProjectPage
         builder={builder}
@@ -97,7 +97,7 @@ describe("ProjectPage reviewer project", () => {
       />,
     );
 
-    expect(screen.getByText("Public proof")).toBeInTheDocument();
+    expect(screen.getByText("Project work record")).toBeInTheDocument();
     // The title now appears in multiple surfaces (hero + sticky mobile bar);
     // assert presence, not uniqueness.
     expect(screen.getAllByText("Campus Food Prototype").length).toBeGreaterThan(
@@ -106,24 +106,23 @@ describe("ProjectPage reviewer project", () => {
     expect(
       screen.getByText("A student ordering workflow for three dining halls."),
     ).toBeInTheDocument();
-    expect(screen.getByText("Reviewer brief")).toBeInTheDocument();
+    expect(screen.getByText("What to inspect")).toBeInTheDocument();
     expect(
       screen.getAllByText("Review this project for internship fit.").length,
     ).toBeGreaterThan(0);
     expect(screen.getAllByText("Link-only").length).toBeGreaterThan(0);
-    expect(screen.getByText("Evidence visible")).toBeInTheDocument();
+    expect(screen.getByText("Sources visible")).toBeInTheDocument();
     expect(screen.getByText("8 sources")).toBeInTheDocument();
-    expect(screen.getByText("Open live artifact")).toBeInTheDocument();
-    expect(screen.getByText("Try the live artifact")).toBeInTheDocument();
+    expect(screen.getAllByText("Open live work").length).toBeGreaterThan(0);
     expect(screen.getByText("Inspect the source")).toBeInTheDocument();
-    expect(screen.getByText("Review supporting artifacts")).toBeInTheDocument();
-    expect(screen.getByText("Scan project claims")).toBeInTheDocument();
-    expect(screen.getByText("Proof timeline")).toBeInTheDocument();
-    expect(screen.getByText("Reviewer order")).toBeInTheDocument();
+    expect(screen.getByText("Review supporting sources")).toBeInTheDocument();
+    expect(screen.getByText("Scan work signals")).toBeInTheDocument();
+    expect(screen.getByText("Work record")).toBeInTheDocument();
+    expect(screen.getByText("Source order")).toBeInTheDocument();
     expect(
       screen.getByText("What should the reviewer inspect or respond to first?"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Supporting evidence")).toBeInTheDocument();
+    expect(screen.getByText("Supporting sources")).toBeInTheDocument();
     expect(screen.getAllByText("figma.com").length).toBeGreaterThan(0);
     expect(screen.getAllByText("docs.google.com").length).toBeGreaterThan(0);
     expect(screen.queryByText("not a reviewable source")).toBeNull();

@@ -23,6 +23,7 @@ const RELATIONSHIPS = [
   "hosted",
   "adding_event",
   "notify_me",
+  "looks_complete",
 ] as const;
 
 const VALID_EVENT_IDS = new Set(ROOMS.map((r) => r.id));

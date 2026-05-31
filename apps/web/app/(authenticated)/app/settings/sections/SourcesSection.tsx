@@ -222,14 +222,14 @@ export function SourcesSection({
         </div>
       </SettingsRow>
 
-      {/* ── CLI (opens Monday, June 1) ───────────────────────── */}
+      {/* ── CLI ──────────────────────────────────────────────── */}
       <SettingsRow>
         <div className="flex flex-col gap-3">
           <ConnectionHeader
             icon={<Terminal size={16} strokeWidth={1.7} />}
             name="CLI"
             detail="author from the terminal"
-            status={{ label: "Coming soon", connected: false }}
+            status={{ label: "Private preview", connected: false }}
           />
           <p className="text-[13px] leading-relaxed text-foreground-secondary">
             A terminal CLI to scan repos, log work, and push from your shell is

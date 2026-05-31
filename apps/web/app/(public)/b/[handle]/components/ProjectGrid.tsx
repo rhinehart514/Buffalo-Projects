@@ -66,7 +66,7 @@ function firstProofLine(
     return "Source code is linked for reviewers to inspect.";
   }
   if (project.projectUrl) {
-    return "A live artifact is available to open and evaluate.";
+    return "Live work is available to open and evaluate.";
   }
   return null;
 }
@@ -161,7 +161,7 @@ function ProjectCard({
               className="px-3 py-3"
             >
               <CardMeta className="text-[10px] text-foreground-tertiary">
-                Proves
+                Work signal
               </CardMeta>
               <CardDescription className="mt-1 text-[12px] leading-5 text-foreground">
                 {proofLine}
@@ -199,7 +199,7 @@ function ProjectCard({
               <div className="flex items-center gap-3">
                 {project.projectUrl && (
                   <span className="text-xs text-foreground-secondary">
-                    Live artifact
+                    Live work
                   </span>
                 )}
                 {project.githubRepoUrl && (

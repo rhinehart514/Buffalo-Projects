@@ -17,10 +17,13 @@ export interface LogActor {
 
 export interface LogEntry {
   id: string;
+  sourceEntryId?: string;
   title: string;
+  annotation?: string;
   date: Date;
   actor: LogActor;
   projectId?: string;
+  visibility?: WorkEntry["visibility"];
   contributionStatus?: WorkEntryContributionStatus;
   /** When > 1, this row summarizes a collapsed burst (e.g. "12 commits"). */
   count?: number;
@@ -104,10 +107,13 @@ export function buildWorkLog(
 ): LogEntry[] {
   const fromEntries: LogEntry[] = workEntries.map((entry) => ({
     id: `we_${entry.id}`,
+    sourceEntryId: entry.id,
     title: entry.title,
+    annotation: entry.annotation,
     date: toDate(entry.occurredAt ?? entry.createdAt),
     actor: describeActor(entry.source),
     projectId: entry.projectId,
+    visibility: entry.visibility,
     contributionStatus: entry.contributionStatus,
   }));
 

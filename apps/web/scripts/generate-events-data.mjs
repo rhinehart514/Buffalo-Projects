@@ -156,7 +156,7 @@ const VALID_PRIORITIES = new Set(["P0", "P1", "P2", "P3"]);
 
 // Event families intentionally excluded from the published /events map.
 // (Kept in the source CSV for research; just not surfaced on the asset.)
-const EXCLUDED_FAMILIES = new Set(["UB CoLab"]);
+const EXCLUDED_FAMILIES = new Set(["UB CoLab", "Z80 Labs"]);
 
 const rooms = dataRows
   .map((cells) => {

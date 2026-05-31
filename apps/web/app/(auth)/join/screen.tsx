@@ -4,7 +4,6 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { JoinAccountCreationStep } from "./JoinAccountCreationStep";
-import { JoinHandleClaimStep } from "./JoinHandleClaimStep";
 import { JoinProjectInputStep } from "./JoinProjectInputStep";
 import type { JoinStep, OwnershipIntent, VisibilityIntent } from "./JoinShared";
 import { JoinTokenInvite } from "./JoinTokenInvite";
@@ -30,12 +29,47 @@ function hasFinishedWorkPage(builder: ExistingBuilderSummary | null): boolean {
   return Boolean(builder?.handle);
 }
 
+function uniqueHandles(values: string[]) {
+  return Array.from(new Set(values.filter((value) => value.length >= 3))).slice(
+    0,
+    3,
+  );
+}
+
+function cleanHandleSuggestion(value: string) {
+  return suggestHandle(value).replace(/^-|-$/g, "");
+}
+
+function suggestionsForArtifact(
+  artifact: ParsedArtifact | null,
+  emailLocal: string,
+) {
+  if (!artifact) {
+    return uniqueHandles(
+      emailLocal
+        ? [cleanHandleSuggestion(emailLocal.replace(/[._-]+/g, " "))]
+        : [],
+    );
+  }
+
+  const githubOwner =
+    artifact.type === "github" && artifact.metadata?.owner
+      ? cleanHandleSuggestion(artifact.metadata.owner)
+      : "";
+  const titleHandle = cleanHandleSuggestion(artifact.title);
+  const emailHandle = emailLocal
+    ? cleanHandleSuggestion(emailLocal.replace(/[._-]+/g, " "))
+    : "";
+
+  return uniqueHandles([githubOwner, titleHandle, emailHandle]);
+}
+
 export function JoinScreen() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
   const { user, loading: authLoading, initialized } = useAuthStore();
 
-  const [step, setStep] = useState<JoinStep>("claim");
+  const [step, setStep] = useState<JoinStep>("input");
   const [handle, setHandle] = useState("");
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
   const [artifact, setArtifact] = useState<ParsedArtifact | null>(null);
@@ -149,17 +183,13 @@ export function JoinScreen() {
     );
   }
 
-  const emailLocal = user?.email ? user.email.split("@")[0] : "";
-  const handleSuggestions = emailLocal
-    ? [suggestHandle(emailLocal.replace(/[._-]+/g, " "))].filter(
-        (s) => s.length >= 3,
-      )
-    : [];
+  const emailLocal = user?.email ? (user.email.split("@")[0] ?? "") : "";
+  const handleSuggestions = suggestionsForArtifact(artifact, emailLocal);
 
   return (
     <FocusShell
       align={step === "account" ? "top" : "center"}
-      maxWidth={step === "claim" ? 620 : step === "input" ? 820 : 900}
+      maxWidth={step === "input" ? 820 : 900}
       cardClassName="border-border shadow-sm"
       fineprint={
         user ? (
@@ -175,26 +205,21 @@ export function JoinScreen() {
         )
       }
     >
-      {step === "claim" && (
-        <JoinHandleClaimStep
-          handle={handle}
-          setHandle={setHandle}
-          status={handleStatus}
-          setStatus={setHandleStatus}
-          suggestions={handleSuggestions}
-          onContinue={() => setStep("input")}
-        />
-      )}
-
       {step === "input" && (
         <JoinProjectInputStep
           onArtifact={(parsed, raw, ownership) => {
             setArtifact(parsed);
             setRawInput(raw);
             setOwnershipIntent(ownership);
+            if (!handle) {
+              const [suggestion] = suggestionsForArtifact(parsed, emailLocal);
+              if (suggestion) {
+                setHandle(suggestion);
+                setHandleStatus("idle");
+              }
+            }
             setStep("account");
           }}
-          onBack={() => setStep("claim")}
         />
       )}
 
@@ -206,8 +231,10 @@ export function JoinScreen() {
           visibilityIntent={visibilityIntent}
           existingBuilder={existingBuilder}
           handle={handle}
+          setHandle={setHandle}
           handleStatus={handleStatus}
-          onEditHandle={() => setStep("claim")}
+          setHandleStatus={setHandleStatus}
+          handleSuggestions={handleSuggestions}
           onBack={() => setStep("input")}
         />
       )}
