@@ -3,15 +3,14 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { JoinAccountCreationStep } from "./JoinAccountCreationStep";
-import { JoinProjectInputStep } from "./JoinProjectInputStep";
-import type { JoinStep, OwnershipIntent, VisibilityIntent } from "./JoinShared";
+import { JoinAccountStep } from "./JoinAccountStep";
+import type { JoinStep } from "./JoinShared";
 import { JoinTokenInvite } from "./JoinTokenInvite";
+import { JoinWorkStep } from "./JoinWorkStep";
 
 import { AuthTextLink, FocusShell } from "@/components/auth/FocusShell";
 import type { HandleStatus } from "@/components/auth/useHandleAvailability";
 import { suggestHandle } from "@/lib/handle";
-import type { ParsedArtifact } from "@/services/artifactParserService";
 import { useAuthStore } from "@/stores/authStore";
 
 interface ExistingBuilderSummary {
@@ -22,63 +21,36 @@ interface ExistingBuilderSummary {
 type AccountState =
   | "anonymous"
   | "checking"
-  | "has-builder"
-  | "missing-builder";
+  | "complete" // account + a work page already exist → nothing to do here
+  | "active"; // run the account-first flow (account and/or work step)
 
-function hasFinishedWorkPage(builder: ExistingBuilderSummary | null): boolean {
-  return Boolean(builder?.handle);
-}
-
-function uniqueHandles(values: string[]) {
-  return Array.from(new Set(values.filter((value) => value.length >= 3))).slice(
-    0,
-    3,
-  );
+// Onboarding is finished only once a work page exists — having reserved a handle
+// is not enough, since account-first creates the handle before any work.
+function hasFinishedOnboarding(builder: ExistingBuilderSummary | null): boolean {
+  return Boolean(builder?.handle && builder?.defaultProjectId);
 }
 
 function cleanHandleSuggestion(value: string) {
   return suggestHandle(value).replace(/^-|-$/g, "");
 }
 
-function suggestionsForArtifact(
-  artifact: ParsedArtifact | null,
-  emailLocal: string,
-) {
-  if (!artifact) {
-    return uniqueHandles(
-      emailLocal
-        ? [cleanHandleSuggestion(emailLocal.replace(/[._-]+/g, " "))]
-        : [],
-    );
+function suggestionsFromEmail(emailLocal: string) {
+  if (!emailLocal) {
+    return [];
   }
-
-  const githubOwner =
-    artifact.type === "github" && artifact.metadata?.owner
-      ? cleanHandleSuggestion(artifact.metadata.owner)
-      : "";
-  const titleHandle = cleanHandleSuggestion(artifact.title);
-  const emailHandle = emailLocal
-    ? cleanHandleSuggestion(emailLocal.replace(/[._-]+/g, " "))
-    : "";
-
-  return uniqueHandles([githubOwner, titleHandle, emailHandle]);
+  const suggestion = cleanHandleSuggestion(emailLocal.replace(/[._-]+/g, " "));
+  return suggestion.length >= 3 ? [suggestion] : [];
 }
 
 export function JoinScreen() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
+  const justConnectedGithub = searchParams.get("github") === "connected";
   const { user, loading: authLoading, initialized } = useAuthStore();
 
-  const [step, setStep] = useState<JoinStep>("input");
+  const [step, setStep] = useState<JoinStep>("account");
   const [handle, setHandle] = useState("");
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
-  const [artifact, setArtifact] = useState<ParsedArtifact | null>(null);
-  const [rawInput, setRawInput] = useState("");
-  const [ownershipIntent, setOwnershipIntent] =
-    useState<OwnershipIntent>("owned");
-  // Join preserves work privately; the builder chooses link/public visibility
-  // later from the workspace.
-  const visibilityIntent: VisibilityIntent = "draft";
   const [accountState, setAccountState] = useState<AccountState>("checking");
   const [existingBuilder, setExistingBuilder] =
     useState<ExistingBuilderSummary | null>(null);
@@ -92,6 +64,7 @@ export function JoinScreen() {
     if (!user) {
       setExistingBuilder(null);
       setAccountState("anonymous");
+      setStep("account");
       return;
     }
 
@@ -100,28 +73,24 @@ export function JoinScreen() {
     void (async () => {
       try {
         const { getAuth } = await import("firebase/auth");
-        const token = await getAuth().currentUser?.getIdToken();
-        if (!token) {
+        const idToken = await getAuth().currentUser?.getIdToken();
+        if (!idToken) {
           if (active) {
             setExistingBuilder(null);
-            setAccountState("missing-builder");
+            setAccountState("active");
+            setStep("account");
           }
           return;
         }
         const res = await fetch("/api/builder", {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: { Authorization: `Bearer ${idToken}` },
         });
         if (!active) {
           return;
         }
-        if (!res.ok) {
-          setExistingBuilder(null);
-          setAccountState("missing-builder");
-          return;
-        }
-        const data = (await res.json()) as {
-          builder?: Record<string, unknown> | null;
-        };
+        const data = res.ok
+          ? ((await res.json()) as { builder?: Record<string, unknown> | null })
+          : { builder: null };
         const builder = data.builder
           ? {
               handle:
@@ -135,13 +104,27 @@ export function JoinScreen() {
             }
           : null;
         setExistingBuilder(builder);
-        setAccountState(
-          hasFinishedWorkPage(builder) ? "has-builder" : "missing-builder",
-        );
+        if (builder?.handle) {
+          setHandle(builder.handle);
+          setHandleStatus("idle");
+        }
+
+        // Returning from GitHub OAuth, or an account that exists without a work
+        // page yet → resume on the work step. A finished page → done.
+        if (hasFinishedOnboarding(builder) && !justConnectedGithub) {
+          setAccountState("complete");
+        } else if (builder?.handle) {
+          setAccountState("active");
+          setStep("work");
+        } else {
+          setAccountState("active");
+          setStep("account");
+        }
       } catch {
         if (active) {
           setExistingBuilder(null);
-          setAccountState("missing-builder");
+          setAccountState("active");
+          setStep("account");
         }
       }
     })();
@@ -149,9 +132,9 @@ export function JoinScreen() {
     return () => {
       active = false;
     };
-  }, [user, authLoading, initialized]);
+  }, [user, authLoading, initialized, justConnectedGithub]);
 
-  // Token invite flow is preserved unchanged
+  // Token invite flow is preserved unchanged.
   if (token) {
     return <JoinTokenInvite token={token} />;
   }
@@ -168,7 +151,7 @@ export function JoinScreen() {
     );
   }
 
-  if (accountState === "has-builder") {
+  if (accountState === "complete") {
     return (
       <FocusShell>
         <div className="flex flex-col gap-3 py-4 text-center">
@@ -184,18 +167,17 @@ export function JoinScreen() {
   }
 
   const emailLocal = user?.email ? (user.email.split("@")[0] ?? "") : "";
-  const handleSuggestions = suggestionsForArtifact(artifact, emailLocal);
+  const handleSuggestions = suggestionsFromEmail(emailLocal);
 
   return (
     <FocusShell
-      align={step === "account" ? "top" : "center"}
-      maxWidth={step === "input" ? 820 : 900}
+      align="top"
+      maxWidth={step === "work" ? 900 : 560}
       cardClassName="border-border shadow-sm"
       fineprint={
         user ? (
           <p className="text-[13px] text-foreground-secondary">
-            Signed in as {user.email ?? "your account"}. We&apos;ll keep this
-            account and create the work page it is missing.
+            Signed in as {user.email ?? "your account"}.
           </p>
         ) : (
           <p className="text-[13px] text-foreground-secondary">
@@ -205,37 +187,27 @@ export function JoinScreen() {
         )
       }
     >
-      {step === "input" && (
-        <JoinProjectInputStep
-          onArtifact={(parsed, raw, ownership) => {
-            setArtifact(parsed);
-            setRawInput(raw);
-            setOwnershipIntent(ownership);
-            if (!handle) {
-              const [suggestion] = suggestionsForArtifact(parsed, emailLocal);
-              if (suggestion) {
-                setHandle(suggestion);
-                setHandleStatus("idle");
-              }
-            }
-            setStep("account");
-          }}
-        />
-      )}
-
-      {step === "account" && artifact && (
-        <JoinAccountCreationStep
-          artifact={artifact}
-          rawInput={rawInput}
-          ownershipIntent={ownershipIntent}
-          visibilityIntent={visibilityIntent}
-          existingBuilder={existingBuilder}
+      {step === "account" && (
+        <JoinAccountStep
           handle={handle}
           setHandle={setHandle}
           handleStatus={handleStatus}
           setHandleStatus={setHandleStatus}
           handleSuggestions={handleSuggestions}
-          onBack={() => setStep("input")}
+          existingHandle={existingBuilder?.handle ?? undefined}
+          onComplete={() => setStep("work")}
+        />
+      )}
+
+      {step === "work" && (
+        <JoinWorkStep
+          handle={handle || existingBuilder?.handle || ""}
+          justConnectedGithub={justConnectedGithub}
+          onBack={
+            user && existingBuilder?.handle
+              ? undefined
+              : () => setStep("account")
+          }
         />
       )}
     </FocusShell>

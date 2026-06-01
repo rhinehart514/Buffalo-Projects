@@ -111,6 +111,13 @@ new product direction.
 - Avoid recruiter-first framing.
 - Avoid making "public work page" the hero promise.
 - Avoid oversized card grids and abstract feature blocks.
+- No hero badge/pill chips that restate the subhead (e.g. a "GitHub
+  optional" pill). If it is true and important, the copy or the demo
+  carries it.
+- No numbered 1-2-3 step lists in the hero. The live work demo shows the
+  flow; a step list reads as generic SaaS filler.
+- The landing explains the CLI/MCP concept and routes to `/developers`.
+  It must not try to be the command reference.
 - Do not lead with "free."
 
 ### Join `/join`
@@ -145,6 +152,20 @@ builder types.
   request vouch, connect source.
 - Settings can expose discovery/privacy complexity, but defaults and
   labels must stay understandable.
+
+### Developers `/developers`
+
+- This is the home for the exhaustive CLI, MCP, and JSON reference. The
+  landing and work pages route here; they must not document the command
+  surface inline.
+- Keep it complete and in sync with what ships: every CLI command, MCP
+  tool, prompt, and resource. An out-of-date reference is worse than a
+  short one — mirror `apps/cli` usage and `apps/mcp` tools/prompts.
+- Use a sticky section rail and grouped reference tables, not marketing
+  cards. Mono only for command signatures, tool names, paths, and env
+  vars — never for headings.
+- Public reads need nothing; owner writes need a token. Make that
+  boundary explicit.
 
 ## Color
 

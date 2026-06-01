@@ -346,6 +346,11 @@ export async function POST(request: Request) {
       availability?: string;
       ownershipIntent?: string;
       avatarUrl?: string;
+      // Account-first onboarding: create the builder + reserve the handle now,
+      // and defer real work items to the authenticated work step (which loops
+      // /api/builder/projects). Without this the POST always mints a placeholder
+      // "My Project" default that the multi-import step would have to clean up.
+      skipDefaultProject?: boolean;
     };
 
     const requestedHandle = body.handle?.trim()
@@ -519,6 +524,13 @@ export async function POST(request: Request) {
       ...(availability ? { availability } : {}),
       ...(avatarUrl ? { avatarUrl } : {}),
     });
+
+    // Account-first: stop after the builder + handle exist. The work step
+    // creates each selected project itself (one default via this same POST with
+    // an artifact, the rest via /api/builder/projects).
+    if (body.skipDefaultProject && ownershipIntent !== "contributed") {
+      return NextResponse.json({ builder }, { status: 201 });
+    }
 
     if (ownershipIntent === "contributed") {
       const externalProjectRef = await createExternalProjectRef(decoded.uid, {

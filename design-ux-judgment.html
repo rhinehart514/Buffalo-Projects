@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Buffalo Projects — Design & UX Judgment Run</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --brand:#2F73F0;--brand-bright:#5C95FF;
+    --canvas:#0A0A0C;--surface:#141417;--elevated:#1c1c20;
+    --tx1:#F5F5F5;--tx2:#A3A3A3;--tx3:#6E6E76;
+    --line:rgba(255,255,255,0.07);--line2:rgba(255,255,255,0.12);
+    --ship:#2F73F0;--fix:#D99126;--kill:#C76060;
+    --maxw:1100px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--canvas);color:var(--tx1);font-family:"Geist",sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+  ::selection{background:rgba(47,115,240,.3)}
+  a{color:inherit;text-decoration:none}
+  .mono{font-family:"Geist Mono",monospace}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 26px}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:50;background:rgba(10,10,12,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:var(--maxw);margin:0 auto;padding:13px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px}
+  .brand .m{width:18px;height:18px;border-radius:5px;background:var(--brand);display:flex;align-items:center;justify-content:center}
+  .brand .m svg{width:11px;height:11px;color:#fff}
+  .nav-links{display:flex;gap:20px;font-size:13px}
+  .nav-links a{color:var(--tx2);transition:.15s}.nav-links a:hover{color:var(--tx1)}
+  @media(max-width:760px){.nav-links{display:none}}
+
+  /* frame band */
+  header.hero{padding:64px 0 40px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-bright);font-weight:600;margin-bottom:18px}
+  h1{font-size:clamp(2rem,4.5vw,3.1rem);font-weight:600;letter-spacing:-.02em;line-height:1.05;max-width:20ch}
+  .frame{margin-top:30px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .fcard{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:15px}
+  .fcard .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin-bottom:7px}
+  .fcard .v{font-size:14px;font-weight:500;color:var(--tx1);line-height:1.35}
+  .fcard .v b{color:var(--brand-bright)}
+  @media(max-width:760px){.frame{grid-template-columns:1fr 1fr}}
+
+  section{padding:60px 0;border-bottom:1px solid var(--line)}
+  .sk{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-bright);font-weight:600;margin-bottom:12px}
+  h2{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:600;letter-spacing:-.015em;line-height:1.1}
+  .lead{margin-top:14px;color:var(--tx2);font-size:16px;max-width:64ch}
+  .lead b{color:var(--tx1);font-weight:500}
+
+  /* spine flow */
+  .spine{margin-top:40px;display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+  .node{flex:1;min-width:130px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 14px;position:relative;text-align:center}
+  .node+.node{margin-left:34px}
+  .node::before{content:"→";position:absolute;left:-26px;top:50%;transform:translateY(-50%);color:var(--tx3);font-size:18px}
+  .node:first-child::before{display:none}
+  .node .stage{font-size:11px;color:var(--tx3);letter-spacing:.05em;text-transform:uppercase}
+  .node .name{font-size:15px;font-weight:600;margin-top:6px}
+  .node .vb{margin-top:10px;display:inline-block}
+  @media(max-width:860px){.spine{flex-direction:column;gap:26px}.node{margin-left:0!important}.node::before{content:"↓";left:50%;top:-22px;transform:translateX(-50%)}}
+
+  /* verdict badge */
+  .vb{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:6px;display:inline-flex;align-items:center;gap:5px}
+  .vb.ship{background:rgba(47,115,240,.14);color:var(--brand-bright);border:1px solid rgba(47,115,240,.3)}
+  .vb.fix{background:rgba(217,145,38,.13);color:#e0a64e;border:1px solid rgba(217,145,38,.3)}
+  .vb.kill{background:rgba(199,96,96,.13);color:#d98080;border:1px solid rgba(199,96,96,.3)}
+
+  /* flow cards (UX run) */
+  .flows{margin-top:36px;display:flex;flex-direction:column;gap:14px}
+  .flow{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;display:grid;grid-template-columns:40px 1fr;gap:18px}
+  .flow .idx{font-family:"Geist Mono",monospace;font-size:22px;color:var(--tx3);line-height:1}
+  .flow .ft{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .flow .ft h3{font-size:17px;font-weight:600}
+  .flow .call{margin-top:12px;color:var(--tx2);font-size:14.5px;line-height:1.55}
+  .flow .call b{color:var(--tx1);font-weight:500}
+  .flow .kill-line{margin-top:12px;font-size:13px;color:var(--tx3);display:flex;gap:8px;align-items:baseline}
+  .flow .kill-line .tag{color:var(--kill);font-weight:600;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;flex-shrink:0;margin-top:1px}
+  .flow .refs{margin-top:13px;display:flex;gap:8px;flex-wrap:wrap}
+  .ref{font-size:11.5px;color:var(--tx2);background:var(--elevated);border:1px solid var(--line);border-radius:6px;padding:3px 9px;transition:.15s}
+  .ref:hover{border-color:var(--brand);color:var(--tx1)}
+  .ref .mono{color:var(--tx3);font-size:10.5px}
+  @media(max-width:620px){.flow{grid-template-columns:1fr;gap:10px}}
+
+  /* design run — surface + wireframe */
+  .surfaces{margin-top:36px;display:flex;flex-direction:column;gap:20px}
+  .surface{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr}
+  .surface .info{padding:24px}
+  .surface .route{font-family:"Geist Mono",monospace;font-size:13px;color:var(--brand-bright);margin-bottom:6px}
+  .surface h3{font-size:18px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .surface .anchor{margin-top:14px;font-size:14px;color:var(--tx2);line-height:1.55}
+  .surface .anchor b{color:var(--tx1);font-weight:500}
+  .surface .killbox{margin-top:16px;padding:12px 14px;background:rgba(199,96,96,.07);border:1px solid rgba(199,96,96,.2);border-radius:9px;font-size:13px;color:var(--tx2)}
+  .surface .killbox .t{color:#d98080;font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}
+  .surface .mock{background:var(--canvas);border-left:1px solid var(--line);padding:20px;display:flex;align-items:center;justify-content:center}
+  @media(max-width:760px){.surface{grid-template-columns:1fr}.surface .mock{border-left:none;border-top:1px solid var(--line)}}
+
+  /* wireframe primitives */
+  .wf{width:100%;background:var(--surface);border:1px solid var(--line2);border-radius:10px;overflow:hidden;font-size:0}
+  .wf-bar{height:26px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:5px;padding:0 10px;background:rgba(255,255,255,.015)}
+  .wf-dot{width:6px;height:6px;border-radius:50%;background:var(--line2)}
+  .wf-dot.blue{background:var(--brand)}
+  .wf-b{height:8px;border-radius:3px;background:var(--elevated)}
+  .wf-b.bl{background:rgba(47,115,240,.4)}
+  .wf-b.lt{background:#2a2a30}
+  .pad{padding:12px}
+  .col{display:flex;flex-direction:column}
+  .gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}
+  .row{display:flex}
+  .twopane{display:grid;grid-template-columns:1fr 1fr}
+  .twopane>div{padding:12px}
+  .twopane>div+div{border-left:1px solid var(--line)}
+  .chip{height:14px;border-radius:7px;background:var(--elevated);border:1px solid var(--line)}
+  .chip.on{background:rgba(47,115,240,.18);border-color:rgba(47,115,240,.4)}
+  .entry{display:grid;grid-template-columns:16px 1fr auto;gap:7px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+  .entry:first-child{border-top:none}
+  .sq{width:16px;height:16px;border-radius:4px;background:var(--elevated);border:1px solid var(--line)}
+  .sq.ai{background:rgba(47,115,240,.15);border-color:rgba(47,115,240,.4)}
+  .stat{flex:1;border:1px solid var(--line);border-radius:7px;padding:8px}
+  .heat{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+  .cell{aspect-ratio:1;border-radius:2px;background:var(--elevated)}
+  .cell.a{background:rgba(47,115,240,.35)}.cell.b{background:rgba(47,115,240,.6)}.cell.c{background:var(--brand)}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--elevated);border:1px solid var(--line)}
+  .btn-wf{flex:1;height:24px;border-radius:6px;border:1px solid var(--line2)}
+  .btn-wf.pri{background:#fff}
+  .yr{font-family:"Geist Mono",monospace;font-size:9px;color:var(--tx3)}
+
+  /* camps */
+  .camps{margin-top:36px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .camp{border-radius:14px;padding:20px;border:1px solid var(--line)}
+  .camp.good{background:rgba(47,115,240,.05);border-color:rgba(47,115,240,.25)}
+  .camp.trap{background:rgba(199,96,96,.05);border-color:rgba(199,96,96,.25)}
+  .camp .ct{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .camp .cl{margin-top:6px;font-size:12.5px;color:var(--tx3)}
+  .camp .apps{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
+  .camp .apps span{font-size:11.5px;color:var(--tx2);background:var(--elevated);border:1px solid var(--line);border-radius:5px;padding:2px 8px}
+  .camp.trap .apps span{color:#d98080;border-color:rgba(199,96,96,.2)}
+  @media(max-width:760px){.camps{grid-template-columns:1fr}}
+
+  /* moves */
+  .moves{margin-top:34px;display:flex;flex-direction:column;gap:12px}
+  .move{display:grid;grid-template-columns:34px 1fr;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:18px 20px}
+  .move .rank{width:34px;height:34px;border-radius:9px;background:var(--brand);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .move.r2 .rank,.move.r3 .rank,.move.r4 .rank,.move.r5 .rank{background:var(--elevated);color:var(--tx2);border:1px solid var(--line2)}
+  .move h3{font-size:16px;font-weight:600}
+  .move p{margin-top:6px;color:var(--tx2);font-size:14px;line-height:1.5}
+  .move .test{margin-top:9px;font-size:12.5px;color:var(--brand-bright);display:flex;gap:7px;align-items:baseline}
+  .move .test .tag{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--tx3);flex-shrink:0}
+
+  .punch{margin-top:40px;padding:24px;border:1px solid rgba(217,145,38,.3);background:rgba(217,145,38,.06);border-radius:14px}
+  .punch .t{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#e0a64e;font-weight:700;margin-bottom:10px}
+  .punch p{font-size:16px;line-height:1.6;color:var(--tx1)}
+  .punch p b{color:#e0a64e}
+
+  footer{padding:40px 0 70px;color:var(--tx3);font-size:13px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <div class="brand"><span class="m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Buffalo Projects · Judgment Run</div>
+    <div class="nav-links">
+      <a href="#spine">Spine</a><a href="#ux">UX run</a><a href="#design">Design run</a><a href="#camps">Camps</a><a href="#moves">Moves</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Design &amp; UX judgment · grounded in repo + Mobbin · 2026-05-31</div>
+    <h1>Every verdict hangs on one question: does this make a builder come back and log again?</h1>
+    <div class="frame">
+      <div class="fcard"><div class="k">Product shape</div><div class="v">Purely <b>outbound</b>. Make a record, send the link. No browse/feed.</div></div>
+      <div class="fcard"><div class="k">Metric that matters</div><div class="v"><b>Return-to-log</b> retention — not first publish.</div></div>
+      <div class="fcard"><div class="k">The magic</div><div class="v">The agent as a <b>visible author</b> on the log.</div></div>
+      <div class="fcard"><div class="k">Hard constraint</div><div class="v"><b>Not GitHub-gated.</b> Paste one thing, any source.</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- SPINE -->
+<section id="spine">
+  <div class="wrap">
+    <div class="sk">The spine loop</div>
+    <h2>The loop everything serves</h2>
+    <p class="lead">Six stages. Each gets a verdict. The order is the priority — secondary surfaces (events, docs, settings) hang off this, they don't compete with it.</p>
+    <div class="spine">
+      <div class="node"><div class="stage">01 Land</div><div class="name">/</div><div class="vb fix">Fix</div></div>
+      <div class="node"><div class="stage">02 Activate</div><div class="name">/join</div><div class="vb fix">Fix</div></div>
+      <div class="node"><div class="stage">03 Log</div><div class="name">/app</div><div class="vb ship">Ship+</div></div>
+      <div class="node"><div class="stage">04 Send</div><div class="name">copy link</div><div class="vb fix">Fix</div></div>
+      <div class="node"><div class="stage">05 Validate</div><div class="name">/vouch</div><div class="vb fix">Fix</div></div>
+      <div class="node"><div class="stage">06 Return</div><div class="name">re-log</div><div class="vb kill">Missing</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- UX RUN -->
+<section id="ux">
+  <div class="wrap">
+    <div class="sk">UX judgment run</div>
+    <h2>The flows — sequence, friction, retention</h2>
+    <p class="lead">Not "is it pretty." <b>Does the interaction pull the builder through the loop and back into it.</b></p>
+    <div class="flows">
+
+      <div class="flow">
+        <div class="idx">01</div>
+        <div>
+          <div class="ft"><h3>Activation: land → join → first record</h3><span class="vb fix">Fix · highest stakes</span></div>
+          <div class="call">Produce a <b>visible work record before account creation</b>. Paste one thing → detect source → render a live preview → <b>then</b> signup as the reward gate, not the entry gate. Live-preview-right, minimal-input-left.</div>
+          <div class="kill-line"><span class="tag">Kill</span><span>Any signup-before-payoff. Any form that surrounds the single input. Faking a rich preview when the parse is thin — say so, invite a second source.</span></div>
+          <div class="refs"><a class="ref" href="https://mobbin.com/screens/9c1582e7-8672-4b70-a808-ec127c73b283">Gamma <span class="mono">multi-source intake</span></a><a class="ref" href="https://mobbin.com/screens/f653e62f-7f28-4882-b975-cfbdfc0ec55d">Gorgias <span class="mono">live preview</span></a></div>
+        </div>
+      </div>
+
+      <div class="flow">
+        <div class="idx">02</div>
+        <div>
+          <div class="ft"><h3>Core loop: log work + the magic moment</h3><span class="vb ship">Ship harder</span></div>
+          <div class="call">System-log framing, not social-post framing. The most differentiated interaction — <b>"logged by Claude via MCP" writing itself</b> — is underexposed. First-run /app should stage it: connect a source, watch one entry appear. Treat agent-written work as a headline metric.</div>
+          <div class="kill-line"><span class="tag">Kill</span><span>Avatar-led rows / like affordances that read as a feed (your §5 "looks social" risk).</span></div>
+          <div class="refs"><a class="ref" href="https://mobbin.com/screens/410cc0b2-bf67-4533-8c6c-79bf7a2dd839">Mintlify <span class="mono">actor log</span></a><a class="ref" href="https://mobbin.com/screens/328094f0-7e58-492b-bed0-4ac7c426f836">Replit <span class="mono">checkpoints</span></a><a class="ref" href="https://mobbin.com/screens/d0f596f9-78ed-4e3f-b56c-510a4cb5a84d">Cursor <span class="mono">agent metric</span></a></div>
+        </div>
+      </div>
+
+      <div class="flow">
+        <div class="idx">03</div>
+        <div>
+          <div class="ft"><h3>Send / publish — the outbound act</h3><span class="vb fix">Fix</span></div>
+          <div class="call">All value realizes at <b>copy-link-and-send</b>. It must be the most frictionless gesture in the app — persistent, one-click. The copy moment is peak intent: show "here's what they'll see" inline. Publish folds into per-entry visibility — no ceremony.</div>
+          <div class="kill-line"><span class="tag">Kill</span><span>A separate "publish your page" ritual. Making the builder navigate away to preview.</span></div>
+        </div>
+      </div>
+
+      <div class="flow">
+        <div class="idx">04</div>
+        <div>
+          <div class="ft"><h3>Validation — request + redeem</h3><span class="vb fix">Fix · two flows</span></div>
+          <div class="call">Request side = a DM, not a compliance workflow (steal the status lifecycle, drop the HR feel). Redeem side (<span class="mono">/vouch/[token]</span>) = <b>the work in frame</b> + one confident approve/decline, zero account. A mentor confirming "Won 1st @ UB Hacking" must <b>see the entry</b>.</div>
+          <div class="kill-line"><span class="tag">Kill</span><span>Yes/no vouch with no artifact shown → low-trust validation that poisons the whole proposition.</span></div>
+          <div class="refs"><a class="ref" href="https://mobbin.com/screens/3728d4f3-6f3b-420a-9fb4-dce879d19832">Fiverr <span class="mono">approve-artifact</span></a><a class="ref" href="https://mobbin.com/screens/84cb9f05-9224-4199-8929-24efd6a5d15d">Contra <span class="mono">request review</span></a></div>
+        </div>
+      </div>
+
+      <div class="flow">
+        <div class="idx">05</div>
+        <div>
+          <div class="ft"><h3>Return-to-log retention</h3><span class="vb kill">Missing · the only one that matters</span></div>
+          <div class="call">Per your §10, retention IS the falsifiable bet — and <b>nothing currently pulls a builder back</b>. The honest trigger (no feeds, no follows): real source activity → <b>"3 things shipped since you last logged — review and publish?"</b> A factual nudge from GitHub/MCP, not manufactured engagement.</div>
+          <div class="kill-line"><span class="tag">Kill</span><span>Social notifications, vanity streaks. Build the factual trigger before any new surface.</span></div>
+        </div>
+      </div>
+
+      <div class="flow">
+        <div class="idx">06</div>
+        <div>
+          <div class="ft"><h3>IA coherence — kill the orphans</h3><span class="vb kill">Kill</span></div>
+          <div class="call">Route tree still carries <span class="mono">discover/</span>, <span class="mono">example/</span>, <span class="mono">how-it-works/</span>, <span class="mono">app/discover/</span> — "deferred" but half-alive. <b>A coherent 12-route product beats an 18-route one with 6 ghosts.</b> 404 or redirect them.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- DESIGN RUN -->
+<section id="design">
+  <div class="wrap">
+    <div class="sk">Design judgment run</div>
+    <h2>The surfaces — pattern to adopt, what to kill</h2>
+    <p class="lead">Wireframes show the <b>recommended pattern</b>, not the reference. Two camps run through everything: system-tool for private surfaces, editorial-restraint for the public record.</p>
+    <div class="surfaces">
+
+      <!-- JOIN -->
+      <div class="surface">
+        <div class="info">
+          <div class="route">/join</div>
+          <h3>Activation intake <span class="vb fix">Fix</span></h3>
+          <div class="anchor">Adopt <b>Gamma's multi-source intake</b> + Gorgias live-preview-right. Source detection as a quiet text marker. The preview pane carries all the intelligence.</div>
+          <div class="killbox"><div class="t">Kill</div>Multi-field forms. Fake generation animations / pulsing dots.</div>
+        </div>
+        <div class="mock">
+          <div class="wf">
+            <div class="wf-bar"><span class="wf-dot"></span><span class="wf-dot"></span><span class="wf-dot"></span></div>
+            <div class="twopane">
+              <div class="col gap10">
+                <div class="wf-b lt" style="width:60%"></div>
+                <div class="wf-b" style="height:22px;border:1px solid var(--line2);background:var(--canvas)"></div>
+                <div class="row gap6"><span class="chip on" style="width:40px"></span><span class="chip" style="width:34px"></span><span class="chip" style="width:46px"></span></div>
+                <div class="wf-b lt" style="width:30%;margin-top:4px"></div>
+              </div>
+              <div class="col gap8" style="background:rgba(47,115,240,.04)">
+                <div class="wf-b bl" style="width:50%"></div>
+                <div class="entry"><span class="sq ai"></span><span class="wf-b" style="width:80%"></span><span class="wf-b lt" style="width:14px"></span></div>
+                <div class="entry"><span class="sq"></span><span class="wf-b" style="width:70%"></span><span class="wf-b lt" style="width:14px"></span></div>
+                <div class="entry"><span class="sq"></span><span class="wf-b" style="width:75%"></span><span class="wf-b lt" style="width:14px"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- APP -->
+      <div class="surface">
+        <div class="info">
+          <div class="route">/app</div>
+          <h3>The work hub <span class="vb ship">Ship+</span></h3>
+          <div class="anchor"><b>Mintlify actor-log + Cursor stat-strip</b>, dark. Velocity stats on top, actor-attributed log below, heat map, projects demoted to filter chips. Machine refs in mono.</div>
+          <div class="killbox"><div class="t">Kill</div>Projects-grid-as-hero. Avatar-led rows that read social.</div>
+        </div>
+        <div class="mock">
+          <div class="wf">
+            <div class="wf-bar"><span class="wf-dot blue"></span><span class="wf-b lt" style="width:60px;height:7px"></span></div>
+            <div class="pad col gap8">
+              <div class="row gap6"><span class="stat"><div class="wf-b bl" style="width:40%;height:12px"></div><div class="wf-b lt" style="width:80%;margin-top:5px"></div></span><span class="stat"><div class="wf-b bl" style="width:40%;height:12px"></div><div class="wf-b lt" style="width:80%;margin-top:5px"></div></span><span class="stat"><div class="wf-b bl" style="width:40%;height:12px"></div><div class="wf-b lt" style="width:80%;margin-top:5px"></div></span></div>
+              <div class="row gap6" style="margin-top:2px"><span class="chip on" style="width:30px"></span><span class="chip" style="width:38px"></span><span class="chip" style="width:30px"></span></div>
+              <div class="entry"><span class="sq ai"></span><span class="wf-b" style="width:85%"></span><span class="wf-b lt" style="width:18px"></span></div>
+              <div class="entry"><span class="sq"></span><span class="wf-b" style="width:72%"></span><span class="wf-b lt" style="width:18px"></span></div>
+              <div class="entry"><span class="sq ai"></span><span class="wf-b" style="width:78%"></span><span class="wf-b lt" style="width:18px"></span></div>
+              <div class="entry"><span class="sq"></span><span class="wf-b" style="width:64%"></span><span class="wf-b lt" style="width:18px"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B/HANDLE -->
+      <div class="surface">
+        <div class="info">
+          <div class="route">/b/[handle]</div>
+          <h3>Public work record <span class="vb fix">Fix · collapse to one frame</span></h3>
+          <div class="anchor"><b>Read.cv is the north star.</b> Dark, editorial, identity-supports-work, chronological work with real substance. Collapse the stacked triple-hero (the named gap).</div>
+          <div class="killbox"><div class="t">Kill — the marketplace/portfolio pull</div>Bento (link-in-bio) · Braintrust/Upwork (recruiter) · Contra (portfolio template). All signal résumé, not receipts.</div>
+        </div>
+        <div class="mock">
+          <div class="wf">
+            <div class="wf-bar"><span class="wf-dot"></span></div>
+            <div class="pad col gap10">
+              <div class="row gap8" style="align-items:center"><span class="avatar"></span><div class="col gap6"><div class="wf-b" style="width:90px;height:11px"></div><div class="wf-b lt" style="width:120px"></div></div></div>
+              <div class="wf-b lt" style="width:100%"></div><div class="wf-b lt" style="width:80%;margin-top:-2px"></div>
+              <div class="row gap8" style="margin-top:6px"><span class="yr">2026</span><div class="col gap6" style="flex:1"><div class="wf-b" style="width:60%;height:10px"></div><div class="wf-b lt" style="width:95%"></div><div class="wf-b lt" style="width:88%"></div></div></div>
+              <div class="row gap8"><span class="yr">2025</span><div class="col gap6" style="flex:1"><div class="wf-b" style="width:55%;height:10px"></div><div class="wf-b lt" style="width:90%"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VOUCH -->
+      <div class="surface">
+        <div class="info">
+          <div class="route">/vouch/[token]</div>
+          <h3>Vouch redeem <span class="vb fix">Fix</span></h3>
+          <div class="anchor"><b>Fiverr's focused-decision frame</b>, dark. The artifact in view, who's asking, one confident approve/decline. Zero account. One job.</div>
+          <div class="killbox"><div class="t">Kill</div>Steppers, sidebars, dashboard chrome (the Employment Hero HR look).</div>
+        </div>
+        <div class="mock">
+          <div class="wf">
+            <div class="wf-bar"><span class="wf-dot"></span></div>
+            <div class="pad col gap10" style="align-items:center;padding:18px">
+              <div class="wf-b lt" style="width:70%"></div>
+              <div style="width:100%;border:1px solid var(--line2);border-radius:8px;padding:10px;background:var(--canvas)" class="col gap6">
+                <div class="row gap6"><span class="sq" style="background:rgba(47,115,240,.15)"></span><div class="wf-b" style="width:60%;height:10px"></div></div>
+                <div class="wf-b lt" style="width:85%"></div>
+              </div>
+              <div class="row gap8" style="width:100%;margin-top:4px"><span class="btn-wf pri"></span><span class="btn-wf"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEATMAP -->
+      <div class="surface">
+        <div class="info">
+          <div class="route">/app · heat-map drill-down</div>
+          <h3>Activity drill-down <span class="vb ship">Build · named gap</span></h3>
+          <div class="anchor"><b>GitHub/GitLab commit-time grid as a filter control</b> over the existing log. Click a cell → the log below filters to those events. Not a separate analytics page.</div>
+          <div class="killbox"><div class="t">Kill</div>A standalone analytics surface. Exposing raw private payloads.</div>
+        </div>
+        <div class="mock">
+          <div class="wf">
+            <div class="wf-bar"><span class="wf-dot blue"></span></div>
+            <div class="pad col gap10">
+              <div class="heat">
+                <span class="cell"></span><span class="cell a"></span><span class="cell"></span><span class="cell c"></span><span class="cell b"></span><span class="cell"></span><span class="cell a"></span><span class="cell"></span><span class="cell b"></span><span class="cell c"></span><span class="cell a"></span><span class="cell"></span>
+                <span class="cell a"></span><span class="cell"></span><span class="cell b"></span><span class="cell"></span><span class="cell c"></span><span class="cell a"></span><span class="cell"></span><span class="cell"></span><span class="cell a"></span><span class="cell b"></span><span class="cell"></span><span class="cell c"></span>
+              </div>
+              <div class="entry"><span class="sq ai"></span><span class="wf-b" style="width:80%"></span></div>
+              <div class="entry"><span class="sq"></span><span class="wf-b" style="width:68%"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CAMPS -->
+<section id="camps">
+  <div class="wrap">
+    <div class="sk">The two camps + the trap</div>
+    <h2>Discipline = picking the right camp per surface</h2>
+    <div class="camps">
+      <div class="camp good">
+        <div class="ct">System-tool</div>
+        <div class="cl">Private / work surfaces. Dense, status-driven, machine-honest.</div>
+        <div class="apps"><span>Mintlify</span><span>Replit</span><span>Cursor</span><span>GitHub</span><span>GitLab</span></div>
+      </div>
+      <div class="camp good">
+        <div class="ct">Editorial-restraint</div>
+        <div class="cl">The public record. Identity supports the work; the work carries the page.</div>
+        <div class="apps"><span>Read.cv</span></div>
+      </div>
+      <div class="camp trap">
+        <div class="ct">⚠ Marketplace / portfolio</div>
+        <div class="cl">Shows up because you're adjacent to it. Wrong every time — signals recruiter-first, résumé not receipts.</div>
+        <div class="apps"><span>Contra</span><span>Braintrust</span><span>Upwork</span><span>Bento</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MOVES -->
+<section id="moves">
+  <div class="wrap">
+    <div class="sk">Highest-leverage moves</div>
+    <h2>Ranked, with the cheapest test</h2>
+    <div class="moves">
+      <div class="move r1">
+        <div class="rank">1</div>
+        <div>
+          <h3>Build the return-to-log trigger</h3>
+          <p>The only metric that validates the whole bet, and nothing currently serves it.</p>
+          <div class="test"><span class="tag">Test</span>DM 5 builders "3 commits since you logged — want to publish them?" Measure return.</div>
+        </div>
+      </div>
+      <div class="move r2">
+        <div class="rank">2</div>
+        <div>
+          <h3>Make /join produce a record before signup</h3>
+          <p>Activation is where you lose people. The record must exist before the account ask.</p>
+          <div class="test"><span class="tag">Test</span>Watch 3 students paste one thing; count how many reach a record they'd send.</div>
+        </div>
+      </div>
+      <div class="move r3">
+        <div class="rank">3</div>
+        <div>
+          <h3>Collapse /b/[handle] to the Read.cv single frame</h3>
+          <p>The artifact every other flow exists to produce. Kill the triple-hero stack.</p>
+        </div>
+      </div>
+      <div class="move r4">
+        <div class="rank">4</div>
+        <div>
+          <h3>Stage the agent-writes-itself moment in first-run /app</h3>
+          <p>Your one truly differentiated interaction, currently buried.</p>
+        </div>
+      </div>
+      <div class="move r5">
+        <div class="rank">5</div>
+        <div>
+          <h3>Artifact in the vouch redeem page · kill orphan routes</h3>
+          <p>Raises validation trust; removes IA debt.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="punch">
+      <div class="t">The uncomfortable truth</div>
+      <p>The design is mostly <b>right</b> and mostly <b>already in your docs</b>. The gap isn't taste — it's that the <b>retention loop (move #1) doesn't exist yet</b>, and no amount of Mobbin polish on the public page fixes a product people don't return to. Spend the next cycle there.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Buffalo Projects — design &amp; UX judgment run. Wireframes are recommended patterns, not reference screenshots. Reference links open Mobbin.</div>
+</footer>
+
+</body>
+</html>

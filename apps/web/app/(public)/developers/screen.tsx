@@ -1,8 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 
-import { Button, Surface } from "@/components/ui-next";
+import { Button, Rail, Surface } from "@/components/ui-next";
+
+const CLI_INSTALL = `# Install the CLI
+npm i -g buffalo-projects
+
+# Connect your account (or set BUFFALO_TOKEN for CI/MCP)
+buffalo login
+
+# Start a project record in the current repo
+buffalo init
+buffalo log "Shipped the public work page"`;
 
 const MCP_CONFIG = `// ~/.claude/mcp.json
 {
@@ -18,214 +29,597 @@ const MCP_CONFIG = `// ~/.claude/mcp.json
   }
 }`;
 
-const RESOURCES: { uri: string; description: string }[] = [
+const JSON_TWIN = `GET /b/{handle}
+<link rel="alternate" type="application/json"
+      href="/b/{handle}/json" />`;
+
+type Ref = { name: string; desc: string };
+type Group = { group: string; items: Ref[] };
+
+// Mirrors apps/cli usage(). Keep in sync when commands change.
+const CLI_COMMANDS: Group[] = [
   {
-    uri: "buffalo://schema/project",
-    description: "Zod-derived JSON schema for a project record.",
+    group: "Setup",
+    items: [
+      {
+        name: "buffalo init [--template <type>]",
+        desc: "Create a project.md in the current repo from a track template.",
+      },
+      {
+        name: "buffalo new --from <example-id>",
+        desc: "Start a new project.md from a worked example.",
+      },
+      {
+        name: "buffalo login",
+        desc: "Connect your Buffalo Projects account and store a token locally.",
+      },
+      {
+        name: "buffalo auth",
+        desc: "Show the connected account, or whether BUFFALO_TOKEN is set.",
+      },
+      {
+        name: "buffalo config [get | set <key> <value>]",
+        desc: "Read or write local CLI configuration.",
+      },
+    ],
   },
   {
-    uri: "buffalo://templates/{type}",
-    description: "Starter project.md templates by track.",
+    group: "Author work",
+    items: [
+      {
+        name: "buffalo log <what you shipped> [--note] [--project]",
+        desc: "Append a work entry to your log straight from the terminal.",
+      },
+      {
+        name: "buffalo add milestone <title> [--note]",
+        desc: "Record a dated milestone on the current project.",
+      },
+      {
+        name: "buffalo add evidence <file-or-url> [--caption] [--milestone]",
+        desc: "Attach an inspectable source — repo, link, doc, or screenshot.",
+      },
+      {
+        name: "buffalo capture [--days <n>] [--accept <id,id|all>]",
+        desc: "Turn recent local activity into proposed work entries.",
+      },
+    ],
   },
   {
-    uri: "buffalo://examples/{type}",
-    description: "Worked examples of shipped projects by track.",
+    group: "Discover & lint",
+    items: [
+      {
+        name: "buffalo scan [--days <n>] [--dry-run] [--yes]",
+        desc: "Detect distinct projects in the codebase worth adding.",
+      },
+      {
+        name: "buffalo examples <type>",
+        desc: "Print high-density worked examples for a track.",
+      },
+      {
+        name: "buffalo lint [project.md]",
+        desc: "Run the density rubric and list addressable gaps.",
+      },
+    ],
   },
   {
-    uri: "buffalo://rubric",
-    description: "Density-scoring rubric used to grade builder pages.",
+    group: "Sync",
+    items: [
+      {
+        name: "buffalo status",
+        desc: "Show local vs. hosted state for the current project.",
+      },
+      {
+        name: "buffalo diff [--remote <path>]",
+        desc: "Show what a push would change on the hosted record.",
+      },
+      {
+        name: "buffalo preview",
+        desc: "Render the project.md as it will appear once pushed.",
+      },
+      {
+        name: "buffalo push [--remote <path>] [--force]",
+        desc: "Write the local project.md to your hosted record.",
+      },
+      {
+        name: "buffalo pull [--remote <path>] [--force]",
+        desc: "Pull the hosted record back into local project.md.",
+      },
+      {
+        name: "buffalo ci [--push]",
+        desc: "Lint, then optionally push — built for CI pipelines.",
+      },
+    ],
   },
 ];
 
-const TOOLS: { name: string; description: string }[] = [
+// Mirrors buffaloTools in apps/mcp. Keep in sync when tools change.
+const MCP_TOOLS: Group[] = [
   {
-    name: "buffalo.scan_repo",
-    description: "Detect distinct projects in a local codebase.",
+    group: "Account",
+    items: [
+      {
+        name: "buffalo.auth_status",
+        desc: "Check whether the server has a connected builder account and return setup instructions.",
+      },
+    ],
   },
   {
-    name: "buffalo.add_projects",
-    description: "Persist selected scan candidates as link-only projects.",
+    group: "Draft & density",
+    items: [
+      {
+        name: "buffalo.draft_project",
+        desc: "Create a structured project draft from a conversational description.",
+      },
+      {
+        name: "buffalo.check_density",
+        desc: "Return density dimensions and addressable gaps for a project or project.md body.",
+      },
+      {
+        name: "buffalo.lint_section",
+        desc: "Run density feedback against one project.md section.",
+      },
+      {
+        name: "buffalo.suggest_evidence",
+        desc: "Suggest inspectable evidence from context without attaching anything.",
+      },
+      {
+        name: "buffalo.compare_to_examples",
+        desc: "Compare a draft to high-density examples for its track.",
+      },
+    ],
   },
   {
-    name: "buffalo.save_work",
-    description: "Write retry-safe work entries with optional source URLs.",
+    group: "Work log",
+    items: [
+      {
+        name: "buffalo.save_work",
+        desc: "Persist a work entry to the authenticated log. Retry-safe, with optional source URL.",
+      },
+      {
+        name: "buffalo.list_work",
+        desc: "Read recent work entries before summarizing or updating.",
+      },
+      {
+        name: "buffalo.get_velocity",
+        desc: "Summarize recent work by source, active day, and latest entries.",
+      },
+      {
+        name: "buffalo.log_milestone",
+        desc: "Return project.md with a dated milestone appended, for preview.",
+      },
+    ],
   },
   {
-    name: "buffalo.list_work",
-    description: "Read recent work entries before summarizing or updating.",
+    group: "Projects",
+    items: [
+      {
+        name: "buffalo.list_projects",
+        desc: "Read the authenticated builder's projects from the hosted API.",
+      },
+      {
+        name: "buffalo.get_project",
+        desc: "Read one project by ID.",
+      },
+      {
+        name: "buffalo.add_projects",
+        desc: "Persist chosen scan candidates as link-only projects (publishing stays explicit).",
+      },
+      {
+        name: "buffalo.update_project",
+        desc: "Add detail to a project — description, skills, current ask, proof, evidence, repo.",
+      },
+    ],
   },
   {
-    name: "buffalo.get_velocity",
-    description:
-      "Summarize recent work by source, active day, and latest entry.",
+    group: "Scan & discovery",
+    items: [
+      {
+        name: "buffalo.scan_repo",
+        desc: "Scan one local codebase and propose distinct projects. Read-only.",
+      },
+      {
+        name: "buffalo.find_projects",
+        desc: "Scan approved roots, dedupe against the account, and return a redacted preview.",
+      },
+      {
+        name: "buffalo.preview_project_writes",
+        desc: "Show exactly what fields would be sent before add_projects. Redacts local paths.",
+      },
+      {
+        name: "buffalo.refresh_projects",
+        desc: "Rescan approved roots and propose project updates or private work entries.",
+      },
+      {
+        name: "buffalo.ignore_projects",
+        desc: "Add candidates to the remote never-list so they stop reappearing in scans.",
+      },
+    ],
   },
   {
-    name: "buffalo.request_vouch",
-    description: "Create a validation link after meaningful work is logged.",
+    group: "Briefs, graph & validation",
+    items: [
+      {
+        name: "buffalo.build_resume_brief",
+        desc: "Build a resume-quality builder brief from approved local metadata.",
+      },
+      {
+        name: "buffalo.build_evidence_graph",
+        desc: "Build the evidence graph: projects, skills, claims, evidence, confidence, proof gaps.",
+      },
+      {
+        name: "buffalo.suggest_next_proof",
+        desc: "Suggest the next proof moves that make a builder profile more credible.",
+      },
+      {
+        name: "buffalo.request_vouch",
+        desc: "Create a vouch request link after meaningful work is logged.",
+      },
+    ],
   },
 ];
+
+// Mirrors buffaloPrompts in apps/mcp.
+const MCP_PROMPTS: Ref[] = [
+  {
+    name: "buffalo:onboarding",
+    desc: "Check auth, explain local-first discovery, and guide token setup.",
+  },
+  {
+    name: "buffalo:first-run-inventory",
+    desc: "Ask which local roots are approved, scan them, and create only approved projects.",
+  },
+  {
+    name: "buffalo:intake",
+    desc: "Guide a student from rough notes to a project draft. Ask for evidence first.",
+  },
+  {
+    name: "buffalo:resume-brief",
+    desc: "Build a resume-quality brief from approved local project metadata.",
+  },
+  {
+    name: "buffalo:evidence-graph",
+    desc: "Connect projects, skills, claims, evidence, and proof gaps.",
+  },
+  {
+    name: "buffalo:proof-gaps",
+    desc: "Find the next proof moves: missing evidence, unclear outcomes, stale activity.",
+  },
+  {
+    name: "buffalo:post-hackathon",
+    desc: "Capture the minimum durable record after an event: what shipped, who, what proof.",
+  },
+  {
+    name: "buffalo:prep-for-recruiter",
+    desc: "Strengthen a project for external review: clarity, evidence, outcomes, current ask.",
+  },
+  {
+    name: "buffalo:weekly-update",
+    desc: "Ask what shipped, what changed, what evidence appeared, what milestone to log.",
+  },
+];
+
+const RESOURCES: Ref[] = [
+  {
+    name: "buffalo://schema/project",
+    desc: "Zod-derived JSON schema for a project record.",
+  },
+  {
+    name: "buffalo://templates/{type}",
+    desc: "Starter project.md templates by track.",
+  },
+  {
+    name: "buffalo://examples/{type}",
+    desc: "Worked examples of shipped projects by track.",
+  },
+  {
+    name: "buffalo://rubric",
+    desc: "Density-scoring rubric used to grade builder pages.",
+  },
+];
+
+const SECTIONS = [
+  { id: "install", label: "Install" },
+  { id: "auth", label: "Authentication" },
+  { id: "cli", label: "CLI reference" },
+  { id: "mcp-tools", label: "MCP tools" },
+  { id: "mcp-prompts", label: "MCP prompts" },
+  { id: "resources", label: "MCP resources" },
+  { id: "json", label: "JSON twin" },
+];
+
+function RailLink({ href, children }: { href: string; children: string }) {
+  return (
+    <a
+      href={href}
+      className="block rounded-control px-2.5 py-1.5 text-[13px] text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground"
+    >
+      {children}
+    </a>
+  );
+}
+
+function SectionHead({
+  eyebrow,
+  title,
+  children,
+}: {
+  eyebrow: string;
+  title: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div>
+      <p className="eyebrow">{eyebrow}</p>
+      <h2 className="mt-4 text-[24px] font-semibold leading-[1.12] tracking-normal text-foreground sm:text-[30px]">
+        {title}
+      </h2>
+      {children ? (
+        <p className="mt-4 max-w-[62ch] text-[14.5px] leading-[1.6] text-foreground-secondary">
+          {children}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Grouped reference list — one mono signature per row, prose on the right. */
+function RefTable({ groups }: { groups: Group[] }) {
+  return (
+    <div className="mt-7 flex flex-col gap-8">
+      {groups.map((group) => (
+        <div key={group.group}>
+          <p className="eyebrow-mono mb-3">{group.group}</p>
+          <Surface
+            variant="panel"
+            radius="lg"
+            padding="md"
+            className="divide-y divide-border"
+          >
+            {group.items.map((item) => (
+              <div
+                key={item.name}
+                className="grid grid-cols-1 gap-1.5 py-3.5 first:pt-2 last:pb-2 md:grid-cols-[minmax(0,300px)_1fr] md:gap-8"
+              >
+                <code className="break-words font-mono text-[12.5px] leading-[1.5] text-foreground">
+                  {item.name}
+                </code>
+                <p className="text-[13.5px] leading-[1.55] text-foreground-secondary">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </Surface>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FlatTable({ items }: { items: Ref[] }) {
+  return (
+    <Surface
+      variant="panel"
+      radius="lg"
+      padding="md"
+      className="mt-7 divide-y divide-border"
+    >
+      {items.map((item) => (
+        <div
+          key={item.name}
+          className="grid grid-cols-1 gap-1.5 py-3.5 first:pt-2 last:pb-2 md:grid-cols-[minmax(0,300px)_1fr] md:gap-8"
+        >
+          <code className="break-words font-mono text-[12.5px] leading-[1.5] text-foreground">
+            {item.name}
+          </code>
+          <p className="text-[13.5px] leading-[1.55] text-foreground-secondary">
+            {item.desc}
+          </p>
+        </div>
+      ))}
+    </Surface>
+  );
+}
 
 export function DevelopersScreen() {
   return (
     <div className="relative min-h-screen bg-background text-foreground">
-      <div className="mx-auto max-w-[1100px] px-6 pb-24 pt-20 md:px-10 md:pt-28">
-        {/* Hero */}
-        <section className="max-w-[720px]">
+      {/* HERO */}
+      <section>
+        <div className="mx-auto max-w-[1100px] px-6 pb-12 pt-20 md:px-10 md:pb-16 md:pt-28">
           <p className="eyebrow">Developers</p>
-          <h1 className="mt-4 text-balance text-[40px] font-semibold leading-[1.04] tracking-normal text-foreground sm:text-[52px]">
+          <h1 className="mt-4 text-balance text-[40px] font-semibold leading-[1.03] tracking-normal text-foreground sm:text-[56px]">
             Buffalo Projects, machine-readable.
           </h1>
-          <p className="mt-5 max-w-[600px] text-[15.5px] leading-[1.6] text-foreground-secondary md:text-[17px]">
-            Public pages expose a Work Velocity Packet at{" "}
+          <p className="mt-5 max-w-[64ch] text-[15.5px] leading-[1.6] text-foreground-secondary md:text-[17px]">
+            One write path, two front doors. The CLI and the{" "}
+            <span className="font-mono text-foreground">
+              buffalo-projects-mcp
+            </span>{" "}
+            package share the same project schema and owner-authenticated APIs,
+            so anything you can do from the terminal, your agent can do too.
+            Every public page also exposes a Work Velocity Packet at{" "}
             <span className="font-mono text-foreground">
               /b/{"{handle}"}/json
             </span>
-            . Builder-authorized tools use the Buffalo Projects MCP package and
-            the same API-key write path as the CLI.
+            .
           </p>
-        </section>
-
-        {/* MCP */}
-        <section className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-[0.45fr_1fr] md:gap-16">
-          <div>
-            <p className="eyebrow">MCP server</p>
-            <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground sm:text-[26px]">
-              Add Buffalo Projects to your agent.
-            </h2>
-            <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.6] text-foreground-secondary">
-              Drop the stdio package into your MCP client config. Claude,
-              Cursor, and any MCP-compatible host can scan projects, read your
-              owner data, and write work entries when you provide a builder API
-              key.
-            </p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Button asChild size="lg">
+              <Link href="/join">Show your work</Link>
+            </Button>
+            <Button asChild size="lg" variant="secondary">
+              <Link href="/agents">For AI agents</Link>
+            </Button>
           </div>
-          <Surface
-            as="pre"
-            variant="panel"
-            radius="lg"
-            padding="lg"
-            className="overflow-x-auto font-mono text-[12.5px] leading-[1.65] text-foreground-secondary md:text-[13.5px]"
-          >
-            {MCP_CONFIG}
-          </Surface>
-        </section>
+        </div>
+      </section>
 
-        {/* Tools */}
-        <section className="mt-16 border-t border-border pt-12">
-          <p className="eyebrow">Builder tools</p>
-          <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground sm:text-[26px]">
-            Work velocity is the main write path.
-          </h2>
-          <Surface
-            variant="panel"
-            radius="lg"
-            padding="md"
-            className="mt-6 divide-y divide-border"
+      {/* DOCS BODY — sticky rail + sections */}
+      <section className="border-t border-border">
+        <div className="mx-auto grid max-w-[1100px] gap-x-12 gap-y-10 px-6 py-16 md:px-10 md:py-20 lg:grid-cols-[210px_1fr]">
+          <Rail
+            title="On this page"
+            className="hidden self-start lg:sticky lg:top-24 lg:block"
           >
-            {TOOLS.map((tool) => (
-              <div
-                key={tool.name}
-                className="grid grid-cols-1 gap-2 py-4 first:pt-2 last:pb-2 md:grid-cols-[260px_1fr] md:gap-8"
-              >
-                <code className="font-mono text-[12.5px] text-foreground md:text-[13px]">
-                  {tool.name}
-                </code>
-                <p className="text-[13.5px] leading-[1.55] text-foreground-secondary">
-                  {tool.description}
-                </p>
+            <nav className="flex flex-col gap-0.5">
+              {SECTIONS.map((s) => (
+                <RailLink key={s.id} href={`#${s.id}`}>
+                  {s.label}
+                </RailLink>
+              ))}
+            </nav>
+          </Rail>
+
+          <div className="flex min-w-0 flex-col gap-16">
+            {/* Install */}
+            <section id="install" className="scroll-mt-24">
+              <SectionHead eyebrow="Install" title="Two ways in, one record.">
+                Use the CLI for the terminal and CI. Use the MCP package to let
+                Claude, Cursor, or any MCP-compatible host write into the same
+                record. Both authenticate the same way.
+              </SectionHead>
+              <div className="mt-7 grid gap-4 lg:grid-cols-2">
+                <div>
+                  <p className="eyebrow-mono mb-3">CLI</p>
+                  <Surface
+                    as="pre"
+                    variant="panel"
+                    radius="lg"
+                    padding="lg"
+                    className="overflow-x-auto font-mono text-[12.5px] leading-[1.65] text-foreground-secondary"
+                  >
+                    {CLI_INSTALL}
+                  </Surface>
+                </div>
+                <div>
+                  <p className="eyebrow-mono mb-3">MCP client config</p>
+                  <Surface
+                    as="pre"
+                    variant="panel"
+                    radius="lg"
+                    padding="lg"
+                    className="overflow-x-auto font-mono text-[12.5px] leading-[1.65] text-foreground-secondary"
+                  >
+                    {MCP_CONFIG}
+                  </Surface>
+                </div>
               </div>
-            ))}
-          </Surface>
-        </section>
+            </section>
 
-        {/* CLI */}
-        <section className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-[0.45fr_1fr] md:gap-16">
-          <div>
-            <p className="eyebrow">CLI</p>
-            <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground sm:text-[26px]">
-              Drive Buffalo Projects from the terminal.
-            </h2>
-            <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.6] text-foreground-secondary">
-              Scan a repo for projects, log work, and push straight from your
-              shell. The CLI and MCP package share the same project schema and
-              owner-authenticated APIs.
-            </p>
-          </div>
-          <Surface
-            variant="panel"
-            radius="lg"
-            padding="lg"
-            className="flex items-center gap-3 text-[14px] text-foreground-secondary"
-          >
-            <span className="rounded-full border border-border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-foreground-tertiary">
-              Owner-auth
-            </span>
-            <span>Use BUFFALO_TOKEN for CLI and MCP writes.</span>
-          </Surface>
-        </section>
+            {/* Auth */}
+            <section id="auth" className="scroll-mt-24 border-t border-border pt-14">
+              <SectionHead eyebrow="Authentication" title="One token, every surface.">
+                Public reads need nothing. Owner writes need a builder API key.
+                Run{" "}
+                <span className="font-mono text-foreground">buffalo login</span>{" "}
+                for interactive use, or set{" "}
+                <span className="font-mono text-foreground">BUFFALO_TOKEN</span>{" "}
+                (and optionally{" "}
+                <span className="font-mono text-foreground">
+                  BUFFALO_BASE_URL
+                </span>
+                ) for CI and MCP. The same token authorizes both the CLI and the
+                MCP server.
+              </SectionHead>
+            </section>
 
-        {/* Resources */}
-        <section className="mt-16 border-t border-border pt-12">
-          <p className="eyebrow">MCP resources</p>
-          <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground sm:text-[26px]">
-            What the server exposes.
-          </h2>
-          <Surface
-            variant="panel"
-            radius="lg"
-            padding="md"
-            className="mt-6 divide-y divide-border"
-          >
-            {RESOURCES.map((resource) => (
-              <div
-                key={resource.uri}
-                className="grid grid-cols-1 gap-2 py-4 first:pt-2 last:pb-2 md:grid-cols-[320px_1fr] md:gap-8"
+            {/* CLI reference */}
+            <section id="cli" className="scroll-mt-24 border-t border-border pt-14">
+              <SectionHead
+                eyebrow="CLI reference"
+                title="Drive your record from the terminal."
               >
-                <code className="font-mono text-[12.5px] text-foreground md:text-[13px]">
-                  {resource.uri}
-                </code>
-                <p className="text-[13.5px] leading-[1.55] text-foreground-secondary">
-                  {resource.description}
-                </p>
-              </div>
-            ))}
-          </Surface>
-        </section>
+                Run <span className="font-mono text-foreground">buffalo</span>{" "}
+                with no arguments for inline help. Add{" "}
+                <span className="font-mono text-foreground">--json</span> to any
+                command for machine-readable output.
+              </SectionHead>
+              <RefTable groups={CLI_COMMANDS} />
+            </section>
 
-        {/* JSON profile */}
-        <section className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-[0.45fr_1fr] md:gap-16">
-          <div>
-            <p className="eyebrow">JSON profile</p>
-            <h2 className="mt-4 text-[22px] font-semibold leading-[1.15] tracking-normal text-foreground sm:text-[26px]">
-              Every page has a structured twin.
-            </h2>
-            <p className="mt-4 max-w-[40ch] text-[14px] leading-[1.6] text-foreground-secondary">
-              Each public page links an alternate JSON document agents can
-              consume directly. It includes an agent brief, trust graph, project
-              evidence, public work log, and the interfaces available for deeper
-              authenticated writes.
-            </p>
+            {/* MCP tools */}
+            <section
+              id="mcp-tools"
+              className="scroll-mt-24 border-t border-border pt-14"
+            >
+              <SectionHead
+                eyebrow="MCP tools"
+                title="What your agent can call."
+              >
+                Read-only tools work from local context. Writes require a token.
+                Scan and discovery tools never publish on their own — the
+                builder approves specific candidates before anything is created.
+              </SectionHead>
+              <RefTable groups={MCP_TOOLS} />
+            </section>
+
+            {/* MCP prompts */}
+            <section
+              id="mcp-prompts"
+              className="scroll-mt-24 border-t border-border pt-14"
+            >
+              <SectionHead
+                eyebrow="MCP prompts"
+                title="Guided flows the server ships."
+              >
+                Prompts orchestrate the tools above into a complete task, from
+                first-run inventory to a weekly update.
+              </SectionHead>
+              <FlatTable items={MCP_PROMPTS} />
+            </section>
+
+            {/* Resources */}
+            <section
+              id="resources"
+              className="scroll-mt-24 border-t border-border pt-14"
+            >
+              <SectionHead
+                eyebrow="MCP resources"
+                title="What the server exposes."
+              >
+                Resources are read-only context the host can load directly.
+              </SectionHead>
+              <FlatTable items={RESOURCES} />
+            </section>
+
+            {/* JSON twin */}
+            <section id="json" className="scroll-mt-24 border-t border-border pt-14">
+              <SectionHead
+                eyebrow="JSON twin"
+                title="Every page has a structured twin."
+              >
+                Each public page links an alternate JSON document agents can
+                consume directly — agent brief, trust graph, project evidence,
+                public work log, and the interfaces available for deeper
+                authenticated writes.
+              </SectionHead>
+              <Surface
+                as="pre"
+                variant="panel"
+                radius="lg"
+                padding="lg"
+                className="mt-7 overflow-x-auto font-mono text-[12.5px] leading-[1.65] text-foreground-secondary"
+              >
+                {JSON_TWIN}
+              </Surface>
+            </section>
           </div>
-          <Surface
-            as="pre"
-            variant="panel"
-            radius="lg"
-            padding="lg"
-            className="overflow-x-auto font-mono text-[12.5px] leading-[1.65] text-foreground-secondary md:text-[13.5px]"
-          >
-            {"GET /b/{handle}\n"}
-            {'<link rel="alternate" type="application/json"\n'}
-            {'      href="/b/{handle}/json" />'}
-          </Surface>
-        </section>
+        </div>
+      </section>
 
-        {/* CTA */}
-        <section className="mt-16 flex flex-wrap items-center gap-3 border-t border-border pt-12">
-          <Button asChild size="lg">
-            <Link href="/join">Show your work</Link>
-          </Button>
-        </section>
-      </div>
+      {/* CTA */}
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-[1100px] px-6 py-16 md:px-10 md:py-20">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button asChild size="lg">
+              <Link href="/join">Show your work</Link>
+            </Button>
+            <Button asChild size="lg" variant="ghost">
+              <a href="/llms.txt">Read /llms.txt</a>
+            </Button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

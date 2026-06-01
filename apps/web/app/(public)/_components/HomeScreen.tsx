@@ -184,26 +184,7 @@ export function HomeScreen(_props: HomeScreenProps) {
               <Button asChild variant="link" size="lg">
                 <a href="#how">How it works</a>
               </Button>
-              <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-[12.5px] text-foreground-secondary">
-                <span className="size-1.5 rounded-full bg-success" />
-                GitHub optional
-              </span>
             </m.div>
-            <m.ol
-              initial={reduce ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.72 }}
-              className="mt-9 grid max-w-[560px] gap-3 text-[13.5px] leading-[1.45] text-foreground-secondary sm:grid-cols-3"
-            >
-              {HERO_STEPS.map((item, index) => (
-                <li key={item} className="flex gap-3">
-                  <span className="font-mono text-[11px] text-success">
-                    0{index + 1}
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </m.ol>
           </div>
 
           {/* The film, on the page: copilot logs work, the page builds itself. */}
@@ -274,12 +255,13 @@ export function HomeScreen(_props: HomeScreenProps) {
             <div>
               <p className="eyebrow">How it works</p>
               <h2 className="mt-5 text-[28px] font-semibold leading-[1.08] tracking-normal text-foreground sm:text-[36px]">
-                Add work manually or from your tools.
+                Add work by hand, or let your tools do it.
               </h2>
               <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.6] text-foreground-secondary">
-                Start by describing what shipped. Later, connect GitHub, the
-                CLI, or the Buffalo Projects MCP package so commits, milestones,
-                and agent-written work entries can keep the same record current.
+                Describe what shipped and you have a record. Connect GitHub, the
+                CLI, or the MCP package and commits, milestones, and
+                agent-written entries keep it current without you copying
+                anything over.
               </p>
             </div>
             <div className="flex flex-col gap-6 text-[14.5px] leading-[1.6] text-foreground-secondary">
@@ -299,7 +281,7 @@ export function HomeScreen(_props: HomeScreenProps) {
                   href="/developers"
                   className="text-[13.5px] font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"
                 >
-                  MCP + API guide
+                  Full CLI &amp; MCP reference
                 </Link>
                 <Link
                   href="/app/settings"
@@ -372,7 +354,7 @@ export function HomeScreen(_props: HomeScreenProps) {
                   href="/developers"
                   className="text-[13.5px] font-medium text-foreground-secondary underline-offset-4 hover:text-foreground hover:underline"
                 >
-                  API + MCP
+                  CLI &amp; MCP reference
                 </Link>
               </div>
             </div>
@@ -426,12 +408,6 @@ const ANATOMY = [
     label: "Vouches",
     body: "On-the-record validation from people who saw the work.",
   },
-];
-
-const HERO_STEPS = [
-  "Paste one thing you shipped.",
-  "Finish the work record.",
-  "Send the link or ask for a vouch.",
 ];
 
 const AGENT_SURFACE = [

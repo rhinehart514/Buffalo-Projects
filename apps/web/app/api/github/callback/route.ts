@@ -23,16 +23,33 @@ export async function GET(request: Request) {
     );
   }
 
+  // Where to send the user when the round-trip finishes. Set from the signed
+  // state once decoded; defaults to the workspace. The connect route already
+  // guaranteed it's a same-origin relative path, but re-validate defensively.
+  let returnPath = "/app";
+  const landing = (params: Record<string, string>): string => {
+    const url = new URL(returnPath, siteUrl);
+    for (const [key, value] of Object.entries(params)) {
+      url.searchParams.set(key, value);
+    }
+    return url.toString();
+  };
+
   let uid: string;
   try {
     const decoded = JSON.parse(
       Buffer.from(state, "base64url").toString("utf8"),
-    ) as { uid: string; ts: number };
+    ) as { uid: string; ts: number; returnTo?: string };
     uid = decoded.uid;
+    if (
+      decoded.returnTo &&
+      decoded.returnTo.startsWith("/") &&
+      !decoded.returnTo.startsWith("//")
+    ) {
+      returnPath = decoded.returnTo;
+    }
     if (Date.now() - decoded.ts > 10 * 60 * 1000) {
-      return NextResponse.redirect(
-        `${siteUrl}/app?github=error&reason=expired`,
-      );
+      return NextResponse.redirect(landing({ github: "error", reason: "expired" }));
     }
   } catch (err) {
     logger.error("Failed to decode GitHub OAuth state:", err);
@@ -45,7 +62,7 @@ export async function GET(request: Request) {
   const clientSecret = process.env["GITHUB_CLIENT_SECRET"];
   if (!clientId || !clientSecret) {
     return NextResponse.redirect(
-      `${siteUrl}/app?github=error&reason=not_configured`,
+      landing({ github: "error", reason: "not_configured" }),
     );
   }
 
@@ -70,14 +87,14 @@ export async function GET(request: Request) {
     const tokenData = (await tokenRes.json()) as { access_token?: string };
     if (!tokenData.access_token) {
       return NextResponse.redirect(
-        `${siteUrl}/app?github=error&reason=token_failed`,
+        landing({ github: "error", reason: "token_failed" }),
       );
     }
     accessToken = tokenData.access_token;
   } catch (err) {
     logger.error("Failed to exchange GitHub OAuth token:", err);
     return NextResponse.redirect(
-      `${siteUrl}/app?github=error&reason=token_error`,
+      landing({ github: "error", reason: "token_error" }),
     );
   }
 
@@ -113,7 +130,7 @@ export async function GET(request: Request) {
     } | null;
     if (!builder) {
       return NextResponse.redirect(
-        `${siteUrl}/app?github=error&reason=builder_not_found`,
+        landing({ github: "error", reason: "builder_not_found" }),
       );
     }
 
@@ -163,11 +180,11 @@ export async function GET(request: Request) {
 
     await updateBuilder(uid, updates);
 
-    return NextResponse.redirect(`${siteUrl}/app?github=connected`);
+    return NextResponse.redirect(landing({ github: "connected" }));
   } catch (err) {
     logger.error("Failed to fetch GitHub profile/repos:", err);
     return NextResponse.redirect(
-      `${siteUrl}/app?github=error&reason=fetch_failed`,
+      landing({ github: "error", reason: "fetch_failed" }),
     );
   }
 }

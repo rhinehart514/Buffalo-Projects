@@ -36,6 +36,21 @@ describe("App HomeScreen material workspace", () => {
       configurable: true,
       value: { writeText },
     });
+    // Drive the desktop two-pane layout so the inspector renders inline
+    // (the mobile branch renders it inside a vaul drawer portal).
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockImplementation((query: string) => ({
+        matches: true,
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    );
     vi.stubGlobal(
       "fetch",
       vi.fn((input) => {
@@ -126,18 +141,17 @@ describe("App HomeScreen material workspace", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Your work" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Source dock")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "These are the inputs that can feed the work record. Nothing reads as connected unless the source is actually available.",
-      ),
-    ).toBeInTheDocument();
+    // Full-width activity band leads with the contribution story.
+    expect(screen.getByText("Work activity")).toBeInTheDocument();
+    expect(screen.getByText(/contributions/)).toBeInTheDocument();
+    // Sources moved to clean Linear-style rows in the rail.
+    expect(screen.getByText("Sources")).toBeInTheDocument();
     expect(screen.getByText("MCP")).toBeInTheDocument();
     expect(screen.getAllByText("Connected").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText("CLI")).toBeInTheDocument();
+    // "CLI" now appears both as a source-filter chip and in the source list.
+    expect(screen.getAllByText("CLI").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Soon")).toBeInTheDocument();
     expect(screen.getAllByText("This week").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("Public work")).toBeInTheDocument();
     expect(screen.getByText("Shipped the source dock")).toBeInTheDocument();
     expect(
       screen
@@ -149,6 +163,8 @@ describe("App HomeScreen material workspace", () => {
   it("logs work from the hub composer", async () => {
     render(<HomeScreen />);
 
+    // The composer expands its supporting controls once the field is focused.
+    fireEvent.focus(screen.getByLabelText("What shipped or changed?"));
     fireEvent.change(screen.getByLabelText("What shipped or changed?"), {
       target: { value: "Shipped the work composer" },
     });
@@ -181,9 +197,13 @@ describe("App HomeScreen material workspace", () => {
     expect(fetchData).toHaveBeenCalled();
   }, 30_000);
 
-  it("updates work entry visibility from the log row", async () => {
+  it("updates work entry visibility from the inspector", async () => {
     render(<HomeScreen />);
 
+    // Select the log row → the inspector reveals its actions.
+    fireEvent.click(
+      screen.getByRole("button", { name: /Shipped the source dock/ }),
+    );
     fireEvent.click(
       screen.getByRole("button", {
         name: 'Make "Shipped the source dock" public',
@@ -205,14 +225,13 @@ describe("App HomeScreen material workspace", () => {
     expect(fetchData).toHaveBeenCalled();
   }, 30_000);
 
-  it("edits a work entry from the log row", async () => {
+  it("edits a work entry from the inspector", async () => {
     render(<HomeScreen />);
 
     fireEvent.click(
-      screen.getByRole("button", {
-        name: 'Edit "Shipped the source dock"',
-      }),
+      screen.getByRole("button", { name: /Shipped the source dock/ }),
     );
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
     fireEvent.change(screen.getByLabelText("Work entry"), {
       target: { value: "Shipped the work ledger" },
     });
@@ -246,14 +265,13 @@ describe("App HomeScreen material workspace", () => {
     expect(fetchData).toHaveBeenCalled();
   }, 30_000);
 
-  it("creates and copies a project vouch link from the log row", async () => {
+  it("creates and copies a project vouch link from the inspector", async () => {
     render(<HomeScreen />);
 
     fireEvent.click(
-      screen.getByRole("button", {
-        name: 'Request vouch for "Shipped the source dock"',
-      }),
+      screen.getByRole("button", { name: /Shipped the source dock/ }),
     );
+    fireEvent.click(screen.getByRole("button", { name: "Request vouch" }));
 
     await waitFor(() => {
       expect(fetch).toHaveBeenCalledWith(

@@ -64,7 +64,7 @@ vi.mock("firebase/auth", () => ({
   }),
 }));
 
-describe("JoinScreen", () => {
+describe("JoinScreen (account-first)", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     navigationMocks.push.mockClear();
@@ -72,100 +72,49 @@ describe("JoinScreen", () => {
     authMocks.signUp.mockResolvedValue(undefined);
     global.fetch = vi.fn(async (input: RequestInfo | URL) => {
       const url = input.toString();
-      if (url.includes("/api/artifacts/parse")) {
-        return Response.json({
-          artifact: {
-            type: "url",
-            title:
-              "Built a launch kit that helps Buffalo student builders turn one shipped project into a public work record",
-            description: "A shipped tool for launching student projects.",
-            sourceUrl: "https://example.com/launch-kit",
-          },
-        });
-      }
       if (url.includes("/api/builder/handle-check")) {
         return Response.json({ available: true });
       }
+      // Anonymous → no builder yet; work step's GET sees no githubUsername.
       if (url.endsWith("/api/builder")) {
-        return Response.json({ defaultProject: { id: "project-123" } });
+        return Response.json({ builder: null });
       }
       return Response.json({}, { status: 404 });
     }) as typeof fetch;
   });
 
-  it("opens on the work source input instead of handle claiming", () => {
+  it("opens on account creation, before any work step", () => {
     render(<JoinScreen />);
 
     expect(
-      screen.getByRole("heading", { name: "What did you build?" }),
+      screen.getByRole("heading", { name: "Claim your builder account" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "Claim your work page." }),
+      screen.queryByRole("heading", { name: "Pull in the work worth showing" }),
     ).not.toBeInTheDocument();
   }, 30_000);
 
-  it("collects account and handle only after the work source is parsed", async () => {
-    const user = userEvent.setup();
-
+  it("collects email, password, and a handle on the first step", () => {
     render(<JoinScreen />);
 
-    await user.type(
-      screen.getByPlaceholderText(
-        "paste a link, describe what you shipped, or drop a resume / file / folder...",
-      ),
-      "https://example.com/launch-kit",
-    );
-    await user.click(screen.getByRole("button", { name: "Continue" }));
-
-    expect(
-      await screen.findByRole("heading", {
-        name: "Create the account that owns this work record.",
-      }),
-    ).toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toBeInTheDocument();
     expect(screen.getByLabelText("Password")).toBeInTheDocument();
-    expect(screen.getByLabelText("Your handle")).toHaveValue(
-      "built-a-launch-kit-that-helps",
-    );
-
-    await waitFor(() => {
-      expect(global.fetch).toHaveBeenCalledWith(
-        "/api/builder/handle-check?handle=built-a-launch-kit-that-helps",
-        expect.any(Object),
-      );
-    });
+    expect(screen.getByLabelText("Your handle")).toBeInTheDocument();
   }, 30_000);
 
-  it("lands owned work in the first project workspace after account creation", async () => {
+  it("creates the account (deferring projects) then advances to the work step", async () => {
     const user = userEvent.setup();
 
     render(<JoinScreen />);
 
-    await user.type(
-      screen.getByPlaceholderText(
-        "paste a link, describe what you shipped, or drop a resume / file / folder...",
-      ),
-      "https://example.com/launch-kit",
-    );
-    await user.click(screen.getByRole("button", { name: "Continue" }));
-
-    await screen.findByRole("heading", {
-      name: "Create the account that owns this work record.",
-    });
-    await waitFor(() => {
-      expect(screen.getByLabelText("Your handle")).toHaveValue(
-        "built-a-launch-kit-that-helps",
-      );
-    });
+    await user.type(screen.getByLabelText("Your handle"), "mybuilder");
     await user.type(screen.getByLabelText("Email"), "builder@example.com");
     await user.type(screen.getByLabelText("Password"), "Password1");
 
     await waitFor(() => {
-      expect(
-        screen.getByRole("button", { name: "Create my profile" }),
-      ).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
     });
-    await user.click(screen.getByRole("button", { name: "Create my profile" }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
 
     await waitFor(() => {
       expect(authMocks.signUp).toHaveBeenCalledWith(
@@ -173,16 +122,24 @@ describe("JoinScreen", () => {
         "Password1",
         {},
       );
-      expect(global.fetch).toHaveBeenCalledWith(
-        "/api/builder",
-        expect.objectContaining({
-          method: "POST",
-          headers: expect.objectContaining({
-            Authorization: "Bearer test-token",
-          }),
-        }),
-      );
-      expect(navigationMocks.push).toHaveBeenCalledWith("/app/project-123");
     });
+
+    // The account is created with projects deferred to the work step.
+    const builderPost = (global.fetch as ReturnType<typeof vi.fn>).mock.calls.find(
+      ([requestUrl, init]) =>
+        requestUrl.toString().endsWith("/api/builder") &&
+        (init as RequestInit | undefined)?.method === "POST",
+    );
+    expect(builderPost).toBeDefined();
+    expect(String((builderPost![1] as RequestInit).body)).toContain(
+      "skipDefaultProject",
+    );
+
+    // Then the work step renders.
+    expect(
+      await screen.findByRole("heading", {
+        name: "Pull in the work worth showing",
+      }),
+    ).toBeInTheDocument();
   }, 30_000);
 });

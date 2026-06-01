@@ -8,7 +8,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "MCP server, CLI, and JSON profiles for wiring Buffalo Projects into Claude, Cursor, and your own tooling.";
+  "Full CLI command reference, MCP tools and prompts, resources, and JSON profiles for wiring Buffalo Projects into Claude, Cursor, CI, and your own tooling.";
 
 export const metadata: Metadata = {
   title: "Developers — Buffalo Projects",

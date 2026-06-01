@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
 import {
   extractArtifactFromFile,
+  extractArtifactsFromFile,
   isExtractableMimeType,
   isExtractionConfigured,
 } from "@/services/artifactExtractionService";
@@ -50,6 +51,10 @@ export async function POST(request: Request) {
   const mimeType = typeof obj["mimeType"] === "string" ? obj["mimeType"] : "";
   const filename =
     typeof obj["filename"] === "string" ? obj["filename"] : undefined;
+  // The multi-import work step asks for every distinct project as its own
+  // candidate; the single-artifact callers (import hub, legacy join) don't set
+  // this and keep the original { artifact } response.
+  const multi = obj["multi"] === true;
 
   if (!data) {
     return NextResponse.json(
@@ -74,6 +79,24 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (multi) {
+      const artifacts = await extractArtifactsFromFile({
+        data,
+        mimeType,
+        filename,
+      });
+      // Fall back to the single-artifact extraction if the multi pass found
+      // nothing structured — better one candidate than zero.
+      if (artifacts.length === 0) {
+        const artifact = await extractArtifactFromFile({
+          data,
+          mimeType,
+          filename,
+        });
+        return NextResponse.json({ artifacts: [artifact] });
+      }
+      return NextResponse.json({ artifacts });
+    }
     const artifact = await extractArtifactFromFile({
       data,
       mimeType,

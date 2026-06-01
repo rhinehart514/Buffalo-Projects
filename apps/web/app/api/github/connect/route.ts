@@ -24,8 +24,19 @@ export async function GET(request: Request) {
     process.env["GITHUB_REDIRECT_URI"] ||
     `${process.env["NEXT_PUBLIC_SITE_URL"] || "http://localhost:3000"}/api/github/callback`;
 
+  // Where to land after the OAuth round-trip. Only same-origin relative paths
+  // are allowed — never an absolute URL or protocol-relative `//host` — so the
+  // callback can't be turned into an open redirect.
+  const requestedReturn = new URL(request.url).searchParams.get("returnTo");
+  const returnTo =
+    requestedReturn &&
+    requestedReturn.startsWith("/") &&
+    !requestedReturn.startsWith("//")
+      ? requestedReturn
+      : undefined;
+
   const state = Buffer.from(
-    JSON.stringify({ uid: decoded.uid, ts: Date.now() }),
+    JSON.stringify({ uid: decoded.uid, ts: Date.now(), returnTo }),
   ).toString("base64url");
 
   const params = new URLSearchParams({

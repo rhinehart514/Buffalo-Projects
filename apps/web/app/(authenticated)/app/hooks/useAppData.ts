@@ -113,7 +113,7 @@ export function useAppData() {
         fetch("/api/builder/work-entries?limit=50", { headers, signal }).catch(
           () => null,
         ),
-        fetch("/api/builder/work-events?days=91", { headers, signal }).catch(
+        fetch("/api/builder/work-events?days=365", { headers, signal }).catch(
           () => null,
         ),
         fetch("/api/builder/proof-suggestions?status=pending&limit=20", {

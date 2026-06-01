@@ -1,16 +1,17 @@
 "use client";
 
 import {
-  ArrowRight,
+  ArrowLeft,
+  ArrowUpRight,
   Bot,
   CheckCircle2,
   ExternalLink,
   Github,
   Lock,
   PenLine,
-  Save,
   Plug,
   Plus,
+  Save,
   Settings,
   Terminal,
   Upload,
@@ -20,6 +21,7 @@ import { useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -41,26 +43,23 @@ import {
   Badge,
   BadgeDot,
   Button,
-  Card,
-  CardButton,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
+  Drawer,
   EmptyState,
+  Filter,
   MaterialLayer,
   MobileActionDock,
   PageHeader,
   PageShell,
   Select,
   Skeleton,
-  SourceStatusDock,
   Textarea,
   VelocityGraph,
   type SourceDockItem,
   type VelocityDay,
 } from "@/components/ui-next";
 import type { Project, WorkActivityHeatMapDay } from "@/types/domain";
+
+// ─── Time helpers ────────────────────────────────────────────────────
 
 function timeAgo(date: Date | string | undefined | null): string {
   if (!date) {
@@ -110,333 +109,38 @@ function formatActivityDate(date: Date | string | undefined | null): string {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-interface ProjectCardProps {
-  project: Project;
+/** Local YYYY-MM-DD key, to match a log entry's date against a heat-map day. */
+function toDateKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
-function ProjectCard({ project }: ProjectCardProps) {
-  const isLive = project.projectUrl || project.privacy === "public";
-
-  return (
-    <Link href={`/app/${project.id}`}>
-      <Card
-        variant="interactive"
-        padding="sm"
-        radius="lg"
-        className="flex h-full min-h-[120px] flex-col justify-between"
-      >
-        <CardHeader className="mb-0">
-          <CardTitle as="h3" className="line-clamp-1 text-[15px]">
-            {project.title}
-          </CardTitle>
-          {project.description && (
-            <CardDescription className="line-clamp-2 text-[13px] leading-5">
-              {project.description}
-            </CardDescription>
-          )}
-        </CardHeader>
-        <CardFooter className="mt-3 justify-between">
-          <span className="text-[12px] text-foreground-secondary">
-            {timeAgo(project.lastActiveAt)}
-          </span>
-          <Badge
-            variant={isLive ? "primary" : "secondary"}
-            appearance="light"
-            size="sm"
-          >
-            <BadgeDot />
-            {isLive ? "live" : "draft"}
-          </Badge>
-        </CardFooter>
-      </Card>
-    </Link>
-  );
+/** Desktop = two-pane in place; mobile = inspector opens as a drawer. */
+function useIsDesktop(): boolean {
+  const [isDesktop, setIsDesktop] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return isDesktop;
 }
 
-function NewProjectCard({ onClick }: { onClick: () => void }) {
-  return (
-    <CardButton
-      type="button"
-      variant="interactive"
-      padding="sm"
-      radius="lg"
-      onClick={onClick}
-      className="flex h-full min-h-[120px] flex-col items-center justify-center gap-2 border-dashed text-center"
-    >
-      <Plus size={20} strokeWidth={1.5} className="text-foreground-secondary" />
-      <span className="text-[13px] font-medium text-foreground-secondary">
-        New project
-      </span>
-    </CardButton>
-  );
-}
-
-function actorIcon(kind: LogActorKind) {
+function actorIcon(kind: LogActorKind, size = 14) {
   switch (kind) {
     case "github":
-      return <Github size={14} strokeWidth={1.5} />;
+      return <Github size={size} strokeWidth={1.5} />;
     case "agent":
-      return <Bot size={14} strokeWidth={1.5} />;
+      return <Bot size={size} strokeWidth={1.5} />;
     case "cli":
-      return <Terminal size={14} strokeWidth={1.5} />;
+      return <Terminal size={size} strokeWidth={1.5} />;
     default:
-      return <PenLine size={14} strokeWidth={1.5} />;
+      return <PenLine size={size} strokeWidth={1.5} />;
   }
-}
-
-interface LogRowProps {
-  entry: LogEntry;
-  projects: Project[];
-  projectTitle?: string;
-  onToggleVisibility: (entry: LogEntry) => void;
-  onSaveEdit: (
-    entry: LogEntry,
-    data: { title: string; annotation: string; projectId: string | null },
-  ) => void;
-  onRequestVouch: (entry: LogEntry) => void;
-  requestingVouch?: boolean;
-  savingEdit?: boolean;
-  updatingVisibility?: boolean;
-}
-
-function LogRow({
-  entry,
-  projects,
-  projectTitle,
-  onToggleVisibility,
-  onSaveEdit,
-  onRequestVouch,
-  requestingVouch,
-  savingEdit,
-  updatingVisibility,
-}: LogRowProps) {
-  const [editing, setEditing] = useState(false);
-  const [draftTitle, setDraftTitle] = useState(entry.title);
-  const [draftAnnotation, setDraftAnnotation] = useState(
-    entry.annotation ?? "",
-  );
-  const [draftProjectId, setDraftProjectId] = useState(entry.projectId ?? "");
-  const visibilityLabel = entry.visibility === "public" ? "Public" : "Private";
-  const nextVisibility = entry.visibility === "public" ? "private" : "public";
-
-  const resetDraft = () => {
-    setDraftTitle(entry.title);
-    setDraftAnnotation(entry.annotation ?? "");
-    setDraftProjectId(entry.projectId ?? "");
-  };
-
-  return (
-    <div className="py-2.5">
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
-          {actorIcon(entry.actor.kind)}
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="line-clamp-1 text-[13px] text-foreground">
-            {entry.title}
-            {projectTitle && (
-              <span className="text-foreground-secondary">
-                {" "}
-                → {projectTitle}
-              </span>
-            )}
-          </p>
-          {entry.annotation ? (
-            <p className="mt-1 line-clamp-2 text-[12px] leading-5 text-foreground-secondary">
-              {entry.annotation}
-            </p>
-          ) : null}
-          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-foreground-secondary">
-            <span>{formatActivityDate(entry.date)}</span>
-            <span className="opacity-60">{entry.actor.label}</span>
-            {contributionLabel(entry.contributionStatus) && (
-              <Badge
-                variant={
-                  entry.contributionStatus === "contribution_confirmed"
-                    ? "success"
-                    : "secondary"
-                }
-                appearance="light"
-                size="sm"
-                animated={false}
-                className="rounded-full"
-              >
-                {contributionLabel(entry.contributionStatus)}
-              </Badge>
-            )}
-          </div>
-        </div>
-        {entry.sourceEntryId ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            leftIcon={<PenLine size={13} />}
-            aria-label={`Edit "${entry.title}"`}
-            disabled={savingEdit}
-            onClick={() => {
-              resetDraft();
-              setEditing((value) => !value);
-            }}
-            className="mt-0.5 shrink-0"
-          >
-            Edit
-          </Button>
-        ) : null}
-        {entry.sourceEntryId ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            leftIcon={<CheckCircle2 size={13} />}
-            aria-label={
-              entry.projectId
-                ? `Request vouch for "${entry.title}"`
-                : `Attach a project before requesting a vouch for "${entry.title}"`
-            }
-            disabled={requestingVouch}
-            onClick={() => onRequestVouch(entry)}
-            className="mt-0.5 shrink-0"
-          >
-            {requestingVouch ? "Creating" : "Vouch"}
-          </Button>
-        ) : null}
-        {entry.sourceEntryId && entry.visibility ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            leftIcon={
-              entry.visibility === "public" ? (
-                <ExternalLink size={13} />
-              ) : (
-                <Lock size={13} />
-              )
-            }
-            aria-label={`Make "${entry.title}" ${nextVisibility}`}
-            disabled={updatingVisibility}
-            onClick={() => onToggleVisibility(entry)}
-            className="mt-0.5 shrink-0"
-          >
-            {updatingVisibility ? "Saving" : visibilityLabel}
-          </Button>
-        ) : null}
-      </div>
-      {editing ? (
-        <div className="ml-9 mt-3 rounded-card border border-glass-border bg-background/40 p-3">
-          <div className="grid gap-3">
-            <Textarea
-              label="Work entry"
-              value={draftTitle}
-              onChange={(event) => setDraftTitle(event.target.value)}
-              maxLength={200}
-              rows={2}
-            />
-            <Textarea
-              label="Notes"
-              value={draftAnnotation}
-              onChange={(event) => setDraftAnnotation(event.target.value)}
-              maxLength={4000}
-              rows={3}
-            />
-            <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-              <Select
-                label="Project"
-                value={draftProjectId}
-                onChange={(event) => setDraftProjectId(event.target.value)}
-              >
-                <option value="">No project</option>
-                {projects.map((project) => (
-                  <option key={project.id} value={project.id}>
-                    {project.title}
-                  </option>
-                ))}
-              </Select>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  resetDraft();
-                  setEditing(false);
-                }}
-              >
-                Cancel
-              </Button>
-              <Button
-                leftIcon={<Save size={14} />}
-                disabled={!draftTitle.trim() || savingEdit}
-                onClick={() => {
-                  onSaveEdit(entry, {
-                    title: draftTitle,
-                    annotation: draftAnnotation,
-                    projectId: draftProjectId || null,
-                  });
-                }}
-              >
-                {savingEdit ? "Saving" : "Save"}
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-interface NeedItem {
-  key: string;
-  icon: ReactNode;
-  text: string;
-  actionLabel: string;
-  href?: string;
-  onClick?: () => void;
-}
-
-function NeedRow({
-  icon,
-  text,
-  actionLabel,
-  href,
-  onClick,
-}: Omit<NeedItem, "key">) {
-  return (
-    <div className="flex items-center justify-between gap-3 py-2.5">
-      <div className="flex min-w-0 items-center gap-2.5">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
-          {icon}
-        </span>
-        <span className="text-[13px] text-foreground">{text}</span>
-      </div>
-      {href ? (
-        <Button
-          asChild
-          variant="ghost"
-          size="sm"
-          rightIcon={<ArrowRight size={14} />}
-        >
-          <Link href={href}>{actionLabel}</Link>
-        </Button>
-      ) : (
-        <Button
-          variant="ghost"
-          size="sm"
-          rightIcon={<ArrowRight size={14} />}
-          onClick={onClick}
-        >
-          {actionLabel}
-        </Button>
-      )}
-    </div>
-  );
-}
-
-function sourceBreakdown(day: WorkActivityHeatMapDay): string {
-  const parts = [
-    ["GitHub", day.sources.github],
-    ["MCP", day.sources.mcp],
-    ["CLI", day.sources.cli],
-    ["Manual", day.sources.manual],
-    ["Source", day.sources.artifact],
-  ]
-    .filter(([, count]) => Number(count) > 0)
-    .map(([label, count]) => `${label}: ${count}`);
-  return parts.length ? parts.join(", ") : "No activity";
 }
 
 function contributionLabel(status: LogEntry["contributionStatus"]): string {
@@ -462,95 +166,49 @@ function contributionLabel(status: LogEntry["contributionStatus"]): string {
   }
 }
 
-function WorkActivityHeatMap({ days }: { days: WorkActivityHeatMapDay[] }) {
-  const activeDays = days.filter((day) => day.total > 0).length;
-  const total = days.reduce((sum, day) => sum + day.total, 0);
-  // The VelocityGraph primitive owns the grid + intensity + legend; we map
-  // the heatmap days onto it and carry the per-day source breakdown as the
-  // hover title. Absolute thresholds keep the ledger meaning stable.
-  const velocity: VelocityDay[] = days.slice(-91).map((day) => ({
-    date: day.dateKey,
-    count: day.total,
-    title: `${day.dateKey}: ${day.total} event${
-      day.total === 1 ? "" : "s"
-    } · ${sourceBreakdown(day)}`,
-  }));
-
-  return (
-    <MaterialLayer tone="quiet" className="mt-6 rounded-shell p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-[15px] font-semibold text-foreground">
-            Work activity
-          </h2>
-          <p className="mt-1 text-[12px] text-foreground-secondary">
-            Private source ledger across GitHub, MCP, CLI, and manual logs.
-          </p>
-        </div>
-        <div className="text-right text-[12px] text-foreground-secondary">
-          <p className="font-medium text-foreground">{total} events</p>
-          <p>{activeDays} active days</p>
-        </div>
-      </div>
-      <div className="mt-4 overflow-x-auto pb-1">
-        <VelocityGraph data={velocity} intensity="absolute" />
-      </div>
-    </MaterialLayer>
-  );
+function sourceBreakdown(day: WorkActivityHeatMapDay): string {
+  const parts = [
+    ["GitHub", day.sources.github],
+    ["MCP", day.sources.mcp],
+    ["CLI", day.sources.cli],
+    ["Manual", day.sources.manual],
+    ["Source", day.sources.artifact],
+  ]
+    .filter(([, count]) => Number(count) > 0)
+    .map(([label, count]) => `${label}: ${count}`);
+  return parts.length ? parts.join(", ") : "No activity";
 }
 
-function VelocitySnapshot({
-  loggedThisWeek,
-  totalLog,
-  activeDays,
-  publicProjects,
-}: {
-  loggedThisWeek: number;
-  totalLog: number;
-  activeDays: number;
-  publicProjects: number;
-}) {
-  const items = [
-    { label: "This week", value: loggedThisWeek },
-    { label: "Total logged", value: totalLog },
-    { label: "Active days", value: activeDays },
-    { label: "Public work", value: publicProjects },
-  ];
+// ─── Source filter chips ─────────────────────────────────────────────
 
-  return (
-    <MaterialLayer tone="strong" className="mt-6 rounded-shell p-3 sm:p-4">
-      <div className="grid gap-2 sm:grid-cols-4">
-        {items.map((item) => (
-          <div
-            key={item.label}
-            className="rounded-card border border-glass-border bg-background/35 px-3 py-3"
-          >
-            <p className="text-[24px] font-semibold leading-none text-foreground tabular-nums">
-              {item.value}
-            </p>
-            <p className="mt-1 text-[11px] text-foreground-secondary">
-              {item.label}
-            </p>
-          </div>
-        ))}
-      </div>
-    </MaterialLayer>
-  );
-}
+type ActorFilter = "all" | LogActorKind;
 
-function WorkEntryComposer({
+const ACTOR_FILTERS: Array<{ id: ActorFilter; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "you", label: "You" },
+  { id: "github", label: "GitHub" },
+  { id: "agent", label: "AI" },
+  { id: "cli", label: "CLI" },
+];
+
+// ─── Quick-log composer (always visible, optionally scoped to a project) ─
+
+function QuickLog({
   projects,
+  fixedProjectId,
   onSaved,
   titleRef,
 }: {
   projects: Project[];
+  fixedProjectId?: string;
   onSaved: () => void;
-  titleRef: RefObject<HTMLTextAreaElement>;
+  titleRef?: RefObject<HTMLTextAreaElement>;
 }) {
   const [title, setTitle] = useState("");
   const [annotation, setAnnotation] = useState("");
-  const [projectId, setProjectId] = useState("");
+  const [projectId, setProjectId] = useState(fixedProjectId ?? "");
   const [visibility, setVisibility] = useState<"private" | "public">("private");
+  const [expanded, setExpanded] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const handleSubmit = async () => {
@@ -558,7 +216,6 @@ function WorkEntryComposer({
     if (!trimmed || saving) {
       return;
     }
-
     setSaving(true);
     try {
       const { getAuth } = await import("firebase/auth");
@@ -567,7 +224,6 @@ function WorkEntryComposer({
         toast.error("Sign in required");
         return;
       }
-
       const res = await fetch("/api/builder/work-entries", {
         method: "POST",
         headers: {
@@ -577,20 +233,21 @@ function WorkEntryComposer({
         body: JSON.stringify({
           title: trimmed,
           annotation: annotation.trim() || undefined,
-          projectId: projectId || undefined,
+          projectId: (fixedProjectId ?? projectId) || undefined,
           visibility,
         }),
       });
-
       if (!res.ok) {
         toast.error("Could not log work");
         return;
       }
-
       setTitle("");
       setAnnotation("");
-      setProjectId("");
+      if (!fixedProjectId) {
+        setProjectId("");
+      }
       setVisibility("private");
+      setExpanded(false);
       toast.success("Work logged");
       onSaved();
     } catch {
@@ -601,30 +258,249 @@ function WorkEntryComposer({
   };
 
   return (
-    <MaterialLayer tone="strong" className="mb-4 rounded-shell p-3 sm:p-4">
-      <div className="grid gap-3">
-        <Textarea
-          ref={titleRef}
-          label="What shipped or changed?"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder="Shipped the onboarding preview"
-          maxLength={200}
-          rows={2}
-        />
-        <Textarea
-          label="Notes"
-          value={annotation}
-          onChange={(event) => setAnnotation(event.target.value)}
-          placeholder="What changed, why it matters, or where someone can inspect it"
-          maxLength={4000}
-          rows={3}
-        />
-        <div className="grid gap-3 sm:grid-cols-[1fr_160px_auto] sm:items-end">
+    <MaterialLayer tone="strong" className="rounded-shell p-3">
+      <Textarea
+        ref={titleRef}
+        label={fixedProjectId ? "Log an update to this project" : "What shipped or changed?"}
+        value={title}
+        onChange={(event) => setTitle(event.target.value)}
+        onFocus={() => setExpanded(true)}
+        placeholder="Shipped the onboarding preview"
+        maxLength={200}
+        rows={expanded ? 2 : 1}
+      />
+      {expanded ? (
+        <div className="mt-3 grid gap-3">
+          <Textarea
+            label="Notes"
+            value={annotation}
+            onChange={(event) => setAnnotation(event.target.value)}
+            placeholder="What changed, why it matters, or where to inspect it"
+            maxLength={4000}
+            rows={2}
+          />
+          <div className="grid gap-2 sm:grid-cols-[1fr_140px_auto] sm:items-end">
+            {fixedProjectId ? (
+              <div />
+            ) : (
+              <Select
+                label="Project"
+                value={projectId}
+                onChange={(event) => setProjectId(event.target.value)}
+              >
+                <option value="">No project</option>
+                {projects.map((project) => (
+                  <option key={project.id} value={project.id}>
+                    {project.title}
+                  </option>
+                ))}
+              </Select>
+            )}
+            <Select
+              label="Visibility"
+              value={visibility}
+              onChange={(event) =>
+                setVisibility(
+                  event.target.value === "public" ? "public" : "private",
+                )
+              }
+            >
+              <option value="private">Private</option>
+              <option value="public">Public</option>
+            </Select>
+            <Button
+              onClick={() => void handleSubmit()}
+              disabled={!title.trim() || saving}
+              leftIcon={<Plus size={14} />}
+              className="sm:mb-0.5"
+            >
+              {saving ? "Logging" : "Log work"}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+    </MaterialLayer>
+  );
+}
+
+// ─── Compact, selectable log row (master) ────────────────────────────
+
+function LogListRow({
+  entry,
+  projectTitle,
+  selected,
+  onSelect,
+}: {
+  entry: LogEntry;
+  projectTitle?: string;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-pressed={selected}
+      className={`flex w-full items-start gap-3 rounded-card px-3 py-3 text-left transition-colors ${
+        selected
+          ? "bg-primary/10 shadow-[inset_2px_0_0_0_hsl(var(--primary))]"
+          : "hover:bg-muted/50"
+      }`}
+    >
+      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
+        {actorIcon(entry.actor.kind)}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2">
+          <span className="line-clamp-1 flex-1 text-[13px] text-foreground">
+            {entry.title}
+          </span>
+          {entry.visibility ? (
+            <span
+              className={`size-1.5 shrink-0 rounded-full ${
+                entry.visibility === "public"
+                  ? "bg-primary"
+                  : "bg-muted-foreground/50"
+              }`}
+              aria-label={entry.visibility === "public" ? "Public" : "Private"}
+            />
+          ) : null}
+        </span>
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-foreground-secondary">
+          <span>{formatActivityDate(entry.date)}</span>
+          <span className="opacity-60">{entry.actor.label}</span>
+          {projectTitle ? (
+            <span className="opacity-60">→ {projectTitle}</span>
+          ) : null}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+// ─── Entry inspector (detail) ────────────────────────────────────────
+
+function EntryInspector({
+  entry,
+  projects,
+  projectTitle,
+  onBack,
+  onToggleVisibility,
+  onSaveEdit,
+  onRequestVouch,
+  requestingVouch,
+  savingEdit,
+  updatingVisibility,
+  showBack,
+}: {
+  entry: LogEntry;
+  projects: Project[];
+  projectTitle?: string;
+  onBack: () => void;
+  onToggleVisibility: (entry: LogEntry) => void;
+  onSaveEdit: (
+    entry: LogEntry,
+    data: { title: string; annotation: string; projectId: string | null },
+  ) => void;
+  onRequestVouch: (entry: LogEntry) => void;
+  requestingVouch?: boolean;
+  savingEdit?: boolean;
+  updatingVisibility?: boolean;
+  showBack: boolean;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draftTitle, setDraftTitle] = useState(entry.title);
+  const [draftAnnotation, setDraftAnnotation] = useState(entry.annotation ?? "");
+  const [draftProjectId, setDraftProjectId] = useState(entry.projectId ?? "");
+
+  // Reset the editor when a different entry is selected.
+  useEffect(() => {
+    setEditing(false);
+    setDraftTitle(entry.title);
+    setDraftAnnotation(entry.annotation ?? "");
+    setDraftProjectId(entry.projectId ?? "");
+  }, [entry.id, entry.title, entry.annotation, entry.projectId]);
+
+  const editable = Boolean(entry.sourceEntryId);
+  const visibilityLabel = entry.visibility === "public" ? "Public" : "Private";
+  const nextVisibility = entry.visibility === "public" ? "private" : "public";
+
+  return (
+    <div className="flex h-full flex-col">
+      {showBack ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          leftIcon={<ArrowLeft size={14} />}
+          onClick={onBack}
+          className="mb-3 self-start"
+        >
+          Back
+        </Button>
+      ) : null}
+
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
+          {actorIcon(entry.actor.kind, 16)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[16px] font-semibold leading-snug text-foreground">
+            {entry.title}
+          </h2>
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-foreground-secondary">
+            <span>{formatActivityDate(entry.date)}</span>
+            <span className="opacity-60">{entry.actor.label}</span>
+            {contributionLabel(entry.contributionStatus) ? (
+              <Badge
+                variant={
+                  entry.contributionStatus === "contribution_confirmed"
+                    ? "success"
+                    : "secondary"
+                }
+                appearance="light"
+                size="sm"
+                animated={false}
+                className="rounded-full"
+              >
+                {contributionLabel(entry.contributionStatus)}
+              </Badge>
+            ) : null}
+          </p>
+        </div>
+      </div>
+
+      {entry.annotation && !editing ? (
+        <p className="mt-3 whitespace-pre-wrap text-[13px] leading-6 text-foreground-secondary">
+          {entry.annotation}
+        </p>
+      ) : null}
+
+      {projectTitle && !editing ? (
+        <p className="mt-3 text-[12px] text-foreground-secondary">
+          Project: <span className="text-foreground">{projectTitle}</span>
+        </p>
+      ) : null}
+
+      {editing ? (
+        <div className="mt-4 grid gap-3">
+          <Textarea
+            label="Work entry"
+            value={draftTitle}
+            onChange={(event) => setDraftTitle(event.target.value)}
+            maxLength={200}
+            rows={2}
+          />
+          <Textarea
+            label="Notes"
+            value={draftAnnotation}
+            onChange={(event) => setDraftAnnotation(event.target.value)}
+            maxLength={4000}
+            rows={4}
+          />
           <Select
             label="Project"
-            value={projectId}
-            onChange={(event) => setProjectId(event.target.value)}
+            value={draftProjectId}
+            onChange={(event) => setDraftProjectId(event.target.value)}
           >
             <option value="">No project</option>
             {projects.map((project) => (
@@ -633,34 +509,349 @@ function WorkEntryComposer({
               </option>
             ))}
           </Select>
-          <Select
-            label="Visibility"
-            value={visibility}
-            onChange={(event) =>
-              setVisibility(
-                event.target.value === "public" ? "public" : "private",
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setDraftTitle(entry.title);
+                setDraftAnnotation(entry.annotation ?? "");
+                setDraftProjectId(entry.projectId ?? "");
+                setEditing(false);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              leftIcon={<Save size={14} />}
+              disabled={!draftTitle.trim() || savingEdit}
+              onClick={() =>
+                onSaveEdit(entry, {
+                  title: draftTitle,
+                  annotation: draftAnnotation,
+                  projectId: draftProjectId || null,
+                })
+              }
+            >
+              {savingEdit ? "Saving" : "Save"}
+            </Button>
+          </div>
+        </div>
+      ) : editable ? (
+        <div className="mt-5 flex flex-wrap gap-2 border-t border-border/50 pt-4">
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<PenLine size={14} />}
+            onClick={() => setEditing(true)}
+          >
+            Edit
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={
+              entry.visibility === "public" ? (
+                <ExternalLink size={14} />
+              ) : (
+                <Lock size={14} />
               )
             }
+            aria-label={`Make "${entry.title}" ${nextVisibility}`}
+            disabled={updatingVisibility}
+            onClick={() => onToggleVisibility(entry)}
           >
-            <option value="private">Private</option>
-            <option value="public">Public</option>
-          </Select>
+            {updatingVisibility ? "Saving" : visibilityLabel}
+          </Button>
           <Button
-            onClick={() => void handleSubmit()}
-            disabled={!title.trim() || saving}
-            leftIcon={<Plus size={14} />}
-            className="sm:mb-0.5"
+            variant="secondary"
+            size="sm"
+            leftIcon={<CheckCircle2 size={14} />}
+            disabled={requestingVouch}
+            onClick={() => onRequestVouch(entry)}
           >
-            {saving ? "Logging" : "Log work"}
+            {requestingVouch ? "Creating" : "Request vouch"}
           </Button>
         </div>
+      ) : (
+        <p className="mt-5 border-t border-border/50 pt-4 text-[12px] text-foreground-secondary">
+          This entry comes from a connected source and is edited where it
+          originated.
+        </p>
+      )}
+    </div>
+  );
+}
+
+// ─── Project inspector (detail) ──────────────────────────────────────
+
+function ProjectInspector({
+  project,
+  entries,
+  projectMap,
+  onBack,
+  onSaved,
+  onSelectEntry,
+  selectedEntryId,
+  showBack,
+}: {
+  project: Project;
+  entries: LogEntry[];
+  projectMap: Map<string, Project>;
+  onBack: () => void;
+  onSaved: () => void;
+  onSelectEntry: (id: string) => void;
+  selectedEntryId: string | null;
+  showBack: boolean;
+}) {
+  const isLive = project.projectUrl || project.privacy === "public";
+  return (
+    <div className="flex h-full flex-col">
+      {showBack ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          leftIcon={<ArrowLeft size={14} />}
+          onClick={onBack}
+          className="mb-3 self-start"
+        >
+          All work
+        </Button>
+      ) : null}
+
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-[16px] font-semibold leading-snug text-foreground">
+            {project.title}
+          </h2>
+          <p className="mt-1 flex items-center gap-2 text-[12px] text-foreground-secondary">
+            <Badge
+              variant={isLive ? "primary" : "secondary"}
+              appearance="light"
+              size="sm"
+            >
+              <BadgeDot />
+              {isLive ? "live" : "draft"}
+            </Badge>
+            <span>Updated {timeAgo(project.lastActiveAt)}</span>
+          </p>
+        </div>
+        <Button
+          asChild
+          variant="secondary"
+          size="sm"
+          rightIcon={<ArrowUpRight size={14} />}
+        >
+          <Link href={`/app/${project.id}`}>Full workspace</Link>
+        </Button>
+      </div>
+
+      {project.description ? (
+        <p className="mt-3 line-clamp-3 text-[13px] leading-6 text-foreground-secondary">
+          {project.description}
+        </p>
+      ) : null}
+
+      <div className="mt-4">
+        <QuickLog projects={[]} fixedProjectId={project.id} onSaved={onSaved} />
+      </div>
+
+      <p className="mb-1 mt-5 text-[11px] font-medium uppercase tracking-wide text-foreground-secondary">
+        Work on this project
+      </p>
+      {entries.length === 0 ? (
+        <p className="text-[12px] text-foreground-secondary">
+          Nothing logged to this project yet. Add the first update above.
+        </p>
+      ) : (
+        <div className="flex flex-col">
+          {entries.slice(0, 12).map((entry) => (
+            <LogListRow
+              key={entry.id}
+              entry={entry}
+              projectTitle={
+                entry.projectId ? projectMap.get(entry.projectId)?.title : undefined
+              }
+              selected={entry.id === selectedEntryId}
+              onSelect={() => onSelectEntry(entry.id)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Pulse inspector (resting state — relocated meta-chrome) ─────────
+
+interface NeedItem {
+  key: string;
+  icon: ReactNode;
+  text: string;
+  actionLabel: string;
+  href?: string;
+  onClick?: () => void;
+}
+
+function NeedRow({ icon, text, actionLabel, href, onClick }: Omit<NeedItem, "key">) {
+  const button = href ? (
+    <Button asChild variant="ghost" size="sm">
+      <Link href={href}>{actionLabel}</Link>
+    </Button>
+  ) : (
+    <Button variant="ghost" size="sm" onClick={onClick}>
+      {actionLabel}
+    </Button>
+  );
+  return (
+    <div className="flex items-center justify-between gap-3 py-2">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
+          {icon}
+        </span>
+        <span className="text-[13px] text-foreground">{text}</span>
+      </div>
+      {button}
+    </div>
+  );
+}
+
+// Linear-style connected-source rows: icon · name · state · action.
+function SourceList({ items }: { items: SourceDockItem[] }) {
+  return (
+    <div className="flex flex-col divide-y divide-border/50">
+      {items.map((item) => (
+        <div
+          key={item.id}
+          className="flex items-start justify-between gap-3 py-3"
+        >
+          <div className="flex min-w-0 items-start gap-2.5">
+            <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
+              {item.icon}
+            </span>
+            <div className="min-w-0">
+              <p className="text-[13px] text-foreground">{item.label}</p>
+              <p className="mt-0.5 text-[11px] leading-4 text-foreground-secondary">
+                {item.detail}
+              </p>
+            </div>
+          </div>
+          <div className="shrink-0 pt-0.5">
+            {item.state === "connected" ? (
+              <span className="inline-flex items-center gap-1.5 text-[12px] text-foreground-secondary">
+                <span className="size-1.5 rounded-full bg-primary" />
+                Connected
+              </span>
+            ) : item.state === "soon" ? (
+              <span className="text-[12px] text-foreground-tertiary">Soon</span>
+            ) : item.href ? (
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                rightIcon={<ArrowUpRight size={13} />}
+              >
+                <Link href={item.href}>Connect</Link>
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Full-width GitHub-style contribution band. Owns the activity story so the
+// rail never has to compress it. Clicking a day filters the log below.
+function ActivityBand({
+  heatMap,
+  totalEvents,
+  activeDays,
+  loggedThisWeek,
+  selectedDate,
+  onSelectDay,
+}: {
+  heatMap: WorkActivityHeatMapDay[];
+  totalEvents: number;
+  activeDays: number;
+  loggedThisWeek: number;
+  selectedDate: string | null;
+  onSelectDay: (date: string) => void;
+}) {
+  const velocity: VelocityDay[] = heatMap.map((day) => ({
+    date: day.dateKey,
+    count: day.total,
+    title: `${day.dateKey}: ${day.total} event${
+      day.total === 1 ? "" : "s"
+    } · ${sourceBreakdown(day)}`,
+  }));
+
+  return (
+    <MaterialLayer tone="quiet" className="mt-2 rounded-shell p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-[15px] font-semibold text-foreground">
+          Work activity
+        </h2>
+        <p className="text-[12px] text-foreground-secondary tabular-nums">
+          {totalEvents} contributions · {activeDays} active days ·{" "}
+          {loggedThisWeek} logged this week
+        </p>
+      </div>
+      <p className="mt-1 text-[12px] text-foreground-secondary">
+        Across GitHub, MCP, CLI, and manual logs. Click a day to filter your
+        work below.
+      </p>
+      <div className="mt-4 overflow-x-auto pb-1">
+        <VelocityGraph
+          data={velocity}
+          intensity="absolute"
+          size="md"
+          showMonths
+          showWeekdays
+          onSelectDay={onSelectDay}
+          selectedDate={selectedDate ?? undefined}
+        />
       </div>
     </MaterialLayer>
   );
 }
 
+function PulseInspector({
+  sourceItems,
+  needs,
+}: {
+  sourceItems: SourceDockItem[];
+  needs: NeedItem[];
+}) {
+  return (
+    <div className="flex h-full flex-col gap-6">
+      {needs.length > 0 ? (
+        <div>
+          <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-foreground-secondary">
+            Needs you
+          </p>
+          <div className="divide-y divide-border/50">
+            {needs.map(({ key, ...rest }) => (
+              <NeedRow key={key} {...rest} />
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      <div>
+        <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-foreground-secondary">
+          Sources
+        </p>
+        <SourceList items={sourceItems} />
+      </div>
+    </div>
+  );
+}
+
+// ─── Main: the work console ──────────────────────────────────────────
+
 export function HomeScreen() {
   const searchParams = useSearchParams();
+  const isDesktop = useIsDesktop();
   const {
     viewState,
     setViewState,
@@ -675,12 +866,16 @@ export function HomeScreen() {
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [newProjectMode, setNewProjectMode] = useState<"url" | "photo">("url");
   const workComposerRef = useRef<HTMLTextAreaElement>(null);
-  const [updatingVisibilityId, setUpdatingVisibilityId] = useState<
-    string | null
-  >(null);
-  const [savingEntryEditId, setSavingEntryEditId] = useState<string | null>(
+
+  const [actorFilter, setActorFilter] = useState<ActorFilter>("all");
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [activeDay, setActiveDay] = useState<string | null>(null);
+  const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
+
+  const [updatingVisibilityId, setUpdatingVisibilityId] = useState<string | null>(
     null,
   );
+  const [savingEntryEditId, setSavingEntryEditId] = useState<string | null>(null);
   const [requestingVouchEntryId, setRequestingVouchEntryId] = useState<
     string | null
   >(null);
@@ -694,29 +889,45 @@ export function HomeScreen() {
     }
   }, [searchParams]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("github") === "connected") {
+      toast.success("GitHub connected");
+    }
+    if (params.get("github") === "error") {
+      toast.error("GitHub connection failed");
+    }
+  }, []);
+
   const openNewProject = useCallback((mode: "url" | "photo" = "url") => {
     setNewProjectMode(mode);
     setNewProjectOpen(true);
   }, []);
 
   const focusWorkComposer = useCallback(() => {
-    workComposerRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
     workComposerRef.current?.focus();
+    workComposerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, []);
+
+  // ⌘K / Ctrl+K focuses the quick-log composer.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        focusWorkComposer();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [focusWorkComposer]);
 
   const handleToggleEntryVisibility = useCallback(
     (entry: LogEntry) => {
       if (!entry.sourceEntryId || !entry.visibility || updatingVisibilityId) {
         return;
       }
-
-      const nextVisibility =
-        entry.visibility === "public" ? "private" : "public";
+      const nextVisibility = entry.visibility === "public" ? "private" : "public";
       setUpdatingVisibilityId(entry.sourceEntryId);
-
       void (async () => {
         try {
           const { getAuth } = await import("firebase/auth");
@@ -725,24 +936,18 @@ export function HomeScreen() {
             toast.error("Sign in required");
             return;
           }
-
-          const res = await fetch(
-            `/api/builder/work-entries/${entry.sourceEntryId}`,
-            {
-              method: "PATCH",
-              headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({ visibility: nextVisibility }),
+          const res = await fetch(`/api/builder/work-entries/${entry.sourceEntryId}`, {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
             },
-          );
-
+            body: JSON.stringify({ visibility: nextVisibility }),
+          });
           if (!res.ok) {
             toast.error("Could not update visibility");
             return;
           }
-
           toast.success(
             nextVisibility === "public"
               ? "Work entry is public"
@@ -767,15 +972,12 @@ export function HomeScreen() {
       if (!entry.sourceEntryId || savingEntryEditId) {
         return;
       }
-
       const title = data.title.trim();
       if (!title) {
         toast.error("Work entry needs a title");
         return;
       }
-
       setSavingEntryEditId(entry.sourceEntryId);
-
       void (async () => {
         try {
           const { getAuth } = await import("firebase/auth");
@@ -784,28 +986,22 @@ export function HomeScreen() {
             toast.error("Sign in required");
             return;
           }
-
-          const res = await fetch(
-            `/api/builder/work-entries/${entry.sourceEntryId}`,
-            {
-              method: "PATCH",
-              headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                title,
-                annotation: data.annotation.trim(),
-                projectId: data.projectId,
-              }),
+          const res = await fetch(`/api/builder/work-entries/${entry.sourceEntryId}`, {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
             },
-          );
-
+            body: JSON.stringify({
+              title,
+              annotation: data.annotation.trim(),
+              projectId: data.projectId,
+            }),
+          });
           if (!res.ok) {
             toast.error("Could not update work entry");
             return;
           }
-
           toast.success("Work entry updated");
           void fetchData();
         } catch {
@@ -823,14 +1019,11 @@ export function HomeScreen() {
       if (!entry.sourceEntryId || requestingVouchEntryId) {
         return;
       }
-
       if (!entry.projectId) {
         toast.info("Attach this work to a project before requesting a vouch.");
         return;
       }
-
       setRequestingVouchEntryId(entry.sourceEntryId);
-
       void (async () => {
         try {
           const { getAuth } = await import("firebase/auth");
@@ -839,7 +1032,6 @@ export function HomeScreen() {
             toast.error("Sign in required");
             return;
           }
-
           const res = await fetch("/api/builder/me/vouch-tokens", {
             method: "POST",
             headers: {
@@ -851,18 +1043,15 @@ export function HomeScreen() {
               note: `Can you vouch for this work: ${entry.title}`,
             }),
           });
-
           if (!res.ok) {
             toast.error("Could not create vouch link");
             return;
           }
-
           const data = (await res.json()) as { url?: string };
           if (!data.url) {
             toast.error("Could not create vouch link");
             return;
           }
-
           if (typeof navigator !== "undefined" && navigator.clipboard) {
             await navigator.clipboard.writeText(data.url);
             toast.success("Vouch link copied");
@@ -879,35 +1068,62 @@ export function HomeScreen() {
     [requestingVouchEntryId],
   );
 
-  const projectMap = new Map(projects.map((p) => [p.id, p]));
-  const allLog = buildWorkLog(workEntries, milestones);
-  const logGroups = groupLogEntries(allLog);
+  const sortedProjects = useMemo(
+    () =>
+      [...projects].sort(
+        (a, b) =>
+          new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime(),
+      ),
+    [projects],
+  );
+  const projectMap = useMemo(
+    () => new Map(projects.map((p) => [p.id, p])),
+    [projects],
+  );
+
+  const allLog = useMemo(
+    () => buildWorkLog(workEntries, milestones),
+    [workEntries, milestones],
+  );
+
+  const filteredLog = useMemo(
+    () =>
+      allLog.filter((entry) => {
+        if (actorFilter !== "all" && entry.actor.kind !== actorFilter) {
+          return false;
+        }
+        if (activeProjectId && entry.projectId !== activeProjectId) {
+          return false;
+        }
+        if (activeDay && toDateKey(new Date(entry.date)) !== activeDay) {
+          return false;
+        }
+        return true;
+      }),
+    [allLog, actorFilter, activeProjectId, activeDay],
+  );
+
+  const logGroups = useMemo(() => groupLogEntries(filteredLog), [filteredLog]);
+
+  const selectedEntry = useMemo(
+    () => allLog.find((entry) => entry.id === selectedEntryId) ?? null,
+    [allLog, selectedEntryId],
+  );
+  const activeProject = activeProjectId ? projectMap.get(activeProjectId) ?? null : null;
 
   const weekAgo = Date.now() - 7 * 86_400_000;
   const loggedThisWeek = allLog.filter(
     (e) => e.date && new Date(e.date).getTime() >= weekAgo,
   ).length;
-
-  const sortedProjects = [...projects].sort(
-    (a, b) =>
-      new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime(),
-  );
+  const activeDays = workHeatMap.filter((day) => day.total > 0).length;
+  const totalEvents = workHeatMap.reduce((sum, day) => sum + day.total, 0);
 
   const hasGithub = Boolean(builder?.githubUsername);
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("github") === "connected") {
-      toast.success("GitHub connected");
-    }
-    if (params.get("github") === "error") {
-      toast.error("GitHub connection failed");
-    }
-  }, []);
-
+  // ── Loading / empty states ──
   if (viewState === "loading") {
     return (
-      <PageShell contentClassName="max-w-[1000px]">
+      <PageShell contentClassName="max-w-[1200px]">
         <Skeleton variant="card" className="h-[400px]" />
       </PageShell>
     );
@@ -953,10 +1169,7 @@ export function HomeScreen() {
   }
 
   const publicHref = builder.handle ? `/b/${builder.handle}` : "/app/settings";
-  const activeDays = workHeatMap.filter((day) => day.total > 0).length;
-  const publicProjects = sortedProjects.filter(
-    (project) => project.privacy === "public",
-  ).length;
+
   const sourceItems: SourceDockItem[] = [
     {
       id: "mcp",
@@ -1018,83 +1231,138 @@ export function HomeScreen() {
     });
   }
 
-  return (
-    <PageShell contentClassName="max-w-[1000px] pb-24">
-      <PageHeader
-        eyebrow="Buffalo Projects"
-        title="Your work"
-        description={`${builder.name ? `${builder.name.split(" ")[0]}, everything` : "Everything"} you have shipped, sourced, and made ready to send.`}
-        actions={
-          <>
-            <Button asChild variant="ghost" leftIcon={<Settings size={16} />}>
-              <Link href="/app/settings">Settings</Link>
-            </Button>
-            <Button
-              asChild
-              variant="secondary"
-              leftIcon={<ExternalLink size={16} />}
-            >
-              <Link href={publicHref}>Your public page</Link>
-            </Button>
-          </>
-        }
+  const selectEntry = (id: string) => {
+    setSelectedEntryId(id);
+  };
+  const clearEntry = () => setSelectedEntryId(null);
+  const selectProject = (id: string) => {
+    setActiveProjectId(id);
+    setSelectedEntryId(null);
+  };
+  const clearProject = () => {
+    setActiveProjectId(null);
+    setSelectedEntryId(null);
+  };
+  const handleSelectDay = (date: string) => {
+    setActiveDay((current) => (current === date ? null : date));
+    setSelectedEntryId(null);
+  };
+
+  const projectEntriesForInspector = activeProject
+    ? allLog.filter((e) => e.projectId === activeProject.id)
+    : [];
+
+  // What the inspector shows. Precedence: entry > project > pulse.
+  const inspector: ReactNode = selectedEntry ? (
+    <EntryInspector
+      entry={selectedEntry}
+      projects={sortedProjects}
+      projectTitle={
+        selectedEntry.projectId
+          ? projectMap.get(selectedEntry.projectId)?.title
+          : undefined
+      }
+      onBack={clearEntry}
+      showBack={!isDesktop || Boolean(activeProjectId)}
+      onToggleVisibility={handleToggleEntryVisibility}
+      onSaveEdit={handleSaveEntryEdit}
+      onRequestVouch={handleRequestVouch}
+      requestingVouch={selectedEntry.sourceEntryId === requestingVouchEntryId}
+      savingEdit={selectedEntry.sourceEntryId === savingEntryEditId}
+      updatingVisibility={selectedEntry.sourceEntryId === updatingVisibilityId}
+    />
+  ) : activeProject ? (
+    <ProjectInspector
+      project={activeProject}
+      entries={projectEntriesForInspector}
+      projectMap={projectMap}
+      onBack={clearProject}
+      showBack
+      onSaved={() => void fetchData()}
+      onSelectEntry={selectEntry}
+      selectedEntryId={selectedEntryId}
+    />
+  ) : (
+    <PulseInspector sourceItems={sourceItems} needs={needs} />
+  );
+
+  // On mobile, a selection opens the inspector as a drawer.
+  const mobileInspectorOpen =
+    !isDesktop && Boolean(selectedEntryId || activeProjectId);
+
+  const workPane = (
+    <div className="min-w-0">
+      <QuickLog
+        projects={sortedProjects}
+        onSaved={() => void fetchData()}
+        titleRef={workComposerRef}
       />
 
-      <VelocitySnapshot
-        loggedThisWeek={loggedThisWeek}
-        totalLog={allLog.length}
-        activeDays={activeDays}
-        publicProjects={publicProjects}
-      />
-
-      <SourceStatusDock
-        className="mt-4"
-        title="Source dock"
-        caption="These are the inputs that can feed the work record. Nothing reads as connected unless the source is actually available."
-        items={sourceItems}
-      />
-
-      {needs.length > 0 && (
-        <MaterialLayer tone="quiet" className="mt-6 rounded-shell p-4">
-          <h2 className="text-[15px] font-semibold text-foreground">
-            Needs you
-          </h2>
-          <div className="mt-1 divide-y divide-border/50">
-            {needs.map(({ key, ...rest }) => (
-              <NeedRow key={key} {...rest} />
-            ))}
-          </div>
-        </MaterialLayer>
-      )}
-
-      <WorkActivityHeatMap days={workHeatMap} />
-
-      {/* The work log leads — one stream over commits, milestones, and logs. */}
-      <section className="mt-8">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold text-foreground">
-            Your work
-          </h2>
-          <Button
-            variant="ghost"
+      <div className="mt-4 flex flex-wrap items-center gap-1.5">
+        {ACTOR_FILTERS.map((filter) => (
+          <Filter
+            key={filter.id}
             size="sm"
-            leftIcon={<Plus size={14} />}
-            onClick={focusWorkComposer}
+            active={actorFilter === filter.id}
+            onClick={() => setActorFilter(filter.id)}
           >
-            Log something
+            {filter.label}
+          </Filter>
+        ))}
+      </div>
+
+      {sortedProjects.length > 0 ? (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          <Filter
+            size="sm"
+            tone="quiet"
+            active={!activeProjectId}
+            onClick={clearProject}
+          >
+            All projects
+          </Filter>
+          {sortedProjects.map((project) => (
+            <Filter
+              key={project.id}
+              size="sm"
+              tone="quiet"
+              active={activeProjectId === project.id}
+              onClick={() => selectProject(project.id)}
+            >
+              {project.title}
+            </Filter>
+          ))}
+          <Filter
+            size="sm"
+            tone="quiet"
+            onClick={() => openNewProject("url")}
+            className="border-dashed text-foreground-secondary"
+          >
+            <Plus size={12} className="mr-1" /> New
+          </Filter>
+        </div>
+      ) : null}
+
+      {activeDay ? (
+        <div className="mt-3 flex items-center gap-2">
+          <span className="text-[12px] text-foreground-secondary">
+            Showing work from {activeDay}
+          </span>
+          <Button variant="ghost" size="sm" onClick={() => setActiveDay(null)}>
+            Clear day
           </Button>
         </div>
-        <WorkEntryComposer
-          projects={sortedProjects}
-          onSaved={() => void fetchData()}
-          titleRef={workComposerRef}
-        />
-        <MaterialLayer tone="quiet" className="rounded-shell p-4">
-          {logGroups.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 py-8 text-center">
-              <p className="text-[13px] text-foreground-secondary">
-                Nothing logged yet. Paste one thing you shipped.
-              </p>
+      ) : null}
+
+      <MaterialLayer tone="quiet" className="mt-4 rounded-shell p-4">
+        {logGroups.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 py-10 text-center">
+            <p className="text-[13px] text-foreground-secondary">
+              {allLog.length === 0
+                ? "Nothing logged yet. Paste one thing you shipped."
+                : "No work matches these filters."}
+            </p>
+            {allLog.length === 0 ? (
               <Button
                 size="sm"
                 leftIcon={<Plus size={14} />}
@@ -1102,67 +1370,105 @@ export function HomeScreen() {
               >
                 Log something
               </Button>
-            </div>
-          ) : (
-            <div className="space-y-5">
-              {logGroups.map((group) => (
-                <div key={group.label}>
-                  <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-foreground-secondary">
-                    {group.label}
-                  </p>
-                  <div className="divide-y divide-border/50">
-                    {collapseBursts(group.entries).map((entry) => (
-                      <LogRow
-                        key={entry.id}
-                        entry={entry}
-                        projects={sortedProjects}
-                        onToggleVisibility={handleToggleEntryVisibility}
-                        onSaveEdit={handleSaveEntryEdit}
-                        onRequestVouch={handleRequestVouch}
-                        requestingVouch={
-                          entry.sourceEntryId === requestingVouchEntryId
-                        }
-                        savingEdit={entry.sourceEntryId === savingEntryEditId}
-                        updatingVisibility={
-                          entry.sourceEntryId === updatingVisibilityId
-                        }
-                        projectTitle={
-                          entry.projectId
-                            ? projectMap.get(entry.projectId)?.title
-                            : undefined
-                        }
-                      />
-                    ))}
-                  </div>
+            ) : (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setActorFilter("all");
+                  clearProject();
+                }}
+              >
+                Clear filters
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {logGroups.map((group) => (
+              <div key={group.label}>
+                <p className="mb-1 px-2.5 text-[11px] font-medium uppercase tracking-wide text-foreground-secondary">
+                  {group.label}
+                </p>
+                <div className="flex flex-col">
+                  {collapseBursts(group.entries).map((entry) => (
+                    <LogListRow
+                      key={entry.id}
+                      entry={entry}
+                      projectTitle={
+                        entry.projectId
+                          ? projectMap.get(entry.projectId)?.title
+                          : undefined
+                      }
+                      selected={entry.id === selectedEntryId}
+                      onSelect={() => selectEntry(entry.id)}
+                    />
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
-        </MaterialLayer>
-      </section>
+              </div>
+            ))}
+          </div>
+        )}
+      </MaterialLayer>
+    </div>
+  );
 
-      {/* Projects are a collection over the log, not the lead. */}
-      <section className="mt-10">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold text-foreground">
-            Projects
-          </h2>
-          <Button
-            variant="ghost"
-            size="sm"
-            leftIcon={<Plus size={14} />}
-            onClick={() => openNewProject("url")}
-          >
-            New
-          </Button>
-        </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {sortedProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
-          <NewProjectCard onClick={() => openNewProject("url")} />
-        </div>
-      </section>
+  return (
+    <PageShell contentClassName="max-w-[1200px] pb-24">
+      <PageHeader
+        eyebrow="Buffalo Projects"
+        title="Your work"
+        description="Log what you ship, update a project, and keep the record moving — all in one place."
+        actions={
+          <>
+            <Button asChild variant="ghost" leftIcon={<Settings size={16} />}>
+              <Link href="/app/settings">Settings</Link>
+            </Button>
+            <Button asChild variant="secondary" leftIcon={<ExternalLink size={16} />}>
+              <Link href={publicHref}>Your public page</Link>
+            </Button>
+          </>
+        }
+      />
+
+      <ActivityBand
+        heatMap={workHeatMap}
+        totalEvents={totalEvents}
+        activeDays={activeDays}
+        loggedThisWeek={loggedThisWeek}
+        selectedDate={activeDay}
+        onSelectDay={handleSelectDay}
+      />
+
+      <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
+        {workPane}
+
+        {/* Desktop inspector — opens in place, no navigation. */}
+        {isDesktop ? (
+          <aside className="hidden lg:block">
+            <div className="sticky top-6 self-start">
+              <MaterialLayer tone="quiet" className="rounded-shell p-4">
+                {inspector}
+              </MaterialLayer>
+            </div>
+          </aside>
+        ) : null}
+      </div>
+
+      {/* Mobile inspector — same content, as a bottom sheet. */}
+      {!isDesktop ? (
+        <Drawer
+          open={mobileInspectorOpen}
+          onOpenChange={(open) => {
+            if (!open) {
+              clearEntry();
+              clearProject();
+            }
+          }}
+        >
+          {inspector}
+        </Drawer>
+      ) : null}
 
       <NewProjectModal
         open={newProjectOpen}
