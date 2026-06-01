@@ -13,12 +13,14 @@ import {
   Pencil,
   Plus,
   Save,
+  Sparkles,
   Terminal,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { describeActor, type LogActorKind } from "../lib/workLog";
@@ -65,6 +67,49 @@ function EvidenceChip({ href, label }: { href: string; label: string }) {
         {display}
       </span>
     </a>
+  );
+}
+
+// A labeled slot in the project record's right rail. `coming` presents the
+// value in honest future tense (the never-empty-object pattern: show the
+// trajectory, don't hide unfilled sections) and tags it "soon" so it never
+// reads as a capability already delivered.
+function RecordSlot({
+  icon: Icon,
+  label,
+  children,
+  coming = false,
+  action,
+}: {
+  icon: LucideIcon;
+  label: string;
+  children: ReactNode;
+  coming?: boolean;
+  action?: ReactNode;
+}) {
+  return (
+    <div>
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <span className="flex items-center gap-2">
+          <Icon
+            size={14}
+            strokeWidth={1.7}
+            className="shrink-0 text-foreground-secondary"
+          />
+          <span className="eyebrow-strong">{label}</span>
+        </span>
+        {coming ? (
+          <span className="rounded-badge border border-border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-foreground-tertiary">
+            Soon
+          </span>
+        ) : (
+          action
+        )}
+      </div>
+      <div className="text-[12.5px] leading-5 text-foreground-secondary">
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -819,18 +864,17 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
   // live work even before it's public, so it must not read as "Draft".
   const projectIsLive = isProjectLive(project);
 
-  // Publish readiness — derived from real fields, turns Publish into a
-  // guided state instead of a lone button.
-  const readiness = [
+  // Record strength — what makes this work inspectable. Derived from real
+  // fields; frames the record's completeness, not a push to publish.
+  const recordChecklist = [
     { label: "Description added", done: Boolean(project.description?.trim()) },
     {
       label: "Live link or repo",
       done: Boolean(project.projectUrl || project.githubRepoUrl),
     },
-    { label: "At least one update", done: workEntries.length > 0 },
-    { label: "Published", done: project.privacy === "public" },
+    { label: "First update logged", done: workEntries.length > 0 },
   ];
-  const readyContent = readiness.slice(0, 3).every((item) => item.done);
+  const recordStrong = recordChecklist.every((item) => item.done);
   const publicProjectHref =
     project.privacy === "public" && builderHandle
       ? `/b/${builderHandle}/${project.slug ?? project.id}`
@@ -890,9 +934,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
                 />
                 <span
                   className={
-                    projectIsLive
-                      ? "text-success"
-                      : "text-foreground-secondary"
+                    projectIsLive ? "text-success" : "text-foreground-secondary"
                   }
                 >
                   {projectIsLive ? "Live" : "Draft"}
@@ -933,9 +975,12 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
                 </a>
               </Button>
             ) : null}
+            {/* Publish is intentionally quiet (secondary), not the page's
+                primary action: the public showcase is de-emphasized for now,
+                so the record itself — not going public — is the focus. */}
             <Button
               type="button"
-              variant={project.privacy === "public" ? "ghost" : "primary"}
+              variant="secondary"
               size="sm"
               onClick={() => void handleTogglePublish()}
               disabled={publishing}
@@ -1032,8 +1077,8 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
           {/* Entries */}
           {sortedEntries.length === 0 ? (
             <EmptyState
-              title="No entries yet"
-              description="Add your first update above. Commits and releases also flow in automatically when GitHub is connected."
+              title="Your work log starts here"
+              description="Log the first thing you shipped above — then connect GitHub and commits, releases, and milestones flow in automatically, no copying."
             />
           ) : visibleEntries.length === 0 ? (
             <EmptyState
@@ -1061,28 +1106,33 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <MaterialLayer tone="strong" className="rounded-shell p-4">
+          <MaterialLayer
+            tone="strong"
+            className="flex flex-col gap-5 rounded-shell p-4"
+          >
+            {/* Header — the record, not an "inspector" */}
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="text-[15px] font-semibold text-foreground">
-                  Project inspector
+                  Record
                 </h3>
                 <p className="mt-1 text-[12px] leading-5 text-foreground-secondary">
-                  Publish state, source coverage, and what changed.
+                  What this is now — and what it becomes as you add work.
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-background/40 px-2 py-1 text-[11px] text-foreground-secondary">
                 <span
-                  className={`size-1.5 rounded-full ${project.privacy === "public" ? "bg-success" : "bg-foreground/25"}`}
+                  className={`size-1.5 rounded-full ${projectIsLive ? "bg-success" : "bg-foreground/25"}`}
                 />
-                {project.privacy === "public" ? "Public" : "Draft"}
+                {projectIsLive ? "Live" : "Draft"}
               </span>
             </div>
 
-            <div className="mt-5">
-              <h4 className="eyebrow mb-3">Publish readiness</h4>
+            {/* Record strength — real, forward-looking (not a publish push) */}
+            <div>
+              <h4 className="eyebrow mb-3">Record strength</h4>
               <div className="flex flex-col gap-2">
-                {readiness.map((item) => (
+                {recordChecklist.map((item) => (
                   <div
                     key={item.label}
                     className="flex items-center gap-2 text-[13px]"
@@ -1108,15 +1158,16 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
                   </div>
                 ))}
               </div>
-              {readyContent && project.privacy !== "public" && (
+              {recordStrong && (
                 <p className="mt-3 text-[12px] text-success">
-                  Looking strong. Ready to publish.
+                  Strong, inspectable record.
                 </p>
               )}
             </div>
 
-            <div className="my-5 h-px bg-border" />
+            <div className="h-px bg-border" />
 
+            {/* Details — real */}
             <div>
               <h4 className="eyebrow mb-3">Details</h4>
               <div className="flex flex-col gap-3 text-[14px]">
@@ -1131,7 +1182,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
                   <span className="text-foreground">
                     {sortedEntries[0]
                       ? timeAgo(sortedEntries[0].createdAt)
-                      : "-"}
+                      : "—"}
                   </span>
                 </div>
                 <div className="flex justify-between gap-4">
@@ -1141,8 +1192,9 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
               </div>
             </div>
 
-            <div className="my-5 h-px bg-border" />
+            <div className="h-px bg-border" />
 
+            {/* Sources — real */}
             <SourceStatusDock
               title="Sources"
               caption="Only connected sources can claim live input."
@@ -1150,6 +1202,26 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
               layout="stack"
               className="border-0 bg-transparent p-0 shadow-none"
             />
+
+            <div className="h-px bg-border" />
+
+            {/* Forward-tense value slots — the never-empty record shows its
+                trajectory. Validation is available now (empty until requested);
+                Agent-readable + Opportunity are honestly tagged "soon". */}
+            <div className="flex flex-col gap-4">
+              <RecordSlot icon={CheckCircle2} label="Validation">
+                Vouches will appear here once requested — third-party validation
+                that travels with the work. Ask from any update on the left.
+              </RecordSlot>
+              <RecordSlot icon={Bot} label="Agent-readable" coming>
+                Your record will be machine-readable as JSON + MCP, so the
+                agents doing the looking read it straight from the source.
+              </RecordSlot>
+              <RecordSlot icon={Sparkles} label="Opportunity" coming>
+                As your record grows, matched opportunities will route to your
+                strongest, source-backed work.
+              </RecordSlot>
+            </div>
           </MaterialLayer>
         </aside>
       </div>

@@ -123,14 +123,14 @@ describe("ProjectDetailScreen material inspector", () => {
     );
   });
 
-  it("renders the project canvas with inspector, stacked sources, and mobile actions", async () => {
+  it("renders the project canvas with record rail, stacked sources, and mobile actions", async () => {
     render(<ProjectDetailScreen projectId="project-1" />);
 
     await screen.findByRole("heading", { name: "Campus Launch Kit" });
-    await screen.findByText("Project inspector");
+    await screen.findByText("Record");
 
-    expect(screen.getByText("Project inspector")).toBeInTheDocument();
-    expect(screen.getByText("Publish readiness")).toBeInTheDocument();
+    expect(screen.getByText("Record")).toBeInTheDocument();
+    expect(screen.getByText("Record strength")).toBeInTheDocument();
     expect(screen.getByText("Sources")).toBeInTheDocument();
     expect(screen.getByText("Manual")).toBeInTheDocument();
     expect(screen.getByText("MCP")).toBeInTheDocument();

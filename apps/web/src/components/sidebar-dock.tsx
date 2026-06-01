@@ -207,12 +207,22 @@ function useSidebarData() {
   return { builder, recentProjects, loaded };
 }
 
-function AccountFooter({ builderHandle }: { builderHandle?: string | null }) {
+function AccountFooter({
+  builderHandle,
+  avatarUrl,
+}: {
+  builderHandle?: string | null;
+  avatarUrl?: string | null;
+}) {
   const { user, signOut } = useAuthStore();
   const [open, setOpen] = useState(false);
   const initial = (user?.displayName || user?.email || "U")
     .charAt(0)
     .toUpperCase();
+  // LinkedIn sign-in uses a custom-token flow that doesn't populate Firebase's
+  // photoURL, so the LinkedIn picture is stored on builder.avatarUrl. Prefer it,
+  // then any provider photoURL, then the initial fallback.
+  const avatarSrc = avatarUrl || user?.photoURL || null;
   const profileHref = builderHandle
     ? `/b/${builderHandle}`
     : "/app/settings#profile";
@@ -236,9 +246,9 @@ function AccountFooter({ builderHandle }: { builderHandle?: string | null }) {
         aria-expanded={open}
         leftIcon={
           <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-xs font-semibold text-foreground ring-1 ring-inset ring-border">
-            {user?.photoURL ? (
+            {avatarSrc ? (
               <Image
-                src={user.photoURL}
+                src={avatarSrc}
                 alt=""
                 width={32}
                 height={32}
@@ -328,18 +338,6 @@ function AccountFooter({ builderHandle }: { builderHandle?: string | null }) {
 export function SidebarDock() {
   const pathname = usePathname();
   const { builder, recentProjects, loaded } = useSidebarData();
-  const profileHref = builder?.handle
-    ? `/b/${builder.handle}`
-    : "/app/settings#profile";
-
-  const utilityItems: NavItem[] = [
-    {
-      href: profileHref,
-      label: builder?.handle ? "View page" : "Profile",
-      icon: UserRound,
-    },
-    { href: "/app/settings", label: "Settings", icon: Settings },
-  ];
 
   return (
     <m.aside
@@ -421,20 +419,13 @@ export function SidebarDock() {
           </div>
         </nav>
 
-        <div className="mt-auto flex flex-col gap-4 pt-5">
-          <div>
-            <NavSectionLabel>Account</NavSectionLabel>
-            <div className="flex flex-col gap-1">
-              {utilityItems.map((item) => (
-                <NavLink
-                  key={item.href}
-                  item={item}
-                  active={isActive(pathname, item.href)}
-                />
-              ))}
-            </div>
-          </div>
-          <AccountFooter builderHandle={builder?.handle} />
+        {/* View page + Settings live in the account menu (click the profile
+            below), so the rail does not repeat them as standalone links. */}
+        <div className="mt-auto pt-5">
+          <AccountFooter
+            builderHandle={builder?.handle}
+            avatarUrl={builder?.avatarUrl}
+          />
         </div>
       </div>
     </m.aside>
