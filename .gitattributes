@@ -1,0 +1,22 @@
+# Normalize line endings. Store LF in the repo and check out LF in every
+# working tree, regardless of core.autocrlf — stops Windows checkouts from
+# smudging files to CRLF and producing phantom diffs.
+* text=auto eol=lf
+
+# Binary assets — never normalize or diff as text.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.webp  binary
+*.avif  binary
+*.svg   text eol=lf
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
+*.eot   binary
+*.pdf   binary
+*.mp4   binary
+*.webm  binary

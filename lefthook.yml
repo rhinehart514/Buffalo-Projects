@@ -5,7 +5,10 @@ pre-commit:
       glob: "*.{ts,tsx}"
       run: pnpm --filter @buffalo/web lint
     prettier:
-      run: pnpm --filter @buffalo/web format
+      root: "apps/web/"
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}"
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
 pre-push:
   commands:
     typecheck:
