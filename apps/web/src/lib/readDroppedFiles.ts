@@ -9,16 +9,23 @@ const MAX_CHARS = 3800; // headroom under the API's 4096 cap
 const MAX_FILES = 40;
 
 const TEXT_EXT =
-  /\.(md|markdown|mdx|txt|text|rst|json|jsonc|ya?ml|toml|ini|cfg|conf|csv|tsv|tsx?|jsx?|mjs|cjs|vue|svelte|astro|py|rb|go|rs|java|kt|kts|swift|c|h|hpp|cc|cpp|cs|php|sh|bash|zsh|html?|css|scss|sass|less|sql|graphql|gql|prisma|ipynb|env|lock)$/i;
+  /\.(md|markdown|mdx|txt|text|rst|json|jsonc|ya?ml|toml|ini|cfg|conf|csv|tsv|tsx?|jsx?|mjs|cjs|vue|svelte|astro|py|rb|go|rs|java|kt|kts|swift|c|h|hpp|cc|cpp|cs|php|sh|bash|zsh|html?|css|scss|sass|less|sql|graphql|gql|prisma|ipynb|lock)$/i;
 
 const TEXT_NAME =
-  /^(readme|license|licence|dockerfile|makefile|changelog|contributing|notice|authors|todo|gitignore|npmrc|env|env\.example|package)$/i;
+  /^(readme|license|licence|dockerfile|makefile|changelog|contributing|notice|authors|todo|gitignore|package)$/i;
 
 const BINARY_EXT =
   /\.(pdf|png|jpe?g|gif|webp|svg|ico|bmp|tiff?|zip|gz|tgz|tar|rar|7z|mp[34]|m4a|mov|avi|mkv|wav|ogg|flac|woff2?|ttf|otf|eot|exe|dll|so|dylib|bin|class|wasm|psd|sketch|fig|docx?|xlsx?|pptx?|key|pages|numbers)$/i;
 
+const SENSITIVE_NAME =
+  /(^|\/)(\.env(\..*)?|\.npmrc|\.pypirc|\.netrc|id_rsa.*|id_dsa.*|id_ecdsa.*|id_ed25519.*|.*secret.*|.*credential.*|.*token.*)$/i;
+
 function isTextLike(file: File): boolean {
   const name = file.name;
+  const path = file.webkitRelativePath || name;
+  if (SENSITIVE_NAME.test(path) || SENSITIVE_NAME.test(name)) {
+    return false;
+  }
   if (BINARY_EXT.test(name)) {
     return false;
   }

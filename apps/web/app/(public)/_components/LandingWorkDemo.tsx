@@ -1060,7 +1060,7 @@ export function LandingWorkDemo({ playable }: { playable?: boolean } = {}) {
               value={value}
               onChange={(e) => setValue(e.target.value)}
               onFocus={stopLoop}
-              placeholder="Name — what you shipped this week…"
+              placeholder="Paste a repo, live URL, doc, or describe what shipped…"
               aria-label="What did you ship this week?"
               className="min-w-0 flex-1 bg-transparent font-mono text-[13px] text-foreground placeholder:text-foreground/40 focus:outline-none"
             />
@@ -1068,7 +1068,7 @@ export function LandingWorkDemo({ playable }: { playable?: boolean } = {}) {
               type="submit"
               className="shrink-0 rounded-md bg-foreground px-3 py-1.5 text-[12.5px] font-medium text-background transition-colors hover:bg-foreground/90"
             >
-              Build my page →
+              Preview record →
             </button>
           </form>
 

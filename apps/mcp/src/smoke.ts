@@ -78,6 +78,103 @@ assert(
   scan.candidates.every((c) => typeof c.key === "string" && c.key.length > 0),
   "scan_repo candidates have stable keys",
 );
+const inventory = await buffaloTools["buffalo.find_projects"].handler({
+  roots: [process.cwd()],
+  maxCandidates: 10,
+});
+assert(
+  inventory.candidates.length >= 1,
+  "find_projects found at least one candidate",
+);
+assert(
+  inventory.approval.scannedRoots.length >= 1,
+  "find_projects records approved roots",
+);
+assert(
+  inventory.preview.willNotSend.includes("file contents"),
+  "find_projects returns a privacy preview",
+);
+assert(
+  inventory.candidates.some((candidate) => candidate.resumeSummary),
+  "find_projects returns resume-style summaries",
+);
+const preview = buffaloTools["buffalo.preview_project_writes"].handler({
+  projects: [inventory.candidates[0]!.addProjectInput],
+});
+assert(preview.count === 1, "preview_project_writes counts projects");
+assert(
+  preview.willNotSend.includes("absolute local filesystem paths"),
+  "preview_project_writes redacts local paths",
+);
+const resumeBrief = await buffaloTools["buffalo.build_resume_brief"].handler({
+  roots: [process.cwd()],
+  maxCandidates: 10,
+  audience: "recruiter",
+});
+assert(
+  resumeBrief.projectHighlights.length >= 1,
+  "build_resume_brief returns project highlights",
+);
+assert(
+  resumeBrief.privacy.readPolicy.includes("raw source files"),
+  "build_resume_brief returns privacy policy",
+);
+assert(
+  resumeBrief.capabilityBoundary.currentState.includes("matching, routing"),
+  "build_resume_brief states the opportunity boundary",
+);
+const evidenceGraph = await buffaloTools[
+  "buffalo.build_evidence_graph"
+].handler({
+  roots: [process.cwd()],
+  maxCandidates: 10,
+});
+assert(
+  evidenceGraph.summary.projectCount >= 1,
+  "build_evidence_graph returns projects",
+);
+assert(
+  evidenceGraph.summary.evidenceCount >= 1,
+  "build_evidence_graph returns evidence",
+);
+assert(
+  evidenceGraph.capabilityBoundary.currentState.includes(
+    "opportunity marketplace",
+  ),
+  "build_evidence_graph states the opportunity boundary",
+);
+const proofPlan = await buffaloTools["buffalo.suggest_next_proof"].handler({
+  roots: [process.cwd()],
+  maxCandidates: 10,
+  audience: "recruiter",
+});
+assert(
+  Array.isArray(proofPlan.gaps),
+  "suggest_next_proof returns ordered gaps",
+);
+assert(
+  proofPlan.capabilityBoundary.futureUse.includes("future opportunity routing"),
+  "suggest_next_proof states the opportunity boundary",
+);
+const unauthenticatedStatus = await buffaloTools["buffalo.auth_status"].handler(
+  {
+    baseUrl: "https://buffaloprojects.com",
+  },
+);
+assert(
+  unauthenticatedStatus.localTools === "ready",
+  "auth_status keeps local tools available without a token",
+);
+assert(
+  unauthenticatedStatus.hostedTools === "needs-token",
+  "auth_status asks for hosted auth without a token",
+);
+assert(
+  unauthenticatedStatus.capabilityBoundary.currentState.includes(
+    "does not yet provide an opportunity marketplace",
+  ),
+  "auth_status states the opportunity boundary",
+);
 
 const hostedProject = {
   ...draft.project,
@@ -86,9 +183,18 @@ const hostedProject = {
   createdAt: draft.project.createdAt.toISOString(),
   lastActiveAt: draft.project.lastActiveAt.toISOString(),
 };
+const hostedMcpProject = {
+  ...hostedProject,
+  id: "project-mcp",
+  title: "buffalo-projects-mcp",
+  description: "",
+  githubRepoUrl: "https://github.com/rhinehart514/Buffalo-Projects",
+  primarySkills: [],
+};
 const today = new Date().toISOString().slice(0, 10);
 let savedWorkPayload: Record<string, unknown> = {};
 let vouchPayload: Record<string, unknown> = {};
+let ignoredKeysPayload: string[] = [];
 
 async function readJsonBody(request: IncomingMessage) {
   const chunks: Buffer[] = [];
@@ -121,7 +227,9 @@ const hostedServer = createServer(async (request, response) => {
       response.end(JSON.stringify({ project: { id: "new-1", slug: "new-1" } }));
       return;
     }
-    response.end(JSON.stringify({ projects: [hostedProject] }));
+    response.end(
+      JSON.stringify({ projects: [hostedProject, hostedMcpProject] }),
+    );
     return;
   }
 
@@ -191,6 +299,19 @@ const hostedServer = createServer(async (request, response) => {
     return;
   }
 
+  if (url.pathname === "/api/builder/me/scan-ignore") {
+    if (request.method === "PUT") {
+      const body = await readJsonBody(request);
+      ignoredKeysPayload = Array.isArray(body["keys"])
+        ? body["keys"].filter((key): key is string => typeof key === "string")
+        : [];
+      response.end(JSON.stringify({ keys: ignoredKeysPayload }));
+      return;
+    }
+    response.end(JSON.stringify({ keys: ignoredKeysPayload }));
+    return;
+  }
+
   response.statusCode = 404;
   response.end(JSON.stringify({ error: "Not found" }));
 });
@@ -204,6 +325,10 @@ const hostedBaseUrl = await new Promise<string>((resolve) => {
 
     resolve(`http://127.0.0.1:${address.port}`);
   });
+});
+const authenticatedStatus = await buffaloTools["buffalo.auth_status"].handler({
+  baseUrl: hostedBaseUrl,
+  token: "bp_smoke",
 });
 const listed = await buffaloTools["buffalo.list_projects"].handler({
   baseUrl: hostedBaseUrl,
@@ -247,9 +372,24 @@ const vouch = await buffaloTools["buffalo.request_vouch"].handler({
   note: "Please validate this work.",
   expiresInDays: 7,
 });
+const refresh = await buffaloTools["buffalo.refresh_projects"].handler({
+  baseUrl: hostedBaseUrl,
+  token: "bp_smoke",
+  roots: [process.cwd()],
+  maxCandidates: 10,
+});
+const ignored = await buffaloTools["buffalo.ignore_projects"].handler({
+  baseUrl: hostedBaseUrl,
+  token: "bp_smoke",
+  keys: [inventory.candidates[0]!.sourceKey],
+});
 hostedServer.close();
 
-assert(listed.projects.length === 1, "list_projects returned hosted projects");
+assert(listed.projects.length >= 1, "list_projects returned hosted projects");
+assert(
+  authenticatedStatus.hostedTools === "verified",
+  "auth_status verifies hosted auth",
+);
 assert(
   fetched.project?.id === "project-1",
   "get_project returned hosted project",
@@ -286,6 +426,11 @@ assert(
   vouchPayload["projectId"] === "project-1",
   "request_vouch sends project id",
 );
+assert(refresh.matches.length >= 1, "refresh_projects matched hosted project");
+assert(
+  ignored.keys.includes(inventory.candidates[0]!.sourceKey),
+  "ignore_projects returned ignored key",
+);
 
 assert(
   readBuffaloResource("buffalo://schema/project"),
@@ -317,6 +462,7 @@ console.log(
       hostedProjects: listed.projects.length,
       hostedWorkEntries: listedWork.count,
       velocityEntries: velocity.totalEntries,
+      resumeHighlights: resumeBrief.projectHighlights.length,
     },
     null,
     2,

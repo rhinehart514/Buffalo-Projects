@@ -610,15 +610,15 @@ export default function SettingsPage() {
           </h1>
           <p className="mt-3 max-w-[480px] text-[14px] leading-6 text-foreground-secondary">
             This signed-in account does not have a builder profile yet. Start
-            with one shipped thing so Buffalo can create the page and first
-            project together.
+            with one shipped thing, or use the import hub to collect a resume,
+            folder, link, and project draft together.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Button asChild>
-              <Link href="/join">Show your work</Link>
+              <Link href="/app/import">Open import hub</Link>
             </Button>
             <Button asChild variant="secondary">
-              <Link href="/app">Back to workspace</Link>
+              <Link href="/join">Show your work</Link>
             </Button>
           </div>
         </div>

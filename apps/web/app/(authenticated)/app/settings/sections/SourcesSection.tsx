@@ -1,6 +1,7 @@
 "use client";
 
-import { Bot, Check, Copy, Github, Terminal } from "lucide-react";
+import { Bot, Check, Copy, Github, Terminal, Upload } from "lucide-react";
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -145,6 +146,26 @@ export function SourcesSection({
         co-pilot, terminal, and GitHub write to your page as you build.
       </p>
 
+      <SettingsRow>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <ConnectionHeader
+              icon={<Upload size={16} strokeWidth={1.7} />}
+              name="Import hub"
+              detail="resume, folders, links, notes"
+              status={{ label: "Ready", connected: true }}
+            />
+            <p className="mt-1 text-[13px] text-foreground-secondary">
+              Bring student profile details, project sources, local folders, and
+              connection setup into one private review.
+            </p>
+          </div>
+          <Button asChild variant="secondary" size="md">
+            <Link href="/app/import">Open import hub</Link>
+          </Button>
+        </div>
+      </SettingsRow>
+
       {/* ── MCP ─────────────────────────────────────────────── */}
       <SettingsRow>
         <div className="flex flex-col gap-3">
@@ -235,12 +256,16 @@ export function SourcesSection({
             icon={<Terminal size={16} strokeWidth={1.7} />}
             name="CLI"
             detail="author from the terminal"
-            status={{ label: "Private preview", connected: false }}
+            status={{ label: "Installable", connected: true }}
           />
           <p className="text-[13px] leading-relaxed text-foreground-secondary">
-            A terminal CLI to scan repos, log work, and push from your shell is
-            on the way. For now, your AI co-pilot does the same over MCP above.
+            Install the terminal CLI to scan repos, create local project files,
+            and log work from your shell.
           </p>
+          <CodeBlock
+            code="npx buffalo-projects@latest --help"
+            label="CLI command"
+          />
         </div>
       </SettingsRow>
 

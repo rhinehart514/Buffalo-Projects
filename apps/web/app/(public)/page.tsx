@@ -8,7 +8,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "Your shipped work, built to be found. For hires, grants, mentors, accelerators, and whoever comes looking next.";
+  "Buffalo Projects turns projects, links, docs, and commits into a work-velocity record college builders can send for vouches, mentors, and opportunities.";
 
 const jsonLd = {
   "@context": "https://schema.org",

@@ -30,6 +30,17 @@ export interface ScanCandidate {
   key: string;
   title: string;
   summary: string;
+  /** Human-readable resume-style summary synthesized from safe project metadata. */
+  resumeSummary?: string;
+  /** Resume-style bullets synthesized from manifests, README metadata, and git/file signals. */
+  resumeBullets?: string[];
+  /** Bounded local signals used for synthesis. No raw source file contents. */
+  localSignals?: {
+    manifests: string[];
+    scripts: string[];
+    sourceFileCount: number;
+    readmeSummary?: string;
+  };
   groupingKind: ScanGroupingKind;
   /** Repo-relative paths grouped under this candidate. */
   sourcePaths: string[];
@@ -149,6 +160,16 @@ const MANIFESTS = [
   "build.gradle",
   "composer.json",
 ];
+
+const SCRIPT_LABELS: Record<string, string> = {
+  dev: "local development workflow",
+  build: "production build workflow",
+  test: "test workflow",
+  lint: "linting workflow",
+  typecheck: "type safety workflow",
+  start: "runtime start command",
+  deploy: "deployment workflow",
+};
 
 // package.json dependency → skill label.
 const DEP_SKILLS: Record<string, string> = {
@@ -373,6 +394,10 @@ function stripScope(name: string): string {
   return name.replace(/^@[^/]+\//, "");
 }
 
+function firstPathSegment(path: string): string {
+  return path.split(/[\\/]/)[0] ?? path;
+}
+
 function topLanguages(relFiles: string[]): string[] {
   const counts = new Map<string, number>();
   for (const file of relFiles) {
@@ -404,6 +429,137 @@ function depSkills(pkg: Record<string, unknown> | null): string[] {
   return skills;
 }
 
+function scriptSignals(pkg: Record<string, unknown> | null): string[] {
+  const scripts = pkg?.["scripts"];
+  if (!scripts || typeof scripts !== "object" || Array.isArray(scripts)) {
+    return [];
+  }
+  return Object.keys(scripts as Record<string, unknown>)
+    .filter((name) => SCRIPT_LABELS[name])
+    .slice(0, 8);
+}
+
+function meaningfulSummary(value: string | undefined): boolean {
+  if (!value?.trim()) {
+    return false;
+  }
+  const normalized = value.trim().toLowerCase();
+  return (
+    normalized.length >= 24 &&
+    !/^typescript project\.?$/.test(normalized) &&
+    !/^javascript project\.?$/.test(normalized) &&
+    !/^project from the codebase\.?$/.test(normalized)
+  );
+}
+
+function joinHuman(items: string[]): string {
+  if (items.length <= 1) {
+    return items[0] ?? "";
+  }
+  if (items.length === 2) {
+    return `${items[0]} and ${items[1]}`;
+  }
+  return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+}
+
+function projectKind(skills: string[], languages: string[]): string {
+  if (skills.includes("Next.js")) {
+    return "full-stack web application";
+  }
+  if (skills.includes("React")) {
+    return "frontend application";
+  }
+  if (skills.includes("Express") || skills.includes("Fastify")) {
+    return "backend service";
+  }
+  if (skills.includes("Playwright") || skills.includes("Vitest")) {
+    return "developer tooling project";
+  }
+  if (languages.includes("Python")) {
+    return "Python project";
+  }
+  if (languages.includes("Swift")) {
+    return "Swift application";
+  }
+  return "software project";
+}
+
+function synthesizeResumeSummary(input: {
+  title: string;
+  baseSummary: string;
+  skills: string[];
+  languages: string[];
+  recency: { lastCommitAt: string | null; commitCount: number };
+  sourceFileCount: number;
+}): string {
+  if (meaningfulSummary(input.baseSummary)) {
+    return input.baseSummary.trim().replace(/\s+/g, " ").slice(0, 500);
+  }
+  const stack = input.skills.length
+    ? ` built with ${joinHuman(input.skills.slice(0, 5))}`
+    : input.languages.length
+      ? ` built in ${joinHuman(input.languages.slice(0, 3))}`
+      : "";
+  const activity =
+    input.recency.commitCount > 0
+      ? ` with ${input.recency.commitCount} recent commit${
+          input.recency.commitCount === 1 ? "" : "s"
+        }`
+      : "";
+  const size =
+    input.sourceFileCount > 0
+      ? ` across ${input.sourceFileCount} source file${
+          input.sourceFileCount === 1 ? "" : "s"
+        }`
+      : "";
+  return `${input.title} is a ${projectKind(input.skills, input.languages)}${stack}${activity}${size}.`;
+}
+
+function synthesizeResumeBullets(input: {
+  groupingKind: ScanGroupingKind;
+  skills: string[];
+  languages: string[];
+  scripts: string[];
+  recency: { lastCommitAt: string | null; commitCount: number };
+  sourceFileCount: number;
+  hasReadme: boolean;
+  hasEvidence: boolean;
+}): string[] {
+  const bullets: string[] = [];
+  if (input.skills.length > 0) {
+    bullets.push(`Built with ${joinHuman(input.skills.slice(0, 6))}.`);
+  } else if (input.languages.length > 0) {
+    bullets.push(
+      `Implemented primarily in ${joinHuman(input.languages.slice(0, 3))}.`,
+    );
+  }
+  if (input.recency.commitCount > 0) {
+    bullets.push(
+      `Shows active development with ${input.recency.commitCount} recent commit${
+        input.recency.commitCount === 1 ? "" : "s"
+      }.`,
+    );
+  }
+  if (input.scripts.length > 0) {
+    bullets.push(
+      `Includes ${joinHuman(
+        input.scripts.map((script) => SCRIPT_LABELS[script] ?? script),
+      )}.`,
+    );
+  }
+  if (input.hasReadme || input.hasEvidence) {
+    bullets.push(
+      `Has inspectable project context${input.hasEvidence ? " and external evidence" : ""}.`,
+    );
+  }
+  if (bullets.length === 0 && input.sourceFileCount > 0) {
+    bullets.push(
+      `Contains ${input.sourceFileCount} source files grouped as a ${input.groupingKind}.`,
+    );
+  }
+  return bullets.slice(0, 4);
+}
+
 /** README h1 or first real paragraph, trimmed; plus any URLs found in it. */
 async function readReadme(dirAbs: string): Promise<{
   summary?: string;
@@ -421,15 +577,29 @@ async function readReadme(dirAbs: string): Promise<{
     if (h1) {
       summary = h1.replace(/^#\s+/, "").trim();
     }
-    const para = lines.find(
-      (l) =>
-        l.trim() &&
-        !l.startsWith("#") &&
-        !l.startsWith("!") &&
-        !l.startsWith("["),
-    );
-    if (para && (!summary || summary.length < 12)) {
-      summary = para.trim();
+    const paraLines: string[] = [];
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        if (paraLines.length > 0) {
+          break;
+        }
+        continue;
+      }
+      if (
+        paraLines.length === 0 &&
+        (trimmed.startsWith("#") ||
+          trimmed.startsWith("!") ||
+          trimmed.startsWith("[") ||
+          trimmed.startsWith("```"))
+      ) {
+        continue;
+      }
+      paraLines.push(trimmed);
+    }
+    const para = paraLines.join(" ");
+    if (para && (!summary || !meaningfulSummary(summary))) {
+      summary = para;
     }
     return { summary: summary?.slice(0, 200), urls };
   }
@@ -479,6 +649,9 @@ async function buildCandidate(opts: {
   const pkg = await readJson(join(dirAbs, "package.json"));
   const readme = await readReadme(dirAbs);
   const languages = topLanguages(myFiles);
+  const sourceFileCount = myFiles.filter(
+    (file) => LANGUAGE_BY_EXT[extname(file)],
+  ).length;
 
   const repoName = normalizeGitHubUrl(git.remoteUrl)?.split("/").pop();
   const pkgName =
@@ -524,6 +697,7 @@ async function buildCandidate(opts: {
   const skills = [...languages.slice(0, 4), ...depSkills(pkg)].filter(
     (s, i, arr) => arr.indexOf(s) === i,
   );
+  const scripts = scriptSignals(pkg);
 
   const recency = recencyFor(git, relDir);
   const hasManifest = MANIFESTS.some((m) =>
@@ -531,6 +705,27 @@ async function buildCandidate(opts: {
   );
   const hasReadme =
     Boolean(readme.summary) || myFiles.some((f) => /readme\.mdx?$/i.test(f));
+  const manifests = MANIFESTS.filter((m) =>
+    myFiles.some((f) => f === `${prefix}${m}` || (prefix === "" && f === m)),
+  );
+  const resumeSummary = synthesizeResumeSummary({
+    title,
+    baseSummary: summary,
+    skills,
+    languages,
+    recency,
+    sourceFileCount,
+  });
+  const resumeBullets = synthesizeResumeBullets({
+    groupingKind: kind,
+    skills,
+    languages,
+    scripts,
+    recency,
+    sourceFileCount,
+    hasReadme,
+    hasEvidence: evidenceUrls.length > 0 || Boolean(githubRepoUrl),
+  });
 
   const key =
     kind === "workspace-package" && pkgName
@@ -543,6 +738,14 @@ async function buildCandidate(opts: {
     key,
     title: title.slice(0, 200),
     summary: summary.slice(0, 500),
+    resumeSummary,
+    resumeBullets,
+    localSignals: {
+      manifests,
+      scripts,
+      sourceFileCount,
+      readmeSummary: readme.summary,
+    },
     groupingKind: kind,
     sourcePaths: relDir === "." ? ["."] : [relDir],
     evidenceUrls: evidenceUrls.slice(0, 8),
@@ -627,6 +830,117 @@ async function hasManifestIn(dirAbs: string): Promise<boolean> {
   return false;
 }
 
+const IMPLEMENTATION_WORKSPACE_DIRS = new Set([
+  "apps",
+  "packages",
+  "libs",
+  "services",
+]);
+
+async function shouldCollapseWorkspaceCandidates(opts: {
+  root: string;
+  workspaceDirs: string[];
+  candidates: ScanCandidate[];
+}): Promise<boolean> {
+  const { root, workspaceDirs, candidates } = opts;
+  if (candidates.length <= 1) {
+    return false;
+  }
+
+  const relDirs = workspaceDirs.map((dir) => relative(root, dir));
+  const conventionalLayout = relDirs.every((dir) =>
+    IMPLEMENTATION_WORKSPACE_DIRS.has(firstPathSegment(dir)),
+  );
+  if (!conventionalLayout) {
+    return false;
+  }
+
+  const rootPkg = await readJson(join(root, "package.json"));
+  const readme = await readReadme(root);
+  const rootName =
+    typeof rootPkg?.["name"] === "string" ? rootPkg["name"] : undefined;
+  const rootHasProductIdentity =
+    meaningfulSummary(readme.summary) ||
+    (typeof rootName === "string" &&
+      !/\b(monorepo|workspace|repo)\b/i.test(rootName));
+
+  return rootPkg?.["private"] === true && rootHasProductIdentity;
+}
+
+function unique<T>(items: T[]): T[] {
+  return items.filter((item, index, arr) => arr.indexOf(item) === index);
+}
+
+function collapseWorkspaceCandidates(
+  rootCandidate: ScanCandidate,
+  children: ScanCandidate[],
+): ScanCandidate {
+  const skills = unique([
+    ...rootCandidate.skills,
+    ...children.flatMap((child) => child.skills),
+  ]).slice(0, 8);
+  const languages = unique([
+    ...rootCandidate.languages,
+    ...children.flatMap((child) => child.languages),
+  ]);
+  const scripts = unique([
+    ...(rootCandidate.localSignals?.scripts ?? []),
+    ...children.flatMap((child) => child.localSignals?.scripts ?? []),
+  ]).slice(0, 8);
+  const manifests = unique([
+    ...(rootCandidate.localSignals?.manifests ?? []),
+    ...children.flatMap((child) =>
+      (child.localSignals?.manifests ?? []).map((manifest) =>
+        child.sourcePaths[0] && child.sourcePaths[0] !== "."
+          ? `${child.sourcePaths[0]}/${manifest}`
+          : manifest,
+      ),
+    ),
+  ]).slice(0, 12);
+  const evidenceUrls = unique([
+    ...rootCandidate.evidenceUrls,
+    ...children.flatMap((child) => child.evidenceUrls),
+  ]).slice(0, 8);
+  const sourceFileCount =
+    rootCandidate.localSignals?.sourceFileCount ??
+    children.reduce(
+      (sum, child) => sum + (child.localSignals?.sourceFileCount ?? 0),
+      0,
+    );
+
+  return {
+    ...rootCandidate,
+    skills,
+    languages,
+    evidenceUrls,
+    resumeSummary: synthesizeResumeSummary({
+      title: rootCandidate.title,
+      baseSummary: rootCandidate.summary,
+      skills,
+      languages,
+      recency: rootCandidate.recency,
+      sourceFileCount,
+    }),
+    resumeBullets: synthesizeResumeBullets({
+      groupingKind: rootCandidate.groupingKind,
+      skills,
+      languages,
+      scripts,
+      recency: rootCandidate.recency,
+      sourceFileCount,
+      hasReadme: Boolean(rootCandidate.localSignals?.readmeSummary),
+      hasEvidence:
+        evidenceUrls.length > 0 || Boolean(rootCandidate.githubRepoUrl),
+    }),
+    localSignals: {
+      manifests,
+      scripts,
+      sourceFileCount,
+      readmeSummary: rootCandidate.localSignals?.readmeSummary,
+    },
+  };
+}
+
 // ── Entry point ────────────────────────────────────────────────────────
 
 export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
@@ -647,7 +961,7 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
   const allFiles = await walk(options.cwd);
   const skipped: ScanSkip[] = [];
 
-  // 1. Workspace members (the clearest "coherent effort" unit).
+  // 1. Workspaces may be independent projects or implementation components.
   const globs = await workspaceGlobs(options.cwd);
   const workspaceDirs: string[] = [];
   for (const glob of globs) {
@@ -661,18 +975,48 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
   let raw: (ScanCandidate | null)[] = [];
 
   if (workspaceDirs.length > 0) {
-    raw = await Promise.all(
-      [...new Set(workspaceDirs)].map((dirAbs) =>
-        buildCandidate({
-          root: options.cwd,
-          dirAbs,
-          kind: "workspace-package",
-          allFiles,
-          git,
-          now,
-        }),
-      ),
-    );
+    const workspaceCandidates = (
+      await Promise.all(
+        [...new Set(workspaceDirs)].map((dirAbs) =>
+          buildCandidate({
+            root: options.cwd,
+            dirAbs,
+            kind: "workspace-package",
+            allFiles,
+            git,
+            now,
+          }),
+        ),
+      )
+    ).filter((candidate): candidate is ScanCandidate => candidate !== null);
+
+    if (
+      await shouldCollapseWorkspaceCandidates({
+        root: options.cwd,
+        workspaceDirs: [...new Set(workspaceDirs)],
+        candidates: workspaceCandidates,
+      })
+    ) {
+      const rootCandidate = await buildCandidate({
+        root: options.cwd,
+        dirAbs: options.cwd,
+        kind: "repo-root",
+        allFiles,
+        git,
+        now,
+      });
+      raw = rootCandidate
+        ? [collapseWorkspaceCandidates(rootCandidate, workspaceCandidates)]
+        : workspaceCandidates;
+      if (rootCandidate) {
+        skipped.push({
+          reason: "workspace-components-collapsed",
+          count: workspaceCandidates.length,
+        });
+      }
+    } else {
+      raw = workspaceCandidates;
+    }
   } else {
     // 2. Top-level dirs that look like their own effort.
     const dirs = await topLevelDirs(options.cwd);

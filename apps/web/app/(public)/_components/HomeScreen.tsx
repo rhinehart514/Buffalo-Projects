@@ -30,7 +30,7 @@ interface HomeScreenProps {
 // Confident exponential ease-out. No bounce, no elastic.
 const EASE_EXPO = [0.16, 1, 0.3, 1] as const;
 
-const HEADLINE_WORDS = ["Show", "your", "work."];
+const HEADLINE_WORDS = ["Show", "what", "you", "ship."];
 
 // Section enters once on scroll: fade + rise, decisive easing.
 function Reveal({
@@ -60,7 +60,9 @@ export function HomeScreen(_props: HomeScreenProps) {
   const { user, loading, initialized } = useAuthStore();
   const isAuthenticated = initialized && !loading && !!user;
   const startHref = isAuthenticated ? "/app" : "/join";
-  const startLabel = isAuthenticated ? "Open workspace" : "Show your work";
+  const startLabel = isAuthenticated
+    ? "Open workspace"
+    : "Start with one project";
 
   const reduce = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
@@ -90,7 +92,7 @@ export function HomeScreen(_props: HomeScreenProps) {
               transition={{ duration: 0.6, ease: EASE_EXPO, delay: 0.05 }}
               className="eyebrow mb-6"
             >
-              Buffalo, NY&nbsp; ·&nbsp; The start of something big
+              For college builders shipping in Buffalo
             </m.p>
 
             <h1 className="text-[56px] font-semibold leading-[0.95] tracking-normal text-foreground sm:text-[72px] lg:text-[80px]">
@@ -109,6 +111,7 @@ export function HomeScreen(_props: HomeScreenProps) {
                       className="inline-block"
                     >
                       {word}
+                      {isLast ? "" : " "}
                     </m.span>
                   </span>
                 );
@@ -164,8 +167,9 @@ export function HomeScreen(_props: HomeScreenProps) {
               transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.5 }}
               className="mt-8 max-w-[44ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]"
             >
-              Your work, for college builders shipping in Buffalo. One link,
-              kept current by your tools.
+              Start with one repo, live URL, doc, screenshot, resume, or plain
+              description. Buffalo Projects turns it into a work record you can
+              send, keep current, and back with vouches.
             </m.p>
 
             <m.div
@@ -182,9 +186,24 @@ export function HomeScreen(_props: HomeScreenProps) {
               </Button>
               <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-[12.5px] text-foreground-secondary">
                 <span className="size-1.5 rounded-full bg-success" />
-                Shipping weekly
+                GitHub optional
               </span>
             </m.div>
+            <m.ol
+              initial={reduce ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.72 }}
+              className="mt-9 grid max-w-[560px] gap-3 text-[13.5px] leading-[1.45] text-foreground-secondary sm:grid-cols-3"
+            >
+              {HERO_STEPS.map((item, index) => (
+                <li key={item} className="flex gap-3">
+                  <span className="font-mono text-[11px] text-success">
+                    0{index + 1}
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </m.ol>
           </div>
 
           {/* The film, on the page: copilot logs work, the page builds itself. */}
@@ -202,16 +221,15 @@ export function HomeScreen(_props: HomeScreenProps) {
       {/* ───────────────────  MISSION  ─────────────────── */}
       <section className="border-t border-border">
         <Reveal className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
-          <p className="eyebrow">Why we&rsquo;re building this</p>
+          <p className="eyebrow">What it is</p>
           <h2 className="mt-5 max-w-[18ch] text-[32px] font-semibold leading-[1.04] tracking-normal text-foreground sm:text-[46px]">
-            Builders shouldn&rsquo;t have to wait to be found.
+            A work record for what you keep shipping.
           </h2>
           <p className="mt-6 max-w-[52ch] text-[16px] leading-[1.6] text-foreground-secondary md:text-[18px]">
-            The mentors, recruiters, and collaborators who change your
-            trajectory sit behind résumé piles and locked inboxes. We flip it:
-            your work reaches them directly, through tools you control.
-            You&rsquo;re not waiting to get discovered — you&rsquo;re the one
-            making the opportunity.
+            Buffalo Projects is not a feed or a portfolio template. It is a
+            living record of projects, changes, source evidence, and validation
+            that starts from one thing you shipped and gets stronger every time
+            you add work.
           </p>
         </Reveal>
       </section>
@@ -223,11 +241,11 @@ export function HomeScreen(_props: HomeScreenProps) {
             <div>
               <p className="eyebrow">When someone comes looking</p>
               <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
-                One link. Everything you&rsquo;ve actually shipped.
+                One link that explains the work.
               </h2>
               <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.55] text-foreground-secondary">
-                Built to be read by the next person who matters — or the agent
-                they send first.
+                Send it to a mentor, event organizer, collaborator, accelerator,
+                or the agent they send first.
               </p>
             </div>
             <dl className="divide-y divide-border">
@@ -254,15 +272,14 @@ export function HomeScreen(_props: HomeScreenProps) {
         <Reveal className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <div className="grid gap-12 md:grid-cols-[0.55fr_1fr] md:items-start md:gap-16">
             <div>
-              <p className="eyebrow">Your tools, your page</p>
+              <p className="eyebrow">How it works</p>
               <h2 className="mt-5 text-[28px] font-semibold leading-[1.08] tracking-normal text-foreground sm:text-[36px]">
-                Your co-pilot updates your page.
+                Add work manually or from your tools.
               </h2>
               <p className="mt-5 max-w-[36ch] text-[14px] leading-[1.6] text-foreground-secondary">
-                Wire the Buffalo Projects MCP package into Claude or Cursor and
-                your agent writes shipped work to your record as you build.
-                Connect GitHub once — commits become milestones. The CLI uses
-                the same work-entry schema from your terminal.
+                Start by describing what shipped. Later, connect GitHub, the
+                CLI, or the Buffalo Projects MCP package so commits, milestones,
+                and agent-written work entries can keep the same record current.
               </p>
             </div>
             <div className="flex flex-col gap-6 text-[14.5px] leading-[1.6] text-foreground-secondary">
@@ -393,10 +410,28 @@ export function HomeScreen(_props: HomeScreenProps) {
 }
 
 const ANATOMY = [
-  { label: "Projects", body: "What you built. Stage, stack, live demo." },
-  { label: "Vouches", body: "On-the-record, from people who saw the work." },
-  { label: "Outcomes", body: "Numbers that actually moved." },
-  { label: "Access", body: "Send a link. Or let agents find it." },
+  {
+    label: "Projects",
+    body: "What you built, why it matters, and where it lives.",
+  },
+  {
+    label: "Work",
+    body: "What changed over time, from launch notes to commits.",
+  },
+  {
+    label: "Sources",
+    body: "Repos, demos, docs, resumes, screenshots, and plain context.",
+  },
+  {
+    label: "Vouches",
+    body: "On-the-record validation from people who saw the work.",
+  },
+];
+
+const HERO_STEPS = [
+  "Paste one thing you shipped.",
+  "Finish the work record.",
+  "Send the link or ask for a vouch.",
 ];
 
 const AGENT_SURFACE = [

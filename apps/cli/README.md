@@ -23,6 +23,7 @@ Requires Node 18+.
 
 ```bash
 buffalo login                 # device-code login in your browser
+buffalo auth                  # confirm this machine is connected
 buffalo scan                  # detect projects in the current repo, pick which to add
 buffalo log "shipped X"       # log one shipped thing to your work page
 ```
@@ -49,6 +50,7 @@ synced to your account) so they don't reappear on future scans.
 
 ```
 buffalo login
+buffalo auth      [--json]
 buffalo scan      [--days <n>] [--dry-run] [--yes] [--json]
 buffalo log       <what you shipped> [--note <text>] [--project <id>]
 buffalo init      [--template <type>]
@@ -68,6 +70,10 @@ Add `--json` to any command for scriptable output.
 `buffalo login` stores a token in your OS keychain (falling back to
 `~/.config/buffalo/config.toml`). You can also set `BUFFALO_TOKEN` and
 `BUFFALO_BASE_URL` in the environment.
+
+Run `buffalo auth` or `buffalo whoami` to verify the account connection before
+using hosted commands such as `buffalo scan`, `buffalo log`, `buffalo push`, or
+MCP-backed writes.
 
 ## License
 

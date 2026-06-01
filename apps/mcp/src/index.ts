@@ -1,12 +1,12 @@
-#!/usr/bin/env node
-
 import { createHash } from "node:crypto";
 import {
   McpServer,
   ResourceTemplate,
 } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { realpathSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync } from "node:fs";
+import { homedir } from "node:os";
+import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import {
@@ -36,6 +36,17 @@ import {
 export const buffaloMcpPackage = {
   name: "buffalo-projects-mcp",
   status: "stdio-server",
+} as const;
+
+const defaultHostedBaseUrl = "https://buffaloprojects.com";
+
+const opportunityBoundary = {
+  currentState:
+    "Buffalo Projects does not yet provide an opportunity marketplace, opportunity supply inventory, matching, routing, referrals, or guaranteed access to mentors, recruiters, sponsors, grants, internships, or customers.",
+  whatExists:
+    "The MCP captures and organizes builder-side work signals: projects, work entries, evidence links, velocity summaries, resume-style briefs, and vouch requests.",
+  futureUse:
+    "Those builder-side signals are intended to make future opportunity routing possible, but they are not themselves an opportunity supply or routing system.",
 } as const;
 
 export const buffaloResources = {
@@ -92,6 +103,10 @@ const hostedReadInputSchema = z.object({
   token: z.string().optional(),
 });
 
+const authStatusInputSchema = hostedReadInputSchema.extend({
+  verify: z.boolean().optional(),
+});
+
 const getProjectInputSchema = hostedReadInputSchema.extend({
   projectId: z.string().min(1),
 });
@@ -126,6 +141,56 @@ const scanRepoInputSchema = hostedReadInputSchema.extend({
   cwd: z.string().optional(),
   sinceDays: z.number().int().positive().optional(),
   maxCandidates: z.number().int().positive().optional(),
+  ignoreKeys: z.array(z.string()).optional(),
+});
+
+const findProjectsInputSchema = hostedReadInputSchema.extend({
+  roots: z.array(z.string().min(1)).min(1).max(12).optional(),
+  sinceDays: z.number().int().positive().optional(),
+  maxCandidatesPerRoot: z.number().int().positive().optional(),
+  maxCandidates: z.number().int().positive().max(100).optional(),
+  ignoreKeys: z.array(z.string()).optional(),
+});
+
+const previewProjectWritesInputSchema = z.object({
+  projects: z
+    .array(
+      z.object({
+        title: z.string().min(1).max(500),
+        description: z.string().max(2000).optional(),
+        primarySkills: z.array(z.string()).optional(),
+        githubRepoUrl: z.string().url().optional(),
+        evidenceUrls: z.array(z.string().url()).optional(),
+        sourceKey: z.string().optional(),
+      }),
+    )
+    .min(1)
+    .max(25),
+});
+
+const ignoreProjectsInputSchema = hostedReadInputSchema.extend({
+  keys: z.array(z.string().min(1)).min(1).max(100),
+});
+
+const refreshProjectsInputSchema = findProjectsInputSchema.extend({
+  projectId: z.string().min(1).optional(),
+});
+
+const buildResumeBriefInputSchema = findProjectsInputSchema.extend({
+  audience: z
+    .enum(["recruiter", "mentor", "investor", "technical-reviewer", "general"])
+    .optional(),
+});
+
+const buildEvidenceGraphInputSchema = findProjectsInputSchema.extend({
+  includeResumeBrief: z.boolean().optional(),
+});
+
+const suggestNextProofInputSchema = findProjectsInputSchema.extend({
+  audience: z
+    .enum(["recruiter", "mentor", "investor", "technical-reviewer", "general"])
+    .optional(),
+  maxGaps: z.number().int().positive().max(50).optional(),
 });
 
 const addProjectsInputSchema = hostedReadInputSchema.extend({
@@ -277,22 +342,1038 @@ function compareToExamples(
 }
 
 function hostedReadConfig(input: z.infer<typeof hostedReadInputSchema>) {
-  const baseUrl = input.baseUrl ?? process.env["BUFFALO_BASE_URL"];
+  const baseUrl =
+    input.baseUrl ?? process.env["BUFFALO_BASE_URL"] ?? defaultHostedBaseUrl;
   const token = input.token ?? process.env["BUFFALO_TOKEN"];
 
-  if (!baseUrl) {
-    throw new Error("baseUrl is required unless BUFFALO_BASE_URL is set.");
-  }
-
   if (!token) {
-    throw new Error("token is required unless BUFFALO_TOKEN is set.");
+    throw new Error(
+      [
+        "Buffalo hosted tools need a connected builder account.",
+        "Run buffalo.auth_status for setup instructions, or set BUFFALO_TOKEN=bp_... in this MCP server's environment.",
+        `Create an API key from ${baseUrl.replace(/\/+$/g, "")}/app/settings.`,
+        "Local read-only tools such as buffalo.find_projects and buffalo.build_resume_brief work without login.",
+        opportunityBoundary.currentState,
+      ].join(" "),
+    );
   }
 
   return { baseUrl, token };
 }
 
+async function authStatus(input: z.infer<typeof authStatusInputSchema>) {
+  const baseUrl =
+    input.baseUrl ?? process.env["BUFFALO_BASE_URL"] ?? defaultHostedBaseUrl;
+  const token = input.token ?? process.env["BUFFALO_TOKEN"];
+  const tokenSource = input.token
+    ? "input"
+    : process.env["BUFFALO_TOKEN"]
+      ? "env:BUFFALO_TOKEN"
+      : null;
+  const host = baseUrl.replace(/\/+$/g, "");
+  const instructions = {
+    cliLogin: "buffalo login",
+    mcpToken:
+      "Create a Buffalo Projects API key, then set BUFFALO_TOKEN=bp_... in the buffalo-projects-mcp server config.",
+    settingsUrl: `${host}/app/settings`,
+    baseUrlEnv: `BUFFALO_BASE_URL=${host}`,
+    codexAndClaudeServerName: buffaloMcpPackage.name,
+  };
+  const capabilityBoundary = opportunityBoundary;
+
+  if (!token) {
+    return {
+      ok: false,
+      authenticated: false,
+      baseUrl: host,
+      tokenSource,
+      localTools: "ready",
+      hostedTools: "needs-token",
+      verification: {
+        checked: false,
+        reason: "No BUFFALO_TOKEN or input token was provided.",
+      },
+      instructions,
+      capabilityBoundary,
+    };
+  }
+
+  if (input.verify === false) {
+    return {
+      ok: true,
+      authenticated: true,
+      baseUrl: host,
+      tokenSource,
+      localTools: "ready",
+      hostedTools: "configured",
+      verification: {
+        checked: false,
+        reason: "Verification was skipped by request.",
+      },
+      instructions,
+      capabilityBoundary,
+    };
+  }
+
+  try {
+    const projects = await createHttpProjectReadRepository({
+      baseUrl: host,
+      token,
+    }).list();
+    return {
+      ok: true,
+      authenticated: true,
+      baseUrl: host,
+      tokenSource,
+      localTools: "ready",
+      hostedTools: "verified",
+      verification: {
+        checked: true,
+        ok: true,
+        visibleProjectCount: projects.length,
+      },
+      instructions,
+      capabilityBoundary,
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      authenticated: false,
+      baseUrl: host,
+      tokenSource,
+      localTools: "ready",
+      hostedTools: "token-present-but-not-verified",
+      verification: {
+        checked: true,
+        ok: false,
+        error: error instanceof Error ? error.message : "Unknown auth error.",
+      },
+      instructions,
+      capabilityBoundary,
+    };
+  }
+}
+
 function hostedProjectRepository(input: z.infer<typeof hostedReadInputSchema>) {
   return createHttpProjectReadRepository(hostedReadConfig(input));
+}
+
+const MACHINE_SCAN_EXCLUDED_DIRS = new Set([
+  "node_modules",
+  "dist",
+  "build",
+  ".next",
+  ".turbo",
+  "coverage",
+  "Library",
+  ".ssh",
+  ".gnupg",
+  ".aws",
+  ".config",
+  ".cache",
+  "Mail",
+]);
+
+const PROJECT_MANIFESTS = [
+  ".git",
+  "package.json",
+  "pyproject.toml",
+  "requirements.txt",
+  "Cargo.toml",
+  "go.mod",
+  "Gemfile",
+  "pom.xml",
+  "build.gradle",
+  "composer.json",
+  "README.md",
+];
+
+function maybeHostedReadConfig(input: z.infer<typeof hostedReadInputSchema>) {
+  try {
+    return hostedReadConfig(input);
+  } catch {
+    return null;
+  }
+}
+
+function normalizeHostUrl(raw: string | undefined | null): string | undefined {
+  if (!raw) {
+    return undefined;
+  }
+  const value = raw.trim().replace(/^git\+/, "");
+  const ssh = /^git@github\.com:(.+?)(?:\.git)?$/.exec(value);
+  if (ssh?.[1]) {
+    return `https://github.com/${ssh[1]}`.toLowerCase();
+  }
+  const https = /^https?:\/\/github\.com\/(.+?)(?:\.git)?$/i.exec(value);
+  if (https?.[1]) {
+    return `https://github.com/${https[1]}`.toLowerCase();
+  }
+  return value.replace(/\/+$/g, "").toLowerCase();
+}
+
+function sourceKeyForRoot(path: string): string {
+  return `root:${createHash("sha256").update(path).digest("hex").slice(0, 12)}`;
+}
+
+function redactedRootLabel(path: string): string {
+  const home = homedir();
+  if (path === home) {
+    return "~";
+  }
+  if (path.startsWith(`${home}/`)) {
+    const rel = relative(home, path);
+    const parts = rel.split("/");
+    return `~/${parts.slice(Math.max(0, parts.length - 2)).join("/")}`;
+  }
+  return basename(path) || path;
+}
+
+function isUnsafeScanRoot(path: string): string | null {
+  const home = homedir();
+  if (path === "/" || /^[A-Z]:\\?$/i.test(path)) {
+    return "Refusing to scan a whole filesystem root.";
+  }
+  if (path === home) {
+    return "Refusing to scan the entire home folder. Pass narrower approved roots such as ~/Projects or ~/Developer.";
+  }
+  const rel = path.startsWith(`${home}/`) ? relative(home, path) : path;
+  const parts = rel.split(/[\\/]+/).filter(Boolean);
+  if (
+    parts.some((part) =>
+      [".ssh", ".gnupg", ".aws", "Library", "Mail"].includes(part),
+    )
+  ) {
+    return "Refusing to scan a sensitive system, credential, or mail folder.";
+  }
+  return null;
+}
+
+function realScanRoot(path: string): { path: string; error?: string } {
+  const expanded = path.startsWith("~/")
+    ? join(homedir(), path.slice(2))
+    : path;
+  const absolute = resolve(expanded);
+  if (!existsSync(absolute)) {
+    return { path: absolute, error: "Root does not exist." };
+  }
+  try {
+    const real = realpathSync(absolute);
+    return { path: real, error: isUnsafeScanRoot(real) ?? undefined };
+  } catch {
+    return { path: absolute, error: "Root is not readable." };
+  }
+}
+
+function hasProjectMarker(dir: string): boolean {
+  return PROJECT_MANIFESTS.some((name) => existsSync(join(dir, name)));
+}
+
+function projectLikeDirs(root: string, maxDirs = 60): string[] {
+  const out = new Set<string>();
+
+  function visit(dir: string, depth: number): void {
+    if (out.size >= maxDirs || depth > 2) {
+      return;
+    }
+    if (hasProjectMarker(dir)) {
+      out.add(dir);
+      return;
+    }
+    let entries;
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (out.size >= maxDirs) {
+        return;
+      }
+      if (
+        !entry.isDirectory() ||
+        entry.name.startsWith(".") ||
+        MACHINE_SCAN_EXCLUDED_DIRS.has(entry.name)
+      ) {
+        continue;
+      }
+      visit(join(dir, entry.name), depth + 1);
+    }
+  }
+
+  visit(root, 0);
+  return out.size > 0 ? [...out] : [root];
+}
+
+async function readRemoteIgnoreKeys(
+  input: z.infer<typeof hostedReadInputSchema>,
+): Promise<string[]> {
+  const config = maybeHostedReadConfig(input);
+  if (!config) {
+    return [];
+  }
+  try {
+    const response = await fetch(
+      `${config.baseUrl.replace(/\/+$/g, "")}/api/builder/me/scan-ignore`,
+      { headers: { authorization: `Bearer ${config.token}` } },
+    );
+    if (!response.ok) {
+      return [];
+    }
+    const data = (await response.json()) as { keys?: unknown };
+    return Array.isArray(data.keys)
+      ? data.keys.filter((key): key is string => typeof key === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function projectWritePreview(
+  projects: z.infer<typeof previewProjectWritesInputSchema>["projects"],
+) {
+  return {
+    count: projects.length,
+    privacy: "link",
+    willSend: projects.map((project) => ({
+      title: project.title,
+      description: project.description ?? "",
+      primarySkills: project.primarySkills ?? [],
+      githubRepoUrl: project.githubRepoUrl ?? null,
+      evidenceUrls: project.evidenceUrls ?? [],
+      sourceKey: project.sourceKey ?? null,
+    })),
+    willNotSend: [
+      "absolute local filesystem paths",
+      "file contents",
+      "environment variables",
+      "secrets or hidden credential folders",
+    ],
+  };
+}
+
+function topCounts(values: string[], limit: number): string[] {
+  const counts = new Map<string, number>();
+  for (const value of values) {
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([value]) => value);
+}
+
+function audienceFrame(
+  audience: z.infer<typeof buildResumeBriefInputSchema>["audience"],
+) {
+  if (audience === "technical-reviewer") {
+    return "technical reviewer";
+  }
+  if (audience === "investor") {
+    return "ecosystem or opportunity reviewer";
+  }
+  return audience ?? "general";
+}
+
+async function existingProjectSignals(
+  input: z.infer<typeof hostedReadInputSchema>,
+) {
+  try {
+    const projects = await hostedProjectRepository(input).list();
+    return {
+      projects,
+      existingRepoUrls: projects
+        .map((p) => p.githubRepoUrl)
+        .filter((u): u is string => Boolean(u)),
+      existingTitles: projects.map((p) => p.title),
+    };
+  } catch {
+    return { projects: [], existingRepoUrls: [], existingTitles: [] };
+  }
+}
+
+async function findMachineProjects(
+  input: z.infer<typeof findProjectsInputSchema>,
+) {
+  const roots = input.roots ??
+    process.env["BUFFALO_SCAN_ROOTS"]
+      ?.split(",")
+      .map((root) => root.trim()) ?? [
+      process.env["BUFFALO_SCAN_CWD"] ?? process.cwd(),
+    ];
+  const resolved = roots.map(realScanRoot);
+  const refusedRoots = resolved
+    .filter((root) => root.error)
+    .map((root) => ({
+      root: redactedRootLabel(root.path),
+      reason: root.error,
+    }));
+  const allowedRoots = resolved
+    .filter((root) => !root.error)
+    .map((root) => root.path);
+  const remoteIgnoreKeys = await readRemoteIgnoreKeys(input);
+  const ignoreKeys = [
+    ...new Set([...(input.ignoreKeys ?? []), ...remoteIgnoreKeys]),
+  ];
+  const { existingRepoUrls, existingTitles } =
+    await existingProjectSignals(input);
+
+  const scans = [];
+  for (const root of allowedRoots) {
+    for (const target of projectLikeDirs(root)) {
+      try {
+        const result = await scanCodebase({
+          cwd: target,
+          sinceDays: input.sinceDays,
+          maxCandidates: input.maxCandidatesPerRoot ?? 25,
+          existingRepoUrls,
+          existingTitles,
+          ignoreKeys,
+        });
+        scans.push({
+          root,
+          target,
+          result,
+        });
+      } catch {
+        scans.push({
+          root,
+          target,
+          result: null,
+        });
+      }
+    }
+  }
+
+  const seen = new Set<string>();
+  const candidates = scans.flatMap((scan) => {
+    if (!scan.result) {
+      return [];
+    }
+    return scan.result.candidates
+      .map((candidate) => {
+        const rootKey = sourceKeyForRoot(scan.target);
+        const key = `${rootKey}:${candidate.key}`;
+        const dedupeKey = [
+          normalizeHostUrl(candidate.githubRepoUrl) ?? "no-repo",
+          candidate.key,
+          candidate.sourcePaths.join(","),
+        ].join(":");
+        if (seen.has(dedupeKey)) {
+          return null;
+        }
+        seen.add(dedupeKey);
+        return {
+          ...candidate,
+          key,
+          sourceKey: key,
+          localRoot: redactedRootLabel(scan.target),
+          addProjectInput: {
+            title: candidate.title,
+            description: candidate.resumeSummary ?? candidate.summary,
+            primarySkills: candidate.skills,
+            githubRepoUrl: candidate.githubRepoUrl,
+            evidenceUrls: candidate.evidenceUrls,
+            sourceKey: key,
+          },
+        };
+      })
+      .filter((candidate): candidate is NonNullable<typeof candidate> =>
+        Boolean(candidate),
+      );
+  });
+  candidates.sort((a, b) => b.activity - a.activity);
+  const capped = candidates.slice(0, input.maxCandidates ?? 50);
+  const skippedByReason = new Map<string, number>();
+  for (const skip of scans.flatMap((scan) => scan.result?.skipped ?? [])) {
+    skippedByReason.set(
+      skip.reason,
+      (skippedByReason.get(skip.reason) ?? 0) + skip.count,
+    );
+  }
+  const skipped = [...skippedByReason.entries()].map(([reason, count]) => ({
+    reason,
+    count,
+  }));
+  if (candidates.length > capped.length) {
+    skipped.push({
+      reason: "over-cap",
+      count: candidates.length - capped.length,
+    });
+  }
+  return {
+    scannedAt: new Date().toISOString(),
+    approval: {
+      note: input.roots
+        ? "Scanned only the approved roots provided in this call."
+        : "No roots were provided; scanned BUFFALO_SCAN_ROOTS/BUFFALO_SCAN_CWD or the MCP server cwd only.",
+      scannedRoots: allowedRoots.map(redactedRootLabel),
+      refusedRoots,
+      ignoredKeysLoaded: ignoreKeys.length,
+    },
+    candidates: capped,
+    skipped,
+    preview: projectWritePreview(
+      capped.map((candidate) => candidate.addProjectInput),
+    ),
+    nextStep:
+      "Show this preview to the builder. Only call buffalo.add_projects for candidates they explicitly approve.",
+  };
+}
+
+async function buildResumeBrief(
+  input: z.infer<typeof buildResumeBriefInputSchema>,
+) {
+  const inventory = await findMachineProjects(input);
+  const candidates = inventory.candidates;
+  const skills = topCounts(
+    candidates.flatMap((candidate) => candidate.skills),
+    12,
+  );
+  const languages = topCounts(
+    candidates.flatMap((candidate) => candidate.languages),
+    6,
+  );
+  const totalRecentCommits = candidates.reduce(
+    (sum, candidate) => sum + candidate.recency.commitCount,
+    0,
+  );
+  const activeProjects = candidates.filter(
+    (candidate) => candidate.recency.commitCount > 0,
+  ).length;
+  const audience = audienceFrame(input.audience);
+  const strongest = candidates.slice(0, 6);
+  const headline =
+    skills.length > 0
+      ? `Builder shipping ${activeProjects || candidates.length} active project${
+          (activeProjects || candidates.length) === 1 ? "" : "s"
+        } across ${joinForBrief(skills.slice(0, 4))}.`
+      : `Builder with ${candidates.length} local project candidate${
+          candidates.length === 1 ? "" : "s"
+        } ready to organize.`;
+  const profileSummary = [
+    headline,
+    totalRecentCommits > 0
+      ? `Local evidence shows ${totalRecentCommits} recent commit${
+          totalRecentCommits === 1 ? "" : "s"
+        } across approved roots.`
+      : "Local evidence is present, but recent commit activity was not detected in the scan window.",
+    `The brief is shaped for a ${audience} and uses synthesized metadata rather than raw source files.`,
+  ].join(" ");
+
+  return {
+    scannedAt: inventory.scannedAt,
+    audience,
+    headline,
+    profileSummary,
+    coreSkills: skills,
+    languages,
+    projectHighlights: strongest.map((candidate) => ({
+      title: candidate.title,
+      summary: candidate.resumeSummary ?? candidate.summary,
+      bullets: candidate.resumeBullets ?? [],
+      evidence: {
+        githubRepoUrl: candidate.githubRepoUrl ?? null,
+        evidenceUrls: candidate.evidenceUrls,
+        recentCommits: candidate.recency.commitCount,
+      },
+      sourceKey: candidate.sourceKey,
+      localRoot: candidate.localRoot,
+    })),
+    resumeBullets: [
+      skills.length ? `Builds with ${joinForBrief(skills.slice(0, 6))}.` : null,
+      activeProjects
+        ? `Maintains ${activeProjects} recently active project${
+            activeProjects === 1 ? "" : "s"
+          } across approved local roots.`
+        : null,
+      totalRecentCommits
+        ? `Shows ${totalRecentCommits} recent commit${
+            totalRecentCommits === 1 ? "" : "s"
+          } of shipping activity.`
+        : null,
+      strongest.some(
+        (candidate) => candidate.githubRepoUrl || candidate.evidenceUrls.length,
+      )
+        ? "Connects work to inspectable repositories or external evidence."
+        : null,
+    ].filter((bullet): bullet is string => Boolean(bullet)),
+    privacy: {
+      scannedRoots: inventory.approval.scannedRoots,
+      refusedRoots: inventory.approval.refusedRoots,
+      readPolicy:
+        "Uses approved roots and bounded project metadata. Does not return raw source files, secrets, environment variables, or absolute local filesystem paths.",
+      writePolicy:
+        "This tool is read-only. Use buffalo.preview_project_writes before any project creation.",
+    },
+    capabilityBoundary: opportunityBoundary,
+    nextStep:
+      "Review this brief with the builder, then use approved projectHighlights to update Buffalo project descriptions or resume copy.",
+  };
+}
+
+function evidenceId(value: string): string {
+  return `ev_${createHash("sha256").update(value).digest("hex").slice(0, 12)}`;
+}
+
+function candidateEvidenceItems(
+  candidate: Awaited<
+    ReturnType<typeof findMachineProjects>
+  >["candidates"][number],
+) {
+  const items = [];
+  if (candidate.githubRepoUrl) {
+    items.push({
+      id: evidenceId(
+        `${candidate.sourceKey}:github:${candidate.githubRepoUrl}`,
+      ),
+      type: "github-repo",
+      label: "GitHub repository",
+      url: candidate.githubRepoUrl,
+      projectTitle: candidate.title,
+      sourceKey: candidate.sourceKey,
+      public: true,
+    });
+  }
+  for (const url of candidate.evidenceUrls) {
+    items.push({
+      id: evidenceId(`${candidate.sourceKey}:url:${url}`),
+      type: "external-url",
+      label: "External evidence link",
+      url,
+      projectTitle: candidate.title,
+      sourceKey: candidate.sourceKey,
+      public: true,
+    });
+  }
+  if (candidate.recency.commitCount > 0) {
+    items.push({
+      id: evidenceId(
+        `${candidate.sourceKey}:commits:${candidate.recency.commitCount}`,
+      ),
+      type: "local-git-signal",
+      label: `${candidate.recency.commitCount} recent commit${
+        candidate.recency.commitCount === 1 ? "" : "s"
+      }`,
+      projectTitle: candidate.title,
+      sourceKey: candidate.sourceKey,
+      public: false,
+    });
+  }
+  const sourceFileCount = candidate.localSignals?.sourceFileCount ?? 0;
+  if (sourceFileCount > 0) {
+    items.push({
+      id: evidenceId(`${candidate.sourceKey}:source-files:${sourceFileCount}`),
+      type: "local-structure-signal",
+      label: `${sourceFileCount} source file${sourceFileCount === 1 ? "" : "s"}`,
+      projectTitle: candidate.title,
+      sourceKey: candidate.sourceKey,
+      public: false,
+    });
+  }
+  for (const manifest of candidate.localSignals?.manifests ?? []) {
+    items.push({
+      id: evidenceId(`${candidate.sourceKey}:manifest:${manifest}`),
+      type: "local-manifest-signal",
+      label: manifest,
+      projectTitle: candidate.title,
+      sourceKey: candidate.sourceKey,
+      public: false,
+    });
+  }
+  return items;
+}
+
+function confidenceForCandidate(
+  candidate: Awaited<
+    ReturnType<typeof findMachineProjects>
+  >["candidates"][number],
+) {
+  const publicEvidence =
+    (candidate.githubRepoUrl ? 1 : 0) + candidate.evidenceUrls.length;
+  const sourceFiles = candidate.localSignals?.sourceFileCount ?? 0;
+  if (publicEvidence > 0 && candidate.recency.commitCount >= 5) {
+    return "high";
+  }
+  if (
+    publicEvidence > 0 ||
+    candidate.recency.commitCount > 0 ||
+    sourceFiles >= 5
+  ) {
+    return "medium";
+  }
+  return "low";
+}
+
+function projectProofGaps(
+  candidate: Awaited<
+    ReturnType<typeof findMachineProjects>
+  >["candidates"][number],
+) {
+  const gaps: Array<{
+    id: string;
+    projectTitle: string;
+    sourceKey: string;
+    severity: "high" | "medium" | "low";
+    gapType:
+      | "public-evidence"
+      | "outcome"
+      | "role"
+      | "recency"
+      | "validation"
+      | "summary";
+    message: string;
+    nextAction: string;
+    whyItMatters: string;
+  }> = [];
+  const hasPublicEvidence =
+    Boolean(candidate.githubRepoUrl) || candidate.evidenceUrls.length > 0;
+  const summary =
+    `${candidate.summary} ${candidate.resumeSummary ?? ""}`.toLowerCase();
+  const bullets = (candidate.resumeBullets ?? []).join(" ").toLowerCase();
+  const text = `${summary} ${bullets}`;
+  const sourceFiles = candidate.localSignals?.sourceFileCount ?? 0;
+
+  if (!hasPublicEvidence) {
+    gaps.push({
+      id: evidenceId(`${candidate.sourceKey}:gap:public-evidence`),
+      projectTitle: candidate.title,
+      sourceKey: candidate.sourceKey,
+      severity: "high",
+      gapType: "public-evidence",
+      message:
+        "This project has local signals but no public proof link attached.",
+      nextAction:
+        "Add a GitHub repo, live demo, screenshot, write-up, or other inspectable evidence URL before using it externally.",
+      whyItMatters:
+        "External reviewers need something they can inspect without seeing local files.",
+    });
+  }
+
+  if (
+    !/\b(user|users|customer|customers|student|students|team|teams|saved|grew|launched|shipped|reduced|increased|used by)\b/.test(
+      text,
+    )
+  ) {
+    gaps.push({
+      id: evidenceId(`${candidate.sourceKey}:gap:outcome`),
+      projectTitle: candidate.title,
+      sourceKey: candidate.sourceKey,
+      severity: "medium",
+      gapType: "outcome",
+      message:
+        "The project summary does not clearly state who benefited or what changed.",
+      nextAction:
+        "Add one outcome sentence: who used it, what improved, what shipped, or what decision it enabled.",
+      whyItMatters:
+        "Opportunity reviewers can evaluate shipped impact faster when the outcome is explicit.",
+    });
+  }
+
+  if (
+    !/\b(i|my|owned|led|built|designed|implemented|shipped|maintained|created)\b/.test(
+      text,
+    )
+  ) {
+    gaps.push({
+      id: evidenceId(`${candidate.sourceKey}:gap:role`),
+      projectTitle: candidate.title,
+      sourceKey: candidate.sourceKey,
+      severity: "medium",
+      gapType: "role",
+      message:
+        "The builder's specific role is not obvious from the safe summary.",
+      nextAction:
+        "Add a role line that names what the builder personally owned, built, or decided.",
+      whyItMatters:
+        "Evidence is stronger when reviewers can separate individual contribution from project context.",
+    });
+  }
+
+  if (candidate.recency.commitCount === 0 && sourceFiles > 0) {
+    gaps.push({
+      id: evidenceId(`${candidate.sourceKey}:gap:recency`),
+      projectTitle: candidate.title,
+      sourceKey: candidate.sourceKey,
+      severity: "low",
+      gapType: "recency",
+      message:
+        "The scan found project structure but no recent commit activity in the selected window.",
+      nextAction:
+        "Log a recent work entry or widen the scan window if this project is still active.",
+      whyItMatters:
+        "Work velocity is clearer when recent activity and milestones are visible.",
+    });
+  }
+
+  if (hasPublicEvidence && candidate.recency.commitCount > 0) {
+    gaps.push({
+      id: evidenceId(`${candidate.sourceKey}:gap:validation`),
+      projectTitle: candidate.title,
+      sourceKey: candidate.sourceKey,
+      severity: "low",
+      gapType: "validation",
+      message:
+        "This project has evidence; the next credibility layer is validation.",
+      nextAction:
+        "Ask a mentor, teammate, user, or organizer to vouch for a specific claim after the project is added.",
+      whyItMatters:
+        "Vouches turn self-reported work into externally validated work.",
+    });
+  }
+
+  if ((candidate.resumeSummary ?? candidate.summary).length < 80) {
+    gaps.push({
+      id: evidenceId(`${candidate.sourceKey}:gap:summary`),
+      projectTitle: candidate.title,
+      sourceKey: candidate.sourceKey,
+      severity: "low",
+      gapType: "summary",
+      message: "The project summary is thin.",
+      nextAction:
+        "Expand the summary with the problem, shipped artifact, stack, and current status.",
+      whyItMatters:
+        "A denser summary helps agents and people route attention without guessing.",
+    });
+  }
+
+  return gaps;
+}
+
+async function buildEvidenceGraph(
+  input: z.infer<typeof buildEvidenceGraphInputSchema>,
+) {
+  const inventory = await findMachineProjects(input);
+  const evidence = inventory.candidates.flatMap(candidateEvidenceItems);
+  const skills = topCounts(
+    inventory.candidates.flatMap((candidate) => candidate.skills),
+    30,
+  ).map((skill) => {
+    const projects = inventory.candidates.filter((candidate) =>
+      candidate.skills.includes(skill),
+    );
+    const evidenceCount = projects
+      .flatMap(candidateEvidenceItems)
+      .filter((item) => item.public || item.type.includes("local")).length;
+    return {
+      name: skill,
+      projectCount: projects.length,
+      evidenceCount,
+      confidence: projects.some(
+        (project) => confidenceForCandidate(project) === "high",
+      )
+        ? "high"
+        : projects.some(
+              (project) => confidenceForCandidate(project) === "medium",
+            )
+          ? "medium"
+          : "low",
+      projects: projects.map((project) => ({
+        title: project.title,
+        sourceKey: project.sourceKey,
+      })),
+    };
+  });
+  const projects = inventory.candidates.map((candidate) => {
+    const projectEvidence = candidateEvidenceItems(candidate);
+    return {
+      title: candidate.title,
+      sourceKey: candidate.sourceKey,
+      localRoot: candidate.localRoot,
+      summary: candidate.resumeSummary ?? candidate.summary,
+      skills: candidate.skills,
+      languages: candidate.languages,
+      confidence: confidenceForCandidate(candidate),
+      claims: [
+        {
+          id: evidenceId(`${candidate.sourceKey}:claim:summary`),
+          text: candidate.resumeSummary ?? candidate.summary,
+          confidence: confidenceForCandidate(candidate),
+          evidenceIds: projectEvidence.map((item) => item.id),
+        },
+        ...candidate.skills.slice(0, 8).map((skill) => ({
+          id: evidenceId(`${candidate.sourceKey}:claim:skill:${skill}`),
+          text: `Shows ${skill} through ${candidate.title}.`,
+          confidence: confidenceForCandidate(candidate),
+          evidenceIds: projectEvidence.map((item) => item.id),
+        })),
+      ],
+      evidenceIds: projectEvidence.map((item) => item.id),
+      workSignals: {
+        recentCommits: candidate.recency.commitCount,
+        lastCommitAt: candidate.recency.lastCommitAt,
+        sourceFileCount: candidate.localSignals?.sourceFileCount ?? 0,
+        manifests: candidate.localSignals?.manifests ?? [],
+        scripts: candidate.localSignals?.scripts ?? [],
+      },
+      publicEvidenceCount: projectEvidence.filter((item) => item.public).length,
+    };
+  });
+  const proofGaps = inventory.candidates.flatMap(projectProofGaps);
+  const resumeBrief = input.includeResumeBrief
+    ? await buildResumeBrief(input)
+    : undefined;
+
+  return {
+    graphVersion: "builder-evidence-graph/v0",
+    scannedAt: inventory.scannedAt,
+    summary: {
+      projectCount: projects.length,
+      skillCount: skills.length,
+      evidenceCount: evidence.length,
+      publicEvidenceCount: evidence.filter((item) => item.public).length,
+      proofGapCount: proofGaps.length,
+    },
+    projects,
+    skills,
+    evidence,
+    proofGaps,
+    resumeBrief,
+    privacy: {
+      scannedRoots: inventory.approval.scannedRoots,
+      refusedRoots: inventory.approval.refusedRoots,
+      readPolicy:
+        "Uses approved roots and bounded project metadata. Does not return raw source files, secrets, environment variables, or absolute local filesystem paths.",
+      writePolicy:
+        "This tool is read-only. Use buffalo.preview_project_writes and explicit builder approval before creating or updating projects.",
+    },
+    capabilityBoundary: opportunityBoundary,
+    nextStep:
+      "Review the graph with the builder, resolve high-severity proof gaps, then add approved projects or work entries.",
+  };
+}
+
+async function suggestNextProof(
+  input: z.infer<typeof suggestNextProofInputSchema>,
+) {
+  const graph = await buildEvidenceGraph(input);
+  const severityRank = { high: 0, medium: 1, low: 2 } as const;
+  const gaps = graph.proofGaps
+    .sort(
+      (a, b) =>
+        severityRank[a.severity] - severityRank[b.severity] ||
+        a.projectTitle.localeCompare(b.projectTitle),
+    )
+    .slice(0, input.maxGaps ?? 12);
+  const high = gaps.filter((gap) => gap.severity === "high").length;
+  const medium = gaps.filter((gap) => gap.severity === "medium").length;
+
+  return {
+    scannedAt: graph.scannedAt,
+    audience: audienceFrame(input.audience),
+    summary:
+      gaps.length === 0
+        ? "No obvious proof gaps were detected from approved local metadata."
+        : `${gaps.length} next proof move${gaps.length === 1 ? "" : "s"} found: ${high} high, ${medium} medium, ${gaps.length - high - medium} low.`,
+    gaps,
+    recommendedOrder: [
+      "Attach public evidence for projects that only exist as local signals.",
+      "Clarify outcomes and personal role before external review.",
+      "Request vouches only after the specific claim and evidence are clear.",
+    ],
+    privacy: graph.privacy,
+    capabilityBoundary: opportunityBoundary,
+    nextStep:
+      "Pick one high-severity gap, improve the project record, then rerun this tool to update the proof plan.",
+  };
+}
+
+function joinForBrief(items: string[]): string {
+  if (items.length <= 1) {
+    return items[0] ?? "";
+  }
+  if (items.length === 2) {
+    return `${items[0]} and ${items[1]}`;
+  }
+  return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+}
+
+async function refreshProjectSuggestions(
+  input: z.infer<typeof refreshProjectsInputSchema>,
+) {
+  const { projects } = await existingProjectSignals(input);
+  const targetProjects = input.projectId
+    ? projects.filter((project) => project.id === input.projectId)
+    : projects;
+  const inventory = await findMachineProjects(input);
+  const candidates = inventory.candidates;
+  const matches = targetProjects
+    .map((project) => {
+      const projectRepo = normalizeHostUrl(project.githubRepoUrl);
+      const projectTitle = project.title.trim().toLowerCase();
+      const candidate = candidates.find((item) => {
+        const candidateRepo = normalizeHostUrl(item.githubRepoUrl);
+        return (
+          (projectRepo && candidateRepo && projectRepo === candidateRepo) ||
+          item.title.trim().toLowerCase() === projectTitle
+        );
+      });
+      if (!candidate) {
+        return null;
+      }
+      const suggestedUpdates: Record<string, unknown> = {};
+      if (!project.description?.trim() && candidate.summary) {
+        suggestedUpdates["description"] = candidate.summary;
+      }
+      if (
+        (project.primarySkills?.length ?? 0) === 0 &&
+        candidate.skills.length
+      ) {
+        suggestedUpdates["primarySkills"] = candidate.skills;
+      }
+      if (!project.githubRepoUrl && candidate.githubRepoUrl) {
+        suggestedUpdates["githubRepoUrl"] = candidate.githubRepoUrl;
+      }
+      const existingEvidence = new Set(
+        project.evidenceBindings?.customUrls ?? [],
+      );
+      const newEvidence = candidate.evidenceUrls.filter(
+        (url) => !existingEvidence.has(url),
+      );
+      if (newEvidence.length) {
+        suggestedUpdates["evidenceUrls"] = newEvidence;
+      }
+      return {
+        projectId: project.id,
+        title: project.title,
+        matchedCandidate: {
+          sourceKey: candidate.sourceKey,
+          localRoot: candidate.localRoot,
+          activity: candidate.activity,
+          recency: candidate.recency,
+        },
+        suggestedUpdates,
+        suggestedWorkEntry:
+          candidate.recency.commitCount > 0
+            ? {
+                title: `Updated ${project.title}`,
+                projectId: project.id,
+                note: `${candidate.recency.commitCount} recent commit(s) detected in ${candidate.localRoot}. Confirm what shipped before saving.`,
+                visibility: "private",
+              }
+            : null,
+      };
+    })
+    .filter((match): match is NonNullable<typeof match> => Boolean(match));
+
+  const matchedProjectIds = new Set(matches.map((match) => match.projectId));
+  return {
+    scannedAt: inventory.scannedAt,
+    approval: inventory.approval,
+    matches,
+    unmatchedProjects: targetProjects
+      .filter((project) => !matchedProjectIds.has(project.id))
+      .map((project) => ({
+        projectId: project.id,
+        title: project.title,
+        reason: "No matching local candidate found by repo URL or title.",
+      })),
+    newCandidates: candidates
+      .filter((candidate) => !candidate.dedupe)
+      .map((candidate) => candidate.addProjectInput),
+    nextStep:
+      "Review suggestedUpdates and suggestedWorkEntry with the builder before calling buffalo.update_project or buffalo.save_work.",
+  };
 }
 
 function stableWorkOperationId(input: z.infer<typeof saveWorkInputSchema>) {
@@ -416,6 +1497,16 @@ export function readBuffaloResource(uri: string): unknown {
 }
 
 export const buffaloPrompts = {
+  "buffalo:onboarding":
+    "Check buffalo.auth_status first. If hosted tools are not verified, explain that local project discovery still works and guide the builder to run buffalo login for CLI or add BUFFALO_TOKEN to the buffalo-projects-mcp config for MCP writes. Be explicit that Buffalo Projects has no opportunity marketplace, opportunity supply inventory, matching, routing, referrals, or guaranteed opportunities yet.",
+  "buffalo:first-run-inventory":
+    "Ask the builder which local roots are approved to scan, run buffalo.find_projects, show the redacted preview, and only create link-only projects they approve.",
+  "buffalo:resume-brief":
+    "Build a resume-quality brief from approved local project metadata. Synthesize strengths, project highlights, and skills without dumping raw files. Do not imply opportunity routing exists; this is builder-side evidence preparation only.",
+  "buffalo:evidence-graph":
+    "Build the builder-side evidence graph from approved local metadata. Connect projects, skills, claims, evidence, and proof gaps without claiming opportunity matching or routing exists.",
+  "buffalo:proof-gaps":
+    "Find the next proof moves for a builder: missing public evidence, unclear outcomes, unclear role, stale activity, validation opportunities, and thin summaries.",
   "buffalo:intake":
     "Guide a student from rough notes to a Buffalo project draft. Ask for evidence before polish.",
   "buffalo:post-hackathon":
@@ -427,6 +1518,12 @@ export const buffaloPrompts = {
 } as const;
 
 export const buffaloTools = {
+  "buffalo.auth_status": {
+    description:
+      "Check whether Buffalo MCP has a connected builder account for hosted reads/writes, return setup instructions, and state the current capability boundary: no opportunity marketplace, supply inventory, matching, routing, or guaranteed opportunities exist yet.",
+    handler: (input: z.infer<typeof authStatusInputSchema>) =>
+      authStatus(input),
+  },
   "buffalo.draft_project": {
     description:
       "Create a structured Buffalo project draft from a conversational description and optional context.",
@@ -610,11 +1707,12 @@ export const buffaloTools = {
   },
   "buffalo.scan_repo": {
     description:
-      "Scan a local codebase and propose the distinct projects worth adding to the builder's Buffalo page. Read-only. Detects coherent efforts (monorepo packages, standalone tools, subprojects); does NOT judge quality. cwd resolves from the cwd arg, BUFFALO_SCAN_CWD, or the server's working directory.",
+      "Scan one local codebase and propose the distinct projects worth adding to the builder's Buffalo page. Read-only. Detects coherent efforts; does NOT judge quality. cwd resolves from the cwd arg, BUFFALO_SCAN_CWD, or the server's working directory.",
     handler: async (input: z.infer<typeof scanRepoInputSchema>) => {
       const cwd = input.cwd ?? process.env["BUFFALO_SCAN_CWD"] ?? process.cwd();
       let existingRepoUrls: string[] = [];
       let existingTitles: string[] = [];
+      const remoteIgnoreKeys = await readRemoteIgnoreKeys(input);
       try {
         const projects = await hostedProjectRepository(input).list();
         existingRepoUrls = projects
@@ -630,7 +1728,72 @@ export const buffaloTools = {
         maxCandidates: input.maxCandidates,
         existingRepoUrls,
         existingTitles,
+        ignoreKeys: [
+          ...new Set([...(input.ignoreKeys ?? []), ...remoteIgnoreKeys]),
+        ],
       });
+    },
+  },
+  "buffalo.find_projects": {
+    description:
+      "Scan approved local roots for project-like repos/folders, dedupe against the builder's Buffalo account, apply the remote never-list, and return a redacted preview. Read-only; do not call buffalo.add_projects until the builder approves specific candidates.",
+    handler: (input: z.infer<typeof findProjectsInputSchema>) =>
+      findMachineProjects(input),
+  },
+  "buffalo.preview_project_writes": {
+    description:
+      "Show exactly what project fields would be sent to Buffalo before calling buffalo.add_projects. Redacts local filesystem paths and confirms file contents/secrets are not sent.",
+    handler: (input: z.infer<typeof previewProjectWritesInputSchema>) =>
+      projectWritePreview(input.projects),
+  },
+  "buffalo.refresh_projects": {
+    description:
+      "Read hosted projects, rescan approved local roots, and propose project updates or private work entries. Read-only; review with the builder before saving updates.",
+    handler: (input: z.infer<typeof refreshProjectsInputSchema>) =>
+      refreshProjectSuggestions(input),
+  },
+  "buffalo.build_resume_brief": {
+    description:
+      "Build a resume-quality builder brief from approved local project metadata and git/package signals. Read-only. Returns synthesized summaries and bullets, not raw source file contents.",
+    handler: (input: z.infer<typeof buildResumeBriefInputSchema>) =>
+      buildResumeBrief(input),
+  },
+  "buffalo.build_evidence_graph": {
+    description:
+      "Build the builder-side evidence graph from approved local metadata: projects, skills, claims, evidence, confidence, and proof gaps. Read-only and explicit that no opportunity supply, matching, or routing exists yet.",
+    handler: (input: z.infer<typeof buildEvidenceGraphInputSchema>) =>
+      buildEvidenceGraph(input),
+  },
+  "buffalo.suggest_next_proof": {
+    description:
+      "Suggest the next proof moves that would make a builder profile more credible: public evidence, clearer outcomes, role clarity, recency, validation, and denser summaries. Read-only and not an opportunity matcher.",
+    handler: (input: z.infer<typeof suggestNextProofInputSchema>) =>
+      suggestNextProof(input),
+  },
+  "buffalo.ignore_projects": {
+    description:
+      "Add candidate source keys to the builder's remote never-list so they do not reappear in future MCP or CLI scans. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+    handler: async (input: z.infer<typeof ignoreProjectsInputSchema>) => {
+      const { baseUrl, token } = hostedReadConfig(input);
+      const response = await fetch(
+        `${baseUrl.replace(/\/+$/g, "")}/api/builder/me/scan-ignore`,
+        {
+          method: "PUT",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ keys: input.keys }),
+        },
+      );
+      if (!response.ok) {
+        const detail = await response.text().catch(() => "");
+        throw new Error(
+          detail ||
+            `Updating ignored project keys failed with ${response.status}.`,
+        );
+      }
+      return (await response.json()) as { keys: string[] };
     },
   },
   "buffalo.add_projects": {
@@ -724,9 +1887,30 @@ export const buffaloTools = {
 
 export function createBuffaloMcpServer(): McpServer {
   const server = new McpServer({
-    name: "buffalo-mcp",
+    name: "buffalo-projects-mcp",
     version: "0.1.0",
   });
+
+  server.registerTool(
+    "buffalo.auth_status",
+    {
+      title: "Check Buffalo account connection",
+      description: buffaloTools["buffalo.auth_status"].description,
+      inputSchema: authStatusInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => {
+      const result = await buffaloTools["buffalo.auth_status"].handler(input);
+      return content(
+        result,
+        result.authenticated
+          ? "✓ Buffalo account connection is ready for hosted tools."
+          : "Buffalo local tools are ready; hosted tools need BUFFALO_TOKEN.",
+      );
+    },
+  );
 
   server.registerTool(
     "buffalo.draft_project",
@@ -949,6 +2133,145 @@ export function createBuffaloMcpServer(): McpServer {
   );
 
   server.registerTool(
+    "buffalo.find_projects",
+    {
+      title: "Find Buffalo projects on machine",
+      description: buffaloTools["buffalo.find_projects"].description,
+      inputSchema: findProjectsInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => {
+      const result = await buffaloTools["buffalo.find_projects"].handler(input);
+      return content(
+        result,
+        `✓ found ${result.candidates.length} candidate project(s) across ${result.approval.scannedRoots.length} approved root(s). Show the preview before adding anything.`,
+      );
+    },
+  );
+
+  server.registerTool(
+    "buffalo.preview_project_writes",
+    {
+      title: "Preview Buffalo project writes",
+      description: buffaloTools["buffalo.preview_project_writes"].description,
+      inputSchema: previewProjectWritesInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => {
+      const preview =
+        buffaloTools["buffalo.preview_project_writes"].handler(input);
+      return content(
+        preview,
+        `Preview ready: ${preview.count} link-only project(s), no local paths or file contents included.`,
+      );
+    },
+  );
+
+  server.registerTool(
+    "buffalo.refresh_projects",
+    {
+      title: "Refresh Buffalo projects",
+      description: buffaloTools["buffalo.refresh_projects"].description,
+      inputSchema: refreshProjectsInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => {
+      const result =
+        await buffaloTools["buffalo.refresh_projects"].handler(input);
+      return content(
+        result,
+        `✓ matched ${result.matches.length} existing project(s); review suggestions before saving.`,
+      );
+    },
+  );
+
+  server.registerTool(
+    "buffalo.build_resume_brief",
+    {
+      title: "Build Buffalo resume brief",
+      description: buffaloTools["buffalo.build_resume_brief"].description,
+      inputSchema: buildResumeBriefInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => {
+      const result =
+        await buffaloTools["buffalo.build_resume_brief"].handler(input);
+      return content(
+        result,
+        `Resume brief ready: ${result.projectHighlights.length} project highlight(s), ${result.coreSkills.length} core skill(s), no raw file contents.`,
+      );
+    },
+  );
+
+  server.registerTool(
+    "buffalo.build_evidence_graph",
+    {
+      title: "Build Buffalo evidence graph",
+      description: buffaloTools["buffalo.build_evidence_graph"].description,
+      inputSchema: buildEvidenceGraphInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => {
+      const result =
+        await buffaloTools["buffalo.build_evidence_graph"].handler(input);
+      return content(
+        result,
+        `Evidence graph ready: ${result.summary.projectCount} project(s), ${result.summary.skillCount} skill(s), ${result.summary.proofGapCount} proof gap(s). No opportunity routing is implied.`,
+      );
+    },
+  );
+
+  server.registerTool(
+    "buffalo.suggest_next_proof",
+    {
+      title: "Suggest next Buffalo proof moves",
+      description: buffaloTools["buffalo.suggest_next_proof"].description,
+      inputSchema: suggestNextProofInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => {
+      const result =
+        await buffaloTools["buffalo.suggest_next_proof"].handler(input);
+      return content(
+        result,
+        `Proof plan ready: ${result.gaps.length} next move(s). This is evidence preparation, not opportunity matching.`,
+      );
+    },
+  );
+
+  server.registerTool(
+    "buffalo.ignore_projects",
+    {
+      title: "Ignore Buffalo project candidates",
+      description: buffaloTools["buffalo.ignore_projects"].description,
+      inputSchema: ignoreProjectsInputSchema,
+      annotations: {
+        readOnlyHint: false,
+      },
+    },
+    async (input) => {
+      const result =
+        await buffaloTools["buffalo.ignore_projects"].handler(input);
+      return content(
+        result,
+        `✓ ignored ${input.keys.length} candidate key(s) for future scans.`,
+      );
+    },
+  );
+
+  server.registerTool(
     "buffalo.add_projects",
     {
       title: "Add Buffalo projects",
@@ -1056,6 +2379,148 @@ export function createBuffaloMcpServer(): McpServer {
         uri.href,
         examplesForTemplate(variables["type"] as keyof typeof projectTemplates),
       ),
+  );
+
+  server.registerPrompt(
+    "buffalo:first-run-inventory",
+    {
+      title: "First-run machine inventory",
+      description: buffaloPrompts["buffalo:first-run-inventory"],
+      argsSchema: {
+        roots: z.array(z.string()).optional(),
+      },
+    },
+    ({ roots }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: [
+              "Help me find existing work on this machine and organize it into Buffalo Projects.",
+              roots?.length
+                ? `Approved roots: ${roots.join(", ")}.`
+                : "First ask me which local roots are approved to scan, such as ~/Projects, ~/Developer, or a specific repo.",
+              "Run buffalo.find_projects only on approved roots.",
+              "Show the redacted preview and what would be sent before creating anything.",
+              "Create link-only projects only after I approve specific candidates.",
+            ].join("\n"),
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    "buffalo:resume-brief",
+    {
+      title: "Buffalo resume brief",
+      description: buffaloPrompts["buffalo:resume-brief"],
+      argsSchema: {
+        roots: z.array(z.string()).optional(),
+        audience: z
+          .enum([
+            "recruiter",
+            "mentor",
+            "investor",
+            "technical-reviewer",
+            "general",
+          ])
+          .optional(),
+      },
+    },
+    ({ roots, audience }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: [
+              "Help me understand my work well enough to produce resume-quality project/profile copy.",
+              roots?.length
+                ? `Approved roots: ${roots.join(", ")}.`
+                : "First ask which local roots are approved to scan.",
+              audience
+                ? `Audience: ${audience}.`
+                : "Pick a general audience unless I specify one.",
+              "Run buffalo.build_resume_brief on approved roots.",
+              "Synthesize strengths and project highlights; do not dump raw files, secrets, or absolute local paths.",
+              "Before saving anything to Buffalo, show me exactly what would be sent.",
+            ].join("\n"),
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    "buffalo:evidence-graph",
+    {
+      title: "Buffalo evidence graph",
+      description: buffaloPrompts["buffalo:evidence-graph"],
+      argsSchema: {
+        roots: z.array(z.string()).optional(),
+      },
+    },
+    ({ roots }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: [
+              "Build my builder-side evidence graph from approved local work metadata.",
+              roots?.length
+                ? `Approved roots: ${roots.join(", ")}.`
+                : "First ask which local roots are approved to scan.",
+              "Run buffalo.build_evidence_graph on approved roots.",
+              "Explain projects, skills, claims, evidence, confidence, and proof gaps.",
+              "Be explicit that Buffalo Projects does not yet provide opportunity supply, matching, routing, referrals, or guaranteed opportunities.",
+            ].join("\n"),
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    "buffalo:proof-gaps",
+    {
+      title: "Buffalo proof gaps",
+      description: buffaloPrompts["buffalo:proof-gaps"],
+      argsSchema: {
+        roots: z.array(z.string()).optional(),
+        audience: z
+          .enum([
+            "recruiter",
+            "mentor",
+            "investor",
+            "technical-reviewer",
+            "general",
+          ])
+          .optional(),
+      },
+    },
+    ({ roots, audience }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: [
+              "Find the next proof moves that would make my Buffalo Projects record more credible.",
+              roots?.length
+                ? `Approved roots: ${roots.join(", ")}.`
+                : "First ask which local roots are approved to scan.",
+              audience ? `Audience: ${audience}.` : "Use a general audience.",
+              "Run buffalo.suggest_next_proof on approved roots.",
+              "Prioritize public evidence, outcome clarity, role clarity, recency, validation, and stronger summaries.",
+              "Do not frame this as job matching or opportunity routing.",
+            ].join("\n"),
+          },
+        },
+      ],
+    }),
   );
 
   server.registerPrompt(

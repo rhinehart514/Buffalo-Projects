@@ -4,17 +4,17 @@ const HYDRATION_PATTERN =
   /hydration|hydrating|did not match|text content does not match|server rendered html/i;
 
 test.describe("Public Pages — Home", () => {
-  test("loads without errors and leads with the movement headline", async ({
+  test("loads without errors and leads with the work-velocity headline", async ({
     page,
   }) => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
 
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible({ timeout: 15000 });
-    await expect(h1).toContainText("Show your work.");
+    await expect(h1).toContainText("Show what you ship.");
     expect(errors).toEqual([]);
   });
 
@@ -52,7 +52,9 @@ test.describe("Public Pages — Home", () => {
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1").first()).toContainText("Show your work.");
+    await expect(page.locator("h1").first()).toContainText(
+      "Show what you ship.",
+    );
     expect(hydrationMessages).toEqual([]);
   });
 });

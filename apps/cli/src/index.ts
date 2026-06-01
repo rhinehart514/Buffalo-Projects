@@ -79,6 +79,7 @@ function usage(): string {
     "  buffalo init [--template <type>] [--json]",
     "  buffalo new --from <example-id> [--json]",
     "  buffalo login [--json]",
+    "  buffalo auth [--json]",
     "  buffalo config [get <key> | set <key> <value>] [--json]",
     "  buffalo lint [project.md] [--json]",
     "  buffalo add evidence <file-or-url> [--caption <text>] [--milestone <id>] [--json]",
@@ -123,6 +124,13 @@ function displayUrl(url: string): string {
 /** The builder's public work page — the link they send. */
 function publicPageUrl(baseUrl: string, handle: string): string {
   return `${displayUrl(baseUrl)}/b/${handle}`;
+}
+
+function loginRequiredMessage(): string {
+  return [
+    "Not logged in.",
+    "Run `buffalo login` to connect your Buffalo Projects account, or set BUFFALO_TOKEN for CI/MCP.",
+  ].join(" ");
 }
 
 function usageResult(message = "Invalid Buffalo CLI command or arguments.") {
@@ -339,9 +347,27 @@ async function writeKeychainToken(token: string): Promise<boolean> {
 async function readAuthToken(
   config: BuffaloConfig,
 ): Promise<string | undefined> {
-  return (
-    process.env["BUFFALO_TOKEN"] ?? (await readKeychainToken()) ?? config.token
-  );
+  return (await readAuthState(config)).token;
+}
+
+async function readAuthState(config: BuffaloConfig): Promise<{
+  token?: string;
+  source: "environment" | "os-keychain" | "config-fallback" | "missing";
+}> {
+  if (process.env["BUFFALO_TOKEN"]) {
+    return { token: process.env["BUFFALO_TOKEN"], source: "environment" };
+  }
+
+  const keychainToken = await readKeychainToken();
+  if (keychainToken) {
+    return { token: keychainToken, source: "os-keychain" };
+  }
+
+  if (config.token) {
+    return { token: config.token, source: "config-fallback" };
+  }
+
+  return { source: "missing" };
 }
 
 async function exists(path: string): Promise<boolean> {
@@ -818,6 +844,81 @@ async function loginCommand(options: CliOptions): Promise<number> {
   return 0;
 }
 
+async function authCommand(options: CliOptions): Promise<number> {
+  const config = await readConfig();
+  const baseUrl = loginBaseUrl(options, config).replace(/\/+$/g, "");
+  const auth = await readAuthState(config);
+
+  if (!auth.token) {
+    const result = {
+      ok: false,
+      authenticated: false,
+      baseUrl,
+      tokenSource: auth.source,
+      next: "Run `buffalo login` to connect this machine, or set BUFFALO_TOKEN for CI/MCP.",
+    };
+
+    if (options.json) {
+      printJson(result);
+    } else {
+      console.error(
+        `${loginRequiredMessage()}\nAccount page: ${baseUrl}/app/settings`,
+      );
+    }
+
+    return 1;
+  }
+
+  try {
+    const projects = await createHttpProjectReadRepository({
+      baseUrl,
+      token: auth.token,
+    }).list();
+    const result = {
+      ok: true,
+      authenticated: true,
+      baseUrl,
+      tokenSource: auth.source,
+      visibleProjectCount: projects.length,
+      next: 'Log work with `buffalo log "what you shipped"` or scan this repo with `buffalo scan`.',
+    };
+
+    options.json
+      ? printJson(result)
+      : ok("connected", [
+          `account: ${displayUrl(baseUrl)}`,
+          `projects visible: ${projects.length}`,
+          'next: buffalo log "what you shipped"',
+        ]);
+
+    return 0;
+  } catch (error) {
+    const result = {
+      ok: false,
+      authenticated: false,
+      baseUrl,
+      tokenSource: auth.source,
+      error: error instanceof Error ? error.message : "Auth check failed.",
+      next: "Run `buffalo login` again, or create a fresh API key in Buffalo Projects settings.",
+    };
+
+    if (options.json) {
+      printJson(result);
+    } else {
+      console.error(
+        [
+          "Buffalo found a token, but the hosted account check failed.",
+          result.error,
+          `Try: buffalo login`,
+          `Settings: ${baseUrl}/app/settings`,
+        ].join("\n"),
+      );
+    }
+
+    return 1;
+  }
+}
+
 async function lintProject(
   filePath: string | undefined,
   options: CliOptions,
@@ -945,7 +1046,7 @@ async function logWork(title: string, options: CliOptions): Promise<number> {
   const config = await readConfig();
   const token = await readAuthToken(config);
   if (!token) {
-    throw new Error("Not logged in. Run `buffalo login` first.");
+    throw new Error(loginRequiredMessage());
   }
   const baseUrl = loginBaseUrl(options, config);
 
@@ -1169,7 +1270,7 @@ async function scanCommand(options: CliOptions): Promise<number> {
   // A dry run is a local preview, so it doesn't require auth; everything that
   // touches the account (dedupe, never-list sync, creation) is token-gated.
   if (!token && !options.dryRun) {
-    throw new Error("Not logged in. Run `buffalo login` first.");
+    throw new Error(loginRequiredMessage());
   }
   const baseUrl = loginBaseUrl(options, config);
   const host = baseUrl.replace(/\/+$/g, "");
@@ -1229,7 +1330,7 @@ async function scanCommand(options: CliOptions): Promise<number> {
 
   // Past the dry-run gate, everything writes — require auth.
   if (!token) {
-    throw new Error("Not logged in. Run `buffalo login` first.");
+    throw new Error(loginRequiredMessage());
   }
 
   const interactive =
@@ -2023,6 +2124,10 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
 
     if (command === "login") {
       return await loginCommand(options);
+    }
+
+    if (command === "auth" || command === "whoami") {
+      return await authCommand(options);
     }
 
     if (command === "config") {
