@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils";
 const railVariants = cva("min-w-0 border text-foreground", {
   variants: {
     variant: {
-      default: "border-border bg-muted/45",
-      solid: "border-border bg-muted/45",
-      accent: "border-border bg-muted",
+      default: "border-border bg-transparent",
+      solid: "border-border bg-card",
+      accent: "border-border bg-card",
       ghost: "border-transparent bg-transparent",
     },
     radius: {
@@ -156,7 +156,9 @@ export function RailItem({
       data-slot="rail-item"
       className={cn(
         "flex min-w-0 items-start gap-3 rounded-control px-2.5 py-2 text-sm transition-colors",
-        active ? "bg-muted" : "hover:bg-muted/45",
+        active
+          ? "border border-success/30 text-foreground"
+          : "border border-transparent hover:border-border",
         className,
       )}
       {...props}

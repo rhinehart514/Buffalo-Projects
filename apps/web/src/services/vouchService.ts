@@ -5,6 +5,7 @@
 
 import { FieldValue } from "firebase-admin/firestore";
 
+import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import { adminDb } from "@/services/firebaseAdmin";
 import type { Vouch } from "@/types/domain";
 
@@ -29,6 +30,15 @@ export async function createVouch(
   const ref = await adminDb.collection("vouches").add({
     ...vouch,
     createdAt: FieldValue.serverTimestamp(),
+  });
+
+  // Day-One funnel: vouch requested. recordDiscoveryEvent never throws, so the
+  // await can't break the request path; it just guarantees the event is flushed
+  // before the serverless function returns (a floating promise can be dropped).
+  await recordDiscoveryEvent("vouch_requested", {
+    builderId,
+    vouchId: ref.id,
+    ...(projectId ? { projectId } : {}),
   });
 
   return { id: ref.id, ...vouch };

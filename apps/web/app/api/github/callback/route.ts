@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { encryptToken } from "@/lib/tokenEncryption";
+import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import { getBuilder, updateBuilder } from "@/services/domainService";
 import { fetchGitHubStats } from "@/services/githubStatsService";
 import { logger } from "@/utils/logger";
@@ -179,6 +180,16 @@ export async function GET(request: Request) {
     }
 
     await updateBuilder(uid, updates);
+
+    // Activation-depth: a real source is now connected end-to-end. Fired after
+    // the builder write succeeds, before the success redirect. This is the only
+    // path that reaches a genuine `github=connected` state. Awaited per
+    // convention (self-catches, never throws).
+    await recordDiscoveryEvent("source_connected", {
+      builderId: uid,
+      provider: "github",
+      githubUsername: githubUser.login,
+    });
 
     return NextResponse.redirect(landing({ github: "connected" }));
   } catch (err) {

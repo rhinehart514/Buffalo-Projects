@@ -55,13 +55,13 @@ const VARIANT_STYLES = {
     shadow-sm
   `,
   secondary: `
-    bg-background text-foreground
+    bg-transparent text-foreground
     border border-border
-    hover:bg-muted hover:border-border-hover
+    hover:border-border-hover
   `,
   ghost: `
-    text-foreground-secondary
-    hover:text-foreground hover:bg-muted
+    border border-transparent text-foreground-secondary
+    hover:text-foreground hover:border-border
   `,
   danger: `
     bg-destructive text-destructive-foreground
@@ -137,7 +137,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       "group relative inline-flex items-center justify-center whitespace-nowrap",
       "rounded-button font-medium",
       "transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150",
-      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+      "focus-blue",
       "disabled:cursor-not-allowed disabled:opacity-50",
       // SVG handling - ensures icons stay inline
       "[&_svg]:shrink-0",

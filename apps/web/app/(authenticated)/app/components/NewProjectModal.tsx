@@ -343,13 +343,19 @@ export function NewProjectModal({
       };
       const newProjectId = data.project?.id;
 
+      // The request was ok but the response carried no project id — don't claim
+      // success and close, which would silently drop the user back on /app with
+      // nothing to open. Treat a missing id as the failure it is.
+      if (!newProjectId) {
+        toast.error("Could not create project");
+        return;
+      }
+
       toast.success("Project created from photo");
       resetAll();
       onClose();
       onCreated();
-      if (newProjectId) {
-        router.push(`/app/${newProjectId}`);
-      }
+      router.push(`/app/${newProjectId}`);
     } catch {
       toast.error("Could not create project");
     } finally {

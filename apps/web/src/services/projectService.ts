@@ -7,6 +7,7 @@ import { FieldValue, type DocumentSnapshot } from "firebase-admin/firestore";
 import { nanoid } from "nanoid";
 
 import { encryptField, decryptField } from "@/lib/tokenEncryption";
+import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import { adminDb } from "@/services/firebaseAdmin";
 import type {
   Project,
@@ -189,6 +190,23 @@ export async function createProject(
   });
   await refreshDiscoveryIndex(builderId);
 
+  // Day-One funnel: project created (+ published if it goes straight to public,
+  // e.g. an import that creates a public project without a later updateProject).
+  await recordDiscoveryEvent("project_created", {
+    builderId,
+    projectId: ref.id,
+    privacy,
+    ...(data.category ? { category: data.category } : {}),
+  });
+  if (privacy === "public") {
+    await recordDiscoveryEvent("project_published", {
+      builderId,
+      projectId: ref.id,
+      privacy,
+      via: "create",
+    });
+  }
+
   return {
     id: ref.id,
     builderId,
@@ -267,8 +285,26 @@ export async function updateProject(
     }
   }
 
+  // Detect a real privacy transition into public so project_published fires once
+  // on publish, not on every subsequent edit that re-sends privacy:"public".
+  let publishedTransition = false;
+  if (data.privacy === "public") {
+    const snap = await projectsRef(builderId).doc(projectId).get();
+    publishedTransition =
+      (snap.data()?.["privacy"] as string | undefined) !== "public";
+  }
+
   await projectsRef(builderId).doc(projectId).update(updates);
   await refreshDiscoveryIndex(builderId);
+
+  if (publishedTransition) {
+    await recordDiscoveryEvent("project_published", {
+      builderId,
+      projectId,
+      privacy: "public",
+      via: "update",
+    });
+  }
 }
 
 export async function deleteProject(

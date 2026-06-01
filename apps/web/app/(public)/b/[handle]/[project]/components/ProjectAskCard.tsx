@@ -1,11 +1,19 @@
 import { Button, Card, CardDescription, CardMeta } from "@/components/ui-next";
+import { trackClick } from "@/lib/trackClick";
 
 interface Props {
   currentAsk: string;
   contactLink: { href: string; label: string } | null;
+  handle: string;
+  projectId: string;
 }
 
-export function ProjectAskCard({ currentAsk, contactLink }: Props) {
+export function ProjectAskCard({
+  currentAsk,
+  contactLink,
+  handle,
+  projectId,
+}: Props) {
   return (
     <Card padding="lg">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -21,6 +29,14 @@ export function ProjectAskCard({ currentAsk, contactLink }: Props) {
               href={contactLink.href}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                trackClick({
+                  type: "contact",
+                  handle,
+                  projectId,
+                  targetUrl: contactLink.href,
+                })
+              }
             >
               Respond
             </a>

@@ -84,6 +84,8 @@ export function ProjectHero({
           name={builder.name}
           profileUrl={projectPageUrl}
           contactLink={contactLink}
+          handle={builder.handle ?? ""}
+          projectId={project.id}
           density="compact"
         />
       }

@@ -10,6 +10,7 @@ describe("ProofActionBar", () => {
         name="Jordan"
         profileUrl="https://buffaloprojects.com/b/jordan"
         contactLink={null}
+        handle="jordan"
         density="hero"
       />,
     );

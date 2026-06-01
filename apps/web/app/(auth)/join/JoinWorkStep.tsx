@@ -27,6 +27,7 @@ import {
   Search,
   Trash2,
   Upload,
+  X,
 } from "@/icons";
 import { readFileList } from "@/lib/readDroppedFiles";
 import { cn } from "@/lib/utils";
@@ -170,6 +171,10 @@ export function JoinWorkStep({
   const [reposError, setReposError] = useState<string | null>(null);
   const [repoSearch, setRepoSearch] = useState("");
   const [connecting, setConnecting] = useState(false);
+  // GitHub is one input of many, never a gate. A slow/failing repo load must
+  // never trap the builder on a spinner — once dismissed, the picker collapses
+  // so file/paste import stays the path forward.
+  const [githubPickerDismissed, setGithubPickerDismissed] = useState(false);
 
   const [fileJobs, setFileJobs] = useState<FileJob[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -204,6 +209,12 @@ export function JoinWorkStep({
   const loadRepos = useCallback(async () => {
     setReposLoading(true);
     setReposError(null);
+    setGithubPickerDismissed(false);
+    // Cap the load: GitHub's API can hang or rate-limit, and an indefinite
+    // spinner would block a builder who'd rather use files or a paste. At 30s
+    // we abort, warn, and surface the skip path instead of waiting forever.
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30_000);
     try {
       const token = await getIdToken();
       if (!token) {
@@ -211,6 +222,7 @@ export function JoinWorkStep({
       }
       const res = await fetch("/api/github/repos", {
         headers: { Authorization: `Bearer ${token}` },
+        signal: controller.signal,
       });
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
@@ -226,9 +238,17 @@ export function JoinWorkStep({
         setReposError("Couldn't load your repos. Try again.");
       }
     } catch (err) {
-      logger.error("Repo list failed:", err);
-      setReposError("Couldn't load your repos. Try again.");
+      if (controller.signal.aborted) {
+        toast.warning(
+          "GitHub is taking a while. Skip it and use files or a paste — you can connect repos later.",
+        );
+        setReposError("GitHub timed out. Skip it, or retry.");
+      } else {
+        logger.error("Repo list failed:", err);
+        setReposError("Couldn't load your repos. Try again.");
+      }
     } finally {
+      clearTimeout(timeout);
       setReposLoading(false);
     }
   }, []);
@@ -491,7 +511,13 @@ export function JoinWorkStep({
 
   const submit = async () => {
     const included = candidates.filter((c) => c.included && c.title.trim());
-    if (included.length === 0 || submitting) {
+    if (submitting) {
+      return;
+    }
+    // Backstop the disabled submit button: never redirect to /app with zero
+    // work items, and say why instead of failing silently.
+    if (included.length === 0) {
+      toast.error("Select at least one work item to continue.");
       return;
     }
     setSubmitting(true);
@@ -637,6 +663,20 @@ export function JoinWorkStep({
                   Connect GitHub
                 </Button>
               </div>
+            ) : githubPickerDismissed ? (
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[12px] text-foreground-secondary">
+                  GitHub skipped — files and pastes still work.
+                </p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => void loadRepos()}
+                >
+                  Show repos
+                </Button>
+              </div>
             ) : (
               <div className="flex flex-col gap-3">
                 <div className="relative">
@@ -653,20 +693,41 @@ export function JoinWorkStep({
                 </div>
                 <div className="max-h-[280px] overflow-y-auto rounded-card border border-border bg-card/40">
                   {reposLoading ? (
-                    <div className="flex items-center gap-2 px-3 py-6 text-[12px] text-foreground-secondary">
-                      <Loader2 className="size-4 animate-spin" /> Loading repos…
-                    </div>
-                  ) : reposError ? (
-                    <div className="flex items-center justify-between gap-2 px-3 py-4 text-[12px] text-foreground-secondary">
-                      {reposError}
+                    <div className="flex items-center justify-between gap-2 px-3 py-6 text-[12px] text-foreground-secondary">
+                      <span className="flex items-center gap-2">
+                        <Loader2 className="size-4 animate-spin" /> Loading repos…
+                      </span>
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
-                        onClick={() => void loadRepos()}
+                        leftIcon={<X className="size-3.5" strokeWidth={1.6} />}
+                        onClick={() => setGithubPickerDismissed(true)}
                       >
-                        Retry
+                        Skip GitHub
                       </Button>
+                    </div>
+                  ) : reposError ? (
+                    <div className="flex items-center justify-between gap-2 px-3 py-4 text-[12px] text-foreground-secondary">
+                      {reposError}
+                      <span className="flex shrink-0 items-center gap-1">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setGithubPickerDismissed(true)}
+                        >
+                          Skip
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => void loadRepos()}
+                        >
+                          Retry
+                        </Button>
+                      </span>
                     </div>
                   ) : filteredRepos.length === 0 ? (
                     <p className="px-3 py-6 text-center text-[12px] text-foreground-secondary">

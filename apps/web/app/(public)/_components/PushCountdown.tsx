@@ -1,59 +1,64 @@
 "use client";
 
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
- * PushCountdown — a floating, bottom-right countdown to the next GTM "push".
+ * PushCountdown — a floating, bottom-right marker for GTM "pushes".
  *
- * Pushes ship on a continuous cadence, so this is NOT a one-time launch
- * timer: it computes the next push from a cadence + anchor and re-rolls
- * forever. When the timer crosses zero it RELEASES the next push — the card
- * flips to a "just dropped" reveal, holds, then rolls to the one after.
+ * HONEST BY CONSTRUCTION. A push is only ever revealed or linked if it has a
+ * REAL destination (href) and a REAL ship date (shipAtIso). There is no
+ * cadence/anchor synthesis and no fabricated "just dropped" reveal: the
+ * component renders exactly one of three states from real data —
  *
- * Motion: Apple-style rolling digits (a changed digit slides up/out while
- * the next rises from below). Honors prefers-reduced-motion.
+ *   1. A real FUTURE push exists  → live countdown to it (rolling digits).
+ *   2. Only real SHIPPED pushes   → calm "Latest push →" link to the newest.
+ *   3. No real pushes at all       → renders null.
  *
- * ⚠️ PLACEHOLDER DATA — set the cadence, anchor, and the real drops below.
- * The reveal mechanic is client-only (a tease): each cycle surfaces the next
- * entry in PUSHES. Wiring real released artifacts is the push system proper,
- * out of scope until greenlit.
+ * ─────────────────────────────────────────────────────────────────────────
+ * PUSHES — add real upcoming pushes here: { title, href, shipAtIso }
+ *
+ *   - title:     what shipped / will ship (no "TBA", no placeholders)
+ *   - href:      a REAL destination that exists today (e.g. "/events")
+ *   - shipAtIso: a REAL ISO timestamp. Future date = countdown target.
+ *                Past date = already shipped (shown as "Latest push").
+ *
+ * Do NOT add an entry without a real href + real date. An entry with a
+ * future date and a real href becomes a live countdown; until the founder
+ * supplies the next push's title + date + link, the newest SHIPPED push is
+ * surfaced as the latest. No fake future clock is ever invented.
+ * ─────────────────────────────────────────────────────────────────────────
  */
-const PUSH = {
-  anchorIso: "2026-05-30T17:00:00-04:00", // a known push moment (placeholder)
-  cadenceMs: 7 * 24 * 60 * 60 * 1000, // weekly (placeholder)
-};
+type Push = { title: string; href: string; shipAtIso: string };
 
-// One entry per cadence cycle, in order. The countdown reveals the next one
-// when it hits zero, then advances. Loops if it runs past the end.
-const PUSHES: { title: string; href?: string }[] = [
-  { title: "The Buffalo events map" }, // placeholder — the teased next push
-  { title: "Push 02 — TBA" },
-  { title: "Push 03 — TBA" },
+const PUSHES: Push[] = [
+  // The Buffalo events map — already live at /events (real shipped artifact).
+  {
+    title: "The Buffalo events map",
+    href: "/events",
+    shipAtIso: "2026-05-31T00:00:00-04:00",
+  },
 ];
 
-const REVEAL_MS = 7000; // how long the "just dropped" reveal holds
-
-function anchorMs() {
-  const a = new Date(PUSH.anchorIso).getTime();
-  return Number.isNaN(a) ? Date.now() : a;
+function pushMs(p: Push): number {
+  const t = new Date(p.shipAtIso).getTime();
+  return Number.isNaN(t) ? Number.NaN : t;
 }
 
-// The next push timestamp strictly after `now`.
-function nextPushAt(now: number): number {
-  const anchor = anchorMs();
-  if (anchor > now) {
-    return anchor;
-  }
-  const cycles = Math.floor((now - anchor) / PUSH.cadenceMs) + 1;
-  return anchor + cycles * PUSH.cadenceMs;
+// Earliest real push strictly in the future (real href + valid future date).
+function nextFuturePush(now: number): Push | null {
+  return (
+    PUSHES.filter((p) => p.href && !Number.isNaN(pushMs(p)) && pushMs(p) > now)
+      .sort((a, b) => pushMs(a) - pushMs(b))[0] ?? null
+  );
 }
 
-// Which drop a given push-timestamp corresponds to (loops over PUSHES).
-function pushForTarget(target: number) {
-  const i = Math.round((target - anchorMs()) / PUSH.cadenceMs);
-  const idx = ((i % PUSHES.length) + PUSHES.length) % PUSHES.length;
-  return PUSHES[idx]!;
+// Most recent real push already shipped (real href + valid past/now date).
+function latestShippedPush(now: number): Push | null {
+  return (
+    PUSHES.filter((p) => p.href && !Number.isNaN(pushMs(p)) && pushMs(p) <= now)
+      .sort((a, b) => pushMs(b) - pushMs(a))[0] ?? null
+  );
 }
 
 function parts(ms: number) {
@@ -136,134 +141,111 @@ function Sep() {
 
 export function PushCountdown() {
   const reduce = useReducedMotion();
-  const [remaining, setRemaining] = useState<number | null>(null);
-  const [released, setReleased] = useState<{
-    title: string;
-    href?: string;
-  } | null>(null);
+  // null = not yet measured (SSR-safe; nothing rendered until a client tick).
+  const [now, setNow] = useState<number | null>(null);
   const [hovered, setHovered] = useState(false);
-  const targetRef = useRef<number | null>(null);
-  const clearRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // A live future push exists → countdown. Otherwise → calm latest-shipped.
+  const future = now === null ? null : nextFuturePush(now);
+  const latest = now === null ? null : latestShippedPush(now);
 
   useEffect(() => {
-    targetRef.current = nextPushAt(Date.now());
-
-    const tick = () => {
-      const now = Date.now();
-      let target = targetRef.current ?? nextPushAt(now);
-
-      // Crossed zero → release this push, then roll to the next.
-      if (now >= target) {
-        const dropped = pushForTarget(target);
-        setReleased(dropped);
-        if (clearRef.current) {
-          clearTimeout(clearRef.current);
+    setNow(Date.now());
+    // Only tick once per second while a real future countdown is running.
+    const id = setInterval(() => {
+      setNow((prev) => {
+        const t = Date.now();
+        if (prev !== null && !nextFuturePush(prev)) {
+          // No live countdown — no need to keep re-rendering every second.
+          clearInterval(id);
+          return prev;
         }
-        clearRef.current = setTimeout(() => setReleased(null), REVEAL_MS);
-        target = nextPushAt(now);
-        targetRef.current = target;
-      }
-      setRemaining(target - now);
-    };
-
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => {
-      clearInterval(id);
-      if (clearRef.current) {
-        clearTimeout(clearRef.current);
-      }
-    };
+        return t;
+      });
+    }, 1000);
+    return () => clearInterval(id);
   }, []);
 
-  const { d, h, m: mins, s } = parts(remaining ?? 0);
-  const ready = remaining !== null;
-  const animate = ready && !reduce;
+  // Nothing real to show yet, or no real pushes at all → render nothing.
+  if (now === null) {
+    return null;
+  }
+  if (!future && !latest) {
+    return null;
+  }
+
+  const remaining = future ? Math.max(0, pushMs(future) - now) : 0;
+  const { d, h, m: mins, s } = parts(remaining);
+  const animate = Boolean(future) && !reduce;
 
   return (
     <m.div
       initial={reduce ? false : { opacity: 0, y: 24 }}
-      animate={{ opacity: ready ? 1 : 0, y: 0 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: EASE, delay: 0.4 }}
       className="fixed bottom-5 right-5 z-40 hidden sm:block"
     >
       <div
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        className={`flex flex-col gap-2.5 rounded-xl border bg-card/80 px-4 py-3 shadow-xl shadow-black/40 backdrop-blur-md transition-colors duration-300 ${
-          released
-            ? "border-success/40"
-            : "border-border hover:border-border-hover"
-        }`}
+        className="flex flex-col gap-2.5 rounded-xl border border-border bg-card/80 px-4 py-3 shadow-xl shadow-black/40 backdrop-blur-md transition-colors duration-300 hover:border-border-hover"
       >
-        <AnimatePresence mode="wait">
-          {released ? (
-            // ── Release reveal: a push just dropped ──────────────────────
-            <m.div
-              key="dropped"
-              initial={reduce ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? undefined : { opacity: 0, y: -8 }}
-              transition={{ duration: 0.4, ease: EASE }}
-              className="flex max-w-[230px] flex-col gap-1.5"
-            >
-              <div>
-                <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-foreground-secondary">
-                  Just dropped
-                </span>
-              </div>
-              <div className="text-[15px] font-semibold leading-tight text-foreground">
-                {released.title}
-              </div>
-              {released.href && (
-                <a
-                  href={released.href}
-                  className="font-mono text-[11px] text-success underline-offset-2 hover:underline"
+        {future ? (
+          // ── State 1: real future push → live countdown ─────────────────
+          <m.div
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+            className="flex flex-col gap-2.5"
+          >
+            <AnimatePresence initial={false}>
+              {hovered && (
+                <m.p
+                  initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+                  animate={{ opacity: 1, height: "auto", marginBottom: 2 }}
+                  exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                  transition={{ duration: 0.32, ease: EASE }}
+                  className="max-w-[228px] overflow-hidden text-[12.5px] leading-snug text-foreground-secondary"
                 >
-                  see it →
-                </a>
+                  {future.title}
+                </m.p>
               )}
-            </m.div>
-          ) : (
-            // ── Countdown ────────────────────────────────────────────────
-            <m.div
-              key="counting"
-              initial={reduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.3 }}
-              className="flex flex-col gap-2.5"
-            >
-              <AnimatePresence initial={false}>
-                {hovered && (
-                  <m.p
-                    initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-                    animate={{ opacity: 1, height: "auto", marginBottom: 2 }}
-                    exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-                    transition={{ duration: 0.32, ease: EASE }}
-                    className="max-w-[228px] overflow-hidden text-[12.5px] leading-snug text-foreground-secondary"
-                  >
-                    about time we did something with events around here, right?
-                  </m.p>
-                )}
-              </AnimatePresence>
+            </AnimatePresence>
 
-              <div>
-                <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-foreground-secondary">
-                  Next push
-                </span>
-              </div>
-              <div className="flex items-end gap-2">
-                <Field value={pad(d)} unit="days" animate={animate} />
-                <Sep />
-                <Field value={pad(h)} unit="hrs" animate={animate} />
-                <Sep />
-                <Field value={pad(mins)} unit="min" animate={animate} />
-                <Sep />
-                <Field value={pad(s)} unit="sec" animate={animate} />
-              </div>
-            </m.div>
-          )}
-        </AnimatePresence>
+            <div>
+              <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-foreground-secondary">
+                Next push
+              </span>
+            </div>
+            <div className="flex items-end gap-2">
+              <Field value={pad(d)} unit="days" animate={animate} />
+              <Sep />
+              <Field value={pad(h)} unit="hrs" animate={animate} />
+              <Sep />
+              <Field value={pad(mins)} unit="min" animate={animate} />
+              <Sep />
+              <Field value={pad(s)} unit="sec" animate={animate} />
+            </div>
+          </m.div>
+        ) : (
+          // ── State 2: no future push → calm latest shipped push ─────────
+          <div className="flex max-w-[230px] flex-col gap-1.5">
+            <div>
+              <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-foreground-secondary">
+                Latest push
+              </span>
+            </div>
+            <div className="text-[15px] font-semibold leading-tight text-foreground">
+              {latest!.title}
+            </div>
+            <a
+              href={latest!.href}
+              className="font-mono text-[11px] text-success underline-offset-2 hover:underline"
+            >
+              see it →
+            </a>
+          </div>
+        )}
       </div>
     </m.div>
   );

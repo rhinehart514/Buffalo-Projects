@@ -169,7 +169,9 @@ export function HomeScreen(_props: HomeScreenProps) {
             >
               Start with one repo, live URL, doc, screenshot, resume, or plain
               description. Buffalo Projects turns it into a work record you can
-              send, keep current, and back with vouches.
+              send, keep current, and back with vouches. Every week Buffalo
+              ships a new public push — watch the progress and help choose what
+              builds the ecosystem next.
             </m.p>
 
             <m.div
@@ -210,7 +212,9 @@ export function HomeScreen(_props: HomeScreenProps) {
             Buffalo Projects is not a feed or a portfolio template. It is a
             living record of projects, changes, source evidence, and validation
             that starts from one thing you shipped and gets stronger every time
-            you add work.
+            you add work. The ambition: Buffalo Projects is the execution layer
+            for Buffalo&rsquo;s startup ecosystem — turning individual work into
+            public momentum.
           </p>
         </Reveal>
       </section>
@@ -284,7 +288,7 @@ export function HomeScreen(_props: HomeScreenProps) {
                   Full CLI &amp; MCP reference
                 </Link>
                 <Link
-                  href="/app/settings"
+                  href={isAuthenticated ? "/app/settings" : "/join"}
                   className="text-[13.5px] font-medium text-foreground-secondary underline-offset-4 hover:text-foreground hover:underline"
                 >
                   Connect GitHub

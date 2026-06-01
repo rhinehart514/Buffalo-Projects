@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 
 import { Button, CardMeta, Surface } from "@/components/ui-next";
 import { Send } from "@/icons";
+import { trackClick } from "@/lib/trackClick";
 
 interface ContactLink {
   href: string;
@@ -23,11 +24,15 @@ interface ContactLink {
 interface StickyContactBarProps {
   contactLink: ContactLink | null;
   projectTitle: string;
+  handle: string;
+  projectId: string;
 }
 
 export function StickyContactBar({
   contactLink,
   projectTitle,
+  handle,
+  projectId,
 }: StickyContactBarProps) {
   const [visible, setVisible] = useState(false);
 
@@ -59,7 +64,19 @@ export function StickyContactBar({
           </p>
         </div>
         <Button asChild size="sm" className="shrink-0">
-          <a href={contactLink.href} target="_blank" rel="noopener noreferrer">
+          <a
+            href={contactLink.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() =>
+              trackClick({
+                type: "contact",
+                handle,
+                projectId,
+                targetUrl: contactLink.href,
+              })
+            }
+          >
             {contactLink.label}
             <Send aria-hidden />
           </a>

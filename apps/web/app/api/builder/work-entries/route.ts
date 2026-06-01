@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
+import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import { getBuilder } from "@/services/domainService";
 import {
   getWorkEntries,
@@ -95,6 +96,18 @@ export async function POST(request: Request) {
     // echo the live page URL — "logged · live at /b/<handle>" — instead of a
     // bare success. The page is the payoff; surface where it landed.
     const builder = await getBuilder(decoded.uid);
+
+    // Activation-depth: a work entry landed. Fired after the write succeeds so
+    // retention beyond the core funnel is visible. `source` distinguishes a
+    // builder typing it (manual) from an integration writing on their behalf
+    // (mcp/cli/agent). Awaited per convention (self-catches, never throws).
+    await recordDiscoveryEvent("work_logged", {
+      builderId: decoded.uid,
+      ...(body.projectId ? { projectId: body.projectId } : {}),
+      source,
+      writer: session ? "session" : source,
+      ...(builder?.handle ? { handle: builder.handle } : {}),
+    });
 
     return NextResponse.json(
       { entry, handle: builder?.handle ?? null },

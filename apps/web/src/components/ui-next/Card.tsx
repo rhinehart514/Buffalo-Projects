@@ -20,7 +20,7 @@ const cardVariants = cva(
   [
     "group/card relative overflow-hidden border bg-card text-card-foreground shadow-sm",
     "transition-[background-color,border-color,box-shadow,opacity,transform] duration-150",
-    "focus-within:ring-2 focus-within:ring-ring/25 focus-within:ring-offset-2 focus-within:ring-offset-background",
+    "focus-within:ring-2 focus-within:ring-success/30 focus-within:ring-offset-1 focus-within:ring-offset-background",
   ],
   {
     variants: {
@@ -28,19 +28,26 @@ const cardVariants = cva(
         default: "border-border",
         panel: "border-border bg-card shadow-none",
         raised: "border-border bg-card shadow-sm",
-        evidence: "border-border bg-muted/45 shadow-sm",
-        note: "border-border bg-muted/45 text-muted-foreground shadow-none",
-        warning: "border-warning/20 bg-warning/10",
-        success: "border-success/20 bg-success/10",
+        // Evidence/proof objects: weight comes from a stronger hairline +
+        // the raised step, not a gray fill.
+        evidence: "border-border-hover/40 bg-card shadow-sm",
+        note: "border-border bg-transparent text-muted-foreground shadow-none",
+        warning: "border-warning/30 bg-transparent",
+        success: "border-success/30 bg-transparent",
         interactive:
-          "cursor-pointer border-border hover:border-border-hover hover:bg-muted/45 hover:shadow-sm",
+          "cursor-pointer border-border hover:border-border-hover hover:shadow-sm",
+
+        // Proof object: the inspectable, vouched-for record. Combines the
+        // raised depth step with the evidence hairline so a verified proof
+        // card reads as the heaviest, most authoritative object in a list.
+        proof: "border-border-hover/40 bg-card shadow-sm",
 
         // Compatibility aliases from the previous Card API.
         elevated: "border-border bg-card shadow-sm",
         minimal: "border-border bg-transparent shadow-none",
         ghost: "border-transparent bg-transparent shadow-none",
         outline: "border-border bg-transparent shadow-none",
-        feature: "border-border bg-muted/45 shadow-sm",
+        feature: "border-border bg-card shadow-sm",
         light: "border-border bg-card text-card-foreground",
       },
       padding: {
@@ -58,7 +65,7 @@ const cardVariants = cva(
         xl: "rounded-shell",
       },
       selected: {
-        true: "border-border-hover ring-1 ring-ring/30",
+        true: "border-border-hover ring-1 ring-success/40",
       },
       disabled: {
         true: "pointer-events-none opacity-55",
@@ -166,7 +173,7 @@ export function CardLink({
       className={cn(
         cardVariants({ variant, padding, radius, selected, disabled }),
         "block no-underline",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "focus-blue",
         className,
       )}
       {...props}
@@ -205,7 +212,7 @@ export function CardButton({
       disabled={disabled}
       className={cn(
         cardVariants({ variant, padding, radius, selected, disabled }),
-        "block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "block w-full text-left focus-blue",
         className,
       )}
       {...props}
@@ -368,13 +375,13 @@ export function ChoiceCard({
       type={type}
       className={cn(
         "flex w-full rounded-panel border px-4 py-3 text-left transition-[background-color,border-color,color,box-shadow,opacity] duration-150",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "focus-blue",
         indicatorPosition === "end"
           ? "items-center justify-between gap-3"
           : "items-start gap-3",
         selected
-          ? "border-border-hover bg-muted/45 text-foreground"
-          : "border-border bg-background text-foreground-secondary hover:border-border-hover hover:bg-muted/45 hover:text-foreground",
+          ? "border-success/45 bg-transparent text-foreground"
+          : "border-border bg-transparent text-foreground-secondary hover:border-border-hover hover:text-foreground",
         className,
       )}
       {...props}

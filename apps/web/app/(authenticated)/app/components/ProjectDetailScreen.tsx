@@ -22,6 +22,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { describeActor, type LogActorKind } from "../lib/workLog";
+import { isProjectLive } from "../projects/projects-proof-triage";
 
 import {
   Button,
@@ -529,6 +530,10 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
           entries: WorkEntry[];
         };
         setWorkEntries(entriesData.entries ?? []);
+      } else {
+        // A failed entries load must not render as an empty "No entries yet"
+        // state — that reads as "this project has no work," which is a lie.
+        toast.error("Couldn't load work entries");
       }
 
       if (builderRes.ok) {
@@ -620,6 +625,8 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
       if (res.ok) {
         setNewEntry("");
         void fetchProject();
+      } else {
+        toast.error("Could not add entry");
       }
     } catch {
       toast.error("Could not add entry");
@@ -808,6 +815,9 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
         );
 
   const projectStage = project.stage ?? "building";
+  // Work-live status (distinct from publish/public): a link+URL project ships
+  // live work even before it's public, so it must not read as "Draft".
+  const projectIsLive = isProjectLive(project);
 
   // Publish readiness — derived from real fields, turns Publish into a
   // guided state instead of a lone button.
@@ -876,16 +886,16 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
               </span>
               <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em]">
                 <span
-                  className={`size-1.5 rounded-full ${project.privacy === "public" ? "bg-success" : "bg-foreground/25"}`}
+                  className={`size-1.5 rounded-full ${projectIsLive ? "bg-success" : "bg-foreground/25"}`}
                 />
                 <span
                   className={
-                    project.privacy === "public"
+                    projectIsLive
                       ? "text-success"
                       : "text-foreground-secondary"
                   }
                 >
-                  {project.privacy === "public" ? "Live" : "Draft"}
+                  {projectIsLive ? "Live" : "Draft"}
                 </span>
               </span>
             </div>

@@ -47,6 +47,21 @@ function isShareable(project: Project) {
   return project.privacy === "public" || project.privacy === "link";
 }
 
+/**
+ * A project's WORK is live when it is public, OR shared by link with a real
+ * live URL — the work runs even if the record isn't publicly listed. This is
+ * the "Live" vs "Draft" *work* axis, deliberately distinct from the *publish*
+ * axis ("Public" vs not): a link+URL project is live work that is not yet
+ * public. Use this for live/draft work status only, never for visibility
+ * labels (see `visibilityBadge`, which describes the separate sharing axis).
+ */
+export function isProjectLive(project: Project): boolean {
+  return (
+    project.privacy === "public" ||
+    (project.privacy === "link" && Boolean(project.projectUrl))
+  );
+}
+
 export function proofReadinessOf(project: Project): {
   status: ProofStatus;
   score: number;

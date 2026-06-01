@@ -61,6 +61,12 @@ vi.mock("@/utils/logger", () => ({
   },
 }));
 
+// Route unit tests shouldn't exercise the real analytics Firestore write; mock
+// it to a no-op so the recordDiscoveryEvent side-effect can't affect status.
+vi.mock("@/services/discoveryAnalyticsService", () => ({
+  recordDiscoveryEvent: vi.fn(),
+}));
+
 import { GET, POST } from "../route";
 
 const params = { params: Promise.resolve({ token: "vouch-token" }) };

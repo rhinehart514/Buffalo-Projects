@@ -378,6 +378,7 @@ export default async function BuilderProofPage({
             name={builder.name}
             profileUrl={profileUrl}
             contactLink={contactLink}
+            handle={handle}
             density="hero"
           />
         </div>

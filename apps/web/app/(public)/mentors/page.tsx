@@ -14,7 +14,7 @@ import {
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Mentors — Buffalo Projects";
 const DESCRIPTION =
-  "Vouch for the people you watched ship. Contribution, outcome, relationship — on the record. Free for mentors and recruiters.";
+  "Vouch for the people you watched ship. Contribution, outcome, relationship — on the record. Validation that shapes what builds next in Buffalo.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -42,14 +42,15 @@ export default function MentorsLandingPage() {
       {/* HERO */}
       <section>
         <div className="mx-auto flex min-h-[72vh] max-w-[1100px] flex-col justify-center px-6 pt-20 md:px-10 md:pt-24">
-          <p className="eyebrow">Mentors & recruiters</p>
+          <p className="eyebrow">Mentors & ecosystem validators</p>
           <h1 className="mt-6 text-[56px] font-semibold leading-[0.98] tracking-normal text-foreground sm:text-[88px] md:text-[112px]">
             <span className="block">Vouch for the people</span>
             <span className="block">you watched ship.</span>
           </h1>
-          <p className="mt-8 max-w-[44ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]">
+          <p className="mt-8 max-w-[46ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]">
             On the record. Three short fields that carry more weight than a
-            skill endorsement ever will.
+            skill endorsement ever will — validation that shapes what builds
+            next in Buffalo.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
@@ -173,15 +174,15 @@ export default function MentorsLandingPage() {
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
           <div className="grid gap-10 md:grid-cols-[0.55fr_1fr] md:items-center md:gap-16">
             <div>
-              <p className="eyebrow">For recruiter assistants</p>
+              <p className="eyebrow">For ecosystem-validator agents</p>
               <h2 className="mt-5 text-[24px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[28px]">
                 Vouches are structured for your agent, too.
               </h2>
             </div>
             <p className="text-[14.5px] leading-[1.6] text-foreground-secondary">
               Every vouch is in the JSON profile alternate, every page is
-              MCP-reachable. If you&rsquo;re using Claude or Cursor to source
-              candidates,{" "}
+              MCP-reachable. If you&rsquo;re using Claude or Cursor to read real
+              work and route opportunity in Buffalo,{" "}
               <Link
                 href="/agents"
                 className="font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"

@@ -14,7 +14,7 @@ export const badgeVariants = cva(
   [
     "inline-flex items-center justify-center border font-medium",
     "whitespace-nowrap leading-none transition-[background-color,border-color,color,opacity,box-shadow] duration-150",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "focus-blue",
     "disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:shrink-0",
   ],
@@ -22,10 +22,10 @@ export const badgeVariants = cva(
     variants: {
       variant: {
         primary: "border-transparent bg-foreground text-background",
-        secondary: "border-border bg-muted/45 text-foreground-secondary",
+        secondary: "border-border bg-transparent text-foreground-secondary",
         success: "border-success/20 bg-success text-success-foreground",
         warning: "border-warning/20 bg-warning text-warning-foreground",
-        info: "border-border bg-muted/45 text-foreground",
+        info: "border-border bg-transparent text-foreground",
         destructive:
           "border-destructive/20 bg-destructive text-destructive-foreground",
         outline: "border-border bg-transparent text-foreground",
@@ -56,57 +56,57 @@ export const badgeVariants = cva(
       {
         variant: "primary",
         appearance: "light",
-        className: "border-border bg-muted/45 text-foreground",
+        className: "border-border bg-transparent text-foreground",
       },
       {
         variant: "secondary",
         appearance: "light",
-        className: "border-border bg-muted text-foreground",
+        className: "border-border bg-transparent text-foreground",
       },
       {
         variant: "success",
         appearance: "light",
-        className: "border-success/15 bg-success/10 text-success",
+        className: "border-success/30 bg-transparent text-success",
       },
       {
         variant: "warning",
         appearance: "light",
-        className: "border-warning/15 bg-warning/10 text-warning",
+        className: "border-warning/30 bg-transparent text-warning",
       },
       {
         variant: "info",
         appearance: "light",
-        className: "border-border bg-muted text-foreground",
+        className: "border-border bg-transparent text-foreground",
       },
       {
         variant: "destructive",
         appearance: "light",
-        className: "border-destructive/15 bg-destructive/10 text-destructive",
+        className: "border-destructive/30 bg-transparent text-destructive",
       },
       {
         variant: "primary",
         appearance: "outline",
-        className: "border-border bg-muted/45 text-foreground",
+        className: "border-border bg-transparent text-foreground",
       },
       {
         variant: "success",
         appearance: "outline",
-        className: "border-success/20 bg-success/10 text-success",
+        className: "border-success/30 bg-transparent text-success",
       },
       {
         variant: "warning",
         appearance: "outline",
-        className: "border-warning/20 bg-warning/10 text-warning",
+        className: "border-warning/30 bg-transparent text-warning",
       },
       {
         variant: "info",
         appearance: "outline",
-        className: "border-border bg-muted/45 text-foreground",
+        className: "border-border bg-transparent text-foreground",
       },
       {
         variant: "destructive",
         appearance: "outline",
-        className: "border-destructive/20 bg-destructive/10 text-destructive",
+        className: "border-destructive/30 bg-transparent text-destructive",
       },
       {
         variant: "primary",

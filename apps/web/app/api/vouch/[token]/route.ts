@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import {
   getBuilder,
   getVouchByToken,
@@ -233,6 +234,14 @@ export async function POST(request: Request, { params }: Params) {
         { status: 400 },
       );
     }
+
+    // Day-One funnel: vouch completed (the validation loop closing). Fired only
+    // on a genuine redemption, never on the already-redeemed race branch above.
+    await recordDiscoveryEvent("vouch_completed", {
+      builderId: vouch.builderId,
+      vouchId: vouch.id,
+      ...(vouch.projectId ? { projectId: vouch.projectId } : {}),
+    });
 
     const builder = await getBuilder(vouch.builderId);
     const publicPageUrl = builder?.handle

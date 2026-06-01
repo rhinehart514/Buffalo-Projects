@@ -43,14 +43,14 @@ export function Filter({
     return (
       <m.button
         className={cn(
-          "inline-flex items-center justify-center rounded-button",
+          "focus-blue inline-flex items-center justify-center rounded-button",
           "text-sm font-medium transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150",
           size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-4 text-sm",
           active
             ? tone === "quiet"
               ? "border border-border bg-background text-foreground shadow-sm"
               : "bg-foreground text-background shadow-sm"
-            : "border border-border bg-muted/45 text-foreground-secondary hover:border-border-hover hover:bg-muted hover:text-foreground",
+            : "border border-border bg-transparent text-foreground-secondary hover:border-border-hover hover:text-foreground",
           className,
         )}
         type={type}

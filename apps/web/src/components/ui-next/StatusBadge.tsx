@@ -73,32 +73,32 @@ interface InlineBadgeProps extends Omit<
 
 const INLINE_BADGE_STYLES: Record<StatusVariant, string> = {
   default: `
-    bg-muted/45
+    bg-transparent
     border-border
     text-foreground-secondary
   `,
   success: `
-    bg-success-muted
-    border-success/20
+    bg-transparent
+    border-success/30
     text-success
   `,
   warning: `
-    bg-warning-muted
-    border-warning/20
+    bg-transparent
+    border-warning/30
     text-warning
   `,
   danger: `
-    bg-destructive-muted
-    border-destructive/20
+    bg-transparent
+    border-destructive/30
     text-destructive
   `,
   info: `
-    bg-muted/45
+    bg-transparent
     border-border
     text-foreground
   `,
   accent: `
-    bg-muted
+    bg-transparent
     border-border
     text-foreground
   `,
@@ -221,23 +221,23 @@ interface StatusTagProps extends ComponentPropsWithoutRef<"span"> {
 
 const TELEMETRY_STYLES: Record<TelemetryTone, { pill: string; dot: string }> = {
   live: {
-    pill: "border-success/25 bg-success-muted text-success",
+    pill: "border-success/30 bg-transparent text-success",
     dot: "bg-success",
   },
   done: {
-    pill: "border-success/25 bg-success-muted text-success",
+    pill: "border-success/30 bg-transparent text-success",
     dot: "bg-success",
   },
   building: {
-    pill: "border-warning/25 bg-warning-muted text-warning",
+    pill: "border-warning/30 bg-transparent text-warning",
     dot: "bg-warning",
   },
   queued: {
-    pill: "border-border bg-muted/40 text-foreground-secondary",
+    pill: "border-border bg-transparent text-foreground-secondary",
     dot: "bg-foreground/35",
   },
   failed: {
-    pill: "border-destructive/25 bg-destructive-muted text-destructive",
+    pill: "border-destructive/30 bg-transparent text-destructive",
     dot: "bg-destructive",
   },
   idle: {
@@ -259,7 +259,7 @@ export function StatusTag({
   return (
     <span
       className={cn(
-        "inline-flex h-5 items-center gap-1.5 rounded-badge border px-2 text-[11px] font-medium leading-none",
+        "inline-flex h-5 items-center gap-1.5 rounded-badge border px-2 text-[11px] font-semibold leading-none",
         mono && "font-mono tabular-nums tracking-tight",
         styles.pill,
         className,

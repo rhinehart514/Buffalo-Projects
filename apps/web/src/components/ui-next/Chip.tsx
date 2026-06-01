@@ -29,22 +29,22 @@ interface ChipProps extends Omit<
 
 const VARIANT_STYLES: Record<ChipVariant, string> = {
   default: `
-    bg-muted/45
+    bg-transparent
     border border-border
     text-foreground
   `,
   skill: `
-    bg-muted
+    bg-transparent
     border border-border
     text-foreground
   `,
   avatar: `
-    bg-muted/45
+    bg-transparent
     border border-border
     text-foreground
   `,
   status: `
-    bg-muted/45
+    bg-transparent
     border border-border
     text-foreground-secondary
   `,
@@ -114,7 +114,7 @@ export function Chip({
           type="button"
           onClick={onDismiss}
           aria-label="Remove"
-          className="ml-0.5 flex shrink-0 items-center justify-center rounded-full p-0.5 text-current opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
+          className="focus-blue ml-0.5 flex shrink-0 items-center justify-center rounded-full p-0.5 text-current opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100"
         >
           <X className="size-3.5" />
         </button>

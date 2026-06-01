@@ -58,13 +58,13 @@ function WorkspaceRow({
       className={cn(
         "group flex min-w-0 items-start gap-3 border-b border-border px-3 py-3.5 transition-colors last:border-b-0",
         selected ? "bg-muted" : "bg-transparent",
-        interactive && "cursor-pointer hover:bg-muted/45",
+        interactive && "cursor-pointer hover:bg-muted/30",
         className,
       )}
       {...props}
     >
       {icon && (
-        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-control border border-border bg-muted/45 text-foreground-secondary [&_svg]:size-4">
+        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-control border border-border bg-transparent text-foreground-secondary [&_svg]:size-4">
           {icon}
         </span>
       )}
@@ -133,7 +133,6 @@ export function OpportunityRow({
   const animationProps = animated
     ? {
         transition: ANIMATIONS.transition.butter,
-        whileHover: { backgroundColor: "hsl(var(--muted) / 0.45)" },
       }
     : {};
 
@@ -181,7 +180,7 @@ export function OpportunityRow({
       <m.div
         className={cn(
           "flex items-center justify-between gap-4 rounded-card p-5",
-          "bg-muted/45 border border-border",
+          "bg-transparent border border-border hover:border-border-hover",
           " cursor-pointer transition-[background-color,border-color,box-shadow,opacity,transform] duration-200",
           "shadow-sm",
           className,
@@ -199,7 +198,7 @@ export function OpportunityRow({
     <div
       className={cn(
         "flex items-center justify-between gap-4 rounded-card p-5",
-        "bg-muted/45 border border-border",
+        "bg-transparent border border-border hover:border-border-hover",
         " cursor-pointer transition-[background-color,border-color,box-shadow,opacity,transform] duration-200",
         "shadow-sm",
         className,
@@ -236,11 +235,11 @@ interface ActivityRowProps extends Omit<
 }
 
 const ACTIVITY_TONE_STYLES: Record<ActivityType, string> = {
-  commit: "bg-success/10 text-success ring-success/20",
-  milestone: "bg-muted text-foreground ring-border",
-  vouch: "bg-muted text-foreground ring-border",
-  opportunity: "bg-warning/10 text-warning ring-warning/20",
-  default: "bg-muted/45 text-foreground-secondary ring-border",
+  commit: "bg-transparent text-success ring-success/30",
+  milestone: "bg-transparent text-foreground ring-border",
+  vouch: "bg-transparent text-foreground ring-border",
+  opportunity: "bg-transparent text-warning ring-warning/30",
+  default: "bg-transparent text-foreground-secondary ring-border",
 };
 
 export function ActivityRow({
@@ -295,7 +294,7 @@ export function ActivityRow({
       <m.div
         className={cn(
           "flex items-center gap-3 rounded-panel px-3 py-3 transition-colors",
-          "hover:bg-muted/45",
+          "hover:bg-muted/30",
           className,
         )}
         {...animationProps}
@@ -310,7 +309,7 @@ export function ActivityRow({
     <div
       className={cn(
         "flex items-center gap-3 rounded-panel px-3 py-3 transition-colors",
-        "hover:bg-muted/45",
+        "hover:bg-muted/30",
         className,
       )}
       {...props}
@@ -391,7 +390,7 @@ export function ActionItemRow({
         className={cn(
           "flex items-center gap-3 w-full py-3.5 px-4 text-left",
           "rounded-card transition-colors",
-          "hover:bg-muted/45",
+          "hover:bg-muted/30",
           completed && "opacity-50",
           className,
         )}
@@ -408,7 +407,7 @@ export function ActionItemRow({
       className={cn(
         "flex items-center gap-3 w-full py-3.5 px-4 text-left",
         "rounded-card transition-colors",
-        "hover:bg-muted/45",
+        "hover:bg-muted/30",
         completed && "opacity-50",
         className,
       )}

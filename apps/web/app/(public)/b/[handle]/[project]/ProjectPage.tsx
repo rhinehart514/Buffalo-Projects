@@ -303,6 +303,8 @@ export function ProjectPage({
             <ProjectAskCard
               currentAsk={project.currentAsk as string}
               contactLink={contactLink}
+              handle={handle}
+              projectId={project.id}
             />
           </section>
         )}
@@ -366,6 +368,8 @@ export function ProjectPage({
       <StickyContactBar
         contactLink={contactLink}
         projectTitle={project.title}
+        handle={handle}
+        projectId={project.id}
       />
       <KeyboardNav sections={sections} topHref={builderHref} />
     </>

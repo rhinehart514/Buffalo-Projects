@@ -27,6 +27,7 @@ import {
   Surface,
 } from "@/components/ui-next";
 import { Linkedin, Link2, QrCode, Share2, Send, X } from "@/icons";
+import { trackClick } from "@/lib/trackClick";
 
 interface ContactLink {
   href: string;
@@ -40,6 +41,10 @@ interface ProofActionBarProps {
   profileUrl: string;
   /** Resolved contact channel, if the builder published one. */
   contactLink: ContactLink | null;
+  /** Builder handle — required so share/contact clicks attribute to the record. */
+  handle: string;
+  /** Project id when this bar sits on a project page; omitted on the profile bar. */
+  projectId?: string;
   /** Visual emphasis. `hero` = full-width primary on small screens. */
   density?: "hero" | "compact";
 }
@@ -73,21 +78,28 @@ export function ProofActionBar({
   name,
   profileUrl,
   contactLink,
+  handle,
+  projectId,
   density = "hero",
 }: ProofActionBarProps) {
   const [qrOpen, setQrOpen] = useState(false);
   const [qrSrc, setQrSrc] = useState<string | null>(null);
 
+  // Every share/contact path funnels through these handlers, so a single
+  // trackClick per handler covers both the dropdown items and the primary
+  // copy button. Fire-and-forget — never blocks the clipboard/window action.
   const handleCopyLink = useCallback(async () => {
+    trackClick({ type: "share", handle, projectId, targetUrl: profileUrl });
     const ok = await copyText(profileUrl);
     if (ok) {
       toast.success("Profile link copied");
     } else {
       toast.error("Couldn't copy link");
     }
-  }, [profileUrl]);
+  }, [profileUrl, handle, projectId]);
 
   const handleCopyAsApplication = useCallback(async () => {
+    trackClick({ type: "share", handle, projectId, targetUrl: profileUrl });
     const snippet = `Here is my Buffalo Projects profile with projects, evidence, and vouches: ${profileUrl}\n\nIt ties project evidence, milestones, skills, and validation to real work.`;
     const ok = await copyText(snippet);
     if (ok) {
@@ -95,18 +107,20 @@ export function ProofActionBar({
     } else {
       toast.error("Couldn't copy snippet");
     }
-  }, [profileUrl]);
+  }, [profileUrl, handle, projectId]);
 
   const handleLinkedInShare = useCallback(() => {
+    trackClick({ type: "share", handle, projectId, channel: "linkedin" });
     const url = encodeURIComponent(profileUrl);
     window.open(
       `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
       "_blank",
       "noopener,noreferrer,width=600,height=600",
     );
-  }, [profileUrl]);
+  }, [profileUrl, handle, projectId]);
 
   const handleXShare = useCallback(() => {
+    trackClick({ type: "share", handle, projectId, channel: "x" });
     const url = encodeURIComponent(profileUrl);
     const text = encodeURIComponent(
       "Check out my project-backed profile on Buffalo Projects.",
@@ -116,7 +130,19 @@ export function ProofActionBar({
       "_blank",
       "noopener,noreferrer,width=600,height=400",
     );
-  }, [profileUrl]);
+  }, [profileUrl, handle, projectId]);
+
+  const handleContactClick = useCallback(() => {
+    if (!contactLink) {
+      return;
+    }
+    trackClick({
+      type: "contact",
+      handle,
+      projectId,
+      targetUrl: contactLink.href,
+    });
+  }, [contactLink, handle, projectId]);
 
   // Lazy-load qrcode only when the modal opens.
   useEffect(() => {
@@ -175,7 +201,12 @@ export function ProofActionBar({
       size={density === "hero" ? "md" : "sm"}
       block={density === "hero"}
     >
-      <a href={contactLink.href} target="_blank" rel="noopener noreferrer">
+      <a
+        href={contactLink.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={handleContactClick}
+      >
         <span>{contactLink.label}</span>
         <Send aria-hidden />
       </a>

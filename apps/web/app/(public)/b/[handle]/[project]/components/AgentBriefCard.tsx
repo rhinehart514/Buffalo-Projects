@@ -31,6 +31,7 @@ import {
   Surface,
 } from "@/components/ui-next";
 import { Braces, Code2, Copy, X } from "@/icons";
+import { trackClick } from "@/lib/trackClick";
 import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
 
 interface Props {
@@ -215,6 +216,12 @@ export function AgentBriefCard(props: Props) {
   const [jsonOpen, setJsonOpen] = useState(false);
 
   const handleCopyBrief = useCallback(async () => {
+    trackClick({
+      type: "share",
+      handle: props.builder.handle ?? "",
+      projectId: props.project.id,
+      channel: "ai-brief",
+    });
     try {
       const brief = buildBrief(props);
       await navigator.clipboard.writeText(brief);
@@ -227,6 +234,12 @@ export function AgentBriefCard(props: Props) {
   }, [props]);
 
   const handleCopyJson = useCallback(async () => {
+    trackClick({
+      type: "share",
+      handle: props.builder.handle ?? "",
+      projectId: props.project.id,
+      channel: "ai-json",
+    });
     try {
       const json = JSON.stringify(buildJson(props), null, 2);
       await navigator.clipboard.writeText(json);

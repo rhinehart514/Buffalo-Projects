@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
 import { createExternalProjectRef } from "@/services/contributionAttributionService";
+import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import {
   getBuilder,
   createBuilder,
@@ -523,6 +524,16 @@ export async function POST(request: Request) {
       ...(aiTools.length ? { aiTools } : {}),
       ...(availability ? { availability } : {}),
       ...(avatarUrl ? { avatarUrl } : {}),
+    });
+
+    // Day-One funnel: account created. First node of the funnel — fired here so
+    // it covers every new-account path (account-first skipDefaultProject, owned,
+    // and contributed) before the branch-specific early returns below.
+    await recordDiscoveryEvent("account_created", {
+      builderId: decoded.uid,
+      handle: builder.handle ?? null,
+      track,
+      ...(builder.schoolName ? { school: builder.schoolName } : {}),
     });
 
     // Account-first: stop after the builder + handle exist. The work step

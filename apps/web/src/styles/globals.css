@@ -424,6 +424,15 @@
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 
+  /* Brand-blue focus identity. The `success` channel = brand blue #2F73F0;
+     a tight, saturated ring is the single most visible CI/telemetry
+     identity marker across interactive primitives (Button, Filter,
+     Switch, clickable Card). Form fields keep their own softer
+     border-success + ring-success/35 treatment in Input. */
+  .focus-blue {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-1 focus-visible:ring-offset-background;
+  }
+
   /* Section eyebrow — small caps label above marketing/work sections.
      Defers to the heading it precedes (tertiary color). One canonical
      size + tracking so /b/* and marketing surfaces stay aligned. */
@@ -541,7 +550,7 @@
 }
 
 [data-sonner-toast] {
-  @apply rounded-card border border-border bg-muted/45 font-sans text-sm text-foreground;
+  @apply rounded-card border border-border bg-card font-sans text-sm text-foreground;
 }
 
 @keyframes shimmer {

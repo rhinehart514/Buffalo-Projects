@@ -102,28 +102,44 @@ export function SignUpScreen() {
       return; // error handled by store
     }
 
-    // Step 2: Create builder profile with chosen handle
+    // Step 2: Create builder profile with chosen handle. This MUST succeed
+    // before we send the user to /app — otherwise they land with no handle and
+    // no profile in a broken workspace. So every failure keeps the form mounted
+    // and surfaces why, rather than redirecting onward. A 409 means the handle
+    // was raced between the live check and submit (pick another); anything else
+    // is retryable.
     try {
       const idToken = await getAuth().currentUser?.getIdToken();
-      if (idToken) {
-        const res = await fetch("/api/builder", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${idToken}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ handle, mode: "solo" }),
-        });
-        if (!res.ok) {
-          // Handle may have been taken between check and submit — best-effort
-          logger.warn("Builder profile create returned non-ok");
+      if (!idToken) {
+        setSubmitting(false);
+        toast.error(
+          "Account created, but we couldn't finish page setup. Please try again.",
+        );
+        return;
+      }
+      const res = await fetch("/api/builder", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ handle, mode: "solo" }),
+      });
+      if (!res.ok) {
+        setSubmitting(false);
+        if (res.status === 409) {
+          setHandleStatus("taken");
+          toast.error("That handle was just taken. Pick another to finish.");
+        } else {
+          toast.error("Couldn't finish setting up your page. Please try again.");
         }
+        return; // Do not strand the user on /app without a profile.
       }
     } catch (err) {
+      setSubmitting(false);
       logger.error("Failed to create builder profile:", err);
-      toast.error(
-        "Account created, but profile setup had an issue. You can fix this from Now.",
-      );
+      toast.error("Couldn't reach the server to finish setup. Please try again.");
+      return; // Do not strand the user on /app without a profile.
     }
 
     router.push(safeRedirect ?? "/app");

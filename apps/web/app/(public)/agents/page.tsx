@@ -15,7 +15,7 @@ import {
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Agents — Buffalo Projects";
 const DESCRIPTION =
-  "Buffalo Projects is built to be read by AI hiring agents. MCP server, JSON profile twin, and project.md for builders shipping in Buffalo.";
+  "Buffalo Projects is infrastructure for agents that read real work in the open, validate progress, and route opportunity. MCP server, JSON profile twin, and project.md for builders shipping in Buffalo.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -134,15 +134,17 @@ export default function AgentsPage() {
       {/* HERO */}
       <section>
         <div className="mx-auto max-w-[1100px] px-6 pb-12 pt-20 md:px-10 md:pb-16 md:pt-28">
-          <p className="eyebrow">For AI hiring agents</p>
+          <p className="eyebrow">For agents in the ecosystem</p>
           <h1 className="mt-6 text-balance text-[44px] font-semibold leading-[1.02] tracking-normal text-foreground sm:text-[64px] md:text-[80px]">
             Built to be read by your assistant.
           </h1>
           <p className="mt-7 max-w-[60ch] text-[16px] leading-[1.6] text-foreground-secondary md:text-[18px]">
-            LinkedIn locks down its API. Resumes are PDF noise. We make it easy
-            for AI hiring tools to read a Buffalo builder&rsquo;s page and see
-            what they&rsquo;ve shipped — a JSON Work Velocity Packet per page,
-            builder-authorized MCP, and lintable{" "}
+            LinkedIn locks down its API. Resumes are PDF noise. Buffalo Projects
+            is infrastructure for agents to read real work in the open, validate
+            progress, and route opportunity — part of the execution layer for
+            Buffalo&rsquo;s startup ecosystem. Each builder controls the
+            surface: a JSON Work Velocity Packet per page, builder-authorized
+            MCP, and lintable{" "}
             <code className="font-mono text-[0.92em] text-foreground">
               project.md
             </code>{" "}
@@ -300,12 +302,13 @@ export default function AgentsPage() {
       {/* CTA */}
       <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
-          <h2 className="max-w-[22ch] text-[36px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[52px]">
-            Ship your hiring agent on Buffalo.
+          <h2 className="max-w-[24ch] text-[36px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[52px]">
+            Build on the execution layer for Buffalo.
           </h2>
-          <p className="mt-5 max-w-[44ch] text-[16px] leading-[1.6] text-foreground-secondary">
-            Show your work in under three minutes. Sensible API limits when you
-            need them.
+          <p className="mt-5 max-w-[48ch] text-[16px] leading-[1.6] text-foreground-secondary">
+            Read real work in the open, validate progress, and route
+            opportunity. Show your work in under three minutes. Sensible API
+            limits when you need them.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
