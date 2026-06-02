@@ -49,7 +49,9 @@ export function JoinAccountStep({
   const [submitting, setSubmitting] = useState(false);
 
   const signedIn = Boolean(user);
-  const usingExistingHandle = Boolean(existingHandle && handle === existingHandle);
+  const usingExistingHandle = Boolean(
+    existingHandle && handle === existingHandle,
+  );
   const handleReady = handleStatus === "available" || usingExistingHandle;
 
   const credentialsValid =
@@ -94,7 +96,11 @@ export function JoinAccountStep({
           Authorization: `Bearer ${idToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ handle, mode: "solo", skipDefaultProject: true }),
+        body: JSON.stringify({
+          handle,
+          mode: "solo",
+          skipDefaultProject: true,
+        }),
       });
       if (!res.ok && res.status !== 409) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -118,7 +124,7 @@ export function JoinAccountStep({
 
       <AuthHeader
         title="Claim your builder account"
-        description="Your link and account first — then connect GitHub and pull in everything you've shipped. About 20 seconds."
+        description="Your account first — then connect GitHub and pull in everything you've shipped. About 20 seconds."
         className="mb-6 max-w-[520px]"
       />
 
@@ -129,7 +135,7 @@ export function JoinAccountStep({
           padding="sm"
           className="mb-4 text-[13px] text-foreground-secondary"
         >
-          Signed in as {user?.email ?? "your account"}. Claim your link to
+          Signed in as {user?.email ?? "your account"}. Pick a handle to
           continue.
         </Surface>
       ) : (
@@ -145,7 +151,10 @@ export function JoinAccountStep({
         </div>
       )}
 
-      <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-4">
+      <form
+        onSubmit={(e) => void handleSubmit(e)}
+        className="flex flex-col gap-4"
+      >
         {!signedIn && error && (
           <AuthAlert>
             <p>{error}</p>
@@ -187,7 +196,7 @@ export function JoinAccountStep({
 
         <div className="flex flex-col gap-1.5">
           <span className="block text-[13px] font-medium text-foreground-secondary">
-            Your public link
+            Choose your handle
           </span>
           <HandleClaimer
             value={handle}

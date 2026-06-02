@@ -25,11 +25,12 @@ interface HandleClaimerProps {
 }
 
 /**
- * The signature "claim your link" component for the join flow: the page URL
- * rendered inline as `buffaloprojects.com/b/[you]`, an availability pill, a
- * status line, and one-click suggestions. Same availability backend as
- * HandleInput (via {@link useHandleAvailability}) — just the delightful,
- * commit-first presentation. Themed with the repo's tokens.
+ * The signature handle claimer for the join flow: the handle rendered inline
+ * with an "@" affordance, an availability pill, a status line, and one-click
+ * suggestions. Same availability backend as HandleInput (via
+ * {@link useHandleAvailability}) — just the larger, commit-first presentation.
+ * Themed with the repo's tokens. No public URL is shown here: the handle is the
+ * account/workspace identifier, and public links are not live yet.
  */
 export function HandleClaimer({
   value,
@@ -53,7 +54,7 @@ export function HandleClaimer({
     onStatusChange?.(status);
   }, [status, onStatusChange]);
 
-  // Auto-size the input to its content so the URL reads as one line.
+  // Auto-size the input to its content so the handle reads as one line.
   useEffect(() => {
     if (measureRef.current) {
       setWidth(Math.max(70, measureRef.current.offsetWidth + 4));
@@ -99,7 +100,7 @@ export function HandleClaimer({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* The live URL claimer */}
+      {/* The handle claimer */}
       <button
         type="button"
         onClick={() => inputRef.current?.focus()}
@@ -113,9 +114,7 @@ export function HandleClaimer({
         )}
       >
         <span className="flex flex-1 items-baseline overflow-hidden font-mono text-[19px] leading-tight tracking-tight sm:text-[22px]">
-          <span className="shrink-0 text-foreground-secondary">
-            buffaloprojects.com/b/
-          </span>
+          <span className="shrink-0 text-foreground-secondary">@</span>
           <span className="relative inline-flex items-baseline">
             <input
               ref={inputRef}

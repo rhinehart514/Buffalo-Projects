@@ -24,8 +24,9 @@ interface HandleInputProps {
 }
 
 /**
- * Handle input with live availability check (400ms debounce),
- * status indicator inside input, and URL preview below.
+ * Handle input with live availability check (400ms debounce) and a status
+ * indicator inside the input. No public URL is shown — the handle is the
+ * account/workspace identifier, and public links are not live yet.
  *
  * The availability logic lives in {@link useHandleAvailability}; this is the
  * compact form-field rendering. The join flow renders the same hook as the
@@ -100,7 +101,7 @@ export function HandleInput({
             className="text-[13px] font-medium text-foreground-secondary select-none"
             aria-hidden="true"
           >
-            b/
+            @
           </span>
         }
         rightIcon={statusIcon}
@@ -113,10 +114,7 @@ export function HandleInput({
         className="min-h-[1rem] text-[12px]"
       >
         {showAvailable && (
-          <p className="text-foreground-secondary">
-            buffaloprojects.com/b/
-            <span className="text-foreground">{value}</span>
-          </p>
+          <p className="text-success">Available — this handle is yours.</p>
         )}
         {showError && errorMsg && (
           <p className="text-destructive">{errorMsg}</p>
