@@ -211,10 +211,9 @@ export function JoinWorkStep({
     setReposError(null);
     setGithubPickerDismissed(false);
     // Cap the load: GitHub's API can hang or rate-limit, and an indefinite
-    // spinner would block a builder who'd rather use files or a paste. At 30s
-    // we abort, warn, and surface the skip path instead of waiting forever.
+    // spinner would block a builder who'd rather use files or a paste.
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30_000);
+    const timeout = setTimeout(() => controller.abort(), 10_000);
     try {
       const token = await getIdToken();
       if (!token) {
@@ -352,7 +351,10 @@ export function JoinWorkStep({
     });
   };
 
-  const addCandidates = (artifacts: ParsedArtifact[], source: Candidate["source"]) => {
+  const addCandidates = (
+    artifacts: ParsedArtifact[],
+    source: Candidate["source"],
+  ) => {
     if (artifacts.length === 0) {
       return;
     }
@@ -533,8 +535,7 @@ export function JoinWorkStep({
         "Content-Type": "application/json",
       };
 
-      const primary =
-        included.find((c) => c.id === primaryId) ?? included[0]!;
+      const primary = included.find((c) => c.id === primaryId) ?? included[0]!;
       const rest = included.filter((c) => c.id !== primary.id);
 
       // Primary goes through /api/builder so it becomes the default work page
@@ -582,7 +583,8 @@ export function JoinWorkStep({
         ),
       );
       const failed = results.filter(
-        (r) => r.status === "rejected" || (r.status === "fulfilled" && !r.value.ok),
+        (r) =>
+          r.status === "rejected" || (r.status === "fulfilled" && !r.value.ok),
       ).length;
 
       if (failed > 0) {
@@ -649,8 +651,8 @@ export function JoinWorkStep({
             {!githubUsername ? (
               <div className="flex flex-col items-start gap-3">
                 <p className="text-[13px] leading-5 text-foreground-secondary">
-                  Pasting a URL grabs one repo. Connecting reads them all, so you
-                  pick what&apos;s worth showing.
+                  Pasting a URL grabs one repo. Connecting reads them all, so
+                  you pick what&apos;s worth showing.
                 </p>
                 <Button
                   type="button"
@@ -695,7 +697,8 @@ export function JoinWorkStep({
                   {reposLoading ? (
                     <div className="flex items-center justify-between gap-2 px-3 py-6 text-[12px] text-foreground-secondary">
                       <span className="flex items-center gap-2">
-                        <Loader2 className="size-4 animate-spin" /> Loading repos…
+                        <Loader2 className="size-4 animate-spin" /> Loading
+                        repos…
                       </span>
                       <Button
                         type="button"
@@ -784,7 +787,9 @@ export function JoinWorkStep({
                                 )}
                                 {(repo.language || repo.topics.length > 0) && (
                                   <span className="flex items-center gap-2 text-[10.5px] text-foreground-tertiary">
-                                    {repo.language && <span>{repo.language}</span>}
+                                    {repo.language && (
+                                      <span>{repo.language}</span>
+                                    )}
                                     {repo.topics.slice(0, 2).map((t) => (
                                       <span key={t}>#{t}</span>
                                     ))}
@@ -847,8 +852,8 @@ export function JoinWorkStep({
                 Drop a résumé, README, or files
               </p>
               <p className="mt-0.5 text-[11.5px] text-foreground-secondary">
-                A résumé splits into separate projects. PDFs &amp; images are read
-                by AI.
+                A résumé splits into separate projects. PDFs &amp; images are
+                read by AI.
               </p>
               <div className="mt-3.5 flex flex-wrap justify-center gap-2">
                 <Button
@@ -895,7 +900,9 @@ export function JoinWorkStep({
                       <div
                         className={cn(
                           "h-full rounded-full transition-[width] duration-300 ease-out",
-                          job.status === "error" ? "bg-destructive" : "bg-success",
+                          job.status === "error"
+                            ? "bg-destructive"
+                            : "bg-success",
                         )}
                         style={{
                           width:
@@ -1059,8 +1066,8 @@ export function JoinWorkStep({
 
       {candidates.length === 0 && !busyJobs && (
         <p className="mt-4 flex items-center gap-1.5 text-[12px] text-foreground-secondary">
-          <AlertCircle className="size-3.5" /> You can always add more work later
-          from your workspace.
+          <AlertCircle className="size-3.5" /> You can always add more work
+          later from your workspace.
         </p>
       )}
     </div>

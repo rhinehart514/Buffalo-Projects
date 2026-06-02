@@ -124,7 +124,7 @@ export function JoinAccountStep({
 
       <AuthHeader
         title="Claim your builder account"
-        description="Your account first — then connect GitHub and pull in everything you've shipped. About 20 seconds."
+        description="Your account first — then add GitHub, files, links, or a paste."
         className="mb-6 max-w-[520px]"
       />
 

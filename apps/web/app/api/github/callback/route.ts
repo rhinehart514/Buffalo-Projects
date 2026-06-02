@@ -3,8 +3,64 @@ import { NextResponse } from "next/server";
 import { encryptToken } from "@/lib/tokenEncryption";
 import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import { getBuilder, updateBuilder } from "@/services/domainService";
-import { fetchGitHubStats } from "@/services/githubStatsService";
+import type { GitHubStats } from "@/types/domain";
 import { logger } from "@/utils/logger";
+
+interface GitHubRepoSummary {
+  name?: string;
+  html_url?: string;
+  stargazers_count?: number;
+  forks_count?: number;
+  language?: string | null;
+  description?: string | null;
+  updated_at?: string | null;
+  pushed_at?: string | null;
+  fork?: boolean;
+  archived?: boolean;
+  topics?: string[];
+}
+
+function buildFastGitHubStats(repos: GitHubRepoSummary[]): GitHubStats {
+  const visibleRepos = repos.filter((repo) => !repo.fork && !repo.archived);
+  const languages: Record<string, number> = {};
+  let totalStars = 0;
+  let totalForks = 0;
+
+  for (const repo of visibleRepos) {
+    totalStars += repo.stargazers_count ?? 0;
+    totalForks += repo.forks_count ?? 0;
+    if (repo.language) {
+      languages[repo.language] = (languages[repo.language] ?? 0) + 1;
+    }
+  }
+
+  return {
+    commitActivity: new Array(52).fill(0) as number[],
+    languages,
+    totalStars,
+    totalForks,
+    repoCount: visibleRepos.length,
+    topRepos: visibleRepos.slice(0, 6).flatMap((repo) => {
+      if (!repo.name || !repo.html_url) {
+        return [];
+      }
+      return [
+        {
+          name: repo.name,
+          url: repo.html_url,
+          stars: repo.stargazers_count ?? 0,
+          forks: repo.forks_count ?? 0,
+          language: repo.language ?? null,
+          description: repo.description ?? null,
+          updatedAt: repo.updated_at ?? repo.pushed_at ?? "",
+        },
+      ];
+    }),
+    recentCommits: [],
+    releases: [],
+    syncedAt: new Date().toISOString(),
+  };
+}
 
 /**
  * GET /api/github/callback
@@ -50,7 +106,9 @@ export async function GET(request: Request) {
       returnPath = decoded.returnTo;
     }
     if (Date.now() - decoded.ts > 10 * 60 * 1000) {
-      return NextResponse.redirect(landing({ github: "error", reason: "expired" }));
+      return NextResponse.redirect(
+        landing({ github: "error", reason: "expired" }),
+      );
     }
   } catch (err) {
     logger.error("Failed to decode GitHub OAuth state:", err);
@@ -116,11 +174,7 @@ export async function GET(request: Request) {
       avatar_url?: string;
       bio?: string;
     };
-    const repos = (await reposRes.json()) as Array<{
-      html_url?: string;
-      language?: string;
-      topics?: string[];
-    }>;
+    const repos = (await reposRes.json()) as GitHubRepoSummary[];
 
     const builder = (await getBuilder(uid)) as {
       socialLinks?: Record<string, string>;
@@ -169,14 +223,7 @@ export async function GET(request: Request) {
         }
       }
       updates["tags"] = Array.from(detectedTags).slice(0, 10);
-    }
-
-    // Fetch full GitHub stats before redirecting so Now has data on load
-    try {
-      const stats = await fetchGitHubStats(accessToken, githubUser.login);
-      updates["githubStats"] = stats;
-    } catch (_err) {
-      // Stats fetch failed — still save the connection, user can re-sync later
+      updates["githubStats"] = buildFastGitHubStats(repos);
     }
 
     await updateBuilder(uid, updates);
