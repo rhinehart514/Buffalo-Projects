@@ -1,38 +1,38 @@
-# Explicit allowlist for AI answer-engine + training crawlers (the GEO/citation lever).
-# NOTE: this file is only reached if the Vercel "Block AI Bots" firewall is OFF —
-# that WAF returns 403 to these bots before robots.txt is served. Open the firewall first.
+# GPTBot
 User-agent: GPTBot
 Allow: /
 
+# OAI-SearchBot
 User-agent: OAI-SearchBot
 Allow: /
 
+# ClaudeBot
 User-agent: ClaudeBot
 Allow: /
 
+# Claude-SearchBot
 User-agent: Claude-SearchBot
 Allow: /
 
+# Claude-User
 User-agent: Claude-User
 Allow: /
 
+# PerplexityBot
 User-agent: PerplexityBot
 Allow: /
 
+# Perplexity-User
 User-agent: Perplexity-User
 Allow: /
 
+# Google-Extended
 User-agent: Google-Extended
 Allow: /
 
 # *
 User-agent: *
 Allow: /
-# Deferred for the public-now launch (outbound-first; no public browse).
-Disallow: /discover
-Disallow: /example
-Disallow: /in
-Disallow: /at
 
 # Host
 Host: https://buffaloprojects.com
