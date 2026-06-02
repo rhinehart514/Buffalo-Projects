@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -76,6 +77,18 @@ interface ParsedProjectDraft {
   liveUrl: string;
   firstWorkEntry: string;
 }
+
+// Subset of GET /api/github/repos response used by the repo importer.
+interface GitHubRepoSummary {
+  id: number;
+  name: string;
+  html_url: string;
+  description: string | null;
+  language: string | null;
+  alreadyImported: boolean;
+}
+
+const MAX_REPOS_PER_IMPORT = 10;
 
 function splitList(value: string) {
   return value
@@ -206,6 +219,13 @@ export function ImportHubScreen() {
   });
   const [creatingProject, setCreatingProject] = useState(false);
   const [createdProjectId, setCreatedProjectId] = useState<string | null>(null);
+
+  const [repos, setRepos] = useState<GitHubRepoSummary[] | null>(null);
+  const [reposLoading, setReposLoading] = useState(false);
+  const [selectedRepoIds, setSelectedRepoIds] = useState<Set<number>>(
+    () => new Set(),
+  );
+  const [importingRepos, setImportingRepos] = useState(false);
 
   useEffect(() => {
     folderInputRef.current?.setAttribute("webkitdirectory", "");
@@ -532,10 +552,13 @@ export function ImportHubScreen() {
         toast.error("Sign in required.");
         return;
       }
-      const res = await fetch("/api/github/connect", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch(
+        `/api/github/connect?returnTo=${encodeURIComponent("/app/import")}`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
       const data = (await res.json().catch(() => ({}))) as { url?: string };
       if (data.url) {
         window.location.href = data.url;
@@ -544,6 +567,104 @@ export function ImportHubScreen() {
       }
     } catch {
       toast.error("Could not start GitHub connection.");
+    }
+  };
+
+  const loadGithubRepos = useCallback(async () => {
+    setReposLoading(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        return;
+      }
+      const res = await fetch("/api/github/repos", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        repos?: GitHubRepoSummary[];
+      };
+      if (data.ok && Array.isArray(data.repos)) {
+        setRepos(data.repos);
+      }
+    } catch (err) {
+      logger.error("Import hub repo list failed:", err);
+    } finally {
+      setReposLoading(false);
+    }
+  }, []);
+
+  // Once GitHub is connected, surface the repos so they can be imported as
+  // projects. Without this, connecting only synced invisible stats — repos
+  // never became project records outside the one-time join onboarding step.
+  useEffect(() => {
+    if (builder?.githubUsername) {
+      void loadGithubRepos();
+    }
+  }, [builder?.githubUsername, loadGithubRepos]);
+
+  const toggleRepo = (id: number) => {
+    setSelectedRepoIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) {
+        next.delete(id);
+        return next;
+      }
+      if (next.size >= MAX_REPOS_PER_IMPORT) {
+        toast.warning(`Import up to ${MAX_REPOS_PER_IMPORT} repos at a time.`);
+        return current;
+      }
+      next.add(id);
+      return next;
+    });
+  };
+
+  const importSelectedRepos = async () => {
+    if (!repos || selectedRepoIds.size === 0 || importingRepos) {
+      return;
+    }
+    const chosen = repos.filter((repo) => selectedRepoIds.has(repo.id));
+    setImportingRepos(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Sign in required.");
+        return;
+      }
+      const res = await fetch("/api/builder/projects/github-import", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          repos: chosen.map((repo) => ({
+            name: repo.name,
+            url: repo.html_url,
+            description: repo.description,
+            language: repo.language,
+          })),
+        }),
+      });
+      if (!res.ok) {
+        const error = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        toast.error(error.error ?? "Could not import repos.");
+        return;
+      }
+      const data = (await res.json()) as { imported?: number };
+      const count = data.imported ?? chosen.length;
+      toast.success(
+        `Imported ${count} repo${count === 1 ? "" : "s"} as private projects.`,
+      );
+      setSelectedRepoIds(new Set());
+      await loadGithubRepos();
+    } catch (err) {
+      logger.error("Import hub repo import failed:", err);
+      toast.error("Could not import repos.");
+    } finally {
+      setImportingRepos(false);
     }
   };
 
@@ -1007,7 +1128,7 @@ export function ImportHubScreen() {
             </div>
             <p className="mb-3 text-[12px] leading-5 text-foreground-secondary">
               {builder?.githubUsername
-                ? `Connected as @${builder.githubUsername}.`
+                ? `Connected as @${builder.githubUsername}. Pick repos to import as projects.`
                 : "Connect commits and releases after the import."}
             </p>
             <Button
@@ -1018,6 +1139,75 @@ export function ImportHubScreen() {
             >
               {builder?.githubUsername ? "Reconnect GitHub" : "Connect GitHub"}
             </Button>
+
+            {builder?.githubUsername && (
+              <div className="mt-4 border-t border-border pt-4">
+                {reposLoading && !repos ? (
+                  <p className="text-[12px] text-foreground-secondary">
+                    Loading your repos…
+                  </p>
+                ) : repos && repos.length > 0 ? (
+                  <>
+                    <div className="flex max-h-56 flex-col gap-1 overflow-y-auto">
+                      {repos.map((repo) => {
+                        const selected = selectedRepoIds.has(repo.id);
+                        return (
+                          <label
+                            key={repo.id}
+                            className={`flex items-start gap-2 rounded-control border px-2.5 py-2 text-[12px] ${
+                              repo.alreadyImported
+                                ? "cursor-default border-border bg-background/50 opacity-60"
+                                : selected
+                                  ? "cursor-pointer border-success/50 bg-success/10"
+                                  : "cursor-pointer border-border bg-background hover:border-border-hover"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              className="mt-0.5"
+                              disabled={repo.alreadyImported}
+                              checked={repo.alreadyImported || selected}
+                              onChange={() => toggleRepo(repo.id)}
+                            />
+                            <span className="min-w-0">
+                              <span className="block truncate font-medium text-foreground">
+                                {repo.name}
+                              </span>
+                              {repo.description && (
+                                <span className="block truncate text-foreground-secondary">
+                                  {repo.description}
+                                </span>
+                              )}
+                              {repo.alreadyImported && (
+                                <span className="text-[11px] text-foreground-tertiary">
+                                  Already imported
+                                </span>
+                              )}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="mt-3"
+                      disabled={selectedRepoIds.size === 0 || importingRepos}
+                      isLoading={importingRepos}
+                      onClick={() => void importSelectedRepos()}
+                    >
+                      {selectedRepoIds.size > 0
+                        ? `Import ${selectedRepoIds.size} repo${selectedRepoIds.size === 1 ? "" : "s"}`
+                        : "Select repos to import"}
+                    </Button>
+                  </>
+                ) : repos ? (
+                  <p className="text-[12px] text-foreground-secondary">
+                    No repos found on your GitHub.
+                  </p>
+                ) : null}
+              </div>
+            )}
           </Surface>
 
           <Surface variant="panel" radius="lg" padding="lg">

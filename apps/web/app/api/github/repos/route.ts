@@ -75,18 +75,29 @@ export async function GET(request: Request) {
   if (!builder) {
     return NextResponse.json({ error: "Builder not found" }, { status: 404 });
   }
-  if (!builder.githubAccessToken) {
-    return NextResponse.json(
-      { ok: false, error: "github_disconnected", code: "RECONNECT_GITHUB" },
-      { status: 200 },
-    );
+
+  // Resolve a GitHub access token. Prefer the builder's stored OAuth token; in
+  // development, fall back to a GITHUB_TOKEN env PAT so local repo listing works
+  // without prod's OAuth app or encryption key. Mirrors /api/github/sync; gated
+  // to non-production so an env token can never act for another user in prod.
+  const devFallbackToken =
+    process.env.NODE_ENV !== "production"
+      ? process.env["GITHUB_TOKEN"]
+      : undefined;
+
+  let accessToken: string | undefined;
+  if (builder.githubAccessToken) {
+    try {
+      accessToken = decryptToken(builder.githubAccessToken);
+    } catch (err) {
+      logger.warn("Failed to decrypt GitHub token", err);
+      accessToken = devFallbackToken;
+    }
+  } else {
+    accessToken = devFallbackToken;
   }
 
-  let accessToken: string;
-  try {
-    accessToken = decryptToken(builder.githubAccessToken);
-  } catch (err) {
-    logger.error("Failed to decrypt GitHub token", err);
+  if (!accessToken) {
     return NextResponse.json(
       { ok: false, error: "github_disconnected", code: "RECONNECT_GITHUB" },
       { status: 200 },

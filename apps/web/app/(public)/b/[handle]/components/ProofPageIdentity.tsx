@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { formatDisplayName } from "./builderPageHelpers";
 
 import { Badge, Button, Card, CardMeta, Surface } from "@/components/ui-next";
@@ -117,19 +119,7 @@ export function ProofPageIdentity({
         <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_240px]">
           <div className="min-w-0">
             <div className="flex items-center gap-4">
-              {builder.avatarUrl ? (
-                <img
-                  src={builder.avatarUrl}
-                  alt={builder.name}
-                  width={80}
-                  height={80}
-                  className="size-16 shrink-0 rounded-card border border-border object-cover sm:size-20"
-                />
-              ) : (
-                <div className="flex size-16 shrink-0 items-center justify-center rounded-card border border-border bg-background text-2xl font-semibold text-foreground sm:size-20">
-                  {builder.name.charAt(0).toUpperCase()}
-                </div>
-              )}
+              <ProofAvatar src={builder.avatarUrl} name={builder.name} />
               <div className="min-w-0">
                 <h1 className="text-[28px] font-semibold leading-[1.08] tracking-normal text-foreground sm:text-[36px]">
                   {formatDisplayName(builder.name)}
@@ -244,6 +234,29 @@ export function ProofPageIdentity({
         </div>
       </div>
     </Surface>
+  );
+}
+
+function ProofAvatar({ src, name }: { src?: string; name: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) {
+    return (
+      <div className="flex size-16 shrink-0 items-center justify-center rounded-card border border-border bg-background text-2xl font-semibold text-foreground sm:size-20">
+        {name.charAt(0).toUpperCase()}
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={name}
+      width={80}
+      height={80}
+      onError={() => setFailed(true)}
+      className="size-16 shrink-0 rounded-card border border-border object-cover sm:size-20"
+    />
   );
 }
 
