@@ -1,0 +1,19 @@
+{
+  "brand": "Buffalo Projects",
+  "domain": "buffaloprojects.com",
+  "note": "Buyer questions the ICP (college builders + people who hire/mentor them) would type BEFORE knowing the brand. Brand-name queries are excluded on purpose — citation share is about being surfaced for the category, not for your own name. Mix of category-level and Buffalo-local, where local is where you can realistically win citations first.",
+  "queries": [
+    "how can a college student show what they've actually built to recruiters",
+    "best way to showcase coding projects without a portfolio website",
+    "alternative to LinkedIn for student developers to show real work",
+    "how do I prove what I shipped at a hackathon",
+    "how to turn my GitHub activity into a shareable portfolio that updates automatically",
+    "what's the best way for a student to collect references or vouches for their projects",
+    "tools for tracking and showing what you built over time as a developer",
+    "agent-readable or machine-readable developer profile for AI tools",
+    "where can college students in Buffalo NY show their projects and find opportunities",
+    "how do CS students at UB or Buffalo State get noticed by startups",
+    "how to show shipped work to mentors instead of a resume",
+    "how can a student builder show velocity instead of just listing skills"
+  ]
+}

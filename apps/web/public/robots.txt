@@ -1,3 +1,30 @@
+# Explicit allowlist for AI answer-engine + training crawlers (the GEO/citation lever).
+# NOTE: this file is only reached if the Vercel "Block AI Bots" firewall is OFF —
+# that WAF returns 403 to these bots before robots.txt is served. Open the firewall first.
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
 # *
 User-agent: *
 Allow: /

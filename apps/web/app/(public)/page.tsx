@@ -10,6 +10,41 @@ const SITE_NAME = "Buffalo Projects";
 const DESCRIPTION =
   "Buffalo Projects turns projects, links, docs, and commits into a work-velocity record college builders can send for vouches, mentors, and opportunities.";
 
+// Profiles the brand owns. Each verified entry helps AI answer engines resolve
+// "Buffalo Projects" to a trusted entity (the sameAs lever, ~+34% citation lift).
+// Add the LinkedIn company page, GitHub org, and Crunchbase here once verified —
+// only real URLs, never guesses (a wrong sameAs points AI at the wrong entity).
+const SAME_AS = ["https://x.com/buffaloprojects"];
+
+// Real ICP questions, answer-first bodies. Powers the FAQPage schema below so
+// answer engines can lift a direct answer about Buffalo Projects.
+const FAQ = [
+  {
+    q: "What is Buffalo Projects?",
+    a: "Buffalo Projects is a work-velocity record for college builders in Buffalo, NY. It turns your projects, links, docs, and commits into one page you can send for vouches, mentors, and opportunities — showing what you actually shipped and how it changed over time, instead of just claiming experience.",
+  },
+  {
+    q: "Do I need GitHub to use Buffalo Projects?",
+    a: "No. On day one you can paste a repo, a live URL, a document, a resume, a screenshot, or a plain description of something you shipped. If you connect GitHub, your commits and releases auto-aggregate as milestones — but GitHub is one input, never the entry requirement.",
+  },
+  {
+    q: "How is Buffalo Projects different from LinkedIn?",
+    a: "LinkedIn shows claims — titles and self-described experience. Buffalo Projects shows the shipped work itself: repos, demos, docs, and commits, how they changed over time, with on-the-record vouches from people who saw the work.",
+  },
+  {
+    q: "What if I don't have much to show yet?",
+    a: "Start with one project and one source link. The record grows every time you log work — that's the point. It captures momentum as you build, instead of requiring a finished portfolio up front.",
+  },
+  {
+    q: "Who is Buffalo Projects for?",
+    a: "College builders shipping in Buffalo and Western New York — students and recent grads at UB, Buffalo State, Canisius and nearby schools who build things and want that work to count toward vouches, mentors, and opportunities.",
+  },
+  {
+    q: "Can AI tools and agents read my Buffalo Projects profile?",
+    a: "Yes. Your record has a machine-readable JSON profile, and the buffalo-projects-mcp package lets your AI co-pilot read and write your shipped work into your record with your builder token.",
+  },
+];
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -30,6 +65,22 @@ const jsonLd = {
         url: `${SITE_URL}/logo.png`,
       },
       description: DESCRIPTION,
+      areaServed: {
+        "@type": "City",
+        name: "Buffalo",
+        addressRegion: "NY",
+        addressCountry: "US",
+      },
+      sameAs: SAME_AS,
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE_URL}/#faq`,
+      mainEntity: FAQ.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
     },
   ],
 };

@@ -19,3 +19,7 @@ Use the other root docs by task:
 - `PROJECT_DOCS.md` for the root-doc map.
 
 When this file conflicts with `AGENTS.md`, `AGENTS.md` wins.
+
+# GTM
+
+@./gtm-context.md

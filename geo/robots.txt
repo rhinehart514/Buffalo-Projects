@@ -1,0 +1,44 @@
+# Corrected robots.txt for Buffalo Projects.
+# NOTE: This is necessary but NOT sufficient. The live edge currently returns 403 to AI
+# crawlers (Vercel "Block AI Bots" firewall) BEFORE robots.txt is read. Fix P0 (firewall)
+# in geo/PATCHES.md first, or these Allow lines never get seen.
+#
+# Explicit allowlist for the answer-engine + training crawlers that power AI citations.
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# Everyone else: allow, minus surfaces deferred for the public-now launch.
+User-agent: *
+Allow: /
+Disallow: /discover
+Disallow: /example
+Disallow: /in
+Disallow: /at
+
+# Host
+Host: https://buffaloprojects.com
+
+# Sitemaps
+Sitemap: https://buffaloprojects.com/sitemap.xml
