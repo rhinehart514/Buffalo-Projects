@@ -80,6 +80,26 @@ describe("scanCodebase grouping", () => {
     ]);
   });
 
+  it("does not split a single repo's loose source folders into separate projects", async () => {
+    // A repo with a root manifest but loose internal folders (src/, tests/,
+    // scripts/) is ONE project — those folders are its source, not five
+    // projects. The bare source-count heuristic must not fire under a real root.
+    const result = await fixture({
+      "package.json": JSON.stringify({ name: "autoresearch" }),
+      "README.md":
+        "# Autoresearch\n\nAutoresearch is a hill-climbing optimizer harness.\n",
+      "src/index.ts": "export const a = 1;\n",
+      "src/run.ts": "export const b = 2;\n",
+      "tests/a.test.ts": "export const c = 3;\n",
+      "scripts/build.ts": "export const d = 4;\n",
+      "benchmarks/bench.ts": "export const e = 5;\n",
+    });
+
+    expect(result.candidates).toHaveLength(1);
+    expect(result.candidates[0]?.groupingKind).toBe("repo-root");
+    expect(result.candidates.map((c) => c.title)).not.toContain("Src");
+  });
+
   it("qualifies a lone role-named surface with the product name", async () => {
     const result = await fixture({
       "package.json": JSON.stringify({ name: "gamma" }),

@@ -4,7 +4,7 @@ import {
   ResourceTemplate,
 } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { existsSync, readdirSync, realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,6 +12,7 @@ import { z } from "zod";
 import {
   checkDensity,
   createHttpProjectReadRepository,
+  discoverProjectRoots,
   draftProject,
   hostedRequestError,
   HostedRequestError,
@@ -476,36 +477,6 @@ function hostedProjectRepository(input: z.infer<typeof hostedReadInputSchema>) {
   return createHttpProjectReadRepository(hostedReadConfig(input));
 }
 
-const MACHINE_SCAN_EXCLUDED_DIRS = new Set([
-  "node_modules",
-  "dist",
-  "build",
-  ".next",
-  ".turbo",
-  "coverage",
-  "Library",
-  ".ssh",
-  ".gnupg",
-  ".aws",
-  ".config",
-  ".cache",
-  "Mail",
-]);
-
-const PROJECT_MANIFESTS = [
-  ".git",
-  "package.json",
-  "pyproject.toml",
-  "requirements.txt",
-  "Cargo.toml",
-  "go.mod",
-  "Gemfile",
-  "pom.xml",
-  "build.gradle",
-  "composer.json",
-  "README.md",
-];
-
 function maybeHostedReadConfig(input: z.infer<typeof hostedReadInputSchema>) {
   try {
     return hostedReadConfig(input);
@@ -583,44 +554,12 @@ function realScanRoot(path: string): { path: string; error?: string } {
   }
 }
 
-function hasProjectMarker(dir: string): boolean {
-  return PROJECT_MANIFESTS.some((name) => existsSync(join(dir, name)));
-}
-
-function projectLikeDirs(root: string, maxDirs = 60): string[] {
-  const out = new Set<string>();
-
-  function visit(dir: string, depth: number): void {
-    if (out.size >= maxDirs || depth > 2) {
-      return;
-    }
-    if (hasProjectMarker(dir)) {
-      out.add(dir);
-      return;
-    }
-    let entries;
-    try {
-      entries = readdirSync(dir, { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const entry of entries) {
-      if (out.size >= maxDirs) {
-        return;
-      }
-      if (
-        !entry.isDirectory() ||
-        entry.name.startsWith(".") ||
-        MACHINE_SCAN_EXCLUDED_DIRS.has(entry.name)
-      ) {
-        continue;
-      }
-      visit(join(dir, entry.name), depth + 1);
-    }
-  }
-
-  visit(root, 0);
-  return out.size > 0 ? [...out] : [root];
+// Discovery is shared with the CLI via @buffalo/core so the two never drift on
+// "which folders here are projects?". When a root has no project-shaped
+// children at all, fall back to scanning the root itself.
+function projectLikeDirs(root: string): string[] {
+  const found = discoverProjectRoots(root);
+  return found.length > 0 ? found : [root];
 }
 
 async function readRemoteIgnoreKeys(

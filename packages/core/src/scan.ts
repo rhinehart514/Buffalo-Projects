@@ -11,6 +11,7 @@
  */
 
 import { execFile } from "node:child_process";
+import { existsSync, readdirSync } from "node:fs";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { basename, join, relative } from "node:path";
 import { promisify } from "node:util";
@@ -160,6 +161,26 @@ const MANIFESTS = [
   "build.gradle",
   "composer.json",
 ];
+
+// Files that mark a directory as a *real project root* (vs. an arbitrary
+// folder of files). Discovery keys off these, not source-file counts, so a
+// home folder with stray scripts never reads as a project — only directories a
+// human deliberately set up as a project do.
+const PROJECT_MARKERS = [".git", ...MANIFESTS, "README.md"];
+
+// Folders that never hold a publishable project and can be huge; descent skips
+// them outright. Hidden dirs (".ssh", ".config", …) are already skipped by the
+// leading-dot rule, so this only needs the non-hidden system/home folders.
+const DISCOVERY_SKIP_DIRS = new Set([
+  ...EXCLUDED_DIRS,
+  "Library",
+  "Applications",
+  "Mail",
+  "Music",
+  "Movies",
+  "Pictures",
+  "Public",
+]);
 
 const SCRIPT_LABELS: Record<string, string> = {
   dev: "local development workflow",
@@ -1137,6 +1158,15 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
   const rootDisplayName = humanize(
     remoteName ?? (rootName ? stripScope(rootName) : basename(options.cwd)),
   );
+  // When the root is itself a project (manifest, README, or a git repo), a bare
+  // source subfolder like `src/` or `tests/` is internal code, not its own
+  // project. Only manifest-bearing subdirs may stand alone; everything else
+  // belongs to the one repo-root project. The loose source-count heuristic is
+  // reserved for plain folders that have no project identity of their own.
+  const rootIsProject =
+    (await hasManifestIn(options.cwd)) ||
+    Boolean(rootReadme.summary) ||
+    git.isRepo;
 
   // 1. Workspaces may be independent projects or implementation components.
   const globs = await workspaceGlobs(options.cwd);
@@ -1193,7 +1223,7 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
       const sourceCount = allFiles.filter(
         (f) => f.startsWith(`${relDir}/`) && LANGUAGE_BY_EXT[extname(f)],
       ).length;
-      if (manifest || sourceCount >= 3) {
+      if (manifest || (!rootIsProject && sourceCount >= 3)) {
         const candidate = await buildCandidate({
           root: options.cwd,
           dirAbs,
@@ -1277,6 +1307,148 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
   return {
     cwd: options.cwd,
     isGitRepo: git.isRepo,
+    scannedAt: now.toISOString(),
+    candidates,
+    skipped,
+  };
+}
+
+// ── Project-root discovery ─────────────────────────────────────────────
+
+function hasProjectMarker(dirAbs: string): boolean {
+  return PROJECT_MARKERS.some((name) => existsSync(join(dirAbs, name)));
+}
+
+export interface DiscoverProjectRootsOptions {
+  /** Stop after this many roots (keeps a deep tree bounded). */
+  maxRoots?: number;
+  /** How far below `start` to look for project roots. */
+  maxDepth?: number;
+}
+
+/**
+ * Resolve a starting directory to the set of project roots that should each be
+ * scanned on their own.
+ *
+ * - If `start` is itself a project (a marker sits at its top), it is the only
+ *   root — single-repo behavior is preserved exactly.
+ * - Otherwise `start` is treated as a *container* (a home or dev folder): the
+ *   tree is walked, bounded, and every project-marked subdirectory is returned.
+ *   A marked directory is taken whole and not descended into — its internal
+ *   layout is `scanCodebase`'s job, not discovery's.
+ * - When nothing project-shaped is found, returns `[]`. The caller decides
+ *   whether to fall back to scanning `start` directly.
+ *
+ * This is the deterministic answer to "which folders here are projects?" and is
+ * shared by the CLI (`scanProjects`) and the MCP server so they never drift.
+ */
+export function discoverProjectRoots(
+  start: string,
+  options: DiscoverProjectRootsOptions = {},
+): string[] {
+  const maxRoots = options.maxRoots ?? 60;
+  const maxDepth = options.maxDepth ?? 2;
+  const out = new Set<string>();
+
+  function visit(dirAbs: string, depth: number): void {
+    if (out.size >= maxRoots || depth > maxDepth) {
+      return;
+    }
+    if (hasProjectMarker(dirAbs)) {
+      out.add(dirAbs);
+      return;
+    }
+    let entries;
+    try {
+      entries = readdirSync(dirAbs, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (out.size >= maxRoots) {
+        return;
+      }
+      if (
+        !entry.isDirectory() ||
+        entry.name.startsWith(".") ||
+        DISCOVERY_SKIP_DIRS.has(entry.name)
+      ) {
+        continue;
+      }
+      visit(join(dirAbs, entry.name), depth + 1);
+    }
+  }
+
+  visit(start, 0);
+  return [...out];
+}
+
+/**
+ * Container-aware scan. Discovers the project roots under `options.cwd` and
+ * scans each, merging the results into one `ScanResult`. When `cwd` is a single
+ * project this is identical to `scanCodebase`; when it is a folder of projects
+ * (e.g. a home or dev directory) each real project is detected and looked into,
+ * instead of the container's loose folders surfacing as phantom projects.
+ */
+export async function scanProjects(options: ScanOptions): Promise<ScanResult> {
+  const roots = discoverProjectRoots(options.cwd);
+
+  // No project roots found → behave exactly like the single-folder scanner so
+  // plain folders (and the `web/ + server/` loose layout) still work.
+  if (roots.length === 0) {
+    return scanCodebase(options);
+  }
+  // The common case: `cwd` is itself the one project root.
+  if (roots.length === 1 && roots[0] === options.cwd) {
+    return scanCodebase(options);
+  }
+
+  const now = options.now ?? new Date();
+  const maxCandidates = options.maxCandidates ?? 25;
+  const results = await Promise.all(
+    roots.map((root) => scanCodebase({ ...options, cwd: root, now })),
+  );
+
+  // Merge candidates across roots, dropping exact duplicates (same repo + key)
+  // and keeping the higher-activity copy. Candidate keys are left untouched so
+  // the never-list stays stable per project.
+  const merged = new Map<string, ScanCandidate>();
+  for (const result of results) {
+    for (const candidate of result.candidates) {
+      const dedupeKey = `${candidate.githubRepoUrl ?? "no-repo"}::${candidate.key}`;
+      const existing = merged.get(dedupeKey);
+      if (!existing || candidate.activity > existing.activity) {
+        merged.set(dedupeKey, candidate);
+      }
+    }
+  }
+
+  let candidates = [...merged.values()].sort((a, b) => b.activity - a.activity);
+
+  const skipCounts = new Map<string, number>();
+  for (const result of results) {
+    for (const skip of result.skipped) {
+      skipCounts.set(
+        skip.reason,
+        (skipCounts.get(skip.reason) ?? 0) + skip.count,
+      );
+    }
+  }
+  const skipped: ScanSkip[] = [...skipCounts.entries()].map(
+    ([reason, count]) => ({ reason, count }),
+  );
+
+  if (candidates.length > maxCandidates) {
+    skipped.push({
+      reason: "over-cap",
+      count: candidates.length - maxCandidates,
+    });
+    candidates = candidates.slice(0, maxCandidates);
+  }
+
+  return {
+    cwd: options.cwd,
+    isGitRepo: results.some((result) => result.isGitRepo),
     scannedAt: now.toISOString(),
     candidates,
     skipped,

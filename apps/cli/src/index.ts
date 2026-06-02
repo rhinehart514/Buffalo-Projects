@@ -17,7 +17,7 @@ import {
   createHttpProjectSyncRepository,
   decideProjectPull,
   decideProjectPush,
-  scanCodebase,
+  scanProjects,
   type ProjectSyncState,
   type ScanCandidate,
 } from "@buffalo/core";
@@ -1301,7 +1301,10 @@ async function scanCommand(options: CliOptions): Promise<number> {
     ]),
   ];
 
-  const result = await scanCodebase({
+  // scanProjects is container-aware: run inside a repo it scans that one repo;
+  // run in a folder of repos (a home or dev directory) it finds each real
+  // project and scans it, instead of surfacing loose folders as projects.
+  const result = await scanProjects({
     cwd: process.cwd(),
     sinceDays: options.daysSet ? options.days : undefined,
     existingRepoUrls,
