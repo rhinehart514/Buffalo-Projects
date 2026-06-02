@@ -17,6 +17,10 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),
+        "@buffalo/core": path.resolve(
+          __dirname,
+          "../../packages/core/src/index.ts",
+        ),
         "@buffalo/density": path.resolve(
           __dirname,
           "../../packages/density/src/index.ts",

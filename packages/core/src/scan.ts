@@ -637,6 +637,8 @@ async function buildCandidate(opts: {
   allFiles: string[];
   git: GitData;
   now: Date;
+  /** Repo product name, used to qualify role-named surfaces ("Acme Web"). */
+  rootDisplayName?: string;
 }): Promise<ScanCandidate | null> {
   const { root, dirAbs, kind, allFiles, git, now } = opts;
   const relDir = relative(root, dirAbs) || ".";
@@ -656,12 +658,18 @@ async function buildCandidate(opts: {
   const repoName = normalizeGitHubUrl(git.remoteUrl)?.split("/").pop();
   const pkgName =
     typeof pkg?.["name"] === "string" ? (pkg["name"] as string) : undefined;
+  const leafName = pkgName ? stripScope(pkgName) : basename(dirAbs);
+  // A role-named surface ("web", "api", "server") is not a project name on its
+  // own. When this candidate is surfaced as a component, qualify it with the
+  // repo's product name so it reads "Acme Web", never a bare "Web".
   const title =
     kind === "repo-root"
       ? humanize(repoName ?? basename(root))
-      : pkgName
-        ? stripScope(pkgName)
-        : humanize(basename(dirAbs));
+      : opts.rootDisplayName && isRoleName(leafName)
+        ? `${opts.rootDisplayName} ${humanize(leafName)}`
+        : pkgName
+          ? stripScope(pkgName)
+          : humanize(basename(dirAbs));
 
   const pkgDescription =
     typeof pkg?.["description"] === "string"
@@ -837,34 +845,184 @@ const IMPLEMENTATION_WORKSPACE_DIRS = new Set([
   "services",
 ]);
 
-async function shouldCollapseWorkspaceCandidates(opts: {
+// Parent folders that hold *independent* efforts, not the surfaces of one
+// product. Children under these never collapse into a single project.
+const CONTAINER_DIRS = new Set([
+  "examples",
+  "example",
+  "samples",
+  "sample",
+  "demos",
+  "demo",
+  "projects",
+  "experiments",
+  "sandbox",
+  "playground",
+  "templates",
+]);
+
+// Folder names that denote a *role* inside one product (a surface or layer),
+// not a product in its own right. A repo whose subfolders are all role-named
+// (web + api + worker) is one project split across folders — not three.
+const ROLE_DIR_NAMES = new Set([
+  "web",
+  "webapp",
+  "web-app",
+  "app",
+  "api",
+  "apis",
+  "server",
+  "client",
+  "frontend",
+  "front-end",
+  "backend",
+  "back-end",
+  "mobile",
+  "ios",
+  "android",
+  "desktop",
+  "electron",
+  "extension",
+  "www",
+  "site",
+  "website",
+  "admin",
+  "dashboard",
+  "worker",
+  "workers",
+  "functions",
+  "service",
+  "services",
+  "gateway",
+  "edge",
+  "core",
+  "common",
+  "shared",
+  "ui",
+  "sdk",
+  "cli",
+  "docs",
+  "marketing",
+  "landing",
+]);
+
+function isRoleName(name: string): boolean {
+  return ROLE_DIR_NAMES.has(name.trim().toLowerCase());
+}
+
+// Root names that mark a repo as a *container* of many efforts rather than one
+// product. Used only as a negative signal for the product-identity label.
+const GENERIC_ROOT_NAME =
+  /(^|[-_ ])(monorepo|workspace|workspaces|repo|projects?|sandbox|playground|examples?|samples?|demos?|experiments?|root)([-_ ]|$)/i;
+
+/**
+ * A short human label for the repo as a single product, or null when the repo
+ * reads as a bare container. Prefers a real README summary, then a non-generic
+ * package name, then a non-generic git remote name. This is the signal that
+ * lets `apps/*` collapse into one project without a brittle `private: true`
+ * requirement — a repo with a product README is one product whether or not its
+ * root package happens to be marked private.
+ */
+function rootIdentityLabel(input: {
+  readmeSummary?: string;
+  rootName?: string;
+  remoteName?: string;
+}): string | null {
+  if (meaningfulSummary(input.readmeSummary)) {
+    return input.readmeSummary!.trim();
+  }
+  if (input.rootName && !GENERIC_ROOT_NAME.test(input.rootName)) {
+    return humanize(stripScope(input.rootName));
+  }
+  if (input.remoteName && !GENERIC_ROOT_NAME.test(input.remoteName)) {
+    return humanize(input.remoteName);
+  }
+  return null;
+}
+
+/**
+ * Decide whether a set of sibling candidates are surfaces of ONE project
+ * (collapse) or distinct projects (keep separate). Deterministic and
+ * structural — no quality judgment. Rule order matters:
+ *   1. A shared *container* parent (examples/, projects/) ⇒ independent efforts.
+ *   2. All children role-named (web + api + worker) ⇒ one product, always.
+ *   3. Conventional impl layout (apps/, packages/, ...) ⇒ one product *iff* the
+ *      repo root reads as a single product (has an identity label).
+ */
+function shouldCollapse(opts: {
   root: string;
   workspaceDirs: string[];
   candidates: ScanCandidate[];
-}): Promise<boolean> {
-  const { root, workspaceDirs, candidates } = opts;
+  rootLabel: string | null;
+}): boolean {
+  const { root, workspaceDirs, candidates, rootLabel } = opts;
   if (candidates.length <= 1) {
     return false;
   }
-
   const relDirs = workspaceDirs.map((dir) => relative(root, dir));
-  const conventionalLayout = relDirs.every((dir) =>
-    IMPLEMENTATION_WORKSPACE_DIRS.has(firstPathSegment(dir)),
-  );
-  if (!conventionalLayout) {
+
+  if (relDirs.every((dir) => CONTAINER_DIRS.has(firstPathSegment(dir)))) {
     return false;
   }
+  if (relDirs.every((dir) => isRoleName(basename(dir)))) {
+    return true;
+  }
+  if (
+    relDirs.every((dir) =>
+      IMPLEMENTATION_WORKSPACE_DIRS.has(firstPathSegment(dir)),
+    )
+  ) {
+    return rootLabel !== null;
+  }
+  return false;
+}
 
-  const rootPkg = await readJson(join(root, "package.json"));
-  const readme = await readReadme(root);
-  const rootName =
-    typeof rootPkg?.["name"] === "string" ? rootPkg["name"] : undefined;
-  const rootHasProductIdentity =
-    meaningfulSummary(readme.summary) ||
-    (typeof rootName === "string" &&
-      !/\b(monorepo|workspace|repo)\b/i.test(rootName));
-
-  return rootPkg?.["private"] === true && rootHasProductIdentity;
+/**
+ * Collapse sibling candidates into one repo-root project when they are the
+ * surfaces of a single product; otherwise return them unchanged. Shared by the
+ * workspace branch and the loose top-level-dir branch so both group the same
+ * way.
+ */
+async function maybeCollapse(opts: {
+  root: string;
+  childDirs: string[];
+  children: ScanCandidate[];
+  rootLabel: string | null;
+  rootDisplayName: string;
+  allFiles: string[];
+  git: GitData;
+  now: Date;
+  skipped: ScanSkip[];
+}): Promise<ScanCandidate[]> {
+  const { root, childDirs, children, rootLabel, allFiles, git, now, skipped } =
+    opts;
+  if (
+    !shouldCollapse({
+      root,
+      workspaceDirs: childDirs,
+      candidates: children,
+      rootLabel,
+    })
+  ) {
+    return children;
+  }
+  const rootCandidate = await buildCandidate({
+    root,
+    dirAbs: root,
+    kind: "repo-root",
+    allFiles,
+    git,
+    now,
+    rootDisplayName: opts.rootDisplayName,
+  });
+  if (!rootCandidate) {
+    return children;
+  }
+  skipped.push({
+    reason: "components-grouped-into-project",
+    count: children.length,
+  });
+  return [collapseWorkspaceCandidates(rootCandidate, children)];
 }
 
 function unique<T>(items: T[]): T[] {
@@ -961,6 +1119,25 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
   const allFiles = await walk(options.cwd);
   const skipped: ScanSkip[] = [];
 
+  // Read the repo's product identity once. `rootLabel` decides whether sibling
+  // surfaces collapse into one project; `rootDisplayName` qualifies role-named
+  // surfaces ("Acme Web") when they are surfaced as components.
+  const rootPkg = await readJson(join(options.cwd, "package.json"));
+  const rootReadme = await readReadme(options.cwd);
+  const remoteName = normalizeGitHubUrl(git.remoteUrl)?.split("/").pop();
+  const rootName =
+    typeof rootPkg?.["name"] === "string"
+      ? (rootPkg["name"] as string)
+      : undefined;
+  const rootLabel = rootIdentityLabel({
+    readmeSummary: rootReadme.summary,
+    rootName,
+    remoteName,
+  });
+  const rootDisplayName = humanize(
+    remoteName ?? (rootName ? stripScope(rootName) : basename(options.cwd)),
+  );
+
   // 1. Workspaces may be independent projects or implementation components.
   const globs = await workspaceGlobs(options.cwd);
   const workspaceDirs: string[] = [];
@@ -975,9 +1152,10 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
   let raw: (ScanCandidate | null)[] = [];
 
   if (workspaceDirs.length > 0) {
+    const uniqueWorkspaceDirs = [...new Set(workspaceDirs)];
     const workspaceCandidates = (
       await Promise.all(
-        [...new Set(workspaceDirs)].map((dirAbs) =>
+        uniqueWorkspaceDirs.map((dirAbs) =>
           buildCandidate({
             root: options.cwd,
             dirAbs,
@@ -985,42 +1163,30 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
             allFiles,
             git,
             now,
+            rootDisplayName,
           }),
         ),
       )
     ).filter((candidate): candidate is ScanCandidate => candidate !== null);
 
-    if (
-      await shouldCollapseWorkspaceCandidates({
-        root: options.cwd,
-        workspaceDirs: [...new Set(workspaceDirs)],
-        candidates: workspaceCandidates,
-      })
-    ) {
-      const rootCandidate = await buildCandidate({
-        root: options.cwd,
-        dirAbs: options.cwd,
-        kind: "repo-root",
-        allFiles,
-        git,
-        now,
-      });
-      raw = rootCandidate
-        ? [collapseWorkspaceCandidates(rootCandidate, workspaceCandidates)]
-        : workspaceCandidates;
-      if (rootCandidate) {
-        skipped.push({
-          reason: "workspace-components-collapsed",
-          count: workspaceCandidates.length,
-        });
-      }
-    } else {
-      raw = workspaceCandidates;
-    }
+    raw = await maybeCollapse({
+      root: options.cwd,
+      childDirs: uniqueWorkspaceDirs,
+      children: workspaceCandidates,
+      rootLabel,
+      rootDisplayName,
+      allFiles,
+      git,
+      now,
+      skipped,
+    });
   } else {
-    // 2. Top-level dirs that look like their own effort.
+    // 2. Loose top-level dirs (no formal workspace) that each look like their
+    //    own effort. These still group: web/ + server/ in one repo is one
+    //    project, not two.
     const dirs = await topLevelDirs(options.cwd);
-    const built: (ScanCandidate | null)[] = [];
+    const built: ScanCandidate[] = [];
+    const builtDirs: string[] = [];
     for (const dirAbs of dirs) {
       const manifest = await hasManifestIn(dirAbs);
       const relDir = relative(options.cwd, dirAbs);
@@ -1028,19 +1194,36 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
         (f) => f.startsWith(`${relDir}/`) && LANGUAGE_BY_EXT[extname(f)],
       ).length;
       if (manifest || sourceCount >= 3) {
-        built.push(
-          await buildCandidate({
+        const candidate = await buildCandidate({
+          root: options.cwd,
+          dirAbs,
+          kind: manifest ? "top-level-dir" : "language-cluster",
+          allFiles,
+          git,
+          now,
+          rootDisplayName,
+        });
+        if (candidate) {
+          built.push(candidate);
+          builtDirs.push(dirAbs);
+        }
+      }
+    }
+
+    raw =
+      built.length > 1
+        ? await maybeCollapse({
             root: options.cwd,
-            dirAbs,
-            kind: manifest ? "top-level-dir" : "language-cluster",
+            childDirs: builtDirs,
+            children: built,
+            rootLabel,
+            rootDisplayName,
             allFiles,
             git,
             now,
-          }),
-        );
-      }
-    }
-    raw = built;
+            skipped,
+          })
+        : built;
 
     // 3. Repo-root fallback when nothing else grouped.
     if (raw.filter(Boolean).length === 0) {
@@ -1052,6 +1235,7 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
           allFiles,
           git,
           now,
+          rootDisplayName,
         }),
       ];
     }

@@ -1,0 +1,113 @@
+import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { scanCodebase } from "@buffalo/core";
+import { describe, expect, it } from "vitest";
+
+/**
+ * The scan engine answers one factual question: "is this a distinct, real
+ * project?" The bug these tests lock down is over-splitting — a monorepo's
+ * `web`/`api` surfaces showing up as separate projects instead of one. The
+ * guardrail is the opposite: a container repo of genuinely independent efforts
+ * must NOT be merged. No quality judgment is involved here, only grouping.
+ */
+
+async function fixture(layout: Record<string, string>) {
+  const root = await mkdtemp(join(tmpdir(), "scan-grouping-"));
+  for (const [rel, body] of Object.entries(layout)) {
+    const p = join(root, rel);
+    await mkdir(join(p, ".."), { recursive: true });
+    await writeFile(p, body, "utf8");
+  }
+  return scanCodebase({ cwd: root });
+}
+
+describe("scanCodebase grouping", () => {
+  it("collapses a non-private monorepo (apps/* + packages/*) into one project", async () => {
+    const result = await fixture({
+      "package.json": JSON.stringify({
+        name: "acme",
+        workspaces: ["apps/*", "packages/*"],
+      }),
+      "README.md":
+        "# Acme\n\nAcme is a delightful widget platform for teams.\n",
+      "apps/web/package.json": JSON.stringify({ name: "@acme/web" }),
+      "apps/web/index.ts": "export const x = 1;\n",
+      "packages/schema/package.json": JSON.stringify({ name: "@acme/schema" }),
+      "packages/schema/index.ts": "export const y = 2;\n",
+    });
+
+    expect(result.candidates).toHaveLength(1);
+    expect(result.candidates[0]?.groupingKind).toBe("repo-root");
+    // The one project is the repo, not a child surface like "Web".
+    expect(result.candidates[0]?.title).not.toBe("Web");
+  });
+
+  it("groups loose top-level web/ + server/ folders (no formal workspace) into one project", async () => {
+    const result = await fixture({
+      "package.json": JSON.stringify({ name: "beta" }),
+      "README.md":
+        "# Beta\n\nBeta is a real-time chat product for small teams.\n",
+      "web/package.json": JSON.stringify({ name: "beta-web" }),
+      "web/index.ts": "export const a = 1;\n",
+      "server/package.json": JSON.stringify({ name: "beta-server" }),
+      "server/main.ts": "export const b = 2;\n",
+    });
+
+    expect(result.candidates).toHaveLength(1);
+    expect(result.candidates[0]?.groupingKind).toBe("repo-root");
+  });
+
+  it("does NOT merge a container repo of independent efforts", async () => {
+    const result = await fixture({
+      "package.json": JSON.stringify({
+        name: "playground",
+        workspaces: ["projects/*"],
+      }),
+      "projects/todo-app/package.json": JSON.stringify({ name: "todo-app" }),
+      "projects/todo-app/index.ts": "export const a = 1;\n",
+      "projects/weather-cli/package.json": JSON.stringify({
+        name: "weather-cli",
+      }),
+      "projects/weather-cli/index.ts": "export const b = 2;\n",
+    });
+
+    expect(result.candidates).toHaveLength(2);
+    expect(result.candidates.map((c) => c.title).sort()).toEqual([
+      "todo-app",
+      "weather-cli",
+    ]);
+  });
+
+  it("qualifies a lone role-named surface with the product name", async () => {
+    const result = await fixture({
+      "package.json": JSON.stringify({ name: "gamma" }),
+      "README.md": "# Gamma\n\nGamma ships landing pages fast for founders.\n",
+      "web/package.json": JSON.stringify({ name: "web" }),
+      "web/index.ts": "export const a = 1;\n",
+    });
+
+    const title = result.candidates[0]?.title ?? "";
+    expect(title).not.toBe("Web");
+    expect(title).toContain("Gamma");
+  });
+
+  it("still collapses a private monorepo (regression for the prior heuristic)", async () => {
+    const result = await fixture({
+      "package.json": JSON.stringify({
+        name: "delta-monorepo",
+        private: true,
+        workspaces: ["apps/*", "packages/*"],
+      }),
+      "README.md":
+        "# Delta\n\nDelta is the execution layer for delivery teams.\n",
+      "apps/web/package.json": JSON.stringify({ name: "@delta/web" }),
+      "apps/web/index.ts": "export const a = 1;\n",
+      "packages/schema/package.json": JSON.stringify({ name: "@delta/schema" }),
+      "packages/schema/index.ts": "export const b = 2;\n",
+    });
+
+    expect(result.candidates).toHaveLength(1);
+  });
+});
