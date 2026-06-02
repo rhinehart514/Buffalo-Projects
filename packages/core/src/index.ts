@@ -194,6 +194,25 @@ export function createHttpProjectSyncRepository(
   };
 }
 
+// The hosted API serializes empty project fields as `null` (Firestore's
+// convention for "no value"), but projectSchema models absent fields as
+// optional — and Zod's `.optional()` accepts `undefined`, not `null`. Convert
+// top-level nulls to undefined at the wire boundary so sparse projects (the
+// "never-empty record" whose columns are mostly still blank) parse cleanly
+// instead of throwing on every empty field.
+function normalizeProjectWire(project: unknown): unknown {
+  if (!project || typeof project !== "object" || Array.isArray(project)) {
+    return project;
+  }
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(
+    project as Record<string, unknown>,
+  )) {
+    out[key] = value === null ? undefined : value;
+  }
+  return out;
+}
+
 export function createHttpProjectReadRepository(
   options: HttpProjectReadRepositoryOptions,
 ): ProjectReadRepository {
@@ -216,7 +235,7 @@ export function createHttpProjectReadRepository(
 
       const data = (await response.json()) as { projects?: unknown[] };
       return (data.projects ?? []).map((project) =>
-        projectSchema.parse(project),
+        projectSchema.parse(normalizeProjectWire(project)),
       );
     },
 
@@ -239,7 +258,9 @@ export function createHttpProjectReadRepository(
 
       const data = (await response.json()) as { project?: unknown };
 
-      return data.project ? projectSchema.parse(data.project) : null;
+      return data.project
+        ? projectSchema.parse(normalizeProjectWire(data.project))
+        : null;
     },
   };
 }
