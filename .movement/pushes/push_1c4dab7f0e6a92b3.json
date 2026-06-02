@@ -1,0 +1,46 @@
+{
+  "id": "push_1c4dab7f0e6a92b3",
+  "title": "Founder-led LinkedIn arm of the public-now launch",
+  "description": "Run the founder-led LinkedIn motion as the demand/air-cover arm of the existing launch push (push_a67a5fc58c0a512a). FOUNDER STARTING STATE: no established public LinkedIn profile and no audience — a true zero-start. A post into an empty network reaches almost no one, so early reach is OUTBOUND (connection-requests-with-note, operator DMs, comment-native presence) plus BORROWED featured-builder reshares; the launch post is a pinned credibility artifact, not a broadcast. Two parallel moves: (C) a Builder Spotlight series that borrows each featured Buffalo builder's network to reach student supply, and (D) operator/faculty outreach (43North, Beta Boom, BNMC, Z80, Blackstone, CS/entrepreneurship professors) as routers into builder clusters. Everything points at the founder's own published /b/[handle]; every engagement converts via a same-day personal DM (Approach G). LinkedIn is air cover + partner routing, NOT the supply ground game — supply stays on Discord/Slack/GroupMe per STRATEGY.md. Full playbook in .movement/artifacts/linkedin-founder-launch.md.",
+  "artifact_type": "launch_post",
+  "rationale": "The launch is pre-signal (zero external publishes). The wedge (CS-first Buffalo college builders) is not LinkedIn-native, but LinkedIn is where Buffalo operators, mentors, faculty, and graduating/rising builders are reachable, and June is internship/fall-recruiting-prep season when the proof-gap pain peaks. Founder-led LinkedIn is the cheapest way to (a) become a known Buffalo-builder operator, (b) recruit partners as routers, and (c) borrow featured-builder networks to reach student supply — all of which de-risk the peer-DM supply motion. STRATEGY.md forbids leading recruiter-first, so the copy is build-in-public and Buffalo-identity-framed, never hiring-first.",
+  "scores": {
+    "speed": 8,
+    "movement_potential": 8,
+    "strategic_learning": 9,
+    "revenue_proximity": 4,
+    "distribution_potential": 9,
+    "artifact_reuse": 8,
+    "product_relevance": 8,
+    "internal_leverage": 7
+  },
+  "total": 7.625,
+  "status": "shaped",
+  "created_at": "2026-06-02T00:00:00.000Z",
+  "shaped_at": "2026-06-02T00:00:00.000Z",
+  "launched_at": null,
+  "learned_at": null,
+  "artifact_plan": "Prereq (zero-audience build, not polish): founder publishes own /b/[handle] (real, non-empty), builds LinkedIn profile from scratch (headline, featured pin, brand-blue banner, honest first-person About), and seeds 15-25 connection-requests-with-note before expecting any post to land. Week 1, ordered for no audience: Days 1-7 daily outbound (10-15 connection-requests-with-note to Buffalo builders) + 3-5 substantive comments/day on Buffalo ecosystem posts (F) + same-day DM to every connect/engager (Approach G) — this is the reach engine. Day 1 launch post is posted and pinned as a credibility artifact, NOT treated as a reach event. Days 2-3 operator/faculty outreach batch (D, 5-10 connection-with-note). Days 3-5 first Builder Spotlight (C, tag + reshare = first real reach multiplier). Days 5-7 second spotlight. Week 2: 'who's building in Buffalo?' call post (E) once connections exist to see it; honest recap only if true. All copy drafted in the artifact file.",
+  "exposure_path": "LinkedIn, founder-led, from ZERO audience — so the feed is NOT a primary reach channel early; reach is outbound + borrowed. Named sub-channels in priority order: (1) outbound connection-requests-with-note to Buffalo builders (the reach engine with no audience); (2) featured-builder reshare networks (borrowed distribution via the Spotlight series — the first real reach multiplier); (3) comment-native presence on Buffalo ecosystem org pages (43North, Beta Boom, BNMC, Z80, Blackstone) to borrow their audiences; (4) direct outreach to CS / entrepreneurship faculty and program staff as routers; (5) post-engagement DMs as the conversion layer; (6) founder feed (launch post pinned as a credibility artifact, 'who's building' call post in week 2 once connections exist). Complements — does not replace — the Discord/Slack/GroupMe peer-DM supply channel in push_a67a5fc58c0a512a.",
+  "signal_path": "Within 14 days of the launch post: ≥3 Buffalo college builders publish /b/[handle] attributable to a LinkedIn touch (DM, comment, or reshare). Secondary: ≥1 spotlight reshared by the featured builder producing ≥1 inbound 'feature me / how do I get one' DM from outside the founder's existing network (toward U1, unprompted publish). Demand: ≥1 ecosystem operator or professor replies with a builder intro or interest in the 'what shipped' artifact. Negative-signal redirect (recalibrated for zero audience — do NOT measure in impressions, which stay low from a cold start): if outbound was sent (~70-100 connection-requests-with-note + 10+ operator DMs over 14 days) and >=2 spotlights ran, but builder publishes = 0 AND partner replies = 0 → demote LinkedIn to demand/air-cover, keep supply on student-native channels.",
+  "learning_question": "Does founder-led LinkedIn pull the SUPPLY side (Buffalo college builders publishing /b/[handle]) or only the DEMAND/operator side? Resolves U1 (unprompted publish) and tests T4 (CS-first wedge pulls publish) on the LinkedIn surface specifically. If supply lands, graduate the Builder Spotlight series into the in-product 'What Shipped in Buffalo This Week' surface (GTM-ENGINE.md Builder Pull). If only demand lands, confirms students are not on LinkedIn — LinkedIn becomes the demand/partner channel and supply stays on Discord/Slack/GroupMe; revise nothing in STRATEGY.md but log the channel split.",
+  "launch_artifact_path": ".movement/artifacts/linkedin-founder-launch.md",
+  "signal_observed": null,
+  "outcome": null,
+  "learning_path": null,
+  "source_of_truth": {
+    "product_thesis": "Buffalo Projects is the work page college builders in Buffalo, NY send to land work. Buffalo is the identity, not a multi-city network. Founder-led LinkedIn is the demand/air-cover and partner-routing arm of the launch; the CS-first supply wedge is activated through student-native channels.",
+    "evidence_decision": "collect_market_evidence",
+    "product_feature": "Proof/work page generation (/b/[handle], /b/[handle]/[project], owner-controlled Publish via Project.privacy)",
+    "product_surface": "/, /join, /app, /app/[projectId], /b/[handle]",
+    "product_journey": "J1 - Day-one builder session (6 steps), reached via a LinkedIn-originated DM rather than a peer-channel DM",
+    "strongest_evidence": "Repo claim only. Launch push push_a67a5fc58c0a512a names the supply channels; this push adds the founder-led LinkedIn demand/air-cover arm. No external user signal exists yet on any channel.",
+    "unknowns_addressed": [
+      "U1: Will the first Buffalo CS builder publish without manual founder outreach (tested via spotlight reshare reach)?",
+      "U4: Will recruiters/operators find the product useful given Buffalo's small N at launch (tested via operator outreach replies)?"
+    ],
+    "implementation_freedom": "Post copy, DM wording, profile framing, cadence, and which builders/operators to target are open. Contract: copy stays build-in-public and Buffalo-identity-framed (never recruiter-first, never 'free', never claims traction that doesn't exist); every external link points at a real non-empty /b/[handle]; supply ground game on student-native channels is preserved, not replaced; signal counted via LinkedIn-attributable publishes within 14 days.",
+    "anchored_to": ".movement/context/product-truth.md",
+    "extends_push": "push_a67a5fc58c0a512a"
+  }
+}

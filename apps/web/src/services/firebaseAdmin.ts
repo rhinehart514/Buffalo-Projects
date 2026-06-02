@@ -35,9 +35,24 @@ if (!isFirebaseEmulatorEnabled) {
   process.env["FIREBASE_STORAGE_EMULATOR_HOST"] ??= "localhost:9199";
 }
 
+// Get the Firestore instance with `ignoreUndefinedProperties` so optional
+// fields left `undefined` (e.g. an unlinked work entry's projectId) are dropped
+// rather than throwing "Cannot use undefined as a Firestore value". settings()
+// may only be applied once, before first use — on re-init (HMR / repeated
+// import) the instance is already configured, so swallow that error.
+function firestoreWithSettings() {
+  const db = getFirestore();
+  try {
+    db.settings({ ignoreUndefinedProperties: true });
+  } catch {
+    // Already configured / already used — safe to ignore.
+  }
+  return db;
+}
+
 function initAdmin() {
   if (getApps().length > 0) {
-    return { auth: getAuth(), db: getFirestore() };
+    return { auth: getAuth(), db: firestoreWithSettings() };
   }
 
   if (isFirebaseEmulatorEnabled) {
@@ -45,7 +60,7 @@ function initAdmin() {
       projectId:
         process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] ?? "demo-buffalo",
     });
-    return { auth: getAuth(), db: getFirestore() };
+    return { auth: getAuth(), db: firestoreWithSettings() };
   }
 
   const base64 = process.env["FIREBASE_SERVICE_ACCOUNT_BASE64"];
@@ -59,7 +74,7 @@ function initAdmin() {
         projectId:
           process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] ?? "demo-buffalo",
       });
-      return { auth: getAuth(), db: getFirestore() };
+      return { auth: getAuth(), db: firestoreWithSettings() };
     }
 
     throw new Error("FIREBASE_SERVICE_ACCOUNT_BASE64 env var is not set");
@@ -71,7 +86,7 @@ function initAdmin() {
 
   initializeApp({ credential: cert(serviceAccount) });
 
-  return { auth: getAuth(), db: getFirestore() };
+  return { auth: getAuth(), db: firestoreWithSettings() };
 }
 
 const admin = initAdmin();

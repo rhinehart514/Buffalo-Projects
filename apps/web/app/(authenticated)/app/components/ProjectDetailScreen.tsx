@@ -1,5 +1,6 @@
 "use client";
 
+import { m, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -8,6 +9,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Github,
+  ImagePlus,
   Lock,
   PenLine,
   Pencil,
@@ -20,7 +22,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { toast } from "sonner";
 
 import { describeActor, type LogActorKind } from "../lib/workLog";
@@ -39,6 +47,7 @@ import {
   Textarea,
   type SourceDockItem,
 } from "@/components/ui-next";
+import { EASE } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project, WorkEntry, WorkEntrySource } from "@/types/domain";
 
@@ -68,6 +77,136 @@ function EvidenceChip({ href, label }: { href: string; label: string }) {
       </span>
     </a>
   );
+}
+
+// Deterministic 1–2 letter monogram from the project name. Hyphens split words
+// ("founder-os" → "FO") so handles read like an identity, not a truncation.
+function projectMonogram(title: string): string {
+  const words = title
+    .trim()
+    .split(/[\s/-]+/)
+    .filter(Boolean);
+  const first = words[0] ?? "";
+  if (!first) {
+    return "?";
+  }
+  if (words.length === 1) {
+    return first.slice(0, 2).toUpperCase();
+  }
+  const last = words[words.length - 1] ?? first;
+  return ((first[0] ?? "") + (last[0] ?? "")).toUpperCase();
+}
+
+// Fallback cover when no coverImageUrl is set. NOT an empty placeholder — a
+// real, generated identity: a flat dark field with an OSS-telemetry grid, a
+// brand-blue wash (success token = brand blue), and the project monogram. No
+// glass, no hardcoded hex — every color is a semantic token.
+function MonogramCover({ title }: { title: string }) {
+  return (
+    <div className="relative size-full overflow-hidden bg-card">
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(130%_150%_at_12%_0%,hsl(var(--success)_/_0.18),transparent_55%)]"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--border)_/_0.55)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border)_/_0.55)_1px,transparent_1px)] bg-[length:34px_34px] opacity-60"
+      />
+      <span className="absolute bottom-2 left-5 select-none font-mono text-[120px] font-semibold leading-none tracking-tight text-foreground/[0.07]">
+        {projectMonogram(title)}
+      </span>
+    </div>
+  );
+}
+
+// The project's first-class image space. Renders the real cover when present,
+// the monogram identity otherwise, with a bottom scrim so the overlapping
+// record card reads cleanly against any image.
+function ProjectCover({
+  title,
+  coverImageUrl,
+}: {
+  title: string;
+  coverImageUrl?: string;
+}) {
+  return (
+    <div className="absolute inset-0">
+      {coverImageUrl ? (
+        <img
+          src={coverImageUrl}
+          alt={title}
+          loading="lazy"
+          className="size-full object-cover"
+        />
+      ) : (
+        <MonogramCover title={title} />
+      )}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background to-transparent"
+      />
+    </div>
+  );
+}
+
+// Upload a project cover to Firebase Storage and return the download URL.
+// Mirrors NewProjectModal's path (project-images/{uid}/{id}/{file}, which the
+// storage rules authorize on uid) but keys the middle segment on the real
+// project id. Dynamic imports keep firebase out of the module's static graph,
+// matching the getIdToken pattern above.
+async function uploadProjectCover(
+  file: File,
+  projectId: string,
+): Promise<string> {
+  const [{ storage }, storageMod, { getAuth }] = await Promise.all([
+    import("@/services/firebase"),
+    import("firebase/storage"),
+    import("firebase/auth"),
+  ]);
+  if (!storage) {
+    throw new Error("Storage is not available");
+  }
+  const userId = getAuth().currentUser?.uid;
+  if (!userId) {
+    throw new Error("Sign in required");
+  }
+  const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+  const path = `project-images/${userId}/${projectId}/${Date.now()}.${ext}`;
+  const task = storageMod.uploadBytesResumable(
+    storageMod.ref(storage, path),
+    file,
+    { contentType: file.type },
+  );
+  await new Promise<void>((resolve, reject) => {
+    task.on(
+      "state_changed",
+      undefined,
+      (err) => reject(err),
+      () => resolve(),
+    );
+  });
+  return storageMod.getDownloadURL(task.snapshot.ref);
+}
+
+// Trigger a GitHub re-sync. Resolves to whether work entries may have changed
+// (ok) and whether the failure is a reconnect-needed state — the only failure
+// worth surfacing on the silent auto path.
+async function requestGithubSync(
+  token: string,
+): Promise<{ ok: boolean; reconnect: boolean }> {
+  const res = await fetch("/api/github/sync", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.ok) {
+    return { ok: true, reconnect: false };
+  }
+  const data = (await res.json().catch(() => ({}))) as { error?: string };
+  const reconnect =
+    data.error === "not_connected" ||
+    data.error === "token_invalid" ||
+    data.error === "token_revoked";
+  return { ok: false, reconnect };
 }
 
 // A labeled slot in the project record's right rail. `coming` presents the
@@ -357,6 +496,33 @@ function EditModal({ project, onClose, onSaved }: EditModalProps) {
   const [liveUrl, setLiveUrl] = useState(project.projectUrl ?? "");
   const [stage, setStage] = useState(project.stage ?? "building");
   const [saving, setSaving] = useState(false);
+  const [coverUrl, setCoverUrl] = useState(project.coverImageUrl ?? "");
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const coverInputRef = useRef<HTMLInputElement>(null);
+
+  const handleCoverFile = async (file: File) => {
+    // Match storage.rules for project-images: image types + 10MB ceiling.
+    // Validating here turns a silent rules rejection into a clear message.
+    const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+    if (!allowed.includes(file.type)) {
+      toast.error("Use a JPG, PNG, WebP, or GIF image");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Image must be under 10MB");
+      return;
+    }
+    setUploadingCover(true);
+    try {
+      const url = await uploadProjectCover(file, project.id);
+      setCoverUrl(url);
+      toast.success("Cover uploaded");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploadingCover(false);
+    }
+  };
 
   const handleSave = async () => {
     if (!title.trim()) {
@@ -381,6 +547,7 @@ function EditModal({ project, onClose, onSaved }: EditModalProps) {
           githubRepoUrl: repoUrl.trim() || null,
           projectUrl: liveUrl.trim() || null,
           stage,
+          coverImageUrl: coverUrl.trim() || null,
         }),
       });
       if (!res.ok) {
@@ -431,8 +598,59 @@ function EditModal({ project, onClose, onSaved }: EditModalProps) {
           </Button>
         </div>
 
-        {/* Body — title spans the top, then narrative beside metadata */}
+        {/* Body — cover, then title, then narrative beside metadata */}
         <div className="px-5 py-5">
+          {/* Cover — first-class image space; the project PUT route persists
+              coverImageUrl. Uploading never changes privacy. */}
+          <label className="eyebrow mb-2 block">Cover</label>
+          <div className="relative mb-5 h-32 overflow-hidden rounded-card border border-border">
+            {coverUrl ? (
+              <img src={coverUrl} alt="" className="size-full object-cover" />
+            ) : (
+              <MonogramCover title={title || project.title} />
+            )}
+            <div className="absolute right-2 top-2 flex items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                leftIcon={<ImagePlus size={13} />}
+                disabled={uploadingCover}
+                onClick={() => coverInputRef.current?.click()}
+              >
+                {uploadingCover
+                  ? "Uploading…"
+                  : coverUrl
+                    ? "Replace"
+                    : "Upload"}
+              </Button>
+              {coverUrl ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={uploadingCover}
+                  onClick={() => setCoverUrl("")}
+                >
+                  Remove
+                </Button>
+              ) : null}
+            </div>
+            <input
+              ref={coverInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  void handleCoverFile(file);
+                }
+                e.target.value = "";
+              }}
+            />
+          </div>
+
           <label className="eyebrow mb-2 block">Title</label>
           <Input
             type="text"
@@ -524,6 +742,8 @@ interface ProjectDetailScreenProps {
 export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
   const { user, loading: authLoading } = useAuthStore();
   const router = useRouter();
+  const reduceMotion = useReducedMotion();
+  const autoSyncedRef = useRef<string | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [project, setProject] = useState<Project | null>(null);
@@ -534,6 +754,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
   const [newEntry, setNewEntry] = useState("");
   const [addingEntry, setAddingEntry] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [syncingGithub, setSyncingGithub] = useState(false);
   const [builderHandle, setBuilderHandle] = useState<string | null>(null);
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
   const [savingEntryId, setSavingEntryId] = useState<string | null>(null);
@@ -600,6 +821,27 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
     }
   }, [projectId, router]);
 
+  // Silent re-fetch of just the work entries (no loading skeleton) — used after
+  // a GitHub sync so newly logged commits appear without a full page reload.
+  const refreshEntries = useCallback(async () => {
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        return;
+      }
+      const res = await fetch(
+        `/api/builder/work-entries?projectId=${projectId}&limit=50`,
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (res.ok) {
+        const data = (await res.json()) as { entries: WorkEntry[] };
+        setWorkEntries(data.entries ?? []);
+      }
+    } catch {
+      // Silent — a failed background refresh must not disrupt the page.
+    }
+  }, [projectId]);
+
   useEffect(() => {
     if (authLoading) {
       return;
@@ -644,6 +886,86 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
       setPublishing(false);
     }
   };
+
+  const reconnectToast = useCallback(
+    (message: string) =>
+      toast.error(message, {
+        action: {
+          label: "Settings",
+          onClick: () => router.push("/app/settings#sources"),
+        },
+      }),
+    [router],
+  );
+
+  // Manual pull: commits + releases from connected GitHub repos backfill the
+  // work log (idempotent by SHA/tag, linked by repo-URL match). Visibility is
+  // never touched; syncing does not publish.
+  const handleSyncGithub = async () => {
+    if (syncingGithub) {
+      return;
+    }
+    setSyncingGithub(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        return;
+      }
+      const { ok, reconnect } = await requestGithubSync(token);
+      if (ok) {
+        toast.success("Synced from GitHub");
+        void refreshEntries();
+      } else if (reconnect) {
+        reconnectToast("GitHub connection is stale — reconnect");
+      } else {
+        toast.error("Could not sync from GitHub");
+      }
+    } catch {
+      toast.error("Could not sync from GitHub");
+    } finally {
+      setSyncingGithub(false);
+    }
+  };
+
+  // Automatic logging: sync once per project open so recent pushes appear
+  // without clicking Sync. (True real-time is the GitHub webhook → normalize
+  // pipeline, which is prod-only — it needs a public URL GitHub can reach.)
+  // Silent except for the one actionable failure: a stale connection.
+  useEffect(() => {
+    if (!project || !hasGithub || !project.githubRepoUrl) {
+      return;
+    }
+    if (autoSyncedRef.current === projectId) {
+      return;
+    }
+    autoSyncedRef.current = projectId;
+    let cancelled = false;
+    void (async () => {
+      setSyncingGithub(true);
+      try {
+        const token = await getIdToken();
+        if (!token || cancelled) {
+          return;
+        }
+        const { ok, reconnect } = await requestGithubSync(token);
+        if (cancelled) {
+          return;
+        }
+        if (ok) {
+          void refreshEntries();
+        } else if (reconnect) {
+          reconnectToast("Reconnect GitHub to auto-log your pushes");
+        }
+      } finally {
+        if (!cancelled) {
+          setSyncingGithub(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [project, hasGithub, projectId, refreshEntries, reconnectToast]);
 
   const handleAddEntry = async () => {
     if (!newEntry.trim() || addingEntry) {
@@ -806,7 +1128,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
 
   if (loading || authLoading) {
     return (
-      <PageShell contentClassName="max-w-[900px]">
+      <PageShell contentClassName="max-w-[1200px]">
         <Skeleton variant="card" className="h-[400px]" />
       </PageShell>
     );
@@ -814,7 +1136,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
 
   if (!project) {
     return (
-      <PageShell contentClassName="max-w-[900px]">
+      <PageShell contentClassName="max-w-[1200px]">
         <div className="flex min-h-[300px] flex-col items-center justify-center text-center">
           <p className="text-[15px] text-foreground-secondary">
             Project not found
@@ -879,21 +1201,26 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
     project.privacy === "public" && builderHandle
       ? `/b/${builderHandle}/${project.slug ?? project.id}`
       : null;
+  // GitHub feeds THIS project's log only when the account is connected AND a
+  // repo is bound to the project (commits link by repo-URL match).
+  const githubConnectedToProject = hasGithub && Boolean(project.githubRepoUrl);
   const sourceItems: SourceDockItem[] = [
     {
       id: "manual",
       label: "Manual",
-      detail: "You can add shipped updates directly to this project.",
+      detail: "Add shipped updates directly to this project.",
       state: "connected",
       icon: <PenLine size={15} strokeWidth={1.6} />,
     },
     {
       id: "github",
       label: "GitHub",
-      detail: hasGithub
-        ? "Repo activity can support this work."
-        : "Connect GitHub when this project has repo activity.",
-      state: hasGithub ? "connected" : "idle",
+      detail: githubConnectedToProject
+        ? "Commits and releases from your repo log here on sync."
+        : hasGithub
+          ? "Add a repo to this project to pull its commits."
+          : "Connect GitHub to pull commits and releases.",
+      state: githubConnectedToProject ? "connected" : "idle",
       icon: <Github size={15} strokeWidth={1.6} />,
       href: "/app/settings#sources",
     },
@@ -902,15 +1229,25 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
       label: "MCP",
       detail: hasApiKey
         ? "Agents can log work against your record."
-        : "Create an API key when agents should write updates.",
+        : "Create an API key so agents can log work.",
       state: hasApiKey ? "connected" : "idle",
       icon: <Bot size={15} strokeWidth={1.6} />,
+      href: "/app/settings#sources",
+    },
+    {
+      id: "cli",
+      label: "CLI",
+      detail: hasApiKey
+        ? "Log work straight from your terminal."
+        : "Use the CLI with your API key to log work.",
+      state: hasApiKey ? "connected" : "idle",
+      icon: <Terminal size={15} strokeWidth={1.6} />,
       href: "/app/settings#sources",
     },
   ];
 
   return (
-    <PageShell contentClassName="max-w-[900px] pb-24">
+    <PageShell contentClassName="max-w-[1200px] pb-24">
       {/* Back link */}
       <Link
         href="/app"
@@ -920,10 +1257,82 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
         Home
       </Link>
 
-      {/* Hero */}
-      <Surface variant="panel" padding="lg" radius="lg" className="mb-8">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1">
+      {/* Hero — a film cover with the record's identity card overlapping its
+          lower edge. The cover is the project's first-class image space (real
+          coverImageUrl, generated monogram identity when unset); the
+          overlapping card gives the page a composed anchor even at zero
+          entries. Depth is flat — a hairline + one shadow step, never glass. */}
+      <header className="relative mb-8">
+        <m.div
+          initial={reduceMotion ? false : { opacity: 0, scale: 1.02 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, ease: EASE.out }}
+          className="relative h-44 overflow-hidden rounded-card border border-border sm:h-60"
+        >
+          <ProjectCover
+            title={project.title}
+            coverImageUrl={project.coverImageUrl}
+          />
+
+          {/* Controls float on the media. Secondary buttons are solid (bg-card)
+              so they stay legible over any cover, image or monogram. */}
+          <div className="absolute right-3 top-3 flex items-center gap-2">
+            {publicProjectHref ? (
+              <Button
+                asChild
+                variant="secondary"
+                size="sm"
+                rightIcon={<ArrowUpRight />}
+              >
+                <a
+                  href={publicProjectHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View live
+                </a>
+              </Button>
+            ) : null}
+            {/* Publish stays quiet (secondary), not the page's primary action:
+                the public showcase is de-emphasized for now, so the record
+                itself — not going public — is the focus. */}
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => void handleTogglePublish()}
+              disabled={publishing}
+              leftIcon={project.privacy === "public" ? <Check /> : undefined}
+            >
+              {project.privacy === "public"
+                ? publishing
+                  ? "Updating..."
+                  : "Published"
+                : publishing
+                  ? "Publishing..."
+                  : "Publish"}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon-sm"
+              onClick={() => setEditOpen(true)}
+              aria-label="Edit project"
+            >
+              <Pencil size={16} strokeWidth={1.5} />
+            </Button>
+          </div>
+        </m.div>
+
+        {/* Identity card — overlaps the cover's lower edge. Inset so the cover
+            peeks around it (the editorial overlap), raised above the media. */}
+        <m.div
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: EASE.gentle, delay: 0.08 }}
+          className="relative z-10 -mt-14 mx-3 max-w-[600px] sm:ml-6 sm:mr-auto"
+        >
+          <Surface variant="raised" radius="lg" padding="lg">
             <div className="flex items-center gap-2.5">
               <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/40">
                 {projectStage}
@@ -945,7 +1354,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
               {project.title}
             </h1>
             {project.description && (
-              <p className="mt-2 max-w-[500px] text-[14px] leading-relaxed text-foreground-secondary">
+              <p className="mt-2 max-w-[520px] text-[14px] leading-relaxed text-foreground-secondary">
                 {project.description}
               </p>
             )}
@@ -957,58 +1366,17 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
                 <EvidenceChip href={project.projectUrl} label="Live" />
               )}
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {publicProjectHref ? (
-              <Button
-                asChild
-                variant="secondary"
-                size="sm"
-                rightIcon={<ArrowUpRight />}
-              >
-                <a
-                  href={publicProjectHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View live
-                </a>
-              </Button>
-            ) : null}
-            {/* Publish is intentionally quiet (secondary), not the page's
-                primary action: the public showcase is de-emphasized for now,
-                so the record itself — not going public — is the focus. */}
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => void handleTogglePublish()}
-              disabled={publishing}
-              leftIcon={project.privacy === "public" ? <Check /> : undefined}
-            >
-              {project.privacy === "public"
-                ? publishing
-                  ? "Updating..."
-                  : "Published"
-                : publishing
-                  ? "Publishing..."
-                  : "Publish"}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => setEditOpen(true)}
-              aria-label="Edit project"
-            >
-              <Pencil size={16} strokeWidth={1.5} />
-            </Button>
-          </div>
-        </div>
-      </Surface>
+          </Surface>
+        </m.div>
+      </header>
 
       {/* Two columns */}
-      <div className="grid gap-8 lg:grid-cols-[1fr,280px]">
+      <m.div
+        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: EASE.out, delay: 0.16 }}
+        className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]"
+      >
         {/* Work log */}
         <div>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -1018,30 +1386,45 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
                 Filter this project by the source that logged the work.
               </p>
             </div>
-            <div
-              className="flex flex-wrap items-center gap-1.5"
-              aria-label="Filter work log by source"
-            >
-              {SOURCE_FILTERS.filter(
-                (filter) => filter.id === "all" || sourceCounts[filter.id] > 0,
-              ).map((filter) => {
-                const active = sourceFilter === filter.id;
-                return (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    onClick={() => setSourceFilter(filter.id)}
-                    aria-pressed={active}
-                    className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                      active
-                        ? "border-success/50 bg-success/10 text-foreground"
-                        : "border-border bg-background/35 text-foreground-secondary hover:border-border-hover hover:text-foreground"
-                    }`}
-                  >
-                    {filter.label} {sourceCounts[filter.id]}
-                  </button>
-                );
-              })}
+            <div className="flex flex-wrap items-center gap-2">
+              {githubConnectedToProject ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  leftIcon={<Github size={13} strokeWidth={1.7} />}
+                  onClick={() => void handleSyncGithub()}
+                  disabled={syncingGithub}
+                >
+                  {syncingGithub ? "Syncing…" : "Sync GitHub"}
+                </Button>
+              ) : null}
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                aria-label="Filter work log by source"
+              >
+                {SOURCE_FILTERS.filter(
+                  (filter) =>
+                    filter.id === "all" || sourceCounts[filter.id] > 0,
+                ).map((filter) => {
+                  const active = sourceFilter === filter.id;
+                  return (
+                    <button
+                      key={filter.id}
+                      type="button"
+                      onClick={() => setSourceFilter(filter.id)}
+                      aria-pressed={active}
+                      className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                        active
+                          ? "border-success/50 bg-success/10 text-foreground"
+                          : "border-border bg-background/35 text-foreground-secondary hover:border-border-hover hover:text-foreground"
+                      }`}
+                    >
+                      {filter.label} {sourceCounts[filter.id]}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -1108,7 +1491,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <MaterialLayer
             tone="strong"
-            className="flex flex-col gap-5 rounded-shell p-4"
+            className="flex flex-col gap-6 rounded-shell p-5"
           >
             {/* Header — the record, not an "inspector" */}
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1224,7 +1607,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
             </div>
           </MaterialLayer>
         </aside>
-      </div>
+      </m.div>
 
       <MobileActionDock
         actions={[

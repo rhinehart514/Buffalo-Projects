@@ -36,9 +36,11 @@ interface LogGroup {
 }
 
 /**
- * Map a stored source (+ agentDrafted flag) to a visible actor. Accepts a
- * plain string so future MCP/CLI sources attribute correctly before the
- * WorkEntrySource type is widened to write them.
+ * Map a stored source (+ agentDrafted flag) to a visible actor. `mcp`, `cli`,
+ * and `agent` are first-class WorkEntrySource values that integrations write
+ * directly (see /api/builder/work-entries). Takes a plain string so it also
+ * maps the raw `github_commit`/`github_release` events and tolerates any
+ * unknown/legacy source by falling back to "added by you".
  */
 export function describeActor(
   source?: string,

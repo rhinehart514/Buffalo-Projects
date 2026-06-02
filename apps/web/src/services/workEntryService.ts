@@ -29,13 +29,25 @@ function toDateKey(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
+// Normalize a repo URL for matching: strip protocol, www, .git, trailing slash,
+// and case — so "github.com/x/y" and "https://github.com/x/y/" are equal.
+function normalizeRepoUrl(url: string): string {
+  return url
+    .trim()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .replace(/\.git$/, "")
+    .replace(/\/$/, "")
+    .toLowerCase();
+}
+
 function matchProject(
   repoUrl: string,
   projects: Project[],
 ): string | undefined {
-  const normalized = repoUrl.replace(/\/$/, "").toLowerCase();
+  const normalized = normalizeRepoUrl(repoUrl);
   return projects.find(
-    (p) => p.githubRepoUrl?.replace(/\/$/, "").toLowerCase() === normalized,
+    (p) => p.githubRepoUrl && normalizeRepoUrl(p.githubRepoUrl) === normalized,
   )?.id;
 }
 

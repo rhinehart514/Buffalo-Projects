@@ -57,14 +57,13 @@ function sourceStateLabel(state: SourceDockState) {
   return "Available";
 }
 
-function sourceDotClass(state: SourceDockState) {
+// Status pill class — connected reads in brand blue (success token), pending
+// states stay muted so an unconnected source never looks live.
+function sourceTagClass(state: SourceDockState) {
   if (state === "connected") {
-    return "bg-success";
+    return "border-success/40 text-success";
   }
-  if (state === "soon") {
-    return "bg-foreground/25";
-  }
-  return "bg-foreground/35";
+  return "border-border text-foreground-tertiary";
 }
 
 export function SourceStatusDock({
@@ -97,31 +96,30 @@ export function SourceStatusDock({
       </div>
 
       <div
-        className={cn("mt-3 grid gap-2", layout === "grid" && "sm:grid-cols-3")}
+        className={cn("mt-3 grid gap-1", layout === "grid" && "sm:grid-cols-3")}
       >
         {items.map((item) => {
           const content = (
-            <div className="flex h-full items-start gap-3 rounded-card border border-glass-border bg-background/35 px-3 py-3 transition-colors hover:border-glass-border-hover hover:bg-muted/35">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-control border border-border bg-card/70 text-foreground-secondary">
+            <div className="flex items-start gap-3 rounded-card px-2 py-2.5 transition-colors hover:bg-muted/40">
+              <div className="flex size-7 shrink-0 items-center justify-center rounded-control border border-border bg-card/60 text-foreground-secondary">
                 {item.icon}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <p className="truncate text-[13px] font-medium text-foreground">
                     {item.label}
                   </p>
                   <span
                     className={cn(
-                      "size-1.5 shrink-0 rounded-full",
-                      sourceDotClass(item.state),
+                      "shrink-0 rounded-badge border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em]",
+                      sourceTagClass(item.state),
                     )}
-                  />
+                  >
+                    {sourceStateLabel(item.state)}
+                  </span>
                 </div>
-                <p className="mt-1 line-clamp-2 text-[12px] leading-5 text-foreground-secondary">
+                <p className="mt-1 text-[12px] leading-5 text-foreground-secondary">
                   {item.detail}
-                </p>
-                <p className="mt-2 text-[10px] font-medium uppercase tracking-wide text-foreground-tertiary">
-                  {sourceStateLabel(item.state)}
                 </p>
               </div>
             </div>

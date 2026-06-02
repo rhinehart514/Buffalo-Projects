@@ -118,6 +118,10 @@ describe("ProjectDetailScreen material inspector", () => {
           });
         }
 
+        if (url.includes("/api/github/sync")) {
+          return Response.json({ ok: true });
+        }
+
         return Response.json({}, { status: 404 });
       }),
     );
@@ -159,6 +163,15 @@ describe("ProjectDetailScreen material inspector", () => {
         expect.objectContaining({
           headers: { Authorization: "Bearer token" },
         }),
+      );
+    });
+
+    // Auto-sync fires once on open for a GitHub-connected project, so recent
+    // pushes log without clicking Sync.
+    await waitFor(() => {
+      expect(fetch).toHaveBeenCalledWith(
+        "/api/github/sync",
+        expect.objectContaining({ method: "POST" }),
       );
     });
   }, 30_000);

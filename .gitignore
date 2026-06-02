@@ -105,6 +105,9 @@ apps/web/scripts/migrate-activate-all.ts
 apps/web/scripts/migrate-to-multi-project.ts
 apps/web/scripts/verify-cohort.ts
 apps/web/scripts/set-privacy.ts
+apps/web/scripts/census-accounts.ts
+apps/web/scripts/wipe-all-accounts.ts
+apps/web/scripts/wiped-emails-snapshot.json
 
 # Planning artifacts
 .planning/
