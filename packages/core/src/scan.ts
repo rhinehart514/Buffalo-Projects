@@ -35,12 +35,20 @@ export interface ScanCandidate {
   resumeSummary?: string;
   /** Resume-style bullets synthesized from manifests, README metadata, and git/file signals. */
   resumeBullets?: string[];
+  /**
+   * Recent, meaningful commit subjects scoped to this candidate. The richest
+   * *accomplishment* signal (what actually shipped), surfaced for synthesis.
+   * Noise (merges, version bumps, formatting) is filtered; not a quality score.
+   */
+  recentWork?: string[];
   /** Bounded local signals used for synthesis. No raw source file contents. */
   localSignals?: {
     manifests: string[];
     scripts: string[];
     sourceFileCount: number;
     readmeSummary?: string;
+    /** A longer (bounded) README excerpt — fuel for co-pilot synthesis. */
+    readmeExcerpt?: string;
   };
   groupingKind: ScanGroupingKind;
   /** Repo-relative paths grouped under this candidate. */
@@ -315,6 +323,7 @@ function normalizeGitHubUrl(
 
 interface GitCommit {
   date: string;
+  subject: string;
   files: string[];
 }
 
@@ -357,14 +366,18 @@ async function readGit(root: string, sinceDays: number): Promise<GitData> {
         "log",
         `--since=${sinceDays} days ago`,
         "--name-only",
-        "--pretty=format:\u0001%cI",
+        "--pretty=format:\u0001%cI\u001f%s",
       ],
       { cwd: root, maxBuffer: 20 * 1024 * 1024 },
     );
     let current: GitCommit | null = null;
     for (const line of stdout.split(/\r?\n/)) {
       if (line.startsWith("\u0001")) {
-        current = { date: line.slice(1), files: [] };
+        const rest = line.slice(1);
+        const sep = rest.indexOf("\u001f");
+        const date = sep === -1 ? rest : rest.slice(0, sep);
+        const subject = sep === -1 ? "" : rest.slice(sep + 1);
+        current = { date, subject, files: [] };
         commits.push(current);
       } else if (line.trim() && current) {
         current.files.push(line.trim());
@@ -399,6 +412,42 @@ function recencyFor(
     }
   }
   return { lastCommitAt: last, commitCount: count };
+}
+
+// Commit subjects that are housekeeping, not accomplishment signal.
+const TRIVIAL_COMMIT_RE =
+  /^(merge\b|revert\b|wip\b|fixup!|squash!|bump\b|release\b|v?\d+\.\d+\.\d+\b|chore\b|chore\(deps\)|deps\b|format(ting)?\b|lint\b|prettier\b|typo\b|cleanup\b|whitespace\b|gitignore\b|initial commit\b)/i;
+
+/**
+ * Recent, meaningful commit subjects scoped to a dir — the accomplishment
+ * signal (what shipped), most-recent first, deduped, with housekeeping filtered.
+ * Deterministic: this surfaces real subjects, it does not judge or rewrite them.
+ */
+function recentWorkFor(git: GitData, relDir: string, limit = 6): string[] {
+  const prefix = relDir === "." ? "" : `${relDir}/`;
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const commit of git.commits) {
+    const touches =
+      prefix === "" || commit.files.some((f) => f.startsWith(prefix));
+    if (!touches) {
+      continue;
+    }
+    const subject = commit.subject?.trim();
+    if (!subject || subject.length < 10 || TRIVIAL_COMMIT_RE.test(subject)) {
+      continue;
+    }
+    const norm = subject.toLowerCase();
+    if (seen.has(norm)) {
+      continue;
+    }
+    seen.add(norm);
+    out.push(subject.length > 120 ? `${subject.slice(0, 117)}...` : subject);
+    if (out.length >= limit) {
+      break;
+    }
+  }
+  return out;
 }
 
 // ── Inference helpers ──────────────────────────────────────────────────
@@ -540,13 +589,19 @@ function synthesizeResumeBullets(input: {
   groupingKind: ScanGroupingKind;
   skills: string[];
   languages: string[];
-  scripts: string[];
+  recentWork: string[];
   recency: { lastCommitAt: string | null; commitCount: number };
   sourceFileCount: number;
   hasReadme: boolean;
   hasEvidence: boolean;
 }): string[] {
   const bullets: string[] = [];
+  // Lead with what actually shipped — the accomplishment, not the mechanics.
+  // (Generated co-pilot synthesis turns these raw subjects into polished lines;
+  // these deterministic bullets are the honest fallback.)
+  if (input.recentWork.length > 0) {
+    bullets.push(`Recent work: ${input.recentWork.slice(0, 3).join("; ")}.`);
+  }
   if (input.skills.length > 0) {
     bullets.push(`Built with ${joinHuman(input.skills.slice(0, 6))}.`);
   } else if (input.languages.length > 0) {
@@ -554,18 +609,11 @@ function synthesizeResumeBullets(input: {
       `Implemented primarily in ${joinHuman(input.languages.slice(0, 3))}.`,
     );
   }
-  if (input.recency.commitCount > 0) {
+  if (input.recentWork.length === 0 && input.recency.commitCount > 0) {
     bullets.push(
       `Shows active development with ${input.recency.commitCount} recent commit${
         input.recency.commitCount === 1 ? "" : "s"
       }.`,
-    );
-  }
-  if (input.scripts.length > 0) {
-    bullets.push(
-      `Includes ${joinHuman(
-        input.scripts.map((script) => SCRIPT_LABELS[script] ?? script),
-      )}.`,
     );
   }
   if (input.hasReadme || input.hasEvidence) {
@@ -581,9 +629,14 @@ function synthesizeResumeBullets(input: {
   return bullets.slice(0, 4);
 }
 
-/** README h1 or first real paragraph, trimmed; plus any URLs found in it. */
+/**
+ * README h1 / first real paragraph (summary), a longer bounded prose excerpt
+ * (synthesis fuel), and any URLs found. The excerpt strips headings, badges,
+ * code fences, and HTML so the co-pilot synthesizes from prose, not markup.
+ */
 async function readReadme(dirAbs: string): Promise<{
   summary?: string;
+  excerpt?: string;
   urls: string[];
 }> {
   for (const name of ["README.md", "readme.md", "Readme.md", "README.mdx"]) {
@@ -622,7 +675,39 @@ async function readReadme(dirAbs: string): Promise<{
     if (para && (!summary || !meaningfulSummary(summary))) {
       summary = para;
     }
-    return { summary: summary?.slice(0, 200), urls };
+
+    // Bounded prose excerpt: drop markup-only lines, keep readable sentences.
+    let inFence = false;
+    const proseLines: string[] = [];
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (trimmed.startsWith("```")) {
+        inFence = !inFence;
+        continue;
+      }
+      if (inFence || !trimmed) {
+        continue;
+      }
+      if (
+        trimmed.startsWith("!") ||
+        trimmed.startsWith("|") ||
+        trimmed.startsWith("<") ||
+        /^\[!\[/.test(trimmed)
+      ) {
+        continue;
+      }
+      proseLines.push(trimmed.replace(/^#{1,6}\s+/, "").replace(/^[-*]\s+/, ""));
+      if (proseLines.join(" ").length > 900) {
+        break;
+      }
+    }
+    const excerpt = proseLines.join(" ").replace(/\s+/g, " ").slice(0, 800);
+
+    return {
+      summary: summary?.slice(0, 200),
+      excerpt: excerpt || undefined,
+      urls,
+    };
   }
   return { urls: [] };
 }
@@ -729,6 +814,7 @@ async function buildCandidate(opts: {
   const scripts = scriptSignals(pkg);
 
   const recency = recencyFor(git, relDir);
+  const recentWork = recentWorkFor(git, relDir);
   const hasManifest = MANIFESTS.some((m) =>
     myFiles.some((f) => f === `${prefix}${m}` || (prefix === "" && f === m)),
   );
@@ -749,7 +835,7 @@ async function buildCandidate(opts: {
     groupingKind: kind,
     skills,
     languages,
-    scripts,
+    recentWork,
     recency,
     sourceFileCount,
     hasReadme,
@@ -769,11 +855,13 @@ async function buildCandidate(opts: {
     summary: summary.slice(0, 500),
     resumeSummary,
     resumeBullets,
+    recentWork,
     localSignals: {
       manifests,
       scripts,
       sourceFileCount,
       readmeSummary: readme.summary,
+      readmeExcerpt: readme.excerpt,
     },
     groupingKind: kind,
     sourcePaths: relDir === "." ? ["."] : [relDir],
@@ -1086,12 +1174,19 @@ function collapseWorkspaceCandidates(
       (sum, child) => sum + (child.localSignals?.sourceFileCount ?? 0),
       0,
     );
+  // The repo-root scan already aggregates whole-repo commits, so its recentWork
+  // is the canonical set; merge in any child-specific subjects as a fallback.
+  const recentWork = unique([
+    ...(rootCandidate.recentWork ?? []),
+    ...children.flatMap((child) => child.recentWork ?? []),
+  ]).slice(0, 6);
 
   return {
     ...rootCandidate,
     skills,
     languages,
     evidenceUrls,
+    recentWork,
     resumeSummary: synthesizeResumeSummary({
       title: rootCandidate.title,
       baseSummary: rootCandidate.summary,
@@ -1104,7 +1199,7 @@ function collapseWorkspaceCandidates(
       groupingKind: rootCandidate.groupingKind,
       skills,
       languages,
-      scripts,
+      recentWork,
       recency: rootCandidate.recency,
       sourceFileCount,
       hasReadme: Boolean(rootCandidate.localSignals?.readmeSummary),
@@ -1116,6 +1211,7 @@ function collapseWorkspaceCandidates(
       scripts,
       sourceFileCount,
       readmeSummary: rootCandidate.localSignals?.readmeSummary,
+      readmeExcerpt: rootCandidate.localSignals?.readmeExcerpt,
     },
   };
 }

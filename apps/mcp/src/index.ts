@@ -800,6 +800,11 @@ async function buildResumeBrief(
   ).length;
   const audience = audienceFrame(input.audience);
   const strongest = candidates.slice(0, 6);
+  // Aggregate the real accomplishment signal (commit subjects) across the
+  // strongest projects, deduped — this is what the co-pilot synthesizes from.
+  const recentWork = [
+    ...new Set(strongest.flatMap((candidate) => candidate.recentWork ?? [])),
+  ].slice(0, 10);
   const headline =
     skills.length > 0
       ? `Builder shipping ${activeProjects || candidates.length} active project${
@@ -825,10 +830,15 @@ async function buildResumeBrief(
     profileSummary,
     coreSkills: skills,
     languages,
+    recentWork,
     projectHighlights: strongest.map((candidate) => ({
       title: candidate.title,
       summary: candidate.resumeSummary ?? candidate.summary,
       bullets: candidate.resumeBullets ?? [],
+      // Raw synthesis fuel: actual shipped work + README prose. The co-pilot
+      // turns these into polished, accomplishment-first bullets (see synthesis).
+      recentWork: candidate.recentWork ?? [],
+      readmeExcerpt: candidate.localSignals?.readmeExcerpt ?? null,
       evidence: {
         githubRepoUrl: candidate.githubRepoUrl ?? null,
         evidenceUrls: candidate.evidenceUrls,
@@ -864,8 +874,18 @@ async function buildResumeBrief(
         "This tool is read-only. Use buffalo.preview_project_writes before any project creation.",
     },
     capabilityBoundary: opportunityBoundary,
+    synthesis: {
+      role: "You are turning raw local signal into a builder's resume/proof bullets.",
+      instruction:
+        "For each project highlight, use recentWork (real commit subjects), readmeExcerpt, and skills to write 3-5 punchy bullets that LEAD with what was built and its outcome/impact. Group related commits into one accomplishment. Do NOT pad with commit counts, alphabetical tech lists, or filler like 'has a test workflow'. Keep each bullet to one concrete, verifiable line. Never invent metrics or claims the signal does not support. Finish with a one-sentence headline of what this builder ships. The `bullets` already on each highlight are a deterministic fallback — replace them with your synthesis.",
+      rules: [
+        "Accomplishment first: 'Built X that does Y', not 'made N commits'.",
+        "Only claims grounded in recentWork / readmeExcerpt / evidence — no fabrication.",
+        "One line per bullet; cut generic tech-stack and workflow filler.",
+      ],
+    },
     nextStep:
-      "Review this brief with the builder, then use approved projectHighlights to update Buffalo project descriptions or resume copy.",
+      "Synthesize accomplishment-first bullets per the `synthesis` block using each highlight's recentWork + readmeExcerpt, show them to the builder, then use approved projectHighlights to update Buffalo project descriptions or resume copy.",
   };
 }
 
