@@ -56,7 +56,10 @@ describe("authStore", () => {
   // ─── Initialize ─────────────────────────────────────────────────
 
   it("initializes with waitForAuthInit and subscribes to changes", async () => {
-    mocks.waitForAuthInit.mockResolvedValueOnce(null);
+    mocks.waitForAuthInit.mockResolvedValueOnce({
+      user: null,
+      timedOut: false,
+    });
     const { initialize } = useAuthStore.getState();
     await initialize();
     expect(mocks.waitForAuthInit).toHaveBeenCalled();
@@ -72,7 +75,9 @@ describe("authStore", () => {
   });
 
   it("sets loading to true during initialization", async () => {
-    let resolveInit: ((v: null) => void) | undefined;
+    let resolveInit:
+      | ((v: { user: typeof mockUser | null; timedOut: boolean }) => void)
+      | undefined;
     mocks.waitForAuthInit.mockImplementation(
       () =>
         new Promise((r) => {
@@ -83,14 +88,17 @@ describe("authStore", () => {
     const promise = useAuthStore.getState().initialize();
     expect(useAuthStore.getState().loading).toBe(true);
 
-    resolveInit!(null);
+    resolveInit!({ user: null, timedOut: false });
     await promise;
     expect(useAuthStore.getState().loading).toBe(false);
   });
 
   it("applies the first auth subscription update after initialization", async () => {
     let authHandler: ((user: typeof mockUser | null) => void) | undefined;
-    mocks.waitForAuthInit.mockResolvedValueOnce(null);
+    mocks.waitForAuthInit.mockResolvedValueOnce({
+      user: null,
+      timedOut: false,
+    });
     mocks.onAuthStateChange.mockImplementationOnce((handler) => {
       authHandler = handler as (user: typeof mockUser | null) => void;
       return () => undefined;
@@ -102,6 +110,45 @@ describe("authStore", () => {
     expect(useAuthStore.getState().user?.uid).toBe("user-abc");
     expect(useAuthStore.getState().initialized).toBe(true);
     expect(useAuthStore.getState().loading).toBe(false);
+  });
+
+  // ─── Zombie session handling ────────────────────────────────────
+
+  it("clears a persisted user when Firebase authoritatively reports no user", async () => {
+    // Stale session survived in zustand but Firebase resolved to null.
+    useAuthStore.setState({
+      user: mockUser as any,
+      builderHandle: "stale-handle",
+    });
+    mocks.waitForAuthInit.mockResolvedValueOnce({
+      user: null,
+      timedOut: false,
+    });
+    mocks.onAuthStateChange.mockImplementationOnce(() => () => undefined);
+
+    await useAuthStore.getState().initialize();
+
+    expect(useAuthStore.getState().user).toBeNull();
+    expect(useAuthStore.getState().builderHandle).toBeNull();
+    expect(useAuthStore.getState().initialized).toBe(true);
+  });
+
+  it("keeps a persisted user when Firebase init times out", async () => {
+    // Slow network: Firebase didn't answer. Keep the optimistic session.
+    useAuthStore.setState({
+      user: mockUser as any,
+      builderHandle: "kept-handle",
+    });
+    mocks.waitForAuthInit.mockResolvedValueOnce({
+      user: null,
+      timedOut: true,
+    });
+    mocks.onAuthStateChange.mockImplementationOnce(() => () => undefined);
+
+    await useAuthStore.getState().initialize();
+
+    expect(useAuthStore.getState().user?.uid).toBe("user-abc");
+    expect(useAuthStore.getState().builderHandle).toBe("kept-handle");
   });
 
   // ─── Sign In ────────────────────────────────────────────────────

@@ -323,39 +323,58 @@ class FirebaseAuthService {
     }
   }
 
-  async waitForAuthInit(): Promise<User | null> {
+  /**
+   * Resolve the current auth state once Firebase has restored persistence.
+   *
+   * Returns `{ user, timedOut }` rather than a bare `User | null` so callers
+   * can tell two very different outcomes apart:
+   *   - `timedOut: false, user: null` — Firebase authoritatively reports that
+   *     nobody is signed in (no session, or refresh token gone). Callers must
+   *     treat this as signed out and must NOT resurrect a persisted user.
+   *   - `timedOut: true` — Firebase didn't answer within the budget (slow
+   *     network). Callers may keep an optimistic persisted session.
+   * Collapsing both into `null` is what created "zombie" sessions: a stale
+   * localStorage user kept alive with no live token, so every authenticated
+   * action (GitHub connect, settings) silently dead-ended.
+   */
+  async waitForAuthInit(): Promise<{ user: User | null; timedOut: boolean }> {
     const authInstance = auth;
     if (!authInstance) {
       logger.warn(
         "Firebase Auth not initialized; resolving waitForAuthInit with null",
       );
-      return null;
+      return { user: null, timedOut: false };
     }
 
-    const initPromise = new Promise<User | null>((resolve) => {
-      const unsubscribe = onAuthStateChanged(authInstance, (firebaseUser) => {
-        unsubscribe();
-        void (async () => {
-          try {
-            const user = firebaseUser
-              ? await this.createUserFromFirebase(firebaseUser)
-              : null;
-            resolve(user);
-          } catch (error) {
-            logger.error("Failed to initialize auth state", error);
-            resolve(null);
-          }
-        })();
-      });
-    });
+    const initPromise = new Promise<{ user: User | null; timedOut: boolean }>(
+      (resolve) => {
+        const unsubscribe = onAuthStateChanged(authInstance, (firebaseUser) => {
+          unsubscribe();
+          void (async () => {
+            try {
+              const user = firebaseUser
+                ? await this.createUserFromFirebase(firebaseUser)
+                : null;
+              resolve({ user, timedOut: false });
+            } catch (error) {
+              logger.error("Failed to initialize auth state", error);
+              resolve({ user: null, timedOut: false });
+            }
+          })();
+        });
+      },
+    );
 
     // Enforce a 15s timeout to avoid indefinite loading states in UI.
     // 5s was too aggressive — mobile and slow networks regularly exceed it,
     // causing false sign-outs and redirect loops.
-    const timeoutPromise = new Promise<User | null>((resolve) => {
+    const timeoutPromise = new Promise<{
+      user: User | null;
+      timedOut: boolean;
+    }>((resolve) => {
       setTimeout(() => {
         logger.warn("Auth init timeout after 15s");
-        resolve(null);
+        resolve({ user: null, timedOut: true });
       }, 15000);
     });
 

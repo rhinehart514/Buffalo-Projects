@@ -406,12 +406,13 @@ describe("FirebaseAuthService", () => {
     });
 
     const result = await authService.waitForAuthInit();
-    expect(result).not.toBeNull();
-    expect(result?.uid).toBe("fb-uid-123");
+    expect(result.user).not.toBeNull();
+    expect(result.user?.uid).toBe("fb-uid-123");
+    expect(result.timedOut).toBe(false);
     expect(unsub).toHaveBeenCalled();
   });
 
-  it("resolves with null when no user", async () => {
+  it("resolves with null and timedOut=false when no user", async () => {
     const unsub = vi.fn();
     mocks.onAuthStateChanged.mockImplementation((_auth: any, callback: any) => {
       setTimeout(() => callback(null), 0);
@@ -419,7 +420,8 @@ describe("FirebaseAuthService", () => {
     });
 
     const result = await authService.waitForAuthInit();
-    expect(result).toBeNull();
+    expect(result.user).toBeNull();
+    expect(result.timedOut).toBe(false);
     expect(unsub).toHaveBeenCalled();
   });
 });

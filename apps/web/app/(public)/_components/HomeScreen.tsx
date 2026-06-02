@@ -288,7 +288,7 @@ export function HomeScreen(_props: HomeScreenProps) {
                   Full CLI &amp; MCP reference
                 </Link>
                 <Link
-                  href={isAuthenticated ? "/app/settings" : "/join"}
+                  href={isAuthenticated ? "/app/settings#sources" : "/join"}
                   className="text-[13.5px] font-medium text-foreground-secondary underline-offset-4 hover:text-foreground hover:underline"
                 >
                   Connect GitHub

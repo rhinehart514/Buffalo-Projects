@@ -72,24 +72,51 @@ const createAuthStore = () => {
           return;
         }
 
-        const resolvedUser = await authService.waitForAuthInit();
-
-        // If waitForAuthInit timed out (returned null) but we have a
-        // persisted user in zustand/localStorage, keep it — don't null
-        // out a valid session just because Firebase was slow to respond.
-        // This prevents the redirect loop on slow networks.
+        const { user: resolvedUser, timedOut } =
+          await authService.waitForAuthInit();
         const currentState = useAuthStore.getState();
-        const user =
-          resolvedUser ?? (currentState.user ? currentState.user : null);
 
-        // If user has a persisted session (IndexedDB), ensure the middleware
-        // cookie exists BEFORE setting loading=false (which triggers redirects).
-        if (user && typeof document !== "undefined") {
-          await fetch("/api/auth/session", { method: "POST" }).catch(
-            () => undefined,
-          );
+        // Only fall back to the persisted user when Firebase timed out (slow
+        // network) — keeping a valid session alive prevents redirect loops.
+        // When Firebase *resolves* to null it is authoritative: nobody is
+        // signed in. Resurrecting the persisted user there is what created
+        // zombie sessions — the UI looked logged in but had no live token, so
+        // GitHub connect and every other authed call silently dead-ended.
+        const user = timedOut
+          ? (resolvedUser ?? currentState.user ?? null)
+          : resolvedUser;
+
+        // Zombie session: Firebase authoritatively signed out, but stale state
+        // survived in localStorage. Clear it (and the server cookie + cached
+        // handle/mode) so the app falls back to a clean signed-out state and
+        // offers a real sign-in instead of half-broken authenticated surfaces.
+        const zombieSession =
+          !timedOut && !resolvedUser && Boolean(currentState.user);
+
+        if (zombieSession) {
+          if (typeof document !== "undefined") {
+            await fetch("/api/auth/session", { method: "DELETE" }).catch(
+              () => undefined,
+            );
+          }
+          set({
+            user: null,
+            loading: false,
+            initialized: true,
+            builderHandle: null,
+            builderMode: null,
+            mentorMode: false,
+          });
+        } else {
+          // If user has a persisted session (IndexedDB), ensure the middleware
+          // cookie exists BEFORE setting loading=false (which triggers redirects).
+          if (user && typeof document !== "undefined") {
+            await fetch("/api/auth/session", { method: "POST" }).catch(
+              () => undefined,
+            );
+          }
+          set({ user, loading: false, initialized: true });
         }
-        set({ user, loading: false, initialized: true });
 
         authService.onAuthStateChange((freshUser) => {
           const currentState = useAuthStore.getState();
@@ -106,7 +133,19 @@ const createAuthStore = () => {
             );
           }
 
-          set({ user: freshUser, loading: false, initialized: true });
+          // A passive sign-out (token expiry mid-session) must also drop the
+          // cached handle/mode, or the nav keeps linking to a stale public page.
+          if (!freshUser) {
+            set({
+              user: null,
+              loading: false,
+              initialized: true,
+              builderHandle: null,
+              builderMode: null,
+            });
+          } else {
+            set({ user: freshUser, loading: false, initialized: true });
+          }
         });
       } catch (error) {
         logger.error("Auth initialization error:", error);
