@@ -13,6 +13,8 @@ import {
   checkDensity,
   createHttpProjectReadRepository,
   draftProject,
+  hostedRequestError,
+  HostedRequestError,
   scanCodebase,
   suggestEvidence,
   type CheckDensityInput,
@@ -436,16 +438,32 @@ async function authStatus(input: z.infer<typeof authStatusInputSchema>) {
       capabilityBoundary,
     };
   } catch (error) {
+    const kind = error instanceof HostedRequestError ? error.kind : "unknown";
+    // Map the failure to a status the co-pilot can act on, instead of the old
+    // ambiguous "token-present-but-not-verified" that hid firewall blocks behind
+    // what looked like an auth problem.
+    const hostedTools =
+      kind === "firewall"
+        ? "blocked-by-firewall"
+        : kind === "unauthorized"
+          ? "token-invalid"
+          : kind === "rate_limited"
+            ? "rate-limited"
+            : "token-present-but-not-verified";
     return {
+      // Only an explicit 401/403 proves the token itself is bad. A firewall
+      // block or transient rate-limit means the request never reached the app —
+      // the token may be perfectly valid — so don't report it as an auth error.
       ok: false,
       authenticated: false,
       baseUrl: host,
       tokenSource,
       localTools: "ready",
-      hostedTools: "token-present-but-not-verified",
+      hostedTools,
       verification: {
         checked: true,
         ok: false,
+        kind,
         error: error instanceof Error ? error.message : "Unknown auth error.",
       },
       instructions,
@@ -1576,8 +1594,10 @@ export const buffaloTools = {
       );
       if (!response.ok) {
         const detail = await response.text().catch(() => "");
-        throw new Error(
-          detail || `Saving work entry failed with ${response.status}.`,
+        throw hostedRequestError(
+          response,
+          "save your work entry",
+          detail || undefined,
         );
       }
       const data = (await response.json()) as {
@@ -1608,8 +1628,10 @@ export const buffaloTools = {
       );
       if (!response.ok) {
         const detail = await response.text().catch(() => "");
-        throw new Error(
-          detail || `Reading work entries failed with ${response.status}.`,
+        throw hostedRequestError(
+          response,
+          "read your work entries",
+          detail || undefined,
         );
       }
       const data = (await response.json()) as {
@@ -1659,8 +1681,10 @@ export const buffaloTools = {
       );
       if (!response.ok) {
         const detail = await response.text().catch(() => "");
-        throw new Error(
-          detail || `Creating vouch link failed with ${response.status}.`,
+        throw hostedRequestError(
+          response,
+          "create the vouch link",
+          detail || undefined,
         );
       }
       return (await response.json()) as {
@@ -1788,9 +1812,10 @@ export const buffaloTools = {
       );
       if (!response.ok) {
         const detail = await response.text().catch(() => "");
-        throw new Error(
-          detail ||
-            `Updating ignored project keys failed with ${response.status}.`,
+        throw hostedRequestError(
+          response,
+          "update your ignored project keys",
+          detail || undefined,
         );
       }
       return (await response.json()) as { keys: string[] };
@@ -1823,9 +1848,10 @@ export const buffaloTools = {
         });
         if (!response.ok) {
           const detail = await response.text().catch(() => "");
-          throw new Error(
-            detail ||
-              `Creating "${project.title}" failed with ${response.status}.`,
+          throw hostedRequestError(
+            response,
+            `create "${project.title}"`,
+            detail || undefined,
           );
         }
         const data = (await response.json()) as { project: { id: string } };
@@ -1876,8 +1902,10 @@ export const buffaloTools = {
       );
       if (!response.ok) {
         const detail = await response.text().catch(() => "");
-        throw new Error(
-          detail || `Updating project failed with ${response.status}.`,
+        throw hostedRequestError(
+          response,
+          "update the project",
+          detail || undefined,
         );
       }
       return (await response.json()) as { project: unknown };
@@ -1888,7 +1916,7 @@ export const buffaloTools = {
 export function createBuffaloMcpServer(): McpServer {
   const server = new McpServer({
     name: "buffalo-projects-mcp",
-    version: "0.1.0",
+    version: "0.1.2",
   });
 
   server.registerTool(

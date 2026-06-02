@@ -33,6 +33,35 @@ Run `buffalo.auth_status` first when onboarding a new agent. Local discovery and
 resume briefs work without a token; hosted reads/writes need `BUFFALO_TOKEN` in
 the `buffalo-projects-mcp` server environment.
 
+## Troubleshooting
+
+**Every hosted tool returns 429 / "Blocked by the Vercel firewall".** The
+Buffalo API sits behind Vercel's firewall. When the `bot_protection` managed
+rule is set to `challenge`, Vercel returns HTTP 429 with an
+`x-vercel-mitigated: challenge` header to *all* non-browser clients (this MCP,
+the `buffalo` CLI, curl) **before the request reaches the app** — your `bp_`
+key is never even checked. Browsers solve the JS challenge silently, so the
+website keeps working while every programmatic client is dead.
+
+Confirm it: `curl -i https://buffaloprojects.com/api/builder/me` and look for
+`x-vercel-mitigated`. Fix it on the Buffalo (Vercel) side — keep the project's
+`bot_protection` rule at `log` (not `challenge`), or, on a plan with System
+Bypass, add a firewall Bypass rule scoped to `/api/*` so the public site keeps
+bot protection while the API stays open.
+
+> **Invariant:** `bot_protection` must stay `log` (or `/api/*` must be bypassed)
+> for the MCP and CLI to work. Flipping it back to `challenge` silently breaks
+> every programmatic client.
+
+`buffalo.auth_status` now reports a precise `hostedTools` state so you don't
+have to guess:
+
+- `verified` — connected and working.
+- `blocked-by-firewall` — the firewall is challenging the request (see above); **not** a token problem.
+- `token-invalid` — the `bp_` key was rejected (401/403); mint a new one at `/app/settings`.
+- `rate-limited` — a genuine 429; wait and retry.
+- `needs-token` — no `BUFFALO_TOKEN` is set.
+
 ## Current capability boundary
 
 Buffalo Projects does **not** yet provide an opportunity marketplace,
