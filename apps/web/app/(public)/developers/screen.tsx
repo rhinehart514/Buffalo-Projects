@@ -11,9 +11,9 @@ npm i -g buffalo-projects
 # Connect your account (or set BUFFALO_TOKEN for CI/MCP)
 buffalo login
 
-# Start a project record in the current repo
+# Log one private work-record update from the current repo
 buffalo init
-buffalo log "Shipped the public work page"`;
+buffalo log "Shipped the first private work-record update"`;
 
 const MCP_CONFIG = `// ~/.claude/mcp.json
 {
@@ -507,8 +507,14 @@ export function DevelopersScreen() {
             </section>
 
             {/* Auth */}
-            <section id="auth" className="scroll-mt-24 border-t border-border pt-14">
-              <SectionHead eyebrow="Authentication" title="One token, every surface.">
+            <section
+              id="auth"
+              className="scroll-mt-24 border-t border-border pt-14"
+            >
+              <SectionHead
+                eyebrow="Authentication"
+                title="One token, every surface."
+              >
                 Public reads need nothing. Owner writes need a builder API key.
                 Run{" "}
                 <span className="font-mono text-foreground">buffalo login</span>{" "}
@@ -524,7 +530,10 @@ export function DevelopersScreen() {
             </section>
 
             {/* CLI reference */}
-            <section id="cli" className="scroll-mt-24 border-t border-border pt-14">
+            <section
+              id="cli"
+              className="scroll-mt-24 border-t border-border pt-14"
+            >
               <SectionHead
                 eyebrow="CLI reference"
                 title="Drive your record from the terminal."
@@ -583,7 +592,10 @@ export function DevelopersScreen() {
             </section>
 
             {/* JSON twin */}
-            <section id="json" className="scroll-mt-24 border-t border-border pt-14">
+            <section
+              id="json"
+              className="scroll-mt-24 border-t border-border pt-14"
+            >
               <SectionHead
                 eyebrow="JSON twin"
                 title="Every page has a structured twin."

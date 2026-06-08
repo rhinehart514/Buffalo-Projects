@@ -2,9 +2,12 @@
 
 The Buffalo Projects MCP server. Lets an AI co-pilot (Claude Code, etc.) scan a
 codebase, add projects, log work, summarize velocity, request vouches, and keep
-a builder's public Buffalo work page current.
+a builder's Buffalo work record current — private by default, shareable when
+the builder chooses.
 
-Free and open source (MIT). Pairs with the hosted Buffalo API.
+Free and open source (MIT). Pairs with the hosted Buffalo API. Public profiles
+are optional outputs from the same source-backed record, not the default write
+path.
 
 ## Use with Claude Code
 

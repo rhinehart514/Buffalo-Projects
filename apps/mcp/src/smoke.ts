@@ -449,6 +449,10 @@ assert(
   buffaloPrompts["buffalo:intake"].includes("draft"),
   "intake prompt is registered",
 );
+assert(
+  buffaloPrompts["buffalo:first-work-record"].includes("private"),
+  "first work record prompt is registered",
+);
 
 console.log(
   JSON.stringify(

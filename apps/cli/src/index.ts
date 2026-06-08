@@ -17,6 +17,7 @@ import {
   createHttpProjectSyncRepository,
   decideProjectPull,
   decideProjectPush,
+  hostedRequestError,
   scanProjects,
   type ProjectSyncState,
   type ScanCandidate,
@@ -54,6 +55,8 @@ interface CliOptions {
   push: boolean;
   dryRun: boolean;
   yes: boolean;
+  save: boolean;
+  markdown: boolean;
   daysSet: boolean;
 }
 
@@ -85,6 +88,8 @@ function usage(): string {
     "  buffalo add evidence <file-or-url> [--caption <text>] [--milestone <id>] [--json]",
     "  buffalo add milestone <title> [--note <text>] [--json]",
     "  buffalo log <what you shipped> [--note <text>] [--project <id>] [--json]",
+    "  buffalo record [--days <n>] [--save] [--markdown] [--json]",
+    "  buffalo export mentor-update|profile-draft|json [--json]",
     "  buffalo scan [--days <n>] [--dry-run] [--yes] [--json]",
     "  buffalo capture [--days <n>] [--accept <id,id|all>] [--json]",
     "  buffalo diff [--remote <path>] [--json]",
@@ -121,7 +126,7 @@ function displayUrl(url: string): string {
   return url.replace(/^https?:\/\//, "").replace(/\/+$/, "");
 }
 
-/** The builder's public work page — the link they send. */
+/** Optional public profile URL — returned only as a shareable output pointer. */
 function publicPageUrl(baseUrl: string, handle: string): string {
   return `${displayUrl(baseUrl)}/b/${handle}`;
 }
@@ -131,6 +136,79 @@ function loginRequiredMessage(): string {
     "Not logged in.",
     "Run `buffalo login` to connect your Buffalo Projects account, or set BUFFALO_TOKEN for CI/MCP.",
   ].join(" ");
+}
+
+/**
+ * A hosted-command failure that already carries a human next action. Thrown
+ * instead of a bare `Error` so the top-level handler can emit structured
+ * `{ ok, error, next }` JSON (and a clean two-line message in text mode) rather
+ * than dumping a raw API body like `{"error":"Unauthorized"}` as the error
+ * string — which then got double-encoded under `--json`.
+ */
+class CliActionError extends Error {
+  readonly next?: string;
+  readonly status?: number;
+  readonly baseUrl?: string;
+  constructor(opts: {
+    error: string;
+    next?: string;
+    status?: number;
+    baseUrl?: string;
+  }) {
+    super(opts.error);
+    this.name = "CliActionError";
+    this.next = opts.next;
+    this.status = opts.status;
+    this.baseUrl = opts.baseUrl;
+  }
+}
+
+/** No usable token in env, keychain, or config — nothing was even attempted. */
+function notConnectedError(baseUrl?: string): CliActionError {
+  return new CliActionError({
+    error: "Not connected to Buffalo Projects.",
+    next: "Run `buffalo login` or set BUFFALO_TOKEN.",
+    baseUrl: baseUrl ? displayUrl(baseUrl) : undefined,
+  });
+}
+
+/**
+ * Map a failed hosted response to a structured CLI error with a next action.
+ * Reuses @buffalo/core's classifier (firewall / unauthorized / rate-limit /
+ * server) so the CLI, MCP, and docs describe the same failure the same way. A
+ * rejected token reads as "Not connected" because that is what it means to the
+ * builder — their saved login no longer works.
+ */
+function hostedActionError(
+  response: { status: number; headers: { get(name: string): string | null } },
+  action: string,
+  baseUrl: string,
+  detail?: string,
+): CliActionError {
+  const classified = hostedRequestError(response, action, detail);
+  const host = displayUrl(baseUrl);
+  if (classified.kind === "unauthorized") {
+    return new CliActionError({
+      error: "Not connected to Buffalo Projects.",
+      next: "Your saved login was rejected — run `buffalo login` again or set a fresh BUFFALO_TOKEN.",
+      status: classified.status,
+      baseUrl: host,
+    });
+  }
+  const next =
+    classified.kind === "firewall"
+      ? 'A bot-protection rule is blocking API clients — set Buffalo\'s bot_protection rule to "log" (see the MCP README), then retry.'
+      : classified.kind === "rate_limited"
+        ? "Wait a few seconds and retry."
+        : classified.kind === "server"
+          ? "Buffalo had a server error — retry shortly."
+          : "Retry shortly; if it persists, check your connection and Buffalo status.";
+  return new CliActionError({
+    error: classified.message,
+    next,
+    status: classified.status,
+    baseUrl: host,
+  });
 }
 
 function usageResult(message = "Invalid Buffalo CLI command or arguments.") {
@@ -174,6 +252,8 @@ function parseOptions(argv: string[]): CliOptions {
     push: argv.includes("--push"),
     dryRun: argv.includes("--dry-run"),
     yes: argv.includes("--yes"),
+    save: argv.includes("--save"),
+    markdown: argv.includes("--markdown"),
     daysSet: argv.includes("--days"),
   };
 }
@@ -219,7 +299,15 @@ function positional(argv: string[]): string[] {
     }
 
     if (value.startsWith("--")) {
-      const valueless = ["--json", "--force", "--dry-run", "--yes", "--push"];
+      const valueless = [
+        "--json",
+        "--force",
+        "--dry-run",
+        "--yes",
+        "--push",
+        "--save",
+        "--markdown",
+      ];
       index += valueless.includes(value) ? 0 : 1;
       continue;
     }
@@ -1045,10 +1133,10 @@ async function logWork(title: string, options: CliOptions): Promise<number> {
 
   const config = await readConfig();
   const token = await readAuthToken(config);
-  if (!token) {
-    throw new Error(loginRequiredMessage());
-  }
   const baseUrl = loginBaseUrl(options, config);
+  if (!token) {
+    throw notConnectedError(baseUrl);
+  }
 
   const response = await fetch(
     `${baseUrl.replace(/\/+$/g, "")}/api/builder/work-entries`,
@@ -1070,7 +1158,12 @@ async function logWork(title: string, options: CliOptions): Promise<number> {
 
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
-    throw new Error(detail || `Logging failed with ${response.status}.`);
+    throw hostedActionError(
+      response,
+      "log your work entry",
+      baseUrl,
+      detail || undefined,
+    );
   }
 
   const data = (await response.json()) as {
@@ -1180,7 +1273,12 @@ async function createHostedProject(
   });
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
-    throw new Error(detail || `Creating project failed with ${res.status}.`);
+    throw hostedActionError(
+      res,
+      "create the project",
+      baseUrl,
+      detail || undefined,
+    );
   }
   const data = (await res.json()) as { project: { id: string } };
   return data.project;
@@ -1264,16 +1362,338 @@ async function enrichProjects(
   }
 }
 
+type BuffaloWorkRecord = {
+  project: {
+    title: string;
+    summary: string;
+  };
+  recentWork: string[];
+  evidenceFound: string[];
+  missingEvidence: string[];
+  nextBestProof: string;
+  suggestedWorkEntry: string;
+  privacyReceipt: string[];
+  sourceSignals: {
+    manifests: string[];
+    languages: string[];
+    sourceFileCount: number;
+    commitCount: number;
+  };
+};
+
+type SavedWorkRecordFile = {
+  ok: true;
+  savedAt: string;
+  record: BuffaloWorkRecord;
+};
+
+function sentence(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return trimmed;
+  }
+  return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+}
+
+function bulletList(items: string[]): string[] {
+  return items.length > 0 ? items.map((item) => `• ${item}`) : ["• None yet"];
+}
+
+function recordPrivacyReceipt(saved: boolean): string[] {
+  return [
+    "Read local metadata from README.md, manifests, and git history.",
+    "Did not upload raw source files.",
+    "Did not read .env, secrets, node_modules, or your home directory.",
+    saved
+      ? "Saved only local .buffalo/ files. Public profile unchanged."
+      : "Saved nothing. Public profile unchanged.",
+  ];
+}
+
+function evidenceFoundFor(candidate: ScanCandidate): string[] {
+  const signals = candidate.localSignals;
+  const found: string[] = [];
+  if (signals?.readmeSummary || signals?.readmeExcerpt) {
+    found.push("README.md");
+  }
+  for (const manifest of signals?.manifests ?? []) {
+    found.push(manifest);
+  }
+  if (candidate.recency.commitCount > 0) {
+    found.push(
+      `git history: ${candidate.recency.commitCount} commit${
+        candidate.recency.commitCount === 1 ? "" : "s"
+      }`,
+    );
+  }
+  if ((signals?.sourceFileCount ?? 0) > 0) {
+    found.push(
+      `${candidate.languages[0] ?? "source"} source files: ${signals?.sourceFileCount ?? 0}`,
+    );
+  }
+  for (const url of candidate.evidenceUrls) {
+    found.push(`evidence URL: ${url}`);
+  }
+  if (candidate.githubRepoUrl) {
+    found.push(`GitHub repo: ${candidate.githubRepoUrl}`);
+  }
+  return [...new Set(found)];
+}
+
+function missingEvidenceFor(candidate: ScanCandidate): string[] {
+  const missing: string[] = [];
+  if (candidate.evidenceUrls.length === 0 && !candidate.githubRepoUrl) {
+    missing.push(
+      "No public demo, screenshot, write-up, repo URL, or evidence link attached.",
+    );
+  }
+  if ((candidate.recentWork ?? []).length === 0) {
+    missing.push("No recent git work surfaced for this record yet.");
+  }
+  return missing;
+}
+
+function nextBestProofFor(record: {
+  missingEvidence: string[];
+  projectTitle: string;
+}): string {
+  if (record.missingEvidence.length === 0) {
+    return "Pick the strongest existing evidence link and attach it before sharing externally.";
+  }
+  return `Attach a screenshot, demo link, repo URL, write-up, or 30-second walkthrough for ${record.projectTitle} before sharing externally.`;
+}
+
+function suggestedWorkEntryFor(candidate: ScanCandidate): string {
+  const recent = candidate.recentWork?.[0];
+  if (recent) {
+    return recent;
+  }
+  return `Built ${candidate.summary.replace(/[.!?]$/g, "")}.`;
+}
+
+function buildWorkRecord(candidate: ScanCandidate, saved = false): BuffaloWorkRecord {
+  const missingEvidence = missingEvidenceFor(candidate);
+  return {
+    project: {
+      title: candidate.title,
+      summary: sentence(candidate.resumeSummary ?? candidate.summary),
+    },
+    recentWork: candidate.recentWork ?? [],
+    evidenceFound: evidenceFoundFor(candidate),
+    missingEvidence,
+    nextBestProof: nextBestProofFor({
+      missingEvidence,
+      projectTitle: candidate.title,
+    }),
+    suggestedWorkEntry: suggestedWorkEntryFor(candidate),
+    privacyReceipt: recordPrivacyReceipt(saved),
+    sourceSignals: {
+      manifests: candidate.localSignals?.manifests ?? [],
+      languages: candidate.languages,
+      sourceFileCount: candidate.localSignals?.sourceFileCount ?? 0,
+      commitCount: candidate.recency.commitCount,
+    },
+  };
+}
+
+function recordNextCommands(saved: boolean): string[] {
+  return saved
+    ? ["buffalo export mentor-update", "buffalo export profile-draft"]
+    : ["buffalo record --save", "buffalo export mentor-update"];
+}
+
+function recordToMarkdown(record: BuffaloWorkRecord): string {
+  return [
+    `# ${record.project.title}`,
+    "",
+    "Private Buffalo work record.",
+    "",
+    "## What it is",
+    record.project.summary,
+    "",
+    "## Recent work",
+    ...bulletList(record.recentWork),
+    "",
+    "## Evidence found",
+    ...bulletList(record.evidenceFound),
+    "",
+    "## Missing evidence",
+    ...bulletList(record.missingEvidence),
+    "",
+    "## Next best proof",
+    record.nextBestProof,
+    "",
+    "## Suggested work entry",
+    record.suggestedWorkEntry,
+    "",
+    "## Privacy receipt",
+    ...bulletList(record.privacyReceipt),
+    "",
+  ].join("\n");
+}
+
+function recordToText(record: BuffaloWorkRecord, saved: boolean): string {
+  return [
+    "Buffalo work record preview",
+    "",
+    "Project",
+    record.project.title,
+    record.project.summary,
+    "",
+    "Recent work",
+    ...bulletList(record.recentWork),
+    "",
+    "Evidence found",
+    ...bulletList(record.evidenceFound),
+    "",
+    "Missing evidence",
+    ...bulletList(record.missingEvidence),
+    "",
+    "Next best proof",
+    record.nextBestProof,
+    "",
+    "Suggested private work entry",
+    record.suggestedWorkEntry,
+    "",
+    "Privacy receipt",
+    ...bulletList(record.privacyReceipt),
+    "",
+    saved ? "Saved local files" : "Next",
+    ...recordNextCommands(saved),
+  ].join("\n");
+}
+
+async function scanTopWorkRecord(options: CliOptions, saved = false): Promise<BuffaloWorkRecord> {
+  const result = await scanProjects({
+    cwd: process.cwd(),
+    sinceDays: options.daysSet ? options.days : undefined,
+  });
+  const candidate = result.candidates[0];
+  if (!candidate) {
+    throw new Error("No project-like work detected in this folder yet.");
+  }
+  return buildWorkRecord(candidate, saved);
+}
+
+async function saveLocalWorkRecord(record: BuffaloWorkRecord): Promise<void> {
+  const dir = cwdPath(".buffalo");
+  await mkdir(dir, { recursive: true });
+  const savedAt = new Date().toISOString();
+  const savedFile: SavedWorkRecordFile = { ok: true, savedAt, record };
+  await writeFile(join(dir, "record.md"), recordToMarkdown(record), "utf8");
+  await writeFile(join(dir, "projects.json"), JSON.stringify(savedFile, null, 2), "utf8");
+  const workPath = join(dir, "work.jsonl");
+  const prior = (await readOptional(workPath)) ?? "";
+  const event = {
+    id: randomUUID(),
+    createdAt: savedAt,
+    source: "buffalo-record",
+    projectTitle: record.project.title,
+    title: record.suggestedWorkEntry,
+    visibility: "private",
+  };
+  await writeFile(workPath, `${prior}${JSON.stringify(event)}\n`, "utf8");
+}
+
+async function readSavedWorkRecord(): Promise<BuffaloWorkRecord | null> {
+  const text = await readOptional(cwdPath(".buffalo", "projects.json"));
+  if (!text) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(text) as Partial<SavedWorkRecordFile>;
+    return parsed.record ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function recordCommand(options: CliOptions): Promise<number> {
+  const saved = options.save;
+  const record = await scanTopWorkRecord(options, saved);
+  if (saved) {
+    await saveLocalWorkRecord(record);
+  }
+  if (options.json) {
+    printJson({
+      ok: true,
+      saved,
+      record,
+      nextCommands: recordNextCommands(saved),
+    });
+    return 0;
+  }
+  console.log(options.markdown ? recordToMarkdown(record) : recordToText(record, saved));
+  return 0;
+}
+
+function mentorUpdate(record: BuffaloWorkRecord): string {
+  return [
+    `Subject: Quick update on ${record.project.title}`,
+    "",
+    `This week I worked on ${record.project.title}: ${record.project.summary}`,
+    "",
+    "What changed:",
+    ...bulletList(record.recentWork.length ? record.recentWork : [record.suggestedWorkEntry]),
+    "",
+    "What I could use feedback on:",
+    `• ${record.nextBestProof}`,
+    "",
+    "Source signals:",
+    ...bulletList(record.evidenceFound),
+  ].join("\n");
+}
+
+function profileDraft(record: BuffaloWorkRecord): string {
+  return [
+    `# ${record.project.title}`,
+    "",
+    record.project.summary,
+    "",
+    "## Recent work",
+    ...bulletList(record.recentWork),
+    "",
+    "## Evidence",
+    ...bulletList(record.evidenceFound),
+    "",
+    "## Before sharing publicly",
+    ...bulletList(record.missingEvidence.length ? record.missingEvidence : [record.nextBestProof]),
+    "",
+    "Draft only. Nothing has been published.",
+  ].join("\n");
+}
+
+async function exportCommand(kind: string | undefined, options: CliOptions): Promise<number> {
+  const savedRecord = await readSavedWorkRecord();
+  const generated = !savedRecord;
+  const record = savedRecord ?? (await scanTopWorkRecord(options));
+  if (kind === "json") {
+    printJson({ ok: true, generated, record });
+    return 0;
+  }
+  if (kind === "mentor-update") {
+    const text = mentorUpdate(record);
+    options.json ? printJson({ ok: true, generated, type: kind, text }) : console.log(text);
+    return 0;
+  }
+  if (kind === "profile-draft") {
+    const text = profileDraft(record);
+    options.json ? printJson({ ok: true, generated, type: kind, text }) : console.log(text);
+    return 0;
+  }
+  throw new Error("Unknown export. Use `buffalo export mentor-update`, `buffalo export profile-draft`, or `buffalo export json`.");
+}
+
 async function scanCommand(options: CliOptions): Promise<number> {
   const config = await readConfig();
   const token = await readAuthToken(config);
+  const baseUrl = loginBaseUrl(options, config);
+  const host = baseUrl.replace(/\/+$/g, "");
   // A dry run is a local preview, so it doesn't require auth; everything that
   // touches the account (dedupe, never-list sync, creation) is token-gated.
   if (!token && !options.dryRun) {
-    throw new Error(loginRequiredMessage());
+    throw notConnectedError(baseUrl);
   }
-  const baseUrl = loginBaseUrl(options, config);
-  const host = baseUrl.replace(/\/+$/g, "");
 
   // Existing projects → dedupe signal (best-effort).
   let existingRepoUrls: string[] = [];
@@ -1333,7 +1753,7 @@ async function scanCommand(options: CliOptions): Promise<number> {
 
   // Past the dry-run gate, everything writes — require auth.
   if (!token) {
-    throw new Error(loginRequiredMessage());
+    throw notConnectedError(baseUrl);
   }
 
   const interactive =
@@ -2190,6 +2610,14 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
       return await logWork([subcommand, ...rest].join(" "), options);
     }
 
+    if (command === "record") {
+      return await recordCommand(options);
+    }
+
+    if (command === "export") {
+      return await exportCommand(subcommand, options);
+    }
+
     if (command === "scan") {
       return await scanCommand(options);
     }
@@ -2197,6 +2625,27 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
     printUsageError(options);
     return 1;
   } catch (error) {
+    // A typed CLI error already carries a human next action — emit it as clean
+    // structured JSON (never a raw, double-encoded API body) or a two-line
+    // message in text mode.
+    if (error instanceof CliActionError) {
+      if (options.json) {
+        printJson({
+          ok: false,
+          error: error.message,
+          ...(error.next ? { next: error.next } : {}),
+          ...(error.status ? { status: error.status } : {}),
+          ...(error.baseUrl ? { baseUrl: error.baseUrl } : {}),
+        });
+      } else {
+        console.error(error.message);
+        if (error.next) {
+          console.error(error.next);
+        }
+      }
+      return 1;
+    }
+
     const message = error instanceof Error ? error.message : "Unknown error";
 
     if (options.json) {

@@ -433,10 +433,9 @@ for the core work-record surface.
 
 "Work" replacing "proof page" is fully propagated to the locked docs:
 
-- `STRATEGY.md`, `CLAUDE.md`, `DOMAIN.md`, and
-  `.movement/context/product-truth.md` — every in-body "proof page"
-  product noun reference rewritten to the "work" noun. Current docs may
-  mention "proof page" only to ban or retire the phrase.
+- `STRATEGY.md`, `CLAUDE.md`, and `DOMAIN.md` — every in-body "proof
+  page" product noun reference rewritten to the "work" noun. Current docs
+  may mention "proof page" only to ban or retire the phrase.
 
 ## 8a. Positioning line
 

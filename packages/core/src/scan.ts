@@ -460,6 +460,25 @@ function humanize(name: string): string {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+/**
+ * Clean a README H1 into a usable project title, or `undefined` when it is not
+ * a title at all. Strips inline markdown (links, images, emphasis, code) and
+ * rejects a heading that is really a sentence — a long first heading is a
+ * tagline/summary, not a name, and would read badly as a project title.
+ */
+function usableReadmeTitle(raw: string): string | undefined {
+  const value = raw
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "") // images
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // links → their text
+    .replace(/[`*_~]/g, "") // inline code / emphasis
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!value || value.length > 80) {
+    return undefined;
+  }
+  return value.slice(0, 200);
+}
+
 function stripScope(name: string): string {
   return name.replace(/^@[^/]+\//, "");
 }
@@ -635,6 +654,13 @@ function synthesizeResumeBullets(input: {
  * code fences, and HTML so the co-pilot synthesizes from prose, not markup.
  */
 async function readReadme(dirAbs: string): Promise<{
+  /**
+   * The README H1 kept verbatim as the explicit project title. Distinct from
+   * `summary`, which gets overwritten by the first paragraph when the H1 is a
+   * short name (e.g. "Campus Pantry Bot") — that overwrite is right for a
+   * description but would otherwise erase the best title signal we have.
+   */
+  title?: string;
   summary?: string;
   excerpt?: string;
   urls: string[];
@@ -647,6 +673,7 @@ async function readReadme(dirAbs: string): Promise<{
     const urls = [...text.matchAll(URL_RE)].map((m) => m[0]).slice(0, 6);
     const lines = text.split(/\r?\n/);
     const h1 = lines.find((l) => /^#\s+\S/.test(l));
+    const title = h1 ? usableReadmeTitle(h1.replace(/^#\s+/, "")) : undefined;
     let summary: string | undefined;
     if (h1) {
       summary = h1.replace(/^#\s+/, "").trim();
@@ -704,6 +731,7 @@ async function readReadme(dirAbs: string): Promise<{
     const excerpt = proseLines.join(" ").replace(/\s+/g, " ").slice(0, 800);
 
     return {
+      title,
       summary: summary?.slice(0, 200),
       excerpt: excerpt || undefined,
       urls,
@@ -764,18 +792,17 @@ async function buildCandidate(opts: {
   const repoName = normalizeGitHubUrl(git.remoteUrl)?.split("/").pop();
   const pkgName =
     typeof pkg?.["name"] === "string" ? (pkg["name"] as string) : undefined;
-  const leafName = pkgName ? stripScope(pkgName) : basename(dirAbs);
-  // A role-named surface ("web", "api", "server") is not a project name on its
-  // own. When this candidate is surfaced as a component, qualify it with the
-  // repo's product name so it reads "Acme Web", never a bare "Web".
-  const title =
-    kind === "repo-root"
-      ? humanize(repoName ?? basename(root))
-      : opts.rootDisplayName && isRoleName(leafName)
-        ? `${opts.rootDisplayName} ${humanize(leafName)}`
-        : pkgName
-          ? stripScope(pkgName)
-          : humanize(basename(dirAbs));
+  // Title resolution is centralized so the CLI and MCP agree, and so a real
+  // README H1 or package name always beats a throwaway clone/temp dir name.
+  const title = deriveCandidateTitle({
+    kind,
+    readmeTitle: readme.title,
+    pkgName,
+    repoName,
+    dirName: basename(dirAbs),
+    rootName: basename(root),
+    rootDisplayName: opts.rootDisplayName,
+  });
 
   const pkgDescription =
     typeof pkg?.["description"] === "string"
@@ -1047,6 +1074,71 @@ function rootIdentityLabel(input: {
     return humanize(input.remoteName);
   }
   return null;
+}
+
+/**
+ * Resolve a candidate's title with one explicit, shared priority so a scan
+ * never falls back to a throwaway temp/clone directory name when a real title
+ * is available:
+ *
+ *   1. README H1 / explicit project title from the README
+ *   2. package.json `name`, humanized
+ *   3. git remote repo name, humanized
+ *   4. directory name, humanized (last resort)
+ *
+ * Two structural refinements layer on top, neither of which overrides a real
+ * README H1:
+ *   - A role-named surface inside a product (web, api, worker) is not a project
+ *     name on its own, so when it is shown as its own component it is qualified
+ *     with the repo's product name ("Acme Web") rather than surfaced as "Web".
+ *   - For a whole-repo (repo-root) candidate, a generic container package name
+ *     like "x-monorepo" is skipped in favor of the git remote name, which is
+ *     the truer product identity.
+ *
+ * Shared by the CLI and MCP because both go through `buildCandidate`.
+ */
+function deriveCandidateTitle(opts: {
+  kind: ScanGroupingKind;
+  readmeTitle?: string;
+  pkgName?: string;
+  /** Leaf of this candidate's git remote, e.g. "campus-pantry-bot". */
+  repoName?: string;
+  /** basename(dirAbs) — the candidate's own directory. */
+  dirName: string;
+  /** basename(root) — the repo root, used only as the repo-root last resort. */
+  rootName: string;
+  /** Product name used to qualify a role-named surface ("Acme Web"). */
+  rootDisplayName?: string;
+}): string {
+  // 1. An explicit README H1 always wins — it is a deliberate, specific title.
+  const readmeTitle = opts.readmeTitle?.trim();
+  if (readmeTitle) {
+    return readmeTitle.slice(0, 200);
+  }
+
+  const leafName = opts.pkgName ? stripScope(opts.pkgName) : undefined;
+
+  // A bare role-named surface shown as its own component → qualify it.
+  if (
+    opts.kind !== "repo-root" &&
+    opts.rootDisplayName &&
+    leafName &&
+    isRoleName(leafName)
+  ) {
+    return `${opts.rootDisplayName} ${humanize(leafName)}`;
+  }
+
+  if (opts.kind === "repo-root") {
+    // 2/3/4. Whole-repo project: package name (unless it is a generic container
+    // label), then the git remote name, then the directory — all humanized.
+    if (leafName && !GENERIC_ROOT_NAME.test(leafName)) {
+      return humanize(leafName);
+    }
+    return humanize(opts.repoName ?? leafName ?? opts.rootName);
+  }
+
+  // 2/4. Component/subproject: package name humanized, else its directory name.
+  return humanize(leafName ?? opts.dirName);
 }
 
 /**

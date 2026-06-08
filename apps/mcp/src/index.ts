@@ -1478,6 +1478,8 @@ export const buffaloPrompts = {
     "Check buffalo.auth_status first. If hosted tools are not verified, explain that local project discovery still works and guide the builder to run buffalo login for CLI or add BUFFALO_TOKEN to the buffalo-projects-mcp config for MCP writes. Be explicit that Buffalo Projects has no opportunity marketplace, opportunity supply inventory, matching, routing, referrals, or guaranteed opportunities yet.",
   "buffalo:first-run-inventory":
     "Ask the builder which local roots are approved to scan, run buffalo.find_projects, show the redacted preview, and only create link-only projects they approve.",
+  "buffalo:first-work-record":
+    "Turn one approved repo into a private Buffalo work-record preview. Scan the repo, summarize what it is, show recent work, source signals, missing evidence/proof gaps, next best proof, and a privacy receipt. Do not save or publish anything until the builder approves a specific hosted write.",
   "buffalo:resume-brief":
     "Build a resume-quality brief from approved local project metadata. Synthesize strengths, project highlights, and skills without dumping raw files. Do not imply opportunity routing exists; this is builder-side evidence preparation only.",
   "buffalo:evidence-graph":
@@ -2391,6 +2393,37 @@ export function createBuffaloMcpServer(): McpServer {
               "Run buffalo.find_projects only on approved roots.",
               "Show the redacted preview and what would be sent before creating anything.",
               "Create link-only projects only after I approve specific candidates.",
+            ].join("\n"),
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    "buffalo:first-work-record",
+    {
+      title: "First private work record",
+      description: buffaloPrompts["buffalo:first-work-record"],
+      argsSchema: {
+        root: z.string().optional(),
+      },
+    },
+    ({ root }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: [
+              "Use Buffalo to turn this repo into a private work-record preview.",
+              root
+                ? `Approved root: ${root}.`
+                : "First confirm the approved repo/root to scan.",
+              "Run buffalo.scan_repo on the approved repo/root.",
+              "Then build a concise record: project title, what it is, recent work, evidence/source signals, missing evidence, and next best proof.",
+              "Include a privacy receipt: local metadata only, no raw source dump, no secrets, no hosted write by default.",
+              "Ask before calling buffalo.add_projects, buffalo.save_work, or any hosted write.",
             ].join("\n"),
           },
         },

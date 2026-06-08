@@ -5,7 +5,7 @@
  *
  * A calm, click-through carousel that shows new builders what the workspace
  * will do for them — future-tense value props, kept honest (shipped surfaces
- * read as real; unshipped ones are marked "coming soon").
+ * read as real; unshipped ones are plainly marked as not-yet-live).
  *
  * Trigger: auto-opens once when the signed-in user's Firestore profile says
  * `onboardingCompleted === false` (set at signup). Gating on a strict `false`
@@ -60,8 +60,8 @@ type TourStep = {
 /**
  * Copy is deliberately future-tense: it describes what the workspace *will*
  * do once the builder connects a source, not what it has already done for
- * them. Cards 1–3 are shipped capabilities; card 4 is explicitly "coming
- * soon" so the surface never claims value it doesn't yet deliver.
+ * them. Cards 1–3 are shipped capabilities; card 4 is explicitly flagged as
+ * not-yet-live so the surface never claims value it doesn't yet deliver.
  */
 const STEPS: TourStep[] = [
   {
@@ -85,7 +85,7 @@ const STEPS: TourStep[] = [
     title: "Your AI tools will log work for you",
     body: "Plug Buffalo Projects into Claude and other MCP-aware tools, and the work they do gets captured through the connection.",
     icon: <Plug aria-hidden className="size-6" />,
-    note: "CLI logging is coming soon.",
+    note: "CLI logging is not live yet.",
     cta: { label: "Get your MCP key", href: "/app/settings#sources" },
   },
   {

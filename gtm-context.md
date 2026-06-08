@@ -1,11 +1,11 @@
 # GTM Context
 <!-- Written by /gtm-context. Read by every gtm-forge skill. Edit via /gtm-context update. -->
 project: Buffalo Projects
-updated: 2026-06-02
+updated: 2026-06-05
 
 ## ICP
 - Segment / size / role: College builders shipping in Buffalo, NY — students and recent grads at UB, Buffalo State, Canisius and nearby WNY schools who actually build things (code, demos, docs, projects), not just attend.
-- Geography / stage: Buffalo / Western New York. Pre-launch, builder-led. The launch wedge is the **work-velocity record**, not the broader ecosystem layer.
+- Geography / stage: Buffalo / Western New York. **Live but pre-outreach** — the product is deployed and all core surfaces ship (public page, JSON twin, vouches, MCP, CLI, GitHub OAuth), but founder-led GTM outreach has not started, so there are no real users/usage data yet (founder confirmed 2026-06-05). Builder-led. The launch wedge is the **work-velocity record**, not the broader ecosystem layer.
 - Secondary readers of the artifact: mentors, vouchers, and opportunity-holders (people who can validate or hire a builder) — and increasingly **AI agents** reading a builder's machine-readable record.
 
 ## Buying signals (signal beats volume in 2026)
@@ -38,7 +38,7 @@ updated: 2026-06-02
 
 ## Proof points
 <!-- Real numbers/logos/artifacts only. Directional honesty; no inflated multipliers. -->
-- Pre-launch — **no hard usage numbers to cite yet** (founder confirmed 2026-06-02). Keep all public claims as capability statements, not metrics.
+- Live but pre-outreach — **no hard usage numbers to cite yet** because distribution hasn't started, not because the product isn't built (founder confirmed 2026-06-05). Keep all public claims as capability statements, not metrics.
 - Real product capabilities that can be cited honestly: auto-population from terminal/GitHub/AI tools via the `buffalo-projects-mcp` package; idempotent milestone aggregation; a machine-readable `/b/[handle]/json` agent endpoint; on-the-record vouches; GitHub-optional day-one flow.
 
 ## Voice sample

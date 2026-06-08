@@ -74,9 +74,11 @@ describe("scanCodebase grouping", () => {
     });
 
     expect(result.candidates).toHaveLength(2);
+    // Titles are humanized package names (no README H1 in these subfolders), so
+    // a builder's page reads "Todo App", not the raw "todo-app" slug.
     expect(result.candidates.map((c) => c.title).sort()).toEqual([
-      "todo-app",
-      "weather-cli",
+      "Todo App",
+      "Weather Cli",
     ]);
   });
 

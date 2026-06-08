@@ -164,8 +164,18 @@ export function HomeScreen(_props: HomeScreenProps) {
             <m.p
               initial={reduce ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.42 }}
+              className="mt-8 max-w-[44ch] text-[18px] leading-[1.45] text-foreground md:text-[20px]"
+            >
+              Your work, for college builders shipping in Buffalo. One link,
+              kept current by your tools.
+            </m.p>
+
+            <m.p
+              initial={reduce ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.5 }}
-              className="mt-8 max-w-[44ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]"
+              className="mt-5 max-w-[44ch] text-[16px] leading-[1.5] text-foreground-secondary md:text-[17px]"
             >
               Start with one repo, live URL, doc, screenshot, resume, or plain
               description. Buffalo Projects turns it into a work record you can
