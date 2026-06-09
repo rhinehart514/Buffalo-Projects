@@ -30,12 +30,19 @@ export function FocusShell({
   cardClassName,
   align = "center",
   maxWidth = 440,
+  variant = "card",
 }: {
   children: ReactNode;
   fineprint?: ReactNode;
   cardClassName?: string;
   align?: "center" | "top";
   maxWidth?: number;
+  /**
+   * "card" — the focused single-purpose card (auth forms).
+   * "band" — an open layout with no card chrome, for wide working surfaces
+   * like the join work step (DESIGN.md: sections are bands, not cards).
+   */
+  variant?: "card" | "band";
 }) {
   return (
     <div
@@ -47,19 +54,25 @@ export function FocusShell({
       )}
     >
       {/* Brand wordmark lives in the (auth) nav header — no duplicate here. */}
-      <Card
-        animated
-        variant="raised"
-        padding="lg"
-        radius="lg"
-        className={cn(
-          "relative z-10 w-full ring-1 ring-success/10",
-          cardClassName,
-        )}
-        style={{ maxWidth }}
-      >
-        {children}
-      </Card>
+      {variant === "band" ? (
+        <div className="relative z-10 w-full" style={{ maxWidth }}>
+          {children}
+        </div>
+      ) : (
+        <Card
+          animated
+          variant="raised"
+          padding="lg"
+          radius="lg"
+          className={cn(
+            "relative z-10 w-full ring-1 ring-success/10",
+            cardClassName,
+          )}
+          style={{ maxWidth }}
+        >
+          {children}
+        </Card>
+      )}
 
       {fineprint && (
         <div

@@ -546,7 +546,7 @@ export function JoinWorkStep({
         className="mb-7 max-w-[560px]"
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] lg:items-start lg:gap-10">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] lg:items-start lg:gap-14">
         {/* Left: source bands — flat, hairline-divided, no nested cards */}
         <div className="flex flex-col">
           <WorkSection index="01" title="Link or description">

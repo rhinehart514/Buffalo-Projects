@@ -407,7 +407,8 @@ export function JoinScreen() {
   return (
     <FocusShell
       align="top"
-      maxWidth={step === "work" ? 900 : 560}
+      variant={step === "work" ? "band" : "card"}
+      maxWidth={step === "work" ? 1040 : 560}
       cardClassName="border-border shadow-sm"
       fineprint={
         user ? (

@@ -68,10 +68,12 @@ export function OwnerToolbar({ builderUid, privacy }: Props) {
       aria-label="Owner-only page tools"
       className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-lg sm:w-auto"
     >
+      {/* Floating chrome over the record: translucent material with an edge
+          highlight; the record beneath stays flat and opaque. */}
       <Card
         variant="raised"
         padding="sm"
-        className="flex flex-col gap-1 bg-card/95 sm:px-4 sm:py-3"
+        className="flex flex-col gap-1 border-border bg-card/65 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_8px_32px_-8px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:px-4 sm:py-3"
       >
         {/* Nav row */}
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
