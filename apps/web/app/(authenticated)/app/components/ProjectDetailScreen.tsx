@@ -7,6 +7,7 @@ import {
   Bot,
   Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   Github,
   ImagePlus,
@@ -50,6 +51,7 @@ import {
 import { EASE } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project, WorkEntry, WorkEntrySource } from "@/types/domain";
+import { getSiteUrl } from "@/utils/env";
 
 async function getIdToken(): Promise<string | null> {
   const { getAuth } = await import("firebase/auth");
@@ -481,6 +483,128 @@ function formatMonth(date: Date | string | undefined | null): string {
   return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
 }
 
+// ─── Published Dialog ────────────────────────────────────────────────
+// The send moment: publishing exists so the link gets sent. Surface the
+// live URL with copy/open affordances the instant it goes public, instead
+// of leaving the builder to hunt for their own page.
+
+function PublishedDialog({
+  projectUrl,
+  profileUrl,
+  onClose,
+}: {
+  projectUrl: string;
+  profileUrl: string;
+  onClose: () => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  const displayUrl = projectUrl.replace(/^https?:\/\//, "");
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(projectUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Could not copy — select the link and copy it manually");
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <Surface
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="published-dialog-title"
+        variant="raised"
+        radius="lg"
+        padding="none"
+        className="animate-in w-full max-w-[480px]"
+      >
+        <div className="flex items-start justify-between border-b border-border px-5 py-4">
+          <div>
+            <p className="eyebrow">Published</p>
+            <h2
+              id="published-dialog-title"
+              className="mt-1 text-[17px] font-semibold text-foreground"
+            >
+              Your page is live.
+            </h2>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={onClose}
+            aria-label="Close dialog"
+          >
+            <X size={18} strokeWidth={1.8} />
+          </Button>
+        </div>
+
+        <div className="flex flex-col gap-4 px-5 py-5">
+          <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-muted/45 px-3.5 py-3">
+            <span className="truncate font-mono text-[13px] text-foreground">
+              {displayUrl}
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => void handleCopy()}
+              className="shrink-0"
+            >
+              {copied ? (
+                <>
+                  <Check size={14} strokeWidth={1.8} />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy size={14} strokeWidth={1.8} />
+                  Copy
+                </>
+              )}
+            </Button>
+          </div>
+          <p className="text-[13px] leading-relaxed text-foreground-secondary">
+            Send it to a mentor, a recruiter, or someone who saw the work. Every
+            project you publish also builds your full record at{" "}
+            <a
+              href={profileUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-foreground underline underline-offset-2"
+            >
+              {profileUrl.replace(/^https?:\/\//, "")}
+            </a>
+            .
+          </p>
+        </div>
+
+        <div className="flex justify-end gap-2 border-t border-border px-5 py-4">
+          <Button variant="ghost" size="md" onClick={onClose}>
+            Done
+          </Button>
+          <Button asChild variant="primary" size="md">
+            <a href={projectUrl} target="_blank" rel="noreferrer">
+              Open page
+              <ExternalLink size={14} strokeWidth={1.8} />
+            </a>
+          </Button>
+        </div>
+      </Surface>
+    </div>
+  );
+}
+
 // ─── Edit Modal ──────────────────────────────────────────────────────
 
 interface EditModalProps {
@@ -754,6 +878,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
   const [newEntry, setNewEntry] = useState("");
   const [addingEntry, setAddingEntry] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [publishedOpen, setPublishedOpen] = useState(false);
   const [syncingGithub, setSyncingGithub] = useState(false);
   const [builderHandle, setBuilderHandle] = useState<string | null>(null);
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
@@ -876,9 +1001,17 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
         toast.error("Could not update visibility");
         return;
       }
-      toast.success(
-        nextPrivacy === "public" ? "Project published" : "Project made private",
-      );
+      // Publishing is the send moment — surface the live URL instead of a
+      // toast so "send the link" has an actual moment in the product.
+      if (nextPrivacy === "public" && builderHandle) {
+        setPublishedOpen(true);
+      } else {
+        toast.success(
+          nextPrivacy === "public"
+            ? "Project published"
+            : "Project made private",
+        );
+      }
       void fetchProject();
     } catch {
       toast.error("Could not update visibility");
@@ -1204,6 +1337,9 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
   // GitHub feeds THIS project's log only when the account is connected AND a
   // repo is bound to the project (commits link by repo-URL match).
   const githubConnectedToProject = hasGithub && Boolean(project.githubRepoUrl);
+  // "Connected" for the CLI means observed CLI writes on this project — a
+  // key proves capability, only an entry proves the tool ran.
+  const cliHasLogged = workEntries.some((entry) => entry.source === "cli");
   const sourceItems: SourceDockItem[] = [
     {
       id: "manual",
@@ -1237,10 +1373,12 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
     {
       id: "cli",
       label: "CLI",
-      detail: hasApiKey
-        ? "Log work straight from your terminal."
-        : "Use the CLI with your API key to log work.",
-      state: hasApiKey ? "connected" : "idle",
+      detail: cliHasLogged
+        ? "Work logged from your terminal lands on this record."
+        : hasApiKey
+          ? "Install buffalo-projects and log work with your key."
+          : "Use the CLI with your API key to log work.",
+      state: cliHasLogged ? "connected" : "idle",
       icon: <Terminal size={15} strokeWidth={1.6} />,
       href: "/app/settings#sources",
     },
@@ -1588,17 +1726,33 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
 
             <div className="h-px bg-border" />
 
-            {/* Forward-tense value slots — the never-empty record shows its
-                trajectory. Validation is available now (empty until requested);
-                Agent-readable + Opportunity are honestly tagged "soon". */}
+            {/* Value slots — the never-empty record shows its trajectory.
+                Validation + Agent-readable are live now; Opportunity is
+                honestly tagged "soon". */}
             <div className="flex flex-col gap-4">
               <RecordSlot icon={CheckCircle2} label="Validation">
                 Vouches will appear here once requested — third-party validation
                 that travels with the work. Ask from any update on the left.
               </RecordSlot>
-              <RecordSlot icon={Bot} label="Agent-readable" coming>
-                Your record will be machine-readable as JSON + MCP, so the
-                agents doing the looking read it straight from the source.
+              <RecordSlot
+                icon={Bot}
+                label="Agent-readable"
+                action={
+                  builderHandle ? (
+                    <a
+                      href={`/b/${builderHandle}/json`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-mono text-[9px] uppercase tracking-[0.12em] text-foreground-tertiary underline underline-offset-2 hover:text-foreground"
+                    >
+                      JSON
+                    </a>
+                  ) : undefined
+                }
+              >
+                Your record is machine-readable today — a JSON twin of your
+                public page plus MCP, so the agents doing the looking read it
+                straight from the source.
               </RecordSlot>
               <RecordSlot icon={Sparkles} label="Opportunity" coming>
                 As your record grows, matched opportunities will route to your
@@ -1652,6 +1806,15 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
           project={project}
           onClose={() => setEditOpen(false)}
           onSaved={() => void fetchProject()}
+        />
+      )}
+
+      {/* Send moment — shown right after a successful publish */}
+      {publishedOpen && builderHandle && (
+        <PublishedDialog
+          projectUrl={`${getSiteUrl()}/b/${builderHandle}/${project.slug ?? project.id}`}
+          profileUrl={`${getSiteUrl()}/b/${builderHandle}`}
+          onClose={() => setPublishedOpen(false)}
         />
       )}
     </PageShell>

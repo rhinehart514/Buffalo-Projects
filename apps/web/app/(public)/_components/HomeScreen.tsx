@@ -30,7 +30,7 @@ interface HomeScreenProps {
 // Confident exponential ease-out. No bounce, no elastic.
 const EASE_EXPO = [0.16, 1, 0.3, 1] as const;
 
-const HEADLINE_WORDS = ["Show", "what", "you", "ship."];
+const HEADLINE_WORDS = ["Claim", "what", "you", "shipped."];
 
 // Section enters once on scroll: fade + rise, decisive easing.
 function Reveal({
@@ -167,8 +167,8 @@ export function HomeScreen(_props: HomeScreenProps) {
               transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.42 }}
               className="mt-8 max-w-[44ch] text-[18px] leading-[1.45] text-foreground md:text-[20px]"
             >
-              Your work, for college builders shipping in Buffalo. One link,
-              kept current by your tools.
+              Real commits, real links, and people who saw the work — one record
+              your tools keep current.
             </m.p>
 
             <m.p
@@ -178,10 +178,11 @@ export function HomeScreen(_props: HomeScreenProps) {
               className="mt-5 max-w-[44ch] text-[16px] leading-[1.5] text-foreground-secondary md:text-[17px]"
             >
               Start with one repo, live URL, doc, screenshot, resume, or plain
-              description. Buffalo Projects turns it into a work record you can
-              send, keep current, and back with vouches. Every week Buffalo
-              ships a new public push — watch the progress and help choose what
-              builds the ecosystem next.
+              description. Buffalo Projects turns it into a work record with the
+              receipts attached — sources on every entry, vouches from people
+              who watched you build. Every week Buffalo Projects ships a new
+              public push — watch the progress and help choose what builds the
+              ecosystem next.
             </m.p>
 
             <m.div

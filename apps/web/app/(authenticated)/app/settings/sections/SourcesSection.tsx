@@ -256,7 +256,7 @@ export function SourcesSection({
             icon={<Terminal size={16} strokeWidth={1.7} />}
             name="CLI"
             detail="author from the terminal"
-            status={{ label: "Installable", connected: true }}
+            status={{ label: "Installable", connected: false }}
           />
           <p className="text-[13px] leading-relaxed text-foreground-secondary">
             Install the terminal CLI to scan repos, create local project files,

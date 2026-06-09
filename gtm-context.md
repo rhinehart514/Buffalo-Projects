@@ -1,11 +1,12 @@
 # GTM Context
 <!-- Written by /gtm-context. Read by every gtm-forge skill. Edit via /gtm-context update. -->
 project: Buffalo Projects
-updated: 2026-06-05
+updated: 2026-06-08
 
 ## ICP
 - Segment / size / role: College builders shipping in Buffalo, NY — students and recent grads at UB, Buffalo State, Canisius and nearby WNY schools who actually build things (code, demos, docs, projects), not just attend.
 - Geography / stage: Buffalo / Western New York. **Live but pre-outreach** — the product is deployed and all core surfaces ship (public page, JSON twin, vouches, MCP, CLI, GitHub OAuth), but founder-led GTM outreach has not started, so there are no real users/usage data yet (founder confirmed 2026-06-05). Builder-led. The launch wedge is the **work-velocity record**, not the broader ecosystem layer.
+- **Binding constraint (verified 2026-06-08): the dogfood gate is still closed.** `buffaloprojects.com/b/jacob-rhinehart/json` returns HTTP 404 — no real, published, non-empty builder page exists in production. `gtm/outreach-targets.md` gates every send on "builder #1 live"; the `buffalo-gtm` skill's verifier refuses to greenlight outreach against a 404/empty page. **One 30-minute non-build action (founder completes `/join`, publishes one real project public) unblocks the entire GTM machine.** This has slipped 18 days past the kill rule `gtm/velocity-run.md` set on 2026-05-21.
 - Secondary readers of the artifact: mentors, vouchers, and opportunity-holders (people who can validate or hire a builder) — and increasingly **AI agents** reading a builder's machine-readable record.
 
 ## Buying signals (signal beats volume in 2026)
@@ -55,4 +56,10 @@ updated: 2026-06-05
 
 ## Distribution channels in play
 - **Founder LinkedIn / X** (`@buffaloprojects` on X) — the active channel today; founder-led organic posting.
-- TODO (not yet active, candidates flagged for later): campus orgs / UB-Buff State-Canisius CS clubs, Luma events (`/events` surface exists), student Discord/GroupMe. Earning a **third-party mention** in any of these is cited ~6.5x more than the own domain — higher GEO leverage than on-page polish once live.
+- **Verified named Buffalo channels (researched 2026-06-08, ranked by cost-to-first-real-builder):**
+  1. **UB Hacking Fall 2025 Devpost teams** — 416 named, pre-qualified ICP teams; gallery live now at `ub-hacking-fall-2025.devpost.com/project-gallery`. Lowest-friction move: DM/email ~10 teams whose project actually deployed. Message already drafted (`gtm/outreach-targets.md` Target 2). **No Fall 2026 wait — reachable this week.**
+  2. **MakeOpenSource (MOS)** — UB open-source club, Wednesdays 4pm O'Brian Hall Rm 5 (Fall/Spring); Discord at `makeopensource.org/discord` is the always-on bridge between semesters. President Alan Soto, VP Alex McHugh. Exact ICP (builders with repos + AI tools).
+  3. **UB ACM Hack Nights** — semester-long build program, `ubacm.org@gmail.com`; dense cohort (~52) that ships over weeks. Target 3 in outreach doc.
+- **Highest-leverage contacts:** UB Hacking faculty advisors **Matthew Hertz (mhertz@buffalo.edu), Alan Hunt (ahunt@buffalo.edu), Christian Miller (cwmiller@buffalo.edu)** — one yes unlocks a mention in the post-event email to 400+ participants. Organizer contact: `contact@ubhacking.com`.
+- **Secondary / later:** UB Forge (Amaan Sheikh, `contactubforge@gmail.com`), UB CSE Demo Day (Fall 2026 / December, capstone seniors), WNY48, Buffalo Open Coffee Club (Tuesdays, Seneca One — voucher/mentor channel, not student acquisition). Buffalo State / Canisius / Daemen have no comparable digital builder surface — wait until UB proof pages validate the model. Full sourced directory: `gtm/local-events-directory.md`.
+- Earning a **third-party mention** in any of these is cited ~6.5x more than the own domain — higher GEO leverage than on-page polish once live.

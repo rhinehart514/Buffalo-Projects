@@ -13,6 +13,7 @@ const USER_AGENT = "BuffaloProjectsBot/1.0 (+https://buffaloprojects.com)";
 
 export type ArtifactType =
   | "github"
+  | "devpost"
   | "notion"
   | "social"
   | "url"
@@ -94,6 +95,9 @@ function detectType(url: URL): ArtifactType {
 
   if (host === "github.com") {
     return "github";
+  }
+  if (host === "devpost.com" || host.endsWith(".devpost.com")) {
+    return "devpost";
   }
   if (
     host === "notion.so" ||
@@ -183,6 +187,131 @@ function extractOgFromHtml(html: string, fallbackUrl: string): OgData {
 }
 
 // ─── GitHub Parser ───────────────────────────────────────────────────
+
+// ─── Devpost Project Extraction ──────────────────────────────────────
+
+/** True for a Devpost project page (devpost.com/software/<slug>). */
+function isDevpostProjectUrl(url: URL): boolean {
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  return host === "devpost.com" && /^\/software\/[^/]+/.test(url.pathname);
+}
+
+// Hosts that appear on every Devpost page chrome rather than in a team's own
+// "Try it out" links — never evidence of the project itself.
+const DEVPOST_LINK_NOISE = new Set([
+  "devpost.com",
+  "help.devpost.com",
+  "info.devpost.com",
+  "twitter.com",
+  "x.com",
+  "facebook.com",
+  "instagram.com",
+  "linkedin.com",
+  "youtube.com",
+]);
+
+/**
+ * Pull the project's own outbound links from a Devpost page: the
+ * "Try it out" nav (demo URLs, repos) plus any GitHub repo links in the
+ * body. These become evidenceLinks so a hackathon project arrives with
+ * its receipts — the deployed URL and the repo — already attached.
+ */
+function extractDevpostLinks(html: string): string[] {
+  const links: string[] = [];
+  const seen = new Set<string>();
+
+  const push = (raw: string) => {
+    let parsed: URL;
+    try {
+      parsed = new URL(raw);
+    } catch {
+      return;
+    }
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    if (DEVPOST_LINK_NOISE.has(host) || host.endsWith(".devpost.com")) {
+      return;
+    }
+    const normalized = parsed.toString();
+    if (!seen.has(normalized)) {
+      seen.add(normalized);
+      links.push(normalized);
+    }
+  };
+
+  // The "Try it out" links live in a nav/ul tagged app-links.
+  const appLinksBlock =
+    /class="[^"]*app-links[^"]*"[\s\S]*?<\/(?:nav|ul)>/i.exec(html)?.[0];
+  if (appLinksBlock) {
+    let match: RegExpExecArray | null;
+    const hrefRegex = /href="(https?:\/\/[^"]+)"/gi;
+    while ((match = hrefRegex.exec(appLinksBlock)) !== null) {
+      push(match[1]!);
+    }
+  }
+
+  // GitHub repo links anywhere on the page (submission write-ups often link
+  // the repo in the body instead of the app-links nav).
+  let ghMatch: RegExpExecArray | null;
+  const ghRegex =
+    /href="(https?:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\/?"/gi;
+  while ((ghMatch = ghRegex.exec(html)) !== null) {
+    push(ghMatch[1]!);
+  }
+
+  return links.slice(0, 6);
+}
+
+/**
+ * A Devpost project page is the highest-intent artifact a hackathon builder
+ * holds — parse it first-class: OG title/tagline/thumbnail plus the team's
+ * own demo + repo links as evidence.
+ */
+async function parseDevpostProject(rawUrl: string): Promise<ParsedArtifact> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(rawUrl, {
+      headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
+      signal: controller.signal,
+      redirect: "follow",
+    });
+    if (!res.ok) {
+      return {
+        type: "devpost",
+        title: titleFromUrl(rawUrl),
+        description: "",
+        sourceUrl: rawUrl,
+        enriched: false,
+      };
+    }
+
+    const html = await res.text();
+    const og = extractOgFromHtml(html, rawUrl);
+    const evidenceLinks = extractDevpostLinks(html);
+    const enriched = Boolean(og.title && og.title !== rawUrl);
+
+    return {
+      type: "devpost",
+      title: enriched ? og.title : titleFromUrl(rawUrl),
+      description: og.description,
+      imageUrl: og.imageUrl,
+      sourceUrl: rawUrl,
+      evidenceLinks: evidenceLinks.length > 0 ? evidenceLinks : undefined,
+      enriched,
+    };
+  } catch {
+    return {
+      type: "devpost",
+      title: titleFromUrl(rawUrl),
+      description: "",
+      sourceUrl: rawUrl,
+      enriched: false,
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function parseGitHubPath(url: URL): { owner: string; repo: string } | null {
   const parts = url.pathname.replace(/^\//, "").split("/").filter(Boolean);
@@ -408,6 +537,17 @@ async function parseTextWithEmbeddedSource(
     }
   }
 
+  // Embedded Devpost project link → enrich with the page's tagline and the
+  // team's demo/repo links, keeping any surrounding prose as the title.
+  if (type === "devpost" && isDevpostProjectUrl(source.url)) {
+    const devpost = await parseDevpostProject(source.raw);
+    return {
+      ...devpost,
+      title: artifact.title || devpost.title,
+      description: artifact.description || devpost.description,
+    };
+  }
+
   return {
     ...artifact,
     type,
@@ -430,6 +570,12 @@ export async function parseArtifact(input: string): Promise<ParsedArtifact> {
   }
 
   const type = detectType(parsed);
+
+  // Devpost project page → deep parse: tagline + the team's demo/repo links.
+  // Other Devpost URLs (event galleries, profiles) fall through to OG scrape.
+  if (type === "devpost" && isDevpostProjectUrl(parsed)) {
+    return parseDevpostProject(trimmed);
+  }
 
   if (type === "github") {
     const repoPath = parseGitHubPath(parsed);

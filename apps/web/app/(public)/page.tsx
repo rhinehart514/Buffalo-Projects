@@ -8,7 +8,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "Buffalo Projects turns projects, links, docs, and commits into a work-velocity record college builders can send for vouches, mentors, and opportunities.";
+  "Buffalo Projects turns projects, links, docs, and commits into a work record with receipts — real sources and on-the-record vouches college builders in Buffalo can send for mentors and opportunities.";
 
 // Profiles the brand owns. Each verified entry helps AI answer engines resolve
 // "Buffalo Projects" to a trusted entity (the sameAs lever, ~+34% citation lift).
@@ -30,6 +30,10 @@ const FAQ = [
   {
     q: "How is Buffalo Projects different from LinkedIn?",
     a: "LinkedIn shows claims — titles and self-described experience. Buffalo Projects shows the shipped work itself: repos, demos, docs, and commits, how they changed over time, with on-the-record vouches from people who saw the work.",
+  },
+  {
+    q: "Is Buffalo Projects a portfolio site or a resume?",
+    a: "Neither — it sits upstream of both. A resume makes claims and a portfolio is a snapshot you maintain by hand. Buffalo Projects is a record that writes itself from your terminal, GitHub, and AI tools, shows how the work changed over time, and carries vouches from people who watched it happen. It's the receipts your resume links to.",
   },
   {
     q: "What if I don't have much to show yet?",
@@ -86,10 +90,10 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: "Buffalo Projects — Show your work.",
+  title: "Buffalo Projects — Claim what you shipped.",
   description: DESCRIPTION,
   openGraph: {
-    title: "Buffalo Projects — Show your work.",
+    title: "Buffalo Projects — Claim what you shipped.",
     description: DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -98,7 +102,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og.png`,
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — Show your work.",
+        alt: "Buffalo Projects — Claim what you shipped.",
       },
     ],
     type: "website",
@@ -106,7 +110,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — Show your work.",
+    title: "Buffalo Projects — Claim what you shipped.",
     description: DESCRIPTION,
     images: [`${SITE_URL}/og.png`],
   },

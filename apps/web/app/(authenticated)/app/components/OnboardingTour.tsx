@@ -85,7 +85,7 @@ const STEPS: TourStep[] = [
     title: "Your AI tools will log work for you",
     body: "Plug Buffalo Projects into Claude and other MCP-aware tools, and the work they do gets captured through the connection.",
     icon: <Plug aria-hidden className="size-6" />,
-    note: "CLI logging is not live yet.",
+    note: "The buffalo-projects CLI logs from your terminal with the same key.",
     cta: { label: "Get your MCP key", href: "/app/settings#sources" },
   },
   {

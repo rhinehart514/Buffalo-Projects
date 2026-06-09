@@ -221,6 +221,64 @@ describe("artifactParserService", () => {
       expect(result.type).toBe("notion");
     });
 
+    it("deep-parses a Devpost project page with demo + repo evidence", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () =>
+          `<html>
+            <meta property="og:title" content="CampusCart">
+            <meta property="og:description" content="Group grocery runs for dorms.">
+            <nav class="app-links">
+              <a href="https://campuscart.vercel.app">Try it out</a>
+              <a href="https://devpost.com/help">Help</a>
+            </nav>
+            <div><a href="https://github.com/team/campuscart">GitHub Repo</a></div>
+          </html>`,
+      });
+
+      const result = await parseArtifact(
+        "https://devpost.com/software/campuscart",
+      );
+
+      expect(result.type).toBe("devpost");
+      expect(result.title).toBe("CampusCart");
+      expect(result.description).toBe("Group grocery runs for dorms.");
+      expect(result.evidenceLinks).toEqual([
+        "https://campuscart.vercel.app/",
+        "https://github.com/team/campuscart",
+      ]);
+      expect(result.enriched).toBe(true);
+    });
+
+    it("falls back to OG scrape for non-project Devpost URLs", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        text: async () =>
+          '<html><meta property="og:title" content="UB Hacking Fall 2025"></html>',
+      });
+
+      const result = await parseArtifact(
+        "https://ub-hacking-fall-2025.devpost.com/project-gallery",
+      );
+
+      expect(result.type).toBe("devpost");
+      expect(result.title).toBe("UB Hacking Fall 2025");
+      expect(result.evidenceLinks).toBeUndefined();
+    });
+
+    it("keeps a fetch-failed Devpost project usable with a URL-derived title", async () => {
+      mockFetch.mockRejectedValueOnce(new Error("network down"));
+
+      const result = await parseArtifact(
+        "https://devpost.com/software/campus-cart",
+      );
+
+      expect(result.type).toBe("devpost");
+      expect(result.enriched).toBe(false);
+      expect(result.sourceUrl).toBe("https://devpost.com/software/campus-cart");
+      expect(result.title.length).toBeGreaterThan(0);
+    });
+
     it("detects Twitter/X URLs", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,

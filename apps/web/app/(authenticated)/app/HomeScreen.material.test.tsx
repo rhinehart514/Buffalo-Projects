@@ -149,8 +149,14 @@ describe("App HomeScreen material workspace", () => {
     expect(screen.getByText("MCP")).toBeInTheDocument();
     expect(screen.getAllByText("Connected").length).toBeGreaterThanOrEqual(2);
     // "CLI" now appears both as a source-filter chip and in the source list.
+    // No CLI entries in the mock, so the row offers install — never a fake
+    // "Connected" off the API key, and no stale "Soon" (the CLI is live).
     expect(screen.getAllByText("CLI").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("Soon")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Install buffalo-projects and log work from your terminal.",
+      ),
+    ).toBeInTheDocument();
     expect(screen.getAllByText("This week").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Shipped the source dock")).toBeInTheDocument();
     expect(

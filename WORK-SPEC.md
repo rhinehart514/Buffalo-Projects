@@ -57,7 +57,8 @@ part — it cures the incoherence directly.
 | Public page | **[Name]'s work** |
 | Input verb | **log** your work |
 | Output verb | **show** your work |
-| Landing headline | **Show your work velocity.** |
+| Entry verb (post-ship moment) | **claim** what you shipped |
+| Landing headline | **Claim what you shipped.** (updated 2026-06-09, see §8a) |
 | Primary CTA | **Start with one project** or **Show your work** (`/join`) |
 
 Banned synonyms — delete on sight:
@@ -439,12 +440,17 @@ for the core work-record surface.
 
 ## 8a. Positioning line
 
-The hero/positioning line is now **"Show your work velocity."** The
-supporting line should explain Buffalo Projects plainly: it connects
-projects, GitHub, links, resumes/docs, MCP/CLI, and validation into a
-record of what a builder keeps shipping. `/gtm` may sharpen audience,
-channel, and proof, but it should not return to "public work page" as the
-primary promise.
+**Updated 2026-06-09** (follows the 2026-06-08 strategy checkpoint: the
+felt pain is the post-ship moment — being seen and believed — not a
+logging habit). The hero line is now **"Claim what you shipped."** with a
+receipts support line: real commits, real links, and people who saw the
+work, in a record the builder's tools keep current. "Work" remains the
+product noun; "claim" is the entry verb at the post-ship moment; velocity
+remains the progression feature, not the headline. The record positions
+*upstream* of resumes and portfolios — they make claims, it holds the
+receipts — never as a competing portfolio site. `/gtm` may sharpen
+audience, channel, and proof, but it should not return to "public work
+page" as the primary promise.
 
 ## 9. GTM handoff (for `/gtm`)
 

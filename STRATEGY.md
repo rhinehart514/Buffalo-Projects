@@ -291,6 +291,8 @@ The landing should communicate:
 
 Preferred language:
 
+- Claim what you shipped. (hero, 2026-06-09 — the post-ship moment)
+- Real commits, real links, and people who saw the work.
 - Show your work velocity.
 - Start with one project.
 - For college builders shipping in Buffalo.
@@ -401,3 +403,111 @@ Do not let monetization distort the work record.
 
 Buffalo Projects becomes the place where Buffalo startup momentum is
 captured, made visible, routed, and compounded.
+
+## Strategic State — 2026-06-08
+
+A dated checkpoint. This section records the honest current-state read and
+the wedge sharpening from a divergent strategy review. It does not replace
+the position above; it constrains what is worth doing *now*.
+
+### The honest read
+
+The product is built far ahead of its evidence. Three apps, five packages,
+23 MCP tools, six crons, GEO/citation infrastructure, and a full GTM doc
+suite — all touched by **zero real users**. The binding constraint is
+**distribution, not product**, and more precisely it is one unshipped
+non-build action.
+
+**Fact (verified 2026-06-08):** `buffaloprojects.com/b/jacob-rhinehart/json`
+returns HTTP 404. No real, published, non-empty builder page exists in
+production. `gtm/outreach-targets.md` gates all outreach on "builder #1
+live"; the `buffalo-gtm` skill's artifact verifier refuses to greenlight a
+send against a 404/empty page. So the entire GTM machine is blocked on a
+~30-minute action the founder controls (complete `/join`, publish one real
+project public) that has slipped 18 days past the kill rule
+`gtm/velocity-run.md` set on 2026-05-21.
+
+### Wedge sharpening (informed by external evidence)
+
+WORK-SPEC §10's falsifiable assumption — "does a Buffalo CS student feel
+logging pain?" — is now better-informed. External evidence (comp graveyard:
+Polywork shut Jan 2025, Read.cv acqui-hired/shut 2025, Fueler pre-PMF at
+80k users; the PMC study of 22,183 Devpost projects showing ~5% see any
+activity past six months; AI now spins a portfolio shell in under an hour)
+points to one conclusion:
+
+- **The felt pain is "being seen / believed / getting the opportunity," not
+  "logging."** A daily-log habit is a vitamin that journaling tools reliably
+  fail to make stick.
+- **The painkiller is the post-ship moment** — "I shipped a real thing and
+  it's about to go invisible; where does it go now?" — at the hackathon /
+  release / demo-day boundary, not a recurring habit.
+- **The two elements AI cannot commoditize are the moat:** automatic
+  source-backed aggregation (GitHub/MCP/CLI) and on-the-record third-party
+  **vouches**. A generated portfolio proves nothing; a record of real
+  commits plus a mentor who attests "I saw this get built" proves something.
+
+This does **not** require rebuilding the product. It is a copy/GTM
+reframing of the entry question from *"log your work"* to *"claim your
+shipped work and get it vouched, before it rots."*
+
+### What the divergence converged on
+
+Five independent strategic lenses (distribution-first, niche-down to the
+post-hackathon receipt, agent-readable-as-channel, event-output-page,
+adversarial pivot-to-demand-side) were scored on the founder rubric. They
+disagreed on altitude but **converged on the same first move**: publish
+builder #1 and make human contact. Even the adversarial "change the object"
+lens concluded that changing the noun before any reality contact is
+sophisticated avoidance of the one move every bet requires.
+
+- **Lead bet — the Post-Hackathon Receipt (scored highest):** claim your
+  shipped hackathon/project work in the decay window, with an organizer or
+  mentor vouch attached. Activated builder-side (Devpost team DMs) and
+  carried organizer-side (the event-output page). These are the same wedge
+  at two altitudes.
+- **Demote to background instrument:** "agents read your record" as a
+  *primary* channel — founder-flattering, gated on the same prerequisite
+  (one published builder), no faster to first customer than emailing the
+  teams the repo already has drafted messages for. Keep the JSON twin / MCP
+  / GEO as a moat and a future demand-side wedge, not the launch headline.
+- **Deferred (where the money likely is, later):** the employer/demand
+  side — a Buffalo founder/recruiter paying $29–99/mo to query "who in
+  Buffalo actually shipped X." Real but cold-start-hard; gated on 10–20
+  live, discoverable builders existing first. Do not build the employer-side
+  MCP until a buyer says they'd pay.
+
+### Re-armed kill rule
+
+Run one weekly send loop for **3 consecutive weeks** (publish builder #1 →
+send to a named target → log the result). If after 3 weeks zero real
+Buffalo builders have published a non-empty `/b/[handle]` **and** zero named
+carriers (UB Hacking org, the three faculty advisors, any of the Devpost
+teams) have replied with intent: the wedge is not pulling organically. Stop
+net-new product work and switch to in-person touch at a UB CS space (MOS
+Wednesdays in Fall, or direct faculty contact now).
+
+### Pre-flight honesty fixes (before any first send)
+
+Three surfaces over-claim and would burn a first recruited builder's trust
+(`buffalo-gtm` / honest-surfaces rule). Fix before sending, not after:
+
+1. **CLI state mismatch (HIGH).** Settings labels CLI "Installable /
+   connected: true" (`SourcesSection.tsx:259`) while the hub source dock
+   says "Soon" and the onboarding tour says "not live yet." Pick one truth
+   and apply it everywhere.
+2. **"Sign in to vouch" dead-end (HIGH).** `/mentors` offers a sign-in
+   vouch path that has no post-signin UI; the only built path is the token
+   link. Remove the unbuilt path or build the minimal form.
+3. **"Agent-readable: Soon" mislabel (MEDIUM).** `ProjectDetailScreen`
+   tags the JSON twin "Soon" though `/b/[handle]/json` and the MCP are
+   live. Replace with real links — it is one of the strongest
+   first-impression differentiators.
+
+### GTM loops
+
+The personalized GTM loops/harnesses for this repo live in
+`gtm/loops.md` — six interactive (free-pool) loops, each gated on the
+dogfood-artifact verifier. None should be wired to the scheduled/headless
+metered pool (the June-15-2026 split) without explicit founder opt-in and a
+stated cost.

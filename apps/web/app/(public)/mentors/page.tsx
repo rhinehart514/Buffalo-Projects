@@ -54,7 +54,7 @@ export default function MentorsLandingPage() {
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/signin">Sign in to vouch</Link>
+              <Link href="#how-it-works">How vouching works</Link>
             </Button>
           </div>
         </div>
@@ -133,11 +133,14 @@ export default function MentorsLandingPage() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="border-t border-border">
+      <section
+        id="how-it-works"
+        className="border-t border-border scroll-mt-24"
+      >
         <div className="mx-auto max-w-[1100px] px-6 py-24 md:px-10 md:py-28">
           <p className="eyebrow">How it works</p>
           <h2 className="mt-5 text-[28px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[36px]">
-            Two ways in.
+            It starts with their link.
           </h2>
 
           <div className="mt-10 grid gap-3 md:grid-cols-2">
@@ -155,13 +158,14 @@ export default function MentorsLandingPage() {
             </Card>
             <Card variant="interactive" padding="xl">
               <CardHeader>
-                <CardMeta>Signed in</CardMeta>
+                <CardMeta>No link yet?</CardMeta>
                 <CardTitle as="h3" className="text-[20px]">
-                  Open their page and vouch directly.
+                  Ask the person you watched ship.
                 </CardTitle>
                 <CardDescription className="text-[14px]">
-                  Sign in once, open the page of someone you&rsquo;ve worked
-                  with, and attach a structured vouch to their page.
+                  Builders generate a vouch link from any project in seconds. If
+                  someone you&rsquo;ve worked with is on Buffalo Projects, ask
+                  them to send you one.
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -201,11 +205,10 @@ export default function MentorsLandingPage() {
           <h2 className="max-w-[18ch] text-[40px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[56px] md:text-[64px]">
             Watched someone ship? Vouch for them.
           </h2>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link href="/signin">Sign in to vouch</Link>
-            </Button>
-          </div>
+          <p className="mt-10 max-w-[46ch] text-[16px] leading-[1.55] text-foreground-secondary">
+            Ask them to send you their vouch link. Three fields, two minutes, no
+            account needed — and it lives on their page for good.
+          </p>
         </div>
       </section>
     </div>

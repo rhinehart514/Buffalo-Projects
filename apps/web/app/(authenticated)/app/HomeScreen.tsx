@@ -261,7 +261,11 @@ function QuickLog({
     <MaterialLayer tone="strong" className="rounded-shell p-3">
       <Textarea
         ref={titleRef}
-        label={fixedProjectId ? "Log an update to this project" : "What shipped or changed?"}
+        label={
+          fixedProjectId
+            ? "Log an update to this project"
+            : "What shipped or changed?"
+        }
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         onFocus={() => setExpanded(true)}
@@ -410,7 +414,9 @@ function EntryInspector({
 }) {
   const [editing, setEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState(entry.title);
-  const [draftAnnotation, setDraftAnnotation] = useState(entry.annotation ?? "");
+  const [draftAnnotation, setDraftAnnotation] = useState(
+    entry.annotation ?? "",
+  );
   const [draftProjectId, setDraftProjectId] = useState(entry.projectId ?? "");
 
   // Reset the editor when a different entry is selected.
@@ -669,7 +675,9 @@ function ProjectInspector({
               key={entry.id}
               entry={entry}
               projectTitle={
-                entry.projectId ? projectMap.get(entry.projectId)?.title : undefined
+                entry.projectId
+                  ? projectMap.get(entry.projectId)?.title
+                  : undefined
               }
               selected={entry.id === selectedEntryId}
               onSelect={() => onSelectEntry(entry.id)}
@@ -692,7 +700,13 @@ interface NeedItem {
   onClick?: () => void;
 }
 
-function NeedRow({ icon, text, actionLabel, href, onClick }: Omit<NeedItem, "key">) {
+function NeedRow({
+  icon,
+  text,
+  actionLabel,
+  href,
+  onClick,
+}: Omit<NeedItem, "key">) {
   const button = href ? (
     <Button asChild variant="ghost" size="sm">
       <Link href={href}>{actionLabel}</Link>
@@ -872,10 +886,12 @@ export function HomeScreen() {
   const [activeDay, setActiveDay] = useState<string | null>(null);
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
 
-  const [updatingVisibilityId, setUpdatingVisibilityId] = useState<string | null>(
+  const [updatingVisibilityId, setUpdatingVisibilityId] = useState<
+    string | null
+  >(null);
+  const [savingEntryEditId, setSavingEntryEditId] = useState<string | null>(
     null,
   );
-  const [savingEntryEditId, setSavingEntryEditId] = useState<string | null>(null);
   const [requestingVouchEntryId, setRequestingVouchEntryId] = useState<
     string | null
   >(null);
@@ -906,7 +922,10 @@ export function HomeScreen() {
 
   const focusWorkComposer = useCallback(() => {
     workComposerRef.current?.focus();
-    workComposerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    workComposerRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
   }, []);
 
   // ⌘K / Ctrl+K focuses the quick-log composer.
@@ -926,7 +945,8 @@ export function HomeScreen() {
       if (!entry.sourceEntryId || !entry.visibility || updatingVisibilityId) {
         return;
       }
-      const nextVisibility = entry.visibility === "public" ? "private" : "public";
+      const nextVisibility =
+        entry.visibility === "public" ? "private" : "public";
       setUpdatingVisibilityId(entry.sourceEntryId);
       void (async () => {
         try {
@@ -936,14 +956,17 @@ export function HomeScreen() {
             toast.error("Sign in required");
             return;
           }
-          const res = await fetch(`/api/builder/work-entries/${entry.sourceEntryId}`, {
-            method: "PATCH",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
+          const res = await fetch(
+            `/api/builder/work-entries/${entry.sourceEntryId}`,
+            {
+              method: "PATCH",
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ visibility: nextVisibility }),
             },
-            body: JSON.stringify({ visibility: nextVisibility }),
-          });
+          );
           if (!res.ok) {
             toast.error("Could not update visibility");
             return;
@@ -986,18 +1009,21 @@ export function HomeScreen() {
             toast.error("Sign in required");
             return;
           }
-          const res = await fetch(`/api/builder/work-entries/${entry.sourceEntryId}`, {
-            method: "PATCH",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
+          const res = await fetch(
+            `/api/builder/work-entries/${entry.sourceEntryId}`,
+            {
+              method: "PATCH",
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                title,
+                annotation: data.annotation.trim(),
+                projectId: data.projectId,
+              }),
             },
-            body: JSON.stringify({
-              title,
-              annotation: data.annotation.trim(),
-              projectId: data.projectId,
-            }),
-          });
+          );
           if (!res.ok) {
             toast.error("Could not update work entry");
             return;
@@ -1072,7 +1098,8 @@ export function HomeScreen() {
     () =>
       [...projects].sort(
         (a, b) =>
-          new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime(),
+          new Date(b.lastActiveAt).getTime() -
+          new Date(a.lastActiveAt).getTime(),
       ),
     [projects],
   );
@@ -1109,7 +1136,9 @@ export function HomeScreen() {
     () => allLog.find((entry) => entry.id === selectedEntryId) ?? null,
     [allLog, selectedEntryId],
   );
-  const activeProject = activeProjectId ? projectMap.get(activeProjectId) ?? null : null;
+  const activeProject = activeProjectId
+    ? (projectMap.get(activeProjectId) ?? null)
+    : null;
 
   const weekAgo = Date.now() - 7 * 86_400_000;
   const loggedThisWeek = allLog.filter(
@@ -1170,6 +1199,10 @@ export function HomeScreen() {
 
   const publicHref = builder.handle ? `/b/${builder.handle}` : "/app/settings";
 
+  // "Connected" for the CLI means observed CLI writes, not a key existing —
+  // a credential proves capability, only an entry proves the tool ran.
+  const cliHasLogged = workEntries.some((entry) => entry.source === "cli");
+
   const sourceItems: SourceDockItem[] = [
     {
       id: "mcp",
@@ -1194,9 +1227,12 @@ export function HomeScreen() {
     {
       id: "cli",
       label: "CLI",
-      detail: "Local pushes are queued as the next source surface.",
-      state: "soon",
+      detail: cliHasLogged
+        ? "Work logged from your terminal lands in this record."
+        : "Install buffalo-projects and log work from your terminal.",
+      state: cliHasLogged ? "connected" : "idle",
       icon: <Terminal size={15} strokeWidth={1.6} />,
+      href: "/app/settings#sources",
     },
   ];
 
@@ -1424,7 +1460,11 @@ export function HomeScreen() {
             <Button asChild variant="ghost" leftIcon={<Settings size={16} />}>
               <Link href="/app/settings">Settings</Link>
             </Button>
-            <Button asChild variant="secondary" leftIcon={<ExternalLink size={16} />}>
+            <Button
+              asChild
+              variant="secondary"
+              leftIcon={<ExternalLink size={16} />}
+            >
               <Link href={publicHref}>Your public page</Link>
             </Button>
           </>

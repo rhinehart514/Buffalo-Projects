@@ -34,6 +34,7 @@
       "schedule": "0 8 * * *"
     },
     { "path": "/api/cron/score-decay", "schedule": "0 7 * * *" },
-    { "path": "/api/cron/score-snapshot", "schedule": "0 6 * * *" }
+    { "path": "/api/cron/score-snapshot", "schedule": "0 6 * * *" },
+    { "path": "/api/cron/github-sync", "schedule": "0 5 * * *" }
   ]
 }
