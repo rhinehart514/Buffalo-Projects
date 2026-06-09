@@ -296,7 +296,7 @@ type LiveSourceKind =
 
 type LiveBadgeVariant = "success" | "secondary" | "warning";
 
-interface LiveSource {
+export interface LiveSource {
   kind: LiveSourceKind;
   label: string;
   variant: LiveBadgeVariant;
@@ -409,7 +409,7 @@ function extractUrl(input: string): URL | null {
   }
 }
 
-function detectSource(input: string): LiveSource {
+export function detectSource(input: string): LiveSource {
   const text = input.trim();
   if (!text) {
     return SOURCE_CONFIG.empty;

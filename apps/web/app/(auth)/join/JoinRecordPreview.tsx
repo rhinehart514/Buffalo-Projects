@@ -5,7 +5,7 @@ import { useState } from "react";
 import { candidateTrust, type JoinCandidate } from "./JoinShared";
 
 import { Badge, Input } from "@/components/ui-next";
-import { Check, Trash2 } from "@/icons";
+import { Check, FileText, Github, Link2, MessageSquare, Trash2 } from "@/icons";
 import { cn } from "@/lib/utils";
 
 /**
@@ -29,6 +29,14 @@ const TRUST_LABELS: Record<string, string> = {
   extracted_from_document: "Extracted from your document",
   linked_by_builder: "Linked source",
   described_by_builder: "Described by you",
+};
+
+// Source-identity icons only (allowed by DESIGN.md) — never decoration.
+const TRUST_ICONS: Record<string, typeof Github> = {
+  sourced_from_github: Github,
+  extracted_from_document: FileText,
+  linked_by_builder: Link2,
+  described_by_builder: MessageSquare,
 };
 
 function relativeAdded(iso: string): string {
@@ -144,25 +152,44 @@ export function JoinRecordPreview({
       </div>
 
       {eventName && (
-        <p className="mb-3 flex items-center gap-1.5 text-[11.5px] text-foreground-secondary">
-          <span
-            aria-hidden
-            className="inline-block size-1.5 rounded-full bg-success"
-          />
-          From {eventName} — the event stays attached as where this work
-          started.
+        <p className="mb-3">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-foreground-secondary">
+            <span
+              aria-hidden
+              className="inline-block size-1.5 rounded-full bg-success"
+            />
+            From {eventName}
+          </span>
+          <span className="mt-1.5 block text-[11px] leading-4 text-foreground-tertiary">
+            The event stays attached as where this work started.
+          </span>
         </p>
       )}
 
       {candidates.length === 0 ? (
-        <p className="rounded-card border border-dashed border-border px-3 py-10 text-center text-[12px] leading-5 text-foreground-secondary">
-          {busyHint
-            ? "Reading your files…"
-            : "Paste a link, drop a file, or describe one shipped thing — your record builds here as you add."}
-        </p>
+        <div className="rounded-card border border-dashed border-border px-4 py-6">
+          {/* Static ghost of the record shape — not a fake loading state. */}
+          <div aria-hidden className="flex flex-col gap-3 opacity-50">
+            <div className="flex items-center gap-2.5">
+              <div className="size-[18px] rounded-[6px] border border-border" />
+              <div className="h-2.5 w-2/3 rounded-full bg-muted" />
+            </div>
+            <div className="ml-[28px] h-2 w-1/2 rounded-full bg-muted/70" />
+            <div className="mt-1 flex items-center gap-2.5">
+              <div className="size-[18px] rounded-[6px] border border-border" />
+              <div className="h-2.5 w-1/2 rounded-full bg-muted" />
+            </div>
+            <div className="ml-[28px] h-2 w-2/5 rounded-full bg-muted/70" />
+          </div>
+          <p className="mt-4 text-center text-[12px] leading-5 text-foreground-secondary">
+            {busyHint
+              ? "Reading your files…"
+              : "Paste a link, drop a file, or describe one shipped thing — your record builds here as you add."}
+          </p>
+        </div>
       ) : view === "agent" ? (
         <div>
-          <pre className="max-h-[340px] overflow-auto rounded-card border border-border bg-card/40 p-3 font-mono text-[11px] leading-[1.55] text-foreground-secondary">
+          <pre className="max-h-[340px] overflow-y-auto whitespace-pre-wrap break-words rounded-card border border-border bg-card/40 p-3 font-mono text-[11px] leading-[1.55] text-foreground-secondary">
             {JSON.stringify(buildAgentPreview(candidates, eventName), null, 2)}
           </pre>
           <p className="mt-2 text-[11.5px] leading-5 text-foreground-tertiary">
@@ -175,6 +202,8 @@ export function JoinRecordPreview({
         <ul className="flex flex-col divide-y divide-border">
           {candidates.map((candidate) => {
             const host = sourceHost(candidate.artifact.sourceUrl);
+            const trust = candidateTrust(candidate);
+            const TrustIcon = TRUST_ICONS[trust] ?? Link2;
             return (
               <li
                 key={candidate.id}
@@ -206,16 +235,23 @@ export function JoinRecordPreview({
                     aria-label="Work title"
                     className="h-7 border-transparent bg-transparent px-0 text-[13.5px] font-medium focus-visible:border-border focus-visible:bg-card focus-visible:px-2"
                   />
-                  <p className="text-[10.5px] leading-4 text-foreground-tertiary">
-                    {TRUST_LABELS[candidateTrust(candidate)]}
-                    {host && (
-                      <>
-                        {" · "}
-                        <span className="font-mono">{host}</span>
-                      </>
-                    )}
-                    {" · "}
-                    {relativeAdded(candidate.addedAt)}
+                  <p className="flex items-center gap-1 text-[10.5px] leading-4 text-foreground-tertiary">
+                    <TrustIcon
+                      className="size-3 shrink-0"
+                      strokeWidth={1.8}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">
+                      {TRUST_LABELS[trust]}
+                      {host && (
+                        <>
+                          {" · "}
+                          <span className="font-mono">{host}</span>
+                        </>
+                      )}
+                      {" · "}
+                      {relativeAdded(candidate.addedAt)}
+                    </span>
                   </p>
                   <label
                     className={cn(

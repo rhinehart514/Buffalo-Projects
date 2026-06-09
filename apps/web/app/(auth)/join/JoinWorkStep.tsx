@@ -13,6 +13,7 @@ import { toast } from "sonner";
 
 import { JoinRecordPreview } from "./JoinRecordPreview";
 import {
+  detectSource,
   JoinPrivacyNote,
   JoinStepRail,
   type JoinCandidate,
@@ -511,6 +512,7 @@ export function JoinWorkStep({
   const busyJobs = fileJobs.some(
     (j) => j.status === "reading" || j.status === "extracting",
   );
+  const liveSource = detectSource(pasteValue);
 
   const filteredRepos = (repos ?? []).filter((repo) => {
     if (!repoSearch.trim()) {
@@ -555,11 +557,35 @@ export function JoinWorkStep({
               rows={2}
               className="text-[13px]"
             />
-            <div className="mt-2 flex justify-end">
+            <div className="mt-2 flex items-center justify-between gap-3">
+              {/* Honest live marker: client-side detection of what was typed,
+                  per DESIGN.md — a text marker, never fake activity. */}
+              <p
+                className="min-h-4 text-[11.5px] leading-4 text-foreground-tertiary"
+                aria-live="polite"
+              >
+                {pasteValue.trim() && liveSource.kind !== "empty" && (
+                  <>
+                    <span
+                      className={cn(
+                        "font-medium",
+                        liveSource.variant === "success"
+                          ? "text-success"
+                          : "text-foreground-secondary",
+                      )}
+                    >
+                      {liveSource.label} detected
+                    </span>
+                    {" — "}
+                    {liveSource.helper}
+                  </>
+                )}
+              </p>
               <Button
                 type="button"
-                variant="secondary"
+                variant={pasteValue.trim() ? "primary" : "secondary"}
                 size="sm"
+                className="shrink-0"
                 disabled={!pasteValue.trim() || parsingPaste}
                 isLoading={parsingPaste}
                 onClick={() => void parsePaste()}
