@@ -257,6 +257,13 @@ function EventRow({ room, today }: { room: Room; today: string }) {
                   {group.label}
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={`/join?ref=${encodeURIComponent(room.id)}`}
+                    className="inline-flex h-7 items-center gap-1 rounded-button border border-border px-2.5 text-xs font-medium text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
+                  >
+                    Built here? Add it to your record
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
                   <ClaimButton
                     target={{
                       kind: "room",

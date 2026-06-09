@@ -17,22 +17,88 @@ import type { ParsedArtifact } from "@/services/artifactParserService";
 
 // ── Shared types ──────────────────────────────────────────────────────
 
-// Account-first onboarding: create the account, then add work as an
-// authenticated step (real GitHub OAuth + multi-import live here).
-export type JoinStep = "account" | "work";
+// Paste-first onboarding: the visitor sees their work as a record before any
+// account exists (extraction APIs are public + IP rate-limited), then claims
+// it. The account is the "keep" gate, not the entrance.
+export type JoinStep = "work" | "account";
 export type VisibilityIntent = "link" | "publish" | "draft";
 export type OwnershipIntent = "owned" | "contributed";
+
+// A work item collected during the (possibly anonymous) work step. Held in
+// client state + sessionStorage until the builder claims the record, so it
+// survives OAuth round-trips.
+export interface JoinCandidate {
+  id: string;
+  source: "github" | "file" | "paste";
+  title: string;
+  artifact: ParsedArtifact;
+  /** github candidates carry the repo url so we can dedupe against the picker. */
+  repoUrl?: string;
+  included: boolean;
+  /** ISO timestamp of when this item entered the record (provenance). */
+  addedAt: string;
+}
+
+/** Project create payload for a non-primary candidate (POST /api/builder/projects). */
+export function projectBodyFromCandidate(
+  candidate: JoinCandidate,
+  skillCap = 8,
+) {
+  const isGithub = candidate.artifact.type === "github";
+  const source = candidate.artifact.sourceUrl;
+  const topics = candidate.artifact.metadata?.topics ?? [];
+  return {
+    title: candidate.title.trim(),
+    description: candidate.artifact.description?.trim() || undefined,
+    githubRepoUrl: isGithub ? source : undefined,
+    projectUrl: !isGithub ? source : undefined,
+    privacy: "private" as const,
+    primarySkills: topics.slice(0, skillCap),
+    evidenceBindings: {
+      customUrls: (candidate.artifact.evidenceLinks ?? []).filter(Boolean),
+    },
+  };
+}
+
+/**
+ * Honest trust label for a candidate, mirroring the vocabulary of the live
+ * JSON twin (`/b/[handle]/json`). Preview-only — the server recomputes trust
+ * from real sources after save.
+ */
+export function candidateTrust(candidate: JoinCandidate): string {
+  if (candidate.source === "github") {
+    return "sourced_from_github";
+  }
+  // A pasted GitHub URL that the parser actually enriched from the GitHub API
+  // is sourced, not just linked. `enriched === false` means we fell back to a
+  // URL-derived label and can only honestly call it a link.
+  if (
+    candidate.artifact.type === "github" &&
+    candidate.artifact.enriched !== false
+  ) {
+    return "sourced_from_github";
+  }
+  if (candidate.source === "file") {
+    return "extracted_from_document";
+  }
+  return candidate.artifact.sourceUrl
+    ? "linked_by_builder"
+    : "described_by_builder";
+}
 
 // ── Step rail ─────────────────────────────────────────────────────────
 // Editorial progress, not a SaaS circle-stepper. Mono indices + a single
 // hairline track that fills — reads like a ledger, which is what the product
 // is. (DESIGN.md: no numbered 1-2-3 chrome; machine-readable, not mechanical.)
 
-const JOIN_STEPS: ReadonlyArray<{ id: JoinStep; index: string; label: string }> =
-  [
-    { id: "account", index: "01", label: "Account" },
-    { id: "work", index: "02", label: "Your work" },
-  ];
+const JOIN_STEPS: ReadonlyArray<{
+  id: JoinStep;
+  index: string;
+  label: string;
+}> = [
+  { id: "work", index: "01", label: "Your work" },
+  { id: "account", index: "02", label: "Claim it" },
+];
 
 export function JoinStepRail({ current }: { current: JoinStep }) {
   const currentIndex = JOIN_STEPS.findIndex((step) => step.id === current);

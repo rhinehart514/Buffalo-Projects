@@ -27,6 +27,7 @@ import { ProofPageJourney } from "./components/ProofPageJourney";
 import type { PublicBuilder } from "./components/publicTypes";
 import { TopRepos } from "./components/TopRepos";
 import { OwnerOnlyEmptyState } from "./OwnerOnlyEmptyState";
+import { OwnerPrivateGate } from "./OwnerPrivateGate";
 import { OwnerToolbar } from "./OwnerToolbar";
 import { ProofActionBar } from "./ProofActionBar";
 import { ViewTracker } from "./ViewTracker";
@@ -121,7 +122,12 @@ export default async function BuilderProofPage({
   }
 
   if (!builder) {
-    notFound();
+    // Nothing public here — a missing handle or a private/link-only record.
+    // The gate renders the standard 404 for everyone except the record's
+    // owner, who instead sees the private state and the explicit publish
+    // action. Owner detection is client-side (Firebase auth) and never
+    // probes the requested handle.
+    return <OwnerPrivateGate handle={handle} />;
   }
 
   let legacyMilestones: Milestone[] = [];
@@ -440,7 +446,7 @@ export default async function BuilderProofPage({
       </div>
 
       <ViewTracker handle={handle} />
-      <OwnerToolbar builderUid={builder.uid} />
+      <OwnerToolbar builderUid={builder.uid} privacy={builder.privacy} />
     </>
   );
 

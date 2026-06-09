@@ -7,9 +7,16 @@ import { Badge, Button, Card } from "@/components/ui-next";
 
 interface Props {
   builderUid: string;
+  /** The record's live visibility ("public" | "link"), from the server page. */
+  privacy?: string;
 }
 
-export function OwnerToolbar({ builderUid }: Props) {
+const PRIVACY_LABELS: Record<string, string> = {
+  public: "Public",
+  link: "Link-only",
+};
+
+export function OwnerToolbar({ builderUid, privacy }: Props) {
   const [isOwner, setIsOwner] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -76,6 +83,22 @@ export function OwnerToolbar({ builderUid }: Props) {
           >
             Owner tools
           </Badge>
+          {privacy && PRIVACY_LABELS[privacy] && (
+            <Link
+              href="/app/settings"
+              aria-label="Record visibility — change in settings"
+              title="Change visibility in settings"
+            >
+              <Badge
+                variant={privacy === "public" ? "success" : "secondary"}
+                appearance="light"
+                size="xs"
+                className="mr-1 uppercase tracking-[0.12em]"
+              >
+                {PRIVACY_LABELS[privacy]}
+              </Badge>
+            </Link>
+          )}
           <Button asChild size="sm" className="h-7 px-4 text-xs">
             <Link href={`/b/${window.location.pathname.split("/b/")[1]}/edit`}>
               Edit page

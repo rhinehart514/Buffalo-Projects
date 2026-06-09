@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { JoinPrivacyNote, JoinStepRail } from "./JoinShared";
 
@@ -18,12 +17,12 @@ import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthInd
 import type { HandleStatus } from "@/components/auth/useHandleAvailability";
 import { Surface } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
-import { logger } from "@/utils/logger";
 
 /**
- * Step 1 (account-first). Creates the account + reserves the handle, then hands
- * off to the authenticated work step. Deliberately minimal — this is the signup
- * wall, so it stays fast: email + password + handle, or LinkedIn.
+ * Step 2 (paste-first). The "keep" gate: the record preview already exists in
+ * client state — this step only ensures an authenticated user + an available
+ * handle, then hands back to the orchestrator, which saves the collected work
+ * (privately) in one pass. No builder writes happen here.
  */
 export function JoinAccountStep({
   handle,
@@ -32,7 +31,10 @@ export function JoinAccountStep({
   setHandleStatus,
   handleSuggestions,
   existingHandle,
+  recordCount,
+  saving,
   onComplete,
+  onBack,
 }: {
   handle: string;
   setHandle: (next: string) => void;
@@ -41,7 +43,12 @@ export function JoinAccountStep({
   handleSuggestions?: string[];
   /** Handle already on a signed-in builder, if any. */
   existingHandle?: string;
+  /** Included work items waiting to be saved once the record is claimed. */
+  recordCount: number;
+  /** True while the orchestrator is saving the record after auth completes. */
+  saving: boolean;
   onComplete: () => void;
+  onBack: () => void;
 }) {
   const { signUp, user, error, clearError } = useAuthStore();
   const [email, setEmail] = useState("");
@@ -61,7 +68,8 @@ export function JoinAccountStep({
       /[A-Z]/.test(password) &&
       /\d/.test(password));
 
-  const canSubmit = handleReady && credentialsValid && !submitting;
+  const busy = submitting || saving;
+  const canSubmit = handleReady && credentialsValid && !busy;
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -80,42 +88,8 @@ export function JoinAccountStep({
       }
     }
 
-    try {
-      const { getAuth } = await import("firebase/auth");
-      const idToken = await getAuth().currentUser?.getIdToken();
-      if (!idToken) {
-        toast.error("Sign in required.");
-        setSubmitting(false);
-        return;
-      }
-      // Reserve the handle + create the builder, but defer real work items to
-      // the next step (which loops /api/builder/projects).
-      const res = await fetch("/api/builder", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          handle,
-          mode: "solo",
-          skipDefaultProject: true,
-        }),
-      });
-      if (!res.ok && res.status !== 409) {
-        const data = (await res.json().catch(() => ({}))) as { error?: string };
-        // A 409 means the builder/handle already exists for this account — that
-        // is fine, we just proceed to the work step.
-        toast.error(data.error ?? "Couldn't set up your account.");
-        setSubmitting(false);
-        return;
-      }
-      onComplete();
-    } catch (err) {
-      logger.error("Account-first setup failed:", err);
-      toast.error("Account created, but setup had an issue. Try again.");
-      setSubmitting(false);
-    }
+    setSubmitting(false);
+    onComplete();
   };
 
   return (
@@ -123,8 +97,12 @@ export function JoinAccountStep({
       <JoinStepRail current="account" />
 
       <AuthHeader
-        title="Claim your builder account"
-        description="Your account first — then add GitHub, files, links, or a paste."
+        title="Keep this record"
+        description={
+          recordCount > 0
+            ? `${recordCount} work item${recordCount === 1 ? "" : "s"} ready to save privately. Claim a handle so the record is yours.`
+            : "Claim a handle so your record is yours — it saves privately."
+        }
         className="mb-6 max-w-[520px]"
       />
 
@@ -172,7 +150,7 @@ export function JoinAccountStep({
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              disabled={submitting}
+              disabled={busy}
             />
             <div className="flex flex-col gap-2">
               <AuthInput
@@ -184,7 +162,7 @@ export function JoinAccountStep({
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 autoComplete="new-password"
-                disabled={submitting}
+                disabled={busy}
               />
               <PasswordStrengthIndicator
                 password={password}
@@ -209,11 +187,11 @@ export function JoinAccountStep({
 
         <AuthSubmitButton
           disabled={!canSubmit}
-          isLoading={submitting}
-          loadingLabel="Creating account"
+          isLoading={busy}
+          loadingLabel={saving ? "Saving your record" : "Creating account"}
           className="mt-1"
         >
-          Continue
+          {recordCount > 0 ? "Claim & save privately" : "Continue"}
         </AuthSubmitButton>
 
         {!signedIn && (
@@ -224,6 +202,15 @@ export function JoinAccountStep({
           </p>
         )}
       </form>
+
+      <button
+        type="button"
+        onClick={onBack}
+        disabled={busy}
+        className="mt-4 text-left text-[12px] text-foreground-secondary transition-colors hover:text-foreground"
+      >
+        ← Back to your work
+      </button>
 
       <JoinPrivacyNote className="mt-6" />
     </div>
