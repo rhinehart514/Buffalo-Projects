@@ -33,7 +33,7 @@ import {
   Upload,
   X,
 } from "@/icons";
-import { readFileList } from "@/lib/readDroppedFiles";
+import { filesFromDrop, readFileList } from "@/lib/readDroppedFiles";
 import { cn } from "@/lib/utils";
 import type { ParsedArtifact } from "@/services/artifactParserService";
 import { logger } from "@/utils/logger";
@@ -370,52 +370,68 @@ export function JoinWorkStep({
     ]);
   };
 
-  // ── File ingest with per-file progress ──────────────────────────────
-  const processFile = async (file: File, jobId: string) => {
-    const patch = (next: Partial<FileJob>) =>
-      setFileJobs((jobs) =>
-        jobs.map((j) => (j.id === jobId ? { ...j, ...next } : j)),
-      );
+  // ── File ingest ──────────────────────────────────────────────────────
+  // PDFs/images go to paid LLM extraction individually (capped — the public
+  // quota is 10/hour per IP). Everything else, including a whole folder,
+  // folds into ONE text bundle and ONE parse call — never a call per file.
+  const EXTRACT_CAP = 4;
 
+  const patchJob = (jobId: string) => (next: Partial<FileJob>) =>
+    setFileJobs((jobs) =>
+      jobs.map((j) => (j.id === jobId ? { ...j, ...next } : j)),
+    );
+
+  const processExtractable = async (file: File, jobId: string) => {
+    const patch = patchJob(jobId);
     try {
-      if (EXTRACTABLE_TYPES.has(file.type)) {
-        patch({ status: "reading", pct: 0 });
-        const data = await fileToBase64(file, (pct) => patch({ pct }));
-        patch({ status: "extracting", pct: 100 });
-        const token = await getIdToken();
-        const res = await fetch("/api/artifacts/extract", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify({
-            data,
-            mimeType: file.type,
-            filename: file.name,
-            multi: true,
-          }),
-        });
-        if (!res.ok) {
-          const d = (await res.json().catch(() => ({}))) as { error?: string };
-          patch({ status: "error", error: d.error ?? "Couldn't read file." });
-          return;
-        }
-        const { artifacts } = (await res.json()) as {
-          artifacts: ParsedArtifact[];
-        };
-        addCandidates(artifacts, "file");
-        patch({ status: "done", found: artifacts.length });
+      patch({ status: "reading", pct: 0 });
+      const data = await fileToBase64(file, (pct) => patch({ pct }));
+      patch({ status: "extracting", pct: 100 });
+      const token = await getIdToken();
+      const res = await fetch("/api/artifacts/extract", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          data,
+          mimeType: file.type,
+          filename: file.name,
+          multi: true,
+        }),
+      });
+      if (!res.ok) {
+        const d = (await res.json().catch(() => ({}))) as { error?: string };
+        patch({ status: "error", error: d.error ?? "Couldn't read file." });
         return;
       }
+      const { artifacts } = (await res.json()) as {
+        artifacts: ParsedArtifact[];
+      };
+      addCandidates(artifacts, "file");
+      patch({ status: "done", found: artifacts.length });
+    } catch (err) {
+      logger.error("File extraction failed:", err);
+      patch({ status: "error", error: "Couldn't read file." });
+    }
+  };
 
-      // Text-like file (README, .md, code): read locally then parse to one item.
-      patch({ status: "reading", pct: 50 });
+  const processTextBundle = async (files: File[], jobId: string) => {
+    const patch = patchJob(jobId);
+    try {
+      patch({ status: "reading", pct: 40 });
       const list = new DataTransfer();
-      list.items.add(file);
+      files.forEach((file) => list.items.add(file));
       const read = await readFileList(list.files);
       if (!read.text) {
-        patch({ status: "error", error: "No readable text." });
+        patch({
+          status: "error",
+          error:
+            files.length === 1
+              ? "No readable text."
+              : "No readable text in these files.",
+        });
         return;
       }
       patch({ status: "extracting", pct: 100 });
@@ -425,30 +441,71 @@ export function JoinWorkStep({
         body: JSON.stringify({ input: read.text.slice(0, 4096) }),
       });
       if (!res.ok) {
-        patch({ status: "error", error: "Couldn't parse file." });
+        patch({ status: "error", error: "Couldn't parse these files." });
         return;
       }
       const { artifact } = (await res.json()) as { artifact: ParsedArtifact };
       addCandidates([artifact], "file");
       patch({ status: "done", found: 1 });
+      if (read.skipped.length > 0) {
+        toast.info(
+          `Read ${read.included.length} file${read.included.length === 1 ? "" : "s"}; skipped ${read.skipped.length} without readable text.`,
+        );
+      }
     } catch (err) {
-      logger.error("File processing failed:", err);
-      patch({ status: "error", error: "Couldn't read file." });
+      logger.error("File bundle parse failed:", err);
+      patch({ status: "error", error: "Couldn't read these files." });
     }
   };
 
+  const bundleLabel = (files: File[]) => {
+    if (files.length === 1) {
+      return files[0]!.name;
+    }
+    const root = files[0]?.webkitRelativePath?.split("/")[0];
+    return root ? `${root}/ (${files.length} files)` : `${files.length} files`;
+  };
+
   const ingestFiles = (files: File[]) => {
-    const jobs: FileJob[] = files.map((file) => ({
+    if (files.length === 0) {
+      return;
+    }
+    const extractables = files.filter((f) => EXTRACTABLE_TYPES.has(f.type));
+    const textish = files.filter((f) => !EXTRACTABLE_TYPES.has(f.type));
+
+    const toExtract = extractables.slice(0, EXTRACT_CAP);
+    if (extractables.length > toExtract.length) {
+      toast.warning(
+        `Reading the first ${EXTRACT_CAP} PDFs/images — drop the rest separately. The reader is rate-limited.`,
+      );
+    }
+
+    const jobs: FileJob[] = toExtract.map((file) => ({
       id: nextId(),
       name: file.name,
       status: "reading",
       pct: 0,
       found: 0,
     }));
+    let bundleJob: FileJob | null = null;
+    if (textish.length > 0) {
+      bundleJob = {
+        id: nextId(),
+        name: bundleLabel(textish),
+        status: "reading",
+        pct: 0,
+        found: 0,
+      };
+      jobs.push(bundleJob);
+    }
     setFileJobs((current) => [...current, ...jobs]);
-    files.forEach((file, index) => {
-      void processFile(file, jobs[index]!.id);
+
+    toExtract.forEach((file, index) => {
+      void processExtractable(file, jobs[index]!.id);
     });
+    if (bundleJob) {
+      void processTextBundle(textish, bundleJob.id);
+    }
   };
 
   const onFileInput = (e: ChangeEvent<HTMLInputElement>) => {
@@ -461,9 +518,19 @@ export function JoinWorkStep({
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setDragging(false);
-    if (e.dataTransfer?.files?.length) {
-      ingestFiles(Array.from(e.dataTransfer.files));
+    const dt = e.dataTransfer;
+    if (!dt) {
+      return;
     }
+    // filesFromDrop walks dropped FOLDERS via the entries API; it must start
+    // synchronously here — entries go stale once the handler yields.
+    void filesFromDrop(dt).then((files) => {
+      if (files.length > 0) {
+        ingestFiles(files);
+      } else if (dt.files?.length) {
+        ingestFiles(Array.from(dt.files));
+      }
+    });
   };
 
   const parsePaste = async () => {

@@ -165,7 +165,10 @@ function assemble(named: NamedFile[]): Promise<DroppedTextResult> {
         skipped.push(file.name);
         continue;
       }
-      const header = textFiles.length > 1 ? `# ${path}\n` : "";
+      // File separator must not read as a markdown heading — the parser
+      // derives the project title from the first heading-like line, and a
+      // `# path` header would beat the README's real H1.
+      const header = textFiles.length > 1 ? `--- ${path} ---\n` : "";
       const remaining = MAX_CHARS - text.length;
       const block = (header + content.trim()).slice(0, remaining);
       if (block.trim().length === 0) {
@@ -196,4 +199,15 @@ export async function readDataTransfer(
 ): Promise<DroppedTextResult> {
   const named = await filesFromDataTransfer(dt);
   return assemble(named.slice(0, MAX_FILES));
+}
+
+/**
+ * Flatten a drop's files AND folders into plain Files (capped at MAX_FILES).
+ * Must be called synchronously from the drop handler — DataTransfer entries
+ * go stale once the event handler yields, and the entry grab here runs before
+ * the first await.
+ */
+export async function filesFromDrop(dt: DataTransfer): Promise<File[]> {
+  const named = await filesFromDataTransfer(dt);
+  return named.slice(0, MAX_FILES).map((n) => n.file);
 }
