@@ -40,12 +40,16 @@ describe("builder project page metadata", () => {
   it("does not bypass public privacy checks for metadata", async () => {
     vi.mocked(getBuilderByHandle).mockResolvedValue(null);
 
-    const metadata = await generateMetadata({
-      params: Promise.resolve({ handle: "jordan" }),
-      searchParams: Promise.resolve({ token: "profile-token" }),
-    });
+    // Missing/private builders throw notFound() from generateMetadata — that
+    // is what renders the 404 boundary (with auto-noindex) instead of
+    // leaking a soft metadata-only "Not found" on a normal page render.
+    await expect(
+      generateMetadata({
+        params: Promise.resolve({ handle: "jordan" }),
+        searchParams: Promise.resolve({ token: "profile-token" }),
+      }),
+    ).rejects.toThrow();
 
-    expect(metadata.title).toBe("Not found — Buffalo Projects");
     expect(getBuilderByHandle).toHaveBeenCalledWith("jordan", {
       shareToken: "profile-token",
     });

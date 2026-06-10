@@ -6,7 +6,16 @@
  */
 
 const MAX_CHARS = 3800; // headroom under the API's 4096 cap
-const MAX_FILES = 40;
+const MAX_FILES = 40; // cap on files actually READ (after ranking)
+const MAX_WALK = 400; // cap on entries collected before ranking
+
+// Dependency/build/VCS directories: never part of "what you shipped". Skipped
+// during the walk (so node_modules doesn't eat the walk cap) and again at
+// assembly (for picker-selected folders that arrive pre-flattened).
+const JUNK_DIR =
+  /^(node_modules|\.git|\.next|\.turbo|\.cache|dist|build|out|coverage|vendor|__pycache__|\.venv|venv|target)$/i;
+const JUNK_PATH =
+  /(^|\/)(node_modules|\.git|\.next|\.turbo|\.cache|dist|build|out|coverage|vendor|__pycache__|\.venv|venv|target)(\/|$)/i;
 
 const TEXT_EXT =
   /\.(md|markdown|mdx|txt|text|rst|json|jsonc|ya?ml|toml|ini|cfg|conf|csv|tsv|tsx?|jsx?|mjs|cjs|vue|svelte|astro|py|rb|go|rs|java|kt|kts|swift|c|h|hpp|cc|cpp|cs|php|sh|bash|zsh|html?|css|scss|sass|less|sql|graphql|gql|prisma|ipynb|lock)$/i;
@@ -63,7 +72,10 @@ async function walkEntry(
   entry: FileSystemEntry,
   out: NamedFile[],
 ): Promise<void> {
-  if (out.length >= MAX_FILES) {
+  if (out.length >= MAX_WALK) {
+    return;
+  }
+  if (entry.isDirectory && JUNK_DIR.test(entry.name)) {
     return;
   }
   if (entry.isFile) {
@@ -140,13 +152,17 @@ function rank(path: string): number {
 function assemble(named: NamedFile[]): Promise<DroppedTextResult> {
   return (async () => {
     const skipped: string[] = [];
-    const textFiles = named.filter(({ file }) => {
+    // Junk dirs go quietly (reporting 800 node_modules paths helps no one);
+    // real binaries are reported so the skip is honest.
+    const candidates = named.filter(({ path }) => !JUNK_PATH.test(path));
+    const textFiles = candidates.filter(({ file }) => {
       if (isTextLike(file)) {
         return true;
       }
       skipped.push(file.name);
       return false;
     });
+    // Rank BEFORE any cap so a deep README beats shallow junk.
     textFiles.sort((a, b) => rank(a.path) - rank(b.path));
 
     const included: string[] = [];
@@ -154,7 +170,7 @@ function assemble(named: NamedFile[]): Promise<DroppedTextResult> {
     let truncated = false;
 
     for (const { file, path } of textFiles) {
-      if (text.length >= MAX_CHARS) {
+      if (text.length >= MAX_CHARS || included.length >= MAX_FILES) {
         truncated = true;
         break;
       }
@@ -185,12 +201,39 @@ function assemble(named: NamedFile[]): Promise<DroppedTextResult> {
   })();
 }
 
+/** A file plus its folder-relative path (lost on plain File objects). */
+export interface NamedDroppedFile {
+  file: File;
+  path: string;
+}
+
+/** Name files chosen via a file/folder `<input>` (keeps relative paths). */
+export function namedFromFileList(list: FileList): NamedDroppedFile[] {
+  return Array.from(list)
+    .slice(0, MAX_WALK)
+    .map((file) => ({ file, path: file.webkitRelativePath || file.name }));
+}
+
+/**
+ * Flatten a drop's files AND folders into named files (walks directory
+ * entries; capped). Must be called synchronously from the drop handler —
+ * DataTransfer entries go stale once the handler yields, and the entry grab
+ * here runs before the first await.
+ */
+export function namedFromDrop(dt: DataTransfer): Promise<NamedDroppedFile[]> {
+  return filesFromDataTransfer(dt);
+}
+
+/** Assemble named files into one parse-ready text blob (ranked, capped). */
+export function assembleNamed(
+  named: NamedDroppedFile[],
+): Promise<DroppedTextResult> {
+  return assemble(named);
+}
+
 /** Read files chosen via a file/folder `<input>`. */
 export function readFileList(list: FileList): Promise<DroppedTextResult> {
-  const named = Array.from(list)
-    .slice(0, MAX_FILES)
-    .map((file) => ({ file, path: file.webkitRelativePath || file.name }));
-  return assemble(named);
+  return assemble(namedFromFileList(list));
 }
 
 /** Read files/folders from a drop event's DataTransfer. */
@@ -198,16 +241,5 @@ export async function readDataTransfer(
   dt: DataTransfer,
 ): Promise<DroppedTextResult> {
   const named = await filesFromDataTransfer(dt);
-  return assemble(named.slice(0, MAX_FILES));
-}
-
-/**
- * Flatten a drop's files AND folders into plain Files (capped at MAX_FILES).
- * Must be called synchronously from the drop handler — DataTransfer entries
- * go stale once the event handler yields, and the entry grab here runs before
- * the first await.
- */
-export async function filesFromDrop(dt: DataTransfer): Promise<File[]> {
-  const named = await filesFromDataTransfer(dt);
-  return named.slice(0, MAX_FILES).map((n) => n.file);
+  return assemble(named);
 }

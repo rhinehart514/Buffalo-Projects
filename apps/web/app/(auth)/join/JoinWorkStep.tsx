@@ -33,7 +33,12 @@ import {
   Upload,
   X,
 } from "@/icons";
-import { filesFromDrop, readFileList } from "@/lib/readDroppedFiles";
+import {
+  assembleNamed,
+  namedFromDrop,
+  namedFromFileList,
+  type NamedDroppedFile,
+} from "@/lib/readDroppedFiles";
 import { cn } from "@/lib/utils";
 import type { ParsedArtifact } from "@/services/artifactParserService";
 import { logger } from "@/utils/logger";
@@ -357,9 +362,31 @@ export function JoinWorkStep({
     if (artifacts.length === 0) {
       return;
     }
+    const normalize = (url: string | undefined) =>
+      url ? url.trim().toLowerCase().replace(/\/+$/, "") : null;
+    // Same link pasted/dropped twice → one entry, not duplicate API noise.
+    const existing = new Set(
+      candidates.map((c) => normalize(c.artifact.sourceUrl)).filter(Boolean),
+    );
+    const fresh = artifacts.filter((artifact) => {
+      const key = normalize(artifact.sourceUrl);
+      if (key && existing.has(key)) {
+        return false;
+      }
+      if (key) {
+        existing.add(key);
+      }
+      return true;
+    });
+    if (fresh.length < artifacts.length) {
+      toast.info("Already in your record — skipped the duplicate.");
+    }
+    if (fresh.length === 0) {
+      return;
+    }
     setCandidates((current) => [
       ...current,
-      ...artifacts.map((artifact) => ({
+      ...fresh.map((artifact) => ({
         id: nextId(),
         source,
         title: artifact.title,
@@ -403,7 +430,13 @@ export function JoinWorkStep({
       });
       if (!res.ok) {
         const d = (await res.json().catch(() => ({}))) as { error?: string };
-        patch({ status: "error", error: d.error ?? "Couldn't read file." });
+        patch({
+          status: "error",
+          error:
+            res.status === 429
+              ? "Rate limit hit — try again in an hour."
+              : (d.error ?? "Couldn't read file."),
+        });
         return;
       }
       const { artifacts } = (await res.json()) as {
@@ -417,18 +450,19 @@ export function JoinWorkStep({
     }
   };
 
-  const processTextBundle = async (files: File[], jobId: string) => {
+  const processTextBundle = async (
+    named: NamedDroppedFile[],
+    jobId: string,
+  ) => {
     const patch = patchJob(jobId);
     try {
       patch({ status: "reading", pct: 40 });
-      const list = new DataTransfer();
-      files.forEach((file) => list.items.add(file));
-      const read = await readFileList(list.files);
+      const read = await assembleNamed(named);
       if (!read.text) {
         patch({
           status: "error",
           error:
-            files.length === 1
+            named.length === 1
               ? "No readable text."
               : "No readable text in these files.",
         });
@@ -441,7 +475,13 @@ export function JoinWorkStep({
         body: JSON.stringify({ input: read.text.slice(0, 4096) }),
       });
       if (!res.ok) {
-        patch({ status: "error", error: "Couldn't parse these files." });
+        patch({
+          status: "error",
+          error:
+            res.status === 429
+              ? "Rate limit hit — wait a minute and try again."
+              : "Couldn't parse these files.",
+        });
         return;
       }
       const { artifact } = (await res.json()) as { artifact: ParsedArtifact };
@@ -458,20 +498,24 @@ export function JoinWorkStep({
     }
   };
 
-  const bundleLabel = (files: File[]) => {
-    if (files.length === 1) {
-      return files[0]!.name;
+  const bundleLabel = (named: NamedDroppedFile[]) => {
+    if (named.length === 1) {
+      return named[0]!.file.name;
     }
-    const root = files[0]?.webkitRelativePath?.split("/")[0];
-    return root ? `${root}/ (${files.length} files)` : `${files.length} files`;
+    const withDir = named.find((n) => n.path.includes("/"));
+    const root = withDir?.path.split("/")[0];
+    return root ? `${root}/ (${named.length} files)` : `${named.length} files`;
   };
 
-  const ingestFiles = (files: File[]) => {
-    if (files.length === 0) {
+  const ingestNamed = (named: NamedDroppedFile[]) => {
+    if (named.length === 0) {
+      toast.info("Nothing readable in that drop.");
       return;
     }
-    const extractables = files.filter((f) => EXTRACTABLE_TYPES.has(f.type));
-    const textish = files.filter((f) => !EXTRACTABLE_TYPES.has(f.type));
+    const extractables = named.filter((n) =>
+      EXTRACTABLE_TYPES.has(n.file.type),
+    );
+    const textish = named.filter((n) => !EXTRACTABLE_TYPES.has(n.file.type));
 
     const toExtract = extractables.slice(0, EXTRACT_CAP);
     if (extractables.length > toExtract.length) {
@@ -480,7 +524,7 @@ export function JoinWorkStep({
       );
     }
 
-    const jobs: FileJob[] = toExtract.map((file) => ({
+    const jobs: FileJob[] = toExtract.map(({ file }) => ({
       id: nextId(),
       name: file.name,
       status: "reading",
@@ -500,7 +544,7 @@ export function JoinWorkStep({
     }
     setFileJobs((current) => [...current, ...jobs]);
 
-    toExtract.forEach((file, index) => {
+    toExtract.forEach(({ file }, index) => {
       void processExtractable(file, jobs[index]!.id);
     });
     if (bundleJob) {
@@ -510,7 +554,7 @@ export function JoinWorkStep({
 
   const onFileInput = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      ingestFiles(Array.from(e.target.files));
+      ingestNamed(namedFromFileList(e.target.files));
     }
     e.target.value = "";
   };
@@ -522,15 +566,10 @@ export function JoinWorkStep({
     if (!dt) {
       return;
     }
-    // filesFromDrop walks dropped FOLDERS via the entries API; it must start
-    // synchronously here — entries go stale once the handler yields.
-    void filesFromDrop(dt).then((files) => {
-      if (files.length > 0) {
-        ingestFiles(files);
-      } else if (dt.files?.length) {
-        ingestFiles(Array.from(dt.files));
-      }
-    });
+    // namedFromDrop walks dropped FOLDERS via the entries API; it must start
+    // synchronously here — entries go stale once the handler yields. Its
+    // internal fallback to dt.files also runs before any await.
+    void namedFromDrop(dt).then(ingestNamed);
   };
 
   const parsePaste = async () => {
@@ -546,7 +585,11 @@ export function JoinWorkStep({
         body: JSON.stringify({ input: input.slice(0, 4096) }),
       });
       if (!res.ok) {
-        toast.error("Couldn't parse that. Try a link or description.");
+        toast.error(
+          res.status === 429
+            ? "Rate limit hit — wait a minute and try again."
+            : "Couldn't parse that. Try a link or description.",
+        );
         return;
       }
       const { artifact } = (await res.json()) as { artifact: ParsedArtifact };
@@ -896,9 +939,14 @@ export function JoinWorkStep({
                               type="button"
                               onClick={() => toggleRepo(repo)}
                               aria-pressed={checked}
+                              disabled={repo.alreadyImported}
                               className={cn(
                                 "flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors",
-                                checked ? "bg-success/5" : "hover:bg-muted/40",
+                                repo.alreadyImported
+                                  ? "cursor-not-allowed opacity-50"
+                                  : checked
+                                    ? "bg-success/5"
+                                    : "hover:bg-muted/40",
                               )}
                             >
                               <span
@@ -979,15 +1027,17 @@ export function JoinWorkStep({
             size="lg"
             block
             className="mt-3"
-            disabled={includedCount === 0 || continuing}
+            disabled={includedCount === 0 || continuing || busyJobs}
             isLoading={continuing}
             onClick={onContinue}
           >
-            {includedCount === 0
-              ? "Add work to continue"
-              : mode === "anonymous"
-                ? "Keep this record"
-                : `Save ${includedCount} item${includedCount === 1 ? "" : "s"} & finish`}
+            {busyJobs
+              ? "Reading your files…"
+              : includedCount === 0
+                ? "Add work to continue"
+                : mode === "anonymous"
+                  ? "Keep this record"
+                  : `Save ${includedCount} item${includedCount === 1 ? "" : "s"} & finish`}
           </Button>
         </div>
       </div>

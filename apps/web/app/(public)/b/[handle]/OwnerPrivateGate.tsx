@@ -1,7 +1,7 @@
 "use client";
 
-import { notFound, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { Button, Surface } from "@/components/ui-next";
@@ -9,27 +9,35 @@ import { Lock } from "@/icons";
 import { logger } from "@/utils/logger";
 
 /**
- * Rendered at /b/[handle] when the public lookup found nothing — which is
- * either a handle that doesn't exist or a record set to private/link-only.
+ * Rendered inside the /b/[handle] not-found boundary — the server has already
+ * sent a REAL HTTP 404 (crawlers, curl, and non-JS agents get the standard
+ * 404 page, passed in as server-rendered children).
  *
- * For everyone except the record's owner this renders the standard 404 (via
- * notFound()), so a private record is indistinguishable from a nonexistent
- * one — no information leaks. The owner check uses only the viewer's own
- * /api/builder data; the gate never probes the requested handle.
- *
- * The owner instead sees their record's true state and the explicit publish
- * action — publishing is always a deliberate step, never a side effect.
+ * Client-side, if the signed-in viewer owns the handle in the URL, the 404
+ * content swaps for their record's true state and the explicit publish
+ * action. The owner check uses only the viewer's own /api/builder data —
+ * the gate never probes the requested handle, so a private record stays
+ * indistinguishable from a nonexistent one for everyone else.
  */
 
-type GateState = "checking" | "owner" | "deny";
+type GateState = "checking" | "owner";
 
-export function OwnerPrivateGate({ handle }: { handle: string }) {
+function handleFromPath(): string {
+  const match = window.location.pathname.match(/^\/b\/([^/]+)\/?$/);
+  return match?.[1] ? decodeURIComponent(match[1]) : "";
+}
+
+export function OwnerPrivateGate({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [state, setState] = useState<GateState>("checking");
   const [privacy, setPrivacy] = useState<string>("private");
   const [publishing, setPublishing] = useState(false);
 
   useEffect(() => {
+    const handle = handleFromPath();
+    if (!handle) {
+      return;
+    }
     let active = true;
     void (async () => {
       try {
@@ -38,10 +46,7 @@ export function OwnerPrivateGate({ handle }: { handle: string }) {
         const unsub = onAuthStateChanged(auth, (user) => {
           unsub();
           if (!user) {
-            if (active) {
-              setState("deny");
-            }
-            return;
+            return; // stays on the 404 content
           }
           void (async () => {
             try {
@@ -60,35 +65,23 @@ export function OwnerPrivateGate({ handle }: { handle: string }) {
               if (data.builder?.handle === handle) {
                 setPrivacy(data.builder.privacy ?? "private");
                 setState("owner");
-              } else {
-                setState("deny");
               }
             } catch {
-              if (active) {
-                setState("deny");
-              }
+              // Stay on the 404 content.
             }
           })();
         });
       } catch {
-        if (active) {
-          setState("deny");
-        }
+        // Firebase unavailable — stay on the 404 content.
       }
     })();
     return () => {
       active = false;
     };
-  }, [handle]);
+  }, []);
 
-  if (state === "deny") {
-    notFound();
-  }
-
-  if (state === "checking") {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-background" />
-    );
+  if (state !== "owner") {
+    return <>{children}</>;
   }
 
   const publish = async () => {

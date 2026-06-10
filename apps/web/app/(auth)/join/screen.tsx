@@ -115,10 +115,12 @@ export function JoinScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Persist the draft as it changes.
+  // Persist the draft as it changes. An event ref persists even with zero
+  // candidates so OAuth round-trips (whose returnTo drops ?ref) keep
+  // attribution.
   useEffect(() => {
     try {
-      if (candidates.length === 0) {
+      if (candidates.length === 0 && !eventRef) {
         sessionStorage.removeItem(DRAFT_KEY);
       } else {
         sessionStorage.setItem(
@@ -144,7 +146,11 @@ export function JoinScreen() {
 
   useEffect(() => {
     if (authLoading || !initialized) {
-      setAccountState("checking");
+      // Mid-flow auth transitions (signUp flips the store's loading flag)
+      // must not unmount the account form into the checking screen.
+      if (!flowStartedRef.current) {
+        setAccountState("checking");
+      }
       return;
     }
 
@@ -206,8 +212,15 @@ export function JoinScreen() {
         }
 
         // Returning from GitHub OAuth, or an account that exists without a
-        // work page yet → resume on the work step. A finished page → done.
-        if (hasFinishedOnboarding(builder) && !justConnectedGithub) {
+        // work page yet → resume on the work step. A finished page → done,
+        // UNLESS a collected draft is waiting (e.g. pasted anonymously, then
+        // signed in to an existing account) — never silently eat a draft.
+        const pendingDraft = readDraft();
+        if (
+          hasFinishedOnboarding(builder) &&
+          !justConnectedGithub &&
+          !(pendingDraft && pendingDraft.candidates.length > 0)
+        ) {
           setAccountState("complete");
         } else {
           setAccountState("active");
@@ -230,6 +243,9 @@ export function JoinScreen() {
   // Save the collected record under the claimed handle: the lead work creates
   // the builder's default work page, the rest become additional projects, and
   // an event arrival is logged as a claim for the founder's manual review.
+  // Builders who already have a default work page (e.g. returning via GitHub
+  // OAuth, or signing in mid-draft) save EVERYTHING as additional projects —
+  // POST /api/builder silently ignores the artifact for them.
   const saveRecord = useCallback(
     async (claimedHandle: string) => {
       const included = candidates.filter((c) => c.included && c.title.trim());
@@ -252,42 +268,71 @@ export function JoinScreen() {
           "Content-Type": "application/json",
         };
 
-        const primary =
-          included.find((c) => c.id === primaryId) ?? included[0]!;
-        const rest = included.filter((c) => c.id !== primary.id);
+        const hasDefaultProject = Boolean(existingBuilder?.defaultProjectId);
+        const primary = hasDefaultProject
+          ? null
+          : (included.find((c) => c.id === primaryId) ?? included[0]!);
+        const rest = included.filter((c) => c.id !== primary?.id);
 
         // Primary goes through /api/builder so it becomes the default work
         // page (sets defaultProjectId + first work entry).
         let primaryProjectId: string | null = null;
-        const primaryRes = await fetch("/api/builder", {
-          method: "POST",
-          headers: authHeaders,
-          body: JSON.stringify({
-            handle: claimedHandle,
-            mode: "solo",
-            ownershipIntent: "owned",
-            artifact: {
-              type: primary.artifact.type,
-              title: primary.title.trim(),
-              description: primary.artifact.description,
-              sourceUrl: primary.artifact.sourceUrl,
-              rawInput: primary.title.trim(),
-              metadata: primary.artifact.metadata,
-            },
-          }),
-        });
-        if (primaryRes.ok) {
-          const data = (await primaryRes.json().catch(() => ({}))) as {
-            defaultProject?: { id?: string };
-          };
-          primaryProjectId = data.defaultProject?.id ?? null;
-        } else {
-          const d = (await primaryRes.json().catch(() => ({}))) as {
-            error?: string;
-          };
-          toast.error(d.error ?? "Couldn't save your record.");
-          setSaving(false);
-          return;
+        if (primary) {
+          const primaryRes = await fetch("/api/builder", {
+            method: "POST",
+            headers: authHeaders,
+            body: JSON.stringify({
+              handle: claimedHandle,
+              mode: "solo",
+              ownershipIntent: "owned",
+              artifact: {
+                type: primary.artifact.type,
+                title: primary.title.trim(),
+                description: primary.artifact.description,
+                sourceUrl: primary.artifact.sourceUrl,
+                rawInput: primary.title.trim(),
+                metadata: primary.artifact.metadata,
+              },
+            }),
+          });
+          if (primaryRes.ok) {
+            const data = (await primaryRes.json().catch(() => ({}))) as {
+              defaultProject?: { id?: string };
+            };
+            primaryProjectId = data.defaultProject?.id ?? null;
+          } else {
+            const d = (await primaryRes.json().catch(() => ({}))) as {
+              error?: string;
+            };
+            if (primaryRes.status === 409) {
+              setHandleStatus("taken");
+              setStep("account");
+              toast.error(
+                d.error ?? "That handle was just taken — pick another.",
+              );
+            } else {
+              toast.error(d.error ?? "Couldn't save your record.");
+            }
+            setSaving(false);
+            return;
+          }
+
+          // The lead's evidence links would otherwise be lost — POST
+          // /api/builder doesn't carry them. Attach via the project PUT.
+          const evidence = (primary.artifact.evidenceLinks ?? []).filter(
+            Boolean,
+          );
+          if (primaryProjectId && evidence.length > 0) {
+            await fetch(`/api/builder/projects/${primaryProjectId}`, {
+              method: "PUT",
+              headers: authHeaders,
+              body: JSON.stringify({
+                evidenceBindings: { customUrls: evidence },
+              }),
+            }).catch((err) =>
+              logger.error("Lead evidence attach failed:", err),
+            );
+          }
         }
 
         const results = await Promise.allSettled(
@@ -299,17 +344,23 @@ export function JoinScreen() {
             }),
           ),
         );
-        const failed = results.filter(
-          (r) =>
-            r.status === "rejected" ||
-            (r.status === "fulfilled" && !r.value.ok),
-        ).length;
+        const failedIds = new Set(
+          rest
+            .filter((_, i) => {
+              const r = results[i]!;
+              return (
+                r.status === "rejected" ||
+                (r.status === "fulfilled" && !r.value.ok)
+              );
+            })
+            .map((c) => c.id),
+        );
 
         // Event arrival → a claim row for manual review (existing GTM
         // collection; nothing renders publicly from this).
         if (event && authUser?.email) {
           try {
-            await fetch("/api/events/claim", {
+            const claimRes = await fetch("/api/events/claim", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
@@ -322,20 +373,35 @@ export function JoinScreen() {
                 note: `join?ref=${event.id} — saved ${included.length} work item(s)`,
               }),
             });
+            if (!claimRes.ok) {
+              logger.warn(
+                `Event claim not recorded (${claimRes.status}) for ${event.id}`,
+              );
+            }
           } catch (err) {
             logger.error("Event claim from join failed:", err);
           }
         }
 
-        if (failed > 0) {
+        if (failedIds.size > 0) {
+          // Keep what failed (plus anything the builder excluded) so retry
+          // is one click — never destroy work the save couldn't land.
+          setCandidatesState((current) =>
+            current.filter(
+              (c) =>
+                failedIds.has(c.id) || !included.some((i) => i.id === c.id),
+            ),
+          );
+          setSaving(false);
           toast.warning(
-            `Saved your record. ${failed} item${failed === 1 ? "" : "s"} didn't import — add ${failed === 1 ? "it" : "them"} from your workspace.`,
+            `Saved ${included.length - failedIds.size} of ${included.length}. The rest are still here — try saving again.`,
           );
-        } else {
-          toast.success(
-            `Saved ${included.length} work item${included.length === 1 ? "" : "s"} privately.`,
-          );
+          return;
         }
+
+        toast.success(
+          `Saved ${included.length} work item${included.length === 1 ? "" : "s"} privately.`,
+        );
         try {
           sessionStorage.removeItem(DRAFT_KEY);
         } catch {
@@ -348,7 +414,7 @@ export function JoinScreen() {
         setSaving(false);
       }
     },
-    [candidates, primaryId, event, router],
+    [candidates, primaryId, event, router, existingBuilder],
   );
 
   const onWorkContinue = useCallback(() => {

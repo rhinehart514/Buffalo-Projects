@@ -27,7 +27,6 @@ import { ProofPageJourney } from "./components/ProofPageJourney";
 import type { PublicBuilder } from "./components/publicTypes";
 import { TopRepos } from "./components/TopRepos";
 import { OwnerOnlyEmptyState } from "./OwnerOnlyEmptyState";
-import { OwnerPrivateGate } from "./OwnerPrivateGate";
 import { OwnerToolbar } from "./OwnerToolbar";
 import { ProofActionBar } from "./ProofActionBar";
 import { ViewTracker } from "./ViewTracker";
@@ -65,11 +64,15 @@ export async function generateMetadata({
       getBuilderByHandle(handle, { shareToken: token }),
     );
   } catch (_err) {
-    return { title: "Not found — Buffalo Projects" };
+    notFound();
   }
 
   if (!builder) {
-    return { title: "Not found — Buffalo Projects" };
+    // notFound() HERE — not only in the page body — is what makes the HTTP
+    // status a real 404: metadata resolves before the first byte flushes,
+    // while the loading.tsx Suspense boundary streams a 200 shell before the
+    // page body's notFound() can run.
+    notFound();
   }
 
   const displayName = formatDisplayName(builder.name);
@@ -122,12 +125,11 @@ export default async function BuilderProofPage({
   }
 
   if (!builder) {
-    // Nothing public here — a missing handle or a private/link-only record.
-    // The gate renders the standard 404 for everyone except the record's
-    // owner, who instead sees the private state and the explicit publish
-    // action. Owner detection is client-side (Firebase auth) and never
-    // probes the requested handle.
-    return <OwnerPrivateGate handle={handle} />;
+    // Real HTTP 404 — crawlers and curl must never get a 200 here. The
+    // segment's not-found boundary renders the standard 404 UI and, for the
+    // record's owner only (client-detected), swaps in the private-state
+    // panel with the explicit publish action.
+    notFound();
   }
 
   let legacyMilestones: Milestone[] = [];

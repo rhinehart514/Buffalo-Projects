@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type * as ReactTypes from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -64,6 +64,20 @@ vi.mock("firebase/auth", () => ({
     },
   }),
 }));
+
+// jsdom's File has no Blob.text(); the bundle reader needs it.
+if (typeof File.prototype.text !== "function") {
+  Object.defineProperty(File.prototype, "text", {
+    configurable: true,
+    value(this: File) {
+      return new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result ?? ""));
+        reader.readAsText(this);
+      });
+    },
+  });
+}
 
 describe("JoinScreen (paste-first)", () => {
   beforeEach(() => {
@@ -139,6 +153,35 @@ describe("JoinScreen (paste-first)", () => {
     expect(
       screen.getByText(/"trust": "sourced_from_github"/),
     ).toBeInTheDocument();
+  }, 30_000);
+
+  it("folds a multi-file folder selection into ONE parse call, never per-file", async () => {
+    const { container } = render(<JoinScreen />);
+
+    // The real inputs are visually hidden behind the upload buttons, so set
+    // files programmatically (userEvent refuses hidden elements).
+    const inputs = container.querySelectorAll('input[type="file"]');
+    const folderInput = inputs[1] as HTMLInputElement;
+    const files = [
+      new File(["# PuckTracker\nShot tracking for club hockey."], "README.md", {
+        type: "text/markdown",
+      }),
+      new File(['{"name":"pucktracker"}'], "package.json", {
+        type: "application/json",
+      }),
+      new File(["export const track = () => {};"], "index.ts", { type: "" }),
+    ];
+    fireEvent.change(folderInput, { target: { files } });
+
+    // One bundle → one candidate from the mocked parse response.
+    expect(await screen.findByDisplayValue("puck-tracker")).toBeInTheDocument();
+
+    const parseCalls = (
+      global.fetch as ReturnType<typeof vi.fn>
+    ).mock.calls.filter(([url]) =>
+      url.toString().includes("/api/artifacts/parse"),
+    );
+    expect(parseCalls).toHaveLength(1);
   }, 30_000);
 
   it("advances to the claim step, then saves the record under the handle", async () => {

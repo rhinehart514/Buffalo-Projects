@@ -70,8 +70,11 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "60 s",
     windowSeconds: 60,
   },
+  // Daily cap sized for a shared campus NAT: a hackathon cohort joining via
+  // /join?ref= all claim from one IP — 20/day would silently drop most of
+  // the cohort's event attribution.
   "api.events-claim-public-day": {
-    limit: 20,
+    limit: 100,
     window: "86400 s",
     windowSeconds: 86400,
   },

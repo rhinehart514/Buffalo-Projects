@@ -45,7 +45,11 @@ function relativeAdded(iso: string): string {
     return "just now";
   }
   const minutes = Math.round(ms / 60_000);
-  return minutes < 60 ? `${minutes}m ago` : `${Math.round(minutes / 60)}h ago`;
+  if (minutes < 60) {
+    return `${minutes}m ago`;
+  }
+  const hours = Math.round(minutes / 60);
+  return hours < 24 ? `${hours}h ago` : `${Math.round(hours / 24)}d ago`;
 }
 
 function sourceHost(url: string | undefined): string | null {
@@ -103,7 +107,10 @@ export function JoinRecordPreview({
   busyHint: boolean;
 }) {
   const [view, setView] = useState<PreviewView>("record");
-  const includedCount = candidates.filter((c) => c.included).length;
+  // Same contract as the continue button: blank-titled items don't count.
+  const includedCount = candidates.filter(
+    (c) => c.included && c.title.trim(),
+  ).length;
 
   return (
     <div>
@@ -125,6 +132,13 @@ export function JoinRecordPreview({
           className="flex rounded-button border border-border p-0.5"
           role="tablist"
           aria-label="Preview mode"
+          onKeyDown={(e) => {
+            // ARIA tabs keyboard contract: arrows move between the two tabs.
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+              e.preventDefault();
+              setView((v) => (v === "record" ? "agent" : "record"));
+            }
+          }}
         >
           {(
             [
@@ -137,6 +151,7 @@ export function JoinRecordPreview({
               type="button"
               role="tab"
               aria-selected={view === tab.id}
+              tabIndex={view === tab.id ? 0 : -1}
               onClick={() => setView(tab.id)}
               className={cn(
                 "rounded-[6px] px-2 py-1 text-[11px] font-medium transition-colors",
