@@ -13,7 +13,6 @@ import { toast } from "sonner";
 
 import { JoinRecordPreview } from "./JoinRecordPreview";
 import {
-  detectSource,
   JoinPrivacyNote,
   JoinStepRail,
   type JoinCandidate,
@@ -39,6 +38,7 @@ import {
   namedFromFileList,
   type NamedDroppedFile,
 } from "@/lib/readDroppedFiles";
+import { detectSource } from "@/lib/sourceDetection";
 import { cn } from "@/lib/utils";
 import type { ParsedArtifact } from "@/services/artifactParserService";
 import { logger } from "@/utils/logger";
