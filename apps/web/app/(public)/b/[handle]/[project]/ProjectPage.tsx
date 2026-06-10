@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { AgentBriefCard } from "./components/AgentBriefCard";
 import { KeyboardNav } from "./components/KeyboardNav";
-import { ProjectAskCard } from "./components/ProjectAskCard";
 import { ProjectFooter } from "./components/ProjectFooter";
 import {
   ProjectGitHubActivity,
@@ -14,7 +13,6 @@ import { ProjectProofClaims } from "./components/ProjectProofClaims";
 import {
   defaultProofStatements,
   getContactLink,
-  getInspectSteps,
   publicProofVisibility,
 } from "./components/projectProofHelpers";
 import { ProjectSkillEvidence } from "./components/ProjectSkillEvidence";
@@ -24,14 +22,8 @@ import { ProjectWorkLog } from "./components/ProjectWorkLog";
 import { ProofStat } from "./components/ProofStat";
 import { SectionRail, type RailSection } from "./components/SectionRail";
 import { StickyContactBar } from "./components/StickyContactBar";
-import {
-  formatPacketDate,
-  formatRelativeDate,
-  sourceLabel,
-  toEntryDate,
-} from "./components/workEntryHelpers";
+import { toEntryDate } from "./components/workEntryHelpers";
 
-import { PublicProofTimeline } from "@/components/ui-next";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import type {
   Builder,
@@ -83,7 +75,6 @@ export function ProjectPage({
   const supportingUrls = sanitizeEvidenceUrls(
     project.evidenceBindings?.customUrls,
   );
-  const hasPreview = Boolean(project.coverImageUrl || project.projectUrl);
   const githubItems: GitHubItem[] = gitHubActivity
     ? [
         ...gitHubActivity.releases.map((release) => ({
@@ -101,18 +92,21 @@ export function ProjectPage({
   const sortedWorkEntries = [...workEntries].sort(
     (a, b) => toEntryDate(b).getTime() - toEntryDate(a).getTime(),
   );
-  const inspectSteps = getInspectSteps({
-    project,
-    proofStatements,
-    workEntries,
-    vouches: projectVouches,
-    hasMetric,
-    supportingUrls,
-  });
-  const packetAsk =
-    project.currentAsk || "Inspect the work and validate the project.";
+  const packetAsk = project.currentAsk;
   const primaryInspectionHref =
     project.projectUrl || project.githubRepoUrl || supportingUrls[0];
+  // One plain-English orientation line for the hero. Replaces the old
+  // numbered "how to read this page" card — a reviewer needs to know where
+  // to start, not how the page is laid out.
+  const orientation = primaryInspectionHref
+    ? `Start with ${
+        project.projectUrl
+          ? "the live work"
+          : project.githubRepoUrl
+            ? "the source code"
+            : "the first supporting source"
+      }, then follow the work log below.`
+    : "Start with the work signals, then ask for a live source, link, or vouch.";
   const githubEventCount = gitHubActivity
     ? gitHubActivity.commits.length + gitHubActivity.releases.length
     : 0;
@@ -125,81 +119,22 @@ export function ProjectPage({
     (project.projectUrl ? 1 : 0) +
     (project.githubRepoUrl ? 1 : 0) +
     (hasMetric ? 1 : 0);
+  // Zero-count stats say nothing to a reviewer — show only what exists.
   const evidenceStats = [
-    { value: proofStatements.length.toString(), label: "Work signals" },
-    { value: workEntries.length.toString(), label: "Work entries" },
-    { value: supportingUrls.length.toString(), label: "Source links" },
-    { value: githubEventCount.toString(), label: "GitHub events" },
-    { value: projectVouches.length.toString(), label: "Vouches" },
-  ];
-  const reviewerTimelineMilestones = proofStatements
-    .slice(0, 4)
-    .map((statement, index) => ({
-      id: `claim-${index}`,
-      title: statement,
-      description:
-        index === 0
-          ? "Primary work signal for this project."
-          : "Supporting signal to inspect against sources.",
-      date: index === 0 ? formatPacketDate(project.lastActiveAt) : undefined,
+    { count: proofStatements.length, one: "Work signal", many: "Work signals" },
+    { count: workEntries.length, one: "Work entry", many: "Work entries" },
+    { count: supportingUrls.length, one: "Source link", many: "Source links" },
+    { count: githubEventCount, one: "GitHub event", many: "GitHub events" },
+    { count: projectVouches.length, one: "Vouch", many: "Vouches" },
+  ]
+    .filter((stat) => stat.count > 0)
+    .map((stat) => ({
+      value: stat.count.toString(),
+      label: stat.count === 1 ? stat.one : stat.many,
     }));
-  const reviewerTimelineEvidence = [
-    project.projectUrl
-      ? {
-          id: "live-artifact",
-          title: "Live work",
-          sourceType: "Live source",
-          description: project.projectUrl,
-          state: "verified" as const,
-          freshness: `Updated ${formatPacketDate(project.lastActiveAt)}`,
-        }
-      : null,
-    project.githubRepoUrl
-      ? {
-          id: "source-repository",
-          title: "Source repository",
-          sourceType: "Repository",
-          description: project.githubRepoUrl,
-          state: "verified" as const,
-          freshness: gitHubActivity?.language || "Source attached",
-        }
-      : null,
-    ...supportingUrls.slice(0, 3).map((url, index) => ({
-      id: `supporting-${index}`,
-      title: "Supporting source",
-      sourceType: "Link",
-      description: url,
-      state: "verified" as const,
-      freshness: "Reviewer-visible",
-    })),
-    ...sortedWorkEntries.slice(0, 4).map((entry) => ({
-      id: `work-${entry.id}`,
-      title: entry.title,
-      sourceType: sourceLabel(entry),
-      description: entry.annotation,
-      state: "verified" as const,
-      freshness: formatRelativeDate(toEntryDate(entry)),
-    })),
-  ].filter((item): item is NonNullable<typeof item> => Boolean(item));
-  const reviewerTimelineQuestions = [
-    {
-      id: "current-ask",
-      question: "What should the reviewer inspect or respond to first?",
-      answer: packetAsk,
-      state: "answered" as const,
-    },
-    {
-      id: "contact-path",
-      question: "How can the reviewer follow up?",
-      answer: contactLink?.label || "Use the shared project context.",
-      state: contactLink ? ("answered" as const) : ("open" as const),
-    },
-  ];
-
   const hasSkillSection =
     (project.primarySkills?.length ?? 0) > 0 ||
     (project.skillEvidence?.length ?? 0) > 0;
-  const hasAskSection = Boolean(project.currentAsk);
   const hasProofStatements = proofStatements.length > 0;
   const hasSupportingUrls = supportingUrls.length > 0;
   const hasWorkLog = sortedWorkEntries.length > 0;
@@ -214,8 +149,6 @@ export function ProjectPage({
     { id: "hero", label: "Overview" },
     { id: "for-ai", label: "For AI" },
     ...(hasProofStatements ? [{ id: "claims", label: "Signals" }] : []),
-    { id: "timeline", label: "Timeline" },
-    ...(hasAskSection ? [{ id: "ask", label: "Ask" }] : []),
     ...(hasSupportingUrls ? [{ id: "evidence", label: "Sources" }] : []),
     ...(hasSkillSection ? [{ id: "skills", label: "Skills" }] : []),
     ...(hasMetric ? [{ id: "metric", label: "Impact" }] : []),
@@ -250,8 +183,7 @@ export function ProjectPage({
             primaryInspectionHref={primaryInspectionHref}
             packetAsk={packetAsk}
             supportingUrls={supportingUrls}
-            hasPreview={hasPreview}
-            inspectSteps={inspectSteps}
+            orientation={orientation}
             contactLink={contactLink}
             projectPageUrl={projectPageUrl}
           />
@@ -280,32 +212,6 @@ export function ProjectPage({
         {hasProofStatements && (
           <section id="claims" className="scroll-mt-24">
             <ProjectProofClaims statements={proofStatements} />
-          </section>
-        )}
-
-        {/* ── Reviewer timeline ──────────────────────────────────── */}
-        <section id="timeline" className="scroll-mt-24">
-          <PublicProofTimeline
-            strongestArtifact={
-              primaryInspectionHref
-                ? `Start with ${project.projectUrl ? "the live work" : project.githubRepoUrl ? "the source repository" : "the first supporting source"}, then compare it against the work log.`
-                : "Start with the work signals, then ask for a live source, source link, or vouch."
-            }
-            milestones={reviewerTimelineMilestones}
-            evidence={reviewerTimelineEvidence}
-            questions={reviewerTimelineQuestions}
-          />
-        </section>
-
-        {/* ── Current ask (moved up — the highest-value action) ─── */}
-        {hasAskSection && (
-          <section id="ask" className="scroll-mt-24">
-            <ProjectAskCard
-              currentAsk={project.currentAsk as string}
-              contactLink={contactLink}
-              handle={handle}
-              projectId={project.id}
-            />
           </section>
         )}
 

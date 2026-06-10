@@ -97,6 +97,10 @@ async function seedDevBuilder(db, uid) {
     major: "Computer Science",
     gradYear: 2027,
     oneLiner: "Local dev account for verifying authed surfaces.",
+    socialLinks: {
+      linkedin: "https://www.linkedin.com/in/dev-builder",
+      github: "https://github.com/example",
+    },
     tags: ["dev", "fixture"],
     privacy: "public",
     role: "builder",
@@ -117,8 +121,18 @@ async function seedDevBuilder(db, uid) {
       title: "PuckTracker",
       description: "Shot tracking for UB club hockey, live at the rink.",
       privacy: "public",
+      projectUrl: "https://pucktracker.example.com",
       githubRepoUrl: "https://github.com/example/pucktracker",
       primarySkills: ["typescript", "firebase"],
+      proofStatements: [
+        "Built real-time shot heatmaps running on the rink iPad during live games.",
+        "Captured and stored a full game of shot data on the first deploy.",
+      ],
+      supportingUrls: ["https://example.com/pucktracker-demo"],
+      currentAsk:
+        "Looking for a hockey-ops mentor to pressure-test the heatmap model before next season.",
+      metricLabel: "Games tracked",
+      metricValue: "12",
     },
     {
       id: "dev-proj-link",
@@ -163,7 +177,46 @@ async function seedDevBuilder(db, uid) {
       title: "Shipped live shot heatmaps",
       annotation: "Deployed to the rink iPad; first game data captured.",
       visibility: "public",
+      source: "manual",
       occurredAt: daysAgo(1),
+    },
+    // A commit-cluster day — exercises the grouped activity-feed summary
+    // ("3 commits to example/pucktracker").
+    {
+      id: "dev-entry-c1",
+      projectId: "dev-proj-public",
+      title: "Fix overtime period detection in the shot parser",
+      visibility: "public",
+      source: "github_commit",
+      repoName: "example/pucktracker",
+      occurredAt: daysAgo(2),
+    },
+    {
+      id: "dev-entry-c2",
+      projectId: "dev-proj-public",
+      title: "Add per-player shot filter to the heatmap",
+      visibility: "public",
+      source: "github_commit",
+      repoName: "example/pucktracker",
+      occurredAt: daysAgo(2),
+    },
+    {
+      id: "dev-entry-c3",
+      projectId: "dev-proj-public",
+      title: "Cache the rink-iPad session between periods",
+      visibility: "public",
+      source: "github_commit",
+      repoName: "example/pucktracker",
+      occurredAt: daysAgo(2),
+    },
+    {
+      id: "dev-entry-r1",
+      projectId: "dev-proj-public",
+      title: "Released v0.3 — live heatmap overlay",
+      visibility: "public",
+      source: "github_release",
+      repoName: "example/pucktracker",
+      occurredAt: daysAgo(5),
     },
     {
       id: "dev-entry-2",
@@ -171,6 +224,7 @@ async function seedDevBuilder(db, uid) {
       title: "Added PuckTracker",
       annotation: "",
       visibility: "public",
+      source: "manual",
       occurredAt: daysAgo(28),
     },
     {
@@ -179,6 +233,7 @@ async function seedDevBuilder(db, uid) {
       title: "Prerequisite graph rendering",
       annotation: "Topological sort over the CSE catalog.",
       visibility: "private",
+      source: "manual",
       occurredAt: daysAgo(4),
     },
   ];
@@ -187,13 +242,14 @@ async function seedDevBuilder(db, uid) {
       id: entry.id,
       builderId: uid,
       projectId: entry.projectId,
-      source: "manual",
+      source: entry.source ?? "manual",
       title: entry.title,
-      annotation: entry.annotation,
+      annotation: entry.annotation ?? "",
       visibility: entry.visibility,
       dateKey: entry.occurredAt.toISOString().slice(0, 10),
       occurredAt: entry.occurredAt,
       createdAt: entry.occurredAt,
+      ...(entry.repoName ? { githubData: { repoName: entry.repoName } } : {}),
     });
   }
 

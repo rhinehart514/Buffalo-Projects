@@ -27,16 +27,33 @@ describe("ProofPageIdentity", () => {
     );
 
     expect(screen.getByText("At a glance")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Public work, sources, and validation are ready to inspect.",
-      ),
-    ).toBeInTheDocument();
     // No projectUrl on this builder → a single primary CTA into the work.
-    expect(
-      screen.getByRole("link", { name: "Inspect the work" }),
-    ).toHaveAttribute("href", "#journey");
+    expect(screen.getByRole("link", { name: "See the work" })).toHaveAttribute(
+      "href",
+      "#journey",
+    );
     expect(screen.getByText("Projects")).toBeInTheDocument();
-    expect(screen.getByText("Entries")).toBeInTheDocument();
+    expect(screen.getByText("Work entries")).toBeInTheDocument();
+  });
+
+  it("renders no boilerplate one-liner and no zero-count tiles", () => {
+    render(
+      <ProofPageIdentity
+        builder={builder}
+        siteUrl="https://buffalo.test"
+        projectCount={1}
+        workEntryCount={0}
+        vouchCount={0}
+      />,
+    );
+
+    // A builder with no one-liner gets silence, not system copy.
+    expect(
+      screen.queryByText(/one page built to travel/i),
+    ).not.toBeInTheDocument();
+    // Zero counts are omitted instead of shown as "- Pending".
+    expect(screen.queryByText("Work entries")).not.toBeInTheDocument();
+    expect(screen.queryByText("Vouches")).not.toBeInTheDocument();
+    expect(screen.queryByText("Pending")).not.toBeInTheDocument();
   });
 });

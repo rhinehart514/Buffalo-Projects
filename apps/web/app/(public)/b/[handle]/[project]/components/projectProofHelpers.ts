@@ -3,41 +3,17 @@ import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
 
 export function defaultProofStatements({
   project,
-  workEntries,
-  vouches,
 }: {
   project: Project;
   workEntries: WorkEntry[];
   vouches: Vouch[];
 }) {
-  if (project.proofStatements?.length) {
-    return project.proofStatements;
-  }
-
-  const statements: string[] = [];
-  if (project.projectUrl) {
-    statements.push("Shipped an inspectable project that reviewers can open.");
-  }
-  if (
-    project.githubRepoUrl ||
-    workEntries.some((entry) => entry.source.startsWith("github"))
-  ) {
-    statements.push("Connected implementation activity to the project record.");
-  }
-  if (workEntries.length > 0) {
-    statements.push("Documented progress through source-backed work logs.");
-  }
-  if (vouches.length > 0) {
-    statements.push(
-      "Collected external validation tied to the builder's work.",
-    );
-  }
-  if (project.metricLabel && project.metricValue) {
-    statements.push(
-      `Reported a concrete outcome: ${project.metricValue} ${project.metricLabel}.`,
-    );
-  }
-  return statements;
+  // Only the builder's own statements appear on the public page. Generated
+  // stand-ins ("Connected implementation activity to the project record")
+  // describe the system rather than the work, and read as filler to the
+  // reviewer the page exists for. Sections gate on this being non-empty,
+  // so no statements simply means no Signals section.
+  return project.proofStatements?.length ? project.proofStatements : [];
 }
 
 export function getContactLink(builder: Builder) {
@@ -65,79 +41,4 @@ export function publicProofVisibility(project: Project): PublicProofVisibility {
     return "link-only";
   }
   return "private";
-}
-
-export interface InspectStep {
-  label: string;
-  detail: string;
-}
-
-export function getInspectSteps({
-  project,
-  proofStatements,
-  workEntries,
-  vouches,
-  hasMetric,
-  supportingUrls,
-}: {
-  project: Project;
-  proofStatements: string[];
-  workEntries: WorkEntry[];
-  vouches: Vouch[];
-  hasMetric: boolean;
-  supportingUrls: string[];
-}): InspectStep[] {
-  const steps: InspectStep[] = [];
-
-  if (project.projectUrl) {
-    steps.push({
-      label: "Open live work",
-      detail: "Open the working project before reading the work log.",
-    });
-  }
-  if (project.githubRepoUrl) {
-    steps.push({
-      label: "Inspect the source",
-      detail: "Check implementation source and recent technical choices.",
-    });
-  }
-  if (supportingUrls.length > 0) {
-    steps.push({
-      label: "Review supporting sources",
-      detail: "Open the docs, decks, prototypes, or research behind the work.",
-    });
-  }
-  if (proofStatements.length > 0) {
-    steps.push({
-      label: "Scan work signals",
-      detail: "See what this builder says the work demonstrates.",
-    });
-  }
-  if (hasMetric) {
-    steps.push({
-      label: "Review the outcome",
-      detail: "Look for the concrete signal attached to the work.",
-    });
-  }
-  if (vouches.length > 0) {
-    steps.push({
-      label: "Read witness context",
-      detail: "Use external validation to check what was observed.",
-    });
-  }
-  if (workEntries.length > 0) {
-    steps.push({
-      label: "Trace the work log",
-      detail: "Follow the captured activity behind the project page.",
-    });
-  }
-
-  return steps.length > 0
-    ? steps.slice(0, 4)
-    : [
-        {
-          label: "Read the project summary",
-          detail: "Start with the builder's context, then ask for sources.",
-        },
-      ];
 }

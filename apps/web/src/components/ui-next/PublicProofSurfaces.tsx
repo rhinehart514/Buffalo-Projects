@@ -100,7 +100,7 @@ const VOUCH_COPY: Record<
 export interface PublicProjectHeroProps extends ComponentPropsWithoutRef<"section"> {
   maker: string;
   title: string;
-  claim: string;
+  claim?: string;
   visibility: PublicProofVisibility;
   strongestArtifact: ReactNode;
   evidenceCount?: number;
@@ -171,12 +171,12 @@ export function PublicProjectHero({
 
 export interface FeaturedProjectProofProps extends ComponentPropsWithoutRef<"article"> {
   title: string;
-  claim: string;
+  claim?: string;
   maker?: string;
   href?: string;
   actionLabel?: string;
   artifactLabel?: string;
-  strongestArtifact: ReactNode;
+  strongestArtifact?: ReactNode;
 }
 
 export function FeaturedProjectProof({
@@ -185,7 +185,7 @@ export function FeaturedProjectProof({
   maker,
   href,
   actionLabel = "Open work",
-  artifactLabel = "Strongest work signal",
+  artifactLabel = "Backed by",
   strongestArtifact,
   className,
   ...props
@@ -205,9 +205,11 @@ export function FeaturedProjectProof({
           <h3 className="text-xl font-semibold tracking-normal text-foreground">
             {title}
           </h3>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground-secondary">
-            {claim}
-          </p>
+          {claim && (
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground-secondary">
+              {claim}
+            </p>
+          )}
         </div>
         {href && (
           <Button asChild size="sm" variant="secondary">
@@ -219,12 +221,14 @@ export function FeaturedProjectProof({
         )}
       </div>
 
-      <div className="mt-5 border-t border-border pt-4">
-        <p className="eyebrow-strong">{artifactLabel}</p>
-        <div className="mt-1 text-sm leading-6 text-foreground">
-          {strongestArtifact}
+      {strongestArtifact && (
+        <div className="mt-5 border-t border-border pt-4">
+          <p className="eyebrow-strong">{artifactLabel}</p>
+          <div className="mt-1 text-sm leading-6 text-foreground">
+            {strongestArtifact}
+          </div>
         </div>
-      </div>
+      )}
 
       {maker && (
         <div className="mt-4 flex flex-wrap gap-2 text-xs text-foreground-secondary">

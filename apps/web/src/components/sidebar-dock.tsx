@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui-next";
 import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
+import { PROJECTS_CHANGED_EVENT } from "@/lib/projectEvents";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder, Project } from "@/types/domain";
@@ -144,6 +145,16 @@ function useSidebarData() {
   const [builder, setBuilder] = useState<Builder | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loaded, setLoaded] = useState(false);
+  // Bumped by PROJECTS_CHANGED_EVENT so lifecycle badges (Draft/Published)
+  // refresh right after a publish instead of going stale until reload.
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  useEffect(() => {
+    const onProjectsChanged = () => setRefreshTick((tick) => tick + 1);
+    window.addEventListener(PROJECTS_CHANGED_EVENT, onProjectsChanged);
+    return () =>
+      window.removeEventListener(PROJECTS_CHANGED_EVENT, onProjectsChanged);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -194,7 +205,7 @@ function useSidebarData() {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, refreshTick]);
 
   const recentProjects = useMemo(
     () =>

@@ -58,7 +58,7 @@ export function StickyContactBar({
         aria-label={`Sticky contact action for ${projectTitle}`}
       >
         <div className="min-w-0 flex-1">
-          <CardMeta className="truncate">Inspect & reach out</CardMeta>
+          <CardMeta className="truncate">Seen enough? Reach out</CardMeta>
           <p className="mt-0.5 truncate text-[12px] text-foreground">
             {projectTitle}
           </p>

@@ -1,17 +1,12 @@
 import { ProofActionBar } from "../../ProofActionBar";
 import { ClickableArtifactLinks } from "../ClickableArtifactLinks";
 
-import type { InspectStep } from "./projectProofHelpers";
+import { AskRespondButton } from "./AskRespondButton";
 
 import {
-  Badge,
-  Button,
   Card,
-  CardContent,
   CardDescription,
-  CardHeader,
   CardMeta,
-  CardTitle,
   PublicProjectHero,
   type PublicProofVisibility,
 } from "@/components/ui-next";
@@ -24,10 +19,10 @@ interface Props {
   visibility: PublicProofVisibility;
   evidencePointCount: number;
   primaryInspectionHref: string | undefined;
-  packetAsk: string;
+  packetAsk: string | undefined;
   supportingUrls: string[];
-  hasPreview: boolean;
-  inspectSteps: InspectStep[];
+  /** One plain-English line telling the reviewer where to start. */
+  orientation: string;
   contactLink: { href: string; label: string } | null;
   projectPageUrl: string;
 }
@@ -57,12 +52,17 @@ export function ProjectHero({
   primaryInspectionHref,
   packetAsk,
   supportingUrls,
-  hasPreview,
-  inspectSteps,
+  orientation,
   contactLink,
   projectPageUrl,
 }: Props) {
   const canEmbedArtifact = canEmbedProjectUrl(project.projectUrl);
+  // Only reserve a media frame when there's an actual visual to show. A
+  // cover image or an embeddable URL fills the frame; a plain external link
+  // does not — it already lives in the artifact-link row below, so showing a
+  // giant empty "opens in a new tab" box is dead space.
+  const hasVisual =
+    canEmbedArtifact || Boolean(project.coverImageUrl && !project.projectUrl);
 
   return (
     <PublicProjectHero
@@ -74,10 +74,10 @@ export function ProjectHero({
       primaryInspectionHref={primaryInspectionHref}
       primaryInspectionLabel={
         project.projectUrl
-          ? "Open live work"
+          ? "Open the live work"
           : project.githubRepoUrl
-            ? "Inspect source"
-            : "Inspect work"
+            ? "Open source code"
+            : "See the work"
       }
       secondaryAction={
         <ProofActionBar
@@ -92,12 +92,12 @@ export function ProjectHero({
       strongestArtifact={
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="flex flex-col gap-4">
-            {hasPreview ? (
+            {hasVisual ? (
               <Card
                 variant="minimal"
                 padding="none"
                 radius="md"
-                className="bg-background"
+                className="overflow-hidden bg-background"
               >
                 {project.coverImageUrl && !project.projectUrl ? (
                   <img
@@ -115,26 +115,6 @@ export function ProjectHero({
                     loading="lazy"
                   />
                 ) : null}
-                {project.projectUrl && !canEmbedArtifact ? (
-                  <div className="flex aspect-video flex-col justify-between p-5">
-                    <div>
-                      <CardMeta>Live work</CardMeta>
-                      <CardDescription className="mt-3 max-w-md">
-                        This work source opens in a new tab so reviewers see the
-                        original page without an embedded-frame blocker.
-                      </CardDescription>
-                    </div>
-                    <Button asChild variant="secondary" size="sm">
-                      <a
-                        href={project.projectUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Open work
-                      </a>
-                    </Button>
-                  </div>
-                ) : null}
               </Card>
             ) : null}
             <ClickableArtifactLinks
@@ -146,39 +126,47 @@ export function ProjectHero({
               projectTitle={project.title}
             />
           </div>
+          {/*
+            Start-here aside. When the builder has a current ask, that is the
+            single highest-value thing a reviewer can act on, so it leads here
+            above the fold — with its own Respond CTA — and is the page's only
+            home for the ask. Otherwise we show one plain-English line on where
+            to begin. No numbered "how to read this page" instructions: show
+            the work, don't explain the page.
+          */}
           <aside>
-            <Card variant="panel" padding="sm" radius="md">
-              <CardHeader>
-                <CardMeta>What to inspect</CardMeta>
-                <CardDescription className="text-foreground">
-                  {packetAsk}
+            <Card
+              variant="panel"
+              padding="sm"
+              radius="md"
+              className="flex flex-col gap-3"
+            >
+              {packetAsk ? (
+                <>
+                  <div>
+                    <CardMeta>What they&rsquo;re asking</CardMeta>
+                    <p className="mt-1.5 text-sm leading-6 text-foreground">
+                      {packetAsk}
+                    </p>
+                  </div>
+                  {contactLink ? (
+                    <AskRespondButton
+                      contactLink={contactLink}
+                      handle={handle}
+                      projectId={project.id}
+                    />
+                  ) : null}
+                </>
+              ) : (
+                <CardMeta>Start here</CardMeta>
+              )}
+              {/* One plain-English orientation line, always shown — under the
+                  ask when one exists, on its own otherwise. */}
+              <div className={packetAsk ? "border-t border-border pt-3" : ""}>
+                <CardDescription className="text-xs leading-5">
+                  {orientation}
                 </CardDescription>
-              </CardHeader>
-              <CardContent className="gap-3">
-                <ol className="flex flex-col gap-3">
-                  {inspectSteps.map((step, index) => (
-                    <li key={step.label} className="flex gap-3">
-                      <Badge
-                        variant="secondary"
-                        appearance="light"
-                        size="md"
-                        shape="circle"
-                        className="shrink-0 tabular-nums"
-                      >
-                        {index + 1}
-                      </Badge>
-                      <div>
-                        <CardTitle as="h3" className="text-sm">
-                          {step.label}
-                        </CardTitle>
-                        <CardDescription className="mt-0.5 text-xs leading-5">
-                          {step.detail}
-                        </CardDescription>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </CardContent>
+              </div>
             </Card>
           </aside>
         </div>

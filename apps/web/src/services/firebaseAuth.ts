@@ -149,13 +149,21 @@ class FirebaseAuthService {
         await updateProfile(firebaseUser, { displayName });
       }
 
+      // Firestore rejects undefined field values, and join-flow signups
+      // provide no profile fields — only include the ones that exist.
       const userProfile = {
         email: firebaseUser.email,
         displayName,
-        firstName: profile.firstName,
-        lastName: profile.lastName,
-        buffaloConnection: profile.buffaloConnection,
-        entrepreneurshipExperience: profile.entrepreneurshipExperience,
+        ...(profile.firstName !== undefined && {
+          firstName: profile.firstName,
+        }),
+        ...(profile.lastName !== undefined && { lastName: profile.lastName }),
+        ...(profile.buffaloConnection !== undefined && {
+          buffaloConnection: profile.buffaloConnection,
+        }),
+        ...(profile.entrepreneurshipExperience !== undefined && {
+          entrepreneurshipExperience: profile.entrepreneurshipExperience,
+        }),
         theme: "dark",
         notificationsEnabled: true,
         isMentor: false,

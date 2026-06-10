@@ -51,6 +51,7 @@ import {
   type SourceDockItem,
 } from "@/components/ui-next";
 import { EASE } from "@/lib/animations";
+import { emitProjectsChanged } from "@/lib/projectEvents";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project, WorkEntry, WorkEntrySource } from "@/types/domain";
 import { getSiteUrl } from "@/utils/env";
@@ -493,10 +494,13 @@ function formatMonth(date: Date | string | undefined | null): string {
 function PublishedDialog({
   projectUrl,
   profileUrl,
+  includedEntryCount = 0,
   onClose,
 }: {
   projectUrl: string;
   profileUrl: string;
+  /** Work entries that went public together with the project. */
+  includedEntryCount?: number;
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState(false);
@@ -576,6 +580,15 @@ function PublishedDialog({
               )}
             </Button>
           </div>
+          {includedEntryCount > 0 && (
+            <p className="text-[13px] leading-relaxed text-foreground-secondary">
+              Your work log went public with it —{" "}
+              {includedEntryCount === 1
+                ? "1 work entry now shows"
+                : `${includedEntryCount} work entries now show`}{" "}
+              on the page.
+            </p>
+          )}
           <p className="text-[13px] leading-relaxed text-foreground-secondary">
             Send it to a mentor, a recruiter, or someone who saw the work. Every
             project you publish also builds your full record at{" "}
@@ -884,6 +897,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
   const [addingEntry, setAddingEntry] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [publishedOpen, setPublishedOpen] = useState(false);
+  const [publishedEntryCount, setPublishedEntryCount] = useState(0);
   const [syncingGithub, setSyncingGithub] = useState(false);
   const [builderHandle, setBuilderHandle] = useState<string | null>(null);
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
@@ -1006,6 +1020,41 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
         toast.error("Could not update visibility");
         return;
       }
+      // Publishing means publishing the work, not just the shell — private
+      // entries go public with the project so the page's timeline isn't
+      // empty the moment the builder sends the link. Making the project
+      // private hides the page entirely, so entries are left untouched
+      // (per-entry choices survive a republish).
+      if (nextPrivacy === "public") {
+        const privateEntries = workEntries.filter(
+          (entry) => entry.visibility !== "public",
+        );
+        if (privateEntries.length > 0) {
+          const results = await Promise.allSettled(
+            privateEntries.map((entry) =>
+              fetch(`/api/builder/work-entries/${entry.id}`, {
+                method: "PATCH",
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ visibility: "public" }),
+              }),
+            ),
+          );
+          const published = results.filter(
+            (r) => r.status === "fulfilled" && r.value.ok,
+          ).length;
+          setPublishedEntryCount(published);
+          if (published < privateEntries.length) {
+            toast.warning(
+              "Some work entries could not be made public — check the work log.",
+            );
+          }
+        } else {
+          setPublishedEntryCount(0);
+        }
+      }
       // Publishing is the send moment — surface the live URL instead of a
       // toast so "send the link" has an actual moment in the product.
       if (nextPrivacy === "public" && builderHandle) {
@@ -1017,6 +1066,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
             : "Project made private",
         );
       }
+      emitProjectsChanged();
       void fetchProject();
     } catch {
       toast.error("Could not update visibility");
@@ -1819,6 +1869,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
         <PublishedDialog
           projectUrl={`${getSiteUrl()}/b/${builderHandle}/${project.slug ?? project.id}`}
           profileUrl={`${getSiteUrl()}/b/${builderHandle}`}
+          includedEntryCount={publishedEntryCount}
           onClose={() => setPublishedOpen(false)}
         />
       )}

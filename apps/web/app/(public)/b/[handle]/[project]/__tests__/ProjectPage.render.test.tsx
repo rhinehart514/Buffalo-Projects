@@ -106,22 +106,29 @@ describe("ProjectPage reviewer project", () => {
     expect(
       screen.getByText("A student ordering workflow for three dining halls."),
     ).toBeInTheDocument();
-    expect(screen.getByText("What to inspect")).toBeInTheDocument();
+    // The hero aside leads with the builder's real ask, then one
+    // plain-English orientation line — no numbered page instructions.
+    expect(screen.getByText("What they’re asking")).toBeInTheDocument();
     expect(
       screen.getAllByText("Review this project for internship fit.").length,
     ).toBeGreaterThan(0);
+    expect(
+      screen.getByText(
+        "Start with the live work, then follow the work log below.",
+      ),
+    ).toBeInTheDocument();
     expect(screen.getAllByText("Link-only").length).toBeGreaterThan(0);
     expect(screen.getByText("Sources visible")).toBeInTheDocument();
     expect(screen.getByText("8 sources")).toBeInTheDocument();
-    expect(screen.getAllByText("Open live work").length).toBeGreaterThan(0);
-    expect(screen.getByText("Inspect the source")).toBeInTheDocument();
-    expect(screen.getByText("Review supporting sources")).toBeInTheDocument();
-    expect(screen.getByText("Scan work signals")).toBeInTheDocument();
-    expect(screen.getByText("Work record")).toBeInTheDocument();
-    expect(screen.getByText("Source order")).toBeInTheDocument();
+    expect(screen.getAllByText("Open the live work").length).toBeGreaterThan(0);
+    // The reviewer-timeline section was removed — it duplicated the work
+    // log and sources in system vocabulary.
+    expect(screen.queryByText("Work record")).toBeNull();
     expect(
-      screen.getByText("What should the reviewer inspect or respond to first?"),
-    ).toBeInTheDocument();
+      screen.queryByText(
+        "What should the reviewer inspect or respond to first?",
+      ),
+    ).toBeNull();
     expect(screen.getByText("Supporting sources")).toBeInTheDocument();
     expect(screen.getAllByText("figma.com").length).toBeGreaterThan(0);
     expect(screen.getAllByText("docs.google.com").length).toBeGreaterThan(0);

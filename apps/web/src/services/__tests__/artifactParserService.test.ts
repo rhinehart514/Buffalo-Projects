@@ -48,6 +48,36 @@ describe("artifactParserService", () => {
       expect(result.title.length).toBe(120);
     });
 
+    it("derives a short title from a long builder-verb sentence", async () => {
+      const result = await parseArtifact(
+        "Built a campus study-room finder web app for UB — scrapes room schedules and shows open rooms live, 300 weekly users",
+      );
+
+      expect(result.type).toBe("text");
+      expect(result.title).toBe("Campus study-room finder web app for UB");
+      // The full paste survives as the description.
+      expect(result.description).toContain("scrapes room schedules");
+      expect(result.description).toContain("Built a campus study-room");
+    });
+
+    it("derives a short title from a long single-sentence paste with trailing period", async () => {
+      const result = await parseArtifact(
+        "Built a Discord bot that schedules pickup soccer games for UB students — 120 signups in the first month, deployed on Railway.",
+      );
+
+      expect(result.title).toBe(
+        "Discord bot that schedules pickup soccer games for UB",
+      );
+      expect(result.description).toContain("120 signups");
+    });
+
+    it("keeps short builder-verb sentences verbatim as the title", async () => {
+      const result = await parseArtifact("Built a small CLI for notes");
+
+      expect(result.title).toBe("Built a small CLI for notes");
+      expect(result.description).toBe("");
+    });
+
     it("handles exclamation and question marks as sentence boundaries", async () => {
       const result = await parseArtifact(
         "What is this? More explanation here.",
@@ -94,9 +124,10 @@ describe("artifactParserService", () => {
       expect(result.sourceUrl).toBe(
         "https://github.com/buffalo/proof-workspace",
       );
-      expect(result.title).toBe(
-        "I shipped the proof workspace, with reviewer-ready project pages.",
-      );
+      // The long builder-verb sentence shortens to the thing itself; the
+      // full paste survives as the description.
+      expect(result.title).toBe("Proof workspace");
+      expect(result.description).toContain("reviewer-ready project pages");
       expect(result.metadata?.repo).toBe("proof-workspace");
       expect(mockFetch).toHaveBeenCalledWith(
         "https://api.github.com/repos/buffalo/proof-workspace",

@@ -208,7 +208,7 @@ function ProjectCard({
 
           <CardFooter className="mt-0 justify-between gap-3 border-t border-border pt-3">
             <span className="text-[11px] font-medium text-foreground">
-              Inspect project
+              Open the work
             </span>
             {!compact && hasLink && (
               <div className="flex items-center gap-3">

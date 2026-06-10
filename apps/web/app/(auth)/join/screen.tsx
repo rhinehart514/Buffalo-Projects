@@ -84,6 +84,9 @@ export function JoinScreen() {
 
   const [step, setStep] = useState<JoinStep>("work");
   const [handle, setHandle] = useState("");
+  // Optional display name from the claim step — without it every email
+  // signup's public page is headlined by a title-cased handle.
+  const [displayName, setDisplayName] = useState("");
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
   const [accountState, setAccountState] = useState<AccountState>("checking");
   const [existingBuilder, setExistingBuilder] =
@@ -283,6 +286,7 @@ export function JoinScreen() {
             headers: authHeaders,
             body: JSON.stringify({
               handle: claimedHandle,
+              ...(displayName.trim() ? { name: displayName.trim() } : {}),
               mode: "solo",
               ownershipIntent: "owned",
               artifact: {
@@ -414,7 +418,7 @@ export function JoinScreen() {
         setSaving(false);
       }
     },
-    [candidates, primaryId, event, router, existingBuilder],
+    [candidates, primaryId, event, router, existingBuilder, displayName],
   );
 
   const onWorkContinue = useCallback(() => {
@@ -505,6 +509,8 @@ export function JoinScreen() {
 
       {step === "account" && (
         <JoinAccountStep
+          name={displayName}
+          setName={setDisplayName}
           handle={handle}
           setHandle={setHandle}
           handleStatus={handleStatus}

@@ -22,7 +22,9 @@ import { cn } from "@/lib/utils";
  * after an explicit publish.
  */
 
-type PreviewView = "record" | "agent";
+type PreviewView = "record" | "page" | "agent";
+
+const PREVIEW_ORDER: PreviewView[] = ["record", "page", "agent"];
 
 const TRUST_LABELS: Record<string, string> = {
   sourced_from_github: "Sourced from GitHub",
@@ -61,6 +63,103 @@ function sourceHost(url: string | undefined): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Honest, page-shaped preview of what the builder is assembling — the same
+ * lead-work-first hero the public proof page renders, in miniature. Derived
+ * entirely from the included candidates; nothing is fabricated and it is
+ * framed (browser chrome + caption) as a page that goes live only on publish.
+ */
+function PagePreview({
+  candidates,
+  primaryId,
+}: {
+  candidates: JoinCandidate[];
+  primaryId: string | null;
+}) {
+  const included = candidates.filter((c) => c.included && c.title.trim());
+  const lead = included.find((c) => c.id === primaryId) ?? included[0] ?? null;
+  const rest = included.filter((c) => c.id !== lead?.id);
+  const leadHost = sourceHost(lead?.artifact.sourceUrl);
+
+  return (
+    <div>
+      <div className="overflow-hidden rounded-card border border-border bg-card/40">
+        {/* Browser chrome — signals "this is the webpage your paste becomes." */}
+        <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+          <span aria-hidden className="flex gap-1">
+            <span className="size-1.5 rounded-full bg-border-strong" />
+            <span className="size-1.5 rounded-full bg-border-strong" />
+            <span className="size-1.5 rounded-full bg-border-strong" />
+          </span>
+          <span className="truncate font-mono text-[10px] text-foreground-tertiary">
+            buffaloprojects.com/b/your-handle
+          </span>
+        </div>
+        <div className="p-4">
+          {lead ? (
+            <>
+              <p className="eyebrow">Lead work</p>
+              <h4 className="mt-1 text-[15px] font-semibold leading-snug text-foreground">
+                {lead.title}
+              </h4>
+              {lead.artifact.description?.trim() && (
+                <p className="mt-1.5 line-clamp-2 text-[12px] leading-5 text-foreground-secondary">
+                  {lead.artifact.description.trim()}
+                </p>
+              )}
+              {leadHost && (
+                <Badge
+                  variant="secondary"
+                  appearance="light"
+                  size="sm"
+                  animated={false}
+                  className="mt-2.5 font-mono"
+                >
+                  {leadHost}
+                </Badge>
+              )}
+              {rest.length > 0 && (
+                <div className="mt-4 border-t border-border pt-3">
+                  <p className="eyebrow-strong">Also in your record</p>
+                  <ul className="mt-2 flex flex-col gap-2">
+                    {rest.map((candidate) => {
+                      const trust = candidateTrust(candidate);
+                      const TrustIcon = TRUST_ICONS[trust] ?? Link2;
+                      return (
+                        <li
+                          key={candidate.id}
+                          className="flex items-center gap-2"
+                        >
+                          <TrustIcon
+                            className="size-3 shrink-0 text-foreground-tertiary"
+                            strokeWidth={1.8}
+                            aria-hidden="true"
+                          />
+                          <span className="truncate text-[12px] text-foreground">
+                            {candidate.title}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="py-6 text-center text-[12px] text-foreground-secondary">
+              Add work and pick a lead — your page hero builds from it.
+            </p>
+          )}
+        </div>
+      </div>
+      <p className="mt-2 text-[11.5px] leading-5 text-foreground-tertiary">
+        A preview of your public page, built from what you added. It stays
+        private and goes live only when you publish.
+      </p>
+    </div>
+  );
 }
 
 function buildAgentPreview(
@@ -158,16 +257,23 @@ export function JoinRecordPreview({
           role="tablist"
           aria-label="Preview mode"
           onKeyDown={(e) => {
-            // ARIA tabs keyboard contract: arrows move between the two tabs.
+            // ARIA tabs keyboard contract: arrows cycle through the tabs.
             if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
               e.preventDefault();
-              setView((v) => (v === "record" ? "agent" : "record"));
+              setView((v) => {
+                const i = PREVIEW_ORDER.indexOf(v);
+                const step = e.key === "ArrowRight" ? 1 : -1;
+                return PREVIEW_ORDER[
+                  (i + step + PREVIEW_ORDER.length) % PREVIEW_ORDER.length
+                ]!;
+              });
             }
           }}
         >
           {(
             [
               { id: "record", label: "Record" },
+              { id: "page", label: "Page" },
               { id: "agent", label: "Agent view" },
             ] as const
           ).map((tab) => (
@@ -238,6 +344,8 @@ export function JoinRecordPreview({
             claims.
           </p>
         </div>
+      ) : view === "page" ? (
+        <PagePreview candidates={candidates} primaryId={primaryId} />
       ) : (
         <ul className="flex flex-col divide-y divide-border">
           {candidates.map((candidate) => {

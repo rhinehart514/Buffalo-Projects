@@ -435,46 +435,61 @@ export default async function BuilderProofPage({
           />
         </div>
 
-        {/* Ordered sections. */}
-        {sectionOrder.map((sectionId) => {
-          const node = sectionRegistry[sectionId];
-          if (!node) {
-            const empty = SECTION_EMPTY_COPY[sectionId];
-            if (!empty) {
-              return null;
-            }
-            // A lone project is shown as the featured packet, not the grid —
-            // so don't nudge the owner that they have "no projects yet".
-            if (sectionId === "projects" && visibleProjects.length === 1) {
-              return null;
+        {/* Ordered sections. One owner nudge at a time: when the timeline is
+            empty the Journey section carries the single next-step nudge, so
+            every per-section empty card stays hidden; otherwise only the
+            FIRST empty section nudges. A stack of "nothing here yet" cards
+            reads as a broken page, not a to-do list. */}
+        {(() => {
+          const journeyHasContent =
+            clientNewMilestones.length > 0 ||
+            clientLegacyMilestones.length > 0 ||
+            clientWorkEntries.length > 0;
+          let ownerNudgeShown = !journeyHasContent;
+          return sectionOrder.map((sectionId) => {
+            const node = sectionRegistry[sectionId];
+            if (!node) {
+              const empty = SECTION_EMPTY_COPY[sectionId];
+              if (!empty) {
+                return null;
+              }
+              // A lone project is shown as the featured packet, not the grid —
+              // so don't nudge the owner that they have "no projects yet".
+              if (sectionId === "projects" && visibleProjects.length === 1) {
+                return null;
+              }
+              if (ownerNudgeShown) {
+                return null;
+              }
+              ownerNudgeShown = true;
+              return (
+                <OwnerOnlyEmptyState
+                  key={sectionId}
+                  builderUid={builder.uid}
+                  eyebrow={SECTION_EMPTY_EYEBROW[sectionId]}
+                  message={empty.message}
+                  actionLabel={empty.actionLabel}
+                  actionHref={`/b/${handle}/edit`}
+                />
+              );
             }
             return (
-              <OwnerOnlyEmptyState
+              <div
                 key={sectionId}
-                builderUid={builder.uid}
-                eyebrow={SECTION_EMPTY_EYEBROW[sectionId]}
-                message={empty.message}
-                actionLabel={empty.actionLabel}
-                actionHref={`/b/${handle}/edit`}
-              />
+                id={sectionId === "projects" ? "projects" : undefined}
+              >
+                {node}
+              </div>
             );
-          }
-          return (
-            <div
-              key={sectionId}
-              id={sectionId === "projects" ? "projects" : undefined}
-            >
-              {node}
-            </div>
-          );
-        })}
+          });
+        })()}
 
         {/* Footer. */}
         <div className="pt-10 text-center">
           <p className="text-xs text-foreground-secondary/60">
             Built on Buffalo Projects ·{" "}
             <Link
-              href="/"
+              href="/join"
               className="text-foreground-secondary/60 transition-colors hover:text-foreground"
             >
               Show your work

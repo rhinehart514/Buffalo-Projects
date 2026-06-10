@@ -18,7 +18,14 @@ describe("FeaturedProjectProof", () => {
       "href",
       "/b/jordan/campus-scheduler",
     );
-    expect(screen.getByText("Strongest work signal")).toBeInTheDocument();
+    expect(screen.getByText("Backed by")).toBeInTheDocument();
+  });
+
+  it("omits the claim and artifact sections when there is nothing real to show", () => {
+    render(<FeaturedProjectProof title="Campus scheduler" />);
+
+    expect(screen.getByText("Campus scheduler")).toBeInTheDocument();
+    expect(screen.queryByText("Backed by")).not.toBeInTheDocument();
   });
 
   it("allows callers to customize action and artifact labels", () => {

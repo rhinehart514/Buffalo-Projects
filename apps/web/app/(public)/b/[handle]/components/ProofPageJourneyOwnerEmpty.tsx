@@ -7,16 +7,23 @@ import { Button, Card, CardMeta } from "@/components/ui-next";
 interface Props {
   builderUid: string;
   draftCount: number;
+  /** Projects already visible on this page — changes which nudge applies. */
+  publishedProjectCount?: number;
 }
 
 /**
  * Owner-only empty state for the Journey section when the builder has no
- * published milestones, work entries, or GitHub activity yet. Visitors see
- * nothing — the section collapses so the page feels intentional, not
- * unfinished. The copy nudges the owner toward the next concrete action,
- * which depends on whether they already have draft projects.
+ * published milestones or work entries yet. Visitors see nothing — the
+ * section collapses so the page feels intentional, not unfinished. The copy
+ * nudges the owner toward ONE next concrete action, picked from where they
+ * actually are: nothing yet → add work; drafts only → publish one; published
+ * but no timeline → log an update.
  */
-export function ProofPageJourneyOwnerEmpty({ builderUid, draftCount }: Props) {
+export function ProofPageJourneyOwnerEmpty({
+  builderUid,
+  draftCount,
+  publishedProjectCount = 0,
+}: Props) {
   const [isOwner, setIsOwner] = useState(false);
 
   useEffect(() => {
@@ -37,16 +44,33 @@ export function ProofPageJourneyOwnerEmpty({ builderUid, draftCount }: Props) {
     return null;
   }
 
+  const hasPublished = publishedProjectCount > 0;
   const hasDrafts = draftCount > 0;
   const draftNoun = draftCount === 1 ? "draft project" : "draft projects";
-  const title = hasDrafts
-    ? `Publish a project to fill this page.`
-    : "Your work page is ready. Start with what you built.";
-  const description = hasDrafts
-    ? `You have ${draftCount} ${draftNoun} in your workspace. Publishing one fills this page with shipped work, milestones, and a link you can send.`
-    : "Drop a repo, a live URL, or a description in your workspace. Buffalo will structure it into a sendable page.";
-  const actionLabel = hasDrafts ? "Open workspace" : "Add your first project";
-  const actionHref = hasDrafts ? "/app" : "/app/projects/new";
+
+  let title: string;
+  let description: string;
+  let actionLabel: string;
+  let actionHref: string;
+  if (hasPublished) {
+    // A project is live but the timeline is empty — the page reads static.
+    title = "Log what changed this week.";
+    description =
+      "Your project is live, but the timeline is empty. Each update you log shows your pace — that's what makes this beat a static portfolio.";
+    actionLabel = "Log an update";
+    actionHref = "/app";
+  } else if (hasDrafts) {
+    title = "Publish a project to fill this page.";
+    description = `You have ${draftCount} ${draftNoun} in your workspace. Publishing one fills this page with shipped work, milestones, and a link you can send.`;
+    actionLabel = "Open workspace";
+    actionHref = "/app";
+  } else {
+    title = "Your work page is ready. Start with what you built.";
+    description =
+      "Drop a repo, a live URL, or a description in your workspace. Buffalo Projects will structure it into a sendable page.";
+    actionLabel = "Add your first project";
+    actionHref = "/app/projects/new";
+  }
 
   return (
     <Card variant="panel" padding="md" className="border-dashed sm:p-6">

@@ -22,13 +22,14 @@ export function FeaturedProofPacket({
   const href = `/b/${handle}/${project.slug || project.id}${
     forwardedToken ? `?token=${encodeURIComponent(forwardedToken)}` : ""
   }`;
+  // No filler: every line on the public card must come from the builder's
+  // own record. Sections with nothing real to say are omitted.
   const proofClaims =
     project.proofStatements && project.proofStatements.length > 0
       ? project.proofStatements.slice(0, 2)
-      : [
-          project.description ||
-            "This project turns shipped work into an inspectable project page.",
-        ];
+      : project.description
+        ? [project.description]
+        : [];
   const evidence = [
     project.projectUrl ? "Live work" : null,
     project.githubRepoUrl ? "Repository" : null,
@@ -37,43 +38,50 @@ export function FeaturedProofPacket({
       : null,
     ...(project.primarySkills ?? []).slice(0, 2),
   ].filter((item): item is string => Boolean(item));
-  const strongestArtifact =
-    evidence.length > 0
-      ? evidence.join(" / ")
-      : project.description || "Open the work to see what shipped.";
+  const hasCoBuilders = Boolean(
+    project.coBuilders && project.coBuilders.length > 0,
+  );
+  const hasArtifactContent =
+    evidence.length > 0 ||
+    hasCoBuilders ||
+    proofClaims.length > 1 ||
+    Boolean(project.currentAsk);
 
   return (
     <FeaturedProjectProof
       title={project.title}
-      claim={proofClaims[0] ?? project.description}
+      claim={proofClaims[0]}
       href={href}
       actionLabel="Open work"
-      artifactLabel="Strongest work signal"
+      artifactLabel="Backed by"
       strongestArtifact={
-        <div className="flex flex-col gap-3">
-          {project.coBuilders && project.coBuilders.length > 0 ? (
-            <p className="text-xs text-foreground-secondary">
-              Built with{" "}
-              {project.coBuilders
-                .map((c) => (c.handle ? `@${c.handle}` : c.name))
-                .join(", ")}
-            </p>
-          ) : null}
-          <p>{strongestArtifact}</p>
-          {proofClaims.length > 1 ? (
-            <div className="flex flex-col gap-2 border-t border-border pt-3">
-              {proofClaims.slice(1).map((claim) => (
-                <p key={claim} className="text-foreground-secondary">
-                  {claim}
-                </p>
-              ))}
-            </div>
-          ) : null}
-          <p className="text-xs text-foreground-secondary">
-            Current ask:{" "}
-            {project.currentAsk || "Inspect the work and validate the project."}
-          </p>
-        </div>
+        hasArtifactContent ? (
+          <div className="flex flex-col gap-3">
+            {hasCoBuilders ? (
+              <p className="text-xs text-foreground-secondary">
+                Built with{" "}
+                {project
+                  .coBuilders!.map((c) => (c.handle ? `@${c.handle}` : c.name))
+                  .join(", ")}
+              </p>
+            ) : null}
+            {evidence.length > 0 ? <p>{evidence.join(" · ")}</p> : null}
+            {proofClaims.length > 1 ? (
+              <div className="flex flex-col gap-2 border-t border-border pt-3">
+                {proofClaims.slice(1).map((claim) => (
+                  <p key={claim} className="text-foreground-secondary">
+                    {claim}
+                  </p>
+                ))}
+              </div>
+            ) : null}
+            {project.currentAsk ? (
+              <p className="text-xs text-foreground-secondary">
+                Current ask: {project.currentAsk}
+              </p>
+            ) : null}
+          </div>
+        ) : undefined
       }
       className="rounded-shell"
     />

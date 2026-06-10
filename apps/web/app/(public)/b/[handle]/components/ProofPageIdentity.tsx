@@ -81,8 +81,11 @@ export function ProofPageIdentity({
   vouchCount = 0,
   workEntryCount = 0,
 }: Props) {
+  // Never substitute system copy for the builder's own words — a missing
+  // one-liner renders as nothing, not as boilerplate a visitor would
+  // attribute to the builder.
   const displayOneLiner = isWeakLine(builder.oneLiner)
-    ? "Turning shipped work, source signals, and outside validation into one page built to travel."
+    ? null
     : builder.oneLiner;
   const displayBio =
     builder.bio && builder.bio.trim().length > 24 ? builder.bio : null;
@@ -187,9 +190,9 @@ export function ProofPageIdentity({
             {(builder.projectUrl ||
               projectCount + workEntryCount + vouchCount > 0) && (
               <div className="mt-7 flex flex-wrap gap-3">
-                {/* One primary action. When there's a live build, "Open live
-                    work" leaves the page and "Inspect the work" scrolls — two
-                    genuinely different moves. With no live URL, a single
+                {/* One primary action. When there's a live build, "Open the
+                    live work" leaves the page and "See the work" scrolls —
+                    two genuinely different moves. With no live URL, a single
                     primary scrolls to the work; no two buttons that do the
                     same thing. */}
                 {builder.projectUrl ? (
@@ -200,16 +203,16 @@ export function ProofPageIdentity({
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        Open live work
+                        Open the live work
                       </a>
                     </Button>
                     <Button asChild variant="secondary" size="lg">
-                      <a href="#journey">Inspect the work</a>
+                      <a href="#journey">See the work</a>
                     </Button>
                   </>
                 ) : (
                   <Button asChild size="lg">
-                    <a href="#journey">Inspect the work</a>
+                    <a href="#journey">See the work</a>
                   </Button>
                 )}
               </div>
@@ -221,12 +224,9 @@ export function ProofPageIdentity({
               <CardMeta className="text-foreground-tertiary">
                 At a glance
               </CardMeta>
-              <p className="mt-2 text-[12px] leading-5 text-foreground-secondary">
-                Public work, sources, and validation are ready to inspect.
-              </p>
               <div className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-1">
                 <ProofSignal value={projectCount} label="Projects" />
-                <ProofSignal value={workEntryCount} label="Entries" />
+                <ProofSignal value={workEntryCount} label="Work entries" />
                 <ProofSignal value={vouchCount} label="Vouches" />
               </div>
               {builder.githubStats && (
@@ -266,15 +266,16 @@ function ProofAvatar({ src, name }: { src?: string; name: string }) {
 }
 
 function ProofSignal({ value, label }: { value: number; label: string }) {
+  // A zero stat tells a visitor nothing — render only what exists.
+  if (value === 0) {
+    return null;
+  }
   return (
     <Card variant="panel" radius="md" padding="xs" className="px-3 py-3">
       <p className="text-[24px] font-semibold leading-none text-foreground">
-        {value > 0 ? value : "-"}
+        {value}
       </p>
       <p className="mt-1 text-[11px] text-foreground-tertiary">{label}</p>
-      {value === 0 && (
-        <p className="mt-1 text-[10px] text-foreground-tertiary">Pending</p>
-      )}
     </Card>
   );
 }

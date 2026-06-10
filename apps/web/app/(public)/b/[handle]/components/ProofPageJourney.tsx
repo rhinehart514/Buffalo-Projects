@@ -298,7 +298,7 @@ export function ProofPageJourney({
     workEntries.length + newMilestones.length + milestones.length;
 
   return (
-    <div id="journey" className="flex flex-col gap-5">
+    <div id="journey" className="flex scroll-mt-24 flex-col gap-5">
       {/* Only show header when there's content or for owners (handled by OwnerOnlyEmptyState) */}
       {hasAnyContent && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -527,6 +527,7 @@ export function ProofPageJourney({
         <ProofPageJourneyOwnerEmpty
           builderUid={builder.uid}
           draftCount={draftCount}
+          publishedProjectCount={projects.length}
         />
       )}
     </div>

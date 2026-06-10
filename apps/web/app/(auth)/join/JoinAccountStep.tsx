@@ -26,6 +26,8 @@ import { useAuthStore } from "@/stores/authStore";
  * (privately) in one pass. No builder writes happen here.
  */
 export function JoinAccountStep({
+  name,
+  setName,
   handle,
   setHandle,
   handleStatus,
@@ -37,6 +39,9 @@ export function JoinAccountStep({
   onComplete,
   onBack,
 }: {
+  /** Optional display name — headlines the public page; handle is the fallback. */
+  name: string;
+  setName: (next: string) => void;
   handle: string;
   setHandle: (next: string) => void;
   handleStatus: HandleStatus;
@@ -108,7 +113,13 @@ export function JoinAccountStep({
 
     if (!signedIn) {
       try {
-        await signUp(email, password, {});
+        // The single name field maps to firstName, which registration uses
+        // as the display name verbatim when no lastName is given.
+        await signUp(
+          email,
+          password,
+          name.trim() ? { firstName: name.trim() } : {},
+        );
       } catch {
         setSubmitting(false);
         return;
@@ -168,6 +179,16 @@ export function JoinAccountStep({
 
         {!signedIn && (
           <>
+            <AuthInput
+              id="join-name"
+              type="text"
+              label="Your name (optional)"
+              placeholder="How it appears on your page"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoComplete="name"
+              disabled={busy}
+            />
             <AuthInput
               id="join-email"
               type="email"

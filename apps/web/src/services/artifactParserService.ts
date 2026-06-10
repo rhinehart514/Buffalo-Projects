@@ -466,6 +466,36 @@ function firstParagraph(input: string): string {
     .trim();
 }
 
+// "Built a campus study-room finder web app for UB — scrapes room
+// schedules…" should land as title "Campus study-room finder web app for
+// UB" with the full sentence kept as the description — not as a
+// paragraph-length title. Strips the leading builder-verb phrase and cuts
+// the elaboration at the first dash/comma/semicolon/colon. Returns null
+// when neither rule changes anything, so short or unusual pastes keep
+// their existing verbatim behavior.
+const LEAD_VERB_RE =
+  /^(i\s+|we\s+)?(just\s+)?(built|made|created|shipped|launched|developed|designed|wrote|coded)\s+(a|an|the|my|our)\s+/i;
+const ELABORATION_RE = /\s+[—–-]\s+|,\s|;\s|:\s/;
+const SHORT_TITLE_MAX = 60;
+
+function deriveShortTitle(sentence: string): string | null {
+  const base = sentence.trim().replace(/[.!?]+$/, "");
+  const leadStripped = base.replace(LEAD_VERB_RE, "");
+  const cutAt = leadStripped.search(ELABORATION_RE);
+  const core = (
+    cutAt === -1 ? leadStripped : leadStripped.slice(0, cutAt)
+  ).trim();
+  if (!core || (leadStripped === base && cutAt === -1)) {
+    return null;
+  }
+  let title = core;
+  if (title.length > SHORT_TITLE_MAX) {
+    const cut = title.slice(0, SHORT_TITLE_MAX);
+    title = cut.slice(0, cut.lastIndexOf(" ")) || cut;
+  }
+  return title.charAt(0).toUpperCase() + title.slice(1);
+}
+
 function parseText(input: string): ParsedArtifact {
   const trimmed = input.trim();
 
@@ -485,10 +515,24 @@ function parseText(input: string): ParsedArtifact {
   const flat = stripInlineMarkdown(trimmed);
   const sentenceEnd = flat.search(/[.!?]\s/);
   if (sentenceEnd === -1) {
+    if (flat.length > SHORT_TITLE_MAX) {
+      const short = deriveShortTitle(flat);
+      if (short) {
+        return { type: "text", title: short, description: flat };
+      }
+    }
     return { type: "text", title: flat.slice(0, 120), description: "" };
   }
   const title = flat.slice(0, sentenceEnd + 1).trim();
   const description = flat.slice(sentenceEnd + 1).trim();
+  if (title.length > SHORT_TITLE_MAX) {
+    const short = deriveShortTitle(title);
+    if (short) {
+      // The shortened title is no longer a verbatim prefix, so the
+      // description keeps the whole text rather than just the remainder.
+      return { type: "text", title: short, description: flat };
+    }
+  }
   return { type: "text", title: title.slice(0, 120), description };
 }
 
