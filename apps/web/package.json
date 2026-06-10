@@ -58,7 +58,7 @@
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:next": "playwright test --project=chromium --grep @next",
     "emulators": "firebase emulators:start --config ../../firebase.json --only firestore,storage,auth --project demo-buffalo",
-    "seed:emulator": "cross-env NEXT_PUBLIC_FIREBASE_EMULATOR=1 node scripts/seed-emulator.mjs",
+    "seed:emulator": "cross-env NEXT_PUBLIC_FIREBASE_EMULATOR=1 FIRESTORE_EMULATOR_HOST=localhost:8080 FIREBASE_AUTH_EMULATOR_HOST=localhost:9099 node scripts/seed-emulator.mjs",
     "//6": "—— Deployment (Vercel) ——",
     "deploy": "vercel",
     "deploy:prod": "vercel --prod",

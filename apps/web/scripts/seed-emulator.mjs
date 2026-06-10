@@ -1,5 +1,11 @@
-// Seed the local Firebase emulator with test-fixture projects only.
-// Usage: NEXT_PUBLIC_FIREBASE_EMULATOR=1 node scripts/seed-emulator.mjs
+// Seed the local Firebase emulator: 20 fixture builders PLUS a dev login
+// with a real Auth-emulator account, so authed surfaces are verifiable.
+//
+// Usage:
+//   pnpm emulators          # terminal 1 (auth/firestore/storage)
+//   pnpm seed:emulator      # terminal 2 (idempotent, clears Firestore first)
+//   pnpm dev:emulator       # terminal 2
+//   → sign in at /signin as dev@buffaloprojects.test / BuffaloDev1
 
 import { doc, setDoc } from "firebase/firestore";
 import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
@@ -28,6 +34,185 @@ function date(value) {
   return new Date(value);
 }
 
+// ── Dev login ─────────────────────────────────────────────────────────
+// A real Auth-emulator account you can sign in with at /signin, attached to
+// a populated builder so every authed surface (hub, project workspace,
+// settings, modals) is verifiable in the browser.
+export const DEV_LOGIN = {
+  email: "dev@buffaloprojects.test",
+  password: "BuffaloDev1",
+  handle: "dev-builder",
+  name: "Dev Builder",
+};
+
+const AUTH_HOST =
+  process.env["FIREBASE_AUTH_EMULATOR_HOST"] ?? "localhost:9099";
+
+async function authEmulatorCall(path, body) {
+  const res = await fetch(
+    `http://${AUTH_HOST}/identitytoolkit.googleapis.com/v1/${path}?key=fake-emulator-key`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
+  const data = await res.json();
+  return { ok: res.ok, data };
+}
+
+/** Create (or find) the dev auth user; returns its uid. */
+async function ensureDevAuthUser() {
+  const body = {
+    email: DEV_LOGIN.email,
+    password: DEV_LOGIN.password,
+    returnSecureToken: true,
+  };
+  const signUp = await authEmulatorCall("accounts:signUp", body);
+  if (signUp.ok) {
+    return signUp.data.localId;
+  }
+  if (signUp.data?.error?.message?.includes("EMAIL_EXISTS")) {
+    const signIn = await authEmulatorCall("accounts:signInWithPassword", body);
+    if (signIn.ok) {
+      return signIn.data.localId;
+    }
+  }
+  throw new Error(
+    `Could not create dev auth user: ${JSON.stringify(signUp.data)}`,
+  );
+}
+
+/** Builder + 3 projects (one per visibility) + work entries + a vouch. */
+async function seedDevBuilder(db, uid) {
+  const now = new Date();
+  const daysAgo = (n) => new Date(now.getTime() - n * 86_400_000);
+
+  await setDoc(doc(db, "builders", uid), {
+    uid,
+    name: DEV_LOGIN.name,
+    handle: DEV_LOGIN.handle,
+    email: DEV_LOGIN.email,
+    school: "University at Buffalo",
+    major: "Computer Science",
+    gradYear: 2027,
+    oneLiner: "Local dev account for verifying authed surfaces.",
+    tags: ["dev", "fixture"],
+    privacy: "public",
+    role: "builder",
+    mode: "solo",
+    track: "explorer",
+    currentWeek: 1,
+    showInDirectory: false,
+    logVisible: true,
+    onboardingCompleted: true,
+    defaultProjectId: "dev-proj-public",
+    createdAt: daysAgo(30),
+    lastActiveAt: now,
+  });
+
+  const projects = [
+    {
+      id: "dev-proj-public",
+      title: "PuckTracker",
+      description: "Shot tracking for UB club hockey, live at the rink.",
+      privacy: "public",
+      githubRepoUrl: "https://github.com/example/pucktracker",
+      primarySkills: ["typescript", "firebase"],
+    },
+    {
+      id: "dev-proj-link",
+      title: "Course Planner",
+      description: "Drag-and-drop semester planner for CSE majors.",
+      privacy: "link",
+      projectUrl: "https://courseplanner.example.com",
+      primarySkills: ["react"],
+    },
+    {
+      id: "dev-proj-private",
+      title: "Resume Pipeline",
+      description: "Private draft — resume parsing experiments.",
+      privacy: "private",
+      primarySkills: ["python"],
+    },
+  ];
+
+  for (const [i, project] of projects.entries()) {
+    await setDoc(doc(db, "builders", uid, "projects", project.id), {
+      ...project,
+      builderId: uid,
+      order: i,
+      collaborators: [],
+      collaboratorIds: [],
+      openRoles: [],
+      pageConfig: {
+        showMetrics: true,
+        showActivity: true,
+        showCanvas: false,
+        featuredMilestoneIds: [],
+      },
+      createdAt: daysAgo(28 - i * 7),
+      lastActiveAt: daysAgo(i * 2),
+    });
+  }
+
+  const entries = [
+    {
+      id: "dev-entry-1",
+      projectId: "dev-proj-public",
+      title: "Shipped live shot heatmaps",
+      annotation: "Deployed to the rink iPad; first game data captured.",
+      visibility: "public",
+      occurredAt: daysAgo(1),
+    },
+    {
+      id: "dev-entry-2",
+      projectId: "dev-proj-public",
+      title: "Added PuckTracker",
+      annotation: "",
+      visibility: "public",
+      occurredAt: daysAgo(28),
+    },
+    {
+      id: "dev-entry-3",
+      projectId: "dev-proj-link",
+      title: "Prerequisite graph rendering",
+      annotation: "Topological sort over the CSE catalog.",
+      visibility: "private",
+      occurredAt: daysAgo(4),
+    },
+  ];
+  for (const entry of entries) {
+    await setDoc(doc(db, "builders", uid, "workEntries", entry.id), {
+      id: entry.id,
+      builderId: uid,
+      projectId: entry.projectId,
+      source: "manual",
+      title: entry.title,
+      annotation: entry.annotation,
+      visibility: entry.visibility,
+      dateKey: entry.occurredAt.toISOString().slice(0, 10),
+      occurredAt: entry.occurredAt,
+      createdAt: entry.occurredAt,
+    });
+  }
+
+  await setDoc(doc(db, "vouches", "dev-vouch-1"), {
+    id: "dev-vouch-1",
+    builderId: uid,
+    projectId: "dev-proj-public",
+    token: "dev-vouch-seed-token",
+    authorName: "Jordan Reyes",
+    authorRole: "Club hockey captain",
+    relationship: "Teammate",
+    contribution: "Built and ran the shot tracker through our whole season.",
+    outcome: "We changed line matchups based on the heatmaps.",
+    text: "Built and ran the shot tracker through our whole season.\n\nWe changed line matchups based on the heatmaps.",
+    createdAt: daysAgo(10),
+    completedAt: daysAgo(10),
+  });
+}
+
 async function main() {
   const [rules, seedText] = await Promise.all([
     readFile(join(repoRoot, "firestore.rules"), "utf8"),
@@ -40,10 +225,14 @@ async function main() {
     firestore: { rules },
   });
 
+  const devUid = await ensureDevAuthUser();
+
   try {
     await testEnv.clearFirestore();
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
+
+      await seedDevBuilder(db, devUid);
 
       for (const entry of seed.builders) {
         const builder = entry.builder;
@@ -121,7 +310,8 @@ async function main() {
     });
     // eslint-disable-next-line no-console
     console.log(
-      `Seed complete. ${seed.builders.length} builders and projects loaded into ${projectId}.`,
+      `Seed complete. ${seed.builders.length} builders and projects loaded into ${projectId}.\n` +
+        `Dev login ready: ${DEV_LOGIN.email} / ${DEV_LOGIN.password} (handle: ${DEV_LOGIN.handle}, uid: ${devUid})`,
     );
   } finally {
     await testEnv.cleanup();
