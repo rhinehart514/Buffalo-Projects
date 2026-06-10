@@ -85,7 +85,7 @@ const PRIMITIVES = [
 const FAQS = [
   {
     q: "Is there a rate limit?",
-    a: "Yes. Unauthenticated public reads are rate-limited per IP. Create a free account from /join when you need higher limits.",
+    a: "Yes. Unauthenticated public reads are rate-limited per IP. Create an account from /join when you need higher limits.",
   },
   {
     q: "How do I respect private profiles?",

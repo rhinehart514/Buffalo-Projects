@@ -930,7 +930,7 @@ function WorkPanel({
               className="mt-4"
             >
               <div className="mb-2 font-mono text-[9px] uppercase tracking-[0.16em] text-foreground/40">
-                Milestones
+                Work
               </div>
               <div>
                 <div className="text-[12px] font-semibold text-foreground">

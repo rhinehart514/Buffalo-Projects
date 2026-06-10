@@ -20,11 +20,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
   title: {
     default:
-      "Buffalo Projects — Show your work, for college builders shipping in Buffalo",
+      "Buffalo Projects — Claim what you shipped. For college builders in Buffalo",
     template: "%s | Buffalo Projects",
   },
   description:
-    "Show your work — for college builders shipping in Buffalo. Auto-populated from your terminal, GitHub, and AI tools. Built for the Buffalo builder community.",
+    "Claim what you shipped — the work record for college builders in Buffalo. Real commits, real links, on-the-record vouches. Auto-populated from your terminal, GitHub, and AI tools.",
   keywords: [
     "Buffalo college builders",
     "Buffalo NY",
@@ -53,24 +53,24 @@ export const metadata: Metadata = {
     url: "https://buffaloprojects.com",
     siteName: "Buffalo Projects",
     title:
-      "Buffalo Projects — Show your work, for college builders shipping in Buffalo",
+      "Buffalo Projects — Claim what you shipped. For college builders in Buffalo",
     description:
-      "Show your work — for college builders shipping in Buffalo. Auto-populated from your terminal, GitHub, and AI tools.",
+      "Claim what you shipped — the work record for college builders in Buffalo. Auto-populated from your terminal, GitHub, and AI tools.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — Show your work, for college builders shipping in Buffalo",
+        alt: "Buffalo Projects — Claim what you shipped. For college builders in Buffalo",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title:
-      "Buffalo Projects — Show your work, for college builders shipping in Buffalo",
+      "Buffalo Projects — Claim what you shipped. For college builders in Buffalo",
     description:
-      "Show your work — for college builders shipping in Buffalo. Auto-populated from your terminal, GitHub, and AI tools.",
+      "Claim what you shipped — the work record for college builders in Buffalo. Auto-populated from your terminal, GitHub, and AI tools.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },
