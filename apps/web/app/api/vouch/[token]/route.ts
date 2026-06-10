@@ -186,17 +186,13 @@ export async function POST(request: Request, { params }: Params) {
     const text =
       body.text?.trim() || [contribution, outcome].filter(Boolean).join("\n\n");
 
-    if (
-      !authorName ||
-      !authorRole ||
-      !relationship ||
-      !contribution ||
-      !outcome
-    ) {
+    // A vouch needs who you are, how you know them, and what you saw. Role
+    // and outcome strengthen it but must not gate a favor-doer's submit.
+    if (!authorName || !relationship || !contribution) {
       return NextResponse.json(
         {
           error:
-            "All fields are required: name, role, relationship, contribution, outcome",
+            "Required: your name, how you know them, and what you saw them do",
         },
         { status: 400 },
       );
@@ -209,7 +205,7 @@ export async function POST(request: Request, { params }: Params) {
       );
     }
 
-    if (outcome.length > 300) {
+    if (outcome && outcome.length > 300) {
       return NextResponse.json(
         { error: "Outcome must be 300 characters or less" },
         { status: 400 },
@@ -218,11 +214,11 @@ export async function POST(request: Request, { params }: Params) {
 
     const redemption = await redeemVouch(token, vouch.id, {
       authorName,
-      authorRole,
+      authorRole: authorRole ?? "",
       text,
       relationship,
       contribution,
-      outcome,
+      ...(outcome ? { outcome } : {}),
     });
     if (!redemption.ok) {
       // Lost the race to a concurrent submit (or a retry after a partial write).

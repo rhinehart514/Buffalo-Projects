@@ -101,6 +101,9 @@ export function OwnerToolbar({ builderUid, privacy }: Props) {
               </Badge>
             </Link>
           )}
+          {/* Two destinations only — the full nav lives in the workspace.
+              This pill is for what an owner does ON the public page: edit it,
+              send it, or step back into the app. */}
           <Button asChild size="sm" className="h-7 px-4 text-xs">
             <Link href={`/b/${window.location.pathname.split("/b/")[1]}/edit`}>
               Edit page
@@ -114,33 +117,6 @@ export function OwnerToolbar({ builderUid, privacy }: Props) {
             className="h-7 px-2 text-xs"
           >
             <Link href="/app">Workspace</Link>
-          </Button>
-          <span className="text-border hidden sm:inline">|</span>
-          <Button
-            asChild
-            variant="ghost"
-            size="sm"
-            className="h-7 px-2 text-xs"
-          >
-            <Link href="/app/settings">Identity</Link>
-          </Button>
-          <span className="text-border hidden sm:inline">|</span>
-          <Button
-            asChild
-            variant="ghost"
-            size="sm"
-            className="h-7 px-2 text-xs"
-          >
-            <Link href="/app/projects">Projects</Link>
-          </Button>
-          <span className="text-border hidden sm:inline">|</span>
-          <Button
-            asChild
-            variant="ghost"
-            size="sm"
-            className="h-7 px-2 text-xs"
-          >
-            <Link href="/app">Add evidence</Link>
           </Button>
         </div>
         {/* Send your work row */}

@@ -118,6 +118,26 @@ export function SmartProjectInput({
       project?: { id?: string };
     };
     const id = data.project?.id ?? null;
+    // The log is the product's spine — a created project must appear there,
+    // not only in the projects filter. Non-blocking; the project exists
+    // either way.
+    if (id) {
+      void fetch("/api/builder/work-entries", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: `Added ${title}`,
+          projectId: id,
+          sourceUrl: artifact.sourceUrl || undefined,
+          visibility: "private",
+        }),
+      }).catch((err) =>
+        logger.error("Log entry for created project failed:", err),
+      );
+    }
     toast.success(`"${title}" added — private`, {
       action: id
         ? { label: "Open", onClick: () => router.push(`/app/${id}`) }

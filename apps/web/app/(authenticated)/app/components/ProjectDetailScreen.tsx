@@ -1431,12 +1431,12 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
                 </a>
               </Button>
             ) : null}
-            {/* Publish stays quiet (secondary), not the page's primary action:
-                the public showcase is de-emphasized for now, so the record
-                itself — not going public — is the focus. */}
+            {/* Publish is the send moment — the record only does its job once
+                a link exists to send. Primary while private; settles back to
+                quiet once live. (The PublishedDialog reveals the URL.) */}
             <Button
               type="button"
-              variant="secondary"
+              variant={project.privacy === "public" ? "secondary" : "primary"}
               size="sm"
               onClick={() => void handleTogglePublish()}
               disabled={publishing}

@@ -123,21 +123,23 @@ export default function VouchPage() {
     };
   }, [token]);
 
+  // Three things make a vouch: who you are, how you know them, what you saw.
+  // Role and outcome strengthen it but never block a favor-doer's submit.
   const isComplete = useMemo(
     () =>
       relationship.trim() &&
       contribution.trim() &&
-      outcome.trim() &&
       authorName.trim() &&
-      authorRole.trim() &&
       contribution.length <= CONTRIBUTION_MAX &&
       outcome.length <= OUTCOME_MAX,
-    [relationship, contribution, outcome, authorName, authorRole],
+    [relationship, contribution, outcome, authorName],
   );
 
   const handleSubmit = async () => {
     if (!isComplete) {
-      setFieldError("Fill in every field before submitting.");
+      setFieldError(
+        "Add your name, how you know them, and what you saw them do.",
+      );
       return;
     }
     setFieldError("");
@@ -351,7 +353,7 @@ export default function VouchPage() {
 
           <div className="flex flex-col gap-1">
             <Textarea
-              label="Why did it matter?"
+              label="Why did it matter? (optional)"
               value={outcome}
               onChange={(e) => {
                 const v = e.target.value;
@@ -399,12 +401,11 @@ export default function VouchPage() {
               className="h-10 text-[14px]"
             />
             <Input
-              label="Your role or relationship"
+              label="Your role (optional)"
               type="text"
               value={authorRole}
               onChange={(e) => setAuthorRole(e.target.value)}
               placeholder="Mentor at UB"
-              required
               className="h-10 text-[14px]"
             />
           </div>
