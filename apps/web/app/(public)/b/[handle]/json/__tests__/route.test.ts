@@ -4,6 +4,7 @@ vi.mock("@/services/domainService", () => ({
   getBuilderByHandle: vi.fn(),
   getBuilderProjects: vi.fn(),
   getVouchesForBuilder: vi.fn(),
+  getProjectOwnerCredits: vi.fn(async () => []),
 }));
 
 vi.mock("@/services/workEntryService", () => ({

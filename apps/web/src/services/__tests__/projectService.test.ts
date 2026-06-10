@@ -15,6 +15,7 @@ const {
   const _mockFieldValue = {
     serverTimestamp: () => "SERVER_TIMESTAMP",
     arrayUnion: (...args: unknown[]) => ({ _arrayUnion: args }),
+    arrayRemove: (...args: unknown[]) => ({ _arrayRemove: args }),
     delete: () => ({ _delete: true }),
   };
 
@@ -116,6 +117,8 @@ import {
   getProjects,
   getProject,
   getProjectByShareToken,
+  resolveEditableProject,
+  setOwnerProjectSettings,
   createProject,
   updateProject,
   deleteProject,
@@ -529,5 +532,92 @@ describe("deleteProject", () => {
     await deleteProject("builder-1", "proj-1");
 
     expect(mockDocRef.delete).toHaveBeenCalled();
+  });
+});
+
+// =====================================================================
+// resolveEditableProject (co-ownership edit authorization)
+// =====================================================================
+describe("resolveEditableProject", () => {
+  it("resolves as storage owner when the editor owns the project", async () => {
+    setDocSnap({
+      exists: true,
+      id: "mock-project-id",
+      data: () => ({ privacy: "public", title: "Mine" }),
+    });
+
+    const result = await resolveEditableProject("mock-project-id", "editor-1");
+
+    expect(result).not.toBeNull();
+    expect(result?.isStorageOwner).toBe(true);
+    expect(result?.storageOwnerId).toBe("editor-1");
+  });
+
+  it("resolves as co-owner (not storage owner) via the coOwnerIds query", async () => {
+    setDocSnap({ exists: false }); // not in the editor's own subcollection
+    setSnap({
+      docs: [
+        {
+          id: "project-1",
+          ref: { parent: { parent: { id: "storage-1" } } },
+          data: () => ({ privacy: "public", title: "Shared" }),
+        },
+      ],
+      empty: false,
+    });
+
+    const result = await resolveEditableProject("project-1", "co-1");
+
+    expect(result).not.toBeNull();
+    expect(result?.isStorageOwner).toBe(false);
+    expect(result?.storageOwnerId).toBe("storage-1");
+    // The coOwnerIds array-contains query must have been used.
+    expect(whereSpy).toHaveBeenCalledWith(
+      "coOwnerIds",
+      "array-contains",
+      "co-1",
+    );
+  });
+
+  it("returns null when the editor is neither owner nor co-owner", async () => {
+    setDocSnap({ exists: false });
+    setSnap({ docs: [], empty: true });
+
+    const result = await resolveEditableProject("project-1", "stranger");
+
+    expect(result).toBeNull();
+  });
+});
+
+// =====================================================================
+// setOwnerProjectSettings (per-owner contribution + page presence)
+// =====================================================================
+describe("setOwnerProjectSettings", () => {
+  it("writes the owner's contribution and hides via arrayUnion", async () => {
+    await setOwnerProjectSettings("storage-1", "project-1", "owner-1", {
+      contribution: "  Frontend + design  ",
+      hidden: true,
+    });
+
+    expect(mockDocRef.update).toHaveBeenCalledWith({
+      "ownerContributions.owner-1": "Frontend + design",
+      ownerPageHidden: { _arrayUnion: ["owner-1"] },
+    });
+  });
+
+  it("un-hides via arrayRemove when hidden is false", async () => {
+    await setOwnerProjectSettings("storage-1", "project-1", "owner-1", {
+      hidden: false,
+    });
+
+    expect(mockDocRef.update).toHaveBeenCalledWith({
+      ownerPageHidden: { _arrayRemove: ["owner-1"] },
+    });
+  });
+
+  it("does nothing when no settings are provided", async () => {
+    await setOwnerProjectSettings("storage-1", "project-1", "owner-1", {});
+
+    expect(mockDocRef.update).not.toHaveBeenCalled();
   });
 });

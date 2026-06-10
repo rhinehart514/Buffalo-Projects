@@ -118,7 +118,9 @@ import {
   listBuilders,
   listPublicBuilders,
   getMilestones,
+  dedupeProjectsByCanonicalRef,
 } from "../domainService";
+import type { Project } from "@/types/domain";
 
 // ── Helpers ──────────────────────────────────────────────────────────
 function makeDocSnap(id: string, data: Record<string, any>) {
@@ -549,5 +551,34 @@ describe("getMilestones", () => {
     setSnap({ docs: [] });
     const result = await getMilestones("b-none");
     expect(result).toEqual([]);
+  });
+});
+
+// =====================================================================
+// dedupeProjectsByCanonicalRef (co-ownership count-once rule)
+// =====================================================================
+describe("dedupeProjectsByCanonicalRef", () => {
+  const make = (builderId: string, id: string): Project =>
+    ({ builderId, id }) as Project;
+
+  it("keeps a co-owned project once even if it appears for several owners", () => {
+    // The same canonical project (storage-1/p1) surfaced for two co-owners,
+    // plus each owner's own solo project.
+    const projects = [
+      make("storage-1", "p1"),
+      make("storage-1", "solo-a"),
+      make("storage-1", "p1"), // duplicate of the shared project
+      make("storage-2", "solo-b"),
+    ];
+
+    const unique = dedupeProjectsByCanonicalRef(projects);
+
+    expect(unique).toHaveLength(3);
+    expect(unique.filter((p) => p.id === "p1")).toHaveLength(1);
+  });
+
+  it("treats same id under different storage owners as distinct", () => {
+    const projects = [make("storage-1", "p1"), make("storage-2", "p1")];
+    expect(dedupeProjectsByCanonicalRef(projects)).toHaveLength(2);
   });
 });

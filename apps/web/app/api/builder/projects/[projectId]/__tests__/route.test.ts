@@ -10,6 +10,7 @@ vi.mock("@/lib/apiKeyAuth", () => ({
 
 vi.mock("@/services/projectService", () => ({
   getProject: vi.fn(),
+  resolveEditableProject: vi.fn(),
   updateProject: vi.fn(),
   deleteProject: vi.fn(),
 }));
@@ -33,7 +34,26 @@ vi.mock("@/utils/slugGenerator", () => ({
 import { GET, PATCH } from "../route";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyAuth } from "@/lib/auth";
-import { getProject, updateProject } from "@/services/projectService";
+import {
+  getProject,
+  resolveEditableProject,
+  updateProject,
+} from "@/services/projectService";
+
+// Every equal owner resolves to an editable project whose writes land on the
+// storage-home builder. These routes now authorize via resolveEditableProject.
+function mockResolvedOwner() {
+  vi.mocked(resolveEditableProject).mockResolvedValue({
+    project: {
+      id: "project-1",
+      builderId: "builder-1",
+      title: "Launch Kit",
+      privacy: "private",
+    },
+    storageOwnerId: "builder-1",
+    isStorageOwner: true,
+  } as any);
+}
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
 const context = { params: Promise.resolve({ projectId: "project-1" }) };
@@ -53,19 +73,14 @@ describe("PATCH /api/builder/projects/[projectId]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-    vi.mocked(getProject)
-      .mockResolvedValueOnce({
-        id: "project-1",
-        builderId: "builder-1",
-        title: "Launch Kit",
-        privacy: "private",
-      } as any)
-      .mockResolvedValueOnce({
-        id: "project-1",
-        builderId: "builder-1",
-        title: "Launch Kit",
-        privacy: "link",
-      } as any);
+    mockResolvedOwner();
+    // The post-update re-read returns the updated project.
+    vi.mocked(getProject).mockResolvedValue({
+      id: "project-1",
+      builderId: "builder-1",
+      title: "Launch Kit",
+      privacy: "link",
+    } as any);
     vi.mocked(updateProject).mockResolvedValue(undefined);
   });
 
@@ -154,12 +169,7 @@ describe("GET /api/builder/projects/[projectId]", () => {
     vi.clearAllMocks();
     vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
     vi.mocked(verifyApiKey).mockResolvedValue(null);
-    vi.mocked(getProject).mockResolvedValue({
-      id: "project-1",
-      builderId: "builder-1",
-      title: "Launch Kit",
-      privacy: "private",
-    } as any);
+    mockResolvedOwner();
   });
 
   it("allows authenticated users to read a project", async () => {
@@ -173,7 +183,10 @@ describe("GET /api/builder/projects/[projectId]", () => {
 
     expect(res.status).toBe(200);
     expect(data.project).toEqual(expect.objectContaining({ id: "project-1" }));
-    expect(getProject).toHaveBeenCalledWith("builder-1", "project-1");
+    expect(resolveEditableProject).toHaveBeenCalledWith(
+      "project-1",
+      "builder-1",
+    );
   });
 
   it("allows API keys to read a project", async () => {
@@ -188,7 +201,10 @@ describe("GET /api/builder/projects/[projectId]", () => {
     );
 
     expect(res.status).toBe(200);
-    expect(getProject).toHaveBeenCalledWith("builder-1", "project-1");
+    expect(resolveEditableProject).toHaveBeenCalledWith(
+      "project-1",
+      "builder-1",
+    );
   });
 
   it("returns 401 without auth or API key", async () => {
