@@ -939,3 +939,59 @@
 .animate-vouch-success {
   animation: vouchSuccess 300ms ease-out;
 }
+
+/* ── Curated public-record themes ───────────────────────────────────────
+   Scoped CSS-variable overrides applied on the profile wrapper
+   (`[data-profile-theme]`), so a builder's chosen tone never leaks into the
+   rest of the app. All three are dark-family and stay inside the POV: only
+   surface/background/border tokens shift — foreground hierarchy, brand blue
+   (--success / --ring), and semantic colors are kept identical. "midnight" is
+   the default and needs no override (it inherits `.dark`). Unlayered on
+   purpose so these win over the layered `.dark` tokens. */
+
+/* Graphite — neutral true-gray, surfaces lifted a touch for a flatter read. */
+[data-profile-theme="graphite"] {
+  --background: 0 0% 7%;
+  --foreground: 0 0% 95%;
+  --card: 0 0% 11%;
+  --card-foreground: 0 0% 95%;
+  --popover: 0 0% 11%;
+  --popover-foreground: 0 0% 95%;
+  --secondary: 0 0% 14%;
+  --secondary-foreground: 0 0% 95%;
+  --muted: 0 0% 14%;
+  --muted-foreground: 0 0% 64%;
+  --accent: 0 0% 18%;
+  --accent-foreground: 0 0% 95%;
+  --foreground-secondary: 0 0% 64%;
+  --surface: 0 0% 7%;
+  --surface-elevated: 0 0% 12%;
+  --surface-hover: 0 0% 16%;
+  --skeleton-base: 0 0% 13%;
+  --skeleton-sheen: 0 0% 20%;
+  --border: 0 0% 100% / 0.08;
+}
+
+/* Indigo — faint brand-blue tint on the surfaces; on-brand, not purple, no
+   gradient. Accent and text stay the standard tokens. */
+[data-profile-theme="indigo"] {
+  --background: 222 24% 7%;
+  --foreground: 220 14% 95%;
+  --card: 222 24% 11%;
+  --card-foreground: 220 14% 95%;
+  --popover: 222 24% 11%;
+  --popover-foreground: 220 14% 95%;
+  --secondary: 222 22% 15%;
+  --secondary-foreground: 220 14% 95%;
+  --muted: 222 22% 15%;
+  --muted-foreground: 220 12% 66%;
+  --accent: 222 22% 19%;
+  --accent-foreground: 220 14% 95%;
+  --foreground-secondary: 220 12% 66%;
+  --surface: 222 24% 7%;
+  --surface-elevated: 222 24% 12%;
+  --surface-hover: 222 22% 16%;
+  --skeleton-base: 222 22% 14%;
+  --skeleton-sheen: 222 22% 21%;
+  --border: 219 60% 80% / 0.1;
+}

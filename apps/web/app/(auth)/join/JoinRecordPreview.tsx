@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { candidateTrust, type JoinCandidate } from "./JoinShared";
 
@@ -111,6 +111,31 @@ export function JoinRecordPreview({
   const includedCount = candidates.filter(
     (c) => c.included && c.title.trim(),
   ).length;
+
+  // Flash a freshly parsed entry as it lands — the small "it worked" payoff
+  // that makes pasting feel like it *built* something, not just appended a
+  // row. Purely visual, derived from real ids. A restored draft (first mount)
+  // seeds the seen-set without flashing, so reloads stay calm.
+  const seenIdsRef = useRef<Set<string>>(new Set());
+  const initializedRef = useRef(false);
+  const [flashIds, setFlashIds] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      candidates.forEach((c) => seenIdsRef.current.add(c.id));
+      return;
+    }
+    const fresh = candidates
+      .map((c) => c.id)
+      .filter((id) => !seenIdsRef.current.has(id));
+    candidates.forEach((c) => seenIdsRef.current.add(c.id));
+    if (fresh.length === 0) {
+      return;
+    }
+    setFlashIds(new Set(fresh));
+    const timer = setTimeout(() => setFlashIds(new Set()), 1100);
+    return () => clearTimeout(timer);
+  }, [candidates]);
 
   return (
     <div>
@@ -223,8 +248,9 @@ export function JoinRecordPreview({
               <li
                 key={candidate.id}
                 className={cn(
-                  "flex items-start gap-2.5 py-3 transition-opacity first:pt-0",
+                  "-mx-2 flex items-start gap-2.5 rounded-md px-2 py-3 transition-[opacity,background-color] duration-700 first:pt-0",
                   !candidate.included && "opacity-45",
+                  flashIds.has(candidate.id) && "bg-success/[0.07]",
                 )}
               >
                 <button

@@ -190,6 +190,17 @@ export const SECTION_EMPTY_COPY: Partial<
   },
 };
 
+// Per-section eyebrow for the owner-only empty states. Without this every
+// empty section rendered the same hardcoded "THE JOURNEY" label, so two empty
+// sections read as a duplicate. Each section names itself instead.
+export const SECTION_EMPTY_EYEBROW: Partial<Record<ProofPageSection, string>> =
+  {
+    projects: "Projects",
+    vouches: "Witnessed work",
+    metrics: "Impact",
+    "github-activity": "Activity",
+  };
+
 // ── Content helpers ─────────────────────────────────────────────────
 
 export function getContactLink(builder: PublicBuilder) {

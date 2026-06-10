@@ -805,6 +805,21 @@ export async function PUT(request: Request) {
       updates["sectionOrder"] = order;
     }
 
+    // ── Curated public-record theme ──────────────────────────────────
+    if ("theme" in body) {
+      const validThemes = ["midnight", "graphite", "indigo"];
+      if (
+        typeof body["theme"] !== "string" ||
+        !validThemes.includes(body["theme"])
+      ) {
+        return NextResponse.json(
+          { error: "theme must be one of: midnight, graphite, indigo" },
+          { status: 400 },
+        );
+      }
+      updates["theme"] = body["theme"];
+    }
+
     // ── Student identity fields ────────────────────────────────────
     if ("gradYear" in body) {
       const v = body["gradYear"];

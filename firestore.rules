@@ -512,11 +512,28 @@ service cloud.firestore {
                  request.auth.uid in collabIds;
         }
 
+        // Equal co-owner: present in the denormalized coOwnerIds array.
+        // Co-owners get content read + update, but NOT delete and NOT
+        // membership changes — adding/removing co-owners and leaving run
+        // server-side via the admin SDK (which bypasses these rules); the
+        // coOwnerIds-unchanged guard on update is the client-write backstop.
+        function isProjectCoOwner() {
+          return request.auth != null &&
+                 request.auth.uid in resource.data.get('coOwnerIds', []);
+        }
+
         allow read: if isSelf(uid) ||
                        isAccAdmin() ||
                        isProjectCollaborator() ||
+                       isProjectCoOwner() ||
                        builderIsPublic(get(/databases/$(database)/documents/builders/$(uid)).data);
-        allow write: if isSelf(uid) || isAccAdmin();
+        allow update: if isSelf(uid) ||
+                         isAccAdmin() ||
+                         (isProjectCoOwner() &&
+                          request.resource.data.get('coOwnerIds', []) ==
+                            resource.data.get('coOwnerIds', []));
+        // Destructive / membership-creating: storage-home builder or admin only.
+        allow create, delete: if isSelf(uid) || isAccAdmin();
       }
 
       // Milestones: public read iff parent builder is public AND milestone

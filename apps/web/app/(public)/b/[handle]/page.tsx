@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import {
   SECTION_EMPTY_COPY,
+  SECTION_EMPTY_EYEBROW,
   formatDisplayName,
   getContactLink,
   getProfileJsonUrl,
@@ -24,7 +25,10 @@ import { LanguageBar } from "./components/LanguageBar";
 import { ProjectGrid } from "./components/ProjectGrid";
 import { ProofPageIdentity } from "./components/ProofPageIdentity";
 import { ProofPageJourney } from "./components/ProofPageJourney";
-import type { PublicBuilder } from "./components/publicTypes";
+import type {
+  PublicBuilder,
+  PublicProjectClient,
+} from "./components/publicTypes";
 import { TopRepos } from "./components/TopRepos";
 import { OwnerOnlyEmptyState } from "./OwnerOnlyEmptyState";
 import { OwnerToolbar } from "./OwnerToolbar";
@@ -32,13 +36,15 @@ import { ProofActionBar } from "./ProofActionBar";
 import { ViewTracker } from "./ViewTracker";
 
 import { Badge, Card, CardMeta } from "@/components/ui-next";
-import { PROOF_PAGE_SECTIONS } from "@/constants/proofPageSections";
+import { DEFAULT_PROFILE_THEME } from "@/constants/profileThemes";
+import { parseSectionOrder } from "@/constants/proofPageSections";
 import type { ProofPageSection } from "@/constants/proofPageSections";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import {
   getBuilderByHandle,
   getBuilderProjects,
   getMilestones as getLegacyMilestones,
+  getProjectOwnerCredits,
   getVouchesForBuilder,
 } from "@/services/domainService";
 import { getMilestones as getNewMilestones } from "@/services/milestoneService";
@@ -172,8 +178,14 @@ export default async function BuilderProofPage({
     },
   };
 
-  // Filter to public projects only, plus the exact project token being shared.
-  const visibleProjects = projects.filter((p) => isProjectVisible(p, token));
+  // Filter to public projects only (plus the exact shared project token), then
+  // drop any co-owned project this builder has hidden from THEIR own record.
+  // Presence is per-owner: hiding here never affects a co-owner's page.
+  const visibleProjects = projects.filter(
+    (p) =>
+      isProjectVisible(p, token) &&
+      !(p.ownerPageHidden ?? []).includes(builder.uid),
+  );
   const visibleProjectIds = new Set(
     visibleProjects.map((project) => project.id),
   );
@@ -203,32 +215,49 @@ export default async function BuilderProofPage({
   const clientBuilder = toPublicClientBuilder(publicBuilder);
   const clientLegacyMilestones = toSerializable(visibleLegacyMilestones);
   const clientNewMilestones = toSerializable(publishedNewMilestones);
-  const clientVisibleProjects = toPublicClientProjects(visibleProjects);
+  // Resolve "built with" credit for co-owned visible projects only (rare), then
+  // attach the OTHER owners (everyone but this page's builder) to each client
+  // project so the cards can render the credit.
+  const ownerCreditsById = new Map<
+    string,
+    Awaited<ReturnType<typeof getProjectOwnerCredits>>
+  >();
+  await Promise.all(
+    visibleProjects
+      .filter((p) => (p.coOwnerIds?.length ?? 0) > 0)
+      .map(async (p) => {
+        ownerCreditsById.set(p.id, await getProjectOwnerCredits(p));
+      }),
+  );
+  const clientVisibleProjects: PublicProjectClient[] = toPublicClientProjects(
+    visibleProjects,
+  ).map((p) => {
+    const credits = ownerCreditsById.get(p.id);
+    if (!credits || credits.length <= 1) {
+      return p;
+    }
+    const coBuilders = credits
+      .filter((c) => c.uid !== builder.uid)
+      .map((c) => ({
+        handle: c.handle,
+        name: c.name,
+        contribution: c.contribution ?? null,
+      }));
+    return { ...p, coBuilders };
+  });
   const clientWorkEntries = toSerializable(visibleWorkEntries);
   const clientVouches = toPublicClientVouches(visibleVouches);
 
-  // ── Section order (with hidden section support) ──────────────────
-  const rawOrder = builder.sectionOrder ?? [...PROOF_PAGE_SECTIONS];
-  const hiddenSections = new Set<string>();
-  const sectionOrder: ProofPageSection[] = [];
-
-  for (const entry of rawOrder) {
-    if (typeof entry === "string" && entry.startsWith("-")) {
-      hiddenSections.add(entry.slice(1));
-    } else if (
-      typeof entry === "string" &&
-      (PROOF_PAGE_SECTIONS as readonly string[]).includes(entry)
-    ) {
-      sectionOrder.push(entry as ProofPageSection);
-    }
-  }
-
-  // Append any sections not in saved order
-  for (const section of PROOF_PAGE_SECTIONS) {
-    if (!sectionOrder.includes(section) && !hiddenSections.has(section)) {
-      sectionOrder.push(section);
-    }
-  }
+  // ── Section order ────────────────────────────────────────────────
+  // Honors the builder's saved order + hidden blocks; falls back to a
+  // role-aware default so a new builder gets a fitting page with zero edits.
+  // Hidden blocks are simply excluded from the render order.
+  const sectionOrder: ProofPageSection[] = parseSectionOrder(
+    builder.sectionOrder,
+    builder.track,
+  )
+    .filter((item) => item.visible)
+    .map((item) => item.id);
 
   // ── Section registry ────────────────────────────────────────────
   const sectionRegistry: Record<ProofPageSection, ReactNode | null> = {
@@ -244,8 +273,11 @@ export default async function BuilderProofPage({
         <TopRepos topRepos={publicBuilder.githubStats.topRepos} />
       ) : null,
 
+    // A single project is already shown in full as the featured packet above.
+    // Rendering a grid that repeats it makes the page look padded, so the grid
+    // only appears once there's more than one project to compare.
     projects:
-      visibleProjects.length > 0 ? (
+      visibleProjects.length > 1 ? (
         <ProjectGrid
           projects={clientVisibleProjects}
           handle={handle}
@@ -334,7 +366,6 @@ export default async function BuilderProofPage({
         // heatmap should not render an empty GitHub chart for
         // builders who aren't developers.
         commitActivity={clientBuilder.githubStats?.commitActivity}
-        vouchCount={visibleVouches.length}
         draftCount={projects.length - visibleProjects.length}
       />
     ),
@@ -367,7 +398,10 @@ export default async function BuilderProofPage({
   };
 
   const pageContent = (
-    <>
+    <div
+      data-profile-theme={builder.theme ?? DEFAULT_PROFILE_THEME}
+      className="min-h-screen bg-background"
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -391,11 +425,15 @@ export default async function BuilderProofPage({
           />
         </div>
 
-        <FeaturedProofPacket
-          handle={handle}
-          project={clientVisibleProjects[0]}
-          token={token}
-        />
+        {/* When this is the only project, the featured packet IS the projects
+            section, so it carries the #projects anchor. */}
+        <div id={visibleProjects.length <= 1 ? "projects" : undefined}>
+          <FeaturedProofPacket
+            handle={handle}
+            project={clientVisibleProjects[0]}
+            token={token}
+          />
+        </div>
 
         {/* Ordered sections. */}
         {sectionOrder.map((sectionId) => {
@@ -405,10 +443,16 @@ export default async function BuilderProofPage({
             if (!empty) {
               return null;
             }
+            // A lone project is shown as the featured packet, not the grid —
+            // so don't nudge the owner that they have "no projects yet".
+            if (sectionId === "projects" && visibleProjects.length === 1) {
+              return null;
+            }
             return (
               <OwnerOnlyEmptyState
                 key={sectionId}
                 builderUid={builder.uid}
+                eyebrow={SECTION_EMPTY_EYEBROW[sectionId]}
                 message={empty.message}
                 actionLabel={empty.actionLabel}
                 actionHref={`/b/${handle}/edit`}
@@ -448,8 +492,14 @@ export default async function BuilderProofPage({
       </div>
 
       <ViewTracker handle={handle} />
-      <OwnerToolbar builderUid={builder.uid} privacy={builder.privacy} />
-    </>
+      <OwnerToolbar
+        builderUid={builder.uid}
+        privacy={builder.privacy}
+        sectionOrder={builder.sectionOrder}
+        theme={builder.theme}
+        track={builder.track}
+      />
+    </div>
   );
 
   return pageContent;

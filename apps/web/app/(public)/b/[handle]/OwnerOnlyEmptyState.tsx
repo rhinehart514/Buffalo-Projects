@@ -7,6 +7,9 @@ import { Button, Card, CardDescription } from "@/components/ui-next";
 interface Props {
   builderUid: string;
   message: string;
+  /** Section label shown above the prompt. Defaults to a neutral label so
+   *  two empty sections never read as the same "THE JOURNEY" heading. */
+  eyebrow?: string;
   actionLabel?: string;
   actionHref?: string;
   onAction?: () => void;
@@ -20,6 +23,7 @@ interface Props {
 export function OwnerOnlyEmptyState({
   builderUid,
   message,
+  eyebrow = "On the record",
   actionLabel,
   actionHref,
   onAction,
@@ -48,7 +52,7 @@ export function OwnerOnlyEmptyState({
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <p className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
-          THE JOURNEY
+          {eyebrow}
         </p>
       </div>
       <Card

@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { ArtifactBadge } from "./ArtifactBadge";
+import type { PublicProjectClient } from "./publicTypes";
 
 import {
   Badge,
@@ -19,7 +20,7 @@ import { cn } from "@/lib/utils";
 import type { Project, Vouch, WorkEntry } from "@/types/domain";
 
 interface Props {
-  projects: Project[];
+  projects: PublicProjectClient[];
   handle: string;
   workEntries: WorkEntry[];
   vouches: Vouch[];
@@ -72,7 +73,7 @@ function firstProofLine(
 }
 
 interface ProjectCardProps {
-  project: Project;
+  project: PublicProjectClient;
   handle: string;
   entryCount: number;
   vouchCount: number;
@@ -151,6 +152,20 @@ function ProjectCard({
             >
               {project.description}
             </CardDescription>
+          )}
+
+          {project.coBuilders && project.coBuilders.length > 0 && (
+            <p
+              className={cn(
+                "text-foreground-secondary",
+                compact ? "text-[10px]" : "text-[11px]",
+              )}
+            >
+              Built with{" "}
+              {project.coBuilders
+                .map((c) => (c.handle ? `@${c.handle}` : c.name))
+                .join(", ")}
+            </p>
           )}
 
           {proofLine && (

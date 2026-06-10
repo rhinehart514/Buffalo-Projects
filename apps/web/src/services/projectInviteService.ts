@@ -11,6 +11,7 @@ import { trackInviteEvent } from "@/services/inviteAnalyticsService";
 import { EMAIL_THEME as EMAIL } from "@/tokens/email";
 import type {
   ProjectInvite,
+  ProjectInviteKind,
   ProjectInviteStatus,
   ProjectRole,
   ProjectCollaborator,
@@ -42,6 +43,7 @@ function toInvite(doc: DocumentSnapshot): ProjectInvite {
     inviteeEmail: data["inviteeEmail"] as string | undefined,
     inviteToken: data["inviteToken"] as string | undefined,
     role: (data["role"] as ProjectRole) ?? "other",
+    kind: (data["kind"] as ProjectInviteKind) ?? "collaborator",
     status: (data["status"] as ProjectInviteStatus) ?? "pending",
     createdAt:
       (data["createdAt"] as { toDate?: () => Date } | undefined)?.toDate?.() ??
@@ -152,6 +154,7 @@ export async function createEmailInvite(
   inviterId: string,
   role: ProjectRole,
   email: string,
+  kind: ProjectInviteKind = "collaborator",
 ): Promise<ProjectInvite> {
   const token = nanoid(21);
   const ref = invitesRef().doc();
@@ -164,6 +167,7 @@ export async function createEmailInvite(
     inviteeEmail: email.toLowerCase().trim(),
     inviteToken: token,
     role,
+    kind,
     status: "pending",
     createdAt: now,
   });
@@ -175,6 +179,7 @@ export async function createEmailInvite(
     inviteeEmail: email.toLowerCase().trim(),
     inviteToken: token,
     role,
+    kind,
     status: "pending",
     createdAt: new Date(),
   };
@@ -236,6 +241,7 @@ export async function createLinkInvite(
   ownerId: string,
   inviterId: string,
   role: ProjectRole,
+  kind: ProjectInviteKind = "collaborator",
 ): Promise<{ invite: ProjectInvite; inviteUrl: string }> {
   const token = nanoid(21);
   const ref = invitesRef().doc();
@@ -247,6 +253,7 @@ export async function createLinkInvite(
     inviterId,
     inviteToken: token,
     role,
+    kind,
     status: "pending",
     createdAt: now,
   });
@@ -257,6 +264,7 @@ export async function createLinkInvite(
     inviterId,
     inviteToken: token,
     role,
+    kind,
     status: "pending",
     createdAt: new Date(),
   };
@@ -352,14 +360,6 @@ export async function acceptInvite(
     return { success: false, error: "Cannot join your own project" };
   }
 
-  // Add collaborator to project
-  const collaborator: ProjectCollaborator = {
-    builderId,
-    role: invite.role,
-    joinedAt: new Date(),
-    invitedBy: invite.inviterId,
-  };
-
   const projectRef = projectsRef(ownerId).doc(invite.projectId);
   const projectSnap = await projectRef.get();
 
@@ -367,20 +367,46 @@ export async function acceptInvite(
     return { success: false, error: "Project not found" };
   }
 
-  const existingCollaborators =
-    (projectSnap.data()?.["collaborators"] as ProjectCollaborator[]) || [];
-
-  // Check if already a collaborator
-  if (existingCollaborators.some((c) => c.builderId === builderId)) {
-    return { success: false, error: "Already a collaborator on this project" };
-  }
-
-  // Update project and invite atomically
+  const kind: ProjectInviteKind = invite.kind ?? "collaborator";
   const batch = adminDb.batch();
 
-  batch.update(projectRef, {
-    collaborators: [...existingCollaborators, collaborator],
-  });
+  if (kind === "co_owner") {
+    // Co-ownership grants equal edit rights and shows the project on the new
+    // owner's own record. The denormalized coOwnerIds array drives both the
+    // Firestore co-owner read/write rule and the collectionGroup query that
+    // surfaces the project on their /b/[handle].
+    const existingCoOwners =
+      (projectSnap.data()?.["coOwnerIds"] as string[]) || [];
+    if (existingCoOwners.includes(builderId)) {
+      return { success: false, error: "Already a co-owner of this project" };
+    }
+    batch.update(projectRef, {
+      coOwnerIds: FieldValue.arrayUnion(builderId),
+    });
+  } else {
+    const collaborator: ProjectCollaborator = {
+      builderId,
+      role: invite.role,
+      joinedAt: new Date(),
+      invitedBy: invite.inviterId,
+    };
+    const existingCollaborators =
+      (projectSnap.data()?.["collaborators"] as ProjectCollaborator[]) || [];
+    if (existingCollaborators.some((c) => c.builderId === builderId)) {
+      return {
+        success: false,
+        error: "Already a collaborator on this project",
+      };
+    }
+    // `collaboratorIds` is the denormalized array the Firestore read rule
+    // checks (isProjectCollaborator). It MUST be kept in sync with
+    // `collaborators` or a newly-accepted collaborator can't actually read the
+    // project. (Latent bug: this array was previously never written.)
+    batch.update(projectRef, {
+      collaborators: [...existingCollaborators, collaborator],
+      collaboratorIds: FieldValue.arrayUnion(builderId),
+    });
+  }
 
   batch.update(invitesRef().doc(inviteId), {
     status: "accepted",
@@ -403,6 +429,26 @@ export async function acceptInvite(
   });
 
   return { success: true };
+}
+
+/**
+ * Remove a co-owner from a shared project, clearing their contribution and
+ * page-presence entries too. Authority is enforced by the caller: a co-owner
+ * may remove only THEMSELVES (leave); removing another co-owner is storage-home
+ * only. `storageOwnerId` is the project's storage-home path owner.
+ */
+export async function removeCoOwner(
+  storageOwnerId: string,
+  projectId: string,
+  targetUid: string,
+): Promise<void> {
+  await projectsRef(storageOwnerId)
+    .doc(projectId)
+    .update({
+      coOwnerIds: FieldValue.arrayRemove(targetUid),
+      ownerPageHidden: FieldValue.arrayRemove(targetUid),
+      [`ownerContributions.${targetUid}`]: FieldValue.delete(),
+    });
 }
 
 /**

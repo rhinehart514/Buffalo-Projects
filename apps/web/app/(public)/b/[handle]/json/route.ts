@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
+import type { ProjectOwnerCredit } from "@/services/domainService";
 import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
 import { getSiteUrl } from "@/utils/env";
 
@@ -167,6 +168,7 @@ function buildProjectPacket({
   project,
   projectVouches,
   projectWorkEntries,
+  ownerCredits,
   siteUrl,
   handle,
   token,
@@ -174,6 +176,8 @@ function buildProjectPacket({
   project: Project;
   projectVouches: Vouch[];
   projectWorkEntries: WorkEntry[];
+  /** All owners (storage home + co-owners) when the project is co-owned. */
+  ownerCredits?: ProjectOwnerCredit[];
   siteUrl: string;
   handle: string;
   token?: string;
@@ -203,6 +207,18 @@ function buildProjectPacket({
     workEntryCount: projectWorkEntries.length,
     vouchCount: projectVouches.filter((vouch) => vouch.completedAt).length,
     lastActiveAt: toIso(project.lastActiveAt),
+    // Shared projects expose all owners so an agent can tell co-built work
+    // from solo work, and attribute each person's contribution.
+    ...(ownerCredits && ownerCredits.length > 1
+      ? {
+          owners: ownerCredits.map((c) => ({
+            handle: c.handle,
+            name: c.name,
+            role: c.isStorageOwner ? "owner" : "co_owner",
+            contribution: c.contribution ?? null,
+          })),
+        }
+      : {}),
   };
 }
 
@@ -308,8 +324,12 @@ function buildAgentBrief({
 }
 
 export async function GET(request: Request, { params }: RouteParams) {
-  const { getBuilderByHandle, getBuilderProjects, getVouchesForBuilder } =
-    await import("@/services/domainService");
+  const {
+    getBuilderByHandle,
+    getBuilderProjects,
+    getVouchesForBuilder,
+    getProjectOwnerCredits,
+  } = await import("@/services/domainService");
   const { getWorkEntries } = await import("@/services/workEntryService");
 
   const { handle } = await params;
@@ -329,9 +349,25 @@ export async function GET(request: Request, { params }: RouteParams) {
     getWorkEntries(builder.uid, { publicOnly: true, limit: 50 }),
   ]);
 
-  const visibleProjects = projects.filter((p) => isProjectVisible(p, token));
+  const visibleProjects = projects.filter(
+    (p) =>
+      isProjectVisible(p, token) &&
+      !(p.ownerPageHidden ?? []).includes(builder.uid),
+  );
   const visibleProjectIds = new Set(
     visibleProjects.map((project) => project.id),
+  );
+
+  // Resolve owner credits ONLY for co-owned projects (rare) so an agent can
+  // see who co-built each shared project; single-owner projects skip the
+  // per-builder reads entirely.
+  const ownerCreditsById = new Map<string, ProjectOwnerCredit[]>();
+  await Promise.all(
+    visibleProjects
+      .filter((p) => (p.coOwnerIds?.length ?? 0) > 0)
+      .map(async (p) => {
+        ownerCreditsById.set(p.id, await getProjectOwnerCredits(p));
+      }),
   );
   const visibleVouches = vouches.filter((vouch) =>
     hasVisibleProjectScope(vouch.projectId, visibleProjectIds),
@@ -362,6 +398,7 @@ export async function GET(request: Request, { params }: RouteParams) {
       projectWorkEntries: visibleWorkEntries.filter(
         (entry) => entry.projectId === project.id,
       ),
+      ownerCredits: ownerCreditsById.get(project.id),
       siteUrl,
       handle,
       token,

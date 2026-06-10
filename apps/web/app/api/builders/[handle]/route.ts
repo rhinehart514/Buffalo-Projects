@@ -6,6 +6,7 @@ import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   getBuilderByHandle,
   getBuilderProjects,
+  getProjectOwnerCredits,
 } from "@/services/domainService";
 
 interface Params {
@@ -50,12 +51,27 @@ export async function GET(request: Request, { params }: Params) {
   }
 
   const projects = await getBuilderProjects(builder.uid);
-  const publicProjects = projects.filter((p) =>
-    isProjectVisible(p, shareToken),
+  const publicProjects = projects.filter(
+    (p) =>
+      isProjectVisible(p, shareToken) &&
+      !(p.ownerPageHidden ?? []).includes(builder.uid),
   );
   const publicGithubStats = filterGithubStatsToVisibleProjects(
     builder.githubStats,
     publicProjects,
+  );
+
+  // Co-owner credit for shared projects only (rare) — no reads for solo work.
+  const ownerCreditsById = new Map<
+    string,
+    Awaited<ReturnType<typeof getProjectOwnerCredits>>
+  >();
+  await Promise.all(
+    publicProjects
+      .filter((p) => (p.coOwnerIds?.length ?? 0) > 0)
+      .map(async (p) => {
+        ownerCreditsById.set(p.id, await getProjectOwnerCredits(p));
+      }),
   );
 
   const publicBuilder = {
@@ -87,15 +103,29 @@ export async function GET(request: Request, { params }: Params) {
 
   return NextResponse.json({
     builder: publicBuilder,
-    projects: publicProjects.map((p) => ({
-      id: p.id,
-      title: p.title,
-      description: p.description,
-      projectUrl: p.projectUrl ?? null,
-      githubRepoUrl: p.githubRepoUrl ?? null,
-      coverImageUrl: p.coverImageUrl ?? null,
-      metricLabel: p.metricLabel ?? null,
-      metricValue: p.metricValue ?? null,
-    })),
+    projects: publicProjects.map((p) => {
+      const credits = ownerCreditsById.get(p.id);
+      return {
+        id: p.id,
+        title: p.title,
+        description: p.description,
+        projectUrl: p.projectUrl ?? null,
+        githubRepoUrl: p.githubRepoUrl ?? null,
+        coverImageUrl: p.coverImageUrl ?? null,
+        metricLabel: p.metricLabel ?? null,
+        metricValue: p.metricValue ?? null,
+        // Other equal owners of this shared project (empty for solo work).
+        coOwners:
+          credits && credits.length > 1
+            ? credits
+                .filter((c) => !c.isStorageOwner)
+                .map((c) => ({
+                  handle: c.handle,
+                  name: c.name,
+                  contribution: c.contribution ?? null,
+                }))
+            : [],
+      };
+    }),
   });
 }

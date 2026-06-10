@@ -35,6 +35,8 @@ import { toast } from "sonner";
 import { describeActor, type LogActorKind } from "../lib/workLog";
 import { isProjectLive } from "../projects/projects-proof-triage";
 
+import { CoOwnershipControls } from "./CoOwnershipControls";
+
 import {
   Button,
   EmptyState,
@@ -837,6 +839,9 @@ function EditModal({ project, onClose, onSaved }: EditModalProps) {
             </div>
           </div>
         </div>
+
+        {/* Per-owner co-ownership controls — renders only for shared projects. */}
+        <CoOwnershipControls project={project} onSaved={onSaved} />
 
         {/* Footer */}
         <div className="flex justify-end gap-2 border-t border-border px-5 py-4">

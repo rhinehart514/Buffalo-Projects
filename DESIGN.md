@@ -143,11 +143,34 @@ builder types.
 - The JSON twin and agent-readable structure are product strengths, but
   do not turn the visual page into a developer docs page. A separate
   developer/agent docs page is the right surface for those details.
+- **Artifact-agnostic by default.** The record serves the whole ecosystem
+  (founders, operators, designers, researchers, community builders), not
+  only coders. Code is one evidence type — GitHub/languages/repos are
+  conditional blocks, never the spine. Block labels name *work*, not code
+  (`Work timeline`, `Witnessed work`, `Impact`, `Current ask`).
+- **Say each fact once.** A count/number lives in exactly one place
+  (identity "At a glance"); sections don't restate it. With ≤1 project the
+  featured packet *is* the projects section — no echoing grid. The velocity
+  graph is gated on a real cadence (≥5 active days) so a sparse page never
+  leads with empty squares.
+- **Autonomy = arrangement, never a blank canvas.** Owners reorder and
+  show/hide blocks and pick a curated theme in-place via the floating
+  `OwnerToolbar` "Customize" panel (writes `sectionOrder`/`theme`). The
+  block set is fixed and every theme is pre-designed, so the page can't be
+  made ugly. New builders get a role-aware default order (see WORK-SPEC §4.3).
+- **Curated themes only.** `midnight` (default) · `graphite` · `indigo` —
+  all dark-family, brand blue kept identical, no gradients. Applied as
+  scoped `[data-profile-theme]` CSS-variable overrides; never a color picker.
 
 ### App `/app`
 
 - App screens are work surfaces. Prefer dense, organized information
   over decorative hero layouts.
+- **Hub graduates empty → alive.** For a young record (≤5 entries) the hub
+  leads with the record-as-object (`RecordHero`) and one clear next step,
+  and hides the activity heatmap until a cadence exists (≥5 active days).
+  It graduates into the full work console as work accumulates, so the
+  post-signup moment goes up, not down.
 - Repeat workflows should be fast: add work, improve project, publish,
   request vouch, connect source.
 - Settings can expose discovery/privacy complexity, but defaults and

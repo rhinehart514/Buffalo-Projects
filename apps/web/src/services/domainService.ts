@@ -3,7 +3,11 @@
 // Firebase CRUD for builders, projects, milestones, vouches, and applications
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import { FieldValue, type QuerySnapshot } from "firebase-admin/firestore";
+import {
+  FieldValue,
+  type DocumentSnapshot,
+  type QuerySnapshot,
+} from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
 import type {
@@ -154,6 +158,26 @@ export async function getBuilderByHandle(
   return null;
 }
 
+// Map a project document snapshot to a Project, stamping the storage-home
+// builderId (path-derived, NOT read from the doc) and converting Firestore
+// timestamps. Shared by the single-project and union queries below.
+function mapProjectSnap(snap: DocumentSnapshot, builderId: string): Project {
+  const raw = snap.data() as Record<string, unknown>;
+  const createdAtField = raw["createdAt"] as
+    | { toDate?: () => Date }
+    | undefined;
+  const lastActiveField = raw["lastActiveAt"] as
+    | { toDate?: () => Date }
+    | undefined;
+  return {
+    id: snap.id,
+    builderId,
+    ...raw,
+    createdAt: createdAtField?.toDate?.() ?? new Date(),
+    lastActiveAt: lastActiveField?.toDate?.() ?? new Date(),
+  } as Project;
+}
+
 export async function getProjectById(
   builderId: string,
   projectId: string,
@@ -172,50 +196,133 @@ export async function getProjectById(
     snap = slugSnap.docs[0] ?? snap;
   }
 
-  if (!snap.exists) {
-    return null;
+  if (snap.exists) {
+    return mapProjectSnap(snap, builderId);
   }
-  const raw = snap.data() as Record<string, unknown>;
-  const createdAtField = raw["createdAt"] as
-    | { toDate?: () => Date }
-    | undefined;
-  const lastActiveField = raw["lastActiveAt"] as
-    | { toDate?: () => Date }
-    | undefined;
-  return {
-    id: snap.id,
-    builderId,
-    ...raw,
-    createdAt: createdAtField?.toDate?.() ?? new Date(),
-    lastActiveAt: lastActiveField?.toDate?.() ?? new Date(),
-  } as Project;
+
+  // Not in this builder's own projects — they may CO-OWN a project stored
+  // under another builder. Resolve it so a co-owned project is reachable at
+  // /b/[co-owner-handle]/[project]. A builder co-owns few projects; matching
+  // by id or slug in memory is cheap.
+  const coOwned = await adminDb
+    .collectionGroup("projects")
+    .where("coOwnerIds", "array-contains", builderId)
+    .get();
+  const match = coOwned.docs.find(
+    (d) => d.id === projectId || d.data()?.["slug"] === projectId,
+  );
+  if (match) {
+    return mapProjectSnap(match, match.ref.parent.parent?.id ?? "");
+  }
+  return null;
 }
 
+// Returns every project that belongs on this builder's record: the projects
+// they own (their own subcollection) PLUS projects they co-own (stored under
+// another builder, found via the coOwnerIds collectionGroup index). The
+// co-owned set is what lets one shared project appear on every co-owner's
+// /b/[handle]. NOTE: this returns ALL co-owned projects regardless of the
+// per-owner page-presence flag — public serializers apply `ownerPageHidden`
+// filtering themselves; the owner's own workspace must still see every one.
 export async function getBuilderProjects(
   builderId: string,
 ): Promise<Project[]> {
-  const snap = await adminDb
-    .collection("builders")
-    .doc(builderId)
-    .collection("projects")
-    .orderBy("order", "asc")
-    .get();
-  return snap.docs.map((d) => {
-    const raw = d.data() as Record<string, unknown>;
-    const createdAtField = raw["createdAt"] as
-      | { toDate?: () => Date }
-      | undefined;
-    const lastActiveField = raw["lastActiveAt"] as
-      | { toDate?: () => Date }
-      | undefined;
-    return {
-      id: d.id,
-      builderId,
-      ...raw,
-      createdAt: createdAtField?.toDate?.() ?? new Date(),
-      lastActiveAt: lastActiveField?.toDate?.() ?? new Date(),
-    } as Project;
+  const [ownSnap, coOwnedSnap] = await Promise.all([
+    adminDb
+      .collection("builders")
+      .doc(builderId)
+      .collection("projects")
+      .orderBy("order", "asc")
+      .get(),
+    adminDb
+      .collectionGroup("projects")
+      .where("coOwnerIds", "array-contains", builderId)
+      .get(),
+  ]);
+
+  const own = ownSnap.docs.map((d) => mapProjectSnap(d, builderId));
+  const seen = new Set(own.map((p) => p.id));
+  const coOwned = coOwnedSnap.docs
+    // A co-owner is never their own storage home, so these never overlap with
+    // `own` — the guard is belt-and-suspenders.
+    .filter((d) => !seen.has(d.id))
+    .map((d) => mapProjectSnap(d, d.ref.parent.parent?.id ?? builderId))
+    .sort((a, b) => b.lastActiveAt.getTime() - a.lastActiveAt.getTime());
+
+  // Own projects keep their explicit order; shared (co-owned) projects follow,
+  // most-recently-active first.
+  return [...own, ...coOwned];
+}
+
+export interface ProjectOwnerCredit {
+  uid: string;
+  handle: string | null;
+  name: string;
+  avatarUrl?: string;
+  /** True for the storage-home builder; false for co-owners. */
+  isStorageOwner: boolean;
+  /** This owner's contribution blurb, if set. */
+  contribution?: string;
+}
+
+// Resolve the display identities of a project's owners — storage-home builder
+// first, then co-owners — each with their contribution blurb. Powers the
+// "built with" credit on public surfaces. Returns a single entry for a normal
+// single-owner project; callers typically only render credit when length > 1,
+// so resolve this ONLY for projects with a non-empty coOwnerIds to avoid
+// per-builder reads on ordinary pages. Owners whose builder can't be resolved
+// are dropped.
+export async function getProjectOwnerCredits(
+  project: Project,
+): Promise<ProjectOwnerCredit[]> {
+  const ids = [project.builderId, ...(project.coOwnerIds ?? [])];
+  const contributions = project.ownerContributions ?? {};
+  const builders = await Promise.all(
+    ids.map((id) => getBuilder(id).catch(() => null)),
+  );
+  const credits: ProjectOwnerCredit[] = [];
+  ids.forEach((uid, i) => {
+    const b = builders[i];
+    if (!b) {
+      return;
+    }
+    credits.push({
+      uid,
+      handle: b.handle ?? null,
+      name: b.name ?? b.handle ?? "Builder",
+      ...(b.avatarUrl ? { avatarUrl: b.avatarUrl } : {}),
+      isStorageOwner: i === 0,
+      ...(contributions[uid] ? { contribution: contributions[uid] } : {}),
+    });
   });
+  return credits;
+}
+
+/**
+ * Count-once rule for co-ownership. A co-owned project is ONE Firestore
+ * document (stored under its storage-home builder), but `getBuilderProjects`
+ * surfaces it for EVERY co-owner — so a project shared by N owners appears N
+ * times if you concatenate results across builders. Per-builder counts may
+ * include co-owned projects (each owner genuinely owns them — honest), but any
+ * cross-builder ECOSYSTEM total must dedupe first or it inflates. Key by the
+ * canonical ref `{storageOwnerId}/{projectId}` and keep the first occurrence.
+ *
+ * There is no live ecosystem rollup today (discovery is paused), so this is a
+ * ready-made guard for when one is built — use it instead of `projects.length`
+ * on any multi-builder set.
+ */
+export function dedupeProjectsByCanonicalRef(projects: Project[]): Project[] {
+  const seen = new Set<string>();
+  const unique: Project[] = [];
+  for (const project of projects) {
+    const ref = `${project.builderId}/${project.id}`;
+    if (seen.has(ref)) {
+      continue;
+    }
+    seen.add(ref);
+    unique.push(project);
+  }
+  return unique;
 }
 
 export async function createBuilder(data: {

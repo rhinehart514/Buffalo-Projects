@@ -187,24 +187,29 @@ export function ProofPageIdentity({
             {(builder.projectUrl ||
               projectCount + workEntryCount + vouchCount > 0) && (
               <div className="mt-7 flex flex-wrap gap-3">
+                {/* One primary action. When there's a live build, "Open live
+                    work" leaves the page and "Inspect the work" scrolls — two
+                    genuinely different moves. With no live URL, a single
+                    primary scrolls to the work; no two buttons that do the
+                    same thing. */}
                 {builder.projectUrl ? (
-                  <Button asChild size="lg">
-                    <a
-                      href={builder.projectUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Open live work
-                    </a>
-                  </Button>
+                  <>
+                    <Button asChild size="lg">
+                      <a
+                        href={builder.projectUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Open live work
+                      </a>
+                    </Button>
+                    <Button asChild variant="secondary" size="lg">
+                      <a href="#journey">Inspect the work</a>
+                    </Button>
+                  </>
                 ) : (
                   <Button asChild size="lg">
-                    <a href="#journey">Read the work log</a>
-                  </Button>
-                )}
-                {projectCount > 0 && (
-                  <Button asChild variant="secondary" size="lg">
-                    <a href="#projects">Inspect work</a>
+                    <a href="#journey">Inspect the work</a>
                   </Button>
                 )}
               </div>
@@ -214,13 +219,13 @@ export function ProofPageIdentity({
           {projectCount + workEntryCount + vouchCount > 0 ? (
             <aside className="rounded-shell border border-border bg-background p-4">
               <CardMeta className="text-foreground-tertiary">
-                Work velocity
+                At a glance
               </CardMeta>
               <p className="mt-2 text-[12px] leading-5 text-foreground-secondary">
                 Public work, sources, and validation are ready to inspect.
               </p>
               <div className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-1">
-                <ProofSignal value={projectCount} label="Work" />
+                <ProofSignal value={projectCount} label="Projects" />
                 <ProofSignal value={workEntryCount} label="Entries" />
                 <ProofSignal value={vouchCount} label="Vouches" />
               </div>

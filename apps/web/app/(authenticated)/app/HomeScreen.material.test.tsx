@@ -135,15 +135,24 @@ describe("App HomeScreen material workspace", () => {
     });
   });
 
-  it("renders the velocity header, real source dock, and mobile action layer", () => {
+  it("renders the record hero, real source dock, and mobile action layer", () => {
     render(<HomeScreen />);
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Your work" }),
     ).toBeInTheDocument();
-    // Full-width activity band leads with the contribution story.
-    expect(screen.getByText("Work activity")).toBeInTheDocument();
-    expect(screen.getByText(/contributions/)).toBeInTheDocument();
+    // Young workspace (one entry, one active day) leads with the record as an
+    // object, not an empty contribution graph — the graph is gated until a
+    // real cadence exists.
+    expect(screen.getByText("Your record")).toBeInTheDocument();
+    expect(
+      screen.getAllByText("Campus Launch Kit").length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getByText(
+        "Your activity graph appears here once you've logged across a few days.",
+      ),
+    ).toBeInTheDocument();
     // Sources moved to clean Linear-style rows in the rail.
     expect(screen.getByText("Sources")).toBeInTheDocument();
     expect(screen.getByText("MCP")).toBeInTheDocument();

@@ -16,6 +16,7 @@ import { LinkedInButton } from "@/components/auth/LinkedInButton";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
 import type { HandleStatus } from "@/components/auth/useHandleAvailability";
 import { Surface } from "@/components/ui-next";
+import { suggestHandle } from "@/lib/handle";
 import { useAuthStore } from "@/stores/authStore";
 
 /**
@@ -54,6 +55,32 @@ export function JoinAccountStep({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // Once the builder edits the handle by hand we stop auto-deriving it, so we
+  // never overwrite a deliberate choice on the next email keystroke.
+  const [handleEdited, setHandleEdited] = useState(false);
+
+  // Collapse the third decision: derive a handle from the email as it's typed
+  // so most builders never have to invent one. They can still override it —
+  // editing the handle field latches `handleEdited` and stops the auto-fill.
+  const onEmailChange = (next: string) => {
+    setEmail(next);
+    if (handleEdited) {
+      return;
+    }
+    const local = next.split("@")[0] ?? "";
+    const derived = suggestHandle(local.replace(/[._-]+/g, " ")).replace(
+      /^-|-$/g,
+      "",
+    );
+    if (derived.length >= 3) {
+      setHandle(derived);
+    }
+  };
+
+  const onHandleChange = (next: string) => {
+    setHandleEdited(true);
+    setHandle(next);
+  };
 
   const signedIn = Boolean(user);
   const usingExistingHandle = Boolean(
@@ -147,7 +174,7 @@ export function JoinAccountStep({
               label="Email"
               placeholder="you@example.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => onEmailChange(e.target.value)}
               required
               autoComplete="email"
               disabled={busy}
@@ -178,7 +205,7 @@ export function JoinAccountStep({
           </span>
           <HandleClaimer
             value={handle}
-            onChange={setHandle}
+            onChange={onHandleChange}
             onStatusChange={setHandleStatus}
             suggestions={handleSuggestions}
             autoFocus={false}

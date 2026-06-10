@@ -35,6 +35,13 @@ export type ProjectInviteStatus =
   | "declined"
   | "expired";
 
+/**
+ * Tier an invite grants on accept. `collaborator` = secondary read access
+ * (today's behavior); `co_owner` = an equal owner with content-edit rights who
+ * shows the project on their own record. Undefined === "collaborator".
+ */
+export type ProjectInviteKind = "collaborator" | "co_owner";
+
 export interface ProjectInvite {
   id: string;
   projectId: string;
@@ -42,6 +49,8 @@ export interface ProjectInvite {
   inviteeEmail?: string;
   inviteToken?: string;
   role: ProjectRole;
+  /** Tier granted on accept. Undefined === "collaborator" (back-compat). */
+  kind?: ProjectInviteKind;
   status: ProjectInviteStatus;
   createdAt: Date;
   respondedAt?: Date;
@@ -210,6 +219,22 @@ export interface Project {
   collaborators?: ProjectCollaborator[];
   /** Denormalized collaborator UIDs for Firestore rule checks. */
   collaboratorIds?: string[];
+  /**
+   * Equal co-owners beyond the storage-home builder (`builderId`). Co-owners
+   * have equal content-edit rights and show the project on their own
+   * /b/[handle]. Does NOT include `builderId`. Denormalized flat id array so
+   * Firestore rules and the collectionGroup `array-contains` query that
+   * surfaces the project on a co-owner's page can use it.
+   */
+  coOwnerIds?: string[];
+  /** Per-owner credit blurb, keyed by uid (covers builderId + every coOwnerId). */
+  ownerContributions?: Record<string, string>;
+  /**
+   * Uids (any owner, incl. `builderId`) who have hidden this project from
+   * THEIR OWN public /b/[handle]. Absence = shown. Hiding only affects the
+   * hider's page and never changes `privacy`.
+   */
+  ownerPageHidden?: string[];
   /** Roles the project owner is looking to fill. */
   openRoles?: ProjectRole[];
   createdAt: Date;
@@ -366,6 +391,8 @@ export interface Builder {
   /** Show work log on the public page. Defaults to true. */
   logVisible?: boolean;
   sectionOrder?: string[];
+  /** Curated public-record theme. See constants/profileThemes.ts. */
+  theme?: "midnight" | "graphite" | "indigo";
   shareToken?: string;
   defaultProjectId?: string;
   oneLiner?: string;

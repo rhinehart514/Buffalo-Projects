@@ -116,20 +116,24 @@ function publicVelocityDays(entries: WorkEntry[]): VelocityDay[] {
   return days.slice(-91);
 }
 
-function PublicVelocityRecord({
-  entries,
-  vouchCount,
-}: {
-  entries: WorkEntry[];
-  vouchCount: number;
-}) {
+// The velocity graph is a steady-state instrument: it visualizes a cadence.
+// Below a real cadence it renders as mostly-empty squares — which reads as
+// "this person barely shows up" — so it earns its place only once the work
+// spans enough days to show a pattern. The headline counts live in the
+// identity block; this card carries the graph, not a second copy of them.
+const PUBLIC_CADENCE_DAYS = 5;
+
+function PublicVelocityRecord({ entries }: { entries: WorkEntry[] }) {
   if (entries.length === 0) {
     return null;
   }
 
-  const velocityDays = publicVelocityDays(entries);
   const activeDays = new Set(entries.map((entry) => entry.dateKey)).size;
-  const sourceCount = new Set(entries.map((entry) => entry.source)).size;
+  if (activeDays < PUBLIC_CADENCE_DAYS) {
+    return null;
+  }
+
+  const velocityDays = publicVelocityDays(entries);
   const latest = [...entries].sort((a, b) =>
     b.dateKey.localeCompare(a.dateKey),
   )[0];
@@ -137,47 +141,25 @@ function PublicVelocityRecord({
 
   return (
     <Card variant="panel" padding="md" radius="xl">
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0 flex-1">
-          <CardMeta>Public work velocity</CardMeta>
-          <h3 className="mt-2 text-[18px] font-semibold text-foreground">
-            {latest?.title ?? "Recent work"}
-          </h3>
-          {latestDate ? (
-            <p className="mt-1 text-[12px] text-foreground-secondary">
-              Latest public entry on {latestDate}.
-            </p>
-          ) : null}
-          <div className="mt-4 overflow-x-auto pb-1">
-            <VelocityGraph
-              data={velocityDays}
-              intensity="absolute"
-              caption={`Public work activity across ${activeDays} active day${
-                activeDays === 1 ? "" : "s"
-              }`}
-            />
-          </div>
-        </div>
-        <div className="grid grid-cols-3 gap-2 lg:w-[260px]">
-          <VelocitySignal value={entries.length} label="Work entries" />
-          <VelocitySignal value={sourceCount} label="Sources" />
-          <VelocitySignal value={vouchCount} label="Vouches" />
-        </div>
+      <CardMeta>Public work velocity</CardMeta>
+      <h3 className="mt-2 text-[18px] font-semibold text-foreground">
+        {latest?.title ?? "Recent work"}
+      </h3>
+      {latestDate ? (
+        <p className="mt-1 text-[12px] text-foreground-secondary">
+          Latest public entry on {latestDate}.
+        </p>
+      ) : null}
+      <div className="mt-4 overflow-x-auto pb-1">
+        <VelocityGraph
+          data={velocityDays}
+          intensity="absolute"
+          caption={`Public work activity across ${activeDays} active day${
+            activeDays === 1 ? "" : "s"
+          }`}
+        />
       </div>
     </Card>
-  );
-}
-
-function VelocitySignal({ value, label }: { value: number; label: string }) {
-  return (
-    <div className="rounded-card border border-border bg-background/50 px-3 py-3">
-      <p className="text-[22px] font-semibold leading-none text-foreground">
-        {value}
-      </p>
-      <p className="mt-1 text-[10px] leading-4 text-foreground-tertiary">
-        {label}
-      </p>
-    </div>
   );
 }
 
@@ -280,7 +262,6 @@ interface Props {
   workEntries?: WorkEntry[];
   handle: string;
   commitActivity?: number[];
-  vouchCount?: number;
   /** Draft project count — used only for the owner-only empty state nudge. */
   draftCount?: number;
 }
@@ -292,7 +273,6 @@ export function ProofPageJourney({
   projects = [],
   workEntries = [],
   commitActivity,
-  vouchCount = 0,
   draftCount = 0,
 }: Props) {
   const hasWorkEntries = workEntries.length > 0;
@@ -334,14 +314,13 @@ export function ProofPageJourney({
           </div>
           {workItemCount > 0 && (
             <Badge variant="secondary" appearance="light" size="lg">
-              {workItemCount} work item
-              {workItemCount === 1 ? "" : "s"}
+              {workItemCount} {workItemCount === 1 ? "entry" : "entries"}
             </Badge>
           )}
         </div>
       )}
 
-      <PublicVelocityRecord entries={workEntries} vouchCount={vouchCount} />
+      <PublicVelocityRecord entries={workEntries} />
 
       {/* ── Work Entries (auto-logged activity) ────────────────── */}
       {hasWorkEntries && (

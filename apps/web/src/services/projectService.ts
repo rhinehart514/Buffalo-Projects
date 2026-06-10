@@ -84,6 +84,12 @@ function toProject(doc: DocumentSnapshot, builderId: string): Project {
       (data["collaborators"] as Project["collaborators"] | undefined) ?? [],
     collaboratorIds:
       (data["collaboratorIds"] as Project["collaboratorIds"] | undefined) ?? [],
+    coOwnerIds: (data["coOwnerIds"] as Project["coOwnerIds"] | undefined) ?? [],
+    ownerContributions: data["ownerContributions"] as
+      | Project["ownerContributions"]
+      | undefined,
+    ownerPageHidden:
+      (data["ownerPageHidden"] as Project["ownerPageHidden"] | undefined) ?? [],
     openRoles: (data["openRoles"] as Project["openRoles"] | undefined) ?? [],
   };
 }
@@ -104,6 +110,48 @@ export async function getProject(
     return null;
   }
   return toProject(doc, builderId);
+}
+
+export interface EditableProjectResolution {
+  project: Project;
+  /** The storage-home builder (path owner). All writes MUST target this id. */
+  storageOwnerId: string;
+  /** True when the editor is the storage-home builder (vs a co-owner). */
+  isStorageOwner: boolean;
+}
+
+/**
+ * Resolve a project for an EDITOR and authorize equal-owner access. Returns
+ * the project plus its storage-home builder id (where writes must land), or
+ * null when the project doesn't exist OR the editor is neither the storage
+ * owner nor a co-owner. This is the single authorization gate for co-owner
+ * edits — routes call it instead of `getProject(decoded.uid, …)`, which only
+ * ever finds a project for its storage owner.
+ */
+export async function resolveEditableProject(
+  projectId: string,
+  editorUid: string,
+): Promise<EditableProjectResolution | null> {
+  // Fast path: the editor is the storage-home owner.
+  const own = await getProject(editorUid, projectId);
+  if (own) {
+    return { project: own, storageOwnerId: editorUid, isStorageOwner: true };
+  }
+  // Else: the editor may co-own a project stored under another builder.
+  const coOwned = await adminDb
+    .collectionGroup("projects")
+    .where("coOwnerIds", "array-contains", editorUid)
+    .get();
+  const match = coOwned.docs.find((d) => d.id === projectId);
+  const storageOwnerId = match?.ref.parent.parent?.id;
+  if (!match || !storageOwnerId) {
+    return null;
+  }
+  return {
+    project: toProject(match, storageOwnerId),
+    storageOwnerId,
+    isStorageOwner: false,
+  };
 }
 
 export async function getProjectByShareToken(
@@ -184,6 +232,11 @@ export async function createProject(
     evidenceBindings: data.evidenceBindings ?? {},
     openRoles: data.openRoles ?? [],
     collaborators: [],
+    collaboratorIds: [],
+    // Co-ownership starts empty; co-owners are added via co_owner invites.
+    // Initialized so the collectionGroup array-contains query is well-defined.
+    coOwnerIds: [],
+    ownerPageHidden: [],
     order,
     createdAt: now,
     lastActiveAt: now,
@@ -313,6 +366,37 @@ export async function deleteProject(
 ): Promise<void> {
   await projectsRef(builderId).doc(projectId).delete();
   await refreshDiscoveryIndex(builderId);
+}
+
+/**
+ * Set an owner's OWN co-ownership settings on a shared project: their
+ * contribution blurb and whether the project is hidden from their own
+ * /b/[handle]. `storageOwnerId` is the storage-home path (resolve it first);
+ * `ownerUid` is the acting owner, who may only edit their own entry. Presence
+ * is per-owner, so this never touches another owner's visibility, and it does
+ * not bump lastActiveAt (a presence toggle is not shipped work).
+ */
+export async function setOwnerProjectSettings(
+  storageOwnerId: string,
+  projectId: string,
+  ownerUid: string,
+  settings: { contribution?: string; hidden?: boolean },
+): Promise<void> {
+  const updates: Record<string, unknown> = {};
+  if (settings.contribution !== undefined) {
+    updates[`ownerContributions.${ownerUid}`] = settings.contribution
+      .trim()
+      .slice(0, 280);
+  }
+  if (settings.hidden !== undefined) {
+    updates["ownerPageHidden"] = settings.hidden
+      ? FieldValue.arrayUnion(ownerUid)
+      : FieldValue.arrayRemove(ownerUid);
+  }
+  if (Object.keys(updates).length === 0) {
+    return;
+  }
+  await projectsRef(storageOwnerId).doc(projectId).update(updates);
 }
 
 async function refreshDiscoveryIndex(builderId: string): Promise<void> {

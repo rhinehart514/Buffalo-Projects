@@ -25,7 +25,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { m } from "framer-motion";
-import { ArrowRight, Github, PenLine, Plug, Waypoints, X } from "lucide-react";
+import { ArrowRight, Github, PenLine, Plug, X } from "lucide-react";
 import Link from "next/link";
 import {
   useCallback,
@@ -87,14 +87,6 @@ const STEPS: TourStep[] = [
     icon: <Plug aria-hidden className="size-6" />,
     note: "The buffalo-projects CLI logs from your terminal with the same key.",
     cta: { label: "Get your MCP key", href: "/app/settings#sources" },
-  },
-  {
-    id: "network",
-    eyebrow: "What's next",
-    title: "Your projects will connect to people and opportunities",
-    body: "Soon, the work you log will plug into a network — surfacing the people behind projects and the opportunities they open. We're building it now.",
-    icon: <Waypoints aria-hidden className="size-6" />,
-    soon: true,
   },
 ];
 

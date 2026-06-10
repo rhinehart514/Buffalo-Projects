@@ -51,22 +51,20 @@ describe("ProofPageJourney", () => {
         projects={projects}
         workEntries={workEntries}
         handle="jordan"
-        vouchCount={2}
       />,
     );
 
     expect(
       screen.getByText("Public work velocity, newest first."),
     ).toBeInTheDocument();
-    expect(screen.getByText("Public work velocity")).toBeInTheDocument();
-    expect(screen.getAllByText("Shipped the public work ledger")).toHaveLength(
-      2,
-    );
+    // One entry / one active day: the timeline carries it directly. The
+    // velocity-graph summary card is gated to ≥5 active days, and the
+    // duplicate count grid was removed (counts live in the identity block).
+    expect(
+      screen.getByText("Shipped the public work ledger"),
+    ).toBeInTheDocument();
     expect(
       screen.getByText("Logged by agent · Campus Launch Kit"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Work entries")).toBeInTheDocument();
-    expect(screen.getByText("Sources")).toBeInTheDocument();
-    expect(screen.getByText("Vouches")).toBeInTheDocument();
   });
 });

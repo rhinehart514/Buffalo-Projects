@@ -15,7 +15,7 @@ const builder = {
 } as Builder;
 
 describe("ProofPageIdentity", () => {
-  it("frames public signals as work velocity", () => {
+  it("frames public signals as an at-a-glance summary", () => {
     render(
       <ProofPageIdentity
         builder={builder}
@@ -26,15 +26,17 @@ describe("ProofPageIdentity", () => {
       />,
     );
 
-    expect(screen.getByText("Work velocity")).toBeInTheDocument();
+    expect(screen.getByText("At a glance")).toBeInTheDocument();
     expect(
       screen.getByText(
         "Public work, sources, and validation are ready to inspect.",
       ),
     ).toBeInTheDocument();
+    // No projectUrl on this builder → a single primary CTA into the work.
     expect(
-      screen.getByRole("link", { name: "Read the work log" }),
+      screen.getByRole("link", { name: "Inspect the work" }),
     ).toHaveAttribute("href", "#journey");
+    expect(screen.getByText("Projects")).toBeInTheDocument();
     expect(screen.getByText("Entries")).toBeInTheDocument();
   });
 });

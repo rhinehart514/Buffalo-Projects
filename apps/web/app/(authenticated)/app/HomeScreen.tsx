@@ -861,6 +861,97 @@ function PulseInspector({
   );
 }
 
+// ─── Record hero (young workspace — the record as an object) ─────────
+// For the first handful of entries the hub leads with the thing the builder
+// just made and one clear way to make it count — not an empty activity graph.
+// It graduates into the full console once a real cadence exists, so the
+// post-signup moment goes up instead of down.
+function RecordHero({
+  project,
+  nextStep,
+  showCadenceHint,
+}: {
+  project: Project;
+  nextStep: NeedItem | null;
+  showCadenceHint: boolean;
+}) {
+  const isLive = Boolean(project.projectUrl) || project.privacy === "public";
+  return (
+    <MaterialLayer tone="strong" className="rounded-shell p-5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[11px] font-medium uppercase tracking-wide text-foreground-secondary">
+          Your record
+        </p>
+        <Badge
+          variant={isLive ? "primary" : "secondary"}
+          appearance="light"
+          size="sm"
+          animated={false}
+          className="rounded-full"
+        >
+          {isLive ? "Public" : "Private"}
+        </Badge>
+      </div>
+
+      <h2 className="mt-3 text-[20px] font-semibold leading-snug text-foreground">
+        {project.title}
+      </h2>
+      <p className="mt-1.5 flex items-center gap-2 text-[12px] text-foreground-secondary">
+        <Badge
+          variant={isLive ? "primary" : "secondary"}
+          appearance="light"
+          size="sm"
+        >
+          <BadgeDot />
+          {isLive ? "live" : "draft"}
+        </Badge>
+        <span>Updated {timeAgo(project.lastActiveAt)}</span>
+      </p>
+
+      {project.description ? (
+        <p className="mt-3 line-clamp-2 text-[13px] leading-6 text-foreground-secondary">
+          {project.description}
+        </p>
+      ) : null}
+
+      {nextStep ? (
+        <div className="mt-4 flex flex-col gap-3 border-t border-border/50 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <span className="flex items-start gap-2.5 text-[13px] leading-5 text-foreground">
+            <span className="mt-px flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
+              {nextStep.icon}
+            </span>
+            {nextStep.text}
+          </span>
+          {nextStep.href ? (
+            <Button
+              asChild
+              size="sm"
+              className="shrink-0 self-start sm:self-auto"
+            >
+              <Link href={nextStep.href}>{nextStep.actionLabel}</Link>
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              className="shrink-0 self-start sm:self-auto"
+              onClick={nextStep.onClick}
+            >
+              {nextStep.actionLabel}
+            </Button>
+          )}
+        </div>
+      ) : null}
+
+      {showCadenceHint ? (
+        <p className="mt-3 text-[11.5px] leading-4 text-foreground-tertiary">
+          Your activity graph appears here once you&apos;ve logged across a few
+          days.
+        </p>
+      ) : null}
+    </MaterialLayer>
+  );
+}
+
 // ─── Main: the work console ──────────────────────────────────────────
 
 export function HomeScreen() {
@@ -872,6 +963,7 @@ export function HomeScreen() {
     builder,
     projects,
     milestones,
+    vouches,
     workEntries,
     workHeatMap,
     fetchData,
@@ -1267,6 +1359,56 @@ export function HomeScreen() {
     });
   }
 
+  // ── Empty → alive arc ──
+  // The hub is state-aware for its first entries, then graduates into the
+  // console. "Young" = little volume yet; "cadence" = enough active days that
+  // a contribution graph actually shows a pattern (below that it reads as
+  // "you've done nothing" — the wrong first impression).
+  const leadProject = sortedProjects[0] ?? null;
+  const recordIsYoung = allLog.length <= 5;
+  const hasCadence = activeDays >= 5;
+  const showActivityBand = !recordIsYoung && hasCadence;
+  const showRecordHero = recordIsYoung && Boolean(leadProject);
+
+  // The single most important next move — pulled out of the rail so a
+  // first-time builder can't miss it. Publish leads because a live, vouchable
+  // record is the whole point (and the thing the public page needs).
+  const leadIsDraft = leadProject ? leadProject.privacy !== "public" : false;
+  let primaryNextStep: NeedItem | null = null;
+  if (leadProject && leadIsDraft) {
+    primaryNextStep = {
+      key: "publish-lead",
+      icon: <Upload size={13} strokeWidth={1.7} />,
+      text: "Publish it so it can be seen and vouched for.",
+      actionLabel: "Publish",
+      href: `/app/${leadProject.id}`,
+    };
+  } else if (leadProject && vouches.length === 0) {
+    primaryNextStep = {
+      key: "vouch",
+      icon: <CheckCircle2 size={13} strokeWidth={1.7} />,
+      text: "Ask someone who saw the work to vouch for it.",
+      actionLabel: "Request a vouch",
+      href: `/app/${leadProject.id}`,
+    };
+  } else if (!builder.hasApiKey && !hasGithub) {
+    primaryNextStep = {
+      key: "connect",
+      icon: <Plug size={13} strokeWidth={1.7} />,
+      text: "Connect a source so your record keeps itself current.",
+      actionLabel: "Connect",
+      href: "/app/settings#sources",
+    };
+  } else {
+    primaryNextStep = {
+      key: "log",
+      icon: <PenLine size={13} strokeWidth={1.7} />,
+      text: "Keep logging what you ship.",
+      actionLabel: "Log work",
+      onClick: focusWorkComposer,
+    };
+  }
+
   const selectEntry = (id: string) => {
     setSelectedEntryId(id);
   };
@@ -1328,6 +1470,16 @@ export function HomeScreen() {
 
   const workPane = (
     <div className="min-w-0">
+      {showRecordHero && leadProject ? (
+        <div className="mb-4">
+          <RecordHero
+            project={leadProject}
+            nextStep={primaryNextStep}
+            showCadenceHint={!hasCadence}
+          />
+        </div>
+      ) : null}
+
       <QuickLog
         projects={sortedProjects}
         onSaved={() => void fetchData()}
@@ -1395,7 +1547,9 @@ export function HomeScreen() {
           <div className="flex flex-col items-center gap-3 py-10 text-center">
             <p className="text-[13px] text-foreground-secondary">
               {allLog.length === 0
-                ? "Nothing logged yet. Paste one thing you shipped."
+                ? leadProject
+                  ? "Your project is in. Log an update to start the timeline."
+                  : "Nothing logged yet. Paste one thing you shipped."
                 : "No work matches these filters."}
             </p>
             {allLog.length === 0 ? (
@@ -1471,14 +1625,16 @@ export function HomeScreen() {
         }
       />
 
-      <ActivityBand
-        heatMap={workHeatMap}
-        totalEvents={totalEvents}
-        activeDays={activeDays}
-        loggedThisWeek={loggedThisWeek}
-        selectedDate={activeDay}
-        onSelectDay={handleSelectDay}
-      />
+      {showActivityBand ? (
+        <ActivityBand
+          heatMap={workHeatMap}
+          totalEvents={totalEvents}
+          activeDays={activeDays}
+          loggedThisWeek={loggedThisWeek}
+          selectedDate={activeDay}
+          onSelectDay={handleSelectDay}
+        />
+      ) : null}
 
       <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
         {workPane}

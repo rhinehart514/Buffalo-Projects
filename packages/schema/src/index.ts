@@ -167,6 +167,11 @@ export const projectSchema = z.object({
   evidence: z.array(projectEvidenceSchema).optional(),
   milestones: z.array(projectMilestoneSchema).optional(),
   evidenceBindings: evidenceBindingsSchema.optional(),
+  // Ownership: builderId is the storage home; coOwnerIds are equal co-owners.
+  collaboratorIds: z.array(z.string()).optional(),
+  coOwnerIds: z.array(z.string()).optional(),
+  ownerContributions: z.record(z.string(), z.string()).optional(),
+  ownerPageHidden: z.array(z.string()).optional(),
   createdAt: z.coerce.date(),
   lastActiveAt: z.coerce.date(),
 });

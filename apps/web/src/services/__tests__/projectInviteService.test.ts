@@ -15,6 +15,7 @@ const {
   const _mockFieldValue = {
     serverTimestamp: () => "SERVER_TIMESTAMP",
     arrayUnion: (...args: unknown[]) => ({ _arrayUnion: args }),
+    arrayRemove: (...args: unknown[]) => ({ _arrayRemove: args }),
     delete: () => ({ _delete: true }),
   };
 
@@ -146,6 +147,7 @@ import {
   listProjectInvites,
   listPendingInvitesForUser,
   revokeInvite,
+  removeCoOwner,
 } from "../projectInviteService";
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -411,6 +413,90 @@ describe("acceptInvite", () => {
     expect(result).toEqual({
       success: false,
       error: "Cannot join your own project",
+    });
+  });
+});
+
+// =====================================================================
+// acceptInvite — co-ownership (kind: "co_owner")
+// =====================================================================
+describe("acceptInvite co-ownership", () => {
+  it("adds the accepter to coOwnerIds (not collaborators) for a co_owner invite", async () => {
+    // The mock reuses one doc snapshot for both the invite read and the
+    // project read; an invite payload without coOwnerIds means an empty owner
+    // set, so the accept proceeds.
+    setDocSnap({
+      exists: true,
+      id: "invite-1",
+      data: () => makePendingInvite({ kind: "co_owner", ownerId: "owner-1" }),
+    });
+
+    const result = await acceptInvite("invite-1", "builder-1");
+
+    expect(result).toEqual({ success: true });
+    expect(mockBatch.update).toHaveBeenCalledWith(
+      mockDocRef,
+      expect.objectContaining({ coOwnerIds: { _arrayUnion: ["builder-1"] } }),
+    );
+    // Must NOT write the collaborators array for a co-owner.
+    const wroteCollaborators = mockBatch.update.mock.calls.some(
+      (call: any[]) =>
+        call[1] &&
+        Object.prototype.hasOwnProperty.call(call[1], "collaborators"),
+    );
+    expect(wroteCollaborators).toBe(false);
+  });
+
+  it("fails when already a co-owner", async () => {
+    setDocSnap({
+      exists: true,
+      id: "invite-1",
+      data: () =>
+        makePendingInvite({
+          kind: "co_owner",
+          ownerId: "owner-1",
+          coOwnerIds: ["builder-1"],
+        }),
+    });
+
+    const result = await acceptInvite("invite-1", "builder-1");
+
+    expect(result).toEqual({
+      success: false,
+      error: "Already a co-owner of this project",
+    });
+  });
+
+  it("still adds a collaborator (with synced collaboratorIds) for a default invite", async () => {
+    setDocSnap({
+      exists: true,
+      id: "invite-1",
+      data: () => makePendingInvite({ ownerId: "owner-1" }), // no kind → collaborator
+    });
+
+    const result = await acceptInvite("invite-1", "builder-1");
+
+    expect(result).toEqual({ success: true });
+    expect(mockBatch.update).toHaveBeenCalledWith(
+      mockDocRef,
+      expect.objectContaining({
+        collaboratorIds: { _arrayUnion: ["builder-1"] },
+      }),
+    );
+  });
+});
+
+// =====================================================================
+// removeCoOwner
+// =====================================================================
+describe("removeCoOwner", () => {
+  it("removes the uid from coOwnerIds and clears their contribution + presence", async () => {
+    await removeCoOwner("owner-1", "project-1", "co-1");
+
+    expect(mockDocRef.update).toHaveBeenCalledWith({
+      coOwnerIds: { _arrayRemove: ["co-1"] },
+      ownerPageHidden: { _arrayRemove: ["co-1"] },
+      "ownerContributions.co-1": { _delete: true },
     });
   });
 });

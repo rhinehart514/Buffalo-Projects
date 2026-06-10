@@ -1,10 +1,10 @@
-import type { PublicProject } from "./publicTypes";
+import type { PublicProjectClient } from "./publicTypes";
 
 import { FeaturedProjectProof } from "@/components/ui-next";
 
 interface FeaturedProofPacketProps {
   handle: string;
-  project: PublicProject | undefined;
+  project: PublicProjectClient | undefined;
   token?: string;
 }
 
@@ -51,6 +51,14 @@ export function FeaturedProofPacket({
       artifactLabel="Strongest work signal"
       strongestArtifact={
         <div className="flex flex-col gap-3">
+          {project.coBuilders && project.coBuilders.length > 0 ? (
+            <p className="text-xs text-foreground-secondary">
+              Built with{" "}
+              {project.coBuilders
+                .map((c) => (c.handle ? `@${c.handle}` : c.name))
+                .join(", ")}
+            </p>
+          ) : null}
           <p>{strongestArtifact}</p>
           {proofClaims.length > 1 ? (
             <div className="flex flex-col gap-2 border-t border-border pt-3">

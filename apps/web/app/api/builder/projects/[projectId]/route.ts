@@ -5,6 +5,7 @@ import { verifyAuth } from "@/lib/auth";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import {
   getProject,
+  resolveEditableProject,
   updateProject,
   deleteProject,
 } from "@/services/projectService";
@@ -23,11 +24,12 @@ export async function GET(request: Request, context: RouteContext) {
 
   try {
     const { projectId } = await context.params;
-    const project = await getProject(decoded.uid, projectId);
-    if (!project) {
+    // Storage owner OR any co-owner may read.
+    const resolved = await resolveEditableProject(projectId, decoded.uid);
+    if (!resolved) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
-    return NextResponse.json({ project });
+    return NextResponse.json({ project: resolved.project });
   } catch (err) {
     logger.error("Error fetching project:", err);
     return NextResponse.json(
@@ -68,10 +70,15 @@ export async function PUT(request: Request, context: RouteContext) {
 
   try {
     const { projectId } = await context.params;
-    const existing = await getProject(decoded.uid, projectId);
-    if (!existing) {
+    // Any equal owner (storage home or co-owner) may edit content. Writes are
+    // routed to the storage-home builder via resolved.storageOwnerId — the
+    // content fields below never include ownership/membership fields, so a
+    // co-owner cannot change owners or `builderId` through this route.
+    const resolved = await resolveEditableProject(projectId, decoded.uid);
+    if (!resolved) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
+    const existing = resolved.project;
 
     const body = (await request.json()) as Record<string, unknown>;
     const updates: Record<string, unknown> = {};
@@ -206,8 +213,8 @@ export async function PUT(request: Request, context: RouteContext) {
       return NextResponse.json({ project: existing });
     }
 
-    await updateProject(decoded.uid, projectId, updates);
-    const updated = await getProject(decoded.uid, projectId);
+    await updateProject(resolved.storageOwnerId, projectId, updates);
+    const updated = await getProject(resolved.storageOwnerId, projectId);
     return NextResponse.json({ project: updated });
   } catch (err) {
     logger.error("Error updating project:", err);
@@ -229,12 +236,24 @@ export async function DELETE(request: Request, context: RouteContext) {
 
   try {
     const { projectId } = await context.params;
-    const existing = await getProject(decoded.uid, projectId);
-    if (!existing) {
+    // Guarded membership: deleting a shared project is storage-home only. A
+    // co-owner can remove THEMSELVES via the co-owner membership endpoint, but
+    // cannot destroy the project for everyone.
+    const resolved = await resolveEditableProject(projectId, decoded.uid);
+    if (!resolved) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
+    if (!resolved.isStorageOwner) {
+      return NextResponse.json(
+        {
+          error:
+            "Only the project owner can delete a shared project. Remove yourself as a co-owner instead.",
+        },
+        { status: 403 },
+      );
+    }
 
-    await deleteProject(decoded.uid, projectId);
+    await deleteProject(resolved.storageOwnerId, projectId);
     return NextResponse.json({ success: true });
   } catch (err) {
     logger.error("Error deleting project:", err);

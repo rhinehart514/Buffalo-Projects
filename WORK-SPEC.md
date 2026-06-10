@@ -234,6 +234,23 @@ Lead with the log, not the projects grid.
 - **Section vocabulary:** "Journey" → the work timeline. `Builder.section
   Order` is *stored*, so renaming keys in `proofPageSections.ts` needs a
   read-compat shim, not a hard rename.
+- **Shipped (2026-06-10):** blocks carry ecosystem-neutral labels
+  (`SECTION_LABELS`: Work timeline / Witnessed work / Impact / Current ask)
+  — labels only; the stored `sectionOrder` *keys* are unchanged, so no
+  shim was needed. Code is one evidence type: `DEV_SECTIONS`
+  (github-activity, languages, top-repos) render only when present and sit
+  last in every default order.
+- **Role-aware default order:** `defaultSectionOrder(track)` in
+  `proofPageSections.ts` — operators lead with projects/validation/impact
+  and bury dev blocks; builders surface GitHub higher. Used when no
+  `sectionOrder` is stored, so a new record is fitting with zero edits.
+  `parseSectionOrder`/`sectionItemsToOrder` are the shared read/write utils
+  (the public page, the `/edit` editor, and the in-place OwnerToolbar
+  "Customize" panel all use them).
+- **Curated theme:** `Builder.theme` (`midnight`|`graphite`|`indigo`,
+  default midnight) persisted via `PUT /api/builder`; applied as scoped
+  `[data-profile-theme]` overrides. Presentational only — deliberately
+  **not** in the JSON twin (the agent record carries work, not styling).
 
 ### 4.4 Discover (`/discover`) — deleted/deferred (updated 2026-05-31)
 

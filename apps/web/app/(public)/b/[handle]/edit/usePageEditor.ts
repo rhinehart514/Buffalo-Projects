@@ -3,18 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
-  PROOF_PAGE_SECTIONS,
-  type ProofPageSection,
+  parseSectionOrder,
+  sectionItemsToOrder,
+  type SectionItem,
 } from "@/constants/proofPageSections";
 import { getIdToken } from "@/lib/getIdToken";
 import type { Builder, Project } from "@/types/domain";
 
 type SaveStatus = "saved" | "saving" | "unsaved" | "error";
-
-interface SectionItem {
-  id: ProofPageSection;
-  visible: boolean;
-}
 
 interface PageEditorReturn {
   builder: Builder | null;
@@ -29,34 +25,6 @@ interface PageEditorReturn {
   toggleSectionVisibility: (sectionId: string) => void;
   loading: boolean;
   isAuthorized: boolean;
-}
-
-function parseSectionOrder(raw?: string[]): SectionItem[] {
-  const allSections = [...PROOF_PAGE_SECTIONS];
-  const result: SectionItem[] = [];
-  const seen = new Set<string>();
-
-  for (const entry of raw ?? allSections) {
-    const hidden = typeof entry === "string" && entry.startsWith("-");
-    const id = (hidden ? entry.slice(1) : entry) as ProofPageSection;
-    if (allSections.includes(id) && !seen.has(id)) {
-      result.push({ id, visible: !hidden });
-      seen.add(id);
-    }
-  }
-
-  for (const section of allSections) {
-    if (!seen.has(section)) {
-      result.push({ id: section, visible: true });
-      seen.add(section);
-    }
-  }
-
-  return result;
-}
-
-function sectionItemsToOrder(items: SectionItem[]): string[] {
-  return items.map((item) => (item.visible ? item.id : `-${item.id}`));
 }
 
 export function usePageEditor(handle: string): PageEditorReturn {
@@ -112,7 +80,9 @@ export function usePageEditor(handle: string): PageEditorReturn {
         }
 
         setBuilder(data.builder);
-        setSectionItemsState(parseSectionOrder(data.builder.sectionOrder));
+        setSectionItemsState(
+          parseSectionOrder(data.builder.sectionOrder, data.builder.track),
+        );
         if (projectsRes.ok) {
           const projectData = (await projectsRes.json()) as {
             projects: Project[];

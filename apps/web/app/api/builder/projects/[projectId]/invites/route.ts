@@ -8,8 +8,8 @@ import {
   listProjectInvites,
   revokeInvite,
 } from "@/services/projectInviteService";
-import { getProject } from "@/services/projectService";
-import type { ProjectRole } from "@/types/domain";
+import { resolveEditableProject } from "@/services/projectService";
+import type { ProjectInviteKind, ProjectRole } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {
@@ -42,9 +42,9 @@ export async function GET(request: Request, context: RouteContext) {
   try {
     const { projectId } = await context.params;
 
-    // Verify ownership
-    const project = await getProject(decoded.uid, projectId);
-    if (!project) {
+    // Any owner (storage home or co-owner) may list invites.
+    const resolved = await resolveEditableProject(projectId, decoded.uid);
+    if (!resolved) {
       return NextResponse.json(
         { error: "Project not found or not authorized" },
         { status: 404 },
@@ -85,19 +85,23 @@ export async function POST(request: Request, context: RouteContext) {
   try {
     const { projectId } = await context.params;
 
-    // Verify ownership
-    const project = await getProject(decoded.uid, projectId);
-    if (!project) {
+    // Any owner (storage home or co-owner) may invite. The invite's ownerId
+    // MUST be the storage-home builder (where the project lives), not the
+    // inviter — acceptInvite resolves the project via ownerId.
+    const resolved = await resolveEditableProject(projectId, decoded.uid);
+    if (!resolved) {
       return NextResponse.json(
         { error: "Project not found or not authorized" },
         { status: 404 },
       );
     }
+    const ownerId = resolved.storageOwnerId;
 
     const body = (await request.json()) as {
       type?: string;
       role?: string;
       email?: string;
+      kind?: string;
     };
 
     const type = body.type;
@@ -116,6 +120,14 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
+    const kind = (body.kind as ProjectInviteKind) ?? "collaborator";
+    if (kind !== "collaborator" && kind !== "co_owner") {
+      return NextResponse.json(
+        { error: "kind must be 'collaborator' or 'co_owner'" },
+        { status: 400 },
+      );
+    }
+
     if (type === "email") {
       const email = body.email?.trim().toLowerCase();
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -127,10 +139,11 @@ export async function POST(request: Request, context: RouteContext) {
 
       const invite = await createEmailInvite(
         projectId,
-        decoded.uid,
+        ownerId,
         decoded.uid,
         role,
         email,
+        kind,
       );
 
       return NextResponse.json({ invite }, { status: 201 });
@@ -139,9 +152,10 @@ export async function POST(request: Request, context: RouteContext) {
     // Link invite
     const { invite, inviteUrl } = await createLinkInvite(
       projectId,
-      decoded.uid,
+      ownerId,
       decoded.uid,
       role,
+      kind,
     );
 
     return NextResponse.json({ invite, inviteUrl }, { status: 201 });
@@ -181,9 +195,10 @@ export async function DELETE(request: Request, context: RouteContext) {
       );
     }
 
-    // Verify ownership
-    const project = await getProject(decoded.uid, projectId);
-    if (!project) {
+    // Any owner may attempt revoke; revokeInvite further restricts to the
+    // storage-home owner or the inviter who created it.
+    const resolved = await resolveEditableProject(projectId, decoded.uid);
+    if (!resolved) {
       return NextResponse.json(
         { error: "Project not found or not authorized" },
         { status: 404 },
