@@ -1,5 +1,10 @@
 import { createHash } from "node:crypto";
 import {
+  registerAppResource,
+  registerAppTool,
+  RESOURCE_MIME_TYPE,
+} from "@modelcontextprotocol/ext-apps/server";
+import {
   McpServer,
   ResourceTemplate,
 } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -35,6 +40,7 @@ import {
   projectSchema,
   type ProjectTemplateType,
 } from "@buffalo/schema";
+import { profileCardHtml } from "./generated/profile-card-html.js";
 
 export const buffaloMcpPackage = {
   name: "buffalo-projects-mcp",
@@ -42,6 +48,15 @@ export const buffaloMcpPackage = {
 } as const;
 
 const defaultHostedBaseUrl = "https://buffaloprojects.com";
+
+/**
+ * MCP Apps (SEP-1865, spec 2026-01-26) UI resource for the profile card that
+ * hosts such as Claude and ChatGPT render inline when buffalo.get_velocity is
+ * called. The HTML is generated at build time by scripts/build-app.mjs and is
+ * fully self-contained (inline CSS/JS, no external fetches).
+ */
+export const profileCardResourceUri =
+  "ui://buffalo-projects/profile-card.html";
 
 const opportunityBoundary = {
   currentState:
@@ -1434,6 +1449,7 @@ function summarizeVelocity(
       ? Number((recent.length / activeDays).toFixed(2))
       : 0,
     bySource,
+    byDay,
     latest: recent.slice(0, 5).map((entry) => ({
       id: entry["id"],
       title: entry["title"],
@@ -1443,6 +1459,67 @@ function summarizeVelocity(
       dateKey: entry["dateKey"],
     })),
   };
+}
+
+/**
+ * Best-effort builder identity for the velocity result (and its rendered
+ * profile card). Reads the authenticated builder + vouch list from the
+ * hosted API; on any failure returns null and the velocity summary ships
+ * without identity. Only fields that actually exist are included — the
+ * profile card renders missing fields as nothing.
+ */
+async function fetchVelocityBuilder(
+  input: z.infer<typeof hostedReadInputSchema>,
+) {
+  const config = maybeHostedReadConfig(input);
+  if (!config) {
+    return null;
+  }
+  const host = config.baseUrl.replace(/\/+$/g, "");
+  const headers = { authorization: `Bearer ${config.token}` };
+  try {
+    const [meResponse, vouchesResponse] = await Promise.all([
+      fetch(`${host}/api/builder/me`, { headers }),
+      fetch(`${host}/api/builder/vouches`, { headers }),
+    ]);
+    if (!meResponse.ok) {
+      return null;
+    }
+    const me = (await meResponse.json()) as {
+      builder?: {
+        name?: unknown;
+        handle?: unknown;
+        oneLiner?: unknown;
+      } | null;
+    };
+    if (!me.builder) {
+      return null;
+    }
+    const text = (value: unknown) =>
+      typeof value === "string" && value.trim() ? value.trim() : undefined;
+    const name = text(me.builder.name);
+    const handle = text(me.builder.handle);
+    const headline = text(me.builder.oneLiner);
+    let vouchCount: number | undefined;
+    if (vouchesResponse.ok) {
+      const data = (await vouchesResponse.json()) as { vouches?: unknown };
+      if (Array.isArray(data.vouches)) {
+        vouchCount = data.vouches.length;
+      }
+    }
+    if (!name && !handle && !headline && vouchCount === undefined) {
+      return null;
+    }
+    return {
+      ...(name ? { name } : {}),
+      ...(handle ? { handle } : {}),
+      ...(headline ? { headline } : {}),
+      ...(handle ? { profileUrl: `${host}/b/${handle}` } : {}),
+      ...(vouchCount !== undefined ? { vouchCount } : {}),
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function readBuffaloResource(uri: string): unknown {
@@ -1608,16 +1685,20 @@ export const buffaloTools = {
   },
   "buffalo.get_velocity": {
     description:
-      "Summarize recent work velocity by source, active day, and latest entries from the authenticated builder's work log.",
+      "Summarize recent work velocity by source, active day, and latest entries from the authenticated builder's work log. In hosts that support MCP Apps, the result also renders as an inline Buffalo Projects profile card.",
     handler: async (input: z.infer<typeof velocityInputSchema>) => {
-      const listed = await buffaloTools["buffalo.list_work"].handler({
-        ...input,
-        limit: 100,
-      });
-      return summarizeVelocity(
+      const [listed, builder] = await Promise.all([
+        buffaloTools["buffalo.list_work"].handler({
+          ...input,
+          limit: 100,
+        }),
+        fetchVelocityBuilder(input),
+      ]);
+      const summary = summarizeVelocity(
         listed.entries as Array<Record<string, unknown>>,
         input.days ?? 30,
       );
+      return builder ? { ...summary, builder } : summary;
     },
   },
   "buffalo.request_vouch": {
@@ -2001,7 +2082,12 @@ export function createBuffaloMcpServer(): McpServer {
     },
   );
 
-  server.registerTool(
+  // MCP Apps tool: identical text/JSON result for every host, plus
+  // structuredContent and a ui:// resource reference so MCP Apps hosts
+  // (Claude, ChatGPT, VS Code, …) render the profile card inline. Hosts
+  // without MCP Apps support ignore the _meta and use the text blocks.
+  registerAppTool(
+    server,
     "buffalo.get_velocity",
     {
       title: "Get Buffalo work velocity",
@@ -2010,15 +2096,53 @@ export function createBuffaloMcpServer(): McpServer {
       annotations: {
         readOnlyHint: true,
       },
+      _meta: {
+        ui: {
+          resourceUri: profileCardResourceUri,
+          visibility: ["model", "app"],
+        },
+      },
     },
     async (input) => {
-      const velocity =
-        await buffaloTools["buffalo.get_velocity"].handler(input);
-      return content(
-        velocity,
-        `${velocity.totalEntries} work entries across ${velocity.activeDays} active day(s).`,
+      const velocity = await buffaloTools["buffalo.get_velocity"].handler(
+        velocityInputSchema.parse(input ?? {}),
       );
+      return {
+        ...content(
+          velocity,
+          `${velocity.totalEntries} work entries across ${velocity.activeDays} active day(s).`,
+        ),
+        structuredContent: velocity,
+      };
     },
+  );
+
+  registerAppResource(
+    server,
+    "buffalo-profile-card",
+    profileCardResourceUri,
+    {
+      title: "Buffalo Projects profile card",
+      description:
+        "Inline profile card for buffalo.get_velocity: builder identity, work-velocity heatmap, latest entry, vouches, and a link to the public record.",
+      mimeType: RESOURCE_MIME_TYPE,
+      _meta: {
+        ui: {
+          // Self-contained view: no external scripts, styles, or network.
+          csp: { connectDomains: [], resourceDomains: [] },
+          prefersBorder: false,
+        },
+      },
+    },
+    async () => ({
+      contents: [
+        {
+          uri: profileCardResourceUri,
+          mimeType: RESOURCE_MIME_TYPE,
+          text: profileCardHtml,
+        },
+      ],
+    }),
   );
 
   server.registerTool(

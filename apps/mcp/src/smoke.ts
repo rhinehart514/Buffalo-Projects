@@ -1,4 +1,12 @@
-import { buffaloPrompts, buffaloTools, readBuffaloResource } from "./index.js";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import {
+  buffaloPrompts,
+  buffaloTools,
+  createBuffaloMcpServer,
+  profileCardResourceUri,
+  readBuffaloResource,
+} from "./index.js";
 import { createServer, type IncomingMessage } from "node:http";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -286,6 +294,26 @@ const hostedServer = createServer(async (request, response) => {
     return;
   }
 
+  if (url.pathname === "/api/builder/me") {
+    response.end(
+      JSON.stringify({
+        builder: {
+          name: "Smoke Builder",
+          handle: "smoke-builder",
+          oneLiner: "Ships small tools weekly.",
+        },
+      }),
+    );
+    return;
+  }
+
+  if (url.pathname === "/api/builder/vouches") {
+    response.end(
+      JSON.stringify({ vouches: [{ id: "vouch-1" }, { id: "vouch-2" }] }),
+    );
+    return;
+  }
+
   if (url.pathname === "/api/builder/me/vouch-tokens") {
     vouchPayload = await readJsonBody(request);
     response.statusCode = 201;
@@ -383,6 +411,114 @@ const ignored = await buffaloTools["buffalo.ignore_projects"].handler({
   token: "bp_smoke",
   keys: [inventory.candidates[0]!.sourceKey],
 });
+
+// ── MCP Apps (SEP-1865) wire-format checks ──────────────────────────
+// Run a real client against the real server in-process and verify what an
+// MCP Apps host (Claude/ChatGPT) would see: the tool advertises its ui://
+// resource, the resource serves the self-contained HTML view, and the tool
+// result carries both plain text (graceful degradation) and
+// structuredContent (what the card renders).
+const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+const appsServer = createBuffaloMcpServer();
+const appsClient = new Client({ name: "smoke-client", version: "0.0.0" });
+await Promise.all([
+  appsServer.connect(serverTransport),
+  appsClient.connect(clientTransport),
+]);
+
+const listedTools = await appsClient.listTools();
+const velocityTool = listedTools.tools.find(
+  (tool) => tool.name === "buffalo.get_velocity",
+);
+assert(velocityTool, "buffalo.get_velocity is listed");
+const velocityToolUi = velocityTool._meta?.["ui"] as
+  | { resourceUri?: string }
+  | undefined;
+assert(
+  velocityToolUi?.resourceUri === profileCardResourceUri,
+  "buffalo.get_velocity declares its MCP App view via _meta.ui.resourceUri",
+);
+assert(
+  velocityTool._meta?.["ui/resourceUri"] === profileCardResourceUri,
+  "buffalo.get_velocity keeps the legacy ui/resourceUri key for older hosts",
+);
+
+const listedResources = await appsClient.listResources();
+const cardResource = listedResources.resources.find(
+  (resource) => resource.uri === profileCardResourceUri,
+);
+assert(cardResource, "profile card ui:// resource is listed");
+assert(
+  cardResource.mimeType === "text/html;profile=mcp-app",
+  "profile card resource uses the MCP Apps MIME type",
+);
+
+const readCard = await appsClient.readResource({
+  uri: profileCardResourceUri,
+});
+const cardContent = readCard.contents[0];
+assert(
+  cardContent !== undefined &&
+    cardContent.mimeType === "text/html;profile=mcp-app" &&
+    "text" in cardContent &&
+    typeof cardContent.text === "string",
+  "profile card resource read returns HTML text with the MCP Apps MIME type",
+);
+const cardHtml = (cardContent as { text: string }).text;
+assert(
+  cardHtml.includes("Buffalo Projects") &&
+    cardHtml.includes("heatmap") &&
+    !/\bsrc=["']https?:/.test(cardHtml),
+  "profile card HTML is self-contained Buffalo Projects markup",
+);
+// Parse the inline bundle the way a browser would. This catches whole-script
+// corruption (e.g. `$&`-style substitution artifacts from templating) that
+// string-presence checks sail past — a card that does not parse renders as a
+// blank iframe in every host.
+{
+  const scriptMatch = cardHtml.match(/<script>([\s\S]*?)<\/script>/);
+  assert(scriptMatch?.[1], "profile card HTML contains its inline bundle");
+  try {
+    new Function(scriptMatch[1].replaceAll("<\\/script", "</script"));
+  } catch (error) {
+    assert(
+      false,
+      `profile card inline bundle is not parseable JavaScript: ${String(error)}`,
+    );
+  }
+}
+
+const appsVelocityResult = await appsClient.callTool({
+  name: "buffalo.get_velocity",
+  arguments: { baseUrl: hostedBaseUrl, token: "bp_smoke", days: 7 },
+});
+const appsVelocity = appsVelocityResult.structuredContent as {
+  totalEntries?: number;
+  byDay?: Record<string, number>;
+  builder?: { handle?: string; profileUrl?: string; vouchCount?: number };
+};
+assert(
+  Array.isArray(appsVelocityResult.content) &&
+    appsVelocityResult.content.some((block) => block.type === "text"),
+  "get_velocity keeps plain text content for hosts without MCP Apps",
+);
+assert(
+  appsVelocity?.totalEntries === 2,
+  "get_velocity structuredContent carries the velocity summary",
+);
+assert(
+  (appsVelocity.byDay?.[today] ?? 0) === 2,
+  "get_velocity structuredContent carries real day counts for the heatmap",
+);
+assert(
+  appsVelocity.builder?.handle === "smoke-builder" &&
+    appsVelocity.builder?.profileUrl === `${hostedBaseUrl}/b/smoke-builder` &&
+    appsVelocity.builder?.vouchCount === 2,
+  "get_velocity structuredContent carries builder identity and vouch count",
+);
+await appsClient.close();
+await appsServer.close();
+
 hostedServer.close();
 
 assert(listed.projects.length >= 1, "list_projects returned hosted projects");
