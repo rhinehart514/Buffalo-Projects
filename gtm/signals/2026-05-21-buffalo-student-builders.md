@@ -6,7 +6,7 @@ recruiters/mentors who hunt them.
 Product served: Buffalo Projects — free agent-readable `/b/[handle]` proof page.
 Fanout: 6 researchers — competitors, public datasets, civic/gov, forums, news, adjacent products.
 
-> Ranking filter: this runs against the `ub-hacking-launchroom.md` verdict (FIX-THEN-SHIP)
+> Ranking filter: this runs against the `gtm/campaigns/ub-hacking-launchroom.md` verdict (FIX-THEN-SHIP)
 > and the repo kill rule "no new product surface until 3 real builders." Every signal here
 > must become a **distribution artifact or a named channel** — not a feature. Signals that
 > pull toward building are pushed to the distraction column.
@@ -232,7 +232,7 @@ Distraction risk: Medium. The listing is cheap; over-investing in the agent laye
 
 ## How these feed the next move
 
-The launch-room verdict (`ub-hacking-launchroom.md`) is FIX-THEN-SHIP. These signals supply
+The launch-room verdict (`gtm/campaigns/ub-hacking-launchroom.md`) is FIX-THEN-SHIP. These signals supply
 the fixes:
 - Signal 1 + 6 → builder #1 is a real UB student, recruited from the Devpost gallery or a
   Forge SunSesh (launch-room objection #1).

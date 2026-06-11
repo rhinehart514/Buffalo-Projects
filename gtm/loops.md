@@ -76,7 +76,7 @@ one-time task that slips.
 
 - **Grounding:** `apps/cli/src/index.ts` (`buffalo record --save`, added in
   `c75d607a`), `buffalo_save_work` idempotency key, `/api/builder/work-entries`.
-- **Next evolution:** `unlocks.md` #1 — a `SessionEnd` Claude Code hook that
+- **Next evolution:** a `SessionEnd` Claude Code hook that
   auto-fills the `agent` lane from real coding sessions (passive,
   hard-to-fake proof-of-work). The receiver already exists; the producer
   doesn't. Build only after the manual dogfood proves the loop.
@@ -99,10 +99,10 @@ warm signal (founder sends — the loop never sends):
 4. **Citation** — `python3 citation-monitor/run.py` (interactive) for the
    weekly mention baseline.
 5. **Draft** one ≤4-sentence outreach per *named* signal, real URL only,
-   appended to `.gtm-os/signals/signal-log.md` as `status: draft — not sent`.
+   appended to `gtm/signals/signal-log.md` as `status: draft — not sent`.
 
 - **Grounding:** `buffalo-gtm` verifier, `citation-monitor/`, `page_views`
-  collection, `.gtm-os/signals/` (existing).
+  collection, `gtm/signals/` (existing).
 - **Guard:** drafts only for named individuals/orgs (never anonymous IPs);
   status starts "not sent" — no auto-send path exists.
 
@@ -211,7 +211,7 @@ live and baselined when builder #1 publishes.
 | 1 | Email the 3 faculty advisors the organizer carry question | #4 Event-Output |
 | 2+ | Weekly send + signal scan + Friday recap | #1, #3, #5 |
 | ongoing | Merge GEO patches, baseline citation share | #6 GEO Climb |
-| later | `SessionEnd` passive proof-of-work; employer-side MCP | #2 → `unlocks.md` |
+| later | `SessionEnd` passive proof-of-work; employer-side MCP | #2 Dogfood Gate |
 
 **The kill rule (`gtm/velocity-run.md`, re-armed):** 3 weekly cycles with
 zero published builders and zero carrier replies → stop net-new product
