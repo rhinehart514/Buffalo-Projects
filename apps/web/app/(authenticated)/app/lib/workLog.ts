@@ -1,11 +1,9 @@
-import type {
-  Milestone,
-  WorkEntry,
-  WorkEntryContributionStatus,
-} from "@/types/domain";
+import type { WorkEntry, WorkEntryContributionStatus } from "@/types/domain";
 
-// Unified "work log" read-model: one stream over WorkEntry + Milestone.
-// Per WORK-SPEC.md §2.1 this is a view, not a storage merge — no migration.
+// The hub "work log" read-model: one stream over work entries. Post storage
+// convergence (WORK-SPEC §2.1) the work entry is the single stored shape;
+// milestone-grade entries carry a narrative rather than living in a separate
+// collection.
 
 export type LogActorKind = "you" | "github" | "agent" | "cli";
 
@@ -102,34 +100,26 @@ function toDate(value: unknown): Date {
   return new Date(0);
 }
 
-/** Union work entries + milestones into one reverse-chronological log. */
-export function buildWorkLog(
-  workEntries: WorkEntry[],
-  milestones: Milestone[],
-): LogEntry[] {
-  const fromEntries: LogEntry[] = workEntries.map((entry) => ({
-    id: `we_${entry.id}`,
-    sourceEntryId: entry.id,
-    title: entry.title,
-    annotation: entry.annotation,
-    date: toDate(entry.occurredAt ?? entry.createdAt),
-    actor: describeActor(entry.source),
-    projectId: entry.projectId,
-    visibility: entry.visibility,
-    contributionStatus: entry.contributionStatus,
-  }));
-
-  const fromMilestones: LogEntry[] = milestones.map((milestone) => ({
-    id: `ms_${milestone.id}`,
-    title: milestone.shipped,
-    date: toDate(milestone.publishedAt ?? milestone.createdAt),
-    actor: describeActor(milestone.source, milestone.agentDrafted),
-    projectId: milestone.projectId,
-  }));
-
-  return [...fromEntries, ...fromMilestones].sort(
-    (a, b) => b.date.getTime() - a.date.getTime(),
-  );
+/**
+ * Build the reverse-chronological hub log from work entries. Post storage
+ * convergence (WORK-SPEC §2.1) the work entry is the one stored shape —
+ * milestone-grade entries carry a `narrative`, so there is no separate
+ * milestone list to union.
+ */
+export function buildWorkLog(workEntries: WorkEntry[]): LogEntry[] {
+  return workEntries
+    .map((entry) => ({
+      id: `we_${entry.id}`,
+      sourceEntryId: entry.id,
+      title: entry.narrative?.shipped || entry.title,
+      annotation: entry.annotation,
+      date: toDate(entry.occurredAt ?? entry.createdAt),
+      actor: describeActor(entry.source, entry.agentDrafted),
+      projectId: entry.projectId,
+      visibility: entry.visibility,
+      contributionStatus: entry.contributionStatus,
+    }))
+    .sort((a, b) => b.date.getTime() - a.date.getTime());
 }
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;

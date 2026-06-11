@@ -7,35 +7,36 @@ import {
 } from "./_components/productRecord";
 
 import { getBuilderByHandle } from "@/services/domainService";
-import { getMilestones } from "@/services/milestoneService";
+import { getWorkEntries } from "@/services/workEntryService";
 
 export const revalidate = 300;
 
-// The landing's proof block reads Buffalo Projects' own builder record —
-// published milestones on /b/buffalo-projects are the product's public
-// pushes. Public record only (getBuilderByHandle applies privacy), published
-// milestones only, and any failure degrades to an empty strip, never an
-// error or filler.
+// The landing's proof block reads Buffalo Projects' own builder record — the
+// product's public pushes are milestone-grade work entries on
+// /b/buffalo-projects (storage convergence: a milestone is a public work entry
+// carrying a narrative). Public record only (getBuilderByHandle applies
+// privacy), public narrative entries with an evidence link only, and any
+// failure degrades to an empty strip, never an error or filler.
 async function getProductPushes(): Promise<ProductPush[]> {
   try {
     const builder = await getBuilderByHandle(PRODUCT_RECORD_HANDLE);
     if (!builder) {
       return [];
     }
-    const milestones = await getMilestones(builder.uid);
-    return milestones
+    const entries = await getWorkEntries(builder.uid, { publicOnly: true });
+    return entries
       .filter(
-        (m): m is typeof m & { publishedAt: Date } =>
-          m.publishedAt instanceof Date &&
-          m.shipped.trim().length > 0 &&
-          Boolean(m.evidenceLinks?.[0]),
+        (e) =>
+          Boolean(e.narrative) &&
+          (e.narrative?.shipped.trim().length ?? 0) > 0 &&
+          Boolean(e.evidenceLinks?.[0]),
       )
-      .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
+      .sort((a, b) => b.occurredAt.getTime() - a.occurredAt.getTime())
       .slice(0, 5)
-      .map((m) => ({
-        title: m.shipped.trim(),
-        href: m.evidenceLinks![0]!,
-        shippedAtIso: m.publishedAt.toISOString(),
+      .map((e) => ({
+        title: e.narrative!.shipped.trim(),
+        href: e.evidenceLinks![0]!,
+        shippedAtIso: e.occurredAt.toISOString(),
       }));
   } catch {
     return [];

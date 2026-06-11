@@ -44,13 +44,11 @@ import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import {
   getBuilderByHandle,
   getBuilderProjects,
-  getMilestones as getLegacyMilestones,
   getProjectOwnerCredits,
   getVouchesForBuilder,
 } from "@/services/domainService";
-import { getMilestones as getNewMilestones } from "@/services/milestoneService";
-import { getWorkEntries } from "@/services/workEntryService";
-import type { Milestone, WorkEntry } from "@/types/domain";
+import { getWorkLog } from "@/services/workLogService";
+import type { WorkEntry } from "@/types/domain";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {
@@ -90,7 +88,11 @@ export async function generateMetadata({
   const profileUrl = getProfileUrl(siteUrl, handle, profileToken);
 
   return {
-    title: `${displayName} — Buffalo Projects`,
+    // The root layout applies a "%s | Buffalo Projects" title template, so the
+    // bare name here renders as "Dev Builder | Buffalo Projects" — brand once,
+    // not doubled. (og/twitter titles below are template-exempt, so they keep
+    // the explicit brand for social cards.)
+    title: displayName,
     description,
     alternates: {
       types: {
@@ -139,21 +141,14 @@ export default async function BuilderProofPage({
     notFound();
   }
 
-  let legacyMilestones: Milestone[] = [];
-  let newMilestones: Milestone[] = [];
   let vouches: Awaited<ReturnType<typeof getVouchesForBuilder>> = [];
   let projects: Awaited<ReturnType<typeof getBuilderProjects>> = [];
-  let workEntries: WorkEntry[] = [];
 
   try {
-    [legacyMilestones, newMilestones, vouches, projects, workEntries] =
-      await Promise.all([
-        getLegacyMilestones(builder.uid),
-        getNewMilestones(builder.uid),
-        getVouchesForBuilder(builder.uid),
-        getBuilderProjects(builder.uid),
-        getWorkEntries(builder.uid, { publicOnly: true, limit: 50 }),
-      ]);
+    [vouches, projects] = await Promise.all([
+      getVouchesForBuilder(builder.uid),
+      getBuilderProjects(builder.uid),
+    ]);
   } catch (_err) {
     // Firestore indexes may not be ready yet — degrade gracefully
   }
@@ -190,19 +185,24 @@ export default async function BuilderProofPage({
   const visibleProjectIds = new Set(
     visibleProjects.map((project) => project.id),
   );
-  const visibleWorkEntries = workEntries.filter((entry) =>
-    hasVisibleProjectScope(entry.projectId, visibleProjectIds),
-  );
+  // Converged read-model: one timeline unioning public work entries with
+  // published + legacy milestones (folded into the work-entry shape), already
+  // scoped to visible projects and sorted newest-first.
+  let workLog: WorkEntry[] = [];
+  try {
+    workLog = await getWorkLog(builder.uid, {
+      visibleProjectIds,
+      publicOnly: true,
+      workEntryLimit: 50,
+    });
+  } catch (_err) {
+    // Firestore indexes may not be ready yet — degrade gracefully
+  }
+  // Bare (non-narrative) entries keep the per-project activity views unchanged;
+  // ProjectGrid and project cards count auto-logged work, not milestones.
+  const visibleWorkEntries = workLog.filter((entry) => !entry.narrative);
   const visibleVouches = vouches.filter((vouch) =>
     hasVisibleProjectScope(vouch.projectId, visibleProjectIds),
-  );
-  const visibleLegacyMilestones = legacyMilestones.filter((milestone) =>
-    hasVisibleProjectScope(milestone.projectId, visibleProjectIds),
-  );
-  const publishedNewMilestones = newMilestones.filter(
-    (milestone) =>
-      milestone.publishedAt &&
-      hasVisibleProjectScope(milestone.projectId, visibleProjectIds),
   );
   const visibleGithubStats = filterGithubStatsToVisibleProjects(
     builder.githubStats,
@@ -214,8 +214,7 @@ export default async function BuilderProofPage({
   };
   const contactLink = getContactLink(publicBuilder);
   const clientBuilder = toPublicClientBuilder(publicBuilder);
-  const clientLegacyMilestones = toSerializable(visibleLegacyMilestones);
-  const clientNewMilestones = toSerializable(publishedNewMilestones);
+  const clientWorkLog = toSerializable(workLog);
   // Resolve "built with" credit for co-owned visible projects only (rare), then
   // attach the OTHER owners (everyone but this page's builder) to each client
   // project so the cards can render the credit.
@@ -358,10 +357,8 @@ export default async function BuilderProofPage({
     journey: (
       <ProofPageJourney
         builder={clientBuilder}
-        milestones={clientLegacyMilestones}
-        newMilestones={clientNewMilestones}
         projects={clientVisibleProjects}
-        workEntries={clientWorkEntries}
+        workEntries={clientWorkLog}
         handle={handle}
         // Only pass commit activity when GitHub is connected — the
         // heatmap should not render an empty GitHub chart for
@@ -407,7 +404,11 @@ export default async function BuilderProofPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="relative mx-auto flex max-w-[1000px] flex-col gap-10 px-6 py-14 sm:py-20 md:gap-12 md:px-8 md:py-28">
+      {/* The public-layout <main> already adds pt-14 to clear the floating
+          nav; a second large top pad here pushed identity below the fold on
+          a sent link. Keep generous bottom breathing room, lead with the
+          subject up top. */}
+      <div className="relative mx-auto flex max-w-[1000px] flex-col gap-10 px-6 pb-14 pt-6 sm:pb-20 sm:pt-8 md:gap-12 md:px-8 md:pb-28 md:pt-10">
         {/* The record has two readers: the human view below, and the agent
             view (the JSON twin, rendered) the shell swaps in on toggle. */}
         <AgentViewShell handle={handle} token={profileToken}>
@@ -447,10 +448,7 @@ export default async function BuilderProofPage({
                 only the FIRST empty section nudges. A stack of "nothing here
                 yet" cards reads as a broken page, not a to-do list. */}
             {(() => {
-              const journeyHasContent =
-                clientNewMilestones.length > 0 ||
-                clientLegacyMilestones.length > 0 ||
-                clientWorkEntries.length > 0;
+              const journeyHasContent = clientWorkLog.length > 0;
               let ownerNudgeShown = !journeyHasContent;
               return sectionOrder.map((sectionId) => {
                 const node = sectionRegistry[sectionId];

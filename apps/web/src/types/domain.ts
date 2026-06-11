@@ -571,6 +571,34 @@ export interface WorkEntry {
   visibility: "public" | "private";
   dateKey: string; // "2026-03-25" for render-time grouping
 
+  // ── Narrative payload (folded from the former Milestone model) ──────
+  // A work entry MAY carry a milestone-style narrative. When `narrative`
+  // is present the entry is a "milestone-grade" update (a shipped/learned/
+  // next reflection) rather than a bare log line; readers render it richer.
+  // Storage convergence (WORK-SPEC §2.1): the separate `milestones`
+  // collection folds into work entries via these optional fields, so the
+  // record reads from one store instead of a service-layer union.
+  narrative?: {
+    shipped: string;
+    learned: string;
+    next: string;
+  };
+  /** Optional headline metric carried by a milestone-grade entry. */
+  metric?: {
+    label: string;
+    value: number;
+    unit: "usd" | "count" | "percent";
+  };
+  /** Evidence/photo URLs (Firebase Storage), carried from a folded milestone. */
+  evidenceLinks?: string[];
+  photoUrls?: string[];
+  /** Provider/idempotency ref (e.g. commit sha, release tag, milestone sourceRef). */
+  sourceRef?: string;
+  /** True if an agent drafted this entry's narrative; preserved from Milestone. */
+  agentDrafted?: boolean;
+  /** Edit distance from the original agent draft, 0–1; preserved from Milestone. */
+  editDiffPct?: number;
+
   occurredAt: Date; // when work happened
   createdAt: Date; // when captured in our system
 }

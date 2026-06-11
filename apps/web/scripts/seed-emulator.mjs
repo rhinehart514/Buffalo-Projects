@@ -324,19 +324,25 @@ async function seedProductRecord(db) {
     lastActiveAt: now,
   });
 
-  // One milestone per real public push. Mirrors the production backfill —
-  // never add an entry here that didn't actually ship.
-  await setDoc(doc(db, "builders", uid, "milestones", "push-2026-05-31"), {
+  // One milestone-grade work entry per real public push. Post storage
+  // convergence (WORK-SPEC §2.1) milestones are work entries carrying a
+  // narrative — not a separate collection. Never add an entry that didn't
+  // actually ship.
+  await setDoc(doc(db, "builders", uid, "workEntries", "we-push-2026-05-31"), {
     builderId: uid,
     projectId,
-    shipped: "The Buffalo events map",
-    learned: "",
-    next: "",
-    evidenceLinks: ["https://buffaloprojects.com/events"],
-    comments: [],
     source: "manual",
+    title: "The Buffalo events map",
+    visibility: "public",
+    dateKey: "2026-05-31",
+    narrative: {
+      shipped: "The Buffalo events map",
+      learned: "",
+      next: "",
+    },
+    evidenceLinks: ["https://buffaloprojects.com/events"],
     sourceRef: "push:2026-05-31-events-map",
-    publishedAt: new Date("2026-05-31T00:00:00-04:00"),
+    occurredAt: new Date("2026-05-31T00:00:00-04:00"),
     createdAt: new Date("2026-05-31T00:00:00-04:00"),
   });
 }

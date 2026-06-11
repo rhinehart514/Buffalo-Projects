@@ -9,10 +9,10 @@ import {
 import {
   getBuilder,
   getBuilderProjects,
-  getMilestones,
   getProjectById,
   getVouchesForBuilder,
 } from "@/services/domainService";
+import { getWorkEntries } from "@/services/workEntryService";
 import type { DiscoveryOrgType, Project } from "@/types/domain";
 
 const discoveryProjectStageSchema = z.enum([
@@ -234,8 +234,11 @@ export async function callDiscoveryMcpTool(
       throw new Error("Builder not discoverable for this org.");
     }
 
-    const [milestones, vouches] = await Promise.all([
-      getMilestones(input.builderId),
+    const [workEntries, vouches] = await Promise.all([
+      getWorkEntries(input.builderId, {
+        projectId: project.id,
+        publicOnly: true,
+      }),
       getVouchesForBuilder(input.builderId),
     ]);
     const projectVouches = vouches.filter(
@@ -245,16 +248,18 @@ export async function callDiscoveryMcpTool(
     return {
       ...project,
       evidence: projectEvidence(project, projectVouches.length),
-      topMilestones: milestones
-        .filter((milestone) => milestone.projectId === project.id)
+      // Milestone-grade entries are work entries carrying a narrative (storage
+      // convergence). Surface those as the project's top updates for agents.
+      topMilestones: workEntries
+        .filter((entry) => entry.narrative)
         .slice(0, 5)
-        .map((milestone) => ({
-          title: milestone.shipped,
+        .map((entry) => ({
+          title: entry.narrative?.shipped || entry.title,
           date:
-            milestone.createdAt instanceof Date
-              ? milestone.createdAt.toISOString()
-              : String(milestone.createdAt),
-          source: milestone.source ?? "manual",
+            entry.occurredAt instanceof Date
+              ? entry.occurredAt.toISOString()
+              : String(entry.occurredAt),
+          source: entry.source ?? "manual",
         })),
       vouches: projectVouches.map((vouch) => ({
         relationship: vouch.relationship,

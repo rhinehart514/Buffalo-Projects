@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildWorkLog, describeActor, groupLogEntries } from "../workLog";
 import type { LogEntry } from "../workLog";
-import type { Milestone, WorkEntry } from "@/types/domain";
+import type { WorkEntry } from "@/types/domain";
 
 function workEntry(over: Partial<WorkEntry>): WorkEntry {
   return {
@@ -18,17 +18,13 @@ function workEntry(over: Partial<WorkEntry>): WorkEntry {
   };
 }
 
-function milestone(over: Partial<Milestone>): Milestone {
-  return {
-    id: "m1",
-    builderId: "b1",
-    shipped: "Shipped a thing",
-    learned: "",
-    next: "",
-    comments: [],
-    createdAt: new Date("2026-01-01"),
+// A milestone-grade entry post storage convergence: a work entry carrying a
+// shipped/learned/next narrative.
+function narrativeEntry(over: Partial<WorkEntry>): WorkEntry {
+  return workEntry({
+    narrative: { shipped: "Shipped a thing", learned: "", next: "" },
     ...over,
-  };
+  });
 }
 
 describe("describeActor", () => {
@@ -41,7 +37,7 @@ describe("describeActor", () => {
     expect(describeActor("cli").kind).toBe("cli");
   });
 
-  it("treats agentDrafted milestones as agent-authored regardless of source", () => {
+  it("treats agentDrafted entries as agent-authored regardless of source", () => {
     expect(describeActor("manual", true).kind).toBe("agent");
   });
 
@@ -52,63 +48,63 @@ describe("describeActor", () => {
 });
 
 describe("buildWorkLog", () => {
-  it("unions work entries and milestones into one reverse-chronological stream", () => {
-    const log = buildWorkLog(
-      [workEntry({ id: "w-old", occurredAt: new Date("2026-01-01") })],
-      [milestone({ id: "m-new", createdAt: new Date("2026-03-01") })],
-    );
+  it("orders entries reverse-chronologically by occurredAt", () => {
+    const log = buildWorkLog([
+      workEntry({ id: "w-old", occurredAt: new Date("2026-01-01") }),
+      narrativeEntry({ id: "w-new", occurredAt: new Date("2026-03-01") }),
+    ]);
     expect(log).toHaveLength(2);
-    expect(log[0]?.id).toBe("ms_m-new"); // newest first
+    expect(log[0]?.id).toBe("we_w-new"); // newest first
     expect(log[1]?.id).toBe("we_w-old");
   });
 
-  it("uses milestone.shipped as the title and publishedAt date when present", () => {
-    const [entry] = buildWorkLog(
-      [],
-      [
-        milestone({
-          shipped: "Launched the beta",
-          publishedAt: new Date("2026-05-01"),
-          source: "agent-draft",
-        }),
-      ],
-    );
+  it("uses narrative.shipped as the title and the agent actor for an agent-drafted entry", () => {
+    const [entry] = buildWorkLog([
+      narrativeEntry({
+        title: "raw commit title",
+        narrative: { shipped: "Launched the beta", learned: "", next: "" },
+        occurredAt: new Date("2026-05-01"),
+        source: "agent",
+        agentDrafted: true,
+      }),
+    ]);
     expect(entry?.title).toBe("Launched the beta");
     expect(entry?.actor.kind).toBe("agent");
     expect(entry?.date.toISOString()).toContain("2026-05-01");
   });
 
-  it("carries contribution status from work entries", () => {
-    const [entry] = buildWorkLog(
-      [
-        workEntry({
-          title: "Built importer on a teammate project",
-          contributionStatus: "self_logged_external",
-        }),
-      ],
-      [],
-    );
+  it("falls back to the plain title when there is no narrative", () => {
+    const [entry] = buildWorkLog([workEntry({ title: "A bare commit" })]);
+    expect(entry?.title).toBe("A bare commit");
+  });
 
+  it("carries contribution status from work entries", () => {
+    const [entry] = buildWorkLog([
+      workEntry({
+        title: "Built importer on a teammate project",
+        contributionStatus: "self_logged_external",
+      }),
+    ]);
     expect(entry?.contributionStatus).toBe("self_logged_external");
   });
 });
 
-// Regression: a published milestone's publishedAt is a Firestore Timestamp on
-// disk. The hub fetches via /api/builder/milestones, which returns
-// NextResponse.json — degrading the Timestamp to a plain { seconds } object
-// (no Date, no ISO string). buildWorkLog must still sort and date it, not emit
-// NaN and silently scramble the log order. See WORK-SPEC §2.1.
+// Regression: a work entry's occurredAt is a Firestore Timestamp on disk. The
+// hub fetches via /api/builder/work-entries, which returns NextResponse.json —
+// degrading the Timestamp to a plain { seconds } object (no Date, no ISO
+// string). buildWorkLog must still sort and date it, not emit NaN and silently
+// scramble the log order. See WORK-SPEC §2.1.
 describe("buildWorkLog date coercion across a JSON boundary", () => {
-  it("dates a milestone whose publishedAt arrived as a serialized Timestamp", () => {
+  it("dates an entry whose occurredAt arrived as a serialized Timestamp", () => {
     const serialized = {
       seconds: Math.floor(new Date("2026-05-20").getTime() / 1000),
       nanoseconds: 0,
     };
-    const log = buildWorkLog(
-      [workEntry({ id: "w-old", occurredAt: new Date("2026-01-01") })],
-      [milestone({ id: "m-new", publishedAt: serialized as unknown as Date })],
-    );
-    expect(log[0]?.id).toBe("ms_m-new"); // newest, not scrambled by NaN
+    const log = buildWorkLog([
+      workEntry({ id: "w-old", occurredAt: new Date("2026-01-01") }),
+      workEntry({ id: "w-new", occurredAt: serialized as unknown as Date }),
+    ]);
+    expect(log[0]?.id).toBe("we_w-new"); // newest, not scrambled by NaN
     expect(Number.isNaN(log[0]?.date.getTime() ?? NaN)).toBe(false);
     expect(log[0]?.date.toISOString()).toContain("2026-05-20");
   });
@@ -118,23 +114,17 @@ describe("buildWorkLog date coercion across a JSON boundary", () => {
       _seconds: Math.floor(new Date("2026-04-10").getTime() / 1000),
       _nanoseconds: 0,
     };
-    const [entry] = buildWorkLog(
-      [],
-      [milestone({ publishedAt: serialized as unknown as Date })],
-    );
+    const [entry] = buildWorkLog([
+      workEntry({ occurredAt: serialized as unknown as Date }),
+    ]);
     expect(entry?.date.toISOString()).toContain("2026-04-10");
   });
 
   it("falls an unparseable date to the epoch instead of NaN", () => {
-    const log = buildWorkLog(
-      [workEntry({ id: "w-real", occurredAt: new Date("2026-03-01") })],
-      [
-        milestone({
-          id: "m-bad",
-          publishedAt: "not-a-date" as unknown as Date,
-        }),
-      ],
-    );
+    const log = buildWorkLog([
+      workEntry({ id: "w-real", occurredAt: new Date("2026-03-01") }),
+      workEntry({ id: "w-bad", occurredAt: "not-a-date" as unknown as Date }),
+    ]);
     expect(log[0]?.id).toBe("we_w-real"); // real date wins; bad date sinks
     expect(Number.isNaN(log[0]?.date.getTime() ?? NaN)).toBe(false);
     expect(Number.isNaN(log[1]?.date.getTime() ?? NaN)).toBe(false);

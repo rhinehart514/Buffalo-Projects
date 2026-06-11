@@ -40,6 +40,23 @@ const workEntries = [
     occurredAt: new Date("2026-05-30T12:00:00Z"),
     createdAt: new Date("2026-05-30T12:00:00Z"),
   },
+  // A milestone-grade entry, folded into the work-entry shape by getWorkLog.
+  {
+    id: "entry-narrative",
+    builderId: "builder-1",
+    projectId: "project-1",
+    source: "manual",
+    title: "Launched v1 to the campus team",
+    visibility: "public",
+    dateKey: "2026-05-29",
+    narrative: {
+      shipped: "Launched v1 to the campus team",
+      learned: "Event leads want one-click exports",
+      next: "",
+    },
+    occurredAt: new Date("2026-05-29T12:00:00Z"),
+    createdAt: new Date("2026-05-29T12:00:00Z"),
+  },
 ] satisfies WorkEntry[];
 
 describe("ProofPageJourney", () => {
@@ -47,7 +64,6 @@ describe("ProofPageJourney", () => {
     render(
       <ProofPageJourney
         builder={builder}
-        milestones={[]}
         projects={projects}
         workEntries={workEntries}
         handle="jordan"
@@ -57,14 +73,33 @@ describe("ProofPageJourney", () => {
     expect(
       screen.getByText("Public work velocity, newest first."),
     ).toBeInTheDocument();
-    // One entry / one active day: the timeline carries it directly. The
-    // velocity-graph summary card is gated to ≥5 active days, and the
-    // duplicate count grid was removed (counts live in the identity block).
+    // Bare entry renders as a log line with its actor + project.
     expect(
       screen.getByText("Shipped the public work ledger"),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Logged by agent · Campus Launch Kit"),
     ).toBeInTheDocument();
+  });
+
+  it("folds a milestone-grade narrative entry into the timeline", () => {
+    render(
+      <ProofPageJourney
+        builder={builder}
+        projects={projects}
+        workEntries={workEntries}
+        handle="jordan"
+      />,
+    );
+
+    // The narrative entry renders its shipped/learned lines...
+    expect(
+      screen.getByText("Launched v1 to the campus team"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Event leads want one-click exports"),
+    ).toBeInTheDocument();
+    // ...but an empty "next" line renders as nothing (no-filler rule).
+    expect(screen.queryByText("Next")).not.toBeInTheDocument();
   });
 });

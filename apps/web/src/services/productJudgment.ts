@@ -1,10 +1,4 @@
-import type {
-  Builder,
-  Milestone,
-  Project,
-  Vouch,
-  WorkEntry,
-} from "@/types/domain";
+import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
 
 export type ProductStage = 0 | 1 | 2 | 3 | 4 | 5;
 
@@ -42,7 +36,6 @@ export interface ProductJudgment {
 export interface ProductJudgmentInputs {
   builder: Builder;
   projects: Project[];
-  milestones: Milestone[];
   vouches: Vouch[];
   workEntries: WorkEntry[];
   metrics?: Array<Record<string, unknown>>;
@@ -101,12 +94,15 @@ function hasInspectableProject(project: Project): boolean {
   );
 }
 
-function isEvidenceBackedMilestone(milestone: Milestone): boolean {
+// A milestone-grade work entry (one carrying a narrative) counts as
+// evidence-backed when it has links, photos, a metric, or an integration
+// source. Post storage convergence these are work entries, not milestones.
+function isEvidenceBackedEntry(entry: WorkEntry): boolean {
   return Boolean(
-    milestone.evidenceLinks?.length ||
-    milestone.photoUrls?.length ||
-    milestone.metric ||
-    (milestone.source && milestone.source !== "manual"),
+    entry.evidenceLinks?.length ||
+    entry.photoUrls?.length ||
+    entry.metric ||
+    (entry.source && entry.source !== "manual"),
   );
 }
 
@@ -136,13 +132,13 @@ function activeDays(entries: WorkEntry[], now: Date): number {
 }
 
 function hasMarketMetric(
-  milestones: Milestone[],
+  narrativeEntries: WorkEntry[],
   metrics: Array<Record<string, unknown>>,
 ): boolean {
   if (metrics.length > 0) {
     return true;
   }
-  return milestones.some((m) => {
+  return narrativeEntries.some((m) => {
     const label = m.metric?.label.toLowerCase() ?? "";
     return (
       label.includes("revenue") ||
@@ -200,19 +196,23 @@ function confidence(args: {
 export function computeProductJudgment(
   input: ProductJudgmentInputs,
 ): ProductJudgment {
-  const { builder, projects, milestones, vouches, workEntries } = input;
+  const { builder, projects, vouches, workEntries } = input;
   const metrics = input.metrics ?? [];
   const now = input.now ?? new Date();
 
+  // Milestone-grade entries (work entries carrying a narrative) are the
+  // "shipped update" signal post storage convergence.
+  const narrativeEntries = workEntries.filter((e) => e.narrative);
+
   const inspectableProjects = projects.filter(hasInspectableProject);
-  const evidenceMilestones = milestones.filter(isEvidenceBackedMilestone);
+  const evidenceMilestones = narrativeEntries.filter(isEvidenceBackedEntry);
   const publicProjects = projects.filter((p) =>
     ["public", "link"].includes(p.privacy),
   );
   const completed = completedVouches(vouches);
   const externalEntries = externalWorkEntries(workEntries);
   const activeDayCount = activeDays(workEntries, now);
-  const marketMetric = hasMarketMetric(milestones, metrics);
+  const marketMetric = hasMarketMetric(narrativeEntries, metrics);
   const githubStats = builder.githubStats;
 
   const hasProduct =
@@ -229,7 +229,7 @@ export function computeProductJudgment(
         (marketMetric ? 0.3 : 0),
     ),
     iteration: roundSignal(
-      Math.min(0.45, milestones.length / 5) +
+      Math.min(0.45, narrativeEntries.length / 5) +
         Math.min(0.35, activeDayCount / 14) +
         Math.min(0.2, projects.filter((p) => p.lastActiveAt).length * 0.08),
     ),
@@ -252,7 +252,8 @@ export function computeProductJudgment(
         (githubStats && githubStats.repoCount > 0 ? 0.2 : 0),
     ),
     momentum: roundSignal(
-      Math.min(0.7, activeDayCount / 14) + Math.min(0.3, milestones.length / 5),
+      Math.min(0.7, activeDayCount / 14) +
+        Math.min(0.3, narrativeEntries.length / 5),
     ),
   };
 

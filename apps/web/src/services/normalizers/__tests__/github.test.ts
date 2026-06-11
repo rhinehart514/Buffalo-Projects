@@ -6,7 +6,6 @@ const {
   createRawWorkEventIdempotentMock,
   createWorkEntryIdempotentMock,
   enqueueMock,
-  createMilestoneIdempotentMock,
   builderQuerySnap,
 } = vi.hoisted(() => {
   const snap = {
@@ -25,10 +24,6 @@ const {
       created: true,
     })),
     enqueueMock: vi.fn(async () => "job-id"),
-    createMilestoneIdempotentMock: vi.fn(async (_b: string, id: string) => ({
-      id,
-      created: true,
-    })),
     builderQuerySnap: snap,
   };
 });
@@ -48,10 +43,6 @@ vi.mock("@/services/rawWorkEventService", () => ({
 
 vi.mock("@/services/queue", () => ({
   enqueue: enqueueMock,
-}));
-
-vi.mock("@/services/milestoneService", () => ({
-  createMilestoneIdempotent: createMilestoneIdempotentMock,
 }));
 
 vi.mock("@/utils/logger", () => ({
@@ -88,10 +79,6 @@ beforeEach(() => {
     async (_b: string, ref: string) => ({ id: `we_${ref}`, created: true }),
   );
   enqueueMock.mockClear();
-  createMilestoneIdempotentMock.mockClear();
-  createMilestoneIdempotentMock.mockImplementation(
-    async (_b: string, id: string) => ({ id, created: true }),
-  );
   builderQuerySnap.empty = false;
   builderQuerySnap.docs = [{ id: "builder-1" }];
 });
@@ -195,7 +182,7 @@ describe("normalizeGitHub — push", () => {
     expect(enqueueMock).not.toHaveBeenCalled();
   });
 
-  it("publishes a milestone when a tagged commit matches a project repo", async () => {
+  it("carries a shipped narrative on the work entry for a [ship]-tagged commit", async () => {
     getBuilderProjectsMock.mockResolvedValueOnce([
       {
         id: "proj-1",
@@ -220,25 +207,28 @@ describe("normalizeGitHub — push", () => {
     });
 
     expect(result.status).toBe("ok");
-    expect(createMilestoneIdempotentMock).toHaveBeenCalledTimes(1);
-    expect(result.milestoneIds).toHaveLength(1);
-
-    const [builderArg, idArg, payload] =
-      createMilestoneIdempotentMock.mock.calls[0]!;
+    // Storage convergence: the [ship] commit's own work entry carries the
+    // narrative — no separate milestone record is written.
+    const [builderArg, refArg, data] =
+      createWorkEntryIdempotentMock.mock.calls.at(-1)!;
     expect(builderArg).toBe("builder-1");
-    expect(typeof idArg).toBe("string");
-    expect(idArg).toMatch(/^ms_[a-f0-9]{32}$/);
-    expect(payload).toEqual({
+    expect(refArg).toBe("sha-ms"); // deterministic ref = commit sha
+    expect(data.narrative).toEqual({
       shipped: "auth flow live for 50 users",
       learned: "",
       next: "",
-      projectId: "proj-1",
-      source: "github",
-      sourceRef: "sha-ms",
     });
+    expect(data.sourceRef).toBe("sha-ms");
+    expect(data.source).toBe("github_commit");
+    expect(data.visibility).toBe("public");
+    // A tagged commit still enqueues a coach draft to enrich the narrative.
+    expect(enqueueMock).toHaveBeenCalledWith(
+      "agent.coach.draft",
+      expect.objectContaining({ workEntryId: "we_sha-ms" }),
+    );
   });
 
-  it("does not publish a milestone for untagged commits", async () => {
+  it("does not add a narrative to untagged commits", async () => {
     getBuilderProjectsMock.mockResolvedValueOnce([
       {
         id: "proj-1",
@@ -262,11 +252,13 @@ describe("normalizeGitHub — push", () => {
       },
     });
 
-    expect(createMilestoneIdempotentMock).not.toHaveBeenCalled();
+    const data = createWorkEntryIdempotentMock.mock.calls.at(-1)![2];
+    expect(data.narrative).toBeUndefined();
   });
 
-  it("does not publish a milestone when commit repo does not match any project", async () => {
-    // No project list — repo URL won't match.
+  it("marks a [ship] commit as narrative even without a project match", async () => {
+    // No project list — repo URL won't match, but the entry is still
+    // milestone-grade (narrative no longer requires a linked project).
     getBuilderProjectsMock.mockResolvedValueOnce([] as never);
 
     await normalizeGitHub({
@@ -285,42 +277,16 @@ describe("normalizeGitHub — push", () => {
       },
     });
 
-    expect(createMilestoneIdempotentMock).not.toHaveBeenCalled();
+    const data = createWorkEntryIdempotentMock.mock.calls.at(-1)![2];
+    expect(data.narrative).toEqual({
+      shipped: "launched",
+      learned: "",
+      next: "",
+    });
+    expect(data.projectId).toBeUndefined();
   });
 
-  it("returns no milestone id when the milestone already exists (safe webhook re-delivery)", async () => {
-    getBuilderProjectsMock.mockResolvedValueOnce([
-      {
-        id: "proj-1",
-        githubRepoUrl: "https://github.com/a/r",
-      },
-    ] as never);
-    createMilestoneIdempotentMock.mockResolvedValueOnce({
-      id: "ms_existing",
-      created: false,
-    });
-
-    const result = await normalizeGitHub({
-      event: "push",
-      deliveryId: "d-ms-dup",
-      body: {
-        sender: { login: "alice" },
-        repository: { html_url: "https://github.com/a/r", name: "r" },
-        commits: [
-          {
-            id: "sha-dup",
-            message: "[ship] same commit re-delivered",
-            timestamp: "2026-05-20T12:00:00Z",
-          },
-        ],
-      },
-    });
-
-    expect(createMilestoneIdempotentMock).toHaveBeenCalledTimes(1);
-    expect(result.milestoneIds).toEqual([]);
-  });
-
-  it("uses deterministic ids so re-delivery would target the same doc", async () => {
+  it("uses the commit sha as the deterministic work-entry ref so re-delivery targets the same doc", async () => {
     getBuilderProjectsMock.mockResolvedValue([
       {
         id: "proj-1",
@@ -341,49 +307,14 @@ describe("normalizeGitHub — push", () => {
     };
 
     await normalizeGitHub({ event: "push", deliveryId: "first", body });
-    const firstId = createMilestoneIdempotentMock.mock.calls[0]![1];
+    const firstRef = createWorkEntryIdempotentMock.mock.calls.at(-1)![1];
 
-    createMilestoneIdempotentMock.mockClear();
+    createWorkEntryIdempotentMock.mockClear();
     await normalizeGitHub({ event: "push", deliveryId: "second", body });
-    const secondId = createMilestoneIdempotentMock.mock.calls[0]![1];
+    const secondRef = createWorkEntryIdempotentMock.mock.calls.at(-1)![1];
 
-    expect(firstId).toBe(secondId);
-  });
-
-  it("continues processing other commits if one milestone write throws", async () => {
-    getBuilderProjectsMock.mockResolvedValueOnce([
-      {
-        id: "proj-1",
-        githubRepoUrl: "https://github.com/a/r",
-      },
-    ] as never);
-    createMilestoneIdempotentMock
-      .mockRejectedValueOnce(new Error("boom"))
-      .mockResolvedValueOnce({ id: "ms_ok", created: true });
-
-    const result = await normalizeGitHub({
-      event: "push",
-      deliveryId: "d-ms-resilient",
-      body: {
-        sender: { login: "alice" },
-        repository: { html_url: "https://github.com/a/r", name: "r" },
-        commits: [
-          {
-            id: "sha-bad",
-            message: "[ship] explodes",
-            timestamp: "2026-05-20T12:00:00Z",
-          },
-          {
-            id: "sha-good",
-            message: "[ship] succeeds",
-            timestamp: "2026-05-20T12:01:00Z",
-          },
-        ],
-      },
-    });
-
-    expect(createMilestoneIdempotentMock).toHaveBeenCalledTimes(2);
-    expect(result.milestoneIds).toEqual(["ms_ok"]);
+    expect(firstRef).toBe(secondRef);
+    expect(firstRef).toBe("sha-stable");
   });
 });
 

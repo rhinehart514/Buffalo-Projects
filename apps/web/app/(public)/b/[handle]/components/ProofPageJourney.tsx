@@ -11,7 +11,7 @@ import {
   VelocityGraph,
   type VelocityDay,
 } from "@/components/ui-next";
-import type { Builder, Milestone, Project, WorkEntry } from "@/types/domain";
+import type { Builder, Project, WorkEntry } from "@/types/domain";
 
 function safeHostname(url: string): string | null {
   try {
@@ -259,9 +259,13 @@ function EvidenceLinks({
 
 interface Props {
   builder: Builder;
-  milestones: Milestone[];
-  newMilestones?: Milestone[];
   projects?: Project[];
+  /**
+   * The converged work log (workLogService.getWorkLog) — one list of work
+   * entries newest-first, where milestone-grade entries carry a `narrative`.
+   * Bare entries (no narrative) render as date-grouped log lines; narrative
+   * entries render as rich shipped/learned/next cards.
+   */
   workEntries?: WorkEntry[];
   handle: string;
   commitActivity?: number[];
@@ -271,53 +275,50 @@ interface Props {
 
 export function ProofPageJourney({
   builder,
-  milestones,
-  newMilestones = [],
   projects = [],
   workEntries = [],
   commitActivity,
   draftCount = 0,
 }: Props) {
-  const hasWorkEntries = workEntries.length > 0;
-  const entryGroups = groupEntriesByDate(workEntries);
+  // Split the unified log by treatment: bare entries get date-grouped log
+  // lines; narrative (milestone-grade) entries get rich cards. Both come from
+  // the single converged read-model — no more legacy/new milestone split.
+  const bareEntries = workEntries.filter((e) => !e.narrative);
+  const narrativeEntries = workEntries.filter((e) => e.narrative);
+
+  const hasBareEntries = bareEntries.length > 0;
+  const entryGroups = groupEntriesByDate(bareEntries);
   const sortedDates = [...entryGroups.keys()].sort((a, b) =>
     b.localeCompare(a),
   );
 
-  // Build a project name lookup for new milestones
+  // Build a project name lookup for narrative entries.
   const projectNames = new Map<string, string>();
   for (const p of projects) {
     projectNames.set(p.id, p.title);
   }
 
-  // Combine both milestone sources: new milestones first (they're the primary
-  // going forward), then legacy milestones that don't have a matching new one.
-  const hasNewMilestones = newMilestones.length > 0;
-  const hasLegacyMilestones = milestones.length > 0;
-  const hasAnyMilestones = hasNewMilestones || hasLegacyMilestones;
+  const sortedNarrative = [...narrativeEntries].sort(
+    (a, b) => toDate(b.occurredAt).getTime() - toDate(a.occurredAt).getTime(),
+  );
+  const hasNarrative = narrativeEntries.length > 0;
   const hasCommitActivity = commitActivity && commitActivity.some((c) => c > 0);
-  const hasAnyContent = hasAnyMilestones || hasWorkEntries || hasCommitActivity;
-  const workItemCount =
-    workEntries.length + newMilestones.length + milestones.length;
+  const hasAnyContent = hasNarrative || hasBareEntries || hasCommitActivity;
+  const workItemCount = workEntries.length;
 
   // ── Replay order ──────────────────────────────────────────────────
-  // Every timeline card gets its chronological rank (oldest = 0) across
-  // day groups and both milestone sources, so the replay reconstructs
-  // the record in the order the work actually happened — regardless of
-  // the newest-first display order.
+  // Every timeline card gets its chronological rank (oldest = 0) across day
+  // groups and narrative entries, so the replay reconstructs the record in the
+  // order the work actually happened — regardless of newest-first display.
   const replayOrder = new Map(
     [
       ...sortedDates.map((dateKey) => ({
         key: `day-${dateKey}`,
         time: new Date(dateKey + "T12:00:00").getTime(),
       })),
-      ...newMilestones.map((m) => ({
-        key: `milestone-${m.id}`,
-        time: toDate(m.createdAt).getTime(),
-      })),
-      ...milestones.map((m) => ({
-        key: `legacy-${m.id}`,
-        time: toDate(m.createdAt).getTime(),
+      ...narrativeEntries.map((e) => ({
+        key: `narrative-${e.id}`,
+        time: toDate(e.occurredAt).getTime(),
       })),
     ]
       .sort((a, b) => a.time - b.time)
@@ -357,7 +358,7 @@ export function ProofPageJourney({
       <PublicVelocityRecord entries={workEntries} />
 
       {/* ── Work Entries (auto-logged activity) ────────────────── */}
-      {hasWorkEntries && (
+      {hasBareEntries && (
         <div className="relative flex flex-col gap-3 pl-4 before:absolute before:bottom-3 before:left-[7px] before:top-3 before:w-px before:bg-border sm:pl-5 sm:before:left-[9px]">
           {sortedDates.map((dateKey) => {
             const dayEntries = entryGroups.get(dateKey)!;
@@ -427,152 +428,90 @@ export function ProofPageJourney({
         </div>
       )}
 
-      {/* ── New Milestones (subcollection, project-linked) ─────── */}
-      {hasNewMilestones && (
+      {/* ── Narrative entries (milestone-grade shipped/learned/next) ─── */}
+      {hasNarrative && (
         <div className="flex flex-col gap-3">
-          {newMilestones
-            .sort(
-              (a, b) =>
-                toDate(b.createdAt).getTime() - toDate(a.createdAt).getTime(),
-            )
-            .map((m) => {
-              const projectName = m.projectId
-                ? projectNames.get(m.projectId)
-                : undefined;
-              const date = toDate(m.createdAt);
-              return (
-                <Card
-                  key={m.id}
-                  variant="panel"
-                  padding="sm"
-                  className="replay-item mb-3 flex flex-col gap-3"
-                  style={
-                    {
-                      "--replay-order": replayOrder.get(`milestone-${m.id}`),
-                    } as CSSProperties
-                  }
-                >
-                  <div className="flex flex-col gap-0.5">
-                    <CardMeta className="text-foreground-tertiary">
-                      {projectName ?? "Update"}
-                    </CardMeta>
-                    <span className="text-[10px] text-foreground/30 block">
-                      {formatDate(date)}
-                    </span>
-                  </div>
+          {sortedNarrative.map((entry) => {
+            const narrative = entry.narrative!;
+            const projectName = entry.projectId
+              ? projectNames.get(entry.projectId)
+              : undefined;
+            const date = toDate(entry.occurredAt);
+            return (
+              <Card
+                key={entry.id}
+                variant="panel"
+                padding="sm"
+                className="replay-item mb-3 flex flex-col gap-3"
+                style={
+                  {
+                    "--replay-order": replayOrder.get(`narrative-${entry.id}`),
+                  } as CSSProperties
+                }
+              >
+                <div className="flex flex-col gap-0.5">
+                  <CardMeta className="text-foreground-tertiary">
+                    {projectName ?? "Update"}
+                  </CardMeta>
+                  <span className="text-[10px] text-foreground/30 block">
+                    {formatDate(date)}
+                  </span>
+                </div>
 
+                {/* Empty narrative lines render as nothing, never as a blank
+                    label (no-filler rule on public surfaces). */}
+                {narrative.shipped && (
                   <div>
                     <p className="text-[10px] text-foreground-secondary uppercase">
                       Shipped
                     </p>
                     <p className="text-sm text-foreground-secondary">
-                      {m.shipped}
+                      {narrative.shipped}
                     </p>
                   </div>
+                )}
 
+                {narrative.learned && (
                   <div>
                     <p className="text-[10px] text-foreground-secondary uppercase">
                       Learned
                     </p>
                     <p className="text-sm text-foreground-secondary">
-                      {m.learned}
+                      {narrative.learned}
                     </p>
                   </div>
+                )}
 
-                  {m.next && (
-                    <div>
-                      <p className="text-[10px] text-foreground-secondary uppercase">
-                        Next
-                      </p>
-                      <p className="text-sm text-foreground-secondary">
-                        {m.next}
-                      </p>
-                    </div>
-                  )}
-
-                  {m.evidenceLinks && m.evidenceLinks.length > 0 && (
-                    <EvidenceLinks links={m.evidenceLinks} idPrefix={m.id} />
-                  )}
-                </Card>
-              );
-            })}
-        </div>
-      )}
-
-      {/* ── Legacy Milestones (submissions collection) ─────────── */}
-      {hasLegacyMilestones && (
-        <div className="flex flex-col gap-3">
-          {milestones
-            .sort(
-              (a, b) =>
-                toDate(b.createdAt).getTime() - toDate(a.createdAt).getTime(),
-            )
-            .map((m, idx) => {
-              return (
-                <Card
-                  key={m.id}
-                  variant="panel"
-                  padding="sm"
-                  className="replay-item mb-3 flex flex-col gap-3"
-                  style={
-                    {
-                      "--replay-order": replayOrder.get(`legacy-${m.id}`),
-                    } as CSSProperties
-                  }
-                >
-                  <div className="flex flex-col gap-0.5">
-                    <CardMeta className="text-foreground-tertiary">
-                      Update {milestones.length - idx}
-                    </CardMeta>
-                    {m.createdAt && (
-                      <span className="text-[10px] text-foreground/30 block">
-                        {formatDate(toDate(m.createdAt))}
-                      </span>
-                    )}
-                  </div>
-
+                {narrative.next && (
                   <div>
                     <p className="text-[10px] text-foreground-secondary uppercase">
-                      Shipped
+                      Next
                     </p>
                     <p className="text-sm text-foreground-secondary">
-                      {m.shipped}
+                      {narrative.next}
                     </p>
                   </div>
+                )}
 
-                  <div>
-                    <p className="text-[10px] text-foreground-secondary uppercase">
-                      Learned
-                    </p>
-                    <p className="text-sm text-foreground-secondary">
-                      {m.learned}
-                    </p>
-                  </div>
+                <EvidencePhotos
+                  photos={entry.photoUrls ?? []}
+                  idPrefix={entry.id}
+                />
 
-                  {m.next && (
-                    <div>
-                      <p className="text-[10px] text-foreground-secondary uppercase">
-                        Next
-                      </p>
-                      <p className="text-sm text-foreground-secondary">
-                        {m.next}
-                      </p>
-                    </div>
-                  )}
-
-                  <EvidencePhotos photos={m.photoUrls ?? []} idPrefix={m.id} />
-
-                  {m.evidenceLinks && m.evidenceLinks.length > 0 && (
-                    <EvidenceLinks links={m.evidenceLinks} idPrefix={m.id} />
-                  )}
-                </Card>
-              );
-            })}
+                {entry.evidenceLinks && entry.evidenceLinks.length > 0 && (
+                  <EvidenceLinks
+                    links={entry.evidenceLinks}
+                    idPrefix={entry.id}
+                  />
+                )}
+              </Card>
+            );
+          })}
         </div>
       )}
 
       {/* ── Empty state (owner only — visitors see nothing) ───── */}
-      {!hasAnyMilestones && !hasWorkEntries && (
+      {!hasNarrative && !hasBareEntries && (
         <ProofPageJourneyOwnerEmpty
           builderUid={builder.uid}
           draftCount={draftCount}

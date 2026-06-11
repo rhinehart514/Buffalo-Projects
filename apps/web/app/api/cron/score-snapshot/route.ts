@@ -5,7 +5,6 @@ import {
   listActiveBuilders,
   updateBuilderScores,
 } from "@/services/domainService";
-import { getMilestones } from "@/services/milestoneService";
 import { getProjects } from "@/services/projectService";
 import { computeScores } from "@/services/scoring";
 import { getWorkEntries } from "@/services/workEntryService";
@@ -44,18 +43,15 @@ export async function POST(request: Request) {
       await Promise.all(
         batch.map(async (builder) => {
           try {
-            const [projects, milestones, vouches, workEntries] =
-              await Promise.all([
-                getProjects(builder.uid),
-                getMilestones(builder.uid),
-                getVouchesForBuilder(builder.uid),
-                getWorkEntries(builder.uid, { limit: 200 }),
-              ]);
+            const [projects, vouches, workEntries] = await Promise.all([
+              getProjects(builder.uid),
+              getVouchesForBuilder(builder.uid),
+              getWorkEntries(builder.uid, { limit: 200 }),
+            ]);
 
             const result = computeScores({
               builder,
               projects,
-              milestones,
               vouches,
               workEntries,
             });

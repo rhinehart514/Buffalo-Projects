@@ -3,11 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { celebrateMilestone } from "@/lib/celebrate";
 import { useAuthStore } from "@/stores/authStore";
 import type {
   Builder,
-  Milestone,
   Project,
   ProofSuggestion,
   Vouch,
@@ -28,7 +26,6 @@ export function useAppData() {
   const [viewState, setViewState] = useState<ViewState>("loading");
   const [builder, setBuilder] = useState<Builder | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
-  const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [vouches, setVouches] = useState<Vouch[]>([]);
   const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
   const [workHeatMap, setWorkHeatMap] = useState<WorkActivityHeatMapDay[]>([]);
@@ -107,7 +104,6 @@ export function useAppData() {
         .setBuilderMode(builderData.builder.mode ?? "solo");
 
       const parallelFetches: Promise<Response | null>[] = [
-        fetch("/api/builder/milestones", { headers, signal }).catch(() => null),
         fetch("/api/builder/projects", { headers, signal }).catch(() => null),
         fetch("/api/builder/vouches", { headers, signal }).catch(() => null),
         fetch("/api/builder/work-entries?limit=50", { headers, signal }).catch(
@@ -123,22 +119,12 @@ export function useAppData() {
       ];
 
       const [
-        milestonesRes,
         projectsRes,
         vouchesRes,
         workEntriesRes,
         workEventsRes,
         proofSuggestionsRes,
       ] = await Promise.all(parallelFetches);
-
-      if (milestonesRes?.ok) {
-        const milestonesData = (await milestonesRes.json()) as {
-          milestones: Milestone[];
-        };
-        setMilestones(milestonesData.milestones ?? []);
-      } else if (milestonesRes && !milestonesRes.ok) {
-        toast.error("Couldn\u2019t load milestones. Some data may be missing.");
-      }
 
       if (projectsRes?.ok) {
         const projectsData = (await projectsRes.json()) as {
@@ -215,117 +201,6 @@ export function useAppData() {
     };
   }, [viewState, fetchData]);
 
-  const handleSubmitMilestone = useCallback(
-    async (data: {
-      shipped: string;
-      learned: string;
-      next: string;
-      evidenceLinks: string[];
-    }) => {
-      if (!builder) {
-        return;
-      }
-      const { getAuth } = await import("firebase/auth");
-      const currentUser = getAuth().currentUser;
-      if (!currentUser) {
-        return;
-      }
-
-      const optimisticMilestone: Milestone = {
-        id: `${builder.uid}_${milestones.length + 1}`,
-        builderId: builder.uid,
-        shipped: data.shipped,
-        learned: data.learned,
-        next: data.next,
-        evidenceLinks: data.evidenceLinks,
-        comments: [],
-        createdAt: new Date(),
-      };
-      const previousMilestones = milestones;
-      setMilestones((prev) => [...prev, optimisticMilestone]);
-
-      const idToken = await currentUser.getIdToken();
-      const res = await fetch("/api/builder/milestones", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-
-      if (!res.ok) {
-        // Revert optimistic update
-        setMilestones(previousMilestones);
-        const errorData: { error?: string } | null = await res
-          .json()
-          .then((d: { error?: string }) => d)
-          .catch(() => null);
-        toast.error(
-          errorData?.error ??
-            "Couldn't submit your milestone. Please try again.",
-        );
-        return;
-      }
-      celebrateMilestone({ handle: builder.handle });
-    },
-    [builder, milestones],
-  );
-
-  const handleUpdateMilestone = useCallback(
-    async (
-      milestoneId: string,
-      data: {
-        shipped: string;
-        learned: string;
-        next: string;
-        evidenceLinks: string[];
-      },
-    ) => {
-      if (!builder) {
-        return;
-      }
-      const { getAuth } = await import("firebase/auth");
-      const currentUser = getAuth().currentUser;
-      if (!currentUser) {
-        return;
-      }
-
-      // Optimistic update: replace existing milestone data locally
-      const previousMilestones = milestones;
-      setMilestones((prev) =>
-        prev.map((m) => (m.id === milestoneId ? { ...m, ...data } : m)),
-      );
-
-      const idToken = await currentUser.getIdToken();
-      const res = await fetch("/api/builder/milestones", {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ milestoneId, ...data }),
-      });
-
-      if (!res.ok) {
-        // Revert optimistic update
-        setMilestones(previousMilestones);
-        const errorData: { error?: string } | null = await res
-          .json()
-          .then((d: { error?: string }) => d)
-          .catch(() => null);
-        toast.error(
-          errorData?.error ??
-            "Couldn't update your milestone. Please try again.",
-        );
-        return;
-      }
-
-      toast.success(`Milestone updated.`);
-    },
-    [builder, milestones],
-  );
-
   return {
     viewState,
     setViewState,
@@ -333,8 +208,6 @@ export function useAppData() {
     setBuilder,
     projects,
     setProjects,
-    milestones,
-    setMilestones,
     vouches,
     workEntries,
     workHeatMap,
@@ -342,7 +215,5 @@ export function useAppData() {
     setProofSuggestions,
     refreshAgo,
     fetchData,
-    handleSubmitMilestone,
-    handleUpdateMilestone,
   };
 }

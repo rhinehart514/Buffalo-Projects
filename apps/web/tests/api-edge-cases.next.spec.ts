@@ -71,20 +71,20 @@ test.describe("API edge cases — authenticated endpoints without auth", () => {
     expect(res.status()).toBe(401);
   });
 
-  test("POST /api/builder/milestones with no auth header returns 401", async ({
+  test("POST /api/builder/work-entries with no auth header returns 401", async ({
     request,
   }) => {
-    const res = await request.post("/api/builder/milestones", {
+    const res = await request.post("/api/builder/work-entries", {
       data: {},
       headers: { "Content-Type": "application/json" },
     });
     expect(res.status()).toBe(401);
   });
 
-  test("GET /api/builder/milestones with no auth header returns 401", async ({
+  test("GET /api/builder/work-entries with no auth header returns 401", async ({
     request,
   }) => {
-    const res = await request.get("/api/builder/milestones");
+    const res = await request.get("/api/builder/work-entries");
     expect(res.status()).toBe(401);
   });
 

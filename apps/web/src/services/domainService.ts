@@ -18,7 +18,6 @@ import type {
   BuffaloSchool,
   CachedScores,
   Project,
-  Milestone,
   Track,
   BuilderRole,
 } from "@/types/domain";
@@ -499,32 +498,6 @@ export async function listPublicBuilders(): Promise<Builder[]> {
     return bTime - aTime;
   });
   return builders.slice(0, 100);
-}
-
-// ── Legacy Milestones (from submissions collection) ─────────────────
-// Maps old `submissions` docs to the unified Milestone type.
-// Photos → photoUrls, submittedAt → createdAt.
-
-export async function getMilestones(builderId: string): Promise<Milestone[]> {
-  const snap = await adminDb
-    .collection("submissions")
-    .where("builderId", "==", builderId)
-    .orderBy("week", "asc")
-    .get();
-  return snap.docs.map((d) => {
-    const data = d.data() as Record<string, unknown>;
-    return {
-      id: d.id,
-      builderId: data["builderId"] as string,
-      shipped: data["shipped"] as string,
-      learned: data["learned"] as string,
-      next: data["next"] as string,
-      evidenceLinks: data["evidenceLinks"] as string[] | undefined,
-      comments: (data["comments"] as Milestone["comments"]) ?? [],
-      photoUrls: data["photos"] as string[] | undefined,
-      createdAt: data["submittedAt"] as Date,
-    } as Milestone;
-  });
 }
 
 // ── Vouches (re-exported from vouchService) ────────────────────────

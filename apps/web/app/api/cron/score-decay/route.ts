@@ -3,13 +3,7 @@ import { NextResponse } from "next/server";
 import { sendScoreDecayEmail } from "@/lib/scoreDecayEmail";
 import { adminDb } from "@/services/firebaseAdmin";
 import { computeScores } from "@/services/scoring";
-import type {
-  Builder,
-  Project,
-  Milestone,
-  Vouch,
-  WorkEntry,
-} from "@/types/domain";
+import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 const DAY_MS = 86_400_000;
@@ -71,29 +65,20 @@ export async function POST(request: Request) {
     }
 
     // Fetch data for scoring
-    const [projectsSnap, milestonesSnap, vouchesSnap, workEntriesSnap] =
-      await Promise.all([
-        adminDb.collection("builders").doc(doc.id).collection("projects").get(),
-        adminDb
-          .collection("builders")
-          .doc(doc.id)
-          .collection("milestones")
-          .get(),
-        adminDb.collection("vouches").where("builderId", "==", doc.id).get(),
-        adminDb
-          .collection("builders")
-          .doc(doc.id)
-          .collection("workEntries")
-          .orderBy("occurredAt", "desc")
-          .limit(200)
-          .get(),
-      ]);
+    const [projectsSnap, vouchesSnap, workEntriesSnap] = await Promise.all([
+      adminDb.collection("builders").doc(doc.id).collection("projects").get(),
+      adminDb.collection("vouches").where("builderId", "==", doc.id).get(),
+      adminDb
+        .collection("builders")
+        .doc(doc.id)
+        .collection("workEntries")
+        .orderBy("occurredAt", "desc")
+        .limit(200)
+        .get(),
+    ]);
 
     const projects = projectsSnap.docs.map(
       (d) => ({ id: d.id, ...d.data() }) as Project,
-    );
-    const milestones = milestonesSnap.docs.map(
-      (d) => ({ id: d.id, ...d.data() }) as Milestone,
     );
     const vouches = vouchesSnap.docs.map(
       (d) => ({ id: d.id, ...d.data() }) as Vouch,
@@ -112,7 +97,6 @@ export async function POST(request: Request) {
     const { scores } = computeScores({
       builder,
       projects,
-      milestones,
       vouches,
       workEntries,
     });

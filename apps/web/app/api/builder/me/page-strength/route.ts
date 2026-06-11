@@ -7,7 +7,6 @@ import {
   getVouchesForBuilder,
 } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
-import { getMilestones } from "@/services/milestoneService";
 import {
   computeProductJudgment,
   type ProductJudgment,
@@ -73,9 +72,8 @@ export async function GET(request: Request) {
     );
   }
 
-  const [projects, milestones, vouches, workEntries] = await Promise.all([
+  const [projects, vouches, workEntries] = await Promise.all([
     getBuilderProjects(decoded.uid),
-    getMilestones(decoded.uid),
     getVouchesForBuilder(decoded.uid),
     getWorkEntries(decoded.uid, { limit: 200 }),
   ]);
@@ -168,14 +166,18 @@ export async function GET(request: Request) {
     suggestion: "Connect GitHub or another evidence source",
   });
 
-  const publishedMilestones = milestones.filter((m) => m.publishedAt);
-  const has3Milestones = publishedMilestones.length >= 3;
+  // Milestone-grade updates are public work entries carrying a narrative
+  // (storage convergence).
+  const publishedUpdates = workEntries.filter(
+    (e) => e.narrative && e.visibility === "public",
+  );
+  const has3Updates = publishedUpdates.length >= 3;
   breakdown.push({
     field: "milestones",
-    points: has3Milestones ? 15 : 0,
+    points: has3Updates ? 15 : 0,
     max: 15,
-    met: has3Milestones,
-    suggestion: "Publish at least 3 milestones",
+    met: has3Updates,
+    suggestion: "Publish at least 3 updates with what you shipped",
   });
 
   const completedVouches = vouches.filter((v) => v.completedAt && v.text);
@@ -243,7 +245,6 @@ export async function GET(request: Request) {
   const productJudgment = computeProductJudgment({
     builder,
     projects,
-    milestones,
     vouches,
     workEntries,
     metrics: metricsSnap.docs.map((doc) => doc.data()),

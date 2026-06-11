@@ -962,7 +962,6 @@ export function HomeScreen() {
     setViewState,
     builder,
     projects,
-    milestones,
     vouches,
     workEntries,
     workHeatMap,
@@ -1200,10 +1199,7 @@ export function HomeScreen() {
     [projects],
   );
 
-  const allLog = useMemo(
-    () => buildWorkLog(workEntries, milestones),
-    [workEntries, milestones],
-  );
+  const allLog = useMemo(() => buildWorkLog(workEntries), [workEntries]);
 
   const filteredLog = useMemo(
     () =>

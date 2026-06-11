@@ -93,6 +93,62 @@ export const rawWorkEventSchema = z.object({
   createdAt: z.coerce.date(),
 });
 
+export const workEntryVisibilitySchema = z.enum(["public", "private"]);
+
+// Optional milestone-style narrative folded onto a work entry during the
+// storage convergence (WORK-SPEC §2.1). When present, the entry is a
+// "milestone-grade" update rather than a bare log line.
+export const workEntryNarrativeSchema = z.object({
+  shipped: z.string(),
+  learned: z.string(),
+  next: z.string(),
+});
+
+export const workEntryMetricSchema = z.object({
+  label: z.string().min(1),
+  value: z.number(),
+  unit: z.enum(["usd", "count", "percent"]),
+});
+
+export const workEntryGithubDataSchema = z.object({
+  sha: z.string().optional(),
+  repoName: z.string(),
+  repoUrl: z.string(),
+  message: z.string().optional(),
+  releaseTag: z.string().optional(),
+  releaseName: z.string().optional(),
+});
+
+// The converged work-entry contract — the single stored shape behind the
+// record's timeline. Milestones fold in via the optional narrative/metric/
+// evidence fields; nothing required was added, so plain log entries written
+// before convergence stay valid.
+export const workEntrySchema = z.object({
+  id: z.string().min(1),
+  builderId: z.string().min(1),
+  projectId: z.string().optional(),
+  rawEventIds: z.array(z.string()).optional(),
+  externalProjectRefId: z.string().optional(),
+  contributionRequestId: z.string().optional(),
+  contributionStatus: workEntryContributionStatusSchema.optional(),
+  extractionConfidence: z.enum(["high", "medium", "low"]).optional(),
+  source: workEntrySourceSchema,
+  githubData: workEntryGithubDataSchema.optional(),
+  annotation: z.string().optional(),
+  title: z.string(),
+  visibility: workEntryVisibilitySchema,
+  dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  narrative: workEntryNarrativeSchema.optional(),
+  metric: workEntryMetricSchema.optional(),
+  evidenceLinks: z.array(z.string()).optional(),
+  photoUrls: z.array(z.string()).optional(),
+  sourceRef: z.string().optional(),
+  agentDrafted: z.boolean().optional(),
+  editDiffPct: z.number().optional(),
+  occurredAt: z.coerce.date(),
+  createdAt: z.coerce.date(),
+});
+
 export const projectRoleSchema = z.enum([
   "lead",
   "developer",

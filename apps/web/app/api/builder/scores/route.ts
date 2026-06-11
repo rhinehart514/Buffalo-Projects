@@ -9,7 +9,6 @@ import {
   getVouchesForBuilder,
   updateBuilderScores,
 } from "@/services/domainService";
-import { getMilestones } from "@/services/milestoneService";
 import { computeProductJudgment } from "@/services/productJudgment";
 import { getProjects } from "@/services/projectService";
 import { computeScores } from "@/services/scoring";
@@ -53,9 +52,8 @@ export async function GET(request: Request) {
       }
     }
 
-    const [projects, milestones, vouches, workEntries] = await Promise.all([
+    const [projects, vouches, workEntries] = await Promise.all([
       getProjects(builder.uid),
-      getMilestones(builder.uid),
       getVouchesForBuilder(builder.uid),
       getWorkEntries(builder.uid, { limit: 200 }),
     ]);
@@ -63,7 +61,6 @@ export async function GET(request: Request) {
     const result = computeScores({
       builder,
       projects,
-      milestones,
       vouches,
       workEntries,
     });
@@ -71,7 +68,6 @@ export async function GET(request: Request) {
     const productJudgment = computeProductJudgment({
       builder,
       projects,
-      milestones,
       vouches,
       workEntries,
     });

@@ -7,18 +7,11 @@
 // collect ground truth from placements.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import type {
-  Builder,
-  Milestone,
-  Project,
-  Vouch,
-  WorkEntry,
-} from "@/types/domain";
+import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
 
 export interface ScoringInputs {
   builder: Builder;
   projects: Project[];
-  milestones: Milestone[];
   vouches: Vouch[];
   workEntries: WorkEntry[];
 }
@@ -161,9 +154,12 @@ function communicationSignal(b: Builder, projects: Project[]): number {
   return Math.min(1, score);
 }
 
-function shippedSignal(milestones: Milestone[]): number {
-  const shipped = milestones.filter(
-    (m) => m.shipped && m.shipped.length >= 20,
+// Milestone-grade work entries (those carrying a substantive shipped
+// narrative) are the "shipped" signal — post storage convergence there is no
+// separate milestone collection.
+function shippedSignal(workEntries: WorkEntry[]): number {
+  const shipped = workEntries.filter(
+    (e) => (e.narrative?.shipped.length ?? 0) >= 20,
   ).length;
   if (!shipped) {
     return 0;
@@ -220,7 +216,7 @@ function identitySignal(b: Builder): number {
 // ── Composite scores ────────────────────────────────────────────────
 
 export function computeScores(input: ScoringInputs): ScoreBreakdown {
-  const { builder, projects, milestones, vouches, workEntries } = input;
+  const { builder, projects, vouches, workEntries } = input;
 
   const sig = {
     momentum: momentum(workEntries),
@@ -229,7 +225,7 @@ export function computeScores(input: ScoringInputs): ScoreBreakdown {
     ai: aiToolsSignal(builder),
     vouches: vouchesSignal(vouches),
     comms: communicationSignal(builder, projects),
-    shipped: shippedSignal(milestones),
+    shipped: shippedSignal(workEntries),
     github: githubSignal(builder),
     identity: identitySignal(builder),
   };
@@ -306,9 +302,10 @@ export function computeScores(input: ScoringInputs): ScoreBreakdown {
         "Make at least one project public with a live URL and a description over 80 chars.",
     },
     {
-      label: "Shipped milestones",
+      label: "Shipped updates",
       value: sig.shipped,
-      gapAction: "Log 5 milestones with what you shipped and what you learned.",
+      gapAction:
+        "Log 5 updates describing what you shipped and what you learned.",
     },
     {
       label: "AI tools",

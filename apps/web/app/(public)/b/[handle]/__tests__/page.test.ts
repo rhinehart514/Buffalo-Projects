@@ -3,12 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/services/domainService", () => ({
   getBuilderByHandle: vi.fn(),
   getBuilderProjects: vi.fn(),
-  getMilestones: vi.fn(),
   getVouchesForBuilder: vi.fn(),
-}));
-
-vi.mock("@/services/milestoneService", () => ({
-  getMilestones: vi.fn(),
 }));
 
 vi.mock("@/services/workEntryService", () => ({

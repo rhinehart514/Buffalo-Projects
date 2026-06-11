@@ -49,9 +49,6 @@ export async function handleNormalizeJob(
       ...(result.workEntryIds.length
         ? { createdWorkEntryIds: result.workEntryIds }
         : {}),
-      ...(result.milestoneIds.length
-        ? { createdMilestoneIds: result.milestoneIds }
-        : {}),
     });
     if (result.status === "skipped") {
       void capture({
@@ -78,7 +75,6 @@ async function dispatch(p: NormalizePayload): Promise<{
   status: "ok" | "skipped";
   skipReason?: string;
   workEntryIds: string[];
-  milestoneIds: string[];
 }> {
   switch (p.provider) {
     case "github":
@@ -94,7 +90,6 @@ async function dispatch(p: NormalizePayload): Promise<{
         status: "skipped",
         skipReason: `no-normalizer:${p.provider}`,
         workEntryIds: [],
-        milestoneIds: [],
       };
   }
 }

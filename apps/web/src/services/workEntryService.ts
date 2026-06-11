@@ -371,6 +371,18 @@ export async function createManualWorkEntry(
     contributionRequestId?: string;
     contributionStatus?: WorkEntryContributionStatus;
     extractionConfidence?: WorkEntryExtractionConfidence;
+    // Milestone-grade narrative + evidence (storage convergence): a work entry
+    // MAY carry a shipped/learned/next reflection, a headline metric, and
+    // evidence/photo links. When narrative is present it renders as a rich card.
+    narrative?: { shipped: string; learned: string; next: string };
+    metric?: {
+      label: string;
+      value: number;
+      unit: "usd" | "count" | "percent";
+    };
+    evidenceLinks?: string[];
+    photoUrls?: string[];
+    agentDrafted?: boolean;
   },
 ): Promise<WorkEntry> {
   const now = new Date();
@@ -413,6 +425,12 @@ export async function createManualWorkEntry(
     annotation: data.annotation,
     visibility: data.visibility ?? "private",
     dateKey: toDateKey(now),
+    narrative: data.narrative,
+    metric: data.metric,
+    evidenceLinks: data.evidenceLinks,
+    photoUrls: data.photoUrls,
+    sourceRef: data.sourceRef,
+    agentDrafted: data.agentDrafted,
     occurredAt: now,
     createdAt: now,
   };

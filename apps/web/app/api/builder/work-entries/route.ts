@@ -51,11 +51,61 @@ export async function POST(request: Request) {
     visibility?: string;
     operationId?: string;
     sourceUrl?: string;
+    // Milestone-grade fields (storage convergence): a shipped/learned/next
+    // reflection, a headline metric, and evidence/photo links.
+    narrative?: { shipped?: unknown; learned?: unknown; next?: unknown };
+    metric?: { label?: unknown; value?: unknown; unit?: unknown };
+    evidenceLinks?: unknown;
+    photoUrls?: unknown;
   };
 
   if (!body.title?.trim()) {
     return NextResponse.json({ error: "Title is required" }, { status: 400 });
   }
+
+  // Narrative is optional; when any line is present we persist all three
+  // (empty strings for the omitted ones) so the render and JSON twin can rely
+  // on a stable shape. Each line is capped like an annotation.
+  const str = (v: unknown): string =>
+    typeof v === "string" ? v.slice(0, 4000) : "";
+  const hasNarrative =
+    !!body.narrative &&
+    [body.narrative.shipped, body.narrative.learned, body.narrative.next].some(
+      (v) => typeof v === "string" && v.trim(),
+    );
+  const narrative = hasNarrative
+    ? {
+        shipped: str(body.narrative!.shipped),
+        learned: str(body.narrative!.learned),
+        next: str(body.narrative!.next),
+      }
+    : undefined;
+
+  const METRIC_UNITS = ["usd", "count", "percent"] as const;
+  const metric =
+    body.metric &&
+    typeof body.metric.label === "string" &&
+    body.metric.label.trim() &&
+    typeof body.metric.value === "number" &&
+    (METRIC_UNITS as readonly string[]).includes(String(body.metric.unit))
+      ? {
+          label: body.metric.label.slice(0, 120),
+          value: body.metric.value,
+          unit: body.metric.unit as "usd" | "count" | "percent",
+        }
+      : undefined;
+
+  const toUrlList = (v: unknown): string[] | undefined => {
+    if (!Array.isArray(v)) {
+      return undefined;
+    }
+    const links = v
+      .filter((u): u is string => typeof u === "string" && u.trim().length > 0)
+      .slice(0, 12);
+    return links.length > 0 ? links : undefined;
+  };
+  const evidenceLinks = toUrlList(body.evidenceLinks);
+  const photoUrls = toUrlList(body.photoUrls);
 
   // Integration writers may name themselves (mcp/cli/agent); anything else from
   // an API key defaults to "mcp". Session writes are always "manual".
@@ -86,6 +136,10 @@ export async function POST(request: Request) {
       visibility: body.visibility === "public" ? "public" : "private",
       sourceRef: body.operationId,
       rawUrl: sourceUrl,
+      ...(narrative ? { narrative } : {}),
+      ...(metric ? { metric } : {}),
+      ...(evidenceLinks ? { evidenceLinks } : {}),
+      ...(photoUrls ? { photoUrls } : {}),
       providerData: {
         writer: session ? "session" : source,
         sourceUrl,

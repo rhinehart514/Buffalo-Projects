@@ -97,7 +97,6 @@ describe("App HomeScreen material workspace", () => {
           lastActiveAt: new Date(),
         },
       ],
-      milestones: [],
       vouches: [],
       workEntries: [
         {
@@ -127,9 +126,6 @@ describe("App HomeScreen material workspace", () => {
       ],
       proofSuggestions: [],
       fetchData,
-      handleSubmitMilestone: vi.fn(),
-      handleUpdateMilestone: vi.fn(),
-      handleDeleteMilestone: vi.fn(),
       lastRefreshed: new Date(),
       refreshAgo: "Updated just now",
     });

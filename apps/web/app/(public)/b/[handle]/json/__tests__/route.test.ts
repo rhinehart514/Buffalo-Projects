@@ -7,6 +7,9 @@ vi.mock("@/services/domainService", () => ({
   getProjectOwnerCredits: vi.fn(async () => []),
 }));
 
+// The JSON route reads its timeline through the converged read-model
+// (workLogService), which now reads work entries only. Stubbing
+// getWorkEntries exercises the real getWorkLog composition.
 vi.mock("@/services/workEntryService", () => ({
   getWorkEntries: vi.fn(),
 }));
@@ -388,9 +391,13 @@ describe("GET /b/[handle]/json", () => {
     expect(
       publicData.github?.recentCommits.map((commit) => commit.message),
     ).toEqual(["public commit"]);
+    // The converged read-model returns the timeline newest-first by
+    // occurredAt (so folded milestones interleave chronologically). The
+    // builder-level manual entry (May 3, no github data) sorts ahead of the
+    // public commit (May 1); the private-project commit is scope-filtered out.
     expect(publicData.workLog.map((entry) => entry.github?.message)).toEqual([
-      "public commit",
       undefined,
+      "public commit",
     ]);
     expect(publicData.vouches.map((vouch) => vouch.text)).toEqual([
       "Saw the public project.",
@@ -419,10 +426,14 @@ describe("GET /b/[handle]/json", () => {
     expect(
       privateData.github?.recentCommits.map((commit) => commit.message),
     ).toEqual(["public commit", "secret commit"]);
+    // Newest-first by occurredAt (converged read-model): builder-level manual
+    // (May 3, no github) → private/secret commit (May 2) → public commit
+    // (May 1). All three are visible here because the private token unlocks
+    // the private project.
     expect(privateData.workLog.map((entry) => entry.github?.message)).toEqual([
-      "public commit",
-      "secret commit",
       undefined,
+      "secret commit",
+      "public commit",
     ]);
     expect(privateData.vouches.map((vouch) => vouch.text)).toEqual([
       "Saw the public project.",

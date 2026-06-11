@@ -330,7 +330,7 @@ export async function GET(request: Request, { params }: RouteParams) {
     getVouchesForBuilder,
     getProjectOwnerCredits,
   } = await import("@/services/domainService");
-  const { getWorkEntries } = await import("@/services/workEntryService");
+  const { getWorkLog } = await import("@/services/workLogService");
 
   const { handle } = await params;
   const url = new URL(request.url);
@@ -343,10 +343,9 @@ export async function GET(request: Request, { params }: RouteParams) {
   }
 
   // Parallel fetch — same data the HTML page loads
-  const [projects, vouches, workEntries] = await Promise.all([
+  const [projects, vouches] = await Promise.all([
     getBuilderProjects(builder.uid),
     getVouchesForBuilder(builder.uid),
-    getWorkEntries(builder.uid, { publicOnly: true, limit: 50 }),
   ]);
 
   const visibleProjects = projects.filter(
@@ -357,6 +356,16 @@ export async function GET(request: Request, { params }: RouteParams) {
   const visibleProjectIds = new Set(
     visibleProjects.map((project) => project.id),
   );
+
+  // Converged read-model: one timeline unioning public work entries with
+  // published + legacy milestones (folded into the work-entry shape), already
+  // scoped to visible projects. Before this, the twin read work entries only
+  // and silently dropped milestone content the human page showed.
+  const visibleWorkEntries = await getWorkLog(builder.uid, {
+    visibleProjectIds,
+    publicOnly: true,
+    workEntryLimit: 50,
+  });
 
   // Resolve owner credits ONLY for co-owned projects (rare) so an agent can
   // see who co-built each shared project; single-owner projects skip the
@@ -371,9 +380,6 @@ export async function GET(request: Request, { params }: RouteParams) {
   );
   const visibleVouches = vouches.filter((vouch) =>
     hasVisibleProjectScope(vouch.projectId, visibleProjectIds),
-  );
-  const visibleWorkEntries = workEntries.filter((entry) =>
-    hasVisibleProjectScope(entry.projectId, visibleProjectIds),
   );
   const visibleGithubStats = filterGithubStatsToVisibleProjects(
     builder.githubStats,
@@ -586,6 +592,11 @@ export async function GET(request: Request, { params }: RouteParams) {
       actor: actorForSource(w.source),
       trust: trustForSource(w.source),
       occurredAt: toIso(w.occurredAt),
+      // Milestone-grade entries carry a shipped/learned/next reflection and an
+      // optional headline metric — the substance an agent should read, not
+      // just the one-line title. Folded in via the converged read-model.
+      ...(w.narrative && { narrative: w.narrative }),
+      ...(w.metric && { metric: w.metric }),
       project: w.projectId
         ? (() => {
             const project = projectPacketsById.get(w.projectId);

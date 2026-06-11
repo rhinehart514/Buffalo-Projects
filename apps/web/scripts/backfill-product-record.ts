@@ -135,24 +135,29 @@ async function run() {
     .set(projectDoc, { merge: true });
 
   for (const push of PUSHES) {
-    // sourceRef-keyed doc id keeps reruns idempotent.
-    const docId = push.sourceRef.replace(/[^a-zA-Z0-9_-]/g, "-");
-    await builderRef.collection("milestones").doc(docId).set(
-      {
-        builderId: BUILDER_UID,
-        projectId: PROJECT_ID,
-        shipped: push.shipped,
-        learned: "",
-        next: "",
-        evidenceLinks: push.evidenceLinks,
-        comments: [],
-        source: "manual",
-        sourceRef: push.sourceRef,
-        publishedAt: push.shippedAt,
-        createdAt: push.shippedAt,
-      },
-      { merge: true },
-    );
+    // sourceRef-keyed doc id keeps reruns idempotent. Post storage convergence
+    // (WORK-SPEC §2.1) a milestone IS a public work entry carrying a narrative
+    // — written to the workEntries collection, not a separate milestones one.
+    const docId = `we-${push.sourceRef.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+    await builderRef
+      .collection("workEntries")
+      .doc(docId)
+      .set(
+        {
+          builderId: BUILDER_UID,
+          projectId: PROJECT_ID,
+          source: "manual",
+          title: push.shipped,
+          visibility: "public",
+          dateKey: push.shippedAt.toISOString().slice(0, 10),
+          narrative: { shipped: push.shipped, learned: "", next: "" },
+          evidenceLinks: push.evidenceLinks,
+          sourceRef: push.sourceRef,
+          occurredAt: push.shippedAt,
+          createdAt: push.shippedAt,
+        },
+        { merge: true },
+      );
   }
 
   console.log(

@@ -117,7 +117,6 @@ import {
   updateBuilder,
   listBuilders,
   listPublicBuilders,
-  getMilestones,
   dedupeProjectsByCanonicalRef,
 } from "../domainService";
 import type { Project } from "@/types/domain";
@@ -526,31 +525,6 @@ describe("listPublicBuilders", () => {
     expect(wasCalledWith(limitSpy, 100)).toBe(true);
     // Same doc returned from both queries, should be deduplicated
     expect(result).toHaveLength(1);
-  });
-});
-
-// =====================================================================
-// getMilestones
-// =====================================================================
-describe("getMilestones", () => {
-  it("returns milestones for a builder, ordered by week", async () => {
-    setSnap({
-      docs: [
-        makeDocSnap("m1", { builderId: "b1", week: 1, shipped: "MVP" }),
-        makeDocSnap("m2", { builderId: "b1", week: 2, shipped: "Feature" }),
-      ],
-    });
-    const result = await getMilestones("b1");
-    expect(result).toHaveLength(2);
-    expect(wasCalledWith(collectionSpy, "submissions")).toBe(true);
-    expect(wasCalledWith(whereSpy, "builderId", "==", "b1")).toBe(true);
-    expect(wasCalledWith(orderBySpy, "week", "asc")).toBe(true);
-  });
-
-  it("returns empty array when no milestones exist", async () => {
-    setSnap({ docs: [] });
-    const result = await getMilestones("b-none");
-    expect(result).toEqual([]);
   });
 });
 
