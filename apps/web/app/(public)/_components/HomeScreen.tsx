@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 
 import { LandingWorkDemo } from "./LandingWorkDemo";
-import { PushCountdown } from "./PushCountdown";
+import type { ProductPush } from "./productRecord";
+import { VelocityStrip } from "./VelocityStrip";
 
 import { Button } from "@/components/ui-next";
 import { useAuthStore } from "@/stores/authStore";
@@ -25,6 +26,8 @@ interface BuilderShowcaseData {
 interface HomeScreenProps {
   showcase?: BuilderShowcaseData;
   variant?: "landing" | "compressed";
+  /** Public pushes from the product's own record (server-fetched). */
+  pushes?: ProductPush[];
 }
 
 // Confident exponential ease-out. No bounce, no elastic.
@@ -56,7 +59,7 @@ function Reveal({
   );
 }
 
-export function HomeScreen(_props: HomeScreenProps) {
+export function HomeScreen({ pushes = [] }: HomeScreenProps) {
   const { user, loading, initialized } = useAuthStore();
   const isAuthenticated = initialized && !loading && !!user;
   const startHref = isAuthenticated ? "/app" : "/join";
@@ -180,9 +183,7 @@ export function HomeScreen(_props: HomeScreenProps) {
               Start with one repo, live URL, doc, screenshot, resume, or plain
               description. Buffalo Projects turns it into a work record with the
               receipts attached — sources on every entry, vouches from people
-              who watched you build. Every week Buffalo Projects ships a new
-              public push — watch the progress and help choose what builds the
-              ecosystem next.
+              who watched you build.
             </m.p>
 
             <m.div
@@ -211,6 +212,9 @@ export function HomeScreen(_props: HomeScreenProps) {
           </m.div>
         </m.div>
       </section>
+
+      {/* Proof block: the product's own pushes, read from its own record. */}
+      <VelocityStrip pushes={pushes} />
 
       {/* ───────────────────  MISSION  ─────────────────── */}
       <section className="border-t border-border">
@@ -399,9 +403,6 @@ export function HomeScreen(_props: HomeScreenProps) {
           </div>
         </Reveal>
       </section>
-
-      {/* Floating cadence signal — pinned bottom-right across the landing. */}
-      <PushCountdown />
     </div>
   );
 }

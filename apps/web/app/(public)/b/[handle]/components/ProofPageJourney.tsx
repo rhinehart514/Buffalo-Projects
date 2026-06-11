@@ -1,4 +1,7 @@
+import type { CSSProperties } from "react";
+
 import { ProofPageJourneyOwnerEmpty } from "./ProofPageJourneyOwnerEmpty";
+import { TimelineReplayButton } from "./TimelineReplayButton";
 
 import {
   Badge,
@@ -297,6 +300,31 @@ export function ProofPageJourney({
   const workItemCount =
     workEntries.length + newMilestones.length + milestones.length;
 
+  // ── Replay order ──────────────────────────────────────────────────
+  // Every timeline card gets its chronological rank (oldest = 0) across
+  // day groups and both milestone sources, so the replay reconstructs
+  // the record in the order the work actually happened — regardless of
+  // the newest-first display order.
+  const replayOrder = new Map(
+    [
+      ...sortedDates.map((dateKey) => ({
+        key: `day-${dateKey}`,
+        time: new Date(dateKey + "T12:00:00").getTime(),
+      })),
+      ...newMilestones.map((m) => ({
+        key: `milestone-${m.id}`,
+        time: toDate(m.createdAt).getTime(),
+      })),
+      ...milestones.map((m) => ({
+        key: `legacy-${m.id}`,
+        time: toDate(m.createdAt).getTime(),
+      })),
+    ]
+      .sort((a, b) => a.time - b.time)
+      .map((item, index) => [item.key, index] as const),
+  );
+  const replayItemCount = replayOrder.size;
+
   return (
     <div id="journey" className="flex scroll-mt-24 flex-col gap-5">
       {/* Only show header when there's content or for owners (handled by OwnerOnlyEmptyState) */}
@@ -313,9 +341,15 @@ export function ProofPageJourney({
             </p>
           </div>
           {workItemCount > 0 && (
-            <Badge variant="secondary" appearance="light" size="lg">
-              {workItemCount} {workItemCount === 1 ? "entry" : "entries"}
-            </Badge>
+            <div className="flex items-center gap-2">
+              {/* Replay earns its place once there is a sequence to watch. */}
+              {replayItemCount >= 3 && (
+                <TimelineReplayButton itemCount={replayItemCount} />
+              )}
+              <Badge variant="secondary" appearance="light" size="lg">
+                {workItemCount} {workItemCount === 1 ? "entry" : "entries"}
+              </Badge>
+            </div>
           )}
         </div>
       )}
@@ -341,7 +375,12 @@ export function ProofPageJourney({
                 key={dateKey}
                 variant="panel"
                 padding="sm"
-                className="relative"
+                className="replay-item relative"
+                style={
+                  {
+                    "--replay-order": replayOrder.get(`day-${dateKey}`),
+                  } as CSSProperties
+                }
               >
                 <Dot
                   variant="primary"
@@ -406,7 +445,12 @@ export function ProofPageJourney({
                   key={m.id}
                   variant="panel"
                   padding="sm"
-                  className="mb-3 flex flex-col gap-3"
+                  className="replay-item mb-3 flex flex-col gap-3"
+                  style={
+                    {
+                      "--replay-order": replayOrder.get(`milestone-${m.id}`),
+                    } as CSSProperties
+                  }
                 >
                   <div className="flex flex-col gap-0.5">
                     <CardMeta className="text-foreground-tertiary">
@@ -469,7 +513,12 @@ export function ProofPageJourney({
                   key={m.id}
                   variant="panel"
                   padding="sm"
-                  className="mb-3 flex flex-col gap-3"
+                  className="replay-item mb-3 flex flex-col gap-3"
+                  style={
+                    {
+                      "--replay-order": replayOrder.get(`legacy-${m.id}`),
+                    } as CSSProperties
+                  }
                 >
                   <div className="flex flex-col gap-0.5">
                     <CardMeta className="text-foreground-tertiary">

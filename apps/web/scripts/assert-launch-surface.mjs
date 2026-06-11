@@ -126,9 +126,11 @@ const forbiddenPublicEntrypointPatterns = [
 
 const requiredLaunchCopy = [
   {
+    // The hero positioning sentence under "Claim what you shipped."
+    // (STRATEGY.md landing narrative, 2026-06-09).
     file: "apps/web/app/(public)/_components/HomeScreen.tsx",
     phrase:
-      "Your work, for college builders shipping in Buffalo. One link, kept current by your tools.",
+      "Real commits, real links, and people who saw the work — one record",
   },
   {
     file: "apps/web/app/(public)/legal/terms/page.tsx",

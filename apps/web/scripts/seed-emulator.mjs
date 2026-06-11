@@ -1,5 +1,7 @@
 // Seed the local Firebase emulator: 20 fixture builders PLUS a dev login
 // with a real Auth-emulator account, so authed surfaces are verifiable.
+// Seeds test-fixture projects only — it refuses to run against anything
+// but the local emulator and never touches production data.
 //
 // Usage:
 //   pnpm emulators          # terminal 1 (auth/firestore/storage)
@@ -269,6 +271,76 @@ async function seedDevBuilder(db, uid) {
   });
 }
 
+/**
+ * Local fixture copy of the product's own record (/b/buffalo-projects): the
+ * builder + project + published push milestones the landing's VelocityStrip
+ * reads. Production gets the real record via scripts/backfill-product-record.ts;
+ * this keeps the strip verifiable against the emulator.
+ */
+async function seedProductRecord(db) {
+  const uid = "buffalo-projects-product";
+  const projectId = "buffalo-projects-web";
+  const now = new Date();
+
+  await setDoc(doc(db, "builders", uid), {
+    uid,
+    name: "Buffalo Projects",
+    handle: "buffalo-projects",
+    oneLiner:
+      "The work-velocity record for college builders in Buffalo, NY — kept on itself.",
+    tags: ["product"],
+    privacy: "public",
+    role: "builder",
+    mode: "solo",
+    currentWeek: 1,
+    showInDirectory: false,
+    logVisible: true,
+    onboardingCompleted: true,
+    defaultProjectId: projectId,
+    createdAt: new Date("2026-05-01T12:00:00-04:00"),
+    lastActiveAt: now,
+  });
+
+  await setDoc(doc(db, "builders", uid, "projects", projectId), {
+    id: projectId,
+    title: "Buffalo Projects",
+    description:
+      "Public builder pages with receipts: projects, work entries, sources, vouches, a JSON twin per builder, and MCP/CLI write paths.",
+    privacy: "public",
+    projectUrl: "https://buffaloprojects.com",
+    primarySkills: ["typescript", "firebase", "mcp"],
+    builderId: uid,
+    order: 0,
+    collaborators: [],
+    collaboratorIds: [],
+    openRoles: [],
+    pageConfig: {
+      showMetrics: true,
+      showActivity: true,
+      showCanvas: false,
+      featuredMilestoneIds: [],
+    },
+    createdAt: new Date("2026-05-01T12:00:00-04:00"),
+    lastActiveAt: now,
+  });
+
+  // One milestone per real public push. Mirrors the production backfill —
+  // never add an entry here that didn't actually ship.
+  await setDoc(doc(db, "builders", uid, "milestones", "push-2026-05-31"), {
+    builderId: uid,
+    projectId,
+    shipped: "The Buffalo events map",
+    learned: "",
+    next: "",
+    evidenceLinks: ["https://buffaloprojects.com/events"],
+    comments: [],
+    source: "manual",
+    sourceRef: "push:2026-05-31-events-map",
+    publishedAt: new Date("2026-05-31T00:00:00-04:00"),
+    createdAt: new Date("2026-05-31T00:00:00-04:00"),
+  });
+}
+
 async function main() {
   const [rules, seedText] = await Promise.all([
     readFile(join(repoRoot, "firestore.rules"), "utf8"),
@@ -289,6 +361,7 @@ async function main() {
       const db = ctx.firestore();
 
       await seedDevBuilder(db, devUid);
+      await seedProductRecord(db);
 
       for (const entry of seed.builders) {
         const builder = entry.builder;

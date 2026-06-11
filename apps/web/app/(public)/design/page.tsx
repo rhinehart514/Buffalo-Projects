@@ -1,0 +1,94 @@
+import type { Metadata } from "next";
+
+import { MotionDemos } from "./components/MotionDemos";
+import {
+  BlocklistSection,
+  ColorSection,
+  ComponentInventorySection,
+  DocSection,
+  NavigationMotionNotes,
+  PovSection,
+  RadiusSection,
+  SourceFootnote,
+  SpacingSection,
+  ThemesSection,
+  TypographySection,
+} from "./components/Sections";
+import { InteractionStateDemos } from "./components/StateDemos";
+
+export const revalidate = 300;
+
+const SITE_URL = "https://buffaloprojects.com";
+const SITE_NAME = "Buffalo Projects";
+
+const DESCRIPTION =
+  "The Buffalo Projects design system, rendered from its own token source: color roles, typography, radii, motion doctrine, curated profile themes, and the anti-generic blocklist.";
+
+export const metadata: Metadata = {
+  title: "Design — Buffalo Projects",
+  description: DESCRIPTION,
+  openGraph: {
+    title: "Design — Buffalo Projects",
+    description: DESCRIPTION,
+    url: `${SITE_URL}/design`,
+    siteName: SITE_NAME,
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Design — Buffalo Projects",
+    description: DESCRIPTION,
+  },
+  alternates: {
+    canonical: `${SITE_URL}/design`,
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+export default function DesignPage() {
+  return (
+    <div className="mx-auto w-full max-w-[1080px] px-4 pb-20 pt-14 sm:px-6">
+      <header className="pb-12">
+        <p className="eyebrow">Design</p>
+        <h1 className="mt-3 max-w-[24ch] text-3xl font-semibold leading-tight text-foreground sm:text-4xl">
+          The Buffalo Projects design system
+        </h1>
+        <p className="mt-4 max-w-[62ch] text-sm leading-relaxed text-foreground-secondary">
+          How Buffalo Projects looks and moves, documented from the source.
+          Every color, scale, and curve on this page is imported from the token
+          files that ship the product, so this page cannot say one thing while
+          the interface does another.
+        </p>
+      </header>
+
+      <PovSection />
+      <ColorSection />
+      <TypographySection />
+      <RadiusSection />
+      <SpacingSection />
+      <DocSection
+        id="motion"
+        eyebrow="Motion"
+        title="Motion communicates state change"
+      >
+        <MotionDemos />
+        <NavigationMotionNotes />
+      </DocSection>
+      <DocSection
+        id="states"
+        eyebrow="Interaction"
+        title="States are the real components"
+      >
+        <InteractionStateDemos />
+      </DocSection>
+      <ThemesSection />
+      <ComponentInventorySection />
+      <BlocklistSection />
+      <SourceFootnote />
+    </div>
+  );
+}

@@ -37,6 +37,13 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       environment: "jsdom",
+      // next-view-transitions ships ESM that imports "next/link" without an
+      // extension; Node's loader rejects that, so let Vite transform it.
+      server: {
+        deps: {
+          inline: ["next-view-transitions"],
+        },
+      },
       setupFiles: ["./src/test/setup.ts", "./src/test/setup/firebase-mocks.ts"],
       exclude: [
         "**/node_modules/**",

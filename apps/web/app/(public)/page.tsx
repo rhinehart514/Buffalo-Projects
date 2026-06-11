@@ -1,8 +1,46 @@
 import type { Metadata } from "next";
 
 import { HomeScreen } from "./_components/HomeScreen";
+import {
+  PRODUCT_RECORD_HANDLE,
+  type ProductPush,
+} from "./_components/productRecord";
+
+import { getBuilderByHandle } from "@/services/domainService";
+import { getMilestones } from "@/services/milestoneService";
 
 export const revalidate = 300;
+
+// The landing's proof block reads Buffalo Projects' own builder record —
+// published milestones on /b/buffalo-projects are the product's public
+// pushes. Public record only (getBuilderByHandle applies privacy), published
+// milestones only, and any failure degrades to an empty strip, never an
+// error or filler.
+async function getProductPushes(): Promise<ProductPush[]> {
+  try {
+    const builder = await getBuilderByHandle(PRODUCT_RECORD_HANDLE);
+    if (!builder) {
+      return [];
+    }
+    const milestones = await getMilestones(builder.uid);
+    return milestones
+      .filter(
+        (m): m is typeof m & { publishedAt: Date } =>
+          m.publishedAt instanceof Date &&
+          m.shipped.trim().length > 0 &&
+          Boolean(m.evidenceLinks?.[0]),
+      )
+      .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
+      .slice(0, 5)
+      .map((m) => ({
+        title: m.shipped.trim(),
+        href: m.evidenceLinks![0]!,
+        shippedAtIso: m.publishedAt.toISOString(),
+      }));
+  } catch {
+    return [];
+  }
+}
 
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
@@ -130,14 +168,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const pushes = await getProductPushes();
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <HomeScreen />
+      <HomeScreen pushes={pushes} />
     </>
   );
 }

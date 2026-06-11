@@ -32,6 +32,7 @@ import {
   Upload,
   X,
 } from "@/icons";
+import { consumeJoinPaste } from "@/lib/joinSeed";
 import {
   assembleNamed,
   namedFromDrop,
@@ -572,8 +573,8 @@ export function JoinWorkStep({
     void namedFromDrop(dt).then(ingestNamed);
   };
 
-  const parsePaste = async () => {
-    const input = pasteValue.trim();
+  const parsePaste = async (rawInput?: string) => {
+    const input = (rawInput ?? pasteValue).trim();
     if (!input || parsingPaste) {
       return;
     }
@@ -602,6 +603,21 @@ export function JoinWorkStep({
       setParsingPaste(false);
     }
   };
+
+  // One-action entry from the landing: a visitor-typed "what I shipped"
+  // seeded by the hero demo arrives here already in hand — run the same
+  // parse they would have triggered by hand. consumeJoinPaste is
+  // consume-once (storage cleared on read), so a remount or revisit never
+  // re-parses; chips/examples never seed in the first place.
+  useEffect(() => {
+    const seed = consumeJoinPaste();
+    if (!seed) {
+      return;
+    }
+    setPasteValue(seed);
+    void parsePaste(seed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const setCandidateTitle = (id: string, title: string) =>
     setCandidates((current) =>

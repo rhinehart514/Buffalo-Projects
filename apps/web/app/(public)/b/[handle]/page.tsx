@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { AgentViewShell } from "./AgentViewShell";
 import {
   SECTION_EMPTY_COPY,
   SECTION_EMPTY_EYEBROW,
@@ -407,82 +408,103 @@ export default async function BuilderProofPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <div className="relative mx-auto flex max-w-[1000px] flex-col gap-10 px-6 py-14 sm:py-20 md:gap-12 md:px-8 md:py-28">
-        {/* Identity leads, then one confident proof object. */}
-        <div className="flex flex-col gap-5">
-          <ProofPageIdentity
-            builder={clientBuilder}
-            siteUrl={siteUrl}
-            projectCount={visibleProjects.length}
-            vouchCount={visibleVouches.length}
-            workEntryCount={visibleWorkEntries.length}
-          />
-          <ProofActionBar
-            name={builder.name}
-            profileUrl={profileUrl}
-            contactLink={contactLink}
-            handle={handle}
-            density="hero"
-          />
-        </div>
+        {/* The record has two readers: the human view below, and the agent
+            view (the JSON twin, rendered) the shell swaps in on toggle. */}
+        <AgentViewShell handle={handle} token={profileToken}>
+          <div className="flex flex-col gap-10 md:gap-12">
+            {/* One work-record frame: identity + strongest work as a single
+                object in the first viewport (WORK-SPEC §4.3). The packet
+                renders flat inside the frame — never a card inside a card.
+                When this is the only project, the embedded packet IS the
+                projects section, so its wrapper carries the #projects
+                anchor. */}
+            <ProofPageIdentity
+              builder={clientBuilder}
+              siteUrl={siteUrl}
+              projectCount={visibleProjects.length}
+              vouchCount={visibleVouches.length}
+              workEntryCount={visibleWorkEntries.length}
+              featuredWork={
+                clientVisibleProjects[0] ? (
+                  <div
+                    id={visibleProjects.length <= 1 ? "projects" : undefined}
+                  >
+                    <FeaturedProofPacket
+                      handle={handle}
+                      project={clientVisibleProjects[0]}
+                      token={token}
+                      sharedElement={visibleProjects.length === 1}
+                      embedded
+                    />
+                  </div>
+                ) : undefined
+              }
+            />
 
-        {/* When this is the only project, the featured packet IS the projects
-            section, so it carries the #projects anchor. */}
-        <div id={visibleProjects.length <= 1 ? "projects" : undefined}>
-          <FeaturedProofPacket
-            handle={handle}
-            project={clientVisibleProjects[0]}
-            token={token}
-          />
-        </div>
+            {/* Ordered sections. One owner nudge at a time: when the timeline
+                is empty the Journey section carries the single next-step
+                nudge, so every per-section empty card stays hidden; otherwise
+                only the FIRST empty section nudges. A stack of "nothing here
+                yet" cards reads as a broken page, not a to-do list. */}
+            {(() => {
+              const journeyHasContent =
+                clientNewMilestones.length > 0 ||
+                clientLegacyMilestones.length > 0 ||
+                clientWorkEntries.length > 0;
+              let ownerNudgeShown = !journeyHasContent;
+              return sectionOrder.map((sectionId) => {
+                const node = sectionRegistry[sectionId];
+                if (!node) {
+                  const empty = SECTION_EMPTY_COPY[sectionId];
+                  if (!empty) {
+                    return null;
+                  }
+                  // A lone project is shown as the featured packet, not the grid —
+                  // so don't nudge the owner that they have "no projects yet".
+                  if (
+                    sectionId === "projects" &&
+                    visibleProjects.length === 1
+                  ) {
+                    return null;
+                  }
+                  if (ownerNudgeShown) {
+                    return null;
+                  }
+                  ownerNudgeShown = true;
+                  return (
+                    <OwnerOnlyEmptyState
+                      key={sectionId}
+                      builderUid={builder.uid}
+                      eyebrow={SECTION_EMPTY_EYEBROW[sectionId]}
+                      message={empty.message}
+                      actionLabel={empty.actionLabel}
+                      actionHref={`/b/${handle}/edit`}
+                    />
+                  );
+                }
+                return (
+                  <div
+                    key={sectionId}
+                    id={sectionId === "projects" ? "projects" : undefined}
+                    // Sections settle in as the reader reaches them — scroll-driven,
+                    // compositor-thread, static-visible where unsupported.
+                    className="scroll-reveal"
+                  >
+                    {node}
+                  </div>
+                );
+              });
+            })()}
+          </div>
+        </AgentViewShell>
 
-        {/* Ordered sections. One owner nudge at a time: when the timeline is
-            empty the Journey section carries the single next-step nudge, so
-            every per-section empty card stays hidden; otherwise only the
-            FIRST empty section nudges. A stack of "nothing here yet" cards
-            reads as a broken page, not a to-do list. */}
-        {(() => {
-          const journeyHasContent =
-            clientNewMilestones.length > 0 ||
-            clientLegacyMilestones.length > 0 ||
-            clientWorkEntries.length > 0;
-          let ownerNudgeShown = !journeyHasContent;
-          return sectionOrder.map((sectionId) => {
-            const node = sectionRegistry[sectionId];
-            if (!node) {
-              const empty = SECTION_EMPTY_COPY[sectionId];
-              if (!empty) {
-                return null;
-              }
-              // A lone project is shown as the featured packet, not the grid —
-              // so don't nudge the owner that they have "no projects yet".
-              if (sectionId === "projects" && visibleProjects.length === 1) {
-                return null;
-              }
-              if (ownerNudgeShown) {
-                return null;
-              }
-              ownerNudgeShown = true;
-              return (
-                <OwnerOnlyEmptyState
-                  key={sectionId}
-                  builderUid={builder.uid}
-                  eyebrow={SECTION_EMPTY_EYEBROW[sectionId]}
-                  message={empty.message}
-                  actionLabel={empty.actionLabel}
-                  actionHref={`/b/${handle}/edit`}
-                />
-              );
-            }
-            return (
-              <div
-                key={sectionId}
-                id={sectionId === "projects" ? "projects" : undefined}
-              >
-                {node}
-              </div>
-            );
-          });
-        })()}
+        <ProofActionBar
+          name={builder.name}
+          profileUrl={profileUrl}
+          contactLink={contactLink}
+          handle={handle}
+          density="hero"
+        />
 
         {/* Footer. */}
         <div className="pt-10 text-center">

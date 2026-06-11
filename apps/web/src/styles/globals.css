@@ -312,6 +312,7 @@
     margin: 0;
     letter-spacing: 0;
     line-height: 1.1;
+    text-wrap: balance;
   }
 
   h1 {
@@ -343,6 +344,9 @@
     @apply text-foreground-secondary;
     margin: 0;
     line-height: 1.6;
+    /* Paragraph-level line breaking (Safari 26 evaluates the whole
+       paragraph; Chromium fixes orphans). No-op where unsupported. */
+    text-wrap: pretty;
   }
 
   a {
@@ -470,6 +474,40 @@
     color: hsl(var(--foreground-secondary));
   }
 
+  /* AnchoredPopover panel — browser-positioned top-layer popover.
+     With anchor positioning it sits under its trigger and flips when it
+     would clip; without it the UA's centered placement is the fallback. */
+  .anchored-popover {
+    width: max-content;
+    max-width: 320px;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius-overlay);
+    background: hsl(var(--popover));
+    color: hsl(var(--foreground));
+    box-shadow: 0 8px 24px hsl(0 0% 0% / 0.35);
+  }
+
+  @supports (anchor-name: --a) {
+    .anchored-popover {
+      position: fixed;
+      inset: auto;
+      position-area: block-end;
+      position-try-fallbacks: flip-block;
+      margin: 0.375rem 0;
+    }
+  }
+
+  .anchored-popover:popover-open {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.2s cubic-bezier(0, 0, 0.58, 1),
+      transform 0.2s cubic-bezier(0, 0, 0.58, 1),
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+
   .animate-in {
     animation: animate-in 0.4s cubic-bezier(0, 0, 0.58, 1);
   }
@@ -542,6 +580,102 @@
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+
+  /* Optical text trimming — strips the leading above cap height and below
+     the alphabetic baseline so labels/numerals center true inside chips and
+     tiles. Chromium + Safari; no-op in Firefox. Opt-in only: it changes
+     box metrics, so apply per-component, never globally. */
+  .text-trim-cap {
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+}
+
+/* ——— View-transition spine ———————————————————————————————————————
+   The product navigates as one continuous surface. Cross-document
+   transitions cover hard navigations (shared links, full loads) for
+   free; soft App Router navigations go through next-view-transitions'
+   Link/router, which drives the same browser API. Firefox without
+   support simply snaps — no fallback code needed. */
+@view-transition {
+  navigation: auto;
+}
+
+/* Root crossfade tuned to the house motion language (EASE.out, ~butter).
+   The browser default is 0.25s ease — close, but this keeps page-level
+   motion on the same curve as component motion. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0, 0, 0.58, 1);
+}
+
+/* Shared elements (project card → project hero) get the slower settle
+   of a repositioning move, per the motion tokens. */
+::view-transition-group(*) {
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ——— Scroll-driven reveals ————————————————————————————————————————
+   Compositor-thread section reveals for public record surfaces — the
+   record unfolds as the reader moves through it. Zero JS; browsers
+   without scroll timelines render content static and fully visible
+   (the animation simply never attaches), so there is no hidden-content
+   failure mode. Keep the travel small: this is settling, not parallax. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-reveal {
+      animation: scroll-reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 38%;
+    }
+  }
+}
+
+@keyframes scroll-reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ——— Record replay ————————————————————————————————————————————————
+   The timeline reconstructs itself in time order: each .replay-item
+   carries its chronological rank in --replay-order, and activating
+   replay (data-replaying on the #journey section) staggers the existing
+   server-rendered cards back in oldest-first. The trigger sets
+   --replay-stagger so the full run stays bounded (~3s) regardless of
+   how many entries the record holds. Deterministic, run-once, opt-in. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-replaying] .replay-item {
+    animation: scroll-reveal-rise 0.3s cubic-bezier(0, 0, 0.58, 1) both;
+    animation-delay: calc(
+      var(--replay-order, 0) * var(--replay-stagger, 150ms)
+    );
+  }
+}
+
+/* Entry state for the popover's first rendered frame — must live at the
+   top level (entry transitions to/from display:none need @starting-style
+   plus the allow-discrete transitions declared on :popover-open). */
+@starting-style {
+  .anchored-popover:popover-open {
+    opacity: 0;
+    transform: translateY(4px);
   }
 }
 

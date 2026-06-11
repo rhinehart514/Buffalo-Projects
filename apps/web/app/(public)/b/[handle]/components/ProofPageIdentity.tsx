@@ -1,10 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { formatDisplayName } from "./builderPageHelpers";
 
-import { Badge, Button, Card, CardMeta, Surface } from "@/components/ui-next";
+import {
+  AnchoredPopover,
+  Badge,
+  Button,
+  CardMeta,
+  Surface,
+} from "@/components/ui-next";
 import type { Builder, GitHubStats } from "@/types/domain";
 
 function relativeTime(date: Date): string {
@@ -73,6 +79,13 @@ interface Props {
   projectCount?: number;
   vouchCount?: number;
   workEntryCount?: number;
+  /**
+   * The strongest work, embedded INSIDE the record frame — identity and
+   * work read as one object in the first viewport (WORK-SPEC §4.3), not as
+   * a stack of competing cards. When present, the "See the work" scroll
+   * CTA is dropped: the work is already in frame.
+   */
+  featuredWork?: ReactNode;
 }
 
 export function ProofPageIdentity({
@@ -80,6 +93,7 @@ export function ProofPageIdentity({
   projectCount = 0,
   vouchCount = 0,
   workEntryCount = 0,
+  featuredWork,
 }: Props) {
   // Never substitute system copy for the builder's own words — a missing
   // one-liner renders as nothing, not as boilerplate a visitor would
@@ -154,9 +168,31 @@ export function ProofPageIdentity({
                   </Badge>
                 ))}
                 {overflowCount > 0 && (
-                  <Badge variant="secondary" appearance="ghost" size="lg">
-                    +{overflowCount} more
-                  </Badge>
+                  // Inspect-on-demand: the browser positions and dismisses
+                  // the panel (top layer, light dismiss) — no portal, no JS
+                  // positioning.
+                  <AnchoredPopover
+                    id="identity-tags-overflow"
+                    triggerAriaLabel={`Show ${overflowCount} more tags`}
+                    trigger={
+                      <Badge variant="secondary" appearance="ghost" size="lg">
+                        +{overflowCount} more
+                      </Badge>
+                    }
+                  >
+                    <div className="flex max-w-[280px] flex-wrap gap-2">
+                      {uniqueTags.slice(maxTags).map((tag) => (
+                        <Badge
+                          key={tag}
+                          variant="secondary"
+                          appearance="light"
+                          size="lg"
+                        >
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+                  </AnchoredPopover>
                 )}
               </div>
             )}
@@ -187,44 +223,44 @@ export function ProofPageIdentity({
                 </div>
               )}
 
-            {(builder.projectUrl ||
-              projectCount + workEntryCount + vouchCount > 0) && (
+            {/* One primary action. When there's a live build, "Open the
+                live work" leaves the page; "See the work" scrolls. With the
+                strongest work embedded in this frame, the scroll affordance
+                is dead weight — the work is already in view, and the packet
+                carries its own "Open work". */}
+            {builder.projectUrl ? (
               <div className="mt-7 flex flex-wrap gap-3">
-                {/* One primary action. When there's a live build, "Open the
-                    live work" leaves the page and "See the work" scrolls —
-                    two genuinely different moves. With no live URL, a single
-                    primary scrolls to the work; no two buttons that do the
-                    same thing. */}
-                {builder.projectUrl ? (
-                  <>
-                    <Button asChild size="lg">
-                      <a
-                        href={builder.projectUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Open the live work
-                      </a>
-                    </Button>
-                    <Button asChild variant="secondary" size="lg">
-                      <a href="#journey">See the work</a>
-                    </Button>
-                  </>
-                ) : (
-                  <Button asChild size="lg">
+                <Button asChild size="lg">
+                  <a
+                    href={builder.projectUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open the live work
+                  </a>
+                </Button>
+                {!featuredWork && (
+                  <Button asChild variant="secondary" size="lg">
                     <a href="#journey">See the work</a>
                   </Button>
                 )}
               </div>
-            )}
+            ) : !featuredWork &&
+              projectCount + workEntryCount + vouchCount > 0 ? (
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Button asChild size="lg">
+                  <a href="#journey">See the work</a>
+                </Button>
+              </div>
+            ) : null}
           </div>
 
           {projectCount + workEntryCount + vouchCount > 0 ? (
-            <aside className="rounded-shell border border-border bg-background p-4">
+            <aside className="self-start rounded-shell border border-border bg-background p-4">
               <CardMeta className="text-foreground-tertiary">
                 At a glance
               </CardMeta>
-              <div className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-1">
+              <div className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-3">
                 <ProofSignal value={projectCount} label="Projects" />
                 <ProofSignal value={workEntryCount} label="Work entries" />
                 <ProofSignal value={vouchCount} label="Vouches" />
@@ -238,6 +274,13 @@ export function ProofPageIdentity({
           ) : null}
         </div>
       </div>
+
+      {featuredWork && (
+        <div className="border-t border-border px-5 py-6 sm:px-7 sm:py-7">
+          <p className="eyebrow">Strongest work</p>
+          <div className="mt-4">{featuredWork}</div>
+        </div>
+      )}
     </Surface>
   );
 }
@@ -270,13 +313,15 @@ function ProofSignal({ value, label }: { value: number; label: string }) {
   if (value === 0) {
     return null;
   }
+  // Dense telemetry rows, not tiles: the rail must never be taller than the
+  // identity it annotates, or the record frame fills with dead air.
   return (
-    <Card variant="panel" radius="md" padding="xs" className="px-3 py-3">
-      <p className="text-[24px] font-semibold leading-none text-foreground">
+    <div className="flex items-baseline gap-2">
+      <p className="text-trim-cap text-[20px] font-semibold leading-none text-foreground">
         {value}
       </p>
-      <p className="mt-1 text-[11px] text-foreground-tertiary">{label}</p>
-    </Card>
+      <p className="text-[11px] text-foreground-tertiary">{label}</p>
+    </div>
   );
 }
 

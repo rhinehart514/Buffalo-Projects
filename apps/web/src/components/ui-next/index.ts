@@ -5,6 +5,7 @@
 
 // Buttons + inputs
 export { ActionButton } from "./ActionButton";
+export { AnchoredPopover } from "./AnchoredPopover";
 export { Button } from "./Button";
 export { Input, Select, Textarea } from "./Input";
 export { Switch } from "./Switch";

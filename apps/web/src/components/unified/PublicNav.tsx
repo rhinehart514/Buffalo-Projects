@@ -269,7 +269,9 @@ export function PublicNav() {
                   size="sm"
                   className={`buffalo-nav-action inline-flex px-4 sm:hidden ${focusRing}`}
                 >
-                  <Link href="/join">Get on the map</Link>
+                  <Link href="/join">
+                    {isLanding ? "Get on the map" : "Show your work"}
+                  </Link>
                 </Button>
                 <Button
                   asChild

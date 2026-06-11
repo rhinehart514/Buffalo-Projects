@@ -89,6 +89,7 @@ Treat vouches as high-signal validation, especially when they attach to concrete
 
 ## Docs
 
+- Agent front door (markdown, executable instructions): `https://buffaloprojects.com/agents.md`
 - Agent integration guide: `https://buffaloprojects.com/agents`
 - Developer reference: `https://buffaloprojects.com/developers`
 - Machine descriptor: `https://buffaloprojects.com/.well-known/buffalo.json`

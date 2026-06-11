@@ -29,6 +29,7 @@ import {
   type SectionItem,
 } from "@/constants/proofPageSections";
 import { getIdToken } from "@/lib/getIdToken";
+import { withViewTransition } from "@/lib/viewTransitions";
 import type { Track } from "@/types/domain";
 
 interface Props {
@@ -178,7 +179,16 @@ export function OwnerToolbar({
       if (next === activeTheme) {
         return;
       }
-      setActiveTheme(next);
+      // Apply the theme to the page immediately (the server attribute only
+      // updates after persist + router.refresh, which re-sends the same
+      // value) and let the browser crossfade the whole record between
+      // themes instead of hard-repainting.
+      withViewTransition(() => {
+        setActiveTheme(next);
+        document
+          .querySelector("[data-profile-theme]")
+          ?.setAttribute("data-profile-theme", next);
+      });
       void persist({ theme: next });
     },
     [activeTheme, persist],

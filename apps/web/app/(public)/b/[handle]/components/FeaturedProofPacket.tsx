@@ -1,17 +1,31 @@
+import { ExternalLink } from "lucide-react";
+import { Link } from "next-view-transitions";
+
 import type { PublicProjectClient } from "./publicTypes";
 
-import { FeaturedProjectProof } from "@/components/ui-next";
+import { Button, FeaturedProjectProof } from "@/components/ui-next";
 
 interface FeaturedProofPacketProps {
   handle: string;
   project: PublicProjectClient | undefined;
   token?: string;
+  /**
+   * Marks this packet as the page's shared element for the view transition
+   * into the project page. Only set when the packet is the project's sole
+   * representation — the ProjectGrid card carries the name otherwise, and a
+   * duplicated view-transition-name aborts the whole transition.
+   */
+  sharedElement?: boolean;
+  /** Renders flat inside the identity record frame instead of as its own card. */
+  embedded?: boolean;
 }
 
 export function FeaturedProofPacket({
   handle,
   project,
   token,
+  sharedElement = false,
+  embedded = false,
 }: FeaturedProofPacketProps) {
   if (!project) {
     return null;
@@ -49,10 +63,24 @@ export function FeaturedProofPacket({
 
   return (
     <FeaturedProjectProof
+      style={
+        sharedElement
+          ? { viewTransitionName: `vt-project-${project.id}` }
+          : undefined
+      }
       title={project.title}
       claim={proofClaims[0]}
-      href={href}
-      actionLabel="Open work"
+      embedded={embedded}
+      // Soft navigation through the view-transition router, so the packet
+      // grows into the project hero instead of hard-reloading.
+      action={
+        <Button asChild size="sm" variant="secondary">
+          <Link href={href} prefetch={false}>
+            Open work
+            <ExternalLink aria-hidden />
+          </Link>
+        </Button>
+      }
       artifactLabel="Backed by"
       strongestArtifact={
         hasArtifactContent ? (

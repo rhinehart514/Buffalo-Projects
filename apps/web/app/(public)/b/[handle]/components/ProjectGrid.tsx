@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 
 import { ArtifactBadge } from "./ArtifactBadge";
 import type { PublicProjectClient } from "./publicTypes";
@@ -112,6 +112,10 @@ function ProjectCard({
       padding="none"
       radius="xl"
       className={cn("bg-background", compact && "h-full")}
+      // Shared element: this card grows into the project page's hero
+      // surface during navigation (view transition). The name must match
+      // the hero's exactly and be unique per page — project id gives both.
+      style={{ viewTransitionName: `vt-project-${project.id}` }}
     >
       <Link href={projectHref(handle, project, shareToken)} prefetch={false}>
         {project.coverImageUrl && !compact && (

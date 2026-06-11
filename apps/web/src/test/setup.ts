@@ -2,6 +2,8 @@ import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 import "@testing-library/jest-dom";
 
+import type * as NextLinkModule from "next/link";
+
 const originalStderrWrite = process.stderr.write.bind(process.stderr);
 const suppressedStderrPatterns = [/Could not parse CSS stylesheet/];
 
@@ -24,6 +26,24 @@ process.stderr.write = ((chunk, encoding, callback) => {
 // Cleanup after each test
 afterEach(() => {
   cleanup();
+});
+
+// next-view-transitions' Link/router need a mounted App Router (its
+// useTransitionRouter calls next/navigation's useRouter, which throws in
+// jsdom). Tests render the plain next/link instead — the transition layer
+// is browser behavior, not what component tests assert.
+vi.mock("next-view-transitions", async () => {
+  const link = await vi.importActual<typeof NextLinkModule>("next/link");
+  return {
+    Link: link.default,
+    ViewTransitions: ({ children }: { children: unknown }) => children,
+    useTransitionRouter: () => ({
+      push: vi.fn(),
+      replace: vi.fn(),
+      back: vi.fn(),
+      prefetch: vi.fn(),
+    }),
+  };
 });
 
 // Ensure localStorage is available in Node test environment

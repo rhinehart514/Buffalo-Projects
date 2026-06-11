@@ -177,6 +177,18 @@ export interface FeaturedProjectProofProps extends ComponentPropsWithoutRef<"art
   actionLabel?: string;
   artifactLabel?: string;
   strongestArtifact?: ReactNode;
+  /**
+   * Replaces the internally-built anchor action. Lets the app layer pass a
+   * router-aware link (e.g. a view-transition Link) while this primitive
+   * stays router-agnostic.
+   */
+  action?: ReactNode;
+  /**
+   * Renders without its own Surface chrome, for placement inside a parent
+   * frame — the identity record embeds the strongest work as a flat region,
+   * never as a card inside a card.
+   */
+  embedded?: boolean;
 }
 
 export function FeaturedProjectProof({
@@ -187,19 +199,24 @@ export function FeaturedProjectProof({
   actionLabel = "Open work",
   artifactLabel = "Backed by",
   strongestArtifact,
+  action,
+  embedded = false,
   className,
   ...props
 }: FeaturedProjectProofProps) {
-  return (
-    <Surface
-      as="article"
-      data-slot="featured-project-proof"
-      variant="panel"
-      radius="lg"
-      padding="lg"
-      className={cn("text-foreground", className)}
-      {...props}
-    >
+  const resolvedAction =
+    action ??
+    (href ? (
+      <Button asChild size="sm" variant="secondary">
+        <a href={href}>
+          {actionLabel}
+          <ExternalLink aria-hidden />
+        </a>
+      </Button>
+    ) : null);
+
+  const body = (
+    <>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-xl font-semibold tracking-normal text-foreground">
@@ -211,14 +228,7 @@ export function FeaturedProjectProof({
             </p>
           )}
         </div>
-        {href && (
-          <Button asChild size="sm" variant="secondary">
-            <a href={href}>
-              {actionLabel}
-              <ExternalLink aria-hidden />
-            </a>
-          </Button>
-        )}
+        {resolvedAction}
       </div>
 
       {strongestArtifact && (
@@ -237,6 +247,32 @@ export function FeaturedProjectProof({
           </Badge>
         </div>
       )}
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <article
+        data-slot="featured-project-proof"
+        className={cn("text-foreground", className)}
+        {...props}
+      >
+        {body}
+      </article>
+    );
+  }
+
+  return (
+    <Surface
+      as="article"
+      data-slot="featured-project-proof"
+      variant="panel"
+      radius="lg"
+      padding="lg"
+      className={cn("text-foreground", className)}
+      {...props}
+    >
+      {body}
     </Surface>
   );
 }

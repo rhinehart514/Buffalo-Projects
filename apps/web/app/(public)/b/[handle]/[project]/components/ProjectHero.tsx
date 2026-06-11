@@ -66,6 +66,10 @@ export function ProjectHero({
 
   return (
     <PublicProjectHero
+      // Shared element: the profile grid's project card grows into this
+      // hero during navigation (view transition). Must mirror the card's
+      // name in ProjectGrid exactly.
+      style={{ viewTransitionName: `vt-project-${project.id}` }}
       maker={builder.name}
       title={project.title}
       claim={project.description || packetAsk}

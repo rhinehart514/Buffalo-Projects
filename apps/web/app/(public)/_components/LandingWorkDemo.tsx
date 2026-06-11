@@ -11,6 +11,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { seedJoinPaste } from "@/lib/joinSeed";
+
 /**
  * LandingWorkDemo — the film, made playable.
  *
@@ -971,6 +973,10 @@ export function LandingWorkDemo({ playable }: { playable?: boolean } = {}) {
     playable ?? HERO_PLAYABLE_DEFAULT,
   );
   const [value, setValue] = useState("");
+  // True when the current run came from the visitor's OWN typing — only then
+  // does the text seed /join. The fictional example chips never seed: a
+  // made-up project must never reach a real record.
+  const [seeded, setSeeded] = useState(false);
   const built = !draft.isExample;
   const done = built && step >= YOUR_FINAL;
 
@@ -990,11 +996,18 @@ export function LandingWorkDemo({ playable }: { playable?: boolean } = {}) {
   }, [play]);
 
   const submit = useCallback(
-    (raw: string) => {
+    (raw: string, opts: { seed?: boolean } = {}) => {
       const text = raw.trim();
       if (!text) {
         return;
       }
+      // A chip's text re-submitted through the form is still fiction —
+      // exact matches of the prefilled examples never seed.
+      const seedable = !!opts.seed && !EXAMPLES.includes(text);
+      if (seedable) {
+        seedJoinPaste(text);
+      }
+      setSeeded(seedable);
       stopLoop();
       play(parseShip(text), { loop: false });
     },
@@ -1003,7 +1016,7 @@ export function LandingWorkDemo({ playable }: { playable?: boolean } = {}) {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    submit(value);
+    submit(value, { seed: true });
   };
 
   const replayExample = useCallback(() => {
@@ -1103,7 +1116,9 @@ export function LandingWorkDemo({ playable }: { playable?: boolean } = {}) {
                   href="/join"
                   className="text-[13.5px] font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"
                 >
-                  Make it real → claim your handle
+                  {seeded
+                    ? "Keep this → claim your handle"
+                    : "Make it real → claim your handle"}
                 </Link>
                 <button
                   type="button"
@@ -1113,7 +1128,9 @@ export function LandingWorkDemo({ playable }: { playable?: boolean } = {}) {
                   ↺ watch the example
                 </button>
                 <span className="text-[11.5px] text-foreground/40">
-                  This is a preview — nothing’s saved yet.
+                  {seeded
+                    ? "Nothing’s saved yet — your paste comes with you."
+                    : "This is a preview — nothing’s saved yet."}
                 </span>
               </m.div>
             )}
