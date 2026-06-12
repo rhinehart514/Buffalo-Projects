@@ -15,9 +15,11 @@ import {
   Button,
   ChoiceCard,
   Input,
+  Select,
 } from "@/components/ui-next";
 
 type IdentityTrack = "builder" | "impact";
+type EvidenceTrack = "code" | "product" | "content" | "service" | "impact";
 
 interface IdentitySectionProps {
   userId: string;
@@ -27,6 +29,8 @@ interface IdentitySectionProps {
   setOneLiner: Dispatch<SetStateAction<string>>;
   track: IdentityTrack;
   setTrack: Dispatch<SetStateAction<IdentityTrack>>;
+  evidenceTrack: EvidenceTrack;
+  setEvidenceTrack: Dispatch<SetStateAction<EvidenceTrack>>;
   skills: string[];
   setSkills: Dispatch<SetStateAction<string[]>>;
   skillDraft: string;
@@ -42,6 +46,14 @@ const TRACK_OPTIONS = [
   { value: "impact" as const, label: "Impact Builder" },
 ];
 
+const EVIDENCE_TRACK_OPTIONS: { value: EvidenceTrack; label: string }[] = [
+  { value: "code", label: "Code / software" },
+  { value: "product", label: "Product / design" },
+  { value: "content", label: "Content / writing" },
+  { value: "service", label: "Service / operations" },
+  { value: "impact", label: "Civic / impact" },
+];
+
 export function IdentitySection({
   userId,
   name,
@@ -50,6 +62,8 @@ export function IdentitySection({
   setOneLiner,
   track,
   setTrack,
+  evidenceTrack,
+  setEvidenceTrack,
   skills,
   setSkills,
   skillDraft,
@@ -117,6 +131,27 @@ export function IdentitySection({
             );
           })}
         </div>
+      </div>
+
+      {/* Evidence track */}
+      <div className="flex flex-col gap-2">
+        <p className="text-[13px] font-medium text-foreground-secondary">
+          What kind of work do you ship?
+        </p>
+        <Select
+          value={evidenceTrack}
+          onChange={(e) => setEvidenceTrack(e.target.value as EvidenceTrack)}
+          className="text-[13px]"
+        >
+          {EVIDENCE_TRACK_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </Select>
+        <p className="text-[12px] text-foreground-secondary">
+          Sets the correct label on your public page for non-code builders.
+        </p>
       </div>
 
       {/* Skills */}

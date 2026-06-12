@@ -339,9 +339,9 @@ export function JoinRecordPreview({
             {JSON.stringify(buildAgentPreview(candidates, eventName), null, 2)}
           </pre>
           <p className="mt-2 text-[11.5px] leading-5 text-foreground-tertiary">
-            What an AI agent reads at your JSON twin once you publish. Each
-            entry carries its trust source — agents can tell linked work from
-            claims.
+            The shape your JSON twin takes once saved. Agents can read it once
+            you make the record public. Each entry carries its trust source —
+            agents can tell linked work from claims.
           </p>
         </div>
       ) : view === "page" ? (

@@ -17,7 +17,6 @@ interface Props {
   project: Project;
   handle: string;
   visibility: PublicProofVisibility;
-  evidencePointCount: number;
   primaryInspectionHref: string | undefined;
   packetAsk: string | undefined;
   supportingUrls: string[];
@@ -48,7 +47,6 @@ export function ProjectHero({
   project,
   handle,
   visibility,
-  evidencePointCount,
   primaryInspectionHref,
   packetAsk,
   supportingUrls,
@@ -74,7 +72,6 @@ export function ProjectHero({
       title={project.title}
       claim={project.description || packetAsk}
       visibility={visibility}
-      evidenceCount={evidencePointCount}
       primaryInspectionHref={primaryInspectionHref}
       primaryInspectionLabel={
         project.projectUrl
@@ -133,46 +130,38 @@ export function ProjectHero({
           {/*
             Start-here aside. When the builder has a current ask, that is the
             single highest-value thing a reviewer can act on, so it leads here
-            above the fold — with its own Respond CTA — and is the page's only
-            home for the ask. Otherwise we show one plain-English line on where
-            to begin. No numbered "how to read this page" instructions: show
-            the work, don't explain the page.
+            above the fold — with its own Respond CTA. No ask: no aside card;
+            the orientation line is removed per the no-platform-voice rule.
           */}
-          <aside>
-            <Card
-              variant="panel"
-              padding="sm"
-              radius="md"
-              className="flex flex-col gap-3"
-            >
-              {packetAsk ? (
-                <>
-                  <div>
-                    <CardMeta>What they&rsquo;re asking</CardMeta>
-                    <p className="mt-1.5 text-sm leading-6 text-foreground">
-                      {packetAsk}
-                    </p>
-                  </div>
-                  {contactLink ? (
-                    <AskRespondButton
-                      contactLink={contactLink}
-                      handle={handle}
-                      projectId={project.id}
-                    />
-                  ) : null}
-                </>
-              ) : (
-                <CardMeta>Start here</CardMeta>
-              )}
-              {/* One plain-English orientation line, always shown — under the
-                  ask when one exists, on its own otherwise. */}
-              <div className={packetAsk ? "border-t border-border pt-3" : ""}>
-                <CardDescription className="text-xs leading-5">
-                  {orientation}
-                </CardDescription>
-              </div>
-            </Card>
-          </aside>
+          {packetAsk ? (
+            <aside>
+              <Card
+                variant="panel"
+                padding="sm"
+                radius="md"
+                className="flex flex-col gap-3"
+              >
+                <div>
+                  <CardMeta>What they&rsquo;re asking</CardMeta>
+                  <p className="mt-1.5 text-sm leading-6 text-foreground">
+                    {packetAsk}
+                  </p>
+                </div>
+                {contactLink ? (
+                  <AskRespondButton
+                    contactLink={contactLink}
+                    handle={handle}
+                    projectId={project.id}
+                  />
+                ) : null}
+                <div className="border-t border-border pt-3">
+                  <CardDescription className="text-xs leading-5">
+                    {orientation}
+                  </CardDescription>
+                </div>
+              </Card>
+            </aside>
+          ) : null}
         </div>
       }
     />

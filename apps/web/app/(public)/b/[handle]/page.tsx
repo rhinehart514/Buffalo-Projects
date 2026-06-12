@@ -82,7 +82,7 @@ export async function generateMetadata({
   }
 
   const displayName = formatDisplayName(builder.name);
-  const description = builder.oneLiner || `${displayName}'s builder journey`;
+  const description = builder.oneLiner || undefined;
 
   const siteUrl = getSiteUrl();
   const profileToken = isProfileShareToken(builder, token) ? token : undefined;
@@ -297,12 +297,7 @@ export default async function BuilderProofPage({
       visibleVouches.length > 0 ? (
         <div className="flex flex-col gap-3">
           <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="eyebrow">Witnessed work</p>
-              <h2 className="mt-2 text-[22px] font-semibold text-foreground">
-                People who saw the work happen.
-              </h2>
-            </div>
+            <p className="eyebrow">Vouches</p>
             <Badge variant="secondary" appearance="light" size="lg">
               {visibleVouches.length} vouch
               {visibleVouches.length === 1 ? "" : "es"}

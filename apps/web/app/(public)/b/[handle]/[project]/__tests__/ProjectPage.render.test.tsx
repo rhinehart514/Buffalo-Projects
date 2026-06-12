@@ -97,7 +97,6 @@ describe("ProjectPage reviewer project", () => {
       />,
     );
 
-    expect(screen.getByText("Project work record")).toBeInTheDocument();
     // The title now appears in multiple surfaces (hero + sticky mobile bar);
     // assert presence, not uniqueness.
     expect(screen.getAllByText("Campus Food Prototype").length).toBeGreaterThan(
@@ -106,7 +105,7 @@ describe("ProjectPage reviewer project", () => {
     expect(
       screen.getByText("A student ordering workflow for three dining halls."),
     ).toBeInTheDocument();
-    // The hero aside leads with the builder's real ask, then one
+    // The hero aside leads with the builder’s real ask, then one
     // plain-English orientation line — no numbered page instructions.
     expect(screen.getByText("What they’re asking")).toBeInTheDocument();
     expect(
@@ -118,8 +117,11 @@ describe("ProjectPage reviewer project", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByText("Link-only").length).toBeGreaterThan(0);
-    expect(screen.getByText("Sources visible")).toBeInTheDocument();
-    expect(screen.getByText("8 sources")).toBeInTheDocument();
+    // Platform-voice labels ("Project work record", "Sources visible",
+    // aggregate source count) are removed from the hero — the ProofStat
+    // grid below carries the breakdown.
+    expect(screen.queryByText("Project work record")).toBeNull();
+    expect(screen.queryByText("Sources visible")).toBeNull();
     expect(screen.getAllByText("Open the live work").length).toBeGreaterThan(0);
     // The reviewer-timeline section was removed — it duplicated the work
     // log and sources in system vocabulary.

@@ -48,26 +48,16 @@ function getVouchCountForProject(project: Project, vouches: Vouch[]): number {
 
 function firstProofLine(
   project: Project,
-  entryCount: number,
-  vouchCount: number,
+  _entryCount: number,
+  _vouchCount: number,
 ): string | null {
+  // Only surface a proof line when the builder has authored one — never
+  // fabricate a fallback sentence from structural signals.
   if (project.proofStatements?.[0]) {
     return project.proofStatements[0];
   }
   if (project.metricValue && project.metricLabel) {
-    return `Outcome attached: ${project.metricValue} ${project.metricLabel}.`;
-  }
-  if (entryCount > 0) {
-    return "Dated work entries show how this moved from idea to shipped work.";
-  }
-  if (vouchCount > 0) {
-    return "External validation is tied directly to this project.";
-  }
-  if (project.githubRepoUrl) {
-    return "Source code is linked for reviewers to inspect.";
-  }
-  if (project.projectUrl) {
-    return "Live work is available to open and evaluate.";
+    return `${project.metricValue} ${project.metricLabel}`;
   }
   return null;
 }
@@ -256,16 +246,7 @@ export function ProjectGrid({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="eyebrow">Projects</p>
-          <h2 className="mt-2 text-[22px] font-semibold text-foreground">
-            Projects people can inspect.
-          </h2>
-          <p className="mt-2 max-w-[620px] text-[13px] leading-5 text-foreground-secondary">
-            Each project card shows what was built, what makes it believable,
-            and what a reviewer should inspect first.
-          </p>
-        </div>
+        <p className="eyebrow">Projects</p>
         <Badge variant="secondary" appearance="light" size="lg">
           {projects.length} project{projects.length === 1 ? "" : "s"}
         </Badge>

@@ -192,6 +192,23 @@ export function JoinWorkStep({
     folderInputRef.current?.setAttribute("webkitdirectory", "");
   }, []);
 
+  // Warn before tab close if the builder is anonymous and has unsaved work.
+  // The draft is sessionStorage-only — it vanishes when the tab closes.
+  useEffect(() => {
+    if (mode !== "anonymous") {
+      return;
+    }
+    const hasDraft = candidates.some((c) => c.included);
+    if (!hasDraft) {
+      return;
+    }
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [mode, candidates]);
+
   // Keep a valid primary at all times: default to the first included candidate.
   useEffect(() => {
     const included = candidates.filter((c) => c.included);
@@ -661,12 +678,12 @@ export function JoinWorkStep({
       <AuthHeader
         title={
           mode === "anonymous"
-            ? "See your work as a record"
+            ? "Add what you shipped"
             : "Pull in the work worth showing"
         }
         description={
           mode === "anonymous"
-            ? "Paste a repo, a Devpost link, a doc or résumé — or describe one shipped thing. No account needed yet; pick what to keep."
+            ? "Paste a repo, a Devpost link, a doc or résumé — or describe one shipped thing. This is a draft in this tab only; create an account to save it."
             : "Connect GitHub and pick repos, drop résumés or files, or paste a link. Pick what to keep — everything lands privately."
         }
         className="mb-7 max-w-[560px]"

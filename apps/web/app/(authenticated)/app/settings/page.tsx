@@ -73,6 +73,9 @@ export default function SettingsPage() {
   const [name, setName] = useState("");
   const [oneLiner, setOneLiner] = useState("");
   const [track, setTrack] = useState<"builder" | "impact">("builder");
+  const [evidenceTrack, setEvidenceTrack] = useState<
+    "code" | "product" | "content" | "service" | "impact"
+  >("code");
   const [skills, setSkills] = useState<string[]>([]);
   const [skillDraft, setSkillDraft] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
@@ -116,6 +119,9 @@ export default function SettingsPage() {
         "",
     );
     setSkills(b.tags ?? []);
+    if (b.evidenceTrack) {
+      setEvidenceTrack(b.evidenceTrack);
+    }
     setLinkedinConnected(Boolean(b.socialLinks?.linkedin));
     const privacy =
       b.privacy ??
@@ -444,6 +450,7 @@ export default function SettingsPage() {
         avatarUrl: avatarUrl.trim(),
         tags: skills,
         track,
+        evidenceTrack,
       });
       if (ok) {
         toast.success("Identity saved.");
@@ -723,6 +730,8 @@ export default function SettingsPage() {
                 setOneLiner={setOneLiner}
                 track={track}
                 setTrack={setTrack}
+                evidenceTrack={evidenceTrack}
+                setEvidenceTrack={setEvidenceTrack}
                 skills={skills}
                 setSkills={setSkills}
                 skillDraft={skillDraft}

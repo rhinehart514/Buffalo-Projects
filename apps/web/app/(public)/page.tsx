@@ -47,7 +47,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "Buffalo Projects turns projects, links, docs, and commits into a work record with receipts — real sources and on-the-record vouches college builders in Buffalo can send for mentors and opportunities.";
+  "Buffalo Projects turns projects, links, docs, and commits into a work record with receipts — real sources and on-the-record vouches builders in Buffalo and Western New York can send for mentors and opportunities.";
 
 // Profiles the brand owns. Each verified entry helps AI answer engines resolve
 // "Buffalo Projects" to a trusted entity (the sameAs lever, ~+34% citation lift).
@@ -60,7 +60,7 @@ const SAME_AS = ["https://x.com/buffaloprojects"];
 const FAQ = [
   {
     q: "What is Buffalo Projects?",
-    a: "Buffalo Projects is a work-velocity record for college builders in Buffalo, NY. It turns your projects, links, docs, and commits into one page you can send for vouches, mentors, and opportunities — showing what you actually shipped and how it changed over time, instead of just claiming experience.",
+    a: "Buffalo Projects is a work record for builders in Buffalo, NY. It turns your projects, links, docs, and commits into one page you can send for vouches, mentors, and opportunities — showing what you actually shipped and how it changed over time, instead of just claiming experience. It works for any kind of builder: software, hardware, design, civic, research, or operations.",
   },
   {
     q: "Do I need GitHub to use Buffalo Projects?",
@@ -80,7 +80,7 @@ const FAQ = [
   },
   {
     q: "Who is Buffalo Projects for?",
-    a: "College builders shipping in Buffalo and Western New York — students and recent grads at UB, Buffalo State, Canisius and nearby schools who build things and want that work to count toward vouches, mentors, and opportunities.",
+    a: "Builders in Buffalo and Western New York who ship things and want that work to count — toward vouches, mentors, grants, events, and opportunities. That includes code, hardware, design, research, civic work, and operations. Students, recent grads, and working builders at any stage.",
   },
   {
     q: "Can AI tools and agents read my Buffalo Projects profile?",

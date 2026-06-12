@@ -100,7 +100,7 @@ export function ProofActionBar({
 
   const handleCopyAsApplication = useCallback(async () => {
     trackClick({ type: "share", handle, projectId, targetUrl: profileUrl });
-    const snippet = `Here is my Buffalo Projects profile with projects, evidence, and vouches: ${profileUrl}\n\nIt ties project evidence, milestones, skills, and validation to real work.`;
+    const snippet = `${profileUrl}`;
     const ok = await copyText(snippet);
     if (ok) {
       toast.success("Application snippet copied");

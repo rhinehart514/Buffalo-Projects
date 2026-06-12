@@ -191,8 +191,7 @@ export function ProofTimeline({
         </div>
         {strongestArtifact && (
           <div className="mt-4 rounded-panel border border-border bg-muted/45 p-3">
-            <p className="eyebrow-strong">Primary work source</p>
-            <div className="mt-1 text-sm leading-6 text-foreground">
+            <div className="text-sm leading-6 text-foreground">
               {strongestArtifact}
             </div>
           </div>

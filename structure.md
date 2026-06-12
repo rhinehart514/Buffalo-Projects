@@ -124,7 +124,9 @@ gtm (events — a severed temporary asset, own headerless route).
    *record*, not "work" abstractly; and (b) "work-velocity record" is dead
    as *public* copy (undiscoverable — POSITIONING.md), though fine as
    internal vocabulary. Propagate the re-anchoring to WORK-SPEC.
-4. **Audience drift RESOLVED, not yet propagated** — the committed mission
-   and positioning set the audience as the whole Buffalo builder ecosystem
-   (not "college builders"). STRATEGY.md / WORK-SPEC / gtm-context still
-   say "college builders" — stale; fix on next pass.
+4. **~~Audience drift~~ RESOLVED + PROPAGATED (2026-06-12)** — audience
+   updated to the whole Buffalo / WNY builder ecosystem (artifact-agnostic:
+   code, hardware, civic/operator, docs) in STRATEGY.md §Audience,
+   WORK-SPEC §0/§9/§10, and gtm-context.md ICP + Personas. Routing reframe
+   (record routes builder to matching opportunities — single-player-first,
+   aggregated public supply) added to STRATEGY.md §6 and gtm-context.md.

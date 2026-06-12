@@ -8,16 +8,19 @@ interface Props {
 }
 
 export function ProjectVouches({ vouches }: Props) {
+  // Suppress anonymous vouches — unverifiable and dilute named ones.
+  const namedVouches = vouches.filter((v) => v.authorName);
+  if (namedVouches.length === 0) {
+    return null;
+  }
   return (
     <div className="flex flex-col gap-4">
       <SectionHeader
         label="Vouches"
-        title="Outside validation."
-        detail="Named people can validate the contribution, outcome, and context."
-        count={`${vouches.length} vouch${vouches.length === 1 ? "" : "es"}`}
+        count={`${namedVouches.length} vouch${namedVouches.length === 1 ? "" : "es"}`}
       />
       <div className="grid gap-3">
-        {vouches.map((v) => (
+        {namedVouches.map((v) => (
           <Card key={v.id} padding="md">
             {v.text && (
               <p className="text-[15px] leading-7 text-foreground">
@@ -35,7 +38,7 @@ export function ProjectVouches({ vouches }: Props) {
               </CardDescription>
             )}
             <CardMeta className="normal-case tracking-normal text-foreground">
-              {v.authorName ? v.authorName : "Anonymous"}
+              {v.authorName}
               {v.authorRole ? `, ${v.authorRole}` : ""}
               {v.relationship ? ` · ${v.relationship}` : ""}
             </CardMeta>

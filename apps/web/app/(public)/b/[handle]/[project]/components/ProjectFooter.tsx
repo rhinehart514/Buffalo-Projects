@@ -17,14 +17,12 @@ export function ProjectFooter({ handle, builderHref }: Props) {
         ← Full profile
       </Link>
       <p className="text-xs text-foreground-secondary/60">
-        Built on{" "}
         <Link
           href="/"
           className="text-foreground-secondary/60 transition-colors hover:text-foreground"
         >
           Buffalo Projects
-        </Link>{" "}
-        · Create your own project-backed profile
+        </Link>
       </p>
     </div>
   );

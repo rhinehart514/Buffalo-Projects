@@ -15,8 +15,8 @@ const SITE_URL = "https://buffaloprojects.com";
 
 const AGENTS_MD = `# Buffalo Projects — agent guide
 
-Buffalo Projects is a work-velocity record for college builders in Buffalo,
-NY. A builder's record holds shipped projects, timestamped work entries,
+Buffalo Projects is a durable record of what builders in Buffalo, NY ship.
+A builder's record holds shipped projects, timestamped work entries,
 evidence links, and on-the-record vouches. Each builder has a public page at
 \`${SITE_URL}/b/{handle}\` and a machine-readable JSON twin at
 \`${SITE_URL}/b/{handle}/json\`. You (the agent) can read any public record
@@ -115,14 +115,20 @@ Synthesis and validation
 - \`buffalo.request_vouch\` — create a validation link after real work is
   logged.
 
+Match a builder to Buffalo opportunities
+- \`buffalo.match_targets\` — match a builder's record against aggregated
+  public Buffalo opportunities (events, grants, programs). Source data is
+  public supply only — no seeded marketplace, no referrals, no placement
+  guarantees.
+- \`buffalo.list_opportunities\` — list aggregated public Buffalo opportunities
+  by type, date, or tag.
+
 Notes:
 - MCP-created projects are private/link-only until the builder publishes
   them. Publishing is always an explicit human choice.
 - A terminal CLI also exists (\`npm install -g buffalo-projects\`, auth via
   \`buffalo login\` or \`BUFFALO_TOKEN\`), but the MCP server above is the
   primary agent write path.
-- Buffalo Projects has no opportunity marketplace, matching, or routing
-  today. Do not describe its data as available opportunities.
 
 ## HANDOFF — what to send your human
 

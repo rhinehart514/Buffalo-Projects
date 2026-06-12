@@ -135,7 +135,6 @@ export function PublicProjectHero({
       {...props}
     >
       <CoreObjectFrame
-        eyebrow="Project work record"
         icon={<UserRound aria-hidden />}
         title={title}
         description={claim}
@@ -147,8 +146,6 @@ export function PublicProjectHero({
           </span>
         }
         evidenceCount={evidenceCount}
-        trustState="secondary"
-        trustLabel="Sources visible"
         reviewState="secondary"
         reviewLabel={visibilityState.label}
         strongestArtifact={strongestArtifact}

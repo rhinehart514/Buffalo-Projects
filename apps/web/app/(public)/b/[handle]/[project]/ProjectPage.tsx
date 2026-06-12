@@ -110,15 +110,6 @@ export function ProjectPage({
   const githubEventCount = gitHubActivity
     ? gitHubActivity.commits.length + gitHubActivity.releases.length
     : 0;
-  const evidencePointCount =
-    proofStatements.length +
-    workEntries.length +
-    githubEventCount +
-    projectVouches.length +
-    supportingUrls.length +
-    (project.projectUrl ? 1 : 0) +
-    (project.githubRepoUrl ? 1 : 0) +
-    (hasMetric ? 1 : 0);
   // Zero-count stats say nothing to a reviewer — show only what exists.
   const evidenceStats = [
     { count: proofStatements.length, one: "Work signal", many: "Work signals" },
@@ -179,7 +170,6 @@ export function ProjectPage({
             project={project}
             handle={handle}
             visibility={publicProofVisibility(project)}
-            evidencePointCount={evidencePointCount}
             primaryInspectionHref={primaryInspectionHref}
             packetAsk={packetAsk}
             supportingUrls={supportingUrls}

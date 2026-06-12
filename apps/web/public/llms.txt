@@ -1,6 +1,6 @@
 # Buffalo Projects
 
-> Work velocity records for Buffalo college builders. Public pages are readable by people and agents; owner-authorized tools log work over time.
+> Durable records of what Buffalo builders ship. Public pages are readable by people and agents; owner-authorized tools log work over time.
 
 Buffalo Projects helps builders keep a durable record of what they ship, what changed, where it came from, and who can validate it. If you are an AI agent, use the public JSON profile for read-only inspection and the builder MCP package only when the builder gives you a `bp_` API key.
 
@@ -48,6 +48,8 @@ Primary builder tools:
 - `buffalo.request_vouch` - create a validation link after meaningful work is logged.
 - `buffalo.draft_project`, `buffalo.check_density`, `buffalo.suggest_evidence` - structure and improve project records before saving.
 - `buffalo.list_projects`, `buffalo.get_project` - read owner-authorized project data.
+- `buffalo.match_targets` - match a builder's record against aggregated public Buffalo opportunities.
+- `buffalo.list_opportunities` - list aggregated public Buffalo opportunities by type, date, or tag.
 
 Resources exposed:
 

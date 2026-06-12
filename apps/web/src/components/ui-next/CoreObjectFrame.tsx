@@ -144,7 +144,6 @@ export function CoreObjectFrame({
 
       {strongestArtifact && (
         <div className="border-t border-border pt-3">
-          <p className="eyebrow-strong mb-1">Primary work source</p>
           <div className="text-sm text-foreground">{strongestArtifact}</div>
         </div>
       )}

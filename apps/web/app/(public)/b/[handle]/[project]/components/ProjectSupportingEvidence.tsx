@@ -19,8 +19,6 @@ export function ProjectSupportingEvidence({
     <div className="flex flex-col gap-4">
       <SectionHeader
         label="Supporting sources"
-        title="Source links behind the work."
-        detail="These links give reviewers more context without exposing private editor access."
         count={`${urls.length} link${urls.length === 1 ? "" : "s"}`}
       />
       <SupportingEvidenceLinks

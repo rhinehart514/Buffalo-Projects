@@ -7,7 +7,7 @@ export function SectionHeader({
   count,
 }: {
   label: string;
-  title: string;
+  title?: string;
   detail?: string;
   count?: string;
 }) {
@@ -15,9 +15,11 @@ export function SectionHeader({
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <p className="eyebrow">{label}</p>
-        <h2 className="mt-2 text-[22px] font-semibold text-foreground">
-          {title}
-        </h2>
+        {title ? (
+          <h2 className="mt-2 text-[22px] font-semibold text-foreground">
+            {title}
+          </h2>
+        ) : null}
         {detail ? (
           <p className="mt-2 max-w-[640px] text-[13px] leading-5 text-foreground-secondary">
             {detail}

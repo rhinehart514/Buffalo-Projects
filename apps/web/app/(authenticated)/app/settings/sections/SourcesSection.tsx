@@ -142,8 +142,10 @@ export function SourcesSection({
   return (
     <SectionCard id="sources" title="Connections">
       <p className="text-[13px] leading-relaxed text-foreground-secondary">
-        Wire your tools into Buffalo and your work logs itself. Your AI
-        co-pilot, terminal, and GitHub write to your page as you build.
+        Wire your tools into Buffalo and your work logs itself.
+        {(keyActive || githubConnected) && (
+          <> Your AI co-pilot, terminal, and GitHub write to your page as you build.</>
+        )}
       </p>
 
       <SettingsRow>
@@ -153,10 +155,10 @@ export function SourcesSection({
               icon={<Upload size={16} strokeWidth={1.7} />}
               name="Import hub"
               detail="resume, folders, links, notes"
-              status={{ label: "Ready", connected: true }}
+              status={undefined}
             />
             <p className="mt-1 text-[13px] text-foreground-secondary">
-              Bring student profile details, project sources, local folders, and
+              Bring profile details, project sources, local folders, and
               connection setup into one private review.
             </p>
           </div>
@@ -256,11 +258,18 @@ export function SourcesSection({
             icon={<Terminal size={16} strokeWidth={1.7} />}
             name="CLI"
             detail="author from the terminal"
-            status={{ label: "Installable", connected: false }}
+            status={undefined}
           />
           <p className="text-[13px] leading-relaxed text-foreground-secondary">
             Install the terminal CLI to scan repos, create local project files,
-            and log work from your shell.
+            and log work from your shell. Full setup instructions in the{" "}
+            <a
+              href="/developers"
+              className="font-medium text-foreground underline underline-offset-2"
+            >
+              developer reference
+            </a>
+            .
           </p>
           <CodeBlock
             code="npx buffalo-projects@latest --help"

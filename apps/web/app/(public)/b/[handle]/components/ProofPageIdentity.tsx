@@ -108,7 +108,13 @@ export function ProofPageIdentity({
   const visibleTags = uniqueTags.slice(0, maxTags);
   const overflowCount = uniqueTags.length - maxTags;
   const lastActiveDate = toDate(builder.lastActiveAt);
-  const trackLabel = builder.track === "operator" ? "Operator" : "Builder";
+  // Prefer the fine-grained evidenceTrack label when set; fall back to the
+  // binary track field so operators still read correctly. Capitalise for display.
+  const trackLabel = builder.evidenceTrack
+    ? builder.evidenceTrack.charAt(0).toUpperCase() + builder.evidenceTrack.slice(1)
+    : builder.track === "operator"
+      ? "Operator"
+      : "Builder";
 
   return (
     <Surface
@@ -289,8 +295,7 @@ export function ProofPageIdentity({
 
       {featuredWork && (
         <div className="border-t border-border px-5 py-6 sm:px-7 sm:py-7">
-          <p className="eyebrow">Strongest work</p>
-          <div className="mt-4">{featuredWork}</div>
+          <div className="mt-0">{featuredWork}</div>
         </div>
       )}
     </Surface>

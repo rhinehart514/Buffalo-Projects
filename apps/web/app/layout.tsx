@@ -19,20 +19,19 @@ import { BUFFALO_BRAND } from "@/tokens";
 export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),
   title: {
-    default:
-      "Buffalo Projects — Claim what you shipped. For college builders in Buffalo",
+    default: "Buffalo Projects — Claim what you shipped.",
     template: "%s | Buffalo Projects",
   },
   description:
-    "Claim what you shipped — the work record for college builders in Buffalo. Real commits, real links, on-the-record vouches. Auto-populated from your terminal, GitHub, and AI tools.",
+    "Claim what you shipped — the work record for builders in Buffalo and Western New York. Real commits, real links, on-the-record vouches. Works for software, hardware, design, civic, and operations builders.",
   keywords: [
-    "Buffalo college builders",
+    "Buffalo builders",
     "Buffalo NY",
-    "student work portfolio",
-    "UB Buff State Canisius",
+    "work record portfolio",
+    "Western New York",
     "agent-readable profile",
     "MCP profile",
-    "WNY students who ship",
+    "Buffalo projects",
   ],
   authors: [{ name: "Buffalo Projects" }],
   creator: "Buffalo Projects",
@@ -52,25 +51,23 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://buffaloprojects.com",
     siteName: "Buffalo Projects",
-    title:
-      "Buffalo Projects — Claim what you shipped. For college builders in Buffalo",
+    title: "Buffalo Projects — Claim what you shipped.",
     description:
-      "Claim what you shipped — the work record for college builders in Buffalo. Auto-populated from your terminal, GitHub, and AI tools.",
+      "Claim what you shipped — the work record for builders in Buffalo and Western New York. Auto-populated from your terminal, GitHub, and AI tools.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — Claim what you shipped. For college builders in Buffalo",
+        alt: "Buffalo Projects — Claim what you shipped.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title:
-      "Buffalo Projects — Claim what you shipped. For college builders in Buffalo",
+    title: "Buffalo Projects — Claim what you shipped.",
     description:
-      "Claim what you shipped — the work record for college builders in Buffalo. Auto-populated from your terminal, GitHub, and AI tools.",
+      "Claim what you shipped — the work record for builders in Buffalo and Western New York. Auto-populated from your terminal, GitHub, and AI tools.",
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },

@@ -18,8 +18,6 @@ export function ProjectGitHubActivity({ builder, items }: Props) {
     <div className="flex flex-col gap-4">
       <SectionHeader
         label="GitHub activity"
-        title="Implementation trail."
-        detail="Recent commits and releases are filtered to this project's repository."
         count={`${items.length} event${items.length === 1 ? "" : "s"}`}
       />
       <Card padding="none">

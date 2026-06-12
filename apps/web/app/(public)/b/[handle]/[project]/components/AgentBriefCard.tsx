@@ -283,11 +283,6 @@ export function AgentBriefCard(props: Props) {
             <CardTitle as="h2" id="for-ai-heading" className="mt-2 text-[18px]">
               Pipe this project into your AI.
             </CardTitle>
-            <CardDescription className="mt-1 max-w-md">
-              Copy a structured brief any model can reason about, or inspect the
-              underlying JSON. Vouches and source URLs are included so an
-              evaluator can verify, not just summarise.
-            </CardDescription>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
