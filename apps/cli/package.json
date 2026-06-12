@@ -1,6 +1,6 @@
 {
   "name": "buffalo-projects",
-  "version": "0.2.0",
+  "version": "0.0.1",
   "type": "module",
   "license": "MIT",
   "description": "Buffalo Projects CLI — scan codebases, log work, and keep a private, shareable Buffalo work record current from the terminal.",
