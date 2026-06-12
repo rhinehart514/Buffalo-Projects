@@ -17,17 +17,17 @@ function formatDateKey(dateKey: string): string {
 function sourceLabel(source: WorkEntry["source"]): string {
   switch (source) {
     case "github_commit":
-      return "GitHub commit";
+      return "From GitHub";
     case "github_release":
-      return "GitHub release";
+      return "From GitHub";
     case "mcp":
-      return "From AI assistant";
+      return "Logged via MCP";
     case "cli":
-      return "From terminal";
+      return "Via the CLI";
     case "agent":
-      return "From AI assistant";
+      return "Logged by an agent";
     default:
-      return "Added by builder";
+      return "Added by hand";
   }
 }
 

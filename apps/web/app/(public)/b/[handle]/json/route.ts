@@ -492,7 +492,7 @@ export async function GET(request: Request, { params }: RouteParams) {
     interfaces: {
       publicJson: {
         url: jsonUrl,
-        description: "Public or token-visible Work Velocity Packet.",
+        description: "Public or token-visible builder record.",
       },
       builderMcp: {
         transport: "stdio",

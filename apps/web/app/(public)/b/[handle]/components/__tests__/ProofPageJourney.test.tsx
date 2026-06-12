@@ -60,7 +60,7 @@ const workEntries = [
 ] satisfies WorkEntry[];
 
 describe("ProofPageJourney", () => {
-  it("frames the public page as a work velocity record", () => {
+  it("frames the public page as a record of shipped work", () => {
     render(
       <ProofPageJourney
         builder={builder}
@@ -71,7 +71,7 @@ describe("ProofPageJourney", () => {
     );
 
     expect(
-      screen.getByText("Public work velocity, newest first."),
+      screen.getByText("What's shipped, newest first."),
     ).toBeInTheDocument();
     // Bare entry renders as a log line with its actor + project.
     expect(

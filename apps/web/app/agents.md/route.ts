@@ -94,10 +94,7 @@ Create and improve project records
 - \`buffalo.add_projects\` — persist chosen candidates as link-only projects.
 - \`buffalo.update_project\` — add description, skills, asks, evidence.
 - \`buffalo.draft_project\` — structure a project from a plain description.
-- \`buffalo.check_density\` — score a draft against the density rubric.
 - \`buffalo.suggest_evidence\` — surface inspectable URLs from context.
-- \`buffalo.lint_section\` — lint one section of a project record.
-- \`buffalo.compare_to_examples\` — compare a draft to worked examples.
 
 Log and read work
 - \`buffalo.save_work\` — write retry-safe (idempotent) work entries.
@@ -111,7 +108,6 @@ Synthesis and validation
 - \`buffalo.build_resume_brief\` — resume-quality copy from local metadata.
 - \`buffalo.build_evidence_graph\` — connect projects, skills, claims,
   evidence, and proof gaps.
-- \`buffalo.suggest_next_proof\` — recommend the next credibility move.
 - \`buffalo.request_vouch\` — create a validation link after real work is
   logged.
 

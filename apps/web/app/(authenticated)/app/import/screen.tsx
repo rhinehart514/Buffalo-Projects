@@ -433,7 +433,7 @@ export function ImportHubScreen() {
         toast.error(error.error ?? "Could not save profile.");
         return;
       }
-      toast.success("Profile intake saved");
+      toast.success("Details saved");
     } catch (err) {
       logger.error("Import hub profile save failed:", err);
       toast.error("Could not save profile.");
@@ -756,11 +756,11 @@ export function ImportHubScreen() {
             Back to workspace
           </Link>
           <h1 className="text-[28px] font-semibold tracking-normal text-foreground">
-            Import student work
+            Bring in your work
           </h1>
           <p className="mt-2 max-w-[680px] text-[14px] leading-6 text-foreground-secondary">
-            Bring profile details, files, links, folders, projects, and source
-            connections into one private Buffalo Projects review.
+            Pull your details, files, links, folders, projects, and source
+            connections into one private workspace.
           </p>
         </div>
         <Badge variant="secondary" appearance="light" size="lg">
@@ -774,7 +774,7 @@ export function ImportHubScreen() {
             <div className="mb-4 flex items-center gap-2">
               <FileText className="size-4 text-foreground-secondary" />
               <h2 className="text-[16px] font-semibold text-foreground">
-                Profile intake
+                About you
               </h2>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
@@ -790,17 +790,17 @@ export function ImportHubScreen() {
                 placeholder="What you build, in one line"
               />
               <Input
-                label="School"
+                label="School (optional)"
                 value={school}
                 onChange={(e) => setSchool(e.target.value)}
               />
               <Input
-                label="Major"
+                label="Major (optional)"
                 value={major}
                 onChange={(e) => setMajor(e.target.value)}
               />
               <Input
-                label="Graduation year"
+                label="Graduation year (optional)"
                 value={gradYear}
                 inputMode="numeric"
                 onChange={(e) => setGradYear(e.target.value)}
@@ -877,7 +877,7 @@ export function ImportHubScreen() {
                 {savingProfile
                   ? "Saving..."
                   : builder
-                    ? "Save profile intake"
+                    ? "Save details"
                     : "Profile saves with project"}
               </Button>
             </div>
@@ -887,7 +887,7 @@ export function ImportHubScreen() {
             <div className="mb-4 flex items-center gap-2">
               <Upload className="size-4 text-foreground-secondary" />
               <h2 className="text-[16px] font-semibold text-foreground">
-                Source intake
+                Add a source
               </h2>
             </div>
             <form onSubmit={(event) => void parseSource(event)}>
@@ -987,7 +987,7 @@ export function ImportHubScreen() {
             <div className="mb-4 flex items-center gap-2">
               <Plus className="size-4 text-foreground-secondary" />
               <h2 className="text-[16px] font-semibold text-foreground">
-                Project review
+                Your project
               </h2>
             </div>
             {artifact ? (
@@ -1077,7 +1077,7 @@ export function ImportHubScreen() {
         <aside className="flex flex-col gap-4">
           <Surface variant="accent" radius="lg" padding="lg">
             <h2 className="mb-4 text-[15px] font-semibold text-foreground">
-              Intake status
+              Where you are
             </h2>
             <div className="flex flex-col gap-4">
               <StatusLine
@@ -1239,13 +1239,12 @@ export function ImportHubScreen() {
             <div className="mb-3 flex items-center gap-2">
               <CheckCircle2 className="size-4 text-foreground-secondary" />
               <h2 className="text-[15px] font-semibold text-foreground">
-                Review boundary
+                What stays private
               </h2>
             </div>
             <p className="text-[12px] leading-5 text-foreground-secondary">
-              Imported records stay private or link-only until the student
-              chooses otherwise. Opportunity matching and routing are not active
-              product surfaces.
+              What you bring in stays private or link-only until you publish.
+              Opportunity matching and routing are not active product surfaces.
             </p>
           </Surface>
 
