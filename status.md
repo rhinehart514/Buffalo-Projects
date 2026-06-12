@@ -1,6 +1,6 @@
 # status.md — Buffalo Projects
 
-Home base export. Reads structure.md. Refreshed 2026-06-11.
+Home base export. Reads structure.md. Refreshed 2026-06-12.
 Build side auto-derived from repo; market side founder-set.
 
 **Stage:** deployed · pre-outreach · pre-revenue
@@ -9,29 +9,33 @@ Build side auto-derived from repo; market side founder-set.
 ## The one move
 
 **Publish one real `/b/[handle]` — a 30-minute non-build, not a feature.**
-The product is built; the market side is empty. Founder completes `/join`
-and publishes one real, non-empty builder page. That flips
-`/b/[handle]/json` from **404 → 200**, retires the central-call risk ("does
-a real progression record render + send?"), and unblocks every GTM send
-(all gated on "builder #1 live"). Slipped 18+ days past the 2026-05-21 kill rule.
+The product is built and now honest; the market side is still empty. Founder
+completes `/join` and publishes one real, non-empty builder page. That flips
+`/b/jacob-rhinehart/json` from **404 → 200**, retires the central-call risk
+("does a real progression record render + send?"), and unblocks every GTM send
+(all gated on "builder #1 live"). **Verified still 404 on 2026-06-12** —
+slipped 19+ days past the 2026-05-21 kill rule. Nothing else on the board
+beats this.
 
 ## Layer × State
 
 | Layer | Decided | Built | Validated |
 |---|---|---|---|
-| Product (`/positioning`) | solid | deployed | **drift — 0 users** |
+| Mission (`/mission`) | solid — committed 06-11 | n/a | empty |
+| Product (`/positioning`) | solid — committed 06-11 | deployed | **drift — 0 users** |
 | Structure (`structure.md`) | solid | partial — read-model | empty |
 | Features (`/features`) | solid | partial — most ship | empty |
-| IA (`/ux`) | solid — WORK-SPEC | partial — threaded | empty |
-| UX (`/ux`) | partial — POV set | partial — in churn | empty |
+| Interface (`/interface`) | solid — WORK-SPEC | partial — honest now | empty |
 
-The entire **Validated** column is empty: distribution hasn't started.
+The entire **Validated** column is empty: distribution hasn't started. Mission
+and Product are now *committed* (MISSION.md / POSITIONING.md), up from "set."
 
 ## Build side (auto · repo)
 
 - Feature completion: ~85% built / 0% validated
-- Codebase health: 7 TODO/FIXME · 481 source files (clean)
-- Test coverage: 34.9% lines · 63.7% functions · 118 spec files
+- Codebase health: **1 TODO/FIXME** (down from 7 — honest-record release cleaned
+  dead UI) · 531 source files
+- Test coverage: 116 spec files (732 unit tests passing as of last full run)
 - Churn: heavy regeneration in `/join` and `/events` (active redesign, expected)
 
 ## Market side (founder-set)
@@ -40,9 +44,31 @@ The entire **Validated** column is empty: distribution hasn't started.
 - Distribution: 0 channels live · 3 named & ready (UB Hacking Devpost, MOS, ACM)
 - Retention: no return data yet
 
+## Shipped since last refresh (06-11 → 06-12)
+
+1. **Honest-record release (#13)** — 44-agent audit, 233 findings, 63 high-sev.
+   Theme: get the platform's voice off the builder's page + stop writing
+   non-coders out. Cut platform voice from record/project pages, de-CS'd the
+   indexed discovery copy (`llms.txt`, `.well-known/buffalo.json`, `agents.md`,
+   FAQ JSON-LD), fixed lying-state indicators (fake "Ready" pill, false "live"
+   dots, premature nudges), fixed the LinkedIn-signup data-loss bug, and shipped
+   the **evidenceTrack selector** (the one real feature — makes "logging beyond
+   code" true, not just claimed). Correctness + honesty + inclusion, not features.
+2. **Target routing (a47b5892)** — opportunity corpus + matcher + `/targets` +
+   record trajectory. The routing reframe (record → matching Buffalo
+   opportunities, from aggregated public supply) is now built, not just decided.
+3. **Public tools reset to 0.0.1 (#12)** — MCP/CLI clean-slate release.
+
 ## Drift flags
 
-1. Dogfood gate closed — `/b/jacob-rhinehart/json` = 404; central call has 0 real instances.
-2. Storage convergence **functionally COMPLETE** (2026-06-11): the `WorkEntry` is the one stored shape — milestone-grade updates are work entries carrying a `narrative` (+ metric/evidence). Cut over: write path (`createManualWorkEntry`, work-entries POST), github `[ship]` normalizer, hub authoring (dead milestone composer removed), read-model (`getWorkLog` reads work entries only), landing "shipped in public" strip, scoring (`scoring.ts` + `productJudgment.ts` derive the "shipped" signal from narrative entries), MCP discovery. Seed + both backfill scripts converted. **Verified:** 732 unit tests pass, typecheck clean, record page + JSON twin screenshot-verified (dev-builder pixel-identical, buffalo-projects milestone renders as a narrative card). **Remaining = dead-code deletion only** (held for sign-off, ask-before-deletes): orphaned `/api/builder/milestones` + `/api/builder/me/milestones/*` + `/api/builders/[handle]/milestones` routes, `milestoneService`, `domainService.getMilestones`, and the `milestones` Firestore rules/indexes. Nothing reads them now; deleting is cleanup.
-3. ~~MCP-handshake step in `/join` fabricated~~ — **RESOLVED 2026-06-11** (verified in code): `/join` is `work → account` only; the agent handshake is introduced honestly via `OnboardingTour` card 3 → real MCP/CLI/GitHub in `settings#sources`.
-4. Token drift — live accent is neutral ink (`#171717`); memory still names brand blue `#2F73F0` as north star.
+1. **Dogfood gate closed (binding)** — `/b/jacob-rhinehart/json` = HTTP 404,
+   re-verified 2026-06-12. The central call has 0 real instances. Everything
+   downstream waits on this one non-build action.
+2. Storage convergence COMPLETE (06-11): `WorkEntry` is the one stored shape.
+   Remaining = dead-code deletion only (orphaned milestone routes/service/rules),
+   held for sign-off.
+3. Token drift — live accent is neutral ink (`#171717`); memory/DESIGN still
+   name brand blue `#2F73F0` as north star. Decide which is canon.
+4. Doc drift — STRATEGY.md + WORK-SPEC.md still "college CS first"; the
+   committed mission is artifact-agnostic ecosystem-wide. gtm-context + structure
+   already propagated; these two lag.

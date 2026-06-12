@@ -113,6 +113,11 @@ async function seedDevBuilder(db, uid) {
     logVisible: true,
     onboardingCompleted: true,
     defaultProjectId: "dev-proj-public",
+    // MCP is connected for this builder — consistent with the agent-written
+    // entries below (an AI co-pilot can only write over MCP with a key).
+    // hasApiKey is derived from the presence of apiKeyHash.
+    apiKeyHash: "seed-mcp-key-hash",
+    githubUsername: "example",
     createdAt: daysAgo(30),
     lastActiveAt: now,
   });
@@ -237,6 +242,35 @@ async function seedDevBuilder(db, uid) {
       visibility: "private",
       source: "manual",
       occurredAt: daysAgo(4),
+    },
+    // Agent-written entries — an AI co-pilot logging work into the record via
+    // MCP. `mcp`/`agent` sources map to the "agent" actor, so these populate
+    // the Agent Presence panel and the AI filter honestly.
+    {
+      id: "dev-entry-agent-1",
+      projectId: "dev-proj-public",
+      title: "Logged the export endpoint ship from Claude",
+      annotation: "Added /api/export with a CSV + JSON twin; wired the test.",
+      visibility: "public",
+      source: "mcp",
+      occurredAt: daysAgo(0),
+    },
+    {
+      id: "dev-entry-agent-2",
+      projectId: "dev-proj-public",
+      title: "Refactored the shot parser into a worker thread",
+      annotation: "Logged from Cursor after the commit landed.",
+      visibility: "public",
+      source: "agent",
+      occurredAt: daysAgo(3),
+    },
+    {
+      id: "dev-entry-agent-3",
+      projectId: "dev-proj-public",
+      title: "Summarized this week's commits into a milestone",
+      visibility: "private",
+      source: "mcp",
+      occurredAt: daysAgo(6),
     },
   ];
   for (const entry of entries) {
