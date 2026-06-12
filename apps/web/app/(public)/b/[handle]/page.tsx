@@ -20,6 +20,7 @@ import {
   toSerializable,
   withPublicLookupTimeout,
 } from "./components/builderPageHelpers";
+import { BuildingToward } from "./components/BuildingToward";
 import { FeaturedProofPacket } from "./components/FeaturedProofPacket";
 import { GitHubActivity } from "./components/GitHubActivity";
 import { LanguageBar } from "./components/LanguageBar";
@@ -120,6 +121,11 @@ export default async function BuilderProofPage({
 }: Props) {
   const { handle } = await params;
   const { token } = await searchParams;
+
+  // Request-time clock, threaded into the target matcher so the trajectory
+  // section's temporal buckets ('upcoming'/'rolling'/'past') never read a
+  // stale module-load clock.
+  const now = new Date();
 
   let builder: Awaited<ReturnType<typeof getBuilderByHandle>> = null;
 
@@ -391,6 +397,18 @@ export default async function BuilderProofPage({
           </Card>
         </div>
       ) : null,
+
+    // Public, forward-looking lane: targets (events + opportunities) the
+    // builder's record fits next. Reads only the public target corpus + the
+    // builder's own public tags/track/skills — never private internals. The
+    // component renders nothing when there's no live, actionable match.
+    "building-toward": (
+      <BuildingToward
+        builder={publicBuilder}
+        projects={visibleProjects}
+        now={now}
+      />
+    ),
 
     opportunities: null,
   };

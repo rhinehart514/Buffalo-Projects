@@ -15,7 +15,6 @@ import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import {
-  checkDensity,
   createHttpProjectReadRepository,
   discoverProjectRoots,
   draftProject,
@@ -23,7 +22,6 @@ import {
   HostedRequestError,
   scanCodebase,
   suggestEvidence,
-  type CheckDensityInput,
   type DraftProjectInput,
   type SuggestEvidenceInput,
 } from "@buffalo/core";
@@ -32,14 +30,9 @@ import {
   appendMilestoneMarkdown,
   examplesForTemplate,
   projectExamples,
-  projectFromMarkdown,
   projectTemplates,
 } from "@buffalo/projectmd";
-import {
-  projectJsonSchema,
-  projectSchema,
-  type ProjectTemplateType,
-} from "@buffalo/schema";
+import { projectJsonSchema, projectSchema } from "@buffalo/schema";
 import { profileCardHtml } from "./generated/profile-card-html.js";
 
 export const buffaloMcpPackage = {
@@ -60,11 +53,11 @@ export const profileCardResourceUri =
 
 const opportunityBoundary = {
   currentState:
-    "Buffalo Projects does not yet provide an opportunity marketplace, opportunity supply inventory, matching, routing, referrals, or guaranteed access to mentors, recruiters, sponsors, grants, internships, or customers.",
+    "Buffalo Projects provides read-only routing: it matches a builder against a public, aggregated corpus of Buffalo events and opportunities (grants, programs, fellowships, competitions) and surfaces what fits plus the gap to each target's own stated eligibility. It does NOT host opportunity supply, run a two-sided marketplace, make referrals, or guarantee access to mentors, recruiters, sponsors, grants, internships, or customers.",
   whatExists:
-    "The MCP captures and organizes builder-side work signals: projects, work entries, evidence links, velocity summaries, resume-style briefs, and vouch requests.",
+    "The MCP captures and organizes builder-side work signals (projects, work entries, evidence links, velocity summaries, resume-style briefs, vouch requests) and routes the builder to fitting public Buffalo targets (buffalo.match_targets / buffalo.list_opportunities).",
   futureUse:
-    "Those builder-side signals are intended to make future opportunity routing possible, but they are not themselves an opportunity supply or routing system.",
+    "Matching is discovery over public supply that already exists, not a seeded or guaranteed opportunity system; access, referrals, and placement are not provided.",
 } as const;
 
 export const buffaloResources = {
@@ -107,15 +100,6 @@ const logMilestoneInputSchema = z.object({
   date: z.string().optional(),
 });
 
-const lintSectionInputSchema = z.object({
-  markdown: z.string().min(1),
-  section: z.string().min(1),
-});
-
-const compareToExamplesInputSchema = inlineProjectInputSchema.extend({
-  templateType: templateTypeSchema,
-});
-
 const hostedReadInputSchema = z.object({
   baseUrl: z.string().url().optional(),
   token: z.string().optional(),
@@ -127,6 +111,13 @@ const authStatusInputSchema = hostedReadInputSchema.extend({
 
 const getProjectInputSchema = hostedReadInputSchema.extend({
   projectId: z.string().min(1),
+});
+
+const matchTargetsInputSchema = hostedReadInputSchema.extend({
+  tags: z.string().min(1).optional(),
+  stage: z.enum(["student", "early-founder", "any"]).optional(),
+  geography: z.enum(["wny-local", "ny-state", "national"]).optional(),
+  limit: z.number().int().min(1).max(50).optional(),
 });
 
 const saveWorkInputSchema = hostedReadInputSchema.extend({
@@ -204,13 +195,6 @@ const buildEvidenceGraphInputSchema = findProjectsInputSchema.extend({
   includeResumeBrief: z.boolean().optional(),
 });
 
-const suggestNextProofInputSchema = findProjectsInputSchema.extend({
-  audience: z
-    .enum(["recruiter", "mentor", "investor", "technical-reviewer", "general"])
-    .optional(),
-  maxGaps: z.number().int().positive().max(50).optional(),
-});
-
 const addProjectsInputSchema = hostedReadInputSchema.extend({
   projects: z
     .array(
@@ -266,15 +250,6 @@ function resourceContents(uri: string, value: unknown) {
   };
 }
 
-function densityInput(
-  input: z.infer<typeof inlineProjectInputSchema>,
-): CheckDensityInput {
-  return {
-    markdown: input.markdown,
-    project: input.project ? projectSchema.parse(input.project) : undefined,
-  };
-}
-
 function evidenceInput(
   input: z.infer<typeof suggestEvidenceInputSchema>,
 ): SuggestEvidenceInput {
@@ -291,72 +266,6 @@ function localDateString(date = new Date()): string {
   const day = String(date.getDate()).padStart(2, "0");
 
   return `${year}-${month}-${day}`;
-}
-
-function sectionMarkdown(markdown: string, section: string): string {
-  const lines = markdown.split(/\r?\n/);
-  const heading = section
-    .trim()
-    .replace(/^#+\s*/, "")
-    .toLowerCase();
-  const start = lines.findIndex(
-    (line) =>
-      line
-        .replace(/^#+\s*/, "")
-        .trim()
-        .toLowerCase() === heading,
-  );
-
-  if (start === -1) {
-    return "";
-  }
-
-  const end = lines.findIndex(
-    (line, index) => index > start && /^#{1,3}\s+\S/.test(line.trim()),
-  );
-
-  return lines.slice(start, end === -1 ? undefined : end).join("\n");
-}
-
-function compareToExamples(
-  input: z.infer<typeof compareToExamplesInputSchema>,
-) {
-  const project = input.project
-    ? projectSchema.parse(input.project)
-    : projectFromMarkdown(input.markdown ?? "", {
-        id: "inline-project",
-        builderId: "inline-builder",
-      });
-  const examples = examplesForTemplate(
-    input.templateType as ProjectTemplateType,
-  );
-  const report = checkDensity({
-    project,
-    markdown: input.markdown,
-  });
-
-  return {
-    templateType: input.templateType,
-    examples: examples.slice(0, 3).map((example) => ({
-      id: example.id,
-      title: example.title,
-      summary: example.summary,
-      markdown: example.markdown,
-    })),
-    comparison: {
-      projectScore: report.score,
-      projectStrengths: report.dimensions
-        .filter((dimension) => dimension.status === "strong")
-        .map((dimension) => dimension.label),
-      missing: report.gapItems.map((gap) => ({
-        dimension: gap.dimension,
-        message: gap.message,
-        suggestedFix: gap.suggestedFix,
-      })),
-      examplePattern:
-        "High-density examples name concrete outcomes, attach inspectable evidence, and connect skills to artifacts.",
-    },
-  };
 }
 
 function hostedReadConfig(input: z.infer<typeof hostedReadInputSchema>) {
@@ -1235,41 +1144,6 @@ async function buildEvidenceGraph(
   };
 }
 
-async function suggestNextProof(
-  input: z.infer<typeof suggestNextProofInputSchema>,
-) {
-  const graph = await buildEvidenceGraph(input);
-  const severityRank = { high: 0, medium: 1, low: 2 } as const;
-  const gaps = graph.proofGaps
-    .sort(
-      (a, b) =>
-        severityRank[a.severity] - severityRank[b.severity] ||
-        a.projectTitle.localeCompare(b.projectTitle),
-    )
-    .slice(0, input.maxGaps ?? 12);
-  const high = gaps.filter((gap) => gap.severity === "high").length;
-  const medium = gaps.filter((gap) => gap.severity === "medium").length;
-
-  return {
-    scannedAt: graph.scannedAt,
-    audience: audienceFrame(input.audience),
-    summary:
-      gaps.length === 0
-        ? "No obvious proof gaps were detected from approved local metadata."
-        : `${gaps.length} next proof move${gaps.length === 1 ? "" : "s"} found: ${high} high, ${medium} medium, ${gaps.length - high - medium} low.`,
-    gaps,
-    recommendedOrder: [
-      "Attach public evidence for projects that only exist as local signals.",
-      "Clarify outcomes and personal role before external review.",
-      "Request vouches only after the specific claim and evidence are clear.",
-    ],
-    privacy: graph.privacy,
-    capabilityBoundary: opportunityBoundary,
-    nextStep:
-      "Pick one high-severity gap, improve the project record, then rerun this tool to update the proof plan.",
-  };
-}
-
 function joinForBrief(items: string[]): string {
   if (items.length <= 1) {
     return items[0] ?? "";
@@ -1522,6 +1396,48 @@ async function fetchVelocityBuilder(
   }
 }
 
+/**
+ * GET the hosted /api/targets endpoint for the connected builder. When authed
+ * with a Bearer token the route derives the match context from the builder's
+ * own record and returns ranked Buffalo targets (events, grants, programs); it
+ * also accepts optional tags/stage/geography/limit overrides. Shared by
+ * buffalo.match_targets and buffalo.list_opportunities so the two never drift
+ * on how targets are read.
+ */
+async function fetchTargets(input: z.infer<typeof matchTargetsInputSchema>) {
+  const { baseUrl, token } = hostedReadConfig(input);
+  const params = new URLSearchParams();
+  if (input.tags) {
+    params.set("tags", input.tags);
+  }
+  if (input.stage) {
+    params.set("stage", input.stage);
+  }
+  if (input.geography) {
+    params.set("geography", input.geography);
+  }
+  if (input.limit !== undefined) {
+    params.set("limit", String(input.limit));
+  }
+  const query = params.toString();
+  const response = await fetch(
+    `${baseUrl.replace(/\/+$/g, "")}/api/targets${query ? `?${query}` : ""}`,
+    { headers: { authorization: `Bearer ${token}` } },
+  );
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw hostedRequestError(
+      response,
+      "match Buffalo targets for your record",
+      detail || undefined,
+    );
+  }
+  const data = (await response.json()) as {
+    matches?: Array<Record<string, unknown>>;
+  };
+  return Array.isArray(data.matches) ? data.matches : [];
+}
+
 export function readBuffaloResource(uri: string): unknown {
   if (uri === "buffalo://schema/project") {
     return projectJsonSchema;
@@ -1552,17 +1468,15 @@ export function readBuffaloResource(uri: string): unknown {
 
 export const buffaloPrompts = {
   "buffalo:onboarding":
-    "Check buffalo.auth_status first. If hosted tools are not verified, explain that local project discovery still works and guide the builder to run buffalo login for CLI or add BUFFALO_TOKEN to the buffalo-projects-mcp config for MCP writes. Be explicit that Buffalo Projects has no opportunity marketplace, opportunity supply inventory, matching, routing, referrals, or guaranteed opportunities yet.",
+    "Check buffalo.auth_status first. If hosted tools are not verified, explain that local project discovery still works and guide the builder to run buffalo login for CLI or add BUFFALO_TOKEN to the buffalo-projects-mcp config for MCP writes. Be explicit that Buffalo Projects routes builders to a public corpus of Buffalo targets (discovery via buffalo.match_targets) but has no seeded marketplace, hosted opportunity supply, referrals, or guaranteed opportunities.",
   "buffalo:first-run-inventory":
     "Ask the builder which local roots are approved to scan, run buffalo.find_projects, show the redacted preview, and only create link-only projects they approve.",
   "buffalo:first-work-record":
     "Turn one approved repo into a private Buffalo work-record preview. Scan the repo, summarize what it is, show recent work, source signals, missing evidence/proof gaps, next best proof, and a privacy receipt. Do not save or publish anything until the builder approves a specific hosted write.",
   "buffalo:resume-brief":
-    "Build a resume-quality brief from approved local project metadata. Synthesize strengths, project highlights, and skills without dumping raw files. Do not imply opportunity routing exists; this is builder-side evidence preparation only.",
+    "Build a resume-quality brief from approved local project metadata. Synthesize strengths, project highlights, and skills without dumping raw files. This is builder-side evidence preparation only; opportunity routing lives in buffalo.match_targets, not here.",
   "buffalo:evidence-graph":
-    "Build the builder-side evidence graph from approved local metadata. Connect projects, skills, claims, evidence, and proof gaps without claiming opportunity matching or routing exists.",
-  "buffalo:proof-gaps":
-    "Find the next proof moves for a builder: missing public evidence, unclear outcomes, unclear role, stale activity, validation opportunities, and thin summaries.",
+    "Build the builder-side evidence graph from approved local metadata. Connect projects, skills, claims, evidence, and proof gaps; this is builder-side only — opportunity routing lives in buffalo.match_targets, not in this graph.",
   "buffalo:intake":
     "Guide a student from rough notes to a Buffalo project draft. Ask for evidence before polish.",
   "buffalo:post-hackathon":
@@ -1576,7 +1490,7 @@ export const buffaloPrompts = {
 export const buffaloTools = {
   "buffalo.auth_status": {
     description:
-      "Check whether Buffalo MCP has a connected builder account for hosted reads/writes, return setup instructions, and state the current capability boundary: no opportunity marketplace, supply inventory, matching, routing, or guaranteed opportunities exist yet.",
+      "Check whether Buffalo MCP has a connected builder account for hosted reads/writes, return setup instructions, and state the current capability boundary: routing/matching against a public Buffalo target corpus exists (buffalo.match_targets), but there is no seeded marketplace, hosted supply, referrals, or guaranteed opportunities.",
     handler: (input: z.infer<typeof authStatusInputSchema>) =>
       authStatus(input),
   },
@@ -1584,11 +1498,6 @@ export const buffaloTools = {
     description:
       "Create a structured Buffalo project draft from a conversational description and optional context.",
     handler: (input: DraftProjectInput) => draftProject(input),
-  },
-  "buffalo.check_density": {
-    description:
-      "Return structured density dimensions and addressable gaps for a project or project.md body.",
-    handler: (input: CheckDensityInput) => checkDensity(input),
   },
   "buffalo.suggest_evidence": {
     description:
@@ -1736,27 +1645,6 @@ export const buffaloTools = {
       };
     },
   },
-  "buffalo.lint_section": {
-    description:
-      "Run density feedback against one project.md section and return addressable gaps.",
-    handler: (input: z.infer<typeof lintSectionInputSchema>) => {
-      const section = sectionMarkdown(input.markdown, input.section);
-
-      return {
-        section: input.section,
-        found: Boolean(section),
-        report: checkDensity({
-          markdown: section || input.markdown,
-        }),
-      };
-    },
-  },
-  "buffalo.compare_to_examples": {
-    description:
-      "Return high-density examples for a project type plus a structured comparison to the current draft.",
-    handler: (input: z.infer<typeof compareToExamplesInputSchema>) =>
-      compareToExamples(input),
-  },
   "buffalo.list_projects": {
     description:
       "Read the authenticated student's Buffalo projects from the hosted API. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
@@ -1770,6 +1658,22 @@ export const buffaloTools = {
     handler: async (input: z.infer<typeof getProjectInputSchema>) => ({
       project: await hostedProjectRepository(input).get(input.projectId),
     }),
+  },
+  "buffalo.match_targets": {
+    description:
+      "Route the connected builder to the Buffalo opportunities and events that fit their record. Call this when the builder asks what to apply to, what is next, or where they fit in Buffalo. Matches the builder's own record (skills, stage, geography) against each target's stated eligibility and returns ranked targets with the reasons they fit and any gap to the target's own stated bar — never a quality score of the builder. Optionally narrow with tags, stage, or geography. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+    handler: async (input: z.infer<typeof matchTargetsInputSchema>) => {
+      const matches = await fetchTargets(input);
+      return { matches, count: matches.length };
+    },
+  },
+  "buffalo.list_opportunities": {
+    description:
+      "List the Buffalo opportunity and event corpus the connected builder can act on — grants, programs, hackathons, fellowships, and recurring rooms. Call this when the builder's agent wants to read what exists in Buffalo before deciding where to route or apply. Returns the same matched targets as buffalo.match_targets so the agent reads the full surface in one read. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+    handler: async (input: z.infer<typeof matchTargetsInputSchema>) => {
+      const opportunities = await fetchTargets(input);
+      return { opportunities, count: opportunities.length };
+    },
   },
   "buffalo.scan_repo": {
     description:
@@ -1826,15 +1730,9 @@ export const buffaloTools = {
   },
   "buffalo.build_evidence_graph": {
     description:
-      "Build the builder-side evidence graph from approved local metadata: projects, skills, claims, evidence, confidence, and proof gaps. Read-only and explicit that no opportunity supply, matching, or routing exists yet.",
+      "Build the builder-side evidence graph from approved local metadata: projects, skills, claims, evidence, confidence, and proof gaps. Read-only builder-side evidence; opportunity routing lives in buffalo.match_targets, not in this graph.",
     handler: (input: z.infer<typeof buildEvidenceGraphInputSchema>) =>
       buildEvidenceGraph(input),
-  },
-  "buffalo.suggest_next_proof": {
-    description:
-      "Suggest the next proof moves that would make a builder profile more credible: public evidence, clearer outcomes, role clarity, recency, validation, and denser summaries. Read-only and not an opportunity matcher.",
-    handler: (input: z.infer<typeof suggestNextProofInputSchema>) =>
-      suggestNextProof(input),
   },
   "buffalo.ignore_projects": {
     description:
@@ -2000,22 +1898,6 @@ export function createBuffaloMcpServer(): McpServer {
   );
 
   server.registerTool(
-    "buffalo.check_density",
-    {
-      title: "Check Buffalo project density",
-      description: buffaloTools["buffalo.check_density"].description,
-      inputSchema: inlineProjectInputSchema,
-    },
-    async (input) => {
-      const report = checkDensity(densityInput(input));
-      return content(
-        report,
-        `Density ${report.score}/100 · ${report.gapItems.length} gap(s) to address.`,
-      );
-    },
-  );
-
-  server.registerTool(
     "buffalo.suggest_evidence",
     {
       title: "Suggest Buffalo evidence",
@@ -2162,33 +2044,6 @@ export function createBuffaloMcpServer(): McpServer {
   );
 
   server.registerTool(
-    "buffalo.lint_section",
-    {
-      title: "Lint Buffalo section",
-      description: buffaloTools["buffalo.lint_section"].description,
-      inputSchema: lintSectionInputSchema,
-      annotations: {
-        readOnlyHint: true,
-      },
-    },
-    async (input) =>
-      content(buffaloTools["buffalo.lint_section"].handler(input)),
-  );
-
-  server.registerTool(
-    "buffalo.compare_to_examples",
-    {
-      title: "Compare Buffalo project to examples",
-      description: buffaloTools["buffalo.compare_to_examples"].description,
-      inputSchema: compareToExamplesInputSchema,
-      annotations: {
-        readOnlyHint: true,
-      },
-    },
-    async (input) => content(compareToExamples(input)),
-  );
-
-  server.registerTool(
     "buffalo.list_projects",
     {
       title: "List Buffalo projects",
@@ -2219,6 +2074,45 @@ export function createBuffaloMcpServer(): McpServer {
     },
     async (input) =>
       content(await buffaloTools["buffalo.get_project"].handler(input)),
+  );
+
+  server.registerTool(
+    "buffalo.match_targets",
+    {
+      title: "Match Buffalo targets",
+      description: buffaloTools["buffalo.match_targets"].description,
+      inputSchema: matchTargetsInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => {
+      const result = await buffaloTools["buffalo.match_targets"].handler(input);
+      return content(
+        result,
+        `${result.count} Buffalo target(s) matched to your record.`,
+      );
+    },
+  );
+
+  server.registerTool(
+    "buffalo.list_opportunities",
+    {
+      title: "List Buffalo opportunities",
+      description: buffaloTools["buffalo.list_opportunities"].description,
+      inputSchema: matchTargetsInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => {
+      const result =
+        await buffaloTools["buffalo.list_opportunities"].handler(input);
+      return content(
+        result,
+        `${result.count} Buffalo opportunit${result.count === 1 ? "y" : "ies"} available to read.`,
+      );
+    },
   );
 
   server.registerTool(
@@ -2339,27 +2233,7 @@ export function createBuffaloMcpServer(): McpServer {
         await buffaloTools["buffalo.build_evidence_graph"].handler(input);
       return content(
         result,
-        `Evidence graph ready: ${result.summary.projectCount} project(s), ${result.summary.skillCount} skill(s), ${result.summary.proofGapCount} proof gap(s). No opportunity routing is implied.`,
-      );
-    },
-  );
-
-  server.registerTool(
-    "buffalo.suggest_next_proof",
-    {
-      title: "Suggest next Buffalo proof moves",
-      description: buffaloTools["buffalo.suggest_next_proof"].description,
-      inputSchema: suggestNextProofInputSchema,
-      annotations: {
-        readOnlyHint: true,
-      },
-    },
-    async (input) => {
-      const result =
-        await buffaloTools["buffalo.suggest_next_proof"].handler(input);
-      return content(
-        result,
-        `Proof plan ready: ${result.gaps.length} next move(s). This is evidence preparation, not opportunity matching.`,
+        `Evidence graph ready: ${result.summary.projectCount} project(s), ${result.summary.skillCount} skill(s), ${result.summary.proofGapCount} proof gap(s). This is builder-side evidence; use buffalo.match_targets for opportunity routing.`,
       );
     },
   );
@@ -2619,47 +2493,7 @@ export function createBuffaloMcpServer(): McpServer {
                 : "First ask which local roots are approved to scan.",
               "Run buffalo.build_evidence_graph on approved roots.",
               "Explain projects, skills, claims, evidence, confidence, and proof gaps.",
-              "Be explicit that Buffalo Projects does not yet provide opportunity supply, matching, routing, referrals, or guaranteed opportunities.",
-            ].join("\n"),
-          },
-        },
-      ],
-    }),
-  );
-
-  server.registerPrompt(
-    "buffalo:proof-gaps",
-    {
-      title: "Buffalo proof gaps",
-      description: buffaloPrompts["buffalo:proof-gaps"],
-      argsSchema: {
-        roots: z.array(z.string()).optional(),
-        audience: z
-          .enum([
-            "recruiter",
-            "mentor",
-            "investor",
-            "technical-reviewer",
-            "general",
-          ])
-          .optional(),
-      },
-    },
-    ({ roots, audience }) => ({
-      messages: [
-        {
-          role: "user",
-          content: {
-            type: "text",
-            text: [
-              "Find the next proof moves that would make my Buffalo Projects record more credible.",
-              roots?.length
-                ? `Approved roots: ${roots.join(", ")}.`
-                : "First ask which local roots are approved to scan.",
-              audience ? `Audience: ${audience}.` : "Use a general audience.",
-              "Run buffalo.suggest_next_proof on approved roots.",
-              "Prioritize public evidence, outcome clarity, role clarity, recency, validation, and stronger summaries.",
-              "Do not frame this as job matching or opportunity routing.",
+              "Be explicit that Buffalo Projects routes to public Buffalo targets (discovery via buffalo.match_targets) but does not host opportunity supply, make referrals, or guarantee opportunities.",
             ].join("\n"),
           },
         },

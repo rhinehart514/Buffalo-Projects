@@ -31,13 +31,6 @@ assert(
   "draft_project returned markdown",
 );
 
-const density = buffaloTools["buffalo.check_density"].handler({
-  markdown: draft.markdown,
-});
-
-assert(typeof density.score === "number", "check_density returned a score");
-assert(Array.isArray(density.gapItems), "check_density returned gap data");
-
 const suggestions = buffaloTools["buffalo.suggest_evidence"].handler({
   markdown: draft.markdown,
   context:
@@ -56,26 +49,6 @@ const milestone = buffaloTools["buffalo.log_milestone"].handler({
 assert(
   milestone.markdown.includes("Shipped prototype"),
   "log_milestone returned edited markdown",
-);
-
-const sectionLint = buffaloTools["buffalo.lint_section"].handler({
-  markdown: draft.markdown,
-  section: "Evidence",
-});
-assert(sectionLint.found, "lint_section found the requested section");
-assert(
-  typeof sectionLint.report.score === "number",
-  "lint_section returned a score",
-);
-
-const comparison = buffaloTools["buffalo.compare_to_examples"].handler({
-  markdown: draft.markdown,
-  templateType: "engineering",
-});
-assert(comparison.examples.length > 0, "compare_to_examples returned examples");
-assert(
-  comparison.comparison.projectScore >= 0,
-  "compare_to_examples returned comparison data",
 );
 
 const scan = await buffaloTools["buffalo.scan_repo"].handler({
@@ -128,7 +101,7 @@ assert(
   "build_resume_brief returns privacy policy",
 );
 assert(
-  resumeBrief.capabilityBoundary.currentState.includes("matching, routing"),
+  resumeBrief.capabilityBoundary.currentState.includes("two-sided marketplace"),
   "build_resume_brief states the opportunity boundary",
 );
 const evidenceGraph = await buffaloTools[
@@ -147,22 +120,9 @@ assert(
 );
 assert(
   evidenceGraph.capabilityBoundary.currentState.includes(
-    "opportunity marketplace",
+    "two-sided marketplace",
   ),
   "build_evidence_graph states the opportunity boundary",
-);
-const proofPlan = await buffaloTools["buffalo.suggest_next_proof"].handler({
-  roots: [process.cwd()],
-  maxCandidates: 10,
-  audience: "recruiter",
-});
-assert(
-  Array.isArray(proofPlan.gaps),
-  "suggest_next_proof returns ordered gaps",
-);
-assert(
-  proofPlan.capabilityBoundary.futureUse.includes("future opportunity routing"),
-  "suggest_next_proof states the opportunity boundary",
 );
 const unauthenticatedStatus = await buffaloTools["buffalo.auth_status"].handler(
   {
@@ -179,7 +139,7 @@ assert(
 );
 assert(
   unauthenticatedStatus.capabilityBoundary.currentState.includes(
-    "does not yet provide an opportunity marketplace",
+    "two-sided marketplace",
   ),
   "auth_status states the opportunity boundary",
 );
@@ -327,6 +287,26 @@ const hostedServer = createServer(async (request, response) => {
     return;
   }
 
+  if (url.pathname === "/api/targets") {
+    response.end(
+      JSON.stringify({
+        matches: [
+          {
+            target: {
+              id: "grant-1",
+              name: "Buffalo Builder Grant",
+              kind: "opportunity",
+              status: "open",
+            },
+            reasons: ["Matches your stage and Buffalo geography."],
+            gap: null,
+          },
+        ],
+      }),
+    );
+    return;
+  }
+
   if (url.pathname === "/api/builder/me/scan-ignore") {
     if (request.method === "PUT") {
       const body = await readJsonBody(request);
@@ -410,6 +390,17 @@ const ignored = await buffaloTools["buffalo.ignore_projects"].handler({
   baseUrl: hostedBaseUrl,
   token: "bp_smoke",
   keys: [inventory.candidates[0]!.sourceKey],
+});
+const matchedTargets = await buffaloTools["buffalo.match_targets"].handler({
+  baseUrl: hostedBaseUrl,
+  token: "bp_smoke",
+  stage: "student",
+});
+const listedOpportunities = await buffaloTools[
+  "buffalo.list_opportunities"
+].handler({
+  baseUrl: hostedBaseUrl,
+  token: "bp_smoke",
 });
 
 // ── MCP Apps (SEP-1865) wire-format checks ──────────────────────────
@@ -567,6 +558,16 @@ assert(
   ignored.keys.includes(inventory.candidates[0]!.sourceKey),
   "ignore_projects returned ignored key",
 );
+assert(
+  matchedTargets.count === 1 &&
+    matchedTargets.matches[0]?.["target"] !== undefined,
+  "match_targets routes the builder to hosted targets",
+);
+assert(
+  listedOpportunities.count === 1 &&
+    listedOpportunities.opportunities[0]?.["target"] !== undefined,
+  "list_opportunities returns the hosted opportunity corpus",
+);
 
 assert(
   readBuffaloResource("buffalo://schema/project"),
@@ -596,9 +597,9 @@ console.log(
       ok: true,
       tools: Object.keys(buffaloTools),
       prompts: Object.keys(buffaloPrompts),
-      densityScore: density.score,
       suggestions: suggestions.length,
-      comparisonExamples: comparison.examples.length,
+      matchedTargets: matchedTargets.count,
+      listedOpportunities: listedOpportunities.count,
       hostedProjects: listed.projects.length,
       hostedWorkEntries: listedWork.count,
       velocityEntries: velocity.totalEntries,
