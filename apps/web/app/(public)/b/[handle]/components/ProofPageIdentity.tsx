@@ -261,9 +261,21 @@ export function ProofPageIdentity({
                 At a glance
               </CardMeta>
               <div className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-3">
-                <ProofSignal value={projectCount} label="Projects" />
-                <ProofSignal value={workEntryCount} label="Work entries" />
-                <ProofSignal value={vouchCount} label="Vouches" />
+                <ProofSignal
+                  value={projectCount}
+                  singular="Project"
+                  plural="Projects"
+                />
+                <ProofSignal
+                  value={workEntryCount}
+                  singular="Work entry"
+                  plural="Work entries"
+                />
+                <ProofSignal
+                  value={vouchCount}
+                  singular="Vouch"
+                  plural="Vouches"
+                />
               </div>
               {builder.githubStats && (
                 <div className="mt-4 border-t border-border pt-4">
@@ -308,11 +320,20 @@ function ProofAvatar({ src, name }: { src?: string; name: string }) {
   );
 }
 
-function ProofSignal({ value, label }: { value: number; label: string }) {
+function ProofSignal({
+  value,
+  singular,
+  plural,
+}: {
+  value: number;
+  singular: string;
+  plural: string;
+}) {
   // A zero stat tells a visitor nothing — render only what exists.
   if (value === 0) {
     return null;
   }
+  const label = value === 1 ? singular : plural;
   // Dense telemetry rows, not tiles: the rail must never be taller than the
   // identity it annotates, or the record frame fills with dead air.
   return (

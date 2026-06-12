@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 
-import { LandingWorkDemo } from "./LandingWorkDemo";
+import { LandingRecordStarter } from "./LandingRecordStarter";
 import type { ProductPush } from "./productRecord";
 import { VelocityStrip } from "./VelocityStrip";
 
@@ -33,7 +33,7 @@ interface HomeScreenProps {
 // Confident exponential ease-out. No bounce, no elastic.
 const EASE_EXPO = [0.16, 1, 0.3, 1] as const;
 
-const HEADLINE_WORDS = ["Claim", "what", "you", "shipped."];
+const HEADLINE_WORDS = ["What", "are", "you", "building", "in", "Buffalo?"];
 
 // Section enters once on scroll: fade + rise, decisive easing.
 function Reveal({
@@ -86,19 +86,19 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
       <section ref={heroRef} className="relative">
         <m.div
           style={{ y: heroY, opacity: heroOpacity }}
-          className="mx-auto grid min-h-[88vh] max-w-[1180px] grid-cols-1 items-center gap-y-12 px-6 pb-16 pt-24 md:px-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-x-12"
+          className="mx-auto flex min-h-[82vh] max-w-[1180px] flex-col justify-center gap-10 px-6 pb-16 pt-24 md:px-10"
         >
-          <div>
+          <div className="max-w-[860px]">
             <m.p
               initial={reduce ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: EASE_EXPO, delay: 0.05 }}
               className="eyebrow mb-6"
             >
-              For college builders shipping in Buffalo
+              Buffalo, NY
             </m.p>
 
-            <h1 className="text-[56px] font-semibold leading-[0.95] tracking-normal text-foreground sm:text-[72px] lg:text-[80px]">
+            <h1 className="text-[40px] font-semibold leading-[1.02] tracking-normal text-foreground sm:text-[56px] lg:text-[64px]">
               {HEADLINE_WORDS.map((word, i) => {
                 const isLast = i === HEADLINE_WORDS.length - 1;
                 const inner = (
@@ -163,52 +163,17 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
                 );
               })}
             </h1>
-
-            <m.p
-              initial={reduce ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.42 }}
-              className="mt-8 max-w-[44ch] text-[18px] leading-[1.45] text-foreground md:text-[20px]"
-            >
-              Real commits, real links, and people who saw the work — one record
-              your tools keep current.
-            </m.p>
-
-            <m.p
-              initial={reduce ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.5 }}
-              className="mt-5 max-w-[44ch] text-[16px] leading-[1.5] text-foreground-secondary md:text-[17px]"
-            >
-              Start with one repo, live URL, doc, screenshot, resume, or plain
-              description. Buffalo Projects turns it into a work record with the
-              receipts attached — sources on every entry, vouches from people
-              who watched you build.
-            </m.p>
-
-            <m.div
-              initial={reduce ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: EASE_EXPO, delay: 0.62 }}
-              className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-4"
-            >
-              <Button asChild size="lg" rightIcon={<ArrowRight />}>
-                <Link href={startHref}>{startLabel}</Link>
-              </Button>
-              <Button asChild variant="link" size="lg">
-                <a href="#how">How it works</a>
-              </Button>
-            </m.div>
           </div>
 
-          {/* The film, on the page: copilot logs work, the page builds itself. */}
+          {/* The hero IS the product: paste one thing, the record assembles in
+              view, and the account is only the keep-gate. */}
           <m.div
             initial={reduce ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: EASE_EXPO, delay: 0.7 }}
+            transition={{ duration: 0.8, ease: EASE_EXPO, delay: 0.5 }}
             className="w-full"
           >
-            <LandingWorkDemo />
+            <LandingRecordStarter />
           </m.div>
         </m.div>
       </section>

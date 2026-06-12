@@ -34,6 +34,9 @@ describe("ProofPageIdentity", () => {
     );
     expect(screen.getByText("Projects")).toBeInTheDocument();
     expect(screen.getByText("Work entries")).toBeInTheDocument();
+    // A count of 1 reads as the singular noun, not "1 Vouches".
+    expect(screen.getByText("Vouch")).toBeInTheDocument();
+    expect(screen.queryByText("Vouches")).not.toBeInTheDocument();
   });
 
   it("renders no boilerplate one-liner and no zero-count tiles", () => {
