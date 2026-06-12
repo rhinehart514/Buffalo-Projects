@@ -162,7 +162,11 @@ describe("App HomeScreen material workspace", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByText("This week").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("Shipped the source dock")).toBeInTheDocument();
+    // The entry shows in both the record timeline and the live-tail feed, so
+    // assert presence (>= 1) rather than a single element.
+    expect(
+      screen.getAllByText("Shipped the source dock").length,
+    ).toBeGreaterThanOrEqual(1);
     expect(
       screen
         .getAllByRole("link", { name: /Public page/i })

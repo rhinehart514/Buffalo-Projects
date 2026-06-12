@@ -29,7 +29,10 @@ import {
 } from "react";
 import { toast } from "sonner";
 
+import { AgentPresence } from "./components/AgentPresence";
+import { LiveTail } from "./components/LiveTail";
 import { NewProjectModal } from "./components/NewProjectModal";
+import { TheField } from "./components/TheField";
 import { useAppData } from "./hooks/useAppData";
 import {
   buildWorkLog,
@@ -829,9 +832,13 @@ function ActivityBand({
 function PulseInspector({
   sourceItems,
   needs,
+  agentEntries,
+  agentWriteCount,
 }: {
   sourceItems: SourceDockItem[];
   needs: NeedItem[];
+  agentEntries: LogEntry[];
+  agentWriteCount: number;
 }) {
   return (
     <div className="flex h-full flex-col gap-6">
@@ -847,6 +854,12 @@ function PulseInspector({
           </div>
         </div>
       ) : null}
+
+      <AgentPresence
+        agentEntries={agentEntries}
+        agentWriteCount={agentWriteCount}
+        readsTracked={false}
+      />
 
       <div>
         <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-foreground-secondary">
@@ -962,6 +975,7 @@ export function HomeScreen() {
     vouches,
     workEntries,
     workHeatMap,
+    refreshAgo,
     fetchData,
   } = useAppData();
 
@@ -1400,6 +1414,34 @@ export function HomeScreen() {
     };
   }
 
+  // ── Living-hub signals (all derived from real data) ──
+  // Agent-written entries (last 30d) — the real "an AI co-pilot wrote here"
+  // signal. Reads of the /json record are not instrumented, so AgentPresence
+  // is told readsTracked=false and never shows a read count.
+  const agentEntries = allLog.filter(
+    (e) =>
+      e.actor.kind === "agent" &&
+      e.date &&
+      Date.now() - new Date(e.date).getTime() <= 30 * 86_400_000,
+  );
+  // Connected, streaming sources light the LiveTail pulse — real wires only.
+  const connectedSources = [builder.hasApiKey, hasGithub, cliHasLogged].filter(
+    Boolean,
+  ).length;
+  // The Field's energy scales with real recent cadence (never idle-faked).
+  const fieldIntensity = Math.max(
+    0,
+    Math.min(
+      1,
+      0.6 * Math.min(1, loggedThisWeek / 6) + 0.4 * Math.min(1, activeDays / 4),
+    ),
+  );
+  // Groups handed to LiveTail with bursts already collapsed (it renders as-is).
+  const liveGroups = logGroups.map((group) => ({
+    label: group.label,
+    entries: collapseBursts(group.entries),
+  }));
+
   const selectEntry = (id: string) => {
     setSelectedEntryId(id);
   };
@@ -1452,7 +1494,12 @@ export function HomeScreen() {
       selectedEntryId={selectedEntryId}
     />
   ) : (
-    <PulseInspector sourceItems={sourceItems} needs={needs} />
+    <PulseInspector
+      sourceItems={sourceItems}
+      needs={needs}
+      agentEntries={agentEntries}
+      agentWriteCount={agentEntries.length}
+    />
   );
 
   // On mobile, a selection opens the inspector as a drawer.
@@ -1565,30 +1612,16 @@ export function HomeScreen() {
             )}
           </div>
         ) : (
-          <div className="space-y-4">
-            {logGroups.map((group) => (
-              <div key={group.label}>
-                <p className="mb-1 px-2.5 text-[11px] font-medium uppercase tracking-wide text-foreground-secondary">
-                  {group.label}
-                </p>
-                <div className="flex flex-col">
-                  {collapseBursts(group.entries).map((entry) => (
-                    <LogListRow
-                      key={entry.id}
-                      entry={entry}
-                      projectTitle={
-                        entry.projectId
-                          ? projectMap.get(entry.projectId)?.title
-                          : undefined
-                      }
-                      selected={entry.id === selectedEntryId}
-                      onSelect={() => selectEntry(entry.id)}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+          <LiveTail
+            groups={liveGroups}
+            projectTitleFor={(id) =>
+              id ? projectMap.get(id)?.title : undefined
+            }
+            selectedEntryId={selectedEntryId}
+            onSelectEntry={selectEntry}
+            sourcesLive={connectedSources}
+            refreshLabel={refreshAgo}
+          />
         )}
       </MaterialLayer>
     </div>
@@ -1596,35 +1629,41 @@ export function HomeScreen() {
 
   return (
     <PageShell contentClassName="max-w-[1200px] pb-24">
-      <PageHeader
-        eyebrow="Buffalo Projects"
-        title="Your work"
-        actions={
-          <>
-            <Button asChild variant="ghost" leftIcon={<Settings size={16} />}>
-              <Link href="/app/settings">Settings</Link>
-            </Button>
-            {builder.handle ? (
-              <Button
-                asChild
-                variant="secondary"
-                leftIcon={<ExternalLink size={16} />}
-              >
-                <Link href={`/b/${builder.handle}`}>Your public page</Link>
+      <div className="relative isolate">
+        <TheField
+          intensity={fieldIntensity}
+          className="pointer-events-none absolute inset-x-0 -top-12 -z-10 h-52"
+        />
+        <PageHeader
+          eyebrow="Buffalo Projects"
+          title="Your work"
+          actions={
+            <>
+              <Button asChild variant="ghost" leftIcon={<Settings size={16} />}>
+                <Link href="/app/settings">Settings</Link>
               </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                leftIcon={<ExternalLink size={16} />}
-                disabled
-                title="Set a handle in Settings to get your public page"
-              >
-                Your public page
-              </Button>
-            )}
-          </>
-        }
-      />
+              {builder.handle ? (
+                <Button
+                  asChild
+                  variant="secondary"
+                  leftIcon={<ExternalLink size={16} />}
+                >
+                  <Link href={`/b/${builder.handle}`}>Your public page</Link>
+                </Button>
+              ) : (
+                <Button
+                  variant="secondary"
+                  leftIcon={<ExternalLink size={16} />}
+                  disabled
+                  title="Set a handle in Settings to get your public page"
+                >
+                  Your public page
+                </Button>
+              )}
+            </>
+          }
+        />
+      </div>
 
       {showActivityBand ? (
         <ActivityBand

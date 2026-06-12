@@ -2,7 +2,7 @@
 
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
+import { type KeyboardEvent, useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Badge, Button, Textarea } from "@/components/ui-next";
@@ -26,6 +26,7 @@ import {
 import { detectSource } from "@/lib/sourceDetection";
 import { cn } from "@/lib/utils";
 import type { ParsedArtifact } from "@/services/artifactParserService";
+import { COLOR_PRIMITIVES } from "@/tokens/primitives/colors";
 import { logger } from "@/utils/logger";
 
 // Trust vocabulary, mirroring the join preview and the live JSON twin. The
@@ -49,14 +50,22 @@ const TRUST_ICONS: Record<string, typeof Github> = {
 // so the row that lands the instant you hit Add already looks like the thing
 // you pasted, before the parse resolves.
 function pendingIcon(kind: string): typeof Github {
-  if (kind === "github") return Github;
-  if (kind === "resume" || kind === "document") return FileText;
-  if (kind === "text") return MessageSquare;
+  if (kind === "github") {
+    return Github;
+  }
+  if (kind === "resume" || kind === "document") {
+    return FileText;
+  }
+  if (kind === "text") {
+    return MessageSquare;
+  }
   return Link2;
 }
 
 function sourceHost(url: string | undefined): string | null {
-  if (!url) return null;
+  if (!url) {
+    return null;
+  }
   try {
     return new URL(url).hostname.replace(/^www\./, "");
   } catch {
@@ -108,15 +117,17 @@ export function LandingRecordStarter() {
   const nextId = () => `c${Date.now().toString(36)}-${(idRef.current += 1)}`;
 
   const liveSource = detectSource(pasteValue);
-  const ready = entries.filter((e): e is Extract<Entry, { kind: "ready" }> =>
-    e.kind === "ready",
+  const ready = entries.filter(
+    (e): e is Extract<Entry, { kind: "ready" }> => e.kind === "ready",
   );
   const pendingCount = entries.length - ready.length;
   const readyCount = ready.length;
 
   const parsePaste = useCallback(async () => {
     const input = pasteValue.trim();
-    if (!input) return;
+    if (!input) {
+      return;
+    }
 
     const key = normKey(input);
     if (entries.some((e) => e.key === key)) {
@@ -128,7 +139,10 @@ export function LandingRecordStarter() {
     // in the background. The record responds before the network does.
     const id = nextId();
     const sourceKind = liveSource.kind === "empty" ? "text" : liveSource.kind;
-    setEntries((cur) => [...cur, { kind: "pending", id, key, raw: input, sourceKind }]);
+    setEntries((cur) => [
+      ...cur,
+      { kind: "pending", id, key, raw: input, sourceKind },
+    ]);
     setPasteValue("");
 
     try {
@@ -158,7 +172,12 @@ export function LandingRecordStarter() {
       setEntries((cur) =>
         cur.map((e) =>
           e.id === id
-            ? { kind: "ready", id, key: normKey(artifact.sourceUrl ?? artifact.title), candidate }
+            ? {
+                kind: "ready",
+                id,
+                key: normKey(artifact.sourceUrl ?? artifact.title),
+                candidate,
+              }
             : e,
         ),
       );
@@ -177,7 +196,9 @@ export function LandingRecordStarter() {
   // Hand the assembled record to /join. Everything is already parsed, so the
   // claim flow restores it instantly and goes straight to "keep it."
   const keepRecord = useCallback(() => {
-    if (readyCount === 0 || pendingCount > 0 || handingOff) return;
+    if (readyCount === 0 || pendingCount > 0 || handingOff) {
+      return;
+    }
     setHandingOff(true);
     try {
       const candidates = ready.map((e) => e.candidate);
@@ -193,7 +214,7 @@ export function LandingRecordStarter() {
     router.push("/join");
   }, [ready, readyCount, pendingCount, handingOff, router]);
 
-  const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       void parsePaste();
@@ -391,7 +412,11 @@ function RecordPreview({
                 key={entry.id}
                 initial={reduce ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6, transition: { duration: 0.16 } }}
+                exit={
+                  reduce
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: -6, transition: { duration: 0.16 } }
+                }
                 transition={{ duration: 0.24, ease: EASE.out }}
                 className={cn(
                   "-mx-2 flex items-start gap-2.5 rounded-md px-2 py-3 transition-[background-color] duration-700 first:pt-0",
@@ -433,7 +458,10 @@ function EntryRow({
           {/* Provenance-incoming: a real "reading" state tied to the in-flight
               parse, not ambient animation. */}
           <span className="flex items-center gap-1.5 text-[10.5px] leading-4 text-foreground-tertiary">
-            <Loader2 className="size-3 shrink-0 animate-spin" aria-hidden="true" />
+            <Loader2
+              className="size-3 shrink-0 animate-spin"
+              aria-hidden="true"
+            />
             Reading the source…
           </span>
         </div>
@@ -449,8 +477,8 @@ function EntryRow({
     <>
       {/* Trust icon confirms blue for a beat as it lands, then settles. */}
       <m.span
-        initial={reduce ? false : { color: "rgb(47, 115, 240)" }}
-        animate={{ color: "rgb(115, 115, 115)" }}
+        initial={reduce ? false : { color: COLOR_PRIMITIVES.blue[500] }}
+        animate={{ color: COLOR_PRIMITIVES.neutral[500] }}
         transition={{ duration: 1.1, ease: EASE.gentle, delay: 0.15 }}
         className="mt-0.5 shrink-0"
         aria-hidden="true"
@@ -474,7 +502,11 @@ function EntryRow({
           transition={{ duration: 0.26, ease: EASE.gentle, delay: 0.12 }}
           className="flex items-center gap-1 truncate text-[10.5px] leading-4 text-foreground-tertiary"
         >
-          <Check className="size-3 shrink-0 text-success" strokeWidth={2.4} aria-hidden="true" />
+          <Check
+            className="size-3 shrink-0 text-success"
+            strokeWidth={2.4}
+            aria-hidden="true"
+          />
           {TRUST_LABELS[trust] ?? "Linked source"}
           {host && (
             <>

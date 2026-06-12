@@ -81,6 +81,7 @@
     "@buffalo/density": "workspace:*",
     "@buffalo/projectmd": "workspace:*",
     "@octokit/rest": "^22.0.1",
+    "@paper-design/shaders-react": "0.0.76",
     "@radix-ui/react-dialog": "1.1.15",
     "@radix-ui/react-dropdown-menu": "2.1.16",
     "@types/qrcode": "1.5.6",
