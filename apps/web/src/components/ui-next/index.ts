@@ -104,6 +104,26 @@ export {
   type VouchBlockState,
 } from "./PublicProofSurfaces";
 
+// Routing inbox + record backing + owner vouch state
+export {
+  MatchCard,
+  type Match,
+  type MatchCardProps,
+  type MatchOpportunity,
+  type MatchOpportunityType,
+  type MatchFit,
+} from "./MatchCard";
+export {
+  ProvenanceReadiness,
+  type ProvenanceCounts,
+  type ProvenanceReadinessProps,
+} from "./ProvenanceReadiness";
+export {
+  OwnerVouchPanel,
+  type OwnerVouchItem,
+  type OwnerVouchPanelProps,
+} from "./OwnerVouchPanel";
+
 // Loading + empty
 export { EmptyState } from "./EmptyState";
 export { Skeleton } from "./Skeleton";

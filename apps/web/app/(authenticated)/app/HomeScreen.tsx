@@ -31,7 +31,9 @@ import { toast } from "sonner";
 
 import { AgentPresence } from "./components/AgentPresence";
 import { LiveTail } from "./components/LiveTail";
+import { MatchesInbox } from "./components/MatchesInbox";
 import { NewProjectModal } from "./components/NewProjectModal";
+import { OwnerVouches } from "./components/OwnerVouches";
 import { TheField } from "./components/TheField";
 import { useAppData } from "./hooks/useAppData";
 import {
@@ -54,10 +56,12 @@ import {
   MobileActionDock,
   PageHeader,
   PageShell,
+  ProvenanceReadiness,
   Select,
   Skeleton,
   Textarea,
   VelocityGraph,
+  type ProvenanceCounts,
   type SourceDockItem,
   type VelocityDay,
 } from "@/components/ui-next";
@@ -834,14 +838,29 @@ function PulseInspector({
   needs,
   agentEntries,
   agentWriteCount,
+  provenanceCounts,
+  leadProjectId,
+  onVouchChanged,
 }: {
   sourceItems: SourceDockItem[];
   needs: NeedItem[];
   agentEntries: LogEntry[];
   agentWriteCount: number;
+  provenanceCounts: ProvenanceCounts;
+  leadProjectId: string | null;
+  onVouchChanged: () => void;
 }) {
   return (
     <div className="flex h-full flex-col gap-6">
+      {provenanceCounts.total > 0 ? (
+        <div>
+          <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-foreground-secondary">
+            Record backing
+          </p>
+          <ProvenanceReadiness counts={provenanceCounts} />
+        </div>
+      ) : null}
+
       {needs.length > 0 ? (
         <div>
           <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-foreground-secondary">
@@ -854,6 +873,16 @@ function PulseInspector({
           </div>
         </div>
       ) : null}
+
+      <div>
+        <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-foreground-secondary">
+          Witnessed work
+        </p>
+        <OwnerVouches
+          leadProjectId={leadProjectId}
+          onChanged={onVouchChanged}
+        />
+      </div>
 
       <AgentPresence
         agentEntries={agentEntries}
@@ -1246,6 +1275,19 @@ export function HomeScreen() {
   const activeDays = workHeatMap.filter((day) => day.total > 0).length;
   const totalEvents = workHeatMap.reduce((sum, day) => sum + day.total, 0);
 
+  // Record backing — how much of the record is evidence, not claim. A
+  // tool-logged entry (github/cli/agent) carries a source; a hand-typed one
+  // ("you") is an unbacked claim. This is the receipt idea made measurable —
+  // deliberately not a field-completion percentage.
+  const provenanceCounts: ProvenanceCounts = {
+    total: allLog.length,
+    sourced: allLog.filter((e) => e.actor.kind !== "you").length,
+    dated: allLog.filter(
+      (e) => e.date && !Number.isNaN(new Date(e.date).getTime()),
+    ).length,
+    witnessed: vouches.length,
+  };
+
   const hasGithub = Boolean(builder?.githubUsername);
 
   // ── Loading / empty states ──
@@ -1499,6 +1541,9 @@ export function HomeScreen() {
       needs={needs}
       agentEntries={agentEntries}
       agentWriteCount={agentEntries.length}
+      provenanceCounts={provenanceCounts}
+      leadProjectId={leadProject?.id ?? null}
+      onVouchChanged={() => void fetchData()}
     />
   );
 
@@ -1675,6 +1720,8 @@ export function HomeScreen() {
           onSelectDay={handleSelectDay}
         />
       ) : null}
+
+      <MatchesInbox />
 
       <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
         {workPane}

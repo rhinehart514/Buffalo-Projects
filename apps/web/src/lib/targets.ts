@@ -19,7 +19,12 @@
 // functions, never at top-level module scope.
 
 import { ROOMS, type EcosystemGroupId, type Room } from "@/data/buffalo-events";
-import { OPPORTUNITIES, type Opportunity } from "@/data/buffalo-opportunities";
+import {
+  OPPORTUNITIES,
+  defaultOpportunitySource,
+  type Opportunity,
+  type OpportunitySource,
+} from "@/data/buffalo-opportunities";
 import type { Builder, Project } from "@/types/domain";
 
 // ── Unified target shape ──────────────────────────────────────────────────
@@ -54,6 +59,14 @@ export interface Target {
   temporal: TargetTemporal;
   /** Priority string ('P0'..'P3') carried through for ranking + display. */
   priority: string;
+  /**
+   * Raw kind text from the corpus (opportunity `type` or event `type`), kept so
+   * the inbox can present a coarse 'event'|'grant'|'program'|'hackathon'|'role'
+   * label without re-reading the source corpora.
+   */
+  rawType: string;
+  /** Physical/venue location when the corpus states one (events). */
+  location?: string;
 }
 
 // ── Event → tag mapping ────────────────────────────────────────────────────
@@ -147,6 +160,7 @@ export function toTargetFromOpportunity(
     sourceUrl: opp.sourceUrl,
     temporal,
     priority: opp.priority,
+    rawType: opp.type,
   };
 }
 
@@ -214,6 +228,8 @@ export function toTargetFromRoom(room: Room, now: Date = new Date()): Target {
     sourceUrl: room.sourceUrl,
     temporal,
     priority: room.priority,
+    rawType: room.type,
+    ...(room.venue ? { location: room.venue } : {}),
   };
 }
 
@@ -224,6 +240,24 @@ export function toTargetFromRoom(room: Room, now: Date = new Date()): Target {
 export function allTargets(now: Date = new Date()): Target[] {
   return [
     ...OPPORTUNITIES.map((o) => toTargetFromOpportunity(o, now)),
+    ...ROOMS.map((r) => toTargetFromRoom(r, now)),
+  ];
+}
+
+/**
+ * Source-aware supply: pull opportunities from a pluggable `OpportunitySource`
+ * (curated today, live ingestion later) instead of the hard-wired corpus, then
+ * fold in the event rooms. Resilient by contract — if the source throws or is
+ * unwired, opportunities degrade to [] and the event rooms still flow through,
+ * so a sparse/unavailable supply never breaks the routing surface.
+ */
+export async function allTargetsFromSource(
+  source: OpportunitySource = defaultOpportunitySource,
+  now: Date = new Date(),
+): Promise<Target[]> {
+  const opportunities = await source.getOpportunities().catch(() => []);
+  return [
+    ...opportunities.map((o) => toTargetFromOpportunity(o, now)),
     ...ROOMS.map((r) => toTargetFromRoom(r, now)),
   ];
 }
@@ -427,6 +461,225 @@ export function matchTargets(
   return matches;
 }
 
+// ── Inbox match shape ──────────────────────────────────────────────────────
+//
+// The hub "routing inbox" renders a "why you qualify" card per match. It does
+// not want the internal scoring/Target machinery — it wants a compact,
+// honest, presentation-ready record. `Match` is that record. Build it from a
+// `TargetMatch` via `toMatch`.
+
+/** Coarse, inbox-facing kind. Wider corpus types collapse into this set. */
+export type MatchOpportunityType =
+  | "event"
+  | "grant"
+  | "program"
+  | "hackathon"
+  | "role";
+
+export interface MatchOpportunity {
+  id: string;
+  title: string;
+  org: string;
+  type: MatchOpportunityType;
+  /** Verbatim deadline/cadence text, or null when none is stated. */
+  deadline?: string | null;
+  url: string;
+  location?: string;
+}
+
+export interface MatchFit {
+  /**
+   * Plain-language "why you" lines — concrete and HONEST. When fit is partial,
+   * the caveat (what the target asks for that the builder lacks) is included
+   * here too, never hidden, so the card reads true rather than salesy.
+   */
+  reasons: string[];
+  /** Stated eligibility criteria the builder meets. */
+  met: string[];
+  /** Stated eligibility criteria the builder does NOT meet. */
+  unmet: string[];
+}
+
+export interface Match {
+  opportunity: MatchOpportunity;
+  fit: MatchFit;
+}
+
+/**
+ * Collapse a raw corpus kind into the inbox's coarse type set. Hackathons keep
+ * their identity; every other event is 'event'; talent/job rooms and roles map
+ * to 'role'; grants stay 'grant'; everything else opportunity-side that confers
+ * money/space/mentorship reads as a 'program'.
+ */
+function coarseType(target: Target): MatchOpportunityType {
+  const raw = target.rawType.trim().toLowerCase();
+  if (raw.includes("hackathon")) {
+    return "hackathon";
+  }
+  if (target.kind === "event") {
+    if (raw.includes("career") || raw.includes("hiring")) {
+      return "role";
+    }
+    return "event";
+  }
+  if (raw.includes("grant")) {
+    return "grant";
+  }
+  if (raw.includes("role") || raw.includes("job")) {
+    return "role";
+  }
+  // accelerator | fellowship | program | competition | venture-fund | resource
+  return "program";
+}
+
+/**
+ * Derive the stated-eligibility met/unmet split AND the honest caveat lines
+ * from the target's own bar vs the builder context. This NEVER grades the
+ * builder's work — `unmet` items quote what the TARGET requires.
+ */
+function deriveFitBreakdown(
+  target: Target,
+  ctxStage: string | undefined,
+  ctxTags: string[],
+  matchedTags: string[],
+): { met: string[]; unmet: string[]; caveats: string[] } {
+  const met: string[] = [];
+  const unmet: string[] = [];
+  const caveats: string[] = [];
+
+  // Temporal eligibility.
+  if (target.temporal === "past") {
+    unmet.push("this round is over");
+    caveats.push("Heads up: this round has closed — listed for reference.");
+  }
+
+  // Stage criterion (only when the target states a specific stage).
+  if (target.stage !== "any") {
+    const wantLabel =
+      target.stage === "student" ? "students" : "early-stage founders";
+    if (!ctxStage) {
+      unmet.push(`open to ${wantLabel}`);
+    } else if (ctxStage === target.stage) {
+      met.push(`open to ${wantLabel} — that's you`);
+    } else {
+      unmet.push(`asks for ${wantLabel}`);
+      caveats.push(
+        `Worth a look, but it's aimed at ${wantLabel} — confirm you're eligible before applying.`,
+      );
+    }
+  }
+
+  // Skill/domain criterion (only when the target states specific tags).
+  const targetSpecificTags = target.tags
+    .map((t) => t.trim().toLowerCase())
+    .filter((t) => t.length > 0 && t !== "any");
+  if (targetSpecificTags.length > 0) {
+    if (matchedTags.length > 0) {
+      met.push(`works in ${matchedTags.slice(0, 3).join(", ")}`);
+    } else if (ctxTags.length > 0) {
+      const list = targetSpecificTags.slice(0, 3).join(", ");
+      unmet.push(`looks for ${list} work`);
+      caveats.push(
+        `This leans toward ${list} work, which isn't the focus of your record yet — a stretch, not a clean fit.`,
+      );
+    }
+    // No ctx tags at all: we can't claim a match or a miss, so we stay silent
+    // rather than inventing either side.
+  }
+
+  // Geography is informational, not a hard bar; surface local fit as a plus.
+  if (target.geography === "wny-local") {
+    met.push("based in Buffalo / WNY");
+  }
+
+  return { met, unmet, caveats };
+}
+
+/**
+ * Map a scored `TargetMatch` into the inbox `Match` shape. Reasons combine the
+ * matcher's positive one-liners with any honest caveats from the fit
+ * breakdown, so a partial match reads truthfully.
+ */
+export function toMatch(m: TargetMatch, ctx: MatchContext): Match {
+  const ctxTags = normalizeTags(ctx.tags);
+  const ctxStage = ctx.stage?.trim() || undefined;
+  const { met, unmet, caveats } = deriveFitBreakdown(
+    m.target,
+    ctxStage,
+    ctxTags,
+    m.matchedTags,
+  );
+
+  // Positive reasons first (from the scorer), then honest caveats. Drop the
+  // bare "this round is over" scorer line — the caveat states it better.
+  const positives = m.reasons.filter(
+    (r) => r.trim().toLowerCase() !== "this round is over",
+  );
+  const reasons = [...positives, ...caveats];
+
+  return {
+    opportunity: {
+      id: m.target.id,
+      title: m.target.name,
+      org: m.target.host,
+      type: coarseType(m.target),
+      deadline: m.target.when || null,
+      url: m.target.sourceUrl,
+      ...(m.target.location ? { location: m.target.location } : {}),
+    },
+    fit: { reasons, met, unmet },
+  };
+}
+
+/**
+ * End-to-end inbox query: pull supply from a pluggable `OpportunitySource`,
+ * match + rank against the builder context, and return ready-to-render `Match`
+ * records (best fit first). Resilient: an unwired/throwing source degrades to
+ * the event rooms only, never a throw.
+ */
+export async function matchTargetsFromSource(
+  ctx: MatchContext,
+  opts: MatchOptions & { now?: Date; source?: OpportunitySource } = {},
+): Promise<Match[]> {
+  const now = opts.now ?? new Date();
+  const ctxTags = normalizeTags(ctx.tags);
+  const ctxStage = ctx.stage?.trim() || undefined;
+  const ctxGeography = ctx.geography?.trim() || undefined;
+
+  const targets = await allTargetsFromSource(opts.source, now);
+
+  const matches: TargetMatch[] = targets.map((target) => {
+    const { score, reasons, matchedTags } = scoreTarget(
+      target,
+      ctxTags,
+      ctxStage,
+      ctxGeography,
+    );
+    const { qualifies, gap } = deriveQualification(target, ctxStage, ctxTags);
+    return { target, score, reasons, matchedTags, qualifies, gap };
+  });
+
+  matches.sort((a, b) => {
+    if (b.score !== a.score) {
+      return b.score - a.score;
+    }
+    if (a.target.temporal === "past" && b.target.temporal !== "past") {
+      return 1;
+    }
+    if (b.target.temporal === "past" && a.target.temporal !== "past") {
+      return -1;
+    }
+    return a.target.name.localeCompare(b.target.name);
+  });
+
+  const ranked =
+    typeof opts.limit === "number" && opts.limit >= 0
+      ? matches.slice(0, opts.limit)
+      : matches;
+
+  return ranked.map((m) => toMatch(m, ctx));
+}
+
 // ── Context derivation ─────────────────────────────────────────────────────
 
 /**
@@ -464,15 +717,27 @@ export function matchForEvent(
   eventId: string,
   opts: MatchOptions & { now?: Date } = {},
 ): TargetMatch[] {
-  const room = ROOMS.find((r) => r.id === eventId);
-  if (!room) {
+  const ctx = eventMatchContext(eventId);
+  if (!ctx) {
     return [];
   }
+  return matchTargets(ctx, opts);
+}
+
+/**
+ * The match context implied by an event room's own ecosystem-group tags — the
+ * zero-builder path ("what supply fits this room"). Returns null for an unknown
+ * event id so callers can degrade to an empty result.
+ */
+export function eventMatchContext(eventId: string): MatchContext | null {
+  const room = ROOMS.find((r) => r.id === eventId);
+  if (!room) {
+    return null;
+  }
   const tags = ECOSYSTEM_GROUP_TAGS[room.ecosystemGroup] ?? [];
-  const ctx: MatchContext = {
+  return {
     tags,
     stage: stageFromTags(tags),
     geography: "wny-local",
   };
-  return matchTargets(ctx, opts);
 }

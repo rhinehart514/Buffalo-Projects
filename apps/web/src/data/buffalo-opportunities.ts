@@ -686,3 +686,58 @@ export const OPPORTUNITIES: Opportunity[] = [
     isRolling: true,
   },
 ];
+
+// ── Pluggable supply ───────────────────────────────────────────────────────
+//
+// The matcher and the routing inbox should not import the raw OPPORTUNITIES
+// array directly — they go through an OpportunitySource so the supply can be
+// swapped (curated corpus today, live ingestion later) without touching match
+// logic. Async by contract so a future network/DB source drops in unchanged.
+
+export interface OpportunitySource {
+  /** Stable identifier for logging / provenance. */
+  readonly id: string;
+  /** Return the current opportunity supply. May be empty; must never throw on
+   *  the happy path so a sparse/unavailable source degrades to []. */
+  getOpportunities(): Promise<Opportunity[]>;
+}
+
+/**
+ * The default working source: the hand-verified curated corpus above. Every
+ * listing here is real and source-checked — this is the only supply that ships
+ * today.
+ */
+export const CuratedOpportunitySource: OpportunitySource = {
+  id: "curated",
+  getOpportunities() {
+    return Promise.resolve(OPPORTUNITIES);
+  },
+};
+
+/**
+ * Seam for a FUTURE live ingestion source. Real sources plug in here once
+ * wired — e.g. Luma event pages, Devpost hackathon galleries, public grant /
+ * fellowship application pages — each normalized into the `Opportunity` shape
+ * above with a truthful `status` and a real `sourceUrl`.
+ *
+ * It is INTENTIONALLY empty. We do not fabricate opportunities to fill it: an
+ * unwired live source returns [] (so callers degrade cleanly) rather than
+ * inventing supply. Flip `getOpportunities` to a real fetch when ingestion is
+ * built; until then it contributes nothing.
+ */
+export const LiveOpportunitySource: OpportunitySource = {
+  id: "live-unwired",
+  getOpportunities() {
+    // Not yet wired. No live ingestion exists, so there is nothing real to
+    // return — and we never invent listings. Returns [] by design.
+    return Promise.resolve([]);
+  },
+};
+
+/**
+ * The supply the app uses today. Compose multiple sources here once the live
+ * source is wired (e.g. concat curated + live, dedupe by id). For now it is the
+ * curated corpus alone.
+ */
+export const defaultOpportunitySource: OpportunitySource =
+  CuratedOpportunitySource;
