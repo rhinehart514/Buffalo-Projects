@@ -42,6 +42,36 @@ describe("GET /b/[handle]/json", () => {
     vi.mocked(getWorkEntries).mockResolvedValue([]);
   });
 
+  it("degrades to a valid record instead of 500ing when an enrichment read throws", async () => {
+    // Reproduces the prod outage: a missing Firestore composite index makes a
+    // sub-read throw `9 FAILED_PRECONDITION`. The builder identity still
+    // resolves, so the agent contract must return 200 with the sections it can
+    // serve — never a hard 500 that blanks the whole twin for every agent.
+    const indexError = Object.assign(
+      new Error("9 FAILED_PRECONDITION: The query requires an index."),
+      { code: 9 },
+    );
+    vi.mocked(getBuilderProjects).mockRejectedValue(indexError);
+    vi.mocked(getVouchesForBuilder).mockRejectedValue(indexError);
+
+    const res = await GET(
+      new Request("https://buffalo.test/b/jordan/json"),
+      params,
+    );
+    const data = (await res.json()) as {
+      handle: string;
+      projects: unknown[];
+      vouches: unknown[];
+      vouchCount: number;
+    };
+
+    expect(res.status).toBe(200);
+    expect(data.handle).toBe("jordan");
+    expect(data.projects).toEqual([]);
+    expect(data.vouches).toEqual([]);
+    expect(data.vouchCount).toBe(0);
+  });
+
   it("does not expose private projects for an arbitrary token", async () => {
     vi.mocked(getBuilderProjects).mockResolvedValue([
       {
