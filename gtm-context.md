@@ -1,11 +1,11 @@
 # GTM Context
 <!-- Written by /gtm-context. Read by every gtm-forge skill. Edit via /gtm-context update. -->
 project: Buffalo Projects
-updated: 2026-06-08
+updated: 2026-06-12
 
 ## ICP
-- Segment / size / role: College builders shipping in Buffalo, NY — students and recent grads at UB, Buffalo State, Canisius and nearby WNY schools who actually build things (code, demos, docs, projects), not just attend.
-- Geography / stage: Buffalo / Western New York. **Live but pre-outreach** — the product is deployed and all core surfaces ship (public page, JSON twin, vouches, MCP, CLI, GitHub OAuth), but founder-led GTM outreach has not started, so there are no real users/usage data yet (founder confirmed 2026-06-05). Builder-led. The launch wedge is the **work-velocity record**, not the broader ecosystem layer.
+- Segment / size / role: Buffalo / WNY builders who actually ship — anyone producing real work in the region: code, hardware, docs, demos, civic/operator projects, research, and community work. Not limited to students or CS. (Updated 2026-06-12; was "College builders… UB/Buffalo State/Canisius CS." Audience drift resolved per committed MISSION.md / POSITIONING.md.) The outreach wedge is still UB hackathon/campus builders because that's where the named contacts and pre-qualified lists are — but the product and its copy are artifact-agnostic and ecosystem-wide.
+- Geography / stage: Buffalo / Western New York. **Live but pre-outreach** — the product is deployed and all core surfaces ship (public page, JSON twin, vouches, MCP, CLI, GitHub OAuth), but founder-led GTM outreach has not started, so there are no real users/usage data yet (founder confirmed 2026-06-05). Builder-led. The launch wedge is the **self-filling work record**, not the broader ecosystem layer. (Note: "work-velocity record" retired from public copy — undiscoverable; stays as internal vocabulary only.)
 - **Binding constraint (verified 2026-06-08): the dogfood gate is still closed.** `buffaloprojects.com/b/jacob-rhinehart/json` returns HTTP 404 — no real, published, non-empty builder page exists in production. `gtm/outreach-targets.md` gates every send on "builder #1 live"; the `buffalo-gtm` skill's verifier refuses to greenlight outreach against a 404/empty page. **One 30-minute non-build action (founder completes `/join`, publishes one real project public) unblocks the entire GTM machine.** This has slipped 18 days past the kill rule `gtm/velocity-run.md` set on 2026-05-21.
 - Secondary readers of the artifact: mentors, vouchers, and opportunity-holders (people who can validate or hire a builder) — and increasingly **AI agents** reading a builder's machine-readable record.
 
@@ -17,12 +17,13 @@ updated: 2026-06-08
 4. Asked a mentor or peer for a vouch and had nowhere durable to attach it.
 
 ## Personas
-- **The Buffalo college builder** — wants to *show what they shipped and have it count*; stalls on: portfolio sites go stale, LinkedIn shows claims not evidence, and the work trail goes cold after each project/event.
+- **The Buffalo builder** — wants to *show what they shipped and have it count*; stalls on: portfolio sites go stale, LinkedIn shows claims not evidence, and the work trail goes cold after each project/event. Artifact-agnostic: code, hardware, civic/operator, docs — any real shipped work. (Updated 2026-06-12; was "The Buffalo college builder.")
 - **The voucher / mentor** — wants to validate a builder they actually saw work; stalls on: no on-the-record, low-friction way to attest.
 - **The opportunity-holder (recruiter / founder)** — wants real proof of velocity and shipped work; stalls on: claims-based profiles that don't show change over time.
 
 ## Value props (outcome-first)
-- Turn your projects, links, docs, and commits into a **work-velocity record** you can send — for vouches, mentors, and opportunities.
+<!-- Routing reframe (2026-06-12): the record's job is not just to be sent — it routes the builder to matching Buffalo opportunities (events, grants, programs) from aggregated public supply. Single-player-first; B2B demand side is deferred. -->
+- Turn your projects, links, docs, and commits into a **self-filling record** you can send — and that surfaces matching Buffalo opportunities as you ship more.
 - It **auto-populates** from your terminal, GitHub, and AI tools (via the `buffalo-projects-mcp` package) — connect once, commits and releases aggregate as milestones, idempotent, no duplicates.
 - Show **what changed over time** (launch notes → commits), not a static claim.
 - Works **without GitHub** on day one — paste a repo, live URL, doc, resume, screenshot context, or plain description of something shipped.

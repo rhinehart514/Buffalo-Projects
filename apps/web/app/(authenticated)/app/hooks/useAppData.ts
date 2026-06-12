@@ -7,7 +7,6 @@ import { useAuthStore } from "@/stores/authStore";
 import type {
   Builder,
   Project,
-  ProofSuggestion,
   Vouch,
   WorkActivityHeatMapDay,
   WorkEntry,
@@ -29,9 +28,6 @@ export function useAppData() {
   const [vouches, setVouches] = useState<Vouch[]>([]);
   const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
   const [workHeatMap, setWorkHeatMap] = useState<WorkActivityHeatMapDay[]>([]);
-  const [proofSuggestions, setProofSuggestions] = useState<ProofSuggestion[]>(
-    [],
-  );
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
     null,
   );
@@ -112,10 +108,6 @@ export function useAppData() {
         fetch("/api/builder/work-events?days=365", { headers, signal }).catch(
           () => null,
         ),
-        fetch("/api/builder/proof-suggestions?status=pending&limit=20", {
-          headers,
-          signal,
-        }).catch(() => null),
       ];
 
       const [
@@ -123,7 +115,6 @@ export function useAppData() {
         vouchesRes,
         workEntriesRes,
         workEventsRes,
-        proofSuggestionsRes,
       ] = await Promise.all(parallelFetches);
 
       if (projectsRes?.ok) {
@@ -152,13 +143,6 @@ export function useAppData() {
           heatMap: WorkActivityHeatMapDay[];
         };
         setWorkHeatMap(workEventsData.heatMap ?? []);
-      }
-
-      if (proofSuggestionsRes?.ok) {
-        const proofSuggestionsData = (await proofSuggestionsRes.json()) as {
-          suggestions: ProofSuggestion[];
-        };
-        setProofSuggestions(proofSuggestionsData.suggestions ?? []);
       }
 
       setViewState("ready");
@@ -211,8 +195,6 @@ export function useAppData() {
     vouches,
     workEntries,
     workHeatMap,
-    proofSuggestions,
-    setProofSuggestions,
     refreshAgo,
     fetchData,
   };

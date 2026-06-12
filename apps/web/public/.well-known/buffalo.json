@@ -1,6 +1,6 @@
 {
   "name": "Buffalo Projects",
-  "description": "Work velocity records for Buffalo college builders. Public pages are readable by people and agents; owner-authorized tools log work over time.",
+  "description": "Durable records of what Buffalo builders ship. Public pages are readable by people and agents; owner-authorized tools log work over time.",
   "version": "1",
   "site": "https://buffaloprojects.com",
   "endpoints": {
@@ -39,7 +39,9 @@
       "buffalo.check_density",
       "buffalo.suggest_evidence",
       "buffalo.list_projects",
-      "buffalo.get_project"
+      "buffalo.get_project",
+      "buffalo.match_targets",
+      "buffalo.list_opportunities"
     ],
     "resources": [
       {

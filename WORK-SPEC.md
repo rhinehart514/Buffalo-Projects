@@ -347,8 +347,9 @@ pre-launch; the heavy log work is not.
   keywords") to honest plain-English + early-directory framing (§4.4).
 - [x] Swept user-facing "proof page" across landing, meta, marketing,
   in-product strings; relabelled the "Journey" section → "Timeline".
-- [x] Positioning line locked (§8a): "Show your work — for college
-  builders shipping in Buffalo."
+- [x] Positioning line locked (§8a): "Show your work — for Buffalo
+  builders shipping anything." (Was "college builders"; updated 2026-06-12
+  to match the committed artifact-agnostic mission.)
 - Verification at the time: full `typecheck` + `lint --max-warnings=0`
   clean; 16 Vitest tests in touched areas passed; landing and a real
   `/b/[handle]` page rendered and screenshot-checked. `/example` was
@@ -500,7 +501,7 @@ The noun is the positioning, so `/product` and `/gtm` share this input:
 - **Marketing tense:** future-facing and continuous. Landing copy should
   describe what Buffalo Projects will ship next, not only what exists
   today.
-- **Audience:** Buffalo CS builders *mid-build* (not job-hunting).
+- **Audience:** Buffalo / WNY builders *mid-build* — artifact-agnostic (code, hardware, docs, civic/operator work); not job-hunting. (Updated 2026-06-12; was "Buffalo CS builders.")
 - **Inputs:** MCP, GitHub, links, resumes/docs, CLI, manual work, and
   validation.
 - **Agent/docs path:** a straight-to-the-point docs page is a valid next
@@ -522,9 +523,11 @@ plan the launch here.
 
 The falsifiable assumption under the whole reframe:
 
-- **Does a Buffalo CS student feel logging pain?** Spend 30 minutes
+- **Does a Buffalo builder feel the post-ship decay pain?** Spend 30 minutes
   watching how one currently tracks what they shipped (Notion? GitHub?
-  nothing?). If they feel no logging pain, the "work log" noun is wrong
-  and the static send-artifact framing returns.
+  nothing?). Any builder type counts — code, hardware, civic, operator.
+  If they feel no pain at the moment the work goes invisible, the "rescue
+  at the post-ship moment" framing is wrong and the static send-artifact
+  framing returns. (Updated 2026-06-12; was "CS student" / "logging pain.")
 - **Launch signal:** do builders publish *and return to log again*?
   Retention, not just first publish, validates the log as the object.

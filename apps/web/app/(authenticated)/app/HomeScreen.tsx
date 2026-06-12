@@ -38,6 +38,7 @@ import {
   type LogActorKind,
   type LogEntry,
 } from "./lib/workLog";
+import { isProjectLive } from "./projects/projects-proof-triage";
 
 import {
   Badge,
@@ -609,7 +610,7 @@ function ProjectInspector({
   selectedEntryId: string | null;
   showBack: boolean;
 }) {
-  const isLive = project.projectUrl || project.privacy === "public";
+  const isLive = isProjectLive(project);
   return (
     <div className="flex h-full flex-col">
       {showBack ? (
@@ -810,10 +811,6 @@ function ActivityBand({
           {loggedThisWeek} logged this week
         </p>
       </div>
-      <p className="mt-1 text-[12px] text-foreground-secondary">
-        Across GitHub, MCP, CLI, and manual logs. Click a day to filter your
-        work below.
-      </p>
       <div className="mt-4 overflow-x-auto pb-1">
         <VelocityGraph
           data={velocity}
@@ -875,7 +872,7 @@ function RecordHero({
   nextStep: NeedItem | null;
   showCadenceHint: boolean;
 }) {
-  const isLive = Boolean(project.projectUrl) || project.privacy === "public";
+  const isLive = isProjectLive(project);
   return (
     <MaterialLayer tone="strong" className="rounded-shell p-5">
       <div className="flex items-center justify-between gap-2">
@@ -1285,8 +1282,6 @@ export function HomeScreen() {
     );
   }
 
-  const publicHref = builder.handle ? `/b/${builder.handle}` : "/app/settings";
-
   // "Connected" for the CLI means observed CLI writes, not a key existing —
   // a credential proves capability, only an entry proves the tool ran.
   const cliHasLogged = workEntries.some((entry) => entry.source === "cli");
@@ -1336,7 +1331,7 @@ export function HomeScreen() {
       href: `/app/${drafts[0].id}`,
     });
   }
-  if (!builder.hasApiKey && !hasGithub) {
+  if (!builder.hasApiKey && !hasGithub && !cliHasLogged) {
     needs.push({
       key: "connect",
       icon: <Plug size={13} strokeWidth={1.7} />,
@@ -1387,7 +1382,7 @@ export function HomeScreen() {
       actionLabel: "Request a vouch",
       href: `/app/${leadProject.id}`,
     };
-  } else if (!builder.hasApiKey && !hasGithub) {
+  } else if (!builder.hasApiKey && !hasGithub && !cliHasLogged) {
     primaryNextStep = {
       key: "connect",
       icon: <Plug size={13} strokeWidth={1.7} />,
@@ -1604,19 +1599,29 @@ export function HomeScreen() {
       <PageHeader
         eyebrow="Buffalo Projects"
         title="Your work"
-        description="Log what you ship, update a project, and keep the record moving — all in one place."
         actions={
           <>
             <Button asChild variant="ghost" leftIcon={<Settings size={16} />}>
               <Link href="/app/settings">Settings</Link>
             </Button>
-            <Button
-              asChild
-              variant="secondary"
-              leftIcon={<ExternalLink size={16} />}
-            >
-              <Link href={publicHref}>Your public page</Link>
-            </Button>
+            {builder.handle ? (
+              <Button
+                asChild
+                variant="secondary"
+                leftIcon={<ExternalLink size={16} />}
+              >
+                <Link href={`/b/${builder.handle}`}>Your public page</Link>
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                leftIcon={<ExternalLink size={16} />}
+                disabled
+                title="Set a handle in Settings to get your public page"
+              >
+                Your public page
+              </Button>
+            )}
           </>
         }
       />
@@ -1681,7 +1686,9 @@ export function HomeScreen() {
             id: "public",
             label: "Public page",
             icon: <ExternalLink size={14} />,
-            href: publicHref,
+            ...(builder.handle
+              ? { href: `/b/${builder.handle}` }
+              : { disabled: true }),
           },
           {
             id: "settings",

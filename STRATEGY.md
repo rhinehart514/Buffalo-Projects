@@ -198,6 +198,19 @@ Do not build a marketplace before supply and trust exist.
 
 Public browse and broad discovery should remain signal-gated.
 
+### 6. The record's job is to route the builder to opportunities. (Added 2026-06-12)
+
+The record is not just a sendable page — its job is to match a builder's
+shipped work against aggregated public supply (events, grants, programs)
+and surface what they can act on next. This is single-player-first:
+the product does not need a B2B demand side to deliver that value. The
+opportunity-routing leg moves from the tail of the loop to the center —
+the record is the mechanism. B2B demand-side tooling (employer/org MCP
+queries) is deferred until 10–20 live discoverable builders exist.
+
+Never seed opportunities manually. The supply must come from aggregated
+public sources; curation by Buffalo Projects is an ops trap.
+
 ## Current Product Surfaces
 
 ### `/join`
@@ -440,8 +453,9 @@ project public) that has slipped 18 days past the kill rule
 
 ### Wedge sharpening (informed by external evidence)
 
-WORK-SPEC §10's falsifiable assumption — "does a Buffalo CS student feel
-logging pain?" — is now better-informed. External evidence (comp graveyard:
+WORK-SPEC §10's falsifiable assumption (at the time: "does a Buffalo CS
+student feel logging pain?"; updated 2026-06-12 to the artifact-agnostic
+framing) — is now better-informed. External evidence (comp graveyard:
 Polywork shut Jan 2025, Read.cv acqui-hired/shut 2025, Fueler pre-PMF at
 80k users; the PMC study of 22,183 Devpost projects showing ~5% see any
 activity past six months; AI now spins a portfolio shell in under an hour)

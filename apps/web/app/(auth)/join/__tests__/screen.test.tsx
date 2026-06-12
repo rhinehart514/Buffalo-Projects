@@ -125,7 +125,7 @@ describe("JoinScreen (paste-first)", () => {
     render(<JoinScreen />);
 
     expect(
-      screen.getByRole("heading", { name: "See your work as a record" }),
+      screen.getByRole("heading", { name: "Add what you shipped" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Keep this record" }),

@@ -124,7 +124,6 @@ describe("App HomeScreen material workspace", () => {
           },
         },
       ],
-      proofSuggestions: [],
       fetchData,
       lastRefreshed: new Date(),
       refreshAgo: "Updated just now",

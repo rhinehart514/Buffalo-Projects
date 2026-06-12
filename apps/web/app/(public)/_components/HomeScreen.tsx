@@ -192,9 +192,7 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
             Buffalo Projects is not a feed or a portfolio template. It is a
             living record of projects, changes, source evidence, and validation
             that starts from one thing you shipped and gets stronger every time
-            you add work. The ambition: Buffalo Projects is the execution layer
-            for Buffalo&rsquo;s startup ecosystem — turning individual work into
-            public momentum.
+            you add work.
           </p>
         </Reveal>
       </section>
@@ -351,12 +349,12 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
         <Reveal className="mx-auto max-w-[1100px] px-6 py-28 md:px-10 md:py-36">
           <p className="eyebrow">Buffalo, NY</p>
           <h2 className="mt-6 text-[40px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[56px] md:text-[72px]">
-            <span className="block">Built by college builders,</span>
-            <span className="block">in Buffalo.</span>
+            <span className="block">Built in Buffalo.</span>
+            <span className="block">By people who build.</span>
           </h2>
           <p className="mt-6 max-w-[44ch] text-[16px] leading-[1.55] text-foreground-secondary md:text-[18px]">
-            UB, Buff State, Canisius, and the rest. Software, research, food,
-            design, civic.
+            Software, hardware, research, design, civic. If you ship it here,
+            this is for you.
           </p>
           <div className="mt-12 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Button asChild size="lg" rightIcon={<ArrowRight />}>

@@ -68,15 +68,15 @@ export function VouchDoneState({
             <SystemCard variant="note" radius="lg" padding="lg">
               <CardHeader>
                 <CardMeta>
-                  Turn your real student projects into dense, sendable pages
-                  that make people actually believe you built something
+                  Turn your work into a sendable page people can inspect and
+                  act on — with vouches attached
                 </CardMeta>
                 <CardTitle className="text-[16px]">
-                  Build your own profile. Make the work credible.
+                  Build your own record. Make the work credible.
                 </CardTitle>
                 <CardDescription className="text-[13px] leading-relaxed">
-                  Log your work, collect vouches, and send project pages people
-                  can inspect and act on.
+                  Log what you shipped, collect vouches from people who saw it,
+                  and send a page that shows the evidence.
                 </CardDescription>
               </CardHeader>
               <CardContent>

@@ -256,6 +256,19 @@ const MCP_TOOLS: Group[] = [
       },
     ],
   },
+  {
+    group: "Routing",
+    items: [
+      {
+        name: "buffalo.match_targets",
+        desc: "Match a builder's record against aggregated public Buffalo opportunities (events, grants, programs). Public supply only — no seeded marketplace or placement guarantees.",
+      },
+      {
+        name: "buffalo.list_opportunities",
+        desc: "List aggregated public Buffalo opportunities by type, date, or tag.",
+      },
+    ],
+  },
 ];
 
 // Mirrors buffaloPrompts in apps/mcp.
@@ -270,7 +283,7 @@ const MCP_PROMPTS: Ref[] = [
   },
   {
     name: "buffalo:intake",
-    desc: "Guide a student from rough notes to a project draft. Ask for evidence first.",
+    desc: "Guide a builder from rough notes to a project draft. Ask for evidence first.",
   },
   {
     name: "buffalo:resume-brief",
@@ -437,7 +450,7 @@ export function DevelopersScreen() {
             </span>{" "}
             package share the same project schema and owner-authenticated APIs,
             so anything you can do from the terminal, your agent can do too.
-            Every public page also exposes a Work Velocity Packet at{" "}
+            Every public page also exposes a machine-readable record at{" "}
             <span className="font-mono text-foreground">
               /b/{"{handle}"}/json
             </span>

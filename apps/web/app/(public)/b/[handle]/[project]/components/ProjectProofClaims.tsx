@@ -11,8 +11,6 @@ export function ProjectProofClaims({ statements }: Props) {
     <div className="flex flex-col gap-4">
       <SectionHeader
         label="Work signals"
-        title="What the work demonstrates."
-        detail="These statements summarize what changed, why it matters, and which sources make it inspectable."
       />
       <div className="grid gap-3 sm:grid-cols-2">
         {statements.map((statement) => (

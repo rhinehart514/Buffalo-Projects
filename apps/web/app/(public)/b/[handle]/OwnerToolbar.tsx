@@ -199,7 +199,7 @@ export function OwnerToolbar({
   }
 
   const pageUrl = window.location.href;
-  const applicationSnippet = `Here is my Buffalo Projects project page with projects, evidence, and vouches: ${pageUrl}\n\nIt ties project evidence, milestones, skills, and validation to real work.`;
+  const applicationSnippet = pageUrl;
 
   return (
     <div

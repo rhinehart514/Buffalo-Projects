@@ -78,7 +78,7 @@ describe("ProofPageJourney", () => {
       screen.getByText("Shipped the public work ledger"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Logged by agent · Campus Launch Kit"),
+      screen.getByText("From AI assistant · Campus Launch Kit"),
     ).toBeInTheDocument();
   });
 

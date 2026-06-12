@@ -21,13 +21,13 @@ function sourceLabel(source: WorkEntry["source"]): string {
     case "github_release":
       return "GitHub release";
     case "mcp":
-      return "Logged by agent";
+      return "From AI assistant";
     case "cli":
-      return "Via CLI";
+      return "From terminal";
     case "agent":
-      return "Logged by AI";
+      return "From AI assistant";
     default:
-      return "Logged by builder";
+      return "Added by builder";
   }
 }
 
