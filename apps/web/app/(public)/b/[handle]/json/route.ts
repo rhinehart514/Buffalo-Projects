@@ -342,10 +342,15 @@ export async function GET(request: Request, { params }: RouteParams) {
     return NextResponse.json({ error: "Builder not found" }, { status: 404 });
   }
 
-  // Parallel fetch — same data the HTML page loads
+  // Parallel fetch — same data the HTML page loads. Each enrichment read
+  // degrades to empty on failure: the agent contract's only essential read is
+  // the builder identity (resolved above). A missing Firestore index or a
+  // transient read on projects/vouches must NOT 500 the whole twin — unlike
+  // the React page, this Route Handler has no streaming fallback, so an
+  // uncaught throw here becomes a hard 500 for every agent and crawler.
   const [projects, vouches] = await Promise.all([
-    getBuilderProjects(builder.uid),
-    getVouchesForBuilder(builder.uid),
+    getBuilderProjects(builder.uid).catch(() => [] as Project[]),
+    getVouchesForBuilder(builder.uid).catch(() => [] as Vouch[]),
   ]);
 
   const visibleProjects = projects.filter(
@@ -375,7 +380,10 @@ export async function GET(request: Request, { params }: RouteParams) {
     visibleProjects
       .filter((p) => (p.coOwnerIds?.length ?? 0) > 0)
       .map(async (p) => {
-        ownerCreditsById.set(p.id, await getProjectOwnerCredits(p));
+        const credits = await getProjectOwnerCredits(p).catch(() => []);
+        if (credits.length > 0) {
+          ownerCreditsById.set(p.id, credits);
+        }
       }),
   );
   const visibleVouches = vouches.filter((vouch) =>
