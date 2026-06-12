@@ -126,11 +126,12 @@ const forbiddenPublicEntrypointPatterns = [
 
 const requiredLaunchCopy = [
   {
-    // The hero positioning sentence under "Claim what you shipped."
-    // (STRATEGY.md landing narrative, 2026-06-09).
-    file: "apps/web/app/(public)/_components/HomeScreen.tsx",
-    phrase:
-      "Real commits, real links, and people who saw the work — one record",
+    // The hero positioning sentence. The landing hero is now the live
+    // record-starter ("What are you building in Buffalo?" → paste → the
+    // record assembles in view), so the positioning promise lives in that
+    // component. 2026-06-11.
+    file: "apps/web/app/(public)/_components/LandingRecordStarter.tsx",
+    phrase: "become a record you can send",
   },
   {
     file: "apps/web/app/(public)/legal/terms/page.tsx",

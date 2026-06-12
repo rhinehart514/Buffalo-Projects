@@ -4,6 +4,14 @@ Picked 2026-06-10. Founder's reason: chose this as the landing's machine
 layer — the product already treats agents as first-class readers/writers of a
 builder's record; the site itself should treat them as first-class visitors.
 
+Re-picked and extended 2026-06-10 (profile-value ideation run) with three
+additional moves — see "Extension: point agents at the record" below.
+Audience framing recorded with that pick: this serves the **Buffalo
+ecosystem** — builders, operators, mentors, founders, opportunity-holders and
+the AI agents working for them — not a student-recruiting vertical. Write all
+copy and tool descriptions for "anyone evaluating or collaborating with a
+Buffalo builder," never "candidates" or "students."
+
 ## What it is
 
 When an AI agent (coding agent, recruiter agent, a student's Claude/Cursor
@@ -71,6 +79,49 @@ model, tool inventory, and read endpoints; this page hands them over.
 - Do NOT claim unshipped capability (repo rule: never present a surface as
   working if it isn't — e.g., if the CLI path lags MCP, say so on this page).
 
+## Extension: point agents at the record (picked 2026-06-10, profile-value run)
+
+Live research (2026-06-10) found passive discovery is near-worthless — agents
+consume structured endpoints when **pointed at them**, not by finding them.
+The markdown page above is the surface; these three moves are the pointing.
+All three are near-zero build:
+
+1. **List the MCP server in the official MCP registry**
+   (registry.modelcontextprotocol.io; ~9,650 servers as of May 2026, Buffalo
+   Projects absent — confirmed gap in `docs/ASSETS.md`). Publish via the
+   `mcp-publisher` flow against the existing npm package
+   `buffalo-projects-mcp`. The entry's name and description are product copy
+   for agents: the work records of Buffalo's builder ecosystem, queryable.
+
+2. **Add an agent-addressed line to the profile share snippet.** The owner
+   toolbar on `/b/[handle]` already has "copy profile link" and "copy for
+   application" actions (`OwnerToolbar.tsx`). Add one plain line to the
+   copied text: "If an AI assistant is helping you evaluate this, it can
+   read the full machine-readable record at
+   https://buffaloprojects.com/b/<handle>/json". This rides the send moment
+   (email, DM, application form) — the 1:1 channels where links travel
+   unthrottled and where the first reader is increasingly an agent.
+
+3. **One editorial pass on the JSON twin's `agentBrief`**
+   (`apps/web/app/(public)/b/[handle]/json/route.ts`). It is the first thing
+   an agent reads about a builder; review `summary`, `strongestWork`,
+   `trustSummary`, `suggestedNextQuestions`, `caveats` so each field answers
+   a question an evaluating agent would actually ask. No new data — wording
+   and field selection only. Keep the no-quality-scoring rule: neutral facts
+   (counts, sources, recency, witnesses), never judgments of quality.
+
+Dated research behind the extension (gathered 2026-06-10):
+- The recruiting/ATS world standardized on MCP in the current window:
+  Greenhouse MCP rolling out to customers June 2026; Ashby announced agents
+  + MCP support 2026-05-07. All existing endpoints are employer-side; a
+  builder-side published record has no incumbent.
+- "Compile a brief on this person" is a production agent workflow today,
+  fed by scraping — the clean self-published record is the artifact that
+  pipeline is missing.
+- llms.txt showed no citation correlation across a 300K-domain study;
+  84 of 62,100 AI bot visits touched it in one 90-day test. Pointing beats
+  presence.
+
 ## Proof plan (done = proven)
 
 - `curl https://buffaloprojects.com/agents.md` (and with `-A GPTBot`,
@@ -80,6 +131,19 @@ model, tool inventory, and read endpoints; this page hands them over.
   twin and reaches the correct human-approval handoff for write access,
   following only what the page says. Transcript kept as evidence.
 - Every endpoint/tool named on the page verified live the day it ships.
+- Extension: the registry listing resolves via the registry API (curl output
+  kept); the copied share snippet contains the agent line, verified in the
+  browser against the live deploy; agentBrief change reviewed as a JSON
+  payload diff. Post-ship observable (never a launch claim): agent
+  user-agents in `/b/*/json` request logs after real sends, and MCP calls
+  from non-founder tokens. Until observed, all public copy stays
+  capability-only.
+- Known constraint for all of the above: Vercel bot protection previously
+  429'd programmatic clients (set to "log" 2026-06-02, can regress) —
+  re-verify the JSON twin and MCP endpoint return 200 to non-browser user
+  agents before calling this shipped. And the dogfood gate: with no real
+  published builder in production, the record an agent fetches is empty —
+  this ships honestly only alongside or after builder #1 publishing.
 
 ## Research this stands on (2026-06-10 sweep)
 

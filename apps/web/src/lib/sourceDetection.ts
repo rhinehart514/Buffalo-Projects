@@ -39,7 +39,7 @@ const SOURCE_CONFIG: Record<LiveSourceKind, LiveSource> = {
     variant: "success",
     Icon: Github,
     helper:
-      "Repo signal detected. Buffalo can turn this into inspectable work.",
+      "Repo signal detected. Buffalo Projects can turn this into inspectable work.",
     nextAction: "Add what changed, who used it, or why the repo matters.",
   },
   resume: {
@@ -66,7 +66,7 @@ const SOURCE_CONFIG: Record<LiveSourceKind, LiveSource> = {
     variant: "secondary",
     Icon: FileText,
     helper:
-      "Document link detected. Buffalo will keep it attached as evidence.",
+      "Document link detected. Buffalo Projects will keep it attached as evidence.",
     nextAction: "Add a short note about what this document supports.",
   },
   website: {

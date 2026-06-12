@@ -25,12 +25,18 @@ signal.
 Buffalo Projects is building the execution layer for Buffalo's startup
 ecosystem.
 
-The first product is a work-velocity record for college builders in
-Buffalo: what they built, what changed, where it came from, and who can
-validate it.
+The first product is a self-filling work record for Buffalo builders:
+what they shipped, what changed, where it came from, and who can validate
+it. The audience is the whole Buffalo / Western New York builder
+ecosystem — anyone who actually ships (code, hardware, docs, demos,
+research, civic and operator work), not only students or CS. (Updated
+2026-06-11 to match the committed `MISSION.md` / `POSITIONING.md`;
+supersedes the earlier "college builders" framing.)
 
-The public page at `/b/[handle]` is the readable output of that record.
-It is not the whole product.
+The builder's record at `/b/[handle]` is the home object — the page a
+builder sends, a 3-second human verdict that fills itself from their
+work — and its machine-readable twin at `/b/[handle]/json` is the agent's
+view. It is not the whole product.
 
 The broader system connects:
 
@@ -100,12 +106,15 @@ The initial product should answer:
 
 ## Audience
 
-### Primary
+### Primary (updated 2026-06-11 — supersedes "college/CS-first")
 
-- college builders in Buffalo
-- CS/software builders first
-- students building projects, startups, automations, AI tools, research
-  tools, community projects, creative tools, and local ventures
+- Buffalo / Western New York builders — anyone who actually ships
+- **artifact-agnostic**: code, hardware, docs, demos, research, civic and
+  operator work all count; code is one evidence type, not the requirement
+  (this artifact-agnosticism is the moat vs. code-centric incumbents)
+- students, recent grads, and operators building projects, startups,
+  automations, AI tools, research and community projects, creative tools,
+  hardware, and local ventures
 
 ### Accepted
 
@@ -282,7 +291,9 @@ Each must create participation, not passive browsing.
 
 The landing should communicate:
 
-- Buffalo Projects is for college builders shipping in Buffalo.
+- Buffalo Projects is for Buffalo builders — anyone shipping in Western
+  New York (code, hardware, docs, demos, civic and operator work), not
+  only students or CS.
 - The product starts with one project.
 - The record grows as the builder ships more.
 - Sources and validation make the work more trustworthy.
@@ -293,9 +304,9 @@ Preferred language:
 
 - Claim what you shipped. (hero, 2026-06-09 — the post-ship moment)
 - Real commits, real links, and people who saw the work.
-- Show your work velocity.
+- A record that fills itself as you ship.
 - Start with one project.
-- For college builders shipping in Buffalo.
+- For Buffalo builders — anyone shipping in Western New York.
 - Events create moments. Buffalo Projects turns them into momentum.
 - Turn projects into access.
 - Build a record of what you keep shipping.

@@ -20,7 +20,30 @@ Sits alongside `STRATEGY.md` (current product strategy), `DOMAIN.md`
 docs disagree on the primary noun, **work** wins; the override was
 propagated to the locked docs in §8.
 
+**Heads above (added 2026-06-11).** `MISSION.md`, `POSITIONING.md`, and
+`structure.md` are now the committed heads of the product stack and
+constrain this spec. The central call re-anchored: the home object is the
+**builder's self-filling record** (the page you send), and **work** — the
+log entry carrying an actor + source — is the *atomic unit beneath* it,
+not the home object itself. "Work" remains the threaded vocabulary word
+and the primary noun of the object model below; where this spec's IA and
+the heads disagree, the heads win. "Work velocity" / "work-velocity
+record" stays **internal** vocabulary only — it tested undiscoverable as
+public copy (`POSITIONING.md`), so public surfaces lead with "show what
+you shipped."
+
 ## 0. The decision in one paragraph
+
+**Direction update (2026-06-11).** Superseding the centering below: the
+product's home object is the **builder's self-filling record**, not "work"
+in the abstract (see `structure.md`). The vocabulary contract in §1 still
+holds — "work" is the atomic unit and the word threaded through the UI —
+but the thing a builder *sends*, and the thing the product is organized
+around, is their record (`/b/[handle]`), which fills itself from work log
+entries (each carrying an actor + source). Keep "work velocity" out of
+public copy (undiscoverable — `POSITIONING.md`); it stays valid internal
+vocabulary. Audience is the whole Buffalo / WNY builder ecosystem, not
+"college builders."
 
 **Direction update (2026-05-29).** The product focus is **work
 velocity**, not "a public work page." `/b/[handle]` remains the

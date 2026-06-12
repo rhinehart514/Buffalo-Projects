@@ -6,8 +6,10 @@ import { toast } from "sonner";
 
 import { JoinAccountStep } from "./JoinAccountStep";
 import {
+  JOIN_DRAFT_KEY as DRAFT_KEY,
   projectBodyFromCandidate,
   type JoinCandidate,
+  type JoinDraft,
   type JoinStep,
 } from "./JoinShared";
 import { JoinTokenInvite } from "./JoinTokenInvite";
@@ -30,16 +32,6 @@ type AccountState =
   | "checking"
   | "complete" // account + a work page already exist → nothing to do here
   | "active"; // run the paste-first flow (work and/or account step)
-
-// The collected record survives reloads and OAuth round-trips (GitHub,
-// LinkedIn) in sessionStorage — same tab only, gone when the tab closes.
-const DRAFT_KEY = "bp-join-draft-v1";
-
-interface JoinDraft {
-  candidates: JoinCandidate[];
-  primaryId: string | null;
-  ref: string | null;
-}
 
 function readDraft(): JoinDraft | null {
   try {

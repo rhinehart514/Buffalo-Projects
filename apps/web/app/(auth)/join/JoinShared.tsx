@@ -2,7 +2,6 @@
 
 import { Check, Lock } from "@/icons";
 import { cn } from "@/lib/utils";
-import type { ParsedArtifact } from "@/services/artifactParserService";
 
 // ── Shared types ──────────────────────────────────────────────────────
 
@@ -11,67 +10,16 @@ import type { ParsedArtifact } from "@/services/artifactParserService";
 // it. The account is the "keep" gate, not the entrance.
 export type JoinStep = "work" | "account";
 
-// A work item collected during the (possibly anonymous) work step. Held in
-// client state + sessionStorage until the builder claims the record, so it
-// survives OAuth round-trips.
-export interface JoinCandidate {
-  id: string;
-  source: "github" | "file" | "paste";
-  title: string;
-  artifact: ParsedArtifact;
-  /** github candidates carry the repo url so we can dedupe against the picker. */
-  repoUrl?: string;
-  included: boolean;
-  /** ISO timestamp of when this item entered the record (provenance). */
-  addedAt: string;
-}
-
-/** Project create payload for a non-primary candidate (POST /api/builder/projects). */
-export function projectBodyFromCandidate(
-  candidate: JoinCandidate,
-  skillCap = 8,
-) {
-  const isGithub = candidate.artifact.type === "github";
-  const source = candidate.artifact.sourceUrl;
-  const topics = candidate.artifact.metadata?.topics ?? [];
-  return {
-    title: candidate.title.trim(),
-    description: candidate.artifact.description?.trim() || undefined,
-    githubRepoUrl: isGithub ? source : undefined,
-    projectUrl: !isGithub ? source : undefined,
-    privacy: "private" as const,
-    primarySkills: topics.slice(0, skillCap),
-    evidenceBindings: {
-      customUrls: (candidate.artifact.evidenceLinks ?? []).filter(Boolean),
-    },
-  };
-}
-
-/**
- * Honest trust label for a candidate, mirroring the vocabulary of the live
- * JSON twin (`/b/[handle]/json`). Preview-only — the server recomputes trust
- * from real sources after save.
- */
-export function candidateTrust(candidate: JoinCandidate): string {
-  if (candidate.source === "github") {
-    return "sourced_from_github";
-  }
-  // A pasted GitHub URL that the parser actually enriched from the GitHub API
-  // is sourced, not just linked. `enriched === false` means we fell back to a
-  // URL-derived label and can only honestly call it a link.
-  if (
-    candidate.artifact.type === "github" &&
-    candidate.artifact.enriched !== false
-  ) {
-    return "sourced_from_github";
-  }
-  if (candidate.source === "file") {
-    return "extracted_from_document";
-  }
-  return candidate.artifact.sourceUrl
-    ? "linked_by_builder"
-    : "described_by_builder";
-}
+// The pure record contract (candidate shape, draft storage key/shape, trust
+// derivation, project payload) is owned in @/lib/joinDraft so the public
+// landing hero can start a record and hand it to this flow. Re-exported here
+// so existing join imports keep one local source.
+export {
+  JOIN_DRAFT_KEY,
+  projectBodyFromCandidate,
+  candidateTrust,
+} from "@/lib/joinDraft";
+export type { JoinCandidate, JoinDraft } from "@/lib/joinDraft";
 
 // ── Step rail ─────────────────────────────────────────────────────────
 // Editorial progress, not a SaaS circle-stepper. Mono indices + a single
