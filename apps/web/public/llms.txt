@@ -37,17 +37,26 @@ Example client config:
 }
 ```
 
-Primary builder tools:
+Builder tools (exact names; this is the full set the MCP server exposes):
 
+- `buffalo.auth_status` - check hosted auth and get setup instructions.
+- `buffalo.find_projects` - scan approved local roots for project folders.
 - `buffalo.scan_repo` - detect distinct projects in a local codebase.
+- `buffalo.preview_project_writes` - show exactly what would be sent before creating anything.
+- `buffalo.refresh_projects` - rescan roots and propose updates.
+- `buffalo.ignore_projects` - add candidates to the builder's never-list.
 - `buffalo.add_projects` - persist selected scan candidates as link-only projects.
 - `buffalo.update_project` - add detail, skills, asks, and evidence to a project.
+- `buffalo.draft_project` - structure a project from a plain description.
+- `buffalo.suggest_evidence` - surface inspectable evidence URLs from context.
 - `buffalo.save_work` - write retry-safe work entries with optional source URLs.
+- `buffalo.log_milestone` - append a milestone to the work log.
 - `buffalo.list_work` - read recent work entries before summarizing or updating.
 - `buffalo.get_velocity` - summarize recent work by source, active day, and latest entry.
-- `buffalo.request_vouch` - create a validation link after meaningful work is logged.
-- `buffalo.draft_project`, `buffalo.check_density`, `buffalo.suggest_evidence` - structure and improve project records before saving.
 - `buffalo.list_projects`, `buffalo.get_project` - read owner-authorized project data.
+- `buffalo.build_resume_brief` - resume-quality copy from local project metadata.
+- `buffalo.build_evidence_graph` - connect projects, skills, claims, evidence, and proof gaps.
+- `buffalo.request_vouch` - create a validation link after meaningful work is logged.
 - `buffalo.match_targets` - match a builder's record against aggregated public Buffalo opportunities.
 - `buffalo.list_opportunities` - list aggregated public Buffalo opportunities by type, date, or tag.
 

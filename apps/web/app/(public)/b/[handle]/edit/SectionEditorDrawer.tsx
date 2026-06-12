@@ -15,7 +15,7 @@ import { SideDrawer } from "./SideDrawer";
 import { Button, Input, Textarea } from "@/components/ui-next";
 import type { Builder } from "@/types/domain";
 
-export type EditTarget = "identity" | "social" | "project" | "metrics" | null;
+export type EditTarget = "identity" | "social" | "project" | null;
 
 interface Props {
   target: EditTarget;
@@ -53,8 +53,6 @@ export function SectionEditorDrawer({
   const [oneLiner, setOneLiner] = useState("");
   const [bio, setBio] = useState("");
   const [projectUrl, setProjectUrl] = useState("");
-  const [metricLabel, setMetricLabel] = useState("");
-  const [metricValue, setMetricValue] = useState("");
   const [github, setGithub] = useState("");
   const [linkedin, setLinkedin] = useState("");
   const [website, setWebsite] = useState("");
@@ -69,8 +67,6 @@ export function SectionEditorDrawer({
     setOneLiner((eff(builder, draft, "oneLiner") as string) ?? "");
     setBio((eff(builder, draft, "bio") as string) ?? "");
     setProjectUrl((eff(builder, draft, "projectUrl") as string) ?? "");
-    setMetricLabel((eff(builder, draft, "metricLabel") as string) ?? "");
-    setMetricValue((eff(builder, draft, "metricValue") as string) ?? "");
     const links = eff(builder, draft, "socialLinks") ?? {};
     setGithub(links.github ?? "");
     setLinkedin(links.linkedin ?? "");
@@ -86,8 +82,6 @@ export function SectionEditorDrawer({
         return "Edit social links";
       case "project":
         return "Edit live project";
-      case "metrics":
-        return "Edit impact metrics";
       default:
         return "";
     }
@@ -107,9 +101,6 @@ export function SectionEditorDrawer({
       });
     } else if (target === "project") {
       updateField("projectUrl", projectUrl || undefined);
-    } else if (target === "metrics") {
-      updateField("metricLabel", metricLabel);
-      updateField("metricValue", metricValue);
     }
     onClose();
   }
@@ -242,32 +233,6 @@ export function SectionEditorDrawer({
             <p className="text-[12px] text-foreground-secondary">
               Embedded as a 16:9 preview at the top of your work.
             </p>
-          </div>
-        </div>
-      )}
-
-      {target === "metrics" && (
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-col gap-2">
-            <Input
-              id="drawer-metric-value"
-              label="Value"
-              value={metricValue}
-              onChange={(e) => setMetricValue(e.target.value)}
-              maxLength={50}
-              placeholder="42"
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <Input
-              id="drawer-metric-label"
-              label="Label"
-              value={metricLabel}
-              onChange={(e) => setMetricLabel(e.target.value)}
-              maxLength={100}
-              placeholder="users served"
-            />
           </div>
         </div>
       )}

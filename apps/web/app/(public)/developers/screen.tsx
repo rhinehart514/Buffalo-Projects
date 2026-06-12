@@ -517,6 +517,19 @@ export function DevelopersScreen() {
                   </Surface>
                 </div>
               </div>
+              <p className="mt-5 text-[13.5px] leading-[1.55] text-foreground-secondary">
+                Both packages are open source — read the source before you
+                install at{" "}
+                <a
+                  href="https://github.com/rhinehart514/buffalo-projects-tools"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
+                >
+                  github.com/rhinehart514/buffalo-projects-tools
+                </a>
+                .
+              </p>
             </section>
 
             {/* Auth */}

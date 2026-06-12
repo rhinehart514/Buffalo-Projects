@@ -142,9 +142,13 @@ export function SourcesSection({
   return (
     <SectionCard id="sources" title="Connections">
       <p className="text-[13px] leading-relaxed text-foreground-secondary">
-        Wire your tools into Buffalo and your work logs itself.
+        Wire your tools into Buffalo Projects and your work logs itself.
         {(keyActive || githubConnected) && (
-          <> Your AI co-pilot, terminal, and GitHub write to your page as you build.</>
+          <>
+            {" "}
+            Your AI co-pilot, terminal, and GitHub write to your page as you
+            build.
+          </>
         )}
       </p>
 

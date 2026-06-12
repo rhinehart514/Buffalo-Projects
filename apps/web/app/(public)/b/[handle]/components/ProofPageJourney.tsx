@@ -144,7 +144,7 @@ function PublicVelocityRecord({ entries }: { entries: WorkEntry[] }) {
 
   return (
     <Card variant="panel" padding="md" radius="xl">
-      <CardMeta>Public work velocity</CardMeta>
+      <CardMeta>Recent activity</CardMeta>
       <h3 className="mt-2 text-[18px] font-semibold text-foreground">
         {latest?.title ?? "Recent work"}
       </h3>
@@ -334,7 +334,7 @@ export function ProofPageJourney({
           <div>
             <p className="eyebrow">Timeline</p>
             <h2 className="mt-2 text-[22px] font-semibold text-foreground">
-              Public work velocity, newest first.
+              {"What's shipped, newest first."}
             </h2>
             <p className="mt-2 max-w-[620px] text-[13px] leading-5 text-foreground-secondary">
               Logged work, project milestones, sources, and validation are

@@ -63,9 +63,7 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
   const { user, loading, initialized } = useAuthStore();
   const isAuthenticated = initialized && !loading && !!user;
   const startHref = isAuthenticated ? "/app" : "/join";
-  const startLabel = isAuthenticated
-    ? "Open workspace"
-    : "Start with one project";
+  const startLabel = isAuthenticated ? "Open workspace" : "Show your work";
 
   const reduce = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);

@@ -69,7 +69,7 @@ const PRIMITIVES = [
   {
     label: "project.md",
     title: "Canonical owner-sync markdown",
-    body: "Authenticated builder tools can read and write project.md at /api/buffalo/projects/{projectId}/project-md. Public readers should start from the JSON packet.",
+    body: "Authenticated builder tools can read and write project.md at /api/buffalo/projects/{projectId}/project-md. Public readers should start from the JSON record.",
     href: "/developers",
     hrefLabel: "project.md format",
   },
@@ -140,11 +140,10 @@ export default function AgentsPage() {
           </h1>
           <p className="mt-7 max-w-[60ch] text-[16px] leading-[1.6] text-foreground-secondary md:text-[18px]">
             LinkedIn locks down its API. Resumes are PDF noise. Buffalo Projects
-            is infrastructure for agents to read real work in the open, validate
-            progress, and route opportunity — part of the execution layer for
-            Buffalo&rsquo;s startup ecosystem. Each builder controls the
-            surface: a JSON Work Velocity Packet per page, builder-authorized
-            MCP, and lintable{" "}
+            is an open, machine-readable record of real Buffalo work — built so
+            an agent can read it, validate progress, and route opportunity. Each
+            builder controls the surface: a JSON record per page,
+            builder-authorized MCP, and lintable{" "}
             <code className="font-mono text-[0.92em] text-foreground">
               project.md
             </code>{" "}
@@ -205,13 +204,13 @@ export default function AgentsPage() {
               </h2>
               <p className="mt-5 max-w-[62ch] text-[15px] leading-[1.6] text-foreground-secondary">
                 Buffalo Projects is the canonical, machine-readable record of
-                what a Buffalo builder has shipped — a stable JSON Work Velocity
-                Packet, builder-authorized MCP, and a lintable{" "}
+                what a Buffalo builder has shipped — a stable JSON record,
+                builder-authorized MCP, and a lintable{" "}
                 <code className="font-mono text-[0.92em] text-foreground">
                   project.md
                 </code>{" "}
                 owner-sync path. Public agents read the real work straight from
-                the JSON packet, not a scraped résumé.
+                the JSON record, not a scraped résumé.
               </p>
             </section>
 
@@ -258,7 +257,7 @@ export default function AgentsPage() {
                 How do I connect my agent?
               </h2>
               <p className="mt-5 max-w-[62ch] text-[15px] leading-[1.6] text-foreground-secondary">
-                Public readers should start with the JSON packet. Builders can
+                Public readers should start with the JSON record. Builders can
                 point Claude, Cursor, or another MCP host at the
                 buffalo-projects-mcp package when they want their own agent to
                 write work back into the record.
@@ -303,7 +302,7 @@ export default function AgentsPage() {
       <section className="border-t border-border">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
           <h2 className="max-w-[24ch] text-[36px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[52px]">
-            Build on the execution layer for Buffalo.
+            Read real Buffalo work in the open.
           </h2>
           <p className="mt-5 max-w-[48ch] text-[16px] leading-[1.6] text-foreground-secondary">
             Read real work in the open, validate progress, and route

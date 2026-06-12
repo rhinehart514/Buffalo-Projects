@@ -154,11 +154,7 @@ export function PublicProjectHero({
             <Button asChild size="sm" rightIcon={<ExternalLink aria-hidden />}>
               <a href={primaryInspectionHref}>{primaryInspectionLabel}</a>
             </Button>
-          ) : (
-            <Button size="sm" rightIcon={<ExternalLink aria-hidden />}>
-              {primaryInspectionLabel}
-            </Button>
-          )
+          ) : undefined
         }
         secondaryAction={secondaryAction}
       />

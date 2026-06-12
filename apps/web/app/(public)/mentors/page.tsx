@@ -14,7 +14,7 @@ import {
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Mentors — Buffalo Projects";
 const DESCRIPTION =
-  "Vouch for the people you watched ship. Contribution, outcome, relationship — on the record. Validation that shapes what builds next in Buffalo.";
+  "Vouch for the people you watched ship. Contribution, outcome, relationship — on the record, attached to their work for good.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -48,9 +48,9 @@ export default function MentorsLandingPage() {
             <span className="block">you watched ship.</span>
           </h1>
           <p className="mt-8 max-w-[46ch] text-[17px] leading-[1.5] text-foreground-secondary md:text-[19px]">
-            On the record. Three short fields that carry more weight than a
-            skill endorsement ever will — validation that shapes what builds
-            next in Buffalo.
+            On the record. Three short fields — what they did, what changed, how
+            you know them — attached to their work for good. Harder to fake than
+            a skill endorsement, and it stays where the work lives.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
@@ -102,29 +102,31 @@ export default function MentorsLandingPage() {
 
           <Card variant="evidence" padding="xl" className="mt-10 max-w-[760px]">
             <CardContent>
-              <p className="text-[15px] leading-7 text-foreground">
-                &ldquo;Owned the auth + onboarding rewrite end to end. Cut
-                signup time from 40s to under 8s and shipped through the launch
-                freeze.&rdquo;
+              <p className="eyebrow-mono text-foreground-secondary">
+                Illustration — not a real vouch
+              </p>
+              <p className="mt-4 text-[15px] leading-7 text-foreground">
+                &ldquo;[A sentence in your own words about what they did and why
+                it mattered. You write this part.]&rdquo;
               </p>
               <div className="grid gap-4 text-[12px] text-foreground-secondary sm:grid-cols-3">
                 <div>
                   <CardMeta>Contribution</CardMeta>
-                  Rebuilt auth + onboarding flow
+                  What they actually did
                 </div>
                 <div>
                   <CardMeta>Outcome</CardMeta>
-                  Signup &minus;80%, shipped before launch
+                  What changed because of it
                 </div>
                 <div>
                   <CardMeta>Relationship</CardMeta>
-                  Direct manager
+                  How you know them
                 </div>
               </div>
               <p className="text-[12px] font-medium text-foreground">
-                Mara Chen{" "}
+                Your name{" "}
                 <span className="font-normal text-foreground-secondary">
-                  / Eng manager, Notable
+                  / how you know them
                 </span>
               </p>
             </CardContent>
@@ -148,7 +150,7 @@ export default function MentorsLandingPage() {
               <CardHeader>
                 <CardMeta>Token link</CardMeta>
                 <CardTitle as="h3" className="text-[20px]">
-                  A student sends you a one-time vouch link.
+                  A builder sends you a one-time vouch link.
                 </CardTitle>
                 <CardDescription className="text-[14px]">
                   No account needed. Fill three fields, sign your name, done.
@@ -173,27 +175,23 @@ export default function MentorsLandingPage() {
         </div>
       </section>
 
-      {/* AGENT NOTE */}
+      {/* WHY A VOUCH CARRIES WEIGHT */}
       <section className="border-t border-border bg-muted/45">
         <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
-          <div className="grid gap-10 md:grid-cols-[0.55fr_1fr] md:items-center md:gap-16">
+          <div className="grid gap-10 md:grid-cols-[0.55fr_1fr] md:items-start md:gap-16">
             <div>
-              <p className="eyebrow">For ecosystem-validator agents</p>
+              <p className="eyebrow">Why it matters</p>
               <h2 className="mt-5 text-[24px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[28px]">
-                Vouches are structured for your agent, too.
+                Some work can&rsquo;t prove itself.
               </h2>
             </div>
             <p className="text-[14.5px] leading-[1.6] text-foreground-secondary">
-              Every vouch is in the JSON profile alternate, every page is
-              MCP-reachable. If you&rsquo;re using Claude or Cursor to read real
-              work and route opportunity in Buffalo,{" "}
-              <Link
-                href="/agents"
-                className="font-medium text-foreground underline underline-offset-4 hover:text-foreground/80"
-              >
-                read the agent integration guide
-              </Link>
-              .
+              Code is self-evident — a repo or a live URL speaks for itself. A
+              lot of real work doesn&rsquo;t: hardware that shipped, a civic
+              project that landed, an operator&rsquo;s call that paid off, a doc
+              that moved a decision. For that work, a named person who was there
+              saying what happened is the part that can&rsquo;t be faked. Your
+              vouch is the witness on the record.
             </p>
           </div>
         </div>

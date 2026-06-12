@@ -137,7 +137,7 @@ describe("GET /b/[handle]/json", () => {
     ]);
   });
 
-  it("emits a richer Work Velocity Packet for agents", async () => {
+  it("emits a richer builder record for agents", async () => {
     vi.mocked(getBuilderByHandle).mockResolvedValue({
       uid: "builder-1",
       name: "Jordan Builder",

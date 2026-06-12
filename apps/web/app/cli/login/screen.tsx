@@ -111,7 +111,7 @@ export function CliLoginScreen() {
               Authorization: `Bearer ${idToken}`,
             },
           }),
-          "Buffalo could not create a CLI token in time. Try again.",
+          "Could not create a CLI token in time. Try again.",
         );
         const data = (await response.json()) as {
           apiKey?: string;
@@ -172,8 +172,8 @@ export function CliLoginScreen() {
             Connect your terminal.
           </h1>
           <p className="text-sm leading-6 text-foreground-secondary">
-            Buffalo will create a local CLI token and return it to the terminal
-            that opened this page.
+            This creates a local CLI token and returns it to the terminal that
+            opened this page.
           </p>
         </div>
 
@@ -204,7 +204,7 @@ export function CliLoginScreen() {
             className="flex flex-col gap-4"
           >
             <p className="text-sm text-foreground-secondary">
-              Sign in first, then Buffalo will finish connecting the CLI.
+              Sign in first to finish connecting the CLI.
             </p>
             <Button asChild size="md">
               <Link href={signInHref}>Sign in to continue</Link>

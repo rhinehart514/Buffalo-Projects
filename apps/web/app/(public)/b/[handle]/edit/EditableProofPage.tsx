@@ -328,7 +328,6 @@ export function EditableProofPage({ handle }: Props) {
           builder={builder}
           projects={projects}
           draft={draft}
-          updateField={updateField}
           isPreviewMode={isPreviewMode}
           handle={handle}
           metricLabel={metricLabel}
@@ -380,7 +379,6 @@ interface SectionListProps {
   builder: Builder;
   projects: Project[];
   draft: Partial<Builder>;
-  updateField: (field: string, value: unknown) => void;
   isPreviewMode: boolean;
   handle: string;
   metricLabel: string;
@@ -396,7 +394,6 @@ function SectionList({
   isPreviewMode,
   metricLabel,
   metricValue,
-  updateField,
 }: SectionListProps) {
   const isEditMode = !isPreviewMode;
 
@@ -414,8 +411,6 @@ function SectionList({
               projects={projects}
               metricLabel={metricLabel}
               metricValue={metricValue}
-              updateField={updateField}
-              isPreviewMode={true}
             />
           ))}
       </div>
@@ -451,8 +446,6 @@ function SectionList({
               projects={projects}
               metricLabel={metricLabel}
               metricValue={metricValue}
-              updateField={updateField}
-              isPreviewMode={false}
             />
           </EditableSection>
         </Reorder.Item>
@@ -488,6 +481,8 @@ function sectionHasContent(
       return !!builder.githubStats;
     case "metrics":
       return !!(builder.metricLabel && builder.metricValue);
+    case "building-toward":
+      return true; // Auto-derived; always renders a read-only routing card
     case "opportunities":
       return (builder.tags?.length ?? 0) > 0;
     default:
@@ -501,8 +496,6 @@ interface SectionContentProps {
   projects: Project[];
   metricLabel: string;
   metricValue: string;
-  updateField: (field: string, value: unknown) => void;
-  isPreviewMode: boolean;
 }
 
 function SectionContent({
@@ -511,35 +504,45 @@ function SectionContent({
   projects,
   metricLabel,
   metricValue,
-  updateField,
-  isPreviewMode,
 }: SectionContentProps) {
   switch (sectionId) {
     case "metrics":
+      // A hand-typed number with no source is an unverifiable self-claim, so
+      // there's no authoring form here. Any existing metric renders read-only;
+      // impact should come from the work record, not a portfolio form field.
+      if (!metricValue && !metricLabel) {
+        return null;
+      }
       return (
         <div className="flex flex-col gap-2">
           <CardMeta>Impact</CardMeta>
           <Card variant="panel" padding="lg">
-            <EditableField
-              value={metricValue}
-              onChange={(v) => updateField("metricValue", v)}
-              placeholder="42"
-              as="p"
-              className="text-2xl font-semibold text-foreground"
-              disabled={isPreviewMode}
-              maxLength={50}
-            />
-            <div className="mt-1">
-              <EditableField
-                value={metricLabel}
-                onChange={(v) => updateField("metricLabel", v)}
-                placeholder="users served"
-                as="p"
-                className="text-[10px] font-mono uppercase tracking-wider text-foreground-secondary"
-                disabled={isPreviewMode}
-                maxLength={100}
-              />
-            </div>
+            <p className="text-2xl font-semibold text-foreground">
+              {metricValue}
+            </p>
+            {metricLabel && (
+              <p className="mt-1 text-[10px] font-mono uppercase tracking-wider text-foreground-secondary">
+                {metricLabel}
+              </p>
+            )}
+          </Card>
+        </div>
+      );
+
+    case "building-toward":
+      // Auto-derived routing — the Buffalo grants, programs, and rooms the
+      // record fits next. Not user-editable; shown read-only so arranging
+      // blocks never surfaces a broken empty block.
+      return (
+        <div className="flex flex-col gap-2">
+          <CardMeta>Building toward</CardMeta>
+          <Card
+            variant="note"
+            padding="sm"
+            className="text-sm text-foreground-secondary/50"
+          >
+            Auto-filled from your record — not editable here. Buffalo grants,
+            programs, and rooms your work fits next appear on your live page.
           </Card>
         </div>
       );

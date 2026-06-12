@@ -87,13 +87,23 @@ function statusIsOver(status: string): boolean {
   return OVER_STATUS_PREFIXES.some((prefix) => s.startsWith(prefix));
 }
 
+/**
+ * A status reads as unverified when it can't be trusted to be confirmed-open
+ * (e.g. 'unverified', 'unverified-2026', 'unverified-next-cohort'). Such a
+ * listing must never enter the live/actionable lane as if it were open.
+ */
+function statusIsUnverified(status: string): boolean {
+  return status.trim().toLowerCase().startsWith("unverified");
+}
+
 // ── Normalizers ────────────────────────────────────────────────────────────
 
 /**
  * Opportunity → Target. Temporal is derived from the corpus' own truth signals:
  * an over-status forces 'past'; an explicit ISO `deadline` in the past (vs the
- * caller's `now`) is 'past'; `isRolling` is 'rolling'; a future-or-undated
- * non-rolling listing is 'upcoming'; otherwise 'unknown'.
+ * caller's `now`) is 'past'; `isRolling` is 'rolling'; a dated future or
+ * confirmed-open undated listing is 'upcoming'; an undated unverified listing
+ * is 'unknown' so it never reads as confirmed-open in the live lane.
  */
 export function toTargetFromOpportunity(
   opp: Opportunity,
@@ -113,8 +123,13 @@ export function toTargetFromOpportunity(
         : "upcoming";
   } else if (opp.isRolling) {
     temporal = "rolling";
+  } else if (statusIsUnverified(opp.status)) {
+    // Non-rolling, no resolved date, AND an unverified status: we can't claim
+    // this is confirmed-open, so it stays out of the live/actionable lane.
+    temporal = "unknown";
   } else {
-    // Non-rolling with no resolved date but a live status — treat as still open.
+    // Non-rolling with no resolved date but a confirmed-open status
+    // (e.g. 'open-2026', 'final-cycle-2026', 'next-deadline-*') — still open.
     temporal = "upcoming";
   }
 
@@ -227,6 +242,12 @@ export interface TargetMatch {
   score: number;
   /** Human one-liners explaining the match. */
   reasons: string[];
+  /**
+   * The concrete tags that overlap between the target and the context — the
+   * un-vague evidence of WHY this matched. Empty when there's no tag overlap.
+   * The UI can render these as chips instead of a generic sentence.
+   */
+  matchedTags: string[];
   /** Does the builder context clear the target's OWN stated bar? */
   qualifies: boolean;
   /**
@@ -311,7 +332,7 @@ function scoreTarget(
   ctxTags: string[],
   ctxStage: string | undefined,
   ctxGeography: string | undefined,
-): { score: number; reasons: string[] } {
+): { score: number; reasons: string[]; matchedTags: string[] } {
   const reasons: string[] = [];
   let score = 0;
 
@@ -357,7 +378,7 @@ function scoreTarget(
     reasons.push("this round is over");
   }
 
-  return { score, reasons };
+  return { score, reasons, matchedTags: overlap };
 }
 
 /**
@@ -376,14 +397,14 @@ export function matchTargets(
   const ctxGeography = ctx.geography?.trim() || undefined;
 
   const matches: TargetMatch[] = allTargets(now).map((target) => {
-    const { score, reasons } = scoreTarget(
+    const { score, reasons, matchedTags } = scoreTarget(
       target,
       ctxTags,
       ctxStage,
       ctxGeography,
     );
     const { qualifies, gap } = deriveQualification(target, ctxStage, ctxTags);
-    return { target, score, reasons, qualifies, gap };
+    return { target, score, reasons, matchedTags, qualifies, gap };
   });
 
   matches.sort((a, b) => {

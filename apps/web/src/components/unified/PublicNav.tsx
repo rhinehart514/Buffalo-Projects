@@ -269,9 +269,7 @@ export function PublicNav() {
                   size="sm"
                   className={`buffalo-nav-action inline-flex px-4 sm:hidden ${focusRing}`}
                 >
-                  <Link href="/join">
-                    {isLanding ? "Get on the map" : "Show your work"}
-                  </Link>
+                  <Link href="/join">Show your work</Link>
                 </Button>
                 <Button
                   asChild
@@ -279,9 +277,7 @@ export function PublicNav() {
                   size="sm"
                   className={`buffalo-nav-action hidden px-4 sm:inline-flex ${focusRing}`}
                 >
-                  <Link href="/join">
-                    {isLanding ? "Get on the map" : "Show your work"}
-                  </Link>
+                  <Link href="/join">Show your work</Link>
                 </Button>
               </>
             )}
@@ -396,7 +392,7 @@ export function PublicNav() {
                   className={`text-sm text-foreground font-medium transition-colors py-2.5 ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Get on the map &rarr;
+                  Show your work &rarr;
                 </Link>
               </>
             )}
