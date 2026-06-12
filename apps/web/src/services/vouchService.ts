@@ -157,3 +157,138 @@ export async function getVouchesForBuilder(
     .get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Vouch);
 }
+
+// ── Owner-facing list (pending + completed) ─────────────────────────
+
+/** Owner-facing view of one vouch, with a derived status the UI can switch on. */
+export interface BuilderVouchSummary {
+  id: string;
+  /** Optional project this vouch was requested for. */
+  projectId: string | null;
+  /** "pending" = requested, not yet filled in. "completed" = redeemed. */
+  status: "pending" | "completed";
+  /** When the vouch was requested. ISO string, or null if the field is missing. */
+  requestedAt: string | null;
+  /** When the voucher submitted. ISO string; null while pending. */
+  completedAt: string | null;
+  /** The note the builder attached when requesting (what work to vouch for). */
+  note: string | null;
+  /** Voucher details — present only once completed. */
+  authorName: string | null;
+  authorRole: string | null;
+  relationship: string | null;
+  contribution: string | null;
+  outcome: string | null;
+  text: string | null;
+}
+
+/**
+ * Coerce a Firestore timestamp / Date / string into an ISO string, tolerating
+ * the missing, null, and already-serialized shapes that show up on sparse data.
+ */
+function toIso(value: unknown): string | null {
+  if (!value) {
+    return null;
+  }
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  if (typeof value === "object" && "toDate" in value) {
+    const toDate = (value as { toDate?: () => Date }).toDate;
+    if (typeof toDate === "function") {
+      try {
+        return toDate.call(value).toISOString();
+      } catch {
+        return null;
+      }
+    }
+  }
+  if (typeof value === "string" || typeof value === "number") {
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+  }
+  return null;
+}
+
+function asString(value: unknown): string | null {
+  return typeof value === "string" && value.trim().length > 0 ? value : null;
+}
+
+/**
+ * List every vouch a builder has requested — pending and completed — for the
+ * owner's own management surface. Joins the request note from the matching
+ * `vouchTokens` doc when present.
+ *
+ * Resilient by contract: this repo has a known class of route-handler 500s when
+ * a Firestore read hits sparse/missing data (e.g. a missing composite index, or
+ * a builder with zero vouches). Any failure here returns `[]` rather than
+ * throwing, so the owner surface degrades to an honest empty state instead of a
+ * hard 500.
+ */
+export async function listVouchesForBuilder(
+  builderId: string,
+): Promise<BuilderVouchSummary[]> {
+  try {
+    // No orderBy: avoids a composite-index requirement on (builderId, *) and
+    // sidesteps the FAILED_PRECONDITION → 500 class. We sort in memory below.
+    const snap = await adminDb
+      .collection("vouches")
+      .where("builderId", "==", builderId)
+      .get();
+
+    if (snap.empty) {
+      return [];
+    }
+
+    // Pull the request notes from vouchTokens in one query, keyed by vouchId.
+    const noteByVouchId = new Map<string, string>();
+    try {
+      const tokenSnap = await adminDb
+        .collection("vouchTokens")
+        .where("builderId", "==", builderId)
+        .get();
+      for (const t of tokenSnap.docs) {
+        const data = t.data() as Record<string, unknown>;
+        const vouchId = asString(data["vouchId"]);
+        const note = asString(data["note"]);
+        if (vouchId && note) {
+          noteByVouchId.set(vouchId, note);
+        }
+      }
+    } catch {
+      // Notes are a nicety; never let a token-read failure drop the list.
+    }
+
+    const summaries: BuilderVouchSummary[] = snap.docs.map((d) => {
+      const data = d.data() as Record<string, unknown>;
+      const completedAt = toIso(data["completedAt"]);
+      return {
+        id: d.id,
+        projectId: asString(data["projectId"]),
+        status: completedAt ? "completed" : "pending",
+        requestedAt: toIso(data["createdAt"]),
+        completedAt,
+        note: noteByVouchId.get(d.id) ?? null,
+        authorName: asString(data["authorName"]),
+        authorRole: asString(data["authorRole"]),
+        relationship: asString(data["relationship"]),
+        contribution: asString(data["contribution"]),
+        outcome: asString(data["outcome"]),
+        text: asString(data["text"]),
+      };
+    });
+
+    // Completed first (newest completion), then pending (newest request).
+    return summaries.sort((a, b) => {
+      if (a.status !== b.status) {
+        return a.status === "completed" ? -1 : 1;
+      }
+      const aKey = a.completedAt ?? a.requestedAt ?? "";
+      const bKey = b.completedAt ?? b.requestedAt ?? "";
+      return bKey.localeCompare(aKey);
+    });
+  } catch {
+    // Sparse-data / missing-index resilience: empty list, never a 500.
+    return [];
+  }
+}

@@ -508,7 +508,9 @@ export {
   completeVouch,
   redeemVouch,
   getVouchesForBuilder,
+  listVouchesForBuilder,
 } from "@/services/vouchService";
+export type { BuilderVouchSummary } from "@/services/vouchService";
 
 // ── Score Persistence ───────────────────────────────────────────────
 
