@@ -52,6 +52,8 @@ interface CliOptions {
   from?: string;
   accept?: string;
   project?: string;
+  tags?: string;
+  event?: string;
   push: boolean;
   dryRun: boolean;
   yes: boolean;
@@ -69,6 +71,11 @@ interface BuffaloConfig {
    */
   token?: string;
   syncBaseUrl?: string;
+  /**
+   * The target the builder is currently building toward, set by `buffalo aim`.
+   * Stored locally only — hosted persistence of aims is a future step.
+   */
+  aimedTargetId?: string;
 }
 
 const keychainService = "buffalo-cli";
@@ -90,6 +97,8 @@ function usage(): string {
     "  buffalo log <what you shipped> [--note <text>] [--project <id>] [--json]",
     "  buffalo record [--days <n>] [--save] [--markdown] [--json]",
     "  buffalo export mentor-update|profile-draft|json [--json]",
+    "  buffalo targets [--tags <a,b>] [--event <id>] [--json]",
+    "  buffalo aim <targetId> [--json]",
     "  buffalo scan [--days <n>] [--dry-run] [--yes] [--json]",
     "  buffalo capture [--days <n>] [--accept <id,id|all>] [--json]",
     "  buffalo diff [--remote <path>] [--json]",
@@ -249,6 +258,8 @@ function parseOptions(argv: string[]): CliOptions {
     from: optionValue(argv, "--from"),
     accept: optionValue(argv, "--accept"),
     project: optionValue(argv, "--project"),
+    tags: optionValue(argv, "--tags"),
+    event: optionValue(argv, "--event"),
     push: argv.includes("--push"),
     dryRun: argv.includes("--dry-run"),
     yes: argv.includes("--yes"),
@@ -361,6 +372,9 @@ function parseConfigToml(value: string): BuffaloConfig {
     }
     if (key === "syncBaseUrl") {
       config.syncBaseUrl = rawValue;
+    }
+    if (key === "aimedTargetId") {
+      config.aimedTargetId = rawValue;
     }
   }
 
@@ -2526,6 +2540,157 @@ async function ciProject(options: CliOptions): Promise<number> {
   return 0;
 }
 
+// ── buffalo targets ──────────────────────────────────────────────────────
+//
+// Surface the Buffalo events/grants/programs a builder's record routes them
+// toward — read-only. Authed: the hosted matcher derives context from the
+// builder's own record. Zero-record path: pass --tags / --event to match
+// without a token (the same query params the hosted endpoint accepts).
+//
+// The "qualify"/gap shown is the TARGET's OWN stated bar, quoted from the
+// corpus — never a judgment of the builder's work. Targets whose status reads
+// as over are labelled past, never surfaced as open.
+
+interface HostedTarget {
+  name: string;
+  host: string;
+  when: string;
+  status: string;
+  temporal: "upcoming" | "past" | "rolling" | "unknown";
+  sourceUrl: string;
+  id: string;
+}
+
+interface HostedTargetMatch {
+  target: HostedTarget;
+  qualifies: boolean;
+  gap: string | null;
+}
+
+function targetWhenLabel(target: HostedTarget): string {
+  // Surface the verbatim cadence/deadline, and flag an over-status as past so
+  // a closed round is never read as actionable.
+  return target.temporal === "past"
+    ? `${target.when} (past — ${target.status})`
+    : target.when;
+}
+
+async function targetsCommand(options: CliOptions): Promise<number> {
+  const config = await readConfig();
+  const token = await readAuthToken(config);
+  const baseUrl = loginBaseUrl(options, config);
+  const host = baseUrl.replace(/\/+$/g, "");
+
+  const tags = options.tags
+    ?.split(",")
+    .map((t) => t.trim())
+    .filter(Boolean);
+  const hasZeroRecordInput = Boolean((tags && tags.length > 0) || options.event);
+
+  // Authed reads the builder's own record; the zero-record path (--tags /
+  // --event) works without a token. With neither, fall back to the standard
+  // not-connected guidance.
+  if (!token && !hasZeroRecordInput) {
+    throw notConnectedError(baseUrl);
+  }
+
+  const query = new URLSearchParams();
+  if (!token) {
+    if (options.event) {
+      query.set("eventId", options.event);
+    }
+    if (tags && tags.length > 0) {
+      query.set("tags", tags.join(","));
+    }
+  }
+  const qs = query.toString();
+  const requestUrl = `${host}/api/targets${qs ? `?${qs}` : ""}`;
+
+  const response = await fetch(requestUrl, {
+    headers: token ? { authorization: `Bearer ${token}` } : {},
+  });
+
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw hostedActionError(
+      response,
+      "match your targets",
+      baseUrl,
+      detail || undefined,
+    );
+  }
+
+  const data = (await response.json()) as { matches?: HostedTargetMatch[] };
+  const matches = data.matches ?? [];
+
+  if (options.json) {
+    printJson({ ok: true, aimedTargetId: config.aimedTargetId, matches });
+    return 0;
+  }
+
+  if (matches.length === 0) {
+    ok("no matching Buffalo targets yet", [
+      hasZeroRecordInput
+        ? "try different --tags, or connect with buffalo login to match from your record"
+        : "log more work so your record can route you: buffalo log \"what you shipped\"",
+    ]);
+    return 0;
+  }
+
+  ok(`${matches.length} Buffalo target(s) for you`);
+  for (const match of matches) {
+    const t = match.target;
+    const status = match.qualifies
+      ? "qualify"
+      : match.gap
+        ? `gap: ${match.gap}`
+        : "see eligibility";
+    console.log(`    ${t.name} — ${t.host}`);
+    console.log(`      when: ${targetWhenLabel(t)}`);
+    console.log(`      ${status}`);
+  }
+  return 0;
+}
+
+// ── buffalo aim ──────────────────────────────────────────────────────────
+//
+// Record which target the builder is building toward, kept in local CLI
+// config (mirrors token / syncBaseUrl). Light by design — hosted persistence
+// of aims is a future step.
+
+async function aimCommand(
+  targetId: string | undefined,
+  options: CliOptions,
+): Promise<number> {
+  const trimmed = targetId?.trim();
+  if (!trimmed) {
+    printUsageError(
+      options,
+      "Missing target id. Try: buffalo aim <targetId> (see `buffalo targets`).",
+    );
+    return 1;
+  }
+
+  const config = await readConfig();
+  await writeConfig({ ...config, aimedTargetId: trimmed });
+
+  const result = {
+    ok: true,
+    changed: true,
+    aimedTargetId: trimmed,
+    path: configPath(),
+  };
+
+  if (options.json) {
+    printJson(result);
+  } else {
+    ok(`aiming at ${trimmed}`, [
+      "stored locally — see your matches with buffalo targets",
+    ]);
+  }
+  return 0;
+}
+
 export async function run(argv = process.argv.slice(2)): Promise<number> {
   const options = parseOptions(argv);
   const args = positional(argv);
@@ -2620,6 +2785,14 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
 
     if (command === "scan") {
       return await scanCommand(options);
+    }
+
+    if (command === "targets") {
+      return await targetsCommand(options);
+    }
+
+    if (command === "aim") {
+      return await aimCommand(subcommand, options);
     }
 
     printUsageError(options);
