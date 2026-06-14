@@ -1,29 +1,98 @@
 "use client";
 
-import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
+import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Check, ChevronRight } from "lucide-react";
-import { forwardRef } from "react";
-import type { ComponentPropsWithoutRef, ElementRef } from "react";
+import { forwardRef, isValidElement } from "react";
+import type {
+  ComponentPropsWithoutRef,
+  ElementRef,
+  ReactElement,
+  ReactNode,
+} from "react";
 
 import { cn } from "@/lib/utils";
 
-const DropdownMenu = DropdownMenuPrimitive.Root;
-const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
-const DropdownMenuGroup = DropdownMenuPrimitive.Group;
-const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
-const DropdownMenuSub = DropdownMenuPrimitive.Sub;
-const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
+/**
+ * DropdownMenu — menus with selection state (checkbox / radio / sub),
+ * built on Base UI's Menu primitive.
+ *
+ * The public surface mirrors the previous Radix-based wrapper exactly so
+ * every consumer compiles and behaves unchanged. Base UI's part names and
+ * render-prop model are adapted under the hood:
+ *
+ * - Radix `Root`        → `Menu.Root`
+ * - Radix `Trigger`     → `Menu.Trigger`        (`asChild` → Base UI `render`)
+ * - Radix `Content`     → `Menu.Portal` + `Menu.Positioner` + `Menu.Popup`
+ *   (Radix's `align` / `sideOffset` move onto the Positioner)
+ * - Radix `Item`        → `Menu.Item`           (`onSelect` → `onClick`)
+ * - Radix `CheckboxItem`→ `Menu.CheckboxItem` + `Menu.CheckboxItemIndicator`
+ * - Radix `Sub`         → `Menu.SubmenuRoot`
+ * - Radix `SubTrigger`  → `Menu.SubmenuTrigger`
+ * - Radix `SubContent`  → `Menu.Portal` + `Menu.Positioner` + `Menu.Popup`
+ * - Radix `Separator`   → `Menu.Separator`
+ * - Radix `Group`       → `Menu.Group`
+ * - Radix `RadioGroup`  → `Menu.RadioGroup`
+ *
+ * Styling selectors are rewired from Radix's `data-[state=open|closed]`
+ * to Base UI's `data-[starting-style]` / `data-[ending-style]` so the dark,
+ * hairline look and the calm enter/exit motion are preserved.
+ */
+
+const DropdownMenu = MenuPrimitive.Root;
+const DropdownMenuGroup = MenuPrimitive.Group;
+const DropdownMenuRadioGroup = MenuPrimitive.RadioGroup;
+const DropdownMenuSub = MenuPrimitive.SubmenuRoot;
+
+// Radix exposed a standalone Portal part; Base UI portals each surface
+// internally (Content renders its own Portal). Kept as a transparent
+// pass-through so consumers importing `DropdownMenuPortal` still compile.
+function DropdownMenuPortal({ children }: { children?: ReactNode }) {
+  return <>{children}</>;
+}
+DropdownMenuPortal.displayName = "DropdownMenuPortal";
+
+/**
+ * Map a single `asChild` child onto Base UI's `render` prop (Base UI has no
+ * Slot). Falls back to undefined when there is no valid single element.
+ */
+function asRender(children: ReactNode): ReactElement | undefined {
+  return isValidElement(children) ? children : undefined;
+}
+
+type DropdownMenuTriggerProps = ComponentPropsWithoutRef<
+  typeof MenuPrimitive.Trigger
+> & {
+  asChild?: boolean;
+};
+
+const DropdownMenuTrigger = forwardRef<
+  HTMLButtonElement,
+  DropdownMenuTriggerProps
+>(({ asChild, children, render, ...props }, ref) => (
+  <MenuPrimitive.Trigger
+    ref={ref}
+    render={render ?? (asChild ? asRender(children) : undefined)}
+    {...props}
+  >
+    {asChild ? undefined : children}
+  </MenuPrimitive.Trigger>
+));
+DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
+
+type DropdownMenuSubTriggerProps = ComponentPropsWithoutRef<
+  typeof MenuPrimitive.SubmenuTrigger
+> & {
+  inset?: boolean;
+};
 
 const DropdownMenuSubTrigger = forwardRef<
-  ElementRef<typeof DropdownMenuPrimitive.SubTrigger>,
-  ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
-    inset?: boolean;
-  }
+  ElementRef<typeof MenuPrimitive.SubmenuTrigger>,
+  DropdownMenuSubTriggerProps
 >(({ className, inset, children, ...props }, ref) => (
-  <DropdownMenuPrimitive.SubTrigger
+  <MenuPrimitive.SubmenuTrigger
     ref={ref}
     className={cn(
-      "flex cursor-default select-none items-center gap-2 rounded-input px-3 py-2 text-[13px] outline-hidden transition-colors focus:bg-muted/45",
+      "flex cursor-default select-none items-center gap-2 rounded-input px-3 py-2 text-[13px] outline-hidden transition-colors data-[highlighted]:bg-muted/45 data-[popup-open]:bg-muted/45",
       inset && "pl-8",
       className,
     )}
@@ -31,105 +100,132 @@ const DropdownMenuSubTrigger = forwardRef<
   >
     {children}
     <ChevronRight className="ml-auto size-4" />
-  </DropdownMenuPrimitive.SubTrigger>
+  </MenuPrimitive.SubmenuTrigger>
 ));
-DropdownMenuSubTrigger.displayName =
-  DropdownMenuPrimitive.SubTrigger.displayName;
+DropdownMenuSubTrigger.displayName = "DropdownMenuSubTrigger";
+
+const popupMotion =
+  "data-[starting-style]:animate-in data-[ending-style]:animate-out data-[ending-style]:fade-out-0 data-[starting-style]:fade-in-0 data-[ending-style]:zoom-out-95 data-[starting-style]:zoom-in-95";
 
 const DropdownMenuSubContent = forwardRef<
-  ElementRef<typeof DropdownMenuPrimitive.SubContent>,
-  ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
->(({ className, ...props }, ref) => (
-  <DropdownMenuPrimitive.SubContent
-    ref={ref}
-    className={cn(
-      "z-50 min-w-[10rem] overflow-hidden rounded-dialog border border-border bg-card p-2 text-foreground shadow-sm",
-      "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-      className,
-    )}
-    {...props}
-  />
+  ElementRef<typeof MenuPrimitive.Popup>,
+  ComponentPropsWithoutRef<typeof MenuPrimitive.Popup> & {
+    sideOffset?: number;
+  }
+>(({ className, sideOffset = 8, ...props }, ref) => (
+  <MenuPrimitive.Portal>
+    <MenuPrimitive.Positioner sideOffset={sideOffset} className="z-50">
+      <MenuPrimitive.Popup
+        ref={ref}
+        className={cn(
+          "min-w-[10rem] overflow-hidden rounded-dialog border border-border bg-card p-2 text-foreground shadow-sm",
+          popupMotion,
+          className,
+        )}
+        {...props}
+      />
+    </MenuPrimitive.Positioner>
+  </MenuPrimitive.Portal>
 ));
-DropdownMenuSubContent.displayName =
-  DropdownMenuPrimitive.SubContent.displayName;
+DropdownMenuSubContent.displayName = "DropdownMenuSubContent";
+
+type Align = "start" | "center" | "end";
 
 const DropdownMenuContent = forwardRef<
-  ElementRef<typeof DropdownMenuPrimitive.Content>,
-  ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
->(({ className, sideOffset = 8, ...props }, ref) => (
-  <DropdownMenuPrimitive.Portal>
-    <DropdownMenuPrimitive.Content
-      ref={ref}
+  ElementRef<typeof MenuPrimitive.Popup>,
+  ComponentPropsWithoutRef<typeof MenuPrimitive.Popup> & {
+    sideOffset?: number;
+    align?: Align;
+  }
+>(({ className, sideOffset = 8, align, ...props }, ref) => (
+  <MenuPrimitive.Portal>
+    <MenuPrimitive.Positioner
       sideOffset={sideOffset}
-      className={cn(
-        "z-50 min-w-[180px] overflow-hidden rounded-dialog border border-border bg-card p-2 text-foreground shadow-sm",
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-        className,
-      )}
-      {...props}
-    />
-  </DropdownMenuPrimitive.Portal>
+      align={align}
+      className="z-50"
+    >
+      <MenuPrimitive.Popup
+        ref={ref}
+        className={cn(
+          "min-w-[180px] overflow-hidden rounded-dialog border border-border bg-card p-2 text-foreground shadow-sm",
+          popupMotion,
+          className,
+        )}
+        {...props}
+      />
+    </MenuPrimitive.Positioner>
+  </MenuPrimitive.Portal>
 ));
-DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
+DropdownMenuContent.displayName = "DropdownMenuContent";
+
+type DropdownMenuItemProps = Omit<
+  ComponentPropsWithoutRef<typeof MenuPrimitive.Item>,
+  "onSelect"
+> & {
+  inset?: boolean;
+  destructive?: boolean;
+  /** Radix-compatible alias for Base UI's `onClick`. */
+  onSelect?: (event: Event) => void;
+};
 
 const DropdownMenuItem = forwardRef<
-  ElementRef<typeof DropdownMenuPrimitive.Item>,
-  ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
-    inset?: boolean;
-    destructive?: boolean;
-  }
->(({ className, inset, destructive, ...props }, ref) => (
-  <DropdownMenuPrimitive.Item
+  ElementRef<typeof MenuPrimitive.Item>,
+  DropdownMenuItemProps
+>(({ className, inset, destructive, onSelect, onClick, ...props }, ref) => (
+  <MenuPrimitive.Item
     ref={ref}
+    onClick={(event) => {
+      onClick?.(event);
+      onSelect?.(event.nativeEvent);
+    }}
     className={cn(
       "relative flex cursor-default select-none items-center gap-2 rounded-control px-3 py-2 text-[13px] outline-hidden transition-colors",
-      "focus:bg-muted/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "data-[highlighted]:bg-muted/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       inset && "pl-8",
       destructive
-        ? "text-destructive focus:bg-destructive/10 focus:text-destructive"
+        ? "text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive"
         : "text-foreground",
       className,
     )}
     {...props}
   />
 ));
-DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName;
+DropdownMenuItem.displayName = "DropdownMenuItem";
 
 const DropdownMenuCheckboxItem = forwardRef<
-  ElementRef<typeof DropdownMenuPrimitive.CheckboxItem>,
-  ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem>
+  ElementRef<typeof MenuPrimitive.CheckboxItem>,
+  ComponentPropsWithoutRef<typeof MenuPrimitive.CheckboxItem>
 >(({ className, children, checked, ...props }, ref) => (
-  <DropdownMenuPrimitive.CheckboxItem
+  <MenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-input py-2 pl-8 pr-3 text-[13px] outline-hidden transition-colors focus:bg-muted/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex cursor-default select-none items-center rounded-input py-2 pl-8 pr-3 text-[13px] outline-hidden transition-colors data-[highlighted]:bg-muted/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}
     checked={checked}
     {...props}
   >
     <span className="absolute left-2 flex size-3.5 items-center justify-center">
-      <DropdownMenuPrimitive.ItemIndicator>
+      <MenuPrimitive.CheckboxItemIndicator>
         <Check className="size-4" />
-      </DropdownMenuPrimitive.ItemIndicator>
+      </MenuPrimitive.CheckboxItemIndicator>
     </span>
     {children}
-  </DropdownMenuPrimitive.CheckboxItem>
+  </MenuPrimitive.CheckboxItem>
 ));
-DropdownMenuCheckboxItem.displayName =
-  DropdownMenuPrimitive.CheckboxItem.displayName;
+DropdownMenuCheckboxItem.displayName = "DropdownMenuCheckboxItem";
 
 const DropdownMenuSeparator = forwardRef<
-  ElementRef<typeof DropdownMenuPrimitive.Separator>,
-  ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>
+  ElementRef<typeof MenuPrimitive.Separator>,
+  ComponentPropsWithoutRef<typeof MenuPrimitive.Separator>
 >(({ className, ...props }, ref) => (
-  <DropdownMenuPrimitive.Separator
+  <MenuPrimitive.Separator
     ref={ref}
     className={cn("-mx-1 my-1 h-px bg-border", className)}
     {...props}
   />
 ));
-DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName;
+DropdownMenuSeparator.displayName = "DropdownMenuSeparator";
 
 export {
   DropdownMenu,
