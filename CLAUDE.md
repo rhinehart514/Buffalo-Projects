@@ -24,6 +24,12 @@ dated snapshot of where the product actually stands today.
 - `DOMAIN.md` — read before changing schemas, services, privacy, source
   ingestion, or state machines; documents legacy field-name debt.
 - `DESIGN.md` — UI direction and the anti-generic blocklist.
+- `PRIMITIVES.md` — the core-primitive contract (variants / sizes /
+  states / slots + the rename/prune ledger); pairs with the `/design`
+  showcase as the rendered proof.
+- `STACK.md` — the design-engineering foundation and roadmap (Tailwind
+  v4 `@theme` via Style Dictionary, React 19, shadcn-on-Base-UI, the
+  authored motion language, and Astro as a deferred Phase 2).
 - `GTM-ENGINE.md` / `ECOSYSTEM-MODEL.md` — public shipping cadence and
   the event→builder→project→opportunity loop.
 - `gtm-context.md` — ICP, channels, and the live outreach gate.

@@ -10,6 +10,7 @@ export { Button } from "./Button";
 export { Input, Select, Textarea } from "./Input";
 export { Switch } from "./Switch";
 export { VoiceInput } from "./VoiceInput";
+export { Kbd, type KbdProps } from "./Kbd";
 
 // Surfaces + layout
 export {
@@ -80,6 +81,16 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "./DropdownMenu";
+
+// Command palette — the ⌘K keyboard-first spine
+export {
+  CommandMenu,
+  CommandRoot,
+  type CommandMenuProps,
+  type CommandMenuItem,
+  type CommandMenuGroup,
+  type CommandItemKind,
+} from "./CommandMenu";
 
 // Trust primitives — readiness gates + send kits
 export {

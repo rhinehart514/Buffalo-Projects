@@ -213,6 +213,18 @@ Rules:
 - No side-stripe colored borders as decoration.
 - Use type, spacing, and hierarchy before adding color.
 
+**The one generative carve-out — `TheField`.** Exactly one surface is
+allowed to be generative: `TheField`, the paper-shaders mesh-gradient
+behind the hub header. It is sanctioned because it is honest and contained
+— it sits behind the header only (`pointer-events-none`, `aria-hidden`),
+is edge-masked and low-opacity so content legibility always wins, its
+energy is driven by the builder's *real* recent cadence (`intensity`, not
+fake motion), and it falls back to a static CSS gradient under
+`prefers-reduced-motion` or without WebGL. This is the gradient blocklist's
+single exception, parallel to the glass-on-floating-chrome carve-out.
+Every other product surface stays flat. Do not add a second generative
+surface.
+
 ## Typography
 
 Use Geist Sans for interface and content. Geist Mono is seasoning, not

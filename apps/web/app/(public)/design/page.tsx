@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { CommandDemos } from "./components/CommandDemos";
 import { MotionDemos } from "./components/MotionDemos";
 import {
   BlocklistSection,
@@ -84,6 +85,13 @@ export default function DesignPage() {
         title="States are the real components"
       >
         <InteractionStateDemos />
+      </DocSection>
+      <DocSection
+        id="command"
+        eyebrow="Command"
+        title="Keyboard-first command surface"
+      >
+        <CommandDemos />
       </DocSection>
       <ThemesSection />
       <ComponentInventorySection />
