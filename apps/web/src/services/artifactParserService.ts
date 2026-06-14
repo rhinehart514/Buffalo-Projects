@@ -686,6 +686,209 @@ function titleFromUrl(rawUrl: string): string {
   }
 }
 
+// ─── Site Body Read (senior "point at a site" path) ──────────────────
+// The senior path aims at a personal/company URL and builds the record with
+// the company as the trunk. For that we need the page's readable BODY, not just
+// OG tags. We fetch the HTML, strip nav/script/style chrome, and
+// return the main text (regex-based chrome stripping, matching the OG/Devpost
+// parsing idiom already in this file). LinkedIn blocks scraping, so we detect
+// it and degrade honestly to a "paste your headline/about" prompt rather than
+// hammer it.
+
+const MAX_BODY_TEXT = 8_000;
+
+export interface SiteBodyRead {
+  url: string;
+  /** Page title (from <title> / og:title) when available. */
+  title: string;
+  /** OG/meta description when available. */
+  description: string;
+  /** Readable main-content text, nav/script/style stripped. */
+  bodyText: string;
+  /** True when LinkedIn was detected — body could not be read; prompt the user. */
+  linkedinFallback: boolean;
+  /** True when we got real readable body text. */
+  enriched: boolean;
+}
+
+function isLinkedInUrl(url: URL): boolean {
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  return host === "linkedin.com" || host.endsWith(".linkedin.com");
+}
+
+/** Collapse whitespace and drop empty lines from extracted body text. */
+function normalizeBodyText(text: string): string {
+  return text
+    .replace(/[\t\f\r ]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .join("\n")
+    .trim()
+    .slice(0, MAX_BODY_TEXT);
+}
+
+// Block-level elements whose removal collapses chrome (nav/header/footer/etc.)
+// and inline scripts/styles. Regex-based to match the existing OG/Devpost
+// parsing idiom in this file — no DOM dependency.
+const CHROME_BLOCKS = [
+  "script",
+  "style",
+  "noscript",
+  "nav",
+  "header",
+  "footer",
+  "aside",
+  "form",
+  "svg",
+  "template",
+  "head",
+];
+
+function stripChrome(html: string): string {
+  let out = html;
+  for (const tag of CHROME_BLOCKS) {
+    out = out.replace(
+      new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?</${tag}>`, "gi"),
+      " ",
+    );
+  }
+  // Drop HTML comments and any remaining tags, then decode the few common
+  // entities so the readable text isn't littered with markup.
+  return out
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&quot;/gi, '"');
+}
+
+/**
+ * Extract readable main text + title/description from an HTML document. Strips
+ * non-content chrome (script/style/nav/header/footer/aside/form). Prefers a
+ * <main> region when present. Exported for unit testing without a live fetch.
+ */
+export function extractBodyTextFromHtml(
+  html: string,
+  fallbackUrl: string,
+): { title: string; description: string; bodyText: string } {
+  const og = extractOgFromHtml(html, fallbackUrl);
+
+  // Prefer the page's <main> region; fall back to <body>, then the whole doc.
+  const mainBlock =
+    /<main\b[^>]*>([\s\S]*?)<\/main>/i.exec(html)?.[1] ??
+    /<body\b[^>]*>([\s\S]*?)<\/body>/i.exec(html)?.[1] ??
+    html;
+  const bodyText = normalizeBodyText(stripChrome(mainBlock));
+
+  return {
+    title: og.title === fallbackUrl ? "" : og.title,
+    description: og.description,
+    bodyText,
+  };
+}
+
+/**
+ * Fetch a personal/company URL and read its readable body. LinkedIn degrades
+ * honestly. Never throws — returns a flagged result the caller can act on
+ * (the synthesis flow turns the body into another RawItem; the LinkedIn flag
+ * prompts the builder to paste their headline/about).
+ */
+export async function readSiteBody(rawUrl: string): Promise<SiteBodyRead> {
+  const parsed = isValidUrl(rawUrl);
+  if (!parsed) {
+    return {
+      url: rawUrl,
+      title: "",
+      description: "",
+      bodyText: "",
+      linkedinFallback: false,
+      enriched: false,
+    };
+  }
+
+  if (isLinkedInUrl(parsed)) {
+    // LinkedIn blocks scraping (we've already hit its edges). Don't hammer it —
+    // degrade to a prompt for the builder to paste their headline/about.
+    return {
+      url: rawUrl,
+      title: "",
+      description: "",
+      bodyText: "",
+      linkedinFallback: true,
+      enriched: false,
+    };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(rawUrl, {
+      headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
+      signal: controller.signal,
+      redirect: "follow",
+    });
+    if (!res.ok) {
+      return {
+        url: rawUrl,
+        title: "",
+        description: "",
+        bodyText: "",
+        linkedinFallback: false,
+        enriched: false,
+      };
+    }
+    const html = await res.text();
+    const { title, description, bodyText } = extractBodyTextFromHtml(
+      html,
+      rawUrl,
+    );
+    return {
+      url: rawUrl,
+      title,
+      description,
+      bodyText,
+      linkedinFallback: false,
+      enriched: bodyText.length > 0,
+    };
+  } catch {
+    return {
+      url: rawUrl,
+      title: "",
+      description: "",
+      bodyText: "",
+      linkedinFallback: false,
+      enriched: false,
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Turn a successful site-body read into a ParsedArtifact, so the senior path's
+ * company page feeds the SAME clustering input as everything else (company site
+ * → one trunk cluster). Returns null when the read was empty/LinkedIn-blocked.
+ */
+export function siteBodyToArtifact(read: SiteBodyRead): ParsedArtifact | null {
+  if (!read.enriched) {
+    return null;
+  }
+  const title = (read.title || titleFromUrl(read.url)).slice(0, 120);
+  const description = (read.description || read.bodyText).slice(0, 600);
+  return {
+    type: "url",
+    title,
+    description,
+    sourceUrl: read.url,
+    enriched: true,
+  };
+}
+
 // ─── Image Artifact ──────────────────────────────────────────────────
 // Pure pass-through: caption + category + uploaded image URL → ParsedArtifact.
 // No LLM calls. LLM enrichment (caption polish, category auto-suggest from

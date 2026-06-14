@@ -22,6 +22,8 @@ export {
   ArrowUp,
   ArrowDown,
   ArrowUpDown,
+  ArrowUpRight,
+  GripVertical,
   ChevronLeft,
   ChevronRight,
   ChevronDown,

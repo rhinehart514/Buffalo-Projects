@@ -6,6 +6,13 @@
 
 import { getBuilderProjects, updateBuilder } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
+import {
+  mapIssueToEntry,
+  mapPullRequestToEntry,
+  repoFullNameFromRepository,
+  type RichIssue,
+  type RichPullRequest,
+} from "@/services/githubRichnessService";
 import { enqueue } from "@/services/queue";
 import { createRawWorkEventIdempotent } from "@/services/rawWorkEventService";
 import { createWorkEntryIdempotent } from "@/services/workEntryService";
@@ -19,7 +26,7 @@ export interface GitHubNormalizePayload {
 
 export interface GitHubWebhookBody {
   sender?: { login?: string };
-  repository?: { html_url?: string; name?: string };
+  repository?: { html_url?: string; name?: string; full_name?: string };
   deployment_status?: { state?: string };
   release?: {
     id?: number;
@@ -35,6 +42,26 @@ export interface GitHubWebhookBody {
     timestamp?: string;
     url?: string;
   }>;
+  // pull_request event
+  action?: string;
+  pull_request?: {
+    number?: number;
+    title?: string;
+    html_url?: string;
+    merged?: boolean;
+    merged_at?: string | null;
+  };
+  // issues event
+  issue?: {
+    number?: number;
+    title?: string;
+    html_url?: string;
+    state?: string;
+    created_at?: string;
+    closed_at?: string | null;
+    // present on PRs surfaced through the issues API; lets us skip them
+    pull_request?: unknown;
+  };
 }
 
 export interface NormalizeResult {
@@ -83,11 +110,175 @@ export async function normalizeGitHub(
   if (event === "deployment_status") {
     return handleDeploymentStatus(builderId, body);
   }
+  if (event === "pull_request") {
+    return handlePullRequest(builderId, body, projects);
+  }
+  if (event === "issues") {
+    return handleIssues(builderId, body, projects);
+  }
   return {
     status: "skipped",
     skipReason: `unhandled-event:${event}`,
     workEntryIds: [],
   };
+}
+
+/**
+ * pull_request event. We record only MERGED PRs (action "closed" with
+ * pull_request.merged true) — a merged PR is shipped work; an opened or
+ * abandoned one is not. Faithful: title = PR title, occurredAt = merged_at.
+ * Idempotent on the PR ref so re-delivery is a noop.
+ */
+async function handlePullRequest(
+  builderId: string,
+  body: GitHubWebhookBody,
+  projects: Project[],
+): Promise<NormalizeResult> {
+  const pr = body.pull_request;
+  const repoFullName = repoFullNameFromRepository(body.repository);
+  if (!pr || pr.number == null || !repoFullName) {
+    return { status: "skipped", skipReason: "malformed-pr", workEntryIds: [] };
+  }
+  // Only act on the merge. Opened/edited/synchronize carry no shipped signal.
+  if (body.action !== "closed" || !pr.merged || !pr.merged_at) {
+    return { status: "skipped", skipReason: "pr-not-merged", workEntryIds: [] };
+  }
+
+  const rich: RichPullRequest = {
+    number: pr.number,
+    title: pr.title ?? "",
+    repoFullName,
+    repoName: repoFullName.split("/").pop() ?? repoFullName,
+    repoUrl: `https://github.com/${repoFullName}`,
+    htmlUrl: pr.html_url ?? `https://github.com/${repoFullName}`,
+    mergedAt: pr.merged_at,
+  };
+  const mapped = mapPullRequestToEntry(rich, projects);
+  if (!mapped) {
+    return { status: "skipped", skipReason: "malformed-pr", workEntryIds: [] };
+  }
+
+  const rawEvent = await createRawWorkEventIdempotent(builderId, {
+    // RawWorkEventSource has no pr/issue value yet (owned by domain.ts); use
+    // the github_commit ledger bucket so PR activity still groups under
+    // "github" telemetry without inventing an enum value here.
+    source: "github_commit",
+    sourceRef: mapped.sourceRef,
+    ...(mapped.input.projectId ? { projectId: mapped.input.projectId } : {}),
+    rawTitle: mapped.input.title,
+    rawUrl: rich.htmlUrl,
+    occurredAt: mapped.input.occurredAt,
+    extractionStatus: "extracted",
+    providerData: {
+      repoName: rich.repoName,
+      repoUrl: rich.repoUrl,
+      prNumber: rich.number,
+      htmlUrl: rich.htmlUrl,
+    },
+  });
+
+  const result = await createWorkEntryIdempotent(builderId, mapped.sourceRef, {
+    ...mapped.input,
+    rawEventIds: [rawEvent.id],
+  });
+  return result.created
+    ? { status: "ok", workEntryIds: [result.id] }
+    : { status: "skipped", skipReason: "duplicate-pr", workEntryIds: [] };
+}
+
+/**
+ * issues event. Records the open and the close as distinct shipped signals
+ * (opened = scoped work, closed = resolved work). Faithful: title = issue
+ * title, occurredAt = created_at (opened) / closed_at (closed). Idempotent on a
+ * per-action ref so the open and the close don't collide.
+ */
+async function handleIssues(
+  builderId: string,
+  body: GitHubWebhookBody,
+  projects: Project[],
+): Promise<NormalizeResult> {
+  const issue = body.issue;
+  const repoFullName = repoFullNameFromRepository(body.repository);
+  if (!issue || issue.number == null || !repoFullName) {
+    return {
+      status: "skipped",
+      skipReason: "malformed-issue",
+      workEntryIds: [],
+    };
+  }
+  // Issues API can surface PRs; skip those — PRs flow through pull_request.
+  if (issue.pull_request) {
+    return { status: "skipped", skipReason: "issue-is-pr", workEntryIds: [] };
+  }
+  if (body.action !== "opened" && body.action !== "closed") {
+    return {
+      status: "skipped",
+      skipReason: `issue-action:${body.action}`,
+      workEntryIds: [],
+    };
+  }
+
+  const state: "opened" | "closed" =
+    body.action === "closed" ? "closed" : "opened";
+  const occurredAt =
+    state === "closed"
+      ? (issue.closed_at ?? issue.created_at)
+      : issue.created_at;
+  if (!occurredAt) {
+    return {
+      status: "skipped",
+      skipReason: "malformed-issue",
+      workEntryIds: [],
+    };
+  }
+
+  const rich: RichIssue = {
+    number: issue.number,
+    title: issue.title ?? "",
+    repoFullName,
+    repoName: repoFullName.split("/").pop() ?? repoFullName,
+    repoUrl: `https://github.com/${repoFullName}`,
+    htmlUrl: issue.html_url ?? `https://github.com/${repoFullName}`,
+    state,
+    occurredAt,
+  };
+  const mapped = mapIssueToEntry(rich, projects);
+  if (!mapped) {
+    return {
+      status: "skipped",
+      skipReason: "malformed-issue",
+      workEntryIds: [],
+    };
+  }
+  // The open and the close are distinct events on the same issue; key the ref
+  // by action so both can land without one clobbering the other.
+  const sourceRef = `${mapped.sourceRef}:${state}`;
+
+  const rawEvent = await createRawWorkEventIdempotent(builderId, {
+    source: "github_commit",
+    sourceRef,
+    ...(mapped.input.projectId ? { projectId: mapped.input.projectId } : {}),
+    rawTitle: mapped.input.title,
+    rawUrl: rich.htmlUrl,
+    occurredAt: mapped.input.occurredAt,
+    extractionStatus: "extracted",
+    providerData: {
+      repoName: rich.repoName,
+      repoUrl: rich.repoUrl,
+      issueNumber: rich.number,
+      state,
+      htmlUrl: rich.htmlUrl,
+    },
+  });
+
+  const result = await createWorkEntryIdempotent(builderId, sourceRef, {
+    ...mapped.input,
+    sourceRef,
+    rawEventIds: [rawEvent.id],
+  });
+  return result.created
+    ? { status: "ok", workEntryIds: [result.id] }
+    : { status: "skipped", skipReason: "duplicate-issue", workEntryIds: [] };
 }
 
 async function handlePush(

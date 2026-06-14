@@ -192,11 +192,19 @@ export async function createProject(
     coverImageUrl?: string;
     openRoles?: string[];
     evidenceBindings?: Project["evidenceBindings"];
+    /** Calm-register placement from the synthesis session / owner toolbar. */
+    curation?: Project["curation"];
+    /** Explicit intra-tier rank; falls back to the append order. */
+    order?: number;
   },
 ): Promise<Project> {
-  // Get current project count for ordering
+  // Get current project count for ordering. A caller may override with an
+  // explicit rank (the synthesis session assigns order WITHIN a curation tier).
   const existing = await projectsRef(builderId).count().get();
-  const order = existing.data().count;
+  const order =
+    typeof data.order === "number" && data.order >= 0
+      ? data.order
+      : existing.data().count;
 
   const ref = projectsRef(builderId).doc();
   const now = FieldValue.serverTimestamp();
@@ -237,6 +245,7 @@ export async function createProject(
     // Initialized so the collectionGroup array-contains query is well-defined.
     coOwnerIds: [],
     ownerPageHidden: [],
+    ...(data.curation ? { curation: data.curation } : {}),
     order,
     createdAt: now,
     lastActiveAt: now,
@@ -282,6 +291,7 @@ export async function createProject(
     evidenceBindings: data.evidenceBindings ?? {},
     openRoles: (data.openRoles ?? []) as ProjectRole[],
     collaborators: [],
+    ...(data.curation ? { curation: data.curation } : {}),
     order,
     createdAt: new Date(),
     lastActiveAt: new Date(),
