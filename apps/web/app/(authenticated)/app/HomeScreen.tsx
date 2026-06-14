@@ -51,7 +51,7 @@ function QuickLog({
 }: {
   projects: Project[];
   onSaved: () => void;
-  titleRef?: RefObject<HTMLTextAreaElement>;
+  titleRef?: RefObject<HTMLTextAreaElement | null>;
 }) {
   const [title, setTitle] = useState("");
   const [annotation, setAnnotation] = useState("");

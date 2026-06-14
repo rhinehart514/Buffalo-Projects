@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type * as FramerMotion from "framer-motion";
 import type * as ReactTypes from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -64,6 +65,16 @@ vi.mock("firebase/auth", () => ({
     },
   }),
 }));
+
+// framer-motion's useReducedMotion lazily wires a matchMedia "change" listener
+// during render. Under React 19's concurrent renderer the discarded render pass
+// re-runs that init and throws on jsdom's matchMedia, surfacing as a (recovered)
+// unhandled error that fails the suite's exit code. Reduced-motion detection is
+// browser behavior, not what these tests assert — stub it to a stable value.
+vi.mock("framer-motion", async () => {
+  const actual = await vi.importActual<typeof FramerMotion>("framer-motion");
+  return { ...actual, useReducedMotion: () => false };
+});
 
 // jsdom's File has no Blob.text(); the bundle reader needs it.
 if (typeof File.prototype.text !== "function") {
