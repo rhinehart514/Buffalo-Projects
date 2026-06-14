@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { AccessBoundariesTab } from "./tabs/AccessBoundariesTab";
 import { CronsTab } from "./tabs/CronsTab";
 import { LogsTab } from "./tabs/LogsTab";
+import { ProposalsTab } from "./tabs/ProposalsTab";
 import { UsersTab } from "./tabs/UsersTab";
 import { VouchesTab } from "./tabs/VouchesTab";
 import type { BuilderItem, Tab } from "./types";
@@ -30,6 +31,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "users", label: "Users" },
   { key: "access", label: "Access" },
   { key: "vouches", label: "Vouches" },
+  { key: "proposals", label: "Proposals" },
   { key: "logs", label: "Logs" },
   { key: "crons", label: "Crons" },
 ];
@@ -295,6 +297,8 @@ export function AdminDashboard() {
           )}
 
           {tab === "vouches" && <VouchesTab />}
+
+          {tab === "proposals" && <ProposalsTab />}
 
           {tab === "logs" && <LogsTab />}
 

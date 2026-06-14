@@ -359,9 +359,7 @@ export function OwnerToolbar({
             Customize
           </Button>
           <Button asChild size="sm" className="h-7 px-4 text-xs">
-            <Link href={`/b/${window.location.pathname.split("/b/")[1]}/edit`}>
-              Edit page
-            </Link>
+            <Link href="/app">Edit record</Link>
           </Button>
           <span className="hidden text-border sm:inline">|</span>
           <Button

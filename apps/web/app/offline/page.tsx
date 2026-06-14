@@ -24,7 +24,7 @@ export default function OfflinePage() {
       className="relative flex min-h-screen items-center justify-center bg-background px-5 py-12"
     >
       <div className="relative w-full max-w-[440px]">
-        <Surface variant="raised" radius="lg" padding="lg">
+        <Surface variant="panel" radius="lg" padding="lg">
           <WifiOff
             aria-hidden
             className="mx-auto size-8 text-foreground-secondary"

@@ -200,15 +200,10 @@ function LinkedInCompleteInner() {
   if (error) {
     return (
       <FocusShell>
-        <div className="flex flex-col gap-3 text-center">
-          <h1 className="text-2xl font-bold text-foreground">
-            Sign-in failed.
-          </h1>
-          <p className="text-[13px] text-foreground-secondary">{error}</p>
-          <AuthTextLink href="/signin" className="inline-block text-[13px]">
-            Back to sign in &rarr;
-          </AuthTextLink>
-        </div>
+        <AuthHeader title="Sign-in failed." description={error} />
+        <AuthTextLink href="/signin" className="inline-block text-[13px]">
+          Back to sign in &rarr;
+        </AuthTextLink>
       </FocusShell>
     );
   }

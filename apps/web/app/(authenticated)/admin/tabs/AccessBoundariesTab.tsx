@@ -67,22 +67,10 @@ export function AccessBoundariesTab({
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <CountTile label="Public" value={stats.publicProfiles} tone="success" />
-        <CountTile
-          label="Link-only"
-          value={stats.linkOnlyProfiles}
-          tone="warning"
-        />
-        <CountTile
-          label="Private"
-          value={stats.privateProfiles}
-          tone="destructive"
-        />
-        <CountTile
-          label="Open vouches"
-          value={stats.openVouches}
-          tone="success"
-        />
+        <CountTile label="Public" value={stats.publicProfiles} />
+        <CountTile label="Link-only" value={stats.linkOnlyProfiles} />
+        <CountTile label="Private" value={stats.privateProfiles} />
+        <CountTile label="Open vouches" value={stats.openVouches} />
       </div>
 
       <section className={ADMIN_PANEL_CLASS}>

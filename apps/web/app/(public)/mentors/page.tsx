@@ -81,7 +81,7 @@ export default function MentorsLandingPage() {
                   key={f.label}
                   className="grid grid-cols-[120px_1fr] gap-6 py-5 first:pt-0 last:pb-0"
                 >
-                  <dt className="eyebrow-mono">{f.label}</dt>
+                  <dt className="eyebrow-strong">{f.label}</dt>
                   <dd className="text-[14px] leading-6 text-foreground-secondary">
                     {f.body}
                   </dd>
@@ -100,9 +100,9 @@ export default function MentorsLandingPage() {
             What it looks like on a profile.
           </h2>
 
-          <Card variant="evidence" padding="xl" className="mt-10 max-w-[760px]">
+          <Card variant="panel" padding="xl" className="mt-10 max-w-[760px]">
             <CardContent>
-              <p className="eyebrow-mono text-foreground-secondary">
+              <p className="eyebrow-strong text-foreground-tertiary">
                 Illustration — not a real vouch
               </p>
               <p className="mt-4 text-[15px] leading-7 text-foreground">
@@ -146,7 +146,7 @@ export default function MentorsLandingPage() {
           </h2>
 
           <div className="mt-10 grid gap-3 md:grid-cols-2">
-            <Card variant="interactive" padding="xl">
+            <Card variant="panel" padding="xl">
               <CardHeader>
                 <CardMeta>Token link</CardMeta>
                 <CardTitle as="h3" className="text-[20px]">
@@ -158,7 +158,7 @@ export default function MentorsLandingPage() {
                 </CardDescription>
               </CardHeader>
             </Card>
-            <Card variant="interactive" padding="xl">
+            <Card variant="panel" padding="xl">
               <CardHeader>
                 <CardMeta>No link yet?</CardMeta>
                 <CardTitle as="h3" className="text-[20px]">

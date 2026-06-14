@@ -165,10 +165,8 @@ export function CliLoginScreen() {
     <main className="flex min-h-screen items-center bg-background px-5 py-12 text-foreground sm:px-6">
       <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium uppercase tracking-[0.08em] text-foreground-secondary">
-            Buffalo CLI
-          </p>
-          <h1 className="text-[30px] font-semibold leading-[1.08] tracking-normal text-foreground">
+          <p className="eyebrow-strong">Buffalo CLI</p>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
             Connect your terminal.
           </h1>
           <p className="text-sm leading-6 text-foreground-secondary">

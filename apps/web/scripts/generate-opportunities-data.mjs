@@ -104,6 +104,24 @@ function deriveDeadline(deadlineOrCadence) {
   return match ? `${match[1]}-${match[2]}-${match[3]}` : null;
 }
 
+/**
+ * Parse the optional `last_verified` cell. Must be a clean ISO 'YYYY-MM-DD' or
+ * empty; anything else is a corpus error (we never silently coerce a malformed
+ * verification date into a real-looking one). Empty -> null.
+ */
+function parseLastVerified(raw, id) {
+  const v = (raw ?? "").trim();
+  if (v === "") {
+    return null;
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    throw new Error(
+      `Row ${id} has a malformed last_verified (expected YYYY-MM-DD): "${v}"`,
+    );
+  }
+  return v;
+}
+
 function deriveIsRolling(deadlineOrCadence, status) {
   return /rolling|always-on|ongoing|recurring/i.test(
     `${deadlineOrCadence ?? ""} ${status ?? ""}`,
@@ -143,6 +161,7 @@ const IDX = {
   status: col("status"),
   priority: col("priority"),
   sourceUrl: col("source_url"),
+  lastVerified: col("last_verified"),
 };
 
 const VALID_TYPES = new Set([
@@ -201,6 +220,7 @@ const opportunities = dataRows.map((cells) => {
     status,
     priority,
     sourceUrl: get(IDX.sourceUrl),
+    lastVerified: parseLastVerified(get(IDX.lastVerified), id),
     deadline: deriveDeadline(deadlineOrCadence),
     isRolling: deriveIsRolling(deadlineOrCadence, status),
   };
@@ -227,6 +247,7 @@ const opportunityLines = opportunities
     status: ${lit(o.status)},
     priority: ${lit(o.priority)},
     sourceUrl: ${lit(o.sourceUrl)},
+    lastVerified: ${o.lastVerified === null ? "null" : lit(o.lastVerified)},
     deadline: ${o.deadline === null ? "null" : lit(o.deadline)},
     isRolling: ${o.isRolling ? "true" : "false"},
   },`;
@@ -297,6 +318,12 @@ export interface Opportunity {
   priority: Priority;
   sourceUrl: string;
   /**
+   * ISO date ('YYYY-MM-DD') the listing was last hand-verified open, or null
+   * when never verified. A visible trust signal ("verified open as of DATE");
+   * never invented — blank in the CSV stays null.
+   */
+  lastVerified: string | null;
+  /**
    * First leading ISO date found in deadlineOrCadence ('YYYY-MM-DD') or null.
    * For sorting/bucketing ONLY — never displayed in place of deadlineOrCadence.
    */
@@ -308,6 +335,61 @@ export interface Opportunity {
 export const OPPORTUNITIES: Opportunity[] = [
 ${opportunityLines}
 ];
+
+// ── Pluggable supply ───────────────────────────────────────────────────────
+//
+// The matcher and the routing inbox should not import the raw OPPORTUNITIES
+// array directly — they go through an OpportunitySource so the supply can be
+// swapped (curated corpus today, live ingestion later) without touching match
+// logic. Async by contract so a future network/DB source drops in unchanged.
+
+export interface OpportunitySource {
+  /** Stable identifier for logging / provenance. */
+  readonly id: string;
+  /** Return the current opportunity supply. May be empty; must never throw on
+   *  the happy path so a sparse/unavailable source degrades to []. */
+  getOpportunities(): Promise<Opportunity[]>;
+}
+
+/**
+ * The default working source: the hand-verified curated corpus above. Every
+ * listing here is real and source-checked — this is the only supply that ships
+ * today.
+ */
+export const CuratedOpportunitySource: OpportunitySource = {
+  id: "curated",
+  getOpportunities() {
+    return Promise.resolve(OPPORTUNITIES);
+  },
+};
+
+/**
+ * Seam for a FUTURE live ingestion source. Real sources plug in here once
+ * wired — e.g. Luma event pages, Devpost hackathon galleries, public grant /
+ * fellowship application pages — each normalized into the \`Opportunity\` shape
+ * above with a truthful \`status\` and a real \`sourceUrl\`.
+ *
+ * It is INTENTIONALLY empty. We do not fabricate opportunities to fill it: an
+ * unwired live source returns [] (so callers degrade cleanly) rather than
+ * inventing supply. Flip \`getOpportunities\` to a real fetch when ingestion is
+ * built; until then it contributes nothing.
+ */
+export const LiveOpportunitySource: OpportunitySource = {
+  id: "live-unwired",
+  getOpportunities() {
+    // Not yet wired. No live ingestion exists, so there is nothing real to
+    // return — and we never invent listings. Returns [] by design.
+    return Promise.resolve([]);
+  },
+};
+
+/**
+ * The supply the app uses today. Compose multiple sources here once the live
+ * source is wired (e.g. concat curated + live, dedupe by id). For now it is the
+ * curated corpus alone.
+ */
+export const defaultOpportunitySource: OpportunitySource =
+  CuratedOpportunitySource;
 `;
 
 mkdirSync(dirname(OUT_PATH), { recursive: true });

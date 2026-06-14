@@ -6,15 +6,7 @@ import type { ReactNode } from "react";
 
 import { Card, Shell } from "../VouchShell";
 
-import {
-  Button,
-  Card as SystemCard,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardMeta,
-  CardTitle,
-} from "@/components/ui-next";
+import { Button } from "@/components/ui-next";
 
 interface Props {
   glow: ReactNode;
@@ -65,29 +57,27 @@ export function VouchDoneState({
             <div className="h-px w-full bg-border" />
 
             {/* Conversion block — only path to convert voucher → user. */}
-            <SystemCard variant="note" radius="lg" padding="lg">
-              <CardHeader>
-                <CardMeta>
-                  Turn your work into a sendable page people can inspect and
-                  act on — with vouches attached
-                </CardMeta>
-                <CardTitle className="text-[16px]">
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1.5">
+                <p className="eyebrow-strong text-foreground-tertiary">
+                  Turn your work into a sendable page people can inspect and act
+                  on — with vouches attached
+                </p>
+                <p className="font-sans text-[16px] font-semibold text-foreground">
                   Build your own record. Make the work credible.
-                </CardTitle>
-                <CardDescription className="text-[13px] leading-relaxed">
+                </p>
+                <p className="text-[13px] leading-relaxed text-foreground-secondary">
                   Log what you shipped, collect vouches from people who saw it,
                   and send a page that shows the evidence.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button asChild block size="md">
-                  <Link href="/join">Start building</Link>
-                </Button>
-                <p className="mt-3 text-center text-[12px] text-foreground-tertiary">
-                  3 minutes to set up.
                 </p>
-              </CardContent>
-            </SystemCard>
+              </div>
+              <Button asChild block size="md">
+                <Link href="/join">Start building</Link>
+              </Button>
+              <p className="text-center text-[12px] text-foreground-tertiary">
+                3 minutes to set up.
+              </p>
+            </div>
           </div>
         </Card>
       </div>

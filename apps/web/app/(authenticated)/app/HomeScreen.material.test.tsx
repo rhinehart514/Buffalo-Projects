@@ -6,6 +6,7 @@ import { useAppData } from "./hooks/useAppData";
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
 }));
 
 vi.mock("./hooks/useAppData", () => ({
@@ -22,22 +23,18 @@ vi.mock("firebase/auth", () => ({
       getIdToken: vi.fn().mockResolvedValue("test-token"),
     },
   }),
+  // HomeScreen now pulls in useAuthStore → firebaseAuth, which subscribes via
+  // onAuthStateChanged at construction; provide a no-op unsubscribe.
+  onAuthStateChanged: vi.fn(() => vi.fn()),
 }));
 
 const mockedUseAppData = vi.mocked(useAppData);
 let fetchData: ReturnType<typeof vi.fn>;
-let writeText: ReturnType<typeof vi.fn>;
 
-describe("App HomeScreen material workspace", () => {
+describe("App HomeScreen project-centric record", () => {
   beforeEach(() => {
     fetchData = vi.fn();
-    writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: { writeText },
-    });
-    // Drive the desktop two-pane layout so the inspector renders inline
-    // (the mobile branch renders it inside a vaul drawer portal).
+    // Drive the desktop layout so expand-in-place renders inline.
     vi.stubGlobal(
       "matchMedia",
       vi.fn().mockImplementation((query: string) => ({
@@ -53,22 +50,12 @@ describe("App HomeScreen material workspace", () => {
     );
     vi.stubGlobal(
       "fetch",
-      vi.fn((input) => {
-        const url = String(input);
-        if (url.includes("/api/builder/me/vouch-tokens")) {
-          return Promise.resolve({
-            ok: true,
-            json: async () => ({
-              token: "vouch-token",
-              url: "https://buffaloprojects.com/vouch/vouch-token",
-            }),
-          });
-        }
-        return Promise.resolve({
+      vi.fn(() =>
+        Promise.resolve({
           ok: true,
           json: async () => ({ entry: { id: "entry-2" } }),
-        });
-      }),
+        }),
+      ),
     );
 
     mockedUseAppData.mockReturnValue({
@@ -85,18 +72,34 @@ describe("App HomeScreen material workspace", () => {
         createdAt: new Date("2026-05-01T12:00:00Z"),
         lastActiveAt: new Date("2026-05-12T12:00:00Z"),
       },
+      setBuilder: vi.fn(),
       projects: [
         {
           id: "project-1",
           builderId: "builder-1",
           title: "Campus Launch Kit",
           description: "A shipped tool for campus event teams.",
-          privacy: "private",
+          privacy: "public",
+          curation: "featured",
+          projectUrl: "https://campuskit.example",
+          projectUrlStatus: "live",
           order: 0,
           createdAt: new Date("2026-05-01T12:00:00Z"),
           lastActiveAt: new Date(),
         },
+        {
+          id: "project-2",
+          builderId: "builder-1",
+          title: "Side Experiment",
+          description: "A smaller thing I'm still poking at.",
+          privacy: "private",
+          curation: "foreground",
+          order: 1,
+          createdAt: new Date("2026-05-03T12:00:00Z"),
+          lastActiveAt: new Date(),
+        },
       ],
+      setProjects: vi.fn(),
       vouches: [],
       workEntries: [
         {
@@ -106,87 +109,60 @@ describe("App HomeScreen material workspace", () => {
           source: "mcp",
           title: "Shipped the source dock",
           annotation: "Added source health to the work record.",
-          visibility: "private",
+          visibility: "public",
           createdAt: new Date(),
           updatedAt: new Date(),
         },
       ],
-      workHeatMap: [
-        {
-          dateKey: "2026-05-30",
-          total: 3,
-          sources: {
-            github: 1,
-            mcp: 1,
-            cli: 0,
-            manual: 1,
-            artifact: 0,
-          },
-        },
-      ],
+      workHeatMap: [],
       fetchData,
-      lastRefreshed: new Date(),
       refreshAgo: "Updated just now",
     });
   });
 
-  it("renders the record hero, real source dock, and mobile action layer", () => {
+  it("lands on the project-centric record, not a work-log stream", () => {
     render(<HomeScreen />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Your work" }),
+      screen.getByRole("heading", { level: 1, name: "Your record" }),
     ).toBeInTheDocument();
-    // Young workspace (one entry, one active day) leads with the record as an
-    // object, not an empty contribution graph — the graph is gated until a
-    // real cadence exists.
-    expect(screen.getByText("Your record")).toBeInTheDocument();
+    // The featured project leads; the foreground project follows.
+    expect(screen.getByText("Featured")).toBeInTheDocument();
     expect(
       screen.getAllByText("Campus Launch Kit").length,
     ).toBeGreaterThanOrEqual(1);
-    expect(
-      screen.getByText(
-        "Your activity graph appears here once you've logged across a few days.",
-      ),
-    ).toBeInTheDocument();
-    // Sources moved to clean Linear-style rows in the rail.
-    expect(screen.getByText("Sources")).toBeInTheDocument();
-    expect(screen.getByText("MCP")).toBeInTheDocument();
-    expect(screen.getAllByText("Connected").length).toBeGreaterThanOrEqual(2);
-    // "CLI" now appears both as a source-filter chip and in the source list.
-    // No CLI entries in the mock, so the row offers install — never a fake
-    // "Connected" off the API key, and no stale "Soon" (the CLI is live).
-    expect(screen.getAllByText("CLI").length).toBeGreaterThanOrEqual(1);
-    expect(
-      screen.getByText(
-        "Install buffalo-projects and log work from your terminal.",
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getAllByText("This week").length).toBeGreaterThanOrEqual(1);
-    // The entry shows in both the record timeline and the live-tail feed, so
-    // assert presence (>= 1) rather than a single element.
-    expect(
-      screen.getAllByText("Shipped the source dock").length,
-    ).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("Side Experiment")).toBeInTheDocument();
+    // The public-page link points at the builder's handle.
     expect(
       screen
         .getAllByRole("link", { name: /Public page/i })
         .some((link) => link.getAttribute("href") === "/b/jordan"),
     ).toBe(true);
-  }, 30_000);
+  });
 
-  it("logs work from the hub composer", async () => {
+  it("expands a project in place into its detail panel", async () => {
     render(<HomeScreen />);
 
-    // The composer expands its supporting controls once the field is focused.
-    fireEvent.focus(screen.getByLabelText("What shipped or changed?"));
-    fireEvent.change(screen.getByLabelText("What shipped or changed?"), {
-      target: { value: "Shipped the work composer" },
+    fireEvent.click(
+      screen.getByRole("button", { name: /Open Side Experiment/ }),
+    );
+
+    // The expanded detail panel surfaces its tending sections.
+    await waitFor(() => {
+      expect(screen.getByText("Work log")).toBeInTheDocument();
     });
-    fireEvent.change(screen.getByLabelText("Notes"), {
-      target: { value: "The work log is now the primary action." },
-    });
-    fireEvent.change(screen.getByLabelText("Project"), {
-      target: { value: "project-1" },
+    expect(screen.getByText("Visibility")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Edit title & description/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("logs a quick update from the demoted composer", async () => {
+    render(<HomeScreen />);
+
+    fireEvent.focus(screen.getByLabelText("Log a quick update"));
+    fireEvent.change(screen.getByLabelText("Log a quick update"), {
+      target: { value: "Shipped the quick composer" },
     });
 
     fireEvent.click(screen.getByRole("button", { name: /Log work/i }));
@@ -199,111 +175,9 @@ describe("App HomeScreen material workspace", () => {
           headers: expect.objectContaining({
             Authorization: "Bearer test-token",
           }),
-          body: JSON.stringify({
-            title: "Shipped the work composer",
-            annotation: "The work log is now the primary action.",
-            projectId: "project-1",
-            visibility: "private",
-          }),
         }),
       );
     });
     expect(fetchData).toHaveBeenCalled();
-  }, 30_000);
-
-  it("updates work entry visibility from the inspector", async () => {
-    render(<HomeScreen />);
-
-    // Select the log row → the inspector reveals its actions.
-    fireEvent.click(
-      screen.getByRole("button", { name: /Shipped the source dock/ }),
-    );
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: 'Make "Shipped the source dock" public',
-      }),
-    );
-
-    await waitFor(() => {
-      expect(fetch).toHaveBeenCalledWith(
-        "/api/builder/work-entries/entry-1",
-        expect.objectContaining({
-          method: "PATCH",
-          headers: expect.objectContaining({
-            Authorization: "Bearer test-token",
-          }),
-          body: JSON.stringify({ visibility: "public" }),
-        }),
-      );
-    });
-    expect(fetchData).toHaveBeenCalled();
-  }, 30_000);
-
-  it("edits a work entry from the inspector", async () => {
-    render(<HomeScreen />);
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /Shipped the source dock/ }),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    fireEvent.change(screen.getByLabelText("Work entry"), {
-      target: { value: "Shipped the work ledger" },
-    });
-    const notesFields = screen.getAllByLabelText("Notes");
-    fireEvent.change(notesFields[notesFields.length - 1]!, {
-      target: { value: "Polished the logged-work operating surface." },
-    });
-    const projectFields = screen.getAllByLabelText("Project");
-    fireEvent.change(projectFields[projectFields.length - 1]!, {
-      target: { value: "" },
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
-
-    await waitFor(() => {
-      expect(fetch).toHaveBeenCalledWith(
-        "/api/builder/work-entries/entry-1",
-        expect.objectContaining({
-          method: "PATCH",
-          headers: expect.objectContaining({
-            Authorization: "Bearer test-token",
-          }),
-          body: JSON.stringify({
-            title: "Shipped the work ledger",
-            annotation: "Polished the logged-work operating surface.",
-            projectId: null,
-          }),
-        }),
-      );
-    });
-    expect(fetchData).toHaveBeenCalled();
-  }, 30_000);
-
-  it("creates and copies a project vouch link from the inspector", async () => {
-    render(<HomeScreen />);
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /Shipped the source dock/ }),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Request vouch" }));
-
-    await waitFor(() => {
-      expect(fetch).toHaveBeenCalledWith(
-        "/api/builder/me/vouch-tokens",
-        expect.objectContaining({
-          method: "POST",
-          headers: expect.objectContaining({
-            Authorization: "Bearer test-token",
-          }),
-          body: JSON.stringify({
-            projectId: "project-1",
-            note: "Can you vouch for this work: Shipped the source dock",
-          }),
-        }),
-      );
-    });
-    expect(writeText).toHaveBeenCalledWith(
-      "https://buffaloprojects.com/vouch/vouch-token",
-    );
-  }, 30_000);
+  });
 });

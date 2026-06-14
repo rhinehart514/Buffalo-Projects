@@ -33,6 +33,7 @@ const project = {
     "I shipped a working ordering flow and can explain the implementation.",
   ],
   projectUrl: "https://example.com/demo",
+  projectUrlStatus: "live",
   githubRepoUrl: "https://github.com/jordan/campus-food",
   evidenceBindings: {
     customUrls: [
@@ -82,8 +83,8 @@ const vouches = [
   },
 ] satisfies Vouch[];
 
-describe("ProjectPage reviewer project", () => {
-  it("leads with the project work record, source state, and reviewer inspection order", () => {
+describe("ProjectPage reviewer project (calm expanded detail)", () => {
+  it("renders the project as one continuous read-mode panel", () => {
     render(
       <ProjectPage
         builder={builder}
@@ -97,43 +98,49 @@ describe("ProjectPage reviewer project", () => {
       />,
     );
 
-    // The title now appears in multiple surfaces (hero + sticky mobile bar);
-    // assert presence, not uniqueness.
-    expect(screen.getAllByText("Campus Food Prototype").length).toBeGreaterThan(
-      0,
-    );
+    // Identity: title + description lead the panel.
+    expect(screen.getByText("Campus Food Prototype")).toBeInTheDocument();
     expect(
       screen.getByText("A student ordering workflow for three dining halls."),
     ).toBeInTheDocument();
-    // The hero aside leads with the builder’s real ask, then one
-    // plain-English orientation line — no numbered page instructions.
-    expect(screen.getByText("What they’re asking")).toBeInTheDocument();
+
+    // Live status (projectUrlStatus === "live") + link-only visibility read in
+    // the identity facts line. Blue is rationed to the live truth.
+    expect(screen.getAllByText("Live").length).toBeGreaterThan(0);
+    expect(screen.getByText("Link-only")).toBeInTheDocument();
+
+    // The builder's real ask reads inline — no platform-voice "how to read
+    // this page" instructions.
     expect(
-      screen.getAllByText("Review this project for internship fit.").length,
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getByText(
-        "Start with the live work, then follow the work log below.",
-      ),
+      screen.getByText("Asking: Review this project for internship fit."),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("Link-only").length).toBeGreaterThan(0);
-    // Platform-voice labels ("Project work record", "Sources visible",
-    // aggregate source count) are removed from the hero — the ProofStat
-    // grid below carries the breakdown.
+
+    // The calm panel uses dividers, not a section rail / sticky bar. The old
+    // platform-voice labels are gone.
     expect(screen.queryByText("Project work record")).toBeNull();
     expect(screen.queryByText("Sources visible")).toBeNull();
-    expect(screen.getAllByText("Open the live work").length).toBeGreaterThan(0);
-    // The reviewer-timeline section was removed — it duplicated the work
-    // log and sources in system vocabulary.
-    expect(screen.queryByText("Work record")).toBeNull();
     expect(
       screen.queryByText(
         "What should the reviewer inspect or respond to first?",
       ),
     ).toBeNull();
-    expect(screen.getByText("Supporting sources")).toBeInTheDocument();
-    expect(screen.getAllByText("figma.com").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("docs.google.com").length).toBeGreaterThan(0);
+
+    // Work signal (the builder's own statement) renders.
+    expect(
+      screen.getByText(
+        "I shipped a working ordering flow and can explain the implementation.",
+      ),
+    ).toBeInTheDocument();
+
+    // Witnessed work renders the named voucher.
+    expect(screen.getByText(/Riley Mentor/)).toBeInTheDocument();
+
+    // Evidence sanitization: the safe sources render (Mono, host-stripped),
+    // the unsafe / non-URL entries never appear.
+    expect(screen.getByText("figma.com/file/campus-food")).toBeInTheDocument();
+    expect(
+      screen.getByText("docs.google.com/presentation/d/campus-food"),
+    ).toBeInTheDocument();
     expect(screen.queryByText("not a reviewable source")).toBeNull();
     expect(screen.queryByText("ftp://files.example.com/private")).toBeNull();
     expect(screen.queryByText("javascript:alert('nope')")).toBeNull();

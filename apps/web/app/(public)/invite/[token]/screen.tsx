@@ -14,7 +14,6 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
-  CardMeta,
   CardTitle,
 } from "@/components/ui-next";
 import { auth } from "@/services/firebase";
@@ -153,13 +152,15 @@ export function InviteScreen({
 
           <CardContent>
             {isLoggedIn === false && (
-              <Card variant="note" padding="sm" radius="md">
-                <CardMeta>Create a free account to accept</CardMeta>
-                <CardDescription className="text-xs leading-5">
+              <div className="flex flex-col gap-1.5 border-t border-border pt-4">
+                <p className="eyebrow-strong text-foreground-tertiary">
+                  Create a free account to accept
+                </p>
+                <p className="text-xs leading-5 text-foreground-secondary">
                   We&rsquo;ll create your account and process the invite in one
                   step.
-                </CardDescription>
-              </Card>
+                </p>
+              </div>
             )}
 
             {isLoggedIn === null ? (
