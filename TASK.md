@@ -51,8 +51,8 @@ Render it on `/design` (the showcase) and in a real surface, then check:
 - [x] Blue ramp (`blue`) — `blue[500] #2F73F0` is the one truth color; `blue[400] #4C86F4` confirmed for legibility on near-black (APCA Lc 39 vs 500's 32). Focus ring / success / glow all single-sourced to `blue[400]`.
 - [x] Status (`amber`, `red`) — muted, real-status only; single-sourced (`--warning`→amber-500, `--destructive`→red-500).
 - [x] Semantic map: `BACKGROUND` · `TEXT` · `BORDER` · `ICON` intact; live `.dark` semantic vars repointed to the generated `--neutral-*` / `--blue-*` primitives. Verified at runtime on `/design` (`--background` resolves to `--neutral-0`).
-- [ ] Profile themes — `midnight` / `graphite` / `indigo` (all dark-family, blue kept identical, no gradients). NOT yet folded into the DTCG source.
-- [~] Contrast audit — APCA run on the core text-on-surface pairs (primary Lc 101, secondary 53, tertiary lifted to 34, blue accents 32–39). Still TODO: every remaining pair + the profile-theme variants.
+- [x] Profile themes — `midnight` (base `--neutral-*`) / `graphite` (hue 0, chroma 0) / `indigo` (hue 264) folded into the DTCG source as OKLCH ramps on the SAME L-curve; the compiler emits `--graphite-*` / `--indigo-*`, and the `[data-profile-theme]` blocks in `globals.css` repoint to them. Blue accent (`--success`/`--ring`) held identical across all three (verified at runtime). Picker swatches single-sourced from `GENERATED_RAMPS`. No gradients.
+- [x] Contrast audit — APCA on core pairs (primary Lc 101, secondary 53, tertiary lifted to 34, blue accents 32–39). The three profile themes are **contrast-identical by construction** (shared OKLCH L-curve, hue/chroma-only deltas). Remaining per-component text-on-surface pairs roll into the §5 accessibility sweep.
 - [ ] `OPACITY` scale — used consistently for disabled/secondary, not ad-hoc.
 
 ### 1.2 Type

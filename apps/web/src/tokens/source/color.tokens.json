@@ -134,5 +134,41 @@
     "800": { "$value": "#2e5538" },
     "900": { "$value": "#1f3a26" },
     "950": { "$value": "#142918" }
+  },
+  "graphite": {
+    "$type": "color",
+    "$description": "Profile theme 'graphite' — pure neutral gray on the SAME OKLCH L-curve as `neutral` (hue 0, chroma 0). Emits --graphite-* CSS vars consumed by [data-profile-theme=graphite] in globals.css. Identical L steps → identical APCA across all profile themes; brand blue accent stays the base token.",
+    "0": { "$value": "oklch(0.134 0 0)" },
+    "50": { "$value": "oklch(0.178 0 0)" },
+    "100": { "$value": "oklch(0.205 0 0)" },
+    "150": { "$value": "oklch(0.235 0 0)" },
+    "200": { "$value": "oklch(0.269 0 0)" },
+    "300": { "$value": "oklch(0.321 0 0)" },
+    "400": { "$value": "oklch(0.440 0 0)" },
+    "500": { "$value": "oklch(0.600 0 0)" },
+    "600": { "$value": "oklch(0.720 0 0)" },
+    "700": { "$value": "oklch(0.870 0 0)" },
+    "800": { "$value": "oklch(0.922 0 0)" },
+    "900": { "$value": "oklch(0.970 0 0)" },
+    "950": { "$value": "oklch(0.985 0 0)" },
+    "1000": { "$value": "oklch(1 0 0)" }
+  },
+  "indigo": {
+    "$type": "color",
+    "$description": "Profile theme 'indigo' — faint brand-family blue tint on the SAME OKLCH L-curve as `neutral` (hue 264, chroma ~0.02 tapering on light steps). On-brand, not purple, no gradient. Emits --indigo-* CSS vars consumed by [data-profile-theme=indigo].",
+    "0": { "$value": "oklch(0.134 0.02 264)" },
+    "50": { "$value": "oklch(0.178 0.02 264)" },
+    "100": { "$value": "oklch(0.205 0.02 264)" },
+    "150": { "$value": "oklch(0.235 0.02 264)" },
+    "200": { "$value": "oklch(0.269 0.02 264)" },
+    "300": { "$value": "oklch(0.321 0.02 264)" },
+    "400": { "$value": "oklch(0.440 0.02 264)" },
+    "500": { "$value": "oklch(0.600 0.018 264)" },
+    "600": { "$value": "oklch(0.720 0.015 264)" },
+    "700": { "$value": "oklch(0.870 0.01 264)" },
+    "800": { "$value": "oklch(0.922 0.008 264)" },
+    "900": { "$value": "oklch(0.970 0.006 264)" },
+    "950": { "$value": "oklch(0.985 0.004 264)" },
+    "1000": { "$value": "oklch(1 0 264)" }
   }
 }

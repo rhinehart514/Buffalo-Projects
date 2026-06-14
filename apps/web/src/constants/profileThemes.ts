@@ -5,6 +5,8 @@
 // overrides on the profile wrapper (see globals.css `[data-profile-theme]`), so
 // a theme never leaks into the rest of the app.
 
+import { GENERATED_RAMPS } from "@/tokens/generated/colors";
+
 export const PROFILE_THEMES = ["midnight", "graphite", "indigo"] as const;
 
 export type ProfileTheme = (typeof PROFILE_THEMES)[number];
@@ -17,11 +19,12 @@ export const PROFILE_THEME_LABELS: Record<ProfileTheme, string> = {
   indigo: "Indigo",
 };
 
-// A representative surface swatch (HSL, matching the CSS token) for the picker.
+// A representative surface swatch (the card step) for the picker — single-
+// sourced from the generated ramps so it can never drift from the theme.
 export const PROFILE_THEME_SWATCH: Record<ProfileTheme, string> = {
-  midnight: "hsl(220 2% 9%)",
-  graphite: "hsl(0 0% 11%)",
-  indigo: "hsl(222 24% 11%)",
+  midnight: GENERATED_RAMPS.neutral[100],
+  graphite: GENERATED_RAMPS.graphite[100],
+  indigo: GENERATED_RAMPS.indigo[100],
 };
 
 export function isProfileTheme(value: unknown): value is ProfileTheme {
