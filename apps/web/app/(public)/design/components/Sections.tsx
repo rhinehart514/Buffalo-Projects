@@ -622,6 +622,8 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
       "StatusDot",
       "StatBadge",
       "StatusTag",
+      "Row",
+      "RowGroup",
       "OpportunityRow",
       "ActivityRow",
       "ActionItemRow",
@@ -647,12 +649,19 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
     ],
   },
   {
+    group: "Command",
+    exports: ["CommandMenu", "CommandRoot"],
+  },
+  {
     group: "Trust + public record",
     exports: [
       "ReadinessGate",
       "SendKit",
       "DefaultSendKitActions",
       "TrustGapCard",
+      "MatchCard",
+      "ProvenanceReadiness",
+      "OwnerVouchPanel",
       "FeaturedProjectProof",
       "PublicProjectHero",
       "PublicProofTimeline",

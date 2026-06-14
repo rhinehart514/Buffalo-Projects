@@ -44,6 +44,7 @@ export { Badge, badgeVariants } from "./Badge";
 export { Chip, SkillChip, TagChip, AvatarChip } from "./Chip";
 export { Filter, FilterGroup } from "./Filter";
 export {
+  Row,
   OpportunityRow,
   ActivityRow,
   ActionItemRow,
@@ -52,7 +53,9 @@ export {
   EvidenceRow,
   SourceHealthRow,
   SignalNextAction,
+  type RowProps,
 } from "./Row";
+export { RowGroup, type RowGroupProps } from "./RowGroup";
 export {
   StatusDot,
   StatBadge,

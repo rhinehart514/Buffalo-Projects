@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
 import { CommandDemos } from "./components/CommandDemos";
+import { ListDemos } from "./components/ListDemos";
 import { MotionDemos } from "./components/MotionDemos";
+import { ProductDemos } from "./components/ProductDemos";
 import {
   BlocklistSection,
   ColorSection,
@@ -92,6 +94,20 @@ export default function DesignPage() {
         title="Keyboard-first command surface"
       >
         <CommandDemos />
+      </DocSection>
+      <DocSection
+        id="lists"
+        eyebrow="Lists"
+        title="One Row engine, two registers"
+      >
+        <ListDemos />
+      </DocSection>
+      <DocSection
+        id="product-surfaces"
+        eyebrow="Product surfaces"
+        title="Routing and record-backing components"
+      >
+        <ProductDemos />
       </DocSection>
       <ThemesSection />
       <ComponentInventorySection />

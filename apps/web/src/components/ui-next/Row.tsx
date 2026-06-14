@@ -1,9 +1,24 @@
 /**
- * Row - dense components for opportunities, activity, actions, and milestones.
+ * Row — one flush list item, built on a single layout engine.
+ *
+ * The engine is `Row`: a base primitive with a `register` recipe and named
+ * slots (`leading` · `id` · `title` · `meta` · `trailing`). Two registers:
+ *
+ *   - `calm`  (Read.cv) — a dated entry, whitespace as the separator, no
+ *      card or border. The title leads; meta sits to the right.
+ *   - `dense` (Linear)  — leading glyph + mono id + title + inline chips +
+ *      trailing meta, flush, with a hover band. The list-grade row.
+ *
+ * The eight product presets below are THIN arrangements of those slots —
+ * `ActivityRow`, `ActionItemRow`, `ProjectRow`, `EvidenceRow`,
+ * `MilestoneRow`, `OpportunityRow`, `SourceHealthRow`, `SignalNextAction`.
+ * Each preserves its exact external props/API; only their internals route
+ * through the engine. New list UI composes `Row` directly.
  */
 
 "use client";
 
+import { cva, type VariantProps } from "class-variance-authority";
 import { m } from "framer-motion";
 import {
   ArrowRight,
@@ -20,7 +35,160 @@ import { SkillChip } from "./Chip";
 
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
+
 type RowTone = "neutral" | "success" | "warning" | "destructive" | "info";
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ROW ENGINE — one base + a register recipe + slots.
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+export const rowVariants = cva(
+  // Shared spine: a flush, min-width-safe flex row that transitions only
+  // color (calm motion — no transform bounce).
+  "group/row flex min-w-0 transition-colors last:border-b-0",
+  {
+    variants: {
+      register: {
+        // Read.cv — dated entry, whitespace separator, no border or card.
+        calm: "items-start gap-3 px-3 py-3",
+        // Linear — flush, hairline-separated, hover band.
+        dense: "items-start gap-3 border-b border-border px-3 py-3.5",
+      },
+      interactive: {
+        true: "cursor-pointer",
+        false: "",
+      },
+      selected: {
+        true: "bg-muted",
+        false: "bg-transparent",
+      },
+    },
+    compoundVariants: [
+      {
+        interactive: true,
+        selected: false,
+        className: "hover:bg-muted/30",
+      },
+    ],
+    defaultVariants: {
+      register: "dense",
+      interactive: false,
+      selected: false,
+    },
+  },
+);
+
+export interface RowProps
+  extends
+    Omit<ComponentPropsWithoutRef<"div">, "title" | "id">,
+    VariantProps<typeof rowVariants> {
+  /** Leading slot — an icon glyph or status marker. */
+  leading?: ReactNode;
+  /** Monospace identifier slot (commit hash, short id, index). */
+  id?: ReactNode;
+  /** The primary line. A string is rendered as the standard title type. */
+  title?: ReactNode;
+  /** Eyebrow / kicker above the title. */
+  eyebrow?: ReactNode;
+  /** Supporting line under the title. */
+  description?: ReactNode;
+  /** Inline chips / badges that sit beside or under the title. */
+  chips?: ReactNode;
+  /** Right-aligned metadata (timestamp, count, freshness). */
+  meta?: ReactNode;
+  /** Far-right slot — a chevron, action, or affordance. */
+  trailing?: ReactNode;
+  /** Tone hint exposed as `data-tone` for downstream styling. */
+  tone?: RowTone;
+}
+
+/**
+ * The base Row. Arranges the five slots over the register layout. Presets
+ * are thin wrappers that map their domain props onto these slots; new list
+ * UI uses this directly.
+ */
+export function Row({
+  register = "dense",
+  interactive,
+  selected,
+  leading,
+  id,
+  title,
+  eyebrow,
+  description,
+  chips,
+  meta,
+  trailing,
+  tone = "neutral",
+  className,
+  children,
+  ...props
+}: RowProps) {
+  return (
+    <div
+      data-slot="row"
+      data-tone={tone}
+      className={cn(
+        rowVariants({ register, interactive, selected }),
+        className,
+      )}
+      {...props}
+    >
+      {leading && (
+        <span className="mt-0.5 flex shrink-0 items-center justify-center">
+          {leading}
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        {(eyebrow || chips) && (
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            {eyebrow && <span className="eyebrow-strong">{eyebrow}</span>}
+            {chips}
+          </div>
+        )}
+        <div
+          className={cn(
+            "flex min-w-0 items-start justify-between gap-3",
+            (eyebrow || chips) && "mt-1",
+          )}
+        >
+          <div className="min-w-0">
+            {title != null &&
+              (typeof title === "string" ? (
+                <p className="truncate text-sm font-medium text-foreground">
+                  {id ? (
+                    <span className="mr-2 font-mono text-xs text-foreground-tertiary">
+                      {id}
+                    </span>
+                  ) : null}
+                  {title}
+                </p>
+              ) : (
+                title
+              ))}
+            {description && (
+              <p className="mt-1 line-clamp-2 text-xs leading-5 text-foreground-secondary">
+                {description}
+              </p>
+            )}
+          </div>
+          {meta && (
+            <div className="shrink-0 text-right text-xs text-foreground-secondary">
+              {meta}
+            </div>
+          )}
+        </div>
+        {children && <div className="mt-3">{children}</div>}
+      </div>
+      {trailing && <div className="shrink-0">{trailing}</div>}
+    </div>
+  );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// WorkspaceRow — the dense workspace arrangement the readiness-style presets
+// (Project / Evidence / SourceHealth / Signal) share. A thin pass over Row.
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 interface WorkspaceRowProps extends ComponentPropsWithoutRef<"div"> {
   title: string;
@@ -53,51 +221,37 @@ function WorkspaceRow({
   ...props
 }: WorkspaceRowProps) {
   return (
-    <div
-      data-tone={tone}
-      className={cn(
-        "group flex min-w-0 items-start gap-3 border-b border-border px-3 py-3.5 transition-colors last:border-b-0",
-        selected ? "bg-muted" : "bg-transparent",
-        interactive && "cursor-pointer hover:bg-muted/30",
-        className,
-      )}
+    <Row
+      register="dense"
+      tone={tone}
+      selected={selected}
+      interactive={interactive}
+      eyebrow={eyebrow}
+      description={description}
+      meta={meta}
+      trailing={action}
+      leading={
+        icon ? (
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-control border border-border bg-transparent text-foreground-secondary [&_svg]:size-4">
+            {icon}
+          </span>
+        ) : undefined
+      }
+      chips={
+        status && statusLabel ? (
+          <Badge variant={status} appearance="light" size="sm">
+            {statusLabel}
+          </Badge>
+        ) : undefined
+      }
+      title={
+        <p className="truncate text-sm font-medium text-foreground">{title}</p>
+      }
+      className={className}
       {...props}
     >
-      {icon && (
-        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-control border border-border bg-transparent text-foreground-secondary [&_svg]:size-4">
-          {icon}
-        </span>
-      )}
-      <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          {eyebrow && <span className="eyebrow-strong">{eyebrow}</span>}
-          {status && statusLabel && (
-            <Badge variant={status} appearance="light" size="sm">
-              {statusLabel}
-            </Badge>
-          )}
-        </div>
-        <div className="mt-1 flex min-w-0 items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-foreground">
-              {title}
-            </p>
-            {description && (
-              <p className="mt-1 line-clamp-2 text-xs leading-5 text-foreground-secondary">
-                {description}
-              </p>
-            )}
-          </div>
-          {meta && (
-            <div className="shrink-0 text-right text-xs text-foreground-secondary">
-              {meta}
-            </div>
-          )}
-        </div>
-        {children && <div className="mt-3">{children}</div>}
-      </div>
-      {action && <div className="shrink-0">{action}</div>}
-    </div>
+      {children}
+    </Row>
   );
 }
 
@@ -774,7 +928,7 @@ export function SignalNextAction({
       action={
         action ??
         (actionLabel ? (
-          <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-foreground-secondary transition-colors group-hover:text-foreground">
+          <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-foreground-secondary transition-colors group-hover/row:text-foreground">
             {actionLabel}
             <ArrowRight aria-hidden className="size-3.5" />
           </span>
