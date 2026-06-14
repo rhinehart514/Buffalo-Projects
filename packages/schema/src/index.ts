@@ -39,10 +39,16 @@ export const projectPrivacySchema = z.enum([
 export const workEntrySourceSchema = z.enum([
   "github_commit",
   "github_release",
+  "github_pr",
+  "github_issue",
   "manual",
   "mcp",
   "cli",
   "agent",
+  "rss",
+  "webhook",
+  "calendar",
+  "linear",
 ]);
 
 export const rawWorkEventSourceSchema = z.enum([
@@ -228,6 +234,10 @@ export const projectSchema = z.object({
   coOwnerIds: z.array(z.string()).optional(),
   ownerContributions: z.record(z.string(), z.string()).optional(),
   ownerPageHidden: z.array(z.string()).optional(),
+  // Curation placement from the synthesis session / owner toolbar. Drives the
+  // calm-register record layout (featured → foreground grid → quiet strip).
+  // Independent of privacy; rank within a tier is `order`.
+  curation: z.enum(["featured", "foreground", "quiet"]).optional(),
   createdAt: z.coerce.date(),
   lastActiveAt: z.coerce.date(),
 });
