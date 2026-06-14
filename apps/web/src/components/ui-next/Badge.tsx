@@ -156,7 +156,7 @@ const badgeButtonVariants = cva(
   [
     "-me-0.5 inline-flex size-3.5 items-center justify-center rounded-sm p-0",
     "cursor-pointer opacity-60 transition-opacity hover:opacity-100",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/40",
+    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-current/40",
     "[&>svg]:size-3.5",
   ],
   {

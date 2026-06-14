@@ -85,7 +85,7 @@ export function VoiceInput({
           "border-border bg-background text-foreground shadow-sm",
           "transition-[background-color,border-color,box-shadow,opacity] duration-200",
           "hover:border-border-hover hover:bg-muted",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           listening && "border-border-hover bg-muted/45 shadow-none",
         )}
         layout

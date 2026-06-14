@@ -35,7 +35,7 @@ export function DeleteAccountDialog({
         </DialogPrimitive.Overlay>
         <DialogPrimitive.Content asChild>
           <m.div
-            className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 focus:outline-none"
+            className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 focus:outline-hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: open ? 1 : 0 }}
             transition={{ duration: 0.18 }}

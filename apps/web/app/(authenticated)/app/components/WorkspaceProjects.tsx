@@ -180,7 +180,7 @@ function ProjectCard({
         type="button"
         onClick={onOpen}
         style={{ viewTransitionName: `vt-project-${project.id}` }}
-        className="group w-full rounded-shell text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
+        className="group w-full rounded-shell text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45"
         aria-label={`Open ${project.title}`}
       >
         {inner}
@@ -200,7 +200,7 @@ function ProjectCard({
       type="button"
       onClick={onOpen}
       style={{ viewTransitionName: `vt-project-${project.id}` }}
-      className="w-full rounded-card border border-border bg-background p-4 text-left transition-colors hover:border-border-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
+      className="w-full rounded-card border border-border bg-background p-4 text-left transition-colors hover:border-border-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45"
       aria-label={`Open ${project.title}`}
     >
       {inner}
@@ -294,7 +294,7 @@ function QuietRow({
       type="button"
       onClick={onOpen}
       style={{ viewTransitionName: `vt-project-${project.id}` }}
-      className="flex w-full items-center justify-between gap-3 rounded-card px-3 py-2.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
+      className="flex w-full items-center justify-between gap-3 rounded-card px-3 py-2.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45"
       aria-label={`Open ${project.title}`}
     >
       <span className="min-w-0 truncate text-[13px] text-foreground-secondary">

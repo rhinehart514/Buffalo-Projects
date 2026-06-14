@@ -382,7 +382,7 @@ export function EventsScreen() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search event, host, venue..."
-                className="h-9 w-full rounded-input border border-border bg-background pl-9 pr-3 text-[13px] text-foreground outline-none transition-colors placeholder:text-foreground-tertiary focus:border-border-hover focus:ring-2 focus:ring-foreground/15"
+                className="h-9 w-full rounded-input border border-border bg-background pl-9 pr-3 text-[13px] text-foreground outline-hidden transition-colors placeholder:text-foreground-tertiary focus:border-border-hover focus:ring-2 focus:ring-foreground/15"
               />
             </label>
           </div>

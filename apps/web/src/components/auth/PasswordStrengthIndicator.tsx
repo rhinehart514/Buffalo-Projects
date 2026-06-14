@@ -142,7 +142,7 @@ export function PasswordStrengthIndicator({
               >
                 <div
                   className={cn(
-                    "flex size-4 flex-shrink-0 items-center justify-center rounded-full transition-[background-color,color,opacity] duration-200",
+                    "flex size-4 shrink-0 items-center justify-center rounded-full transition-[background-color,color,opacity] duration-200",
                     passed
                       ? "bg-success/20 text-success"
                       : "bg-muted text-foreground-secondary",

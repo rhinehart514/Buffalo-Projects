@@ -148,7 +148,7 @@ function ProjectCover({
       )}
       <div
         aria-hidden
-        className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background to-transparent"
+        className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-background to-transparent"
       />
     </div>
   );

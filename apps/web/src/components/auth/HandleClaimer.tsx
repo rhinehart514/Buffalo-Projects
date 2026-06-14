@@ -136,7 +136,7 @@ export function HandleClaimer({
               aria-label="Your handle"
               style={{ width }}
               className={cn(
-                "border-0 bg-transparent p-0 font-mono outline-none placeholder:text-foreground-tertiary",
+                "border-0 bg-transparent p-0 font-mono outline-hidden placeholder:text-foreground-tertiary",
                 available ? "text-success" : "text-foreground",
               )}
             />

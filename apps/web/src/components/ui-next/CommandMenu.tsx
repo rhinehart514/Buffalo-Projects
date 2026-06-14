@@ -119,7 +119,7 @@ function CommandRow({
       disabled={item.disabled}
       onSelect={() => onRun(item)}
       className={cn(
-        "relative flex cursor-default select-none items-center gap-2.5 rounded-control px-3 py-2 text-[13px] outline-none",
+        "relative flex cursor-default select-none items-center gap-2.5 rounded-control px-3 py-2 text-[13px] outline-hidden",
         "text-foreground transition-colors",
         "data-[selected=true]:bg-muted/45",
         "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
@@ -249,7 +249,7 @@ export function CommandMenu({
         <CommandInput
           placeholder={placeholder}
           className={cn(
-            "h-11 w-full bg-transparent text-sm text-foreground outline-none",
+            "h-11 w-full bg-transparent text-sm text-foreground outline-hidden",
             "placeholder:text-foreground-tertiary",
           )}
         />

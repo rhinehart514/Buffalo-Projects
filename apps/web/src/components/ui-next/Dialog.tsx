@@ -49,7 +49,7 @@ export function ConfirmDialog({
             initial={{ opacity: 0 }}
             animate={{ opacity: open ? 1 : 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-dialog border border-border bg-card p-6 shadow-sm focus:outline-none"
+            className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-dialog border border-border bg-card p-6 shadow-sm focus:outline-hidden"
           >
             <DialogPrimitive.Title className="text-base font-semibold text-foreground">
               {title}

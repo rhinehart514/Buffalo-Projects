@@ -188,7 +188,7 @@ export function VelocityGraph({
           onClick={() => onSelectDay(day.date)}
           className={cn(
             classes,
-            "transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary",
+            "transition-transform hover:scale-110 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-primary",
           )}
         />
       );
@@ -280,11 +280,7 @@ export function VelocityGraph({
             style={{ paddingLeft: showWeekdays ? 32 : 0 }}
           >
             {monthLabels.map((label, i) => (
-              <div
-                key={i}
-                className={cn("relative", cell.box)}
-                aria-hidden
-              >
+              <div key={i} className={cn("relative", cell.box)} aria-hidden>
                 {label ? (
                   <span className="absolute left-0 top-0 whitespace-nowrap text-[10px] leading-none text-foreground-tertiary">
                     {label}

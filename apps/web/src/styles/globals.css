@@ -3,9 +3,27 @@
    Evidence workspace. Inspectable project objects. Restrained action.
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+/* Legacy v3 theme/content/darkMode — semantic color, radius, shadow, and
+   keyframe maps still live here and resolve to the CSS variables defined
+   below. v4 loads it via @config (Tailwind v4 supports JS config this way). */
+@config "../../tailwind.config.ts";
+
+/* Generated Tailwind v4 `@theme` — the raw token ramps (--color-blue-400,
+   --color-neutral-*, --ease-*, etc.). Built by `pnpm tokens:build` from the
+   DTCG source; never hand-edited. The semantic utilities above reference the
+   HSL-channel vars from tokens.generated.css, imported in app/layout.tsx. */
+@import "./theme.generated.css";
+
+/* v4 community port of tailwindcss-animate — supplies animate-in / fade-in-0 /
+   zoom-in-95 / slide-in-from-* and the data-[state=open|closed]: variants that
+   CommandMenu and DropdownMenu rely on. */
+@import "tw-animate-css";
+
+/* v4 keeps the v3 default border/ring/placeholder behavior off by default.
+   The codebase assumes border-border via the base reset (see below) and a
+   hsl(var(--border)) default, so no global override is needed here. */
 
 @layer utilities {
   .mask-gradient-bottom {
@@ -361,7 +379,7 @@
   }
 
   a:focus-visible {
-    @apply rounded-sm outline-none ring-2 ring-ring/45 ring-offset-2 ring-offset-background;
+    @apply rounded-sm outline-hidden ring-2 ring-ring/45 ring-offset-2 ring-offset-background;
   }
 
   button,
@@ -426,7 +444,7 @@
   }
 
   .focus-ring {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+    @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 
   /* Brand-blue focus identity. The `success` channel = brand blue #2F73F0;
@@ -435,7 +453,7 @@
      Switch, clickable Card). Form fields keep their own softer
      border-success + ring-success/35 treatment in Input. */
   .focus-blue {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-1 focus-visible:ring-offset-background;
+    @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-1 focus-visible:ring-offset-background;
   }
 
   /* Section eyebrow — small caps label above marketing/work sections.

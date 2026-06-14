@@ -1,5 +1,4 @@
 import type { Config } from "tailwindcss";
-import animate from "tailwindcss-animate";
 
 // Single source of truth for motion — generated from
 // src/tokens/source/scale.tokens.json (`pnpm tokens:build`). Keeps the Tailwind
@@ -7,7 +6,7 @@ import animate from "tailwindcss-animate";
 import { GENERATED_SCALES } from "./src/tokens/generated/scales";
 
 const config = {
-  darkMode: ["class"],
+  darkMode: "class",
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/**/*.{js,ts,jsx,tsx,mdx}",
@@ -242,7 +241,7 @@ const config = {
       },
     },
   },
-  plugins: [animate],
+  plugins: [],
 } satisfies Config;
 
 export default config;

@@ -59,7 +59,7 @@ export const ActionButton = forwardRef<HTMLButtonElement, ActionButtonProps>(
         className={cn(
           "group relative inline-flex min-h-12 min-w-40 cursor-pointer items-center overflow-hidden rounded-full px-1 pr-5",
           "text-sm font-medium ring-1 transition-[color,background-color,box-shadow] duration-200",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "disabled:pointer-events-none disabled:opacity-50",
           variantStyles[variant],
           className,

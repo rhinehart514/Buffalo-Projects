@@ -25,7 +25,7 @@ const fieldBase = cn(
   "transition-[background-color,border-color,box-shadow] duration-150",
   "hover:border-border-hover",
   // Brand-blue focus across all form fields (the `success` channel = blue).
-  "focus-visible:outline-none focus-visible:border-success",
+  "focus-visible:outline-hidden focus-visible:border-success",
   "focus-visible:ring-2 focus-visible:ring-success/35",
   "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 );

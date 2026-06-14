@@ -23,7 +23,7 @@ const DropdownMenuSubTrigger = forwardRef<
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      "flex cursor-default select-none items-center gap-2 rounded-input px-3 py-2 text-[13px] outline-none transition-colors focus:bg-muted/45",
+      "flex cursor-default select-none items-center gap-2 rounded-input px-3 py-2 text-[13px] outline-hidden transition-colors focus:bg-muted/45",
       inset && "pl-8",
       className,
     )}
@@ -82,7 +82,7 @@ const DropdownMenuItem = forwardRef<
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center gap-2 rounded-control px-3 py-2 text-[13px] outline-none transition-colors",
+      "relative flex cursor-default select-none items-center gap-2 rounded-control px-3 py-2 text-[13px] outline-hidden transition-colors",
       "focus:bg-muted/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       inset && "pl-8",
       destructive
@@ -102,7 +102,7 @@ const DropdownMenuCheckboxItem = forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-input py-2 pl-8 pr-3 text-[13px] outline-none transition-colors focus:bg-muted/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex cursor-default select-none items-center rounded-input py-2 pl-8 pr-3 text-[13px] outline-hidden transition-colors focus:bg-muted/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}
     checked={checked}
