@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   filterStatusOf,
   isRecentlyUpdated,
-  projectStatusPill,
+  projectStatusTone,
   proofReadinessOf,
   visibilityBadge,
 } from "../projects-proof-triage";
@@ -63,8 +63,8 @@ describe("projects density triage", () => {
       variant: "secondary",
       missing: ["shareable link"],
     });
-    expect(projectStatusPill(readiness.status)).toEqual({
-      status: "archived",
+    expect(projectStatusTone(readiness.status)).toEqual({
+      tone: "idle",
       label: "Draft",
     });
     expect(visibilityBadge(project({ privacy: "private" }))).toEqual({

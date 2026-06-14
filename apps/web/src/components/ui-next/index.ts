@@ -9,7 +9,6 @@ export { AnchoredPopover } from "./AnchoredPopover";
 export { Button } from "./Button";
 export { Input, Select, Textarea } from "./Input";
 export { Switch } from "./Switch";
-export { VoiceInput } from "./VoiceInput";
 export { Kbd, type KbdProps } from "./Kbd";
 
 // Surfaces + layout
@@ -41,7 +40,7 @@ export { Rail, RailItem, RailSection, railVariants } from "./Rail";
 // GlassCard fully migrated to Surface variant="glass" — primitive removed.
 
 // Status + chips + filters + rows
-export { Badge, BadgeButton, BadgeDot, Dot, badgeVariants } from "./Badge";
+export { Badge, badgeVariants } from "./Badge";
 export { Chip, SkillChip, TagChip, AvatarChip } from "./Chip";
 export { Filter, FilterGroup } from "./Filter";
 export {
@@ -56,8 +55,6 @@ export {
 } from "./Row";
 export {
   StatusDot,
-  InlineBadge,
-  StatusPill,
   StatBadge,
   StatusTag,
   type TelemetryTone,
@@ -138,9 +135,6 @@ export {
 // Loading + empty
 export { EmptyState } from "./EmptyState";
 export { Skeleton } from "./Skeleton";
-
-// Discovery
-export { DiscoverCard } from "./DiscoverCard";
 
 // Toast notifications
 export { Toaster } from "./Toaster";

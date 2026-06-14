@@ -117,10 +117,10 @@ export function CronsTab() {
             const isRunning = running.has(c.name);
             const dotStatus =
               c.lastStatus === "ok"
-                ? "online"
+                ? "live"
                 : c.lastStatus === "error"
-                  ? "busy"
-                  : "offline";
+                  ? "failed"
+                  : "idle";
             return (
               <li
                 key={c.name}

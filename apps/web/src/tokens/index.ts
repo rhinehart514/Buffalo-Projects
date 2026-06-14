@@ -25,15 +25,12 @@
  *
  * @example
  * // ✅ CORRECT - Use semantic tokens
- * import { BACKGROUND, TEXT, BUTTON } from '@/tokens';
+ * import { BACKGROUND, TEXT } from '@/tokens';
  *
  * function MyComponent() {
  *   return (
  *     <div style={{ backgroundColor: BACKGROUND.surface.base }}>
  *       <p style={{ color: TEXT.primary }}>Hello</p>
- *       <button style={{ backgroundColor: BUTTON.primary.background.default }}>
- *         Click me
- *       </button>
  *     </div>
  *   );
  * }
@@ -114,19 +111,6 @@ export {
   type BodySize,
   type LabelSize,
   type CodeSize,
-
-  // Components
-  BUTTON,
-  CARD,
-  INPUT,
-  BADGE,
-  DIALOG,
-  TOOLTIP,
-  type ButtonVariant,
-  type ButtonSize,
-  type CardVariant,
-  type InputSize,
-  type BadgeVariant,
 } from "./semantic";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

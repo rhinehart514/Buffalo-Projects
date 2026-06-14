@@ -1,11 +1,15 @@
 /**
  * Button - ordinary product actions and icon controls.
  * Use ActionButton for expressive hero or onboarding CTAs.
+ *
+ * Calm motion: buttons change color / opacity only. No scale or icon motion
+ * (per PRIMITIVES §1). Expressive motion lives in ActionButton.
  */
 
 "use client";
 
 import { Slot, Slottable } from "@radix-ui/react-slot";
+import { cva, type VariantProps } from "class-variance-authority";
 import { m } from "framer-motion";
 import { forwardRef } from "react";
 import type { ComponentPropsWithoutRef } from "react";
@@ -14,18 +18,77 @@ import type React from "react";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
-type CoreButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "link";
-type ButtonVariant = CoreButtonVariant | "default" | "outline" | "destructive";
-type ButtonSize =
-  | "xs"
-  | "sm"
-  | "md"
-  | "lg"
-  | "xl"
-  | "default"
-  | "icon"
-  | "icon-sm"
-  | "icon-lg";
+export const buttonVariants = cva(
+  [
+    "group relative inline-flex items-center justify-center whitespace-nowrap",
+    "rounded-button font-medium",
+    "transition-[background-color,border-color,color,box-shadow,opacity] duration-150",
+    "focus-blue",
+    "disabled:cursor-not-allowed disabled:opacity-50",
+    // SVG handling - ensures icons stay inline
+    "[&_svg]:shrink-0 [&_svg]:inline-flex [&_svg]:items-center [&_svg]:justify-center",
+  ],
+  {
+    variants: {
+      variant: {
+        // Canonical 6 (shadcn-canonical)
+        primary:
+          "bg-foreground text-background hover:bg-foreground/90 shadow-sm",
+        secondary:
+          "bg-foreground/[0.04] text-foreground border border-border hover:bg-foreground/[0.07] hover:border-border-hover",
+        outline:
+          "bg-transparent text-foreground border border-border hover:border-border-hover hover:bg-foreground/[0.04]",
+        ghost:
+          "border border-transparent text-foreground-secondary hover:text-foreground hover:bg-foreground/[0.04]",
+        destructive:
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
+        link: "bg-transparent text-foreground-secondary underline underline-offset-4 decoration-foreground-secondary/30 hover:text-foreground hover:decoration-foreground/50 shadow-none border-none px-0",
+        // Back-compat aliases — keep consumers compiling unchanged.
+        default:
+          "bg-foreground text-background hover:bg-foreground/90 shadow-sm",
+        danger:
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
+      },
+      size: {
+        // Canonical 3 + icons
+        sm: "h-8 px-3 text-xs gap-1.5 [&_svg]:size-4",
+        md: "h-9 px-4 text-sm gap-2 [&_svg]:size-4",
+        lg: "h-10 px-5 text-[0.9375rem] gap-2 [&_svg]:size-5",
+        icon: "size-9 px-0 [&_svg]:size-4",
+        "icon-sm": "size-8 px-0 [&_svg]:size-4",
+        // Back-compat aliases
+        default: "h-9 px-4 text-sm gap-2 [&_svg]:size-4",
+        xs: "h-8 px-3 text-xs gap-1.5 [&_svg]:size-4",
+        xl: "h-10 px-5 text-[0.9375rem] gap-2 [&_svg]:size-5",
+        "icon-lg": "size-9 px-0 [&_svg]:size-4",
+      },
+      block: {
+        true: "w-full",
+      },
+    },
+    compoundVariants: [
+      // Link ignores box sizing — it is inline text.
+      { variant: "link", size: "sm", className: "h-auto p-0 gap-1.5" },
+      { variant: "link", size: "md", className: "h-auto p-0 gap-1.5" },
+      { variant: "link", size: "lg", className: "h-auto p-0 gap-1.5" },
+      { variant: "link", size: "default", className: "h-auto p-0 gap-1.5" },
+      { variant: "link", size: "xs", className: "h-auto p-0 gap-1.5" },
+      { variant: "link", size: "xl", className: "h-auto p-0 gap-1.5" },
+      { variant: "link", size: "icon", className: "h-auto p-0 gap-1.5" },
+      { variant: "link", size: "icon-sm", className: "h-auto p-0 gap-1.5" },
+      { variant: "link", size: "icon-lg", className: "h-auto p-0 gap-1.5" },
+    ],
+    defaultVariants: {
+      variant: "primary",
+      size: "md",
+    },
+  },
+);
+
+type ButtonVariant = NonNullable<
+  VariantProps<typeof buttonVariants>["variant"]
+>;
+type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>["size"]>;
 
 interface ButtonProps extends Omit<
   ComponentPropsWithoutRef<"button">,
@@ -48,56 +111,6 @@ interface ButtonProps extends Omit<
   asChild?: boolean;
 }
 
-const VARIANT_STYLES = {
-  primary: `
-    bg-foreground text-background
-    hover:bg-foreground/90
-    shadow-sm
-  `,
-  secondary: `
-    bg-transparent text-foreground
-    border border-border
-    hover:border-border-hover
-  `,
-  ghost: `
-    border border-transparent text-foreground-secondary
-    hover:text-foreground hover:border-border
-  `,
-  danger: `
-    bg-destructive text-destructive-foreground
-    hover:bg-destructive/90
-    shadow-sm
-  `,
-  link: `
-    bg-transparent text-foreground-secondary underline underline-offset-4 decoration-foreground-secondary/30
-    hover:text-foreground hover:decoration-foreground/50
-    shadow-none border-none px-0
-  `,
-} as const satisfies Record<CoreButtonVariant, string>;
-
-const SIZE_STYLES: Record<ButtonSize, string> = {
-  xs: "h-7 px-2.5 text-xs gap-1.5 [&_svg]:size-3.5",
-  sm: "h-8 px-3 text-xs gap-1.5 [&_svg]:size-4",
-  md: "h-9 px-4 text-sm gap-2 [&_svg]:size-4",
-  lg: "h-10 px-5 text-[0.9375rem] gap-2 [&_svg]:size-5",
-  xl: "h-12 px-6 text-base gap-2.5 [&_svg]:size-5",
-  default: "h-9 px-4 text-sm gap-2 [&_svg]:size-4",
-  icon: "size-9 px-0 rounded-button [&_svg]:size-4",
-  "icon-sm": "size-8 px-0 rounded-button [&_svg]:size-4",
-  "icon-lg": "size-11 px-0 rounded-button [&_svg]:size-5",
-};
-
-const BUTTON_VARIANT_MAP: Record<ButtonVariant, CoreButtonVariant> = {
-  primary: "primary",
-  secondary: "secondary",
-  ghost: "ghost",
-  danger: "danger",
-  link: "link",
-  default: "primary",
-  outline: "secondary",
-  destructive: "danger",
-};
-
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
@@ -117,39 +130,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
     const isDisabled = disabled || isLoading;
-    const resolvedVariant = BUTTON_VARIANT_MAP[variant];
-    const isLinkVariant = resolvedVariant === "link";
-    const sizeClasses = isLinkVariant
-      ? "h-auto p-0 text-sm gap-1.5"
-      : SIZE_STYLES[size];
-
-    const motionProps =
-      isDisabled || isLinkVariant
-        ? {}
-        : {
-            whileHover: { scale: 1.02 },
-            whileTap: { scale: 0.98 },
-            transition: ANIMATIONS.transition.micro,
-          };
 
     const baseClassName = cn(
-      // Base styles
-      "group relative inline-flex items-center justify-center whitespace-nowrap",
-      "rounded-button font-medium",
-      "transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150",
-      "focus-blue",
-      "disabled:cursor-not-allowed disabled:opacity-50",
-      // SVG handling - ensures icons stay inline
-      "[&_svg]:shrink-0",
-      "[&_svg]:inline-flex",
-      "[&_svg]:items-center",
-      "[&_svg]:justify-center",
-      // Variant styles
-      VARIANT_STYLES[resolvedVariant],
-      // Size styles
-      sizeClasses,
-      // Block styles
-      block && "w-full",
+      buttonVariants({ variant, size, block }),
       className,
     );
 
@@ -178,33 +161,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const leftIconNode =
       !isLoading && leftIcon ? (
-        <m.span
-          className="inline-flex shrink-0"
-          whileHover={{ scale: 1.1 }}
-          transition={ANIMATIONS.transition.micro}
-        >
-          {leftIcon}
-        </m.span>
+        <span className="inline-flex shrink-0">{leftIcon}</span>
       ) : null;
 
     const rightIconNode = rightIcon ? (
-      <m.span
-        className="inline-flex shrink-0"
-        whileHover={{ scale: 1.1, x: 2 }}
-        transition={ANIMATIONS.transition.micro}
-      >
-        {rightIcon}
-      </m.span>
+      <span className="inline-flex shrink-0">{rightIcon}</span>
     ) : null;
-
-    const buttonContent = (
-      <>
-        {loadingIndicator}
-        {leftIconNode}
-        {children && <span className="relative inline-flex">{children}</span>}
-        {rightIconNode}
-      </>
-    );
 
     if (asChild) {
       return (
@@ -218,15 +180,17 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     }
 
     return (
-      <m.button
+      <button
         ref={ref}
         className={baseClassName}
         disabled={isDisabled}
-        {...motionProps}
         {...motionSafeProps}
       >
-        {buttonContent}
-      </m.button>
+        {loadingIndicator}
+        {leftIconNode}
+        {children && <span className="relative inline-flex">{children}</span>}
+        {rightIconNode}
+      </button>
     );
   },
 );

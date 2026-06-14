@@ -7,7 +7,7 @@ import {
   Badge,
   Card,
   CardMeta,
-  Dot,
+  StatusDot,
   VelocityGraph,
   type VelocityDay,
 } from "@/components/ui-next";
@@ -383,9 +383,9 @@ export function ProofPageJourney({
                   } as CSSProperties
                 }
               >
-                <Dot
-                  variant="primary"
-                  className="absolute -left-[21px] top-5 size-2.5 border border-border shadow-sm sm:-left-[25px]"
+                <StatusDot
+                  status="idle"
+                  className="absolute -left-[21px] top-5 size-2.5 border border-border bg-foreground shadow-sm sm:-left-[25px]"
                 />
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                   <p className="eyebrow-strong">{formatDateKey(dateKey)}</p>
@@ -402,7 +402,10 @@ export function ProofPageJourney({
                       key={entry.id}
                       className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0"
                     >
-                      <Dot className="mt-1.5 size-1.5 shrink-0" />
+                      <StatusDot
+                        status="idle"
+                        className="mt-1.5 size-1.5 shrink-0"
+                      />
                       <div className="min-w-0">
                         <p className="text-sm leading-snug text-foreground">
                           {entry.title}

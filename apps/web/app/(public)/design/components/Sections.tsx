@@ -581,7 +581,6 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
       "Select",
       "Textarea",
       "Switch",
-      "VoiceInput",
     ],
   },
   {
@@ -614,9 +613,6 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
     group: "Status + chips + rows",
     exports: [
       "Badge",
-      "BadgeButton",
-      "BadgeDot",
-      "Dot",
       "Chip",
       "SkillChip",
       "TagChip",
@@ -624,8 +620,6 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
       "Filter",
       "FilterGroup",
       "StatusDot",
-      "InlineBadge",
-      "StatusPill",
       "StatBadge",
       "StatusTag",
       "OpportunityRow",
@@ -667,7 +661,7 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
   },
   {
     group: "Loading + system",
-    exports: ["EmptyState", "Skeleton", "DiscoverCard", "Toaster"],
+    exports: ["EmptyState", "Skeleton", "Toaster"],
   },
 ];
 

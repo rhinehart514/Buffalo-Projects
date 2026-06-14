@@ -10,12 +10,11 @@ import {
 } from "../components/SettingsAtoms";
 
 import {
-  Badge,
-  BadgeButton,
   Button,
   ChoiceCard,
   Input,
   Select,
+  TagChip,
 } from "@/components/ui-next";
 
 type IdentityTrack = "builder" | "impact";
@@ -161,22 +160,12 @@ export function IdentitySection({
         </p>
         <SettingsRow className="flex flex-wrap items-center gap-2 p-3">
           {skills.map((s) => (
-            <Badge
+            <TagChip
               key={s}
-              variant="secondary"
-              appearance="light"
-              size="lg"
-              shape="circle"
-            >
-              {s}
-              <BadgeButton
-                type="button"
-                onClick={() => setSkills((arr) => arr.filter((t) => t !== s))}
-                aria-label={`Remove ${s}`}
-              >
-                ×
-              </BadgeButton>
-            </Badge>
+              tag={s}
+              size="sm"
+              onRemove={() => setSkills((arr) => arr.filter((t) => t !== s))}
+            />
           ))}
           <div className="min-w-[190px] flex-1">
             <Input

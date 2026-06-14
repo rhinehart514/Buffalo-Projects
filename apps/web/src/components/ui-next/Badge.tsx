@@ -152,25 +152,6 @@ export const badgeVariants = cva(
   },
 );
 
-const badgeButtonVariants = cva(
-  [
-    "-me-0.5 inline-flex size-3.5 items-center justify-center rounded-sm p-0",
-    "cursor-pointer opacity-60 transition-opacity hover:opacity-100",
-    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-current/40",
-    "[&>svg]:size-3.5",
-  ],
-  {
-    variants: {
-      variant: {
-        default: "",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  },
-);
-
 export interface BadgeProps
   extends
     Omit<ComponentPropsWithoutRef<"span">, "color">,
@@ -179,15 +160,6 @@ export interface BadgeProps
   dotClassName?: string;
   animated?: boolean;
 }
-
-export interface BadgeButtonProps
-  extends
-    ComponentPropsWithoutRef<"button">,
-    VariantProps<typeof badgeButtonVariants> {
-  asChild?: boolean;
-}
-
-export type BadgeDotProps = ComponentPropsWithoutRef<"span">;
 
 export function Badge({
   className,
@@ -208,67 +180,6 @@ export function Badge({
       aria-disabled={disabled || undefined}
       className={cn(
         badgeVariants({ variant, size, appearance, shape, disabled }),
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-export function BadgeButton({
-  className,
-  variant,
-  asChild = false,
-  type = "button",
-  ...props
-}: BadgeButtonProps) {
-  const Comp = asChild ? Slot : "button";
-
-  return (
-    <Comp
-      data-slot="badge-button"
-      className={cn(badgeButtonVariants({ variant }), className)}
-      type={asChild ? undefined : type}
-      {...props}
-    />
-  );
-}
-
-export function BadgeDot({ className, ...props }: BadgeDotProps) {
-  return (
-    <span
-      data-slot="badge-dot"
-      className={cn("size-1.5 rounded-full bg-current opacity-75", className)}
-      {...props}
-    />
-  );
-}
-
-type DotVariant = BadgeProps["variant"];
-
-const dotVariantStyles: Record<NonNullable<DotVariant>, string> = {
-  primary: "bg-foreground",
-  secondary: "bg-foreground-secondary",
-  success: "bg-success",
-  warning: "bg-warning",
-  info: "bg-foreground-secondary",
-  destructive: "bg-destructive",
-  outline: "bg-foreground-secondary",
-};
-
-export interface DotProps extends ComponentPropsWithoutRef<"span"> {
-  variant?: DotVariant;
-}
-
-export function Dot({ variant, className, ...props }: DotProps) {
-  const resolvedVariant: NonNullable<DotVariant> = variant ?? "secondary";
-
-  return (
-    <span
-      data-slot="dot"
-      className={cn(
-        "inline-block size-2 rounded-full",
-        dotVariantStyles[resolvedVariant],
         className,
       )}
       {...props}

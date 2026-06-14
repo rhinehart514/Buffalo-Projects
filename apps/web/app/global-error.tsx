@@ -3,7 +3,7 @@
 import { AlertCircle } from "lucide-react";
 import { useEffect } from "react";
 
-import { BACKGROUND, BUTTON, CARD, ICON, TEXT } from "@/tokens";
+import { BACKGROUND, BORDER, ICON, TEXT } from "@/tokens";
 import { logger } from "@/utils/logger";
 
 interface GlobalErrorProps {
@@ -46,9 +46,9 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           .global-error-button {
             height: 40px;
             border-radius: 12px;
-            border: 1px solid ${BUTTON.secondary.border};
-            background: ${BUTTON.secondary.background.default};
-            color: ${BUTTON.secondary.text.default};
+            border: 1px solid ${BACKGROUND.glass.borderStrong};
+            background: ${BACKGROUND.glass.fill};
+            color: ${TEXT.primary};
             font-size: 14px;
             font-weight: 500;
             cursor: pointer;
@@ -60,7 +60,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               opacity 150ms ease;
           }
           .global-error-button:hover {
-            background: ${BUTTON.secondary.background.hover};
+            background: ${BACKGROUND.glass.fillElevated};
             border-color: ${BACKGROUND.glass.borderHover};
           }
           .global-error-button:focus-visible,
@@ -84,7 +84,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           }
           .global-error-link:hover {
             color: ${TEXT.primary};
-            background: ${BUTTON.ghost.background.hover};
+            background: ${BACKGROUND.interactive.hover};
           }
         `}</style>
         <main
@@ -102,12 +102,12 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           <div style={{ position: "relative", width: "100%", maxWidth: 440 }}>
             <div
               style={{
-                borderRadius: CARD.default.radius,
-                border: `1px solid ${CARD.default.border}`,
-                background: CARD.default.background,
+                borderRadius: 16,
+                border: `1px solid ${BORDER.subtle}`,
+                background: BACKGROUND.surface.secondary,
                 padding: 32,
                 textAlign: "center",
-                boxShadow: CARD.default.shadow,
+                boxShadow: "none",
               }}
             >
               <AlertCircle

@@ -218,12 +218,17 @@ export function isRecentlyUpdated(
   return now - time <= 14 * 24 * 60 * 60 * 1000;
 }
 
-export function projectStatusPill(status: ProofStatus) {
+/**
+ * Maps a project's proof status to a {@link StatusTag} tone + label.
+ * (Was `projectStatusPill` → `StatusPill`; StatusPill is deleted and
+ * the vocabulary is now `TelemetryTone`, see PRIMITIVES.md §2.)
+ */
+export function projectStatusTone(status: ProofStatus) {
   if (status === "shipped") {
-    return { status: "live" as const, label: "Ready" };
+    return { tone: "live" as const, label: "Ready" };
   }
   if (status === "archived") {
-    return { status: "archived" as const, label: "Draft" };
+    return { tone: "idle" as const, label: "Draft" };
   }
-  return { status: "building" as const, label: "Needs sources" };
+  return { tone: "building" as const, label: "Needs sources" };
 }

@@ -1,7 +1,8 @@
 import type { Story } from "@ladle/react";
-import { X } from "lucide-react";
 
-import { Badge, BadgeButton, BadgeDot, Dot } from "./Badge";
+import { Badge } from "./Badge";
+import { TagChip } from "./Chip";
+import { StatusDot } from "./StatusBadge";
 
 export const Variants: Story = () => (
   <div className="flex flex-wrap items-center gap-2">
@@ -86,22 +87,16 @@ export const Sizes: Story = () => (
 export const WithAffordances: Story = () => (
   <div className="flex flex-wrap items-center gap-3">
     <Badge variant="success" appearance="light">
-      <BadgeDot />
+      <StatusDot status="done" size="sm" />
       Verified
     </Badge>
     <Badge variant="warning" appearance="light">
-      <BadgeDot />
+      <StatusDot status="building" size="sm" />
       Missing source
     </Badge>
-    <Badge variant="info" appearance="outline" shape="circle">
-      <BadgeDot />
-      Source
-      <BadgeButton aria-label="Remove source">
-        <X aria-hidden />
-      </BadgeButton>
-    </Badge>
+    <TagChip tag="Source" size="sm" onRemove={() => {}} />
     <span className="inline-flex items-center gap-2 text-sm text-foreground-secondary">
-      <Dot variant="success" /> Autosaved
+      <StatusDot status="live" size="sm" /> Autosaved
     </span>
   </div>
 );

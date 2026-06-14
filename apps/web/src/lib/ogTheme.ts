@@ -1,4 +1,4 @@
-import { BACKGROUND, BORDER, CARD, TEXT } from "@/tokens";
+import { BACKGROUND, BORDER, TEXT } from "@/tokens";
 
 export const OG_THEME = {
   background: {
@@ -22,6 +22,6 @@ export const OG_THEME = {
   },
   card: {
     border: BORDER.subtle,
-    shadow: CARD.glass.shadow,
+    shadow: "0 8px 40px rgba(0, 0, 0, 0.1)",
   },
 } as const;

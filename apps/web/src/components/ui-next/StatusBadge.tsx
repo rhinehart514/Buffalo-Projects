@@ -10,28 +10,38 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
-type StatusVariant =
-  | "default"
-  | "success"
-  | "warning"
-  | "danger"
-  | "info"
-  | "accent";
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// TELEMETRY TONE — the one status vocabulary (PRIMITIVES.md §2)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//
+// live / done = blue · building = amber · failed = red ·
+// queued / idle = neutral. Static dot only — no pulse (DESIGN.md bans
+// pulsing affordances).
+
+export type TelemetryTone =
+  | "live"
+  | "done"
+  | "building"
+  | "queued"
+  | "failed"
+  | "idle";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// STATUS DOT — simple colored dot indicator
+// STATUS DOT — bare colored dot atom, typed to TelemetryTone
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 interface StatusDotProps extends ComponentPropsWithoutRef<"span"> {
-  status: "online" | "offline" | "away" | "busy";
+  status: TelemetryTone;
   size?: "sm" | "md" | "lg";
 }
 
-const DOT_COLORS = {
-  online: "bg-success",
-  offline: "bg-foreground-secondary",
-  away: "bg-warning",
-  busy: "bg-destructive",
+const DOT_COLORS: Record<TelemetryTone, string> = {
+  live: "bg-success",
+  done: "bg-success",
+  building: "bg-warning",
+  queued: "bg-foreground/35",
+  failed: "bg-destructive",
+  idle: "bg-foreground-secondary",
 };
 
 const DOT_SIZES = {
@@ -60,141 +70,6 @@ export function StatusDot({
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// INLINE BADGE — small badge for cards/lists
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-interface InlineBadgeProps extends Omit<
-  ComponentPropsWithoutRef<"span">,
-  "onDrag" | "onDragStart" | "onDragEnd" | "onAnimationStart" | "onAnimationEnd"
-> {
-  variant?: StatusVariant;
-  animated?: boolean;
-}
-
-const INLINE_BADGE_STYLES: Record<StatusVariant, string> = {
-  default: `
-    bg-transparent
-    border-border
-    text-foreground-secondary
-  `,
-  success: `
-    bg-transparent
-    border-success/30
-    text-success
-  `,
-  warning: `
-    bg-transparent
-    border-warning/30
-    text-warning
-  `,
-  danger: `
-    bg-transparent
-    border-destructive/30
-    text-destructive
-  `,
-  info: `
-    bg-transparent
-    border-border
-    text-foreground
-  `,
-  accent: `
-    bg-transparent
-    border-border
-    text-foreground
-  `,
-};
-
-export function InlineBadge({
-  variant = "default",
-  animated = false,
-  className,
-  children,
-  ...props
-}: InlineBadgeProps) {
-  const Component = animated ? m.span : "span";
-
-  const animationProps = animated
-    ? {
-        initial: { opacity: 0, scale: 0.9 },
-        animate: { opacity: 1, scale: 1 },
-        transition: ANIMATIONS.transition.butter,
-      }
-    : {};
-
-  return (
-    <Component
-      className={cn(
-        "inline-flex items-center justify-center rounded-badge",
-        "h-9 px-3.5 text-xs font-medium border",
-        INLINE_BADGE_STYLES[variant],
-        className,
-      )}
-      {...animationProps}
-      {...props}
-    >
-      {children}
-    </Component>
-  );
-}
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// STATUS PILL — badge with dot indicator
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-interface StatusPillProps extends Omit<InlineBadgeProps, "variant"> {
-  status: "online" | "offline" | "live" | "building" | "archived";
-  label?: string;
-}
-
-const STATUS_TO_VARIANT: Record<StatusPillProps["status"], StatusVariant> = {
-  online: "success",
-  offline: "default",
-  live: "success",
-  building: "info",
-  archived: "default",
-};
-
-const STATUS_LABELS: Record<StatusPillProps["status"], string> = {
-  online: "Online",
-  offline: "Offline",
-  live: "Live",
-  building: "Building",
-  archived: "Archived",
-};
-
-export function StatusPill({
-  status,
-  label,
-  className,
-  ...props
-}: StatusPillProps) {
-  const variant = STATUS_TO_VARIANT[status];
-  const displayLabel = label || STATUS_LABELS[status];
-
-  return (
-    <InlineBadge
-      variant={variant}
-      className={cn("gap-2", className)}
-      {...props}
-    >
-      <StatusDot
-        status={
-          status === "live"
-            ? "online"
-            : status === "building"
-              ? "away"
-              : status === "archived"
-                ? "offline"
-                : status
-        }
-        size="sm"
-      />
-      {displayLabel}
-    </InlineBadge>
-  );
-}
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // STATUS TAG — compact CI/log-grade telemetry pill
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 //
@@ -202,14 +77,6 @@ export function StatusPill({
 // reads like CI/deploy state, not a decorative SaaS chip. One blue
 // accent carries live/done; amber=building, red=failed, neutral=idle.
 // Static dot only — no pulse (DESIGN.md bans pulsing affordances).
-
-export type TelemetryTone =
-  | "live"
-  | "done"
-  | "building"
-  | "queued"
-  | "failed"
-  | "idle";
 
 interface StatusTagProps extends ComponentPropsWithoutRef<"span"> {
   tone: TelemetryTone;
