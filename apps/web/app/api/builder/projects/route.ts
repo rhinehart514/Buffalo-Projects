@@ -53,6 +53,11 @@ export async function POST(request: Request) {
       evidenceBindings?: {
         customUrls?: string[];
       };
+      // Synthesis-session curation placement + intra-tier rank: the join flow
+      // writes these so the calm-register record renders featured/foreground/
+      // quiet straight from create (no follow-up PUT).
+      curation?: string;
+      order?: number;
     };
 
     if (!body.title?.trim()) {
@@ -95,6 +100,15 @@ export async function POST(request: Request) {
       body.evidenceBindings?.customUrls,
       10,
     );
+    const validCuration = ["featured", "foreground", "quiet"];
+    const curation =
+      body.curation && validCuration.includes(body.curation)
+        ? (body.curation as "featured" | "foreground" | "quiet")
+        : undefined;
+    const order =
+      typeof body.order === "number" && body.order >= 0
+        ? body.order
+        : undefined;
     const project = await createProject(decoded.uid, {
       title: body.title.trim(),
       description: body.description?.trim(),
@@ -117,6 +131,8 @@ export async function POST(request: Request) {
       coverImageUrl: body.coverImageUrl?.trim(),
       openRoles,
       evidenceBindings: customUrls.length > 0 ? { customUrls } : {},
+      ...(curation ? { curation } : {}),
+      ...(order !== undefined ? { order } : {}),
     });
 
     return NextResponse.json({ project }, { status: 201 });
