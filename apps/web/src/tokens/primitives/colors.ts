@@ -5,140 +5,55 @@
  * These are the foundation for semantic tokens.
  *
  * Product identity: evidence workspace with restrained neutral ink.
- * Raw values support semantic tokens. Components should not import these.
  *
+ * The color RAMPS (neutral, blue, status) are GENERATED from the design-token
+ * source of truth at `src/tokens/source/color.tokens.json` and compiled by
+ * `scripts/build-tokens.mjs` (run `pnpm tokens:build`). The neutral ramp is
+ * authored in OKLCH so its lightness steps are perceptually even and carry the
+ * 220 cool-paper tint; never hand-edit ramp hex here — edit the JSON source.
+ *
+ * The translucent material / divider / glow groups below are derived overlays
+ * (alpha over neutral or blue) and remain hand-authored.
+ *
+ * @see ../source/color.tokens.json for the ramp source of truth
+ * @see ../generated/colors.ts for the compiled ramps
  * @see semantic/colors.ts for component-specific color mappings
  */
 
+import { GENERATED_RAMPS } from "../generated/colors";
+
 export const COLOR_PRIMITIVES = {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // NEUTRAL SCALE
+  // GENERATED RAMPS (source: color.tokens.json)
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  neutral: {
-    0: "#080808", // Neutral near-black
-    50: "#111111", // Dark workspace background
-    100: "#171717", // Dark elevated surface
-    150: "#1f1f1f66", // Translucent elevated surface
-    200: "#262626", // Borders / elevated opaque
-    300: "#333333", // Surface hover
-    400: "#737373", // Tertiary text
-    500: "#737373", // Tertiary text
-    600: "#A3A3A3", // Secondary text
-    700: "#D4D4D4", // Light text
-    800: "#E5E5E5", // Lighter text
-    900: "#F5F5F5", // Primary text
-    950: "#FAFAFA", // Almost white
-    1000: "#FFFFFF", // Pure white
-  },
+
+  // Cool-paper neutral. canvas neutral[0], surface neutral[50], elevated
+  // neutral[150]. Even OKLCH L steps; 400 = quaternary/disabled, 500 =
+  // tertiary (distinct — the old 400==500 dead step is fixed).
+  neutral: GENERATED_RAMPS.neutral,
+
+  // The single chromatic accent (brand #2F73F0). live / active / done /
+  // focus. blue[400] is lifted for legibility on near-black surfaces.
+  blue: GENERATED_RAMPS.blue,
+
+  // RETIRED as an accent (2026-05-29). Not wired into any semantic token.
+  // Use `blue` for live/active/done. Kept only so a stray reference doesn't
+  // crash. Safe to delete once nothing imports it.
+  green: GENERATED_RAMPS.green,
+  // Alias for backwards compatibility (identical to `green`).
+  emerald: GENERATED_RAMPS.green,
+
+  // Error — desaturated brick red. Real status only.
+  red: GENERATED_RAMPS.red,
+
+  // Legacy warning alt. Prefer `amber`.
+  orange: GENERATED_RAMPS.orange,
+
+  // Warning — muted repair amber. Real status only.
+  amber: GENERATED_RAMPS.amber,
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // BLUE SCALE (Live / active / success accent — brand #2F73F0)
-  // The single chromatic accent. Carries "live", "done", and active
-  // states across the product. Reserved-blue from the brand mark,
-  // promoted to the system accent.
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  blue: {
-    50: "#eef4fe",
-    100: "#d8e6fc",
-    200: "#b3ccf9",
-    300: "#7fa9f5",
-    400: "#4C86F4", // lifted for legibility on near-black surfaces
-    500: "#2F73F0", // Brand blue — the live/active/success accent
-    600: "#2563D4",
-    700: "#1E4FA8",
-    800: "#1A3F80",
-    900: "#16315E",
-    950: "#0F1F3B",
-  },
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // GREEN SCALE — RETIRED as an accent (2026-05-29). No longer wired
-  // into any semantic token; kept defined only so a stray reference
-  // doesn't crash. Use `blue` for live/active/success. Safe to delete
-  // once nothing imports it.
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  green: {
-    50: "#f0fdf4",
-    100: "#dcfce7",
-    200: "#bbf7d0",
-    300: "#86efac",
-    400: "#5CA368",
-    500: "#5CA368", // Primary success — desaturated field-green
-    600: "#4C8B5A",
-    700: "#3D7349",
-    800: "#2E5538",
-    900: "#1F3A26",
-    950: "#142918",
-  },
-
-  // Alias for backwards compatibility
-  emerald: {
-    50: "#f0fdf4",
-    100: "#dcfce7",
-    200: "#bbf7d0",
-    300: "#86efac",
-    400: "#5CA368",
-    500: "#5CA368",
-    600: "#4C8B5A",
-    700: "#3D7349",
-    800: "#2E5538",
-    900: "#1F3A26",
-    950: "#142918",
-  },
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // RED SCALE
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  red: {
-    50: "#fef2f2",
-    100: "#fee2e2",
-    200: "#fecaca",
-    300: "#fca5a5",
-    400: "#C76060",
-    500: "#C76060", // Primary danger — desaturated brick red
-    600: "#A84F4F",
-    700: "#883F3F",
-    800: "#682F2F",
-    900: "#481F1F",
-    950: "#2B1414",
-  },
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // ORANGE SCALE (Warning)
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  orange: {
-    50: "#fff7ed",
-    100: "#ffedd5",
-    200: "#fed7aa",
-    300: "#fdba74",
-    400: "#fb923c",
-    500: "#f97316",
-    600: "#ea580c",
-    700: "#c2410c",
-    800: "#9a3412",
-    900: "#7c2d12",
-    950: "#431407",
-  },
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // AMBER SCALE (Warning Alternative)
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  amber: {
-    50: "#fffbeb",
-    100: "#fef3c7",
-    200: "#fde68a",
-    300: "#fcd34d",
-    400: "#E0A33A",
-    500: "#D99126", // Primary warning — muted repair amber
-    600: "#B8771E",
-    700: "#965E18",
-    800: "#754812",
-    900: "#54330C",
-    950: "#2E1C06",
-  },
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // TRANSLUCENT MATERIAL TOKENS
+  // TRANSLUCENT MATERIAL TOKENS (hand-authored overlays)
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   glass: {
     fill: "rgba(255, 255, 255, 0.024)", // #FFFFFF06 — default card surface
@@ -150,6 +65,15 @@ export const COLOR_PRIMITIVES = {
     accentBorder: "rgba(255, 255, 255, 0.12)",
     accentGlow: "rgba(255, 255, 255, 0.1)",
     backdrop: "56px", // blur radius for glass surfaces
+  },
+
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // MATERIAL — opaque-relocated translucents. Floating chrome ONLY
+  // (owner toolbar, auth pill); never on content surfaces. Holds the
+  // former neutral[150] translucent value freed when 150 became opaque.
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  material: {
+    elevated: "rgba(31, 31, 31, 0.4)", // #1f1f1f66 — translucent elevated (chrome only)
   },
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -1,228 +1,207 @@
-# TASK.md — Buffalo Projects build checklist (standalone)
+# TASK.md — Front-end & design system (task by task)
 
-> **New here? Read this whole top section first.** This file is built to be
-> operated from a cold start — a fresh agent with no prior context can execute
-> from it. Tags: `[NEW]` net-new · `[EXT]` extend existing · `[DEL]` delete.
-> Each task notes what it **replaces** where relevant.
+> Build is done (Phases 0–3 + redesign, PR #17 on `main`). This is the
+> **front-end / design-system pass**, walked piece by piece so nothing is missed.
+> Order is deliberate: **tokens → core primitives → product components →
+> patterns → cross-cutting sweeps → per-surface application → debt cleanup.**
+> Fix at the lowest layer that owns the problem (a token, not 30 pages).
 
----
-
-## 0 · Orientation (read before touching anything)
-
-**What the product is.** Buffalo Projects is a living record of what a Buffalo
-builder has actually shipped. A builder dumps scattered work once → it's
-synthesized into a structured record → the builder's own AI agent keeps it
-current → it routes them to fitting Buffalo opportunities. You send it like a
-resume, but it proves itself and stays current.
-
-**The core loop (every task serves one turn of this):**
-dump → synthesize into a record → agent keeps it warm → route to opportunities
-→ apply as yourself → build more → record deepens.
-
-**Canonical docs — read the ones relevant to your task:**
-- `structure.md` — the spine: central call, core nouns, the three jobs.
-- `SYNTHESIS-SESSION.md` — full behavior spec for every build + the roadmap.
-- `REDESIGN-VISUAL.md` — the two visual anchors (wow + calm registers).
-- `DESIGN.md` — visual doctrine; **wins on any visual conflict.**
-- `BUILD-MANIFEST.md` — scope rationale (the "why" behind this checklist).
-- `AGENTS.md` — repo contract (routes, namespaces, commands, boundaries).
-- Memory index: `~/.claude/projects/-Users-laneyfraass-Buffalo-Projects/memory/MEMORY.md`
-
-**Before any UI work:** invoke the `buffalo-design` skill (loads tokens, motion,
-the anti-generic blocklist). Never hardcode hex/timing — import tokens from
-`apps/web/src/tokens/` and motion from `apps/web/src/lib/animations.ts`.
+### The rubric — apply to EVERY token group and component
+Render it on `/design` (the showcase) and in a real surface, then check:
+- **States:** rest · hover · focus-visible · active · disabled · loading · error · empty
+- **Variants + sizes:** every one exists, is intentional, and is documented on `/design`
+- **Tokens not hex:** no hardcoded color/spacing/radius/timing — all from `@/tokens` + `@/lib/animations`
+- **A11y:** keyboard reachable, visible focus, ARIA role/label, APCA contrast on near-black
+- **Responsive:** mobile width holds; touch target ≥44px
+- **Motion:** ties to a real state and settles; `prefers-reduced-motion` path
+- **Gate:** adversarial screenshot critique vs `DESIGN.md` + `REDESIGN-VISUAL.md` — does it read as Linear/Read.cv-grade, or a dark template?
 
 ---
 
-## 1 · Hard rules (do not violate — these are decided, not preferences)
+## 1 · Tokens — the source of truth (fix here first; everything inherits)
 
-- **Honesty line.** Every motion ties to a REAL state change, then SETTLES.
-  No fake "Analyzing…"/"Building…" spinners, no looping ambient animation, no
-  pulsing dots as "intelligence." Synthesis is computed server-side FIRST, then
-  choreographed — so every revealed card is a real result.
-- **No meters.** No completion %, no streaks, no points, no progress rings,
-  EVER. Maturity is communicated as warm recognition ("your record's deep enough
-  now") — never a bar. Gamification is explicitly rejected.
-- **Blue is rationed to truth.** Brand blue `#2F73F0` appears ONLY for
-  live/done/selected/agent-just-wrote. Primary buttons are neutral ink. No
-  gradients, no neon.
-- **No filler.** Missing content renders as NOTHING on public surfaces (a sparse
-  record gets a smaller honest page), or ONE clear next step on owner surfaces.
-  Say each fact once (a count lives in exactly one place).
-- **Wholesome tone.** Crowd is left-skewed/early. Being early = chapter one,
-  never bottom-of-ladder. No ranking/scoring of a builder's work. Treat a humble
-  user by the weight of their work, not their self-rating.
-- **Never fabricate.** A fabricated project or opportunity is fatal to a trust
-  product. Engine prompts use flat JSON + faithful extraction; the reveal asks a
-  question rather than invent a persona (`needsQuestion`).
-- **Generate = INWARD** (raw dump → structured record), never outward
-  resume-export (that's the commodity we reject).
-- **Commits never credit Claude/AI.** Clean human attribution always.
-- **Public copy** = concise, exciting, plain English; product name is always
-  "Buffalo Projects" (never "Buffalo"); never lead with "free".
+> **Source of truth established (2026-06-14).** Color tokens now compile from a
+> single W3C DTCG source — `apps/web/src/tokens/source/color.tokens.json` —
+> via Style Dictionary (`pnpm tokens:build`, script at
+> `apps/web/scripts/build-tokens.mjs`). It emits BOTH the TS ramps
+> (`src/tokens/generated/colors.ts`, consumed by `primitives/colors.ts`) and
+> the HSL-channel CSS vars (`src/styles/tokens.generated.css`, referenced by
+> `globals.css`). The old three-way hand-sync (TS objects vs CSS vars vs
+> Tailwind) is gone — they were already drifting (TS neutrals were pure gray;
+> CSS carried the 220° tint; canvas disagreed by a full step). Neutrals are
+> authored in OKLCH so steps are perceptually even. Do NOT hand-edit the
+> generated files — edit the JSON source and rebuild.
+>
+> **Scales folded in (2026-06-14).** `scale.tokens.json` now also sources
+> motion (`duration`/`easing`/`delay`), typography (`fontFamily`/`fontSize`/
+> `fontWeight`/`lineHeight`/`letterSpacing`), and `radius`/`borderWidth`/`blur`
+> → `src/tokens/generated/scales.ts` (`GENERATED_SCALES`), consumed by the
+> `motion`/`typography`/`effects` primitives AND `tailwind.config.ts` (the third
+> copy of durations/easings is gone). Composites (SPRING / MOTION / TRANSITION /
+> KEYFRAMES / FONT_SIZE_PAIRS) stay hand-authored and consume the primitives.
+> `spacing` is intentionally NOT in the source — its `0.5/1.5/2.5` decimal keys
+> collapse through Style Dictionary's numeric-key handling and the scale was
+> never duplicated, so it stays hand-authored in `primitives/spacing.ts`.
+> Verified: 915 tests pass, typecheck + lint clean, `/design` renders. Matches
+> `STACK.md`'s `color.tokens.json + scale.tokens.json` pipeline; the v4 `@theme`
+> emission is the next bridge.
 
-**Verify bar (the gate for "done"):** render the surface in a real browser at
-desktop + mobile, screenshot it, critique adversarially against `DESIGN.md`
-(does it read as Modal/Linear/Vercel/Read.cv-grade telemetry, or a generic dark
-template?). Check steady AND sparse state. Then `node apps/web/scripts/assert-
-launch-surface.mjs` (from `apps/web`) + typecheck must pass. Lint is the floor,
-screenshot-critique is the bar. Note: dynamic pages never return a true HTTP 404
-(Next streaming keeps status 200) — check published state via the JSON twin
-`/b/[handle]/json`, not the HTML page.
+### 1.1 Color
+- [x] Neutral ramp (`COLOR_PRIMITIVES.neutral` 0–1000) — canvas `#070809`, surface `#0f1212`, ink ladder. Authored in OKLCH (hue 220 cool-paper tint); even L steps; the `400==500` dead step fixed (400 = quaternary/disabled, 500 = tertiary, lifted to clear APCA). Translucent `150` moved to `material.*`; `150` now an opaque elevated step (enforces the glass carve-out). CSS canvas darkened to the doctrine `#070809` (was `#111`).
+- [x] Blue ramp (`blue`) — `blue[500] #2F73F0` is the one truth color; `blue[400] #4C86F4` confirmed for legibility on near-black (APCA Lc 39 vs 500's 32). Focus ring / success / glow all single-sourced to `blue[400]`.
+- [x] Status (`amber`, `red`) — muted, real-status only; single-sourced (`--warning`→amber-500, `--destructive`→red-500).
+- [x] Semantic map: `BACKGROUND` · `TEXT` · `BORDER` · `ICON` intact; live `.dark` semantic vars repointed to the generated `--neutral-*` / `--blue-*` primitives. Verified at runtime on `/design` (`--background` resolves to `--neutral-0`).
+- [ ] Profile themes — `midnight` / `graphite` / `indigo` (all dark-family, blue kept identical, no gradients). NOT yet folded into the DTCG source.
+- [~] Contrast audit — APCA run on the core text-on-surface pairs (primary Lc 101, secondary 53, tertiary lifted to 34, blue accents 32–39). Still TODO: every remaining pair + the profile-theme variants.
+- [ ] `OPACITY` scale — used consistently for disabled/secondary, not ad-hoc.
 
----
+### 1.2 Type
+- [x] `FONT_FAMILIES` — Geist Sans (UI/content), Geist Mono (machine data only). Single-sourced from `scale.tokens.json`.
+- [x] `FONT_SIZES` / `LINE_HEIGHTS` single-sourced (one scale, no viewport-scaling UI sizes). `FONT_SIZE_PAIRS` stays composite/hand-authored.
+- [x] `FONT_WEIGHTS` + `LETTER_SPACING` single-sourced (body `-0.011em`, `.label` wide; no new negative tracking).
+- [ ] Semantic roles: `DISPLAY` · `HEADING` · `BODY` · `LABEL` · `CODE` · `UTILITY` (eyebrow) — each used for its purpose only.
+- [ ] Body measure 65–75ch; eyebrow utility small + uppercase via the global util.
 
-## ✅ PHASE 0 — this week, ~$0 (do FIRST; unblocks GTM + trust)
+### 1.3 Spacing & layout
+- [x] `SPACING_SCALE` / `SPACING_PRIMITIVES` — confirmed ONE clean 4px-base rhythm, single declaration in `primitives/spacing.ts`. Deliberately kept hand-authored (not folded into DTCG: decimal keys collapse through Style Dictionary, and it was never duplicated).
+- [ ] Reading column (~1000px) + the wow column (56rem) — codified, not per-page.
+- [ ] Optical alignment + baseline rhythm across stacked bands.
 
-- [ ] **Publish builder #1** — founder action, ~30 min, existing flow. NOT code.
-      The binding GTM blocker. Verify live via `/b/jacobrhinehart/json` (must
-      return a real, non-empty record, not 404).
-- [x] `[NEW]` Deadline-passed cron over the `deadline` field in
-      `apps/web/src/data/buffalo-opportunities.ts` (date math, no LLM, no schema
-      change). Flips past-deadline listings out of "open."
-- [x] `[EXT]` Add `lastVerified` per listing + render the stamp on each opportunity.
-- [x] `[NEW]` Grants.gov `search2` ingest (federal/SBIR slice; no auth;
-      normalize → `Opportunity`).
+### 1.4 Radii & borders
+- [x] `BORDER_RADIUS` — named scale single-sourced from `scale.tokens.json`. (The semantic `--radius-*` CSS vars in `globals.css` stay separate until the v4 `@theme` pass.)
+- [x] `BORDER_WIDTH` single-sourced. Hairline-vs-shadow audit (ONE hairline weight everywhere) is still a §1.5 sweep.
 
----
+### 1.5 Elevation & material
+- [ ] `BACKGROUND.glass` + `BACKDROP_BLUR` + `BLUR` — the ONE-glass rule: only the owner toolbar + auth nav pill use it.
+- [ ] `BOX_SHADOW` — near-zero on content; audit every shadow usage (most should be hairlines).
+- [ ] `Z_INDEX` scale — layering for drawers/dialogs/toolbars/toasts is coherent.
 
-## PHASE 1 — synthesis session + calm-register foundation (the big build)
+### 1.6 Motion
+- [x] `DURATION` · `EASING` · `DELAY` single-sourced from `scale.tokens.json` and shared with `tailwind.config.ts` (the duplicated `transitionDuration` / `transitionTimingFunction` now reference the same scale). `SPRING` (framer configs) stays hand-authored. Authored-motion-language v1 (named transitions/variants in `lib/animations.ts`) is the next step per `STACK.md`.
+- [ ] Named transitions: `butterTransition` · `microTransition` · `modalEntrance/Exit` · `dropdownEntrance` · `pageEntrance`.
+- [ ] Variants: `fadeIn` · `slideUp/Down` · `blurIn` · `pop` · `numberFlip` · `scaleIn` · `shimmer` · `spin` · `stagger*` · hover set.
+- [ ] The "settle, never loop" doctrine holds for each; every variant has a `prefers-reduced-motion` answer.
 
-### 1A · Synthesis engine (server-side)
-- [x] `[NEW]` `/api/builder/synthesis` (orchestrates the 3 prompts + writes).
-      **Replaces:** the 1-input→1-project, no-clustering behavior in the join flow.
-- [x] `[NEW]` Cluster prompt — Gemini-flash, flat JSON, lean-merge → `projects[]`
-      with `sourceItemIds`.
-- [x] `[NEW]` Through-line/identity prompt — strong Claude, flat JSON,
-      register-scaled, `needsQuestion` valve.
-- [x] `[NEW]` Framing-variations prompt — Gemini-flash (build/impact/growth).
-- [x] `[NEW]` Senior "point at a site" body read (fetch + readability; LinkedIn
-      soft-fallback). **Replaces:** OG-tags-only URL handling for the senior path.
-- [x] `[NEW]` Per-project provenance shape (`sourceItemIds` on Project).
-- [x] `[NEW]` Model wiring + cost guards (Gemini-flash bulk; Claude for through-line).
-
-### 1B · Cinematic flow UI (desktop scroll, auto-play, always skippable)
-- [x] `[NEW]` `<SynthesisScroll>` shell (scroll-snap, compute-driven advance, Skip).
-- [x] `[EXT]` Beat 1 — paste (extend `JoinWorkStep.tsx`; fire synthesis on submit).
-- [x] `[NEW]` Beat 2 — slider + intent (hairline Slider, intent Chips).
-- [x] `[NEW]` Beat 3 — watch it work (split column, card `pop`, blue span-flash on
-      real read, provenance Badges). **Replaces:** the quiet extract→preview.
-- [x] `[NEW]` Beat 4 — the reveal (band; through-line + 3 stats that flip to TRUE
-      value never count up; blue underline; Share; register-scaled by removing motion).
-- [x] `[NEW]` Beat 4b — share card (4:5 server-rendered PNG via Satori/@vercel/og).
-- [x] `[NEW]` Beat 5 — curation (triage deck push/quiet; pick-a-framing ChoiceCards;
-      foreground-tray drag-to-order).
-- [x] `[EXT]` Beat 6 — claim (extend `JoinAccountStep.tsx`).
-- [x] `[EXT]` Save orchestration — persist clustered projects + entries +
-      foreground rank + chosen framing (extend `app/(auth)/join/screen.tsx`).
-- [x] `[DEL]` **Remove the OnboardingTour** 3-card hub carousel
-      (`OnboardingTour.tsx`). **Replaced by** the synthesis session (its "your AI
-      will log work" promise was an oversell; the session delivers it for real).
-
-### 1C · Calm-register foundation (the session LANDS here — ships with P1)
-- [x] `[EXT]` Rebuild `/app` → project-centric editable record (land on PROJECTS).
-      **Replaces:** the work-log-centric hub in `HomeScreen.tsx` (the reverse-chron
-      stream as home; quick-log survives but demoted).
-- [x] `[EXT]` Inspectable project card (`Card variant="panel"`, hairline, blue
-      `● Live` dot bound to `projectUrlStatus`).
-- [x] `[EXT]` Expand-in-place (`withViewTransition()` + `flushSync` on the EXISTING
-      `vt-project-${id}`; gentle morph; staggered inner content).
-- [x] `[NEW]` Expanded project detail panel (title/desc inline-edit, framing,
-      evidence, per-project work-log w/ actor+source, witnessed, BETA MatchCard,
-      visibility).
-- [x] `[EXT]` Owner toolbar (extend `OwnerToolbar.tsx` — Customize/Edit/Send; the
-      ONE glass surface).
-- [x] `[EXT]` Public record `/b/[handle]` redesign (identity frame + featured packet
-      flat + foreground grid + quiet strip + witnessed band → calm anchor).
-- [x] `[NEW]` "All activity" global view (quiet link → Drawer, not a tab).
-      **Replaces:** the work-log's role as the home; it becomes a secondary view.
-- [x] `[NEW]` Adaptive IA + "product notices you" recognition line (no meter).
-- [x] `[EXT]` No-filler / sparse degradation (1 project = featured packet IS the
-      section; 0 vouches = nothing; velocity gated on cadence ≥5 active days).
-- [x] `[EXT]` Authed nav (extend `AdaptiveNav.tsx`: project home + Opportunities-
-      when-unlocked). **Replaces:** today's "Work"-only authed nav.
+### 1.7 Icons
+- [ ] `ICON` token — Lucide only; one stroke weight, the size set; control/source/nav meaning, never filler.
 
 ---
 
-## PHASE 2 — keep-alive (record stays warm; $0 inference)
+## 2 · Core primitives — audit each against the rubric
 
-- [x] `[EXT]` stdio-MCP → Streamable-HTTP (`apps/mcp`) — rock-solid external + drives presence.
-- [x] `[NEW]` SSE presence pipeline (agent write tagged agent-sourced → push
-      projectId → open web session).
-- [x] `[NEW]` Ambient presence UI (extends `AgentPresence.tsx`: blue on REAL write,
-      hold ~1.2s, settle 600ms; never loops/pulses).
-- [x] `[EXT]` GitHub richness — PRs, issues, real-time/webhooks (FIRST integration).
-      **Replaces:** daily-cron-only as the whole self-filling story.
-- [x] `[NEW]` RSS/Atom poller (Substack/Ghost/WordPress/Medium; no OAuth).
-- [x] `[NEW]` Inbound webhook endpoint (universal aggregator; also MCP/CLI path).
-- [x] `[NEW]` Google Calendar integration (poll + agent-classified gentle inline drafts).
-- [x] `[NEW]` Linear integration (OAuth + auto-webhook) — later.
-- [x] `[NEW]` Agent-suggested connect (contextual offers). **Replaces:**
-      Settings→Connections as the PRIMARY connect path (it becomes the fallback).
-- [x] `[EXT]` Write-trust-by-source (own GitHub/agent auto-keep; noisy → drafts).
-
----
-
-## PHASE 3 — Route (the payoff, BETA-labeled)
-
-- [x] `[EXT]` Route inbox surface (`(gtm)/targets` + `/api/targets` → Opportunities
-      destination + ambient strong-match surfacing in `/app`). **Replaces:** the
-      static GTM `/targets` page.
-- [x] `[NEW]` MatchCard (apply-with-your-record HERO; why + freshness + gap; BETA; scarce).
-- [x] `[NEW]` Agent-as-matcher (user's agent reasons over record + corpus).
-      **Replaces:** keyword matcher as the PRIMARY matcher (demoted to fallback).
-- [x] **KEEP** keyword matcher (`apps/web/src/lib/targets.ts`) as in-app fallback.
-- [x] `[NEW]` Readiness unlock ("product notices you"; no meter; BETA).
-- [x] `[NEW]` Supply mid-term: changedetection.io → quote-required flat-JSON LLM →
-      human one-click confirm queue.
-- [x] `[NEW]` Supply very-future (auto-fill): agent discovery → staging queue, gated
-      (HTTP-200 + verbatim-quoted deadline), tail-only, NEVER the local core.
+- [ ] **Button** family — `Button` · `ActionButton` · `CardButton` · `BadgeButton` (all variants/sizes; primary = neutral ink, never blue).
+- [ ] **Inputs** — `Input` · `Textarea` · `Select` · `Switch` (incl. validation/error + filled/focus states).
+- [ ] **Badges** — `Badge` · `StatusBadge` · `InlineBadge` · `StatBadge` · `BadgeDot`.
+- [ ] **Chips** — `Chip` · `SkillChip` · `TagChip` · `AvatarChip` · `ChoiceCard`.
+- [ ] **Card** — `Card` + `CardHeader/Title/Description/Content/Footer/Meta/Link` (panel variant; cards only for inspectable objects; no cards-in-cards).
+- [ ] **Surface / material** — `Surface` · `Material` · `MaterialLayer` · `MaterialAction`.
+- [ ] **Dialog** — `Dialog` · `ConfirmDialog`.
+- [ ] **Drawer**.
+- [ ] **DropdownMenu** (+ all parts: Content/Item/Checkbox/Radio/Sub/Separator/Trigger).
+- [ ] **AnchoredPopover**.
+- [ ] **Toaster / Toast** (sonner) — success/error/info; not a pulsing affordance.
+- [ ] **Skeleton** (+ `shimmer`).
+- [ ] **EmptyState** — one honest next step, never filler.
+- [ ] **Status indicators** — `StatusDot` · `Dot` · `StatusPill` · `StatusTag` (blue = live/done only; NO pulsing dots).
+- [ ] **Rail** — `Rail` · `RailItem` · `RailSection`.
+- [ ] **Row** family — `Row` · `ActivityRow` · `ActionItemRow` · `ProjectRow` · `EvidenceRow` · `MilestoneRow` · `OpportunityRow` · `SourceHealthRow`.
+- [ ] **Section**.
+- [ ] **Filter** · `FilterGroup`.
+- [ ] **PageShell** · **PageHeader** (the page frame).
+- [ ] **MobileActionDock** (mobile primary actions).
 
 ---
 
-## CROSS-CUTTING — redesign propagation (~24 routes) + cleanup
+## 3 · Product components — domain compositions (rubric + "is it still used?")
 
-Apply the two anchors (`REDESIGN-VISUAL.md`) everywhere. Propagate to:
-- [x] `[EXT]` `b/[handle]/[project]` (project page = expanded detail, public mode)
-- [x] `[EXT]` `mentors` / `vouch/[token]` / `invite/[token]` (witness surfaces)
-- [x] `[EXT]` `settings` (agent-suggested connect)
-- [x] `[EXT]` Auth screens (`signin`/`signup`/`linkedin-complete`)
-- [x] `[EXT]` `agents` / `developers` (public)
-- [x] `[EXT]` `/design` (showcase MUST reflect the redesign)
-- [x] `[EXT]` `legal` / `admin` / `offline` / `unlock` / `cli/login`
-- [x] `[EXT]` Landing `(public)` (leads into the synthesis session)
-
-Deletes / consolidation:
-- [x] `[DEL]` `b/[handle]/edit` route. **Replaced by** the workspace being the
-      editable record (one page, two modes).
-- [x] `[DEL]` `app/import` route. **Replaced by** synthesis + agent-suggested connect.
-- [x] `[DEL]` Orphaned `milestones` / `submissions` collections + their API routes
-      (dead code; nothing reads them — confirm via grep before deleting).
-- [x] `[EXT]` Token reconciliation: canvas `#080808` / surface `#111111`; confirm
-      accent blue `#2F73F0` (resolve the live `#171717` neutral-ink drift).
+- [ ] **MatchCard** (+ `MatchFit` / `MatchOpportunity`) — apply-with-record hero, BETA, scarce.
+- [ ] **VelocityGraph** (+ `VelocityDay`) — gated on ≥5 active days; honest empty.
+- [ ] **SendKit** (+ `DefaultSendKitActions`) — the share/send surface.
+- [ ] **Readiness** — `ReadinessGate` · `ReadinessCheck` · `ProvenanceReadiness` (warm recognition, NO meter).
+- [ ] **Trust** — `TrustPrimitives` · `TrustGapCard`.
+- [ ] **Vouch** — `VouchBlock` · `OwnerVouchPanel` · `OwnerVouchItem`.
+- [ ] **Public proof surfaces** — `PublicProjectHero` · `PublicProofSurfaces` · `PublicProofTimeline` · `PublicProofVisibility` · `FeaturedProjectProof`.
+- [ ] **Source dock** — `SourceStatusDock` · `SourceDockItem` (+ states).
+- [ ] **MetricTile** · `StatBadge`.
+- [ ] **VoiceInput** — confirm still in use; audit or prune.
+- [ ] **CoreObjectFrame** — confirm role; audit or prune.
 
 ---
 
-## ⛔ DEFERRED — defined, DO NOT build now
+## 4 · Patterns — recurring multi-component compositions
 
-- [ ] **Vouch** — witness request/confirm flow (incl. outside mentors). Build at
-      builder mass. Definition: a named witness to specific work; validate the
-      WITNESS not the work. (`buffalo_request_vouch` + schema already exist.)
-- [ ] **Cohort** — small matcher-formed groups for shared opportunity pursuit; a
-      retention trigger held in reserve.
-- [ ] **Per-field provenance** — per-project ships instead.
-- [ ] **`applicationAssets` outward-gen** — keep as a quiet utility; reconcile later.
-- [ ] **Supply-side courting motion** — researched + KILLED. Kernel = apply-with-
-      record, already in Route. Do not rebuild.
-- [ ] **B2B / demand side** — later.
+- [ ] **Navigation** — `AdaptiveNav` desktop + the mobile dock; Opportunities reveals only when unlocked.
+- [ ] **Forms** — field group rhythm, inline validation, the `/join` paste box intelligence.
+- [ ] **Empty / loading / error triad** — consistent across every async surface.
+- [ ] **Owner toolbar** — the ONE glass surface; Customize/Edit/Send.
+- [ ] **Work-log list / timeline** — actor + source per entry; agent rows carry the Bot glyph (Read.cv/Linear restraint).
+- [ ] **The reveal band + share card** — through-line + ≤3 stats; the signature moment.
+- [ ] **Recognition line + ambient presence flash** — warm, real-state, settles.
+- [ ] **Expand-in-place morph** — card → detail via the shared view-transition.
 
 ---
 
-## How to work this file
+## 5 · Cross-cutting sweeps — one pass each, across the whole app
 
-1. Start at the top unchecked task in the lowest-numbered phase (dependencies run
-   downward — Phase 3 needs Phase 1's record to exist).
-2. Read the relevant canonical doc (§0) + invoke `buffalo-design` for any UI.
-3. Build the smallest task; obey the Hard Rules (§1).
-4. Pass the Verify bar (§1) before checking the box.
-5. Check the box, commit (clean human attribution), move to the next.
+- [ ] **Responsive / mobile** — every surface; safe areas; no overflow; primary action first.
+- [ ] **Accessibility** — APCA contrast, focus order, ARIA, alt text, `prefers-reduced-motion` + `-transparency`, forced-colors.
+- [ ] **Dark-only correctness** — no light leaks; theme variants intact.
+- [ ] **Perceived performance** — font loading + fallback metrics (kill CLS), LCP on landing + record, image sizing, Suspense boundaries, prefetch.
+- [ ] **Chrome & meta** — favicon, OG/social images, titles/meta, PWA manifest + icons, `theme-color`, robots.
+- [ ] **Cross-browser / device** — Safari + iOS, view-transition fallback, backdrop-blur, scrollbar.
+
+---
+
+## 6 · Per-surface application — the composition pass (fast once 1–5 are done)
+
+Each surface: does its unique layout / hierarchy / rhythm read right at desktop +
+mobile, steady + sparse? Reference anchor noted.
+
+- [ ] **Wow `/join`** (anchor: Rox/Sana) — Beats 1 paste · 2 slider+intent · 3 watch-it-work · 4 reveal · 4b share card · 5 curation · 6 claim.
+- [ ] **`/app`** (anchor: Read.cv+Linear) — steady · sparse · owner toolbar · ambient presence.
+- [ ] **`/app/[projectId]`** — expanded detail.
+- [ ] **`/app/opportunities`** — locked · unlocked · empty (BETA).
+- [ ] **`/app/projects/new`** · **`/app/settings`** (connections + self-fill cards).
+- [ ] **`/b/[handle]`** (anchor: Read.cv) — steady · sparse.
+- [ ] **`/b/[handle]/[project]`** — public expanded detail.
+- [ ] **`/`** landing — record-starter hero → flows into the session.
+- [ ] **`/agents`** · **`/developers`** · **`/design`** (showcase reflects the system).
+- [ ] **`/mentors`** · **`/vouch/[token]`** · **`/invite/[token]`**.
+- [ ] **`/events`** · **`/targets`** (reconcile vs `/app/opportunities`).
+- [ ] **`/legal/privacy`** · **`/legal/terms`**.
+- [ ] **`/signin`** · **`/signup`** · **`/linkedin-complete`** (anchor: Sana restraint).
+- [ ] **`/admin`** · **`/offline`** · **`/unlock`** · **`/cli/login`**.
+
+---
+
+## 7 · Design-system debt — retire / reconcile (found in the audit)
+
+- [ ] **`GlassCard`** is still exported but `DESIGN.md` retires it — remove or replace usages with `Surface`.
+- [ ] **`pulse`** animation is exported but pulsing affordances are forbidden — audit usages, remove from affordances.
+- [ ] **`Discovery` / `DiscoverCard`** — discovery UI is deferred; confirm none render in the live tree, then prune or quarantine.
+- [ ] **Unused-primitive sweep** — grep each ui-next export for real usage; prune dead components so the system is only what ships.
+- [ ] **`.stories` / showcase coverage** — every shipping primitive appears on `/design` with its states (the showcase IS the system's source of truth).
+
+---
+
+## Reference anchors (open beside each register; match the craft, beat the genre)
+
+- **Calm record →** [Read.cv](https://mobbin.com/screens/64278f5d-28c6-45bc-bc9a-93d9480a316d) (dated left-margin entries, no cards, restraint). Avoid [Peerlist's completion rail](https://mobbin.com/screens/10472e09-e4b6-4819-990c-1e8ad41f2340).
+- **Dense work →** [Linear](https://mobbin.com/screens/6c3db6e0-7d6a-4d93-bd22-4fbaf0a539e3) (grouped lists, leading glyph, mono IDs). Avoid [ClickUp](https://mobbin.com/screens/4a1e7597-03a3-473c-8cd8-011e6b5de0e6) color density.
+- **The reveal →** [Amplitude Year-in-Review](https://mobbin.com/screens/e29b3284-4b22-43f9-9bdc-6bbc8b197db7) + [Duolingo card](https://mobbin.com/screens/2e882fba-e682-4e5d-a1af-12f6f8583aaf); deviate into our calm register (neutral ink, one blue underline, true values).
+- **Onboarding split →** [Rox](https://mobbin.com/flows/f5ca3268-08d1-4f64-a9b5-64efdfb79759) + [Sana AI](https://mobbin.com/flows/cedb49db-4048-4800-91ff-8c6a61492868). Avoid [Polywork's 18 screens](https://mobbin.com/flows/a2c8ab21-a49d-4f75-ad79-f33ed93f931d).
+
+## Open taste calls
+- [ ] Blue `● Live` dot on the public project page — keep or match the quieter grid?
+- [ ] `FocusShell` auth card's standing blue ring — keep or retire?
+- [ ] "free forever" in `/legal/terms` — leave or soften?
+
+## Not-design follow-ups
+- [ ] Founder: **publish builder #1** (dogfood gate — 30 min, existing flow).
+- [ ] Env: `GOOGLE_CLIENT_*`, `LINEAR_CLIENT_*`, `CHANGEDETECTION_WEBHOOK_SECRET`.
+- [ ] Browse the production deploy — nothing browser-verified pre-merge.
+
+## Seed data (to test sparse + steady)
+`pnpm emulators` → `pnpm seed:emulator` → `pnpm dev:emulator`; sign in
+`dev@buffaloprojects.test` / `BuffaloDev1`. Check published/empty via the JSON
+twin `/b/[handle]/json`, not the page status (dynamic pages stay HTTP 200).

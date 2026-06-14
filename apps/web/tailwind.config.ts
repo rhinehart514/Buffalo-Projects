@@ -1,6 +1,11 @@
 import type { Config } from "tailwindcss";
 import animate from "tailwindcss-animate";
 
+// Single source of truth for motion — generated from
+// src/tokens/source/scale.tokens.json (`pnpm tokens:build`). Keeps the Tailwind
+// class names while pulling values from the same scale as primitives/motion.ts.
+import { GENERATED_SCALES } from "./src/tokens/generated/scales";
+
 const config = {
   darkMode: ["class"],
   content: [
@@ -170,17 +175,17 @@ const config = {
         surface: "var(--blur)",
       },
       transitionDuration: {
-        micro: "100ms",
-        fast: "200ms",
-        DEFAULT: "300ms",
-        medium: "350ms",
-        slow: "400ms",
+        micro: GENERATED_SCALES.duration.micro,
+        fast: GENERATED_SCALES.duration.fast,
+        DEFAULT: GENERATED_SCALES.duration.DEFAULT,
+        medium: GENERATED_SCALES.duration.medium,
+        slow: GENERATED_SCALES.duration.slow,
       },
       transitionTimingFunction: {
-        "apple-out": "cubic-bezier(0, 0, 0.58, 1)",
-        "apple-in": "cubic-bezier(0.42, 0, 1, 1)",
-        "apple-in-out": "cubic-bezier(0.42, 0, 0.58, 1)",
-        spring: "cubic-bezier(0.22, 1, 0.36, 1)",
+        "apple-out": GENERATED_SCALES.easing.appleOut,
+        "apple-in": GENERATED_SCALES.easing.appleIn,
+        "apple-in-out": GENERATED_SCALES.easing.appleInOut,
+        spring: GENERATED_SCALES.easing.spring,
       },
       keyframes: {
         "accordion-down": {

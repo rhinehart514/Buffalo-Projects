@@ -1,27 +1,25 @@
 /**
  * Primitive Effect Tokens
  *
- * Shadows, border radius, opacity, and other visual effects
- * DO NOT use directly - reference through semantic tokens
+ * Shadows, border radius, opacity, and other visual effects.
+ * DO NOT use directly - reference through semantic tokens.
  *
+ * BORDER_RADIUS / BORDER_WIDTH / BLUR are GENERATED from
+ * src/tokens/source/scale.tokens.json (`pnpm tokens:build`). BOX_SHADOW,
+ * OPACITY, Z_INDEX, BACKDROP_BLUR stay hand-authored (composite / not yet
+ * single-sourced).
+ *
+ * @see ../source/scale.tokens.json for the scale source of truth
  * @see semantic/surfaces.ts for component-specific effect mappings
  */
 
+import { GENERATED_SCALES } from "../generated/scales";
+
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BORDER RADIUS
+// BORDER RADIUS — control / card / shell steps; one quiet corner language.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export const BORDER_RADIUS = {
-  none: "0",
-  sm: "0.125rem", // 2px
-  DEFAULT: "0.25rem", // 4px
-  md: "0.375rem", // 6px
-  lg: "0.5rem", // 8px
-  xl: "0.75rem", // 12px
-  "2xl": "1rem", // 16px
-  "3xl": "1.5rem", // 24px
-  full: "9999px", // Perfect circles
-} as const;
+export const BORDER_RADIUS = GENERATED_SCALES.radius;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BOX SHADOWS
@@ -73,28 +71,13 @@ export const OPACITY = {
 // BLUR
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export const BLUR = {
-  none: "0",
-  sm: "4px",
-  DEFAULT: "8px",
-  md: "12px",
-  lg: "16px",
-  xl: "24px",
-  "2xl": "40px",
-  "3xl": "64px",
-} as const;
+export const BLUR = GENERATED_SCALES.blur;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BORDER WIDTH
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export const BORDER_WIDTH = {
-  0: "0",
-  DEFAULT: "1px",
-  2: "2px",
-  4: "4px",
-  8: "8px",
-} as const;
+export const BORDER_WIDTH = GENERATED_SCALES.borderWidth;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // Z-INDEX SCALE

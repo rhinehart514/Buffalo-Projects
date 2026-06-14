@@ -1,0 +1,138 @@
+{
+  "$description": "Buffalo Projects color SOURCE OF TRUTH (W3C DTCG format). Authored here, compiled by scripts/build-tokens.mjs into TS (src/tokens/generated/colors.ts) and CSS HSL-channel vars (src/styles/tokens.generated.css). Do NOT hand-edit the generated files. The neutral ramp is authored in OKLCH so lightness steps are perceptually even and carry the 220 cool-paper tint; brand/status ramps are fixed constants and stay as hex.",
+  "neutral": {
+    "$type": "color",
+    "$description": "Cool-paper neutral ramp. OKLCH hue 220, low chroma. Even L steps; bimodal dark(0-300)/light(400-1000) split is intentional for a dark UI.",
+    "0": {
+      "$value": "oklch(0.134 0.003 220)",
+      "$description": "Canvas — app background (was #080808)"
+    },
+    "50": {
+      "$value": "oklch(0.178 0.004 220)",
+      "$description": "Surface base"
+    },
+    "100": {
+      "$value": "oklch(0.205 0.004 220)",
+      "$description": "Surface secondary / elevated opaque"
+    },
+    "150": {
+      "$value": "oklch(0.235 0.005 220)",
+      "$description": "Elevated surface (now opaque; translucent moved to material.*)"
+    },
+    "200": {
+      "$value": "oklch(0.269 0.005 220)",
+      "$description": "Border default"
+    },
+    "300": {
+      "$value": "oklch(0.321 0.005 220)",
+      "$description": "Border strong / surface hover"
+    },
+    "400": {
+      "$value": "oklch(0.440 0.005 220)",
+      "$description": "Quaternary / disabled ink (distinct from tertiary — fixes the old 400==500 dead step)"
+    },
+    "500": {
+      "$value": "oklch(0.600 0.004 220)",
+      "$description": "Tertiary ink (lifted to clear APCA ~Lc 34 on surface)"
+    },
+    "600": {
+      "$value": "oklch(0.720 0.004 220)",
+      "$description": "Secondary ink (APCA Lc 53 on surface)"
+    },
+    "700": { "$value": "oklch(0.870 0.003 220)", "$description": "Light ink" },
+    "800": {
+      "$value": "oklch(0.922 0.002 220)",
+      "$description": "Lighter ink"
+    },
+    "900": {
+      "$value": "oklch(0.970 0.0015 220)",
+      "$description": "Primary ink (APCA Lc 101 on surface)"
+    },
+    "950": {
+      "$value": "oklch(0.985 0.001 220)",
+      "$description": "Almost white"
+    },
+    "1000": { "$value": "oklch(1 0 220)", "$description": "Pure white" }
+  },
+  "blue": {
+    "$type": "color",
+    "$description": "The single chromatic accent (brand #2F73F0). live / active / done / focus. 400 is lifted for legibility on near-black (APCA Lc 39 vs 500's 32). Fixed brand constants — not a generated ramp.",
+    "50": { "$value": "#eef4fe" },
+    "100": { "$value": "#d8e6fc" },
+    "200": { "$value": "#b3ccf9" },
+    "300": { "$value": "#7fa9f5" },
+    "400": {
+      "$value": "#4c86f4",
+      "$description": "Lifted for legibility on near-black surfaces"
+    },
+    "500": {
+      "$value": "#2f73f0",
+      "$description": "Brand blue — the live/active/done accent"
+    },
+    "600": { "$value": "#2563d4" },
+    "700": { "$value": "#1e4fa8" },
+    "800": { "$value": "#1a3f80" },
+    "900": { "$value": "#16315e" },
+    "950": { "$value": "#0f1f3b" }
+  },
+  "amber": {
+    "$type": "color",
+    "$description": "Warning only. Muted repair amber. Real status, never decoration.",
+    "50": { "$value": "#fffbeb" },
+    "100": { "$value": "#fef3c7" },
+    "200": { "$value": "#fde68a" },
+    "300": { "$value": "#fcd34d" },
+    "400": { "$value": "#e0a33a" },
+    "500": { "$value": "#d99126" },
+    "600": { "$value": "#b8771e" },
+    "700": { "$value": "#965e18" },
+    "800": { "$value": "#754812" },
+    "900": { "$value": "#54330c" },
+    "950": { "$value": "#2e1c06" }
+  },
+  "red": {
+    "$type": "color",
+    "$description": "Error only. Desaturated brick red. Real status, never decoration.",
+    "50": { "$value": "#fef2f2" },
+    "100": { "$value": "#fee2e2" },
+    "200": { "$value": "#fecaca" },
+    "300": { "$value": "#fca5a5" },
+    "400": { "$value": "#c76060" },
+    "500": { "$value": "#c76060" },
+    "600": { "$value": "#a84f4f" },
+    "700": { "$value": "#883f3f" },
+    "800": { "$value": "#682f2f" },
+    "900": { "$value": "#481f1f" },
+    "950": { "$value": "#2b1414" }
+  },
+  "orange": {
+    "$type": "color",
+    "$description": "Legacy warning alt. Kept for compatibility; prefer amber.",
+    "50": { "$value": "#fff7ed" },
+    "100": { "$value": "#ffedd5" },
+    "200": { "$value": "#fed7aa" },
+    "300": { "$value": "#fdba74" },
+    "400": { "$value": "#fb923c" },
+    "500": { "$value": "#f97316" },
+    "600": { "$value": "#ea580c" },
+    "700": { "$value": "#c2410c" },
+    "800": { "$value": "#9a3412" },
+    "900": { "$value": "#7c2d12" },
+    "950": { "$value": "#431407" }
+  },
+  "green": {
+    "$type": "color",
+    "$description": "RETIRED as an accent (2026-05-29). Not wired into any semantic token. Use blue for live/active/done. Kept defined only so a stray reference does not crash; safe to delete once nothing imports it.",
+    "50": { "$value": "#f0fdf4" },
+    "100": { "$value": "#dcfce7" },
+    "200": { "$value": "#bbf7d0" },
+    "300": { "$value": "#86efac" },
+    "400": { "$value": "#5ca368" },
+    "500": { "$value": "#5ca368" },
+    "600": { "$value": "#4c8b5a" },
+    "700": { "$value": "#3d7349" },
+    "800": { "$value": "#2e5538" },
+    "900": { "$value": "#1f3a26" },
+    "950": { "$value": "#142918" }
+  }
+}

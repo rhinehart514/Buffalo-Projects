@@ -1,121 +1,30 @@
 /**
  * Primitive Typography Tokens
  *
- * Font families, sizes, weights, line heights, and letter spacing
- * DO NOT use directly in components - use semantic tokens instead
+ * Font families, sizes, weights, line heights, and letter spacing.
+ * DO NOT use directly in components - use semantic tokens instead.
  *
+ * The flat scales (families / sizes / weights / line-heights / tracking) are
+ * GENERATED from src/tokens/source/scale.tokens.json (`pnpm tokens:build`).
+ * FONT_SIZE_PAIRS below is a composite and stays hand-authored.
+ *
+ * @see ../source/scale.tokens.json for the scale source of truth
  * @see semantic/typography.ts for component-specific typography mappings
  */
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// FONT FAMILIES
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+import { GENERATED_SCALES } from "../generated/scales";
 
-export const FONT_FAMILIES = {
-  sans: [
-    "var(--font-geist-sans)",
-    "-apple-system",
-    "BlinkMacSystemFont",
-    "Segoe UI",
-    "Roboto",
-    "Helvetica Neue",
-    "Arial",
-    "sans-serif",
-  ],
-  mono: [
-    "var(--font-geist-mono)",
-    "Menlo",
-    "Monaco",
-    "Consolas",
-    "Liberation Mono",
-    "Courier New",
-    "monospace",
-  ],
-  display: [
-    "var(--font-geist-sans)",
-    "-apple-system",
-    "BlinkMacSystemFont",
-    "Segoe UI",
-    "Roboto",
-    "Helvetica Neue",
-    "Arial",
-    "sans-serif",
-  ],
-} as const;
+export const FONT_FAMILIES = GENERATED_SCALES.fontFamily;
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// FONT SIZES
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+export const FONT_SIZES = GENERATED_SCALES.fontSize;
 
-export const FONT_SIZES = {
-  xs: "0.75rem", // 12px
-  sm: "0.875rem", // 14px
-  base: "1rem", // 16px - base size
-  lg: "1.125rem", // 18px
-  xl: "1.25rem", // 20px
-  "2xl": "1.5rem", // 24px
-  "3xl": "1.875rem", // 30px
-  "4xl": "2.25rem", // 36px
-  "5xl": "3rem", // 48px
-  "6xl": "3.75rem", // 60px
-  "7xl": "4.5rem", // 72px
-  "8xl": "6rem", // 96px
-  "9xl": "8rem", // 128px
-} as const;
+export const FONT_WEIGHTS = GENERATED_SCALES.fontWeight;
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// FONT WEIGHTS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+export const LINE_HEIGHTS = GENERATED_SCALES.lineHeight;
 
-export const FONT_WEIGHTS = {
-  thin: "100",
-  extralight: "200",
-  light: "300",
-  normal: "400",
-  medium: "500",
-  semibold: "600",
-  bold: "700",
-  extrabold: "800",
-  black: "900",
-} as const;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// LINE HEIGHTS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export const LINE_HEIGHTS = {
-  none: "1",
-  tight: "1.25",
-  snug: "1.375",
-  normal: "1.5",
-  relaxed: "1.625",
-  loose: "2",
-  // Numbered variants (matching Tailwind)
-  3: "0.75rem", // 12px
-  4: "1rem", // 16px
-  5: "1.25rem", // 20px
-  6: "1.5rem", // 24px
-  7: "1.75rem", // 28px
-  8: "2rem", // 32px
-  9: "2.25rem", // 36px
-  10: "2.5rem", // 40px
-} as const;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// LETTER SPACING (Tracking)
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export const LETTER_SPACING = {
-  tighter: "-0.05em",
-  tight: "-0.025em",
-  body: "-0.011em", // Premium body text tracking (Linear/Vercel style)
-  normal: "0em",
-  wide: "0.025em",
-  wider: "0.05em",
-  widest: "0.1em",
-  // Special case for labels
-  label: "0.24em", // Extra wide for uppercase labels
-} as const;
+// Premium body tracking (-0.011em, Linear/Vercel style); .label is extra-wide
+// for uppercase eyebrows.
+export const LETTER_SPACING = GENERATED_SCALES.letterSpacing;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // FONT SIZE + LINE HEIGHT COMBINATIONS

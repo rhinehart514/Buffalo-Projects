@@ -12,6 +12,10 @@ const clashDisplay = localFont({
 
 import { Providers } from "./providers";
 
+// Generated primitive color ramps (HSL channels). Source of truth:
+// src/tokens/source/color.tokens.json → `pnpm tokens:build`. Loaded before
+// globals.css so semantic vars can reference --neutral-*/--blue-* etc.
+import "@/styles/tokens.generated.css";
 import "@/styles/globals.css";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { BUFFALO_BRAND } from "@/tokens";

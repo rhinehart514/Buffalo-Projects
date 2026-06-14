@@ -8,54 +8,28 @@
  *
  * @see https://developer.apple.com/design/human-interface-guidelines/motion
  * @see WWDC18 "Designing Fluid Interfaces"
+ *
+ * DURATION / EASING / DELAY are GENERATED from src/tokens/source/scale.tokens.json
+ * (`pnpm tokens:build`) and shared with tailwind.config.ts — one motion
+ * vocabulary, nothing hardcoded twice. The composite SPRING / MOTION /
+ * TRANSITION / KEYFRAMES objects below stay hand-authored and consume them.
  */
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// DURATION
-// Apple scales duration with spatial complexity, not interaction weight
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export const DURATION = {
-  instant: "0ms",
-  micro: "100ms", // tap feedback, toggles
-  fast: "200ms", // small UI changes
-  DEFAULT: "300ms", // standard transitions
-  medium: "350ms", // modals, navigation
-  slow: "400ms", // complex reveals
-  slower: "500ms", // staggered entry sequences
-  // Named durations for specific use cases
-  tooltip: "150ms",
-  dropdown: "250ms",
-  modal: "350ms",
-  sheet: "400ms",
-  page: "350ms",
-} as const;
+import { GENERATED_SCALES } from "../generated/scales";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// EASING FUNCTIONS
-// Apple's curves decelerate more aggressively than Material
+// DURATION — Apple scales duration with spatial complexity, not weight.
+// Interactive motion lives in the 150–350ms band.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export const EASING = {
-  // Apple system curves (reverse-engineered from CAMediaTimingFunction)
-  appleOut: "cubic-bezier(0, 0, 0.58, 1)", // elements entering — use this most
-  appleIn: "cubic-bezier(0.42, 0, 1, 1)", // elements leaving
-  appleInOut: "cubic-bezier(0.42, 0, 0.58, 1)", // repositioning
+export const DURATION = GENERATED_SCALES.duration;
 
-  // Standard easings (kept for compatibility)
-  linear: "linear",
-  in: "cubic-bezier(0.42, 0, 1, 1)",
-  out: "cubic-bezier(0, 0, 0.58, 1)", // matches appleOut
-  inOut: "cubic-bezier(0.42, 0, 0.58, 1)",
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// EASING — Apple curves decelerate more aggressively than Material.
+// No bounce by default; springs settle without overshoot.
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  // Smooth settle curves for CSS. Avoid overshoot in product UI.
-  spring: "cubic-bezier(0.22, 1, 0.36, 1)",
-  springGentle: "cubic-bezier(0.22, 1.0, 0.36, 1)", // no overshoot, smooth settle
-
-  // Legacy aliases kept non-bouncy for compatibility.
-  bounce: "cubic-bezier(0.22, 1, 0.36, 1)",
-  elastic: "cubic-bezier(0.22, 1, 0.36, 1)",
-} as const;
+export const EASING = GENERATED_SCALES.easing;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // FRAMER MOTION SPRING CONFIGS
@@ -178,15 +152,7 @@ export const TRANSITION = {
 // ANIMATION DELAYS
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export const DELAY = {
-  0: "0ms",
-  50: "50ms",
-  100: "100ms",
-  150: "150ms",
-  200: "200ms",
-  300: "300ms",
-  500: "500ms",
-} as const;
+export const DELAY = GENERATED_SCALES.delay;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // KEYFRAME DEFINITIONS

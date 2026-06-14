@@ -152,48 +152,50 @@
        Neutrals carry a 220° / 2% cool-paper tint to avoid the flat-gray
        reflex — same restrained register, with subtle directional warmth. */
 
-    /* Surfaces */
-    --background: 220 2% 7%;
-    --foreground: 220 2% 94%;
-    --card: 220 2% 9%;
-    --card-foreground: 220 2% 94%;
-    --popover: 220 2% 9%;
-    --popover-foreground: 220 2% 94%;
+    /* Surfaces — repointed to the generated --neutral-* single source
+       (src/styles/tokens.generated.css). Canvas is doctrine #070809
+       (neutral-0); cards/surfaces step up for real depth. */
+    --background: var(--neutral-0);
+    --foreground: var(--neutral-900);
+    --card: var(--neutral-100);
+    --card-foreground: var(--neutral-900);
+    --popover: var(--neutral-100);
+    --popover-foreground: var(--neutral-900);
 
-    /* Primary accent */
-    --primary: 220 2% 94%;
-    --primary-foreground: 220 2% 7%;
-    --primary-hover: 220 2% 86%;
+    /* Primary accent — neutral ink (near-white), never blue */
+    --primary: var(--neutral-900);
+    --primary-foreground: var(--neutral-0);
+    --primary-hover: var(--neutral-700);
 
     /* Secondary surfaces */
-    --secondary: 220 2% 12%;
-    --secondary-foreground: 220 2% 94%;
+    --secondary: var(--neutral-150);
+    --secondary-foreground: var(--neutral-900);
 
     /* Muted / subdued */
-    --muted: 220 2% 12%;
-    --muted-foreground: 220 2% 63%;
+    --muted: var(--neutral-150);
+    --muted-foreground: var(--neutral-600);
 
     /* Accent */
-    --accent: 220 2% 16%;
-    --accent-foreground: 220 2% 94%;
+    --accent: var(--neutral-200);
+    --accent-foreground: var(--neutral-900);
 
     /* Text hierarchy */
-    --foreground-secondary: 220 2% 63%;
-    --foreground-muted: 220 2% 45% / 0.33;
-    --text-tertiary: 220 2% 45%;
+    --foreground-secondary: var(--neutral-600);
+    --foreground-muted: var(--neutral-500) / 0.33;
+    --text-tertiary: var(--neutral-500);
 
     /* Surface variants */
-    --surface: 220 2% 7%;
-    --surface-elevated: 220 2% 10%;
-    --surface-hover: 220 2% 14%;
-    --skeleton-base: 220 2% 13%;
-    --skeleton-sheen: 220 2% 20%;
+    --surface: var(--neutral-50);
+    --surface-elevated: var(--neutral-150);
+    --surface-hover: var(--neutral-200);
+    --skeleton-base: var(--neutral-150);
+    --skeleton-sheen: var(--neutral-300);
 
-    /* Borders */
+    /* Borders — hairlines stay translucent white (inherit tint from beneath) */
     --border: 0 0% 100% / 0.063;
-    --border-hover: 0 0% 38%;
-    --input: 0 0% 12%;
-    --ring: 219 89% 60%;
+    --border-hover: var(--neutral-400);
+    --input: var(--neutral-150);
+    --ring: var(--blue-400);
 
     /* Translucent material surfaces — kept at hue 0 so overlays inherit
        tint from the surfaces beneath; tinting them again would double-up. */
@@ -203,25 +205,24 @@
     --glass-border: 0 0% 100% / 0.063;
     --glass-border-hover: 0 0% 100% / 0.075;
     --glass-border-strong: 0 0% 100% / 0.094;
-    --glass-accent-border: 219 89% 60% / 0.16;
+    --glass-accent-border: var(--blue-400) / 0.16;
 
-    /* Semantic colors — desaturated toward evidence-workspace tones.
-       Hues unchanged; chroma pulled in so they don't read Bootstrap. */
-    /* Live/active/done signal — brand blue #2F73F0 (was field-green).
-       Slightly lifted lightness so it holds on the near-black surface. */
-    --success: 219 89% 60%;
+    /* Semantic colors — repointed to the generated brand/status ramps.
+       Live/active/done = brand blue (blue-400, lifted for near-black).
+       warning = amber-500, destructive = red-500. */
+    --success: var(--blue-400);
     --success-foreground: 0 0% 100%;
-    --success-muted: 219 89% 60% / 0.1;
-    --success-glow: 219 89% 60% / 0.4;
-    --warning: 36 70% 50%;
+    --success-muted: var(--blue-400) / 0.1;
+    --success-glow: var(--blue-400) / 0.4;
+    --warning: var(--amber-500);
     --warning-foreground: 0 0% 0%;
-    --warning-muted: 36 70% 50% / 0.1;
-    --warning-glow: 36 70% 50% / 0.4;
-    --destructive: 0 48% 58%;
+    --warning-muted: var(--amber-500) / 0.1;
+    --warning-glow: var(--amber-500) / 0.4;
+    --destructive: var(--red-500);
     --destructive-foreground: 0 0% 100%;
-    --destructive-muted: 0 48% 58% / 0.1;
-    --info: 220 2% 82%;
-    --info-foreground: 220 2% 7%;
+    --destructive-muted: var(--red-500) / 0.1;
+    --info: var(--neutral-700);
+    --info-foreground: var(--neutral-0);
     --info-muted: 0 0% 100% / 0.07;
 
     /* Dividers — translucent white, picks up tint from beneath. */
@@ -230,13 +231,13 @@
     --border-light: 0 0% 100% / 0.05;
 
     /* Navigation */
-    --nav-active: 220 2% 94%;
-    --nav-active-text: 220 2% 7%;
+    --nav-active: var(--neutral-900);
+    --nav-active-text: var(--neutral-0);
 
     /* Low-emphasis glow effects */
     --glow-neutral: 0 0% 100% / 0.06;
     --glow-muted: 0 0% 100% / 0.05;
-    --glow-accent: 219 89% 60% / 0.12;
+    --glow-accent: var(--blue-400) / 0.12;
 
     /* Flat material: blur only legibilizes floating docks over scrolling
        content. Heavy frost (56px) read as a 2021 glass slab on static
@@ -256,16 +257,16 @@
 
     /* Sidebar / dock (glass) */
     --sidebar-background: 0 0% 100% / 0.04;
-    --sidebar-foreground: 220 2% 93%;
-    --sidebar-primary: 220 2% 94%;
-    --sidebar-primary-foreground: 220 2% 7%;
+    --sidebar-foreground: var(--neutral-900);
+    --sidebar-primary: var(--neutral-900);
+    --sidebar-primary-foreground: var(--neutral-0);
     --sidebar-accent: 0 0% 100% / 0.06;
-    --sidebar-accent-foreground: 220 2% 94%;
+    --sidebar-accent-foreground: var(--neutral-900);
     --sidebar-border: 0 0% 100% / 0.063;
-    --sidebar-ring: 220 2% 84%;
+    --sidebar-ring: var(--neutral-700);
 
     /* Semantic tokens (VA audit additions) */
-    --primary-subtle: 219 89% 60% / 0.08;
+    --primary-subtle: var(--blue-400) / 0.08;
     --skeleton: 0 0% 100% / 0.03;
   }
 
