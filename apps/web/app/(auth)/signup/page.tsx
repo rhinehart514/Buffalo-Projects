@@ -3,6 +3,9 @@ import { Suspense } from "react";
 
 import { SignUpScreen } from "./screen";
 
+import { FocusShell } from "@/components/auth/FocusShell";
+import { Loader2 } from "@/icons";
+
 export const metadata: Metadata = {
   title: "Create a blank account • Buffalo Projects",
   description:
@@ -14,14 +17,16 @@ export default function SignUpPage() {
   return (
     <Suspense
       fallback={
-        <div
-          className="min-h-screen bg-background flex items-center justify-center px-4"
-          role="status"
-          aria-live="polite"
-          aria-label="Loading sign up form"
-        >
-          <p className="text-foreground-secondary">Loading sign up form...</p>
-        </div>
+        <FocusShell>
+          <div
+            className="flex items-center justify-center py-8"
+            role="status"
+            aria-live="polite"
+            aria-label="Loading sign up form"
+          >
+            <Loader2 className="size-5 animate-spin text-foreground-secondary" />
+          </div>
+        </FocusShell>
       }
     >
       <SignUpScreen />

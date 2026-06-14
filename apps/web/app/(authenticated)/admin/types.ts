@@ -1,4 +1,10 @@
-export type Tab = "users" | "access" | "vouches" | "logs" | "crons";
+export type Tab =
+  | "users"
+  | "access"
+  | "vouches"
+  | "proposals"
+  | "logs"
+  | "crons";
 
 export interface BuilderItem {
   uid: string;

@@ -26,24 +26,12 @@ export const ADMIN_MUTED_TAG_CLASS = badgeVariants({
   size: "md",
 });
 
-export function CountTile({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: number;
-  tone: "warning" | "success" | "destructive";
-}) {
-  const toneClass =
-    tone === "warning"
-      ? "text-warning"
-      : tone === "success"
-        ? "text-success"
-        : "text-destructive";
+export function CountTile({ label, value }: { label: string; value: number }) {
+  // Calm register: stat counts are neutral ink. Blue is rationed to truth
+  // (live/done/selected), never used to color an arbitrary category count.
   return (
     <Card variant="default" padding="sm" radius="lg">
-      <p className={cn("text-2xl font-bold", toneClass)}>{value}</p>
+      <p className="text-2xl font-bold text-foreground">{value}</p>
       <p className="mt-1 text-[11px] font-medium uppercase tracking-[1px] text-foreground-secondary">
         {label}
       </p>

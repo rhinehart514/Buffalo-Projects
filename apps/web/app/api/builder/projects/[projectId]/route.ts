@@ -58,6 +58,7 @@ const ALLOWED_FIELDS = [
   "metricLabel",
   "metricValue",
   "order",
+  "curation",
   "evidenceBindings",
 ] as const;
 
@@ -121,6 +122,15 @@ export async function PUT(request: Request, context: RouteContext) {
           if (typeof val !== "number" || val < 0) {
             return NextResponse.json(
               { error: "order must be a non-negative number" },
+              { status: 400 },
+            );
+          }
+          updates[field] = val;
+        } else if (field === "curation") {
+          const valid = ["featured", "foreground", "quiet"];
+          if (typeof val !== "string" || !valid.includes(val)) {
+            return NextResponse.json(
+              { error: "curation must be featured, foreground, or quiet" },
               { status: 400 },
             );
           }

@@ -1,15 +1,16 @@
 "use client";
 
-import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
-import { useRef, type ReactNode } from "react";
+import { Link } from "next-view-transitions";
+import { type ReactNode } from "react";
 
 import { LandingRecordStarter } from "./LandingRecordStarter";
 import type { ProductPush } from "./productRecord";
 import { VelocityStrip } from "./VelocityStrip";
 
 import { Button } from "@/components/ui-next";
+import { EASE } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 
 interface BuilderShowcaseData {
@@ -30,9 +31,6 @@ interface HomeScreenProps {
   pushes?: ProductPush[];
 }
 
-// Confident exponential ease-out. No bounce, no elastic.
-const EASE_EXPO = [0.16, 1, 0.3, 1] as const;
-
 const HEADLINE_WORDS = ["What", "are", "you", "building", "in", "Buffalo?"];
 
 // Section enters once on scroll: fade + rise, decisive easing.
@@ -52,7 +50,7 @@ function Reveal({
       initial={reduce ? false : { opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.7, ease: EASE_EXPO, delay }}
+      transition={{ duration: 0.7, ease: EASE.gentle, delay }}
     >
       {children}
     </m.div>
@@ -66,31 +64,17 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
   const startLabel = isAuthenticated ? "Open workspace" : "Show your work";
 
   const reduce = useReducedMotion();
-  const heroRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  const heroY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -70]);
-  const heroOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.85],
-    [1, reduce ? 1 : 0.5],
-  );
 
   return (
     <div className="bg-background text-foreground">
       {/* ─────────────────────────  HERO  ───────────────────────── */}
-      <section ref={heroRef} className="relative">
-        <m.div
-          style={{ y: heroY, opacity: heroOpacity }}
-          className="mx-auto flex min-h-[82vh] max-w-[1180px] flex-col justify-center gap-10 px-6 pb-16 pt-24 md:px-10"
-        >
+      <section className="relative">
+        <div className="mx-auto flex min-h-[82vh] max-w-[1180px] flex-col justify-center gap-10 px-6 pb-16 pt-24 md:px-10">
           <div className="max-w-[860px]">
             <m.p
               initial={reduce ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: EASE_EXPO, delay: 0.05 }}
+              transition={{ duration: 0.6, ease: EASE.gentle, delay: 0.05 }}
               className="eyebrow mb-6"
             >
               Buffalo, NY
@@ -106,7 +90,7 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
                       animate={{ y: "0%" }}
                       transition={{
                         duration: 0.8,
-                        ease: EASE_EXPO,
+                        ease: EASE.gentle,
                         delay: 0.15 + i * 0.11,
                       }}
                       className="inline-block"
@@ -122,32 +106,20 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
                     className="relative inline-block align-bottom"
                   >
                     {inner}
+                    {/* Underline draws once as the word lands, then settles.
+                        No loop — motion marks the real entrance, never an
+                        ambient pulse. */}
                     <m.span
                       aria-hidden
                       className="absolute inset-x-0 bottom-[0.1em] h-[0.055em] origin-left rounded-full bg-foreground"
-                      initial={{
-                        scaleX: reduce ? 1 : 0,
-                        opacity: reduce ? 1 : 0,
-                      }}
-                      animate={{
-                        scaleX: 1,
-                        opacity: reduce ? 1 : [0, 1, 0.72, 1],
-                      }}
+                      initial={{ scaleX: reduce ? 1 : 0, opacity: 1 }}
+                      animate={{ scaleX: 1, opacity: 1 }}
                       transition={{
                         scaleX: {
                           delay: reduce ? 0 : 1.05,
                           duration: 0.7,
-                          ease: EASE_EXPO,
+                          ease: EASE.gentle,
                         },
-                        opacity: reduce
-                          ? { duration: 0 }
-                          : {
-                              delay: 1.05,
-                              duration: 4,
-                              times: [0, 0.2, 0.6, 1],
-                              repeat: Infinity,
-                              ease: "easeInOut",
-                            },
                       }}
                     />
                   </span>
@@ -168,12 +140,12 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
           <m.div
             initial={reduce ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: EASE_EXPO, delay: 0.5 }}
+            transition={{ duration: 0.8, ease: EASE.gentle, delay: 0.5 }}
             className="w-full"
           >
             <LandingRecordStarter />
           </m.div>
-        </m.div>
+        </div>
       </section>
 
       {/* Proof block: the product's own pushes, read from its own record. */}
@@ -296,8 +268,8 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
               </p>
             </div>
             <div className="flex flex-col gap-6 text-[14.5px] leading-[1.6] text-foreground-secondary">
-              <div className="overflow-hidden rounded-lg border border-border bg-card/40 font-mono">
-                <div className="flex items-center gap-2 border-b border-border bg-background/40 px-4 py-2.5">
+              <div className="overflow-hidden rounded-card border border-border bg-card font-mono">
+                <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
                   <span className="eyebrow-mono">agent-readable</span>
                   <span className="flex-1" />
                   <Link

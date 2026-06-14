@@ -31,6 +31,7 @@ import type {
   PublicBuilder,
   PublicProjectClient,
 } from "./components/publicTypes";
+import { QuietStrip } from "./components/QuietStrip";
 import { TopRepos } from "./components/TopRepos";
 import { OwnerOnlyEmptyState } from "./OwnerOnlyEmptyState";
 import { OwnerToolbar } from "./OwnerToolbar";
@@ -41,6 +42,7 @@ import { Badge, Card, CardMeta } from "@/components/ui-next";
 import { DEFAULT_PROFILE_THEME } from "@/constants/profileThemes";
 import { parseSectionOrder } from "@/constants/proofPageSections";
 import type { ProofPageSection } from "@/constants/proofPageSections";
+import { curateProjects } from "@/lib/curation";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import {
   getBuilderByHandle,
@@ -254,6 +256,25 @@ export default async function BuilderProofPage({
   const clientWorkEntries = toSerializable(visibleWorkEntries);
   const clientVouches = toPublicClientVouches(visibleVouches);
 
+  // ── Curation tiers ───────────────────────────────────────────────
+  // The calm record reads top-down by curation, not raw order:
+  //   featured (strongest, flat in the identity frame) → foreground grid →
+  //   quiet strip ("also built", de-emphasized). Absence = foreground. When no
+  //   project is explicitly marked `featured`, the strongest foreground project
+  //   (first by order) leads the page so a record curated entirely by the old
+  //   system still gets a featured packet.
+  const {
+    featured: curatedFeatured,
+    foreground: foregroundProjects,
+    quiet: quietProjects,
+  } = curateProjects(clientVisibleProjects);
+  const featuredProject = curatedFeatured ?? foregroundProjects[0] ?? null;
+  // The foreground grid excludes whatever leads as the featured packet, so the
+  // strongest project is never shown twice.
+  const gridProjects = foregroundProjects.filter(
+    (p) => p.id !== featuredProject?.id,
+  );
+
   // ── Section order ────────────────────────────────────────────────
   // Honors the builder's saved order + hidden blocks; falls back to a
   // role-aware default so a new builder gets a fitting page with zero edits.
@@ -279,18 +300,29 @@ export default async function BuilderProofPage({
         <TopRepos topRepos={publicBuilder.githubStats.topRepos} />
       ) : null,
 
-    // A single project is already shown in full as the featured packet above.
-    // Rendering a grid that repeats it makes the page look padded, so the grid
-    // only appears once there's more than one project to compare.
+    // Curation drives this section: the strongest project leads as the
+    // featured packet in the identity frame above, the foreground tier renders
+    // here as the inspectable grid, and the quiet tier trails as an
+    // understated "also built" strip. A lone project IS the featured packet,
+    // so the grid only appears once a second foreground project exists.
     projects:
-      visibleProjects.length > 1 ? (
-        <ProjectGrid
-          projects={clientVisibleProjects}
-          handle={handle}
-          workEntries={clientWorkEntries}
-          vouches={clientVouches}
-          shareToken={token}
-        />
+      gridProjects.length > 0 || quietProjects.length > 0 ? (
+        <div className="flex flex-col gap-10">
+          {gridProjects.length > 0 ? (
+            <ProjectGrid
+              projects={gridProjects}
+              handle={handle}
+              workEntries={clientWorkEntries}
+              vouches={clientVouches}
+              shareToken={token}
+            />
+          ) : null}
+          <QuietStrip
+            projects={quietProjects}
+            handle={handle}
+            shareToken={token}
+          />
+        </div>
       ) : null,
 
     vouches:
@@ -439,15 +471,21 @@ export default async function BuilderProofPage({
               vouchCount={visibleVouches.length}
               workEntryCount={visibleWorkEntries.length}
               featuredWork={
-                clientVisibleProjects[0] ? (
+                featuredProject ? (
                   <div
-                    id={visibleProjects.length <= 1 ? "projects" : undefined}
+                    id={
+                      gridProjects.length === 0 && quietProjects.length === 0
+                        ? "projects"
+                        : undefined
+                    }
                   >
                     <FeaturedProofPacket
                       handle={handle}
-                      project={clientVisibleProjects[0]}
+                      project={featuredProject}
                       token={token}
-                      sharedElement={visibleProjects.length === 1}
+                      sharedElement={
+                        gridProjects.length === 0 && quietProjects.length === 0
+                      }
                       embedded
                     />
                   </div>
@@ -489,7 +527,7 @@ export default async function BuilderProofPage({
                       eyebrow={SECTION_EMPTY_EYEBROW[sectionId]}
                       message={empty.message}
                       actionLabel={empty.actionLabel}
-                      actionHref={`/b/${handle}/edit`}
+                      actionHref="/app"
                     />
                   );
                 }

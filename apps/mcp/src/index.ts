@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
 import {
   registerAppResource,
@@ -43,6 +44,59 @@ export const buffaloMcpPackage = {
 const defaultHostedBaseUrl = "https://buffaloprojects.com";
 
 /**
+ * Per-request hosted credentials for the Streamable-HTTP transport.
+ *
+ * The stdio server is a single trusted local process that carries the
+ * builder's BUFFALO_TOKEN in its environment. The HTTP server can serve more
+ * than one builder, so each MCP session must carry its own builder token
+ * (Authorization: Bearer bp_...). runHttpServer authenticates the request,
+ * then runs the JSON-RPC handling inside this AsyncLocalStorage so the same
+ * tool handlers resolve that builder's token without any tool-by-tool change.
+ *
+ * Precedence stays explicit-input > request-context > env, so:
+ *   - stdio is unchanged (no context is ever set → falls through to env);
+ *   - an explicit `token`/`baseUrl` tool argument still wins everywhere;
+ *   - the HTTP path never reads the process env token by accident.
+ */
+interface HostedRequestContext {
+  token?: string | undefined;
+  baseUrl?: string | undefined;
+}
+
+const hostedRequestContext = new AsyncLocalStorage<HostedRequestContext>();
+
+/** Run `fn` with the given per-request hosted credentials in scope. */
+export function withHostedRequestContext<T>(
+  context: HostedRequestContext,
+  fn: () => T,
+): T {
+  return hostedRequestContext.run(context, fn);
+}
+
+function contextToken(): string | undefined {
+  return hostedRequestContext.getStore()?.token;
+}
+
+function contextBaseUrl(): string | undefined {
+  return hostedRequestContext.getStore()?.baseUrl;
+}
+
+/** Resolve the builder token: explicit input > request context > env. */
+function resolveToken(inputToken?: string | undefined): string | undefined {
+  return inputToken ?? contextToken() ?? process.env["BUFFALO_TOKEN"];
+}
+
+/** Resolve the hosted base URL: explicit input > request context > env > default. */
+function resolveBaseUrl(inputBaseUrl?: string | undefined): string {
+  return (
+    inputBaseUrl ??
+    contextBaseUrl() ??
+    process.env["BUFFALO_BASE_URL"] ??
+    defaultHostedBaseUrl
+  );
+}
+
+/**
  * MCP Apps (SEP-1865, spec 2026-01-26) UI resource for the profile card that
  * hosts such as Claude and ChatGPT render inline when buffalo.get_velocity is
  * called. The HTML is generated at build time by scripts/build-app.mjs and is
@@ -55,7 +109,7 @@ const opportunityBoundary = {
   currentState:
     "Buffalo Projects provides read-only routing: it matches a builder against a public, aggregated corpus of Buffalo events and opportunities (grants, programs, fellowships, competitions) and surfaces what fits plus the gap to each target's own stated eligibility. It does NOT host opportunity supply, run a two-sided marketplace, make referrals, or guarantee access to mentors, recruiters, sponsors, grants, internships, or customers.",
   whatExists:
-    "The MCP captures and organizes builder-side work signals (projects, work entries, evidence links, velocity summaries, resume-style briefs, vouch requests) and routes the builder to fitting public Buffalo targets (buffalo.match_targets / buffalo.list_opportunities).",
+    "The MCP captures and organizes builder-side work signals (projects, work entries, evidence links, velocity summaries, resume-style briefs, vouch requests) and routes the builder to fitting public Buffalo targets — either via the in-app keyword fallback (buffalo.match_targets / buffalo.list_opportunities) or by handing the builder's own agent a rich reasoning packet to match over and submit (buffalo.get_match_packet / buffalo.submit_matches).",
   futureUse:
     "Matching is discovery over public supply that already exists, not a seeded or guaranteed opportunity system; access, referrals, and placement are not provided.",
 } as const;
@@ -118,6 +172,28 @@ const matchTargetsInputSchema = hostedReadInputSchema.extend({
   stage: z.enum(["student", "early-founder", "any"]).optional(),
   geography: z.enum(["wny-local", "ny-state", "national"]).optional(),
   limit: z.number().int().min(1).max(50).optional(),
+});
+
+// The agent reads the rich reasoning packet (builder record signal + LIVE
+// corpus with freshness + why-axes) to act as the PRIMARY matcher itself.
+const matchPacketInputSchema = hostedReadInputSchema.extend({
+  limit: z.number().int().min(1).max(50).optional(),
+});
+
+// The agent hands its reasoned matches back for validation against the
+// verified-open corpus, then surfacing in-app as agent-sourced matches.
+const submitMatchesInputSchema = hostedReadInputSchema.extend({
+  assessments: z
+    .array(
+      z.object({
+        opportunityId: z.string().min(1),
+        why: z.array(z.string().min(1)).min(1).max(8),
+        fit: z.enum(["strong", "partial", "stretch"]).optional(),
+        caveat: z.string().max(280).optional(),
+      }),
+    )
+    .min(1)
+    .max(25),
 });
 
 const saveWorkInputSchema = hostedReadInputSchema.extend({
@@ -269,9 +345,8 @@ function localDateString(date = new Date()): string {
 }
 
 function hostedReadConfig(input: z.infer<typeof hostedReadInputSchema>) {
-  const baseUrl =
-    input.baseUrl ?? process.env["BUFFALO_BASE_URL"] ?? defaultHostedBaseUrl;
-  const token = input.token ?? process.env["BUFFALO_TOKEN"];
+  const baseUrl = resolveBaseUrl(input.baseUrl);
+  const token = resolveToken(input.token);
 
   if (!token) {
     throw new Error(
@@ -289,14 +364,15 @@ function hostedReadConfig(input: z.infer<typeof hostedReadInputSchema>) {
 }
 
 async function authStatus(input: z.infer<typeof authStatusInputSchema>) {
-  const baseUrl =
-    input.baseUrl ?? process.env["BUFFALO_BASE_URL"] ?? defaultHostedBaseUrl;
-  const token = input.token ?? process.env["BUFFALO_TOKEN"];
+  const baseUrl = resolveBaseUrl(input.baseUrl);
+  const token = resolveToken(input.token);
   const tokenSource = input.token
     ? "input"
-    : process.env["BUFFALO_TOKEN"]
-      ? "env:BUFFALO_TOKEN"
-      : null;
+    : contextToken()
+      ? "http-session"
+      : process.env["BUFFALO_TOKEN"]
+        ? "env:BUFFALO_TOKEN"
+        : null;
   const host = baseUrl.replace(/\/+$/g, "");
   const instructions = {
     cliLogin: "buffalo login",
@@ -1438,6 +1514,78 @@ async function fetchTargets(input: z.infer<typeof matchTargetsInputSchema>) {
   return Array.isArray(data.matches) ? data.matches : [];
 }
 
+/**
+ * GET the rich agent-reasoning packet (`/api/targets?view=agent`): the
+ * builder's record signal (tags, stage, recent shipped work) + the LIVE Buffalo
+ * corpus, each row carrying freshness (lastVerified, effective status) and the
+ * why-axes (domain / stage / geography / timing). This is what lets the
+ * builder's OWN agent reason about fit richly and self-explainingly, instead of
+ * leaning on the in-app keyword fallback.
+ */
+async function fetchAgentMatchPacket(
+  input: z.infer<typeof matchPacketInputSchema>,
+) {
+  const { baseUrl, token } = hostedReadConfig(input);
+  const params = new URLSearchParams({ view: "agent" });
+  if (input.limit !== undefined) {
+    params.set("limit", String(input.limit));
+  }
+  const response = await fetch(
+    `${baseUrl.replace(/\/+$/g, "")}/api/targets?${params.toString()}`,
+    { headers: { authorization: `Bearer ${token}` } },
+  );
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw hostedRequestError(
+      response,
+      "read the Buffalo matching packet for your record",
+      detail || undefined,
+    );
+  }
+  return (await response.json()) as {
+    record?: unknown;
+    targets?: unknown[];
+    instruction?: string;
+    honesty?: string[];
+  };
+}
+
+/**
+ * POST the agent's reasoned matches back (`/api/targets`). The server validates
+ * each against the verified-open corpus (a fabricated or closed opportunityId
+ * is rejected) and returns agent-sourced `Match` records the in-app inbox can
+ * render. Stateless + idempotent — nothing is persisted; the agent's reasoning
+ * is honestly attributed as agent-sourced.
+ */
+async function submitAgentMatches(
+  input: z.infer<typeof submitMatchesInputSchema>,
+) {
+  const { baseUrl, token } = hostedReadConfig(input);
+  const response = await fetch(
+    `${baseUrl.replace(/\/+$/g, "")}/api/targets`,
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ assessments: input.assessments }),
+    },
+  );
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw hostedRequestError(
+      response,
+      "submit your reasoned Buffalo matches",
+      detail || undefined,
+    );
+  }
+  return (await response.json()) as {
+    matches?: Array<Record<string, unknown>>;
+    rejected?: Array<{ opportunityId: string; reason: string }>;
+  };
+}
+
 export function readBuffaloResource(uri: string): unknown {
   if (uri === "buffalo://schema/project") {
     return projectJsonSchema;
@@ -1661,7 +1809,7 @@ export const buffaloTools = {
   },
   "buffalo.match_targets": {
     description:
-      "Route the connected builder to the Buffalo opportunities and events that fit their record. Call this when the builder asks what to apply to, what is next, or where they fit in Buffalo. Matches the builder's own record (skills, stage, geography) against each target's stated eligibility and returns ranked targets with the reasons they fit and any gap to the target's own stated bar — never a quality score of the builder. Optionally narrow with tags, stage, or geography. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+      "Route the connected builder to the Buffalo opportunities and events that fit their record, using the in-app keyword FALLBACK matcher. Returns ranked targets with the reasons they fit and any gap to each target's own stated bar — never a quality score of the builder. For RICHER reasoning, call buffalo.get_match_packet and reason about fit yourself, then submit your matches with buffalo.submit_matches. Optionally narrow with tags, stage, or geography. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
     handler: async (input: z.infer<typeof matchTargetsInputSchema>) => {
       const matches = await fetchTargets(input);
       return { matches, count: matches.length };
@@ -1669,11 +1817,23 @@ export const buffaloTools = {
   },
   "buffalo.list_opportunities": {
     description:
-      "List the Buffalo opportunity and event corpus the connected builder can act on — grants, programs, hackathons, fellowships, and recurring rooms. Call this when the builder's agent wants to read what exists in Buffalo before deciding where to route or apply. Returns the same matched targets as buffalo.match_targets so the agent reads the full surface in one read. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+      "List the Buffalo opportunity and event corpus the connected builder can act on — grants, programs, hackathons, fellowships, and recurring rooms. Returns the same keyword-matched targets as buffalo.match_targets so the agent reads the full surface in one read. To reason about fit yourself over the builder's full record signal + freshness-stamped corpus, prefer buffalo.get_match_packet. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
     handler: async (input: z.infer<typeof matchTargetsInputSchema>) => {
       const opportunities = await fetchTargets(input);
       return { opportunities, count: opportunities.length };
     },
+  },
+  "buffalo.get_match_packet": {
+    description:
+      "YOU are the builder's matcher. Read the rich reasoning packet — the builder's own record signal (tags, stage, geography, recent shipped work) plus every currently-OPEN Buffalo target with freshness (lastVerified, effective status) and its why-axes (domain / stage / geography / timing). Reason about which targets genuinely fit THIS builder and why, beyond tag overlap. Only the listed targets exist and all are verified-open — never invent an opportunity, deadline, or eligibility, and never present a closed target as open. After reasoning, submit your picks with buffalo.submit_matches. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+    handler: async (input: z.infer<typeof matchPacketInputSchema>) =>
+      fetchAgentMatchPacket(input),
+  },
+  "buffalo.submit_matches": {
+    description:
+      "Submit your reasoned matches (after buffalo.get_match_packet) so they surface in the builder's in-app Route inbox as agent-reasoned — richer than the keyword fallback. Each assessment is { opportunityId, why[], fit?, caveat? }. The server validates every opportunityId against the verified-open corpus: a fabricated or closed id is rejected, never surfaced. Stateless + idempotent. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+    handler: async (input: z.infer<typeof submitMatchesInputSchema>) =>
+      submitAgentMatches(input),
   },
   "buffalo.scan_repo": {
     description:
@@ -2111,6 +2271,55 @@ export function createBuffaloMcpServer(): McpServer {
       return content(
         result,
         `${result.count} Buffalo opportunit${result.count === 1 ? "y" : "ies"} available to read.`,
+      );
+    },
+  );
+
+  server.registerTool(
+    "buffalo.get_match_packet",
+    {
+      title: "Get Buffalo match packet (you reason about fit)",
+      description: buffaloTools["buffalo.get_match_packet"].description,
+      inputSchema: matchPacketInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => {
+      const result =
+        await buffaloTools["buffalo.get_match_packet"].handler(input);
+      const targetCount = Array.isArray(result.targets)
+        ? result.targets.length
+        : 0;
+      return content(
+        result,
+        `${targetCount} currently-open Buffalo target(s) + your record signal. Reason about fit, then submit with buffalo.submit_matches.`,
+      );
+    },
+  );
+
+  server.registerTool(
+    "buffalo.submit_matches",
+    {
+      title: "Submit reasoned Buffalo matches",
+      description: buffaloTools["buffalo.submit_matches"].description,
+      inputSchema: submitMatchesInputSchema,
+      annotations: {
+        readOnlyHint: false,
+      },
+    },
+    async (input) => {
+      const result =
+        await buffaloTools["buffalo.submit_matches"].handler(input);
+      const accepted = Array.isArray(result.matches) ? result.matches.length : 0;
+      const rejected = Array.isArray(result.rejected)
+        ? result.rejected.length
+        : 0;
+      return content(
+        result,
+        `✓ ${accepted} reasoned match(es) accepted${
+          rejected ? `, ${rejected} rejected (not a real open target)` : ""
+        }.`,
       );
     },
   );
@@ -2625,5 +2834,16 @@ function invokedAsBin(): boolean {
 }
 
 if (invokedAsBin()) {
-  await runStdioServer();
+  // stdio stays the default; opt into the HTTP transport with
+  // MCP_TRANSPORT=http (or `--http`). The HTTP entrypoint lives in http.ts so
+  // the stdio path never imports the node:http server stack it does not need.
+  const wantsHttp =
+    process.env["MCP_TRANSPORT"]?.toLowerCase() === "http" ||
+    process.argv.includes("--http");
+  if (wantsHttp) {
+    const { runHttpServer } = await import("./http.js");
+    await runHttpServer();
+  } else {
+    await runStdioServer();
+  }
 }

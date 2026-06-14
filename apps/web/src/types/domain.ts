@@ -235,6 +235,16 @@ export interface Project {
    * hider's page and never changes `privacy`.
    */
   ownerPageHidden?: string[];
+  /**
+   * Curation placement from the synthesis session / owner toolbar. Drives the
+   * calm-register record layout: `featured` = the single strongest project
+   * rendered flat at the top of `/b/[handle]`; `foreground` = the inspectable
+   * project grid; `quiet` = the de-emphasized kept-quiet strip. Absence =
+   * `foreground`. Independent of `privacy` — a `quiet` project is still as
+   * public as its `privacy` allows; quiet means de-emphasized, not hidden.
+   * Rank WITHIN a tier is the existing `order` field.
+   */
+  curation?: "featured" | "foreground" | "quiet";
   /** Roles the project owner is looking to fill. */
   openRoles?: ProjectRole[];
   createdAt: Date;
@@ -481,10 +491,16 @@ export interface Milestone {
 export type WorkEntrySource =
   | "github_commit"
   | "github_release"
+  | "github_pr"
+  | "github_issue"
   | "manual"
   | "mcp"
   | "cli"
-  | "agent";
+  | "agent"
+  | "rss"
+  | "webhook"
+  | "calendar"
+  | "linear";
 
 export type RawWorkEventSource =
   | "github_push"

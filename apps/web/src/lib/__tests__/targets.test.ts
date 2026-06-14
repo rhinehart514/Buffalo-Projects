@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import type { Opportunity } from "@/data/buffalo-opportunities";
-import { matchTargets, toTargetFromOpportunity } from "@/lib/targets";
+import type {
+  Opportunity,
+  OpportunitySource,
+} from "@/data/buffalo-opportunities";
+import {
+  buildAgentMatchPacket,
+  deriveAgentRecordSignal,
+  matchTargets,
+  toTargetFromOpportunity,
+  validateAgentAssessments,
+} from "@/lib/targets";
 
 // Fixed request-time clock so temporal bucketing is deterministic (the module
 // never reads the wall clock itself).
@@ -24,6 +33,7 @@ function opp(overrides: Partial<Opportunity> = {}): Opportunity {
     status: "open-2026",
     priority: "P1",
     sourceUrl: "https://example.com",
+    lastVerified: null,
     deadline: null,
     isRolling: false,
     ...overrides,
@@ -118,5 +128,148 @@ describe("matchTargets — overlap surfacing + ranking", () => {
     if (over) {
       expect(over.qualifies).toBe(false);
     }
+  });
+});
+
+// A pluggable source so the agent-matcher tests run against a known, tiny
+// corpus instead of the full live one — deterministic + isolated.
+function source(opps: Opportunity[]): OpportunitySource {
+  return { id: "test", getOpportunities: () => Promise.resolve(opps) };
+}
+
+describe("deriveAgentRecordSignal — the agent's record view", () => {
+  it("carries tags, stage, geography, project count, and recent shipped work", () => {
+    const signal = deriveAgentRecordSignal(
+      { track: "operator", tags: ["civic"] },
+      [{ primarySkills: ["software", "ai"] }],
+      [{ title: "Shipped v1", note: "launched", sourceUrl: "https://x.dev" }],
+    );
+    expect(signal.tags).toEqual(
+      expect.arrayContaining(["civic", "software", "ai"]),
+    );
+    expect(signal.stage).toBe("early-founder");
+    expect(signal.geography).toBe("wny-local");
+    expect(signal.projectCount).toBe(1);
+    expect(signal.recentWork[0]?.title).toBe("Shipped v1");
+  });
+
+  it("caps recent work to 10 entries", () => {
+    const work = Array.from({ length: 25 }, (_, i) => ({ title: `w${i}` }));
+    const signal = deriveAgentRecordSignal({ track: "builder" }, [], work);
+    expect(signal.recentWork).toHaveLength(10);
+  });
+});
+
+describe("buildAgentMatchPacket — rich reasoning packet", () => {
+  const live = opp({
+    id: "live-1",
+    status: "open-2026",
+    deadline: "2026-12-01",
+  });
+  const past = opp({ id: "past-1", status: "deadline-passed-2026" });
+  const unverified = opp({
+    id: "unverified-1",
+    status: "unverified",
+    deadline: null,
+    isRolling: false,
+  });
+
+  it("excludes past and unverifiable-undated targets from the agent's actionable set", async () => {
+    const packet = await buildAgentMatchPacket(
+      deriveAgentRecordSignal({ track: "builder" }, []),
+      { now: NOW, source: source([live, past, unverified]) },
+    );
+    const ids = packet.targets.map((t) => t.id);
+    expect(ids).toContain("live-1");
+    expect(ids).not.toContain("past-1");
+    expect(ids).not.toContain("unverified-1");
+  });
+
+  it("hands each target its why-axes and freshness, plus honesty rules", async () => {
+    const packet = await buildAgentMatchPacket(
+      deriveAgentRecordSignal({ track: "builder" }, []),
+      { now: NOW, source: source([live]) },
+    );
+    const t = packet.targets.find((x) => x.id === "live-1");
+    expect(t?.whyAxes.domain).toContain("software");
+    expect(t?.whyAxes.timing).toBeTruthy();
+    expect(Object.prototype.hasOwnProperty.call(t ?? {}, "lastVerified")).toBe(
+      true,
+    );
+    expect(
+      packet.honesty.some((h) => h.toLowerCase().includes("never invent")),
+    ).toBe(true);
+  });
+});
+
+describe("validateAgentAssessments — write-back fabrication guard", () => {
+  const live = opp({
+    id: "live-1",
+    status: "open-2026",
+    deadline: "2026-12-01",
+  });
+  const past = opp({ id: "past-1", status: "deadline-passed-2026" });
+
+  it("accepts an assessment for a real, open target and tags it agent-sourced", async () => {
+    const { matches, rejected } = await validateAgentAssessments(
+      [
+        {
+          opportunityId: "live-1",
+          why: ["fits your software work"],
+          fit: "strong",
+        },
+      ],
+      { now: NOW, source: source([live, past]) },
+    );
+    expect(matches).toHaveLength(1);
+    expect(matches[0]?.source).toBe("agent");
+    expect(matches[0]?.fit.agentFit).toBe("strong");
+    expect(matches[0]?.fit.reasons).toContain("fits your software work");
+    expect(rejected).toHaveLength(0);
+  });
+
+  it("rejects a fabricated opportunityId — never surfaces invented supply", async () => {
+    const { matches, rejected } = await validateAgentAssessments(
+      [{ opportunityId: "totally-made-up", why: ["trust me"] }],
+      { now: NOW, source: source([live]) },
+    );
+    expect(matches).toHaveLength(0);
+    expect(rejected[0]?.reason).toContain("no such opportunity");
+  });
+
+  it("rejects a real-but-closed opportunityId — never presents over as open", async () => {
+    const { matches, rejected } = await validateAgentAssessments(
+      [{ opportunityId: "past-1", why: ["still open right?"] }],
+      { now: NOW, source: source([live, past]) },
+    );
+    expect(matches).toHaveLength(0);
+    expect(rejected[0]?.reason).toContain("closed or past");
+  });
+
+  it("is idempotent — duplicate opportunityIds collapse to one match", async () => {
+    const { matches } = await validateAgentAssessments(
+      [
+        { opportunityId: "live-1", why: ["first"] },
+        { opportunityId: "live-1", why: ["second"] },
+      ],
+      { now: NOW, source: source([live]) },
+    );
+    expect(matches).toHaveLength(1);
+    expect(matches[0]?.fit.reasons).toContain("first");
+  });
+
+  it("orders strong before partial before stretch", async () => {
+    const a = opp({ id: "a", status: "open-2026", deadline: "2026-12-01" });
+    const b = opp({ id: "b", status: "open-2026", deadline: "2026-12-01" });
+    const c = opp({ id: "c", status: "open-2026", deadline: "2026-12-01" });
+    const { matches } = await validateAgentAssessments(
+      [
+        { opportunityId: "a", why: ["x"], fit: "stretch" },
+        { opportunityId: "b", why: ["x"], fit: "strong" },
+        { opportunityId: "c", why: ["x"], fit: "partial" },
+      ],
+      { now: NOW, source: source([a, b, c]) },
+    );
+    expect(matches.map((m) => m.opportunity.id)).toEqual(["b", "c", "a"]);
   });
 });

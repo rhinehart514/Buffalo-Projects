@@ -16,6 +16,13 @@ interface AuthState {
   builderHandle: string | null;
   builderMode: BuilderMode | null;
   mentorMode: boolean;
+  /**
+   * Whether the opportunity-routing surface is open for this builder. Driven by
+   * real readiness (computed in the workspace), NOT persisted — it is recomputed
+   * each session so a stale unlock never survives a record that thinned out.
+   * The nav reads it to reveal "Opportunities" adaptively.
+   */
+  routingUnlocked: boolean;
 
   initialize: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
@@ -38,6 +45,7 @@ interface AuthState {
   setBuilderHandle: (handle: string) => void;
   setBuilderMode: (mode: BuilderMode) => void;
   setMentorMode: (on: boolean) => void;
+  setRoutingUnlocked: (on: boolean) => void;
   clearError: () => void;
 }
 
@@ -58,6 +66,7 @@ const createAuthStore = () => {
     builderHandle: null,
     builderMode: null,
     mentorMode: false,
+    routingUnlocked: false,
 
     initialize: async () => {
       try {
@@ -106,6 +115,7 @@ const createAuthStore = () => {
             builderHandle: null,
             builderMode: null,
             mentorMode: false,
+            routingUnlocked: false,
           });
         } else {
           // If user has a persisted session (IndexedDB), ensure the middleware
@@ -207,6 +217,7 @@ const createAuthStore = () => {
           builderHandle: null,
           builderMode: null,
           mentorMode: false,
+          routingUnlocked: false,
         });
       } catch (error: unknown) {
         const message =
@@ -233,6 +244,7 @@ const createAuthStore = () => {
     setBuilderHandle: (handle) => set({ builderHandle: handle }),
     setBuilderMode: (mode) => set({ builderMode: mode }),
     setMentorMode: (on) => set({ mentorMode: on }),
+    setRoutingUnlocked: (on) => set({ routingUnlocked: on }),
 
     clearError: () => set({ error: null }),
   });

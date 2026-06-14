@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { useRouter } from "next/navigation";
+import { useTransitionRouter } from "next-view-transitions";
 import { type KeyboardEvent, useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -105,7 +105,7 @@ type Entry =
  * re-parsed on the way in.
  */
 export function LandingRecordStarter() {
-  const router = useRouter();
+  const router = useTransitionRouter();
   const reduce = useReducedMotion();
 
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -341,8 +341,8 @@ function RecordPreview({
   return (
     <div
       className={cn(
-        "rounded-shell border bg-card/30 p-4 transition-colors duration-500 sm:p-5",
-        alive ? "border-border-strong bg-card/50" : "border-border",
+        "rounded-shell border bg-card p-4 transition-colors duration-500 sm:p-5",
+        alive ? "border-border-strong" : "border-border",
       )}
     >
       <div className="mb-4 flex items-center justify-between gap-2">
@@ -419,7 +419,7 @@ function RecordPreview({
                 }
                 transition={{ duration: 0.24, ease: EASE.out }}
                 className={cn(
-                  "-mx-2 flex items-start gap-2.5 rounded-md px-2 py-3 transition-[background-color] duration-700 first:pt-0",
+                  "-mx-2 flex items-start gap-2.5 rounded-control px-2 py-3 transition-[background-color] duration-700 first:pt-0",
                   flashId === entry.id && "bg-success/[0.08]",
                 )}
               >

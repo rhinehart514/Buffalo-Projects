@@ -616,15 +616,11 @@ export default function SettingsPage() {
             Create the work page for this account.
           </h1>
           <p className="mt-3 max-w-[480px] text-[14px] leading-6 text-foreground-secondary">
-            This signed-in account does not have a builder profile yet. Start
-            with one shipped thing, or use the import hub to collect a resume,
-            folder, link, and project draft together.
+            This signed-in account does not have a builder profile yet. Paste
+            something you shipped and watch it become a structured record.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Button asChild>
-              <Link href="/app/import">Open import hub</Link>
-            </Button>
-            <Button asChild variant="secondary">
               <Link href="/join">Show your work</Link>
             </Button>
           </div>

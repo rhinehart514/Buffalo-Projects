@@ -9,17 +9,7 @@ import { VouchExpiredState } from "./states/VouchExpiredState";
 import { VouchLoadingState } from "./states/VouchLoadingState";
 import { Card, Shell } from "./VouchShell";
 
-import {
-  Button,
-  Card as SystemCard,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardMeta,
-  Input,
-  Select,
-  Textarea,
-} from "@/components/ui-next";
+import { Button, Input, Select, Textarea } from "@/components/ui-next";
 import { logger } from "@/utils/logger";
 
 type Status =
@@ -284,19 +274,17 @@ export default function VouchPage() {
           </div>
 
           {witnessNote && (
-            <SystemCard variant="note" radius="md" padding="md">
-              <CardHeader className="mb-2">
-                <CardMeta>Requested work signal</CardMeta>
-              </CardHeader>
-              <CardContent className="gap-2">
-                <p className="text-[14px] leading-relaxed text-foreground">
-                  {witnessNote}
-                </p>
-                <CardDescription className="text-[12px] leading-relaxed">
-                  Answer based only on what you directly observed.
-                </CardDescription>
-              </CardContent>
-            </SystemCard>
+            <div className="flex flex-col gap-2 border-l border-border pl-4">
+              <p className="eyebrow-strong text-foreground-tertiary">
+                Requested work signal
+              </p>
+              <p className="text-[14px] leading-relaxed text-foreground">
+                {witnessNote}
+              </p>
+              <p className="text-[12px] leading-relaxed text-foreground-secondary">
+                Answer based only on what you directly observed.
+              </p>
+            </div>
           )}
 
           <Select

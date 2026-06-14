@@ -7,6 +7,7 @@ import {
   listActiveBuilders,
   updateBuilder,
 } from "@/services/domainService";
+import { backfillGitHubRichness } from "@/services/githubRichnessService";
 import { fetchGitHubStats } from "@/services/githubStatsService";
 import {
   createWorkEntriesFromCommits,
@@ -100,6 +101,25 @@ export async function POST(request: Request) {
             builder.uid,
             stats.releases,
             projects,
+          );
+        }
+
+        // GitHub richness (Phase 2): backfill recent merged PRs + opened/closed
+        // issues for builders without a webhook configured. Idempotent on the
+        // PR/issue ref, so this never double-writes against the real-time
+        // webhook path. Best-effort: a richness failure does not fail the
+        // builder's stats sync.
+        try {
+          await backfillGitHubRichness(
+            builder.uid,
+            accessToken,
+            builder.githubUsername,
+            projects,
+          );
+        } catch (richErr) {
+          logger.warn(
+            `GitHub richness backfill failed for ${candidate.uid}:`,
+            richErr,
           );
         }
         synced++;

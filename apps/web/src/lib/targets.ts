@@ -4,6 +4,20 @@
 // `Target` shape, then deterministically matches and ranks them against a
 // builder's record (or against an event's own audience).
 //
+// MATCHER ROLES (Phase 3 — agent-as-matcher).
+//   - PRIMARY matcher (when an agent is connected): the builder's OWN external
+//     agent reasons about fit over (a) the builder's structured record signal
+//     and (b) the freshness-stamped corpus, both handed to it through the MCP
+//     read tools. Its reasoning runs on the USER's inference ($0 to us) and is
+//     self-explaining ("this fits because…"), richer than tag overlap. The
+//     agent can hand a reasoned assessment back through `/api/targets` (POST),
+//     where `validateAgentAssessment` checks it against the verified-open
+//     corpus and normalizes it into an honest, agent-attributed `Match`.
+//   - FALLBACK matcher (the in-app, pre-agent path): `matchTargets` /
+//     `matchTargetsFromSource` below — the deterministic keyword matcher. It is
+//     the IN-APP FALLBACK shown before an external agent is connected, NOT the
+//     primary matcher. Its behavior is unchanged and fully test-covered.
+//
 // Hard rules encoded here:
 //   - We NEVER score the QUALITY of a builder's work. The only "gap" we ever
 //     surface is the distance to the TARGET's OWN stated eligibility/stage/tags
@@ -25,6 +39,7 @@ import {
   type Opportunity,
   type OpportunitySource,
 } from "@/data/buffalo-opportunities";
+import { effectiveStatus } from "@/lib/opportunityFreshness";
 import type { Builder, Project } from "@/types/domain";
 
 // ── Unified target shape ──────────────────────────────────────────────────
@@ -53,8 +68,17 @@ export interface Target {
   geography: TargetGeography;
   /** VERBATIM `dateOrCadence` / `deadlineOrCadence` — never reformatted. */
   when: string;
-  /** Raw verification/status text from the corpus, surfaced truthfully. */
+  /**
+   * Verification/status text, surfaced truthfully. For opportunities this is
+   * the EFFECTIVE status — date math flips a past-deadline listing to over even
+   * if the corpus row still read open — so a passed listing never reads as open.
+   */
   status: string;
+  /**
+   * ISO date the listing was last verified open ('YYYY-MM-DD'), or null. A
+   * visible trust signal ("verified open as of DATE"); never invented.
+   */
+  lastVerified: string | null;
   sourceUrl: string;
   temporal: TargetTemporal;
   /** Priority string ('P0'..'P3') carried through for ranking + display. */
@@ -122,8 +146,13 @@ export function toTargetFromOpportunity(
   opp: Opportunity,
   now: Date = new Date(),
 ): Target {
+  // Reconcile the corpus status to its effective (date-aware) status FIRST, so
+  // a listing whose ISO deadline has already passed can never surface or rank
+  // as open — even if the generated row still reads 'open-2026'/'final-cycle-*'.
+  const status = effectiveStatus(opp, now);
+
   let temporal: TargetTemporal;
-  if (statusIsOver(opp.status)) {
+  if (statusIsOver(status)) {
     temporal = "past";
   } else if (opp.deadline) {
     const deadlineDate = new Date(opp.deadline);
@@ -136,7 +165,7 @@ export function toTargetFromOpportunity(
         : "upcoming";
   } else if (opp.isRolling) {
     temporal = "rolling";
-  } else if (statusIsUnverified(opp.status)) {
+  } else if (statusIsUnverified(status)) {
     // Non-rolling, no resolved date, AND an unverified status: we can't claim
     // this is confirmed-open, so it stays out of the live/actionable lane.
     temporal = "unknown";
@@ -156,7 +185,8 @@ export function toTargetFromOpportunity(
     stage: opp.stage,
     geography: opp.geography,
     when: opp.deadlineOrCadence,
-    status: opp.status,
+    status,
+    lastVerified: opp.lastVerified ?? null,
     sourceUrl: opp.sourceUrl,
     temporal,
     priority: opp.priority,
@@ -225,6 +255,7 @@ export function toTargetFromRoom(room: Room, now: Date = new Date()): Target {
     geography: "wny-local",
     when: room.dateOrCadence,
     status: room.status,
+    lastVerified: null,
     sourceUrl: room.sourceUrl,
     temporal,
     priority: room.priority,
@@ -416,10 +447,15 @@ function scoreTarget(
 }
 
 /**
- * Deterministic, explainable match. No AI, no network. Ranks every target by
- * tag overlap + stage fit + local boost + priority; targets whose status reads
- * as over are forced past and sink below the live set. `qualifies`/`gap` come
- * only from the target's own stated bar.
+ * The FALLBACK matcher. Deterministic, explainable, no AI, no network. Ranks
+ * every target by tag overlap + stage fit + local boost + priority; targets
+ * whose status reads as over are forced past and sink below the live set.
+ * `qualifies`/`gap` come only from the target's own stated bar.
+ *
+ * This is the IN-APP fallback used before the builder connects an external
+ * agent. When an agent IS connected it reasons over the same corpus (handed to
+ * it via the MCP read tools) and can produce richer, self-explaining matches;
+ * this keyword path is what renders until then.
  */
 export function matchTargets(
   ctx: MatchContext,
@@ -483,6 +519,8 @@ export interface MatchOpportunity {
   type: MatchOpportunityType;
   /** Verbatim deadline/cadence text, or null when none is stated. */
   deadline?: string | null;
+  /** ISO date the listing was last verified open, or null. A trust signal. */
+  lastVerified?: string | null;
   url: string;
   location?: string;
 }
@@ -624,6 +662,7 @@ export function toMatch(m: TargetMatch, ctx: MatchContext): Match {
       org: m.target.host,
       type: coarseType(m.target),
       deadline: m.target.when || null,
+      lastVerified: m.target.lastVerified,
       url: m.target.sourceUrl,
       ...(m.target.location ? { location: m.target.location } : {}),
     },
@@ -740,4 +779,344 @@ export function eventMatchContext(eventId: string): MatchContext | null {
     stage: stageFromTags(tags),
     geography: "wny-local",
   };
+}
+
+// ── Agent-as-matcher: rich reasoning packet ─────────────────────────────────
+//
+// When the builder has connected their own external agent, THAT agent is the
+// primary matcher. It does not run our keyword scorer; it reasons over the raw
+// signal. These helpers shape the signal it needs into one honest packet:
+//   - the builder's structured record (tags, stage, geography, recent shipped
+//     work) — what the builder brings;
+//   - every LIVE target with freshness (lastVerified + derived effective
+//     status/temporal) and its own stated bar (eligibility tags/stage) — the
+//     why-axes the agent reasons against.
+// Reasoning runs on the USER's inference, so it is $0 to us and self-explaining.
+// The packet only ever contains REAL corpus rows — it never fabricates supply,
+// and closed/over rows are excluded from the actionable set so the agent is
+// never nudged to route a builder to something that has passed.
+
+/** One recent piece of shipped work, flattened for an agent to reason over. */
+export interface AgentRecordWork {
+  title: string;
+  /** Optional one-line note/summary of what shipped. */
+  note?: string;
+  /** Verbatim source link when one exists (repo, demo, doc). */
+  sourceUrl?: string;
+}
+
+/**
+ * The builder's record signal as the agent sees it — richer than the keyword
+ * `MatchContext`: tags + stage + geography PLUS the shipped-work trail and a
+ * project count, so the agent can reason about domain fit and momentum, not
+ * just tag overlap.
+ */
+export interface AgentRecordSignal {
+  tags: string[];
+  stage: string;
+  geography: string;
+  projectCount: number;
+  recentWork: AgentRecordWork[];
+}
+
+/**
+ * One target as the agent reads it for reasoning: the public fields plus the
+ * explicit why-axes (the stated bar) the agent should weigh. No score — the
+ * agent forms its own judgment. Only LIVE targets appear here.
+ */
+export interface AgentTargetSignal {
+  id: string;
+  kind: TargetKind;
+  name: string;
+  host: string;
+  blurb: string;
+  /** Coarse inbox-facing kind ('grant'|'program'|'event'|'hackathon'|'role'). */
+  type: MatchOpportunityType;
+  /** The target's OWN stated skill/domain tags (quoted, never our judgment). */
+  statedTags: string[];
+  /** The stage the target states it's for. */
+  statedStage: TargetStage;
+  geography: TargetGeography;
+  /** Verbatim deadline/cadence text. */
+  when: string;
+  /** Derived effective (date-aware) status. */
+  status: string;
+  temporal: TargetTemporal;
+  /** ISO date last verified open, or null — a freshness/trust signal. */
+  lastVerified: string | null;
+  url: string;
+  location?: string;
+  /**
+   * The explicit axes the agent should reason over for THIS target, each
+   * phrased as the target's own bar. The agent decides fit; we just name the
+   * dimensions so its "why" is grounded in real eligibility, not invented.
+   */
+  whyAxes: {
+    domain: string;
+    stage: string;
+    geography: string;
+    timing: string;
+  };
+}
+
+/** A target reads as live (actionable) when it is not over and not unknown. */
+function targetIsLive(target: Target): boolean {
+  return target.temporal !== "past" && target.temporal !== "unknown";
+}
+
+function targetWhyAxes(target: Target): AgentTargetSignal["whyAxes"] {
+  const specificTags = target.tags.filter((t) => t !== "any");
+  return {
+    domain:
+      specificTags.length > 0
+        ? `Looks for ${specificTags.slice(0, 4).join(", ")} work`
+        : "Open to any domain",
+    stage:
+      target.stage === "any"
+        ? "Open to any stage"
+        : target.stage === "student"
+          ? "Aimed at students"
+          : "Aimed at early-stage founders",
+    geography:
+      target.geography === "wny-local"
+        ? "Buffalo / WNY"
+        : target.geography === "ny-state"
+          ? "New York State"
+          : target.geography === "national"
+            ? "National"
+            : "Geography unstated",
+    timing:
+      target.temporal === "rolling"
+        ? "Open now (rolling)"
+        : target.temporal === "upcoming"
+          ? `Upcoming — ${target.when}`
+          : target.when,
+  };
+}
+
+/** Map one live `Target` into the agent's reasoning signal. */
+function toAgentTargetSignal(target: Target): AgentTargetSignal {
+  return {
+    id: target.id,
+    kind: target.kind,
+    name: target.name,
+    host: target.host,
+    blurb: target.blurb,
+    type: coarseType(target),
+    statedTags: target.tags,
+    statedStage: target.stage,
+    geography: target.geography,
+    when: target.when,
+    status: target.status,
+    temporal: target.temporal,
+    lastVerified: target.lastVerified,
+    url: target.sourceUrl,
+    ...(target.location ? { location: target.location } : {}),
+    whyAxes: targetWhyAxes(target),
+  };
+}
+
+/**
+ * Build the agent's record signal from a builder + projects. Extends
+ * `deriveBuilderContext` with the shipped-work trail the agent reasons over.
+ * `recentWork` is supplied by the caller (it owns the work-entry read); when
+ * absent the signal still carries tags/stage/geography so the agent can reason
+ * on the record shape alone.
+ */
+export function deriveAgentRecordSignal(
+  builder: Pick<Builder, "track" | "gradYear"> & { tags?: string[] },
+  projects: Pick<Project, "primarySkills">[],
+  recentWork: AgentRecordWork[] = [],
+): AgentRecordSignal {
+  const ctx = deriveBuilderContext(builder, projects);
+  return {
+    tags: ctx.tags ?? [],
+    stage: ctx.stage ?? "any",
+    geography: ctx.geography ?? "wny-local",
+    projectCount: projects.length,
+    recentWork: recentWork.slice(0, 10),
+  };
+}
+
+/**
+ * The full reasoning packet the agent reads to act as the primary matcher: the
+ * builder's record signal + the LIVE target set with freshness + why-axes, plus
+ * a short instruction naming the honesty rules. Pure + deterministic; supply
+ * comes from a pluggable source (resilient to a throwing/unwired source). The
+ * agent reasons over this on the USER's inference — we run no model here.
+ */
+export async function buildAgentMatchPacket(
+  record: AgentRecordSignal,
+  opts: { now?: Date; source?: OpportunitySource; limit?: number } = {},
+): Promise<{
+  record: AgentRecordSignal;
+  targets: AgentTargetSignal[];
+  instruction: string;
+  honesty: string[];
+}> {
+  const now = opts.now ?? new Date();
+  const targets = await allTargetsFromSource(opts.source, now);
+  // Only LIVE supply enters the agent's actionable set — a passed/closed or
+  // unverifiable-undated listing is never offered for routing.
+  const live = targets.filter(targetIsLive).map(toAgentTargetSignal);
+  const capped =
+    typeof opts.limit === "number" && opts.limit >= 0
+      ? live.slice(0, opts.limit)
+      : live;
+  return {
+    record,
+    targets: capped,
+    instruction:
+      "You are this builder's matcher. Reason about which of these real, currently-open Buffalo targets actually fit THIS builder's record — weigh each target's whyAxes (domain, stage, geography, timing) against the builder's tags, stage, and recent shipped work. Explain each match in one honest line ('this fits because…'), and name any gap to the target's OWN stated bar. Rank by genuine fit, not tag-count.",
+    honesty: [
+      "Only these listed targets exist — never invent an opportunity, deadline, or eligibility.",
+      "Every target here is verified-open as of its lastVerified date; do not present a closed or past target as open.",
+      "Describe fit and gaps from the target's own stated bar — never score the quality of the builder's work.",
+    ],
+  };
+}
+
+// ── Agent-as-matcher: reasoned-assessment write-back ────────────────────────
+//
+// SCOPE (documented): rich-read is the core (above). Write-back is a STATELESS
+// validation/normalization step — NOT a new stored shape. We deliberately do
+// not persist agent assessments here: that would require a new Firestore
+// collection/field, which is out of this task's boundary. Instead, when the
+// agent hands back a reasoned match, we validate it against the verified-open
+// corpus and normalize it into the same honest `Match` shape the inbox already
+// renders — tagged agent-sourced. This keeps it $0, idempotent (a pure function
+// of its input + the corpus), and honest (a fabricated or closed opportunityId
+// is rejected, never surfaced).
+
+/** What the agent hands back: its reasoned match for one real opportunity. */
+export interface AgentMatchAssessment {
+  /** Must be the id of a REAL, currently-live target in the corpus. */
+  opportunityId: string;
+  /** The agent's "why this fits" lines — its self-explaining reasoning. */
+  why: string[];
+  /**
+   * The agent's coarse fit read. 'strong' | 'partial' | 'stretch' — used only
+   * for ordering/labeling, never as a quality score of the builder.
+   */
+  fit?: "strong" | "partial" | "stretch";
+  /** Optional honest caveat (e.g. the gap to the target's own bar). */
+  caveat?: string;
+}
+
+/** An agent assessment normalized into an inbox `Match`, tagged agent-sourced. */
+export interface AgentMatch extends Match {
+  /** Always 'agent' — distinguishes this from a keyword-fallback match. */
+  source: "agent";
+  /** Carried through so the inbox can label/order strong vs stretch fits. */
+  fit: MatchFit & { agentFit: "strong" | "partial" | "stretch" };
+}
+
+export interface ValidateAgentAssessmentResult {
+  /** Normalized, corpus-validated matches (input order preserved). */
+  matches: AgentMatch[];
+  /** Assessments that referenced an unknown or non-live target, with why. */
+  rejected: Array<{ opportunityId: string; reason: string }>;
+}
+
+const AGENT_FIT_RANK: Record<
+  NonNullable<AgentMatchAssessment["fit"]>,
+  number
+> = {
+  strong: 0,
+  partial: 1,
+  stretch: 2,
+};
+
+function cleanLines(values: readonly unknown[] | undefined): string[] {
+  return (values ?? [])
+    .filter((v): v is string => typeof v === "string")
+    .map((v) => v.trim())
+    .filter((v) => v.length > 0)
+    .slice(0, 8);
+}
+
+/**
+ * Validate + normalize the agent's reasoned assessments against the live
+ * corpus. An assessment whose `opportunityId` is not a real, currently-live
+ * target is REJECTED (never rendered) — this is the fabrication guard: the
+ * agent's reasoning can only attach to supply that actually exists and is open.
+ * Surviving assessments become agent-sourced `Match` records carrying the
+ * agent's own "why" lines, ordered strong → stretch.
+ *
+ * Stateless + idempotent: same input + same corpus → same output. Nothing is
+ * persisted; the caller renders the result directly.
+ */
+export async function validateAgentAssessments(
+  assessments: AgentMatchAssessment[],
+  opts: { now?: Date; source?: OpportunitySource } = {},
+): Promise<ValidateAgentAssessmentResult> {
+  const now = opts.now ?? new Date();
+  const targets = await allTargetsFromSource(opts.source, now);
+  const liveById = new Map(
+    targets.filter(targetIsLive).map((t) => [t.id, t] as const),
+  );
+
+  const matches: AgentMatch[] = [];
+  const rejected: ValidateAgentAssessmentResult["rejected"] = [];
+  const seen = new Set<string>();
+
+  for (const assessment of assessments) {
+    const id = assessment.opportunityId?.trim();
+    if (!id) {
+      rejected.push({ opportunityId: "", reason: "missing opportunityId" });
+      continue;
+    }
+    // Idempotency: one match per opportunity, first reasoning wins.
+    if (seen.has(id)) {
+      continue;
+    }
+    const target = liveById.get(id);
+    if (!target) {
+      // The fabrication / staleness guard: the agent referenced something that
+      // is not a real, currently-open target. We never render it.
+      rejected.push({
+        opportunityId: id,
+        reason: targets.some((t) => t.id === id)
+          ? "target is closed or past — not surfaced as open"
+          : "no such opportunity in the verified corpus",
+      });
+      continue;
+    }
+    seen.add(id);
+
+    const fit = assessment.fit ?? "partial";
+    const reasons = cleanLines(assessment.why);
+    const caveat = assessment.caveat?.trim();
+    if (caveat) {
+      reasons.push(caveat);
+    }
+
+    matches.push({
+      source: "agent",
+      opportunity: {
+        id: target.id,
+        title: target.name,
+        org: target.host,
+        type: coarseType(target),
+        deadline: target.when || null,
+        lastVerified: target.lastVerified,
+        url: target.sourceUrl,
+        ...(target.location ? { location: target.location } : {}),
+      },
+      fit: {
+        // The agent's reasoning carries the "why"; we don't re-derive a keyword
+        // met/unmet split for an agent match — its lines ARE the explanation.
+        reasons,
+        met: [],
+        unmet: [],
+        agentFit: fit,
+      },
+    });
+  }
+
+  matches.sort(
+    (a, b) => AGENT_FIT_RANK[a.fit.agentFit] - AGENT_FIT_RANK[b.fit.agentFit],
+  );
+
+  return { matches, rejected };
 }

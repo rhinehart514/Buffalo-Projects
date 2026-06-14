@@ -6,6 +6,8 @@
 
 import { FieldValue } from "firebase-admin/firestore";
 
+import { publishAgentWrite } from "@/lib/presenceBus";
+import { applyWriteTrust, isAgentSourced } from "@/lib/writeTrust";
 import { adminDb } from "@/services/firebaseAdmin";
 import { workEntryId } from "@/services/normalizers/ids";
 import { createRawWorkEventIdempotent } from "@/services/rawWorkEventService";
@@ -387,6 +389,12 @@ export async function createManualWorkEntry(
 ): Promise<WorkEntry> {
   const now = new Date();
   const source = data.source ?? "manual";
+  // Write-trust by source (single policy, src/lib/writeTrust.ts): high-trust
+  // sources (own GitHub / own agent / cli / mcp / hand-typed) keep their
+  // requested visibility; future noisy nets (calendar/rss/webhook) fail closed
+  // to a private, agent-drafted review draft. No schema change — trust rides on
+  // visibility + agentDrafted, the existing draft→kept|discarded affordance.
+  const trust = applyWriteTrust(source, data.visibility, data.agentDrafted);
   const rawEvent = await createRawWorkEventIdempotent(builderId, {
     source: data.rawEventSource ?? rawSourceForWorkEntry(source),
     sourceRef: rawSourceRefForManualEntry(source, data, now),
@@ -423,14 +431,14 @@ export async function createManualWorkEntry(
     extractionConfidence: data.extractionConfidence ?? "medium",
     title: data.title,
     annotation: data.annotation,
-    visibility: data.visibility ?? "private",
+    visibility: trust.visibility,
     dateKey: toDateKey(now),
     narrative: data.narrative,
     metric: data.metric,
     evidenceLinks: data.evidenceLinks,
     photoUrls: data.photoUrls,
     sourceRef: data.sourceRef,
-    agentDrafted: data.agentDrafted,
+    agentDrafted: trust.agentDrafted,
     occurredAt: now,
     createdAt: now,
   };
@@ -456,6 +464,22 @@ export async function createManualWorkEntry(
       .collection("projects")
       .doc(data.projectId);
     await projectRef.update({ lastActiveAt: FieldValue.serverTimestamp() });
+  }
+
+  // Ambient agent presence (the moat surface): publish ONLY on a real, brand-new
+  // agent-sourced write. This point is past the idempotent no-op early return
+  // above (a duplicate `rawEvent` returns the existing entry and never reaches
+  // here), so we never fire on a no-op. We also gate on `isAgentSourced` so a
+  // human "manual" edit publishes nothing — presence means an agent really
+  // wrote, never a person hand-editing. Honest: no event = no agent activity.
+  if (isAgentSourced(source, trust.agentDrafted)) {
+    await publishAgentWrite(builderId, {
+      ...(data.projectId ? { projectId: data.projectId } : {}),
+      entryId: ref.id,
+      title: data.title,
+      source,
+      at: now.getTime(),
+    });
   }
 
   return { id: ref.id, ...entry };

@@ -1,11 +1,15 @@
 "use client";
 
-import { Bot, Check, Copy, Github, Terminal, Upload } from "lucide-react";
-import Link from "next/link";
+import { Bot, Check, Copy, Github, Terminal } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { SectionCard, SettingsRow } from "../components/SettingsAtoms";
+
+import { CalendarSourceCard } from "./CalendarSourceCard";
+import { LinearSourceCard } from "./LinearSourceCard";
+import { RssSourceCard } from "./RssSourceCard";
+import { WebhookSourceCard } from "./WebhookSourceCard";
 
 import { Badge, Button } from "@/components/ui-next";
 
@@ -151,26 +155,6 @@ export function SourcesSection({
           </>
         )}
       </p>
-
-      <SettingsRow>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <ConnectionHeader
-              icon={<Upload size={16} strokeWidth={1.7} />}
-              name="Import hub"
-              detail="resume, folders, links, notes"
-              status={undefined}
-            />
-            <p className="mt-1 text-[13px] text-foreground-secondary">
-              Bring profile details, project sources, local folders, and
-              connection setup into one private review.
-            </p>
-          </div>
-          <Button asChild variant="secondary" size="md">
-            <Link href="/app/import">Open import hub</Link>
-          </Button>
-        </div>
-      </SettingsRow>
 
       {/* ── MCP ─────────────────────────────────────────────── */}
       <SettingsRow>
@@ -318,6 +302,20 @@ export function SourcesSection({
                 : "Connect"}
           </Button>
         </div>
+      </SettingsRow>
+
+      {/* ── Self-fill nets (RSS, inbound webhook, Calendar, Linear) ── */}
+      <SettingsRow>
+        <RssSourceCard />
+      </SettingsRow>
+      <SettingsRow>
+        <WebhookSourceCard />
+      </SettingsRow>
+      <SettingsRow>
+        <CalendarSourceCard />
+      </SettingsRow>
+      <SettingsRow>
+        <LinearSourceCard />
       </SettingsRow>
     </SectionCard>
   );

@@ -181,7 +181,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * Useful for dynamic token access
  *
  * @example
- * getToken(BACKGROUND, 'surface.base') // Returns '#0a0a0a'
+ * getToken(BACKGROUND, 'surface.base') // Returns '#111111'
  */
 export function getToken<TResult = unknown>(
   tokenObject: Record<string, unknown>,
@@ -200,7 +200,7 @@ export function getToken<TResult = unknown>(
  * Useful for generating CSS custom properties
  *
  * @example
- * toCSSVariables(BACKGROUND, 'bg') // Returns { '--bg-canvas': '#03050A', ... }
+ * toCSSVariables(BACKGROUND, 'bg') // Returns { '--bg-canvas': '#080808', ... }
  */
 export function toCSSVariables(
   tokenObject: Record<string, unknown>,

@@ -216,6 +216,12 @@ function TargetRow({ target }: { target: Target }) {
                 <Fact label="Host" value={target.host} />
                 <Fact label="When" value={target.when} />
                 <Fact label="Status" value={target.status} />
+                {target.lastVerified && target.temporal !== "past" ? (
+                  <Fact
+                    label="Verified open"
+                    value={`as of ${target.lastVerified}`}
+                  />
+                ) : null}
               </dl>
               {target.sourceUrl ? (
                 <div className="mt-4">

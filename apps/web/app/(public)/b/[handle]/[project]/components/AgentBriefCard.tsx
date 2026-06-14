@@ -23,11 +23,8 @@ import { toast } from "sonner";
 
 import {
   Button,
-  Card,
   CardDescription,
-  CardHeader,
   CardMeta,
-  CardTitle,
   Surface,
 } from "@/components/ui-next";
 import { Braces, Code2, Copy, X } from "@/icons";
@@ -212,7 +209,7 @@ function buildJson({
   };
 }
 
-export function AgentBriefCard(props: Props) {
+export function AgentBrief(props: Props) {
   const [jsonOpen, setJsonOpen] = useState(false);
 
   const handleCopyBrief = useCallback(async () => {
@@ -269,38 +266,37 @@ export function AgentBriefCard(props: Props) {
 
   return (
     <>
-      <Card
+      <section
         id="for-ai"
-        variant="panel"
-        radius="xl"
-        padding="lg"
-        className="scroll-mt-24 sm:p-6"
+        className="flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between"
         aria-labelledby="for-ai-heading"
       >
-        <CardHeader className="mb-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <CardMeta>For AI evaluators</CardMeta>
-            <CardTitle as="h2" id="for-ai-heading" className="mt-2 text-[18px]">
-              Pipe this project into your AI.
-            </CardTitle>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              onClick={() => void handleCopyBrief()}
-              leftIcon={<Copy aria-hidden />}
-            >
-              Copy AI brief
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => setJsonOpen(true)}
-              leftIcon={<Braces aria-hidden />}
-            >
-              View JSON
-            </Button>
-          </div>
-        </CardHeader>
-      </Card>
+        <div className="min-w-0">
+          <p className="eyebrow-strong" id="for-ai-heading">
+            For AI evaluators
+          </p>
+          <p className="mt-1.5 text-[13px] leading-5 text-foreground-secondary">
+            A machine-readable record an agent can reason about.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            onClick={() => void handleCopyBrief()}
+            leftIcon={<Copy aria-hidden />}
+          >
+            Copy AI brief
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setJsonOpen(true)}
+            leftIcon={<Braces aria-hidden />}
+          >
+            View JSON
+          </Button>
+        </div>
+      </section>
 
       {jsonOpen && jsonPortalTarget
         ? createPortal(

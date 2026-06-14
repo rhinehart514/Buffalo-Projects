@@ -2,7 +2,7 @@
 
 The decided spine (hand-set, persisted) over the current map (auto-derived, rewritten each run).
 Constrained by `MISSION.md` and `POSITIONING.md` above. Peer to STRATEGY.md / WORK-SPEC.md.
-Last refreshed from the live product: 2026-06-11.
+Last refreshed from the live product: 2026-06-11. Session refinement appended 2026-06-12 (see below).
 
 ## Decided spine
 
@@ -45,12 +45,28 @@ and UX.
   github_release, manual, mcp, cli, agent): the proof anchor that makes an
   entry un-fakeable. Carries the "proof" value without making proof the
   center.
-- **Project** — a grouping/tag over entries, *not* the lead object
-  (deliberately demoted; kept demoted).
-- **Vouch** — on-the-record validation attached to an entry or project.
-  Carried in the body per the mission; a core noun, not the center — but
-  flagged in MISSION.md as the live tension (the gauntlet's candidate for
-  the un-copyable core).
+- **Project** — **the unit of meaning** (elevated 2026-06-12 from the prior
+  "demoted grouping/tag"): the first-class middle layer between the record
+  (person/home) and the work-log entry (atomic substrate). A project clusters
+  entries, carries the builder's framing + evidence (`evidenceBindings`) +
+  assets, and is what gets curated, sent, and matched. Already rich + co-ownable
+  in the data model (`applicationAssets`, `pageConfig`, `coOwnerIds`) — the
+  "demoted tag" framing was stale. Person > project > entry.
+- **Vouch** — **DEFINED 2026-06-13: a named witness attesting to a specific
+  piece of work** (provenance, not endorsement) — the un-fakeable proof layer
+  for work that can't self-evidence (esp. non-code). Scoped to an
+  entry/project; strengthens routing (a witnessed project applies stronger).
+  **Validation = validate the WITNESS, not the work:** the witness actively
+  confirms (the builder can't self-create it) + is identifiable (own
+  record/identity) + states how they know; weight = standing + relationship;
+  collusion handled by transparency (reader judges), never enforcement. A
+  **backer** is a high-standing witness whose vouch carries more weight /
+  opens doors (this resolves the "mentor surfaces after established" role).
+  Still a core noun, not the center; **BUILD still deferred** (needs the
+  witness to act + real work + mentors present → gated on builder mass). The
+  near-term moat stays the agent-readable record (see the 2026-06-12 section);
+  vouch is the deeper post-adoption provenance layer — now defined, ready to
+  build when mass exists.
 
 **Main loop:** ship → **catch** (the rescue moment — paste, or auto-capture,
 before the work goes cold) → the record **fills itself** (entries
@@ -79,6 +95,86 @@ shipped best practice (agent writes → human approves — Linear/Notion).
   the review/approve step.
 - **Dropped: billing by outcome.** Nothing is priced or charged; no run
   or verified-result is sold yet. Add only when a metered unit exists.
+
+## 2026-06-12 session refinement — the moat, the record's three jobs, build 1
+
+A head-of-product / head-of-project working session (founder steering,
+answering as a user) refined the spine. These decisions sit on top of the
+Decided spine above; where they sharpen it, they win.
+
+**The record's three jobs — ranked by what carries adoption, then retention:**
+
+1. **Generate (inward) — the wedge.** Dump scattered raw work (repos,
+   links, files, text, a pointed-at site) and the product *synthesizes a
+   structured profile + projects out of it*. The intelligence is the
+   **inward synthesis of the input, NOT outward artifact export** — a
+   resume-PDF generator was explicitly rejected as the commodity the
+   category dies on (ChatGPT's GitHub connector ships it free). Works at
+   N=1, no ecosystem needed: this is the single-player utility that earns
+   adoption and is the honest dogfood. Specced as Build 1 in
+   `SYNTHESIS-SESSION.md`.
+2. **Route — the payoff.** The record matches the builder to fresh Buffalo
+   opportunities (scarce, explained, freshness-gated). **Unlocks on record
+   maturity** (days/updates/density) — a thin record gets an honest "keep
+   shipping, routing unlocks" rather than bad matches. Supply is staged:
+   seed (today's curated 35 opps + 93 rooms) → live ingestion
+   (`LiveOpportunitySource`, currently returns `[]` by design) →
+   community-sourced.
+3. **Connect (cohort) — DEFINED 2026-06-13, deployed when needed.** A small
+   (4–6), bounded, **matcher-formed** group of builders (the same engine that
+   routes builder→opportunity also routes builder→builder — "our tech"). Core
+   long-term purpose = **shared opportunity pursuit** (builders matched because
+   they're going for the same Buffalo programs/grants, pursuing them together —
+   co-applicants + mutual motivation; the Route-native cut, not a generic
+   social feature); accountability-to-ship and find-people-to-build-with kept
+   open since deferred. It is a **retention trigger held in reserve** —
+   deployed when retention becomes the binding constraint, not built
+   speculatively. Bounded, NEVER a social network/directory/feed (the
+   un-Polywork discipline). Needs builder density for the matcher.
+
+**The moat is the agent-readable record, not the vouch.** Pressure-tested
+against the professional-record graveyard (Polywork shut Jan 2025; Read.cv
+acqui-hired + wound down Jan 2025) and the commoditization of generation
+(ChatGPT GitHub connector, May 2025): each layer is weak alone. Founder's
+call — **vouch is friction (needs a second party) and is deferred** to
+post-adoption as the deeper provenance moat; the near-term moat is the
+**agent-readable record that agents read AND write** (the `/json` twin +
+MCP), defended on persistence + integration + low friction. Caveat held
+consciously: this is a *convenience* moat, not an *un-fakeability* moat —
+provenance comes off the bench once there are users worth defending, and
+mentors joining (below) may un-defer it sooner.
+
+**Retention is external, not builder revisits.** The graveyard proves
+builders won't return to maintain a record. Retention = agents reading the
+record on a cadence + auto-logging (self-fill) + the episodic opportunity
+payoff. Accept low frequency; win by staying warm passively and being
+*read*, not by daily active use.
+
+**Tone north star: wholesome.** The crowd is left-skewed (mostly
+early-stage). Being early must feel like chapter one, not the bottom of a
+ladder — no status ranking, no quality scoring; thinness reads as early,
+not empty; the empty state is a nudge, not an apology. A humble expert who
+under-rates themselves is treated by the *weight of their work*, not their
+modesty. (Ties together the existing no-quality-scoring and no-filler
+rules under one word.)
+
+**Workspace = project-centric, with an adaptive IA (2026-06-12).** The
+authed workspace (`/app`) is centered on **your projects** (the units you
+tend and send), not the raw work-log stream it leads with today — the
+work-log self-fills the projects beneath them. The IA is **adaptive /
+progressive**: features reveal as the record matures (minimal at chapter
+one → ambient agent presence as it fills → Opportunities appears when
+routing unlocks → mentor/backer role if established), so each feature
+arrives earned rather than cluttering a thin record. Mirrors the
+route-unlock mechanic and the wholesome chapter-one progression, and gives a
+low-frequency product a quiet return hook ("what's unlocked now"). Note:
+today's authed nav surfaces only "Work" — Opportunities has no home in the IA
+yet. Public record `/b/[handle]` = the rendered *sendable* page (profile +
+foregrounded projects); the workspace is the authed *tending* surface — same
+data, different mode.
+
+**Pointer:** Build 1 (the synthesis session) and its synthesis engine are
+specced in `SYNTHESIS-SESSION.md`.
 
 ## Current map (auto-derived 2026-06-11 — do not trust as stored truth)
 

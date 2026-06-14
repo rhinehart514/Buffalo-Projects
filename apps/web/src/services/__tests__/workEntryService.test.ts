@@ -83,6 +83,12 @@ vi.mock("@/services/rawWorkEventService", () => ({
   })),
 }));
 
+// Mock the presence bus — never touch real Upstash in unit tests. We assert on
+// whether the publish hook fires, not on Redis behaviour.
+vi.mock("@/lib/presenceBus", () => ({
+  publishAgentWrite: vi.fn(async () => {}),
+}));
+
 // ── Import under test ────────────────────────────────────────────────
 import {
   createWorkEntryIdempotent,
@@ -93,6 +99,35 @@ import {
   updateWorkEntry,
 } from "../workEntryService";
 import { createRawWorkEventIdempotent } from "@/services/rawWorkEventService";
+import { publishAgentWrite } from "@/lib/presenceBus";
+
+// Wire the standard workEntries/projects collection mock for createManualWorkEntry.
+function mockManualCollections(opts?: {
+  add?: (...args: any[]) => Promise<any>;
+  projectUpdate?: (...args: any[]) => Promise<any>;
+}) {
+  const add = opts?.add ?? vi.fn(async () => ({ id: "entry-id" }));
+  const projectUpdate = opts?.projectUpdate ?? vi.fn(async () => {});
+  mockAdminDb.collection = vi.fn((name: string) => {
+    if (name === "builders") {
+      return {
+        doc: vi.fn(() => ({
+          collection: vi.fn((subName: string) => {
+            if (subName === "workEntries") {
+              return { add };
+            }
+            if (subName === "projects") {
+              return { doc: vi.fn(() => ({ update: projectUpdate })) };
+            }
+            return {};
+          }),
+        })),
+      };
+    }
+    return {};
+  }) as any;
+  return { add, projectUpdate };
+}
 
 // ── Helpers ──────────────────────────────────────────────────────────
 function makeWorkEntryDoc(id: string, data: Record<string, any>) {
@@ -480,6 +515,156 @@ describe("workEntryService", () => {
       expect(mockProjectUpdate).toHaveBeenCalledWith({
         lastActiveAt: "SERVER_TIMESTAMP",
       });
+    });
+  });
+
+  // ── Presence publish hook: only on a real, brand-new agent write ──
+  describe("createManualWorkEntry — agent-presence publish hook", () => {
+    it("publishes a presence event on a real agent-sourced write", async () => {
+      vi.mocked(createRawWorkEventIdempotent).mockResolvedValueOnce({
+        id: "raw-event-1",
+        created: true,
+      } as any);
+      mockManualCollections({
+        add: vi.fn(async () => ({ id: "agent-entry" })),
+      });
+
+      await createManualWorkEntry("builder-1", {
+        title: "Agent logged work",
+        source: "agent",
+        projectId: "proj-9",
+      });
+
+      expect(publishAgentWrite).toHaveBeenCalledTimes(1);
+      expect(publishAgentWrite).toHaveBeenCalledWith(
+        "builder-1",
+        expect.objectContaining({
+          projectId: "proj-9",
+          entryId: "agent-entry",
+          title: "Agent logged work",
+          source: "agent",
+        }),
+      );
+    });
+
+    it("publishes for mcp and cli sources too", async () => {
+      for (const source of ["mcp", "cli"] as const) {
+        vi.clearAllMocks();
+        vi.mocked(createRawWorkEventIdempotent).mockResolvedValueOnce({
+          id: "raw-event-1",
+          created: true,
+        } as any);
+        mockManualCollections();
+
+        await createManualWorkEntry("builder-1", {
+          title: `via ${source}`,
+          source,
+        });
+
+        expect(publishAgentWrite).toHaveBeenCalledTimes(1);
+      }
+    });
+
+    it("does NOT publish for a human manual edit", async () => {
+      vi.mocked(createRawWorkEventIdempotent).mockResolvedValueOnce({
+        id: "raw-event-1",
+        created: true,
+      } as any);
+      mockManualCollections();
+
+      await createManualWorkEntry("builder-1", {
+        title: "I typed this myself",
+        source: "manual",
+      });
+
+      expect(publishAgentWrite).not.toHaveBeenCalled();
+    });
+
+    it("does NOT publish on an idempotent no-op (duplicate raw event)", async () => {
+      // raw event already existed → service returns the existing entry early,
+      // never reaching the publish hook.
+      vi.mocked(createRawWorkEventIdempotent).mockResolvedValueOnce({
+        id: "raw-event-existing",
+        created: false,
+      } as any);
+
+      const mockGet = vi.fn(async () => ({
+        empty: false,
+        docs: [
+          makeWorkEntryDoc("existing-entry-id", {
+            source: "agent",
+            title: "Existing agent work",
+            visibility: "private",
+          }),
+        ],
+      }));
+      mockAdminDb.collection = vi.fn((name: string) => {
+        if (name === "builders") {
+          return {
+            doc: vi.fn(() => ({
+              collection: vi.fn((subName: string) => {
+                if (subName === "workEntries") {
+                  return {
+                    add: vi.fn(async () => ({ id: "should-not-create" })),
+                    where: vi.fn(() => ({
+                      limit: vi.fn(() => ({ get: mockGet })),
+                    })),
+                  };
+                }
+                return {};
+              }),
+            })),
+          };
+        }
+        return {};
+      }) as any;
+
+      const result = await createManualWorkEntry("builder-1", {
+        title: "Existing agent work",
+        source: "agent",
+        sourceRef: "agent:stable-op",
+      });
+
+      expect(result.id).toBe("existing-entry-id");
+      expect(publishAgentWrite).not.toHaveBeenCalled();
+    });
+  });
+
+  // ── Write-trust applied at the create path ──
+  describe("createManualWorkEntry — write-trust by source", () => {
+    it("keeps requested visibility for a high-trust source (agent → public)", async () => {
+      vi.mocked(createRawWorkEventIdempotent).mockResolvedValueOnce({
+        id: "raw-event-1",
+        created: true,
+      } as any);
+      const { add } = mockManualCollections();
+
+      const result = await createManualWorkEntry("builder-1", {
+        title: "Public agent write",
+        source: "agent",
+        visibility: "public",
+      });
+
+      expect(result.visibility).toBe("public");
+      expect(add).toHaveBeenCalledWith(
+        expect.objectContaining({ visibility: "public" }),
+      );
+    });
+
+    it("a high-trust source is not force-flagged as a draft", async () => {
+      vi.mocked(createRawWorkEventIdempotent).mockResolvedValueOnce({
+        id: "raw-event-1",
+        created: true,
+      } as any);
+      mockManualCollections();
+
+      const result = await createManualWorkEntry("builder-1", {
+        title: "GitHub-style write",
+        source: "github_commit",
+        visibility: "public",
+      });
+
+      expect(result.agentDrafted).toBe(false);
     });
   });
 

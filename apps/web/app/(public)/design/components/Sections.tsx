@@ -19,7 +19,6 @@ import {
   PROFILE_THEME_SWATCH,
   DEFAULT_PROFILE_THEME,
 } from "@/constants/profileThemes";
-import { BUFFALO_BRAND } from "@/tokens/brand";
 import { COLOR_PRIMITIVES } from "@/tokens/primitives/colors";
 import { SPACING_PRIMITIVES } from "@/tokens/primitives/spacing";
 import { FONT_SIZES, LETTER_SPACING } from "@/tokens/primitives/typography";
@@ -196,17 +195,17 @@ const STATUS_ROLES = [
   {
     name: "Success / live",
     role: "Brand blue — live, connected, active, done",
-    value: BUFFALO_BRAND.status.success,
+    value: COLOR_PRIMITIVES.blue[500],
   },
   {
     name: "Warning",
     role: "Muted repair amber, real status only",
-    value: BUFFALO_BRAND.status.warning,
+    value: COLOR_PRIMITIVES.amber[500],
   },
   {
     name: "Error",
     role: "Desaturated brick red, real status only",
-    value: BUFFALO_BRAND.status.error,
+    value: COLOR_PRIMITIVES.red[500],
   },
 ] as const;
 
@@ -236,19 +235,19 @@ export function ColorSection() {
           <Swatch
             name="Border / default"
             role="Default hairline on surfaces and cards"
-            value={BUFFALO_BRAND.border.default}
+            value={COLOR_PRIMITIVES.glass.border}
             border
           />
           <Swatch
             name="Border / hover"
             role="Interactive hover state"
-            value={BUFFALO_BRAND.border.hover}
+            value={COLOR_PRIMITIVES.glass.borderHover}
             border
           />
           <Swatch
             name="Border / strong"
             role="Emphasized edges"
-            value={BUFFALO_BRAND.border.strong}
+            value={COLOR_PRIMITIVES.glass.borderStrong}
             border
           />
         </div>

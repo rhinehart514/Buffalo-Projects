@@ -20,7 +20,14 @@ const focusRing =
  */
 export function AdaptiveNav() {
   const pathname = usePathname();
-  const { user, loading, initialized, signOut, builderHandle } = useAuthStore();
+  const {
+    user,
+    loading,
+    initialized,
+    signOut,
+    builderHandle,
+    routingUnlocked,
+  } = useAuthStore();
   const isEditor = pathname.startsWith("/edit/");
   const [mounted, setMounted] = useState(false);
   const isAuthenticated = mounted && initialized && !!user;
@@ -228,13 +235,25 @@ export function AdaptiveNav() {
           <div className="flex items-center gap-6">
             {isAuthenticated ? (
               <>
-                {/* Core authenticated nav */}
+                {/* Core authenticated nav — project-centric record home.
+                    "Opportunities" is an ADAPTIVE destination: it appears only
+                    once routing unlocks (Phase 3 / "the product notices you"),
+                    never a standing tab on a thin record. No social/discovery/
+                    feed entries. */}
                 <Link
                   href="/app"
                   className={`text-sm transition-colors ${isActive("/app")} hidden sm:block ${focusRing}`}
                 >
-                  Work
+                  Your record
                 </Link>
+                {routingUnlocked ? (
+                  <Link
+                    href="/app/opportunities"
+                    className={`text-sm transition-colors ${isActive("/app/opportunities")} hidden sm:block ${focusRing}`}
+                  >
+                    Opportunities
+                  </Link>
+                ) : null}
                 {/* User avatar dropdown */}
                 <div className="relative hidden sm:block" ref={userMenuRef}>
                   <Button
@@ -354,8 +373,17 @@ export function AdaptiveNav() {
               className={`text-sm transition-colors ${isActive("/app")} ${focusRing}`}
               onClick={closeMobileMenu}
             >
-              Work
+              Your record
             </Link>
+            {routingUnlocked ? (
+              <Link
+                href="/app/opportunities"
+                className={`text-sm transition-colors ${isActive("/app/opportunities")} ${focusRing}`}
+                onClick={closeMobileMenu}
+              >
+                Opportunities
+              </Link>
+            ) : null}
             <Link
               href={builderHandle ? `/b/${builderHandle}` : "/app"}
               className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}

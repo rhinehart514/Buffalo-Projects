@@ -107,7 +107,8 @@ const forbiddenActiveRoutePatterns = [
   /["'`]\/app\/profile(?:[/?#"'`]|$)/,
   /["'`]\/app\/project(?:[/?#"'`]|$)/,
   /["'`]\/app\/integrations(?:[/?#"'`]|$)/,
-  /["'`]\/app\/opportunities(?:[/?#"'`]|$)/,
+  // /app/opportunities is now a REAL adaptive route (Phase 3 Route inbox),
+  // revealed only once routing unlocks — no longer forbidden drift.
   /["'`]\/app\/analytics(?:[/?#"'`]|$)/,
   /["'`]\/app\/cohort(?:[/?#"'`]|$)/,
   /["'`]\/app\/sources(?:[/?#"'`]|$)/,
