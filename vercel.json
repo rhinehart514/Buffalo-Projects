@@ -35,6 +35,10 @@
     },
     { "path": "/api/cron/score-decay", "schedule": "0 7 * * *" },
     { "path": "/api/cron/score-snapshot", "schedule": "0 6 * * *" },
-    { "path": "/api/cron/github-sync", "schedule": "0 5 * * *" }
+    { "path": "/api/cron/github-sync", "schedule": "0 5 * * *" },
+    { "path": "/api/cron/grants-gov-ingest", "schedule": "0 4 * * *" },
+    { "path": "/api/cron/opportunity-freshness", "schedule": "0 9 * * *" },
+    { "path": "/api/cron/rss-poll", "schedule": "0 10 * * *" },
+    { "path": "/api/cron/calendar-poll", "schedule": "0 11 * * *" }
   ]
 }

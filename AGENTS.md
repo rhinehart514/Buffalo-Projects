@@ -51,10 +51,6 @@ context, and vouches. Project pages at `/b/[handle]/[project]` are
 drill-downs. The JSON twin at `/b/[handle]/json` is for agents and
 machines.
 
-The primary product noun is **work**, not "proof page." The core promise
-is **work velocity**: Buffalo Projects shows what a builder keeps
-shipping over time.
-
 The broader company thesis is ecosystem momentum:
 
 ```text
@@ -132,6 +128,27 @@ push back before coding.
 - Owner writes live under `/api/builder/*`.
 - Public reads live under `/api/builders/*`.
 - Do not add a third current-user namespace such as `/api/me/*`.
+
+## Scope Discipline
+
+The specific prohibitions below and under Product Rules are a denylist;
+they only catch the cases that were enumerated. The general rule catches
+the rest: build the minimum that satisfies the request, then stop.
+
+- Scope to the ask. A bug fix does not need the surrounding code cleaned
+  up. A small feature does not need extra configurability.
+- Do not add abstractions, helpers, packages, or namespaces for one-time
+  operations or hypothetical future needs. The right amount of structure
+  is the minimum the current task requires.
+- Do not add error handling, fallbacks, or validation for cases that
+  cannot occur. Trust internal code and framework guarantees. Validate
+  only at system boundaries: user input and external APIs.
+- Do not add comments, docstrings, or type annotations to code you did
+  not change. Comment only where the logic is not self-evident.
+
+This is the principle behind the specific "do not invent a package / do
+not add a namespace / do not duplicate a route" rules elsewhere in this
+file. When a case is not listed, default to the smaller change.
 
 ## Refuse Without Asking
 
