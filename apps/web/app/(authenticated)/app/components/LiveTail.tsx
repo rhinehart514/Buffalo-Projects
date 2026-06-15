@@ -19,6 +19,8 @@ import { useEffect, useRef } from "react";
 
 import type { LogActorKind, LogEntry } from "../lib/workLog";
 
+import { DURATION, EASE } from "@/lib/animations";
+
 interface LiveTailProps {
   groups: Array<{ label: string; entries: LogEntry[] }>;
   projectTitleFor: (projectId?: string) => string | undefined;
@@ -89,7 +91,7 @@ function TailRow({
       initial={animateIn ? { opacity: 0, y: -6 } : false}
       animate={{ opacity: 1, y: 0 }}
       exit={reduceMotion ? undefined : { opacity: 0, y: 6 }}
-      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: DURATION.enter, ease: EASE.out }}
       onClick={onSelect}
       aria-pressed={selected}
       className={`flex w-full items-start gap-3 rounded-card px-3 py-2 text-left transition-colors ${
@@ -168,21 +170,10 @@ export function LiveTail({
       {wired || refreshLabel ? (
         <div className="flex items-center gap-2 px-1">
           {wired ? (
-            <span className="relative inline-flex size-2 items-center justify-center">
-              {!reduceMotion ? (
-                <m.span
-                  className="absolute inset-0 rounded-full bg-primary"
-                  animate={{ scale: [1, 2.2], opacity: [0.5, 0] }}
-                  transition={{
-                    duration: 1.6,
-                    repeat: Infinity,
-                    ease: "easeOut",
-                  }}
-                  aria-hidden
-                />
-              ) : null}
-              <span className="relative size-2 rounded-full bg-primary" />
-            </span>
+            <span
+              className="size-2 shrink-0 rounded-full bg-primary"
+              aria-hidden
+            />
           ) : null}
           {wired ? (
             <span className="text-[11px] text-foreground-secondary">

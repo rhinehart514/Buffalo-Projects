@@ -13,7 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { Badge, Button, Card } from "@/components/ui-next";
+import { Badge, Button, MaterialLayer } from "@/components/ui-next";
 import {
   DEFAULT_PROFILE_THEME,
   PROFILE_THEME_LABELS,
@@ -208,10 +208,9 @@ export function OwnerToolbar({
     >
       {/* ── Customize panel (opens above the toolbar) ───────────────── */}
       {showCustomize && (
-        <Card
-          variant="raised"
-          padding="sm"
-          className="flex flex-col gap-3 border-border bg-card/80 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_8px_32px_-8px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:px-4 sm:py-3"
+        <MaterialLayer
+          tone="strong"
+          className="flex flex-col gap-3 rounded-shell p-3 sm:px-4 sm:py-3"
         >
           {/* Blocks: show/hide + reorder. Constrained to the real block set, so
               the page can't be made empty or ugly — only arranged. */}
@@ -227,7 +226,7 @@ export function OwnerToolbar({
                     onClick={() => toggleVisible(item.id)}
                     aria-label={item.visible ? "Hide block" : "Show block"}
                     aria-pressed={item.visible}
-                    className="flex size-6 shrink-0 items-center justify-center rounded-md text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground"
+                    className="flex size-11 shrink-0 items-center justify-center rounded-md text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground"
                   >
                     {item.visible ? (
                       <Eye size={14} strokeWidth={1.7} />
@@ -255,7 +254,7 @@ export function OwnerToolbar({
                       onClick={() => moveItem(index, -1)}
                       disabled={index === 0}
                       aria-label="Move up"
-                      className="flex size-6 items-center justify-center rounded-md text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
+                      className="flex size-11 items-center justify-center rounded-md text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
                     >
                       <ChevronUp size={14} strokeWidth={1.7} />
                     </button>
@@ -264,7 +263,7 @@ export function OwnerToolbar({
                       onClick={() => moveItem(index, 1)}
                       disabled={index === items.length - 1}
                       aria-label="Move down"
-                      className="flex size-6 items-center justify-center rounded-md text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
+                      className="flex size-11 items-center justify-center rounded-md text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
                     >
                       <ChevronDown size={14} strokeWidth={1.7} />
                     </button>
@@ -289,7 +288,7 @@ export function OwnerToolbar({
                     type="button"
                     onClick={() => pickTheme(t)}
                     aria-pressed={selected}
-                    className={`flex items-center gap-2 rounded-button border px-2.5 py-1.5 text-[12px] transition-colors ${
+                    className={`flex min-h-11 items-center gap-2 rounded-button border px-2.5 py-1.5 text-[12px] transition-colors ${
                       selected
                         ? "border-success/60 text-foreground"
                         : "border-border text-foreground-secondary hover:text-foreground"
@@ -307,14 +306,13 @@ export function OwnerToolbar({
               })}
             </div>
           </div>
-        </Card>
+        </MaterialLayer>
       )}
 
       {/* ── The toolbar ─────────────────────────────────────────────── */}
-      <Card
-        variant="raised"
-        padding="sm"
-        className="flex flex-col gap-1 border-border bg-card/65 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_8px_32px_-8px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:px-4 sm:py-3"
+      <MaterialLayer
+        tone="strong"
+        className="flex flex-col gap-1 rounded-shell p-3 sm:px-4 sm:py-3"
       >
         {/* Nav row */}
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
@@ -354,11 +352,11 @@ export function OwnerToolbar({
               )
             }
             onClick={() => setShowCustomize((v) => !v)}
-            className="h-7 px-3 text-xs"
+            className="min-h-11 px-3 text-xs"
           >
             Customize
           </Button>
-          <Button asChild size="sm" className="h-7 px-4 text-xs">
+          <Button asChild size="sm" className="min-h-11 px-4 text-xs">
             <Link href="/app">Edit record</Link>
           </Button>
           <span className="hidden text-border sm:inline">|</span>
@@ -366,7 +364,7 @@ export function OwnerToolbar({
             asChild
             variant="ghost"
             size="sm"
-            className="h-7 px-2 text-xs"
+            className="min-h-11 px-2 text-xs"
           >
             <Link href="/app">Workspace</Link>
           </Button>
@@ -396,7 +394,7 @@ export function OwnerToolbar({
             {copied === "app" ? "Copied!" : "Copy for application"}
           </Button>
         </div>
-      </Card>
+      </MaterialLayer>
     </div>
   );
 }

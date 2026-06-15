@@ -634,8 +634,9 @@ export default function SettingsPage() {
     : "/app/settings#account";
 
   return (
-    <PageShell contentClassName="max-w-[1000px]">
-      <div>
+    <PageShell
+      contentClassName="max-w-[1000px]"
+      header={
         <PageHeader
           eyebrow="Settings"
           title="Account and page settings."
@@ -658,7 +659,9 @@ export default function SettingsPage() {
             </>
           }
         />
-
+      }
+    >
+      <div>
         <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,680px)]">
           <SettingsSidenav active={active} onSelect={onSelect} />
 

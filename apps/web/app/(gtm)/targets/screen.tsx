@@ -1,11 +1,16 @@
 "use client";
 
-import { AnimatePresence, m, type Variants } from "framer-motion";
+import {
+  AnimatePresence,
+  m,
+  useReducedMotion,
+  type Variants,
+} from "framer-motion";
 import { ArrowUpRight, ChevronDown, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { BRAND_BLUE } from "@/data/buffalo-events";
-import { EASE } from "@/lib/animations";
+import { DURATION, EASE } from "@/lib/animations";
 import type { Target, TargetKind } from "@/lib/targets";
 
 // The two temporal lanes the catalog reads in. 'Building toward' is the live
@@ -40,7 +45,11 @@ const listVariants: Variants = {
 
 const itemVariants: Variants = {
   hidden: { opacity: 0, y: 6 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.26, ease: EASE.out } },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: DURATION.enter, ease: EASE.out },
+  },
 };
 
 /** A target is in the live lane unless the corpus marks it temporally past. */
@@ -160,7 +169,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function TargetRow({ target }: { target: Target }) {
+function TargetRow({ target, reduce }: { target: Target; reduce: boolean }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -200,10 +209,14 @@ function TargetRow({ target }: { target: Target }) {
       <AnimatePresence initial={false}>
         {open ? (
           <m.div
-            initial={{ opacity: 0, height: 0 }}
+            initial={reduce ? false : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: EASE.out }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            transition={
+              reduce
+                ? { duration: DURATION.micro }
+                : { duration: DURATION.exit, ease: EASE.out }
+            }
             className="overflow-hidden"
           >
             <div className="pb-5 pl-[64px] sm:pl-[112px]">
@@ -249,6 +262,7 @@ interface Props {
 }
 
 export function TargetsScreen({ targets }: Props) {
+  const reduce = useReducedMotion() ?? false;
   const [lane, setLane] = useState<Lane | "all">("building-toward");
   const [kind, setKind] = useState<TargetKind | "all">("all");
   const [query, setQuery] = useState("");
@@ -359,7 +373,7 @@ export function TargetsScreen({ targets }: Props) {
           <m.div
             key={`${lane}-${kind}`}
             variants={listVariants}
-            initial="hidden"
+            initial={reduce ? false : "hidden"}
             animate="show"
             className="mt-2"
           >
@@ -369,6 +383,7 @@ export function TargetsScreen({ targets }: Props) {
                   <TargetRow
                     key={`${target.kind}-${target.id}`}
                     target={target}
+                    reduce={reduce}
                   />
                 ))}
                 <div className="border-t border-border" />

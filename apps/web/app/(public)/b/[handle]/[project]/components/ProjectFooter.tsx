@@ -9,7 +9,7 @@ interface Props {
 export function ProjectFooter({ handle, builderHref }: Props) {
   const href = builderHref ?? `/b/${handle}`;
   return (
-    <div className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mt-6 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
       <Link
         href={href}
         className="text-xs text-foreground-secondary transition-colors hover:text-foreground"

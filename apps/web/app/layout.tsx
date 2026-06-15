@@ -4,10 +4,18 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
+// Display face is plumbed (Tailwind `font-display` utility) but not yet used by
+// any rendered surface. Keep it available without paying for it on the critical
+// path: `preload: false` drops the render-blocking preload link so the LCP text
+// paints on Geist (already loaded with size-adjust metrics) with zero font CLS;
+// `adjustFontFallback` derives fallback metrics so the swap-in is shift-free if
+// a surface ever adopts it.
 const clashDisplay = localFont({
   src: "./fonts/ClashDisplay-Variable.woff2",
   variable: "--font-display",
   display: "swap",
+  preload: false,
+  adjustFontFallback: "Arial",
 });
 
 import { Providers } from "./providers";

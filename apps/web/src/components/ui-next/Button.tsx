@@ -50,15 +50,17 @@ export const buttonVariants = cva(
           "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
       },
       size: {
-        // Canonical 3 + icons
-        sm: "h-8 px-3 text-xs gap-1.5 [&_svg]:size-4",
+        // Canonical 3 + icons. Coarse-pointer (touch) floors lift the 32px
+        // controls to the 44px tap target without touching desktop density.
+        sm: "h-8 px-3 text-xs gap-1.5 [&_svg]:size-4 pointer-coarse:min-h-11",
         md: "h-9 px-4 text-sm gap-2 [&_svg]:size-4",
         lg: "h-10 px-5 text-[0.9375rem] gap-2 [&_svg]:size-5",
         icon: "size-9 px-0 [&_svg]:size-4",
-        "icon-sm": "size-8 px-0 [&_svg]:size-4",
+        "icon-sm":
+          "size-8 px-0 [&_svg]:size-4 pointer-coarse:min-h-11 pointer-coarse:min-w-11",
         // Back-compat aliases
         default: "h-9 px-4 text-sm gap-2 [&_svg]:size-4",
-        xs: "h-8 px-3 text-xs gap-1.5 [&_svg]:size-4",
+        xs: "h-8 px-3 text-xs gap-1.5 [&_svg]:size-4 pointer-coarse:min-h-11",
         xl: "h-10 px-5 text-[0.9375rem] gap-2 [&_svg]:size-5",
         "icon-lg": "size-9 px-0 [&_svg]:size-4",
       },

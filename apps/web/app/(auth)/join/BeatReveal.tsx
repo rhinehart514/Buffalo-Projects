@@ -19,7 +19,7 @@ import { useState } from "react";
 
 import { Button, Input } from "@/components/ui-next";
 import { ArrowUpRight } from "@/icons";
-import { EASE } from "@/lib/animations";
+import { DURATION, EASE, enter, settle } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import type { SynthesisIdentity } from "@/types/synthesis";
 
@@ -92,17 +92,30 @@ export function BeatReveal({
 
   const stats = identity.stats.slice(0, 3);
 
+  // The reveal RESOLVES, it does not load: each stat blur-settles to its TRUE
+  // value first (staggered via the `settle` intent token — no count-up), then
+  // the through-line lands LAST via `enter`, and the one rationed blue
+  // underline is drawn once after it has arrived. Established register drops
+  // the staging entirely (delight is accuracy, not motion).
+  const STAT_STEP = 0.12; // gap between staggered stat arrivals
+  const statsSettleEnd = animate
+    ? STAT_STEP * Math.max(0, stats.length - 1)
+    : 0;
+  // The through-line enters once the stats have finished settling.
+  const throughLineDelay = animate ? statsSettleEnd + DURATION.settle * 0.5 : 0;
+  // The underline is drawn once the through-line itself has settled.
+  const underlineDelay = animate ? throughLineDelay + DURATION.enter : 0;
+
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-5">
         <p className="eyebrow">Your through-line</p>
 
         <m.h2
-          initial={
-            animate ? { opacity: 0, filter: "blur(8px)" } : { opacity: 1 }
-          }
-          animate={{ opacity: 1, filter: "blur(0px)" }}
-          transition={{ duration: 0.7, ease: EASE.gentle }}
+          variants={enter.resolve(!animate)}
+          initial="initial"
+          animate="animate"
+          transition={{ ...enter.transition, delay: throughLineDelay }}
           className={cn(
             "font-bold tracking-tight text-foreground",
             established
@@ -111,14 +124,15 @@ export function BeatReveal({
           )}
         >
           {identity.throughLine}
-          {/* The one rationed blue: a 2px underline drawn once under the line. */}
+          {/* The one rationed blue: a 2px underline drawn once after the line
+              has landed (the success channel IS the blue). */}
           <m.span
             aria-hidden="true"
             initial={animate ? { scaleX: 0 } : { scaleX: 1 }}
             animate={{ scaleX: 1 }}
             transition={{
-              duration: 0.5,
-              delay: animate ? 0.6 : 0,
+              duration: DURATION.settle,
+              delay: underlineDelay,
               ease: EASE.out,
             }}
             className="mt-2 block h-[2px] w-[3.5rem] origin-left bg-success"
@@ -131,12 +145,12 @@ export function BeatReveal({
           {stats.map((stat, index) => (
             <m.div
               key={`${stat.label}-${index}`}
-              initial={animate ? { y: 12, opacity: 0 } : { opacity: 1 }}
-              animate={{ y: 0, opacity: 1 }}
+              variants={settle.resolve(!animate)}
+              initial="initial"
+              animate="animate"
               transition={{
-                duration: 0.35,
-                delay: animate ? 0.4 + index * 0.12 : 0,
-                ease: EASE.out,
+                ...settle.transition,
+                delay: animate ? index * STAT_STEP : 0,
               }}
               className="flex flex-col gap-1 px-6 first:pl-0"
             >
@@ -168,9 +182,9 @@ export function BeatReveal({
 
       {shareOpen && (
         <m.div
-          initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, ease: EASE.out }}
+          variants={enter.resolve(reducedMotion)}
+          initial="initial"
+          animate="animate"
           className="flex flex-col gap-3 rounded-card border border-border bg-card/40 p-4"
         >
           <p className="text-[13px] text-foreground-secondary">

@@ -61,7 +61,11 @@ export function EmptyState({
     <div
       data-slot="empty-state"
       className={cn(
-        "flex flex-col items-center rounded-card border text-center",
+        // Shares the async-state triad's entrance rhythm: a single easeOut
+        // arrival (the authored `enter` intent, expressed in CSS so the
+        // surface stays server-renderable). `animate-in` is neutralized to a
+        // static block under prefers-reduced-motion globally.
+        "flex animate-in flex-col items-center rounded-card border text-center",
         sizeStyles[size].wrap,
         variantStyles[variant].wrap,
         className,

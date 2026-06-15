@@ -1,6 +1,11 @@
 "use client";
 
-import { AnimatePresence, m, type Variants } from "framer-motion";
+import {
+  AnimatePresence,
+  m,
+  useReducedMotion,
+  type Variants,
+} from "framer-motion";
 import { ArrowUpRight, ChevronDown, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -14,7 +19,7 @@ import {
   type EcosystemGroupId,
   type Room,
 } from "@/data/buffalo-events";
-import { EASE } from "@/lib/animations";
+import { DURATION, EASE } from "@/lib/animations";
 
 type TimeTab = "upcoming" | "recurring" | "past" | "all";
 
@@ -68,7 +73,11 @@ const listVariants: Variants = {
 
 const itemVariants: Variants = {
   hidden: { opacity: 0, y: 6 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.26, ease: EASE.out } },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: DURATION.enter, ease: EASE.out },
+  },
 };
 
 function matchesTimeTab(room: Room, tab: TimeTab, today: string): boolean {
@@ -196,7 +205,15 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function EventRow({ room, today }: { room: Room; today: string }) {
+function EventRow({
+  room,
+  today,
+  reduce,
+}: {
+  room: Room;
+  today: string;
+  reduce: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const group = ECOSYSTEM_GROUP_BY_ID[room.ecosystemGroup];
 
@@ -234,10 +251,14 @@ function EventRow({ room, today }: { room: Room; today: string }) {
       <AnimatePresence initial={false}>
         {open ? (
           <m.div
-            initial={{ opacity: 0, height: 0 }}
+            initial={reduce ? false : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: EASE.out }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            transition={
+              reduce
+                ? { duration: DURATION.micro }
+                : { duration: DURATION.exit, ease: EASE.out }
+            }
             className="overflow-hidden"
           >
             <div className="pb-5 pl-[64px] sm:pl-[112px]">
@@ -295,6 +316,7 @@ function EventRow({ room, today }: { room: Room; today: string }) {
 }
 
 export function EventsScreen() {
+  const reduce = useReducedMotion() ?? false;
   const [timeTab, setTimeTab] = useState<TimeTab>("upcoming");
   const [category, setCategory] = useState<EcosystemGroupId | "all">("all");
   const [query, setQuery] = useState("");
@@ -410,14 +432,19 @@ export function EventsScreen() {
           <m.div
             key={`${timeTab}-${category}`}
             variants={listVariants}
-            initial="hidden"
+            initial={reduce ? false : "hidden"}
             animate="show"
             className="mt-2"
           >
             {filtered.length > 0 ? (
               <>
                 {filtered.map((room) => (
-                  <EventRow key={room.id} room={room} today={today} />
+                  <EventRow
+                    key={room.id}
+                    room={room}
+                    today={today}
+                    reduce={reduce}
+                  />
                 ))}
                 <div className="border-t border-border" />
               </>

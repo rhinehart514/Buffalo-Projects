@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, m } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Check, X } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -9,7 +9,7 @@ import { cadenceBucket, todayIso } from "./shared";
 
 import { Button, Filter, Input, Textarea } from "@/components/ui-next";
 import { BRAND_BLUE, ROOMS } from "@/data/buffalo-events";
-import { EASE } from "@/lib/animations";
+import { DURATION, EASE } from "@/lib/animations";
 
 /**
  * One button -> one small modal. A claim is an interest tag for manual
@@ -398,6 +398,7 @@ function ClaimModal({
   target: ClaimTarget;
   onClose: () => void;
 }) {
+  const reduce = useReducedMotion() ?? false;
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);
@@ -437,7 +438,7 @@ function ClaimModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
+          transition={{ duration: DURATION.micro }}
         >
           <button
             type="button"
@@ -449,10 +450,14 @@ function ClaimModal({
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            initial={{ opacity: 0, y: 10, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: EASE.out }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            transition={
+              reduce
+                ? { duration: DURATION.micro }
+                : { duration: DURATION.exit, ease: EASE.out }
+            }
             className="relative mt-[14vh] w-[min(92vw,380px)] rounded-card border border-border bg-card p-4 shadow-lg"
           >
             <div className="mb-3 flex items-start justify-between gap-3">

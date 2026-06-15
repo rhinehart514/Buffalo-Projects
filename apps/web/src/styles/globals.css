@@ -302,6 +302,12 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
+    /* Firefox standard scrollbar — WebKit/Blink get the ::-webkit-scrollbar
+       rules below; Firefox only honors these two. Thin + a muted thumb on a
+       transparent track keeps the chrome unobtrusive and matches the
+       ::-webkit-scrollbar-thumb (bg-muted) treatment cross-browser. */
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted)) transparent;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -385,6 +391,7 @@
   button,
   label {
     -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
     user-select: none;
   }
 
@@ -815,6 +822,11 @@
   background-size:
     72px 72px,
     72px 72px;
+  -webkit-mask-image: radial-gradient(
+    circle at 36% 44%,
+    black 0 42%,
+    transparent 76%
+  );
   mask-image: radial-gradient(circle at 36% 44%, black 0 42%, transparent 76%);
   animation: buffalo-field-drift 12s cubic-bezier(0.25, 1, 0.5, 1) infinite
     alternate;
@@ -1175,6 +1187,25 @@
   *::after {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* ── No backdrop-filter support: solid-color glass fallback ──────────────
+   The dark glass-fill tokens are near-transparent (0.024–0.05) because the
+   floating chrome (auth nav pill + owner toolbar) leans on backdrop-blur to
+   stay legible over scrolling content. Where backdrop-filter is unsupported
+   (older Firefox, some embedded WebViews), that blur never lands, so a
+   near-transparent fill would leave the chrome unreadable. Repoint the
+   glass-fill tokens to the nearest opaque surface step — same move as the
+   reduced-transparency block above — so structure survives without the
+   filter. Tokens are channel-only HSL, re-wrapped as full colors. */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .dark {
+    --glass-fill: var(--surface);
+    --glass-fill-elevated: var(--surface-elevated);
+    --glass-fill-strong: var(--surface-elevated);
   }
 }
 

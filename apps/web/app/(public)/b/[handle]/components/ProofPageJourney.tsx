@@ -1,3 +1,4 @@
+import { Bot, Github, PenLine, Terminal } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import { ProofPageJourneyOwnerEmpty } from "./ProofPageJourneyOwnerEmpty";
@@ -63,6 +64,29 @@ function sourceLabel(source: WorkEntry["source"]): string {
       return "From AI assistant";
     default:
       return "Added by builder";
+  }
+}
+
+// The tool that authored an entry, shown as a glyph beside its source label.
+// AGENT-authored entries (an AI co-pilot via MCP/agent) carry the Bot glyph —
+// the one restraint-tinted mark, matching the per-project log. No quality
+// signal is attached; this is provenance only.
+function sourceGlyph(source: WorkEntry["source"]) {
+  switch (source) {
+    case "github_commit":
+    case "github_release":
+    case "github_pr":
+    case "github_issue":
+      return <Github size={12} strokeWidth={1.6} aria-hidden />;
+    case "mcp":
+    case "agent":
+      return (
+        <Bot size={12} strokeWidth={1.6} className="text-success" aria-hidden />
+      );
+    case "cli":
+      return <Terminal size={12} strokeWidth={1.6} aria-hidden />;
+    default:
+      return <PenLine size={12} strokeWidth={1.6} aria-hidden />;
   }
 }
 
@@ -410,11 +434,15 @@ export function ProofPageJourney({
                         <p className="text-sm leading-snug text-foreground">
                           {entry.title}
                         </p>
-                        <p className="mt-1 text-[11px] text-foreground-tertiary">
-                          {sourceLabel(entry.source)}
-                          {entry.projectId && projectNames.get(entry.projectId)
-                            ? ` · ${projectNames.get(entry.projectId)}`
-                            : ""}
+                        <p className="mt-1 flex items-center gap-1.5 text-[11px] text-foreground-tertiary">
+                          {sourceGlyph(entry.source)}
+                          <span>
+                            {sourceLabel(entry.source)}
+                            {entry.projectId &&
+                            projectNames.get(entry.projectId)
+                              ? ` · ${projectNames.get(entry.projectId)}`
+                              : ""}
+                          </span>
                         </p>
                         {entry.annotation && (
                           <p className="mt-1 text-xs leading-5 text-foreground-secondary">
@@ -456,8 +484,11 @@ export function ProofPageJourney({
                   <CardMeta className="text-foreground-tertiary">
                     {projectName ?? "Update"}
                   </CardMeta>
-                  <span className="text-[10px] text-foreground/30 block">
-                    {formatDate(date)}
+                  <span className="flex items-center gap-1.5 text-[10px] text-foreground-tertiary">
+                    {sourceGlyph(entry.source)}
+                    <span>
+                      {sourceLabel(entry.source)} · {formatDate(date)}
+                    </span>
                   </span>
                 </div>
 
