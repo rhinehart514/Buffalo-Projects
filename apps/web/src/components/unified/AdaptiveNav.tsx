@@ -342,7 +342,7 @@ export function AdaptiveNav() {
                   size="sm"
                   className={`hidden rounded-full px-5 text-sm font-semibold sm:inline-flex ${focusRing}`}
                 >
-                  <Link href="/join">Show your work</Link>
+                  <Link href="/#start">Show your work</Link>
                 </Button>
 
                 {/* Mobile hamburger — min 44px touch target (STACK.md §0). */}
@@ -439,7 +439,7 @@ export function AdaptiveNav() {
               Sign in
             </Link>
             <Link
-              href="/join"
+              href="/#start"
               className={`text-sm font-medium text-foreground hover:text-foreground transition-colors py-3 ${focusRing}`}
               onClick={closeMobileMenu}
             >

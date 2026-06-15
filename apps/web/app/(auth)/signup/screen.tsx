@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import {
   AuthAlert,
+  AuthAlertPresence,
   AuthDivider,
   AuthHeader,
   AuthIconButton,
@@ -131,14 +132,18 @@ export function SignUpScreen() {
           setHandleStatus("taken");
           toast.error("That handle was just taken. Pick another to finish.");
         } else {
-          toast.error("Couldn't finish setting up your page. Please try again.");
+          toast.error(
+            "Couldn't finish setting up your page. Please try again.",
+          );
         }
         return; // Do not strand the user on /app without a profile.
       }
     } catch (err) {
       setSubmitting(false);
       logger.error("Failed to create builder profile:", err);
-      toast.error("Couldn't reach the server to finish setup. Please try again.");
+      toast.error(
+        "Couldn't reach the server to finish setup. Please try again.",
+      );
       return; // Do not strand the user on /app without a profile.
     }
 
@@ -178,19 +183,21 @@ export function SignUpScreen() {
         }}
         className="flex flex-col gap-4"
       >
-        {error && (
-          <AuthAlert>
-            <p>{error}</p>
-            {error.includes("already has an account") && (
-              <AuthTextLink
-                href={signInHref}
-                className="mt-1 block text-[12px]"
-              >
-                Go to sign in &rarr;
-              </AuthTextLink>
-            )}
-          </AuthAlert>
-        )}
+        <AuthAlertPresence>
+          {error && (
+            <AuthAlert>
+              <p>{error}</p>
+              {error.includes("already has an account") && (
+                <AuthTextLink
+                  href={signInHref}
+                  className="mt-1 block text-[12px]"
+                >
+                  Go to sign in &rarr;
+                </AuthTextLink>
+              )}
+            </AuthAlert>
+          )}
+        </AuthAlertPresence>
 
         <AuthInput
           id="email"

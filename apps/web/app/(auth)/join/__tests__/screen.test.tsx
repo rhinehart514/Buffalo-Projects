@@ -71,9 +71,11 @@ vi.mock("firebase/auth", () => ({
 // re-runs that init and throws on jsdom's matchMedia, surfacing as a (recovered)
 // unhandled error that fails the suite's exit code. Reduced-motion detection is
 // browser behavior, not what these tests assert — stub it to a stable value.
+// We force `true` so BeatBecome reveals all at once (no arrival timers) and the
+// flow is deterministic under test.
 vi.mock("framer-motion", async () => {
   const actual = await vi.importActual<typeof FramerMotion>("framer-motion");
-  return { ...actual, useReducedMotion: () => false };
+  return { ...actual, useReducedMotion: () => true };
 });
 
 // jsdom's File has no Blob.text(); the bundle reader needs it.
@@ -114,7 +116,7 @@ const SYNTHESIS_RESULT = {
 };
 
 // Build a fetch mock. `synthesis` toggles whether the engine is configured —
-// when false it 503s and the flow falls back to the legacy include-rail save.
+// when false it 503s and the flow falls back to the legacy by-hand save.
 function buildFetch(opts: { synthesis: boolean }) {
   return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = input.toString();
@@ -188,11 +190,13 @@ describe("JoinScreen (paste-first synthesis session)", () => {
     global.fetch = buildFetch({ synthesis: true });
   });
 
-  it("opens on the work step — paste before any account exists", () => {
+  it("opens on DROP — paste before any account exists", () => {
     render(<JoinScreen />);
 
     expect(
-      screen.getByRole("heading", { name: "Add what you shipped" }),
+      screen.getByRole("heading", {
+        name: "What are you building in Buffalo?",
+      }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Keep this record" }),
@@ -200,59 +204,46 @@ describe("JoinScreen (paste-first synthesis session)", () => {
     expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
   }, 30_000);
 
-  it("parses a paste into the record preview with provenance", async () => {
+  it("parses a paste into the quiet record list", async () => {
     const user = userEvent.setup();
     render(<JoinScreen />);
 
     await user.type(
-      screen.getByPlaceholderText(/A repo URL, a Devpost project/),
+      screen.getByLabelText(/What you shipped/),
       "https://github.com/builder/puck-tracker",
     );
-    await user.click(screen.getByRole("button", { name: "Add to record" }));
+    await user.click(screen.getByRole("button", { name: "Add" }));
 
-    expect(await screen.findByDisplayValue("puck-tracker")).toBeInTheDocument();
-    expect(screen.getByText(/Sourced from GitHub/)).toBeInTheDocument();
+    // The added item shows in the calm list (title as text, not an input).
+    expect(await screen.findByText("puck-tracker")).toBeInTheDocument();
   }, 30_000);
 
-  it("runs the cinematic synthesis flow, then saves the curated record under the handle", async () => {
+  it("runs the BECOME read, then saves the curated record under the handle", async () => {
     const user = userEvent.setup();
     render(<JoinScreen />);
 
     await user.type(
-      screen.getByPlaceholderText(/A repo URL, a Devpost project/),
+      screen.getByLabelText(/What you shipped/),
       "https://github.com/builder/puck-tracker",
     );
-    await user.click(screen.getByRole("button", { name: "Add to record" }));
-    await screen.findByDisplayValue("puck-tracker");
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await screen.findByText("puck-tracker");
 
-    // Enter the show: the slider beat is first.
-    await user.click(screen.getByRole("button", { name: "Keep this record" }));
-    await screen.findByRole("heading", { name: "Where are you at?" });
+    // Enter BECOME — synthesis fires on entry.
+    await user.click(screen.getByRole("button", { name: "Build my record" }));
 
-    // Slider → watch → reveal → curation. Each beat has a single forward CTA.
-    await user.click(
-      await screen.findByRole("button", {
-        name: /watch it work|come together/i,
-      }),
-    );
-    // Watch beat: advance once the result is in.
-    await user.click(
-      await screen.findByRole("button", { name: /See the read/i }),
-    );
-    // Reveal beat: through-line is the real synthesized line.
+    // The through-line is the real synthesized line (no slider, no separate
+    // reveal beat — it settles in on the one BECOME surface).
     expect(
       await screen.findByText("You build tools for the rink."),
     ).toBeInTheDocument();
-    await user.click(await screen.findByRole("button", { name: "Keep going" }));
-    // Curation beat: push the one project forward, then claim.
-    await user.click(
-      await screen.findByRole("button", { name: "Push forward" }),
-    );
+
+    // Curation defaults to "all up front" — claim straight through.
     await user.click(
       await screen.findByRole("button", { name: "Claim your record" }),
     );
 
-    // Claim step.
+    // KEEP step.
     expect(
       await screen.findByRole("heading", { name: "Keep this record" }),
     ).toBeInTheDocument();
@@ -311,24 +302,21 @@ describe("JoinScreen (paste-first synthesis session)", () => {
     });
   }, 40_000);
 
-  it("falls back to the legacy save when the synthesis engine is unavailable", async () => {
+  it("falls back to the by-hand save when the synthesis engine is unavailable", async () => {
     global.fetch = buildFetch({ synthesis: false });
     const user = userEvent.setup();
     render(<JoinScreen />);
 
     await user.type(
-      screen.getByPlaceholderText(/A repo URL, a Devpost project/),
+      screen.getByLabelText(/What you shipped/),
       "https://github.com/builder/puck-tracker",
     );
-    await user.click(screen.getByRole("button", { name: "Add to record" }));
-    await screen.findByDisplayValue("puck-tracker");
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await screen.findByText("puck-tracker");
 
-    // The show still opens (the slider beat ran while synthesis 503'd behind
-    // it); the watch beat shows the honest fallback and lets the builder skip.
-    await user.click(screen.getByRole("button", { name: "Keep this record" }));
-    await screen.findByRole("heading", { name: "Where are you at?" });
-    // Skip the show jumps straight to the claim step on the legacy path.
-    await user.click(screen.getByRole("button", { name: /Skip the show/i }));
+    // Enter BECOME — synthesis 503s, so BECOME auto-bails to the claim step on
+    // the by-hand path rather than stranding the builder in an empty theater.
+    await user.click(screen.getByRole("button", { name: "Build my record" }));
 
     expect(
       await screen.findByRole("heading", { name: "Keep this record" }),
@@ -346,7 +334,7 @@ describe("JoinScreen (paste-first synthesis session)", () => {
       screen.getByRole("button", { name: "Claim & save privately" }),
     );
 
-    // Legacy path: the lead candidate saves via POST /api/builder.
+    // By-hand path: the lead candidate saves via POST /api/builder.
     await waitFor(() => {
       const builderPost = (
         global.fetch as ReturnType<typeof vi.fn>

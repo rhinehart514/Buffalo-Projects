@@ -142,16 +142,14 @@ export {
   BORDER_WIDTH,
   Z_INDEX,
   BACKDROP_BLUR,
-
-  // Motion (Apple-style)
-  DURATION,
-  EASING,
-  SPRING,
-  MOTION,
-  TRANSITION,
-  DELAY,
-  KEYFRAMES,
 } from "./primitives";
+
+// Motion is NOT exported from the token layer. The authored "Settle" motion
+// language is the single source of truth — import durations/easings/variants
+// from `@/lib/animations`, and Tailwind reads timing straight from
+// `tokens/generated/scales`. The old Apple-inspired token motion layer
+// (primitives/motion.ts + semantic/motion.ts) was deleted; it duplicated the
+// scale and encoded patterns the doctrine bans (pulse-loop, hover-lift).
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // UTILITY FUNCTIONS

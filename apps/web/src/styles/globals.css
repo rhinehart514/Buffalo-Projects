@@ -500,6 +500,22 @@
     color: hsl(var(--foreground-secondary));
   }
 
+  /* Live JSON-twin highlighting (agents page). A neutral three-step ramp,
+     not rainbow syntax color — keys read brightest, values quietest. Blue
+     stays reserved for the live 200 marker, never the code. */
+  .twin-code {
+    tab-size: 2;
+  }
+  .twin-key {
+    color: hsl(var(--foreground));
+  }
+  .twin-str {
+    color: hsl(var(--foreground-secondary));
+  }
+  .twin-val {
+    color: hsl(var(--foreground-tertiary));
+  }
+
   /* AnchoredPopover panel — browser-positioned top-layer popover.
      With anchor positioning it sits under its trigger and flips when it
      would clip; without it the UA's centered placement is the fallback. */
@@ -535,7 +551,8 @@
   }
 
   .animate-in {
-    animation: animate-in 0.4s cubic-bezier(0, 0, 0.58, 1);
+    /* 280ms keeps modal/dialog reveals under Emil's 300ms UI ceiling. */
+    animation: animate-in 0.28s cubic-bezier(0, 0, 0.58, 1);
   }
 
   @keyframes animate-in {
@@ -572,6 +589,20 @@
   :focus-visible {
     outline: 2px solid hsl(var(--ring) / 0.45);
     outline-offset: 2px;
+  }
+
+  /* Text fields show focus through their own quiet field chrome (Input
+     primitive border / composer), never the global ring. Browsers match
+     :focus-visible on text inputs even on mouse click, so the global ring
+     painted a detached blue box on EVERY click across the app. Buttons,
+     links, and other interactive controls keep the ring for keyboard
+     wayfinding. (Founder call 2026-06-15: the blue click-outline read as
+     garbage; keyboard a11y on real controls is preserved.) */
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  [contenteditable="true"]:focus-visible {
+    outline: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -713,20 +744,16 @@
   @apply rounded-card border border-border bg-card font-sans text-sm text-foreground;
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: -200% center;
-  }
-  100% {
-    background-position: 200% center;
-  }
-}
+/* NOTE: the old `.animate-shimmer` (an infinite `background-position` loop) was
+   removed — it had no consumers and contradicted the Settle rule "single sweep,
+   never loop". The framer `shimmer` variant in lib/animations.ts (one sweep,
+   then rest) is the canonical loading sheen. */
 
-.animate-shimmer {
-  animation: shimmer 2s linear infinite;
-}
-
-/* Skeleton loading placeholder — sheen sweep, content-shaped */
+/* Skeleton loading placeholder — sheen sweep, content-shaped.
+   SANCTIONED LOOP: like `spin`, the skeleton sweep loops only while genuine
+   blocking work is in flight, and stops the instant content replaces it. This
+   is the one loading affordance allowed to repeat (see the carve-out list in
+   lib/animations.ts). Reduced motion holds it static (below). */
 @keyframes skeleton-sweep {
   100% {
     transform: translateX(100%);
@@ -810,6 +837,15 @@
   transform: scale(0.98);
 }
 
+/* SANCTIONED AMBIENT CARVE-OUT (landing only).
+   The drifting field grid, the source "current" sweeps, and the composer's
+   blinking caret below are continuous loops — a deliberate exception to the
+   Settle "never loop" rule, in the same spirit as <TheField/>'s living shader.
+   They are decorative, behind text, pointer-events:none, and fully neutralized
+   under prefers-reduced-motion by the global guard. Kept on the landing as
+   ambient texture; never used on the record/workspace surfaces. The perf cost
+   of animating background-position here is accepted for a single masked layer
+   behind the hero. See the carve-out list in lib/animations.ts. */
 .buffalo-landing-field {
   position: absolute;
   inset: 0;
@@ -1103,8 +1139,10 @@
   }
 }
 
+/* CSS mirror of the `enter` token for the server-rendered vouch surface —
+   same EASE.out curve as the authored motion language, not a generic ease. */
 .animate-vouch-success {
-  animation: vouchSuccess 300ms ease-out;
+  animation: vouchSuccess 300ms cubic-bezier(0, 0, 0.58, 1);
 }
 
 /* ── Curated public-record themes ───────────────────────────────────────
@@ -1268,5 +1306,28 @@
   *::after {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* ── Landing — scoped warm-light theme (Direction B) ──────────────────────
+   The app is dark by default; the public landing runs a warm-light scope by
+   re-declaring the theme tokens on its root. Custom properties resolve to the
+   nearest ancestor that sets them, so this overrides the `.dark` tokens for the
+   landing subtree only. Brand blue stays rationed. Promote to first-class light
+   tokens once the direction is locked. */
+@layer base {
+  .landing-light {
+    --background: 43 20% 95%;
+    --foreground: 45 19% 8%;
+    --card: 43 30% 99%;
+    --card-foreground: 45 19% 8%;
+    --muted: 43 14% 90%;
+    --muted-foreground: 45 8% 38%;
+    --foreground-secondary: 45 8% 38%;
+    --foreground-tertiary: 45 7% 50%;
+    --border: 45 14% 10% / 0.1;
+    --border-strong: 45 14% 10% / 0.18;
+    --success: 219 87% 56%;
+    color-scheme: light;
   }
 }

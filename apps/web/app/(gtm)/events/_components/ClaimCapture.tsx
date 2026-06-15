@@ -8,8 +8,8 @@ import { createPortal } from "react-dom";
 import { cadenceBucket, todayIso } from "./shared";
 
 import { Button, Filter, Input, Textarea } from "@/components/ui-next";
-import { BRAND_BLUE, ROOMS } from "@/data/buffalo-events";
-import { DURATION, EASE } from "@/lib/animations";
+import { ROOMS } from "@/data/buffalo-events";
+import { DURATION, EASE, settle } from "@/lib/animations";
 
 /**
  * One button -> one small modal. A claim is an interest tag for manual
@@ -134,6 +134,7 @@ function ClaimForm({
   target: ClaimTarget;
   onClose: () => void;
 }) {
+  const reduce = useReducedMotion() ?? false;
   const defaultRelationship: Relationship =
     target.kind === "suggest"
       ? "adding_event"
@@ -222,10 +223,15 @@ function ClaimForm({
   if (status === "done") {
     return (
       <div className="py-2">
-        <div className="flex items-center gap-2 text-[14px] text-foreground">
-          <Check className="h-4 w-4" style={{ color: BRAND_BLUE }} />
+        <m.div
+          variants={settle.resolve(reduce)}
+          initial="initial"
+          animate="animate"
+          className="flex items-center gap-2 text-[14px] text-foreground"
+        >
+          <Check className="h-4 w-4 text-foreground-tertiary" />
           <span className="font-medium">{doneMessage}</span>
-        </div>
+        </m.div>
         <Button
           type="button"
           size="sm"

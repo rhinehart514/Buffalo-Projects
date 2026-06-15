@@ -1,0 +1,469 @@
+"use client";
+
+import { useTransitionRouter } from "next-view-transitions";
+import {
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+import { Button } from "@/components/ui-next";
+import {
+  ArrowRight,
+  ArrowUp,
+  FileText,
+  Github,
+  Link2,
+  MessageSquare,
+  X,
+} from "@/icons";
+import { VT_RECORD, vtStyle } from "@/lib/continuity";
+import { seedJoinInputs } from "@/lib/joinSeed";
+import { cn } from "@/lib/utils";
+
+/**
+ * The landing composer. One centered surface that stacks the sources of what a
+ * visitor built — a repo, a link, a file, or a sentence — then hands the raw
+ * stack to /join (via sessionStorage) where it's parsed and synthesized. No
+ * network here; the record is built where the product delivers it.
+ *
+ * Shape: describe-first textarea + in-box Repo / Link / File tools + a circular
+ * send that commits the staged input into a project row, with suggestion pills
+ * below and a single Continue primary. All of it on the design system — neutral
+ * ink, the rationed blue/success focus, hairline borders, theme-aware tokens
+ * (DESIGN.md). The composer carries VT_RECORD so it morphs into /join.
+ */
+
+type Mode = "repo" | "link" | "file";
+type Attachment = { id: string; mode: Mode; label: string; raw: string };
+type Project = {
+  id: string;
+  name: string;
+  desc: string;
+  icon: Mode;
+  raws: string[];
+};
+
+const ICON: Record<Mode, typeof Github> = {
+  repo: Github,
+  link: Link2,
+  file: FileText,
+};
+
+const SUGGESTIONS: { mode: Mode | "describe"; label: string }[] = [
+  { mode: "repo", label: "Paste a GitHub repo" },
+  { mode: "link", label: "Link a live demo" },
+  { mode: "file", label: "Upload a resume or paper" },
+  { mode: "describe", label: "Describe a research project" },
+];
+
+export function LandingComposer() {
+  const router = useTransitionRouter();
+
+  const [text, setText] = useState("");
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [urlMode, setUrlMode] = useState<Exclude<Mode, "file"> | null>(null);
+  const [urlValue, setUrlValue] = useState("");
+  const [handingOff, setHandingOff] = useState(false);
+
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  const urlRef = useRef<HTMLInputElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const idRef = useRef(0);
+  const nextId = () => `chip-${(idRef.current += 1)}`;
+
+  const canSend = text.trim().length > 0 || attachments.length > 0;
+  const canContinue = projects.length > 0 || canSend;
+
+  const nameFromUrl = (v: string, mode: Mode) => {
+    const t = v.trim().replace(/\/+$/, "");
+    if (mode === "repo") {
+      return (
+        t.replace(/^https?:\/\//, "").replace(/^(github|gitlab)\.com\//i, "") ||
+        t
+      );
+    }
+    try {
+      return new URL(
+        t.startsWith("http") ? t : `https://${t}`,
+      ).hostname.replace(/^www\./, "");
+    } catch {
+      return t;
+    }
+  };
+
+  const openUrl = (mode: Exclude<Mode, "file">) => {
+    setUrlMode((cur) => (cur === mode ? null : mode));
+    setUrlValue("");
+  };
+
+  // Focus the URL field once it mounts (avoids a browser global in an event handler).
+  useEffect(() => {
+    if (urlMode) {
+      urlRef.current?.focus();
+    }
+  }, [urlMode]);
+
+  const addUrl = () => {
+    const v = urlValue.trim();
+    if (!v || !urlMode) {
+      return;
+    }
+    setAttachments((cur) => [
+      ...cur,
+      { id: nextId(), mode: urlMode, label: nameFromUrl(v, urlMode), raw: v },
+    ]);
+    setUrlValue("");
+    setUrlMode(null);
+    taRef.current?.focus();
+  };
+
+  const addFile = (f: File | undefined) => {
+    if (!f) {
+      return;
+    }
+    const kb = Math.max(1, Math.round(f.size / 1024));
+    const raw = kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
+    setAttachments((cur) => [
+      ...cur,
+      { id: nextId(), mode: "file", label: f.name, raw },
+    ]);
+  };
+
+  const removeAttachment = (id: string) =>
+    setAttachments((cur) => cur.filter((a) => a.id !== id));
+  const removeProject = (id: string) =>
+    setProjects((cur) => cur.filter((p) => p.id !== id));
+
+  // Send commits the staged text + attachments into a project row.
+  const send = useCallback(() => {
+    if (!canSend) {
+      return;
+    }
+    const t = text.trim();
+    const lead = attachments[0];
+    const name = lead
+      ? lead.label
+      : t.split("\n")[0].slice(0, 48) || "Untitled project";
+    const desc = lead
+      ? t || `Attached: ${attachments.map((a) => a.label).join(", ")}`
+      : "Described";
+    const icon: Mode = lead ? lead.mode : "file";
+    const raws = [...(t ? [t] : []), ...attachments.map((a) => a.raw)];
+    setProjects((cur) => [...cur, { id: nextId(), name, desc, icon, raws }]);
+    setText("");
+    setAttachments([]);
+    taRef.current?.focus();
+  }, [canSend, text, attachments]);
+
+  const onTextKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      send();
+    }
+  };
+
+  const onSuggest = (mode: Mode | "describe") => {
+    if (mode === "repo" || mode === "link") {
+      openUrl(mode);
+    } else if (mode === "file") {
+      fileRef.current?.click();
+    } else {
+      taRef.current?.focus();
+    }
+  };
+
+  // Continue hands the raw stack (committed projects + any staged input) to
+  // /join via sessionStorage — the product-critical wiring.
+  const onContinue = useCallback(() => {
+    if (handingOff) {
+      return;
+    }
+    const raws = [
+      ...projects.flatMap((p) => p.raws),
+      ...(text.trim() ? [text.trim()] : []),
+      ...attachments.map((a) => a.raw),
+    ];
+    if (raws.length === 0) {
+      return;
+    }
+    setHandingOff(true);
+    seedJoinInputs(raws);
+    router.push("/join");
+  }, [handingOff, projects, text, attachments, router]);
+
+  return (
+    <div className="mx-auto w-full max-w-[640px]">
+      {/* Composer — on-system chrome. Lifts on focus; carries VT_RECORD into /join. */}
+      <div
+        style={vtStyle(VT_RECORD)}
+        className={cn(
+          "relative w-full rounded-input bg-background text-left",
+          "border border-border-strong transition-[border-color,transform] duration-200 ease-out",
+          // Quiet focus, matching the mock: a neutral border shift + a subtle
+          // lift. No saturated blue halo, no offset gap — those read as garbage.
+          "focus-within:border-foreground/30 focus-within:-translate-y-0.5 motion-reduce:transform-none",
+        )}
+      >
+        {attachments.length > 0 && (
+          <div className="flex flex-wrap gap-2 px-4 pt-3.5">
+            {attachments.map((a) => {
+              const Icon = ICON[a.mode];
+              return (
+                <span
+                  key={a.id}
+                  className="inline-flex max-w-[300px] items-center gap-1.5 rounded-full border border-border bg-card py-1 pl-2.5 pr-1.5 text-[12.5px] font-medium text-foreground"
+                >
+                  <Icon
+                    className="size-3.5 shrink-0 text-foreground-secondary"
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{a.label}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeAttachment(a.id)}
+                    aria-label={`Remove ${a.label}`}
+                    className="focus-blue ml-0.5 grid size-5 shrink-0 place-items-center rounded-full text-foreground-tertiary transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    <X className="size-3" strokeWidth={2} aria-hidden="true" />
+                  </button>
+                </span>
+              );
+            })}
+          </div>
+        )}
+
+        <textarea
+          ref={taRef}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={onTextKey}
+          placeholder="Describe what you built — what it does, who it's for, why it's proof…"
+          rows={2}
+          aria-label="Describe what you built, or attach a repo, link, or file"
+          className="w-full resize-none bg-transparent px-4 pt-3.5 pb-2 text-[0.9375rem] text-foreground outline-hidden placeholder:text-foreground-secondary/55"
+        />
+
+        {urlMode && (
+          <div className="mx-3 mb-1 flex items-center gap-2 rounded-input border border-border-strong bg-card pl-3 pr-1.5">
+            {urlMode === "repo" ? (
+              <Github
+                className="size-4 shrink-0 text-foreground-tertiary"
+                strokeWidth={1.8}
+                aria-hidden="true"
+              />
+            ) : (
+              <Link2
+                className="size-4 shrink-0 text-foreground-tertiary"
+                strokeWidth={1.8}
+                aria-hidden="true"
+              />
+            )}
+            <input
+              ref={urlRef}
+              value={urlValue}
+              onChange={(e) => setUrlValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addUrl();
+                }
+                if (e.key === "Escape") {
+                  setUrlMode(null);
+                }
+              }}
+              placeholder={
+                urlMode === "repo"
+                  ? "github.com/you/project"
+                  : "https://yourproject.com"
+              }
+              autoComplete="off"
+              spellCheck={false}
+              style={{ outline: "none" }}
+              className="flex-1 bg-transparent py-2.5 text-sm text-foreground placeholder:text-foreground-secondary/55"
+            />
+            <Button type="button" variant="primary" size="sm" onClick={addUrl}>
+              Attach
+            </Button>
+          </div>
+        )}
+
+        {/* Action row: source tools + visibility on the left, circular send on the right. */}
+        <div className="flex items-center justify-between gap-3 px-3 pb-3 pt-1">
+          <div className="flex min-w-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={() => openUrl("repo")}
+              aria-pressed={urlMode === "repo"}
+              className={cn(
+                "focus-blue inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-medium transition-colors",
+                urlMode === "repo"
+                  ? "bg-muted text-foreground"
+                  : "text-foreground-tertiary hover:bg-muted/50 hover:text-foreground",
+              )}
+            >
+              <Github
+                className="size-3.5 shrink-0"
+                strokeWidth={1.8}
+                aria-hidden="true"
+              />
+              Repo
+            </button>
+            <button
+              type="button"
+              onClick={() => openUrl("link")}
+              aria-pressed={urlMode === "link"}
+              className={cn(
+                "focus-blue inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-medium transition-colors",
+                urlMode === "link"
+                  ? "bg-muted text-foreground"
+                  : "text-foreground-tertiary hover:bg-muted/50 hover:text-foreground",
+              )}
+            >
+              <Link2
+                className="size-3.5 shrink-0"
+                strokeWidth={1.8}
+                aria-hidden="true"
+              />
+              Link
+            </button>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="focus-blue inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-medium text-foreground-tertiary transition-colors hover:bg-muted/50 hover:text-foreground"
+            >
+              <FileText
+                className="size-3.5 shrink-0"
+                strokeWidth={1.8}
+                aria-hidden="true"
+              />
+              File
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              hidden
+              accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.key,.ppt,.pptx"
+              onChange={(e) => {
+                addFile(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2.5">
+            <span className="text-[11.5px] text-foreground-tertiary">
+              Private
+            </span>
+            <Button
+              type="button"
+              variant={canSend ? "primary" : "secondary"}
+              size="icon"
+              className="rounded-full"
+              disabled={!canSend}
+              onClick={send}
+              aria-label="Add to your stack"
+            >
+              <ArrowUp aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Suggestion pills */}
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        {SUGGESTIONS.map(({ mode, label }) => {
+          const Icon = mode === "describe" ? MessageSquare : ICON[mode];
+          return (
+            <button
+              key={label}
+              type="button"
+              onClick={() => onSuggest(mode)}
+              className="focus-blue inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2 text-[13px] font-medium text-foreground-secondary transition-colors hover:border-border-hover hover:bg-muted/50 hover:text-foreground"
+            >
+              <Icon
+                className="size-3.5 shrink-0"
+                strokeWidth={1.8}
+                aria-hidden="true"
+              />
+              {label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Your projects */}
+      {projects.length > 0 && (
+        <div className="mt-8">
+          <p className="mb-2.5 px-1 text-[13px] font-semibold text-foreground-secondary">
+            Your projects ·{" "}
+            <span className="tabular-nums">{projects.length}</span>
+          </p>
+          <div className="flex flex-col gap-2">
+            {projects.map((p) => {
+              const Icon = ICON[p.icon];
+              return (
+                <div
+                  key={p.id}
+                  className="flex items-center gap-3 rounded-input border border-border bg-card px-3.5 py-3"
+                >
+                  <Icon
+                    className="size-4 shrink-0 text-foreground-secondary"
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14.5px] font-medium text-foreground">
+                      {p.name}
+                    </span>
+                    <span className="block truncate text-[12.5px] text-foreground-tertiary">
+                      {p.desc}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => removeProject(p.id)}
+                    aria-label={`Remove ${p.name}`}
+                    className="focus-blue grid size-7 shrink-0 place-items-center rounded-full text-foreground-tertiary transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    <X
+                      className="size-3.5"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Trust + Continue */}
+      <div className="mt-5 flex flex-col items-center gap-3">
+        <Button
+          type="button"
+          size="lg"
+          variant={canContinue ? "primary" : "secondary"}
+          rightIcon={<ArrowRight />}
+          isLoading={handingOff}
+          disabled={!canContinue}
+          onClick={onContinue}
+        >
+          {projects.length > 1
+            ? `Continue with ${projects.length} projects`
+            : "Continue"}
+        </Button>
+        <p className="max-w-[48ch] text-center text-[13px] leading-[1.55] text-foreground-secondary">
+          No account needed to begin, and nothing is public until you publish
+          it. Works for anything you build — code, hardware, research, design,
+          civic.
+        </p>
+      </div>
+    </div>
+  );
+}

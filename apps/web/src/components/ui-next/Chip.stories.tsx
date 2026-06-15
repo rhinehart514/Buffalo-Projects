@@ -1,34 +1,61 @@
 import type { Story } from "@ladle/react";
-import { Chip, SkillChip, TagChip, AvatarChip } from "./Chip";
+import { useState } from "react";
+
+import { AvatarChip, Chip, SkillChip, TagChip } from "./Chip";
 
 export const Default: Story = () => (
-  <div className="flex gap-2 flex-wrap">
-    <Chip>Default Chip</Chip>
-    <Chip variant="secondary">Secondary</Chip>
-    <Chip variant="outline">Outline</Chip>
+  <div className="flex flex-wrap gap-2">
+    <Chip>Default</Chip>
+    <Chip variant="status">Status</Chip>
+    <Chip size="sm">Small</Chip>
+    <Chip size="lg">Large</Chip>
   </div>
 );
 
+export const Selectable: Story = () => {
+  const tags = ["Code", "Hardware", "Civic", "Docs"];
+  const [picked, setPicked] = useState<string[]>(["Code"]);
+  return (
+    <div className="flex flex-wrap gap-2">
+      {tags.map((tag) => (
+        <Chip
+          key={tag}
+          selected={picked.includes(tag)}
+          onClick={() =>
+            setPicked((prev) =>
+              prev.includes(tag)
+                ? prev.filter((t) => t !== tag)
+                : [...prev, tag],
+            )
+          }
+        >
+          {tag}
+        </Chip>
+      ))}
+    </div>
+  );
+};
+
 export const Skills: Story = () => (
-  <div className="flex gap-2 flex-wrap">
-    <SkillChip>React</SkillChip>
-    <SkillChip>TypeScript</SkillChip>
-    <SkillChip>Node.js</SkillChip>
-    <SkillChip>Tailwind CSS</SkillChip>
+  <div className="flex flex-wrap gap-2">
+    <SkillChip skill="React" />
+    <SkillChip skill="TypeScript" />
+    <SkillChip skill="Node.js" />
+    <SkillChip skill="Tailwind CSS" />
   </div>
 );
 
 export const Tags: Story = () => (
-  <div className="flex gap-2 flex-wrap">
-    <TagChip>Design</TagChip>
-    <TagChip>Frontend</TagChip>
-    <TagChip>Backend</TagChip>
-    <TagChip>DevOps</TagChip>
+  <div className="flex flex-wrap gap-2">
+    <TagChip tag="Design" onRemove={() => {}} />
+    <TagChip tag="Frontend" onRemove={() => {}} />
+    <TagChip tag="Backend" onRemove={() => {}} />
+    <TagChip tag="DevOps" onRemove={() => {}} />
   </div>
 );
 
 export const Avatars: Story = () => (
-  <div className="flex gap-2 flex-wrap">
+  <div className="flex flex-wrap gap-2">
     <AvatarChip name="John Doe" />
     <AvatarChip name="Jane Smith" />
     <AvatarChip name="Alex Johnson" />

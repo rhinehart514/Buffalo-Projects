@@ -1,8 +1,8 @@
 "use client";
 
 import { ExternalLink, Plus, Settings } from "lucide-react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Link } from "next-view-transitions";
 import {
   useCallback,
   useEffect,
@@ -36,6 +36,8 @@ import {
   Textarea,
   type Match,
 } from "@/components/ui-next";
+import { TheField } from "@/components/visual/TheField";
+import { VT_RECORD, vtStyle } from "@/lib/continuity";
 import { deriveRoutingReadiness, matchIsStrong } from "@/lib/readiness";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project } from "@/types/domain";
@@ -223,6 +225,33 @@ export function HomeScreen() {
   );
   const log = useMemo(() => buildWorkLog(workEntries), [workEntries]);
 
+  // ── PRESENCE intensity (ambient half) ──
+  // TheField behind the header lives off the builder's REAL recent cadence —
+  // how much shipping happened in the last ~30 days, decayed toward "now". No
+  // fabricated energy: an idle record reads calm (≈0), a record with several
+  // recent updates reads alive (→1). Honest texture, never a meter.
+  const recentCadence = useMemo(() => {
+    if (workEntries.length === 0) {
+      return 0;
+    }
+    const now = Date.now();
+    const WINDOW_MS = 30 * 24 * 60 * 60 * 1000; // 30-day window
+    // Sum a per-entry weight that decays linearly to zero across the window.
+    const weight = workEntries.reduce((acc, entry) => {
+      const t = new Date(entry.occurredAt ?? entry.createdAt ?? now).getTime();
+      if (Number.isNaN(t)) {
+        return acc;
+      }
+      const age = now - t;
+      if (age < 0 || age > WINDOW_MS) {
+        return acc;
+      }
+      return acc + (1 - age / WINDOW_MS);
+    }, 0);
+    // ~5 weighted recent updates saturates the field; clamp to 0..1.
+    return Math.max(0, Math.min(1, weight / 5));
+  }, [workEntries]);
+
   // ── Routing readiness ("the product notices you") ──
   // Derived from REAL record signal (matchable tags/domain + proven liveness),
   // never a count or a meter. When unlocked, Opportunities becomes an adaptive
@@ -290,6 +319,10 @@ export function HomeScreen() {
     entryId: string;
   } | null>(null);
   const [sawLiveAgentWrite, setSawLiveAgentWrite] = useState(false);
+  // PRESENCE flash key for TheField behind the header. Set to the entry id of
+  // the most recent REAL agent write; each distinct value fires ONE blue settle
+  // across the field. Null = ambient-only (no flash). Never a pulse or loop.
+  const [presenceFlashKey, setPresenceFlashKey] = useState<string | null>(null);
 
   useAgentPresence({
     enabled: viewState === "ready" && Boolean(builder),
@@ -300,6 +333,8 @@ export function HomeScreen() {
           ...(event.projectId ? { projectId: event.projectId } : {}),
           entryId: event.entryId,
         });
+        // One honest blue settle across the field, keyed to this write.
+        setPresenceFlashKey(event.entryId);
         // Pull the new entry in so it staggers into the flashing card.
         void fetchData();
       },
@@ -446,35 +481,51 @@ export function HomeScreen() {
 
   return (
     <PageShell contentClassName="max-w-[1000px] pb-24">
-      <PageHeader
-        eyebrow="Buffalo Projects"
-        title="Your record"
-        actions={
-          <>
-            <Button asChild variant="ghost" leftIcon={<Settings size={16} />}>
-              <Link href="/app/settings">Settings</Link>
-            </Button>
-            {builder.handle ? (
-              <Button
-                asChild
-                variant="secondary"
-                leftIcon={<ExternalLink size={16} />}
-              >
-                <Link href={`/b/${builder.handle}`}>Your public page</Link>
+      {/* PRESENCE — the hub is its canonical home. TheField sits BEHIND the
+          header: a low, living brand texture whose energy scales with the
+          builder's REAL recent cadence, plus a single blue settle on each real
+          agent write (presenceFlashKey). Reduced-motion + no-WebGL fall back to
+          a calm static gradient (handled inside TheField). aria-hidden,
+          pointer-events-none, masked to fade at the edges so copy always wins. */}
+      <div className="relative -mx-4 -mt-2 mb-2 px-4 pt-2 sm:-mx-8 sm:px-8">
+        <TheField intensity={recentCadence} flashKey={presenceFlashKey} />
+        {/* CONTINUITY: the record shell. Navigating between the public record
+            (/b/[handle], reading mode) and here (tend mode) morphs this header
+            into the public identity frame — both carry VT_RECORD, one per page,
+            so the record persists across the read/tend boundary instead of
+            hard-cutting. TheField stays out of the morph (it sits behind). */}
+        <PageHeader
+          style={vtStyle(VT_RECORD)}
+          className="relative z-10 mb-0"
+          eyebrow="Buffalo Projects"
+          title="Your record"
+          actions={
+            <>
+              <Button asChild variant="ghost" leftIcon={<Settings size={16} />}>
+                <Link href="/app/settings">Settings</Link>
               </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                leftIcon={<ExternalLink size={16} />}
-                disabled
-                title="Set a handle in Settings to get your public page"
-              >
-                Your public page
-              </Button>
-            )}
-          </>
-        }
-      />
+              {builder.handle ? (
+                <Button
+                  asChild
+                  variant="secondary"
+                  leftIcon={<ExternalLink size={16} />}
+                >
+                  <Link href={`/b/${builder.handle}`}>Your public page</Link>
+                </Button>
+              ) : (
+                <Button
+                  variant="secondary"
+                  leftIcon={<ExternalLink size={16} />}
+                  disabled
+                  title="Set a handle in Settings to get your public page"
+                >
+                  Your public page
+                </Button>
+              )}
+            </>
+          }
+        />
+      </div>
 
       <div className="mt-2 flex flex-col gap-10">
         {recognition ? <RecognitionLine milestone={recognition} /> : null}

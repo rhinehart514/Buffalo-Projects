@@ -1,59 +1,96 @@
 /**
- * Chip - compact labels for skills, tags, avatars, and tool context.
+ * Chip - interactive token for skills, tags, avatars, and filter selection.
+ *
+ * Chip is the *interactive* half of the Badge/Chip boundary (PRIMITIVES.md
+ * §2): it selects, filters, or dismisses. Non-interactive labels and counts
+ * are `Badge`; status pills are `StatusTag`.
+ *
+ * - `selected` is the chip's primary state (Read.cv / Langdock pattern):
+ *   a subtle blue fill, the single rationed accent for "active / chosen".
+ * - Interactive chips render as a real `<button>` with `aria-pressed`.
+ * - Motion is calm: color/border only, no transform (DESIGN.md / §1). The
+ *   former framer scale entrance is removed.
  */
 
 "use client";
 
-import { m } from "framer-motion";
+import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
-import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
-type ChipVariant = "default" | "skill" | "avatar" | "status";
-type ChipSize = "sm" | "md" | "lg";
+export const chipVariants = cva(
+  [
+    "inline-flex items-center rounded-full font-medium leading-none whitespace-nowrap",
+    "transition-[background-color,border-color,color,opacity] duration-150",
+    "[&_svg]:shrink-0",
+  ],
+  {
+    variants: {
+      variant: {
+        default: "border border-border bg-transparent text-foreground",
+        skill: "border border-border bg-transparent text-foreground",
+        avatar: "border border-border bg-transparent text-foreground",
+        status: "border border-border bg-transparent text-foreground-secondary",
+      },
+      size: {
+        sm: "h-6 gap-1.5 px-2.5 text-xs",
+        md: "h-7 gap-1.5 px-3 text-xs",
+        lg: "h-8 gap-2 px-3.5 text-sm",
+      },
+      interactive: {
+        true: "focus-blue cursor-pointer hover:bg-foreground/[0.04]",
+        false: "",
+      },
+      // Selected is the chip's primary state — the one rationed blue accent.
+      selected: {
+        true: "border-success/40 bg-success/10 text-success",
+        false: "",
+      },
+    },
+    compoundVariants: [
+      { variant: "avatar", className: "pl-1" },
+      {
+        selected: true,
+        interactive: true,
+        className: "hover:bg-success/15",
+      },
+    ],
+    defaultVariants: {
+      variant: "default",
+      size: "md",
+      interactive: false,
+      selected: false,
+    },
+  },
+);
+
+type ChipVariant = NonNullable<VariantProps<typeof chipVariants>["variant"]>;
+type ChipSize = NonNullable<VariantProps<typeof chipVariants>["size"]>;
 
 interface ChipProps extends Omit<
-  ComponentPropsWithoutRef<"span">,
+  ComponentPropsWithoutRef<"button">,
   "onDrag" | "onDragStart" | "onDragEnd" | "onAnimationStart" | "onAnimationEnd"
 > {
   variant?: ChipVariant;
   size?: ChipSize;
   icon?: ReactNode;
   avatar?: string;
+  /** Render with blue selected fill + `aria-pressed`. Implies interactive. */
+  selected?: boolean;
+  /** Force button semantics + hover affordance. Auto-on when selectable/clickable. */
+  interactive?: boolean;
   dismissible?: boolean;
   onDismiss?: () => void;
+  /** @deprecated no-op — chips no longer animate (calm motion, §1). */
   animated?: boolean;
 }
 
-const VARIANT_STYLES: Record<ChipVariant, string> = {
-  default: `
-    bg-transparent
-    border border-border
-    text-foreground
-  `,
-  skill: `
-    bg-transparent
-    border border-border
-    text-foreground
-  `,
-  avatar: `
-    bg-transparent
-    border border-border
-    text-foreground
-  `,
-  status: `
-    bg-transparent
-    border border-border
-    text-foreground-secondary
-  `,
-};
-
-const SIZE_STYLES: Record<ChipSize, string> = {
-  sm: "h-7 px-2.5 text-xs gap-1.5",
-  md: "h-9 px-3.5 text-sm gap-2",
-  lg: "h-10 px-4 text-sm gap-2",
+const AVATAR_SIZES: Record<ChipSize, string> = {
+  sm: "size-4",
+  md: "size-5",
+  lg: "size-6",
 };
 
 export function Chip({
@@ -61,44 +98,41 @@ export function Chip({
   size = "md",
   icon,
   avatar,
+  selected,
+  interactive,
   dismissible = false,
   onDismiss,
-  animated = false,
+  animated: _animated,
   className,
   children,
+  onClick,
+  type,
   ...props
 }: ChipProps) {
-  const Component = animated ? m.span : "span";
-
-  const animationProps = animated
-    ? {
-        initial: { opacity: 0, scale: 0.9 },
-        animate: { opacity: 1, scale: 1 },
-        exit: { opacity: 0, scale: 0.9 },
-        transition: ANIMATIONS.enter.transition,
-      }
-    : {};
+  // Selectable/clickable chips become real buttons — but a dismissible chip
+  // keeps a nested X button, so it must stay a span (no button-in-button).
+  const isInteractive =
+    interactive ?? (selected !== undefined || typeof onClick === "function");
+  const asButton = isInteractive && !dismissible;
+  const Component = asButton ? "button" : "span";
 
   return (
     <Component
+      data-slot="chip"
+      type={asButton ? (type ?? "button") : undefined}
+      aria-pressed={asButton && selected !== undefined ? selected : undefined}
+      onClick={onClick}
       className={cn(
-        "inline-flex items-center rounded-full",
-        "font-medium transition-[background-color,border-color,color,opacity,transform] duration-150",
-        VARIANT_STYLES[variant],
-        SIZE_STYLES[size],
-        variant === "avatar" && "pl-1",
+        chipVariants({ variant, size, interactive: isInteractive, selected }),
         className,
       )}
-      {...animationProps}
       {...props}
     >
       {avatar && (
-        <div
+        <span
           className={cn(
             "rounded-full bg-muted/45 bg-cover bg-center",
-            size === "sm" && "size-5",
-            size === "md" && "size-7",
-            size === "lg" && "size-8",
+            AVATAR_SIZES[size],
           )}
           style={{ backgroundImage: `url(${avatar})` }}
         />

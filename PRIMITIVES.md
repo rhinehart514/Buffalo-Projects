@@ -133,8 +133,13 @@ neutral track. Sits on the `h-9` control line in a row.
 queued | failed | idle`.** Color map: `live`/`done` = blue, `building` =
 amber, `failed` = red, `queued`/`idle` = neutral. Static dot only.
 
-- **`StatusTag`** — labeled status pill, `h-5`, CI/log-grade (matches Vercel
-  deployment state). `dot` + label, optional `mono` for codes/durations/hashes.
+- **`StatusTag`** — CI/log-grade status, `h-5`, **dot-led**. Two emphasis
+  levels: `calm` (default — the dot carries the tone color, the label stays
+  neutral; the Vercel/Linear deploy-list idiom) and `pill` (the louder
+  bordered/tinted form, reserved for places status must shout — a failed
+  deploy, a standalone live marker). `dot` + label, optional `mono` for
+  codes/durations/hashes. The calm default keeps blue/amber/red rationed so a
+  real signal still reads loud in a dense list.
 - **`StatusDot`** — the bare dot atom, re-typed to `TelemetryTone` (was
   `online/offline/away/busy`).
 - **Deleted:** `StatusPill` and `InlineBadge` (the latter was mistakenly
@@ -142,12 +147,19 @@ amber, `failed` = red, `queued`/`idle` = neutral. Static dot only.
   `StatusTag`.
 
 **Badge vs Chip — enforced boundary:**
-- **`Badge`** — non-interactive label / count. No click. (`StatBadge`, the
-  delta indicator, stays as a Badge-family stat.)
+- **`Badge`** — non-interactive label / count. No click, no leading status
+  dot (dot+label is `StatusTag`'s job). (`StatBadge`, the delta indicator,
+  stays as a Badge-family stat.) *Audit (2026-06-15): the
+  variant × appearance × size matrix is fully in use across 59 callers, with
+  17 relying on the implicit solid default — so it is kept intact, not pruned.
+  `appearance="outline"` is a de-facto alias of `light`.*
 - **`Chip`** — interactive token (selectable / removable): skills, tags,
-  filters. `SkillChip` / `TagChip` / `AvatarChip` / `ChoiceCard` are Chip
-  presets. `BadgeButton` folds into `Chip`. `BadgeDot` / `Dot` fold into
-  `StatusDot`.
+  filters. **CVA recipe** (`chipVariants`), matching Badge/Rail. **`selected`
+  is the primary state** — a single rationed blue fill, rendered as a real
+  `<button>` with `aria-pressed`. Sizes `sm h-6 · md h-7 · lg h-8`. Motion is
+  color-only — the former framer scale entrance is removed (calm motion, §1).
+  `SkillChip` / `TagChip` / `AvatarChip` / `ChoiceCard` are Chip presets.
+  `BadgeButton` folds into `Chip`. `BadgeDot` / `Dot` fold into `StatusDot`.
 
 ### Surfaces
 

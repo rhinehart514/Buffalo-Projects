@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import {
   AuthAlert,
+  AuthAlertPresence,
   AuthDivider,
   AuthHeader,
   AuthInput,
@@ -174,11 +175,13 @@ export function SignInScreen() {
         }}
         className="flex flex-col gap-4"
       >
-        {formError && (
-          <AuthAlert>
-            <p>{formError}</p>
-          </AuthAlert>
-        )}
+        <AuthAlertPresence>
+          {formError && (
+            <AuthAlert>
+              <p>{formError}</p>
+            </AuthAlert>
+          )}
+        </AuthAlertPresence>
 
         <AuthInput
           id="email"

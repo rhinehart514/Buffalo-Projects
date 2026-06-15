@@ -38,6 +38,7 @@ import { toast } from "sonner";
 import type { LogEntry, LogActorKind } from "../lib/workLog";
 import { isProjectLive } from "../projects/projects-proof-triage";
 
+import { CatchItem, CatchList, TrustMarker } from "@/components/motion";
 import { Button, Surface, Textarea } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
 import type { Project, Vouch } from "@/types/domain";
@@ -372,16 +373,25 @@ export function ProjectDetailPanel({
             the first update.
           </p>
         ) : (
-          <ul className="flex flex-col divide-y divide-border/50">
+          // CATCH — when work enters the record it lands and SETTLES with weight
+          // (spring, no bounce); the leading provenance glyph goes blue → neutral
+          // as it settles (TrustMarker), the "confirmed, now at rest" beat.
+          // CatchList's initial={false} means only newly-ARRIVED entries (e.g. a
+          // live agent write that just refetched in) perform the gesture — the
+          // already-present rows don't replay on open. Reduced motion → fade only.
+          <CatchList
+            as="ul"
+            className="flex flex-col divide-y divide-border/50"
+          >
             {sortedEntries.slice(0, 8).map((entry) => (
-              <li
+              <CatchItem
+                as="li"
                 key={entry.id}
                 className="flex items-start gap-3 py-2.5"
-                data-actor={entry.actor.kind}
               >
-                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
+                <TrustMarker className="mt-0.5 size-5 items-center justify-center rounded-full bg-muted text-foreground-secondary">
                   {actorIcon(entry.actor.kind)}
-                </span>
+                </TrustMarker>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] leading-5 text-foreground">
                     {entry.title}
@@ -391,9 +401,9 @@ export function ProjectDetailPanel({
                     <span className="opacity-70">{entry.actor.label}</span>
                   </span>
                 </span>
-              </li>
+              </CatchItem>
             ))}
-          </ul>
+          </CatchList>
         )}
       </PanelSection>
 

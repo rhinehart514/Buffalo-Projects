@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { CommandDemos } from "./components/CommandDemos";
+import { GestureDemos } from "./components/GestureDemos";
 import { InputDemos } from "./components/InputDemos";
 import { ListDemos } from "./components/ListDemos";
 import { MotionDemos } from "./components/MotionDemos";
@@ -83,6 +84,13 @@ export default function DesignPage() {
       >
         <MotionDemos />
         <NavigationMotionNotes />
+      </DocSection>
+      <DocSection
+        id="gestures"
+        eyebrow="Gestures"
+        title="The four sanctioned gestures"
+      >
+        <GestureDemos />
       </DocSection>
       <DocSection
         id="states"

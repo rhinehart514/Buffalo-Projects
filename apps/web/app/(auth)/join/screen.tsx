@@ -2,30 +2,19 @@
 
 import { useReducedMotion } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { BeatCuration } from "./BeatCuration";
-import { BeatReveal } from "./BeatReveal";
-import { BeatSlider } from "./BeatSlider";
-import { BeatWatch } from "./BeatWatch";
+import { BeatBecome } from "./BeatBecome";
 import { JoinAccountStep } from "./JoinAccountStep";
+import { JoinDropStep } from "./JoinDropStep";
 import {
   JOIN_DRAFT_KEY as DRAFT_KEY,
   projectBodyFromCandidate,
   type JoinCandidate,
   type JoinDraft,
-  type JoinStep,
 } from "./JoinShared";
 import { JoinTokenInvite } from "./JoinTokenInvite";
-import { JoinWorkStep } from "./JoinWorkStep";
-import { SynthesisScroll } from "./SynthesisScroll";
 import {
   candidatesToRawItems,
   useSynthesisSession,
@@ -35,6 +24,7 @@ import {
 import { AuthTextLink, FocusShell } from "@/components/auth/FocusShell";
 import type { HandleStatus } from "@/components/auth/useHandleAvailability";
 import { ROOMS } from "@/data/buffalo-events";
+import { VT_RECORD } from "@/lib/continuity";
 import { suggestHandle } from "@/lib/handle";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
@@ -48,11 +38,12 @@ type AccountState =
   | "anonymous"
   | "checking"
   | "complete" // account + a work page already exist → nothing to do here
-  | "active"; // run the paste-first flow (work and/or account step)
+  | "active"; // run the paste-first flow
 
-// The cinematic beats that run between the dump (work step) and the claim
-// (account step) once synthesis succeeds.
-type SynthesisBeat = "slider" | "watch" | "reveal" | "curation";
+// The three moments of the cold-start flow (rebuild 2026-06-15). One shell, no
+// chrome flip: DROP one input → BECOME the live read + curate once → KEEP the
+// only form.
+type Phase = "drop" | "become" | "account";
 
 function readDraft(): JoinDraft | null {
   try {
@@ -96,7 +87,7 @@ export function JoinScreen() {
   const reducedMotion = useReducedMotion() ?? false;
   const { user, loading: authLoading, initialized } = useAuthStore();
 
-  const [step, setStep] = useState<JoinStep>("work");
+  const [phase, setPhase] = useState<Phase>("drop");
   const [handle, setHandle] = useState("");
   // Optional display name from the claim step — without it every email
   // signup's public page is headlined by a title-cased handle.
@@ -107,23 +98,23 @@ export function JoinScreen() {
     useState<ExistingBuilderSummary | null>(null);
 
   const [candidates, setCandidatesState] = useState<JoinCandidate[]>([]);
+  // Legacy-save primary: never set by DROP (curation lives on BECOME now). It is
+  // restored from a draft for back-compat; the legacy save falls back to the
+  // first included item when null.
   const [primaryId, setPrimaryId] = useState<string | null>(null);
   const [eventRef, setEventRef] = useState<string | null>(refParam);
   const [saving, setSaving] = useState(false);
 
   // ── Synthesis session state ──────────────────────────────────────────
   const session = useSynthesisSession();
-  // Null = not in the cinematic flow (plain work/account steps). A beat = the
-  // session is running.
-  const [beat, setBeat] = useState<SynthesisBeat | null>(null);
-  const [register, setRegister] = useState(0.3);
-  const [intent, setIntent] = useState<string | null>(null);
+  // The honesty-valve answer carried forward from BECOME (sharpens, never
+  // invents).
   const [questionAnswer, setQuestionAnswer] = useState("");
-  // The curated plan, captured at the end of curation so the save path is
+  // The curated plan, captured when BECOME hands off so the save path is
   // deterministic even if the session re-renders.
   const savePlanRef = useRef<SavePlanProject[] | null>(null);
 
-  // Once the visitor is moving through the flow (continue clicked, account
+  // Once the visitor is moving through the flow (build clicked, account
   // submitting), auth-state changes (signUp mid-flow) must not re-route them.
   const flowStartedRef = useRef(false);
 
@@ -187,7 +178,7 @@ export function JoinScreen() {
       setExistingBuilder(null);
       setAccountState("anonymous");
       if (!flowStartedRef.current) {
-        setStep("work");
+        setPhase("drop");
       }
       return;
     }
@@ -209,7 +200,7 @@ export function JoinScreen() {
           if (active) {
             setExistingBuilder(null);
             setAccountState("active");
-            setStep("work");
+            setPhase("drop");
           }
           return;
         }
@@ -241,9 +232,9 @@ export function JoinScreen() {
         }
 
         // Returning from GitHub OAuth, or an account that exists without a
-        // work page yet → resume on the work step. A finished page → done,
-        // UNLESS a collected draft is waiting (e.g. pasted anonymously, then
-        // signed in to an existing account) — never silently eat a draft.
+        // work page yet → resume on DROP. A finished page → done, UNLESS a
+        // collected draft is waiting (e.g. pasted anonymously, then signed in
+        // to an existing account) — never silently eat a draft.
         const pendingDraft = readDraft();
         if (
           hasFinishedOnboarding(builder) &&
@@ -253,13 +244,13 @@ export function JoinScreen() {
           setAccountState("complete");
         } else {
           setAccountState("active");
-          setStep("work");
+          setPhase("drop");
         }
       } catch {
         if (active) {
           setExistingBuilder(null);
           setAccountState("active");
-          setStep("work");
+          setPhase("drop");
         }
       }
     })();
@@ -270,10 +261,9 @@ export function JoinScreen() {
   }, [user, authLoading, initialized, justConnectedGithub]);
 
   // ── SAVE: the legacy (non-synthesis) path ────────────────────────────
-  // Used when synthesis is unavailable/failed, or for a returning builder.
-  // Save the collected record under the claimed handle: the lead work creates
-  // the builder's default work page, the rest become additional projects, and
-  // an event arrival is logged as a claim for the founder's manual review.
+  // Used when synthesis is unavailable/failed/skipped, or for a returning
+  // builder. The lead work creates the builder's default work page, the rest
+  // become additional projects, and an event arrival is logged as a claim.
   const saveRecord = useCallback(
     async (claimedHandle: string) => {
       const included = candidates.filter((c) => c.included && c.title.trim());
@@ -335,7 +325,7 @@ export function JoinScreen() {
             };
             if (primaryRes.status === 409) {
               setHandleStatus("taken");
-              setStep("account");
+              setPhase("account");
               toast.error(
                 d.error ?? "That handle was just taken — pick another.",
               );
@@ -453,8 +443,6 @@ export function JoinScreen() {
   //     work page + first work entry; then PUT curation:"featured", order:0.
   //   • Each other project → POST /api/builder/projects (curation + order); its
   //     remaining source items → POST /api/builder/work-entries.
-  //   • Every sourceItem under a project → a WorkEntry (projectId, source
-  //     "manual", title, occurredAt/dateKey set, visibility = the project's).
   const saveSynthesizedRecord = useCallback(
     async (claimedHandle: string, plan: SavePlanProject[]) => {
       if (plan.length === 0) {
@@ -544,8 +532,7 @@ export function JoinScreen() {
             };
             if (primaryRes.status === 409) {
               setHandleStatus("taken");
-              setBeat(null);
-              setStep("account");
+              setPhase("account");
               toast.error(
                 d.error ?? "That handle was just taken — pick another.",
               );
@@ -669,13 +656,14 @@ export function JoinScreen() {
     [existingBuilder, displayName, event, router],
   );
 
-  // ── Beat transitions ─────────────────────────────────────────────────
+  // ── Phase transitions ────────────────────────────────────────────────
 
-  // Work step "continue": fire synthesis and enter the cinematic flow. The
-  // fetch runs WHILE the slider beat plays (honest latency-filler). A returning
-  // builder with a handle skips the show and saves straight away (their record
-  // already exists — synthesis is the cold-start onboarding wow, not a re-run).
-  const onWorkContinue = useCallback(() => {
+  // DROP → BECOME: fire synthesis and enter the live read. The fetch runs WHILE
+  // the assembly plays (honest latency — the left column shows the real items
+  // already parsed). No slider, no intent: the engine uses the honest
+  // work-weight register. A returning builder with a handle skips the show and
+  // saves straight away (their record exists — synthesis is cold-start wow).
+  const onBuild = useCallback(() => {
     flowStartedRef.current = true;
     if (user && existingBuilder?.handle) {
       void saveRecord(existingBuilder.handle);
@@ -686,32 +674,22 @@ export function JoinScreen() {
       toast.error("Add at least one work item to continue.");
       return;
     }
-    // Fire synthesis now; it computes behind the slider/intent beat.
-    session.run(rawItems, register, intent ?? undefined);
-    setBeat("slider");
-  }, [
-    user,
-    existingBuilder,
-    saveRecord,
-    candidates,
-    session,
-    register,
-    intent,
-  ]);
+    session.run(rawItems);
+    setPhase("become");
+  }, [user, existingBuilder, saveRecord, candidates, session]);
 
-  // Skip the show: jump straight to the claim step. If synthesis already
-  // produced a plan, the curated structure (defaults: all foreground) is kept;
-  // otherwise the legacy save runs over the raw candidates.
-  const onSkipShow = useCallback(() => {
-    setBeat(null);
-    setStep("account");
-  }, []);
-
-  const onCurationDone = useCallback(() => {
+  // BECOME → KEEP (curated): capture the curated plan for the save.
+  const onClaim = useCallback(() => {
     savePlanRef.current = session.toSavePlan();
-    setBeat(null);
-    setStep("account");
+    setPhase("account");
   }, [session]);
+
+  // BECOME → KEEP (by hand): skip the show / engine down. No plan captured, so
+  // the legacy save runs over the raw candidates — work is never lost.
+  const onSkipBecome = useCallback(() => {
+    savePlanRef.current = null;
+    setPhase("account");
+  }, []);
 
   const onAccountComplete = useCallback(() => {
     flowStartedRef.current = true;
@@ -755,134 +733,77 @@ export function JoinScreen() {
     );
   }
 
-  // ── The cinematic synthesis flow (full-bleed, chrome stripped) ─────────
-  if (beat) {
-    const projects = session.result?.projects ?? [];
-    const rawItems = candidatesToRawItems(candidates);
-    const identity = session.result?.identity ?? null;
-
-    let body: ReactNode = null;
-    if (beat === "slider") {
-      body = (
-        <BeatSlider
-          register={register}
-          onRegisterChange={setRegister}
-          intent={intent}
-          onIntentChange={setIntent}
-          onContinue={() => setBeat("watch")}
-        />
-      );
-    } else if (beat === "watch") {
-      body = (
-        <BeatWatch
-          status={session.status}
-          projects={projects}
-          rawItems={rawItems}
-          reducedMotion={reducedMotion}
-          onDone={() => {
-            // Engine down / no clusters → leave the show and finish by hand on
-            // the legacy path; never strand the builder in an empty deck.
-            if (projects.length === 0) {
-              onSkipShow();
-              return;
-            }
-            setBeat(identity ? "reveal" : "curation");
-          }}
-        />
-      );
-    } else if (beat === "reveal" && identity) {
-      body = (
-        <BeatReveal
-          identity={identity}
-          name={displayName}
-          handle={handle}
-          reducedMotion={reducedMotion}
-          questionAnswer={questionAnswer}
-          onAnswerChange={setQuestionAnswer}
-          onContinue={() => setBeat("curation")}
-        />
-      );
-    } else if (beat === "curation") {
-      body = (
-        <BeatCuration
-          projects={projects}
-          curation={session.curation}
-          framings={session.framings}
-          onTier={session.setTier}
-          onFraming={session.setFraming}
-          fetchFraming={session.fetchFraming}
-          onReorder={session.reorderForeground}
-          onDone={onCurationDone}
-        />
-      );
-    }
-
-    // No projects at all (engine down before any cluster) → bail to the claim
-    // step on the legacy path rather than show an empty theater.
-    if (!body) {
-      return (
-        <SynthesisScroll beatKey="empty" onSkip={onSkipShow}>
-          <div className="flex flex-col gap-4">
-            <p className="text-[15px] text-foreground-secondary">
-              We&apos;ll set this up by hand — your work is safe.
-            </p>
-          </div>
-        </SynthesisScroll>
-      );
-    }
-
-    return (
-      <div className="fixed inset-0 z-[60] overflow-y-auto">
-        <SynthesisScroll
-          beatKey={beat}
-          onSkip={beat === "curation" ? null : onSkipShow}
-        >
-          {body}
-        </SynthesisScroll>
-      </div>
-    );
-  }
-
   const emailLocal = user?.email ? (user.email.split("@")[0] ?? "") : "";
   const handleSuggestions = suggestionsFromEmail(emailLocal);
   const includedCount = candidates.filter(
     (c) => c.included && c.title.trim(),
   ).length;
 
+  // One shell across all three moments — the register never flips (the old
+  // full-bleed theater overlay is gone). DROP is the centered hero that
+  // continues the landing; BECOME opens wide for the read; KEEP is the form.
+  const shellWidth = phase === "become" ? 880 : phase === "drop" ? 680 : 560;
+
   return (
     <FocusShell
-      align="top"
-      variant={step === "work" ? "band" : "card"}
-      maxWidth={step === "work" ? 1040 : 560}
+      align={phase === "drop" ? "center" : "top"}
+      variant={phase === "account" ? "card" : "band"}
+      maxWidth={shellWidth}
+      // CONTINUITY: receive the landing record preview's morph. The preview
+      // frame (LandingComposer) carries the same VT_RECORD name, so it
+      // persists and grows into the join surface instead of hard-cutting.
+      vtName={VT_RECORD}
       cardClassName="border-border shadow-sm"
       fineprint={
-        user ? (
-          <p className="text-[13px] text-foreground-secondary">
-            Signed in as {user.email ?? "your account"}.
-          </p>
-        ) : (
-          <p className="text-[13px] text-foreground-secondary">
-            Already have an account?{" "}
-            <AuthTextLink href="/signin">Sign in &rarr;</AuthTextLink>
-          </p>
-        )
+        phase === "drop" ? (
+          user ? (
+            <p className="text-[13px] text-foreground-secondary">
+              Signed in as {user.email ?? "your account"}.
+            </p>
+          ) : (
+            <p className="text-[13px] text-foreground-secondary">
+              Already have an account?{" "}
+              <AuthTextLink href="/signin">Sign in &rarr;</AuthTextLink>
+            </p>
+          )
+        ) : undefined
       }
     >
-      {step === "work" && (
-        <JoinWorkStep
+      {phase === "drop" && (
+        <JoinDropStep
           mode={user ? "authed" : "anonymous"}
           candidates={candidates}
           setCandidates={setCandidates}
-          primaryId={primaryId}
-          setPrimaryId={setPrimaryId}
           eventName={event?.name ?? null}
           justConnectedGithub={justConnectedGithub}
-          onContinue={onWorkContinue}
-          continuing={saving}
+          onBuild={onBuild}
+          building={saving}
         />
       )}
 
-      {step === "account" && (
+      {phase === "become" && (
+        <BeatBecome
+          status={session.status}
+          projects={session.result?.projects ?? []}
+          rawItems={candidatesToRawItems(candidates)}
+          identity={session.result?.identity ?? null}
+          curation={session.curation}
+          framings={session.framings}
+          reducedMotion={reducedMotion}
+          name={displayName}
+          handle={handle}
+          questionAnswer={questionAnswer}
+          onAnswerChange={setQuestionAnswer}
+          onTier={session.setTier}
+          onFraming={session.setFraming}
+          fetchFraming={session.fetchFraming}
+          onReorder={session.reorderForeground}
+          onClaim={onClaim}
+          onSkip={onSkipBecome}
+        />
+      )}
+
+      {phase === "account" && (
         <JoinAccountStep
           name={displayName}
           setName={setDisplayName}
@@ -902,7 +823,7 @@ export function JoinScreen() {
           }
           saving={saving}
           onComplete={onAccountComplete}
-          onBack={() => setStep("work")}
+          onBack={() => setPhase(savePlanRef.current ? "become" : "drop")}
         />
       )}
     </FocusShell>

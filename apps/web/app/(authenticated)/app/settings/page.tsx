@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { ExternalLink, Home } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -20,6 +21,7 @@ import { PrivacySection } from "./sections/PrivacySection";
 import { SourcesSection } from "./sections/SourcesSection";
 
 import { Button, PageHeader, PageShell } from "@/components/ui-next";
+import { ANIMATIONS } from "@/lib/animations";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder, NotificationPreference } from "@/types/domain";
 import { logger } from "@/utils/logger";
@@ -44,6 +46,7 @@ export default function SettingsPage() {
   const { user, loading: authLoading, initialized } = useAuthStore();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const reduce = useReducedMotion() ?? false;
   const [active, setActive] = useState<SettingsSectionId>("account");
 
   const [loading, setLoading] = useState(true);
@@ -666,114 +669,124 @@ export default function SettingsPage() {
           <SettingsSidenav active={active} onSelect={onSelect} />
 
           <div className="min-w-0 max-w-[680px] flex-1">
-            <div hidden={active !== "account"}>
-              <AccountSection
-                userEmail={user?.email}
-                emailEdit={emailEdit}
-                setEmailEdit={setEmailEdit}
-                newEmail={newEmail}
-                setNewEmail={setNewEmail}
-                confirmEmail={confirmEmail}
-                setConfirmEmail={setConfirmEmail}
-                emailCurrentPwd={emailCurrentPwd}
-                setEmailCurrentPwd={setEmailCurrentPwd}
-                emailError={emailError}
-                savingEmail={savingEmail}
-                onChangeEmail={() => void handleChangeEmail()}
-                pwdEdit={pwdEdit}
-                setPwdEdit={setPwdEdit}
-                currentPwd={currentPwd}
-                setCurrentPwd={setCurrentPwd}
-                newPwd={newPwd}
-                setNewPwd={setNewPwd}
-                confirmPwd={confirmPwd}
-                setConfirmPwd={setConfirmPwd}
-                pwdError={pwdError}
-                savingPwd={savingPwd}
-                onChangePassword={() => void handleChangePassword()}
-                handleEdit={handleEdit}
-                setHandleEdit={setHandleEdit}
-                handle={handle}
-                setHandle={setHandle}
-                linkedinConnected={linkedinConnected}
-                onLinkedInToggle={() => {
-                  void (async () => {
-                    if (linkedinConnected) {
-                      const ok = await persistBuilder({
-                        socialLinks: {
-                          ...(originalBuilder?.socialLinks ?? {}),
-                          linkedin: "",
-                        },
-                      });
-                      if (ok) {
-                        setLinkedinConnected(false);
-                        toast.success("LinkedIn disconnected.");
-                      }
-                    } else {
-                      window.location.href = "/api/auth/linkedin";
-                    }
-                  })();
-                }}
-                accountDirty={accountDirty}
-                savingAccount={savingAccount}
-                onSaveAccount={() => void handleSaveAccount()}
-              />
-            </div>
+            <AnimatePresence mode="wait" initial={false}>
+              <m.div
+                key={active}
+                variants={ANIMATIONS.move.resolve(reduce)}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+              >
+                <div hidden={active !== "account"}>
+                  <AccountSection
+                    userEmail={user?.email}
+                    emailEdit={emailEdit}
+                    setEmailEdit={setEmailEdit}
+                    newEmail={newEmail}
+                    setNewEmail={setNewEmail}
+                    confirmEmail={confirmEmail}
+                    setConfirmEmail={setConfirmEmail}
+                    emailCurrentPwd={emailCurrentPwd}
+                    setEmailCurrentPwd={setEmailCurrentPwd}
+                    emailError={emailError}
+                    savingEmail={savingEmail}
+                    onChangeEmail={() => void handleChangeEmail()}
+                    pwdEdit={pwdEdit}
+                    setPwdEdit={setPwdEdit}
+                    currentPwd={currentPwd}
+                    setCurrentPwd={setCurrentPwd}
+                    newPwd={newPwd}
+                    setNewPwd={setNewPwd}
+                    confirmPwd={confirmPwd}
+                    setConfirmPwd={setConfirmPwd}
+                    pwdError={pwdError}
+                    savingPwd={savingPwd}
+                    onChangePassword={() => void handleChangePassword()}
+                    handleEdit={handleEdit}
+                    setHandleEdit={setHandleEdit}
+                    handle={handle}
+                    setHandle={setHandle}
+                    linkedinConnected={linkedinConnected}
+                    onLinkedInToggle={() => {
+                      void (async () => {
+                        if (linkedinConnected) {
+                          const ok = await persistBuilder({
+                            socialLinks: {
+                              ...(originalBuilder?.socialLinks ?? {}),
+                              linkedin: "",
+                            },
+                          });
+                          if (ok) {
+                            setLinkedinConnected(false);
+                            toast.success("LinkedIn disconnected.");
+                          }
+                        } else {
+                          window.location.href = "/api/auth/linkedin";
+                        }
+                      })();
+                    }}
+                    accountDirty={accountDirty}
+                    savingAccount={savingAccount}
+                    onSaveAccount={() => void handleSaveAccount()}
+                  />
+                </div>
 
-            <div hidden={active !== "profile"}>
-              <IdentitySection
-                userId={user?.uid ?? ""}
-                name={name}
-                setName={setName}
-                oneLiner={oneLiner}
-                setOneLiner={setOneLiner}
-                track={track}
-                setTrack={setTrack}
-                evidenceTrack={evidenceTrack}
-                setEvidenceTrack={setEvidenceTrack}
-                skills={skills}
-                setSkills={setSkills}
-                skillDraft={skillDraft}
-                setSkillDraft={setSkillDraft}
-                avatarUrl={avatarUrl}
-                setAvatarUrl={setAvatarUrl}
-                savingProfile={savingProfile}
-                onSaveProfile={() => void handleSaveProfile()}
-              />
-            </div>
+                <div hidden={active !== "profile"}>
+                  <IdentitySection
+                    userId={user?.uid ?? ""}
+                    name={name}
+                    setName={setName}
+                    oneLiner={oneLiner}
+                    setOneLiner={setOneLiner}
+                    track={track}
+                    setTrack={setTrack}
+                    evidenceTrack={evidenceTrack}
+                    setEvidenceTrack={setEvidenceTrack}
+                    skills={skills}
+                    setSkills={setSkills}
+                    skillDraft={skillDraft}
+                    setSkillDraft={setSkillDraft}
+                    avatarUrl={avatarUrl}
+                    setAvatarUrl={setAvatarUrl}
+                    savingProfile={savingProfile}
+                    onSaveProfile={() => void handleSaveProfile()}
+                  />
+                </div>
 
-            <div hidden={active !== "sources"}>
-              <SourcesSection
-                connectingGithub={connectingGithub}
-                onConnectGithub={() => void handleGitHubConnect()}
-                githubUsername={originalBuilder.githubUsername}
-                hasApiKey={originalBuilder.hasApiKey}
-              />
-            </div>
+                <div hidden={active !== "sources"}>
+                  <SourcesSection
+                    connectingGithub={connectingGithub}
+                    onConnectGithub={() => void handleGitHubConnect()}
+                    githubUsername={originalBuilder.githubUsername}
+                    hasApiKey={originalBuilder.hasApiKey}
+                  />
+                </div>
 
-            <div hidden={active !== "privacy"}>
-              <PrivacySection
-                visibility={visibility}
-                logVisible={logVisible}
-                vouchPolicy={vouchPolicy}
-                onVisibilityChange={onVisibilityChange}
-                onLogVisibilityChange={onLogVisibilityChange}
-                onVouchPolicyChange={onVouchPolicyChange}
-              />
-            </div>
+                <div hidden={active !== "privacy"}>
+                  <PrivacySection
+                    visibility={visibility}
+                    logVisible={logVisible}
+                    vouchPolicy={vouchPolicy}
+                    onVisibilityChange={onVisibilityChange}
+                    onLogVisibilityChange={onLogVisibilityChange}
+                    onVouchPolicyChange={onVouchPolicyChange}
+                  />
+                </div>
 
-            <div hidden={active !== "notifications"}>
-              <NotificationsSection
-                vouchReceived={vouchReceived}
-                pageViewed={pageViewed}
-                marketing={marketing}
-                onNotifChange={onNotifChange}
-              />
-            </div>
+                <div hidden={active !== "notifications"}>
+                  <NotificationsSection
+                    vouchReceived={vouchReceived}
+                    pageViewed={pageViewed}
+                    marketing={marketing}
+                    onNotifChange={onNotifChange}
+                  />
+                </div>
 
-            <div hidden={active !== "danger"}>
-              <DangerSection onDelete={() => setDeleteOpen(true)} />
-            </div>
+                <div hidden={active !== "danger"}>
+                  <DangerSection onDelete={() => setDeleteOpen(true)} />
+                </div>
+              </m.div>
+            </AnimatePresence>
           </div>
         </div>
       </div>

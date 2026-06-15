@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useEffect, type ChangeEvent } from "react";
 
 import {
@@ -9,6 +10,7 @@ import {
 
 import { Input } from "@/components/ui-next";
 import { CheckCircle, Loader2, XCircle } from "@/icons";
+import { ANIMATIONS } from "@/lib/animations";
 import { sanitizeHandle } from "@/lib/handle";
 
 export type { HandleStatus };
@@ -42,6 +44,7 @@ export function HandleInput({
   autoFocus = false,
 }: HandleInputProps) {
   const { status, error: errorMsg } = useHandleAvailability(value);
+  const reduce = useReducedMotion() ?? false;
 
   useEffect(() => {
     onStatusChange?.(status);
@@ -113,9 +116,20 @@ export function HandleInput({
         aria-live="polite"
         className="min-h-[1rem] text-[12px]"
       >
-        {showAvailable && (
-          <p className="text-success">Available — this handle is yours.</p>
-        )}
+        <AnimatePresence initial={false}>
+          {showAvailable && (
+            <m.p
+              key="available"
+              variants={ANIMATIONS.settle.resolve(reduce)}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="text-success"
+            >
+              Available — this handle is yours.
+            </m.p>
+          )}
+        </AnimatePresence>
         {showError && errorMsg && (
           <p className="text-destructive">{errorMsg}</p>
         )}

@@ -15,9 +15,24 @@
  * Motion"). Older shape-named variants and the decorative hover/bounce set
  * are kept below as thin DEPRECATED back-compat aliases that map onto the
  * calm equivalents; new code should reach for the five intent tokens.
+ *
+ * SANCTIONED EXCEPTIONS to "never loop" — the only places allowed to repeat,
+ * each tied to a genuine, honest signal (do not add to this list lightly):
+ *   1. `spin`            — genuine, deterministic blocking work only.
+ *   2. skeleton sweep    — loads in flight; stops the instant content lands
+ *                          (globals.css `.skeleton::after`).
+ *   3. ambient surfaces  — <TheField/>'s living shader and the landing's
+ *                          decorative field/caret loops (globals.css
+ *                          `.buffalo-landing-field`). Intensity tracks REAL
+ *                          activity; all reduced-motion guarded; never on the
+ *                          record/workspace content surfaces.
+ * Everything else marks a real state change and then settles. Success is the
+ * single quarantined `emphasize` spring — never confetti, never a pulse.
  */
 
 import type { Transition, Variants } from "framer-motion";
+
+import { COLOR_PRIMITIVES } from "@/tokens/primitives/colors";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // EASING CURVES
@@ -242,6 +257,164 @@ export const emphasize: IntentToken = withResolve(
 export const MOTION = { enter, exit, move, settle, emphasize } as const;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// THE FOUR GESTURES — the only sanctioned product motions.
+//
+// These do NOT introduce new timing. They COMPOSE the five intent tokens
+// above into the four named feelings the product is allowed to express:
+//
+//   CATCH      work enters the record, lands, and settles with weight; the
+//              trust marker confirms blue then settles neutral. (Signature.)
+//   CONTINUITY a record/project element persists + morphs across surfaces —
+//              owned by view transitions; see lib/continuity.ts for the
+//              naming convention. (No framer variant; the browser drives it.)
+//   REVEAL     scattered pieces resolve into one record / a through-line; a
+//              real stat settles straight to its TRUE value (never counts up);
+//              one blue underline draws once. (See <Reveal/> + <ThroughLine/>.)
+//   PRESENCE   a single honest blue settle on a REAL write — never a pulse,
+//              never a loop. (See `presenceFlash`; TheField carries the rest.)
+//
+// Every gesture is transform + opacity (+ a one-shot color tween on the trust
+// marker only), spring/ease-out, interruptible, with a reduced-motion answer.
+// The feeling to protect: relief + pride — caught, at rest, seen. Not confetti.
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+// The trust-marker color arc, in token primitives (framer tweens hex, not CSS
+// vars). Blue = the live/active signal (`--success` is brand blue); neutral =
+// at rest. The two ramps are kept in sync with the semantic tokens by hand.
+export const TRUST_BLUE = COLOR_PRIMITIVES.blue[400];
+export const TRUST_NEUTRAL = COLOR_PRIMITIVES.neutral[500];
+
+// CATCH — the row lands (settle travel + fade), holds, then comes to rest.
+// Spring, no overshoot. The companion trust-marker arc is `catchTrustMarker`.
+const catchLandTransition: Transition = SPRING.default;
+const catchVariants: Variants = {
+  initial: { opacity: 0, y: TRAVEL.settle },
+  animate: { opacity: 1, y: 0, transition: catchLandTransition },
+  exit: {
+    opacity: 0,
+    y: -TRAVEL.enter,
+    transition: { duration: DURATION.exit, ease: EASE.in },
+  },
+};
+const catchReduced: Variants = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: DURATION.enter } },
+  exit: { opacity: 0, transition: { duration: DURATION.exit } },
+};
+
+/**
+ * The trust marker's "confirmed → at rest" color arc. Apply to the element
+ * whose `color` carries the marker glyph. Blue for a beat, then settles
+ * neutral. One-shot; never loops. Pass the resolved value to a motion element:
+ *   <m.span initial={reduced ? false : catchTrustMarker.initial}
+ *           animate={catchTrustMarker.animate} />
+ */
+export const catchTrustMarker = {
+  initial: { color: TRUST_BLUE },
+  animate: {
+    color: TRUST_NEUTRAL,
+    transition: { duration: 1.1, ease: EASE.gentle, delay: 0.15 },
+  },
+  reduced: { color: TRUST_NEUTRAL },
+} as const;
+
+// REVEAL — a stat/line resolves into place: settle travel, decelerate to rest.
+// The number is rendered at its TRUE value and mounted; it never counts up.
+const revealVariants: Variants = {
+  initial: { opacity: 0, y: TRAVEL.settle },
+  animate: { opacity: 1, y: 0, transition: settleTransition },
+  exit: {
+    opacity: 0,
+    transition: { duration: DURATION.exit, ease: EASE.in },
+  },
+};
+const revealReduced: Variants = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: DURATION.settle } },
+  exit: { opacity: 0, transition: { duration: DURATION.exit } },
+};
+
+// The blue underline draws once, left-to-right, then rests. scaleX only.
+const throughLineUnderline: Variants = {
+  initial: { scaleX: 0, opacity: 0 },
+  animate: {
+    scaleX: 1,
+    opacity: 1,
+    transition: { duration: DURATION.settle, ease: EASE.gentle },
+  },
+};
+const throughLineUnderlineReduced: Variants = {
+  initial: { scaleX: 1, opacity: 1 },
+  animate: { scaleX: 1, opacity: 1 },
+};
+
+/**
+ * presenceFlash — a single honest blue settle on a REAL write. One shot: a
+ * brief blue glow that fades to nothing. No pulse, no loop, no implied
+ * activity. Trigger it only when a genuine state change lands.
+ *   <m.span initial="initial" animate="flash" variants={presenceFlash.variants} />
+ * For reduced motion, render the rested frame (opacity 0) — nothing flashes.
+ */
+const presenceFlashTransition: Transition = {
+  duration: DURATION.settle,
+  ease: EASE.gentle,
+};
+export const presenceFlash = {
+  transition: presenceFlashTransition,
+  variants: {
+    initial: { opacity: 0 },
+    // rise quickly, settle back to rest — keyframed in one shot, never repeats.
+    flash: {
+      opacity: [0, 1, 0],
+      transition: { duration: 0.9, ease: EASE.gentle, times: [0, 0.25, 1] },
+    },
+  } satisfies Variants,
+  reduced: {
+    initial: { opacity: 0 },
+    flash: { opacity: 0 },
+  } satisfies Variants,
+  resolve: (prefersReduced: boolean) =>
+    prefersReduced ? presenceFlash.reduced : presenceFlash.variants,
+} as const;
+
+const catchToken: IntentToken = withResolve(
+  catchLandTransition,
+  catchVariants,
+  catchReduced,
+);
+
+const revealToken: IntentToken = withResolve(
+  settleTransition,
+  revealVariants,
+  revealReduced,
+);
+
+/**
+ * GESTURES — the four sanctioned motions, composed from the intent tokens.
+ * Reach for these (not raw springs) when building a surface, so the four
+ * feelings stay single-sourced and identical everywhere.
+ *
+ *   GESTURES.catch        IntentToken for a record entry landing + settling.
+ *   GESTURES.catchTrustMarker  the blue→neutral marker arc that pairs with it.
+ *   GESTURES.reveal       IntentToken for a stat/line resolving to rest.
+ *   GESTURES.throughLineUnderline  the one blue underline that draws once.
+ *   GESTURES.presenceFlash a single honest blue settle on a real write.
+ *
+ * Continuity is not here — it is a view-transition convention, not a framer
+ * variant. See `lib/continuity.ts`.
+ */
+export const GESTURES = {
+  catch: catchToken,
+  catchTrustMarker,
+  reveal: revealToken,
+  throughLineUnderline,
+  throughLineUnderlineReduced,
+  presenceFlash,
+  resolveThroughLineUnderline: (prefersReduced: boolean): Variants =>
+    prefersReduced ? throughLineUnderlineReduced : throughLineUnderline,
+} as const;
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // TRANSITIONS — named transition objects (kept; mapped onto Settle timing).
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -413,6 +586,9 @@ export const ANIMATIONS = {
   move,
   settle,
   emphasize,
+
+  // The four sanctioned product gestures (composed from the intent tokens).
+  gestures: GESTURES,
 
   variants: {
     staggerContainer,

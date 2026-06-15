@@ -1,5 +1,6 @@
 "use client";
 
+import { m, useReducedMotion } from "framer-motion";
 import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -7,6 +8,7 @@ import type { ReactNode } from "react";
 import { Card, Shell } from "../VouchShell";
 
 import { Button } from "@/components/ui-next";
+import { ANIMATIONS } from "@/lib/animations";
 
 interface Props {
   glow: ReactNode;
@@ -21,12 +23,16 @@ export function VouchDoneState({
   projectName,
   publicPageUrl,
 }: Props) {
+  const reduce = useReducedMotion() ?? false;
+
   return (
     <Shell glow={glow}>
-      <div
+      <m.div
         role="status"
         aria-live="assertive"
-        className="animate-vouch-success"
+        variants={ANIMATIONS.emphasize.resolve(reduce)}
+        initial="initial"
+        animate="animate"
       >
         <Card>
           <div className="flex flex-col gap-4">
@@ -80,7 +86,7 @@ export function VouchDoneState({
             </div>
           </div>
         </Card>
-      </div>
+      </m.div>
 
       <p className="mt-4 text-center text-[12px] text-foreground-tertiary">
         Buffalo Projects · Vouches are visible on their sendable project page

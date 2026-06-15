@@ -1,296 +1,170 @@
-# TASK.md — Front-end & design system (task by task)
+# TASK.md — Redesign, surface by surface
 
-> **Status — 2026-06-14:** the 11-wave foundation build is **complete and
-> committed** (Waves 1–11). What remains is the *verification tail*, not new
-> build: per-surface browser visual-critique (§6, boxes intentionally
-> unchecked) and CI visual-regression baselines (§2). Read checked items as
-> shipped history; the unchecked §6 surfaces are the live to-do.
-
-> Build is done (Phases 0–3 + redesign, PR #17 on `main`). This is the
-> **front-end / design-system pass**, walked piece by piece so nothing is missed.
-> Order is deliberate: **tokens → core primitives → product components →
-> patterns → cross-cutting sweeps → per-surface application → debt cleanup.**
-> Fix at the lowest layer that owns the problem (a token, not 30 pages).
-
-> ## Foundation modernization — BUILT 2026-06-14 (branch `feat/design-engineering-foundation`, unmerged)
-> The stack was pulled to the 2026 edge before the per-item rubric pass, so
-> every primitive below now inherits modern rails. Decisions live in
-> **`STACK.md`** (roadmap) + **`PRIMITIVES.md`** (the core-primitive contract);
-> both wired into `CLAUDE.md`'s root-doc map. Six committed waves, each green on
-> typecheck + lint + `pnpm build` + 915 tests:
-> - **Wave 1** — authored "Settle" motion language; Style Dictionary → Tailwind
->   v4 `@theme` target; new `Kbd` + `CommandMenu` primitives; visual-regression
->   + showcase-coverage Playwright gates.
-> - **Wave 2** — Tailwind v3 → **v4** (`@config` + `@theme` import,
->   `tw-animate-css`, utility renames).
-> - **Wave 3** — React 18.3 → **19** (testing-library v16).
-> - **Wave 4** — Radix → **Base UI v1** (`@base-ui/react`) for Dialog +
->   DropdownMenu; `radix-slot` kept for `asChild`.
-> - **Wave 5a** — Button → CVA (calm, 6 canonical variants); one `TelemetryTone`
->   status system; Badge=static / Chip=interactive; deleted `components.ts`,
->   `DiscoverCard`, `VoiceInput`.
-> - **Wave 5b** — one `Row` engine (calm/dense registers + slots, 8 presets
->   preserved); new `RowGroup`; `/design` showcase-coverage gate closed.
+> **What this is (2026-06-15).** A working plan for the in-progress redesign,
+> walked **one surface at a time**. The old layer-by-layer foundation tracker is
+> retired — its premise ("architecture is settled, only harden") no longer
+> holds. We are changing the register, and the design POV itself is moving.
 >
-> **Still pending** (not foundation): visual-regression baselines (CI OS),
-> semantic layer consuming the `@theme` ramps, broad motion retro-adoption +
-> alias removal, and the per-item rubric audit (visual/a11y/responsive) for each
-> primitive below — the migration changed architecture, not yet every pixel.
-
-### The rubric — apply to EVERY token group and component
-Render it on `/design` (the showcase) and in a real surface, then check:
-- **States:** rest · hover · focus-visible · active · disabled · loading · error · empty
-- **Variants + sizes:** every one exists, is intentional, and is documented on `/design`
-- **Tokens not hex:** no hardcoded color/spacing/radius/timing — all from `@/tokens` + `@/lib/animations`
-- **A11y:** keyboard reachable, visible focus, ARIA role/label, APCA contrast on near-black
-- **Responsive:** mobile width holds; touch target ≥44px
-- **Motion:** ties to a real state and settles; `prefers-reduced-motion` path
-- **Gate:** adversarial screenshot critique vs `DESIGN.md` + `REDESIGN-VISUAL.md` — does it read as Linear/Read.cv-grade, or a dark template?
+> **Nothing is locked.** Components and primitives can be *elevated* at any time.
+> `PRIMITIVES.md` and `DESIGN.md` are **inputs, not a cage** — when a surface
+> needs a better primitive (a real `Composer`, a folder card, a light/dark
+> token, an elevated `Card`), build it and let the contract docs follow. Record
+> the elevation in §3 so the system stays coherent. The bar is the rendered
+> surface, judged by the founder — not conformance to a frozen contract.
 
 ---
 
-## 1 · Tokens — the source of truth (fix here first; everything inherits)
+## 1 · The register we're building to (decided, still open to elevation)
 
-> **Source of truth established (2026-06-14).** Color tokens now compile from a
-> single W3C DTCG source — `apps/web/src/tokens/source/color.tokens.json` —
-> via Style Dictionary (`pnpm tokens:build`, script at
-> `apps/web/scripts/build-tokens.mjs`). It emits BOTH the TS ramps
-> (`src/tokens/generated/colors.ts`, consumed by `primitives/colors.ts`) and
-> the HSL-channel CSS vars (`src/styles/tokens.generated.css`, referenced by
-> `globals.css`). The old three-way hand-sync (TS objects vs CSS vars vs
-> Tailwind) is gone — they were already drifting (TS neutrals were pure gray;
-> CSS carried the 220° tint; canvas disagreed by a full step). Neutrals are
-> authored in OKLCH so steps are perceptually even. Do NOT hand-edit the
-> generated files — edit the JSON source and rebuild.
->
-> **Scales folded in (2026-06-14).** `scale.tokens.json` now also sources
-> motion (`duration`/`easing`/`delay`), typography (`fontFamily`/`fontSize`/
-> `fontWeight`/`lineHeight`/`letterSpacing`), and `radius`/`borderWidth`/`blur`
-> → `src/tokens/generated/scales.ts` (`GENERATED_SCALES`), consumed by the
-> `motion`/`typography`/`effects` primitives AND `tailwind.config.ts` (the third
-> copy of durations/easings is gone). Composites (SPRING / MOTION / TRANSITION /
-> KEYFRAMES / FONT_SIZE_PAIRS) stay hand-authored and consume the primitives.
-> `spacing` is intentionally NOT in the source — its `0.5/1.5/2.5` decimal keys
-> collapse through Style Dictionary's numeric-key handling and the scale was
-> never duplicated, so it stays hand-authored in `primitives/spacing.ts`.
-> Verified: 915 tests pass, typecheck + lint clean, `/design` renders. Matches
-> `STACK.md`'s `color.tokens.json + scale.tokens.json` pipeline. **The v4
-> `@theme` emission shipped (2026-06-14, Wave 1):** `pnpm tokens:build` now also
-> generates `src/styles/theme.generated.css` (a `@theme` block), imported by
-> `globals.css`. Remaining bridge: route the semantic layer to consume those
-> `@theme` ramps (it still reads the HSL-channel vars).
+Direction **B**, shipped on the landing and the reference the rest matches:
 
-### 1.1 Color
-- [x] Neutral ramp (`COLOR_PRIMITIVES.neutral` 0–1000) — canvas `#070809`, surface `#0f1212`, ink ladder. Authored in OKLCH (hue 220 cool-paper tint); even L steps; the `400==500` dead step fixed (400 = quaternary/disabled, 500 = tertiary, lifted to clear APCA). Translucent `150` moved to `material.*`; `150` now an opaque elevated step (enforces the glass carve-out). CSS canvas darkened to the doctrine `#070809` (was `#111`).
-- [x] Blue ramp (`blue`) — `blue[500] #2F73F0` is the one truth color; `blue[400] #4C86F4` confirmed for legibility on near-black (APCA Lc 39 vs 500's 32). Focus ring / success / glow all single-sourced to `blue[400]`.
-- [x] Status (`amber`, `red`) — muted, real-status only; single-sourced (`--warning`→amber-500, `--destructive`→red-500).
-- [x] Semantic map: `BACKGROUND` · `TEXT` · `BORDER` · `ICON` intact; live `.dark` semantic vars repointed to the generated `--neutral-*` / `--blue-*` primitives. Verified at runtime on `/design` (`--background` resolves to `--neutral-0`).
-- [x] Profile themes — `midnight` (base `--neutral-*`) / `graphite` (hue 0, chroma 0) / `indigo` (hue 264) folded into the DTCG source as OKLCH ramps on the SAME L-curve; the compiler emits `--graphite-*` / `--indigo-*`, and the `[data-profile-theme]` blocks in `globals.css` repoint to them. Blue accent (`--success`/`--ring`) held identical across all three (verified at runtime). Picker swatches single-sourced from `GENERATED_RAMPS`. No gradients.
-- [x] Contrast audit — APCA on core pairs (primary Lc 101, secondary 53, tertiary lifted to 34, blue accents 32–39). The three profile themes are **contrast-identical by construction** (shared OKLCH L-curve, hue/chroma-only deltas). Remaining per-component text-on-surface pairs roll into the §5 accessibility sweep.
-- [ ] `OPACITY` scale — used consistently for disabled/secondary, not ad-hoc.
+- **Oversized, confident Geist type** carries each surface. Editorial, calm,
+  lots of air — not a generic-dark-AI hero (no glow, no gradient orbs, no
+  hero+input+card-panel slop). Anti-slop comes from **structure, not effects**.
+- **Light AND dark.** Both are first-class via scoped tokens (`.landing-light`
+  light scope vs `.dark`), with a persisted toggle in the shared shell. *This
+  supersedes the retired "dark-only" rule.*
+- **Artifact-agnostic.** A resume, a folder, a doc, a screenshot, a civic or
+  hardware project sit **equal** to a repo. Never code-first. The record is
+  **folders of evidence** (the dossier you send), not a feed of links.
+- **Semantic tokens only** — no hardcoded color anywhere (a lint rule enforces
+  it). Buffalo blue stays **rationed**: live / active / done / focus.
+- **Motion settles, never loops**; every motion has a reduced-motion path.
+- **Buffalo identity** stays — never de-Buffalo the copy or the place.
 
-### 1.2 Type
-- [x] `FONT_FAMILIES` — Geist Sans (UI/content), Geist Mono (machine data only). Single-sourced from `scale.tokens.json`.
-- [x] `FONT_SIZES` / `LINE_HEIGHTS` single-sourced (one scale, no viewport-scaling UI sizes). `FONT_SIZE_PAIRS` stays composite/hand-authored.
-- [x] `FONT_WEIGHTS` + `LETTER_SPACING` single-sourced (body `-0.011em`, `.label` wide; no new negative tracking).
-- [ ] Semantic roles: `DISPLAY` · `HEADING` · `BODY` · `LABEL` · `CODE` · `UTILITY` (eyebrow) — each used for its purpose only.
-- [ ] Body measure 65–75ch; eyebrow utility small + uppercase via the global util.
-
-### 1.3 Spacing & layout
-- [x] `SPACING_SCALE` / `SPACING_PRIMITIVES` — confirmed ONE clean 4px-base rhythm, single declaration in `primitives/spacing.ts`. Deliberately kept hand-authored (not folded into DTCG: decimal keys collapse through Style Dictionary, and it was never duplicated).
-- [ ] Reading column (~1000px) + the wow column (56rem) — codified, not per-page.
-- [ ] Optical alignment + baseline rhythm across stacked bands.
-
-### 1.4 Radii & borders
-- [x] `BORDER_RADIUS` — named scale single-sourced from `scale.tokens.json`. (The semantic `--radius-*` CSS vars in `globals.css` stay separate until the v4 `@theme` pass.)
-- [x] `BORDER_WIDTH` single-sourced. Hairline-vs-shadow audit (ONE hairline weight everywhere) is still a §1.5 sweep.
-
-### 1.5 Elevation & material
-- [ ] `BACKGROUND.glass` + `BACKDROP_BLUR` + `BLUR` — the ONE-glass rule: only the owner toolbar + auth nav pill use it.
-- [ ] `BOX_SHADOW` — near-zero on content; audit every shadow usage (most should be hairlines).
-- [ ] `Z_INDEX` scale — layering for drawers/dialogs/toolbars/toasts is coherent.
-
-### 1.6 Motion
-- [x] `DURATION` · `EASING` · `DELAY` single-sourced from `scale.tokens.json` and shared with `tailwind.config.ts` (the duplicated `transitionDuration` / `transitionTimingFunction` now reference the same scale). `SPRING` (framer configs) stays hand-authored. Authored-motion-language v1 (named transitions/variants in `lib/animations.ts`) is the next step per `STACK.md`.
-- [x] Authored-motion-language v1 (Wave 1): five intent tokens — `enter` ·
-  `exit` · `move` · `settle` · `emphasize` — each with a `prefers-reduced-motion`
-  path, in `lib/animations.ts`. The old shape-named transitions/variants
-  (`butterTransition`, `fadeIn`, `numberFlip`, …) survive as deprecated
-  back-compat aliases; broad consumer retro-adoption is still pending.
-- [x] Cleanup ledger applied: `pulse` removed, `shimmer` → single sweep, the
-  transform hovers (`scaleHover`/`liftHover`/`magneticHover`/`glowHover`) and
-  `bounceIn` removed/neutered, button scale-on-hover gone. `spin` kept for real
-  loading; one bouncy spring quarantined for `emphasize`.
-- [x] "Settle, never loop" doctrine holds for the five tokens; each has a
-  reduced-motion answer. (Per-consumer audit rolls into the §5 motion sweep.)
-
-### 1.7 Icons
-- [ ] `ICON` token — Lucide only; one stroke weight, the size set; control/source/nav meaning, never filler.
+Reference board (anti-slop, anchored to "a record you send"):
+Are.na · Teenage Engineering · PostHog · Mercury · Rauno.me · Cosmos
+(captured under `/design/languages`, temporary — fold into `/design` or delete
+once the system settles).
 
 ---
 
-## 2 · Core primitives — audit each against the rubric
+## 2 · The shared public shell — DONE
 
-- [x] **Button** family — reconciled to a CVA recipe (`buttonVariants`): 6
-  canonical variants (primary/secondary/outline/ghost/destructive/link, primary
-  = neutral ink) + sm/md/lg + icon/icon-sm; scale-on-hover removed (calm). Legacy
-  names kept as aliases. `BadgeButton` folded into `Chip`. *(Rubric audit:
-  visual/a11y/responsive pass still pending.)*
-- [ ] **Inputs** — `Input` · `Textarea` · `Select` · `Switch`. **Select → Base
-  UI is DECIDED (PRIMITIVES.md) but NOT yet built** (Wave 4 swapped only Dialog +
-  DropdownMenu); Switch on=blue decided, unverified. Still native `<select>`.
-- [~] **Badges** — taxonomy reconciled: `InlineBadge` + `BadgeDot` deleted;
-  `Badge` = static label/count. Full rubric audit pending.
-- [~] **Chips** — Badge=static / **Chip=interactive** boundary set; `BadgeButton`
-  → `Chip`. `SkillChip`/`TagChip`/`AvatarChip`/`ChoiceCard` presets pending audit.
-- [ ] **Card** — boundary codified in PRIMITIVES.md (flat object, no glass; glass
-  → `Material` chrome only); `CARD.glass`/`glassAccent` removed with
-  `components.ts`. Component rubric audit pending.
-- [ ] **Surface / material** — `Surface` · `Material` · `MaterialLayer` · `MaterialAction`.
-- [~] **Dialog** — `Dialog` · `ConfirmDialog` migrated to **Base UI v1** (public
-  API preserved). Rubric audit pending.
-- [ ] **Drawer** (vaul).
-- [~] **DropdownMenu** (+ all parts) migrated to **Base UI v1 Menu** (public API
-  preserved; data-attr styling rewired). Rubric audit pending.
-- [ ] **AnchoredPopover**.
-- [ ] **Toaster / Toast** (sonner) — success/error/info; not a pulsing affordance.
-- [ ] **Skeleton** (+ `shimmer` — now single-sweep).
-- [ ] **EmptyState** — one honest next step, never filler.
-- [x] **Status indicators** — collapsed to one `TelemetryTone` system: `StatusTag`
-  + `StatusDot` (re-typed); `StatusPill` + `InlineBadge` deleted. Blue = live/done;
-  static dots only.
-- [ ] **Rail** — `Rail` · `RailItem` · `RailSection`.
-- [x] **Row** engine — one base `Row` (calm/dense registers + slots) with all 8
-  presets (`ActivityRow`…`SourceHealthRow`) preserved as thin wrappers; new
-  **`RowGroup`** (collapsible list group). *(Rubric audit pending.)*
-- [ ] **Section** (kept distinct from `RowGroup`).
-- [ ] **Filter** · `FilterGroup`.
-- [ ] **PageShell** · **PageHeader** — canonical composing shell DECIDED
-  (PRIMITIVES.md), not yet built.
-- [ ] **MobileActionDock** (mobile primary actions).
-- [x] **`Kbd`** *(new)* — mono keyboard-hint chip (hairline, static).
-- [x] **`CommandMenu`** *(new)* — ⌘K palette on `cmdk`, jump/act items, Kbd
-  hints, calm motion. *(`TODO(motion)`: switch its fade to the `enter`/`exit`
-  tokens; current calm fade is on-doctrine.)*
+- [x] `PublicShellNav` + `PublicThemeProvider` + `PublicShellFooter`
+  (`src/components/public/`); `PublicNav` now re-exports the shell nav. One nav,
+  real IA, renders in both token scopes.
+- **Nav IA:** For builders (`/`) · Developers (`/developers`) · Agents
+  (`/agents`) · Sign in (`/signin`) · **Show your work** (`/join`) · light/dark
+  toggle. *(No Mentors link — that concept moves into the join flow.)*
+- **Footer IA:** Privacy · Terms · Design · Developers.
+- Theme: provider applies the light/dark scope to the public subtree; toggle
+  persists to `localStorage`, default light.
 
 ---
 
-## 3 · Product components — domain compositions (rubric + "is it still used?")
+## 3 · Primitives in flight — elevate freely, log it here
 
-- [~] **MatchCard** (+ `MatchFit` / `MatchOpportunity`) — now rendered on
-  `/design` (closed the coverage gap); full rubric audit pending.
-- [ ] **VelocityGraph** (+ `VelocityDay`) — gated on ≥5 active days; honest empty.
-- [ ] **SendKit** (+ `DefaultSendKitActions`) — the share/send surface.
-- [~] **Readiness** — `ReadinessGate` · `ReadinessCheck` · `ProvenanceReadiness`
-  (warm recognition, NO meter). `ProvenanceReadiness` now on `/design`; audit pending.
-- [ ] **Trust** — `TrustPrimitives` · `TrustGapCard`.
-- [~] **Vouch** — `VouchBlock` · `OwnerVouchPanel` · `OwnerVouchItem`.
-  `OwnerVouchPanel` now on `/design`; audit pending.
-- [ ] **Public proof surfaces** — `PublicProjectHero` · `PublicProofSurfaces` · `PublicProofTimeline` · `PublicProofVisibility` · `FeaturedProjectProof`.
-- [ ] **Source dock** — `SourceStatusDock` · `SourceDockItem` (+ states).
-- [ ] **MetricTile** · `StatBadge`.
-- [x] **VoiceInput** — PRUNED (was showcase-only/dead; deleted Wave 5a).
-- [x] **CoreObjectFrame** — confirmed KEPT: real consumers (`ProjectProofWorkspace`,
-  `PublicProofSurfaces`). Not dead; do not prune.
+The redesign promotes one-off surface code into real primitives. Track each so
+`ui-next` + `/design` stay the source of truth.
 
----
+- [~] **`Composer`** — the paste→assemble instrument. Lives inline on the
+  landing today; promote to `ui-next` (also used by `/join`). Wire the live
+  assemble-in-place (paste → folders build in view).
+- [~] **`DropField`** *(founder WIP)* — drop a resume / folder / file. Pairs with
+  the Composer so the hero accepts dropped artifacts, not just routes to `/join`.
+- [ ] **`RecordCard` / folders** — the record as folders of evidence (the
+  landing teaser is the seed). The artifact-agnostic object that recurs on `/`,
+  `/join`, and `/b/[handle]`.
+- [x] **`Display`** — oversized display type scale (`ui-next/Display.tsx`).
+- [x] **Public shell** — nav / footer / theme provider (see §2).
+- [x] **Motion gestures** (2026-06-15) — the four sanctioned gestures codified as
+  `GESTURES` in `lib/animations.ts` (composing the intent tokens, no new timing),
+  `@/components/motion` (`CatchList`/`CatchItem`/`TrustMarker`, `Reveal`/
+  `RevealStat`/`ThroughLine`, `PresenceFlash`), `@/lib/continuity` (the
+  `viewTransitionName` convention), and `TheField` `flashKey`. Rendered on
+  `/design` ("The four sanctioned gestures"). Applied to landing, `/b`, `/app`.
+  The feeling = work **caught and settled**, not celebrated.
+- [ ] **`Card` / `Surface` for light** — confirm the flat-object + hairline
+  language reads right in the light scope; elevate if depth is needed (a
+  conscious POV call, not the retired dark-only glass rule).
+- [ ] **`TheField`** — sanctioned generative surface; decide if it has a role in
+  the new light register or stays a dark-only accent.
 
-## 4 · Patterns — recurring multi-component compositions
-
-- [x] **Navigation** — `AdaptiveNav` + mobile dock; Opportunities reveal-when-unlocked confirmed (Wave 9/10).
-- [x] **Forms** — `/join` field-group rhythm + inline validation + paste-box honesty audited (Wave 10).
-- [x] **Empty / loading / error triad** — unified to one system (shared rhythm/tokens/entrance) across `EmptyState`/`Skeleton`/`ErrorState`/`FullPageLoader` (Wave 10).
-- [x] **Owner toolbar** — rebuilt on `MaterialLayer` (the one sanctioned glass chrome), ≥44px targets (Wave 10).
-- [x] **Work-log list / timeline** — actor + source per entry; agent rows carry the Bot glyph (Wave 10).
-- [x] **The reveal band + share card** — fixed to spec: stats blur-settle to TRUE values first, through-line lands last, one blue underline drawn once; share card mirrors it (Wave 10).
-- [x] **Recognition line + ambient presence flash** — warm, real-write-only, settles (no loop/pulse); owner-facing (Wave 10).
-- [x] **Expand-in-place morph** — card → detail shared view-transition confirmed wired + degrades to snap (Wave 10).
-
----
-
-## 5 · Cross-cutting sweeps — one pass each, across the whole app
-
-- [x] **Responsive / mobile** — ≥44px coarse-pointer targets, safe-area insets, primary-action-first dock, overflow guards (Wave 9).
-- [x] **Accessibility** — aria-hidden decorative glyphs, forced-colors focus survival, button aria-busy, reduced-motion paths; axe sweep passes on the 4 public surfaces (Wave 9). *(Emulator-gated record/hub axe runs still to do.)*
-- [x] **Dark-only correctness** — no light leaks found (every color a semantic token); theme variants intact (Wave 9).
-- [x] **Perceived performance** — font-loading/CLS, LCP, image sizing, Suspense pass (Wave 10, code-level).
-- [x] **Chrome & meta** — favicon set, OG routes wired, title template, `app/manifest.ts`, dark `theme-color`, robots/sitemap (Wave 8).
-- [x] **Cross-browser / device** — `-webkit-` prefixes, view-transition snap fallback, backdrop-blur solid fallback, scrollbar treatment (Wave 10, in globals.css).
+> Decision posture: prefer elevating a shared primitive over a per-surface
+> reskin. If two surfaces want the same thing, it's a primitive.
 
 ---
 
-## 6 · Per-surface application — the composition pass (fast once 1–5 are done)
+## 4 · Surfaces — the spine of this plan
 
-> **Code-level pass done (Wave 10).** All ~24 routes got a layout / hierarchy /
-> rhythm + sparse-vs-steady code audit (small safe fixes applied across legal,
-> events, targets, settings, ProjectFooter, ProofPageJourney). The boxes below
-> stay UNCHECKED on purpose: the rubric's real gate for §6 is **adversarial
-> screenshot critique in a browser**, which the headless pass cannot do. They
-> are code-clean and await the browser visual gate (see "Not-design follow-ups").
+Status: `[x]` to the register · `[~]` in progress · `[ ]` pending.
 
-Each surface: does its unique layout / hierarchy / rhythm read right at desktop +
-mobile, steady + sparse? Reference anchor noted.
+### Public
+- [x] **`/` Landing** — Direction B shipped (oversized headline, paste tool,
+  artifact-range line, folders teaser, light/dark via shell). *Open:* live
+  paste→assemble, real folder data, any lower bands.
+- [ ] **`/join`** — the activation surface / the **wow** (paste → watch it
+  synthesize → reveal → curate → claim). Rebuild to the register; the parked
+  **mentors** concept folds in here. Highest-value surface after the landing.
+- [ ] **`/b/[handle]` + `/[project]`** — the record / work page (the thing you
+  send). Folders of evidence, artifact-agnostic, light/dark, lead with the
+  strongest artifact; identity supports the work.
+- [x] **`/developers`** — exhaustive CLI / MCP / JSON reference. Rebuilt to the
+  register (2026-06-15); content/tables preserved, light/dark via the shell.
+- [x] **`/agents`** — how an agent reads a record (JSON twin · MCP · project.md).
+  Rebuilt to the register (2026-06-15); live twin demo + facts preserved.
+- [ ] **`/design`** — the showcase. Must reflect the **elevated** system
+  (light/dark, the new primitives), not the old contract.
+- [ ] **`/legal/privacy` · `/legal/terms` · `/signin` · `/vouch/[token]` ·
+  `/invite/[token]`** — register pass (restraint anchor).
+- [—] **`/mentors`** — PARKED → join flow. Do not build as a public page.
+- [—] **`/events` · `/targets`** — severed GTM assets (own headerless route).
+  Leave unless explicitly reopened.
 
-- [ ] **Wow `/join`** (anchor: Rox/Sana) — Beats 1 paste · 2 slider+intent · 3 watch-it-work · 4 reveal · 4b share card · 5 curation · 6 claim.
-- [ ] **`/app`** (anchor: Read.cv+Linear) — steady · sparse · owner toolbar · ambient presence.
-- [ ] **`/app/[projectId]`** — expanded detail.
+### Authenticated
+- [ ] **`/app`** hub — project-centric; steady vs sparse; owner toolbar; ambient
+  presence. Decide light/dark posture for the authed app (may stay dark).
+- [ ] **`/app/[projectId]`** — expanded project detail.
 - [ ] **`/app/opportunities`** — locked · unlocked · empty (BETA).
-- [ ] **`/app/projects/new`** · **`/app/settings`** (connections + self-fill cards).
-- [ ] **`/b/[handle]`** (anchor: Read.cv) — steady · sparse.
-- [ ] **`/b/[handle]/[project]`** — public expanded detail.
-- [ ] **`/`** landing — record-starter hero → flows into the session.
-- [ ] **`/agents`** · **`/developers`** · **`/design`** (showcase reflects the system).
-- [ ] **`/mentors`** · **`/vouch/[token]`** · **`/invite/[token]`**.
-- [ ] **`/events`** · **`/targets`** (reconcile vs `/app/opportunities`).
-- [ ] **`/legal/privacy`** · **`/legal/terms`**.
-- [ ] **`/signin`** · **`/signup`** · **`/linkedin-complete`** (anchor: Sana restraint).
-- [ ] **`/admin`** · **`/offline`** · **`/unlock`** · **`/cli/login`**.
+- [ ] **`/app/settings`** (connections / self-fill) · **`/app/projects/new`**.
+- [ ] **`/edit/*`** — owner edit surfaces.
+
+Each surface, when rebuilt: does its unique layout / hierarchy / rhythm read
+right at **desktop + mobile**, **steady + sparse**, **light + dark**? Judge by
+rendering, not a checklist.
 
 ---
 
-## 7 · Design-system debt — retire / reconcile (found in the audit)
+## 5 · Decisions log (reversible, but currently in force)
 
-- [x] **`GlassCard`** — already out of the barrel; dangling refs cleared (kept
-  only in the `RETIRED_PATTERNS` doctrine list, intentionally).
-- [x] **`pulse`** — removed from `lib/animations.ts` (Wave 1 cleanup).
-- [x] **`DiscoverCard`** — PRUNED (Wave 5a; was showcase-only, discovery deferred).
-- [x] **Unused-primitive sweep** — pruned/folded this session: `components.ts`,
-  `DiscoverCard`, `VoiceInput`, `StatusPill`, `InlineBadge`, `BadgeDot`, `Dot`,
-  `BadgeButton`. (Ongoing as new dead code appears.)
-- [x] **Showcase coverage** — enforced: a Playwright `showcase-coverage` test
-  asserts every `ui-next` export renders on `/design`; gate currently PASSES.
-  (Per-state visual baselines still to be generated on CI.)
+- **Direction B** is the register (oversized type, light/dark, anti-slop,
+  artifact-agnostic, folders). 2026-06-15.
+- **Light + dark both**, toggle in the shared shell. Supersedes dark-only.
+- **Mentors → join flow**, not a standalone public page.
+- **Anti-slop = structure, not glow** — rejected soft-material/depth and the
+  reskinned-ledger rounds as AI slop; the win was changing the *skeleton*.
+- **Brand tone is unresearched** — headline copy ("What are you building in
+  Buffalo?") is a placeholder; a real Buffalo-grounded tone study is its own
+  task. No slogans.
 
 ---
 
-## Reference anchors (open beside each register; match the craft, beat the genre)
+## 6 · Carry-over facts (still true — don't relearn)
 
-- **Calm record →** [Read.cv](https://mobbin.com/screens/64278f5d-28c6-45bc-bc9a-93d9480a316d) (dated left-margin entries, no cards, restraint). Avoid [Peerlist's completion rail](https://mobbin.com/screens/10472e09-e4b6-4819-990c-1e8ad41f2340).
-- **Dense work →** [Linear](https://mobbin.com/screens/6c3db6e0-7d6a-4d93-bd22-4fbaf0a539e3) (grouped lists, leading glyph, mono IDs). Avoid [ClickUp](https://mobbin.com/screens/4a1e7597-03a3-473c-8cd8-011e6b5de0e6) color density.
-- **The reveal →** [Amplitude Year-in-Review](https://mobbin.com/screens/e29b3284-4b22-43f9-9bdc-6bbc8b197db7) + [Duolingo card](https://mobbin.com/screens/2e882fba-e682-4e5d-a1af-12f6f8583aaf); deviate into our calm register (neutral ink, one blue underline, true values).
-- **Onboarding split →** [Rox](https://mobbin.com/flows/f5ca3268-08d1-4f64-a9b5-64efdfb79759) + [Sana AI](https://mobbin.com/flows/cedb49db-4048-4800-91ff-8c6a61492868). Avoid [Polywork's 18 screens](https://mobbin.com/flows/a2c8ab21-a49d-4f75-ad79-f33ed93f931d).
+- **Token pipeline:** color + scale compile from W3C DTCG source
+  (`src/tokens/source/*.tokens.json`) via Style Dictionary (`pnpm tokens:build`).
+  Never hand-edit generated files; edit the JSON and rebuild. Neutrals authored
+  in OKLCH; blue `#2F73F0` source, `#4C86F4` rendered on near-black.
+- **The rubric (per surface/primitive):** states (rest/hover/focus/active/
+  disabled/loading/error/empty) · variants+sizes documented on `/design` ·
+  tokens-not-hex · a11y (keyboard, visible focus, ARIA, APCA) · responsive
+  (≥44px touch) · motion settles + reduced-motion · **adversarial screenshot
+  critique** is the real gate.
+- **Seed data:** `pnpm emulators` → `pnpm seed:emulator` → `pnpm dev:emulator`;
+  sign in `dev@buffaloprojects.test` / `BuffaloDev1`. Check published/empty via
+  the JSON twin `/b/[handle]/json` (dynamic pages stay HTTP 200).
+- **Motion runtime constraint:** the app's `LazyMotion` runs `domAnimation` in
+  **`strict` mode** — use `m.*` (never `motion.*`) and no framer `layout`
+  animations (Catch is pure transform+opacity), or it throws at runtime.
+- **Known pre-existing (not redesign work):** `DropField.tsx` unused-var
+  typecheck error (WIP); `assert-launch-surface.mjs` is stale vs the
+  `app/manifest.ts` migration (looks for `public/manifest.json`).
 
-## Open taste calls — RESOLVED 2026-06-14 (doctrine-aligned, reversible)
-- [x] Blue `Live` marker on the public project page — **KEPT.** Already quiet
-  (small uppercase `text-success` text, no dot); it's the rationed blue doing its
-  sanctioned live/done job.
-- [x] `FocusShell` auth card's standing blue ring — **RETIRED** to a neutral
-  hairline (`ring-success/10` → `ring-border/60`). A standing blue tint is
-  decoration; blue marks real state (focus), then settles.
-- [x] "free forever" in `/legal/terms` — **SOFTENED** to "free to use today" (no
-  perpetuity absolute in legal copy; doesn't lead on "free").
-
-## Not-design follow-ups
-- [ ] Founder: **publish builder #1** (dogfood gate — the page is already
-  live and server-renders at `/b/jacobrhinehart`; real projects exist but
-  are **private**, so this is **one visibility toggle**, not a 30-min build).
+## 7 · Not-design follow-ups
+- [ ] Founder: **publish builder #1** (dogfood gate — page server-renders at
+  `/b/jacobrhinehart`; real projects exist but are **private** → one visibility
+  toggle).
 - [ ] Env: `GOOGLE_CLIENT_*`, `LINEAR_CLIENT_*`, `CHANGEDETECTION_WEBHOOK_SECRET`.
-- [ ] Browse the production deploy — still nothing browser-verified pre-merge.
-  The foundation branch passed typecheck/lint/build/915 tests, but the
-  visual-regression baselines aren't generated and no surface was rendered in a
-  real browser. Generate baselines + screenshot-critique `/design` before merge.
-
-## Seed data (to test sparse + steady)
-`pnpm emulators` → `pnpm seed:emulator` → `pnpm dev:emulator`; sign in
-`dev@buffaloprojects.test` / `BuffaloDev1`. Check published/empty via the JSON
-twin `/b/[handle]/json`, not the page status (dynamic pages stay HTTP 200).
+- [ ] Generate visual-regression baselines + browser-critique `/design` before
+  any merge.

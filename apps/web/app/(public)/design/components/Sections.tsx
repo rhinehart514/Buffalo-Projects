@@ -13,6 +13,7 @@
 import type { ReactNode } from "react";
 
 import type * as UiNext from "@/components/ui-next";
+import { Display } from "@/components/ui-next";
 import {
   PROFILE_THEMES,
   PROFILE_THEME_LABELS,
@@ -347,6 +348,26 @@ export function TypographySection() {
               >
                 Shipped work, inspectable
               </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <SubLabel>Display scale — the headline voice</SubLabel>
+        <p className="mb-4 mt-1 max-w-[65ch] text-xs text-foreground-secondary">
+          The <MonoValue>Display</MonoValue> primitive: Geist Sans at true
+          hero/section scale, balanced breaks, tight leading, no negative
+          tracking. Reserved for hero and band headlines (the join DROP
+          question, the BECOME through-line) — never ordinary UI.
+        </p>
+        <div className="space-y-5">
+          {(["xl", "lg", "md"] as const).map((size) => (
+            <div key={size} className="flex flex-col gap-1.5">
+              <MonoValue>Display size=&quot;{size}&quot;</MonoValue>
+              <Display size={size} as="p">
+                What have you shipped in Buffalo?
+              </Display>
             </div>
           ))}
         </div>

@@ -10,9 +10,11 @@
  */
 
 import { Bot, Github, PenLine, Terminal } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 import type { LogActorKind, LogEntry } from "../lib/workLog";
 
+import { CatchItem, CatchList, TrustMarker } from "@/components/motion";
 import { Drawer } from "@/components/ui-next";
 
 function formatDate(date: Date | string | undefined | null): string {
@@ -39,6 +41,11 @@ function actorIcon(kind: LogActorKind) {
   }
 }
 
+/** Away-writes (not done at this keyboard) earn the blue trust-marker beat. */
+function isAwayWrite(kind: LogActorKind): boolean {
+  return kind === "github" || kind === "agent" || kind === "cli";
+}
+
 export function AllActivityDrawer({
   open,
   onOpenChange,
@@ -50,6 +57,21 @@ export function AllActivityDrawer({
   log: LogEntry[];
   projectTitleFor: (id?: string) => string | undefined;
 }) {
+  // Track which entry ids we've already shown. Entries present at first render
+  // are seeded as "seen" so they render statically; only ids that appear later
+  // (via the hub's 60s refresh) are treated as new and earn the blue beat.
+  const seenRef = useRef<Set<string> | null>(null);
+  const currentIds = log.map((entry) => entry.id);
+  if (seenRef.current === null) {
+    seenRef.current = new Set(currentIds);
+  }
+  const seenAtRender = seenRef.current;
+  useEffect(() => {
+    for (const id of currentIds) {
+      seenRef.current?.add(id);
+    }
+  });
+
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <div className="flex h-full flex-col">
@@ -64,14 +86,35 @@ export function AllActivityDrawer({
             Nothing logged yet.
           </p>
         ) : (
-          <ul className="flex flex-col divide-y divide-border/50">
+          // CATCH — a freshly arrived update lands and settles when it appears.
+          // CatchList's initial={false} means only newly-mounted rows perform
+          // the gesture; already-present rows don't replay. The blue trust-marker
+          // beat fires only for a genuinely-new away-write (github/agent/cli);
+          // the owner's own entries settle neutral.
+          <CatchList
+            as="ul"
+            className="flex flex-col divide-y divide-border/50"
+          >
             {log.map((entry) => {
               const projectTitle = projectTitleFor(entry.projectId);
+              const blueBeat =
+                isAwayWrite(entry.actor.kind) && !seenAtRender.has(entry.id);
+              const glyph = (
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
+                  {actorIcon(entry.actor.kind)}
+                </span>
+              );
               return (
-                <li key={entry.id} className="flex items-start gap-3 py-3">
-                  <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
-                    {actorIcon(entry.actor.kind)}
-                  </span>
+                <CatchItem
+                  as="li"
+                  key={entry.id}
+                  className="flex items-start gap-3 py-3"
+                >
+                  {blueBeat ? (
+                    <TrustMarker className="mt-0.5">{glyph}</TrustMarker>
+                  ) : (
+                    <span className="mt-0.5">{glyph}</span>
+                  )}
                   <span className="min-w-0 flex-1">
                     <span className="block text-[13px] leading-5 text-foreground">
                       {entry.title}
@@ -84,10 +127,10 @@ export function AllActivityDrawer({
                       ) : null}
                     </span>
                   </span>
-                </li>
+                </CatchItem>
               );
             })}
-          </ul>
+          </CatchList>
         )}
       </div>
     </Drawer>

@@ -17,6 +17,7 @@
  * work record a model can reason about." Nobody else exposes that to evaluators.
  */
 
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
@@ -28,6 +29,7 @@ import {
   Surface,
 } from "@/components/ui-next";
 import { Braces, Code2, Copy, X } from "@/icons";
+import { ANIMATIONS } from "@/lib/animations";
 import { trackClick } from "@/lib/trackClick";
 import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
 
@@ -211,6 +213,7 @@ function buildJson({
 
 export function AgentBrief(props: Props) {
   const [jsonOpen, setJsonOpen] = useState(false);
+  const reduce = useReducedMotion() ?? false;
 
   const handleCopyBrief = useCallback(async () => {
     trackClick({
@@ -264,6 +267,40 @@ export function AgentBrief(props: Props) {
   const jsonPortalTarget =
     typeof document !== "undefined" ? document.body : null;
 
+  // Backdrop: a calm fade in/out (enter timing in, exit timing out).
+  const backdropVariants = {
+    initial: { opacity: 0 },
+    animate: {
+      opacity: 1,
+      transition: { duration: ANIMATIONS.duration.enter },
+    },
+    exit: { opacity: 0, transition: { duration: ANIMATIONS.duration.exit } },
+  };
+
+  // Panel: slides in from the right on the enter curve, accelerates away on
+  // exit. Reduced motion → a plain fade, no travel.
+  const panelVariants = reduce
+    ? backdropVariants
+    : {
+        initial: { opacity: 0, x: 24 },
+        animate: {
+          opacity: 1,
+          x: 0,
+          transition: {
+            duration: ANIMATIONS.duration.enter,
+            ease: ANIMATIONS.ease.out,
+          },
+        },
+        exit: {
+          opacity: 0,
+          x: 24,
+          transition: {
+            duration: ANIMATIONS.duration.exit,
+            ease: ANIMATIONS.ease.in,
+          },
+        },
+      };
+
   return (
     <>
       <section
@@ -298,68 +335,82 @@ export function AgentBrief(props: Props) {
         </div>
       </section>
 
-      {jsonOpen && jsonPortalTarget
+      {jsonPortalTarget
         ? createPortal(
-            <div
-              className="fixed inset-0 z-[70] flex justify-end bg-background/85"
-              onClick={(e) => {
-                if (e.target === e.currentTarget) {
-                  setJsonOpen(false);
-                }
-              }}
-              role="dialog"
-              aria-modal="true"
-              aria-label={`Raw JSON for ${props.project.title}`}
-            >
-              <Surface
-                as="aside"
-                variant="panel"
-                radius="sm"
-                padding="none"
-                className="flex h-full w-full max-w-2xl flex-col border-l border-border shadow-sm"
-              >
-                <header className="flex items-center justify-between border-b border-border px-5 py-4">
-                  <div className="min-w-0">
-                    <CardMeta>Raw project JSON</CardMeta>
-                    <CardDescription className="mt-0.5 truncate text-foreground">
-                      {props.project.title}
-                    </CardDescription>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => void handleCopyJson()}
-                      leftIcon={<Copy aria-hidden />}
-                    >
-                      Copy
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={() => setJsonOpen(false)}
-                      aria-label="Close JSON view"
-                      className="size-9 text-foreground-secondary hover:text-foreground"
-                    >
-                      <X className="size-4" aria-hidden />
-                    </Button>
-                  </div>
-                </header>
-                <Surface
-                  as="pre"
-                  variant="ghost"
-                  radius="sm"
-                  padding="lg"
-                  className="m-0 flex-1 overflow-auto font-mono text-[12px] leading-relaxed text-foreground"
+            <AnimatePresence>
+              {jsonOpen ? (
+                <m.div
+                  key="json-slideover"
+                  variants={backdropVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  className="fixed inset-0 z-[70] flex justify-end bg-background/85"
+                  onClick={(e) => {
+                    if (e.target === e.currentTarget) {
+                      setJsonOpen(false);
+                    }
+                  }}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={`Raw JSON for ${props.project.title}`}
                 >
-                  <code className="block font-mono">
-                    <Code2 className="hidden" aria-hidden />
-                    {json}
-                  </code>
-                </Surface>
-              </Surface>
-            </div>,
+                  <m.div
+                    variants={panelVariants}
+                    className="flex h-full w-full max-w-2xl"
+                  >
+                    <Surface
+                      as="aside"
+                      variant="panel"
+                      radius="sm"
+                      padding="none"
+                      className="flex h-full w-full flex-col border-l border-border shadow-sm"
+                    >
+                      <header className="flex items-center justify-between border-b border-border px-5 py-4">
+                        <div className="min-w-0">
+                          <CardMeta>Raw project JSON</CardMeta>
+                          <CardDescription className="mt-0.5 truncate text-foreground">
+                            {props.project.title}
+                          </CardDescription>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => void handleCopyJson()}
+                            leftIcon={<Copy aria-hidden />}
+                          >
+                            Copy
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            onClick={() => setJsonOpen(false)}
+                            aria-label="Close JSON view"
+                            className="size-9 text-foreground-secondary hover:text-foreground"
+                          >
+                            <X className="size-4" aria-hidden />
+                          </Button>
+                        </div>
+                      </header>
+                      <Surface
+                        as="pre"
+                        variant="ghost"
+                        radius="sm"
+                        padding="lg"
+                        className="m-0 flex-1 overflow-auto font-mono text-[12px] leading-relaxed text-foreground"
+                      >
+                        <code className="block font-mono">
+                          <Code2 className="hidden" aria-hidden />
+                          {json}
+                        </code>
+                      </Surface>
+                    </Surface>
+                  </m.div>
+                </m.div>
+              ) : null}
+            </AnimatePresence>,
             jsonPortalTarget,
           )
         : null}

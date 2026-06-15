@@ -11,6 +11,7 @@ import {
   CardMeta,
   Surface,
 } from "@/components/ui-next";
+import { VT_RECORD, vtStyle } from "@/lib/continuity";
 import type { Builder, GitHubStats } from "@/types/domain";
 
 function relativeTime(date: Date): string {
@@ -111,7 +112,8 @@ export function ProofPageIdentity({
   // Prefer the fine-grained evidenceTrack label when set; fall back to the
   // binary track field so operators still read correctly. Capitalise for display.
   const trackLabel = builder.evidenceTrack
-    ? builder.evidenceTrack.charAt(0).toUpperCase() + builder.evidenceTrack.slice(1)
+    ? builder.evidenceTrack.charAt(0).toUpperCase() +
+      builder.evidenceTrack.slice(1)
     : builder.track === "operator"
       ? "Operator"
       : "Builder";
@@ -123,6 +125,13 @@ export function ProofPageIdentity({
       radius="lg"
       padding="none"
       className="overflow-hidden"
+      // CONTINUITY — this identity frame IS the builder's record shell. It
+      // carries the one shared name (VT_RECORD) that the same record holds on
+      // the landing preview → /join → here, so navigating between surfaces
+      // morphs the record in place instead of reloading. The browser drives
+      // the morph (house timing/reduced-motion live in globals.css); the name
+      // appears exactly once per page.
+      style={vtStyle(VT_RECORD)}
     >
       <div className="border-b border-border px-5 py-4 sm:px-7">
         <div className="flex flex-wrap items-center gap-2">

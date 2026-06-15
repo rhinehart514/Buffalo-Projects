@@ -13,7 +13,13 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 
-import { Input, Select, Switch, Textarea } from "@/components/ui-next";
+import {
+  DropField,
+  Input,
+  Select,
+  Switch,
+  Textarea,
+} from "@/components/ui-next";
 
 /** A shared no-op for demo controls whose changes we intentionally ignore. */
 const noop = () => undefined;
@@ -62,6 +68,13 @@ export function InputDemos() {
   const [visibility, setVisibility] = useState("private");
   const [switchRest, setSwitchRest] = useState(false);
   const [switchOn, setSwitchOn] = useState(true);
+
+  // DropField is the join DROP front door — a live one so the source marker and
+  // the rest→primary submit transition can be judged by typing.
+  const [dropEmpty, setDropEmpty] = useState("");
+  const [dropRepo, setDropRepo] = useState(
+    "https://github.com/jacobrhinehart/buffalo-transit-live",
+  );
 
   return (
     <div className="space-y-10">
@@ -238,6 +251,62 @@ export function InputDemos() {
           </div>
         </Field>
       </StateColumn>
+
+      {/* DROPFIELD — the universal join input (paste / drop / pick). */}
+      <div className="space-y-3">
+        <p className="eyebrow-strong">DropField</p>
+        <p className="max-w-[68ch] text-[13px] leading-relaxed text-foreground-secondary">
+          One field that takes a pasted link/description, a dragged-in file, and
+          a file picker — the join DROP front door. It reuses Input&apos;s field
+          chrome, so the focus ring and tokens are identical. The source marker
+          beneath is an honest client-side text read (never fake activity);
+          Enter submits, Shift+Enter keeps a newline. Type a URL to watch the
+          marker resolve and the Add button go primary.
+        </p>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Field caption="Rest — empty, paste + drop + pick enabled">
+            <DropField
+              value={dropEmpty}
+              onValueChange={setDropEmpty}
+              onSubmit={noop}
+              onFiles={noop}
+              allowFolders
+            />
+          </Field>
+          <Field caption="With a detected source (live marker, primary submit)">
+            <DropField
+              value={dropRepo}
+              onValueChange={setDropRepo}
+              onSubmit={noop}
+              onFiles={noop}
+            />
+          </Field>
+          <Field caption="Loading — deterministic, real blocking work">
+            <DropField
+              value="https://github.com/jacobrhinehart/wny-grant-tracker"
+              onValueChange={noop}
+              onSubmit={noop}
+              isLoading
+            />
+          </Field>
+          <Field caption="Error — ring re-tints to brick red, never removed">
+            <DropField
+              value="not a readable link"
+              onValueChange={noop}
+              onSubmit={noop}
+              error="Couldn't read that. Try a link or a short description."
+            />
+          </Field>
+          <Field caption="Disabled — recedes without changing hue">
+            <DropField
+              value="Locked while saving"
+              onValueChange={noop}
+              onSubmit={noop}
+              disabled
+            />
+          </Field>
+        </div>
+      </div>
     </div>
   );
 }

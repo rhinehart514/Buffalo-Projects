@@ -6,6 +6,7 @@ import { JoinPrivacyNote, JoinStepRail } from "./JoinShared";
 
 import {
   AuthAlert,
+  AuthAlertPresence,
   AuthHeader,
   AuthInput,
   AuthSubmitButton,
@@ -171,11 +172,13 @@ export function JoinAccountStep({
         onSubmit={(e) => void handleSubmit(e)}
         className="flex flex-col gap-4"
       >
-        {!signedIn && error && (
-          <AuthAlert>
-            <p>{error}</p>
-          </AuthAlert>
-        )}
+        <AuthAlertPresence>
+          {!signedIn && error && (
+            <AuthAlert>
+              <p>{error}</p>
+            </AuthAlert>
+          )}
+        </AuthAlertPresence>
 
         {!signedIn && (
           <>
@@ -257,7 +260,7 @@ export function JoinAccountStep({
         disabled={busy}
         className="mt-4 text-left text-[12px] text-foreground-secondary transition-colors hover:text-foreground"
       >
-        ← Back to your work
+        ← Back
       </button>
 
       <JoinPrivacyNote className="mt-6" />

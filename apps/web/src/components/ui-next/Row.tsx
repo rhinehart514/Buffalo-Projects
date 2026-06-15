@@ -19,7 +19,7 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { m } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Bookmark,
@@ -37,6 +37,24 @@ import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
 type RowTone = "neutral" | "success" | "warning" | "destructive" | "info";
+
+/**
+ * The `animated` entrance for a Row preset — the calm `enter` token with its
+ * doctrine-mandated reduced-motion path (opacity-only). A generic row only
+ * "arrives"; the heavier CATCH ("the builder's own work landing with weight")
+ * stays an explicit call-site decision via <CatchList>, never a primitive
+ * default. Returns spreadable motion props, or {} when not animated.
+ */
+function useRowEntrance(animated: boolean) {
+  const reduce = useReducedMotion() ?? false;
+  return animated
+    ? {
+        variants: ANIMATIONS.enter.resolve(reduce),
+        initial: "initial" as const,
+        animate: "animate" as const,
+      }
+    : {};
+}
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // ROW ENGINE — one base + a register recipe + slots.
@@ -284,11 +302,7 @@ export function OpportunityRow({
   ...props
 }: OpportunityRowProps) {
   const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
-  const animationProps = animated
-    ? {
-        transition: ANIMATIONS.enter.transition,
-      }
-    : {};
+  const animationProps = useRowEntrance(animated);
 
   const content = (
     <>
@@ -339,8 +353,9 @@ export function OpportunityRow({
         className={cn(
           "flex items-center justify-between gap-4 rounded-card p-5",
           "bg-transparent border border-border hover:border-border-hover",
-          " cursor-pointer transition-[background-color,border-color,box-shadow,opacity,transform] duration-200",
-          "shadow-sm",
+          // Depth is the hairline, never a shadow; calm rows move color/opacity
+          // only (no transform). (Doctrine: flat OSS-ecosystem telemetry.)
+          "cursor-pointer transition-[background-color,border-color,opacity] duration-200",
           className,
         )}
         onClick={onClick}
@@ -411,11 +426,7 @@ export function ActivityRow({
   ...props
 }: ActivityRowProps) {
   const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
-  const animationProps = animated
-    ? {
-        transition: ANIMATIONS.enter.transition,
-      }
-    : {};
+  const animationProps = useRowEntrance(animated);
 
   const content = (
     <>
@@ -502,13 +513,9 @@ export function ActionItemRow({
   ...props
 }: ActionItemRowProps) {
   const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
-  const animationProps = animated
-    ? {
-        whileHover: { x: 4 },
-        whileTap: { scale: 0.99 },
-        transition: ANIMATIONS.transition.micro,
-      }
-    : {};
+  // No transform feedback (banned: no hover-shift, no press-scale). Entrance is
+  // the calm `enter` token; press feedback is a quiet CSS opacity dip below.
+  const animationProps = useRowEntrance(animated);
 
   const content = (
     <>
@@ -551,7 +558,7 @@ export function ActionItemRow({
         className={cn(
           "flex items-center gap-3 w-full py-3.5 px-4 text-left",
           "rounded-card transition-colors",
-          "hover:bg-muted/30",
+          "hover:bg-muted/30 active:bg-muted/50",
           completed && "opacity-50",
           className,
         )}
@@ -604,11 +611,7 @@ export function MilestoneRow({
   ...props
 }: MilestoneRowProps) {
   const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
-  const animationProps = animated
-    ? {
-        transition: ANIMATIONS.enter.transition,
-      }
-    : {};
+  const animationProps = useRowEntrance(animated);
 
   const content = (
     <>

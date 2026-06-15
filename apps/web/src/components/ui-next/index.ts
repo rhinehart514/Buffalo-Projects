@@ -8,6 +8,7 @@ export { ActionButton } from "./ActionButton";
 export { AnchoredPopover } from "./AnchoredPopover";
 export { Button } from "./Button";
 export { Input, Select, Textarea } from "./Input";
+export { DropField, type DropFieldProps } from "./DropField";
 export { Switch } from "./Switch";
 export { Kbd, type KbdProps } from "./Kbd";
 
@@ -26,6 +27,7 @@ export {
   cardVariants,
 } from "./Card";
 export { Section } from "./Section";
+export { Display, displayVariants, type DisplayProps } from "./Display";
 export {
   MaterialLayer,
   MobileActionDock,

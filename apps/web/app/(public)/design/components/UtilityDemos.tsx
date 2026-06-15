@@ -24,6 +24,7 @@ import {
   AnchoredPopover,
   Badge,
   Button,
+  Chip,
   Drawer,
   EmptyState,
   Filter,
@@ -32,8 +33,11 @@ import {
   RailItem,
   RailSection,
   Section,
+  SkillChip,
   Skeleton,
+  StatusTag,
   Surface,
+  TagChip,
 } from "@/components/ui-next";
 
 function DemoLabel({ children }: { children: ReactNode }) {
@@ -48,9 +52,17 @@ function Caption({ children }: { children: ReactNode }) {
   );
 }
 
+const CHIP_FILTERS = ["Code", "Hardware", "Civic", "Docs"] as const;
+
 export function UtilityDemos() {
   const [filter, setFilter] = useState("all");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [picked, setPicked] = useState<string[]>(["Code"]);
+
+  const toggle = (tag: string) =>
+    setPicked((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
+    );
 
   return (
     <div className="space-y-10">
@@ -313,6 +325,69 @@ export function UtilityDemos() {
           safe-area padding, swipe-to-dismiss. vaul owns the focus trap and
           scroll lock; the global reduced-motion rule clamps the slide to
           instant.
+        </Caption>
+      </div>
+
+      {/* ── Chip ────────────────────────────────────────────────────────── */}
+      <div className="space-y-3">
+        <DemoLabel>Chip · interactive token (selectable / removable)</DemoLabel>
+        <div className="flex flex-wrap items-center gap-2">
+          {CHIP_FILTERS.map((tag) => (
+            <Chip
+              key={tag}
+              size="sm"
+              selected={picked.includes(tag)}
+              onClick={() => toggle(tag)}
+            >
+              {tag}
+            </Chip>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <SkillChip skill="TypeScript" size="sm" />
+          <SkillChip skill="Firebase" size="sm" />
+          <TagChip tag="hardware" size="sm" onRemove={() => {}} />
+          <TagChip tag="civic" size="sm" onRemove={() => {}} />
+        </div>
+        <Caption>
+          The interactive half of the Badge/Chip boundary. Selection is the
+          primary state — a single rationed blue fill (`selected`), rendered as
+          a real button with `aria-pressed`. Removable tags keep a nested
+          dismiss target. Motion is color-only; the old scale entrance is gone.
+        </Caption>
+      </div>
+
+      {/* ── StatusTag ───────────────────────────────────────────────────── */}
+      <div className="space-y-3">
+        <DemoLabel>StatusTag · calm (default) vs pill emphasis</DemoLabel>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <StatusTag tone="live">Live</StatusTag>
+          <StatusTag tone="building">Building</StatusTag>
+          <StatusTag tone="failed">Failed</StatusTag>
+          <StatusTag tone="queued">Queued</StatusTag>
+          <StatusTag tone="done" mono>
+            200 · 1.2s
+          </StatusTag>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusTag tone="live" emphasis="pill">
+            Live
+          </StatusTag>
+          <StatusTag tone="building" emphasis="pill">
+            Building
+          </StatusTag>
+          <StatusTag tone="failed" emphasis="pill">
+            Failed
+          </StatusTag>
+          <StatusTag tone="idle" emphasis="pill">
+            Idle
+          </StatusTag>
+        </div>
+        <Caption>
+          Default is `calm` — the dot carries the tone color, the label stays
+          neutral (the Vercel/Linear deploy-list idiom). `emphasis="pill"` is
+          the louder bordered/tinted form, reserved for places status must
+          shout. Static dot only; no pulse.
         </Caption>
       </div>
     </div>

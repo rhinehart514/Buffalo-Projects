@@ -1,9 +1,9 @@
 "use client";
 
 import { Link } from "next-view-transitions";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
-import { Button, Rail, Surface } from "@/components/ui-next";
+import { Button, Surface } from "@/components/ui-next";
 
 const CLI_INSTALL = `# Install the CLI
 npm i -g buffalo-projects
@@ -333,6 +333,7 @@ const RESOURCES: Ref[] = [
 const SECTIONS = [
   { id: "install", label: "Install" },
   { id: "auth", label: "Authentication" },
+  { id: "boundary", label: "Read & write" },
   { id: "cli", label: "CLI reference" },
   { id: "mcp-tools", label: "MCP tools" },
   { id: "mcp-prompts", label: "MCP prompts" },
@@ -340,16 +341,77 @@ const SECTIONS = [
   { id: "json", label: "JSON twin" },
 ];
 
-function RailLink({ href, children }: { href: string; children: string }) {
+function RailLink({
+  href,
+  active = false,
+  children,
+}: {
+  href: string;
+  active?: boolean;
+  children: string;
+}) {
   return (
     <a
       href={href}
-      className="block rounded-control px-2.5 py-1.5 text-[13px] text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground"
+      aria-current={active ? "location" : undefined}
+      className={`block rounded-control px-2.5 py-1.5 text-[13px] transition-colors hover:bg-muted hover:text-foreground ${
+        active
+          ? "bg-muted font-medium text-foreground"
+          : "text-foreground-secondary"
+      }`}
     >
       {children}
     </a>
   );
 }
+
+/**
+ * Scroll-spy: marks which reference section is currently in view so the rail
+ * shows a real "where am I" state. Tracks each section's intersection ratio and
+ * activates the one nearest the top of the viewport. Falls back to the first
+ * section before any has scrolled into range.
+ */
+function useActiveSection(ids: string[]): string {
+  const [active, setActive] = useState(ids[0] ?? "");
+
+  useEffect(() => {
+    const ratios = new Map<string, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          ratios.set(
+            entry.target.id,
+            entry.isIntersecting ? entry.intersectionRatio : 0,
+          );
+        }
+        let best = "";
+        let bestRatio = 0;
+        for (const id of ids) {
+          const r = ratios.get(id) ?? 0;
+          if (r > bestRatio) {
+            bestRatio = r;
+            best = id;
+          }
+        }
+        if (best) {
+          setActive(best);
+        }
+      },
+      { rootMargin: "-20% 0px -65% 0px", threshold: [0, 0.25, 0.5, 1] },
+    );
+
+    const nodes = ids
+      .map((id) => document.getElementById(id))
+      .filter((n): n is HTMLElement => n != null);
+    nodes.forEach((n) => observer.observe(n));
+
+    return () => observer.disconnect();
+  }, [ids]);
+
+  return active;
+}
+
+const SECTION_IDS = SECTIONS.map((s) => s.id);
 
 function SectionHead({
   eyebrow,
@@ -363,11 +425,11 @@ function SectionHead({
   return (
     <div>
       <p className="eyebrow">{eyebrow}</p>
-      <h2 className="mt-4 text-[24px] font-semibold leading-[1.12] tracking-normal text-foreground sm:text-[30px]">
+      <h2 className="mt-5 max-w-[28ch] text-[26px] font-semibold leading-[1.1] tracking-normal text-foreground sm:text-[32px]">
         {title}
       </h2>
       {children ? (
-        <p className="mt-4 max-w-[62ch] text-[14.5px] leading-[1.6] text-foreground-secondary">
+        <p className="mt-5 max-w-[62ch] text-[15px] leading-[1.6] text-foreground-secondary">
           {children}
         </p>
       ) : null}
@@ -378,7 +440,7 @@ function SectionHead({
 /** Grouped reference list — one mono signature per row, prose on the right. */
 function RefTable({ groups }: { groups: Group[] }) {
   return (
-    <div className="mt-7 flex flex-col gap-8">
+    <div className="mt-8 flex flex-col gap-8">
       {groups.map((group) => (
         <div key={group.group}>
           <p className="eyebrow-mono mb-3">{group.group}</p>
@@ -414,7 +476,7 @@ function FlatTable({ items }: { items: Ref[] }) {
       variant="panel"
       radius="lg"
       padding="md"
-      className="mt-7 divide-y divide-border"
+      className="mt-8 divide-y divide-border"
     >
       {items.map((item) => (
         <div
@@ -434,16 +496,17 @@ function FlatTable({ items }: { items: Ref[] }) {
 }
 
 export function DevelopersScreen() {
+  const active = useActiveSection(SECTION_IDS);
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
+    <div className="bg-background text-foreground">
       {/* HERO */}
       <section>
-        <div className="mx-auto max-w-[1100px] px-6 pb-12 pt-20 md:px-10 md:pb-16 md:pt-28">
-          <p className="eyebrow">Developers</p>
-          <h1 className="mt-4 text-balance text-[40px] font-semibold leading-[1.03] tracking-normal text-foreground sm:text-[56px]">
+        <div className="mx-auto max-w-[1100px] px-6 pb-12 pt-20 md:px-10 md:pb-14 md:pt-28">
+          <p className="eyebrow">Developer reference</p>
+          <h1 className="mt-6 text-balance text-[44px] font-semibold leading-[1.02] tracking-normal text-foreground sm:text-[64px] md:text-[80px]">
             Buffalo Projects, machine-readable.
           </h1>
-          <p className="mt-5 max-w-[64ch] text-[15.5px] leading-[1.6] text-foreground-secondary md:text-[17px]">
+          <p className="mt-7 max-w-[60ch] text-[16px] leading-[1.6] text-foreground-secondary md:text-[18px]">
             One write path, two front doors. The CLI and the{" "}
             <span className="font-mono text-foreground">
               buffalo-projects-mcp
@@ -467,23 +530,39 @@ export function DevelopersScreen() {
         </div>
       </section>
 
-      {/* DOCS BODY — sticky rail + sections */}
+      {/* DOCS BODY — sticky side rail + reference sections */}
       <section className="border-t border-border">
         <div className="mx-auto grid max-w-[1100px] gap-x-12 gap-y-10 px-6 py-16 md:px-10 md:py-20 lg:grid-cols-[210px_1fr]">
-          <Rail
-            title="On this page"
-            className="hidden self-start lg:sticky lg:top-24 lg:block"
-          >
+          {/* Side rail */}
+          <div className="hidden self-start lg:sticky lg:top-24 lg:block">
+            <p className="eyebrow mb-3">On this page</p>
             <nav className="flex flex-col gap-0.5">
               {SECTIONS.map((s) => (
-                <RailLink key={s.id} href={`#${s.id}`}>
+                <RailLink key={s.id} href={`#${s.id}`} active={active === s.id}>
                   {s.label}
                 </RailLink>
               ))}
             </nav>
-          </Rail>
+            <div className="mt-4 flex flex-col gap-0.5 border-t border-border pt-4">
+              <a
+                href="https://github.com/rhinehart514/buffalo-projects-tools"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block rounded-control px-2.5 py-1.5 font-mono text-[12px] text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground"
+              >
+                Source on GitHub
+              </a>
+              <a
+                href="/llms.txt"
+                className="block rounded-control px-2.5 py-1.5 font-mono text-[12px] text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground"
+              >
+                /llms.txt
+              </a>
+            </div>
+          </div>
 
-          <div className="flex min-w-0 flex-col gap-16">
+          {/* Content */}
+          <div className="flex min-w-0 flex-col gap-20">
             {/* Install */}
             <section id="install" className="scroll-mt-24">
               <SectionHead eyebrow="Install" title="Two ways in, one record.">
@@ -491,7 +570,7 @@ export function DevelopersScreen() {
                 Claude, Cursor, or any MCP-compatible host write into the same
                 record. Both authenticate the same way.
               </SectionHead>
-              <div className="mt-7 grid gap-4 lg:grid-cols-2">
+              <div className="mt-8 grid gap-4 lg:grid-cols-2">
                 <div>
                   <p className="eyebrow-mono mb-3">CLI</p>
                   <Surface
@@ -533,10 +612,7 @@ export function DevelopersScreen() {
             </section>
 
             {/* Auth */}
-            <section
-              id="auth"
-              className="scroll-mt-24 border-t border-border pt-14"
-            >
+            <section id="auth" className="scroll-mt-24">
               <SectionHead
                 eyebrow="Authentication"
                 title="One token, every surface."
@@ -555,11 +631,61 @@ export function DevelopersScreen() {
               </SectionHead>
             </section>
 
+            {/* Read & write boundary — explicit */}
+            <section id="boundary" className="scroll-mt-24">
+              <SectionHead
+                eyebrow="Read & write"
+                title="Reads are open. Writes are the builder’s."
+              >
+                The boundary is the same everywhere — the JSON twin, the CLI,
+                and the MCP server. Anyone can read a public record without a
+                token. Anything that changes a record needs the builder’s own
+                key, and nothing publishes without explicit approval.
+              </SectionHead>
+              <div className="mt-8 grid gap-3 md:grid-cols-2">
+                <Surface variant="panel" radius="lg" padding="xl">
+                  <p className="eyebrow-mono">Read · no auth</p>
+                  <h3 className="mt-3 text-[18px] font-semibold leading-[1.2] text-foreground">
+                    Anyone, straight away
+                  </h3>
+                  <p className="mt-3 text-[14px] leading-[1.6] text-foreground-secondary">
+                    Fetch any public page’s JSON twin at{" "}
+                    <code className="font-mono text-[0.92em] text-foreground">
+                      /b/&#123;handle&#125;/json
+                    </code>
+                    , or start from the corpus-level{" "}
+                    <code className="font-mono text-[0.92em] text-foreground">
+                      /llms.txt
+                    </code>
+                    . No token, no scrape, no login. A page that returns 404
+                    without a token is intentionally private — treat it as
+                    not-public.
+                  </p>
+                </Surface>
+                <Surface variant="panel" radius="lg" padding="xl">
+                  <p className="eyebrow-mono">Write · builder token</p>
+                  <h3 className="mt-3 text-[18px] font-semibold leading-[1.2] text-foreground">
+                    The builder’s own tools
+                  </h3>
+                  <p className="mt-3 text-[14px] leading-[1.6] text-foreground-secondary">
+                    The CLI and the{" "}
+                    <code className="font-mono text-[0.92em] text-foreground">
+                      buffalo-projects-mcp
+                    </code>{" "}
+                    server use the same{" "}
+                    <code className="font-mono text-[0.92em] text-foreground">
+                      BUFFALO_TOKEN
+                    </code>{" "}
+                    to scan, draft, and write work back. Scan and discovery
+                    never publish on their own — the builder approves specific
+                    candidates before anything is created.
+                  </p>
+                </Surface>
+              </div>
+            </section>
+
             {/* CLI reference */}
-            <section
-              id="cli"
-              className="scroll-mt-24 border-t border-border pt-14"
-            >
+            <section id="cli" className="scroll-mt-24">
               <SectionHead
                 eyebrow="CLI reference"
                 title="Drive your record from the terminal."
@@ -573,10 +699,7 @@ export function DevelopersScreen() {
             </section>
 
             {/* MCP tools */}
-            <section
-              id="mcp-tools"
-              className="scroll-mt-24 border-t border-border pt-14"
-            >
+            <section id="mcp-tools" className="scroll-mt-24">
               <SectionHead
                 eyebrow="MCP tools"
                 title="What your agent can call."
@@ -589,10 +712,7 @@ export function DevelopersScreen() {
             </section>
 
             {/* MCP prompts */}
-            <section
-              id="mcp-prompts"
-              className="scroll-mt-24 border-t border-border pt-14"
-            >
+            <section id="mcp-prompts" className="scroll-mt-24">
               <SectionHead
                 eyebrow="MCP prompts"
                 title="Guided flows the server ships."
@@ -604,10 +724,7 @@ export function DevelopersScreen() {
             </section>
 
             {/* Resources */}
-            <section
-              id="resources"
-              className="scroll-mt-24 border-t border-border pt-14"
-            >
+            <section id="resources" className="scroll-mt-24">
               <SectionHead
                 eyebrow="MCP resources"
                 title="What the server exposes."
@@ -618,10 +735,7 @@ export function DevelopersScreen() {
             </section>
 
             {/* JSON twin */}
-            <section
-              id="json"
-              className="scroll-mt-24 border-t border-border pt-14"
-            >
+            <section id="json" className="scroll-mt-24">
               <SectionHead
                 eyebrow="JSON twin"
                 title="Every page has a structured twin."
@@ -636,7 +750,7 @@ export function DevelopersScreen() {
                 variant="panel"
                 radius="lg"
                 padding="lg"
-                className="mt-7 overflow-x-auto font-mono text-[12.5px] leading-[1.65] text-foreground-secondary"
+                className="mt-8 overflow-x-auto font-mono text-[12.5px] leading-[1.65] text-foreground-secondary"
               >
                 {JSON_TWIN}
               </Surface>
@@ -647,8 +761,15 @@ export function DevelopersScreen() {
 
       {/* CTA */}
       <section className="border-t border-border">
-        <div className="mx-auto max-w-[1100px] px-6 py-16 md:px-10 md:py-20">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="mx-auto max-w-[1100px] px-6 py-20 md:px-10 md:py-24">
+          <h2 className="max-w-[22ch] text-[36px] font-semibold leading-[1.05] tracking-normal text-foreground sm:text-[52px]">
+            Wire your record into your own tools.
+          </h2>
+          <p className="mt-5 max-w-[50ch] text-[16px] leading-[1.6] text-foreground-secondary">
+            Connect the CLI or the MCP server once, and your record stays
+            current every time you log work — no manual editing.
+          </p>
+          <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
               <Link href="/join">Show your work</Link>
             </Button>

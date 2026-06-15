@@ -5,17 +5,17 @@ import { Link } from "next-view-transitions";
 import { ArtifactBadge } from "./ArtifactBadge";
 import type { PublicProjectClient } from "./publicTypes";
 
+import { Reveal, RevealItem } from "@/components/motion";
 import {
   Badge,
-  Card,
   CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
   CardLink,
-  CardMeta,
   CardTitle,
 } from "@/components/ui-next";
+import { vtProject, vtStyle } from "@/lib/continuity";
 import { cn } from "@/lib/utils";
 import type { Project, Vouch, WorkEntry } from "@/types/domain";
 
@@ -101,11 +101,15 @@ function ProjectCard({
       variant="interactive"
       padding="none"
       radius="xl"
-      className={cn("bg-background", compact && "h-full")}
-      // Shared element: this card grows into the project page's hero
-      // surface during navigation (view transition). The name must match
-      // the hero's exactly and be unique per page — project id gives both.
-      style={{ viewTransitionName: `vt-project-${project.id}` }}
+      // Explicit press feedback: color-only darken (no transform/scale per the
+      // motion doctrine). Focus-visible ring is already supplied by CardLink
+      // (.focus-blue).
+      className={cn("bg-background active:bg-muted/40", compact && "h-full")}
+      // CONTINUITY: this card grows into the project page's hero during
+      // navigation (shared-element view transition). The name comes from the
+      // single-sourced helper (continuity.ts rule #2 — never hand-write it) and
+      // is unique per page (page.tsx excludes the featured project from the grid).
+      style={vtStyle(vtProject(project.id))}
     >
       <Link href={projectHref(handle, project, shareToken)} prefetch={false}>
         {project.coverImageUrl && !compact && (
@@ -135,7 +139,20 @@ function ProjectCard({
             <CardTitle className={cn("min-w-0", compact && "text-sm")}>
               {project.title}
             </CardTitle>
-            <div className="mt-0.5 shrink-0">
+            <div className="mt-0.5 flex shrink-0 items-center gap-2">
+              {/* Rationed blue: a Live dot ONLY when the URL was genuinely
+                  verified up (projectUrlStatus === "live") — never inferred
+                  from mere URL presence (that would claim a truth we don't
+                  hold). Static, no pulse, per the motion doctrine. */}
+              {project.projectUrlStatus === "live" && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-medium text-success">
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 rounded-full bg-success"
+                  />
+                  Live
+                </span>
+              )}
               <ArtifactBadge project={project} />
             </div>
           </CardHeader>
@@ -163,19 +180,16 @@ function ProjectCard({
           )}
 
           {proofLine && (
-            <Card
-              variant="panel"
-              radius="md"
-              padding="xs"
-              className="px-3 py-3"
-            >
-              <CardMeta className="text-[10px] text-foreground-tertiary">
+            // A band, not a card-in-card (DESIGN.md: cards only for inspectable
+            // objects, never nested). Hairline + faint fill lifts it just enough.
+            <div className="rounded-lg border border-border bg-muted/15 px-3 py-3">
+              <p className="text-[10px] text-foreground-tertiary">
                 Work signal
-              </CardMeta>
-              <CardDescription className="mt-1 text-[12px] leading-5 text-foreground">
+              </p>
+              <p className="mt-1 text-[12px] leading-5 text-foreground">
                 {proofLine}
-              </CardDescription>
-            </Card>
+              </p>
+            </div>
           )}
 
           {!project.githubRepoUrl && project.projectUrl && (
@@ -251,7 +265,8 @@ export function ProjectGrid({
           {projects.length} project{projects.length === 1 ? "" : "s"}
         </Badge>
       </div>
-      <div
+      <Reveal
+        whileInView
         className={
           compact
             ? "grid grid-cols-1 md:grid-cols-2 gap-3"
@@ -259,7 +274,7 @@ export function ProjectGrid({
         }
       >
         {projects.map((project) => (
-          <div key={project.id}>
+          <RevealItem key={project.id}>
             <ProjectCard
               project={project}
               handle={handle}
@@ -268,9 +283,9 @@ export function ProjectGrid({
               compact={compact}
               shareToken={shareToken}
             />
-          </div>
+          </RevealItem>
         ))}
-      </div>
+      </Reveal>
     </div>
   );
 }

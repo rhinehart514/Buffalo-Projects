@@ -6,6 +6,7 @@ import { AgentBrief } from "./components/AgentBriefCard";
 import { ProjectFooter } from "./components/ProjectFooter";
 import { toEntryDate } from "./components/workEntryHelpers";
 
+import { Reveal, RevealItem } from "@/components/motion/Reveal";
 import type { PublicProofVisibility } from "@/components/ui-next";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import type {
@@ -91,7 +92,7 @@ function EvidenceLink({
       href={href.startsWith("http") ? href : `https://${href}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1.5 rounded-card border border-border px-2.5 py-1.5 font-mono text-[12px] text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
+      className="focus-ring inline-flex items-center gap-1.5 rounded-card border border-border px-2.5 py-1.5 font-mono text-[12px] text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
     >
       <span
         className={`size-1.5 rounded-full ${live ? "bg-success" : "bg-foreground-tertiary"}`}
@@ -285,7 +286,7 @@ export function ProjectPage({
       {builderHref ? (
         <Link
           href={builderHref}
-          className="inline-flex w-fit items-center gap-1.5 text-xs text-foreground-secondary transition-colors hover:text-foreground"
+          className="focus-ring inline-flex w-fit items-center gap-1.5 rounded-sm text-xs text-foreground-secondary transition-colors hover:text-foreground"
         >
           ← {builder.name}
         </Link>
@@ -335,167 +336,192 @@ export function ProjectPage({
         ) : null}
       </header>
 
-      <div className="mt-8 flex flex-col gap-6">
+      {/* REVEAL: the body resolves into place on arrival — each section settles
+          in, staggered, decelerating to rest (GESTURES.reveal). The <header>
+          above is deliberately OUTSIDE this: it carries vt-project-{id} and the
+          browser drives its morph from the record card; framer must not also
+          animate it (double-morph jitter). Reduced motion → present at once. */}
+      <Reveal className="mt-8 flex flex-col gap-6">
         {/* ── For AI evaluators — the agent-readable affordance ──── */}
-        <AgentBrief
-          builder={builder}
-          project={project}
-          vouches={projectVouches}
-          workEntries={sortedWorkEntries}
-          projectPageUrl={projectPageUrl}
-        />
+        <RevealItem>
+          <AgentBrief
+            builder={builder}
+            project={project}
+            vouches={projectVouches}
+            workEntries={sortedWorkEntries}
+            projectPageUrl={projectPageUrl}
+          />
+        </RevealItem>
 
         {/* ── Chosen framing — quiet "use elsewhere" utility ─────── */}
         {hasFraming ? (
-          <PanelSection label="Use elsewhere">
-            <p className="max-w-[68ch] text-[13px] leading-6 text-foreground-secondary">
-              {framing}
-            </p>
-          </PanelSection>
+          <RevealItem>
+            <PanelSection label="Use elsewhere">
+              <p className="max-w-[68ch] text-[13px] leading-6 text-foreground-secondary">
+                {framing}
+              </p>
+            </PanelSection>
+          </RevealItem>
         ) : null}
 
         {/* ── Evidence — Mono links, sanitized ───────────────────── */}
         {hasEvidence ? (
-          <PanelSection label="Evidence">
-            <div className="flex flex-wrap gap-2">
-              {evidence.map((item, i) => (
-                <EvidenceLink key={`${item.href}-${i}`} {...item} />
-              ))}
-            </div>
-          </PanelSection>
+          <RevealItem>
+            <PanelSection label="Evidence">
+              <div className="flex flex-wrap gap-2">
+                {evidence.map((item, i) => (
+                  <EvidenceLink key={`${item.href}-${i}`} {...item} />
+                ))}
+              </div>
+            </PanelSection>
+          </RevealItem>
         ) : null}
 
         {/* ── Work signals — the builder's own statements ────────── */}
         {hasSignals ? (
-          <PanelSection label="Work signals">
-            <ul className="flex flex-col gap-2">
-              {proofStatements.map((statement) => (
-                <li
-                  key={statement}
-                  className="flex gap-2.5 text-[14px] leading-6 text-foreground"
-                >
-                  <span
-                    className="mt-2.5 size-1 shrink-0 rounded-full bg-foreground-tertiary"
-                    aria-hidden
-                  />
-                  <span className="max-w-[68ch]">{statement}</span>
-                </li>
-              ))}
-            </ul>
-          </PanelSection>
+          <RevealItem>
+            <PanelSection label="Work signals">
+              <ul className="flex flex-col gap-2">
+                {proofStatements.map((statement) => (
+                  <li
+                    key={statement}
+                    className="flex gap-2.5 text-[14px] leading-6 text-foreground"
+                  >
+                    <span
+                      className="mt-2.5 size-1 shrink-0 rounded-full bg-foreground-tertiary"
+                      aria-hidden
+                    />
+                    <span className="max-w-[68ch]">{statement}</span>
+                  </li>
+                ))}
+              </ul>
+            </PanelSection>
+          </RevealItem>
         ) : null}
 
         {/* ── Per-project work log — actor + source; agent = Bot ─── */}
         {hasWorkLog ? (
-          <PanelSection
-            label="Work log"
-            count={`${sortedWorkEntries.length} update${sortedWorkEntries.length === 1 ? "" : "s"}`}
-          >
-            <ul className="flex flex-col divide-y divide-border/60">
-              {sortedWorkEntries.map((entry) => (
-                <li
-                  key={entry.id}
-                  className="flex items-start gap-3 py-2.5"
-                  data-source={entry.source}
-                >
-                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
-                    {sourceGlyph(entry.source)}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[13px] leading-5 text-foreground">
-                      {entry.title}
+          <RevealItem>
+            <PanelSection
+              label="Work log"
+              count={`${sortedWorkEntries.length} update${sortedWorkEntries.length === 1 ? "" : "s"}`}
+            >
+              {/* Each entry resolves in on its own, staggered, as the log
+                  scrolls into view — public = calm, no blue presence. */}
+              <Reveal
+                whileInView
+                className="flex flex-col divide-y divide-border/60"
+              >
+                {sortedWorkEntries.map((entry) => (
+                  <RevealItem
+                    key={entry.id}
+                    className="flex items-start gap-3 py-2.5"
+                  >
+                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
+                      {sourceGlyph(entry.source)}
                     </span>
-                    {entry.annotation ? (
-                      <span className="mt-0.5 block text-[12px] leading-5 text-foreground-secondary">
-                        {entry.annotation}
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] leading-5 text-foreground">
+                        {entry.title}
                       </span>
-                    ) : null}
-                    <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-foreground-tertiary">
-                      <span>{formatEntryDate(toEntryDate(entry))}</span>
-                      <span className="opacity-70">
-                        {sourceLabel(entry.source)}
+                      {entry.annotation ? (
+                        <span className="mt-0.5 block text-[12px] leading-5 text-foreground-secondary">
+                          {entry.annotation}
+                        </span>
+                      ) : null}
+                      <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-foreground-tertiary">
+                        <span>{formatEntryDate(toEntryDate(entry))}</span>
+                        <span className="opacity-70">
+                          {sourceLabel(entry.source)}
+                        </span>
                       </span>
                     </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </PanelSection>
+                  </RevealItem>
+                ))}
+              </Reveal>
+            </PanelSection>
+          </RevealItem>
         ) : null}
 
         {/* ── GitHub activity — quiet, only if connected ─────────── */}
         {hasGitHub ? (
-          <PanelSection label="Recent GitHub activity">
-            <ul className="flex flex-col divide-y divide-border/60">
-              {githubItems.map((item, i) => (
-                <li
-                  key={`${item.type}-${i}`}
-                  className="flex items-start gap-3 py-2.5"
-                >
-                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
-                    <Github size={12} strokeWidth={1.6} aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] leading-5 text-foreground">
-                      {item.label}
+          <RevealItem>
+            <PanelSection label="Recent GitHub activity">
+              <ul className="flex flex-col divide-y divide-border/60">
+                {githubItems.map((item, i) => (
+                  <li
+                    key={`${item.type}-${i}`}
+                    className="flex items-start gap-3 py-2.5"
+                  >
+                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-foreground-secondary">
+                      <Github size={12} strokeWidth={1.6} aria-hidden />
                     </span>
-                    <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-foreground-tertiary">
-                      <span>{formatGitHubDate(item.date)}</span>
-                      <span className="font-mono opacity-70">
-                        {item.type === "release" ? "release" : "commit"}
-                        {"sha" in item && item.sha
-                          ? ` ${item.sha.slice(0, 7)}`
-                          : ""}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] leading-5 text-foreground">
+                        {item.label}
                       </span>
-                      <span className="font-mono opacity-70">{item.repo}</span>
+                      <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-foreground-tertiary">
+                        <span>{formatGitHubDate(item.date)}</span>
+                        <span className="font-mono opacity-70">
+                          {item.type === "release" ? "release" : "commit"}
+                          {"sha" in item && item.sha
+                            ? ` ${item.sha.slice(0, 7)}`
+                            : ""}
+                        </span>
+                        <span className="font-mono opacity-70">
+                          {item.repo}
+                        </span>
+                      </span>
                     </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </PanelSection>
+                  </li>
+                ))}
+              </ul>
+            </PanelSection>
+          </RevealItem>
         ) : null}
 
         {/* ── Witnessed work — vouches, only if present ──────────── */}
         {hasVouches ? (
-          <PanelSection
-            label="Witnessed"
-            count={`${projectVouches.length} vouch${projectVouches.length === 1 ? "" : "es"}`}
-          >
-            <ul className="flex flex-col gap-4">
-              {projectVouches.map((v) => (
-                <li key={v.id} className="text-[14px] leading-7">
-                  {v.text ? (
-                    <p className="max-w-[68ch] text-foreground">
-                      &ldquo;{v.text}&rdquo;
-                    </p>
-                  ) : null}
-                  {v.contribution ? (
-                    <p className="mt-1 text-[12px] leading-5 text-foreground-secondary">
-                      {v.contribution}
-                    </p>
-                  ) : null}
-                  <p className="mt-1.5 text-[12px] font-medium text-foreground">
-                    {v.authorName}
-                    {v.authorRole ? (
-                      <span className="font-normal text-foreground-secondary">
-                        {" "}
-                        / {v.authorRole}
-                      </span>
+          <RevealItem>
+            <PanelSection
+              label="Witnessed"
+              count={`${projectVouches.length} vouch${projectVouches.length === 1 ? "" : "es"}`}
+            >
+              <ul className="flex flex-col gap-4">
+                {projectVouches.map((v) => (
+                  <li key={v.id} className="text-[14px] leading-7">
+                    {v.text ? (
+                      <p className="max-w-[68ch] text-foreground">
+                        &ldquo;{v.text}&rdquo;
+                      </p>
                     ) : null}
-                    {v.relationship ? (
-                      <span className="font-normal text-foreground-tertiary">
-                        {" "}
-                        · {v.relationship}
-                      </span>
+                    {v.contribution ? (
+                      <p className="mt-1 text-[12px] leading-5 text-foreground-secondary">
+                        {v.contribution}
+                      </p>
                     ) : null}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </PanelSection>
+                    <p className="mt-1.5 text-[12px] font-medium text-foreground">
+                      {v.authorName}
+                      {v.authorRole ? (
+                        <span className="font-normal text-foreground-secondary">
+                          {" "}
+                          / {v.authorRole}
+                        </span>
+                      ) : null}
+                      {v.relationship ? (
+                        <span className="font-normal text-foreground-tertiary">
+                          {" "}
+                          · {v.relationship}
+                        </span>
+                      ) : null}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </PanelSection>
+          </RevealItem>
         ) : null}
-      </div>
+      </Reveal>
 
       <ProjectFooter handle={handle} builderHref={builderHref} />
     </div>

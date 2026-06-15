@@ -70,16 +70,24 @@ export function StatusDot({
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// STATUS TAG — compact CI/log-grade telemetry pill
+// STATUS TAG — CI/log-grade telemetry, dot-led
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 //
-// The open-source-ecosystem register: a dense, ~20px status pill that
-// reads like CI/deploy state, not a decorative SaaS chip. One blue
-// accent carries live/done; amber=building, red=failed, neutral=idle.
+// The open-source-ecosystem register: status reads like CI/deploy state,
+// not a decorative SaaS chip. Two emphasis levels:
+//
+//   - "calm" (default) — Vercel/Linear idiom: the dot carries the tone
+//     color, the label stays neutral. No border, no fill. Keeps blue/amber/
+//     red rationed so a real signal still reads loud in a dense list.
+//   - "pill" — the louder bordered/tinted pill, for places status must
+//     shout (a failed deploy, a standalone live marker).
+//
 // Static dot only — no pulse (DESIGN.md bans pulsing affordances).
 
 interface StatusTagProps extends ComponentPropsWithoutRef<"span"> {
   tone: TelemetryTone;
+  /** Chrome level: dot-led neutral (default) or louder tinted pill. */
+  emphasis?: "calm" | "pill";
   /** Render value in monospace + tabular-nums (status codes, durations, hashes). */
   mono?: boolean;
   /** Show the leading state dot. Defaults to true. */
@@ -115,6 +123,7 @@ const TELEMETRY_STYLES: Record<TelemetryTone, { pill: string; dot: string }> = {
 
 export function StatusTag({
   tone,
+  emphasis = "calm",
   mono = false,
   dot = true,
   className,
@@ -122,13 +131,18 @@ export function StatusTag({
   ...props
 }: StatusTagProps) {
   const styles = TELEMETRY_STYLES[tone];
+  const isPill = emphasis === "pill";
 
   return (
     <span
       className={cn(
-        "inline-flex h-5 items-center gap-1.5 rounded-badge border px-2 text-[11px] font-semibold leading-none",
+        "inline-flex h-5 items-center gap-1.5 text-[11px] leading-none",
+        // Calm: neutral label, no chrome — the dot is the only chroma.
+        // Pill: bordered/tinted, the label takes the tone color.
+        isPill
+          ? cn("rounded-badge border px-2 font-semibold", styles.pill)
+          : "font-medium text-foreground-secondary",
         mono && "font-mono tabular-nums tracking-tight",
-        styles.pill,
         className,
       )}
       {...props}

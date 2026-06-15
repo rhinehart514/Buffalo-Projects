@@ -25,12 +25,14 @@
  * implies an application was sent until the builder explicitly confirms.
  */
 
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Check, Minus, ShieldCheck } from "lucide-react";
 import { type ComponentPropsWithoutRef, useState } from "react";
 
 import { Badge, type BadgeProps } from "./Badge";
 import { Surface } from "./Surface";
 
+import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
 export type MatchOpportunityType =
@@ -168,6 +170,7 @@ export function MatchCard({
   ...props
 }: MatchCardProps) {
   const { opportunity, fit } = match;
+  const reduce = useReducedMotion() ?? false;
   // Two-step consent: the hero reveals what gets shared before it opens the
   // opportunity. Nothing is ever sent in the background.
   const [consenting, setConsenting] = useState(false);
@@ -300,77 +303,93 @@ export function MatchCard({
 
       {/* Hero action — apply WITH YOUR RECORD, builder-consented. */}
       <div className="mt-1 flex flex-col gap-3">
-        {consenting && canApplyWithRecord ? (
-          <div className="flex flex-col gap-2.5 rounded-card border border-border bg-muted/30 p-3">
-            <p className="text-[12.5px] leading-5 text-foreground-secondary">
-              We&apos;ll open this opportunity and bring your living record so
-              you apply as yourself — not a cold form. Your public record link
-              is what gets shared. Nothing is sent until you choose to.
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
+        <AnimatePresence mode="wait" initial={false}>
+          {consenting && canApplyWithRecord ? (
+            <m.div
+              key="consent"
+              variants={ANIMATIONS.move.resolve(reduce)}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="flex flex-col gap-2.5 rounded-card border border-border bg-muted/30 p-3"
+            >
+              <p className="text-[12.5px] leading-5 text-foreground-secondary">
+                We&apos;ll open this opportunity and bring your living record so
+                you apply as yourself — not a cold form. Your public record link
+                is what gets shared. Nothing is sent until you choose to.
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={opportunity.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  onClick={() => setConsenting(false)}
+                  className={cn(
+                    "group/action inline-flex h-9 items-center gap-1.5 rounded-button px-4",
+                    "bg-foreground text-[13px] font-medium text-background shadow-sm",
+                    "transition-[background-color] duration-150 hover:bg-foreground/90",
+                    "focus-blue",
+                  )}
+                >
+                  Open with my record
+                  <ArrowUpRight
+                    aria-hidden
+                    className="size-4 transition-transform duration-150 group-hover/action:translate-x-0.5 group-hover/action:-translate-y-0.5 motion-reduce:transition-none"
+                  />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setConsenting(false)}
+                  className="inline-flex h-9 items-center rounded-button px-3 text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground focus-blue"
+                >
+                  Not now
+                </button>
+              </div>
+            </m.div>
+          ) : (
+            <m.div
+              key="actions"
+              variants={ANIMATIONS.move.resolve(reduce)}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="flex flex-wrap items-center gap-2"
+            >
+              {canApplyWithRecord ? (
+                <button
+                  type="button"
+                  onClick={() => setConsenting(true)}
+                  className={cn(
+                    "inline-flex h-9 items-center gap-1.5 rounded-button px-4",
+                    "bg-foreground text-[13px] font-medium text-background shadow-sm",
+                    "transition-[background-color] duration-150 hover:bg-foreground/90",
+                    "focus-blue",
+                  )}
+                >
+                  Apply with your record
+                </button>
+              ) : null}
               <a
                 href={opportunity.url}
                 target="_blank"
                 rel="noreferrer noopener"
-                onClick={() => setConsenting(false)}
                 className={cn(
-                  "group/action inline-flex h-9 items-center gap-1.5 rounded-button px-4",
-                  "bg-foreground text-[13px] font-medium text-background shadow-sm",
-                  "transition-[background-color] duration-150 hover:bg-foreground/90",
+                  "group/view inline-flex h-9 items-center gap-1.5 rounded-button px-3 text-[13px] font-medium",
+                  canApplyWithRecord
+                    ? "text-foreground-secondary transition-colors hover:text-foreground"
+                    : "bg-foreground text-background shadow-sm transition-[background-color] hover:bg-foreground/90",
                   "focus-blue",
                 )}
               >
-                Open with my record
+                View opportunity
                 <ArrowUpRight
                   aria-hidden
-                  className="size-4 transition-transform duration-150 group-hover/action:translate-x-0.5 group-hover/action:-translate-y-0.5"
+                  className="size-4 transition-transform duration-150 group-hover/view:translate-x-0.5 group-hover/view:-translate-y-0.5 motion-reduce:transition-none"
                 />
               </a>
-              <button
-                type="button"
-                onClick={() => setConsenting(false)}
-                className="inline-flex h-9 items-center rounded-button px-3 text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground focus-blue"
-              >
-                Not now
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-2">
-            {canApplyWithRecord ? (
-              <button
-                type="button"
-                onClick={() => setConsenting(true)}
-                className={cn(
-                  "inline-flex h-9 items-center gap-1.5 rounded-button px-4",
-                  "bg-foreground text-[13px] font-medium text-background shadow-sm",
-                  "transition-[background-color] duration-150 hover:bg-foreground/90",
-                  "focus-blue",
-                )}
-              >
-                Apply with your record
-              </button>
-            ) : null}
-            <a
-              href={opportunity.url}
-              target="_blank"
-              rel="noreferrer noopener"
-              className={cn(
-                "group/view inline-flex h-9 items-center gap-1.5 rounded-button px-3 text-[13px] font-medium",
-                canApplyWithRecord
-                  ? "text-foreground-secondary transition-colors hover:text-foreground"
-                  : "bg-foreground text-background shadow-sm transition-[background-color] hover:bg-foreground/90",
-                "focus-blue",
-              )}
-            >
-              View opportunity
-              <ArrowUpRight
-                aria-hidden
-                className="size-4 transition-transform duration-150 group-hover/view:translate-x-0.5 group-hover/view:-translate-y-0.5"
-              />
-            </a>
-          </div>
-        )}
+            </m.div>
+          )}
+        </AnimatePresence>
       </div>
     </Surface>
   );

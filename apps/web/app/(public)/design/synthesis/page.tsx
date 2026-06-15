@@ -3,28 +3,26 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // /design/synthesis — the WOW-REGISTER preview harness (dev / design pass).
 //
-// The synthesis session's cinematic beats only run when /api/artifacts/synthesis
+// The synthesis session's live read only runs when /api/artifacts/synthesis
 // returns clustered projects — which needs Gemini + Claude keys and a full
 // paste→compute round-trip. That makes the "wow" impossible to JUDGE at both
-// widths and both densities, which is exactly what TASK.md's bar demands.
+// widths and both densities, which is exactly what the screenshot gate demands.
 //
-// This route mounts the REAL beat components (the same ones screen.tsx drives)
-// inside the REAL SynthesisScroll shell, fed by fixtures. No LLM calls. Switch
-// beat · density (steady / sparse) · register, and replay the choreography.
-// It is a critique surface, not a product surface — chrome is labelled DEV.
+// This route mounts the REAL <BeatBecome> (the one screen.tsx drives) fed by
+// fixtures, inside a band container that mirrors the in-shell production render
+// (no more full-bleed theater). Switch status (computing / ready / engine-down)
+// · density (steady / sparse) · register, and replay the choreography. No LLM
+// calls. It is a critique surface, not a product surface — chrome is labelled DEV.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { useReducedMotion } from "framer-motion";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import { BeatCuration } from "../../../(auth)/join/BeatCuration";
-import { BeatReveal } from "../../../(auth)/join/BeatReveal";
-import { BeatSlider } from "../../../(auth)/join/BeatSlider";
-import { BeatWatch } from "../../../(auth)/join/BeatWatch";
-import { SynthesisScroll } from "../../../(auth)/join/SynthesisScroll";
+import { BeatBecome } from "../../../(auth)/join/BeatBecome";
 import type {
   CurationTier,
   ProjectCuration,
+  SynthesisStatus,
 } from "../../../(auth)/join/synthesisSession";
 
 import { cn } from "@/lib/utils";
@@ -188,22 +186,20 @@ function defaultCuration(index: number): ProjectCuration {
   return { tier: "foreground", chosenFraming: null, order: index };
 }
 
-type Beat = "slider" | "watch" | "reveal" | "curation";
 type Density = "steady" | "sparse";
 
-const BEATS: { id: Beat; label: string }[] = [
-  { id: "slider", label: "2 · Slider" },
-  { id: "watch", label: "3 · Watch" },
-  { id: "reveal", label: "4 · Reveal" },
-  { id: "curation", label: "5 · Curation" },
+const STATUSES: { id: SynthesisStatus; label: string }[] = [
+  { id: "computing", label: "Assembling" },
+  { id: "ready", label: "Ready" },
+  { id: "unavailable", label: "Engine down" },
 ];
 
 export default function SynthesisPreviewPage() {
   const reducedMotion = useReducedMotion() ?? false;
 
-  // The wow register is chrome-stripped — in production /join runs under the
-  // (auth) layout with no site nav. This preview lives under (public), so hide
-  // the global header/footer for the lifetime of the harness to match fidelity.
+  // The wow register runs under the (auth) layout with no site nav. This
+  // preview lives under (public), so hide the global header/footer for the
+  // lifetime of the harness to match fidelity.
   useEffect(() => {
     const style = document.createElement("style");
     style.dataset["synthesisPreview"] = "true";
@@ -214,20 +210,26 @@ export default function SynthesisPreviewPage() {
     };
   }, []);
 
-  const [beat, setBeat] = useState<Beat>("watch");
+  const [status, setStatus] = useState<SynthesisStatus>("ready");
   const [density, setDensity] = useState<Density>("steady");
   const [register, setRegister] = useState(0.3);
-  const [intent, setIntent] = useState<string | null>(null);
   const [questionAnswer, setQuestionAnswer] = useState("");
-  // Bumped to remount the active beat and replay its choreography.
+  // Bumped to remount the surface and replay its choreography.
   const [replay, setReplay] = useState(0);
 
-  const projects = density === "steady" ? STEADY_PROJECTS : SPARSE_PROJECTS;
+  const ready = status === "ready";
+  const projects = ready
+    ? density === "steady"
+      ? STEADY_PROJECTS
+      : SPARSE_PROJECTS
+    : [];
   const rawItems = density === "steady" ? STEADY_ITEMS : SPARSE_ITEMS;
-  const identity =
-    density === "steady" ? STEADY_IDENTITY(register) : SPARSE_IDENTITY;
+  const identity = !ready
+    ? null
+    : density === "steady"
+      ? STEADY_IDENTITY(register)
+      : SPARSE_IDENTITY;
 
-  // Curation deck working state — keyed to the active project set.
   const [curation, setCuration] = useState<Record<string, ProjectCuration>>(
     () =>
       Object.fromEntries(
@@ -292,103 +294,33 @@ export default function SynthesisPreviewPage() {
     [resetCuration],
   );
 
-  const beatKey = `${beat}-${density}-${replay}`;
-
-  const body = useMemo(() => {
-    switch (beat) {
-      case "slider":
-        return (
-          <BeatSlider
-            register={register}
-            onRegisterChange={setRegister}
-            intent={intent}
-            onIntentChange={setIntent}
-            onContinue={() => setBeat("watch")}
-          />
-        );
-      case "watch":
-        return (
-          <BeatWatch
-            status="ready"
-            projects={projects}
-            rawItems={rawItems}
-            reducedMotion={reducedMotion}
-            onDone={() => setBeat("reveal")}
-          />
-        );
-      case "reveal":
-        return (
-          <BeatReveal
-            identity={identity}
-            name="Jacob Rhinehart"
-            handle="jacobrhinehart"
-            reducedMotion={reducedMotion}
-            questionAnswer={questionAnswer}
-            onAnswerChange={setQuestionAnswer}
-            onContinue={() => setBeat("curation")}
-          />
-        );
-      case "curation":
-        return (
-          <BeatCuration
-            projects={projects}
-            curation={curation}
-            framings={framings}
-            onTier={setTier}
-            onFraming={setFraming}
-            fetchFraming={fetchFraming}
-            onReorder={reorderForeground}
-            onDone={() => setReplay((n) => n + 1)}
-          />
-        );
-      default:
-        return null;
-    }
-    // beatKey forces a fresh mount so choreography replays.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    beat,
-    beatKey,
-    register,
-    intent,
-    projects,
-    rawItems,
-    reducedMotion,
-    identity,
-    questionAnswer,
-    curation,
-    framings,
-    setTier,
-    setFraming,
-    fetchFraming,
-    reorderForeground,
-  ]);
+  const surfaceKey = `${status}-${density}-${replay}`;
 
   return (
-    <div className="relative">
+    <div className="relative min-h-[100svh] bg-background">
       {/* DEV control bar — explicitly NOT product chrome. */}
       <div className="fixed left-4 top-4 z-[80] flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-border bg-card/85 px-3 py-2 backdrop-blur-xl">
         <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-foreground-tertiary">
-          dev · wow preview
+          dev · become preview
         </span>
 
         <div className="flex items-center gap-1">
-          {BEATS.map((b) => (
+          {STATUSES.map((s) => (
             <button
-              key={b.id}
+              key={s.id}
               type="button"
               onClick={() => {
-                setBeat(b.id);
+                setStatus(s.id);
                 setReplay((n) => n + 1);
               }}
               className={cn(
                 "rounded-button px-2 py-1 text-[12px] transition-colors focus-blue",
-                beat === b.id
+                status === s.id
                   ? "bg-success/15 text-success"
                   : "text-foreground-tertiary hover:text-foreground",
               )}
             >
-              {b.label}
+              {s.label}
             </button>
           ))}
         </div>
@@ -436,10 +368,30 @@ export default function SynthesisPreviewPage() {
         </button>
       </div>
 
-      <div className="fixed inset-0 z-[60] overflow-y-auto">
-        <SynthesisScroll beatKey={beatKey} onSkip={null}>
-          {body}
-        </SynthesisScroll>
+      {/* Band container — mirrors the in-shell production render (FocusShell
+          variant="band", BECOME width). No full-bleed overlay. */}
+      <div className="flex min-h-[100svh] w-full justify-center px-6 pb-16 pt-24 sm:px-10">
+        <div className="w-full" style={{ maxWidth: 880 }} key={surfaceKey}>
+          <BeatBecome
+            status={status}
+            projects={projects}
+            rawItems={rawItems}
+            identity={identity}
+            curation={curation}
+            framings={framings}
+            reducedMotion={reducedMotion}
+            name="Jacob Rhinehart"
+            handle="jacobrhinehart"
+            questionAnswer={questionAnswer}
+            onAnswerChange={setQuestionAnswer}
+            onTier={setTier}
+            onFraming={setFraming}
+            fetchFraming={fetchFraming}
+            onReorder={reorderForeground}
+            onClaim={() => setReplay((n) => n + 1)}
+            onSkip={() => setReplay((n) => n + 1)}
+          />
+        </div>
       </div>
     </div>
   );

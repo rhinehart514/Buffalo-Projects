@@ -11,6 +11,7 @@ import { LinearSourceCard } from "./LinearSourceCard";
 import { RssSourceCard } from "./RssSourceCard";
 import { WebhookSourceCard } from "./WebhookSourceCard";
 
+import { CatchList, CatchItem } from "@/components/motion";
 import { Badge, Button } from "@/components/ui-next";
 
 // Canonical connection snippets — mirror /developers so the in-app setup and
@@ -198,32 +199,38 @@ export function SourcesSection({
             </p>
           )}
 
-          {apiKey && (
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-2 rounded-control border border-success/40 bg-success/[0.07] px-3 py-2">
-                <Check
-                  size={14}
-                  strokeWidth={2}
-                  className="shrink-0 text-success"
-                />
-                <code className="flex-1 truncate font-mono text-[12px] text-foreground">
-                  {apiKey}
-                </code>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Copy API key"
-                  onClick={() => copy(apiKey, "Key")}
-                >
-                  <Copy size={14} strokeWidth={1.6} />
-                </Button>
-              </div>
-              <p className="text-[12px] text-warning">
-                Shown once — store it now. Regenerating replaces it.
-              </p>
-            </div>
-          )}
+          {/* Owner just minted a key — a NEUTRAL catch/settle as it lands
+              (the owner's own action: no blue presence). */}
+          <CatchList>
+            {apiKey && (
+              <CatchItem key="minted-key">
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center gap-2 rounded-control border border-success/40 bg-success/[0.07] px-3 py-2">
+                    <Check
+                      size={14}
+                      strokeWidth={2}
+                      className="shrink-0 text-success"
+                    />
+                    <code className="flex-1 truncate font-mono text-[12px] text-foreground">
+                      {apiKey}
+                    </code>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label="Copy API key"
+                      onClick={() => copy(apiKey, "Key")}
+                    >
+                      <Copy size={14} strokeWidth={1.6} />
+                    </Button>
+                  </div>
+                  <p className="text-[12px] text-warning">
+                    Shown once — store it now. Regenerating replaces it.
+                  </p>
+                </div>
+              </CatchItem>
+            )}
+          </CatchList>
 
           <CodeBlock code={MCP_CONFIG} label="MCP config" />
           <p className="text-[12px] text-foreground-secondary">

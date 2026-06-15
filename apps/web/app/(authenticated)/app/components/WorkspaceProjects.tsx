@@ -20,7 +20,7 @@
 
 import { m, useAnimationControls, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Bot, Plus } from "lucide-react";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
@@ -29,8 +29,10 @@ import { isProjectLive } from "../projects/projects-proof-triage";
 
 import { ProjectDetailPanel } from "./ProjectDetailPanel";
 
+import { CatchList, CatchItem } from "@/components/motion";
 import { Badge, Button } from "@/components/ui-next";
 import { EASE, microTransition, workspaceStagger } from "@/lib/animations";
+import { vtProject, vtStyle } from "@/lib/continuity";
 import { curateProjects } from "@/lib/curation";
 import { withViewTransition } from "@/lib/viewTransitions";
 import { BACKGROUND, BORDER } from "@/tokens/semantic/colors";
@@ -179,7 +181,7 @@ function ProjectCard({
       <button
         type="button"
         onClick={onOpen}
-        style={{ viewTransitionName: `vt-project-${project.id}` }}
+        style={vtStyle(vtProject(project.id))}
         className="group w-full rounded-shell text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45"
         aria-label={`Open ${project.title}`}
       >
@@ -199,7 +201,7 @@ function ProjectCard({
     <button
       type="button"
       onClick={onOpen}
-      style={{ viewTransitionName: `vt-project-${project.id}` }}
+      style={vtStyle(vtProject(project.id))}
       className="w-full rounded-card border border-border bg-background p-4 text-left transition-colors hover:border-border-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45"
       aria-label={`Open ${project.title}`}
     >
@@ -293,7 +295,7 @@ function QuietRow({
     <button
       type="button"
       onClick={onOpen}
-      style={{ viewTransitionName: `vt-project-${project.id}` }}
+      style={vtStyle(vtProject(project.id))}
       className="flex w-full items-center justify-between gap-3 rounded-card px-3 py-2.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45"
       aria-label={`Open ${project.title}`}
     >
@@ -395,7 +397,7 @@ export function WorkspaceProjects({
         initial={reduceMotion ? false : "initial"}
         animate="animate"
         variants={workspaceStagger}
-        style={{ viewTransitionName: `vt-project-${project.id}` }}
+        style={vtStyle(vtProject(project.id))}
       >
         <ProjectDetailPanel
           project={project}
@@ -457,7 +459,11 @@ export function WorkspaceProjects({
       {featured ? (
         <section aria-label="Featured project">
           <p className="eyebrow mb-3">Featured</p>
-          {renderProject(featured, openId !== featured.id)}
+          <CatchList>
+            <CatchItem key={featured.id}>
+              {renderProject(featured, openId !== featured.id)}
+            </CatchItem>
+          </CatchList>
         </section>
       ) : null}
 
@@ -476,9 +482,13 @@ export function WorkspaceProjects({
               New
             </Button>
           </div>
-          <div className="flex flex-col gap-4">
-            {foreground.map((project) => renderProject(project, false))}
-          </div>
+          <CatchList className="flex flex-col gap-4">
+            {foreground.map((project) => (
+              <CatchItem key={project.id}>
+                {renderProject(project, false)}
+              </CatchItem>
+            ))}
+          </CatchList>
         </section>
       ) : (
         <div>
@@ -497,19 +507,20 @@ export function WorkspaceProjects({
       {quiet.length > 0 ? (
         <section aria-label="Kept quiet">
           <p className="eyebrow mb-2">Kept quiet</p>
-          <div className="flex flex-col">
-            {quiet.map((project) =>
-              openId === project.id ? (
-                renderProject(project, false)
-              ) : (
-                <QuietRow
-                  key={project.id}
-                  project={project}
-                  onOpen={() => toggle(project.id)}
-                />
-              ),
-            )}
-          </div>
+          <CatchList className="flex flex-col">
+            {quiet.map((project) => (
+              <CatchItem key={project.id}>
+                {openId === project.id ? (
+                  renderProject(project, false)
+                ) : (
+                  <QuietRow
+                    project={project}
+                    onOpen={() => toggle(project.id)}
+                  />
+                )}
+              </CatchItem>
+            ))}
+          </CatchList>
         </section>
       ) : null}
 

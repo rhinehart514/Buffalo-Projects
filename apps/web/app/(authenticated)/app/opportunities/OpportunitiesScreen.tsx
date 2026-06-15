@@ -22,6 +22,7 @@ import { useEffect, useState } from "react";
 
 import { useAppData } from "../hooks/useAppData";
 
+import { Reveal, RevealItem } from "@/components/motion";
 import {
   Button,
   EmptyState,
@@ -180,15 +181,13 @@ export function OpportunitiesScreen() {
             <Skeleton variant="card" className="h-56" />
           </div>
         ) : matches && matches.length > 0 ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <Reveal whileInView className="grid gap-3 sm:grid-cols-2">
             {matches.map((match) => (
-              <MatchCard
-                key={match.opportunity.id}
-                match={match}
-                recordUrl={recordUrl}
-              />
+              <RevealItem key={match.opportunity.id}>
+                <MatchCard match={match} recordUrl={recordUrl} />
+              </RevealItem>
             ))}
-          </div>
+          </Reveal>
         ) : (
           // Honest empty state — a nudge to ship, not an apology.
           <Surface

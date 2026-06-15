@@ -178,7 +178,7 @@ function TargetRow({ target, reduce }: { target: Target; reduce: boolean }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center gap-3 py-4 text-left sm:gap-4"
+        className="flex w-full items-center gap-3 rounded-card py-4 text-left transition-opacity outline-hidden active:opacity-70 focus-visible:ring-2 focus-visible:ring-foreground/15 sm:gap-4"
       >
         <TemporalRail target={target} />
         <div className="min-w-0 flex-1">
@@ -210,12 +210,21 @@ function TargetRow({ target, reduce }: { target: Target; reduce: boolean }) {
         {open ? (
           <m.div
             initial={reduce ? false : { opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
-            transition={
-              reduce
+            animate={{
+              opacity: 1,
+              height: "auto",
+              transition: reduce
                 ? { duration: DURATION.micro }
-                : { duration: DURATION.exit, ease: EASE.out }
+                : { duration: DURATION.enter, ease: EASE.out },
+            }}
+            exit={
+              reduce
+                ? { opacity: 0, transition: { duration: DURATION.micro } }
+                : {
+                    opacity: 0,
+                    height: 0,
+                    transition: { duration: DURATION.exit, ease: EASE.in },
+                  }
             }
             className="overflow-hidden"
           >
@@ -328,7 +337,7 @@ export function TargetsScreen({ targets }: Props) {
                     key={tab.id}
                     type="button"
                     onClick={() => setLane(tab.id)}
-                    className={`rounded-button px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                    className={`rounded-button px-3 py-1.5 text-[13px] font-medium transition-colors outline-hidden active:opacity-80 focus-visible:ring-2 focus-visible:ring-foreground/15 ${
                       active
                         ? "bg-foreground text-background"
                         : "text-foreground-secondary hover:text-foreground"
@@ -358,7 +367,7 @@ export function TargetsScreen({ targets }: Props) {
                   key={filter.id}
                   type="button"
                   onClick={() => setKind(filter.id)}
-                  className={`shrink-0 rounded-badge border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                  className={`shrink-0 rounded-badge border px-2.5 py-1 text-[11.5px] font-medium transition-colors outline-hidden active:opacity-80 focus-visible:ring-2 focus-visible:ring-foreground/15 ${
                     active
                       ? "border-border-hover bg-card text-foreground"
                       : "border-border text-foreground-tertiary hover:border-border-hover hover:text-foreground-secondary"

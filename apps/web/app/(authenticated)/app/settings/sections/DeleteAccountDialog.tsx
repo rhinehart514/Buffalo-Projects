@@ -1,9 +1,10 @@
 "use client";
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { m } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 
 import { Button, Card, Input } from "@/components/ui-next";
+import { ANIMATIONS } from "@/lib/animations";
 
 interface DeleteAccountDialogProps {
   open: boolean;
@@ -22,6 +23,7 @@ export function DeleteAccountDialog({
   setConfirmText,
   onConfirm,
 }: DeleteAccountDialogProps) {
+  const reduce = useReducedMotion() ?? false;
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -31,7 +33,9 @@ export function DeleteAccountDialog({
               className="fixed inset-0 z-50 bg-background/60"
               initial={{ opacity: 0 }}
               animate={{ opacity: open ? 1 : 0 }}
-              transition={{ duration: 0.18 }}
+              transition={
+                open ? ANIMATIONS.enter.transition : ANIMATIONS.exit.transition
+              }
             />
           }
         />
@@ -41,7 +45,13 @@ export function DeleteAccountDialog({
               className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 focus:outline-hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: open ? 1 : 0 }}
-              transition={{ duration: 0.18 }}
+              transition={
+                reduce
+                  ? ANIMATIONS.exit.transition
+                  : open
+                    ? ANIMATIONS.enter.transition
+                    : ANIMATIONS.exit.transition
+              }
             />
           }
         >

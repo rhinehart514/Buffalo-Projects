@@ -1,8 +1,8 @@
 // Buffalo Projects keeps a Buffalo Projects record of itself: a real builder
 // page whose published milestones are the product's public pushes. The
 // landing reads from it like any agent would — this module is the shared
-// contract between the server fetch (page.tsx) and the client strip
-// (VelocityStrip.tsx). No "use client" here on purpose: server components
+// contract between the server fetch (page.tsx) and the proof strip rendered
+// inline in HomeScreen. No "use client" here on purpose: server components
 // must be able to import the literal values.
 
 /** Handle of the product's own builder record (/b/buffalo-projects). */

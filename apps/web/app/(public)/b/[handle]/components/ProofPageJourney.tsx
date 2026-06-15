@@ -1,9 +1,12 @@
+"use client";
+
 import { Bot, Github, PenLine, Terminal } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import { ProofPageJourneyOwnerEmpty } from "./ProofPageJourneyOwnerEmpty";
 import { TimelineReplayButton } from "./TimelineReplayButton";
 
+import { CatchItem, CatchList, TrustMarker } from "@/components/motion";
 import {
   Badge,
   Card,
@@ -420,10 +423,17 @@ export function ProofPageJourney({
                     </span>
                   )}
                 </div>
-                <div className="mt-3 divide-y divide-border">
+                {/* CATCH — newly-added work lands and settles here. The
+                    AnimatePresence runs with initial={false}, so the entries
+                    already on the page at first paint stay calm; only work
+                    that enters after mount performs the gesture. The leading
+                    provenance glyph sits in a TrustMarker so it confirms blue,
+                    then rests neutral — the "caught, now at rest" beat. */}
+                <CatchList as="ul" className="mt-3 divide-y divide-border">
                   {dayEntries.map((entry) => (
-                    <div
+                    <CatchItem
                       key={entry.id}
+                      as="li"
                       className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0"
                     >
                       <StatusDot
@@ -435,7 +445,11 @@ export function ProofPageJourney({
                           {entry.title}
                         </p>
                         <p className="mt-1 flex items-center gap-1.5 text-[11px] text-foreground-tertiary">
-                          {sourceGlyph(entry.source)}
+                          {/* The provenance glyph is the trust marker: it
+                              confirms blue, then settles to neutral
+                              (currentColor) as the caught entry comes to
+                              rest. */}
+                          <TrustMarker>{sourceGlyph(entry.source)}</TrustMarker>
                           <span>
                             {sourceLabel(entry.source)}
                             {entry.projectId &&
@@ -450,9 +464,9 @@ export function ProofPageJourney({
                           </p>
                         )}
                       </div>
-                    </div>
+                    </CatchItem>
                   ))}
-                </div>
+                </CatchList>
               </Card>
             );
           })}

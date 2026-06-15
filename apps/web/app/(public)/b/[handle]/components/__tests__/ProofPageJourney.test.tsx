@@ -1,8 +1,17 @@
 import { render, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import { ProofPageJourney } from "../ProofPageJourney";
+import { LazyMotionProvider } from "@/components/motion";
 import type { Builder, Project, WorkEntry } from "@/types/domain";
+
+// ProofPageJourney now lands new work via the CATCH gesture (framer `m`
+// components under a strict LazyMotion). Provide the same provider the app
+// mounts so the motion components render in isolation.
+function renderJourney(ui: ReactElement) {
+  return render(<LazyMotionProvider>{ui}</LazyMotionProvider>);
+}
 
 const builder = {
   uid: "builder-1",
@@ -61,7 +70,7 @@ const workEntries = [
 
 describe("ProofPageJourney", () => {
   it("frames the public page as a record of shipped work", () => {
-    render(
+    renderJourney(
       <ProofPageJourney
         builder={builder}
         projects={projects}
@@ -83,7 +92,7 @@ describe("ProofPageJourney", () => {
   });
 
   it("folds a milestone-grade narrative entry into the timeline", () => {
-    render(
+    renderJourney(
       <ProofPageJourney
         builder={builder}
         projects={projects}

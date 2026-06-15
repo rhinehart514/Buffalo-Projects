@@ -48,17 +48,21 @@ export function RecognitionLine({
       className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-shell border border-border/60 bg-muted/30 px-4 py-3"
     >
       <span className="flex items-center gap-2 text-[13px] leading-5 text-foreground">
+        {/* The ONE rationed-blue truth marker: the glyph marks that a real
+            milestone happened (success token = brand blue). Everything else on
+            this line stays neutral ink. `text-primary` is neutral here, so the
+            glyph must be `text-success` explicitly to carry the signal. */}
         <Sparkles
           size={15}
           strokeWidth={1.7}
-          className="shrink-0 text-primary"
+          className="shrink-0 text-success"
           aria-hidden
         />
         {milestone.message}
       </span>
       <Link
         href={milestone.action.href}
-        className="inline-flex items-center gap-1 text-[13px] font-medium text-primary transition-colors hover:text-primary/80"
+        className="inline-flex items-center gap-1 text-[13px] font-medium text-foreground transition-colors hover:text-foreground/80"
       >
         {milestone.action.label}
         <ArrowUpRight size={14} strokeWidth={1.7} aria-hidden />

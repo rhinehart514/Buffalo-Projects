@@ -10,7 +10,7 @@
 
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { m } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { ANIMATIONS } from "@/lib/animations";
@@ -106,11 +106,19 @@ export function Card({
   ...props
 }: CardProps) {
   const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
+  const reduce = useReducedMotion() ?? false;
   // Calm entrance only. No hover lift / press scale — per §1 a Card changes
   // background/border/opacity, never transform. Interactive press feedback is
   // the background-darken on the `interactive` variant, not a motion bounce.
+  // The `enter` token carries its own transition; `.resolve` picks the
+  // opacity-only path under prefers-reduced-motion (blur is neither transform
+  // nor layout, so the global MotionConfig can't strip it — the token must).
   const animationProps = animated
-    ? { transition: ANIMATIONS.enter.transition }
+    ? {
+        variants: ANIMATIONS.enter.resolve(reduce),
+        initial: "initial" as const,
+        animate: "animate" as const,
+      }
     : {};
 
   if (animated) {

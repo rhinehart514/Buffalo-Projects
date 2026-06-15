@@ -1,29 +1,34 @@
 "use client";
 
 /**
- * TheField — an ambient generative backdrop for the hub header.
+ * TheField — the one sanctioned generative surface (DESIGN.md §Color).
  *
- * The signature visual: a calm, slowly-flowing field of brand blue over a
- * near-black cool canvas, sitting BEHIND the header text (absolute,
- * pointer-events-none, aria-hidden). It is ambient brand texture — content
- * legibility always wins, so opacity is low, motion is subtle, and the field
- * is masked to fade out at the edges so it never competes with copy.
+ * A calm, slowly-flowing field of brand blue over a near-black cool canvas,
+ * sitting BEHIND header/hero text (absolute, pointer-events-none, aria-hidden).
+ * It is ambient brand texture — content legibility always wins, so opacity is
+ * low, motion is subtle, and the field is masked to fade out at the edges so it
+ * never competes with copy. It is the gradient-blocklist's single exception,
+ * parallel to the glass-on-floating-chrome carve-out.
  *
- * Honesty: this is brand texture whose energy scales with the real `intensity`
- * passed in by the integrator (derived from the builder's recent cadence). It
- * does NOT animate as if reacting to data it doesn't have — at intensity 0 it
- * is nearly still; more recent shipping = more motion and density.
+ * Honesty: the field's energy scales with the real `intensity` passed in by the
+ * integrator. Behind the hub header that is the builder's recent cadence;
+ * behind the public hero it is a low, fixed ambient value (calm brand texture,
+ * not a claim to react to data it doesn't have).
  *
  * Fallbacks: when `prefers-reduced-motion` is set, or WebGL is unavailable, we
- * render a calm STATIC CSS gradient in the same palette instead of the
- * animated shader. The shader never hard-crashes the hub if WebGL is missing.
+ * render a calm STATIC CSS gradient in the same palette instead of the animated
+ * shader. The shader never hard-crashes the surface if WebGL is missing.
+ *
+ * Lives in shared space (not a route group) because more than one surface uses
+ * it. Do not add a second generative surface.
  */
 
 import type { MeshGradientProps } from "@paper-design/shaders-react";
-import { useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 
+import { presenceFlash } from "@/lib/animations";
 import { COLOR_PRIMITIVES } from "@/tokens/primitives/colors";
 
 // MeshGradient is a client-only WebGL component. Lazy-load it with ssr:false so
@@ -37,6 +42,13 @@ interface TheFieldProps {
   /** 0..1, derived from recent velocity (more shipping = more). */
   intensity: number;
   className?: string;
+  /**
+   * HONEST presence flash. Bump this with a value that CHANGES the instant a
+   * REAL write lands (e.g. the new entry id, or a write counter). Each distinct
+   * value fires ONE blue settle across the field — never a pulse, never a loop.
+   * Leave undefined for an ambient-only field. Suppressed under reduced motion.
+   */
+  flashKey?: string | number | null;
 }
 
 // ─── Palette ─────────────────────────────────────────────────────────────
@@ -110,7 +122,7 @@ function alphaHex(a: number): string {
     .padStart(2, "0");
 }
 
-export function TheField({ intensity, className }: TheFieldProps) {
+export function TheField({ intensity, className, flashKey }: TheFieldProps) {
   const i = Math.max(
     0,
     Math.min(1, Number.isFinite(intensity) ? intensity : 0),
@@ -171,6 +183,28 @@ export function TheField({ intensity, className }: TheFieldProps) {
       ) : (
         <StaticField glow={i} />
       )}
+
+      {/* Honest presence flash: one blue settle when a REAL write lands. Rides
+          on top of the field, masked to the same edges, and fades to nothing.
+          Suppressed under reduced motion (presenceFlash.resolve). One shot per
+          distinct flashKey — never a pulse, never a loop. */}
+      <AnimatePresence mode="wait">
+        {flashKey != null && (
+          <m.div
+            key={flashKey}
+            aria-hidden
+            variants={presenceFlash.resolve(reduceMotion)}
+            initial="initial"
+            animate="flash"
+            className="absolute inset-0"
+            style={{
+              backgroundImage: `radial-gradient(70% 90% at 50% 0%, ${BLUE_STRONG}40 0%, transparent 70%)`,
+              maskImage: EDGE_FADE_MASK,
+              WebkitMaskImage: EDGE_FADE_MASK,
+            }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

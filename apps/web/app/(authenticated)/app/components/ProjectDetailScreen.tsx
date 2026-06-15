@@ -37,6 +37,7 @@ import { isProjectLive } from "../projects/projects-proof-triage";
 
 import { CoOwnershipControls } from "./CoOwnershipControls";
 
+import { CatchItem, CatchList } from "@/components/motion";
 import {
   Button,
   EmptyState,
@@ -1179,7 +1180,9 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
       });
       if (res.ok) {
         setNewEntry("");
-        void fetchProject();
+        // Update the list in place (no full-page skeleton re-mount) so the new
+        // entry lands rather than collapsing the whole surface to a loader.
+        void refreshEntries();
       } else {
         toast.error("Could not add entry");
       }
@@ -1223,7 +1226,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
         return;
       }
       toast.success("Work entry updated");
-      void fetchProject();
+      void refreshEntries();
     } catch {
       toast.error("Could not update work entry");
     } finally {
@@ -1261,7 +1264,7 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
           ? "Work entry is public"
           : "Work entry is private",
       );
-      void fetchProject();
+      void refreshEntries();
     } catch {
       toast.error("Could not update visibility");
     } finally {
@@ -1662,22 +1665,28 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
               description="Switch filters or log a new update from this source."
             />
           ) : (
-            <div className="flex flex-col gap-1">
+            // CATCH — work entering the record lands and settles with weight.
+            // initial={false} so only a newly-logged row performs the gesture;
+            // the rows already present on open don't replay. The landing is
+            // neutral (transform+opacity) — per the blue-rationing rule, the
+            // owner's own write does NOT flash blue. Reduced motion → fade.
+            <CatchList className="flex flex-col gap-1">
               {visibleEntries.map((entry) => (
-                <WorkEntryRow
-                  key={entry.id}
-                  entry={entry}
-                  onSave={(item, data) => void handleSaveEntry(item, data)}
-                  onToggleVisibility={(item) =>
-                    void handleToggleEntryVisibility(item)
-                  }
-                  onRequestVouch={(item) => void handleRequestVouch(item)}
-                  saving={savingEntryId === entry.id}
-                  updatingVisibility={updatingEntryVisibilityId === entry.id}
-                  requestingVouch={requestingVouchEntryId === entry.id}
-                />
+                <CatchItem key={entry.id}>
+                  <WorkEntryRow
+                    entry={entry}
+                    onSave={(item, data) => void handleSaveEntry(item, data)}
+                    onToggleVisibility={(item) =>
+                      void handleToggleEntryVisibility(item)
+                    }
+                    onRequestVouch={(item) => void handleRequestVouch(item)}
+                    saving={savingEntryId === entry.id}
+                    updatingVisibility={updatingEntryVisibilityId === entry.id}
+                    requestingVouch={requestingVouchEntryId === entry.id}
+                  />
+                </CatchItem>
               ))}
-            </div>
+            </CatchList>
           )}
         </div>
 

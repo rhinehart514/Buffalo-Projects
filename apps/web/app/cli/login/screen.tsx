@@ -1,10 +1,13 @@
 "use client";
 
+import { m, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Button, Surface } from "@/components/ui-next";
+import { Loader2 } from "@/icons";
+import { ANIMATIONS } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -158,6 +161,7 @@ export function CliLoginScreen() {
     };
   }, [authTimedOut, callbackUrl, loading, state, user]);
 
+  const reduce = useReducedMotion() ?? false;
   const redirect = `/cli/login?${searchParams.toString()}`;
   const signInHref = `/signin?redirect=${encodeURIComponent(redirect)}`;
 
@@ -190,8 +194,9 @@ export function CliLoginScreen() {
             variant="panel"
             radius="lg"
             padding="lg"
-            className="text-sm text-foreground-secondary"
+            className="flex items-center gap-2.5 text-sm text-foreground-secondary"
           >
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             Checking your browser session...
           </Surface>
         ) : !user ? (
@@ -222,16 +227,30 @@ export function CliLoginScreen() {
               </Button>
             ) : null}
           </Surface>
+        ) : status === "done" ? (
+          <m.div
+            variants={ANIMATIONS.emphasize.resolve(reduce)}
+            initial="initial"
+            animate="animate"
+          >
+            <Surface
+              variant="panel"
+              radius="lg"
+              padding="lg"
+              className="text-sm text-foreground-secondary"
+            >
+              Connected. Returning to your terminal...
+            </Surface>
+          </m.div>
         ) : (
           <Surface
             variant="panel"
             radius="lg"
             padding="lg"
-            className="text-sm text-foreground-secondary"
+            className="flex items-center gap-2.5 text-sm text-foreground-secondary"
           >
-            {status === "done"
-              ? "Connected. Returning to your terminal..."
-              : "Creating your CLI token..."}
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            Creating your CLI token...
           </Surface>
         )}
       </div>

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import {
   AuthAlert,
+  AuthAlertPresence,
   AuthHeader,
   AuthInput,
   AuthSubmitButton,
@@ -152,11 +153,13 @@ export function JoinTokenInvite({ token }: { token: string }) {
       />
 
       <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-        {error && (
-          <AuthAlert>
-            <p>{error}</p>
-          </AuthAlert>
-        )}
+        <AuthAlertPresence>
+          {error && (
+            <AuthAlert>
+              <p>{error}</p>
+            </AuthAlert>
+          )}
+        </AuthAlertPresence>
 
         <AuthInput
           id="invite-email"

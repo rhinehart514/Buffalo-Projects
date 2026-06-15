@@ -2,6 +2,7 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { ViewTransitions } from "next-view-transitions";
 import type { ReactNode } from "react";
 
 // Display face is plumbed (Tailwind `font-display` utility) but not yet used by
@@ -122,7 +123,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}
       >
         <ErrorBoundary>
-          <Providers>{children}</Providers>
+          {/* ONE app-wide view-transition provider (the journey spine). It
+              enables shared-element morphs across EVERY route group — landing →
+              /join → /b/[handle] → /app — so the record/project element persists
+              and morphs instead of hard-cutting. A single root provider is
+              required: nested providers from this library shadow each other via
+              context and would break cross-group morphs. Individual surfaces opt
+              in by importing Link/useTransitionRouter from next-view-transitions;
+              plain next/link stays a normal navigation. House timing +
+              reduced-motion guard live in globals.css. */}
+          <ViewTransitions>
+            <Providers>{children}</Providers>
+          </ViewTransitions>
         </ErrorBoundary>
       </body>
     </html>
