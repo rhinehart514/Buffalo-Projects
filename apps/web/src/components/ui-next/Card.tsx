@@ -110,7 +110,7 @@ export function Card({
   // background/border/opacity, never transform. Interactive press feedback is
   // the background-darken on the `interactive` variant, not a motion bounce.
   const animationProps = animated
-    ? { transition: ANIMATIONS.transition.butter }
+    ? { transition: ANIMATIONS.enter.transition }
     : {};
 
   if (animated) {

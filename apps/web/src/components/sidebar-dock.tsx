@@ -354,7 +354,7 @@ export function SidebarDock() {
     <m.aside
       initial={{ opacity: 0, x: -12 }}
       animate={{ opacity: 1, x: 0 }}
-      transition={ANIMATIONS.transition.butter}
+      transition={ANIMATIONS.enter.transition}
       aria-label="Product navigation"
       className={cn(
         "fixed inset-y-0 left-0 z-40 hidden w-72 flex-col md:flex",

@@ -169,7 +169,7 @@ export function StatBadge({
     ? {
         initial: { opacity: 0, y: -4 },
         animate: { opacity: 1, y: 0 },
-        transition: ANIMATIONS.transition.butter,
+        transition: ANIMATIONS.enter.transition,
       }
     : {};
 

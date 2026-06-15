@@ -40,8 +40,8 @@ export const metadata: Metadata = {
   authors: [{ name: "Buffalo Projects" }],
   creator: "Buffalo Projects",
   publisher: "Buffalo Projects",
-  // PWA configuration
-  manifest: "/manifest.json",
+  // PWA configuration — manifest authored at app/manifest.ts (Metadata API)
+  manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -91,7 +91,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: BUFFALO_BRAND.surface.secondary,
+  // Dark canvas (near-black) per DESIGN.md dark-by-default doctrine.
+  themeColor: BUFFALO_BRAND.surface.primary,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -102,14 +103,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <head>
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta
-          name="apple-mobile-web-app-status-bar-style"
-          content="black-translucent"
-        />
-        <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-      </head>
+      {/*
+        No manual <head>: the apple-mobile-web-app meta tags come from the
+        `appleWebApp` metadata config above, the apple-touch-icon from
+        app/apple-icon.png, and the favicon set from app/icon.png +
+        public/favicon.*. Hand-authoring them duplicated (and downgraded) the
+        auto-generated tags.
+      */}
       <body
         className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}
       >

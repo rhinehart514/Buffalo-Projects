@@ -20,7 +20,7 @@ import { m, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 
-import { butterTransition, slideUp } from "@/lib/animations";
+import { enter } from "@/lib/animations";
 
 export interface RecognitionMilestone {
   /** Stable id, used to gate "show once then become furniture". */
@@ -43,8 +43,8 @@ export function RecognitionLine({
       key={milestone.id}
       initial={reduceMotion ? false : "initial"}
       animate="animate"
-      variants={slideUp}
-      transition={butterTransition}
+      variants={enter.resolve(reduceMotion ?? false)}
+      transition={enter.transition}
       className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-shell border border-border/60 bg-muted/30 px-4 py-3"
     >
       <span className="flex items-center gap-2 text-[13px] leading-5 text-foreground">

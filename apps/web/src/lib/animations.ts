@@ -279,44 +279,10 @@ export const springTransition: Transition = SPRING.default;
 export const snapTransition: Transition = SPRING.snappy;
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SHAPE-NAMED VARIANTS — DEPRECATED. Prefer the five intent tokens.
-// Kept as calm aliases so existing imports keep typechecking.
+// STAGGER CONTAINERS — orchestration variants kept for list reveals.
+// The shape-named single-item variants (fadeIn/slideUp/slideDown/scaleIn/
+// blurIn/staggerItem) were retired into the five intent tokens.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-/** @deprecated use `exit`/`enter` — opacity-only fade. */
-export const fadeIn: Variants = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  exit: { opacity: 0 },
-};
-
-/** @deprecated use `enter`. */
-export const slideUp: Variants = {
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -20 },
-};
-
-/** @deprecated use `enter`. */
-export const slideDown: Variants = {
-  initial: { opacity: 0, y: -20 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: 20 },
-};
-
-/** @deprecated use `enter` (blur-in is built in). */
-export const scaleIn: Variants = {
-  initial: { opacity: 0, scale: 0.96 },
-  animate: { opacity: 1, scale: 1 },
-  exit: { opacity: 0, scale: 0.96 },
-};
-
-/** @deprecated use `enter` (carries the blur-in). */
-export const blurIn: Variants = {
-  initial: { opacity: 0, filter: "blur(8px)" },
-  animate: { opacity: 1, filter: "blur(0px)" },
-  exit: { opacity: 0, filter: "blur(8px)" },
-};
 
 export const staggerContainer: Variants = {
   initial: {},
@@ -336,11 +302,6 @@ export const workspaceStagger: Variants = {
       delayChildren: 0.1,
     },
   },
-};
-
-export const staggerItem: Variants = {
-  initial: { opacity: 0, y: 16 },
-  animate: { opacity: 1, y: 0 },
 };
 
 // Aliases with hidden/show state names for whileInView patterns.
@@ -367,30 +328,9 @@ export const staggerItemInView: Variants = {
   },
 };
 
-/** @deprecated use `settle` — number-flip straight to the true value. */
-export const numberFlip: Variants = settle.variants;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// HOVER — DEPRECATED & NEUTERED.
-// The decorative scale/lift/glow/magnetic set is removed from the doctrine.
-// These remain as opacity/no-op back-compat aliases so old imports compile;
-// they no longer scale, lift, glow, or magnetize. Press feedback is a quiet
-// opacity dip only.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-/** Quiet press feedback — opacity dip, no scale. */
-const calmPress = {
-  whileTap: { opacity: 0.85, transition: microTransition },
-} as const;
-
-/** @deprecated removed by the Settle cleanup ledger. Calm press only. */
-export const liftHover = calmPress;
-/** @deprecated removed by the Settle cleanup ledger. Calm press only. */
-export const scaleHover = calmPress;
-/** @deprecated removed by the Settle cleanup ledger. No-op. */
-export const glowHover = {} as const;
-/** @deprecated removed by the Settle cleanup ledger. Calm press only. */
-export const magneticHover = calmPress;
+// The decorative hover set (lift/scale/glow/magnetic) and `numberFlip` were
+// removed by the Settle cleanup ledger — use `settle` for landing values and
+// quiet opacity-dip press feedback for interaction.
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // LOADING — `spin` for genuine blocking work only. `shimmer` = single sweep.
@@ -421,77 +361,10 @@ export const spin: Variants = {
   },
 };
 
-/**
- * @deprecated `pulse` is removed by the Settle cleanup ledger (no looping
- * affordances — DESIGN.md). Aliased to a static, single opacity arrival so
- * stale imports compile; it does not loop.
- */
-export const pulse: Variants = {
-  initial: { opacity: 0.6 },
-  animate: { opacity: 1, transition: { duration: DURATION.enter } },
-};
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SUCCESS — `bounceIn` removed; aliased to `emphasize` (the one allowed spring).
-// `pop` settles cleanly (no overshoot).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-/** @deprecated use `emphasize` — the one quarantined success spring. */
-export const bounceIn: Variants = emphasize.variants;
-
-export const pop: Variants = {
-  initial: { scale: 0.96, opacity: 0 },
-  animate: {
-    scale: 1,
-    opacity: 1,
-    transition: SPRING.default,
-  },
-};
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PRESETS — ready-to-spread combinations.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export const pageEntrance = {
-  variants: slideUp,
-  transition: butterTransition,
-  initial: "initial",
-  animate: "animate",
-};
-
-export const cardEntrance = {
-  variants: slideUp,
-  transition: cardTransition,
-  initial: "initial",
-  animate: "animate",
-  whileInView: "animate",
-  viewport: { once: true, margin: "-100px" },
-};
-
-/**
- * Calm button interaction — the scale was removed by the Settle cleanup
- * ledger. Press feedback is a quiet opacity dip only.
- */
-export const buttonInteraction = {
-  whileTap: { opacity: 0.85 },
-  transition: microTransition,
-};
-
-export const modalEntrance = {
-  variants: scaleIn,
-  transition: modalTransition,
-  initial: "initial",
-  animate: "animate",
-  exit: "exit",
-};
-
-export const dropdownEntrance = {
-  variants: slideDown,
-  transition: cardTransition,
-  initial: "initial",
-  animate: "animate",
-  exit: "exit",
-};
+// `pulse` and `bounceIn` were removed by the Settle cleanup ledger (no looping
+// affordances; success belongs to `emphasize`). The shape-named presets
+// (pageEntrance/cardEntrance/modalEntrance/dropdownEntrance/buttonInteraction/
+// pop) were retired into the five intent tokens.
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // UTILITY FUNCTIONS
@@ -542,22 +415,12 @@ export const ANIMATIONS = {
   emphasize,
 
   variants: {
-    fadeIn,
-    slideUp,
-    slideDown,
-    scaleIn,
-    blurIn,
     staggerContainer,
     staggerContainerInView,
-    staggerItem,
     staggerItemInView,
     workspaceStagger,
-    numberFlip,
-    pulse,
     shimmer,
     spin,
-    bounceIn,
-    pop,
   },
 
   transition: {
@@ -569,21 +432,6 @@ export const ANIMATIONS = {
     hover: hoverTransition,
     spring: springTransition,
     snap: snapTransition,
-  },
-
-  hover: {
-    lift: liftHover,
-    scale: scaleHover,
-    glow: glowHover,
-    magnetic: magneticHover,
-  },
-
-  presets: {
-    page: pageEntrance,
-    card: cardEntrance,
-    button: buttonInteraction,
-    modal: modalEntrance,
-    dropdown: dropdownEntrance,
   },
 
   utils: {

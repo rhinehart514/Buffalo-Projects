@@ -286,7 +286,7 @@ export function OpportunityRow({
   const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
   const animationProps = animated
     ? {
-        transition: ANIMATIONS.transition.butter,
+        transition: ANIMATIONS.enter.transition,
       }
     : {};
 
@@ -409,7 +409,7 @@ export function ActivityRow({
   const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
   const animationProps = animated
     ? {
-        transition: ANIMATIONS.transition.butter,
+        transition: ANIMATIONS.enter.transition,
       }
     : {};
 
@@ -599,7 +599,7 @@ export function MilestoneRow({
   const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
   const animationProps = animated
     ? {
-        transition: ANIMATIONS.transition.butter,
+        transition: ANIMATIONS.enter.transition,
       }
     : {};
 

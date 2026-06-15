@@ -61,7 +61,7 @@ function FieldMessage({
           initial={{ opacity: 0, y: -2 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -2 }}
-          transition={ANIMATIONS.transition.butter}
+          transition={ANIMATIONS.enter.transition}
         >
           {message}
         </m.p>

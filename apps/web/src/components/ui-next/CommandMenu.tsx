@@ -17,11 +17,17 @@
  * in /design to show the shape, not to ship app routes.
  *
  * Styling matches DropdownMenu — dark, hairline, rounded-dialog, calm motion.
- * Motion is opacity + a small fade/slide via Radix data-state classes (NO
- * scale bounce), matching the menu surface.
  *
- * TODO(motion): when the authored `enter`/`exit` intent tokens land in
- * lib/animations.ts, swap the data-state utility classes below for them.
+ * Motion: open/close realize the authored `enter`/`exit` intent — a calm
+ * opacity fade, no scale bounce — but via Radix's CSS `data-[state]` classes
+ * rather than the framer-motion intent tokens. cmdk's `CommandDialog` owns
+ * mount/unmount through Radix Dialog, which drives transitions off
+ * `data-[state=open|closed]`; the tokens in lib/animations.ts are
+ * framer-motion Variants/Transition objects with no `data-[state]` hook, so
+ * they can't be spread here without rebuilding the dialog around
+ * AnimatePresence. Keeping it on CSS is also the STACK §4 preference (CSS/WAAPI
+ * for open/close, Motion reserved for orchestration). The `fade-in/out` +
+ * `motion-reduce:animate-none` below is the `enter`/`exit` intent in CSS form.
  */
 
 "use client";

@@ -3,7 +3,7 @@
 import { m } from "framer-motion";
 import type { ReactNode } from "react";
 
-import { slideUp, butterTransition } from "@/lib/animations";
+import { enter } from "@/lib/animations";
 
 type MaxWidth = "2xl" | "3xl" | "4xl" | "5xl" | "6xl";
 
@@ -45,10 +45,10 @@ export function PageShell({
       >
         {!hideHeader && (
           <m.div
-            variants={slideUp}
+            variants={enter.variants}
             initial="initial"
             animate="animate"
-            transition={butterTransition}
+            transition={enter.transition}
             className="mb-10 flex items-start justify-between gap-4"
           >
             <div>
@@ -67,7 +67,7 @@ export function PageShell({
         <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ ...butterTransition, delay: 0.1 }}
+          transition={{ ...enter.transition, delay: 0.1 }}
         >
           {children}
         </m.div>
