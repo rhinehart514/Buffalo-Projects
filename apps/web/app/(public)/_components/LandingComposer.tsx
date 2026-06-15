@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useTransitionRouter } from "next-view-transitions";
 import {
   type KeyboardEvent,
@@ -14,6 +15,7 @@ import { Button } from "@/components/ui-next";
 import {
   ArrowRight,
   ArrowUp,
+  Check,
   FileText,
   Github,
   Link2,
@@ -71,6 +73,94 @@ interface LandingComposerProps {
   onRecognize?: () => void;
 }
 
+/**
+ * CatchButton — the composer's signature control (elevation 2026-06-15).
+ *
+ * The send is the heartbeat of the "witness" interaction, so it carries the
+ * craft: a circular object milled from the `BentoTile` material (inset top
+ * highlight + layered base shadow) that depresses on press. Each commit
+ * (`caughtKey` bump) morphs the glyph arrow → check and blooms ONE blue ring
+ * that confirms, then settles — never a loop. Disabled is an honest mute, not
+ * a grey rectangle. Richer spring physics across every control are deferred to
+ * a dedicated motion pass (Bet 4 / design-motion-principles).
+ */
+function CatchButton({
+  enabled,
+  caughtKey,
+  onClick,
+}: {
+  enabled: boolean;
+  caughtKey: number;
+  onClick: () => void;
+}) {
+  const reduce = useReducedMotion() ?? false;
+  const [confirming, setConfirming] = useState(false);
+
+  // Each catch flips the glyph to a check for a beat, then settles back. Driven
+  // by the real commit counter, so the confirm only ever fires on a real add.
+  useEffect(() => {
+    if (caughtKey <= 0) {
+      return;
+    }
+    setConfirming(true);
+    const t = setTimeout(() => setConfirming(false), 750);
+    return () => clearTimeout(t);
+  }, [caughtKey]);
+
+  return (
+    <button
+      type="button"
+      disabled={!enabled}
+      onClick={onClick}
+      aria-label="Add to your stack"
+      className={cn(
+        "focus-blue relative grid size-9 shrink-0 place-items-center rounded-full",
+        "transition-[transform,background-color,box-shadow,color] duration-200 ease-out",
+        enabled
+          ? // The object register: catches light on top, lifts on hover,
+            // depresses on press (inset shadow) — a real control, not a swatch.
+            "bg-foreground text-background shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.22),0_5px_12px_-3px_rgba(0,0,0,0.4)] hover:-translate-y-px active:translate-y-0 active:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] motion-reduce:hover:translate-y-0"
+          : "cursor-not-allowed bg-muted text-foreground-tertiary",
+      )}
+    >
+      {/* One blue ring per catch — confirms, then settles. Suppressed under
+          reduced motion. Keyed by the commit so it replays on each add. */}
+      <AnimatePresence>
+        {confirming && !reduce && (
+          <m.span
+            key={caughtKey}
+            aria-hidden
+            initial={{ opacity: 0.55, scale: 0.72 }}
+            animate={{ opacity: 0, scale: 1.85 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.55, ease: "easeOut" }}
+            className="pointer-events-none absolute inset-0 rounded-full"
+            style={{ boxShadow: "0 0 0 2px #4C86F4" }}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Glyph morphs arrow → check on catch, then back. */}
+      <AnimatePresence mode="wait" initial={false}>
+        <m.span
+          key={confirming ? "check" : "arrow"}
+          initial={reduce ? false : { opacity: 0, scale: 0.7, y: 3 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={reduce ? undefined : { opacity: 0, scale: 0.7, y: -3 }}
+          transition={{ duration: 0.16, ease: "easeOut" }}
+          className="grid place-items-center"
+        >
+          {confirming ? (
+            <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
+          ) : (
+            <ArrowUp className="size-4" strokeWidth={2} aria-hidden="true" />
+          )}
+        </m.span>
+      </AnimatePresence>
+    </button>
+  );
+}
+
 export function LandingComposer({ onRecognize }: LandingComposerProps = {}) {
   const router = useTransitionRouter();
 
@@ -80,6 +170,8 @@ export function LandingComposer({ onRecognize }: LandingComposerProps = {}) {
   const [urlMode, setUrlMode] = useState<Exclude<Mode, "file"> | null>(null);
   const [urlValue, setUrlValue] = useState("");
   const [handingOff, setHandingOff] = useState(false);
+  // Bumps once per real commit; drives the CatchButton's confirm beat.
+  const [catchKey, setCatchKey] = useState(0);
 
   const taRef = useRef<HTMLTextAreaElement>(null);
   const urlRef = useRef<HTMLInputElement>(null);
@@ -175,6 +267,7 @@ export function LandingComposer({ onRecognize }: LandingComposerProps = {}) {
     setProjects((cur) => [...cur, { id: nextId(), name, desc, icon, raws }]);
     setText("");
     setAttachments([]);
+    setCatchKey((k) => k + 1); // confirm beat on the catch button
     // A described project (no attachment) is itself a recognized artifact —
     // settle the field. With attachments, recognition already fired on attach.
     if (!lead) {
@@ -231,11 +324,15 @@ export function LandingComposer({ onRecognize }: LandingComposerProps = {}) {
           // craft the mission names as the moat, on the first thing you touch.
           "relative w-full rounded-[1.25rem] bg-card text-left",
           "border border-black/[0.05] dark:border-white/[0.06]",
-          "shadow-[0_1px_2px_rgba(0,0,0,0.04),0_10px_30px_-14px_rgba(0,0,0,0.14)]",
+          // The object register, milled from the SAME material as BentoTile
+          // `panel`: an inset top highlight so the surface catches light on
+          // dark (the piece the composer was missing — its prior drop-shadow
+          // alone went invisible on near-black) over a deep layered base.
+          "shadow-[inset_0_1px_0_0_rgba(255,255,255,0.07),0_1px_2px_rgba(0,0,0,0.05),0_14px_38px_-16px_rgba(0,0,0,0.55)]",
           "transition-[transform,box-shadow] duration-200 ease-out",
-          // Quiet focus: a real elevation response (rise + deeper shadow), no
-          // saturated blue halo — the recognition beat carries the blue.
-          "focus-within:-translate-y-0.5 focus-within:shadow-[0_6px_12px_rgba(0,0,0,0.06),0_26px_56px_-18px_rgba(0,0,0,0.28)] motion-reduce:transform-none",
+          // Focus rises the object into the `raised` register — a real
+          // elevation response, no saturated halo (the catch carries the blue).
+          "focus-within:-translate-y-0.5 focus-within:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.10),0_2px_4px_rgba(0,0,0,0.06),0_22px_54px_-18px_rgba(0,0,0,0.6)] motion-reduce:transform-none",
         )}
       >
         {attachments.length > 0 && (
@@ -322,8 +419,10 @@ export function LandingComposer({ onRecognize }: LandingComposerProps = {}) {
           </div>
         )}
 
-        {/* Action row: source tools + visibility on the left, circular send on the right. */}
-        <div className="flex items-center justify-between gap-3 px-3 pb-3 pt-1">
+        {/* Action row sits on a recessed foot — a hairline lip + a faint inset
+            at the top edge reads as a distinct deck the controls rest on,
+            rather than chips floating on the text plane. */}
+        <div className="mt-1.5 flex items-center justify-between gap-3 rounded-b-[1.25rem] border-t border-black/[0.04] px-3 pb-3 pt-2.5 shadow-[inset_0_1px_2px_-1px_rgba(0,0,0,0.12)] dark:border-white/[0.05]">
           <div className="flex min-w-0 items-center gap-1">
             <button
               type="button"
@@ -389,17 +488,11 @@ export function LandingComposer({ onRecognize }: LandingComposerProps = {}) {
             <span className="text-[11.5px] text-foreground-tertiary">
               Private
             </span>
-            <Button
-              type="button"
-              variant={canSend ? "primary" : "secondary"}
-              size="icon"
-              className="rounded-full"
-              disabled={!canSend}
+            <CatchButton
+              enabled={canSend}
+              caughtKey={catchKey}
               onClick={send}
-              aria-label="Add to your stack"
-            >
-              <ArrowUp aria-hidden="true" />
-            </Button>
+            />
           </div>
         </div>
       </div>
@@ -413,7 +506,10 @@ export function LandingComposer({ onRecognize }: LandingComposerProps = {}) {
               key={label}
               type="button"
               onClick={() => onSuggest(mode)}
-              className="focus-blue inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2 text-[13px] font-medium text-foreground-secondary transition-colors hover:border-border-hover hover:bg-muted/50 hover:text-foreground"
+              // Quieted to ghost hints (elevation subtraction): they're helper
+              // affordances, not peers of the composer — so the composer reads
+              // as the single primary. They lift only on hover.
+              className="focus-blue inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium text-foreground-tertiary transition-colors hover:bg-muted/60 hover:text-foreground-secondary"
             >
               <Icon
                 className="size-3.5 shrink-0"
@@ -439,17 +535,22 @@ export function LandingComposer({ onRecognize }: LandingComposerProps = {}) {
               return (
                 <CatchItem
                   key={p.id}
-                  className="flex items-center gap-3 rounded-2xl border border-black/[0.05] bg-card px-4 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_10px_30px_-14px_rgba(0,0,0,0.14)] dark:border-white/[0.06]"
+                  className="flex items-center gap-3.5 rounded-2xl border border-black/[0.05] bg-card px-4 py-3.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.07),0_1px_2px_rgba(0,0,0,0.05),0_14px_38px_-16px_rgba(0,0,0,0.55)] dark:border-white/[0.06]"
                 >
-                  {/* The witness gesture: the source glyph confirms blue, then
+                  {/* The source glyph is a crafted mark chip — the same object
+                      vocabulary the published record tile uses, so what you
+                      catch here visibly IS the thing you'll publish. The witness
+                      gesture (TrustMarker) confirms blue on the glyph, then
                       settles neutral — "recognized, now at rest". */}
-                  <TrustMarker>
-                    <Icon
-                      className="size-4 shrink-0"
-                      strokeWidth={1.8}
-                      aria-hidden="true"
-                    />
-                  </TrustMarker>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-foreground-secondary shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+                    <TrustMarker>
+                      <Icon
+                        className="size-4"
+                        strokeWidth={1.8}
+                        aria-hidden="true"
+                      />
+                    </TrustMarker>
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14.5px] font-medium text-foreground">
                       {p.name}
