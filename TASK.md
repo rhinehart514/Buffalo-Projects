@@ -191,29 +191,36 @@ Render it on `/design` (the showcase) and in a real surface, then check:
 
 ## 4 · Patterns — recurring multi-component compositions
 
-- [ ] **Navigation** — `AdaptiveNav` desktop + the mobile dock; Opportunities reveals only when unlocked.
-- [ ] **Forms** — field group rhythm, inline validation, the `/join` paste box intelligence.
-- [ ] **Empty / loading / error triad** — consistent across every async surface.
-- [ ] **Owner toolbar** — the ONE glass surface; Customize/Edit/Send.
-- [ ] **Work-log list / timeline** — actor + source per entry; agent rows carry the Bot glyph (Read.cv/Linear restraint).
-- [ ] **The reveal band + share card** — through-line + ≤3 stats; the signature moment.
-- [ ] **Recognition line + ambient presence flash** — warm, real-state, settles.
-- [ ] **Expand-in-place morph** — card → detail via the shared view-transition.
+- [x] **Navigation** — `AdaptiveNav` + mobile dock; Opportunities reveal-when-unlocked confirmed (Wave 9/10).
+- [x] **Forms** — `/join` field-group rhythm + inline validation + paste-box honesty audited (Wave 10).
+- [x] **Empty / loading / error triad** — unified to one system (shared rhythm/tokens/entrance) across `EmptyState`/`Skeleton`/`ErrorState`/`FullPageLoader` (Wave 10).
+- [x] **Owner toolbar** — rebuilt on `MaterialLayer` (the one sanctioned glass chrome), ≥44px targets (Wave 10).
+- [x] **Work-log list / timeline** — actor + source per entry; agent rows carry the Bot glyph (Wave 10).
+- [x] **The reveal band + share card** — fixed to spec: stats blur-settle to TRUE values first, through-line lands last, one blue underline drawn once; share card mirrors it (Wave 10).
+- [x] **Recognition line + ambient presence flash** — warm, real-write-only, settles (no loop/pulse); owner-facing (Wave 10).
+- [x] **Expand-in-place morph** — card → detail shared view-transition confirmed wired + degrades to snap (Wave 10).
 
 ---
 
 ## 5 · Cross-cutting sweeps — one pass each, across the whole app
 
-- [ ] **Responsive / mobile** — every surface; safe areas; no overflow; primary action first.
-- [ ] **Accessibility** — APCA contrast, focus order, ARIA, alt text, `prefers-reduced-motion` + `-transparency`, forced-colors.
-- [ ] **Dark-only correctness** — no light leaks; theme variants intact.
-- [ ] **Perceived performance** — font loading + fallback metrics (kill CLS), LCP on landing + record, image sizing, Suspense boundaries, prefetch.
-- [ ] **Chrome & meta** — favicon, OG/social images, titles/meta, PWA manifest + icons, `theme-color`, robots.
-- [ ] **Cross-browser / device** — Safari + iOS, view-transition fallback, backdrop-blur, scrollbar.
+- [x] **Responsive / mobile** — ≥44px coarse-pointer targets, safe-area insets, primary-action-first dock, overflow guards (Wave 9).
+- [x] **Accessibility** — aria-hidden decorative glyphs, forced-colors focus survival, button aria-busy, reduced-motion paths; axe sweep passes on the 4 public surfaces (Wave 9). *(Emulator-gated record/hub axe runs still to do.)*
+- [x] **Dark-only correctness** — no light leaks found (every color a semantic token); theme variants intact (Wave 9).
+- [x] **Perceived performance** — font-loading/CLS, LCP, image sizing, Suspense pass (Wave 10, code-level).
+- [x] **Chrome & meta** — favicon set, OG routes wired, title template, `app/manifest.ts`, dark `theme-color`, robots/sitemap (Wave 8).
+- [x] **Cross-browser / device** — `-webkit-` prefixes, view-transition snap fallback, backdrop-blur solid fallback, scrollbar treatment (Wave 10, in globals.css).
 
 ---
 
 ## 6 · Per-surface application — the composition pass (fast once 1–5 are done)
+
+> **Code-level pass done (Wave 10).** All ~24 routes got a layout / hierarchy /
+> rhythm + sparse-vs-steady code audit (small safe fixes applied across legal,
+> events, targets, settings, ProjectFooter, ProofPageJourney). The boxes below
+> stay UNCHECKED on purpose: the rubric's real gate for §6 is **adversarial
+> screenshot critique in a browser**, which the headless pass cannot do. They
+> are code-clean and await the browser visual gate (see "Not-design follow-ups").
 
 Each surface: does its unique layout / hierarchy / rhythm read right at desktop +
 mobile, steady + sparse? Reference anchor noted.
@@ -257,10 +264,15 @@ mobile, steady + sparse? Reference anchor noted.
 - **The reveal →** [Amplitude Year-in-Review](https://mobbin.com/screens/e29b3284-4b22-43f9-9bdc-6bbc8b197db7) + [Duolingo card](https://mobbin.com/screens/2e882fba-e682-4e5d-a1af-12f6f8583aaf); deviate into our calm register (neutral ink, one blue underline, true values).
 - **Onboarding split →** [Rox](https://mobbin.com/flows/f5ca3268-08d1-4f64-a9b5-64efdfb79759) + [Sana AI](https://mobbin.com/flows/cedb49db-4048-4800-91ff-8c6a61492868). Avoid [Polywork's 18 screens](https://mobbin.com/flows/a2c8ab21-a49d-4f75-ad79-f33ed93f931d).
 
-## Open taste calls
-- [ ] Blue `● Live` dot on the public project page — keep or match the quieter grid?
-- [ ] `FocusShell` auth card's standing blue ring — keep or retire?
-- [ ] "free forever" in `/legal/terms` — leave or soften?
+## Open taste calls — RESOLVED 2026-06-14 (doctrine-aligned, reversible)
+- [x] Blue `Live` marker on the public project page — **KEPT.** Already quiet
+  (small uppercase `text-success` text, no dot); it's the rationed blue doing its
+  sanctioned live/done job.
+- [x] `FocusShell` auth card's standing blue ring — **RETIRED** to a neutral
+  hairline (`ring-success/10` → `ring-border/60`). A standing blue tint is
+  decoration; blue marks real state (focus), then settles.
+- [x] "free forever" in `/legal/terms` — **SOFTENED** to "free to use today" (no
+  perpetuity absolute in legal copy; doesn't lead on "free").
 
 ## Not-design follow-ups
 - [ ] Founder: **publish builder #1** (dogfood gate — 30 min, existing flow).

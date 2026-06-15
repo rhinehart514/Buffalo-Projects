@@ -65,7 +65,7 @@ export function FocusShell({
           padding="lg"
           radius="lg"
           className={cn(
-            "relative z-10 w-full ring-1 ring-success/10",
+            "relative z-10 w-full ring-1 ring-border/60",
             cardClassName,
           )}
           style={{ maxWidth }}
