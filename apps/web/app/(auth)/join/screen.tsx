@@ -118,6 +118,12 @@ export function JoinScreen() {
   // submitting), auth-state changes (signUp mid-flow) must not re-route them.
   const flowStartedRef = useRef(false);
 
+  // Set once a save has succeeded. Idempotency guard: the record is persisted
+  // exactly once. Without this, a flow that returns to DROP after account
+  // creation (e.g. a remount that drops flowStartedRef) re-presents the build
+  // CTA, and a second click mints a DUPLICATE project. Never save twice.
+  const savedRef = useRef(false);
+
   const event = eventRef
     ? (ROOMS.find((room) => room.id === eventRef) ?? null)
     : null;
@@ -421,11 +427,19 @@ export function JoinScreen() {
         toast.success(
           `Saved ${included.length} work item${included.length === 1 ? "" : "s"} privately.`,
         );
+        // The record is now persisted. Clear BOTH the stored draft AND the
+        // in-memory candidates so the persist-on-change effect can't re-write
+        // the draft, and a return to DROP has nothing to re-submit. savedRef
+        // blocks any further save outright.
+        savedRef.current = true;
         try {
           sessionStorage.removeItem(DRAFT_KEY);
         } catch {
           // Non-fatal.
         }
+        setCandidatesState([]);
+        setPrimaryId(null);
+        setEventRef(null);
         router.push(primaryProjectId ? `/app/${primaryProjectId}` : "/app");
       } catch (err) {
         logger.error("Record save failed:", err);
@@ -633,11 +647,17 @@ export function JoinScreen() {
           }).catch((err) => logger.error("Event claim failed:", err));
         }
 
+        // Persisted. Clear stored draft AND in-memory state, and latch savedRef
+        // so a remount-to-DROP can never re-submit and mint a duplicate.
+        savedRef.current = true;
         try {
           sessionStorage.removeItem(DRAFT_KEY);
         } catch {
           // Non-fatal.
         }
+        setCandidatesState([]);
+        setPrimaryId(null);
+        setEventRef(null);
 
         if (failed > 0) {
           toast.warning(
@@ -664,6 +684,12 @@ export function JoinScreen() {
   // work-weight register. A returning builder with a handle skips the show and
   // saves straight away (their record exists — synthesis is cold-start wow).
   const onBuild = useCallback(() => {
+    // Already saved this session → the record exists; go to the workspace, never
+    // re-run a save (that path mints duplicates).
+    if (savedRef.current) {
+      router.push("/app");
+      return;
+    }
     flowStartedRef.current = true;
     if (user && existingBuilder?.handle) {
       void saveRecord(existingBuilder.handle);
@@ -676,7 +702,7 @@ export function JoinScreen() {
     }
     session.run(rawItems);
     setPhase("become");
-  }, [user, existingBuilder, saveRecord, candidates, session]);
+  }, [user, existingBuilder, saveRecord, candidates, session, router]);
 
   // BECOME → KEEP (curated): capture the curated plan for the save.
   const onClaim = useCallback(() => {
@@ -692,6 +718,10 @@ export function JoinScreen() {
   }, []);
 
   const onAccountComplete = useCallback(() => {
+    if (savedRef.current) {
+      router.push("/app");
+      return;
+    }
     flowStartedRef.current = true;
     const plan = savePlanRef.current;
     if (plan && plan.length > 0) {
@@ -699,7 +729,7 @@ export function JoinScreen() {
     } else {
       void saveRecord(handle);
     }
-  }, [saveSynthesizedRecord, saveRecord, handle]);
+  }, [saveSynthesizedRecord, saveRecord, handle, router]);
 
   // Token invite flow is preserved unchanged.
   if (token) {

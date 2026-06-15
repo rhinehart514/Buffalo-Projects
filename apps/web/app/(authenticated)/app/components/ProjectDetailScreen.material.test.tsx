@@ -134,7 +134,11 @@ describe("ProjectDetailScreen material inspector", () => {
     await screen.findByText("Record");
 
     expect(screen.getByText("Record")).toBeInTheDocument();
-    expect(screen.getByText("Record strength")).toBeInTheDocument();
+    // The right rail must not grade the work: no "Record strength" rubric,
+    // no completion checklist. With a full record there are also no optional
+    // "Next steps" left to show.
+    expect(screen.queryByText("Record strength")).not.toBeInTheDocument();
+    expect(screen.queryByText("Next steps")).not.toBeInTheDocument();
     expect(screen.getByText("Sources")).toBeInTheDocument();
     expect(screen.getByText("Manual")).toBeInTheDocument();
     expect(screen.getByText("MCP")).toBeInTheDocument();

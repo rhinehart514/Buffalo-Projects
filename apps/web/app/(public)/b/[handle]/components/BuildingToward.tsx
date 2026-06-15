@@ -123,14 +123,21 @@ function TargetHeader({ target }: { target: TargetMatch["target"] }) {
 }
 
 /**
- * "Building toward" — the public, forward-looking lane of the record. It reads
- * ONLY from the public target corpus (events + opportunities) matched against
- * the builder's record; it never exposes anything private about the builder.
- * Each row quotes the TARGET's own stated bar — we never grade the builder's
- * work. Renders nothing when there's no live, actionable match (no filler).
+ * The record's forward-looking lane: Buffalo opportunities (events + grants +
+ * programs) matched against the builder's published work. It reads ONLY from
+ * the public target corpus matched against the builder's record; it never
+ * exposes anything private about the builder. Each row quotes the TARGET's own
+ * stated bar — we never grade the builder's work. Renders nothing when the
+ * record is empty or when there's no live, actionable match (no filler).
  *
- * Confidence ladder:
- *   - TIER 0 (no fit signal — a day-one record with no project skills): this is
+ * EMPTY RECORD GUARD: this lane is routing OUTPUT, not the builder's work. On a
+ * page with no published projects it must never become the focal point — a sent
+ * link would read as a generic Buffalo events directory under the builder's
+ * name. So when there's nothing published, we render nothing here and let the
+ * owner's "publish a project" prompt own the page.
+ *
+ * Confidence ladder (once there IS published work):
+ *   - TIER 0 (no fit signal — published work but no derivable skills): this is
  *     a PUBLIC page seen by a viewer, so we never promise a tailored match and
  *     never stamp a blanket "You qualify". We show honest eligibility only
  *     (stage + cadence), ordered by temporal urgency.
@@ -138,6 +145,13 @@ function TargetHeader({ target }: { target: TargetMatch["target"] }) {
  *     and back it with the target's verbatim bar (or its gap), never a stamp.
  */
 export function BuildingToward({ builder, projects, now }: Props) {
+  // An empty record has no work to route from. Suppress entirely so the page's
+  // focal point is the builder (or the owner's publish prompt), never a list of
+  // other people's events.
+  if (projects.length === 0) {
+    return null;
+  }
+
   const ctx = deriveBuilderContext(builder, projects);
   const matches = matchTargets(ctx, { now });
 
@@ -164,9 +178,9 @@ function Tier0List({ matches }: { matches: TargetMatch[] }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">Building toward</p>
+          <p className="eyebrow">Matched to you</p>
           <h2 className="mt-2 text-[22px] font-semibold text-foreground">
-            Live in Buffalo at this stage.
+            Buffalo opportunities matched to you — not your work yet.
           </h2>
         </div>
         <Badge variant="secondary" appearance="light" size="lg">
@@ -215,9 +229,9 @@ function Tier1List({ matches }: { matches: TargetMatch[] }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">Building toward</p>
+          <p className="eyebrow">Matched to you</p>
           <h2 className="mt-2 text-[22px] font-semibold text-foreground">
-            Where this record can go next.
+            Buffalo opportunities matched to your work — not your work yet.
           </h2>
         </div>
         <Badge variant="secondary" appearance="light" size="lg">

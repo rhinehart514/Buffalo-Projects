@@ -9,9 +9,8 @@ import {
   useState,
 } from "react";
 
-import { enter } from "@/lib/animations";
-
 import { Button, Input, Skeleton, Surface } from "@/components/ui-next";
+import { enter } from "@/lib/animations";
 
 // The real builder we probe on mount. If their record has real content it
 // renders as live; until then the labeled example below is shown so the page

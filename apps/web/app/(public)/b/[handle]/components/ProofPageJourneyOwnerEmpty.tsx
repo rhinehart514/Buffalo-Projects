@@ -56,18 +56,18 @@ export function ProofPageJourneyOwnerEmpty({
     // A project is live but the timeline is empty — the page reads static.
     title = "Log what changed this week.";
     description =
-      "Your project is live, but the timeline is empty. Each update you log shows your pace — that's what makes this beat a static portfolio.";
+      "Your project is live, but the timeline is empty. Each update you log keeps your work in front of Buffalo mentors, founders, and recruiters — and routes you to opportunities as you ship.";
     actionLabel = "Log an update";
     actionHref = "/app";
   } else if (hasDrafts) {
-    title = "Publish a project to fill this page.";
-    description = `You have ${draftCount} ${draftNoun} in your workspace. Publishing one fills this page with shipped work, milestones, and a link you can send.`;
+    title = "Publish a project to get seen in Buffalo.";
+    description = `You have ${draftCount} ${draftNoun} in your workspace. Publishing one puts your shipped work in front of Buffalo mentors, founders, and recruiters — and starts matching you to real Buffalo opportunities.`;
     actionLabel = "Open workspace";
     actionHref = "/app";
   } else {
-    title = "Your work page is ready. Start with what you built.";
+    title = "Publish your first project to get seen in Buffalo.";
     description =
-      "Drop a repo, a live URL, or a description in your workspace. Buffalo Projects will structure it into a sendable page.";
+      "Drop a repo, a live URL, or a description in your workspace. Buffalo Projects turns it into a page that puts you in front of the Buffalo builder community — mentors, founders, recruiters — and matches you to real opportunities.";
     actionLabel = "Add your first project";
     actionHref = "/app/projects/new";
   }

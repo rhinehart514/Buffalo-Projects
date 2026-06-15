@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Button } from "@/components/ui-next";
+import { AuthNavActions } from "@/components/auth/AuthNavActions";
 
 const focusRing =
   "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -30,18 +30,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             </span>
           </Link>
           <div className="flex shrink-0 items-center gap-3">
-            <Link
-              href="/signin"
-              className={`hidden text-sm text-foreground-secondary transition-colors hover:text-foreground sm:inline-flex ${focusRing}`}
-            >
-              Sign in
-            </Link>
-            <Button asChild size="sm" className="buffalo-nav-action">
-              <Link href="/join">
-                <span className="sm:hidden">Start</span>
-                <span className="hidden sm:inline">Show your work</span>
-              </Link>
-            </Button>
+            <AuthNavActions />
           </div>
         </nav>
       </header>

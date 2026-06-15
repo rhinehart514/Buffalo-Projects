@@ -5,7 +5,7 @@
  *
  * These are product components (not bare primitives), shown with honest,
  * minimal sample data: a matched Buffalo opportunity (MatchCard), provenance
- * recognition (ProvenanceReadiness), the work-velocity heatmap (VelocityGraph),
+ * recognition (ProvenanceReadiness), the work-cadence heatmap (VelocityGraph),
  * the share/send surface (SendKit), a trust gap (TrustGapCard), a public proof
  * timeline (PublicProofTimeline), and the owner's private vouch panel
  * (OwnerVouchPanel). Inputs are representative, never inflated — the gap and

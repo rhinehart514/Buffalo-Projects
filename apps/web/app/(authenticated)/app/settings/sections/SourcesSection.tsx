@@ -1,7 +1,7 @@
 "use client";
 
-import { Bot, Check, Copy, Github, Terminal } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { Bot, Check, ChevronDown, Copy, Github, Terminal } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { SectionCard, SettingsRow } from "../components/SettingsAtoms";
@@ -13,6 +13,7 @@ import { WebhookSourceCard } from "./WebhookSourceCard";
 
 import { CatchList, CatchItem } from "@/components/motion";
 import { Badge, Button } from "@/components/ui-next";
+import { cn } from "@/lib/utils";
 
 // Canonical connection snippets — mirror /developers so the in-app setup and
 // the public docs never diverge.
@@ -107,6 +108,8 @@ export function SourcesSection({
 }: SourcesSectionProps) {
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
+  const [showMcpConfig, setShowMcpConfig] = useState(false);
+  const mcpConfigId = useId();
 
   // A key is "active" if the server says one exists, or we just minted one.
   const keyActive = Boolean(hasApiKey) || Boolean(apiKey);
@@ -147,17 +150,51 @@ export function SourcesSection({
   return (
     <SectionCard id="sources" title="Connections">
       <p className="text-[13px] leading-relaxed text-foreground-secondary">
-        Wire your tools into Buffalo Projects and your work logs itself.
-        {(keyActive || githubConnected) && (
-          <>
-            {" "}
-            Your AI co-pilot, terminal, and GitHub write to your page as you
-            build.
-          </>
-        )}
+        Connect a source and your record fills itself as you ship — so the
+        Buffalo builder community, mentors, and recruiters see your work without
+        you maintaining anything. Start with GitHub or your AI co-pilot; add the
+        rest whenever you want.
       </p>
 
-      {/* ── MCP ─────────────────────────────────────────────── */}
+      {/* ── GitHub — highest-value, lowest-friction for a new builder ── */}
+      <SettingsRow>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <ConnectionHeader
+              icon={<Github size={16} strokeWidth={1.7} />}
+              name="GitHub"
+              detail={
+                githubConnected ? `@${githubUsername}` : "commits → milestones"
+              }
+              status={
+                githubConnected
+                  ? { label: "Connected", connected: true }
+                  : undefined
+              }
+            />
+            <p className="mt-1 text-[13px] text-foreground-secondary">
+              {githubConnected
+                ? "Commits and releases aggregate onto your projects automatically."
+                : "Connect once and commits + releases aggregate onto your projects automatically — the fastest way to start filling your record."}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant={githubConnected ? "ghost" : "secondary"}
+            size="md"
+            disabled={connectingGithub}
+            onClick={onConnectGithub}
+          >
+            {connectingGithub
+              ? "Connecting…"
+              : githubConnected
+                ? "Reconnect"
+                : "Connect"}
+          </Button>
+        </div>
+      </SettingsRow>
+
+      {/* ── MCP — let your AI co-pilot write your record ── */}
       <SettingsRow>
         <div className="flex flex-col gap-3">
           <ConnectionHeader
@@ -232,98 +269,89 @@ export function SourcesSection({
             )}
           </CatchList>
 
-          <CodeBlock code={MCP_CONFIG} label="MCP config" />
-          <p className="text-[12px] text-foreground-secondary">
-            Full setup + commands in the{" "}
-            <a
-              href="/developers"
-              className="font-medium text-foreground underline underline-offset-2"
+          {/* Raw config stays behind a disclosure — not inline for a new user. */}
+          <div className="flex flex-col gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-expanded={showMcpConfig}
+              aria-controls={mcpConfigId}
+              onClick={() => setShowMcpConfig((v) => !v)}
+              className="-mx-1 h-auto w-fit gap-1.5 px-1 py-0.5 text-[12px] text-foreground-secondary hover:bg-transparent hover:text-foreground"
             >
-              developer reference
-            </a>
-            .
-          </p>
-        </div>
-      </SettingsRow>
-
-      {/* ── CLI ──────────────────────────────────────────────── */}
-      <SettingsRow>
-        <div className="flex flex-col gap-3">
-          <ConnectionHeader
-            icon={<Terminal size={16} strokeWidth={1.7} />}
-            name="CLI"
-            detail="author from the terminal"
-            status={undefined}
-          />
-          <p className="text-[13px] leading-relaxed text-foreground-secondary">
-            Install the terminal CLI to scan repos, create local project files,
-            and log work from your shell. Full setup instructions in the{" "}
-            <a
-              href="/developers"
-              className="font-medium text-foreground underline underline-offset-2"
+              <ChevronDown
+                size={14}
+                strokeWidth={1.7}
+                className={cn(
+                  "transition-transform",
+                  showMcpConfig && "rotate-180",
+                )}
+              />
+              {showMcpConfig ? "Hide config" : "Show config"}
+            </Button>
+            <div
+              id={mcpConfigId}
+              hidden={!showMcpConfig}
+              className="flex flex-col gap-2"
             >
-              developer reference
-            </a>
-            .
-          </p>
-          <CodeBlock
-            code="npx buffalo-projects@latest --help"
-            label="CLI command"
-          />
-        </div>
-      </SettingsRow>
-
-      {/* ── GitHub ──────────────────────────────────────────── */}
-      <SettingsRow>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <ConnectionHeader
-              icon={<Github size={16} strokeWidth={1.7} />}
-              name="GitHub"
-              detail={
-                githubConnected ? `@${githubUsername}` : "commits → milestones"
-              }
-              status={
-                githubConnected
-                  ? { label: "Connected", connected: true }
-                  : undefined
-              }
-            />
-            <p className="mt-1 text-[13px] text-foreground-secondary">
-              {githubConnected
-                ? "Commits and releases aggregate onto your projects automatically."
-                : "Connect once and commits + releases aggregate onto your projects automatically."}
-            </p>
+              <CodeBlock code={MCP_CONFIG} label="MCP config" />
+              <p className="text-[12px] text-foreground-secondary">
+                Full setup + commands in the{" "}
+                <a
+                  href="/developers"
+                  className="font-medium text-foreground underline underline-offset-2"
+                >
+                  developer reference
+                </a>
+                .
+              </p>
+            </div>
           </div>
-          <Button
-            type="button"
-            variant={githubConnected ? "ghost" : "secondary"}
-            size="md"
-            disabled={connectingGithub}
-            onClick={onConnectGithub}
-          >
-            {connectingGithub
-              ? "Connecting…"
-              : githubConnected
-                ? "Reconnect"
-                : "Connect"}
-          </Button>
         </div>
       </SettingsRow>
 
-      {/* ── Self-fill nets (RSS, inbound webhook, Calendar, Linear) ── */}
-      <SettingsRow>
-        <RssSourceCard />
-      </SettingsRow>
-      <SettingsRow>
-        <WebhookSourceCard />
-      </SettingsRow>
-      <SettingsRow>
-        <CalendarSourceCard />
-      </SettingsRow>
-      <SettingsRow>
-        <LinearSourceCard />
-      </SettingsRow>
+      {/* ── More sources — power-user / non-code self-fill, collapsed by
+          default so a new builder isn't faced with a flat wall of config. ── */}
+      <div className="mt-1 flex flex-col gap-3">
+        <p className="text-[12px] font-medium uppercase tracking-wide text-foreground-secondary">
+          More sources
+        </p>
+
+        {/* CLI — secondary developer path. */}
+        <SettingsRow>
+          <div className="flex flex-col gap-3">
+            <ConnectionHeader
+              icon={<Terminal size={16} strokeWidth={1.7} />}
+              name="CLI"
+              detail="author from the terminal"
+              status={undefined}
+            />
+            <p className="text-[13px] leading-relaxed text-foreground-secondary">
+              Install the terminal CLI to scan repos, create local project
+              files, and log work from your shell. Full setup instructions in
+              the{" "}
+              <a
+                href="/developers"
+                className="font-medium text-foreground underline underline-offset-2"
+              >
+                developer reference
+              </a>
+              .
+            </p>
+            <CodeBlock
+              code="npx buffalo-projects@latest --help"
+              label="CLI command"
+            />
+          </div>
+        </SettingsRow>
+
+        {/* Non-code self-fill nets — compact, expand on demand. */}
+        <CalendarSourceCard collapsible />
+        <LinearSourceCard collapsible />
+        <RssSourceCard collapsible />
+        <WebhookSourceCard collapsible />
+      </div>
     </SectionCard>
   );
 }

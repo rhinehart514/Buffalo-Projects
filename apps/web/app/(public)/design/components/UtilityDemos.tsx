@@ -346,8 +346,20 @@ export function UtilityDemos() {
         <div className="flex flex-wrap items-center gap-2">
           <SkillChip skill="TypeScript" size="sm" />
           <SkillChip skill="Firebase" size="sm" />
-          <TagChip tag="hardware" size="sm" onRemove={() => {}} />
-          <TagChip tag="civic" size="sm" onRemove={() => {}} />
+          <TagChip
+            tag="hardware"
+            size="sm"
+            onRemove={() => {
+              /* demo only */
+            }}
+          />
+          <TagChip
+            tag="civic"
+            size="sm"
+            onRemove={() => {
+              /* demo only */
+            }}
+          />
         </div>
         <Caption>
           The interactive half of the Badge/Chip boundary. Selection is the
@@ -385,8 +397,8 @@ export function UtilityDemos() {
         </div>
         <Caption>
           Default is `calm` — the dot carries the tone color, the label stays
-          neutral (the Vercel/Linear deploy-list idiom). `emphasis="pill"` is
-          the louder bordered/tinted form, reserved for places status must
+          neutral (the Vercel/Linear deploy-list idiom). {'`emphasis="pill"`'}{" "}
+          is the louder bordered/tinted form, reserved for places status must
           shout. Static dot only; no pulse.
         </Caption>
       </div>
