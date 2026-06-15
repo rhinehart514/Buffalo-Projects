@@ -14,6 +14,36 @@
 
 ---
 
+## 0 · The north star this redesign serves (re-centered 2026-06-15)
+
+The enemy is **invisibility** — people build here daily and the work isn't
+seen; events die. The job is to make a builder's work **seen** and make them
+feel **part of a visible Buffalo builder culture** (showcase + belonging),
+not job-routing. Opportunity is downstream, never the pitch. The moat is
+**craft** — how it *feels* — not feature count. See `MISSION.md` (re-centered
+2026-06-15).
+
+So the bar for every showcase surface below is one question: **could a
+builder screenshot this and be proud to send it, and would a stranger
+believe this person ships?** *Undeniable* = a stranger can't dismiss it and
+the owner can't wait to share it. Sequence: nail the **individual** showcase
+first; the collective "what Buffalo is building" view lights up only once
+there are enough real builders that the number isn't embarrassing.
+
+Guardrail: belonging is earned by **shipped work, never by engagement** — no
+follower/like/vanity mechanics; every signal traces to a real artifact.
+
+> **This plan is continuously updated, never hard-scoped.** Surfaces below
+> are walked one at a time, loosely. The deeper per-surface craft instrument
+> — levers + the exact Mobbin MCP pulls to run on each page — lives in
+> `docs/design/page-craft-ledger.md`, deepened **just-in-time** when you
+> actually work a surface, not pre-specced for all 27. This file (§4) is the
+> loose status tracker; the ledger is the per-page craft detail. The taste
+> call is the founder's, made by looking at the rendered page — not an AI
+> verdict.
+
+---
+
 ## 1 · The register we're building to (decided, still open to elevation)
 
 Direction **B**, shipped on the landing and the reference the rest matches:

@@ -2,6 +2,7 @@
 
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "next-view-transitions";
+import { useState } from "react";
 
 import { LandingComposer } from "./LandingComposer";
 import type { ProductPush } from "./productRecord";
@@ -51,14 +52,22 @@ function shippedAgo(iso: string): string {
  * filler.
  */
 export function HomeScreen({ pushes = [] }: HomeScreenProps) {
+  // The field is now a near-still brand WHISPER — recognition, not ambience.
+  // Each real artifact the visitor gives the composer bumps `recognized`, and
+  // the field answers with ONE honest blue settle (the "you've been seen"
+  // beat). It never settles on its own, so the blue always traces to a real
+  // input. Starts at 0 → null flashKey (no settle on load).
+  const [recognized, setRecognized] = useState(0);
+
   return (
     <div className="relative overflow-hidden">
-      {/* PRESENCE (ambient half): a low, honest brand field behind the hero. */}
+      {/* PRESENCE (recognition, not ambience): a near-still brand whisper that
+          settles blue once each time the composer recognizes real work. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-[min(100vh,760px)]"
       >
-        <TheField intensity={0.12} />
+        <TheField intensity={0.05} flashKey={recognized || null} />
       </div>
 
       <main className="relative mx-auto flex w-full max-w-[1080px] flex-col px-6 py-16">
@@ -82,19 +91,34 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
             #start is the single advertised front door: the public nav's "Show
             your work" CTA points here, not at /join (which is the continuation). */}
         <div id="start" className="mt-12 w-full scroll-mt-24 lg:mt-16">
-          <LandingComposer />
+          <LandingComposer onRecognize={() => setRecognized((n) => n + 1)} />
         </div>
 
-        {/* Quiet path to a real example. next-view-transitions Link drives the
-            shared-element morph: the preview shell above shares VT_RECORD with
-            the record on /b/buffalo-projects, so this navigates as a continuation
-            of the same surface, not a fresh load. */}
-        <div className="mt-8 flex justify-center">
+        {/* Two quiet secondary paths. "See a real record" uses a
+            next-view-transitions Link to drive the shared-element morph: the
+            preview shell above shares VT_RECORD with the record on
+            /b/buffalo-projects, so it navigates as a continuation of the same
+            surface, not a fresh load. The sign-up link is the escape hatch for
+            anyone who would rather skip the composer and just make an account —
+            it enters the one join funnel at the claim step
+            (/join?start=account), skipping the paste flow. */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
           <Link
             href="/b/buffalo-projects"
             className="focus-blue inline-flex items-center gap-1 text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
           >
             See a real record
+            <ArrowUpRight
+              className="size-3.5"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+          </Link>
+          <Link
+            href="/join?start=account"
+            className="focus-blue inline-flex items-center gap-1 text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
+          >
+            Rather just make an account?
             <ArrowUpRight
               className="size-3.5"
               strokeWidth={2}

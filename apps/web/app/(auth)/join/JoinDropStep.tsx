@@ -125,6 +125,8 @@ export function JoinDropStep({
   eventName,
   justConnectedGithub,
   onBuild,
+  onSeedsParsed,
+  onSkipToAccount,
   building,
 }: {
   mode: "anonymous" | "authed";
@@ -137,6 +139,10 @@ export function JoinDropStep({
   justConnectedGithub?: boolean;
   /** Fire synthesis + advance to BECOME. */
   onBuild: () => void;
+  /** Landing seeds finished parsing — lets the orchestrator auto-advance. */
+  onSeedsParsed?: () => void;
+  /** "Nothing to show yet" — jump straight to the claim step (bare account). */
+  onSkipToAccount?: () => void;
   /** True while the orchestrator is busy (authed returning builders save here). */
   building: boolean;
 }) {
@@ -292,6 +298,9 @@ export function JoinDropStep({
         await parseInput(seed);
       }
       setParsing(false);
+      // The landing's sources are now in the record — tell the orchestrator so
+      // it advances into synthesis without a manual click (the seam collapse).
+      onSeedsParsed?.();
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -719,6 +728,18 @@ export function JoinDropStep({
         />
         Private until you publish — going public is always your call.
       </p>
+
+      {/* The folded-in "just make an account" door (D). Only before any work is
+          added — once there's work, the path is Build, not skip. */}
+      {mode === "anonymous" && onSkipToAccount && count === 0 && (
+        <button
+          type="button"
+          onClick={onSkipToAccount}
+          className="focus-blue mt-5 text-[12.5px] text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
+        >
+          Nothing to show yet? Just claim your handle &rarr;
+        </button>
+      )}
     </div>
   );
 }

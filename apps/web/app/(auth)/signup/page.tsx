@@ -1,35 +1,24 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-import { SignUpScreen } from "./screen";
-
-import { FocusShell } from "@/components/auth/FocusShell";
-import { Loader2 } from "@/icons";
-
-export const metadata: Metadata = {
-  title: "Create a blank account • Buffalo Projects",
-  description:
-    "Create a blank Buffalo Projects account for redirects and invites. New public builders should start from /join.",
-  robots: { index: false, follow: true },
-};
-
-export default function SignUpPage() {
-  return (
-    <Suspense
-      fallback={
-        <FocusShell>
-          <div
-            className="flex items-center justify-center py-8"
-            role="status"
-            aria-live="polite"
-            aria-label="Loading sign up form"
-          >
-            <Loader2 className="size-5 animate-spin text-foreground-secondary" />
-          </div>
-        </FocusShell>
-      }
-    >
-      <SignUpScreen />
-    </Suspense>
-  );
+// D — one account funnel. /signup folds into the paste-first /join flow: this
+// route forwards to the claim step (`start=account`), preserving any post-auth
+// `redirect` the old sign-up honored (e.g. invite acceptance). The standalone
+// sign-up screen is retired so account creation has a single home.
+export default async function SignUpPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const query = new URLSearchParams({ start: "account" });
+  const raw = params["redirect"];
+  const redirectTo = Array.isArray(raw) ? raw[0] : raw;
+  if (
+    redirectTo &&
+    redirectTo.startsWith("/") &&
+    !redirectTo.startsWith("//")
+  ) {
+    query.set("redirect", redirectTo);
+  }
+  redirect(`/join?${query.toString()}`);
 }

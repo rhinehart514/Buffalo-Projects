@@ -59,7 +59,7 @@ export function InviteScreen({
     async (accept: boolean) => {
       if (!auth?.currentUser) {
         sessionStorage.setItem("pendingInviteToken", token);
-        router.push(`/signup?redirect=/invite/${token}`);
+        router.push(`/join?start=account&redirect=/invite/${token}`);
         return;
       }
 

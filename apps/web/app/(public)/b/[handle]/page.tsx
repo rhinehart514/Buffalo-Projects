@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
 
 import { AgentViewShell } from "./AgentViewShell";
 import {
-  SECTION_EMPTY_COPY,
-  SECTION_EMPTY_EYEBROW,
   formatDisplayName,
   getContactLink,
   getProfileJsonUrl,
@@ -14,34 +11,20 @@ import {
   hasVisibleProjectScope,
   isProfileShareToken,
   isProjectVisible,
-  toPublicClientBuilder,
   toPublicClientProjects,
-  toPublicClientVouches,
-  toSerializable,
   withPublicLookupTimeout,
 } from "./components/builderPageHelpers";
 import { BuildingToward } from "./components/BuildingToward";
-import { FeaturedProofPacket } from "./components/FeaturedProofPacket";
-import { GitHubActivity } from "./components/GitHubActivity";
-import { LanguageBar } from "./components/LanguageBar";
-import { ProjectGrid } from "./components/ProjectGrid";
-import { ProofPageIdentity } from "./components/ProofPageIdentity";
-import { ProofPageJourney } from "./components/ProofPageJourney";
 import type {
   PublicBuilder,
   PublicProjectClient,
 } from "./components/publicTypes";
-import { QuietStrip } from "./components/QuietStrip";
-import { TopRepos } from "./components/TopRepos";
-import { OwnerOnlyEmptyState } from "./OwnerOnlyEmptyState";
+import { RecordBento } from "./components/RecordBento";
 import { OwnerToolbar } from "./OwnerToolbar";
 import { ProofActionBar } from "./ProofActionBar";
 import { ViewTracker } from "./ViewTracker";
 
-import { Badge, Card, CardMeta } from "@/components/ui-next";
 import { DEFAULT_PROFILE_THEME } from "@/constants/profileThemes";
-import { parseSectionOrder } from "@/constants/proofPageSections";
-import type { ProofPageSection } from "@/constants/proofPageSections";
 import { curateProjects } from "@/lib/curation";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import {
@@ -206,8 +189,8 @@ export default async function BuilderProofPage({
   } catch (_err) {
     // Firestore indexes may not be ready yet — degrade gracefully
   }
-  // Bare (non-narrative) entries keep the per-project activity views unchanged;
-  // ProjectGrid and project cards count auto-logged work, not milestones.
+  // Bare (non-narrative) entries drive the cadence tile — auto-logged work,
+  // not milestones.
   const visibleWorkEntries = workLog.filter((entry) => !entry.narrative);
   const visibleVouches = vouches.filter((vouch) =>
     hasVisibleProjectScope(vouch.projectId, visibleProjectIds),
@@ -221,11 +204,9 @@ export default async function BuilderProofPage({
     githubStats: visibleGithubStats ?? undefined,
   };
   const contactLink = getContactLink(publicBuilder);
-  const clientBuilder = toPublicClientBuilder(publicBuilder);
-  const clientWorkLog = toSerializable(workLog);
   // Resolve "built with" credit for co-owned visible projects only (rare), then
   // attach the OTHER owners (everyone but this page's builder) to each client
-  // project so the cards can render the credit.
+  // project so the tiles can render the credit.
   const ownerCreditsById = new Map<
     string,
     Awaited<ReturnType<typeof getProjectOwnerCredits>>
@@ -253,192 +234,22 @@ export default async function BuilderProofPage({
       }));
     return { ...p, coBuilders };
   });
-  const clientWorkEntries = toSerializable(visibleWorkEntries);
-  const clientVouches = toPublicClientVouches(visibleVouches);
 
   // ── Curation tiers ───────────────────────────────────────────────
-  // The calm record reads top-down by curation, not raw order:
-  //   featured (strongest, flat in the identity frame) → foreground grid →
-  //   quiet strip ("also built", de-emphasized). Absence = foreground. When no
-  //   project is explicitly marked `featured`, the strongest foreground project
-  //   (first by order) leads the page so a record curated entirely by the old
-  //   system still gets a featured packet.
+  // The record reads by curation, not raw order: the strongest project leads
+  // as the featured tile; the rest fill the bento as their own tiles. Absence
+  // of an explicit `featured` mark falls back to the strongest foreground
+  // project so a legacy-curated record still leads with its best work.
   const {
     featured: curatedFeatured,
     foreground: foregroundProjects,
     quiet: quietProjects,
   } = curateProjects(clientVisibleProjects);
   const featuredProject = curatedFeatured ?? foregroundProjects[0] ?? null;
-  // The foreground grid excludes whatever leads as the featured packet, so the
-  // strongest project is never shown twice.
-  const gridProjects = foregroundProjects.filter(
+  // Every other project becomes its own tile — never the featured one twice.
+  const otherProjects = [...foregroundProjects, ...quietProjects].filter(
     (p) => p.id !== featuredProject?.id,
   );
-
-  // ── Section order ────────────────────────────────────────────────
-  // Honors the builder's saved order + hidden blocks; falls back to a
-  // role-aware default so a new builder gets a fitting page with zero edits.
-  // Hidden blocks are simply excluded from the render order.
-  const sectionOrder: ProofPageSection[] = parseSectionOrder(
-    builder.sectionOrder,
-    builder.track,
-  )
-    .filter((item) => item.visible)
-    .map((item) => item.id);
-
-  // ── Section registry ────────────────────────────────────────────
-  const sectionRegistry: Record<ProofPageSection, ReactNode | null> = {
-    languages:
-      publicBuilder.githubStats?.languages &&
-      Object.keys(publicBuilder.githubStats.languages).length > 0 ? (
-        <LanguageBar languages={publicBuilder.githubStats.languages} />
-      ) : null,
-
-    "top-repos":
-      publicBuilder.githubStats?.topRepos &&
-      publicBuilder.githubStats.topRepos.length > 0 ? (
-        <TopRepos topRepos={publicBuilder.githubStats.topRepos} />
-      ) : null,
-
-    // Curation drives this section: the strongest project leads as the
-    // featured packet in the identity frame above, the foreground tier renders
-    // here as the inspectable grid, and the quiet tier trails as an
-    // understated "also built" strip. A lone project IS the featured packet,
-    // so the grid only appears once a second foreground project exists.
-    projects:
-      gridProjects.length > 0 || quietProjects.length > 0 ? (
-        <div className="flex flex-col gap-10">
-          {gridProjects.length > 0 ? (
-            <ProjectGrid
-              projects={gridProjects}
-              handle={handle}
-              workEntries={clientWorkEntries}
-              vouches={clientVouches}
-              shareToken={token}
-            />
-          ) : null}
-          <QuietStrip
-            projects={quietProjects}
-            handle={handle}
-            shareToken={token}
-          />
-        </div>
-      ) : null,
-
-    vouches:
-      visibleVouches.length > 0 ? (
-        <div className="flex flex-col gap-3">
-          <div className="flex items-end justify-between gap-4">
-            <p className="eyebrow">Vouches</p>
-            <Badge variant="secondary" appearance="light" size="lg">
-              {visibleVouches.length} vouch
-              {visibleVouches.length === 1 ? "" : "es"}
-            </Badge>
-          </div>
-          <div className="grid gap-3">
-            {visibleVouches.map((v) => (
-              <Card key={v.id} variant="panel" padding="md" radius="xl">
-                {v.text ? (
-                  <p className="text-[15px] leading-7 text-foreground">
-                    &ldquo;{v.text}&rdquo;
-                  </p>
-                ) : null}
-                <div className="mt-4 grid gap-3 text-[12px] text-foreground-secondary sm:grid-cols-3">
-                  {v.contribution ? (
-                    <div>
-                      <CardMeta className="block text-[10px] text-foreground-tertiary">
-                        Contribution
-                      </CardMeta>
-                      <p>{v.contribution}</p>
-                    </div>
-                  ) : null}
-                  {v.outcome ? (
-                    <div>
-                      <CardMeta className="block text-[10px] text-foreground-tertiary">
-                        Outcome
-                      </CardMeta>
-                      <p>{v.outcome}</p>
-                    </div>
-                  ) : null}
-                  {v.relationship ? (
-                    <div>
-                      <CardMeta className="block text-[10px] text-foreground-tertiary">
-                        Relationship
-                      </CardMeta>
-                      <p>{v.relationship}</p>
-                    </div>
-                  ) : null}
-                </div>
-                <p className="mt-4 text-[12px] font-medium text-foreground">
-                  {v.authorName}
-                  {v.authorRole ? (
-                    <span className="font-normal text-foreground-secondary">
-                      {" "}
-                      / {v.authorRole}
-                    </span>
-                  ) : null}
-                </p>
-              </Card>
-            ))}
-          </div>
-        </div>
-      ) : null,
-
-    // Journey is the hero section — always render it. The component
-    // handles its own empty state ("No milestones yet") so visitors
-    // understand what this section is even for new builders.
-    journey: (
-      <ProofPageJourney
-        builder={clientBuilder}
-        projects={clientVisibleProjects}
-        workEntries={clientWorkLog}
-        handle={handle}
-        // Only pass commit activity when GitHub is connected — the
-        // heatmap should not render an empty GitHub chart for
-        // builders who aren't developers.
-        commitActivity={clientBuilder.githubStats?.commitActivity}
-        draftCount={projects.length - visibleProjects.length}
-      />
-    ),
-
-    // Activity section: GitHub stats for devs, work entries for everyone else
-    "github-activity": publicBuilder.githubStats ? (
-      <GitHubActivity
-        recentCommits={publicBuilder.githubStats.recentCommits}
-        releases={publicBuilder.githubStats.releases}
-        githubUsername={publicBuilder.githubUsername}
-      />
-    ) : null,
-
-    metrics:
-      builder.metricLabel && builder.metricValue ? (
-        <div className="flex flex-col gap-2">
-          <CardMeta>Impact</CardMeta>
-          <Card variant="panel" padding="lg">
-            <p className="text-2xl font-semibold text-foreground">
-              {builder.metricValue}
-            </p>
-            <CardMeta className="mt-1 text-[10px] text-foreground-secondary">
-              {builder.metricLabel}
-            </CardMeta>
-          </Card>
-        </div>
-      ) : null,
-
-    // Public, forward-looking lane: targets (events + opportunities) the
-    // builder's record fits next. Reads only the public target corpus + the
-    // builder's own public tags/track/skills — never private internals. The
-    // component renders nothing when there's no live, actionable match.
-    "building-toward": (
-      <BuildingToward
-        builder={publicBuilder}
-        projects={visibleProjects}
-        now={now}
-      />
-    ),
-
-    opportunities: null,
-  };
 
   const pageContent = (
     <div
@@ -453,97 +264,36 @@ export default async function BuilderProofPage({
           nav; a second large top pad here pushed identity below the fold on
           a sent link. Keep generous bottom breathing room, lead with the
           subject up top. */}
-      <div className="relative mx-auto flex max-w-[1000px] flex-col gap-10 px-6 pb-14 pt-6 sm:pb-20 sm:pt-8 md:gap-12 md:px-8 md:pb-28 md:pt-10">
-        {/* The record has two readers: the human view below, and the agent
+      <div className="relative mx-auto flex max-w-[1100px] flex-col gap-10 px-6 pb-14 pt-6 sm:pb-20 sm:pt-8 md:gap-12 md:px-8 md:pb-28 md:pt-10">
+        {/* The record has two readers: the human bento below, and the agent
             view (the JSON twin, rendered) the shell swaps in on toggle. */}
         <AgentViewShell handle={handle} token={profileToken}>
           <div className="flex flex-col gap-10 md:gap-12">
-            {/* One work-record frame: identity + strongest work as a single
-                object in the first viewport (WORK-SPEC §4.3). The packet
-                renders flat inside the frame — never a card inside a card.
-                When this is the only project, the embedded packet IS the
-                projects section, so its wrapper carries the #projects
-                anchor. */}
-            <ProofPageIdentity
-              builder={clientBuilder}
-              siteUrl={siteUrl}
+            {/* The record as a wall of inspectable tiles — identity, featured
+                work, about, cadence, skills, a vouch, the agent-readable twin,
+                links, and the rest of the work. Each tile is gated on real
+                data; a sparse record renders a smaller, honest wall. */}
+            <RecordBento
+              builder={publicBuilder}
+              handle={handle}
+              token={profileToken}
+              featuredProject={featuredProject}
+              otherProjects={otherProjects}
+              vouches={visibleVouches}
               projectCount={visibleProjects.length}
               vouchCount={visibleVouches.length}
               workEntryCount={visibleWorkEntries.length}
-              featuredWork={
-                featuredProject ? (
-                  <div
-                    id={
-                      gridProjects.length === 0 && quietProjects.length === 0
-                        ? "projects"
-                        : undefined
-                    }
-                  >
-                    <FeaturedProofPacket
-                      handle={handle}
-                      project={featuredProject}
-                      token={token}
-                      sharedElement={
-                        gridProjects.length === 0 && quietProjects.length === 0
-                      }
-                      embedded
-                    />
-                  </div>
-                ) : undefined
-              }
             />
 
-            {/* Ordered sections. One owner nudge at a time: when the timeline
-                is empty the Journey section carries the single next-step
-                nudge, so every per-section empty card stays hidden; otherwise
-                only the FIRST empty section nudges. A stack of "nothing here
-                yet" cards reads as a broken page, not a to-do list. */}
-            {(() => {
-              const journeyHasContent = clientWorkLog.length > 0;
-              let ownerNudgeShown = !journeyHasContent;
-              return sectionOrder.map((sectionId) => {
-                const node = sectionRegistry[sectionId];
-                if (!node) {
-                  const empty = SECTION_EMPTY_COPY[sectionId];
-                  if (!empty) {
-                    return null;
-                  }
-                  // A lone project is shown as the featured packet, not the grid —
-                  // so don't nudge the owner that they have "no projects yet".
-                  if (
-                    sectionId === "projects" &&
-                    visibleProjects.length === 1
-                  ) {
-                    return null;
-                  }
-                  if (ownerNudgeShown) {
-                    return null;
-                  }
-                  ownerNudgeShown = true;
-                  return (
-                    <OwnerOnlyEmptyState
-                      key={sectionId}
-                      builderUid={builder.uid}
-                      eyebrow={SECTION_EMPTY_EYEBROW[sectionId]}
-                      message={empty.message}
-                      actionLabel={empty.actionLabel}
-                      actionHref="/app"
-                    />
-                  );
-                }
-                return (
-                  <div
-                    key={sectionId}
-                    id={sectionId === "projects" ? "projects" : undefined}
-                    // Sections settle in as the reader reaches them — scroll-driven,
-                    // compositor-thread, static-visible where unsupported.
-                    className="scroll-reveal"
-                  >
-                    {node}
-                  </div>
-                );
-              });
-            })()}
+            {/* Forward-looking band: targets (events + opportunities) the
+                record fits next. Reads only the public corpus + the builder's
+                own public tags/track/skills — renders nothing without a live,
+                actionable match. */}
+            <BuildingToward
+              builder={publicBuilder}
+              projects={visibleProjects}
+              now={now}
+            />
           </div>
         </AgentViewShell>
 

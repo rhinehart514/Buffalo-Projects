@@ -20,7 +20,6 @@
 
 import { m, useAnimationControls, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Bot, Plus } from "lucide-react";
-import { Link } from "next-view-transitions";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
@@ -30,7 +29,7 @@ import { isProjectLive } from "../projects/projects-proof-triage";
 import { ProjectDetailPanel } from "./ProjectDetailPanel";
 
 import { CatchList, CatchItem } from "@/components/motion";
-import { Badge, Button } from "@/components/ui-next";
+import { AddNextSlot, Badge, Button } from "@/components/ui-next";
 import { EASE, microTransition, workspaceStagger } from "@/lib/animations";
 import { vtProject, vtStyle } from "@/lib/continuity";
 import { curateProjects } from "@/lib/curation";
@@ -491,16 +490,9 @@ export function WorkspaceProjects({
           </CatchList>
         </section>
       ) : (
-        <div>
-          <Button
-            variant="ghost"
-            size="sm"
-            leftIcon={<Plus size={13} />}
-            onClick={onNewProject}
-          >
-            New project
-          </Button>
-        </div>
+        // Only the featured project so far — a dashed "add the next" slot reads
+        // as a growing record, not a finished page with an orphan button.
+        <AddNextSlot onClick={onNewProject} />
       )}
 
       {/* Quiet strip — de-emphasized, inline. */}
@@ -522,15 +514,6 @@ export function WorkspaceProjects({
             ))}
           </CatchList>
         </section>
-      ) : null}
-
-      {builderHandle ? (
-        <Link
-          href={`/b/${builderHandle}`}
-          className="self-start text-[12px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
-        >
-          See your public record
-        </Link>
       ) : null}
     </div>
   );

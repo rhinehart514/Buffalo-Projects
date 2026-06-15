@@ -22,25 +22,93 @@ import {
 import { WorkspaceProjects } from "./components/WorkspaceProjects";
 import { useAgentPresence, type PresenceFlash } from "./hooks/useAgentPresence";
 import { useAppData } from "./hooks/useAppData";
-import { buildWorkLog } from "./lib/workLog";
+import { buildWorkLog, type LogEntry } from "./lib/workLog";
 
 import {
   Button,
   EmptyState,
+  MatchCard,
   MaterialLayer,
   MobileActionDock,
-  PageHeader,
   PageShell,
+  RecordHero,
   Select,
   Skeleton,
   Textarea,
+  VelocityGraph,
   type Match,
+  type RecordHeroStat,
+  type VelocityDay,
 } from "@/components/ui-next";
 import { TheField } from "@/components/visual/TheField";
 import { VT_RECORD, vtStyle } from "@/lib/continuity";
-import { deriveRoutingReadiness, matchIsStrong } from "@/lib/readiness";
+import { deriveRoutingReadiness, qualifyingMatches } from "@/lib/readiness";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project } from "@/types/domain";
+
+// ── Cadence band gate ────────────────────────────────────────────────
+// The hub graduates: the contribution-style cadence band only appears once the
+// record proves a real rhythm (≥5 distinct active days), mirroring the public
+// record's gate so a sparse hub never leads with empty squares.
+const VELOCITY_REVEAL_DAYS = 5;
+const VELOCITY_WINDOW_WEEKS = 16;
+
+function isoDay(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate(),
+  ).padStart(2, "0")}`;
+}
+
+/** Build the cadence series (oldest→newest) + the distinct active-day count. */
+function buildVelocity(
+  log: LogEntry[],
+  now: Date,
+): { days: VelocityDay[]; activeDays: number } {
+  const counts = new Map<string, number>();
+  for (const entry of log) {
+    const d = entry.date instanceof Date ? entry.date : new Date(entry.date);
+    if (Number.isNaN(d.getTime())) {
+      continue;
+    }
+    const key = isoDay(d);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const total = VELOCITY_WINDOW_WEEKS * 7;
+  const start = new Date(now);
+  start.setDate(start.getDate() - (total - 1));
+  const days: VelocityDay[] = [];
+  for (let i = 0; i < total; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    const key = isoDay(d);
+    days.push({ date: key, count: counts.get(key) ?? 0 });
+  }
+  return { days, activeDays: counts.size };
+}
+
+function timeAgo(date: Date | string | undefined | null): string {
+  if (!date) {
+    return "—";
+  }
+  const d = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(d.getTime())) {
+    return "—";
+  }
+  const seconds = Math.floor((Date.now() - d.getTime()) / 1000);
+  if (seconds < 60) {
+    return "just now";
+  }
+  if (seconds < 3600) {
+    return `${Math.floor(seconds / 60)}m ago`;
+  }
+  if (seconds < 86400) {
+    return `${Math.floor(seconds / 3600)}h ago`;
+  }
+  if (seconds < 604800) {
+    return `${Math.floor(seconds / 86400)}d ago`;
+  }
+  return `${Math.floor(seconds / 604800)}w ago`;
+}
 
 // ─── Quick-log composer (demoted: survives, but no longer the home) ──
 // A builder can still jot a cross-project update; it is a quiet utility beneath
@@ -224,6 +292,8 @@ export function HomeScreen() {
     [projects],
   );
   const log = useMemo(() => buildWorkLog(workEntries), [workEntries]);
+  // Cadence series + active-day count for the gated "Cadence" band.
+  const velocity = useMemo(() => buildVelocity(log, new Date()), [log]);
 
   // ── PRESENCE intensity (ambient half) ──
   // TheField behind the header lives off the builder's REAL recent cadence —
@@ -271,14 +341,15 @@ export function HomeScreen() {
     setRoutingUnlocked(routing.unlocked);
   }, [routing.unlocked, setRoutingUnlocked]);
 
-  // ── Ambient strong-match (push the best; the rest live in /app/opportunities)
-  // Only fetched once routing is unlocked, and only ONE strong, qualifying
-  // match is surfaced as a quiet recognition line. Honest: no qualifying
-  // match → nothing. Never fabricated — this is the real matcher's output.
-  const [strongMatch, setStrongMatch] = useState<Match | null>(null);
+  // ── Opportunities band (the routing payoff, inline) ──
+  // Once routing unlocks, the workspace surfaces the builder's top QUALIFYING
+  // Buffalo matches right here — the payoff shows up where they already are —
+  // with the full set living in the /app/opportunities destination. Only the
+  // real matcher's output, only qualifying matches (scarcity), never fabricated.
+  const [matches, setMatches] = useState<Match[]>([]);
   useEffect(() => {
     if (!routing.unlocked || viewState !== "ready") {
-      setStrongMatch(null);
+      setMatches([]);
       return;
     }
     let cancelled = false;
@@ -289,19 +360,18 @@ export function HomeScreen() {
         if (!token) {
           return;
         }
-        const res = await fetch("/api/targets?limit=8", {
+        const res = await fetch("/api/targets?limit=12", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) {
           return;
         }
         const data = (await res.json()) as { matches?: Match[] };
-        const best = (data.matches ?? []).find(matchIsStrong) ?? null;
         if (!cancelled) {
-          setStrongMatch(best);
+          setMatches(qualifyingMatches(data.matches ?? []));
         }
       } catch {
-        // A failed match fetch simply means no ambient line — never an error.
+        // A failed match fetch simply means no band — never an error.
       }
     })();
     return () => {
@@ -361,26 +431,9 @@ export function HomeScreen() {
         action: { label: "See how it works", href: "/app/settings#sources" },
       };
     }
-    // Routing payoff: a real, strong, qualifying match found for a project —
-    // push the best one ambiently; the rest live in the Opportunities
-    // destination. Only surfaces what the matcher actually returned.
-    if (routing.unlocked && strongMatch) {
-      const project = strongMatch.opportunity;
-      return {
-        id: `match-${project.id}`,
-        message: `Found a fit in Buffalo: ${project.title} matches what you've shipped.`,
-        action: { label: "See the match", href: "/app/opportunities" },
-      };
-    }
-    // Routing just opened — warm recognition, no meter. Stable id so it shows
-    // once then becomes furniture.
-    if (routing.unlocked) {
-      return {
-        id: "routing-unlocked",
-        message: routing.reason,
-        action: { label: "See opportunities", href: "/app/opportunities" },
-      };
-    }
+    // The routing payoff (matches + the unlock moment) is owned by the inline
+    // Opportunities band below, so recognition stays out of it — say each
+    // fact once.
     if (vouches.length > 0) {
       return {
         id: "first-vouch",
@@ -426,9 +479,6 @@ export function HomeScreen() {
     sawLiveAgentWrite,
     projects,
     builder?.githubUsername,
-    routing.unlocked,
-    routing.reason,
-    strongMatch,
   ]);
 
   // ── Loading / empty / error states ──
@@ -479,6 +529,21 @@ export function HomeScreen() {
     );
   }
 
+  // At-a-glance counters for the record header. Factual counts, never a score
+  // or a meter — thinness reads as chapter one, not a ladder.
+  const lastShipped = log.reduce<Date | null>(
+    (latest, e) => (latest && latest > e.date ? latest : e.date),
+    builder.lastActiveAt ?? null,
+  );
+  const stats: RecordHeroStat[] = [
+    {
+      value: projects.length,
+      label: projects.length === 1 ? "Project" : "Projects",
+    },
+    { value: log.length, label: log.length === 1 ? "Update" : "Updates" },
+    { value: timeAgo(lastShipped), label: "Last shipped" },
+  ];
+
   return (
     <PageShell contentClassName="max-w-[1000px] pb-24">
       {/* PRESENCE — the hub is its canonical home. TheField sits BEHIND the
@@ -494,11 +559,15 @@ export function HomeScreen() {
             into the public identity frame — both carry VT_RECORD, one per page,
             so the record persists across the read/tend boundary instead of
             hard-cutting. TheField stays out of the morph (it sits behind). */}
-        <PageHeader
+        <RecordHero
           style={vtStyle(VT_RECORD)}
-          className="relative z-10 mb-0"
-          eyebrow="Buffalo Projects"
-          title="Your record"
+          className="relative z-10"
+          name={builder.name}
+          track={builder.track}
+          location={builder.location?.city ?? "Buffalo"}
+          oneLiner={builder.oneLiner}
+          avatarUrl={builder.avatarUrl}
+          stats={stats}
           actions={
             <>
               <Button asChild variant="ghost" leftIcon={<Settings size={16} />}>
@@ -541,6 +610,56 @@ export function HomeScreen() {
           agentFlash={agentFlash}
           onFlashSettled={onFlashSettled}
         />
+
+        {/* Opportunities — the routing payoff, revealed inline once unlocked.
+            Top qualifying matches here; the full set lives in the destination. */}
+        {routing.unlocked ? (
+          <section aria-label="Opportunities" className="flex flex-col gap-4">
+            <div className="flex items-end justify-between gap-4">
+              <p className="eyebrow">Opportunities</p>
+              <Link
+                href="/app/opportunities"
+                className="text-[12px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
+              >
+                See all
+              </Link>
+            </div>
+            {matches.length > 0 ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {matches.slice(0, 2).map((match) => (
+                  <MatchCard
+                    key={match.opportunity.id}
+                    match={match}
+                    recordUrl={builder.handle ? `/b/${builder.handle}` : null}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="max-w-[560px] text-[13px] leading-6 text-foreground-secondary">
+                Routing&apos;s open. No qualifying Buffalo matches yet — keep
+                shipping and the right ones surface here.
+              </p>
+            )}
+          </section>
+        ) : null}
+
+        {/* Cadence — the contribution-style band, gated on a real rhythm so a
+            sparse record never leads with empty squares. */}
+        {velocity.activeDays >= VELOCITY_REVEAL_DAYS ? (
+          <section
+            aria-label="Shipping cadence"
+            className="flex flex-col gap-3"
+          >
+            <p className="eyebrow">Cadence</p>
+            <VelocityGraph
+              data={velocity.days}
+              size="md"
+              intensity="relative"
+              showMonths
+              showWeekdays
+            />
+          </section>
+        ) : null}
 
         {/* Demoted quick-log + the quiet "all activity" link. */}
         {projects.length > 0 ? (

@@ -84,10 +84,26 @@ export function JoinScreen() {
   const token = searchParams.get("token");
   const justConnectedGithub = searchParams.get("github") === "connected";
   const refParam = searchParams.get("ref");
+  // D — one funnel: /signup folds into /join. `start=account` enters at the
+  // claim step directly (the bare "just make an account" intent, e.g. invites),
+  // and `redirect` is the post-claim return path the old /signup honored.
+  const startAccount = searchParams.get("start") === "account";
+  const redirectParam = searchParams.get("redirect");
+  const safeRedirect =
+    redirectParam &&
+    redirectParam.startsWith("/") &&
+    !redirectParam.startsWith("//")
+      ? redirectParam
+      : null;
+  const initialPhase: Phase = startAccount ? "account" : "drop";
   const reducedMotion = useReducedMotion() ?? false;
   const { user, loading: authLoading, initialized } = useAuthStore();
 
-  const [phase, setPhase] = useState<Phase>("drop");
+  const [phase, setPhase] = useState<Phase>(initialPhase);
+  // A — collapse the landing→join seam: a seeded arrival (came through the
+  // landing composer) auto-advances into synthesis once its sources finish
+  // parsing, so the visitor never faces a second "review + Build" screen.
+  const [autoBuild, setAutoBuild] = useState(false);
   const [handle, setHandle] = useState("");
   // Optional display name from the claim step — without it every email
   // signup's public page is headlined by a title-cased handle.
@@ -184,7 +200,7 @@ export function JoinScreen() {
       setExistingBuilder(null);
       setAccountState("anonymous");
       if (!flowStartedRef.current) {
-        setPhase("drop");
+        setPhase(initialPhase);
       }
       return;
     }
@@ -250,7 +266,7 @@ export function JoinScreen() {
           setAccountState("complete");
         } else {
           setAccountState("active");
-          setPhase("drop");
+          setPhase(initialPhase);
         }
       } catch {
         if (active) {
@@ -264,7 +280,7 @@ export function JoinScreen() {
     return () => {
       active = false;
     };
-  }, [user, authLoading, initialized, justConnectedGithub]);
+  }, [user, authLoading, initialized, justConnectedGithub, initialPhase]);
 
   // ── SAVE: the legacy (non-synthesis) path ────────────────────────────
   // Used when synthesis is unavailable/failed/skipped, or for a returning
@@ -440,14 +456,25 @@ export function JoinScreen() {
         setCandidatesState([]);
         setPrimaryId(null);
         setEventRef(null);
-        router.push(primaryProjectId ? `/app/${primaryProjectId}` : "/app");
+        router.push(
+          safeRedirect ??
+            (primaryProjectId ? `/app/${primaryProjectId}` : "/app"),
+        );
       } catch (err) {
         logger.error("Record save failed:", err);
         toast.error("Couldn't save your record. Try again.");
         setSaving(false);
       }
     },
-    [candidates, primaryId, event, router, existingBuilder, displayName],
+    [
+      candidates,
+      primaryId,
+      event,
+      router,
+      existingBuilder,
+      displayName,
+      safeRedirect,
+    ],
   );
 
   // ── SAVE: the synthesized (curated) path ─────────────────────────────
@@ -666,14 +693,65 @@ export function JoinScreen() {
         } else {
           toast.success("Your record is saved, privately.");
         }
-        router.push(primaryProjectId ? `/app/${primaryProjectId}` : "/app");
+        router.push(
+          safeRedirect ??
+            (primaryProjectId ? `/app/${primaryProjectId}` : "/app"),
+        );
       } catch (err) {
         logger.error("Synthesized save failed:", err);
         toast.error("Couldn't save your record. Try again.");
         setSaving(false);
       }
     },
-    [existingBuilder, displayName, event, router],
+    [existingBuilder, displayName, event, router, safeRedirect],
+  );
+
+  // ── SAVE: the bare-account path (D — folded-in /signup) ───────────────
+  // No work to keep yet — the visitor came through the "just make an account"
+  // door (nav Sign up, an invite, the landing escape hatch). Create the builder
+  // with the chosen handle and return them to where they were headed.
+  const saveBareAccount = useCallback(
+    async (claimedHandle: string) => {
+      setSaving(true);
+      try {
+        const { getAuth } = await import("firebase/auth");
+        const idToken = await getAuth().currentUser?.getIdToken();
+        if (!idToken) {
+          toast.error("Sign in required.");
+          setSaving(false);
+          return;
+        }
+        const res = await fetch("/api/builder", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            handle: claimedHandle,
+            ...(displayName.trim() ? { name: displayName.trim() } : {}),
+            mode: "solo",
+          }),
+        });
+        if (!res.ok) {
+          setSaving(false);
+          if (res.status === 409) {
+            setHandleStatus("taken");
+            toast.error("That handle was just taken — pick another.");
+          } else {
+            toast.error("Couldn't finish setting up your account. Try again.");
+          }
+          return;
+        }
+        savedRef.current = true;
+        router.push(safeRedirect ?? "/app");
+      } catch (err) {
+        logger.error("Bare account creation failed:", err);
+        toast.error("Couldn't reach the server. Try again.");
+        setSaving(false);
+      }
+    },
+    [displayName, router, safeRedirect],
   );
 
   // ── Phase transitions ────────────────────────────────────────────────
@@ -717,19 +795,52 @@ export function JoinScreen() {
     setPhase("account");
   }, []);
 
+  // DROP → KEEP directly: "nothing to show yet, just claim a handle". No plan,
+  // no candidates → the bare-account save runs on completion.
+  const onSkipToAccount = useCallback(() => {
+    savePlanRef.current = null;
+    setPhase("account");
+  }, []);
+
   const onAccountComplete = useCallback(() => {
     if (savedRef.current) {
-      router.push("/app");
+      router.push(safeRedirect ?? "/app");
       return;
     }
     flowStartedRef.current = true;
     const plan = savePlanRef.current;
+    const included = candidates.filter((c) => c.included && c.title.trim());
     if (plan && plan.length > 0) {
       void saveSynthesizedRecord(handle, plan);
-    } else {
+    } else if (included.length > 0) {
       void saveRecord(handle);
+    } else {
+      // No work collected — the folded-in bare-account path (D).
+      void saveBareAccount(handle);
     }
-  }, [saveSynthesizedRecord, saveRecord, handle, router]);
+  }, [
+    saveSynthesizedRecord,
+    saveRecord,
+    saveBareAccount,
+    handle,
+    candidates,
+    router,
+    safeRedirect,
+  ]);
+
+  // A — fire synthesis automatically for a seeded landing arrival. JoinDropStep
+  // reports once the landing's sources have parsed; with at least one item in
+  // the record we advance into BECOME without a manual "Build my record" click.
+  // If the seeds produced nothing, control returns to the visitor.
+  useEffect(() => {
+    if (!autoBuild || phase !== "drop") {
+      return;
+    }
+    setAutoBuild(false);
+    if (candidates.length > 0 && !savedRef.current) {
+      onBuild();
+    }
+  }, [autoBuild, phase, candidates, onBuild]);
 
   // Token invite flow is preserved unchanged.
   if (token) {
@@ -807,6 +918,8 @@ export function JoinScreen() {
           eventName={event?.name ?? null}
           justConnectedGithub={justConnectedGithub}
           onBuild={onBuild}
+          onSeedsParsed={() => setAutoBuild(true)}
+          onSkipToAccount={onSkipToAccount}
           building={saving}
         />
       )}

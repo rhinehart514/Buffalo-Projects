@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 
+import { CatchItem, CatchList, TrustMarker } from "@/components/motion";
 import { Button } from "@/components/ui-next";
 import {
   ArrowRight,
@@ -59,7 +60,18 @@ const SUGGESTIONS: { mode: Mode | "describe"; label: string }[] = [
   { mode: "describe", label: "Describe a research project" },
 ];
 
-export function LandingComposer() {
+interface LandingComposerProps {
+  /**
+   * Fires once each time the surface recognizes a real artifact the visitor
+   * gave it — a resolved source or a committed project. The host settles
+   * TheField one honest beat (the "you've been seen" acknowledgment). Never
+   * fires on its own; only on a real user-provided artifact, so the field's
+   * blue settle always traces to a real input.
+   */
+  onRecognize?: () => void;
+}
+
+export function LandingComposer({ onRecognize }: LandingComposerProps = {}) {
   const router = useTransitionRouter();
 
   const [text, setText] = useState("");
@@ -118,6 +130,7 @@ export function LandingComposer() {
     ]);
     setUrlValue("");
     setUrlMode(null);
+    onRecognize?.(); // a real source resolved — settle the field once
     taRef.current?.focus();
   };
 
@@ -131,6 +144,7 @@ export function LandingComposer() {
       ...cur,
       { id: nextId(), mode: "file", label: f.name, raw },
     ]);
+    onRecognize?.(); // a real file resolved — settle the field once
   };
 
   const removeAttachment = (id: string) =>
@@ -145,19 +159,29 @@ export function LandingComposer() {
     }
     const t = text.trim();
     const lead = attachments[0];
+    // Title: the lead source's name, or the first line of the description in
+    // full — the row's CSS truncation handles overflow, so no mid-word JS cut.
     const name = lead
       ? lead.label
-      : (t.split("\n")[0] ?? "").slice(0, 48) || "Untitled project";
+      : (t.split("\n")[0]?.trim() ?? "") || "Untitled project";
+    // Secondary line only when there's real secondary content (a lead's typed
+    // context or its attachments). A pure description has none — render nothing,
+    // never the filler word "Described".
     const desc = lead
       ? t || `Attached: ${attachments.map((a) => a.label).join(", ")}`
-      : "Described";
+      : "";
     const icon: Mode = lead ? lead.mode : "file";
     const raws = [...(t ? [t] : []), ...attachments.map((a) => a.raw)];
     setProjects((cur) => [...cur, { id: nextId(), name, desc, icon, raws }]);
     setText("");
     setAttachments([]);
+    // A described project (no attachment) is itself a recognized artifact —
+    // settle the field. With attachments, recognition already fired on attach.
+    if (!lead) {
+      onRecognize?.();
+    }
     taRef.current?.focus();
-  }, [canSend, text, attachments]);
+  }, [canSend, text, attachments, onRecognize]);
 
   const onTextKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
@@ -201,11 +225,17 @@ export function LandingComposer() {
       <div
         style={vtStyle(VT_RECORD)}
         className={cn(
-          "relative w-full rounded-input bg-background text-left",
-          "border border-border-strong transition-[border-color,transform] duration-200 ease-out",
-          // Quiet focus, matching the mock: a neutral border shift + a subtle
-          // lift. No saturated blue halo, no offset gap — those read as garbage.
-          "focus-within:border-foreground/30 focus-within:-translate-y-0.5 motion-reduce:transform-none",
+          // The object register (matches BentoTile `panel`): a lifted card, not
+          // a flat hairline box — generous radius, soft layered shadow, a
+          // near-invisible border so it still reads on dark canvas. This is the
+          // craft the mission names as the moat, on the first thing you touch.
+          "relative w-full rounded-[1.25rem] bg-card text-left",
+          "border border-black/[0.05] dark:border-white/[0.06]",
+          "shadow-[0_1px_2px_rgba(0,0,0,0.04),0_10px_30px_-14px_rgba(0,0,0,0.14)]",
+          "transition-[transform,box-shadow] duration-200 ease-out",
+          // Quiet focus: a real elevation response (rise + deeper shadow), no
+          // saturated blue halo — the recognition beat carries the blue.
+          "focus-within:-translate-y-0.5 focus-within:shadow-[0_6px_12px_rgba(0,0,0,0.06),0_26px_56px_-18px_rgba(0,0,0,0.28)] motion-reduce:transform-none",
         )}
       >
         {attachments.length > 0 && (
@@ -403,26 +433,32 @@ export function LandingComposer() {
             Your projects ·{" "}
             <span className="tabular-nums">{projects.length}</span>
           </p>
-          <div className="flex flex-col gap-2">
+          <CatchList className="flex flex-col gap-2">
             {projects.map((p) => {
               const Icon = ICON[p.icon];
               return (
-                <div
+                <CatchItem
                   key={p.id}
-                  className="flex items-center gap-3 rounded-input border border-border bg-card px-3.5 py-3"
+                  className="flex items-center gap-3 rounded-2xl border border-black/[0.05] bg-card px-4 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_10px_30px_-14px_rgba(0,0,0,0.14)] dark:border-white/[0.06]"
                 >
-                  <Icon
-                    className="size-4 shrink-0 text-foreground-secondary"
-                    strokeWidth={1.8}
-                    aria-hidden="true"
-                  />
+                  {/* The witness gesture: the source glyph confirms blue, then
+                      settles neutral — "recognized, now at rest". */}
+                  <TrustMarker>
+                    <Icon
+                      className="size-4 shrink-0"
+                      strokeWidth={1.8}
+                      aria-hidden="true"
+                    />
+                  </TrustMarker>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14.5px] font-medium text-foreground">
                       {p.name}
                     </span>
-                    <span className="block truncate text-[12.5px] text-foreground-tertiary">
-                      {p.desc}
-                    </span>
+                    {p.desc ? (
+                      <span className="block truncate text-[12.5px] text-foreground-tertiary">
+                        {p.desc}
+                      </span>
+                    ) : null}
                   </span>
                   <button
                     type="button"
@@ -436,10 +472,10 @@ export function LandingComposer() {
                       aria-hidden="true"
                     />
                   </button>
-                </div>
+                </CatchItem>
               );
             })}
-          </div>
+          </CatchList>
         </div>
       )}
 

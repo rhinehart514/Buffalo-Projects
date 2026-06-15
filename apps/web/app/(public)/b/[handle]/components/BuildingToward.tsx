@@ -17,7 +17,9 @@ interface Props {
   now: Date;
 }
 
-const MAX_ITEMS = 5;
+// Opportunity is the demoted, forward-looking tail — never the focal point of
+// the record. Keep it to a tight few so the showcase above stays the page.
+const MAX_ITEMS = 3;
 
 /** Keep only live targets the builder can still act on, qualifiers first. */
 function selectTrajectory(matches: TargetMatch[]): TargetMatch[] {

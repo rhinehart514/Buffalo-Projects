@@ -206,10 +206,10 @@ export function PublicShellNav() {
                 Sign in
               </Link>
               <Link
-                href="/#start"
+                href="/join?start=account"
                 className={`hidden rounded-full bg-foreground px-3.5 py-1.5 text-[12.5px] font-medium text-background sm:inline ${focusRing}`}
               >
-                Show your work
+                Sign up
               </Link>
             </>
           )}
@@ -268,11 +268,11 @@ export function PublicShellNav() {
                   Sign in
                 </Link>
                 <Link
-                  href="/#start"
+                  href="/join?start=account"
                   className={`block py-3 text-sm font-medium text-foreground ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Show your work &rarr;
+                  Sign up &rarr;
                 </Link>
               </>
             )}

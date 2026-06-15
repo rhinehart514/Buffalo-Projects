@@ -37,6 +37,9 @@ export {
   type SourceDockState,
 } from "./Material";
 export { MetricTile, PageHeader, PageShell, Surface } from "./Surface";
+export { Bento, BentoTile, bentoTileVariants } from "./Bento";
+export { RecordHero, type RecordHeroStat } from "./RecordHero";
+export { AddNextSlot } from "./AddNextSlot";
 export { Rail, RailItem, RailSection, railVariants } from "./Rail";
 
 // GlassCard fully migrated to Surface variant="glass" — primitive removed.
