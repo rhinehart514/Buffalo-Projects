@@ -321,7 +321,7 @@ async function seedProductRecord(db) {
     name: "Buffalo Projects",
     handle: "buffalo-projects",
     oneLiner:
-      "The work-velocity record for college builders in Buffalo, NY — kept on itself.",
+      "The record that shows what you shipped in Buffalo — and fills itself as you build, so the work elevates you into the community.",
     tags: ["product"],
     privacy: "public",
     role: "builder",

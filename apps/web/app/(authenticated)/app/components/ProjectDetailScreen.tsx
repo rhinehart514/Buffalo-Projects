@@ -1377,17 +1377,24 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
   // live work even before it's public, so it must not read as "Draft".
   const projectIsLive = isProjectLive(project);
 
-  // Record strength — what makes this work inspectable. Derived from real
-  // fields; frames the record's completeness, not a push to publish.
-  const recordChecklist = [
-    { label: "Description added", done: Boolean(project.description?.trim()) },
+  // Optional next actions — plain things the builder can do next to make the
+  // work more legible to people who matter (mentors, founders, recruiters).
+  // Not a score, not a checklist: only the still-open actions show, and they
+  // disappear once done. Nothing implies a grade or "what you're missing."
+  const nextActions = [
     {
-      label: "Live link or repo",
-      done: Boolean(project.projectUrl || project.githubRepoUrl),
+      label: "Add a description",
+      show: !project.description?.trim(),
     },
-    { label: "First update logged", done: workEntries.length > 0 },
-  ];
-  const recordStrong = recordChecklist.every((item) => item.done);
+    {
+      label: "Add a live link or repo",
+      show: !(project.projectUrl || project.githubRepoUrl),
+    },
+    {
+      label: "Log your first update",
+      show: workEntries.length === 0,
+    },
+  ].filter((action) => action.show);
   const publicProjectHref =
     project.privacy === "public" && builderHandle
       ? `/b/${builderHandle}/${project.slug ?? project.id}`
@@ -1713,44 +1720,33 @@ export function ProjectDetailScreen({ projectId }: ProjectDetailScreenProps) {
               </span>
             </div>
 
-            {/* Record strength — real, forward-looking (not a publish push) */}
-            <div>
-              <h4 className="eyebrow mb-3">Record strength</h4>
-              <div className="flex flex-col gap-2">
-                {recordChecklist.map((item) => (
-                  <div
-                    key={item.label}
-                    className="flex items-center gap-2 text-[13px]"
-                  >
-                    {item.done ? (
-                      <Check
-                        size={14}
-                        strokeWidth={2}
-                        className="shrink-0 text-success"
-                      />
-                    ) : (
-                      <span className="size-3.5 shrink-0 rounded-full border border-border" />
-                    )}
-                    <span
-                      className={
-                        item.done
-                          ? "text-foreground"
-                          : "text-foreground-secondary"
-                      }
-                    >
-                      {item.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              {recordStrong && (
-                <p className="mt-3 text-[12px] text-success">
-                  Strong, inspectable record.
-                </p>
-              )}
-            </div>
+            {/* Next steps — optional, plain actions that make the work easier
+                for mentors, founders, and recruiters to read. Not a score, not
+                a graded checklist: each item is a thing you can do, and it
+                drops off the list once done. No meters, no checkmarks. */}
+            {nextActions.length > 0 && (
+              <>
+                <div>
+                  <h4 className="eyebrow mb-3">Next steps</h4>
+                  <ul className="flex flex-col gap-2">
+                    {nextActions.map((action) => (
+                      <li
+                        key={action.label}
+                        className="flex items-center gap-2 text-[13px] text-foreground-secondary"
+                      >
+                        <span
+                          aria-hidden
+                          className="size-1 shrink-0 rounded-full bg-foreground/30"
+                        />
+                        {action.label}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-            <div className="h-px bg-border" />
+                <div className="h-px bg-border" />
+              </>
+            )}
 
             {/* Details — real */}
             <div>

@@ -147,7 +147,7 @@ export function LandingComposer() {
     const lead = attachments[0];
     const name = lead
       ? lead.label
-      : t.split("\n")[0].slice(0, 48) || "Untitled project";
+      : (t.split("\n")[0] ?? "").slice(0, 48) || "Untitled project";
     const desc = lead
       ? t || `Attached: ${attachments.map((a) => a.label).join(", ")}`
       : "Described";

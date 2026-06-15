@@ -1,9 +1,9 @@
 /**
- * VelocityGraph — the time-spine work-velocity primitive.
+ * VelocityGraph — the time-spine work-cadence primitive.
  *
  * A GitHub-contribution-style activity heatmap, in the flat blue-accent
  * register. Encodes shipped-work density over time so a builder's record
- * reads as real, inspectable velocity — the open-source-ecosystem move.
+ * reads as real, inspectable cadence — the open-source-ecosystem move.
  *
  * Time is the spine: columns are weeks (newest at the right), rows are
  * weekdays. Intensity buckets into five fixed levels so Tailwind keeps
@@ -227,7 +227,7 @@ export function VelocityGraph({
           className={cn("grid grid-flow-col grid-rows-7", cell.gap)}
           role="img"
           aria-label={
-            caption ?? `Work velocity over the last ${data.length} days`
+            caption ?? `Work logged over the last ${data.length} days`
           }
         >
           {cells.map((day, i) => renderCell(day, day ? day.date : `pad-${i}`))}
@@ -314,7 +314,7 @@ export function VelocityGraph({
             className={cn("flex", cell.gap)}
             role="img"
             aria-label={
-              caption ?? `Work velocity over the last ${data.length} days`
+              caption ?? `Work logged over the last ${data.length} days`
             }
           >
             {weeks.map((week, wi) => (

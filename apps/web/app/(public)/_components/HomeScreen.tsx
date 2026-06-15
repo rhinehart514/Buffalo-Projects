@@ -70,10 +70,11 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
           <h1 className="max-w-[15ch] text-balance text-[14vw] font-semibold leading-[0.95] tracking-[-0.015em] text-foreground sm:text-[60px] lg:text-[80px]">
             What are you building in Buffalo?
           </h1>
-          <p className="mt-6 max-w-[52ch] text-[14px] leading-relaxed text-foreground-secondary">
-            Shipped something, or just getting started? Add a repo, a link, or a
-            sentence about what you&apos;re building — and we&apos;ll turn it
-            into a record you can send.
+          <p className="mt-6 max-w-[54ch] text-[14px] leading-relaxed text-foreground-secondary">
+            Add a repo, a link, or just a sentence. We turn it into a living
+            record of what you&apos;ve shipped — the page you send to get seen
+            by Buffalo&apos;s builders, mentors, and the people who can pull you
+            into what&apos;s next.
           </p>
         </div>
 

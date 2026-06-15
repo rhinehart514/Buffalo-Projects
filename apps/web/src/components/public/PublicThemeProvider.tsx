@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -21,6 +22,16 @@ const SCOPE_CLASS: Record<PublicTheme, string> = {
 };
 
 const STORAGE_KEY = "bp-landing-theme";
+
+// The route-level default. Dark is the product default, so acquisition surfaces
+// (landing AND every info page) open dark — matching /join and /app, so a
+// builder moving landing → join → workspace never sees a jarring light↔dark
+// flip mid-funnel. The ONE intentional exception is a published builder record
+// (/b/[handle]): it stays calm and light, the "page you send" register. A user
+// can still flip either with the nav toggle; the choice persists.
+function defaultThemeForPath(pathname: string | null): PublicTheme {
+  return pathname && pathname.startsWith("/b/") ? "light" : "dark";
+}
 
 interface PublicThemeContextValue {
   theme: PublicTheme;
@@ -46,19 +57,25 @@ export function PublicThemeProvider({
   children: ReactNode;
   className?: string;
 }) {
-  const [theme, setThemeState] = useState<PublicTheme>("light");
+  const pathname = usePathname();
+  const routeDefault = defaultThemeForPath(pathname);
+  const [theme, setThemeState] = useState<PublicTheme>(routeDefault);
 
-  // Hydrate from storage after mount (SSR renders the light default).
+  // Hydrate from an explicit prior choice after mount (SSR renders the route
+  // default). If the visitor never toggled, the route default stands — so a
+  // first-time builder always gets the dark acquisition surface.
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved === "light" || saved === "dark") {
         setThemeState(saved);
+      } else {
+        setThemeState(routeDefault);
       }
     } catch {
-      // storage blocked — stay on the default
+      // storage blocked — stay on the route default
     }
-  }, []);
+  }, [routeDefault]);
 
   const setTheme = useCallback((next: PublicTheme) => {
     setThemeState(next);

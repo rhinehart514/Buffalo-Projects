@@ -145,11 +145,17 @@ export async function withPublicLookupTimeout<T>(
 // ── Display-name formatting ─────────────────────────────────────────
 
 /**
- * Title-cases a name when it appears to be all-lowercase. Some legacy
- * accounts have lowercase stored names (handle-derived). The work record
- * is the link people send — they expect "Jane Doe", not "jane doe".
- * Intentionally-cased names ("iOS Builder Inc", "Jane O'Connell") pass
- * through untouched.
+ * Formats a builder's stored name for display. The work record is the link
+ * people send, so the heading must never read as a fake person.
+ *
+ * - A single all-lowercase token with no whitespace ("averyshiplog") is a
+ *   handle-derived fallback, not a real name. Title-casing it ("Averyshiplog")
+ *   manufactures a pseudo-person, so we render it verbatim as "@handle" —
+ *   clearly an identifier, not a name someone typed.
+ * - A real multi-word lowercase name ("jane doe") is Title-cased to "Jane Doe":
+ *   people expect that, not "jane doe".
+ * - Intentionally-cased names ("iOS Builder Inc", "Jane O'Connell") and names
+ *   that already carry uppercase pass through untouched.
  */
 export function formatDisplayName(name: string): string {
   const trimmed = name.trim();
@@ -160,6 +166,12 @@ export function formatDisplayName(name: string): string {
   if (alpha.length === 0 || alpha !== alpha.toLowerCase()) {
     return trimmed;
   }
+  // All-lowercase. A single token with no whitespace is handle-shaped — never
+  // a name a human typed. Surface it as a handle instead of a faked name.
+  if (!/\s/.test(trimmed)) {
+    return trimmed.startsWith("@") ? trimmed : `@${trimmed}`;
+  }
+  // A real multi-word lowercase name — Title-case it.
   return trimmed.replace(/\b\p{L}/gu, (ch) => ch.toUpperCase());
 }
 
