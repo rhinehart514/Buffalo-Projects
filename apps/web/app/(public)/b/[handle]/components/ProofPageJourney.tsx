@@ -385,7 +385,7 @@ export function ProofPageJourney({
               >
                 <StatusDot
                   status="idle"
-                  className="absolute -left-[21px] top-5 size-2.5 border border-border bg-foreground shadow-sm sm:-left-[25px]"
+                  className="absolute -left-[21px] top-5 size-2.5 border border-border bg-foreground ring-2 ring-background sm:-left-[25px]"
                 />
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                   <p className="eyebrow-strong">{formatDateKey(dateKey)}</p>

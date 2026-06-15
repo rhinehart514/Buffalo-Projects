@@ -188,7 +188,9 @@ export function VelocityGraph({
           onClick={() => onSelectDay(day.date)}
           className={cn(
             classes,
-            "transition-transform hover:scale-110 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-primary",
+            // Calm recognition on hover/focus — a quiet ring, never a scale
+            // bounce. Ties to "this day is hoverable", then settles.
+            "transition-colors hover:ring-1 hover:ring-border-hover focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-primary",
           )}
         />
       );

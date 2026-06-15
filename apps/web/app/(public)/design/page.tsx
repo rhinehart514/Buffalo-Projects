@@ -18,6 +18,7 @@ import {
   ThemesSection,
   TypographySection,
 } from "./components/Sections";
+import { ShellDemos } from "./components/ShellDemos";
 import { InteractionStateDemos } from "./components/StateDemos";
 import { UtilityDemos } from "./components/UtilityDemos";
 
@@ -120,6 +121,13 @@ export default function DesignPage() {
         title="Toasts, skeletons, empty states, rails, overlays"
       >
         <UtilityDemos />
+      </DocSection>
+      <DocSection
+        id="surfaces-shell"
+        eyebrow="Surfaces & shell"
+        title="Card, Surface, the page shell, and floating chrome"
+      >
+        <ShellDemos />
       </DocSection>
       <ThemesSection />
       <ComponentInventorySection />

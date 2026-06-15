@@ -4,23 +4,51 @@
  * /design — routing + record-backing product surfaces, rendered live.
  *
  * These are product components (not bare primitives), shown with honest,
- * minimal sample data: a matched Buffalo opportunity (MatchCard), the
- * provenance-backed readiness meter (ProvenanceReadiness), and the owner's
- * private vouch panel (OwnerVouchPanel). Inputs are representative, never
- * inflated — the gap and the unmet criteria stay visible.
+ * minimal sample data: a matched Buffalo opportunity (MatchCard), provenance
+ * recognition (ProvenanceReadiness), the work-velocity heatmap (VelocityGraph),
+ * the share/send surface (SendKit), a trust gap (TrustGapCard), a public proof
+ * timeline (PublicProofTimeline), and the owner's private vouch panel
+ * (OwnerVouchPanel). Inputs are representative, never inflated — the gap and
+ * the unmet criteria stay visible.
  */
 
 import type { ReactNode } from "react";
 
 import {
+  DefaultSendKitActions,
   MatchCard,
   OwnerVouchPanel,
   ProvenanceReadiness,
+  PublicProofTimeline,
+  SendKit,
   Surface,
+  TrustGapCard,
+  VelocityGraph,
+  type VelocityDay,
 } from "@/components/ui-next";
 
 function DemoLabel({ children }: { children: ReactNode }) {
   return <p className="eyebrow-strong">{children}</p>;
+}
+
+/**
+ * Honest sample cadence — eight weeks of real-looking shipping with quiet
+ * stretches and a few busy days. Enough active days that the graph reads as a
+ * true rhythm (never a wall of empty squares).
+ */
+function sampleVelocity(): VelocityDay[] {
+  // Deterministic so the showcase doesn't churn; a plausible builder cadence.
+  const counts = [
+    0, 1, 0, 0, 2, 1, 0, 0, 0, 3, 0, 1, 0, 0, 1, 0, 0, 4, 2, 0, 0, 1, 0, 0, 0,
+    2, 1, 0, 0, 0, 1, 0, 5, 1, 0, 0, 0, 2, 0, 0, 1, 0, 0, 3, 0, 1, 0, 0, 2, 0,
+    0, 1, 0, 0, 4, 1,
+  ];
+  const start = new Date(Date.UTC(2026, 3, 20));
+  return counts.map((count, i) => {
+    const d = new Date(start);
+    d.setUTCDate(start.getUTCDate() + i);
+    return { date: d.toISOString().slice(0, 10), count };
+  });
 }
 
 export function ProductDemos() {
@@ -73,9 +101,124 @@ export function ProductDemos() {
           />
         </Surface>
         <p className="max-w-[60ch] text-[13px] leading-relaxed text-foreground-secondary">
-          Not a profile-completion percentage — it measures the provenance
-          behind work entries (sourced, dated, witnessed). The bar stays neutral
-          ink until every entry is sourced, then reads blue.
+          Not a profile-completion percentage and not a quality score — warm
+          recognition of provenance (sourced, dated, witnessed). No meter, no
+          fill bar. A single rationed blue check appears only once every entry
+          is sourced, an earned state.
+        </p>
+      </div>
+
+      {/* ── VelocityGraph ─────────────────────────────────────────────── */}
+      <div className="space-y-3">
+        <DemoLabel>VelocityGraph · work cadence over time</DemoLabel>
+        <Surface variant="solid" radius="xl" padding="md" className="max-w-xl">
+          <VelocityGraph
+            data={sampleVelocity()}
+            caption="Work logged over the last eight weeks"
+            size="md"
+            intensity="absolute"
+            showMonths
+            showWeekdays
+          />
+        </Surface>
+        <p className="max-w-[60ch] text-[13px] leading-relaxed text-foreground-secondary">
+          A flat contribution heatmap — time is the spine. Gated on a real
+          cadence (≥5 active days) so a sparse record never leads with empty
+          squares. No glow, no motion; hover/focus is a quiet ring, never a
+          scale bounce.
+        </p>
+      </div>
+
+      {/* ── SendKit ───────────────────────────────────────────────────── */}
+      <div className="space-y-3">
+        <DemoLabel>SendKit · prepared to share</DemoLabel>
+        <div className="max-w-xl">
+          <SendKit
+            audience="A UB Hacking organizer"
+            strongestLink="buffaloprojects.com/b/maya/civic-signal-map"
+            snippet="Built a live civic-signal map for Buffalo — deployed, sourced, and witnessed by a MakeOpenSource mentor."
+            vouchAsk="Ask Alan to confirm the pantry-intake rebuild."
+            signalToWatch="Whether they open the record link (not just reply)."
+            primaryAction={<DefaultSendKitActions />}
+          />
+        </div>
+        <p className="max-w-[60ch] text-[13px] leading-relaxed text-foreground-secondary">
+          The share surface — strongest link, a ready snippet, and the one
+          signal worth watching. Assembled from the record, never invented.
+        </p>
+      </div>
+
+      {/* ── TrustGapCard ──────────────────────────────────────────────── */}
+      <div className="space-y-3">
+        <DemoLabel>TrustGapCard · one honest gap to repair</DemoLabel>
+        <div className="max-w-xl">
+          <TrustGapCard
+            title="Strongest project has no source link"
+            severity="warning"
+            gap="Your civic-signal map is described but has no repo, live URL, or doc attached."
+            whyItMatters="A reviewer can't inspect the work — the claim stands on its own without evidence behind it."
+            reviewerImpact="Most reviewers skip claims they can't verify in one click."
+          />
+        </div>
+        <p className="max-w-[60ch] text-[13px] leading-relaxed text-foreground-secondary">
+          Names a real gap and why it matters — never a judgment of the work
+          itself, never a score. One thing to fix, stated plainly.
+        </p>
+      </div>
+
+      {/* ── PublicProofTimeline ───────────────────────────────────────── */}
+      <div className="space-y-3">
+        <DemoLabel>PublicProofTimeline · the inspectable path</DemoLabel>
+        <div className="max-w-xl">
+          <PublicProofTimeline
+            strongestArtifact="Live deployment at civic-signal-map.vercel.app, backed by a public repo and README."
+            milestones={[
+              {
+                id: "m1",
+                title: "Shipped the first live map view",
+                description:
+                  "Wired Buffalo open-data feeds into a single readable map.",
+                date: "Apr 28",
+              },
+              {
+                id: "m2",
+                title: "Rebuilt the pantry-intake flow",
+                description:
+                  "Cut duplicate intake work after three mentor sessions.",
+                date: "May 24",
+              },
+            ]}
+            evidence={[
+              {
+                id: "e1",
+                title: "civic-signal-map",
+                sourceType: "GitHub",
+                description: "Public repo · 41 commits · README.",
+                state: "verified",
+                freshness: "Updated 2 days ago",
+              },
+              {
+                id: "e2",
+                title: "Live deployment",
+                sourceType: "Live URL",
+                description: "civic-signal-map.vercel.app",
+                state: "verified",
+                freshness: "Checked today",
+              },
+            ]}
+            questions={[
+              {
+                id: "q1",
+                question: "What data sources feed the map?",
+                answer: "Buffalo OpenData plus two civic RSS feeds.",
+                state: "answered",
+              },
+            ]}
+          />
+        </div>
+        <p className="max-w-[60ch] text-[13px] leading-relaxed text-foreground-secondary">
+          The reviewer-facing path — strongest artifact, milestones, sources,
+          and answered questions in one inspectable order.
         </p>
       </div>
 

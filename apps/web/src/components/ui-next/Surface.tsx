@@ -1,3 +1,12 @@
+/**
+ * Surface — the flat base panel everything builds on.
+ *
+ * Hairline border on a content background; elevation steps come from a
+ * stronger border, never a box-shadow and never glass (glass is reserved for
+ * `Material` floating chrome). `Card` is a Surface preset for a single
+ * inspectable object; `PageShell` / `PageHeader` / `MetricTile` compose on it.
+ */
+
 import { cva, type VariantProps } from "class-variance-authority";
 import { createElement } from "react";
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
@@ -8,13 +17,15 @@ const surfaceVariants = cva(
   "relative border bg-card text-card-foreground transition-colors duration-150",
   {
     variants: {
+      // Elevation is a border step, not a shadow. `glass` is intentionally
+      // flat here — true glass lives only on Material chrome.
       variant: {
-        glass: "border-border bg-card/95 shadow-sm",
-        panel: "border-border bg-card shadow-none",
-        raised: "border-border bg-card shadow-sm",
-        solid: "border-border bg-card shadow-none",
-        accent: "border-border bg-muted/45 shadow-sm",
-        ghost: "border-transparent bg-transparent shadow-none",
+        glass: "border-border bg-card",
+        panel: "border-border bg-card",
+        raised: "border-border-hover/60 bg-card",
+        solid: "border-border bg-card",
+        accent: "border-border-hover/50 bg-muted/45",
+        ghost: "border-transparent bg-transparent",
       },
       radius: {
         sm: "rounded-input",
@@ -66,6 +77,7 @@ export function Surface<T extends ElementType = "div">({
   return createElement(
     Component,
     {
+      "data-slot": "surface",
       className: cn(
         surfaceVariants({ variant, radius, padding, interactive }),
         className,
@@ -80,6 +92,20 @@ interface PageShellProps extends ComponentPropsWithoutRef<"div"> {
   children: ReactNode;
   ambient?: "proof" | "none";
   contentClassName?: string;
+  /**
+   * Desktop navigation rail (e.g. `Rail`). When provided, PageShell owns the
+   * responsive switch: the rail shows on `md+` and the content column flows
+   * beside it. When omitted, PageShell keeps its legacy `md:pl-24` gutter so a
+   * nav rendered by the route layout (today's `SidebarDock`) still gets room.
+   */
+  nav?: ReactNode;
+  /** Page header — typically `<PageHeader …/>`. Renders above `children`. */
+  header?: ReactNode;
+  /**
+   * Mobile primary-action dock (`MobileActionDock`). Fixed to the thumb zone,
+   * `md:hidden` by its own styles. Rendered outside the content column.
+   */
+  mobileDock?: ReactNode;
 }
 
 export function PageShell({
@@ -87,8 +113,27 @@ export function PageShell({
   ambient = "proof",
   className,
   contentClassName,
+  nav,
+  header,
+  mobileDock,
   ...props
 }: PageShellProps) {
+  const content = (
+    <div
+      className={cn(
+        // The content column. With no `nav`, keep the legacy centered gutter
+        // (the route layout owns the rail). With a `nav`, the flex parent owns
+        // spacing, so drop the auto-margins and the left gutter.
+        "relative z-10 w-full px-4 py-8 sm:px-8 sm:py-10",
+        nav ? "min-w-0 flex-1" : "mx-auto max-w-[1180px] md:pl-24",
+        contentClassName,
+      )}
+    >
+      {header}
+      {children}
+    </div>
+  );
+
   return (
     <div
       className={cn(
@@ -103,14 +148,15 @@ export function PageShell({
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,hsl(var(--muted)/0.28)_0%,transparent_42%)]"
         />
       )}
-      <div
-        className={cn(
-          "relative z-10 mx-auto w-full max-w-[1180px] px-4 py-8 sm:px-8 sm:py-10 md:pl-24",
-          contentClassName,
-        )}
-      >
-        {children}
-      </div>
+      {nav ? (
+        <div className="relative z-10 mx-auto flex w-full max-w-[1180px] gap-6 sm:gap-8">
+          <div className="hidden shrink-0 py-8 sm:py-10 md:block">{nav}</div>
+          {content}
+        </div>
+      ) : (
+        content
+      )}
+      {mobileDock}
     </div>
   );
 }

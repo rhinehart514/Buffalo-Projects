@@ -18,36 +18,40 @@ import { cn } from "@/lib/utils";
 
 const cardVariants = cva(
   [
-    "group/card relative overflow-hidden border bg-card text-card-foreground shadow-sm",
-    "transition-[background-color,border-color,box-shadow,opacity,transform] duration-150",
+    // Flat inspectable object — a Surface preset. Depth is a hairline border
+    // on a content fill, never a shadow and never glass (glass lives only on
+    // Material chrome). Calm motion: color/border/opacity only, no transform.
+    "group/card relative overflow-hidden border bg-card text-card-foreground",
+    "transition-[background-color,border-color,opacity] duration-150",
     "focus-within:ring-2 focus-within:ring-success/30 focus-within:ring-offset-1 focus-within:ring-offset-background",
   ],
   {
     variants: {
       variant: {
         default: "border-border",
-        panel: "border-border bg-card shadow-none",
-        raised: "border-border bg-card shadow-sm",
-        // Evidence/proof objects: weight comes from a stronger hairline +
-        // the raised step, not a gray fill.
-        evidence: "border-border-hover/40 bg-card shadow-sm",
-        note: "border-border bg-transparent text-muted-foreground shadow-none",
+        panel: "border-border bg-card",
+        // Elevation steps come from a stronger hairline, not a shadow.
+        raised: "border-border-hover/60 bg-card",
+        // Evidence/proof objects: weight comes from a stronger hairline,
+        // not a gray fill or shadow.
+        evidence: "border-border-hover/60 bg-card",
+        note: "border-border bg-transparent text-muted-foreground",
         warning: "border-warning/30 bg-transparent",
         success: "border-success/30 bg-transparent",
         interactive:
-          "cursor-pointer border-border hover:border-border-hover hover:shadow-sm",
+          "cursor-pointer border-border hover:border-border-hover hover:bg-muted/30",
 
-        // Proof object: the inspectable, vouched-for record. Combines the
-        // raised depth step with the evidence hairline so a verified proof
-        // card reads as the heaviest, most authoritative object in a list.
-        proof: "border-border-hover/40 bg-card shadow-sm",
+        // Proof object: the inspectable, vouched-for record. The strongest
+        // hairline so a verified proof card reads as the most authoritative
+        // object in a list — by border weight, not by shadow.
+        proof: "border-border-hover/60 bg-card",
 
         // Compatibility aliases from the previous Card API.
-        elevated: "border-border bg-card shadow-sm",
-        minimal: "border-border bg-transparent shadow-none",
-        ghost: "border-transparent bg-transparent shadow-none",
-        outline: "border-border bg-transparent shadow-none",
-        feature: "border-border bg-card shadow-sm",
+        elevated: "border-border-hover/60 bg-card",
+        minimal: "border-border bg-transparent",
+        ghost: "border-transparent bg-transparent",
+        outline: "border-border bg-transparent",
+        feature: "border-border-hover/60 bg-card",
         light: "border-border bg-card text-card-foreground",
       },
       padding: {
@@ -102,14 +106,11 @@ export function Card({
   ...props
 }: CardProps) {
   const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
+  // Calm entrance only. No hover lift / press scale — per §1 a Card changes
+  // background/border/opacity, never transform. Interactive press feedback is
+  // the background-darken on the `interactive` variant, not a motion bounce.
   const animationProps = animated
-    ? {
-        transition: ANIMATIONS.transition.butter,
-        ...(variant === "interactive" && {
-          whileHover: { y: -1 },
-          whileTap: { scale: 0.995 },
-        }),
-      }
+    ? { transition: ANIMATIONS.transition.butter }
     : {};
 
   if (animated) {

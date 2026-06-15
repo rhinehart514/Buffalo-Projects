@@ -160,14 +160,18 @@ export function MobileActionDock({
   return (
     <MaterialLayer
       tone="strong"
+      // Thumb-zone dock: fixed to the bottom, mobile-only, and lifted clear of
+      // the home-indicator with the safe-area inset so the targets stay tappable.
       className={cn(
-        "fixed inset-x-3 bottom-3 z-40 flex gap-2 rounded-shell p-2 md:hidden",
+        "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex gap-2 rounded-shell p-2 md:hidden",
         className,
       )}
     >
       {actions.map((action) => {
         const className = cn(
-          "inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-button px-3 py-2.5 text-[12px] font-medium transition-colors",
+          // ≥44px touch targets (STACK.md §0 touch rule): min-h-11 guarantees
+          // the thumb zone even on a one-line label.
+          "inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-button px-3 py-2.5 text-[12px] font-medium transition-colors",
           action.primary
             ? "bg-foreground text-background hover:bg-foreground/90"
             : "bg-background/50 text-foreground-secondary hover:bg-muted hover:text-foreground",

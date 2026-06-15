@@ -1,17 +1,20 @@
 /**
  * ProvenanceReadiness — how much of a record is BACKED by evidence.
  *
- * This is explicitly NOT a "profile completion %" of filled fields. It
- * measures the provenance behind work entries: how many are sourced (a
- * source link, commit, CLI, or agent), dated, and witnessed (a vouch).
- * A record can have every field filled and still be weakly backed — this
- * is the meter that tells that truth.
+ * This is explicitly NOT a "profile completion %" of filled fields, and it is
+ * NOT a quality score of the work. It is warm recognition of provenance: how
+ * many work entries are sourced (a source link, commit, CLI, or agent), dated,
+ * and witnessed (a vouch).
  *
- * Render: a small honest bar (sourced share of total) plus a one-line
- * label and a tiny sourced / dated / witnessed breakdown. Per the
- * no-filler rule, an empty record renders nothing.
+ * Doctrine: a builder's work is never put behind a meter that fills. So this
+ * renders a plain recognition line plus a quiet sourced / dated / witnessed
+ * count — no progress bar, no percentage shown to the builder. Blue is
+ * rationed: it appears only as a small "fully backed" mark when every entry is
+ * sourced (a real, earned state), never as a partial fill. Per the no-filler
+ * rule, an empty record renders nothing.
  */
 
+import { Check } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
 
 import { cn } from "@/lib/utils";
@@ -36,13 +39,6 @@ export interface ProvenanceReadinessProps extends Omit<
   hideBreakdown?: boolean;
 }
 
-function pct(part: number, total: number): number {
-  if (total <= 0) {
-    return 0;
-  }
-  return Math.min(100, Math.max(0, Math.round((part / total) * 100)));
-}
-
 export function ProvenanceReadiness({
   counts,
   hideBreakdown = false,
@@ -60,15 +56,10 @@ export function ProvenanceReadiness({
   const dated = Math.min(total, Math.max(0, Math.floor(counts.dated)));
   const witnessed = Math.min(total, Math.max(0, Math.floor(counts.witnessed)));
 
-  const sourcedShare = pct(sourced, total);
-  // Backing reads as strong (the active blue signal) only when every entry
-  // is sourced. Otherwise the bar stays neutral ink — honest, not alarming.
+  // "Fully backed" is a real, earned state — every entry carries a source. It
+  // earns the one rationed blue mark. Anything short of that is simply the
+  // honest count, neutral ink, never framed as incomplete or alarming.
   const fullyBacked = sourced === total;
-
-  const label =
-    witnessed > 0
-      ? `${sourced} of ${total} entries are sourced · ${witnessed} witnessed`
-      : `${sourced} of ${total} entries are sourced`;
 
   return (
     <div
@@ -76,39 +67,26 @@ export function ProvenanceReadiness({
       className={cn("flex min-w-0 flex-col gap-2", className)}
       {...props}
     >
-      <p className="text-[13px] leading-5 text-foreground-secondary">
-        <span className="font-medium text-foreground tabular-nums">
-          {sourced} of {total}
-        </span>{" "}
-        entries are sourced
-        {witnessed > 0 && (
-          <>
-            {" · "}
-            <span className="font-medium text-foreground tabular-nums">
-              {witnessed}
-            </span>{" "}
-            witnessed
-          </>
+      <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] leading-5 text-foreground-secondary">
+        {fullyBacked && (
+          <Check aria-hidden className="size-3.5 shrink-0 text-success" />
         )}
-      </p>
-
-      <div
-        role="meter"
-        aria-label="Share of work entries backed by a source"
-        aria-valuenow={sourcedShare}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuetext={label}
-        className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
-      >
-        <div
-          className={cn(
-            "h-full rounded-full transition-[width] duration-300 ease-out",
-            fullyBacked ? "bg-success" : "bg-foreground/60",
+        <span>
+          <span className="font-medium text-foreground tabular-nums">
+            {sourced} of {total}
+          </span>{" "}
+          entries are sourced
+          {witnessed > 0 && (
+            <>
+              {" · "}
+              <span className="font-medium text-foreground tabular-nums">
+                {witnessed}
+              </span>{" "}
+              witnessed
+            </>
           )}
-          style={{ width: `${sourcedShare}%` }}
-        />
-      </div>
+        </span>
+      </p>
 
       {!hideBreakdown && (
         <dl className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] leading-none text-foreground-tertiary">
