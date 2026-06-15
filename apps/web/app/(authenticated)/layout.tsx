@@ -5,7 +5,6 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { MobileCommandBar, SidebarDock } from "@/components/sidebar-dock";
 import { Button } from "@/components/ui-next";
-import { AdaptiveNav } from "@/components/unified/AdaptiveNav";
 import { useAuthStore } from "@/stores/authStore";
 
 export default function AuthenticatedLayout({
@@ -16,7 +15,6 @@ export default function AuthenticatedLayout({
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading, initialized, setMentorMode } = useAuthStore();
-  const isEditor = pathname.startsWith("/edit/");
   const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
@@ -95,16 +93,6 @@ export default function AuthenticatedLayout({
           className="size-6 animate-spin rounded-full border-2 border-foreground/20 border-t-foreground"
         />
       </div>
-    );
-  }
-
-  // Editor mode: AdaptiveNav renders its own floating pill — no sidebar
-  if (isEditor) {
-    return (
-      <>
-        <AdaptiveNav />
-        <main id="main-content">{children}</main>
-      </>
     );
   }
 

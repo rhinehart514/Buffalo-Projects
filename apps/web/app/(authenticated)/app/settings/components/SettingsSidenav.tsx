@@ -41,13 +41,17 @@ export function SettingsSidenav({ active, onSelect }: SidenavProps) {
                 onClick={() => onSelect(s.id)}
                 aria-current={isActive ? "true" : undefined}
                 className={cn(
-                  "h-auto w-auto justify-start rounded-panel px-3 py-3 text-left text-[14px] font-[family-name:var(--font-geist)] lg:w-full",
+                  "relative h-auto w-auto justify-start rounded-panel px-3 py-3 text-left text-[14px] font-[family-name:var(--font-geist)] transition-[background-color,border-color,color] duration-150 lg:w-full",
+                  "focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                   isActive
                     ? [
-                        "bg-muted font-semibold ring-1 ring-inset",
+                        "bg-muted font-semibold",
+                        // Neutral-ink active text; blue is rationed to a thin
+                        // left indicator bar, matching the rebuilt sibling
+                        // sidebar-dock.tsx (never a full blue label/ring).
                         isDanger
-                          ? "text-destructive ring-destructive/30"
-                          : "text-foreground ring-ring/25",
+                          ? "text-destructive ring-1 ring-inset ring-destructive/30"
+                          : "text-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-success",
                       ]
                     : [
                         "font-medium hover:bg-muted",

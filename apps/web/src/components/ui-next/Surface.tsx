@@ -164,7 +164,7 @@ export function PageShell({
 interface PageHeaderProps extends ComponentPropsWithoutRef<"div"> {
   eyebrow: string;
   title: string;
-  description?: string;
+  description?: ReactNode;
   actions?: ReactNode;
 }
 

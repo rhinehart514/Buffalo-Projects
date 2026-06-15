@@ -12,8 +12,13 @@ import { UsersTab } from "./tabs/UsersTab";
 import { VouchesTab } from "./tabs/VouchesTab";
 import type { BuilderItem, Tab } from "./types";
 
-import { PageShell } from "@/components/page-shell";
-import { ConfirmDialog, Filter, Surface } from "@/components/ui-next";
+import {
+  ConfirmDialog,
+  Filter,
+  PageHeader,
+  PageShell,
+  Surface,
+} from "@/components/ui-next";
 import { enter } from "@/lib/animations";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
@@ -208,17 +213,23 @@ export function AdminDashboard() {
 
   return (
     <PageShell
-      title="Admin"
-      subtitle={
-        <span className="inline-flex items-center gap-2">
-          <span
-            aria-hidden
-            className="inline-block size-2 rounded-full bg-success"
-          />
-          <span>Platform operational</span>
-        </span>
+      contentClassName="max-w-6xl"
+      header={
+        <PageHeader
+          eyebrow="Operations"
+          title="Admin"
+          className="mb-8"
+          description={
+            <span className="inline-flex items-center gap-2 text-[13px] text-foreground-secondary">
+              <span
+                aria-hidden
+                className="inline-block size-2 rounded-full bg-success"
+              />
+              <span>Platform operational</span>
+            </span>
+          }
+        />
       }
-      maxWidth="6xl"
     >
       {/* Tab strip */}
       <Surface

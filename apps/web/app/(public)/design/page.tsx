@@ -20,6 +20,7 @@ import {
   TypographySection,
 } from "./components/Sections";
 import { ShellDemos } from "./components/ShellDemos";
+import { ShellNavDemos } from "./components/ShellNavDemos";
 import { InteractionStateDemos } from "./components/StateDemos";
 import { UtilityDemos } from "./components/UtilityDemos";
 
@@ -136,6 +137,13 @@ export default function DesignPage() {
         title="Card, Surface, the page shell, and floating chrome"
       >
         <ShellDemos />
+      </DocSection>
+      <DocSection
+        id="shell-nav"
+        eyebrow="App shell"
+        title="Sidebar rail and mobile nav"
+      >
+        <ShellNavDemos />
       </DocSection>
       <ThemesSection />
       <ComponentInventorySection />

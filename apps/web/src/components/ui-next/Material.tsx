@@ -170,10 +170,12 @@ export function MobileActionDock({
   return (
     <MaterialLayer
       tone="strong"
-      // Thumb-zone dock: fixed to the bottom, mobile-only, and lifted clear of
-      // the home-indicator with the safe-area inset so the targets stay tappable.
+      // Thumb-zone dock: fixed to the bottom, mobile-only, stacked 80px above
+      // the bottom edge so it floats clear above the z-50 MobileCommandBar with
+      // a 12px gap. The command bar below now owns the home-indicator clearance,
+      // so this dock no longer carries its own safe-area inset.
       className={cn(
-        "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex gap-2 rounded-shell p-2 md:hidden",
+        "fixed inset-x-3 bottom-20 z-40 flex gap-2 rounded-shell p-2 md:hidden",
         className,
       )}
     >

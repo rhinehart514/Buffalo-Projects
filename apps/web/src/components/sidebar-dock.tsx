@@ -87,14 +87,23 @@ function NavLink({
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex min-h-10 items-center gap-3 rounded-control px-3 text-sm font-medium transition-colors",
+        // Calm chrome: only background/border/color transition, 150ms, no
+        // scale/translate. Blue is the single rationed signal — it marks the
+        // selected route via the indicator bar and ink, never a filled tab.
+        "group relative flex min-h-10 items-center gap-3 rounded-control px-3 text-sm font-medium",
+        "transition-[background-color,border-color,color] duration-150",
+        "focus-visible:border-success focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         active
-          ? "bg-muted text-foreground ring-1 ring-inset ring-border"
+          ? "bg-muted text-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-success"
           : "text-foreground-secondary hover:bg-muted hover:text-foreground",
       )}
       onClick={onClick}
     >
-      <Icon size={16} strokeWidth={1.8} className="shrink-0" />
+      <Icon
+        size={16}
+        strokeWidth={1.8}
+        className={cn("shrink-0", active && "text-success")}
+      />
       <span className="min-w-0 flex-1 truncate">{item.label}</span>
     </Link>
   );
@@ -124,9 +133,14 @@ function ProjectNavLink({
       aria-current={active ? "page" : undefined}
       onClick={onClick}
       className={cn(
-        "block rounded-control px-3 py-2 transition-colors",
+        // Same neutral-ink + rationed-blue active language as NavLink: a thin
+        // blue indicator bar marks the selected project, calm 150ms color
+        // motion only, the one blue focus ring.
+        "relative block rounded-control px-3 py-2",
+        "transition-[background-color,border-color,color] duration-150",
+        "focus-visible:border-success focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         active
-          ? "bg-muted text-foreground ring-1 ring-inset ring-border"
+          ? "bg-muted text-foreground before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-success"
           : "text-foreground-secondary hover:bg-muted hover:text-foreground",
       )}
     >
@@ -357,15 +371,18 @@ export function SidebarDock() {
       transition={ANIMATIONS.enter.transition}
       aria-label="Product navigation"
       className={cn(
+        // Flat Surface-family chrome: persistent full-height left rail, depth
+        // from the hairline right border only — no glass, no elevation shadow
+        // on the desktop rail (glass is reserved for the floating mobile dock).
         "fixed inset-y-0 left-0 z-40 hidden w-72 flex-col md:flex",
-        "border-r border-border bg-background/95 shadow-sm",
+        "border-r border-border bg-background",
       )}
     >
       <div className="flex min-h-0 flex-1 flex-col p-4">
         <Link
           href="/app"
           aria-label="Buffalo Projects"
-          className="flex min-h-12 items-center gap-3 rounded-control px-2 transition-colors hover:bg-muted"
+          className="flex min-h-12 items-center gap-3 rounded-control px-2 transition-[background-color,color] duration-150 hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <Image
             src="/logo.png"
@@ -402,7 +419,7 @@ export function SidebarDock() {
                 <Link
                   href="/app/projects/new"
                   aria-label="New project"
-                  className="rounded-control p-1 text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground"
+                  className="rounded-control p-1 text-foreground-secondary transition-[background-color,color] duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <FilePlus2 size={15} strokeWidth={1.8} />
                 </Link>
@@ -421,7 +438,7 @@ export function SidebarDock() {
               {loaded && recentProjects.length === 0 && (
                 <Link
                   href="/app/projects/new"
-                  className="block rounded-control border border-dashed border-border px-3 py-3 text-sm text-foreground-secondary transition-colors hover:border-border-hover hover:bg-muted/45 hover:text-foreground"
+                  className="block rounded-control border border-dashed border-border px-3 py-3 text-sm text-foreground-secondary transition-[background-color,border-color,color] duration-150 hover:border-border-hover hover:bg-muted/45 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   Add your first project
                 </Link>
@@ -465,7 +482,11 @@ export function MobileCommandBar() {
     <nav
       aria-label="Mobile navigation"
       className={cn(
-        "fixed inset-x-3 bottom-3 z-50 grid grid-cols-3 gap-1 rounded-shell p-1 md:hidden",
+        // This bar is the lowest fixed element on mobile, so it owns the
+        // home-indicator clearance via the safe-area inset (the action dock
+        // above no longer carries it). 56px total height (min-h-12 + p-1) is
+        // load-bearing for the dock's bottom-20 offset.
+        "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 grid grid-cols-3 gap-1 rounded-shell p-1 md:hidden",
         "border border-border bg-card/95 shadow-sm",
       )}
     >
@@ -478,9 +499,14 @@ export function MobileCommandBar() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-overlay text-[10px] font-medium transition-colors",
+              // Rationed-blue active language: selected tab tints ink + icon
+              // blue (success token) over a quiet muted fill, never a filled
+              // blue tab. Calm 150ms color motion, the one blue focus ring.
+              "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-overlay text-[10px] font-medium",
+              "transition-[background-color,color] duration-150",
+              "focus-visible:border-success focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-success/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               active
-                ? "bg-muted text-foreground"
+                ? "bg-muted text-success"
                 : "text-foreground-secondary hover:bg-muted hover:text-foreground",
             )}
           >
