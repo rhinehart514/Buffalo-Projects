@@ -14,8 +14,9 @@ dated snapshot of where the product actually stands today.
 ## Root docs by task
 
 - `COMPANY-THESIS.md` — company thesis beyond the current software wedge.
-- `STRATEGY.md` — product and copy direction (note: still "college CS
-  first"; see drift below).
+- `STRATEGY.md` — product and copy direction (updated 2026-06-11 to the
+  ecosystem-wide, artifact-agnostic audience; the old "college CS first"
+  framing is gone).
 - `MISSION.md` / `POSITIONING.md` — committed mission and standing
   product claim (both committed 2026-06-11).
 - `structure.md` — what the product is centered on (the builder's
@@ -80,11 +81,15 @@ milestone-named (see `workEntryService.ts` vs `workLogService.ts`).
 
 **Active drift to expect** (from `status.md`):
 
-- `STRATEGY.md` and `WORK-SPEC.md` still say "college CS first"; the
-  committed mission is artifact-agnostic and ecosystem-wide. Treat the
-  CS framing in those two docs as stale.
-- Token drift: the live accent is neutral ink (`#171717`); `DESIGN.md`
-  still names brand blue `#2F73F0` as the north star. Unreconciled.
+- Audience reframe fully propagated (2026-06-14): `MISSION`/`POSITIONING`/
+  `STRATEGY`/`WORK-SPEC` and the contract docs (`AGENTS`/`README`/`DESIGN`)
+  all agree on the ecosystem-wide, artifact-agnostic audience. No "college
+  CS" language remains.
+- Color reconciled (2026-06-14): neutral ink is the primary accent; blue is
+  the single rationed signal (`blue[400] #4C86F4`, from the brand constant
+  `#2F73F0`). Source of truth: `color.tokens.json`.
+- Landing: a one-screen cut is decided but not yet executed — `DESIGN.md`
+  §Landing and `HomeScreen` sections 5–9 are pending.
 
 ## Working notes
 

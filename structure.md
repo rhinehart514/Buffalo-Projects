@@ -82,7 +82,9 @@ shipped best practice (agent writes → human approves — Linear/Notion).
 
 **Two front doors, one set of nouns:**
 - **Human side** — `/join` (paste-first claim/rescue), the hub (`/app`),
-  the record `/b/[handle]`, `/b/[handle]/[project]`, `/b/[handle]/edit`.
+  the record `/b/[handle]` and `/b/[handle]/[project]` (the owner edits the
+  record in place via the workspace + OwnerToolbar — there is no `/edit`
+  route).
 - **Agent side** — the JSON twin `/b/[handle]/json`, the
   `buffalo-projects-mcp` package (~23 tools, read + write), the CLI. For
   the agent, this surface *is* the structure. (Per-record JSON twins are
@@ -217,11 +219,11 @@ gtm (events — a severed temporary asset, own headerless route).
    and `OnboardingTour` card 3 ("Your AI tools will log work for you")
    links to the real MCP key + CLI + GitHub in `settings#sources`. No
    fabrication remains. (Was drift flag #2; kept here as a closed record.)
-3. **Central-call term drift** — WORK-SPEC §0 still centers on "work
-   velocity." Now (a) re-anchored: the home object is the builder's
-   *record*, not "work" abstractly; and (b) "work-velocity record" is dead
-   as *public* copy (undiscoverable — POSITIONING.md), though fine as
-   internal vocabulary. Propagate the re-anchoring to WORK-SPEC.
+3. **~~Central-call term drift~~ RESOLVED (2026-06-12/14)** — WORK-SPEC §0
+   now re-anchors the home object to the builder's *record* (not "work"
+   abstractly), and "work-velocity record" is retired as *public* copy
+   (undiscoverable — POSITIONING.md) while kept as internal vocabulary. The
+   re-anchoring is propagated. (Kept here as a closed record.)
 4. **~~Audience drift~~ RESOLVED + PROPAGATED (2026-06-12)** — audience
    updated to the whole Buffalo / WNY builder ecosystem (artifact-agnostic:
    code, hardware, civic/operator, docs) in STRATEGY.md §Audience,

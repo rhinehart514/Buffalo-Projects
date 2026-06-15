@@ -12,12 +12,17 @@ Use local evidence first: files, tests, browser behavior, route trees,
 schemas, service code, and current diffs. When docs disagree:
 
 1. Code and tests describe current behavior.
-2. `COMPANY-THESIS.md` owns the company-level thesis: software is the
+2. `MISSION.md` and `POSITIONING.md` (both committed 2026-06-11) own the
+   product's mission and standing claim; they override strategy wording
+   where they conflict. The audience is artifact-agnostic and
+   ecosystem-wide — Buffalo / WNY builders shipping anything (code,
+   hardware, research, design, civic/operator work), not "college CS."
+3. `COMPANY-THESIS.md` owns the company-level thesis: software is the
    first wedge, not the whole company.
-3. `STRATEGY.md` owns the current product strategy and launch focus.
-4. `WORK-SPEC.md` owns the work velocity IA and vocabulary contract.
-5. `DOMAIN.md` owns entity rules and naming debt.
-6. `DESIGN.md` owns visual and interaction rules.
+4. `STRATEGY.md` owns the current product strategy and launch focus.
+5. `WORK-SPEC.md` owns the work velocity IA and vocabulary contract.
+6. `DOMAIN.md` owns entity rules and naming debt.
+7. `DESIGN.md` owns visual and interaction rules.
 
 Use `COMPANY-THESIS.md` to avoid mistaking the current software wedge
 for the whole company. Do not use its future layers as permission to add
@@ -41,9 +46,10 @@ names.
 Buffalo Projects is building the execution layer for Buffalo's startup
 ecosystem.
 
-The first product is a work-velocity record for college builders in
-Buffalo: what they built, what changed, where it came from, and who can
-validate it.
+The first product is a work-velocity record for Buffalo / WNY builders
+shipping anything — code, hardware, research, design, civic/operator
+work — not only college CS: what they built, what changed, where it came
+from, and who can validate it.
 
 The readable output is `/b/[handle]`. It is fed by projects, work
 entries, milestones, GitHub, MCP, CLI, links, resumes/docs, event
@@ -231,11 +237,13 @@ Current public UI:
 - `/agents`
 - `/developers`
 - `/mentors`
+- `/design` component showcase + visual-regression gate
+- `/design/synthesis` synthesis-session reveal demo
 - `/events` temporary GTM event map with claim capture
+- `/targets` temporary GTM opportunity-routing map (under `(gtm)`)
 - `/b/[handle]`
 - `/b/[handle]/[project]`
 - `/b/[handle]/json`
-- `/b/[handle]/edit` owner-only
 - `/invite/[token]`
 - `/vouch/[token]`
 - `/legal/privacy`
@@ -248,6 +256,7 @@ Current authenticated UI:
 - `/app`
 - `/app/[projectId]`
 - `/app/projects/new`
+- `/app/opportunities` Route inbox + opportunity matching (BETA)
 - `/app/settings`
 - `/admin`
 
@@ -261,7 +270,7 @@ Deleted/deferred UI routes must stay deleted unless strategy changes:
 | --- | --- | --- |
 | `/api/admin/*` | active | Admin moderation, counts, cron controls, logs. |
 | `/api/analytics/*` | active | Views and clicks. |
-| `/api/artifacts/*` | active | Server-side artifact URL parsing/extraction. |
+| `/api/artifacts/*` | active | Artifact URL parse/extract + synthesis engine (`/synthesis`, `/synthesis/framing`). |
 | `/api/auth/*` | active | Auth, session cookies, LinkedIn, join. |
 | `/api/buffalo/projects/[projectId]/project-md` | active | Render `project.md`. |
 | `/api/builder/*` | active | Owner-facing current-builder writes and reads. |
@@ -270,14 +279,17 @@ Deleted/deferred UI routes must stay deleted unless strategy changes:
 | `/api/discover/*` | substrate/deferred | Search, parse, org signup are paused; contact/settings/MCP substrate remains. |
 | `/api/events/claim` | active/GTM | Temporary event-map claim capture endpoint. |
 | `/api/github/*` | active | OAuth, repo sync, webhook delivery. |
+| `/api/google/*` | active | Google Calendar connect/callback (self-fill source). |
 | `/api/invites/[token]` | active | Public invite landing. |
+| `/api/linear/*` | active | Linear connect/callback/webhook (self-fill source). |
 | `/api/mcp` | active | MCP endpoint; includes discovery tools for authorized clients. |
 | `/api/notifications/*` | active | Unsubscribe and view notifications. |
 | `/api/og/*` | active | OG images. |
 | `/api/programs/*` | paused | Returns paused responses. No Programs UI. |
+| `/api/targets` | active | Route matcher — opportunity-routing supply + agent matching. |
 | `/api/unlock` | legacy | Retired unlock endpoint; returns lifted for stale tabs. |
 | `/api/vouch/*` | active | Vouch token flow. |
-| `/api/webhook/resend/events` | active | Resend events. |
+| `/api/webhook/*` | active | Universal inbound aggregator (`/inbound/[token]`), opportunity-change, Resend events. |
 
 Naming rule: singular `/api/builder/*` is owner/current-user. Plural
 `/api/builders/*` is public-read. No `/api/me/*`.

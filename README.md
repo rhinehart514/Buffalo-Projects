@@ -3,8 +3,9 @@
 Buffalo Projects is building the execution layer for Buffalo's startup
 ecosystem.
 
-The first product is a work-velocity record for college builders in
-Buffalo: what they built, what changed, where it came from, and who can
+The first product is a work-velocity record for Buffalo / WNY builders
+shipping anything — code, hardware, research, design, civic/operator
+work: what they built, what changed, where it came from, and who can
 validate it. Builders can start with one project, then connect GitHub,
 links, resumes/docs, MCP/CLI, and vouches over time.
 
@@ -39,7 +40,6 @@ Public
   /b/[handle]                  builder work velocity record
   /b/[handle]/[project]        single-project drill-down
   /b/[handle]/json             machine-readable export
-  /b/[handle]/edit             owner-only inline editor
   /agents                      agent-facing overview
   /developers                  developer-facing overview
   /mentors                     mentor/recruiter-facing overview
@@ -100,7 +100,7 @@ pnpm --filter @buffalo/web exec playwright install --with-deps
 
 ## Stack
 
-Next.js 15 (App Router) · React 18 · TypeScript · Tailwind · Firebase
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind v4 (@theme + Style Dictionary tokens) · Firebase
 (Auth / Firestore / Storage) · Anthropic ·
 Resend · Upstash Redis · Vercel · Vitest + Playwright.
 

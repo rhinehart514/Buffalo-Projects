@@ -1,5 +1,11 @@
 # TASK.md — Front-end & design system (task by task)
 
+> **Status — 2026-06-14:** the 11-wave foundation build is **complete and
+> committed** (Waves 1–11). What remains is the *verification tail*, not new
+> build: per-surface browser visual-critique (§6, boxes intentionally
+> unchecked) and CI visual-regression baselines (§2). Read checked items as
+> shipped history; the unchecked §6 surfaces are the live to-do.
+
 > Build is done (Phases 0–3 + redesign, PR #17 on `main`). This is the
 > **front-end / design-system pass**, walked piece by piece so nothing is missed.
 > Order is deliberate: **tokens → core primitives → product components →
@@ -275,7 +281,9 @@ mobile, steady + sparse? Reference anchor noted.
   perpetuity absolute in legal copy; doesn't lead on "free").
 
 ## Not-design follow-ups
-- [ ] Founder: **publish builder #1** (dogfood gate — 30 min, existing flow).
+- [ ] Founder: **publish builder #1** (dogfood gate — the page is already
+  live and server-renders at `/b/jacobrhinehart`; real projects exist but
+  are **private**, so this is **one visibility toggle**, not a 30-min build).
 - [ ] Env: `GOOGLE_CLIENT_*`, `LINEAR_CLIENT_*`, `CHANGEDETECTION_WEBHOOK_SECRET`.
 - [ ] Browse the production deploy — still nothing browser-verified pre-merge.
   The foundation branch passed typecheck/lint/build/915 tests, but the

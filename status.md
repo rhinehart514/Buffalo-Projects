@@ -1,6 +1,6 @@
 # status.md — Buffalo Projects
 
-Home base export. Reads structure.md. Refreshed 2026-06-12.
+Home base export. Reads structure.md. Refreshed 2026-06-14 (doc-drift audit; Foundation Wave 11 committed).
 Build side auto-derived from repo; market side founder-set.
 
 **Stage:** deployed · pre-outreach · pre-revenue
@@ -74,8 +74,12 @@ and Product are now *committed* (MISSION.md / POSITIONING.md), up from "set."
 2. Storage convergence COMPLETE (06-11): `WorkEntry` is the one stored shape.
    Remaining = dead-code deletion only (orphaned milestone routes/service/rules),
    held for sign-off.
-3. Token drift — live accent is neutral ink (`#171717`); memory/DESIGN still
-   name brand blue `#2F73F0` as north star. Decide which is canon.
-4. Doc drift — STRATEGY.md + WORK-SPEC.md still "college CS first"; the
-   committed mission is artifact-agnostic ecosystem-wide. gtm-context + structure
-   already propagated; these two lag.
+3. Token drift — RESOLVED (2026-06-14). Neutral ink is the primary accent;
+   blue is the single rationed signal (`blue[400] #4C86F4`, rendered from the
+   brand constant `#2F73F0`). DESIGN.md reconciled; source of truth is
+   `apps/web/src/tokens/source/color.tokens.json`.
+4. Doc drift — RESOLVED (2026-06-14). The ecosystem-wide audience reframe is
+   fully propagated; AGENTS/README/DESIGN no longer say "college CS."
+5. OPEN — the landing is decided to go one-screen (interactive hero + one
+   proof line) but the cut is not yet executed: `DESIGN.md §Landing` and
+   `HomeScreen` sections 5–9 are pending.

@@ -257,6 +257,15 @@ Rules:
 
 Milestone is a higher-signal narrative unit: shipped, learned, next.
 
+> **Storage convergence (complete):** `WorkEntry` is the **one stored
+> shape**. A "milestone" is now a narrative-bearing `WorkEntry` (carrying a
+> `narrative` of shipped/learned/next) read through `workLogService`, not a
+> separate persisted collection. The standalone milestone routes/service/
+> rules are dead code held for sign-off (`workEntryService.ts` vs
+> `workLogService.ts`) — confirm before extending anything milestone-named.
+> The rules below describe the milestone *concept* as it lives on a
+> WorkEntry.
+
 Rules:
 
 - A Milestone belongs to one Builder and may belong to one Project.

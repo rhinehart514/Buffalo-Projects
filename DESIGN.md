@@ -1,9 +1,9 @@
 ---
 name: Buffalo Projects
-description: The work velocity record for college builders in Buffalo.
+description: The work velocity record for Buffalo / WNY builders shipping anything.
 colors:
   brand-blue: "#2F73F0"
-  canvas: "#111111"
+  canvas: "#070809"
   surface: "#171717"
   surface-elevated: "#1f1f1f"
   text-primary: "#F5F5F5"
@@ -11,12 +11,18 @@ colors:
   text-tertiary: "#737373"
   border-default: "#FFFFFF10"
   border-hover: "#FFFFFF18"
-  status-success: "#2F73F0"
+  status-success: "#4C86F4"
   status-warning: "#D99126"
   status-error: "#C76060"
 ---
 
-Last aligned with product direction: 2026-05-31.
+Last aligned with product direction: 2026-06-14.
+
+> These hexes are a human-readable mirror. The **single source of truth is
+> `apps/web/src/tokens/source/color.tokens.json`** (DTCG → `pnpm tokens:build`).
+> `#2F73F0` is the brand source constant (`blue[500]`); the *rendered* live
+> accent is `blue[400] = #4C86F4`, lifted for APCA legibility on near-black.
+> Never hand-edit generated colors — edit the DTCG source and rebuild.
 
 # DESIGN.md
 
@@ -84,15 +90,24 @@ Recruiter/search language is deferred. Hiring-agent and
 machine-readable capability still exists, but it is not the primary
 landing pitch.
 
-Brand color is brand blue `#2F73F0`. The old sage/field-green success
-direction is retired for product UI. The semantic `success` channel is
-currently brand blue for live, connected, active, and done states.
-Green primitives still exist for compatibility; do not choose them for
-new product direction.
+The primary accent is **neutral ink**, not blue. Blue is the single
+**rationed** chromatic accent — the brand constant is `#2F73F0`
+(`blue[500]`), rendered as `blue[400] = #4C86F4` for legibility on
+near-black. Blue means only **live / connected / active / done / focus**;
+it is never a default button fill or surface. The semantic `success`
+channel maps to this rationed blue. The old sage/field-green success
+direction is retired for product UI; green primitives still exist for
+compatibility — do not choose them for new product direction.
 
 ## Surfaces
 
 ### Landing `/`
+
+> **Pending rewrite (2026-06-14):** the landing is being cut to **one
+> screen** — the interactive record-starter hero + one line of proof,
+> deleting the marketing-scroll sections. The countdown/next-push rules
+> below describe the prior multi-section direction and are stale until this
+> section is rewritten alongside that cut.
 
 - The first viewport must show product truth, not a generic marketing
   promise.

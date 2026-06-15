@@ -1,5 +1,10 @@
 # BUILD-MANIFEST.md — everything that needs to be built
 
+> **Status — 2026-06-14: historical build inventory.** The product +
+> redesign this manifest itemizes shipped across PR #17 and Foundation
+> Waves 1–11. The DELETE items (`/b/[handle]/edit`, `/app/import`) are
+> complete. Kept as a record of what was built, not a live to-do.
+
 The complete build inventory for the decided product + redesign (2026-06-13).
 Every unit tagged **NEW** (net-new), **EXTEND** (build on something that exists),
 or **DELETE** (consolidate away). Grounded in this session's code-explores.

@@ -8,6 +8,15 @@ This is the **engineering foundation + roadmap**. `PRIMITIVES.md` owns the
 component contract; `DESIGN.md` owns visual doctrine. This file owns *what
 the stack is built on and the order we get there*.
 
+> **Status — 2026-06-14:** Phase 1 (the §1 target stack + §2 steps 1–6)
+> **shipped** across Foundation Waves 1–11: Tailwind v4 `@theme`, React 19,
+> shadcn-on-Base-UI (Dialog / DropdownMenu / Switch), CVA everywhere,
+> `components.ts` deleted, and the authored **Settle** motion language. The
+> live stack now matches the §1 target — **§0 below is the pre-migration
+> baseline, kept for context.** Still open: `Select` on Base UI (decided,
+> not yet built — see TASK.md §2), CI visual-regression baselines, and
+> Phase 2 (Astro, §3), which stays deferred by design.
+
 The principle: **modernize the foundation first, then author the language
 on it.** A custom interaction language is craft, not a library — but it
 needs current rails to express it (native CSS variables, the View
@@ -15,7 +24,7 @@ Transitions API, React 19 transitions, compositor-thread motion).
 
 ---
 
-## 0 · Current stack (inventoried, not assumed)
+## 0 · Pre-migration baseline (inventoried 2026-06 — superseded by §1; see status above)
 
 | Layer | Today | Note |
 |---|---|---|

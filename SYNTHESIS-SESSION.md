@@ -1,5 +1,10 @@
 # SYNTHESIS-SESSION.md — Build 1 spec
 
+> **Status — 2026-06-14: historical build spec.** Build 1 (the synthesis
+> session) shipped in PR #17. This file is the spec it was built from, kept
+> as a record — not a live to-do. Builds 2–3 (keep-alive) and Route are the
+> next roadmap items, tracked separately.
+
 The first build under the decided structure (`structure.md`, 2026-06-12
 session refinement). This is the onboarding reimagined as the product's
 wow moment: a builder dumps their scattered work and, in one low-friction
