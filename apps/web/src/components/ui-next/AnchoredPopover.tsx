@@ -24,6 +24,8 @@ export interface AnchoredPopoverProps {
   className?: string;
   /** Accessible label for icon-only triggers. */
   triggerAriaLabel?: string;
+  /** Accessible label for the panel (it has `role="dialog"`). */
+  panelAriaLabel?: string;
 }
 
 export function AnchoredPopover({
@@ -33,6 +35,7 @@ export function AnchoredPopover({
   triggerClassName,
   className,
   triggerAriaLabel,
+  panelAriaLabel,
 }: AnchoredPopoverProps) {
   const anchorName = `--anchor-${id}`;
 
@@ -50,6 +53,7 @@ export function AnchoredPopover({
       <div
         id={id}
         role="dialog"
+        aria-label={panelAriaLabel ?? triggerAriaLabel}
         className={cn("anchored-popover", className)}
         style={{ positionAnchor: anchorName } as CSSProperties}
         popover="auto"

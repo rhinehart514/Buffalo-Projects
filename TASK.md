@@ -6,6 +6,31 @@
 > patterns → cross-cutting sweeps → per-surface application → debt cleanup.**
 > Fix at the lowest layer that owns the problem (a token, not 30 pages).
 
+> ## Foundation modernization — BUILT 2026-06-14 (branch `feat/design-engineering-foundation`, unmerged)
+> The stack was pulled to the 2026 edge before the per-item rubric pass, so
+> every primitive below now inherits modern rails. Decisions live in
+> **`STACK.md`** (roadmap) + **`PRIMITIVES.md`** (the core-primitive contract);
+> both wired into `CLAUDE.md`'s root-doc map. Six committed waves, each green on
+> typecheck + lint + `pnpm build` + 915 tests:
+> - **Wave 1** — authored "Settle" motion language; Style Dictionary → Tailwind
+>   v4 `@theme` target; new `Kbd` + `CommandMenu` primitives; visual-regression
+>   + showcase-coverage Playwright gates.
+> - **Wave 2** — Tailwind v3 → **v4** (`@config` + `@theme` import,
+>   `tw-animate-css`, utility renames).
+> - **Wave 3** — React 18.3 → **19** (testing-library v16).
+> - **Wave 4** — Radix → **Base UI v1** (`@base-ui/react`) for Dialog +
+>   DropdownMenu; `radix-slot` kept for `asChild`.
+> - **Wave 5a** — Button → CVA (calm, 6 canonical variants); one `TelemetryTone`
+>   status system; Badge=static / Chip=interactive; deleted `components.ts`,
+>   `DiscoverCard`, `VoiceInput`.
+> - **Wave 5b** — one `Row` engine (calm/dense registers + slots, 8 presets
+>   preserved); new `RowGroup`; `/design` showcase-coverage gate closed.
+>
+> **Still pending** (not foundation): visual-regression baselines (CI OS),
+> semantic layer consuming the `@theme` ramps, broad motion retro-adoption +
+> alias removal, and the per-item rubric audit (visual/a11y/responsive) for each
+> primitive below — the migration changed architecture, not yet every pixel.
+
 ### The rubric — apply to EVERY token group and component
 Render it on `/design` (the showcase) and in a real surface, then check:
 - **States:** rest · hover · focus-visible · active · disabled · loading · error · empty
@@ -43,8 +68,11 @@ Render it on `/design` (the showcase) and in a real surface, then check:
 > collapse through Style Dictionary's numeric-key handling and the scale was
 > never duplicated, so it stays hand-authored in `primitives/spacing.ts`.
 > Verified: 915 tests pass, typecheck + lint clean, `/design` renders. Matches
-> `STACK.md`'s `color.tokens.json + scale.tokens.json` pipeline; the v4 `@theme`
-> emission is the next bridge.
+> `STACK.md`'s `color.tokens.json + scale.tokens.json` pipeline. **The v4
+> `@theme` emission shipped (2026-06-14, Wave 1):** `pnpm tokens:build` now also
+> generates `src/styles/theme.generated.css` (a `@theme` block), imported by
+> `globals.css`. Remaining bridge: route the semantic layer to consume those
+> `@theme` ramps (it still reads the HSL-channel vars).
 
 ### 1.1 Color
 - [x] Neutral ramp (`COLOR_PRIMITIVES.neutral` 0–1000) — canvas `#070809`, surface `#0f1212`, ink ladder. Authored in OKLCH (hue 220 cool-paper tint); even L steps; the `400==500` dead step fixed (400 = quaternary/disabled, 500 = tertiary, lifted to clear APCA). Translucent `150` moved to `material.*`; `150` now an opaque elevated step (enforces the glass carve-out). CSS canvas darkened to the doctrine `#070809` (was `#111`).
@@ -78,9 +106,17 @@ Render it on `/design` (the showcase) and in a real surface, then check:
 
 ### 1.6 Motion
 - [x] `DURATION` · `EASING` · `DELAY` single-sourced from `scale.tokens.json` and shared with `tailwind.config.ts` (the duplicated `transitionDuration` / `transitionTimingFunction` now reference the same scale). `SPRING` (framer configs) stays hand-authored. Authored-motion-language v1 (named transitions/variants in `lib/animations.ts`) is the next step per `STACK.md`.
-- [ ] Named transitions: `butterTransition` · `microTransition` · `modalEntrance/Exit` · `dropdownEntrance` · `pageEntrance`.
-- [ ] Variants: `fadeIn` · `slideUp/Down` · `blurIn` · `pop` · `numberFlip` · `scaleIn` · `shimmer` · `spin` · `stagger*` · hover set.
-- [ ] The "settle, never loop" doctrine holds for each; every variant has a `prefers-reduced-motion` answer.
+- [x] Authored-motion-language v1 (Wave 1): five intent tokens — `enter` ·
+  `exit` · `move` · `settle` · `emphasize` — each with a `prefers-reduced-motion`
+  path, in `lib/animations.ts`. The old shape-named transitions/variants
+  (`butterTransition`, `fadeIn`, `numberFlip`, …) survive as deprecated
+  back-compat aliases; broad consumer retro-adoption is still pending.
+- [x] Cleanup ledger applied: `pulse` removed, `shimmer` → single sweep, the
+  transform hovers (`scaleHover`/`liftHover`/`magneticHover`/`glowHover`) and
+  `bounceIn` removed/neutered, button scale-on-hover gone. `spin` kept for real
+  loading; one bouncy spring quarantined for `emphasize`.
+- [x] "Settle, never loop" doctrine holds for the five tokens; each has a
+  reduced-motion answer. (Per-consumer audit rolls into the §5 motion sweep.)
 
 ### 1.7 Icons
 - [ ] `ICON` token — Lucide only; one stroke weight, the size set; control/source/nav meaning, never filler.
@@ -89,42 +125,67 @@ Render it on `/design` (the showcase) and in a real surface, then check:
 
 ## 2 · Core primitives — audit each against the rubric
 
-- [ ] **Button** family — `Button` · `ActionButton` · `CardButton` · `BadgeButton` (all variants/sizes; primary = neutral ink, never blue).
-- [ ] **Inputs** — `Input` · `Textarea` · `Select` · `Switch` (incl. validation/error + filled/focus states).
-- [ ] **Badges** — `Badge` · `StatusBadge` · `InlineBadge` · `StatBadge` · `BadgeDot`.
-- [ ] **Chips** — `Chip` · `SkillChip` · `TagChip` · `AvatarChip` · `ChoiceCard`.
-- [ ] **Card** — `Card` + `CardHeader/Title/Description/Content/Footer/Meta/Link` (panel variant; cards only for inspectable objects; no cards-in-cards).
+- [x] **Button** family — reconciled to a CVA recipe (`buttonVariants`): 6
+  canonical variants (primary/secondary/outline/ghost/destructive/link, primary
+  = neutral ink) + sm/md/lg + icon/icon-sm; scale-on-hover removed (calm). Legacy
+  names kept as aliases. `BadgeButton` folded into `Chip`. *(Rubric audit:
+  visual/a11y/responsive pass still pending.)*
+- [ ] **Inputs** — `Input` · `Textarea` · `Select` · `Switch`. **Select → Base
+  UI is DECIDED (PRIMITIVES.md) but NOT yet built** (Wave 4 swapped only Dialog +
+  DropdownMenu); Switch on=blue decided, unverified. Still native `<select>`.
+- [~] **Badges** — taxonomy reconciled: `InlineBadge` + `BadgeDot` deleted;
+  `Badge` = static label/count. Full rubric audit pending.
+- [~] **Chips** — Badge=static / **Chip=interactive** boundary set; `BadgeButton`
+  → `Chip`. `SkillChip`/`TagChip`/`AvatarChip`/`ChoiceCard` presets pending audit.
+- [ ] **Card** — boundary codified in PRIMITIVES.md (flat object, no glass; glass
+  → `Material` chrome only); `CARD.glass`/`glassAccent` removed with
+  `components.ts`. Component rubric audit pending.
 - [ ] **Surface / material** — `Surface` · `Material` · `MaterialLayer` · `MaterialAction`.
-- [ ] **Dialog** — `Dialog` · `ConfirmDialog`.
-- [ ] **Drawer**.
-- [ ] **DropdownMenu** (+ all parts: Content/Item/Checkbox/Radio/Sub/Separator/Trigger).
+- [~] **Dialog** — `Dialog` · `ConfirmDialog` migrated to **Base UI v1** (public
+  API preserved). Rubric audit pending.
+- [ ] **Drawer** (vaul).
+- [~] **DropdownMenu** (+ all parts) migrated to **Base UI v1 Menu** (public API
+  preserved; data-attr styling rewired). Rubric audit pending.
 - [ ] **AnchoredPopover**.
 - [ ] **Toaster / Toast** (sonner) — success/error/info; not a pulsing affordance.
-- [ ] **Skeleton** (+ `shimmer`).
+- [ ] **Skeleton** (+ `shimmer` — now single-sweep).
 - [ ] **EmptyState** — one honest next step, never filler.
-- [ ] **Status indicators** — `StatusDot` · `Dot` · `StatusPill` · `StatusTag` (blue = live/done only; NO pulsing dots).
+- [x] **Status indicators** — collapsed to one `TelemetryTone` system: `StatusTag`
+  + `StatusDot` (re-typed); `StatusPill` + `InlineBadge` deleted. Blue = live/done;
+  static dots only.
 - [ ] **Rail** — `Rail` · `RailItem` · `RailSection`.
-- [ ] **Row** family — `Row` · `ActivityRow` · `ActionItemRow` · `ProjectRow` · `EvidenceRow` · `MilestoneRow` · `OpportunityRow` · `SourceHealthRow`.
-- [ ] **Section**.
+- [x] **Row** engine — one base `Row` (calm/dense registers + slots) with all 8
+  presets (`ActivityRow`…`SourceHealthRow`) preserved as thin wrappers; new
+  **`RowGroup`** (collapsible list group). *(Rubric audit pending.)*
+- [ ] **Section** (kept distinct from `RowGroup`).
 - [ ] **Filter** · `FilterGroup`.
-- [ ] **PageShell** · **PageHeader** (the page frame).
+- [ ] **PageShell** · **PageHeader** — canonical composing shell DECIDED
+  (PRIMITIVES.md), not yet built.
 - [ ] **MobileActionDock** (mobile primary actions).
+- [x] **`Kbd`** *(new)* — mono keyboard-hint chip (hairline, static).
+- [x] **`CommandMenu`** *(new)* — ⌘K palette on `cmdk`, jump/act items, Kbd
+  hints, calm motion. *(`TODO(motion)`: switch its fade to the `enter`/`exit`
+  tokens; current calm fade is on-doctrine.)*
 
 ---
 
 ## 3 · Product components — domain compositions (rubric + "is it still used?")
 
-- [ ] **MatchCard** (+ `MatchFit` / `MatchOpportunity`) — apply-with-record hero, BETA, scarce.
+- [~] **MatchCard** (+ `MatchFit` / `MatchOpportunity`) — now rendered on
+  `/design` (closed the coverage gap); full rubric audit pending.
 - [ ] **VelocityGraph** (+ `VelocityDay`) — gated on ≥5 active days; honest empty.
 - [ ] **SendKit** (+ `DefaultSendKitActions`) — the share/send surface.
-- [ ] **Readiness** — `ReadinessGate` · `ReadinessCheck` · `ProvenanceReadiness` (warm recognition, NO meter).
+- [~] **Readiness** — `ReadinessGate` · `ReadinessCheck` · `ProvenanceReadiness`
+  (warm recognition, NO meter). `ProvenanceReadiness` now on `/design`; audit pending.
 - [ ] **Trust** — `TrustPrimitives` · `TrustGapCard`.
-- [ ] **Vouch** — `VouchBlock` · `OwnerVouchPanel` · `OwnerVouchItem`.
+- [~] **Vouch** — `VouchBlock` · `OwnerVouchPanel` · `OwnerVouchItem`.
+  `OwnerVouchPanel` now on `/design`; audit pending.
 - [ ] **Public proof surfaces** — `PublicProjectHero` · `PublicProofSurfaces` · `PublicProofTimeline` · `PublicProofVisibility` · `FeaturedProjectProof`.
 - [ ] **Source dock** — `SourceStatusDock` · `SourceDockItem` (+ states).
 - [ ] **MetricTile** · `StatBadge`.
-- [ ] **VoiceInput** — confirm still in use; audit or prune.
-- [ ] **CoreObjectFrame** — confirm role; audit or prune.
+- [x] **VoiceInput** — PRUNED (was showcase-only/dead; deleted Wave 5a).
+- [x] **CoreObjectFrame** — confirmed KEPT: real consumers (`ProjectProofWorkspace`,
+  `PublicProofSurfaces`). Not dead; do not prune.
 
 ---
 
@@ -176,11 +237,16 @@ mobile, steady + sparse? Reference anchor noted.
 
 ## 7 · Design-system debt — retire / reconcile (found in the audit)
 
-- [ ] **`GlassCard`** is still exported but `DESIGN.md` retires it — remove or replace usages with `Surface`.
-- [ ] **`pulse`** animation is exported but pulsing affordances are forbidden — audit usages, remove from affordances.
-- [ ] **`Discovery` / `DiscoverCard`** — discovery UI is deferred; confirm none render in the live tree, then prune or quarantine.
-- [ ] **Unused-primitive sweep** — grep each ui-next export for real usage; prune dead components so the system is only what ships.
-- [ ] **`.stories` / showcase coverage** — every shipping primitive appears on `/design` with its states (the showcase IS the system's source of truth).
+- [x] **`GlassCard`** — already out of the barrel; dangling refs cleared (kept
+  only in the `RETIRED_PATTERNS` doctrine list, intentionally).
+- [x] **`pulse`** — removed from `lib/animations.ts` (Wave 1 cleanup).
+- [x] **`DiscoverCard`** — PRUNED (Wave 5a; was showcase-only, discovery deferred).
+- [x] **Unused-primitive sweep** — pruned/folded this session: `components.ts`,
+  `DiscoverCard`, `VoiceInput`, `StatusPill`, `InlineBadge`, `BadgeDot`, `Dot`,
+  `BadgeButton`. (Ongoing as new dead code appears.)
+- [x] **Showcase coverage** — enforced: a Playwright `showcase-coverage` test
+  asserts every `ui-next` export renders on `/design`; gate currently PASSES.
+  (Per-state visual baselines still to be generated on CI.)
 
 ---
 
@@ -199,7 +265,10 @@ mobile, steady + sparse? Reference anchor noted.
 ## Not-design follow-ups
 - [ ] Founder: **publish builder #1** (dogfood gate — 30 min, existing flow).
 - [ ] Env: `GOOGLE_CLIENT_*`, `LINEAR_CLIENT_*`, `CHANGEDETECTION_WEBHOOK_SECRET`.
-- [ ] Browse the production deploy — nothing browser-verified pre-merge.
+- [ ] Browse the production deploy — still nothing browser-verified pre-merge.
+  The foundation branch passed typecheck/lint/build/915 tests, but the
+  visual-regression baselines aren't generated and no surface was rendered in a
+  real browser. Generate baselines + screenshot-critique `/design` before merge.
 
 ## Seed data (to test sparse + steady)
 `pnpm emulators` → `pnpm seed:emulator` → `pnpm dev:emulator`; sign in

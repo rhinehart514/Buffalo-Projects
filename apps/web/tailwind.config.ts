@@ -148,6 +148,15 @@ const config = {
         mono: ["var(--font-geist-mono)", "Consolas", "monospace"],
         display: ["var(--font-display)", "system-ui", "sans-serif"],
       },
+      // Canonical column widths — name the two load-bearing measures so they
+      // stop being per-page arbitrary values. `reading` (~1000px) is the calm
+      // record/workspace column (/app, /b/[handle], project pages); `wow` is
+      // the 56rem synthesis/reveal column (/join). Use `max-w-reading` /
+      // `max-w-wow` instead of `max-w-[1000px]` / `max-w-[56rem]`.
+      maxWidth: {
+        reading: "1000px",
+        wow: "56rem",
+      },
       boxShadow: {
         sm: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
         DEFAULT: "0 2px 8px 0 rgba(0, 0, 0, 0.08)",
@@ -172,6 +181,17 @@ const config = {
       },
       backdropBlur: {
         surface: "var(--blur)",
+      },
+      // Semantic opacity roles — `opacity-disabled` / `opacity-secondary` / …
+      // single-source the state-dimming weights so disabled/secondary stop
+      // being ad-hoc `opacity-30/50/60`. Mirrors OPACITY_ROLE in
+      // tokens/primitives/effects.ts.
+      opacity: {
+        hidden: "0",
+        ghost: "0.3",
+        disabled: "0.5",
+        secondary: "0.7",
+        visible: "1",
       },
       transitionDuration: {
         micro: GENERATED_SCALES.duration.micro,

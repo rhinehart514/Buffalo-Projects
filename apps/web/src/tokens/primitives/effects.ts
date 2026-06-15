@@ -67,6 +67,19 @@ export const OPACITY = {
   100: "1",
 } as const;
 
+// Semantic opacity roles — reference these (or the Tailwind aliases
+// `opacity-disabled` / `opacity-secondary` / …) for state dimming instead of
+// ad-hoc `opacity-30/50/60`. One scale so a disabled control always reads the
+// same weight whether it's a button, icon, or row. `hidden`/`visible` are the
+// two ends; `ghost` is the faintest legible trace (placeholder scaffolds).
+export const OPACITY_ROLE = {
+  hidden: OPACITY[0], // fully removed (enter/exit start)
+  ghost: OPACITY[30], // faint scaffold / inactive affordance
+  disabled: OPACITY[50], // the one disabled weight (matches button:disabled)
+  secondary: OPACITY[70], // de-emphasized but still legible
+  visible: OPACITY[100], // full presence
+} as const;
+
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // BLUR
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -126,6 +139,7 @@ export const BACKDROP_BLUR = {
 export type BorderRadius = keyof typeof BORDER_RADIUS;
 export type BoxShadow = keyof typeof BOX_SHADOW;
 export type Opacity = keyof typeof OPACITY;
+export type OpacityRole = keyof typeof OPACITY_ROLE;
 export type Blur = keyof typeof BLUR;
 export type BorderWidth = keyof typeof BORDER_WIDTH;
 export type ZIndex = keyof typeof Z_INDEX;

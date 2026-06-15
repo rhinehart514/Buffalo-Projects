@@ -1,28 +1,76 @@
 /**
- * Filter - active and inactive filter pills for dense workspace views.
+ * Filter — a selection chip over a list (active / inactive filter pill).
+ *
+ * Per PRIMITIVES, filter selection state routes through the interactive-chip
+ * shape: a real <button> with `aria-pressed`, calm color-only motion (no scale
+ * on hover/press — §1), and tokens not hex. Selected = neutral-ink fill (the
+ * one-state-darken), unselected = hairline + secondary ink.
  */
 
 "use client";
 
-import { m } from "framer-motion";
+import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentPropsWithoutRef } from "react";
 
-import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
-interface FilterProps extends Omit<
-  ComponentPropsWithoutRef<"button">,
-  "onDrag" | "onDragStart" | "onDragEnd"
-> {
+const filterVariants = cva(
+  [
+    "focus-blue inline-flex items-center justify-center rounded-button",
+    "font-medium transition-[background-color,border-color,color,box-shadow,opacity] duration-150",
+    "disabled:pointer-events-none disabled:opacity-50",
+  ],
+  {
+    variants: {
+      size: {
+        sm: "h-8 px-3 text-xs",
+        md: "h-9 px-4 text-sm",
+      },
+      tone: {
+        default: "",
+        quiet: "",
+      },
+      active: {
+        true: "shadow-sm",
+        false:
+          "border border-border bg-transparent text-foreground-secondary hover:border-border-hover hover:text-foreground",
+      },
+    },
+    compoundVariants: [
+      {
+        active: true,
+        tone: "default",
+        className: "bg-foreground text-background",
+      },
+      {
+        active: true,
+        tone: "quiet",
+        className: "border border-border bg-background text-foreground",
+      },
+    ],
+    defaultVariants: {
+      size: "md",
+      tone: "default",
+      active: false,
+    },
+  },
+);
+
+interface FilterProps
+  extends
+    Omit<
+      ComponentPropsWithoutRef<"button">,
+      "onDrag" | "onDragStart" | "onDragEnd"
+    >,
+    VariantProps<typeof filterVariants> {
   active?: boolean;
+  /** Retained for back-compat; motion is calm-by-default, no scale. */
   animated?: boolean;
-  size?: "sm" | "md";
-  tone?: "default" | "quiet";
 }
 
 export function Filter({
   active = false,
-  animated = true,
+  animated: _animated,
   size = "md",
   tone = "default",
   type = "button",
@@ -30,52 +78,11 @@ export function Filter({
   children,
   ...props
 }: FilterProps) {
-  const { onAnimationStart: _onAnimationStart, ...motionSafeProps } = props;
-  const animationProps = animated
-    ? {
-        whileHover: { scale: 1.02 },
-        whileTap: { scale: 0.98 },
-        transition: ANIMATIONS.transition.micro,
-      }
-    : {};
-
-  if (animated) {
-    return (
-      <m.button
-        className={cn(
-          "focus-blue inline-flex items-center justify-center rounded-button",
-          "text-sm font-medium transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150",
-          size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-4 text-sm",
-          active
-            ? tone === "quiet"
-              ? "border border-border bg-background text-foreground shadow-sm"
-              : "bg-foreground text-background shadow-sm"
-            : "border border-border bg-transparent text-foreground-secondary hover:border-border-hover hover:text-foreground",
-          className,
-        )}
-        type={type}
-        {...animationProps}
-        {...motionSafeProps}
-      >
-        {children}
-      </m.button>
-    );
-  }
-
   return (
     <button
       type={type}
-      className={cn(
-        "inline-flex items-center justify-center rounded-button",
-        "text-sm font-medium transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150",
-        size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-4 text-sm",
-        active
-          ? tone === "quiet"
-            ? "border border-border bg-background text-foreground shadow-sm"
-            : "bg-foreground text-background shadow-sm"
-          : "border border-border bg-muted/45 text-foreground-secondary hover:border-border-hover hover:bg-muted hover:text-foreground",
-        className,
-      )}
+      aria-pressed={active}
+      className={cn(filterVariants({ size, tone, active }), className)}
       {...props}
     >
       {children}
@@ -109,7 +116,11 @@ export function FilterGroup({
   ...props
 }: FilterGroupProps) {
   return (
-    <div className={cn("flex flex-wrap gap-2", className)} {...props}>
+    <div
+      role="group"
+      className={cn("flex flex-wrap gap-2", className)}
+      {...props}
+    >
       {options.map((option) => (
         <Filter
           key={option.value}
@@ -122,3 +133,5 @@ export function FilterGroup({
     </div>
   );
 }
+
+export { filterVariants };

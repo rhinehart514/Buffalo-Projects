@@ -1,11 +1,22 @@
 /**
- * Skeleton - Reusable loading placeholder
- * Sheen-sweep animation, content-shaped variants, neutral theme tokens.
- * Decorative by default (aria-hidden) — announce loading on the container.
+ * Skeleton - deterministic loading placeholder.
+ *
+ * One sheen sweep, not a loop (PRIMITIVES §"Feedback & utility"): the sweep
+ * marks a load resolving once, then rests. Static under
+ * `prefers-reduced-motion` — a flat tinted block, no motion. Decorative by
+ * default (`aria-hidden`); announce loading on the container.
+ *
+ * Tokens, not hex: the base/sheen tints come from `--skeleton-base` /
+ * `--skeleton-sheen` (set per theme in globals.css). Timing comes from the
+ * authored Settle scale (`DURATION.settle`).
  */
 
+"use client";
+
+import { m, useReducedMotion } from "framer-motion";
 import type { ComponentPropsWithoutRef } from "react";
 
+import { DURATION, EASE } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
 type SkeletonVariant =
@@ -38,11 +49,29 @@ export function Skeleton({
   className,
   ...props
 }: SkeletonProps) {
+  const prefersReduced = useReducedMotion();
+
   return (
     <div
       aria-hidden="true"
-      className={cn("skeleton", variantStyles[variant], className)}
+      className={cn(
+        "relative overflow-hidden bg-[hsl(var(--skeleton-base))]",
+        variantStyles[variant],
+        className,
+      )}
       {...props}
-    />
+    >
+      {/* Single sheen sweep — runs once, then rests. Omitted entirely under
+          reduced motion so the placeholder is a flat, static block. */}
+      {!prefersReduced && (
+        <m.span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-[hsl(var(--skeleton-sheen)/0.85)] to-transparent"
+          initial={{ x: "-100%" }}
+          animate={{ x: "100%" }}
+          transition={{ duration: DURATION.settle, ease: EASE.out }}
+        />
+      )}
+    </div>
   );
 }

@@ -1,0 +1,243 @@
+"use client";
+
+/**
+ * /design — the input / control family, every state.
+ *
+ * Renders Input, Textarea, Select, and Switch across rest, hover, focus,
+ * disabled, and error so the screenshot gate (PRIMITIVES.md §4) can judge
+ * them. Hover and focus are live — point at or tab into a control to see
+ * the hairline shift and the one blue ring. The whole family sits on the
+ * `h-9` control line.
+ */
+
+import type { ReactNode } from "react";
+import { useState } from "react";
+
+import { Input, Select, Switch, Textarea } from "@/components/ui-next";
+
+/** A shared no-op for demo controls whose changes we intentionally ignore. */
+const noop = () => undefined;
+
+const EVIDENCE_OPTIONS = [
+  { value: "code", label: "Code — repos, commits, deploys" },
+  { value: "hardware", label: "Hardware — devices, builds" },
+  { value: "operator", label: "Operator — civic, community, ops" },
+  { value: "research", label: "Research — papers, analysis" },
+];
+
+function Field({
+  caption,
+  children,
+}: {
+  caption: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="space-y-2">
+      <p className="text-[11px] font-medium uppercase tracking-wide text-foreground-secondary">
+        {caption}
+      </p>
+      {children}
+    </div>
+  );
+}
+
+function StateColumn({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="space-y-3">
+      <p className="eyebrow-strong">{title}</p>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
+    </div>
+  );
+}
+
+export function InputDemos() {
+  const [track, setTrack] = useState("code");
+  const [visibility, setVisibility] = useState("private");
+  const [switchRest, setSwitchRest] = useState(false);
+  const [switchOn, setSwitchOn] = useState(true);
+
+  return (
+    <div className="space-y-10">
+      <p className="max-w-[68ch] text-[13px] leading-relaxed text-foreground-secondary">
+        One control line (h-9), one hairline, one blue focus ring. Tab through
+        the fields to see the ring; the error state re-tints the ring to brick
+        red without removing it. Disabled recedes without changing hue.
+      </p>
+
+      {/* INPUT */}
+      <StateColumn title="Input">
+        <Field caption="Rest / hover">
+          <Input placeholder="Point at me — the hairline lifts" />
+        </Field>
+        <Field caption="Focus">
+          <Input placeholder="Tab in for the blue ring" />
+        </Field>
+        <Field caption="With label + helper">
+          <Input
+            label="Project name"
+            helperText="Shown on your public record."
+            placeholder="Buffalo Projects"
+          />
+        </Field>
+        <Field caption="Disabled">
+          <Input
+            placeholder="Disabled"
+            disabled
+            value="Locked value"
+            readOnly
+          />
+        </Field>
+        <Field caption="Error">
+          <Input
+            label="Handle"
+            error="That handle is already taken."
+            defaultValue="jacobrhinehart"
+          />
+        </Field>
+        <Field caption="With icon">
+          <Input
+            placeholder="Search"
+            leftIcon={<span className="text-[13px]">⌕</span>}
+          />
+        </Field>
+      </StateColumn>
+
+      {/* TEXTAREA */}
+      <StateColumn title="Textarea">
+        <Field caption="Rest">
+          <Textarea placeholder="What changed, and why it matters" rows={3} />
+        </Field>
+        <Field caption="Focus">
+          <Textarea placeholder="Tab in for the blue ring" rows={3} />
+        </Field>
+        <Field caption="With label + helper">
+          <Textarea
+            label="Notes"
+            helperText="Optional context for this entry."
+            placeholder="Shipped the synthesis session…"
+            rows={3}
+          />
+        </Field>
+        <Field caption="Disabled">
+          <Textarea placeholder="Disabled" disabled rows={3} />
+        </Field>
+        <Field caption="Error">
+          <Textarea label="Summary" error="Summary is required." rows={3} />
+        </Field>
+      </StateColumn>
+
+      {/* SELECT */}
+      <StateColumn title="Select">
+        <Field caption="Rest / hover — open me">
+          <Select
+            label="What do you ship?"
+            value={track}
+            onChange={(e) => setTrack(e.target.value)}
+          >
+            {EVIDENCE_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field caption="Selected value + check">
+          <Select
+            label="Visibility"
+            value={visibility}
+            onChange={(e) => setVisibility(e.target.value)}
+          >
+            <option value="private">Private</option>
+            <option value="public">Public</option>
+          </Select>
+        </Field>
+        <Field caption="Placeholder (empty)">
+          <Select
+            label="Relationship"
+            value=""
+            placeholder="Select one"
+            onChange={noop}
+          >
+            <option value="" disabled>
+              Select one
+            </option>
+            <option value="teammate">Teammate</option>
+            <option value="mentor">Mentor</option>
+          </Select>
+        </Field>
+        <Field caption="Disabled">
+          <Select label="Locked" value="code" disabled onChange={noop}>
+            <option value="code">Code</option>
+          </Select>
+        </Field>
+        <Field caption="Error">
+          <Select
+            label="Project"
+            value=""
+            error="Pick a project to log work against."
+            placeholder="No project"
+            onChange={noop}
+          >
+            <option value="">No project</option>
+            <option value="a">Synthesis session</option>
+          </Select>
+        </Field>
+      </StateColumn>
+
+      {/* SWITCH */}
+      <StateColumn title="Switch">
+        <Field caption="Off (neutral track)">
+          <Switch
+            checked={switchRest}
+            onChange={setSwitchRest}
+            label="Off example"
+          />
+        </Field>
+        <Field caption="On (blue track)">
+          <Switch
+            checked={switchOn}
+            onChange={setSwitchOn}
+            label="On example"
+          />
+        </Field>
+        <Field caption="Focus — tab in for the ring">
+          <Switch
+            checked={switchRest}
+            onChange={setSwitchRest}
+            label="Focus example"
+          />
+        </Field>
+        <Field caption="Disabled off">
+          <Switch
+            checked={false}
+            onChange={noop}
+            label="Disabled off"
+            disabled
+          />
+        </Field>
+        <Field caption="Disabled on">
+          <Switch checked onChange={noop} label="Disabled on" disabled />
+        </Field>
+        <Field caption="On the control line">
+          <div className="flex h-9 items-center gap-3 rounded-input border border-border px-3">
+            <span className="text-[13px] text-foreground-secondary">
+              Let organizations find me
+            </span>
+            <Switch
+              checked={switchOn}
+              onChange={setSwitchOn}
+              label="Row example"
+            />
+          </div>
+        </Field>
+      </StateColumn>
+    </div>
+  );
+}

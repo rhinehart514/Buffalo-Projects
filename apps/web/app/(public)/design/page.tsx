@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { CommandDemos } from "./components/CommandDemos";
+import { InputDemos } from "./components/InputDemos";
 import { ListDemos } from "./components/ListDemos";
 import { MotionDemos } from "./components/MotionDemos";
 import { ProductDemos } from "./components/ProductDemos";
@@ -18,6 +19,7 @@ import {
   TypographySection,
 } from "./components/Sections";
 import { InteractionStateDemos } from "./components/StateDemos";
+import { UtilityDemos } from "./components/UtilityDemos";
 
 export const revalidate = 300;
 
@@ -108,6 +110,16 @@ export default function DesignPage() {
         title="Routing and record-backing components"
       >
         <ProductDemos />
+      </DocSection>
+      <DocSection id="inputs" eyebrow="Inputs" title="Controls on one h-9 line">
+        <InputDemos />
+      </DocSection>
+      <DocSection
+        id="utility"
+        eyebrow="Feedback & utility"
+        title="Toasts, skeletons, empty states, rails, overlays"
+      >
+        <UtilityDemos />
       </DocSection>
       <ThemesSection />
       <ComponentInventorySection />

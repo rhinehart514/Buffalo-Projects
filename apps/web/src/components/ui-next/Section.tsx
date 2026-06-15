@@ -1,4 +1,14 @@
+/**
+ * Section — a page-level band (a vertical rhythm + reading-width wrapper).
+ *
+ * This is a LAYOUT band, intentionally distinct from `RowGroup` (a collapsible
+ * list group): Section owns page rhythm and the reading column; RowGroup owns
+ * a stack of Rows. No borders, no surface — bands separate by whitespace.
+ */
+
 import { type ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
 
 interface SectionProps {
   children: ReactNode;
@@ -7,7 +17,7 @@ interface SectionProps {
   padding?: "none" | "sm" | "md" | "lg";
 }
 
-const maxWidthMap = {
+const maxWidthMap: Record<NonNullable<SectionProps["maxWidth"]>, string> = {
   sm: "max-w-lg",
   md: "max-w-2xl",
   lg: "max-w-4xl",
@@ -15,7 +25,7 @@ const maxWidthMap = {
   "2xl": "max-w-6xl",
 };
 
-const paddingMap = {
+const paddingMap: Record<NonNullable<SectionProps["padding"]>, string> = {
   none: "",
   sm: "py-8 md:py-12",
   md: "py-12 md:py-16",
@@ -24,13 +34,18 @@ const paddingMap = {
 
 export function Section({
   children,
-  className = "",
+  className,
   maxWidth = "2xl",
   padding = "md",
 }: SectionProps) {
   return (
     <section
-      className={`mx-auto w-full px-6 md:px-8 ${maxWidthMap[maxWidth]} ${paddingMap[padding]} ${className}`}
+      className={cn(
+        "mx-auto w-full px-6 md:px-8",
+        maxWidthMap[maxWidth],
+        paddingMap[padding],
+        className,
+      )}
     >
       {children}
     </section>
