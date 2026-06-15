@@ -99,7 +99,7 @@ const DropdownMenuSubTrigger = forwardRef<
     {...props}
   >
     {children}
-    <ChevronRight className="ml-auto size-4" />
+    <ChevronRight aria-hidden className="ml-auto size-4" />
   </MenuPrimitive.SubmenuTrigger>
 ));
 DropdownMenuSubTrigger.displayName = "DropdownMenuSubTrigger";
@@ -207,7 +207,7 @@ const DropdownMenuCheckboxItem = forwardRef<
   >
     <span className="absolute left-2 flex size-3.5 items-center justify-center">
       <MenuPrimitive.CheckboxItemIndicator>
-        <Check className="size-4" />
+        <Check aria-hidden className="size-4" />
       </MenuPrimitive.CheckboxItemIndicator>
     </span>
     {children}

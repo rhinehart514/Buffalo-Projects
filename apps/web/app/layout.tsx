@@ -99,7 +99,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`bg-background ${clashDisplay.variable}`}
+      className={`dark bg-background ${clashDisplay.variable}`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

@@ -47,13 +47,19 @@ dated snapshot of where the product actually stands today.
 and live; distribution has not started, so there are zero real users and
 no usage metrics. Keep public claims as capabilities, not numbers.
 
-**The binding blocker.** The dogfood gate is closed:
-`buffaloprojects.com/b/jacob-rhinehart/json` returns HTTP 404 — no real,
-published, non-empty builder page exists in production. Every GTM send is
-gated on "builder #1 live." This is a 30-minute non-build action (founder
-completes `/join`, publishes one real project public), not an engineering
-task, and it has slipped 19+ days past its kill rule. Nothing on the
-board outranks it.
+**The binding blocker (corrected 2026-06-14).** The dogfood gate is one
+click from open. The page is LIVE:
+`buffaloprojects.com/b/jacobrhinehart/json` returns HTTP 200 and
+server-renders (account "Jacob Rhinehart", track: builder, GitHub linked).
+The public record is empty (`projects: 0`) **only because the founder's
+real projects exist but are private** (founder-confirmed 2026-06-14).
+Every prior "HTTP 404" in these docs was checking the wrong handle —
+`jacob-rhinehart` (hyphen) was never registered; the real handle is
+`jacobrhinehart` (no hyphen). Every GTM send is still gated on "builder
+#1 live" (a non-empty public page), but the remaining move is one
+visibility toggle — flip one real project public — not a `/join`. The
+"slipped 19+ days past kill rule" framing tracked a wrong-handle 404, not
+real state. Nothing on the board outranks publishing one project.
 
 **Built but not yet in `AGENTS.md`'s route lists** — the live tree is
 ahead of the contract doc here:

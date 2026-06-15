@@ -36,7 +36,7 @@ export function ErrorState({
           {description}
         </p>
         {error?.digest ? (
-          <p className="text-xs text-foreground-secondary/70">
+          <p className="text-xs text-foreground-secondary">
             Error reference: {error.digest}
           </p>
         ) : null}

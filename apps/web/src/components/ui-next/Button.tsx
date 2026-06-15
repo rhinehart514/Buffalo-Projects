@@ -138,6 +138,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const loadingIndicator = isLoading ? (
       <m.svg
+        aria-hidden
         className="shrink-0"
         viewBox="0 0 24 24"
         {...ANIMATIONS.variants.spin}
@@ -184,6 +185,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         className={baseClassName}
         disabled={isDisabled}
+        aria-busy={isLoading || undefined}
         {...motionSafeProps}
       >
         {loadingIndicator}

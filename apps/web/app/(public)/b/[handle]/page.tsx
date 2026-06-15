@@ -557,18 +557,18 @@ export default async function BuilderProofPage({
 
         {/* Footer. */}
         <div className="pt-10 text-center">
-          <p className="text-xs text-foreground-secondary/60">
+          <p className="text-xs text-foreground-secondary">
             Built on Buffalo Projects ·{" "}
             <Link
               href="/join"
-              className="text-foreground-secondary/60 transition-colors hover:text-foreground"
+              className="text-foreground-secondary transition-colors hover:text-foreground"
             >
               Show your work
             </Link>
             {" · "}
             <Link
               href="/agents"
-              className="text-foreground-secondary/60 transition-colors hover:text-foreground"
+              className="text-foreground-secondary transition-colors hover:text-foreground"
               title="JSON + MCP readable for AI hiring agents"
             >
               Agent-readable

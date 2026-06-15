@@ -342,7 +342,7 @@ pre-launch; the heavy log work is not.
   `AdaptiveNav` and `PublicNav`; brand "Buffalo" → "Buffalo Projects".
 - [x] Stripped the public-page trust leak (scoring vocab) and collapsed
   the hero to identity-led + one work object; removed `ProofSummary`
-  from the hero (§4.3). Verified on `/b/jacob-rhinehart`.
+  from the hero (§4.3). Verified on `/b/jacobrhinehart`.
 - [x] Nipped Discover overclaim copy ("filter by shipped work, not
   keywords") to honest plain-English + early-directory framing (§4.4).
 - [x] Swept user-facing "proof page" across landing, meta, marketing,

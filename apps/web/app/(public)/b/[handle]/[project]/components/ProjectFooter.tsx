@@ -12,14 +12,14 @@ export function ProjectFooter({ handle, builderHref }: Props) {
     <div className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">
       <Link
         href={href}
-        className="text-xs text-foreground-secondary/60 transition-colors hover:text-foreground"
+        className="text-xs text-foreground-secondary transition-colors hover:text-foreground"
       >
         ← Full profile
       </Link>
-      <p className="text-xs text-foreground-secondary/60">
+      <p className="text-xs text-foreground-secondary">
         <Link
           href="/"
-          className="text-foreground-secondary/60 transition-colors hover:text-foreground"
+          className="text-foreground-secondary transition-colors hover:text-foreground"
         >
           Buffalo Projects
         </Link>

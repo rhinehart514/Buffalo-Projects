@@ -114,9 +114,11 @@ export function Chip({
           type="button"
           onClick={onDismiss}
           aria-label="Remove"
-          className="focus-blue ml-0.5 flex shrink-0 items-center justify-center rounded-full p-0.5 text-current opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100"
+          // Touch ergonomics (STACK.md §0): the glyph stays compact, but a
+          // coarse pointer gets a ≥44px tap target via min-size on touch.
+          className="focus-blue -mr-1 ml-0.5 flex shrink-0 items-center justify-center rounded-full p-0.5 text-current opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
         >
-          <X className="size-3.5" />
+          <X aria-hidden className="size-3.5" />
         </button>
       )}
     </Component>

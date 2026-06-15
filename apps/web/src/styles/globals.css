@@ -747,8 +747,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Reduced motion: hold the skeleton static (no looping pulse) — "settle,
+     never loop". The base fill alone reads as a placeholder. */
   .skeleton {
-    animation: pulse 2s ease-in-out infinite;
+    animation: none;
   }
 
   .skeleton::after {
@@ -1149,4 +1151,91 @@
   --skeleton-base: var(--indigo-150);
   --skeleton-sheen: var(--indigo-300);
   --border: 219 60% 80% / 0.1;
+}
+
+/* ── Accessibility: reduced transparency ────────────────────────────────
+   When the OS requests reduced transparency (macOS "Reduce transparency",
+   iOS, some Linux), the frosted-material chrome (owner toolbar + auth nav
+   pill — the only glass surfaces in the POV) must drop to opaque. We repoint
+   the translucent glass-fill tokens to the nearest opaque surface step and
+   kill every backdrop-filter, so nothing relies on see-through layering for
+   legibility. Tokens are channel-only HSL, so we re-wrap them as full colors. */
+@media (prefers-reduced-transparency: reduce) {
+  .dark {
+    --glass-fill: var(--surface);
+    --glass-fill-elevated: var(--surface-elevated);
+    --glass-fill-strong: var(--surface-elevated);
+  }
+
+  /* Neutralize blur globally — opaque fills carry the surface now, and a
+     backdrop-filter over an opaque fill is wasted GPU work. Covers the
+     `backdrop-blur-*` utilities and any hand-authored backdrop-filter. */
+  *,
+  *::before,
+  *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* ── Accessibility: forced colors (Windows High Contrast) ───────────────
+   In forced-colors mode the OS replaces our palette with its own. Our
+   surfaces lean on translucent hairlines and ring-based focus, both of which
+   the system can flatten away — so we re-assert structure with system colors.
+   Borders and focus rings must survive: a hairline that maps to the canvas
+   color becomes invisible, and a focus ring built only from box-shadow is
+   dropped entirely. We force a visible outline on every focusable element and
+   keep card/material edges drawn with the system border color. */
+@media (forced-colors: active) {
+  /* Restore the canvas/text to system colors so we never fight the OS. */
+  html,
+  body {
+    background-color: Canvas;
+    color: CanvasText;
+  }
+
+  /* box-shadow is ignored in forced-colors, so our ring-based focus would
+     vanish. Re-assert a real outline on everything interactive. */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  [tabindex]:focus-visible,
+  [role="button"]:focus-visible,
+  [role="link"]:focus-visible,
+  [role="tab"]:focus-visible,
+  [role="menuitem"]:focus-visible,
+  [role="menuitemcheckbox"]:focus-visible,
+  [role="menuitemradio"]:focus-visible,
+  [role="option"]:focus-visible,
+  [role="switch"]:focus-visible,
+  [role="checkbox"]:focus-visible,
+  /* Base UI menu/option rows indicate the active descendant with a
+     data-attr, not :focus-visible — the system highlight must still land. */
+  [data-highlighted],
+  [data-selected="true"],
+  .focus-ring:focus-visible,
+  .focus-blue:focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+
+  /* Translucent hairlines flatten to nothing — re-draw card/material/input
+     edges with the system border color so structure survives. */
+  .buffalo-public-nav-shell,
+  .buffalo-composer-shell,
+  .buffalo-command-chip,
+  [class*="border-glass-border"],
+  [class*="border-border"] {
+    border-color: CanvasText;
+  }
+
+  /* Keep blur off — high-contrast surfaces should be flat and opaque. */
+  *,
+  *::before,
+  *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }

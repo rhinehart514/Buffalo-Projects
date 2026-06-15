@@ -712,7 +712,7 @@ export function ComponentInventorySection() {
         ))}
         <div>
           <SubLabel>Retired — do not resurrect</SubLabel>
-          <p className="mt-2 font-mono text-xs leading-6 text-foreground-secondary/70 line-through decoration-foreground-secondary/30">
+          <p className="mt-2 font-mono text-xs leading-6 text-foreground-secondary line-through decoration-foreground-secondary/30">
             {RETIRED_PATTERNS.join(" · ")}
           </p>
         </div>

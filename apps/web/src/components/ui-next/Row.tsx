@@ -319,12 +319,16 @@ export function OpportunityRow({
             className={cn(saved && "text-foreground")}
           >
             <Bookmark
+              aria-hidden
               className="size-5"
               fill={saved ? "currentColor" : "none"}
             />
           </Button>
         )}
-        <ChevronRight className="size-5 text-foreground-secondary" />
+        <ChevronRight
+          aria-hidden
+          className="size-5 text-foreground-secondary"
+        />
       </div>
     </>
   );
@@ -510,11 +514,11 @@ export function ActionItemRow({
     <>
       <span className="flex shrink-0 items-center justify-center text-foreground-secondary">
         {completed ? (
-          <CheckCircle2 className="size-5 text-success" />
+          <CheckCircle2 aria-hidden className="size-5 text-success" />
         ) : icon ? (
           icon
         ) : (
-          <Circle className="size-5" />
+          <Circle aria-hidden className="size-5" />
         )}
       </span>
       <div className="flex flex-col gap-0.5 min-w-0 flex-1">
@@ -534,7 +538,10 @@ export function ActionItemRow({
           </span>
         )}
       </div>
-      <ArrowRight className="size-4 shrink-0 text-foreground-secondary" />
+      <ArrowRight
+        aria-hidden
+        className="size-4 shrink-0 text-foreground-secondary"
+      />
     </>
   );
 

@@ -104,7 +104,7 @@ export function AuthEyebrow({
   ...props
 }: ComponentPropsWithoutRef<"p">) {
   return (
-    <CardMeta className={cn("text-success/90", className)} {...props}>
+    <CardMeta className={cn("text-success", className)} {...props}>
       {children}
     </CardMeta>
   );

@@ -157,6 +157,16 @@ export function MobileActionDock({
   actions: MaterialAction[];
   className?: string;
 }) {
+  // Primary-action-first on mobile (STACK.md §0): the marked primary action
+  // leads regardless of source order so the most-reachable thumb slot carries
+  // the most-likely tap. Stable within each group otherwise.
+  const orderedActions = [...actions].sort((a, b) => {
+    if (a.primary === b.primary) {
+      return 0;
+    }
+    return a.primary ? -1 : 1;
+  });
+
   return (
     <MaterialLayer
       tone="strong"
@@ -167,7 +177,7 @@ export function MobileActionDock({
         className,
       )}
     >
-      {actions.map((action) => {
+      {orderedActions.map((action) => {
         const className = cn(
           // ≥44px touch targets (STACK.md §0 touch rule): min-h-11 guarantees
           // the thumb zone even on a one-line label.

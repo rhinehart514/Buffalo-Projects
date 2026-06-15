@@ -303,41 +303,43 @@ export function PublicNav() {
           <div
             id="public-mobile-menu"
             ref={menuRef}
-            className="fixed inset-x-3 bottom-3 top-20 flex flex-col gap-1 overflow-y-auto rounded-card border border-border bg-background/95 px-5 py-5 shadow-sm sm:hidden"
+            // Bottom-anchored sheet: lift clear of the home indicator with the
+            // safe-area inset so the lowest link stays tappable (STACK.md §0).
+            className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] top-20 flex flex-col gap-1 overflow-y-auto rounded-card border border-border bg-background/95 px-5 py-5 shadow-sm sm:hidden"
           >
             {isAuthenticated ? (
               <>
                 <Link
                   href="/mentors"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   For mentors
                 </Link>
                 <Link
                   href="/developers"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   For developers
                 </Link>
                 <Link
                   href="/agents"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   For agents
                 </Link>
                 <Link
                   href={builderHandle ? `/b/${builderHandle}` : "/app"}
-                  className={`text-sm text-foreground font-medium transition-colors py-2.5 ${focusRing}`}
+                  className={`text-sm text-foreground font-medium transition-colors py-3 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   Your public page
                 </Link>
                 <Link
                   href="/app"
-                  className={`text-sm text-foreground font-medium transition-colors py-2.5 ${focusRing}`}
+                  className={`text-sm text-foreground font-medium transition-colors py-3 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   Your work
@@ -351,7 +353,7 @@ export function PublicNav() {
                       handleSignOut();
                       closeMobile();
                     }}
-                    className={`h-auto justify-start px-0 py-2.5 text-sm text-foreground-secondary/70 hover:bg-transparent hover:text-destructive ${focusRing}`}
+                    className={`h-auto justify-start px-0 py-3 text-sm text-foreground-secondary hover:bg-transparent hover:text-destructive ${focusRing}`}
                   >
                     Sign out
                   </Button>
@@ -361,35 +363,35 @@ export function PublicNav() {
               <>
                 <Link
                   href="/mentors"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   For mentors
                 </Link>
                 <Link
                   href="/developers"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   For developers
                 </Link>
                 <Link
                   href="/agents"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   For agents
                 </Link>
                 <Link
                   href="/signin"
-                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-2.5 ${focusRing}`}
+                  className={`text-sm text-foreground-secondary hover:text-foreground transition-colors py-3 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   Sign in
                 </Link>
                 <Link
                   href="/join"
-                  className={`text-sm text-foreground font-medium transition-colors py-2.5 ${focusRing}`}
+                  className={`text-sm text-foreground font-medium transition-colors py-3 ${focusRing}`}
                   onClick={closeMobile}
                 >
                   Show your work &rarr;

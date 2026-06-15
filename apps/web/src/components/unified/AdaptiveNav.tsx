@@ -308,7 +308,7 @@ export function AdaptiveNav() {
                   )}
                 </div>
 
-                {/* Mobile hamburger */}
+                {/* Mobile hamburger — min 44px touch target (STACK.md §0). */}
                 <Button
                   type="button"
                   ref={hamburgerAuthRef}
@@ -316,7 +316,7 @@ export function AdaptiveNav() {
                   size="icon-lg"
                   onClick={() => setMobileOpen(!mobileOpen)}
                   leftIcon={hamburgerIcon(mobileOpen)}
-                  className={`-m-1.5 sm:hidden ${focusRing}`}
+                  className={`-mr-2 size-11 sm:hidden ${focusRing}`}
                   aria-label="Menu"
                   aria-expanded={mobileOpen}
                 />
@@ -345,7 +345,7 @@ export function AdaptiveNav() {
                   <Link href="/join">Show your work</Link>
                 </Button>
 
-                {/* Mobile hamburger */}
+                {/* Mobile hamburger — min 44px touch target (STACK.md §0). */}
                 <Button
                   type="button"
                   ref={hamburgerPublicRef}
@@ -353,7 +353,7 @@ export function AdaptiveNav() {
                   size="icon-lg"
                   onClick={() => setMobileOpen(!mobileOpen)}
                   leftIcon={hamburgerIcon(mobileOpen)}
-                  className={`-m-1.5 sm:hidden ${focusRing}`}
+                  className={`-mr-2 size-11 sm:hidden ${focusRing}`}
                   aria-label="Menu"
                   aria-expanded={mobileOpen}
                 />
@@ -399,7 +399,7 @@ export function AdaptiveNav() {
               Settings
             </Link>
             <div className="border-t border-border mt-2 pt-2">
-              <span className="block max-w-full truncate py-2 text-xs text-foreground-secondary/60">
+              <span className="block max-w-full truncate py-2 text-xs text-foreground-secondary">
                 {user?.email}
               </span>
               <Button

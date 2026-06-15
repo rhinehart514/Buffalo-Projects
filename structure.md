@@ -203,10 +203,12 @@ signin) · authenticated hub (app, settings, projects, import, admin) ·
 gtm (events — a severed temporary asset, own headerless route).
 
 **Drift flags (live product vs decided call):**
-1. **Dogfood gate closed** — `/b/jacob-rhinehart/json` = HTTP 404. The
-   central call ("a record that fills itself and gets sent") has zero real
-   instances in production. The structure is built but unexercised. This
-   is the binding constraint for the whole stack.
+1. **Dogfood gate one-click-from-open** — `/b/jacobrhinehart/json` = HTTP
+   200 (live, GitHub linked); real projects exist but are private, so the
+   central call ("a record that fills itself and gets sent") has zero
+   *public* instances. The structure is built but unexercised in public.
+   Prior "404" readings used the wrong handle (`jacob-rhinehart`, hyphen).
+   The binding constraint is one visibility toggle, not a build.
 2. **~~MCP-handshake step in `/join` fabricated~~ — RESOLVED 2026-06-11.**
    Verified against the live code: `/join` is now `work → account` only,
    with no fabricated MCP step. The agent handshake is introduced honestly

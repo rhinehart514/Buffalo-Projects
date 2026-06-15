@@ -52,7 +52,7 @@ export function VelocityStrip({ pushes }: { pushes: ProductPush[] }) {
                 key={`${push.shippedAtIso}-${push.title}`}
                 className="flex items-baseline gap-5 py-2.5 first:pt-0 last:pb-0"
               >
-                <span className="w-[92px] shrink-0 font-mono text-[11px] tabular-nums text-foreground/45">
+                <span className="w-[92px] shrink-0 font-mono text-[11px] tabular-nums text-foreground/60">
                   {shipped}
                 </span>
                 <a

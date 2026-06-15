@@ -442,14 +442,17 @@ suite — all touched by **zero real users**. The binding constraint is
 **distribution, not product**, and more precisely it is one unshipped
 non-build action.
 
-**Fact (verified 2026-06-08):** `buffaloprojects.com/b/jacob-rhinehart/json`
-returns HTTP 404. No real, published, non-empty builder page exists in
-production. `gtm/outreach-targets.md` gates all outreach on "builder #1
-live"; the `buffalo-gtm` skill's artifact verifier refuses to greenlight a
-send against a 404/empty page. So the entire GTM machine is blocked on a
-~30-minute action the founder controls (complete `/join`, publish one real
-project public) that has slipped 18 days past the kill rule
-`gtm/velocity-run.md` set on 2026-05-21.
+**Fact (corrected 2026-06-14):** `buffaloprojects.com/b/jacobrhinehart/json`
+returns HTTP 200 and server-renders — the founder's page is live (account
+"Jacob Rhinehart", GitHub linked). Its public record reads empty
+(`projects: 0`) **only because the founder's real projects are private**
+(founder-confirmed 2026-06-14). The earlier "HTTP 404" was the wrong handle
+— `jacob-rhinehart` (hyphen) was never registered; the real handle is
+`jacobrhinehart`. Outreach stays gated on "builder #1 live" (a non-empty
+public page). So the GTM machine is blocked on one visibility toggle the
+founder controls (flip one real project public) — not a `/join`. The
+"slipped 18 days past the kill rule" framing was tracking the wrong-handle
+404, not real state.
 
 ### Wedge sharpening (informed by external evidence)
 
@@ -515,7 +518,7 @@ Wednesdays in Fall, or direct faculty contact now).
 ### Pre-flight honesty fixes (before any first send)
 
 Three surfaces over-claim and would burn a first recruited builder's trust
-(`buffalo-gtm` / honest-surfaces rule). Fix before sending, not after:
+(honest-surfaces rule). Fix before sending, not after:
 
 1. **CLI state mismatch (HIGH).** Settings labels CLI "Installable /
    connected: true" (`SourcesSection.tsx:259`) while the hub source dock
@@ -529,10 +532,3 @@ Three surfaces over-claim and would burn a first recruited builder's trust
    live. Replace with real links — it is one of the strongest
    first-impression differentiators.
 
-### GTM loops
-
-The personalized GTM loops/harnesses for this repo live in
-`gtm/loops.md` — six interactive (free-pool) loops, each gated on the
-dogfood-artifact verifier. None should be wired to the scheduled/headless
-metered pool (the June-15-2026 split) without explicit founder opt-in and a
-stated cost.

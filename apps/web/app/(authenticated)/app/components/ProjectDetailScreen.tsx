@@ -342,7 +342,7 @@ function WorkEntryRow({
               {entry.annotation}
             </p>
           ) : null}
-          <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-foreground-secondary/70">
+          <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-foreground-secondary">
             {actorIcon(actor.kind)}
             {actor.label}
           </p>

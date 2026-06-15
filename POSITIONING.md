@@ -74,8 +74,10 @@ traction):**
 **Aspirational — direction only, NOT yet true, must never be stated as
 fact:**
 - That anyone uses it. **Zero real builders; zero published non-empty
-  pages in production** (dogfood gate closed, `/b/jacob-rhinehart/json` =
-  404 as of 2026-06-08). No adoption numbers exist; do not imply any.
+  *public* pages in production** (the founder's own page is live —
+  `/b/jacobrhinehart/json` = 200 as of 2026-06-14 — with real projects
+  kept private; one toggle from being the first public one). Prior "404"
+  used the wrong handle. No adoption numbers exist; do not imply any.
 - That AI agents cite or read it in the wild. None observed.
 - That recruiters/vouchers/opportunity-holders read it. Untested.
 - "The only Buffalo-native builder record" — the slot *is* empty per
@@ -119,10 +121,10 @@ fact:**
 **Honest finding — the standing claim is ready; the external push is
 not.** The capability claim is strong and differentiated and can be
 committed today. But every outreach surface is gated on the dogfood
-artifact: per the `buffalo-gtm` contract, no send greenlights until
-builder #1 publishes a real, non-empty `/b/[handle]`. The one 30-minute
-non-build move (founder publishes one real record) unblocks the entire
-push. Until then: claim the language and the listings (un-gated), hold
+artifact: no send greenlights until builder #1 publishes a real,
+non-empty public `/b/[handle]`. The founder's page is already live with
+real projects kept private, so the move is one visibility toggle (flip
+one project public), not a `/join`. That unblocks the entire push. Until then: claim the language and the listings (un-gated), hold
 the outreach.
 
 ---

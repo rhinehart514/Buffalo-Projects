@@ -8,14 +8,17 @@ Build side auto-derived from repo; market side founder-set.
 
 ## The one move
 
-**Publish one real `/b/[handle]` — a 30-minute non-build, not a feature.**
-The product is built and now honest; the market side is still empty. Founder
-completes `/join` and publishes one real, non-empty builder page. That flips
-`/b/jacob-rhinehart/json` from **404 → 200**, retires the central-call risk
-("does a real progression record render + send?"), and unblocks every GTM send
-(all gated on "builder #1 live"). **Verified still 404 on 2026-06-12** —
-slipped 19+ days past the 2026-05-21 kill rule. Nothing else on the board
-beats this.
+**Flip one real project public — one click, not a 30-minute `/join`.**
+The page is already live: `/b/jacobrhinehart/json` returns **200** and
+server-renders (account "Jacob Rhinehart", GitHub linked). The public record
+reads empty (`projects: 0`) **only because the founder's real projects are
+private** (founder-confirmed 2026-06-14). Making one project public retires
+the central-call risk ("does a real progression record render + send?") and
+unblocks every GTM send (all gated on "builder #1 live" = a non-empty public
+page). The earlier "still 404" readings were checking the wrong handle
+(`jacob-rhinehart` with a hyphen, never registered); the real handle is
+`jacobrhinehart`. The "slipped 19+ days" framing tracked that false 404,
+not real state. Nothing else on the board beats this one toggle.
 
 ## Layer × State
 
@@ -40,7 +43,8 @@ and Product are now *committed* (MISSION.md / POSITIONING.md), up from "set."
 
 ## Market side (founder-set)
 
-- Validation: 0 real builder pages
+- Validation: 0 *public* real builder pages (founder's own page is live with
+  real projects, currently private — one toggle from being the first)
 - Distribution: 0 channels live · 3 named & ready (UB Hacking Devpost, MOS, ACM)
 - Retention: no return data yet
 
@@ -61,9 +65,12 @@ and Product are now *committed* (MISSION.md / POSITIONING.md), up from "set."
 
 ## Drift flags
 
-1. **Dogfood gate closed (binding)** — `/b/jacob-rhinehart/json` = HTTP 404,
-   re-verified 2026-06-12. The central call has 0 real instances. Everything
-   downstream waits on this one non-build action.
+1. **Dogfood gate one-click-from-open (binding)** — `/b/jacobrhinehart/json`
+   = HTTP 200, re-verified 2026-06-14; real projects exist but are private, so
+   the public record reads `projects: 0`. The central call has 0 *public*
+   instances. Prior "404" readings checked the wrong handle (`jacob-rhinehart`,
+   hyphenated, never registered). Everything downstream waits on one visibility
+   toggle, not a build.
 2. Storage convergence COMPLETE (06-11): `WorkEntry` is the one stored shape.
    Remaining = dead-code deletion only (orphaned milestone routes/service/rules),
    held for sign-off.

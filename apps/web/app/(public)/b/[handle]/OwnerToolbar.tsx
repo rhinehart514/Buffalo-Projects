@@ -216,7 +216,7 @@ export function OwnerToolbar({
           {/* Blocks: show/hide + reorder. Constrained to the real block set, so
               the page can't be made empty or ugly — only arranged. */}
           <div className="flex flex-col gap-1.5">
-            <p className="text-[10px] uppercase tracking-wider text-foreground-secondary/60">
+            <p className="text-[10px] uppercase tracking-wider text-foreground-secondary">
               Blocks
             </p>
             <ul className="flex flex-col">
@@ -277,7 +277,7 @@ export function OwnerToolbar({
           {/* Theme: curated presets only — autonomy over tone, never a color
               picker, so it always stays on-brand. */}
           <div className="flex flex-col gap-1.5 border-t border-border pt-2.5">
-            <p className="text-[10px] uppercase tracking-wider text-foreground-secondary/60">
+            <p className="text-[10px] uppercase tracking-wider text-foreground-secondary">
               Theme
             </p>
             <div className="flex flex-wrap gap-2">
@@ -373,7 +373,7 @@ export function OwnerToolbar({
         </div>
         {/* Send your work row */}
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-border pt-1.5">
-          <span className="mr-1 text-[10px] uppercase tracking-wider text-foreground-secondary/50">
+          <span className="mr-1 text-[10px] uppercase tracking-wider text-foreground-secondary">
             Send your work
           </span>
           <Button

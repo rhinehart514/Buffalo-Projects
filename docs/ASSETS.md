@@ -8,9 +8,11 @@ against a live source.
 
 ## Customers / users
 - **Zero real builders.** Live and deployed, but pre-outreach. As of
-  2026-06-08 no real, published, non-empty builder page exists in
-  production (`/b/jacob-rhinehart/json` returned 404). The dogfood gate in
-  `gtm/outreach-targets.md` is still closed.
+  2026-06-14 the founder's own page is live (`/b/jacobrhinehart/json` =
+  HTTP 200, GitHub linked) but its real projects are private, so no
+  non-empty *public* builder page exists yet. Prior "404" readings used the
+  wrong handle (`jacob-rhinehart`, hyphen). The dogfood gate in
+  The dogfood gate is one visibility toggle from open.
 - No revenue. Nothing is priced or charged.
 
 ## Accumulated data
