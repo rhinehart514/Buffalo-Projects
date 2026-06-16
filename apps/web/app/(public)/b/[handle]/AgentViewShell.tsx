@@ -15,12 +15,30 @@
  */
 
 import { ExternalLink, Link2 } from "lucide-react";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { toast } from "sonner";
 
 import { Badge, Button, Surface } from "@/components/ui-next";
 import { cn } from "@/lib/utils";
 import { withViewTransition } from "@/lib/viewTransitions";
+
+/** Honors prefers-reduced-motion so the view swap doesn't crossfade. */
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 type RecordView = "human" | "agent";
 
@@ -88,7 +106,12 @@ export function AgentViewShell({
 
   const toggleTo = useCallback(
     (next: RecordView) => {
-      // Crossfade the record between its two representations.
+      // Crossfade the record between its two representations — unless the
+      // viewer prefers reduced motion, in which case swap instantly.
+      if (prefersReducedMotion()) {
+        switchView(next);
+        return;
+      }
       withViewTransition(() => switchView(next));
     },
     [switchView],
@@ -104,64 +127,128 @@ export function AgentViewShell({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const reactId = useId();
+  const panelId = `record-view-panel-${reactId}`;
+  const humanTabId = `record-view-tab-human-${reactId}`;
+  const agentTabId = `record-view-tab-agent-${reactId}`;
+  const humanRef = useRef<HTMLButtonElement>(null);
+  const agentRef = useRef<HTMLButtonElement>(null);
+
+  // Roving arrow-key navigation across the two tabs (WAI-ARIA tabs pattern):
+  // ArrowLeft/Right move and activate; the active tab is the only tab stop.
+  const onTabKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLButtonElement>) => {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        const next: RecordView = view === "human" ? "agent" : "human";
+        toggleTo(next);
+        (next === "human" ? humanRef : agentRef).current?.focus();
+      }
+    },
+    [view, toggleTo],
+  );
+
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex justify-end">
+      <div className="flex items-center justify-end gap-2.5">
+        <span
+          id={`record-view-label-${reactId}`}
+          className="text-[11px] uppercase tracking-[0.1em] text-foreground-tertiary"
+        >
+          View
+        </span>
         <div
-          role="group"
+          role="tablist"
           aria-label="Record representation"
+          aria-labelledby={`record-view-label-${reactId}`}
+          aria-orientation="horizontal"
           className="flex items-center rounded-full border border-border p-0.5"
         >
-          <ViewTab active={view === "human"} onClick={() => toggleTo("human")}>
+          <ViewTab
+            ref={humanRef}
+            id={humanTabId}
+            controls={panelId}
+            active={view === "human"}
+            onActivate={() => toggleTo("human")}
+            onKeyDown={onTabKeyDown}
+          >
             Record
           </ViewTab>
-          <ViewTab active={view === "agent"} onClick={() => toggleTo("agent")}>
+          <ViewTab
+            ref={agentRef}
+            id={agentTabId}
+            controls={panelId}
+            active={view === "agent"}
+            onActivate={() => toggleTo("agent")}
+            onKeyDown={onTabKeyDown}
+          >
             Agent view
           </ViewTab>
         </div>
       </div>
 
-      {view === "human" ? (
-        children
-      ) : (
-        <AgentTwin
-          handle={handle}
-          jsonPath={jsonPath}
-          twin={twin}
-          loading={loading}
-          failed={failed}
-          onRetry={() => void fetchTwin()}
-        />
-      )}
+      <div
+        id={panelId}
+        role="tabpanel"
+        aria-labelledby={view === "human" ? humanTabId : agentTabId}
+        tabIndex={0}
+        className="focus-visible:outline-hidden"
+      >
+        {view === "human" ? (
+          children
+        ) : (
+          <AgentTwin
+            handle={handle}
+            jsonPath={jsonPath}
+            twin={twin}
+            loading={loading}
+            failed={failed}
+            onRetry={() => void fetchTwin()}
+          />
+        )}
+      </div>
     </div>
   );
 }
 
-function ViewTab({
-  active,
-  onClick,
-  children,
-}: {
+interface ViewTabProps {
   active: boolean;
-  onClick: () => void;
+  onActivate: () => void;
+  onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => void;
   children: ReactNode;
-}) {
+  id: string;
+  controls: string;
+}
+
+const ViewTab = forwardRef<HTMLButtonElement, ViewTabProps>(function ViewTab(
+  { active, onActivate, onKeyDown, children, id, controls },
+  ref,
+) {
   return (
     <button
+      ref={ref}
       type="button"
-      onClick={onClick}
-      aria-pressed={active}
+      role="tab"
+      id={id}
+      aria-selected={active}
+      aria-controls={controls}
+      // Roving tabindex: only the active tab is in the tab order.
+      tabIndex={active ? 0 : -1}
+      onClick={onActivate}
+      onKeyDown={onKeyDown}
       className={cn(
-        "rounded-full px-3 py-1 text-[12px] transition-colors duration-200",
+        // 44px touch target via h-11; visible rationed-blue focus ring.
+        "inline-flex h-11 items-center rounded-full px-3.5 text-[12px] transition-colors duration-200 focus-blue motion-reduce:transition-none",
         active
           ? "bg-foreground/10 font-medium text-foreground"
-          : "text-foreground-tertiary hover:text-foreground-secondary",
+          : // Inactive raised to -secondary so it passes APCA, not -tertiary.
+            "text-foreground-secondary hover:text-foreground",
       )}
     >
       {children}
     </button>
   );
-}
+});
 
 function AgentTwin({
   handle,
@@ -232,10 +319,14 @@ function AgentTwin({
         </div>
       </div>
 
-      <div className="overflow-x-auto px-5 py-5 sm:px-7">
+      <div
+        role="status"
+        aria-live="polite"
+        className="max-h-[32rem] overflow-auto px-5 py-5 sm:px-7"
+      >
         {loading && (
           <p className="font-mono text-[12px] text-foreground-tertiary">
-            Fetching {jsonPath.split("?")[0]} …
+            Reading {jsonPath.split("?")[0]} …
           </p>
         )}
         {failed && !loading && (

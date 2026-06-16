@@ -1,6 +1,7 @@
 "use client";
 
-import { ExternalLink, Plus, Settings } from "lucide-react";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import { ExternalLink, Plus, Send, Settings } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
 import {
@@ -14,101 +15,42 @@ import {
 import { toast } from "sonner";
 
 import { AllActivityDrawer } from "./components/AllActivityDrawer";
+import { FeaturedRecord } from "./components/FeaturedRecord";
 import { NewProjectModal } from "./components/NewProjectModal";
 import {
   RecognitionLine,
   type RecognitionMilestone,
 } from "./components/RecognitionLine";
+import {
+  RecordModeToggle,
+  type RecordMode,
+} from "./components/RecordModeToggle";
+import { RecordPreview } from "./components/RecordPreview";
+import { RecordSources } from "./components/RecordSources";
 import { WorkspaceProjects } from "./components/WorkspaceProjects";
 import { useAgentPresence, type PresenceFlash } from "./hooks/useAgentPresence";
 import { useAppData } from "./hooks/useAppData";
-import { buildWorkLog, type LogEntry } from "./lib/workLog";
+import { buildWorkLog } from "./lib/workLog";
 
 import {
   Button,
+  Display,
   EmptyState,
   MatchCard,
   MaterialLayer,
   MobileActionDock,
   PageShell,
-  RecordHero,
   Select,
-  Skeleton,
   Textarea,
-  VelocityGraph,
   type Match,
-  type RecordHeroStat,
-  type VelocityDay,
 } from "@/components/ui-next";
 import { TheField } from "@/components/visual/TheField";
+import { ANIMATIONS } from "@/lib/animations";
 import { VT_RECORD, vtStyle } from "@/lib/continuity";
+import { curateProjects } from "@/lib/curation";
 import { deriveRoutingReadiness, qualifyingMatches } from "@/lib/readiness";
 import { useAuthStore } from "@/stores/authStore";
 import type { Project } from "@/types/domain";
-
-// ── Cadence band gate ────────────────────────────────────────────────
-// The hub graduates: the contribution-style cadence band only appears once the
-// record proves a real rhythm (≥5 distinct active days), mirroring the public
-// record's gate so a sparse hub never leads with empty squares.
-const VELOCITY_REVEAL_DAYS = 5;
-const VELOCITY_WINDOW_WEEKS = 16;
-
-function isoDay(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-    d.getDate(),
-  ).padStart(2, "0")}`;
-}
-
-/** Build the cadence series (oldest→newest) + the distinct active-day count. */
-function buildVelocity(
-  log: LogEntry[],
-  now: Date,
-): { days: VelocityDay[]; activeDays: number } {
-  const counts = new Map<string, number>();
-  for (const entry of log) {
-    const d = entry.date instanceof Date ? entry.date : new Date(entry.date);
-    if (Number.isNaN(d.getTime())) {
-      continue;
-    }
-    const key = isoDay(d);
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  const total = VELOCITY_WINDOW_WEEKS * 7;
-  const start = new Date(now);
-  start.setDate(start.getDate() - (total - 1));
-  const days: VelocityDay[] = [];
-  for (let i = 0; i < total; i++) {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
-    const key = isoDay(d);
-    days.push({ date: key, count: counts.get(key) ?? 0 });
-  }
-  return { days, activeDays: counts.size };
-}
-
-function timeAgo(date: Date | string | undefined | null): string {
-  if (!date) {
-    return "—";
-  }
-  const d = date instanceof Date ? date : new Date(date);
-  if (Number.isNaN(d.getTime())) {
-    return "—";
-  }
-  const seconds = Math.floor((Date.now() - d.getTime()) / 1000);
-  if (seconds < 60) {
-    return "just now";
-  }
-  if (seconds < 3600) {
-    return `${Math.floor(seconds / 60)}m ago`;
-  }
-  if (seconds < 86400) {
-    return `${Math.floor(seconds / 3600)}h ago`;
-  }
-  if (seconds < 604800) {
-    return `${Math.floor(seconds / 86400)}d ago`;
-  }
-  return `${Math.floor(seconds / 604800)}w ago`;
-}
 
 // ─── Quick-log composer (demoted: survives, but no longer the home) ──
 // A builder can still jot a cross-project update; it is a quiet utility beneath
@@ -253,7 +195,13 @@ export function HomeScreen() {
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [newProjectMode, setNewProjectMode] = useState<"url" | "photo">("url");
   const [activityOpen, setActivityOpen] = useState(false);
+  // The one object, two modes: TEND (edit) ↔ PREVIEW (how a stranger sees it).
+  const [recordMode, setRecordMode] = useState<RecordMode>("tend");
   const workComposerRef = useRef<HTMLTextAreaElement>(null);
+  const reduceMotion = useReducedMotion() ?? false;
+  // Polite announcement for a live agent write (the moat moment) — fired to AT
+  // even on the reduced-motion path, distinct from the visual card flash.
+  const [agentAnnounce, setAgentAnnounce] = useState("");
 
   useEffect(() => {
     if (searchParams.get("new") === "1") {
@@ -292,8 +240,6 @@ export function HomeScreen() {
     [projects],
   );
   const log = useMemo(() => buildWorkLog(workEntries), [workEntries]);
-  // Cadence series + active-day count for the gated "Cadence" band.
-  const velocity = useMemo(() => buildVelocity(log, new Date()), [log]);
 
   // ── PRESENCE intensity (ambient half) ──
   // TheField behind the header lives off the builder's REAL recent cadence —
@@ -318,8 +264,11 @@ export function HomeScreen() {
       }
       return acc + (1 - age / WINDOW_MS);
     }, 0);
-    // ~5 weighted recent updates saturates the field; clamp to 0..1.
-    return Math.max(0, Math.min(1, weight / 5));
+    // ~5 weighted recent updates saturates the field; clamp to a calm baseline
+    // (0.14) .. 1. The floor is honest: it is not faked energy but a "the studio
+    // is lit" baseline so a brand-new record (chapter one) opens to a place with
+    // atmosphere, not a dead near-black band. More shipping still reads louder.
+    return Math.max(0.14, Math.min(1, weight / 5));
   }, [workEntries]);
 
   // ── Routing readiness ("the product notices you") ──
@@ -405,6 +354,9 @@ export function HomeScreen() {
         });
         // One honest blue settle across the field, keyed to this write.
         setPresenceFlashKey(event.entryId);
+        // Announce the moat moment to assistive tech — fires regardless of the
+        // visual flash / reduced motion.
+        setAgentAnnounce(`Your agent added an update: ${event.title}`);
         // Pull the new entry in so it staggers into the flashing card.
         void fetchData();
       },
@@ -482,17 +434,55 @@ export function HomeScreen() {
   ]);
 
   // ── Loading / empty / error states ──
+  // All states share the 1000px container so navigating between them never
+  // reflows the column width.
   if (viewState === "loading") {
+    // A structured skeleton mirroring the real composition (slim identity row +
+    // statement headline + subhead + stacked project placeholders), on the
+    // static atmospheric field so the surface is a place from first paint.
     return (
-      <PageShell contentClassName="max-w-[1000px]">
-        <Skeleton variant="card" className="h-[400px]" />
+      <PageShell contentClassName="max-w-[1000px] md:pl-0 pb-24">
+        <div
+          className="relative -mx-4 -mt-6 mb-8 px-4 pb-2 pt-8 sm:-mx-8 sm:px-8"
+          aria-busy
+          role="status"
+        >
+          <TheField intensity={0.14} />
+          <div className="relative z-10 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="size-9 shrink-0 rounded-full bg-muted/70" />
+              <div className="flex flex-col gap-1.5">
+                <div className="h-3 w-28 rounded bg-muted/70" />
+                <div className="h-2.5 w-20 rounded bg-muted/55" />
+              </div>
+            </div>
+            <div className="h-8 w-32 rounded-control bg-muted/55" />
+          </div>
+          <div className="relative z-10 mt-7 flex flex-col gap-3">
+            <div className="h-9 w-3/4 rounded bg-muted/70 sm:w-1/2" />
+            <div className="h-3 w-40 rounded bg-muted/55" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-4">
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className="rounded-card border border-border bg-card p-5"
+            >
+              <div className="h-4 w-1/3 rounded bg-muted/70" />
+              <div className="mt-3 h-2 w-24 rounded-full bg-muted/55" />
+              <div className="mt-4 h-3 w-2/3 rounded bg-muted/55" />
+            </div>
+          ))}
+        </div>
+        <span className="sr-only">Loading your record…</span>
       </PageShell>
     );
   }
 
   if (viewState === "error") {
     return (
-      <PageShell contentClassName="max-w-[760px]">
+      <PageShell contentClassName="max-w-[1000px] md:pl-0">
         <EmptyState
           variant="error"
           title="Could not load"
@@ -518,169 +508,307 @@ export function HomeScreen() {
   }
 
   if (viewState === "not-builder" || !builder) {
+    // Chapter one — not an empty form. The atmospheric shell + an editorial
+    // invitation, so even a brand-new account opens to a lit place.
     return (
-      <PageShell contentClassName="max-w-[760px]">
-        <EmptyState
-          title="Start with one piece of work"
-          description="Paste something you shipped to create the work page owned by this account."
-          action={{ label: "Show your work", href: "/join" }}
-        />
+      <PageShell contentClassName="max-w-[1000px] md:pl-0 pb-24">
+        <div className="relative -mx-4 -mt-6 px-4 pb-12 pt-16 sm:-mx-8 sm:px-8">
+          <TheField intensity={0.18} />
+          <div className="relative z-10 flex flex-col items-start gap-5">
+            <Display as="h1" size="md">
+              Start with one piece of work
+            </Display>
+            <p className="max-w-[48ch] text-[15px] leading-7 text-foreground-secondary">
+              Paste something you shipped — a repo, a live link, a doc, or a
+              plain description — and it becomes the first project on the record
+              you can send. Your record grows every time you log work.
+            </p>
+            <Button asChild size="lg" leftIcon={<Plus size={16} />}>
+              <Link href="/join">Show your work</Link>
+            </Button>
+          </div>
+        </div>
       </PageShell>
     );
   }
 
-  // At-a-glance counters for the record header. Factual counts, never a score
-  // or a meter — thinness reads as chapter one, not a ladder.
-  const lastShipped = log.reduce<Date | null>(
-    (latest, e) => (latest && latest > e.date ? latest : e.date),
-    builder.lastActiveAt ?? null,
-  );
-  const stats: RecordHeroStat[] = [
-    {
-      value: projects.length,
-      label: projects.length === 1 ? "Project" : "Projects",
-    },
-    { value: log.length, label: log.length === 1 ? "Update" : "Updates" },
-    { value: timeAgo(lastShipped), label: "Last shipped" },
-  ];
+  // The focal — the strongest piece of work, the thing the studio opens on.
+  // Mirror the public record + WorkspaceProjects: the explicitly featured
+  // project, else the strongest foreground one. When it resolves, it LOOMS as
+  // the featured RecordCard above everything and is dropped from the list below
+  // so it never renders twice.
+  const { featured: curatedFeatured, foreground } = curateProjects(projects);
+  const focalProject: Project | null = curatedFeatured ?? foreground[0] ?? null;
+  const focalEntries = focalProject
+    ? log.filter((e) => e.projectId === focalProject.id)
+    : [];
+  const focalHasAgent = focalEntries.some((e) => e.actor.kind === "agent");
+  const trackLabel = builder.track
+    ? builder.track.charAt(0).toUpperCase() + builder.track.slice(1)
+    : "";
+  const meta = [trackLabel, builder.location?.city ?? "Buffalo"]
+    .filter(Boolean)
+    .join(" · ");
+
+  // The quiet subhead under the focal headline — counts demoted to one line,
+  // computed from the same per-project liveness the cards use. Pluralization-safe.
+  const projectCount = projects.length;
+  const liveCount = projects.filter(
+    (p) => p.projectUrlStatus === "live",
+  ).length;
+  const subhead =
+    projectCount > 0
+      ? `${projectCount} ${projectCount === 1 ? "project" : "projects"} in motion${
+          liveCount > 0 ? ` · ${liveCount} live` : ""
+        }`
+      : "Your record starts with one project";
+
+  // Real source connection state, derived from the builder's own data. MCP + CLI
+  // ride the one API key, so they share a single `agentConnected` truth.
+  const githubConnected = Boolean(builder.githubUsername);
+  const agentConnected = Boolean(builder.hasApiKey);
+
+  const handleCopyPublicLink = async () => {
+    if (!builder.handle) {
+      return;
+    }
+    try {
+      const url = `${window.location.origin}/b/${builder.handle}`;
+      await navigator.clipboard.writeText(url);
+      toast.success("Public link copied");
+    } catch {
+      toast.error("Could not copy link");
+    }
+  };
 
   return (
-    <PageShell contentClassName="max-w-[1000px] pb-24">
+    <PageShell contentClassName="max-w-[1000px] md:pl-0 pb-24">
       {/* PRESENCE — the hub is its canonical home. TheField sits BEHIND the
           header: a low, living brand texture whose energy scales with the
           builder's REAL recent cadence, plus a single blue settle on each real
           agent write (presenceFlashKey). Reduced-motion + no-WebGL fall back to
           a calm static gradient (handled inside TheField). aria-hidden,
           pointer-events-none, masked to fade at the edges so copy always wins. */}
-      <div className="relative -mx-4 -mt-2 mb-2 px-4 pt-2 sm:-mx-8 sm:px-8">
+      <div
+        className="relative -mx-4 -mt-6 mb-8 px-4 pb-2 pt-8 sm:-mx-8 sm:px-8"
+        style={vtStyle(VT_RECORD)}
+      >
         <TheField intensity={recentCadence} flashKey={presenceFlashKey} />
-        {/* CONTINUITY: the record shell. Navigating between the public record
-            (/b/[handle], reading mode) and here (tend mode) morphs this header
-            into the public identity frame — both carry VT_RECORD, one per page,
-            so the record persists across the read/tend boundary instead of
-            hard-cutting. TheField stays out of the morph (it sits behind). */}
-        <RecordHero
-          style={vtStyle(VT_RECORD)}
-          className="relative z-10"
-          name={builder.name}
-          track={builder.track}
-          location={builder.location?.city ?? "Buffalo"}
-          oneLiner={builder.oneLiner}
-          avatarUrl={builder.avatarUrl}
-          stats={stats}
-          actions={
-            <>
-              <Button asChild variant="ghost" leftIcon={<Settings size={16} />}>
-                <Link href="/app/settings">Settings</Link>
-              </Button>
-              {builder.handle ? (
+
+        {/* CONTINUITY: the record shell carries VT_RECORD (one per page) so the
+            inside (tend) morphs into the public identity frame (read) across the
+            boundary. TheField stays behind the morph.
+
+            IDENTITY RIBBON — quiet by design: who you are sits as a low line so
+            it never competes with the focal. The old grid-of-equals (a big
+            "Your record" head over a three-up MetricTile band) is gone; the
+            studio opens on the WORK, not a stat grid. */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            {builder.avatarUrl ? (
+              <img
+                src={builder.avatarUrl}
+                alt=""
+                className="size-9 shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden
+                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-[13px] font-semibold text-foreground-secondary"
+              >
+                {builder.name.trim().charAt(0).toUpperCase() || "?"}
+              </span>
+            )}
+            <span className="min-w-0">
+              <span className="block truncate text-[14px] font-semibold text-foreground">
+                {builder.name}
+              </span>
+              {meta ? (
+                <span className="block truncate text-[12px] text-foreground-secondary">
+                  {meta}
+                </span>
+              ) : null}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* The primary object-level control: tend vs preview. */}
+            <RecordModeToggle mode={recordMode} onChange={setRecordMode} />
+            {/* Send appears ONLY in preview mode — copy the public link. */}
+            {recordMode === "preview" ? (
+              builder.handle ? (
                 <Button
-                  asChild
-                  variant="secondary"
-                  leftIcon={<ExternalLink size={16} />}
+                  size="sm"
+                  leftIcon={<Send size={14} />}
+                  onClick={() => void handleCopyPublicLink()}
                 >
-                  <Link href={`/b/${builder.handle}`}>Your public page</Link>
+                  Send
                 </Button>
               ) : (
                 <Button
-                  variant="secondary"
-                  leftIcon={<ExternalLink size={16} />}
+                  size="sm"
+                  leftIcon={<Send size={14} />}
                   disabled
                   title="Set a handle in Settings to get your public page"
                 >
-                  Your public page
+                  Send
                 </Button>
-              )}
-            </>
-          }
-        />
-      </div>
-
-      <div className="mt-2 flex flex-col gap-10">
-        {recognition ? <RecognitionLine milestone={recognition} /> : null}
-
-        {/* The record, project-centric — tend mode mirrors the public page. */}
-        <WorkspaceProjects
-          projects={projects}
-          vouches={vouches}
-          log={log}
-          builderHandle={builder.handle ?? null}
-          onChanged={() => void fetchData()}
-          onNewProject={() => openNewProject("url")}
-          agentFlash={agentFlash}
-          onFlashSettled={onFlashSettled}
-        />
-
-        {/* Opportunities — the routing payoff, revealed inline once unlocked.
-            Top qualifying matches here; the full set lives in the destination. */}
-        {routing.unlocked ? (
-          <section aria-label="Opportunities" className="flex flex-col gap-4">
-            <div className="flex items-end justify-between gap-4">
-              <p className="eyebrow">Opportunities</p>
-              <Link
-                href="/app/opportunities"
-                className="text-[12px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
-              >
-                See all
-              </Link>
-            </div>
-            {matches.length > 0 ? (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {matches.slice(0, 2).map((match) => (
-                  <MatchCard
-                    key={match.opportunity.id}
-                    match={match}
-                    recordUrl={builder.handle ? `/b/${builder.handle}` : null}
-                  />
-                ))}
-              </div>
-            ) : (
-              <p className="max-w-[560px] text-[13px] leading-6 text-foreground-secondary">
-                Routing&apos;s open. No qualifying Buffalo matches yet — keep
-                shipping and the right ones surface here.
-              </p>
-            )}
-          </section>
-        ) : null}
-
-        {/* Cadence — the contribution-style band, gated on a real rhythm so a
-            sparse record never leads with empty squares. */}
-        {velocity.activeDays >= VELOCITY_REVEAL_DAYS ? (
-          <section
-            aria-label="Shipping cadence"
-            className="flex flex-col gap-3"
-          >
-            <p className="eyebrow">Cadence</p>
-            <VelocityGraph
-              data={velocity.days}
-              size="md"
-              intensity="relative"
-              showMonths
-              showWeekdays
-            />
-          </section>
-        ) : null}
-
-        {/* Demoted quick-log + the quiet "all activity" link. */}
-        {projects.length > 0 ? (
-          <div className="flex flex-col gap-4">
-            <QuickLog
-              projects={projects}
-              onSaved={() => void fetchData()}
-              titleRef={workComposerRef}
-            />
-            {log.length > 0 ? (
-              <button
-                type="button"
-                onClick={() => setActivityOpen(true)}
-                className="self-start text-[12px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
-              >
-                See all activity
-              </button>
+              )
             ) : null}
+            {/* Settings demoted to a quiet icon-only control. */}
+            <Button
+              asChild
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Settings"
+            >
+              <Link href="/app/settings">
+                <Settings size={16} />
+              </Link>
+            </Button>
+          </div>
+        </div>
+
+        {/* THE FOCAL HEADLINE — the editorial statement the studio opens on.
+            One monumental line, hierarchy from size/weight/space (not color),
+            with the counts demoted to one quiet subhead beneath it. Tend-only:
+            preview foregrounds the public identity instead. */}
+        {recordMode === "tend" ? (
+          <div className="relative z-10 mt-7">
+            <Display as="h1" size="md">
+              Where your work is at
+            </Display>
+            <p className="mt-2 text-[13px] text-foreground-secondary">
+              {subhead}
+            </p>
+          </div>
+        ) : null}
+
+        {/* THE FOCAL — the one monumental thing. The strongest work looms here
+            as the featured RecordCard; you open to a studio, not a task list.
+            Its own disclosure reveals the recent work in place; "Open project"
+            deep-links to the project's full tend surface, morphing via the
+            shared vt-project name. Only in tend mode — preview shows the public
+            face below. */}
+        {recordMode === "tend" && focalProject ? (
+          <div className="relative z-10 mt-6">
+            <FeaturedRecord
+              project={focalProject}
+              entries={focalEntries}
+              hasAgentActivity={focalHasAgent}
+              builder={{
+                name: builder.name,
+                ...(builder.avatarUrl ? { avatarUrl: builder.avatarUrl } : {}),
+              }}
+            />
           </div>
         ) : null}
       </div>
+
+      {/* The body turns around as ONE object: tend (edit) ↔ preview (send). The
+          identity bar + headline stay mounted above; only this region morphs. */}
+      <AnimatePresence mode="wait" initial={false}>
+        {recordMode === "tend" ? (
+          <m.div
+            key="tend"
+            initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={ANIMATIONS.transition.micro}
+            className="flex flex-col gap-10"
+          >
+            {recognition ? <RecognitionLine milestone={recognition} /> : null}
+
+            {/* The record, project-centric. The focal owns the featured slot, so
+                this surface drops it and lists the REST. */}
+            <WorkspaceProjects
+              projects={projects}
+              vouches={vouches}
+              log={log}
+              builderHandle={builder.handle ?? null}
+              onChanged={() => void fetchData()}
+              onNewProject={() => openNewProject("url")}
+              agentFlash={agentFlash}
+              onFlashSettled={onFlashSettled}
+              focalProjectId={focalProject?.id ?? null}
+            />
+
+            {/* Sources — first-class proof the record fills itself, bound to
+                REAL connection state. */}
+            {projects.length > 0 ? (
+              <RecordSources
+                githubConnected={githubConnected}
+                agentConnected={agentConnected}
+              />
+            ) : null}
+
+            {/* Opportunities — the routing payoff, revealed inline once unlocked
+                AND only when real matches exist (don't assert "no matches"
+                before /api/targets resolves). The full set lives in the door. */}
+            {routing.unlocked && matches.length > 0 ? (
+              <section
+                aria-label="Opportunities"
+                className="flex flex-col gap-4"
+              >
+                <div className="flex items-end justify-between gap-4">
+                  <p className="eyebrow">Opportunities</p>
+                  <Link
+                    href="/app/opportunities"
+                    className="text-[12px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                  >
+                    See all
+                  </Link>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {matches.slice(0, 2).map((match) => (
+                    <MatchCard
+                      key={match.opportunity.id}
+                      match={match}
+                      recordUrl={builder.handle ? `/b/${builder.handle}` : null}
+                    />
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {/* Demoted quick-log + the quiet "all activity" link. */}
+            {projects.length > 0 ? (
+              <div className="flex flex-col gap-4">
+                <QuickLog
+                  projects={projects}
+                  onSaved={() => void fetchData()}
+                  titleRef={workComposerRef}
+                />
+                {log.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setActivityOpen(true)}
+                    className="self-start text-[12px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                  >
+                    See all activity
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </m.div>
+        ) : (
+          <m.div
+            key="preview"
+            initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={ANIMATIONS.transition.micro}
+          >
+            <RecordPreview builder={builder} projects={projects} log={log} />
+          </m.div>
+        )}
+      </AnimatePresence>
+
+      {/* The moat moment, announced to assistive tech — a polite live region so
+          a screen-reader user is told when their agent writes into the record,
+          even though the visual flash is silent. */}
+      <span aria-live="polite" className="sr-only">
+        {agentAnnounce}
+      </span>
 
       <AllActivityDrawer
         open={activityOpen}

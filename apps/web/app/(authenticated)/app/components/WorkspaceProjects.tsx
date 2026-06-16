@@ -23,10 +23,16 @@ import { ArrowUpRight, Bot, Plus } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
+import {
+  projectEvidenceLine,
+  projectNext,
+  projectNow,
+  projectStage,
+} from "../lib/recordCardProps";
 import type { LogEntry } from "../lib/workLog";
-import { isProjectLive } from "../projects/projects-proof-triage";
 
 import { ProjectDetailPanel } from "./ProjectDetailPanel";
+import { ProjectStateBlock } from "./ProjectStateBlock";
 
 import { CatchList, CatchItem } from "@/components/motion";
 import { AddNextSlot, Badge, Button } from "@/components/ui-next";
@@ -46,91 +52,63 @@ const FLASH_TRANSPARENT = "transparent"; // the settled / neutral state
 const FLASH_HOLD_MS = 1200; // holds while the new entry staggers in
 const FLASH_SETTLE_MS = 0.6; // settles back to neutral over 600ms (EASE.gentle)
 
-function timeAgo(date: Date | string | undefined | null): string {
-  if (!date) {
-    return "";
-  }
-  const d = date instanceof Date ? date : new Date(date);
-  if (Number.isNaN(d.getTime())) {
-    return "";
-  }
-  const seconds = Math.floor((Date.now() - d.getTime()) / 1000);
-  if (seconds < 60) {
-    return "just now";
-  }
-  if (seconds < 3600) {
-    return `${Math.floor(seconds / 60)}m ago`;
-  }
-  if (seconds < 86400) {
-    return `${Math.floor(seconds / 3600)}h ago`;
-  }
-  if (seconds < 604800) {
-    return `${Math.floor(seconds / 86400)}d ago`;
-  }
-  return `${Math.floor(seconds / 604800)}w ago`;
-}
-
 // ─── Collapsed project card (inspectable object) ─────────────────────
-// One Card variant="panel" with a hairline. The blue `● Live` dot is bound to
-// projectUrlStatus === "live" — the rationed-blue truth signal, never decor.
+// A Card variant="panel" with a hairline that surfaces the STATE of the work
+// collapsed: a single two-state badge (Live / In progress — every project
+// declares its state), the stage spine, the "Now" beat with actor/source
+// provenance, and the rationed-blue "Next" edge. Blue is spent only on Live and
+// Next; everything else is neutral ink.
 
 function ProjectCard({
   project,
   flat,
-  entryCount,
+  entries,
   hasAgentActivity,
+  open,
+  controls,
   onOpen,
 }: {
   project: Project;
   /** Featured tier renders flat (no card chrome) at the top. */
   flat?: boolean;
-  entryCount: number;
+  /** This project's work-log rows, newest-first. */
+  entries: LogEntry[];
   /** True when an agent has written work here — shows a persistent Bot glyph. */
   hasAgentActivity?: boolean;
+  /** Controlled expanded state, for aria-expanded. */
+  open: boolean;
+  /** The id of the panel this toggle controls, for aria-controls. */
+  controls: string;
   onOpen: () => void;
 }) {
-  // Live status: the URL-reachable truth, distinct from publish state. Prefer
-  // the crawled projectUrlStatus; fall back to the work-live heuristic.
-  const urlLive = project.projectUrlStatus === "live";
-  const live = urlLive || isProjectLive(project);
-  const signals = [
-    entryCount > 0
-      ? `${entryCount} ${entryCount === 1 ? "update" : "updates"}`
-      : null,
-    project.privacy === "public" ? "Public" : "Private",
-    project.metricValue && project.metricLabel
-      ? `${project.metricValue} ${project.metricLabel}`
-      : null,
-  ].filter((s): s is string => Boolean(s));
+  const now = projectNow(entries);
+  const next = projectNext(project);
+  const stage = projectStage(project);
+  const evidenceLine = projectEvidenceLine(project, entries);
+  // Every project declares ONE neutral live-state fact: live (rationed blue) or
+  // in progress (neutral). Double-stating "Live" as a dot AND a label is gone.
+  const live = project.projectUrlStatus === "live";
 
   const inner = (
-    <div className="flex flex-col gap-3 text-left">
+    <div className="flex flex-col gap-4 text-left">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            {live ? (
-              <span
-                className="size-1.5 shrink-0 rounded-full bg-primary"
-                aria-hidden
-              />
-            ) : null}
-            <h3
-              className={
-                flat
-                  ? "text-[19px] font-semibold leading-tight text-foreground"
-                  : "text-[16px] font-semibold leading-tight text-foreground"
-              }
-            >
-              {project.title}
-            </h3>
-          </div>
-          {live ? (
-            <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.12em] text-primary">
-              Live
+          <h3
+            className={
+              flat
+                ? "text-[17px] font-semibold leading-tight text-foreground"
+                : "text-[16px] font-semibold leading-tight text-foreground"
+            }
+          >
+            {project.title}
+          </h3>
+          {evidenceLine ? (
+            <p className="mt-1 text-[12px] text-foreground-tertiary">
+              {evidenceLine}
             </p>
           ) : null}
         </div>
-        <span className="flex shrink-0 items-center gap-1.5">
+        <span className="flex shrink-0 items-center gap-2">
           {hasAgentActivity ? (
             <Bot
               size={13}
@@ -139,54 +117,48 @@ function ProjectCard({
               aria-label="An agent has written work here"
             />
           ) : null}
-          <span className="text-[11px] text-foreground-tertiary">
-            {timeAgo(project.lastActiveAt)}
-          </span>
+          <Badge
+            variant={live ? "success" : "secondary"}
+            appearance={live ? "light" : "ghost"}
+            size="sm"
+          >
+            {live ? (
+              <span
+                aria-hidden
+                className="mr-1.5 inline-block size-1.5 rounded-full bg-success align-middle"
+              />
+            ) : null}
+            {live ? "Live" : "In progress"}
+          </Badge>
         </span>
       </div>
 
-      {project.description ? (
-        <p
-          className={`text-[13px] leading-6 text-foreground-secondary ${
-            flat ? "" : "line-clamp-2"
-          }`}
-        >
-          {project.description}
-        </p>
-      ) : null}
-
-      {signals.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-2">
-          {signals.map((signal) => (
-            <Badge
-              key={signal}
-              variant="secondary"
-              appearance="light"
-              size="sm"
-              className="bg-background text-[10px]"
-            >
-              {signal}
-            </Badge>
-          ))}
-        </div>
-      ) : null}
+      <ProjectStateBlock
+        {...(stage ? { stage } : {})}
+        now={now}
+        {...(next ? { next } : {})}
+        freshlyAdded={entries.length === 0}
+      />
     </div>
   );
 
   if (flat) {
     // Featured renders flat — a band, not a card-in-a-card. The whole region is
-    // the open affordance.
+    // the open affordance; the disclosure label says "Expand" (it opens in
+    // place, never navigates).
     return (
       <button
         type="button"
         onClick={onOpen}
+        aria-expanded={open}
+        aria-controls={controls}
+        aria-label={`Expand ${project.title}`}
         style={vtStyle(vtProject(project.id))}
-        className="group w-full rounded-shell text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45"
-        aria-label={`Open ${project.title}`}
+        className="group w-full rounded-shell text-left transition-opacity focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background hover:opacity-95"
       >
         {inner}
-        <span className="mt-3 inline-flex items-center gap-1 text-[12px] font-medium text-foreground-secondary transition-colors group-hover:text-foreground">
-          Open project
+        <span className="mt-4 inline-flex items-center gap-1 text-[12px] font-medium text-foreground-secondary transition-colors group-hover:text-foreground">
+          Expand
           <ArrowUpRight size={13} strokeWidth={1.7} aria-hidden />
         </span>
       </button>
@@ -200,9 +172,11 @@ function ProjectCard({
     <button
       type="button"
       onClick={onOpen}
+      aria-expanded={open}
+      aria-controls={controls}
+      aria-label={`Expand ${project.title}`}
       style={vtStyle(vtProject(project.id))}
-      className="w-full rounded-card border border-border bg-background p-4 text-left transition-colors hover:border-border-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45"
-      aria-label={`Open ${project.title}`}
+      className="w-full rounded-card border border-border bg-card p-5 text-left transition-colors hover:border-border-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       {inner}
     </button>
@@ -285,18 +259,24 @@ function FlashWrapper({
 
 function QuietRow({
   project,
+  open,
+  controls,
   onOpen,
 }: {
   project: Project;
+  open: boolean;
+  controls: string;
   onOpen: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onOpen}
+      aria-expanded={open}
+      aria-controls={controls}
       style={vtStyle(vtProject(project.id))}
-      className="flex w-full items-center justify-between gap-3 rounded-card px-3 py-2.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45"
-      aria-label={`Open ${project.title}`}
+      className="flex min-h-11 w-full items-center justify-between gap-3 rounded-card px-3 py-2.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      aria-label={`Expand ${project.title}`}
     >
       <span className="min-w-0 truncate text-[13px] text-foreground-secondary">
         {project.title}
@@ -329,6 +309,12 @@ interface WorkspaceProjectsProps {
   agentFlash?: { projectId?: string; entryId: string } | null;
   /** Clears the flash once the touched card has settled. */
   onFlashSettled?: (entryId: string) => void;
+  /**
+   * The featured project is owned by the focal RecordCard above this surface,
+   * so it is dropped from this section's "Featured" slot (it would otherwise
+   * render twice and collide on its shared vt-project name).
+   */
+  focalProjectId?: string | null;
 }
 
 export function WorkspaceProjects({
@@ -340,6 +326,7 @@ export function WorkspaceProjects({
   onNewProject,
   agentFlash,
   onFlashSettled,
+  focalProjectId = null,
 }: WorkspaceProjectsProps) {
   const reduceMotion = useReducedMotion();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -364,11 +351,20 @@ export function WorkspaceProjects({
   // Mirror the public record: when nothing is explicitly featured, the
   // strongest foreground project leads as the featured packet so the workspace
   // always opens on a real anchor (and "what you tend is what you send").
-  const featured = curatedFeatured ?? foregroundAll[0] ?? null;
-  const foreground = foregroundAll.filter((p) => p.id !== featured?.id);
+  const resolvedFeatured = curatedFeatured ?? foregroundAll[0] ?? null;
+  // The focal RecordCard above owns the featured slot — when it does, this
+  // surface drops its own Featured section so the project never renders twice
+  // (and never collides on its shared vt-project name).
+  const featured =
+    focalProjectId && resolvedFeatured?.id === focalProjectId
+      ? null
+      : resolvedFeatured;
+  const foreground = foregroundAll.filter(
+    (p) => p.id !== resolvedFeatured?.id && p.id !== focalProjectId,
+  );
 
-  const entryCountFor = useCallback(
-    (id: string) => log.filter((e) => e.projectId === id).length,
+  const entriesFor = useCallback(
+    (id: string) => log.filter((e) => e.projectId === id),
     [log],
   );
   // Does this project carry any agent-written work? Drives the small persistent
@@ -389,10 +385,12 @@ export function WorkspaceProjects({
   // A project, whether collapsed (its card) or expanded (its detail panel).
   const renderProject = (project: Project, flat: boolean) => {
     const open = openId === project.id;
+    const panelId = `project-panel-${project.id}`;
     const flashing = Boolean(agentFlash && agentFlash.projectId === project.id);
     const body = open ? (
       <m.div
         key={`${project.id}-detail`}
+        id={panelId}
         initial={reduceMotion ? false : "initial"}
         animate="animate"
         variants={workspaceStagger}
@@ -413,8 +411,10 @@ export function WorkspaceProjects({
         key={project.id}
         project={project}
         flat={flat}
-        entryCount={entryCountFor(project.id)}
+        entries={entriesFor(project.id)}
         hasAgentActivity={hasAgentActivityFor(project.id)}
+        open={open}
+        controls={panelId}
         onOpen={() => toggle(project.id)}
       />
     );
@@ -507,6 +507,8 @@ export function WorkspaceProjects({
                 ) : (
                   <QuietRow
                     project={project}
+                    open={false}
+                    controls={`project-panel-${project.id}`}
                     onOpen={() => toggle(project.id)}
                   />
                 )}

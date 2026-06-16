@@ -1,28 +1,42 @@
+"use client";
+
 /**
- * RecordBento — the public record as a wall of inspectable tiles.
+ * RecordBento — the public record as ONE monumental proof, then a quiet wall.
  *
- * This is the bento layout of `/b/[handle]`: a slim identity row (name, track,
- * skills, counts), then a grid of tiles rendered FROM the builder's real record
- * (featured work, about, a vouch, the agent-readable twin, outbound links, and
- * the rest of the projects). It is a rendered VIEW of the record, not a hand-placed
- * canvas — the system fills each tile from a real field, and a tile with
- * nothing real to say is simply not rendered (the no-filler rule). A sparse
- * record gets a smaller, honest wall; it never fills with decorative squares.
+ * This is the layout of `/b/[handle]`: a slim identity row (name at editorial
+ * display scale, track, skills, counts), then the builder's STRONGEST work
+ * rendered as a single featured `RecordCard` at editorial scale — the one focal
+ * a stranger's eye hits, so the "this person ships" verdict lands in three
+ * seconds. Everything else (about, a vouch, the agent-readable twin, outbound
+ * links, the rest of the work) sits beneath it, deliberately quiet.
  *
- * Server component: no client state. The owner's arrange/hide/publish controls
- * stay on the floating OwnerToolbar, which the page renders alongside this.
+ * SPARSE STATE (the founder's literal state, and the common new-builder case):
+ * when no project is public, the page is not allowed to read as half-loaded.
+ * The GitHub ship-signal (commit cadence, repos, languages) becomes the proof
+ * focal; the cadence beat reads as "this person ships continuously"; and the
+ * record's owner gets an in-place publish prompt. The agent-readable tile and
+ * outbound links are demoted beneath the work, never the de-facto hero.
+ *
+ * Client component: the surface owns its one-shot settle entrance, the
+ * rationed-blue atmospheric light, and the owner publish gate. Each tile is
+ * still gated on real data; a sparse record renders a smaller, honest wall and
+ * never fills with decorative squares (the no-filler rule).
  */
 
+import { m, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   FileJson2,
+  GitCommitHorizontal,
   Github,
   Globe,
   Linkedin,
+  Lock,
   Twitter,
   type LucideIcon,
 } from "lucide-react";
 import { Link } from "next-view-transitions";
+import { useEffect, useState } from "react";
 
 import { formatDisplayName } from "./builderPageHelpers";
 import type {
@@ -31,7 +45,15 @@ import type {
   PublicVouch,
 } from "./publicTypes";
 
-import { Badge, Bento, BentoTile, Button } from "@/components/ui-next";
+import { Badge, Bento, BentoTile, Display } from "@/components/ui-next";
+import {
+  RecordCard,
+  type RecordCardStatus,
+  type RecordEvidenceEntry,
+} from "@/components/ui-next/RecordCard";
+import { ANIMATIONS } from "@/lib/animations";
+import { cn } from "@/lib/utils";
+import type { GitHubStats } from "@/types/domain";
 
 interface RecordBentoProps {
   builder: PublicBuilder;
@@ -44,6 +66,10 @@ interface RecordBentoProps {
   projectCount: number;
   vouchCount: number;
   workEntryCount: number;
+  /** Public GitHub ship-signal, scoped to visible projects. */
+  githubStats?: GitHubStats;
+  /** Request-time clock, threaded so relative labels don't freeze at SSR. */
+  nowMs: number;
 }
 
 export function RecordBento({
@@ -56,162 +82,701 @@ export function RecordBento({
   projectCount,
   vouchCount,
   workEntryCount,
+  githubStats,
+  nowMs,
 }: RecordBentoProps) {
+  const reduce = useReducedMotion() ?? false;
   const aboutLine = strongLine(builder.bio, 24);
   const links = outboundLinks(builder);
   const featuredVouch = vouches[0] ?? null;
 
-  return (
-    <section className="flex flex-col gap-6">
-      <RecordIdentityRow
-        builder={builder}
-        projectCount={projectCount}
-        vouchCount={vouchCount}
-        workEntryCount={workEntryCount}
-      />
+  // A record with no published project leads with whatever real ship-signal
+  // exists. The GitHub cadence is the single "this person ships" proof before a
+  // project is public; it gets promoted to a real focal in the sparse case.
+  const cadence = githubStats ? cadenceModel(githubStats) : null;
+  const isSparse = !featuredProject && otherProjects.length === 0;
+  const hasGithubSignal = Boolean(cadence && cadence.total > 0);
+  const githubFocal = isSparse && hasGithubSignal;
 
-      <Bento>
-        {/* Featured work — the hero banner. The cover image fills it when the
-            builder has one; otherwise the strongest claim carries the tile. */}
-        {featuredProject ? (
-          <FeaturedTile
+  // The owner of a thin record gets an in-place publish prompt (client-gated on
+  // uid match). A stranger sees only the honest sparse composition. With no
+  // work AND no github signal, the sparse state still needs a deliberate,
+  // aspirational read — never a flat empty canvas.
+  const sparseHasAnyProof = hasGithubSignal || aboutLine !== null;
+
+  // One-shot settle entrance: identity, then focal, then the wall. Reduced
+  // motion renders everything in place (no transform, opacity-only off).
+  const containerVariants = reduce
+    ? undefined
+    : ANIMATIONS.variants.staggerContainer;
+  const itemVariants = reduce ? undefined : staggerSettle;
+
+  return (
+    <m.section
+      className="relative flex flex-col gap-8 md:gap-10"
+      initial={reduce ? undefined : "initial"}
+      animate={reduce ? undefined : "animate"}
+      variants={containerVariants}
+    >
+      {/* Atmosphere: a single restrained light source behind the identity +
+          focal — the rationed blue only when something is genuinely live,
+          otherwise a quiet neutral wash. Not a generic gradient-orb hero; a
+          soft top-anchored light that gives the record depth and a place. */}
+      <AtmosphereLight active={hasGithubSignal || !isSparse} reduce={reduce} />
+
+      <m.div variants={itemVariants} className="relative">
+        <RecordIdentityRow
+          builder={builder}
+          projectCount={projectCount}
+          vouchCount={vouchCount}
+          workEntryCount={workEntryCount}
+          lastShippedMs={cadence?.lastShippedMs ?? null}
+          nowMs={nowMs}
+        />
+      </m.div>
+
+      {/* The one monumental focal — the strongest work at editorial scale, on
+          its own row above the quiet wall so nothing competes with it. */}
+      {featuredProject ? (
+        <m.div variants={itemVariants} className="relative">
+          <FeaturedRecord
             project={featuredProject}
             handle={handle}
             token={token}
+            nowMs={nowMs}
           />
-        ) : null}
+        </m.div>
+      ) : githubFocal && cadence ? (
+        <m.div variants={itemVariants} className="relative">
+          <GithubShipFocal cadence={cadence} builder={builder} />
+        </m.div>
+      ) : null}
 
-        {/* About — the longer self-description (the one-liner already sits in
-            the identity row; this is the distinct, fuller line). */}
-        {aboutLine ? (
-          <BentoTile span={2}>
-            <p className="eyebrow">About</p>
-            <p className="mt-3 text-[16px] leading-7 text-foreground [text-wrap:pretty]">
-              {aboutLine}
-            </p>
-          </BentoTile>
-        ) : null}
+      {/* The quiet wall — supporting facets of the record, none of which is
+          allowed to read as loud as the focal above. */}
+      <m.div variants={itemVariants} className="relative">
+        <Bento>
+          {/* GitHub ship-signal as a supporting cadence tile when work IS the
+              focal (so the green still reads, just demoted). */}
+          {!githubFocal && cadence && cadence.total > 0 ? (
+            <CadenceTile cadence={cadence} />
+          ) : null}
 
-        {/* A named witness to the work — provenance, not endorsement. */}
-        {featuredVouch ? (
-          <BentoTile span={2}>
-            <p className="eyebrow">Vouch</p>
-            {featuredVouch.text ? (
-              <p className="mt-3 flex-1 text-[15px] leading-7 text-foreground [text-wrap:pretty]">
-                &ldquo;{featuredVouch.text}&rdquo;
+          {/* About — the longer self-description. */}
+          {aboutLine ? (
+            <BentoTile span={2} className="self-start">
+              <h2 className="eyebrow">About</h2>
+              <p className="mt-3 text-[15px] leading-7 text-foreground-secondary [text-wrap:pretty]">
+                {aboutLine}
               </p>
-            ) : (
-              <div className="flex-1" />
-            )}
-            <p className="mt-4 text-[12px] font-medium text-foreground">
-              {featuredVouch.authorName}
-              {featuredVouch.authorRole ? (
-                <span className="font-normal text-foreground-secondary">
-                  {" "}
-                  / {featuredVouch.authorRole}
-                </span>
+            </BentoTile>
+          ) : null}
+
+          {/* A named witness to the work — provenance, not endorsement. */}
+          {featuredVouch ? (
+            <BentoTile span={2} className="self-start">
+              <h2 className="eyebrow">Vouch</h2>
+              {featuredVouch.text ? (
+                <p className="mt-3 text-[15px] leading-7 text-foreground [text-wrap:pretty]">
+                  &ldquo;{featuredVouch.text}&rdquo;
+                </p>
               ) : null}
-            </p>
-          </BentoTile>
-        ) : null}
+              <p className="mt-4 text-[12px] font-medium text-foreground">
+                {featuredVouch.authorName}
+                {featuredVouch.authorRole ? (
+                  <span className="font-normal text-foreground-secondary">
+                    {" "}
+                    / {featuredVouch.authorRole}
+                  </span>
+                ) : null}
+              </p>
+            </BentoTile>
+          ) : null}
 
-        {/* The agent-readable twin — the record's machine layer, and the
-            page's bold signature tile: a deep ink surface against the paper
-            canvas. The thing no portfolio has, made the loudest object here. */}
-        <BentoTile span={2} tone="dark" asChild interactive>
-          <a
-            href={`/b/${handle}/json${token ? `?token=${encodeURIComponent(token)}` : ""}`}
-          >
-            <FileJson2
-              size={22}
-              strokeWidth={1.6}
-              className="text-background/80"
-              aria-hidden
+          {/* The rest of the work — one standard RecordCard per project. */}
+          {otherProjects.map((project) => (
+            <ProjectRecord
+              key={project.id}
+              project={project}
+              handle={handle}
+              token={token}
+              nowMs={nowMs}
             />
-            <p className="mt-4 text-[17px] font-semibold text-background">
-              Agent-readable
-            </p>
-            <p className="mt-1.5 flex-1 text-[13px] leading-6 text-background/65 [text-wrap:pretty]">
-              Read this record as structured JSON, or connect it over MCP — your
-              AI co-pilot reads and writes the work directly.
-            </p>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-background/80 transition-colors group-hover:text-background">
-              View JSON
-              <ArrowUpRight size={14} strokeWidth={2} aria-hidden />
-            </span>
-          </a>
-        </BentoTile>
+          ))}
 
-        {/* Outbound links — bento.me style: each tile wears its destination's
-            identity (the platform glyph small up top, a large faded glyph as a
-            watermark), not plain text. */}
+          {/* Outbound links — collapsed into ONE compact "Links" tile so social
+              links never out-weigh the work (work-first deference). */}
+          {links.length > 0 ? <LinksTile links={links} /> : null}
+
+          {/* The agent-readable twin — demoted to a quiet supporting tile, never
+              the bold inverted signature on a sparse record. The work focal owns
+              the loudest object; this is the proof a non-human can read it too. */}
+          <AgentReadableTile handle={handle} token={token} />
+        </Bento>
+      </m.div>
+
+      {/* Owner-only publish prompt on a thin record — wired into the live body,
+          not a dead component tree. A stranger never sees this. */}
+      {isSparse ? (
+        <m.div variants={itemVariants} className="relative">
+          <OwnerPublishPrompt
+            builderUid={builder.uid}
+            hasAnyProof={sparseHasAnyProof}
+          />
+        </m.div>
+      ) : null}
+    </m.section>
+  );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ATMOSPHERE — one restrained light source (rationed blue when live)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function AtmosphereLight({
+  active,
+  reduce,
+}: {
+  active: boolean;
+  reduce: boolean;
+}) {
+  // A soft top-anchored wash that gives the flat canvas depth and a sense of
+  // place. When the record is genuinely live, the wash carries a faint rationed
+  // blue (the success/live channel); otherwise it's a neutral lift. Pointer-
+  // events-none and aria-hidden — pure atmosphere, never interactive.
+  return (
+    <m.div
+      aria-hidden
+      initial={reduce ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={
+        reduce ? undefined : { duration: 1.0, ease: ANIMATIONS.ease.out }
+      }
+      className={cn(
+        "pointer-events-none absolute -inset-x-8 -top-16 -z-10 h-[24rem]",
+        "[mask-image:radial-gradient(60%_60%_at_30%_0%,black,transparent)]",
+        active
+          ? "bg-[radial-gradient(45%_60%_at_28%_0%,hsl(var(--success)/0.10),transparent_70%)]"
+          : "bg-[radial-gradient(45%_60%_at_28%_0%,hsl(var(--foreground)/0.05),transparent_70%)]",
+      )}
+    />
+  );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// GITHUB SHIP-SIGNAL — the sparse-state proof focal (and a quiet tile)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+interface CadenceModel {
+  /** 52 weekly commit counts, oldest → newest. */
+  weeks: number[];
+  /** Total commits across the window. */
+  total: number;
+  /** Active weeks in the window. */
+  activeWeeks: number;
+  /** Public repo count. */
+  repoCount: number;
+  /** Top languages by repo share. */
+  languages: string[];
+  /** ms of the most recent ship, or null. */
+  lastShippedMs: number | null;
+  /** Peak weekly count (for bar scaling). */
+  peak: number;
+}
+
+function cadenceModel(stats: GitHubStats): CadenceModel {
+  const weeks = stats.commitActivity ?? [];
+  const total = weeks.reduce((sum, n) => sum + n, 0);
+  const activeWeeks = weeks.filter((n) => n > 0).length;
+  const peak = weeks.reduce((max, n) => (n > max ? n : max), 0);
+  const languages = Object.entries(stats.languages ?? {})
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([name]) => name);
+  const lastCommitMs = (stats.recentCommits ?? []).reduce<number | null>(
+    (latest, c) => {
+      const t = new Date(c.date).getTime();
+      if (Number.isNaN(t)) {
+        return latest;
+      }
+      return latest === null || t > latest ? t : latest;
+    },
+    null,
+  );
+  // Fall back to the synced clock if recentCommits is thin but activity exists.
+  const lastShippedMs =
+    lastCommitMs ??
+    (total > 0 && stats.syncedAt
+      ? (() => {
+          const t = new Date(stats.syncedAt).getTime();
+          return Number.isNaN(t) ? null : t;
+        })()
+      : null);
+  return {
+    weeks,
+    total,
+    activeWeeks,
+    repoCount: stats.repoCount ?? 0,
+    languages,
+    lastShippedMs,
+    peak,
+  };
+}
+
+/** A 26-week (half-year) commit bar wall — the "wall of green" ship signal. */
+function CommitWall({
+  weeks,
+  peak,
+  count = 26,
+  className,
+}: {
+  weeks: number[];
+  peak: number;
+  count?: number;
+  className?: string;
+}) {
+  const recent = weeks.slice(-count);
+  // Pad to a stable column count so the wall never reflows on a thin record.
+  const padded: number[] =
+    recent.length < count
+      ? [...new Array<number>(count - recent.length).fill(0), ...recent]
+      : recent;
+  return (
+    <div className={cn("flex items-end gap-[3px]", className)} aria-hidden>
+      {padded.map((n, i) => {
+        const ratio = peak > 0 ? n / peak : 0;
+        // Floor non-zero weeks so a single commit still reads; zero weeks sit
+        // as a faint baseline tick.
+        const heightPct = n > 0 ? 20 + ratio * 80 : 0;
+        return (
+          <span
+            key={i}
+            className={cn(
+              "w-full flex-1 rounded-[2px]",
+              n > 0 ? "bg-success/70" : "bg-foreground/[0.06]",
+            )}
+            style={{ height: n > 0 ? `${heightPct}%` : "10%" }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+/** The monumental sparse-state proof — GitHub cadence at focal scale. */
+function GithubShipFocal({
+  cadence,
+  builder,
+}: {
+  cadence: CadenceModel;
+  builder: PublicBuilder;
+}) {
+  const username = builder.githubUsername;
+  const profileHref = username ? `https://github.com/${username}` : undefined;
+  const stats: { value: string; label: string }[] = [
+    { value: String(cadence.total), label: "commits this year" },
+    { value: String(cadence.activeWeeks), label: "active weeks" },
+    ...(cadence.repoCount > 0
+      ? [
+          {
+            value: String(cadence.repoCount),
+            label: `repo${cadence.repoCount === 1 ? "" : "s"}`,
+          },
+        ]
+      : []),
+  ];
+  return (
+    <BentoTile span={4} tall tone="raised" padding="lg" className="relative">
+      <div className="flex flex-col">
+        <p className="eyebrow">Ship signal</p>
+        <Display as="h2" size="md" className="mt-2">
+          {builder.name.split(/\s+/)[0]} ships, consistently.
+        </Display>
+        <p className="mt-2 max-w-[42ch] text-[15px] leading-7 text-foreground-secondary [text-wrap:pretty]">
+          Public commit activity from connected sources — the work showing up
+          before a single project is set public.
+        </p>
+      </div>
+
+      {/* The wall of green — the half-year cadence at scale. */}
+      <CommitWall
+        weeks={cadence.weeks}
+        peak={cadence.peak}
+        count={26}
+        className="mt-6 h-20"
+      />
+
+      {/* Three oversized figures — the confident proof numbers. */}
+      <div className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
+        {stats.map((s) => (
+          <div key={s.label}>
+            <p className="text-[30px] font-semibold leading-none tabular-nums text-foreground sm:text-[36px]">
+              {s.value}
+            </p>
+            <p className="mt-1.5 text-[12px] text-foreground-tertiary">
+              {s.label}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {cadence.languages.length > 0 || profileHref ? (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          {cadence.languages.length > 0 ? (
+            <p className="text-[12px] text-foreground-tertiary">
+              {cadence.languages.join(" · ")}
+            </p>
+          ) : (
+            <span />
+          )}
+          {profileHref ? (
+            <a
+              href={profileHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 items-center gap-1.5 rounded-control px-2 text-[13px] font-medium text-foreground-secondary transition-colors duration-150 hover:text-foreground focus-blue"
+            >
+              <Github size={15} strokeWidth={1.8} aria-hidden />@{username}
+              <ArrowUpRight size={13} strokeWidth={2} aria-hidden />
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+    </BentoTile>
+  );
+}
+
+/** The demoted cadence tile when work IS the focal. */
+function CadenceTile({ cadence }: { cadence: CadenceModel }) {
+  return (
+    <BentoTile span={2} className="self-start">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="eyebrow">Cadence</h2>
+        <span className="inline-flex items-center gap-1 text-[11px] text-foreground-tertiary">
+          <GitCommitHorizontal size={13} strokeWidth={1.8} aria-hidden />
+          {cadence.total} commits
+        </span>
+      </div>
+      <CommitWall
+        weeks={cadence.weeks}
+        peak={cadence.peak}
+        count={26}
+        className="mt-4 h-10"
+      />
+      <p className="mt-3 text-[12px] text-foreground-tertiary">
+        {cadence.activeWeeks} active weeks
+        {cadence.repoCount > 0
+          ? ` · ${cadence.repoCount} repo${cadence.repoCount === 1 ? "" : "s"}`
+          : ""}
+      </p>
+    </BentoTile>
+  );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// OUTBOUND LINKS — collapsed into one compact tile
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function LinksTile({ links }: { links: LinkTileData[] }) {
+  return (
+    <BentoTile span={2} className="self-start">
+      <h2 className="eyebrow">Links</h2>
+      <ul className="mt-3 flex flex-col gap-0.5">
         {links.map((link) => (
-          <BentoTile key={link.label} asChild interactive className="relative">
-            <a href={link.href} target="_blank" rel="noopener noreferrer">
+          <li key={link.label}>
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group/link -mx-2 flex items-center gap-3 rounded-control px-2 py-2 transition-colors duration-150 hover:bg-muted/45 focus-visible:bg-muted/45 focus-blue"
+            >
               <link.Icon
-                size={64}
-                strokeWidth={1}
-                aria-hidden
-                className="pointer-events-none absolute -bottom-3 -right-2 text-foreground/[0.06] transition-transform duration-200 ease-out group-hover:scale-110"
-              />
-              <link.Icon
-                size={20}
+                size={16}
                 strokeWidth={1.8}
                 aria-hidden
-                className="text-foreground-secondary"
+                className="shrink-0 text-foreground-secondary"
               />
-              <p className="mt-auto text-[14px] font-medium text-foreground">
+              <span className="text-[13px] font-medium text-foreground">
                 {link.label}
-              </p>
-              <span className="mt-0.5 inline-flex items-center gap-1 text-[12px] text-foreground-tertiary">
+              </span>
+              <span className="ml-auto inline-flex items-center gap-1 text-[12px] text-foreground-tertiary">
                 {link.display}
                 <ArrowUpRight
                   size={13}
                   strokeWidth={1.8}
                   aria-hidden
-                  className="transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  className="transition-transform duration-200 ease-out group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 group-focus-visible/link:translate-x-0.5 group-focus-visible/link:-translate-y-0.5 motion-reduce:transition-none"
                 />
               </span>
             </a>
-          </BentoTile>
+          </li>
         ))}
-
-        {/* The rest of the work — one tile per project. */}
-        {otherProjects.map((project) => (
-          <ProjectTile
-            key={project.id}
-            project={project}
-            handle={handle}
-            token={token}
-          />
-        ))}
-      </Bento>
-    </section>
+      </ul>
+    </BentoTile>
   );
 }
 
-// ── Identity row ────────────────────────────────────────────────────
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// AGENT-READABLE — demoted supporting tile (never the bold signature here)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function AgentReadableTile({
+  handle,
+  token,
+}: {
+  handle: string;
+  token?: string;
+}) {
+  const href = `/b/${handle}/json${
+    token ? `?token=${encodeURIComponent(token)}` : ""
+  }`;
+  return (
+    <BentoTile span={2} asChild interactive className="relative self-start">
+      <a href={href} aria-label="Read this record as JSON or over MCP">
+        <FileJson2
+          size={56}
+          strokeWidth={1}
+          aria-hidden
+          className="pointer-events-none absolute -bottom-3 -right-2 text-foreground/[0.05] transition-transform duration-200 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none"
+        />
+        <FileJson2
+          size={20}
+          strokeWidth={1.8}
+          className="text-foreground-secondary"
+          aria-hidden
+        />
+        <p className="mt-auto text-[14px] font-medium text-foreground">
+          Agent-readable
+        </p>
+        <span className="mt-0.5 inline-flex items-center gap-1 text-[12px] text-foreground-tertiary">
+          Read as JSON or over MCP
+          <ArrowUpRight
+            size={13}
+            strokeWidth={1.8}
+            aria-hidden
+            className="transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:-translate-y-0.5 motion-reduce:transition-none"
+          />
+        </span>
+      </a>
+    </BentoTile>
+  );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// OWNER PUBLISH PROMPT — wired into the live body, client-gated on uid
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function OwnerPublishPrompt({
+  builderUid,
+  hasAnyProof,
+}: {
+  builderUid: string;
+  hasAnyProof: boolean;
+}) {
+  const [isOwner, setIsOwner] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void import("firebase/auth")
+      .then(({ getAuth, onAuthStateChanged }) => {
+        const auth = getAuth();
+        const unsub = onAuthStateChanged(auth, (user) => {
+          if (active) {
+            setIsOwner(user?.uid === builderUid);
+          }
+        });
+        return unsub;
+      })
+      .catch(() => {
+        // Firebase not initialized — stay hidden.
+      });
+    return () => {
+      active = false;
+    };
+  }, [builderUid]);
+
+  if (!isOwner) {
+    return null;
+  }
+
+  return (
+    <BentoTile span={4} tone="raised" padding="lg" className="relative">
+      <p className="eyebrow">Only you can see this</p>
+      <h2 className="mt-2 text-[20px] font-semibold tracking-tight text-foreground sm:text-[24px]">
+        {hasAnyProof
+          ? "Make your strongest work the first thing they see."
+          : "Publish your first project to make this record undeniable."}
+      </h2>
+      <p className="mt-2 max-w-[52ch] text-[14px] leading-6 text-foreground-secondary [text-wrap:pretty]">
+        A public project becomes the monumental focal at the top of this page —
+        the proof a stranger reads in three seconds. Private projects and work
+        entries stay private.
+      </p>
+      <div className="mt-5 flex flex-wrap items-center gap-2.5">
+        <Link
+          href="/app"
+          className="inline-flex h-11 items-center rounded-control bg-foreground px-4 text-[13px] font-semibold text-background transition-opacity duration-150 hover:opacity-90 focus-blue"
+        >
+          Publish a project
+        </Link>
+        <Link
+          href="/app/settings"
+          className="inline-flex h-11 items-center gap-1.5 rounded-control px-3 text-[13px] font-medium text-foreground-secondary transition-colors duration-150 hover:text-foreground focus-blue"
+        >
+          <Lock size={14} strokeWidth={1.8} aria-hidden />
+          Visibility settings
+        </Link>
+      </div>
+    </BentoTile>
+  );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// FEATURED + PROJECT RECORDS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function FeaturedRecord({
+  project,
+  handle,
+  token,
+  nowMs,
+}: {
+  project: PublicProjectClient;
+  handle: string;
+  token?: string;
+  nowMs: number;
+}) {
+  const href = projectHref(project, handle, token);
+  const claim =
+    (project.proofStatements && project.proofStatements[0]) ||
+    strongLine(project.description, 0) ||
+    undefined;
+  const status = projectStatus(project);
+  const skills = (project.primarySkills ?? []).slice(0, 4);
+  const evidence = projectEvidence(project);
+  const lastShipped = shippedLabel(project, nowMs);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <RecordCard
+        variant="featured"
+        title={project.title}
+        claim={claim}
+        coverImageUrl={project.coverImageUrl}
+        status={status}
+        skills={skills}
+        lastShipped={lastShipped}
+        evidence={evidence}
+        evidenceCount={evidence.length || undefined}
+        viewTransitionName={`vt-project-${project.id}`}
+      />
+      <OpenWorkLink
+        href={href}
+        projectId={project.id}
+        label={`Open ${project.title}`}
+      />
+    </div>
+  );
+}
+
+function ProjectRecord({
+  project,
+  handle,
+  token,
+  nowMs,
+}: {
+  project: PublicProjectClient;
+  handle: string;
+  token?: string;
+  nowMs: number;
+}) {
+  const href = projectHref(project, handle, token);
+  const claim =
+    (project.proofStatements && project.proofStatements[0]) ||
+    strongLine(project.description, 0) ||
+    undefined;
+  const status = projectStatus(project);
+
+  return (
+    <Link
+      href={href}
+      prefetch={false}
+      aria-label={`Open ${project.title}`}
+      className={[
+        "group/proj contents",
+        "[&>*]:cursor-pointer [&>*]:transition-[transform,box-shadow] [&>*]:duration-200 [&>*]:ease-out",
+        "hover:[&>*]:-translate-y-1 hover:[&>*]:shadow-[0_6px_12px_rgba(0,0,0,0.06),0_26px_56px_-18px_rgba(0,0,0,0.28)]",
+        "focus-visible:outline-hidden focus-visible:[&>*]:ring-2 focus-visible:[&>*]:ring-ring/50 focus-visible:[&>*]:ring-offset-2 focus-visible:[&>*]:ring-offset-background",
+        "motion-reduce:hover:[&>*]:translate-y-0 motion-reduce:[&>*]:transition-none",
+      ].join(" ")}
+    >
+      <RecordCard
+        variant="standard"
+        title={project.title}
+        claim={claim}
+        coverImageUrl={project.coverImageUrl}
+        status={status}
+        lastShipped={shippedLabel(project, nowMs)}
+        viewTransitionName={`vt-project-${project.id}`}
+      />
+    </Link>
+  );
+}
+
+function OpenWorkLink({
+  href,
+  projectId,
+  label,
+  onMedia,
+}: {
+  href: string;
+  projectId: string;
+  label?: string;
+  onMedia?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      prefetch={false}
+      style={{ viewTransitionName: `vt-project-${projectId}` }}
+      className={`inline-flex h-11 w-fit items-center gap-1.5 rounded-control px-3 text-[13px] font-medium focus-blue transition-colors duration-150 ${
+        onMedia
+          ? "text-white/85 hover:text-white"
+          : "text-foreground-secondary hover:text-foreground"
+      }`}
+    >
+      {label ?? "Open work"}
+      <ArrowUpRight size={14} strokeWidth={2} aria-hidden />
+    </Link>
+  );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// IDENTITY ROW — name at editorial display scale
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 function RecordIdentityRow({
   builder,
   projectCount,
   vouchCount,
   workEntryCount,
+  lastShippedMs,
+  nowMs,
 }: {
   builder: PublicBuilder;
   projectCount: number;
   vouchCount: number;
   workEntryCount: number;
+  lastShippedMs: number | null;
+  nowMs: number;
 }) {
-  const oneLiner = strongLine(builder.oneLiner, 18);
+  // Keep short-but-real one-liners; only drop denylisted filler.
+  const oneLiner = strongLine(builder.oneLiner, 0);
   const trackLabel = builder.evidenceTrack
     ? cap(builder.evidenceTrack)
     : builder.track === "operator"
       ? "Operator"
       : "Builder";
-  const lastActive = relativeTime(toDate(builder.lastActiveAt));
-  // Skills live with the identity now (a couple of tags never filled a whole
-  // tile). A few inline, the rest collapsed to a count.
   const tags = [...new Set(builder.tags ?? [])];
   const visibleTags = tags.slice(0, 5);
   const overflowTags = tags.length - visibleTags.length;
@@ -227,25 +792,33 @@ function RecordIdentityRow({
       : null,
   ].filter(Boolean);
 
+  // Aliveness tied to a REAL ship event, not a "last seen" timestamp. Suppressed
+  // past a staleness threshold so the record never argues against shipping.
+  const liveness = shipLiveness(lastShippedMs, nowMs);
+
   return (
-    <div className="flex flex-wrap items-start gap-4">
+    <div className="flex flex-wrap items-start gap-4 sm:gap-5">
       <Avatar src={builder.avatarUrl} name={builder.name} />
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h1 className="text-[24px] font-semibold leading-tight tracking-normal text-foreground sm:text-[28px]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <Display
+            as="h1"
+            size="md"
+            style={{ viewTransitionName: "vt-record-identity" }}
+          >
             {formatDisplayName(builder.name)}
-          </h1>
+          </Display>
           <Badge variant="secondary" appearance="light" size="sm">
             {trackLabel}
           </Badge>
         </div>
         {oneLiner ? (
-          <p className="mt-1.5 max-w-[640px] text-[15px] leading-6 text-foreground-secondary [text-wrap:pretty]">
+          <p className="mt-2.5 max-w-[44ch] text-[16px] leading-7 text-foreground-secondary [text-wrap:pretty]">
             {oneLiner}
           </p>
         ) : null}
         {visibleTags.length > 0 ? (
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
             {visibleTags.map((tag) => (
               <Badge key={tag} variant="secondary" appearance="light" size="sm">
                 {tag}
@@ -258,213 +831,92 @@ function RecordIdentityRow({
             ) : null}
           </div>
         ) : null}
-        <p className="mt-2.5 flex flex-wrap items-center gap-x-2 text-[12px] text-foreground-tertiary">
-          {counts.length > 0 ? <span>{counts.join(" · ")}</span> : null}
-          {counts.length > 0 ? <span aria-hidden>·</span> : null}
-          <span>{lastActive}</span>
-        </p>
+        {counts.length > 0 || liveness ? (
+          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-foreground-tertiary">
+            {counts.length > 0 ? <span>{counts.join(" · ")}</span> : null}
+            {counts.length > 0 && liveness ? <span aria-hidden>·</span> : null}
+            {liveness ? (
+              <span className="inline-flex items-center gap-1.5 text-foreground-secondary">
+                {liveness.live ? (
+                  <span
+                    aria-hidden
+                    className="size-1.5 rounded-full bg-success"
+                  />
+                ) : null}
+                {liveness.label}
+              </span>
+            ) : null}
+          </p>
+        ) : null}
       </div>
     </div>
   );
 }
 
-// ── Project tiles ───────────────────────────────────────────────────
-
-function FeaturedTile({
-  project,
-  handle,
-  token,
-}: {
-  project: PublicProjectClient;
-  handle: string;
-  token?: string;
-}) {
-  const href = projectHref(project, handle, token);
-  const claim =
-    (project.proofStatements && project.proofStatements[0]) ||
-    project.description ||
-    null;
-  const evidence = [
-    project.projectUrl ? "Live work" : null,
-    project.githubRepoUrl ? "Repository" : null,
-    ...(project.primarySkills ?? []).slice(0, 2),
-  ].filter(Boolean);
-
-  // Cover image present → a media banner with the artifact filling the tile
-  // and a legibility scrim under the title (functional overlay, not decoration).
-  if (project.coverImageUrl) {
-    return (
-      <BentoTile span={4} tall tone="media" padding="none" asChild interactive>
-        <Link
-          href={href}
-          prefetch={false}
-          style={{ viewTransitionName: `vt-project-${project.id}` }}
-          className="relative"
-        >
-          <img
-            src={project.coverImageUrl}
-            alt=""
-            className="absolute inset-0 size-full object-cover"
-          />
-          <div
-            aria-hidden
-            className="absolute inset-x-0 bottom-0 h-2/3 bg-[linear-gradient(180deg,transparent_0%,rgb(0_0_0/0.82)_100%)]"
-          />
-          <div className="relative mt-auto p-6">
-            <p className="eyebrow text-white/70">Featured work</p>
-            <h2 className="mt-2 text-[22px] font-semibold leading-tight text-white sm:text-[26px]">
-              {project.title}
-            </h2>
-            {claim ? (
-              <p className="mt-1.5 max-w-[640px] text-[14px] leading-6 text-white/80 [text-wrap:pretty]">
-                {claim}
-              </p>
-            ) : null}
-          </div>
-        </Link>
-      </BentoTile>
-    );
-  }
-
-  // No cover → the strongest claim carries a raised text banner with a large
-  // faded initial watermark for presence (sized to content, not forced tall —
-  // an empty middle reads as a broken hero).
-  return (
-    <BentoTile span={4} tone="raised" padding="lg" className="relative">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -bottom-8 right-2 select-none text-[10rem] font-bold leading-none text-foreground/[0.04]"
-      >
-        {project.title.charAt(0).toUpperCase()}
-      </span>
-      <p className="eyebrow">Featured work</p>
-      <h2 className="mt-2 text-[22px] font-semibold leading-tight text-foreground sm:text-[26px]">
-        {project.title}
-      </h2>
-      {claim ? (
-        <p className="mt-2 max-w-[680px] text-[15px] leading-7 text-foreground-secondary [text-wrap:pretty]">
-          {claim}
-        </p>
-      ) : null}
-      {evidence.length > 0 ? (
-        <p className="mt-3 text-[13px] text-foreground-tertiary">
-          {evidence.join(" · ")}
-        </p>
-      ) : null}
-      <div className="mt-auto pt-5">
-        <Button asChild size="sm" variant="secondary">
-          <Link
-            href={href}
-            prefetch={false}
-            style={{ viewTransitionName: `vt-project-${project.id}` }}
-          >
-            Open work
-            <ArrowUpRight size={14} strokeWidth={1.8} aria-hidden />
-          </Link>
-        </Button>
-      </div>
-    </BentoTile>
-  );
-}
-
-function ProjectTile({
-  project,
-  handle,
-  token,
-}: {
-  project: PublicProjectClient;
-  handle: string;
-  token?: string;
-}) {
-  const href = projectHref(project, handle, token);
-  const claim =
-    (project.proofStatements && project.proofStatements[0]) ||
-    project.description ||
-    null;
-
-  if (project.coverImageUrl) {
-    return (
-      <BentoTile tone="media" padding="none" asChild interactive>
-        <Link
-          href={href}
-          prefetch={false}
-          style={{ viewTransitionName: `vt-project-${project.id}` }}
-          className="relative"
-        >
-          <img
-            src={project.coverImageUrl}
-            alt=""
-            className="absolute inset-0 size-full object-cover"
-          />
-          <div
-            aria-hidden
-            className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(180deg,transparent_0%,rgb(0_0_0/0.8)_100%)]"
-          />
-          <div className="relative mt-auto p-4">
-            <h3 className="text-[15px] font-semibold leading-tight text-white">
-              {project.title}
-            </h3>
-          </div>
-        </Link>
-      </BentoTile>
-    );
-  }
-
-  return (
-    <BentoTile asChild interactive className="relative">
-      <Link
-        href={href}
-        prefetch={false}
-        style={{ viewTransitionName: `vt-project-${project.id}` }}
-      >
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -bottom-6 right-1 select-none text-[6rem] font-bold leading-none text-foreground/[0.04] transition-transform duration-200 ease-out group-hover:scale-105"
-        >
-          {project.title.charAt(0).toUpperCase()}
-        </span>
-        <h3 className="text-[15px] font-semibold leading-tight text-foreground">
-          {project.title}
-        </h3>
-        {claim ? (
-          <p className="mt-2 line-clamp-3 flex-1 text-[13px] leading-6 text-foreground-secondary">
-            {claim}
-          </p>
-        ) : (
-          <div className="flex-1" />
-        )}
-        <span className="mt-3 inline-flex items-center gap-1 text-[12px] text-foreground-secondary group-hover:text-foreground">
-          Open work
-          <ArrowUpRight size={13} strokeWidth={1.8} aria-hidden />
-        </span>
-      </Link>
-    </BentoTile>
-  );
-}
-
-// ── Local helpers ───────────────────────────────────────────────────
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// AVATAR — with broken-image fallback to the monogram
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 function Avatar({ src, name }: { src?: string; name: string }) {
+  const [broken, setBroken] = useState(false);
   const ring =
     "shadow-[0_2px_4px_rgba(0,0,0,0.05),0_10px_24px_-12px_rgba(0,0,0,0.20)] ring-1 ring-black/[0.06] dark:ring-white/[0.08]";
-  if (!src) {
+  const vtName = { viewTransitionName: "vt-record-avatar" };
+  if (!src || broken) {
     return (
       <div
+        style={vtName}
         className={`flex size-16 shrink-0 items-center justify-center rounded-full bg-card text-2xl font-semibold text-foreground ${ring}`}
       >
-        {name.charAt(0).toUpperCase()}
+        {monogram(name)}
       </div>
     );
   }
   return (
     <img
       src={src}
-      alt={name}
+      // Decorative — the name is the adjacent h1, so the image carries no alt.
+      alt=""
       width={64}
       height={64}
+      loading="lazy"
+      decoding="async"
+      onError={() => setBroken(true)}
+      style={vtName}
       className={`size-16 shrink-0 rounded-full object-cover ${ring}`}
     />
   );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ENTRANCE — one-shot settle item (reduced-motion renders in place)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+const staggerSettle = {
+  initial: { opacity: 0, y: 14 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: ANIMATIONS.duration.enter,
+      ease: ANIMATIONS.ease.out,
+    },
+  },
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// LOCAL HELPERS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function monogram(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) {
+    return "?";
+  }
+  if (parts.length === 1) {
+    return parts[0]!.slice(0, 1).toUpperCase();
+  }
+  return (parts[0]![0]! + parts[parts.length - 1]![0]!).toUpperCase();
 }
 
 function projectHref(
@@ -477,6 +929,80 @@ function projectHref(
   return `/b/${handle}/${project.slug || project.id}${
     forwardedToken ? `?token=${encodeURIComponent(forwardedToken)}` : ""
   }`;
+}
+
+function projectStatus(project: PublicProjectClient): RecordCardStatus[] {
+  const out: RecordCardStatus[] = [];
+  if (project.projectUrl && project.projectUrlStatus === "live") {
+    out.push("live");
+  }
+  if (project.privacy === "public") {
+    out.push("public");
+  } else if (project.privacy === "link") {
+    out.push("link-only");
+  }
+  return out;
+}
+
+function projectEvidence(project: PublicProjectClient): RecordEvidenceEntry[] {
+  const out: RecordEvidenceEntry[] = [];
+  if (project.projectUrl) {
+    out.push({
+      id: `${project.id}-live`,
+      kind: "outcome",
+      title: "Live work",
+      detail: hostOf(project.projectUrl),
+      href: project.projectUrl,
+    });
+  }
+  if (project.githubRepoUrl) {
+    out.push({
+      id: `${project.id}-repo`,
+      kind: "commit",
+      title: "Repository",
+      detail: pathTail(project.githubRepoUrl).replace(/^@/, ""),
+      href: project.githubRepoUrl,
+    });
+  }
+  (project.proofStatements ?? []).slice(1, 4).forEach((statement, i) => {
+    out.push({
+      id: `${project.id}-proof-${i}`,
+      kind: "outcome",
+      title: statement,
+    });
+  });
+  return out;
+}
+
+function shippedLabel(
+  project: PublicProjectClient,
+  nowMs: number,
+): string | undefined {
+  const date = toDate(project.lastActiveAt);
+  if (isNaN(date.getTime())) {
+    return undefined;
+  }
+  return `Shipped ${relativeShort(date.getTime(), nowMs)}`;
+}
+
+/** Aliveness from the last REAL ship event — suppressed when stale/unknown. */
+function shipLiveness(
+  lastShippedMs: number | null,
+  nowMs: number,
+): { label: string; live: boolean } | null {
+  if (lastShippedMs === null || Number.isNaN(lastShippedMs)) {
+    return null;
+  }
+  const days = Math.floor((nowMs - lastShippedMs) / 86400000);
+  // Past ~120 days, recency argues against shipping — suppress entirely.
+  if (days > 120) {
+    return null;
+  }
+  return {
+    label: `Shipped ${relativeShort(lastShippedMs, nowMs)}`,
+    // The rationed-blue live dot only fires for genuinely recent work.
+    live: days <= 14,
+  };
 }
 
 interface LinkTileData {
@@ -577,33 +1103,26 @@ function toDate(v: unknown): Date {
     return new Date((v as { seconds: number }).seconds * 1000);
   }
   const d = new Date(v as string | number);
-  return isNaN(d.getTime()) ? new Date() : d;
+  return isNaN(d.getTime()) ? new Date(NaN) : d;
 }
 
-function relativeTime(date: Date): string {
-  const diffMs = Date.now() - date.getTime();
-  const mins = Math.floor(diffMs / 60000);
-  const hours = Math.floor(diffMs / 3600000);
-  const days = Math.floor(diffMs / 86400000);
-  if (mins < 1) {
-    return "Active just now";
-  }
-  if (mins < 60) {
-    return `Active ${mins}m ago`;
-  }
-  if (hours < 24) {
-    return `Active ${hours}h ago`;
-  }
-  if (days === 1) {
-    return "Active yesterday";
+/** Compact relative label ("2d", "3w", "Mar") against a passed-in clock. */
+function relativeShort(thenMs: number, nowMs: number): string {
+  const days = Math.floor((nowMs - thenMs) / 86400000);
+  if (days < 1) {
+    return "today";
   }
   if (days < 7) {
-    return `Active ${days} days ago`;
+    return `${days}d ago`;
   }
   const weeks = Math.floor(days / 7);
-  if (weeks < 4) {
-    return `Active ${weeks} week${weeks > 1 ? "s" : ""} ago`;
+  if (weeks < 5) {
+    return `${weeks}w ago`;
   }
   const months = Math.floor(days / 30);
-  return `Active ${months} month${months !== 1 ? "s" : ""} ago`;
+  if (months < 12) {
+    return `${months}mo ago`;
+  }
+  const years = Math.floor(days / 365);
+  return `${years}y ago`;
 }

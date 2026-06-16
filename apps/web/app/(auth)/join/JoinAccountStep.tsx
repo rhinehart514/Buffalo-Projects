@@ -36,6 +36,8 @@ export function JoinAccountStep({
   handleSuggestions,
   existingHandle,
   recordCount,
+  throughLine,
+  featuredTitle,
   saving,
   onComplete,
   onBack,
@@ -52,6 +54,12 @@ export function JoinAccountStep({
   existingHandle?: string;
   /** Included work items waiting to be saved once the record is claimed. */
   recordCount: number;
+  /** The synthesized through-line — carries the reveal forward so the thing
+   *  being claimed is NAMED, not reduced to a count. Undefined on the by-hand /
+   *  bare-account paths. */
+  throughLine?: string;
+  /** The featured project title — the work the record leads with. */
+  featuredTitle?: string;
   /** True while the orchestrator is saving the record after auth completes. */
   saving: boolean;
   onComplete: () => void;
@@ -135,15 +143,32 @@ export function JoinAccountStep({
     <div className="flex flex-col">
       <JoinStepRail current="account" />
 
-      <AuthHeader
-        title="Keep this record"
-        description={
-          recordCount > 0
-            ? `${recordCount} work item${recordCount === 1 ? "" : "s"} ready to save privately. Claim a handle so the record is yours.`
-            : "Claim a handle so your record is yours — it saves privately."
-        }
-        className="mb-6 max-w-[520px]"
-      />
+      {/* Carry the reveal forward: when synthesis produced a through-line, the
+          claim NAMES what's being kept (the identity + the lead work) instead
+          of reducing it to a count string. */}
+      {throughLine ? (
+        <div className="mb-6 flex flex-col gap-2 max-w-[520px]">
+          <p className="eyebrow text-foreground-tertiary">Keep this record</p>
+          <h1 className="text-[clamp(1.5rem,4vw,2rem)] font-semibold leading-[1.1] tracking-tight text-foreground text-balance">
+            {throughLine}
+          </h1>
+          <p className="text-[13px] leading-5 text-foreground-secondary">
+            {featuredTitle ? `Led by ${featuredTitle}. ` : ""}
+            Claim a handle and it saves privately — yours to publish when
+            you&apos;re ready.
+          </p>
+        </div>
+      ) : (
+        <AuthHeader
+          title="Keep this record"
+          description={
+            recordCount > 0
+              ? `${recordCount} work item${recordCount === 1 ? "" : "s"} ready to save privately. Claim a handle so the record is yours.`
+              : "Claim a handle so your record is yours — it saves privately."
+          }
+          className="mb-6 max-w-[520px]"
+        />
+      )}
 
       {signedIn ? (
         <Surface

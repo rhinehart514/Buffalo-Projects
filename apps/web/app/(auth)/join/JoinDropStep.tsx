@@ -160,6 +160,31 @@ export function JoinDropStep({
   // first mount and stays sticky for this DROP session.
   const [seeded, setSeeded] = useState(false);
 
+  // Defer composer autofocus on a COLD arrival so the editorial headline lands
+  // first (and the mobile keyboard doesn't pop over the hero before it's read).
+  // On a wide pointer-fine viewport we focus after first paint; on small/touch
+  // viewports we never auto-pop the keyboard.
+  const [autoFocusComposer, setAutoFocusComposer] = useState(false);
+  useEffect(() => {
+    if (seeded || typeof window === "undefined") {
+      return;
+    }
+    let wideFinePointer = true;
+    try {
+      const mq = window.matchMedia?.("(min-width: 768px) and (pointer: fine)");
+      if (mq && typeof mq.matches === "boolean") {
+        wideFinePointer = mq.matches;
+      }
+    } catch {
+      // matchMedia unavailable (e.g. jsdom) — fall through and focus.
+    }
+    if (!wideFinePointer) {
+      return;
+    }
+    const t = window.setTimeout(() => setAutoFocusComposer(true), 220);
+    return () => window.clearTimeout(t);
+  }, [seeded]);
+
   // Warn before tab close if anonymous with unsaved work — the draft is
   // sessionStorage-only and vanishes when the tab closes.
   useEffect(() => {
@@ -554,7 +579,7 @@ export function JoinDropStep({
         allowFolders
         isLoading={parsing}
         submitLabel="Add"
-        autoFocus={!seeded}
+        autoFocus={autoFocusComposer}
         rows={seeded ? 2 : 3}
         placeholder="Paste a repo, a link, a doc — or describe what you're building…"
         ariaLabel="What you shipped — paste a repo or link, drop a file, or describe it"
@@ -580,7 +605,9 @@ export function JoinDropStep({
             aria-hidden
             className={cn(
               "size-1.5 rounded-full transition-colors duration-500",
-              alive ? "bg-success" : "bg-border-strong",
+              // Neutral ink, not blue — the rationed blue light is reserved for
+              // the synthesis climax (BECOME), never the cold collection step.
+              alive ? "bg-foreground-secondary" : "bg-border-strong",
             )}
           />
           <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-foreground-secondary">
@@ -601,9 +628,25 @@ export function JoinDropStep({
       </div>
 
       {!alive ? (
-        <p className="border-t border-border py-6 text-center text-[12.5px] leading-5 text-foreground-tertiary">
-          Your record builds here as you add work.
-        </p>
+        // Aspirational rest state — not inert filler. A ghosted skeleton of the
+        // shape a filled record takes, so the empty frame STATES what becomes of
+        // the work rather than narrating itself. No-filler: this is structure,
+        // never system copy claiming value it doesn't have.
+        <div aria-hidden className="flex flex-col border-t border-border pt-3">
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className="flex items-center gap-3 border-b border-border/50 py-2.5 last:border-b-0"
+              style={{ opacity: 1 - i * 0.28 }}
+            >
+              <span className="size-3.5 shrink-0 rounded-sm bg-muted" />
+              <span
+                className="h-2.5 rounded-full bg-muted"
+                style={{ width: `${64 - i * 12}%` }}
+              />
+            </div>
+          ))}
+        </div>
       ) : (
         <CatchList as="ul" className="flex flex-col">
           {/* Each parsed item LANDS into the record — the flow's first "work
@@ -677,13 +720,16 @@ export function JoinDropStep({
       <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground-tertiary">
         {eventName ?? "Buffalo, NY"}
       </p>
-      <Display as="h1" size="lg" className="max-w-[16ch] text-balance">
-        {seeded ? "Here's what we read." : "What are you building in Buffalo?"}
+      {/* /join is the CLAIM door, not a second front door — the headline reads
+          as "make this real / continue", distinct from the landing's opening
+          question, so a cold arrival never feels like starting over. */}
+      <Display as="h1" size="lg" className="max-w-[18ch] text-balance">
+        {seeded ? "Here's what we read." : "Show what you've shipped."}
       </Display>
       <p className="mt-5 max-w-[48ch] text-[14px] leading-relaxed text-foreground-secondary">
         {seeded
           ? "Add anything else you want on the record — or build it now."
-          : "Add a repo, a link, a doc or résumé — or just describe one thing you built. No account needed yet."}
+          : "Paste a repo, a link, a doc or résumé — or describe one thing you built. We read it into a record you can send. No account needed yet."}
       </p>
 
       {/* Cold: compose first, the record fills in beneath. Seeded: the record
@@ -708,7 +754,10 @@ export function JoinDropStep({
         variant="primary"
         size="lg"
         block
-        className="mt-6 max-w-[560px]"
+        // Deliberate "armed, waiting" disabled treatment (matches AuthSubmitButton):
+        // a dimmed-but-legible muted slab, never the washed near-white opacity-50
+        // slab that out-shouts the live content and fails APCA on its label.
+        className="mt-6 max-w-[560px] disabled:bg-muted disabled:text-foreground-secondary disabled:opacity-100"
         disabled={count === 0 || building || busyJobs}
         isLoading={building}
         onClick={onBuild}
@@ -722,7 +771,7 @@ export function JoinDropStep({
 
       <p className="mt-4 flex items-center justify-center gap-1.5 text-[12px] text-foreground-secondary">
         <Lock
-          className="size-3.5 shrink-0 text-success"
+          className="size-3.5 shrink-0 text-foreground-tertiary"
           strokeWidth={1.9}
           aria-hidden="true"
         />

@@ -190,7 +190,7 @@ export function VelocityGraph({
             classes,
             // Calm recognition on hover/focus — a quiet ring, never a scale
             // bounce. Ties to "this day is hoverable", then settles.
-            "transition-colors hover:ring-1 hover:ring-border-hover focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-primary",
+            "transition-colors hover:ring-1 hover:ring-border-hover focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring",
           )}
         />
       );

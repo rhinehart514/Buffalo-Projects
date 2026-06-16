@@ -21,7 +21,7 @@
  */
 
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import type { ReactNode } from "react";
+import type { ElementType, ReactNode } from "react";
 
 import { DURATION, EASE, GESTURES } from "@/lib/animations";
 import { cn } from "@/lib/utils";
@@ -155,6 +155,12 @@ interface ThroughLineProps {
   className?: string;
   /** Render the single blue underline that draws once. Default true. */
   underline?: boolean;
+  /**
+   * Semantic element for the through-line. The climax is the page's primary
+   * statement, so a caller can render it as a real heading (`as="h2"`) for AT
+   * landmarks instead of a generic div. Defaults to `div`.
+   */
+  as?: Extract<ElementType, "div" | "h1" | "h2" | "h3" | "p">;
 }
 
 /**
@@ -165,15 +171,26 @@ export function ThroughLine({
   children,
   className,
   underline = true,
+  as = "div",
 }: ThroughLineProps) {
   const reduce = useReducedMotion() ?? false;
   const itemVariants = reduce
     ? GESTURES.reveal.reduced
     : GESTURES.reveal.variants;
   const underlineVariants = GESTURES.resolveThroughLineUnderline(reduce);
+  const Comp =
+    as === "h1"
+      ? m.h1
+      : as === "h2"
+        ? m.h2
+        : as === "h3"
+          ? m.h3
+          : as === "p"
+            ? m.p
+            : m.div;
 
   return (
-    <m.div variants={itemVariants} className={cn("relative", className)}>
+    <Comp variants={itemVariants} className={cn("relative", className)}>
       {children}
       {underline && (
         <m.span
@@ -188,7 +205,7 @@ export function ThroughLine({
           className="mt-1.5 block h-[2px] w-full origin-left rounded-full bg-success"
         />
       )}
-    </m.div>
+    </Comp>
   );
 }
 

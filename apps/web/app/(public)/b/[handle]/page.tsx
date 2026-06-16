@@ -11,7 +11,9 @@ import {
   hasVisibleProjectScope,
   isProfileShareToken,
   isProjectVisible,
+  toPublicClientBuilder,
   toPublicClientProjects,
+  toPublicClientVouches,
   withPublicLookupTimeout,
 } from "./components/builderPageHelpers";
 import { BuildingToward } from "./components/BuildingToward";
@@ -251,6 +253,12 @@ export default async function BuilderProofPage({
     (p) => p.id !== featuredProject?.id,
   );
 
+  // A "thin" record has no published project. The sticky hero action bar and
+  // the in-page footer band are chrome that must not out-mass an empty record —
+  // suppress the sticky bar and the duplicate footer when there is nothing to
+  // share yet (the global site footer still renders).
+  const hasFeaturedWork = visibleProjects.length > 0;
+
   const pageContent = (
     <div
       data-profile-theme={builder.theme ?? DEFAULT_PROFILE_THEME}
@@ -274,15 +282,17 @@ export default async function BuilderProofPage({
                 links, and the rest of the work. Each tile is gated on real
                 data; a sparse record renders a smaller, honest wall. */}
             <RecordBento
-              builder={publicBuilder}
+              builder={toPublicClientBuilder(publicBuilder)}
               handle={handle}
               token={profileToken}
               featuredProject={featuredProject}
               otherProjects={otherProjects}
-              vouches={visibleVouches}
+              vouches={toPublicClientVouches(visibleVouches)}
               projectCount={visibleProjects.length}
               vouchCount={visibleVouches.length}
               workEntryCount={visibleWorkEntries.length}
+              githubStats={visibleGithubStats ?? undefined}
+              nowMs={now.getTime()}
             />
 
             {/* Forward-looking band: targets (events + opportunities) the
@@ -297,34 +307,53 @@ export default async function BuilderProofPage({
           </div>
         </AgentViewShell>
 
-        <ProofActionBar
-          name={builder.name}
-          profileUrl={profileUrl}
-          contactLink={contactLink}
-          handle={handle}
-          density="hero"
-        />
+        {/* The sticky share bar is hero-density only when there is real work to
+            share. On a thin record it would float over empty canvas promoting a
+            record with nothing to show, so it renders inline-quiet (or not at
+            all when there is no contact channel either). */}
+        {hasFeaturedWork ? (
+          <ProofActionBar
+            name={builder.name}
+            profileUrl={profileUrl}
+            contactLink={contactLink}
+            handle={handle}
+            density="hero"
+          />
+        ) : contactLink ? (
+          <div className="flex justify-start">
+            <ProofActionBar
+              name={builder.name}
+              profileUrl={profileUrl}
+              contactLink={contactLink}
+              handle={handle}
+              density="compact"
+            />
+          </div>
+        ) : null}
 
-        {/* Footer. */}
-        <div className="pt-10 text-center">
-          <p className="text-xs text-foreground-secondary">
-            Built on Buffalo Projects ·{" "}
-            <Link
-              href="/join"
-              className="text-foreground-secondary transition-colors hover:text-foreground"
-            >
-              Show your work
-            </Link>
-            {" · "}
-            <Link
-              href="/agents"
-              className="text-foreground-secondary transition-colors hover:text-foreground"
-              title="JSON + MCP readable for AI hiring agents"
-            >
-              Agent-readable
-            </Link>
-          </p>
-        </div>
+        {/* Footer — the in-page band duplicates the global site footer, so it
+            only earns its place on a populated record. */}
+        {hasFeaturedWork ? (
+          <div className="pt-10 text-center">
+            <p className="text-xs text-foreground-secondary">
+              Built on Buffalo Projects ·{" "}
+              <Link
+                href="/join"
+                className="text-foreground-secondary transition-colors hover:text-foreground"
+              >
+                Show your work
+              </Link>
+              {" · "}
+              <Link
+                href="/agents"
+                className="text-foreground-secondary transition-colors hover:text-foreground"
+                title="JSON + MCP readable for AI hiring agents"
+              >
+                Agent-readable
+              </Link>
+            </p>
+          </div>
+        ) : null}
       </div>
 
       <ViewTracker handle={handle} />

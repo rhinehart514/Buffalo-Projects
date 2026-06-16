@@ -23,7 +23,8 @@ const cardVariants = cva(
     // Material chrome). Calm motion: color/border/opacity only, no transform.
     "group/card relative overflow-hidden border bg-card text-card-foreground",
     "transition-[background-color,border-color,opacity] duration-150",
-    "focus-within:ring-2 focus-within:ring-success/30 focus-within:ring-offset-1 focus-within:ring-offset-background",
+    // The one focus-ring law: container focus routes through `--ring`.
+    "focus-ring-within",
   ],
   {
     variants: {
@@ -69,7 +70,8 @@ const cardVariants = cva(
         xl: "rounded-shell",
       },
       selected: {
-        true: "border-border-hover ring-1 ring-success/40",
+        // Selection shares the one rationed-blue token (`--ring`).
+        true: "border-border-hover ring-1 ring-ring/40",
       },
       disabled: {
         true: "pointer-events-none opacity-55",

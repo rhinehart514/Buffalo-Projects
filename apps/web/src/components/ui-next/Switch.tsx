@@ -44,7 +44,7 @@ export function Switch({
         "transition-[background-color,border-color] duration-150",
         "border-border bg-muted",
         "data-[checked]:border-success data-[checked]:bg-success",
-        "outline-hidden focus-visible:ring-2 focus-visible:ring-success/35",
+        "outline-hidden focus-visible:ring-2 focus-visible:ring-ring/35",
         "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,

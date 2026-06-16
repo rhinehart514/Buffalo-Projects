@@ -598,6 +598,8 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
     exports: [
       "ActionButton",
       "Button",
+      "CatchButton",
+      "DropField",
       "Input",
       "Select",
       "Textarea",
@@ -612,6 +614,9 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
       "PageHeader",
       "MetricTile",
       "Section",
+      "Display",
+      "Bento",
+      "BentoTile",
       "Card",
       "CardButton",
       "CardLink",
@@ -629,6 +634,10 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
       "RailItem",
       "RailSection",
     ],
+  },
+  {
+    group: "The record object",
+    exports: ["RecordCard", "RecordHero"],
   },
   {
     group: "Status + chips + rows",
@@ -696,6 +705,12 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
 ];
 
 // Source: DESIGN.md "Retired patterns" — keep in sync with the doctrine file.
+//
+// `Composer` / `ProjectComposer` stay retired (2026-06-16): the monolithic
+// composer was split, not resurrected. The universal INPUT is `DropField`; the
+// single canonical SEND control is `CatchButton`. Neither resurrects a
+// `Composer` export, so the inventory and the doctrine agree — one vocabulary,
+// no contradiction (UXandIA Part 1.7).
 const RETIRED_PATTERNS = [
   "GlassCard",
   "Composer",

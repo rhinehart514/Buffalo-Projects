@@ -9,6 +9,7 @@ export { AnchoredPopover } from "./AnchoredPopover";
 export { Button } from "./Button";
 export { Input, Select, Textarea } from "./Input";
 export { DropField, type DropFieldProps } from "./DropField";
+export { CatchButton, type CatchButtonProps } from "./CatchButton";
 export { Switch } from "./Switch";
 export { Kbd, type KbdProps } from "./Kbd";
 
@@ -39,6 +40,21 @@ export {
 export { MetricTile, PageHeader, PageShell, Surface } from "./Surface";
 export { Bento, BentoTile, bentoTileVariants } from "./Bento";
 export { RecordHero, type RecordHeroStat } from "./RecordHero";
+
+// Record object — the one shared project/evidence object (the keystone).
+// Content objects use the Bento expressive register (PRIMITIVES.md §0a):
+// RecordCard composes on BentoTile, never the flat Surface/Card hairline.
+export {
+  RecordCard,
+  type RecordCardProps,
+  type RecordCardVariant,
+  type RecordCardStatus,
+  type RecordCardMode,
+  type RecordEvidenceEntry,
+  type RecordEvidenceKind,
+  type RecordProvenance,
+} from "./RecordCard";
+
 export { AddNextSlot } from "./AddNextSlot";
 export { Rail, RailItem, RailSection, railVariants } from "./Rail";
 

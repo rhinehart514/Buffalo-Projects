@@ -120,47 +120,82 @@ export function OwnerPrivateGate({ children }: { children: ReactNode }) {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
+      {/* A ghosted preview of the record waiting behind the gate — blurred,
+          non-interactive, so publishing reads as uncovering the work, not
+          flipping a setting. A single restrained light, not a generic orb. */}
+      <GhostedRecordPreview />
+
       <Surface
         variant="panel"
         radius="lg"
         padding="lg"
-        className="w-full max-w-[480px]"
+        className="relative z-10 w-full max-w-[520px] shadow-[0_2px_4px_rgba(0,0,0,0.06),0_24px_60px_-20px_rgba(0,0,0,0.6)]"
       >
         <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground-tertiary">
           <Lock className="size-3" strokeWidth={2} aria-hidden="true" />
           Only you can see this
         </p>
-        <h1 className="mt-3 text-[22px] font-semibold tracking-tight text-foreground">
+        <h1 className="mt-3 text-[26px] font-semibold leading-tight tracking-tight text-foreground sm:text-[30px]">
           {privacy === "link"
             ? "Your record is link-only."
-            : "Your record is private."}
+            : "Your work is ready. Make it visible."}
         </h1>
-        <p className="mt-2 text-[13px] leading-6 text-foreground-secondary">
+        <p className="mt-2.5 text-[14px] leading-6 text-foreground-secondary [text-wrap:pretty]">
           {privacy === "link"
             ? "This page only opens with your share link. Without the token it returns a 404 — including for you, here."
-            : "This page returns a 404 for everyone else. Publish when you're ready:"}{" "}
-          publishing shows your identity and the projects you&apos;ve set
-          public. Private projects and work entries stay private either way.
+            : "Publishing reveals the record above — your identity and the projects you've set public. Private projects and work entries stay private either way."}
         </p>
-        <div className="mt-5 flex flex-wrap items-center gap-2">
+        <div className="mt-6 flex flex-wrap items-center gap-2.5">
           <Button
             type="button"
             variant="primary"
-            size="sm"
+            size="md"
             isLoading={publishing}
             onClick={() => void publish()}
           >
             Publish record
           </Button>
-          <Button asChild variant="secondary" size="sm">
+          <Button asChild variant="secondary" size="md">
             <a href="/app">Open workspace</a>
           </Button>
-          <Button asChild variant="ghost" size="sm">
+          <Button asChild variant="ghost" size="md">
             <a href="/app/settings">Visibility settings</a>
           </Button>
         </div>
       </Surface>
     </main>
+  );
+}
+
+/**
+ * A blurred, decorative ghost of the record's shape — the monumental focal and
+ * the quiet wall — sitting behind the publish panel so the owner sees what
+ * publishing uncovers. Pure atmosphere: aria-hidden and non-interactive.
+ */
+function GhostedRecordPreview() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 flex items-start justify-center overflow-hidden opacity-60 blur-md [mask-image:radial-gradient(80%_60%_at_50%_30%,black,transparent)]"
+    >
+      <div className="mx-auto mt-20 flex w-full max-w-[1100px] flex-col gap-8 px-6 md:px-8">
+        {/* atmosphere light */}
+        <div className="pointer-events-none absolute -top-10 left-1/4 h-72 w-1/2 rounded-full bg-[radial-gradient(closest-side,hsl(var(--success)/0.10),transparent)]" />
+        <div className="flex items-center gap-4">
+          <div className="size-16 shrink-0 rounded-full bg-card" />
+          <div className="flex flex-col gap-2">
+            <div className="h-8 w-56 rounded bg-card" />
+            <div className="h-4 w-72 rounded bg-muted/60" />
+          </div>
+        </div>
+        <div className="h-[18rem] w-full rounded-[1.25rem] bg-card shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
+          <div className="col-span-2 h-32 rounded-[1.25rem] bg-card" />
+          <div className="h-32 rounded-[1.25rem] bg-card" />
+          <div className="h-32 rounded-[1.25rem] bg-card" />
+        </div>
+      </div>
+    </div>
   );
 }

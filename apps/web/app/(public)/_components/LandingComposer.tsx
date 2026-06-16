@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useTransitionRouter } from "next-view-transitions";
 import {
   type KeyboardEvent,
@@ -11,17 +10,8 @@ import {
 } from "react";
 
 import { CatchItem, CatchList, TrustMarker } from "@/components/motion";
-import { Button } from "@/components/ui-next";
-import {
-  ArrowRight,
-  ArrowUp,
-  Check,
-  FileText,
-  Github,
-  Link2,
-  MessageSquare,
-  X,
-} from "@/icons";
+import { Button, CatchButton } from "@/components/ui-next";
+import { ArrowRight, FileText, Github, Link2, MessageSquare, X } from "@/icons";
 import { VT_RECORD, vtStyle } from "@/lib/continuity";
 import { seedJoinInputs } from "@/lib/joinSeed";
 import { cn } from "@/lib/utils";
@@ -71,94 +61,6 @@ interface LandingComposerProps {
    * blue settle always traces to a real input.
    */
   onRecognize?: () => void;
-}
-
-/**
- * CatchButton — the composer's signature control (elevation 2026-06-15).
- *
- * The send is the heartbeat of the "witness" interaction, so it carries the
- * craft: a circular object milled from the `BentoTile` material (inset top
- * highlight + layered base shadow) that depresses on press. Each commit
- * (`caughtKey` bump) morphs the glyph arrow → check and blooms ONE blue ring
- * that confirms, then settles — never a loop. Disabled is an honest mute, not
- * a grey rectangle. Richer spring physics across every control are deferred to
- * a dedicated motion pass (Bet 4 / design-motion-principles).
- */
-function CatchButton({
-  enabled,
-  caughtKey,
-  onClick,
-}: {
-  enabled: boolean;
-  caughtKey: number;
-  onClick: () => void;
-}) {
-  const reduce = useReducedMotion() ?? false;
-  const [confirming, setConfirming] = useState(false);
-
-  // Each catch flips the glyph to a check for a beat, then settles back. Driven
-  // by the real commit counter, so the confirm only ever fires on a real add.
-  useEffect(() => {
-    if (caughtKey <= 0) {
-      return;
-    }
-    setConfirming(true);
-    const t = setTimeout(() => setConfirming(false), 750);
-    return () => clearTimeout(t);
-  }, [caughtKey]);
-
-  return (
-    <button
-      type="button"
-      disabled={!enabled}
-      onClick={onClick}
-      aria-label="Add to your stack"
-      className={cn(
-        "focus-blue relative grid size-9 shrink-0 place-items-center rounded-full",
-        "transition-[transform,background-color,box-shadow,color] duration-200 ease-out",
-        enabled
-          ? // The object register: catches light on top, lifts on hover,
-            // depresses on press (inset shadow) — a real control, not a swatch.
-            "bg-foreground text-background shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.22),0_5px_12px_-3px_rgba(0,0,0,0.4)] hover:-translate-y-px active:translate-y-0 active:shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)] motion-reduce:hover:translate-y-0"
-          : "cursor-not-allowed bg-muted text-foreground-tertiary",
-      )}
-    >
-      {/* One blue ring per catch — confirms, then settles. Suppressed under
-          reduced motion. Keyed by the commit so it replays on each add. */}
-      <AnimatePresence>
-        {confirming && !reduce && (
-          <m.span
-            key={caughtKey}
-            aria-hidden
-            initial={{ opacity: 0.55, scale: 0.72 }}
-            animate={{ opacity: 0, scale: 1.85 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
-            className="pointer-events-none absolute inset-0 rounded-full"
-            style={{ boxShadow: "0 0 0 2px #4C86F4" }}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Glyph morphs arrow → check on catch, then back. */}
-      <AnimatePresence mode="wait" initial={false}>
-        <m.span
-          key={confirming ? "check" : "arrow"}
-          initial={reduce ? false : { opacity: 0, scale: 0.7, y: 3 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={reduce ? undefined : { opacity: 0, scale: 0.7, y: -3 }}
-          transition={{ duration: 0.16, ease: "easeOut" }}
-          className="grid place-items-center"
-        >
-          {confirming ? (
-            <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
-          ) : (
-            <ArrowUp className="size-4" strokeWidth={2} aria-hidden="true" />
-          )}
-        </m.span>
-      </AnimatePresence>
-    </button>
-  );
 }
 
 export function LandingComposer({ onRecognize }: LandingComposerProps = {}) {
@@ -492,6 +394,7 @@ export function LandingComposer({ onRecognize }: LandingComposerProps = {}) {
               enabled={canSend}
               caughtKey={catchKey}
               onClick={send}
+              ariaLabel="Add to your stack"
             />
           </div>
         </div>

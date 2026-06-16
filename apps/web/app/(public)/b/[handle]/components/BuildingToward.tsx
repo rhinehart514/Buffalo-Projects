@@ -147,9 +147,12 @@ function TargetHeader({ target }: { target: TargetMatch["target"] }) {
  *     and back it with the target's verbatim bar (or its gap), never a stamp.
  */
 export function BuildingToward({ builder, projects, now }: Props) {
-  // An empty record has no work to route from. Suppress entirely so the page's
-  // focal point is the builder (or the owner's publish prompt), never a list of
-  // other people's events.
+  // Opportunity is an earned lens, never the focal. A thin record (no work, or a
+  // single tag-less Tier-0 project) must never render a full "matched" band that
+  // out-masses the builder's own work — a sent link would read as a generic
+  // Buffalo events directory under their name. Suppress until the record carries
+  // enough substance to route from: real derivable fit signal, OR more than one
+  // published project.
   if (projects.length === 0) {
     return null;
   }
@@ -157,8 +160,16 @@ export function BuildingToward({ builder, projects, now }: Props) {
   const ctx = deriveBuilderContext(builder, projects);
   const matches = matchTargets(ctx, { now });
 
-  // Branch on whether the record has ANY matchable signal.
+  // Real fit signal = derivable tags the matcher can route on.
   const hasFitSignal = (ctx.tags ?? []).length > 0;
+
+  // The substance bar: a single tag-less project is not enough mass to lead with
+  // other people's events. Require either real fit signal or a record with
+  // multiple published projects.
+  const hasSubstance = hasFitSignal || projects.length > 1;
+  if (!hasSubstance) {
+    return null;
+  }
 
   if (!hasFitSignal) {
     return <Tier0List matches={matches} />;
@@ -180,9 +191,9 @@ function Tier0List({ matches }: { matches: TargetMatch[] }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">Matched to you</p>
-          <h2 className="mt-2 text-[22px] font-semibold text-foreground">
-            Buffalo opportunities matched to you — not your work yet.
+          <p className="eyebrow">Open in Buffalo</p>
+          <h2 className="mt-1.5 text-[17px] font-semibold text-foreground">
+            Opportunities you&apos;re eligible for
           </h2>
         </div>
         <Badge variant="secondary" appearance="light" size="lg">
@@ -231,9 +242,9 @@ function Tier1List({ matches }: { matches: TargetMatch[] }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">Matched to you</p>
-          <h2 className="mt-2 text-[22px] font-semibold text-foreground">
-            Buffalo opportunities matched to your work — not your work yet.
+          <p className="eyebrow">Matched to your work</p>
+          <h2 className="mt-1.5 text-[17px] font-semibold text-foreground">
+            Buffalo opportunities that fit what you ship
           </h2>
         </div>
         <Badge variant="secondary" appearance="light" size="lg">

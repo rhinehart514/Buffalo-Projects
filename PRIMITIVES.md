@@ -20,6 +20,33 @@ fix it here; when they disagree on how it should *look*, `DESIGN.md` wins.
 
 ---
 
+## 0a · Elevation contract — the two registers (decided 2026-06-16)
+
+Surface/Card and Bento ship **opposite** depth doctrines, and that conflict
+was blocking the one shared object the launch depends on (RecordCard). The
+call, made in writing so a later engineer does not re-flatten it:
+
+- **Content objects use the Bento expressive register** — a layered drop
+  shadow + an inset top highlight (the Linear/Sentry technique), a generous
+  radius, the artifact's own color carrying the tile. This is the register a
+  *thing you made* lives in: `RecordCard`, `BentoTile`, the featured work
+  focal. UXandIA Part 2 ("flat is failure; alive & atmospheric") backs this
+  and explicitly overrides DESIGN.md's older flat-telemetry POV for the felt
+  layer.
+- **Surface / Card stay flat for shells and telemetry** — a hairline border
+  on a content fill, elevation as a stronger border, never a shadow. This is
+  the register *app chrome and status* lives in: page shells, source/health
+  rows, metric panels, the calm inspectable list.
+
+The word `raised` now means different things in each register, and that is
+intentional: in Surface/Card it is a stronger hairline; in Bento/RecordCard
+it is a deeper shadow lift. A component picks its register first, then its
+`raised` follows. **RecordCard composes on `BentoTile`** so it inherits the
+expressive `raised` and never the flat one. Do not give a content object the
+Surface/Card hairline doctrine, and do not put a Bento shadow on a shell.
+
+---
+
 ## 0 · The source-of-truth architecture (decided)
 
 ```

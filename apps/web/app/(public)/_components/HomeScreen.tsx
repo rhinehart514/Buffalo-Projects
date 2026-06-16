@@ -8,10 +8,26 @@ import { LandingComposer } from "./LandingComposer";
 import type { ProductPush } from "./productRecord";
 
 import { Reveal, RevealItem } from "@/components/motion";
+import { RecordCard, type RecordEvidenceEntry } from "@/components/ui-next";
 import { TheField } from "@/components/visual/TheField";
 
 interface HomeScreenProps {
   pushes?: ProductPush[];
+}
+
+// A push (Buffalo Projects' own shipped work) → a typed evidence entry on the
+// featured record teaser. Each push is a real link, so the kind is `link` and
+// the date settles to the calm "x ago" fact. No fabrication: if there are no
+// pushes, the teaser renders nothing (the caller gates on `pushes.length`).
+function pushToEvidence(push: ProductPush): RecordEvidenceEntry {
+  return {
+    id: push.href,
+    kind: "link",
+    title: push.title,
+    date: shippedAgo(push.shippedAtIso),
+    provenance: "buffaloprojects.com",
+    href: push.href,
+  };
 }
 
 // Short, calm "x ago" for the real-proof strip — a settled fact, not a live
@@ -46,18 +62,25 @@ function shippedAgo(iso: string): string {
  * never faked here. The composer carries the VT_RECORD continuity name, so it
  * morphs into the /join surface instead of hard-cutting.
  *
- * The real-proof strip shows Buffalo Projects' own shipped work (already fetched
- * server-side from its public record). It renders ONLY when that record is
- * non-empty — honest by construction: no work public yet → nothing shown, never
- * filler.
+ * Below the move sits the one monumental focal: a featured RecordCard that
+ * makes the aspiration concrete — this is what your record BECOMES. It is the
+ * product's OWN record (Buffalo Projects builds a record of itself), fed by the
+ * same real pushes already fetched server-side, so "what you could become" is
+ * shown, not stated. It renders ONLY when that record is non-empty — honest by
+ * construction: no work public yet → no focal, never filler.
  */
 export function HomeScreen({ pushes = [] }: HomeScreenProps) {
-  // The field is now a near-still brand WHISPER — recognition, not ambience.
-  // Each real artifact the visitor gives the composer bumps `recognized`, and
-  // the field answers with ONE honest blue settle (the "you've been seen"
-  // beat). It never settles on its own, so the blue always traces to a real
-  // input. Starts at 0 → null flashKey (no settle on load).
+  // The field is a calm brand presence — alive, not ambient noise. It never
+  // settles on its own; each real artifact the visitor gives the composer bumps
+  // `recognized`, and the field answers with ONE honest blue settle (the
+  // "you've been seen" beat), so the blue always traces to a real input. Starts
+  // at 0 → null flashKey (no settle on load). Intensity sits just above the old
+  // near-dead 0.05 so the canvas reads atmospheric behind the hero — still calm,
+  // legibility always wins (TheField masks + caps opacity), but no longer flat.
   const [recognized, setRecognized] = useState(0);
+  // Brighten the field by one honest step the moment the visitor's first real
+  // artifact is recognized — the canvas warms as the record starts to exist.
+  const fieldIntensity = recognized > 0 ? 0.16 : 0.1;
 
   return (
     <div className="relative overflow-hidden">
@@ -65,9 +88,9 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
           settles blue once each time the composer recognizes real work. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[min(100vh,760px)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[min(120vh,920px)]"
       >
-        <TheField intensity={0.05} flashKey={recognized || null} />
+        <TheField intensity={fieldIntensity} flashKey={recognized || null} />
       </div>
 
       <main className="relative mx-auto flex w-full max-w-[1080px] flex-col px-6 py-16">
@@ -94,26 +117,13 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
           <LandingComposer onRecognize={() => setRecognized((n) => n + 1)} />
         </div>
 
-        {/* Two quiet secondary paths. "See a real record" uses a
-            next-view-transitions Link to drive the shared-element morph: the
-            preview shell above shares VT_RECORD with the record on
-            /b/buffalo-projects, so it navigates as a continuation of the same
-            surface, not a fresh load. The sign-up link is the escape hatch for
-            anyone who would rather skip the composer and just make an account —
-            it enters the one join funnel at the claim step
-            (/join?start=account), skipping the paste flow. */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-          <Link
-            href="/b/buffalo-projects"
-            className="focus-blue inline-flex items-center gap-1 text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
-          >
-            See a real record
-            <ArrowUpRight
-              className="size-3.5"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-          </Link>
+        {/* One quiet escape hatch. The "see a real record" job now belongs to
+            the featured focal below (the record made concrete), so the only
+            secondary path here is the account skip — for anyone who would rather
+            bypass the composer and just make an account. It enters the one join
+            funnel at the claim step (/join?start=account), skipping the paste
+            flow. */}
+        <div className="mt-8 flex justify-center">
           <Link
             href="/join?start=account"
             className="focus-blue inline-flex items-center gap-1 text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
@@ -127,35 +137,60 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
           </Link>
         </div>
 
-        {/* ── real proof: Buffalo Projects' own shipped work (only when present) ── */}
+        {/* ── the focal: what your record BECOMES ──
+            One monumental featured RecordCard, the same object every builder's
+            record renders as — here it's the product's OWN record, fed by its
+            real pushes (no fabrication). Shown only when that record is
+            non-empty: no public work yet → no focal, never filler. The card
+            opens IN PLACE to disclose the typed, dated work; the section reveals
+            on scroll so the pieces resolve into one record (the "becomes" beat).
+            */}
         {pushes.length > 0 && (
-          <section className="mx-auto mt-20 w-full max-w-[560px]">
-            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-foreground-tertiary">
-              Recently shipped on Buffalo Projects
-            </p>
+          <section className="mx-auto mt-28 w-full max-w-[760px]">
             <Reveal whileInView className="flex flex-col">
-              {pushes.map((push) => (
-                <RevealItem key={push.href}>
-                  <a
-                    href={push.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="focus-blue group flex items-center gap-3 border-t border-border py-2.5 transition-colors hover:bg-muted/40"
-                  >
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">
-                      {push.title}
-                    </span>
-                    <span className="shrink-0 font-mono text-[11px] tabular-nums text-foreground-tertiary">
-                      {shippedAgo(push.shippedAtIso)}
-                    </span>
-                    <ArrowUpRight
-                      className="size-3.5 shrink-0 text-foreground-tertiary transition-colors group-hover:text-foreground"
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                  </a>
-                </RevealItem>
-              ))}
+              <RevealItem className="mb-7 text-center">
+                <p className="eyebrow-strong">What you could become</p>
+                <p className="mx-auto mt-2.5 max-w-[46ch] text-[14px] leading-relaxed text-foreground-secondary">
+                  Every record reads as one thing — the work, the receipts,
+                  who&apos;s vouched. Here&apos;s ours, the way yours will look
+                  once it starts filling itself.
+                </p>
+              </RevealItem>
+              <RevealItem>
+                <RecordCard
+                  variant="featured"
+                  mode="preview"
+                  title="Buffalo Projects"
+                  claim="The work record builders in Buffalo send to get seen — it fills itself from your terminal, GitHub, and AI tools, and shows what actually changed over time."
+                  status={["live", "public"]}
+                  lastShipped={`Shipped ${shippedAgo(pushes[0]!.shippedAtIso)}`}
+                  provenance={{
+                    owner: "Buffalo Projects",
+                    source: "Public record",
+                  }}
+                  evidence={pushes.map(pushToEvidence)}
+                  evidenceCount={pushes.length}
+                  defaultOpen
+                  skills={[
+                    "Buffalo, NY",
+                    "Agent-readable",
+                    "On-the-record vouches",
+                  ]}
+                />
+              </RevealItem>
+              <RevealItem className="mt-5 text-center">
+                <Link
+                  href="/b/buffalo-projects"
+                  className="focus-blue inline-flex items-center gap-1 text-[13px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
+                >
+                  See the full record
+                  <ArrowUpRight
+                    className="size-3.5"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                </Link>
+              </RevealItem>
             </Reveal>
           </section>
         )}

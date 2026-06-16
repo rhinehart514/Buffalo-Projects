@@ -104,7 +104,10 @@ const bentoTileVariants = cva(
       // Tactile lift: the tile rises and its shadow deepens on hover — a real
       // response to the pointer, settling on a clean ease (no bounce, no loop).
       interactive: {
-        true: "group cursor-pointer transition-[transform,box-shadow] duration-200 ease-out will-change-transform hover:-translate-y-1 hover:shadow-[0_6px_12px_rgba(0,0,0,0.06),0_26px_56px_-18px_rgba(0,0,0,0.28)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        // The one focus-ring law: `--ring/45` (the `.focus-ring` tier for
+        // large lift objects). Active press settles the tile back down so the
+        // pointer-down reads as a real, momentary depression.
+        true: "group cursor-pointer transition-[transform,box-shadow] duration-200 ease-out will-change-transform hover:-translate-y-1 hover:shadow-[0_6px_12px_rgba(0,0,0,0.06),0_26px_56px_-18px_rgba(0,0,0,0.28)] active:translate-y-0 active:transition-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none motion-reduce:hover:translate-y-0",
         false: "",
       },
     },

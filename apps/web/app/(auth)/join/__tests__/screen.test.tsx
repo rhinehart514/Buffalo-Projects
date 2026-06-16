@@ -195,7 +195,7 @@ describe("JoinScreen (paste-first synthesis session)", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "What are you building in Buffalo?",
+        name: "Show what you've shipped.",
       }),
     ).toBeInTheDocument();
     expect(
@@ -243,9 +243,12 @@ describe("JoinScreen (paste-first synthesis session)", () => {
       await screen.findByRole("button", { name: "Claim your record" }),
     );
 
-    // KEEP step.
+    // KEEP step — the claim carries the reveal forward: the through-line is the
+    // heading (the thing being claimed is NAMED, not reduced to a count).
     expect(
-      await screen.findByRole("heading", { name: "Keep this record" }),
+      await screen.findByRole("heading", {
+        name: "You build tools for the rink.",
+      }),
     ).toBeInTheDocument();
     await user.type(screen.getByLabelText("Your handle"), "mybuilder");
     await user.type(screen.getByLabelText("Email"), "builder@example.com");

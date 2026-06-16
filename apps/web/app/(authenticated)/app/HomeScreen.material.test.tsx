@@ -120,18 +120,26 @@ describe("App HomeScreen project-centric record", () => {
     });
   });
 
-  it("lands on the project-centric record, not a work-log stream", () => {
+  it("opens on the focal work, not a stat grid or a work-log stream", () => {
     render(<HomeScreen />);
 
+    // The studio opens on ONE monumental focal — the strongest project, as the
+    // featured RecordCard — not the old "Your record" header over a stat grid.
+    expect(screen.getByText("Featured work")).toBeInTheDocument();
+    // The focal is the explicitly-featured project, rendered as the focal title.
     expect(
-      screen.getByRole("heading", { level: 1, name: "Your record" }),
+      screen.getByRole("heading", { level: 2, name: "Campus Launch Kit" }),
     ).toBeInTheDocument();
-    // The featured project leads; the foreground project follows.
-    expect(screen.getByText("Featured")).toBeInTheDocument();
-    expect(
-      screen.getAllByText("Campus Launch Kit").length,
-    ).toBeGreaterThanOrEqual(1);
+    // The identity ribbon names the builder, quietly, above the focal (the
+    // focal's owner provenance names them too, so allow more than one).
+    expect(screen.getAllByText("Jordan Builder").length).toBeGreaterThanOrEqual(
+      1,
+    );
+    // The foreground project still follows in the list below.
     expect(screen.getByText("Side Experiment")).toBeInTheDocument();
+    // The focal is NOT rendered twice — it does not appear in the list's
+    // "Featured" slot below (that slot is dropped when the focal owns it).
+    expect(screen.queryByText("Featured")).not.toBeInTheDocument();
     // The public-page link points at the builder's handle.
     expect(
       screen
@@ -144,7 +152,7 @@ describe("App HomeScreen project-centric record", () => {
     render(<HomeScreen />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: /Open Side Experiment/ }),
+      screen.getByRole("button", { name: /Expand Side Experiment/ }),
     );
 
     // The expanded detail panel surfaces its tending sections.

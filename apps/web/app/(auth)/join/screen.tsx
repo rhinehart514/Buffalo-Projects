@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { BeatBecome } from "./BeatBecome";
+import { parseBecomeFixture, type BecomeFixture } from "./becomeFixture";
 import { JoinAccountStep } from "./JoinAccountStep";
 import { JoinDropStep } from "./JoinDropStep";
 import {
@@ -18,6 +19,7 @@ import { JoinTokenInvite } from "./JoinTokenInvite";
 import {
   candidatesToRawItems,
   useSynthesisSession,
+  type ProjectCuration,
   type SavePlanProject,
 } from "./synthesisSession";
 
@@ -691,7 +693,14 @@ export function JoinScreen() {
             `Saved your record. ${failed} project${failed === 1 ? "" : "s"} didn't land — add ${failed === 1 ? "it" : "them"} from your workspace.`,
           );
         } else {
-          toast.success("Your record is saved, privately.");
+          // Echo the reveal forward — the payoff names what just became real,
+          // it doesn't evaporate into a generic notification.
+          const line = session.result?.identity?.throughLine?.trim();
+          toast.success(
+            line
+              ? `Your record is yours — "${line}" Saved privately.`
+              : "Your record is yours — saved privately.",
+          );
         }
         router.push(
           safeRedirect ??
@@ -703,7 +712,7 @@ export function JoinScreen() {
         setSaving(false);
       }
     },
-    [existingBuilder, displayName, event, router, safeRedirect],
+    [existingBuilder, displayName, event, router, safeRedirect, session],
   );
 
   // ── SAVE: the bare-account path (D — folded-in /signup) ───────────────
@@ -782,11 +791,22 @@ export function JoinScreen() {
     setPhase("become");
   }, [user, existingBuilder, saveRecord, candidates, session, router]);
 
-  // BECOME → KEEP (curated): capture the curated plan for the save.
+  // BECOME → KEEP (curated): capture the curated plan for the save. The
+  // honesty-valve answer (the one sentence a thin-record builder is asked to
+  // write) is threaded into the featured project's description so it is kept,
+  // not discarded — it sharpens the lead work, never invents new work.
   const onClaim = useCallback(() => {
-    savePlanRef.current = session.toSavePlan();
+    const plan = session.toSavePlan();
+    const answer = questionAnswer.trim();
+    if (answer && plan.length > 0) {
+      const featured = plan.find((p) => p.curation === "featured") ?? plan[0]!;
+      featured.description = featured.description
+        ? `${featured.description} ${answer}`
+        : answer;
+    }
+    savePlanRef.current = plan;
     setPhase("account");
-  }, [session]);
+  }, [session, questionAnswer]);
 
   // BECOME → KEEP (by hand): skip the show / engine down. No plan captured, so
   // the legacy save runs over the raw candidates — work is never lost.
@@ -847,12 +867,30 @@ export function JoinScreen() {
     return <JoinTokenInvite token={token} />;
   }
 
+  // Local/dev render path: inject a canned reveal through the REAL BeatBecome,
+  // in the REAL shell, with no LLM keys — so every BECOME state is screenshot-
+  // judgeable. Inert unless `?become=fixture…` is present.
+  const fixture = parseBecomeFixture(searchParams.get("become"));
+  if (fixture) {
+    return (
+      <BecomeFixtureScreen fixture={fixture} reducedMotion={reducedMotion} />
+    );
+  }
+
   if (accountState === "checking") {
     return (
       <FocusShell>
-        <div className="flex flex-col gap-3 py-4 text-center">
-          <p className="text-[15px] font-semibold text-foreground">
-            Checking your account.
+        <div
+          className="flex flex-col items-center gap-3 py-6 text-center"
+          role="status"
+          aria-live="polite"
+        >
+          <span
+            aria-hidden
+            className="size-5 animate-spin rounded-full border-2 border-border border-t-foreground-secondary"
+          />
+          <p className="text-[14px] text-foreground-secondary">
+            Checking your account…
           </p>
         </div>
       </FocusShell>
@@ -862,12 +900,17 @@ export function JoinScreen() {
   if (accountState === "complete") {
     return (
       <FocusShell>
-        <div className="flex flex-col gap-3 py-4 text-center">
-          <p className="text-[15px] font-semibold text-foreground">
-            You already have an account.
+        <div className="flex flex-col gap-2 py-4 text-center">
+          <p className="eyebrow text-foreground-tertiary">You&apos;re set</p>
+          <p className="text-[17px] font-semibold leading-snug text-foreground">
+            Your record is already yours.
           </p>
-          <AuthTextLink href="/app" className="block text-[13px]">
-            Open workspace &rarr;
+          <p className="mx-auto max-w-[34ch] text-[13px] leading-5 text-foreground-secondary">
+            Pick up where you left off — add work, shape it, and publish when
+            you&apos;re ready.
+          </p>
+          <AuthTextLink href="/app" className="mt-2 block text-[13px]">
+            Open your workspace &rarr;
           </AuthTextLink>
         </div>
       </FocusShell>
@@ -964,11 +1007,113 @@ export function JoinScreen() {
                 )
               : includedCount
           }
+          throughLine={
+            savePlanRef.current?.length
+              ? (session.result?.identity?.throughLine ?? undefined)
+              : undefined
+          }
+          featuredTitle={
+            savePlanRef.current?.find((p) => p.curation === "featured")
+              ?.title ?? savePlanRef.current?.[0]?.title
+          }
           saving={saving}
           onComplete={onAccountComplete}
           onBack={() => setPhase(savePlanRef.current ? "become" : "drop")}
         />
       )}
+    </FocusShell>
+  );
+}
+
+// ── BECOME fixture screen (dev/screenshot only) ────────────────────────────
+// Renders the REAL BeatBecome inside the REAL FocusShell with a canned result,
+// flipping from computing → its target status after the synthetic latency, so
+// the reveal can be judged on the actual surface without LLM keys.
+function BecomeFixtureScreen({
+  fixture,
+  reducedMotion,
+}: {
+  fixture: BecomeFixture;
+  reducedMotion: boolean;
+}) {
+  const [status, setStatus] = useState<BecomeFixture["status"]>("computing");
+  const [curation, setCuration] = useState<Record<string, ProjectCuration>>(
+    () =>
+      Object.fromEntries(
+        (fixture.result?.projects ?? []).map((p, i) => [
+          p.id,
+          { tier: "foreground" as const, chosenFraming: null, order: i },
+        ]),
+      ),
+  );
+  const [questionAnswer, setQuestionAnswer] = useState("");
+
+  useEffect(() => {
+    if (!Number.isFinite(fixture.delayMs)) {
+      return; // assembling: hold forever
+    }
+    const t = window.setTimeout(
+      () => setStatus(fixture.status),
+      fixture.delayMs,
+    );
+    return () => window.clearTimeout(t);
+  }, [fixture.delayMs, fixture.status]);
+
+  const projects = status === "ready" ? (fixture.result?.projects ?? []) : [];
+  const identity =
+    status === "ready" ? (fixture.result?.identity ?? null) : null;
+
+  return (
+    <FocusShell
+      align="top"
+      variant="band"
+      maxWidth={880}
+      vtName={VT_RECORD}
+      cardClassName="border-border shadow-sm"
+    >
+      <BeatBecome
+        status={status === "ready" ? "ready" : status}
+        projects={projects}
+        rawItems={fixture.rawItems}
+        identity={identity}
+        curation={curation}
+        framings={{}}
+        reducedMotion={reducedMotion}
+        name="Jamie Rivera"
+        handle="jamie"
+        questionAnswer={questionAnswer}
+        onAnswerChange={setQuestionAnswer}
+        onTier={(id, tier) =>
+          setCuration((c) => ({
+            ...c,
+            [id]: { ...(c[id] ?? { chosenFraming: null, order: 0 }), tier },
+          }))
+        }
+        onFraming={(id, text) =>
+          setCuration((c) => ({
+            ...c,
+            [id]: {
+              ...(c[id] ?? { tier: "foreground", order: 0 }),
+              chosenFraming: text,
+            },
+          }))
+        }
+        fetchFraming={() => Promise.resolve(null)}
+        onReorder={(orderedIds) =>
+          setCuration((c) => {
+            const next = { ...c };
+            orderedIds.forEach((id, i) => {
+              const entry = next[id];
+              if (entry) {
+                next[id] = { ...entry, order: i };
+              }
+            });
+            return next;
+          })
+        }
+        onClaim={() => undefined}
+        onSkip={() => undefined}
+      />
     </FocusShell>
   );
 }

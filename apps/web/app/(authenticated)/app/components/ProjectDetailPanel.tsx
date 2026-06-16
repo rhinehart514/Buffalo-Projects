@@ -31,7 +31,6 @@ import {
   Save,
   Terminal,
 } from "lucide-react";
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -134,6 +133,9 @@ export function ProjectDetailPanel({
   );
   const [saving, setSaving] = useState(false);
   const [updatingVisibility, setUpdatingVisibility] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [updateTitle, setUpdateTitle] = useState("");
+  const [loggingUpdate, setLoggingUpdate] = useState(false);
 
   const live = project.projectUrlStatus === "live" || isProjectLive(project);
   const isPublic = project.privacy === "public";
@@ -237,6 +239,45 @@ export function ProjectDetailPanel({
       toast.error("Could not update visibility");
     } finally {
       setUpdatingVisibility(false);
+    }
+  };
+
+  const handleAddUpdate = async () => {
+    const title = updateTitle.trim();
+    if (!title || loggingUpdate) {
+      return;
+    }
+    setLoggingUpdate(true);
+    try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Sign in required");
+        return;
+      }
+      const res = await fetch("/api/builder/work-entries", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title,
+          projectId: project.id,
+          visibility: isPublic ? "public" : "private",
+        }),
+      });
+      if (!res.ok) {
+        toast.error("Could not log update");
+        return;
+      }
+      setUpdateTitle("");
+      setComposerOpen(false);
+      toast.success("Update logged");
+      onChanged();
+    } catch {
+      toast.error("Could not log update");
+    } finally {
+      setLoggingUpdate(false);
     }
   };
 
@@ -358,19 +399,54 @@ export function ProjectDetailPanel({
         label="Work log"
         action={
           <Button
-            asChild
-            variant="ghost"
+            variant="secondary"
             size="sm"
-            rightIcon={<ExternalLink size={13} />}
+            leftIcon={<PenLine size={13} />}
+            onClick={() => setComposerOpen((v) => !v)}
+            aria-expanded={composerOpen}
           >
-            <Link href={`/app/${project.id}`}>Full workspace</Link>
+            Add an update
           </Button>
         }
       >
+        {/* In-place "Add an update" composer — tending never requires leaving. */}
+        {composerOpen ? (
+          <div className="mb-3 flex flex-col gap-2 rounded-card border border-border bg-background/40 p-3">
+            <Textarea
+              label="What changed"
+              value={updateTitle}
+              onChange={(e) => setUpdateTitle(e.target.value)}
+              placeholder="Shipped the alerts feed into the map"
+              maxLength={200}
+              rows={2}
+            />
+            <div className="flex gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setUpdateTitle("");
+                  setComposerOpen(false);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                leftIcon={<Save size={13} />}
+                disabled={!updateTitle.trim() || loggingUpdate}
+                onClick={() => void handleAddUpdate()}
+              >
+                {loggingUpdate ? "Logging" : "Log update"}
+              </Button>
+            </div>
+          </div>
+        ) : null}
         {sortedEntries.length === 0 ? (
           <p className="text-[12px] text-foreground-secondary">
-            Nothing logged to this project yet. Open the full workspace to add
-            the first update.
+            {composerOpen
+              ? "No updates yet — log the first one above."
+              : "Nothing logged to this project yet. Add the first update to start its record."}
           </p>
         ) : (
           // CATCH — when work enters the record it lands and SETTLES with weight

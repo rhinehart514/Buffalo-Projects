@@ -16,9 +16,9 @@
 
 import { useRef, useState, type DragEvent } from "react";
 
-import { Button } from "./Button";
+import { CatchButton } from "./CatchButton";
 
-import { ArrowUp, FileText, Folder, Upload } from "@/icons";
+import { FileText, Folder, Upload } from "@/icons";
 import { detectSource } from "@/lib/sourceDetection";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +34,12 @@ export interface DropFieldProps {
   placeholder?: string;
   /** Button label. Default "Add". */
   submitLabel?: string;
+  /**
+   * Bump by 1 on each REAL add to play the canonical catch confirm beat
+   * (arrow → check + one blue ring). Stays at its initial value to keep the
+   * send at rest. Leave unset for a pure submit with no beat.
+   */
+  caughtKey?: number;
   isLoading?: boolean;
   disabled?: boolean;
   error?: string;
@@ -55,6 +61,7 @@ export function DropField({
   allowFolders = false,
   placeholder = "Paste a repo, a link, a doc — or describe one thing you shipped…",
   submitLabel = "Add",
+  caughtKey = 0,
   isLoading = false,
   disabled = false,
   error,
@@ -113,9 +120,9 @@ export function DropField({
           "relative w-full rounded-input bg-background",
           "border border-border transition-[background-color,border-color,box-shadow] duration-150",
           "hover:border-border-hover",
-          "focus-within:border-success focus-within:ring-2 focus-within:ring-success/35",
-          "focus-within:ring-offset-2 focus-within:ring-offset-background",
-          dragging && "border-success ring-2 ring-success/35",
+          // The one focus-ring law: field focus routes through `--ring`.
+          "focus-within:border-success focus-ring-within",
+          dragging && "border-success ring-2 ring-ring/35",
           error &&
             "border-destructive/55 focus-within:border-destructive focus-within:ring-destructive/35",
           disabled && "opacity-60",
@@ -192,17 +199,14 @@ export function DropField({
                 )}
               </>
             )}
-            <Button
-              type="button"
-              variant={canSubmit ? "primary" : "secondary"}
-              size="sm"
-              disabled={!canSubmit}
-              isLoading={isLoading}
+            <CatchButton
+              enabled={canSubmit}
+              caughtKey={caughtKey}
               onClick={onSubmit}
-              rightIcon={<ArrowUp className="size-3.5" strokeWidth={2} />}
-            >
-              {submitLabel}
-            </Button>
+              label={submitLabel}
+              isLoading={isLoading}
+              ariaLabel={submitLabel}
+            />
           </div>
         </div>
 

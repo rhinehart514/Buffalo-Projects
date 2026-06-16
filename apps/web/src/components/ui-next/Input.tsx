@@ -25,9 +25,9 @@ const fieldBase = cn(
   "border border-border",
   "transition-[background-color,border-color,box-shadow] duration-150",
   "hover:border-border-hover",
-  // Brand-blue focus across all form fields (the `success` channel = blue).
+  // The one focus-ring law: field focus routes through `--ring`.
   "focus-visible:outline-hidden focus-visible:border-success",
-  "focus-visible:ring-2 focus-visible:ring-success/35",
+  "focus-visible:ring-2 focus-visible:ring-ring/35",
   "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 );
 
@@ -354,7 +354,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(
               "transition-[background-color,border-color,box-shadow] duration-150",
               "hover:border-border-hover",
               "outline-hidden focus-visible:border-success",
-              "focus-visible:ring-2 focus-visible:ring-success/35",
+              "focus-visible:ring-2 focus-visible:ring-ring/35",
               "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
               hasError && fieldError,

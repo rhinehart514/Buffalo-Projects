@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 
+import { BentoDemos } from "./components/BentoDemos";
+import { CatchButtonDemos } from "./components/CatchButtonDemos";
 import { CommandDemos } from "./components/CommandDemos";
 import { GestureDemos } from "./components/GestureDemos";
 import { InputDemos } from "./components/InputDemos";
 import { ListDemos } from "./components/ListDemos";
 import { MotionDemos } from "./components/MotionDemos";
 import { ProductDemos } from "./components/ProductDemos";
+import { RecordCardDemos } from "./components/RecordCardDemos";
+import { RecordHeroDemos } from "./components/RecordHeroDemos";
 import {
   BlocklistSection,
   ColorSection,
@@ -115,6 +119,27 @@ export default function DesignPage() {
         <ListDemos />
       </DocSection>
       <DocSection
+        id="bento"
+        eyebrow="Layout"
+        title="Bento — the tile wall the record is arranged on"
+      >
+        <BentoDemos />
+      </DocSection>
+      <DocSection
+        id="record-card"
+        eyebrow="The keystone object"
+        title="RecordCard — one project/evidence object, every state"
+      >
+        <RecordCardDemos />
+      </DocSection>
+      <DocSection
+        id="record-hero"
+        eyebrow="The hub header"
+        title="RecordHero — the record as one object, identity over counts"
+      >
+        <RecordHeroDemos />
+      </DocSection>
+      <DocSection
         id="product-surfaces"
         eyebrow="Product surfaces"
         title="Routing and record-backing components"
@@ -123,6 +148,13 @@ export default function DesignPage() {
       </DocSection>
       <DocSection id="inputs" eyebrow="Inputs" title="Controls on one h-9 line">
         <InputDemos />
+      </DocSection>
+      <DocSection
+        id="catch"
+        eyebrow="The send"
+        title="CatchButton — the single canonical send control"
+      >
+        <CatchButtonDemos />
       </DocSection>
       <DocSection
         id="utility"

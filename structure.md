@@ -160,20 +160,25 @@ under-rates themselves is treated by the *weight of their work*, not their
 modesty. (Ties together the existing no-quality-scoring and no-filler
 rules under one word.)
 
-**Workspace = project-centric, with an adaptive IA (2026-06-12).** The
-authed workspace (`/app`) is centered on **your projects** (the units you
-tend and send), not the raw work-log stream it leads with today — the
-work-log self-fills the projects beneath them. The IA is **adaptive /
-progressive**: features reveal as the record matures (minimal at chapter
-one → ambient agent presence as it fills → Opportunities appears when
-routing unlocks → mentor/backer role if established), so each feature
-arrives earned rather than cluttering a thin record. Mirrors the
-route-unlock mechanic and the wholesome chapter-one progression, and gives a
-low-frequency product a quiet return hook ("what's unlocked now"). Note:
-today's authed nav surfaces only "Work" — Opportunities has no home in the IA
-yet. Public record `/b/[handle]` = the rendered *sendable* page (profile +
-foregrounded projects); the workspace is the authed *tending* surface — same
-data, different mode.
+**Inside IA = object-first; the record IS the app (2026-06-15, sharpens the
+2026-06-12 "project-centric workspace" call).** The entire authenticated
+inside is built around **one object: the builder's record**. What you *tend*
+is what you *send* — tend-mode and read-mode are the **same surface**, flipped
+by a Preview toggle, not two addresses (`/app` vs `/b/[handle]`) with two
+layouts. This kills the prior **two-homes defect**. Projects, Work (the
+self-fill log), Sources, and Vouches become **sections of** the record, not
+sibling nav destinations; a project opens **in place**. **Sources are
+promoted out of Settings** to a first-class section (they are the literal
+mechanism of "fills itself"). The left rail becomes a **jump-rail of the
+record's sections** + Preview/Publish, not a list of destinations. The IA stays
+**adaptive / progressive** (sections reveal as the record matures), and
+**Opportunities is a quiet earned lens**, never a peer nav item (mission
+demotes it downstream). Decided via `/design` (founder picked "record is the
+app" over a list+detail workspace and an agent-activity inbox); the prior
+audit scored today's `/app` FIX (no nameable center / grid-of-equals). Spec +
+Mobbin grounding + build sequence: `docs/design/inside-ia-record-is-the-app.md`.
+The `VT_RECORD` continuity between `/app` and `/b/[handle]` is already wired, so
+collapsing them is a finishing move, not a rebuild.
 
 **Pointer:** Build 1 (the synthesis session) and its synthesis engine are
 specced in `SYNTHESIS-SESSION.md`.
