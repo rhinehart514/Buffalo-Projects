@@ -8,10 +8,13 @@ describe("StatusTag", () => {
   it("renders the telemetry tone with a static dot", () => {
     const { container } = render(<StatusTag tone="live">Live</StatusTag>);
     expect(screen.getByText("Live")).toBeInTheDocument();
-    // Static dot, never a pulse (doctrine bans pulsing affordances).
+    // Static status glyph, never a pulse (doctrine bans pulsing affordances).
+    // The dot is now a shape-encoded SVG glyph; tone reads via currentColor
+    // (text-success), and the shape — not color alone — carries the state.
     const dot = container.querySelector("span span");
     expect(dot).not.toHaveClass("animate-pulse");
-    expect(dot).toHaveClass("bg-success");
+    expect(dot).toHaveClass("text-success");
+    expect(dot?.querySelector("svg")).not.toBeNull();
   });
 
   it("can render machine values in monospace without a dot", () => {

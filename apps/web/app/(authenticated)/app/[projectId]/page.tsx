@@ -1,4 +1,4 @@
-import { ProjectDetailScreen } from "../components/ProjectDetailScreen";
+import { ProjectWorkspace } from "../components/ProjectWorkspace";
 
 interface Props {
   params: Promise<{ projectId: string }>;
@@ -6,5 +6,5 @@ interface Props {
 
 export default async function AppProjectPage({ params }: Props) {
   const { projectId } = await params;
-  return <ProjectDetailScreen projectId={projectId} />;
+  return <ProjectWorkspace projectId={projectId} />;
 }

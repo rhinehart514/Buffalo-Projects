@@ -45,6 +45,16 @@ it is a deeper shadow lift. A component picks its register first, then its
 expressive `raised` and never the flat one. Do not give a content object the
 Surface/Card hairline doctrine, and do not put a Bento shadow on a shell.
 
+**Bubbly register update (2026-06-16).** The global radius scale was softened
+toward an Apple-like feel — `--radius-card` 8px→18px, `--radius-shell`→20px,
+panels/overlays→16px; form controls and badges stay gentler (12px / 8px) so
+inputs and chips don't read as pills. Two ambient-elevation tokens back the
+expressive register: `shadow-card` (resting lift) and `shadow-lift`
+(hover/raised). These belong to *content objects* — Bento tiles, a focal
+record card, a singular hero — applied via the expressive register or a local
+`shadow-card`, **never on Surface/Card shells**. Ordinary `Button` keeps its
+calm color-press; the two-register split above is unchanged.
+
 ---
 
 ## 0 · The source-of-truth architecture (decided)

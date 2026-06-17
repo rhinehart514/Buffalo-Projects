@@ -3,10 +3,8 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // Shape of the entities. Rules live in DOMAIN.md.
 // Naming-debt fields kept because consumers still depend on them:
-//   - CachedScores.cohort_readiness    (services/scoring.ts writes it)
 //   - email.coachDrafts                (api/builder/me/notifications)
-//   - Builder.evidenceTrack            (api/builder/me/page-strength,
-//                                       api/builders/[handle])
+//   - Builder.evidenceTrack            (api/builders/[handle])
 // Rename in a focused session that rewrites consumers too.
 
 // ── Privacy ─────────────────────────────────────────────────────────
@@ -324,17 +322,6 @@ export type AITool =
   | "make"
   | "other";
 
-// ── Cached Scores ───────────────────────────────────────────────────
-
-export interface CachedScores {
-  standout: number;
-  ai_fluency: number;
-  operator: number;
-  internship_readiness: number;
-  founder_potential: number;
-  cohort_readiness: number;
-}
-
 // ── Builder ─────────────────────────────────────────────────────────
 
 export interface Builder {
@@ -345,17 +332,11 @@ export interface Builder {
   track: Track;
   role: BuilderRole;
   mode: BuilderMode;
-  /** Cached scores from last computation. */
-  cachedScores?: CachedScores;
-  /** When scores were last computed. */
-  lastScoreAt?: Date;
   /**
    * Scan candidate keys the builder marked "never" — excluded from future
    * `buffalo scan` proposals. Synced from the CLI; see /api/builder/me/scan-ignore.
    */
   scanIgnoreKeys?: string[];
-  /** Previous score snapshot for delta calculation. */
-  previousScores?: CachedScores;
   // Student identity — optional for legacy docs
   /**
    * Free-text school / program affiliation as the builder typed it.

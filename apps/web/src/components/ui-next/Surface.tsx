@@ -17,8 +17,11 @@ const surfaceVariants = cva(
   "relative border bg-card text-card-foreground transition-colors duration-150",
   {
     variants: {
-      // Elevation is a border step, not a shadow. `glass` is intentionally
-      // flat here — true glass lives only on Material chrome.
+      // Per PRIMITIVES.md §0a, Surface stays flat — elevation is a border
+      // step, never a resting shadow. Depth/atmosphere lives in the Bento
+      // expressive register (RecordCard/BentoTile) and on focal content
+      // objects that opt into `shadow-card` locally. `glass` is flat too —
+      // true glass lives only on Material chrome.
       variant: {
         glass: "border-border bg-card",
         panel: "border-border bg-card",
@@ -137,7 +140,12 @@ export function PageShell({
   return (
     <div
       className={cn(
-        "relative min-h-screen overflow-hidden bg-background text-foreground",
+        // `overflow-clip` (not `hidden`) so the ambient gradient + any
+        // horizontal bleed are clipped WITHOUT establishing a scroll
+        // container — `overflow:hidden` here silently breaks `position:
+        // sticky` on descendants (e.g. the project page's Record rail),
+        // pinning stickiness to a non-scrolling box instead of the viewport.
+        "relative min-h-screen overflow-clip bg-background text-foreground",
         className,
       )}
       {...props}

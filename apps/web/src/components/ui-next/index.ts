@@ -79,6 +79,7 @@ export {
 export { RowGroup, type RowGroupProps } from "./RowGroup";
 export {
   StatusDot,
+  StatusGlyph,
   StatBadge,
   StatusTag,
   type TelemetryTone,

@@ -176,7 +176,7 @@ function ProjectCard({
       aria-controls={controls}
       aria-label={`Expand ${project.title}`}
       style={vtStyle(vtProject(project.id))}
-      className="w-full rounded-card border border-border bg-card p-5 text-left transition-colors hover:border-border-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="-mx-4 w-[calc(100%+2rem)] rounded-card px-4 py-4 text-left transition-colors hover:bg-muted/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       {inner}
     </button>

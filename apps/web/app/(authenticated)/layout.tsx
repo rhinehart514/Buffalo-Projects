@@ -96,8 +96,15 @@ export default function AuthenticatedLayout({
     );
   }
 
-  // Standard authenticated mode: object navigation with the project workspace
-  // as the center of gravity.
+  // /app/* routes own their chrome via the WorkspaceShell (icon rail + project
+  // list + dusk theme) in app/layout.tsx — render children bare so the shell
+  // fills the viewport. Other authenticated routes (e.g. /admin) keep the
+  // classic SidebarDock + offset main.
+  const inWorkspace = pathname === "/app" || pathname.startsWith("/app/");
+  if (inWorkspace) {
+    return <>{children}</>;
+  }
+
   return (
     <>
       <SidebarDock />

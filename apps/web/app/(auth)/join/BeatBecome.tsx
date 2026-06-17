@@ -59,6 +59,7 @@ import {
   Button,
   ChoiceCard,
   RecordCard,
+  Skeleton,
   type RecordEvidenceEntry,
   type RecordEvidenceKind,
 } from "@/components/ui-next";
@@ -883,9 +884,9 @@ export function BeatBecome({
               broken-image glyph at the peak. */}
           <div className="relative aspect-[1080/1350] w-full max-w-[20rem] overflow-hidden rounded-card border border-border bg-muted">
             {shareCardState === "loading" && (
-              <div
-                className="absolute inset-0 animate-pulse bg-muted"
-                aria-hidden
+              <Skeleton
+                variant="block"
+                className="absolute inset-0 h-full w-full rounded-none"
               />
             )}
             {shareCardState === "error" ? (

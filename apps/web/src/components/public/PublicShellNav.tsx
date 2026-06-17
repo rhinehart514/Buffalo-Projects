@@ -42,6 +42,11 @@ export function PublicShellNav() {
   const menuRef = useRef<HTMLDivElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
 
+  // On the landing, the nav floats transparently over the cinematic dusk scene
+  // (the backdrop carries its own top scrim for legibility). Every other public
+  // page keeps the solid hairline bar.
+  const isLanding = pathname === "/";
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -144,7 +149,13 @@ export function PublicShellNav() {
   );
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 h-14 border-b border-border bg-background/90 backdrop-blur-sm">
+    <header
+      className={
+        isLanding
+          ? "fixed inset-x-0 top-0 z-50 h-14 border-b border-transparent bg-transparent"
+          : "fixed inset-x-0 top-0 z-50 h-14 border-b border-border bg-background/90 backdrop-blur-sm"
+      }
+    >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-button focus:bg-foreground focus:px-4 focus:py-2 focus:text-background"

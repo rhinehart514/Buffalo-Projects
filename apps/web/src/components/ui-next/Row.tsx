@@ -372,8 +372,9 @@ export function OpportunityRow({
       className={cn(
         "flex items-center justify-between gap-4 rounded-card p-5",
         "bg-transparent border border-border hover:border-border-hover",
-        " cursor-pointer transition-[background-color,border-color,box-shadow,opacity,transform] duration-200",
-        "shadow-sm",
+        // Depth is the hairline, never a shadow; calm rows move color/opacity
+        // only (no transform). (Doctrine: flat OSS-ecosystem telemetry.)
+        "cursor-pointer transition-[background-color,border-color,opacity] duration-200",
         className,
       )}
       onClick={onClick}

@@ -1,16 +1,19 @@
 import type { ReactNode } from "react";
 
+import { WorkspaceShell } from "./components/WorkspaceShell";
+
 /**
- * Layout for all /app/* routes.
+ * Layout for all /app/* routes — the interior workspace.
  *
- * The first-run OnboardingTour carousel was removed: its "your AI will log work
- * for you" promise was an oversell, and the synthesis session (the new
- * onboarding wow moment) delivers that for real before a builder ever reaches
- * `/app`. First-run now simply lands on the project-centric record — no
- * carousel. The `onboardingCompleted` flag is still written at signup
- * (firebaseAuth / linkedin callback); nothing reads it now, so leaving it set
- * is harmless and keeps the signup write paths untouched.
+ * WorkspaceShell is the persistent chrome (icon rail + project list + dusk
+ * theme). It lives in the layout (not each page) so it never re-animates across
+ * navigations; only the content inside animates, via the sibling template.tsx.
+ * Each page supplies just its own content (the project page its center+record,
+ * the home its studio, settings its panels).
+ *
+ * The first-run OnboardingTour carousel was removed earlier; first-run lands
+ * straight on the workspace.
  */
 export default function AppLayout({ children }: { children: ReactNode }) {
-  return <>{children}</>;
+  return <WorkspaceShell>{children}</WorkspaceShell>;
 }

@@ -83,27 +83,19 @@ export function ProgressRing({
               }
             : {};
 
-          // Determine color based on progress
+          // Determine color based on progress. No neon glow — flat color only
+          // (the ring is telemetry; a colored drop-shadow is the banned glow).
           const getProgressColor = () => {
             if (value < 30) {
-              return {
-                color: "text-destructive",
-                glow: "drop-shadow(0 0 4px hsl(var(--destructive) / 0.6))",
-              };
+              return { color: "text-destructive" };
             }
             if (value < 70) {
-              return {
-                color: "text-warning",
-                glow: "drop-shadow(0 0 4px hsl(var(--warning) / 0.6))",
-              };
+              return { color: "text-warning" };
             }
-            return {
-              color: "text-success",
-              glow: "drop-shadow(0 0 4px hsl(var(--success) / 0.6))",
-            };
+            return { color: "text-success" };
           };
 
-          const { color, glow } = getProgressColor();
+          const { color } = getProgressColor();
 
           return (
             <m.circle
@@ -121,7 +113,6 @@ export function ProgressRing({
                 color,
                 ringClassName,
               )}
-              style={{ filter: glow }}
               {...animProps}
             />
           );

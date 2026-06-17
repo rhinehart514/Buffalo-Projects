@@ -1665,7 +1665,7 @@ export const buffaloTools = {
   },
   "buffalo.save_work": {
     description:
-      "Persist a logged work entry to the authenticated builder's Buffalo work log. Includes retry-safe idempotency and optional sourceUrl. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+      "Log a real shipped unit of work to the builder's Buffalo record as it happens — a feature merged, bug fixed, release cut, doc or decision made. Pass a one-line summary of what the BUILDER accomplished (their contribution, not raw diffs). Entries are private by default. Idempotent (safe to retry). Do not log trivial or in-progress steps. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
     handler: async (input: z.infer<typeof saveWorkInputSchema>) => {
       const { baseUrl, token } = hostedReadConfig(input);
       const response = await fetch(
@@ -1709,7 +1709,7 @@ export const buffaloTools = {
   },
   "buffalo.list_work": {
     description:
-      "Read the authenticated builder's recent work log entries. Use this before deciding what to update, summarize, or ask validation for.",
+      "Read the builder's recent work log — your memory of what they've already shipped. Call this at the START of a session to build on their real history (and to recall whether they've solved something before) instead of starting cold.",
     handler: async (input: z.infer<typeof listWorkInputSchema>) => {
       const { baseUrl, token } = hostedReadConfig(input);
       const params = new URLSearchParams();
@@ -2013,11 +2013,28 @@ export const buffaloTools = {
   },
 } as const;
 
+// Server-level instructions: surfaced to the connecting agent on initialize.
+// This is what closes the self-loop — every agent that connects is told to
+// READ the record at the start (memory) and WRITE real shipped work as it
+// happens (capture), so the loop turns without the builder asking.
+const SERVER_INSTRUCTIONS = [
+  "Buffalo Projects is this builder's self-filling work record — and your persistent memory of them across sessions.",
+  "",
+  "AT THE START of a coding or work session, call buffalo.list_work (and/or buffalo.get_velocity) to load what this builder has already shipped. Build on their real history; do not start cold or redo work they've already solved.",
+  "",
+  "AS YOU WORK, whenever the builder ships something real — a feature merged, a bug fixed, a release cut, a doc or decision made — call buffalo.save_work with a one-line summary of what THEY accomplished (their contribution and judgment, not raw diffs). Entries are private by default; the builder chooses what to make public.",
+  "",
+  "Do not log trivial or in-progress steps, and never fabricate work — one honest entry per real shipped unit. This record is the source of truth that the builder, their future sessions, and other agents read.",
+].join("\n");
+
 export function createBuffaloMcpServer(): McpServer {
-  const server = new McpServer({
-    name: "buffalo-projects-mcp",
-    version: "0.1.2",
-  });
+  const server = new McpServer(
+    {
+      name: "buffalo-projects-mcp",
+      version: "0.1.2",
+    },
+    { instructions: SERVER_INSTRUCTIONS },
+  );
 
   server.registerTool(
     "buffalo.auth_status",

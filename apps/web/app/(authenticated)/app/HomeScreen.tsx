@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 
 import { AllActivityDrawer } from "./components/AllActivityDrawer";
+import { AnticipatoryHorizon } from "./components/AnticipatoryHorizon";
 import { FeaturedRecord } from "./components/FeaturedRecord";
 import { NewProjectModal } from "./components/NewProjectModal";
 import {
@@ -36,7 +37,6 @@ import {
   Button,
   Display,
   EmptyState,
-  MatchCard,
   MaterialLayer,
   MobileActionDock,
   PageShell,
@@ -590,7 +590,7 @@ export function HomeScreen() {
           a calm static gradient (handled inside TheField). aria-hidden,
           pointer-events-none, masked to fade at the edges so copy always wins. */}
       <div
-        className="relative -mx-4 -mt-6 mb-8 px-4 pb-2 pt-8 sm:-mx-8 sm:px-8"
+        className="relative -mx-4 -mt-6 mb-4 px-4 pb-14 pt-8 sm:-mx-8 sm:px-8"
         style={vtStyle(VT_RECORD)}
       >
         <TheField intensity={recentCadence} flashKey={presenceFlashKey} />
@@ -673,13 +673,11 @@ export function HomeScreen() {
             with the counts demoted to one quiet subhead beneath it. Tend-only:
             preview foregrounds the public identity instead. */}
         {recordMode === "tend" ? (
-          <div className="relative z-10 mt-7">
-            <Display as="h1" size="md">
+          <div className="relative z-10 mt-6 flex flex-wrap items-baseline gap-x-3">
+            <h1 className="text-[15px] font-medium text-foreground-secondary">
               Where your work is at
-            </Display>
-            <p className="mt-2 text-[13px] text-foreground-secondary">
-              {subhead}
-            </p>
+            </h1>
+            <p className="text-[13px] text-foreground-tertiary">{subhead}</p>
           </div>
         ) : null}
 
@@ -714,7 +712,7 @@ export function HomeScreen() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
             transition={ANIMATIONS.transition.micro}
-            className="flex flex-col gap-10"
+            className="flex flex-col gap-16"
           >
             {recognition ? <RecognitionLine milestone={recognition} /> : null}
 
@@ -736,39 +734,35 @@ export function HomeScreen() {
                 REAL connection state. */}
             {projects.length > 0 ? (
               <RecordSources
+                evidenceTrack={builder.evidenceTrack}
                 githubConnected={githubConnected}
                 agentConnected={agentConnected}
+                hasSiteUrl={projects.some((p) => Boolean(p.projectUrl))}
               />
             ) : null}
 
-            {/* Opportunities — the routing payoff, revealed inline once unlocked
-                AND only when real matches exist (don't assert "no matches"
-                before /api/targets resolves). The full set lives in the door. */}
-            {routing.unlocked && matches.length > 0 ? (
-              <section
-                aria-label="Opportunities"
-                className="flex flex-col gap-4"
-              >
-                <div className="flex items-end justify-between gap-4">
-                  <p className="eyebrow">Opportunities</p>
-                  <Link
-                    href="/app/opportunities"
-                    className="text-[12px] font-medium text-foreground-secondary underline-offset-4 transition-colors hover:text-foreground hover:underline"
-                  >
-                    See all
-                  </Link>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {matches.slice(0, 2).map((match) => (
-                    <MatchCard
-                      key={match.opportunity.id}
-                      match={match}
-                      recordUrl={builder.handle ? `/b/${builder.handle}` : null}
-                    />
-                  ))}
-                </div>
-              </section>
-            ) : null}
+            {/* The anticipatory horizon — the forward-pointing layer. Always
+                present (it's anticipation): real qualifying matches when routing
+                unlocks, an honest threshold teaser when not, and a progressive
+                map of what the work unlocks next (sources → matching → witnessed
+                → cohort). Past/shipped projects keep earning here, so retired
+                work never goes cold. */}
+            <AnticipatoryHorizon
+              matches={matches}
+              routingUnlocked={routing.unlocked}
+              routingReason={routing.reason}
+              githubConnected={githubConnected}
+              agentConnected={agentConnected}
+              hasVouch={vouches.length > 0}
+              completedCount={
+                projects.filter(
+                  (p) => p.stage === "launching" || p.stage === "scaling",
+                ).length
+              }
+              builderHandle={builder.handle ?? null}
+              evidenceTrack={builder.evidenceTrack}
+              hasSiteUrl={projects.some((p) => Boolean(p.projectUrl))}
+            />
 
             {/* Demoted quick-log + the quiet "all activity" link. */}
             {projects.length > 0 ? (

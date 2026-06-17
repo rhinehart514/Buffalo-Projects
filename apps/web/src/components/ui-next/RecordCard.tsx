@@ -52,11 +52,17 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
-import { type CSSProperties, type ReactNode, useId, useState } from "react";
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+  useId,
+  useState,
+} from "react";
 
 import { BentoTile } from "./Bento";
 import { Display } from "./Display";
-import { StatusDot } from "./StatusBadge";
+import { StatusGlyph } from "./StatusBadge";
 
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
@@ -253,11 +259,11 @@ function StatusStrip({
     >
       {status?.map((s) => (
         <span key={s} className="inline-flex items-center gap-1.5">
-          <StatusDot
+          <StatusGlyph
             status={STATUS_TONE[s]}
             size="sm"
             className={
-              onMedia && STATUS_TONE[s] === "idle" ? "bg-white/55" : undefined
+              onMedia && STATUS_TONE[s] === "idle" ? "text-white/55" : undefined
             }
           />
           {STATUS_LABEL[s]}
@@ -562,7 +568,6 @@ export function RecordCard({
     tone: embedded ? ("bare" as const) : tone,
     padding: onMedia ? "none" : compact ? "sm" : featured ? "lg" : "md",
     interactive: tileInteractive || undefined,
-    "data-disabled": disabled || undefined,
     "aria-disabled": disabled || undefined,
     "aria-busy": loading || undefined,
     className: cn(
@@ -571,7 +576,7 @@ export function RecordCard({
       className,
     ),
     style: bentoStyle,
-  };
+  } satisfies ComponentProps<typeof BentoTile>;
 
   // ── State: error ────────────────────────────────────────────────
   if (error) {

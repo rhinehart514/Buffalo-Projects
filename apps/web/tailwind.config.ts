@@ -163,6 +163,12 @@ const config = {
         md: "0 4px 12px 0 rgba(0, 0, 0, 0.1)",
         lg: "0 8px 24px 0 rgba(0, 0, 0, 0.12)",
         xl: "0 16px 48px 0 rgba(0, 0, 0, 0.15)",
+        // Bubbly register (2026-06-16): soft ambient elevation for content
+        // cards. Tuned low + wide for the dark default — the lift reads as
+        // depth, not a 2021 drop-shadow. `card` is the resting state,
+        // `lift` the hover/raised step.
+        card: "0 1px 2px 0 rgba(0, 0, 0, 0.16), 0 8px 24px -8px rgba(0, 0, 0, 0.30)",
+        lift: "0 2px 4px 0 rgba(0, 0, 0, 0.18), 0 16px 40px -12px rgba(0, 0, 0, 0.42)",
       },
       borderRadius: {
         lg: "var(--radius)",

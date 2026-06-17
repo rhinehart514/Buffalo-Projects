@@ -115,8 +115,11 @@ async function seedDevBuilder(db, uid) {
     defaultProjectId: "dev-proj-public",
     // MCP is connected for this builder — consistent with the agent-written
     // entries below (an AI co-pilot can only write over MCP with a key).
-    // hasApiKey is derived from the presence of apiKeyHash.
-    apiKeyHash: "seed-mcp-key-hash",
+    // hasApiKey is derived from the presence of apiKeyHash. For LOCAL TESTING
+    // the hash is sha256("bp_localdev") so the CLI/MCP can authenticate against
+    // the emulator with BUFFALO_TOKEN=bp_localdev (dev fixture only).
+    apiKeyHash:
+      "5ad70469f1c483dd8315f69919dbfb2e3ff6d4bc264b754eb202c59363ce3995",
     githubUsername: "example",
     createdAt: daysAgo(30),
     lastActiveAt: now,

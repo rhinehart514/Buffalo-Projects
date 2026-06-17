@@ -3,7 +3,8 @@
  * Use ActionButton for expressive hero or onboarding CTAs.
  *
  * Calm motion: buttons change color / opacity only. No scale or icon motion
- * (per PRIMITIVES §1). Expressive motion lives in ActionButton.
+ * (per PRIMITIVES §1). The bubbly spring-press belongs to expressive content
+ * objects and ActionButton, not ordinary chrome buttons.
  */
 
 "use client";

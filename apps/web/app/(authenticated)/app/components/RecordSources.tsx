@@ -17,81 +17,45 @@
  * never a pill that claims value it doesn't deliver.
  */
 
-import {
-  Check,
-  GitBranch,
-  Plug,
-  Terminal,
-  type LucideIcon,
-} from "lucide-react";
+import { Check } from "lucide-react";
 import { Link } from "next-view-transitions";
+
+import { getTrackKit, type EvidenceTrack } from "../lib/trackKit";
 
 import { cn } from "@/lib/utils";
 
-type SourceState = "connected" | "idle";
-
-interface SourceDescriptor {
-  label: string;
-  /** What this source feeds when connected, or the invitation when idle. */
-  connectedDetail: string;
-  idleDetail: string;
-  icon: LucideIcon;
-}
-
-const SOURCES: SourceDescriptor[] = [
-  {
-    label: "GitHub",
-    connectedDetail: "Commits + releases become work",
-    idleDetail: "Connect it and commits log themselves",
-    icon: GitBranch,
-  },
-  {
-    label: "MCP",
-    connectedDetail: "Your agent reads + writes the record",
-    idleDetail: "Let your AI co-pilot fill the record",
-    icon: Plug,
-  },
-  {
-    label: "CLI",
-    connectedDetail: "Log work from the terminal",
-    idleDetail: "Push updates from your terminal",
-    icon: Terminal,
-  },
-];
-
 export function RecordSources({
+  evidenceTrack,
   githubConnected,
   agentConnected,
+  hasSiteUrl,
 }: {
+  /** The builder's track — code fills from GitHub/agent/CLI; operators don't. */
+  evidenceTrack?: EvidenceTrack;
   githubConnected: boolean;
   /** MCP + CLI both ride the one API key — never green off a key it lacks. */
   agentConnected: boolean;
+  /** A project carries a live store/site URL (operator "connected" signal). */
+  hasSiteUrl?: boolean;
 }) {
-  const stateFor = (label: string): SourceState => {
-    if (label === "GitHub") {
-      return githubConnected ? "connected" : "idle";
-    }
-    return agentConnected ? "connected" : "idle";
-  };
+  const kit = getTrackKit(evidenceTrack, {
+    githubConnected,
+    agentConnected,
+    hasSiteUrl: Boolean(hasSiteUrl),
+  });
 
   return (
     <section aria-label="Sources" className="flex flex-col gap-3">
       <p className="eyebrow">Sources · what fills your record</p>
       <ul className="grid gap-2 sm:grid-cols-3">
-        {SOURCES.map((source) => {
-          const state = stateFor(source.label);
+        {kit.sources.map((source) => {
           const Icon = source.icon;
-          const connected = state === "connected";
+          const connected = source.state === "connected";
           return (
             <li key={source.label}>
               <Link
-                href="/app/settings#sources"
-                className={cn(
-                  "flex h-full items-start gap-3 rounded-card border p-4 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                  connected
-                    ? "border-border bg-card hover:border-border-hover"
-                    : "border-dashed border-border bg-transparent hover:border-border-hover hover:bg-muted/30",
-                )}
+                href={source.href}
+                className="-mx-3 flex h-full items-start gap-3 rounded-overlay px-3 py-2.5 transition-colors hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <Icon
                   size={16}
@@ -115,7 +79,7 @@ export function RecordSources({
                     ) : null}
                   </span>
                   <span className="text-[12px] leading-snug text-foreground-secondary">
-                    {connected ? source.connectedDetail : source.idleDetail}
+                    {source.detail}
                   </span>
                 </span>
               </Link>

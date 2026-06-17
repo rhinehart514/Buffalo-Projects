@@ -16,7 +16,6 @@ import type {
   Builder,
   BuilderMode,
   BuffaloSchool,
-  CachedScores,
   Project,
   Track,
   BuilderRole,
@@ -511,34 +510,6 @@ export {
   listVouchesForBuilder,
 } from "@/services/vouchService";
 export type { BuilderVouchSummary } from "@/services/vouchService";
-
-// ── Score Persistence ───────────────────────────────────────────────
-
-/**
- * Update builder's cached scores. Moves current scores to previousScores
- * for delta tracking before updating.
- */
-export async function updateBuilderScores(
-  uid: string,
-  scores: CachedScores,
-): Promise<void> {
-  const builder = await getBuilder(uid);
-  if (!builder) {
-    throw new Error(`Builder ${uid} not found`);
-  }
-
-  const update: Record<string, unknown> = {
-    cachedScores: scores,
-    lastScoreAt: FieldValue.serverTimestamp(),
-  };
-
-  // Move current scores to previous for delta calculation
-  if (builder.cachedScores) {
-    update["previousScores"] = builder.cachedScores;
-  }
-
-  await adminDb.collection("builders").doc(uid).update(update);
-}
 
 /**
  * List all active builders for batch score computation.

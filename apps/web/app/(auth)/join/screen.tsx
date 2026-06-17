@@ -937,7 +937,7 @@ export function JoinScreen() {
       // frame (LandingComposer) carries the same VT_RECORD name, so it
       // persists and grows into the join surface instead of hard-cutting.
       vtName={VT_RECORD}
-      cardClassName="border-border shadow-sm"
+      cardClassName="border-border"
       fineprint={
         phase === "drop" ? (
           user ? (
@@ -1069,7 +1069,7 @@ function BecomeFixtureScreen({
       variant="band"
       maxWidth={880}
       vtName={VT_RECORD}
-      cardClassName="border-border shadow-sm"
+      cardClassName="border-border"
     >
       <BeatBecome
         status={status === "ready" ? "ready" : status}
