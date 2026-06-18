@@ -11,13 +11,56 @@ Shape sources:
 - public route serializers under `apps/web/app/(public)/b/[handle]`
 - public API serializers under `apps/web/app/api/builders/*`
 
+## Object model (canonical: objects · views · attributes)
+
+This table is the single source of truth for what is a *thing* in this
+product. Every other doc (`structure.md` core nouns, `WORK-SPEC.md` object
+model, the MCP tool surface, nav labels) is a **projection of this** — if
+one disagrees, this wins, and the other should be corrected, not patched
+with an override sentence. The recurring IA failure here was ranking a
+view (Record) and two attributes (Actor, Source) alongside real objects;
+this table exists to stop that.
+
+**Objects** — stored, with their own identity and lifecycle. The only
+things that get a store, an ID, and a place in the entity map.
+
+| Object | Store / anchor | One-line role |
+| --- | --- | --- |
+| `Builder` | `builders/{uid}` | The person/account. **The home object.** |
+| `Project` | `builderId`-owned | The unit of meaning; container that clusters work + framing + evidence. |
+| `WorkEntry` | `builders/{uid}/...` | **The atomic unit.** One shipped thing, carrying an actor + source. The *one* stored log shape. |
+| `Vouch` (+ `VouchToken`) | token-issued | A named witness's attestation, scoped to a builder or project. |
+| Substrate: `RawWorkEvent`, `ExternalProjectRef`, `ContributionRequest` | private | Owner-only plumbing behind ingestion and contributed work. |
+
+**Views** — renderings or derivations of the objects above. They have **no
+canonical store of their own** and must never be added to the entity map
+or ranked as core nouns.
+
+| View | Derived from | Note |
+| --- | --- | --- |
+| **Record** | `Builder` + public `WorkEntry`s + `Vouch`es | The sendable page `/b/[handle]`. The home **view**, not the home object. |
+| **JSON twin** | same as Record | `/b/[handle]/json` — the machine rendering. |
+| **Velocity** | `WorkEntry`s | Computed summary by source/active-day. |
+| **Milestone** | a `WorkEntry` carrying a `narrative` | A *variant view* of WorkEntry, **not a separate object.** See §Milestone. |
+| **Resume-brief / Evidence-graph / Match-packet** | objects above | Agent-built derivations (MCP). Generated, not stored as truth. |
+
+**Attributes** — fields on an object. Never promote these to objects or
+core nouns.
+
+| Attribute | Lives on | Note |
+| --- | --- | --- |
+| `actor` | `WorkEntry` (derived from `source`) | Who/what produced the entry (you / GitHub / CLI / agent). Visible, but a field. |
+| `source` / provenance | `WorkEntry` | Permitted values are `WorkEntrySource` (domain.ts, authoritative): GitHub (`github_commit \| github_release \| github_pr \| github_issue`), first-party (`manual \| mcp \| cli \| agent`), ingestion (`rss \| webhook \| calendar \| linear`); not all are wired to live ingestion. |
+| `narrative` (shipped/learned/next) | `WorkEntry` | What makes an entry "milestone-grade." |
+| `visibility` / `privacy` | Builder / Project / WorkEntry | Per-object; default private. |
+| `theme` | `Builder` | Presentational only; deliberately absent from the JSON twin. |
+
 ## Entity Map
 
 ```text
 Builder
   has many Projects
-  has many Milestones
-  has many WorkEntries
+  has many WorkEntries        (a "milestone" is a WorkEntry with a narrative)
   has many Vouches
   has many VouchTokens
   has optional GitHub/LinkedIn/API-key source state
@@ -25,17 +68,17 @@ Builder
 Project
   belongs to one Builder
   can have collaborators
-  can have Milestones, WorkEntries, Evidence, Vouches, Metrics
+  can have WorkEntries, Evidence, Vouches, Metrics
 
 WorkEntry
   belongs to one Builder
   optionally belongs to one Project
   comes from manual, GitHub, MCP, CLI, or agent sources
+  milestone-grade iff it carries a narrative (shipped/learned/next)
 
-Milestone
-  belongs to one Builder
-  optionally belongs to one Project
-  can be manual, GitHub-derived, or agent-drafted
+(Milestone is NOT a separate live store. The legacy `Milestone` collection
+ and its `Milestone` interface are orphaned dead code held for a deletion
+ pass — see §Milestone. Do not add it back to this map.)
 
 VouchToken
   belongs to one Builder
@@ -184,14 +227,13 @@ created
 
 WorkEntry is the log item: what happened, when, from what source.
 
-Sources:
+Sources — permitted values are `WorkEntrySource` in
+`apps/web/src/types/domain.ts` (authoritative; not all have live
+ingestion wired):
 
-- `manual`
-- `github_commit`
-- `github_release`
-- `mcp`
-- `cli`
-- `agent`
+- GitHub: `github_commit`, `github_release`, `github_pr`, `github_issue`
+- First-party: `manual`, `mcp`, `cli`, `agent`
+- Ingestion: `rss`, `webhook`, `calendar`, `linear`
 
 Rules:
 
@@ -343,13 +385,24 @@ Rules:
 - Source ingestion should improve the work velocity record, not create a
   separate activity feed.
 
+## Removed Systems
+
+Removed end to end in `c12f2461` (2026-06-16) — services, API routes,
+score-decay / score-snapshot crons, and tests: **scoring** (including
+`CachedScores` / `cohort_readiness`, now fully gone — zero code
+references), the **proof-suggestion** and **product-judgment** runtime,
+and the **follow / social** system. Partial scope to keep straight: the
+proof *runtime* is gone, but proof *vocabulary* (`ProofSuggestion` /
+`proofStatements` type and field names) still load-bears in `packages/*`
+and UI internals — see the legacy table below. UI copy says "work,"
+never "proof."
+
 ## Legacy Names Still Load-Bearing
 
 Do not rename these casually:
 
 | Name | Why it remains |
 | --- | --- |
-| `CachedScores.cohort_readiness` | Scoring writes and reads it. Firestore-stored. |
 | `NotificationPreference.email.coachDrafts` | Notification routes and unsubscribe mapping depend on it. |
 | notification `sms` / `quietHours` branches | Dispatcher/preferences code still type-checks and reads them. |
 | `Builder.evidenceTrack` | Page-strength and public builder serializers use it. |

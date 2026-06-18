@@ -97,23 +97,33 @@ Banned synonyms — delete on sight:
 
 ## 2. Object model — what "work" is made of
 
-The reframe is a re-ranking of entities that already exist.
+> **Superseded on the project's rank (2026-06-12).** This section once
+> *demoted* the project to a tag. `structure.md` later **elevated** Project
+> to "the unit of meaning" — the first-class middle layer between the record
+> (person/home) and the work-log entry (atomic substrate): Person > Project
+> > entry. `structure.md` is the head and wins. The canonical objects ·
+> views · attributes split lives in `DOMAIN.md` §"Object model". The diagram
+> below is updated to that order; "work" stays the threaded UI vocabulary
+> word, but it is not the home object — the **record** (a view of `Builder`)
+> is.
 
 ```
-Your work  (the object)
- └─ log entries          ← ATOMIC UNIT. one shipped thing.
-     │                     each carries an ACTOR (see §3)
-     ├─ grouped by → projects   ← DEMOTED to a collection/tag
-     │                            over entries, not the lead object
-     ├─ endorsed by → vouches   ← attach to a project or entry
-     └─ visibility: per entry/project (private | link | public)
+Builder  (home object) → rendered as the Record (home view, /b/[handle])
+ └─ Project              ← UNIT OF MEANING. clusters entries + framing + evidence.
+     └─ log entries      ← ATOMIC UNIT. one shipped thing (a WorkEntry).
+         │                 each carries an ACTOR + SOURCE (attributes, see §3)
+         ├─ endorsed by → vouches   ← attach to a project or entry
+         └─ visibility: per entry/project (private | link | public)
 ```
 
 - **The log** = the reverse-chronological stream of entries.
-- **The public page** = the readable output of the velocity record: the
-  public slice of the log + identity + vouches.
-- **A project** survives, demoted: a quiet grouping/filter over entries,
-  never the first thing a builder sees. (Resolves prior open question 1.)
+- **The record** = the readable output: identity + the public slice of the
+  log (grouped by project) + vouches. (View of `Builder`, not a store.)
+- **A project** is the unit of meaning: it clusters entries, carries the
+  builder's framing + evidence + assets, and is what gets curated, sent,
+  and matched. Not the *first* thing in the log view, but not a mere tag —
+  it is the middle object. (Resolves prior open question 1, per the
+  2026-06-12 elevation.)
 
 ### 2.1 The load-bearing reconciliation: WorkEntry vs Milestone
 

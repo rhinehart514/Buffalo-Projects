@@ -31,20 +31,29 @@ themes via OwnerToolbar) — these are *presentation* of a record that
 fills itself, not manual authorship of claims. Hold that line in features
 and UX.
 
-**Core nouns (decided ranking):**
-- **Record** — the home object: a builder's self-filling, sendable page
-  (`/b/[handle]`). The 3-second human verdict up top; the exhaustive
-  machine version is its JSON twin.
-- **Work log entry** — the atomic unit: one shipped thing, carrying an
-  *actor* and a *source*. What fills the record. (Founder's "2".)
-- **Actor** — who/what produced an entry (human, CLI, MCP, agent): a
-  first-class, *visible* field. Matches the shipped production standard
-  (one data model, every write carries an actor — Linear/Notion, research
-  2026-06-11).
-- **Source / provenance** — where an entry came from (github_commit,
-  github_release, manual, mcp, cli, agent): the proof anchor that makes an
-  entry un-fakeable. Carries the "proof" value without making proof the
-  center.
+**Core nouns (emphasis ranking — *kinds* are canonical in `DOMAIN.md`
+§"Object model").** This list ranks what the product leads with; it does
+**not** decide what is a stored thing. Each entry is tagged with its kind
+so the old conflation (ranking a view and two fields next to real objects)
+does not return. The home *object* is `Builder`; the home *view* is the
+Record. Where this ranking and the DOMAIN.md object model disagree on
+*kind*, DOMAIN.md wins.
+
+- **Record** *(view of `Builder` + public work + vouches)* — the
+  builder's self-filling, sendable page (`/b/[handle]`). The product's
+  home **view**: a 3-second human verdict up top, the exhaustive machine
+  version in its JSON twin. (The home *object* it renders is `Builder`.)
+- **Work log entry** *(object: `WorkEntry`)* — the atomic unit: one
+  shipped thing, carrying an *actor* and a *source*. What fills the
+  record. (Founder's "2".)
+- **Actor** *(attribute of `WorkEntry`)* — who/what produced an entry
+  (human, CLI, MCP, agent): a first-class, *visible* field — but a field,
+  not a thing. Matches the shipped production standard (one data model,
+  every write carries an actor — Linear/Notion, research 2026-06-11).
+- **Source / provenance** *(attribute of `WorkEntry`)* — where an entry
+  came from (github_commit, github_release, manual, mcp, cli, agent): the
+  proof anchor that makes an entry un-fakeable. Carries the "proof" value
+  without making proof the center.
 - **Project** — **the unit of meaning** (elevated 2026-06-12 from the prior
   "demoted grouping/tag"): the first-class middle layer between the record
   (person/home) and the work-log entry (atomic substrate). A project clusters
@@ -80,11 +89,18 @@ as a *draft* an owner keeps or discards (state: draft → kept | discarded;
 OwnerPrivateGate on `/b/[handle]`; account is the keep-gate). Matches
 shipped best practice (agent writes → human approves — Linear/Notion).
 
-**Two front doors, one set of nouns:**
-- **Human side** — `/join` (paste-first claim/rescue), the hub (`/app`),
-  the record `/b/[handle]` and `/b/[handle]/[project]` (the owner edits the
-  record in place via the workspace + OwnerToolbar — there is no `/edit`
-  route).
+**Two audiences, one surface, one set of nouns** (supersedes the prior
+"two front doors / two homes" framing — resolved by the 2026-06-15
+"record is the app" decision below; there are not two homes):
+- **Human side** — one record surface, flipped between *tend* and *read*
+  by a Preview toggle, not two addresses. `/join` (paste-first
+  claim/rescue) is the way in; the authenticated record is where the owner
+  tends it in place (workspace + OwnerToolbar, no `/edit` route); the same
+  record reads publicly at `/b/[handle]` (and `/b/[handle]/[project]` for a
+  project opened in place). What you *tend* is what you *send*. (Route note:
+  `/app*` and `/b/[handle]` are mid-collapse onto this one surface — see
+  the migration status under the 2026-06-15 section; until it lands, the
+  old sibling routes still exist in the tree.)
 - **Agent side** — the JSON twin `/b/[handle]/json`, the
   `buffalo-projects-mcp` package (~23 tools, read + write), the CLI. For
   the agent, this surface *is* the structure. (Per-record JSON twins are
@@ -179,6 +195,19 @@ audit scored today's `/app` FIX (no nameable center / grid-of-equals). Spec +
 Mobbin grounding + build sequence: `docs/design/inside-ia-record-is-the-app.md`.
 The `VT_RECORD` continuity between `/app` and `/b/[handle]` is already wired, so
 collapsing them is a finishing move, not a rebuild.
+
+**Migration status (be honest in the doc, not aspirational): IN PROGRESS,
+not landed.** The decision above is committed, and the new record-surface
+components exist (`WorkspaceShell`, `RecordModeToggle`, `RecordPreview`,
+`FeaturedRecord`, `RecordSources`). But the old sibling routes are still in
+the tree — `(authenticated)/app/[projectId]`, `/app/projects`,
+`/app/opportunities`, `/app/settings`. So *two IAs coexist right now*: the
+new one-surface model is being built alongside the old destination model.
+Until the sibling routes are folded into sections of the one record
+surface (project opens in place; Sources/Work/Vouches become sections; the
+rail becomes a jump-rail), treat "one surface" as the target, not the
+shipped state. This is the one genuinely in-flight build in this doc —
+everything else here is decided.
 
 **Pointer:** Build 1 (the synthesis session) and its synthesis engine are
 specced in `SYNTHESIS-SESSION.md`.
