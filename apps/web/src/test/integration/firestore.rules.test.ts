@@ -137,4 +137,64 @@ describe("Firestore launch privacy rules", () => {
       ),
     ).resolves.toBeDefined();
   });
+
+  it("exposes cohort metadata to signed-in builders but not anon, and blocks client writes", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "cohorts/cohort-1"), {
+        name: "Buffalo · Fall 2026",
+        status: "forming",
+        cadence: "weekly",
+      });
+    });
+
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const userDb = testEnv.authenticatedContext("builder-1").firestore();
+
+    await expect(
+      assertSucceeds(getDoc(doc(userDb, "cohorts/cohort-1"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(getDoc(doc(anonDb, "cohorts/cohort-1"))),
+    ).resolves.toBeDefined();
+    // Cohorts are written server-side only (operator console / matcher).
+    await expect(
+      assertFails(
+        setDoc(doc(userDb, "cohorts/cohort-2"), { name: "client write" }),
+      ),
+    ).resolves.toBeDefined();
+  });
+
+  it("lets a builder read only their own membership, never another's, and blocks client writes", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "memberships/m-mine"), {
+        builderId: "builder-1",
+        cohortId: null,
+        status: "applied",
+      });
+      await setDoc(doc(ctx.firestore(), "memberships/m-theirs"), {
+        builderId: "builder-2",
+        cohortId: null,
+        status: "applied",
+      });
+    });
+
+    const mineDb = testEnv.authenticatedContext("builder-1").firestore();
+
+    await expect(
+      assertSucceeds(getDoc(doc(mineDb, "memberships/m-mine"))),
+    ).resolves.toBeDefined();
+    // A builder cannot read another's application — it carries their signals.
+    await expect(
+      assertFails(getDoc(doc(mineDb, "memberships/m-theirs"))),
+    ).resolves.toBeDefined();
+    // Intake + matching write server-side; clients cannot.
+    await expect(
+      assertFails(
+        setDoc(doc(mineDb, "memberships/m-new"), {
+          builderId: "builder-1",
+          status: "applied",
+        }),
+      ),
+    ).resolves.toBeDefined();
+  });
 });
