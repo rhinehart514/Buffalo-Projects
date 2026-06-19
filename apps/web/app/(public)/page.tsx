@@ -48,7 +48,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "Buffalo Projects turns projects, links, docs, and commits into a work record with receipts — real sources and on-the-record vouches builders in Buffalo and Western New York can send to be seen for the work they actually shipped.";
+  "Buffalo Projects helps builders in Buffalo and Western New York learn and build together — matched cohorts of 4–6, a weekly speaker who's done it, your work seen, and a line into the city's real opportunities. Free, not-for-profit; the record you leave with is the proof.";
 
 // Profiles the brand owns. Each verified entry helps AI answer engines resolve
 // "Buffalo Projects" to a trusted entity (the sameAs lever, ~+34% citation lift).
@@ -61,7 +61,7 @@ const SAME_AS = ["https://x.com/buffaloprojects"];
 const FAQ = [
   {
     q: "What is Buffalo Projects?",
-    a: "Buffalo Projects is a work record for builders in Buffalo, NY. It turns your projects, links, docs, and commits into one page you can send for vouches and mentorship — showing what you actually shipped and how it changed over time, instead of just claiming experience. It works for any kind of builder: software, hardware, design, civic, research, or operations.",
+    a: "Buffalo Projects is a not-for-profit that helps builders in Buffalo, NY learn new skills and actually build — together. You join a matched cohort of 4–6 builders, paired on what you're stuck on and what you want to learn next, with a weekly speaker who's done it, your work seen by the room, and a line into the city's real opportunities. You leave with a record of what you built — the proof. It works for any kind of builder: software, hardware, design, civic, research, or operations.",
   },
   {
     q: "Do I need GitHub to use Buffalo Projects?",
@@ -81,7 +81,7 @@ const FAQ = [
   },
   {
     q: "Who is Buffalo Projects for?",
-    a: "Builders in Buffalo and Western New York who ship things and want that work to count — toward vouches, mentors, grants, events, and opportunities. That includes code, hardware, design, research, civic work, and operations. Students, recent grads, and working builders at any stage.",
+    a: "Builders in Buffalo and Western New York who want to learn and build with people instead of alone — especially recent grads, who feel the isolation hardest. That includes code, hardware, design, research, civic work, and operations, at any stage. The cohort is the offer; the record is what you leave with.",
   },
   {
     q: "Can AI tools and agents read my Buffalo Projects profile?",
@@ -130,10 +130,10 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: "Buffalo Projects — Claim what you shipped.",
+  title: "Buffalo Projects — Building in Buffalo, together.",
   description: DESCRIPTION,
   openGraph: {
-    title: "Buffalo Projects — Claim what you shipped.",
+    title: "Buffalo Projects — Building in Buffalo, together.",
     description: DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -142,7 +142,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og.png`,
         width: 1200,
         height: 630,
-        alt: "Buffalo Projects — Claim what you shipped.",
+        alt: "Buffalo Projects — Building in Buffalo, together.",
       },
     ],
     type: "website",
@@ -150,7 +150,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buffalo Projects — Claim what you shipped.",
+    title: "Buffalo Projects — Building in Buffalo, together.",
     description: DESCRIPTION,
     images: [`${SITE_URL}/og.png`],
   },

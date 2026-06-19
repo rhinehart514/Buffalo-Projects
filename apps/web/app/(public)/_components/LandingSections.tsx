@@ -182,13 +182,14 @@ export function LandingSections({
         >
           <Eyebrow>The problem</Eyebrow>
           <h2 className="text-balance text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-[1.05] tracking-[-0.02em] text-foreground">
-            Your work goes invisible the moment a project ends.
+            Learning to build here is lonely — and a one-way ticket out.
           </h2>
           <p className="mx-auto mt-6 max-w-[58ch] text-[16px] leading-relaxed text-foreground-secondary">
-            Repos go quiet. Portfolios go stale. After each hackathon, class, or
-            release the trail goes cold — and so does the proof that you built
-            it. A résumé lists claims; it can&apos;t show the work or how it
-            changed.
+            Buffalo&apos;s builders learn on the outside of everything, then
+            leave. Events peak for a weekend and go quiet. Nothing turns
+            &ldquo;I want to learn and build&rdquo; into a group, a rhythm, and
+            a reason to stay — so the talent the city mints goes to bigger
+            cities.
           </p>
         </PixelReveal>
       </section>
@@ -273,18 +274,20 @@ export function LandingSections({
         </div>
       </Band>
 
-      {/* ── where this leads: the first cohort ── */}
+      {/* ── the cohort: the engine ── */}
       <Band>
         <div>
-          <Eyebrow>Where this leads</Eyebrow>
+          <Eyebrow>The cohort</Eyebrow>
           <h2 className="text-balance text-[clamp(1.7rem,3.4vw,2.6rem)] font-semibold leading-[1.06] tracking-[-0.02em] text-foreground">
-            The first builder cohort is forming.
+            A room of 4–6, matched on what you&apos;re building.
           </h2>
           <p className="mt-5 max-w-[46ch] text-[15.5px] leading-relaxed text-foreground-secondary">
-            This is what the record is for. A small, founder-run group of
-            Buffalo builders who ship in the open and get seen together — and
-            your record is how you get in, because it shows you actually build.
-            Add your email to be first in line when it opens.
+            Paired on what you&apos;re stuck on and what you want to learn next,
+            with someone who&apos;s done it in the room every week. Your work
+            gets seen, and the cohort connects you to the city&apos;s real
+            opportunities — so you keep building, and keep building here. A
+            cohort is forming; add your email and we&apos;ll reach out when it
+            opens.
           </p>
         </div>
         <div className="lg:pl-6">
@@ -296,18 +299,19 @@ export function LandingSections({
       <section className="border-t border-border/60 px-6 py-28 text-center md:px-10 md:py-36">
         <PixelReveal className="mx-auto max-w-[760px]" durationMs={950}>
           <h2 className="text-balance text-[clamp(2rem,4.4vw,3.2rem)] font-semibold leading-[1.03] tracking-[-0.02em] text-foreground">
-            Show what you shipped.
+            Build it with people, here.
           </h2>
           <p className="mx-auto mt-5 max-w-[52ch] text-[16px] leading-relaxed text-foreground-secondary">
-            Start with one project. No account needed to begin, and nothing is
-            public until you publish it.
+            A cohort is forming in Buffalo. Tell us what you&apos;re building
+            and we&apos;ll reach out when it opens — free, not-for-profit, no
+            spam.
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/join"
               className="focus-blue inline-flex h-12 items-center gap-2 rounded-xl bg-foreground px-6 text-[15px] font-semibold text-background transition-opacity hover:opacity-90"
             >
-              Start with one project
+              Join the next cohort
               <ArrowRight className="size-4" strokeWidth={2} aria-hidden />
             </Link>
             <Link
