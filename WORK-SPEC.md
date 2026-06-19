@@ -5,9 +5,19 @@ Company context:
 `WORK-SPEC.md` owns the work-velocity product IA. It does not own the
 full company ambition.
 
-Buffalo Projects is building the execution layer for Buffalo's startup
-ecosystem. The first product primitive is work because work is concrete,
-inspectable, source-backed, and durable after events end.
+**Re-aligned 2026-06-19 (cohort-first, per `MISSION.md`).** The product
+center is the **build-together cohort**, not the record. This spec owns the
+work-velocity **substrate** IA — the builder's self-filling record and its
+atomic unit, *work* — which is the **proof a builder leaves a cohort
+with**, not the product's home object. Where this spec's IA and the locked
+mission disagree on the product center, the mission wins (cohort); within
+the record substrate, **work** remains the primary noun of the object model
+below.
+
+Building the *execution layer for Buffalo's startup ecosystem* is the
+**earned vision**, not the present pitch. The first substrate primitive is
+work because work is concrete, inspectable, source-backed, and durable
+after events end.
 
 Use `COMPANY-THESIS.md` for long-term company direction, `GTM-ENGINE.md`
 for daily public shipping, and `ECOSYSTEM-MODEL.md` for the

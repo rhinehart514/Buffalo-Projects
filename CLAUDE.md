@@ -21,8 +21,8 @@ hand-kept copy of perishable state always drifts from the source.
   framing is gone).
 - `MISSION.md` / `POSITIONING.md` — committed mission and standing
   product claim (both committed 2026-06-11).
-- `structure.md` — what the product is centered on (the builder's
-  self-filling record) and its main loop.
+- `structure.md` — what the product is centered on (the build-together
+  cohort) and its main loop.
 - `WORK-SPEC.md` — work-velocity vocabulary and IA contract.
 - `DOMAIN.md` — read before changing schemas, services, privacy, source
   ingestion, or state machines; documents legacy field-name debt.
