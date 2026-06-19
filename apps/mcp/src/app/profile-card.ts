@@ -3,7 +3,7 @@
  *
  * Bundled by scripts/build-app.mjs into profile-card.html and served as the
  * ui://buffalo-projects/profile-card.html resource. Receives the
- * buffalo.get_velocity tool result from the host and renders a velocity
+ * buffalo.get_work_summary tool result from the host and renders a
  * profile card. Every rendered field comes from the tool result; anything
  * missing renders as nothing (no placeholder copy, no invented data).
  */

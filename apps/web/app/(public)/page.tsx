@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { HomeScreen } from "./_components/HomeScreen";
 import {
+  buildProductRecordCard,
   PRODUCT_RECORD_HANDLE,
   type ProductPush,
 } from "./_components/productRecord";
@@ -47,7 +48,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "Buffalo Projects turns projects, links, docs, and commits into a work record with receipts — real sources and on-the-record vouches builders in Buffalo and Western New York can send for mentors and opportunities.";
+  "Buffalo Projects turns projects, links, docs, and commits into a work record with receipts — real sources and on-the-record vouches builders in Buffalo and Western New York can send to be seen for the work they actually shipped.";
 
 // Profiles the brand owns. Each verified entry helps AI answer engines resolve
 // "Buffalo Projects" to a trusted entity (the sameAs lever, ~+34% citation lift).
@@ -60,7 +61,7 @@ const SAME_AS = ["https://x.com/buffaloprojects"];
 const FAQ = [
   {
     q: "What is Buffalo Projects?",
-    a: "Buffalo Projects is a work record for builders in Buffalo, NY. It turns your projects, links, docs, and commits into one page you can send for vouches, mentors, and opportunities — showing what you actually shipped and how it changed over time, instead of just claiming experience. It works for any kind of builder: software, hardware, design, civic, research, or operations.",
+    a: "Buffalo Projects is a work record for builders in Buffalo, NY. It turns your projects, links, docs, and commits into one page you can send for vouches and mentorship — showing what you actually shipped and how it changed over time, instead of just claiming experience. It works for any kind of builder: software, hardware, design, civic, research, or operations.",
   },
   {
     q: "Do I need GitHub to use Buffalo Projects?",
@@ -171,13 +172,16 @@ export const metadata: Metadata = {
 
 export default async function LandingPage() {
   const pushes = await getProductPushes();
+  // The hero renders the product's own record as the REAL featured RecordCard —
+  // real public pushes when they exist, the honest shipped baseline until then.
+  const recordCard = buildProductRecordCard(pushes);
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <HomeScreen pushes={pushes} />
+      <HomeScreen recordCard={recordCard} />
     </>
   );
 }

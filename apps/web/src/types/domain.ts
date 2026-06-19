@@ -429,9 +429,14 @@ export interface Comment {
 }
 
 /**
- * Platform-level milestone — linked to a project.
- * Stored at builders/{uid}/milestones/{id}.
- * Feeds the journey section on /b/[handle].
+ * LEGACY / converged — do not build new reads or writes against this.
+ *
+ * Storage has converged onto `WorkEntry`: a "milestone" is now a
+ * narrative-bearing `WorkEntry` read through `workLogService`, NOT a
+ * separate `builders/{uid}/milestones/{id}` collection. This interface and
+ * the milestone collection are orphaned dead code held for a deletion pass
+ * (sign-off pending). The public journey/timeline section is served from
+ * WorkEntries. See DOMAIN.md §"Object model" and §Milestone.
  */
 export interface Milestone {
   id: string;

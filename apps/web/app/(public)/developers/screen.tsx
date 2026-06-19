@@ -180,12 +180,12 @@ const MCP_TOOLS: Group[] = [
         desc: "Read recent work entries before summarizing or updating.",
       },
       {
-        name: "buffalo.get_velocity",
+        name: "buffalo.get_work_summary",
         desc: "Summarize recent work by source, active day, and latest entries.",
       },
       {
-        name: "buffalo.log_milestone",
-        desc: "Return project.md with a dated milestone appended, for preview.",
+        name: "buffalo.preview_work_entry",
+        desc: "Preview project.md with a dated work entry appended. Nothing is saved.",
       },
     ],
   },

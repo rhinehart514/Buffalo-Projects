@@ -5,6 +5,7 @@ import { CatchButtonDemos } from "./components/CatchButtonDemos";
 import { CommandDemos } from "./components/CommandDemos";
 import { GestureDemos } from "./components/GestureDemos";
 import { InputDemos } from "./components/InputDemos";
+import { JsonTwinDemos } from "./components/JsonTwinDemos";
 import { ListDemos } from "./components/ListDemos";
 import { MotionDemos } from "./components/MotionDemos";
 import { ProductDemos } from "./components/ProductDemos";
@@ -110,6 +111,13 @@ export default function DesignPage() {
         title="Keyboard-first command surface"
       >
         <CommandDemos />
+      </DocSection>
+      <DocSection
+        id="json-twin"
+        eyebrow="Machine surface"
+        title="JsonTwin — the agent-readable record as branded design"
+      >
+        <JsonTwinDemos />
       </DocSection>
       <DocSection
         id="lists"

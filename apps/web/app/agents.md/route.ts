@@ -98,9 +98,9 @@ Create and improve project records
 
 Log and read work
 - \`buffalo.save_work\` — write retry-safe (idempotent) work entries.
-- \`buffalo.log_milestone\` — append a milestone to the work log.
+- \`buffalo.preview_work_entry\` — preview project.md with a work entry appended (nothing saved; persist with \`buffalo.save_work\`).
 - \`buffalo.list_work\` — read recent work entries.
-- \`buffalo.get_velocity\` — summarize recent work by source and active day.
+- \`buffalo.get_work_summary\` — summarize recent work by source and active day.
 - \`buffalo.list_projects\` / \`buffalo.get_project\` — read the
   authenticated builder's projects.
 

@@ -43,14 +43,14 @@ assert(
   suggestions.some((item) => item.source.includes("loom.com")),
   "suggest_evidence found context URL",
 );
-const milestone = buffaloTools["buffalo.log_milestone"].handler({
+const milestone = buffaloTools["buffalo.preview_work_entry"].handler({
   markdown: draft.markdown,
   title: "Shipped prototype",
   date: "2026-05-17",
 });
 assert(
   milestone.markdown.includes("Shipped prototype"),
-  "log_milestone returned edited markdown",
+  "preview_work_entry returned edited markdown",
 );
 
 const scan = await buffaloTools["buffalo.scan_repo"].handler({
@@ -369,7 +369,7 @@ const listedWork = await buffaloTools["buffalo.list_work"].handler({
   projectId: "project-1",
   source: "mcp",
 });
-const velocity = await buffaloTools["buffalo.get_velocity"].handler({
+const velocity = await buffaloTools["buffalo.get_work_summary"].handler({
   baseUrl: hostedBaseUrl,
   token: "bp_smoke",
   projectId: "project-1",
@@ -421,19 +421,19 @@ await Promise.all([
 
 const listedTools = await appsClient.listTools();
 const velocityTool = listedTools.tools.find(
-  (tool) => tool.name === "buffalo.get_velocity",
+  (tool) => tool.name === "buffalo.get_work_summary",
 );
-assert(velocityTool, "buffalo.get_velocity is listed");
+assert(velocityTool, "buffalo.get_work_summary is listed");
 const velocityToolUi = velocityTool._meta?.["ui"] as
   | { resourceUri?: string }
   | undefined;
 assert(
   velocityToolUi?.resourceUri === profileCardResourceUri,
-  "buffalo.get_velocity declares its MCP App view via _meta.ui.resourceUri",
+  "buffalo.get_work_summary declares its MCP App view via _meta.ui.resourceUri",
 );
 assert(
   velocityTool._meta?.["ui/resourceUri"] === profileCardResourceUri,
-  "buffalo.get_velocity keeps the legacy ui/resourceUri key for older hosts",
+  "buffalo.get_work_summary keeps the legacy ui/resourceUri key for older hosts",
 );
 
 const listedResources = await appsClient.listResources();
@@ -482,7 +482,7 @@ assert(
 }
 
 const appsVelocityResult = await appsClient.callTool({
-  name: "buffalo.get_velocity",
+  name: "buffalo.get_work_summary",
   arguments: { baseUrl: hostedBaseUrl, token: "bp_smoke", days: 7 },
 });
 const appsVelocity = appsVelocityResult.structuredContent as {
@@ -493,21 +493,21 @@ const appsVelocity = appsVelocityResult.structuredContent as {
 assert(
   Array.isArray(appsVelocityResult.content) &&
     appsVelocityResult.content.some((block) => block.type === "text"),
-  "get_velocity keeps plain text content for hosts without MCP Apps",
+  "get_work_summary keeps plain text content for hosts without MCP Apps",
 );
 assert(
   appsVelocity?.totalEntries === 2,
-  "get_velocity structuredContent carries the velocity summary",
+  "get_work_summary structuredContent carries the velocity summary",
 );
 assert(
   (appsVelocity.byDay?.[today] ?? 0) === 2,
-  "get_velocity structuredContent carries real day counts for the heatmap",
+  "get_work_summary structuredContent carries real day counts for the heatmap",
 );
 assert(
   appsVelocity.builder?.handle === "smoke-builder" &&
     appsVelocity.builder?.profileUrl === `${hostedBaseUrl}/b/smoke-builder` &&
     appsVelocity.builder?.vouchCount === 2,
-  "get_velocity structuredContent carries builder identity and vouch count",
+  "get_work_summary structuredContent carries builder identity and vouch count",
 );
 await appsClient.close();
 await appsServer.close();
@@ -665,8 +665,8 @@ assert(
   "save_work sends sourceUrl",
 );
 assert(listedWork.count === 1, "list_work filters by source");
-assert(velocity.totalEntries === 2, "get_velocity counts recent work entries");
-assert(velocity.bySource["github"] === 1, "get_velocity buckets GitHub work");
+assert(velocity.totalEntries === 2, "get_work_summary counts recent work entries");
+assert(velocity.bySource["github"] === 1, "get_work_summary buckets GitHub work");
 assert(vouch.token === "vouch-smoke", "request_vouch returned token");
 assert(
   vouchPayload["projectId"] === "project-1",

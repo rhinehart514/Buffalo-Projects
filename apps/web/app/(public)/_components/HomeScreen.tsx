@@ -3,40 +3,38 @@
 import { ArrowUpRight, MapPin, Users } from "lucide-react";
 import { Link } from "next-view-transitions";
 
-import { BuffaloDuskBackdrop } from "./BuffaloDuskBackdrop";
+import { DarkFilmBackdrop, FILM_BASE } from "./DarkFilmBackdrop";
 import { LandingComposer } from "./LandingComposer";
 import { LandingSections } from "./LandingSections";
-import { PixelRevealOverlay } from "./PixelRevealOverlay";
-import type { ProductPush } from "./productRecord";
-import { ProjectRecordPreview } from "./ProjectRecordPreview";
+import { PixelReveal } from "./PixelReveal";
+import type { ProductRecordCard } from "./productRecord";
 
 import { Reveal, RevealItem } from "@/components/motion";
+import { RecordCard } from "@/components/ui-next";
 
 interface HomeScreenProps {
-  pushes?: ProductPush[];
+  /** The product's own record, shaped into the real featured RecordCard. */
+  recordCard: ProductRecordCard;
 }
 
 /**
- * The public landing — a cinematic Buffalo-at-dusk hero (BuffaloDuskBackdrop)
- * carrying the one move: a glass composer where a visitor pastes a link, a
- * file, a screenshot, or a description of what they built. "Create project"
- * hands the raw stack to /join (sessionStorage) where the record is actually
- * synthesized — never faked here. The composer carries VT_RECORD, so it morphs
- * into /join instead of hard-cutting.
+ * The public landing. The hero is an always-dark cinematic band (scoped `.dark`
+ * so the nav toggle never lightens it) over a generated dark-film atmosphere —
+ * no stock painting. The one move is the glass composer (paste a link, file,
+ * screenshot, or description → /join via sessionStorage; carries VT_RECORD so it
+ * morphs into /join). To its right is NOT a mock anymore: it is the real
+ * `RecordCard` (the shipped keystone) rendering the product's own live record,
+ * materializing out of the film through the pixel reveal — the same pixel idiom
+ * the page already speaks, now meaning "the record resolves into being."
  *
- * To its right floats the concrete picture of the payoff: a "Project record"
- * draft card (ProjectRecordPreview) — this is what your record becomes. Below
- * the fold, a quiet strip points to real Buffalo builder records.
+ * Below the fold: the scroll-based feature bands.
  */
-export function HomeScreen({ pushes = [] }: HomeScreenProps) {
+export function HomeScreen({ recordCard }: HomeScreenProps) {
   return (
     <div className="relative">
-      {/* signature load transition: a pixel dissolve over the whole hero */}
-      <PixelRevealOverlay />
-
       {/* ── HERO: full-bleed cinematic scene, pulled up under the fixed nav ── */}
-      <section className="relative -mt-14 flex min-h-[100svh] flex-col overflow-hidden">
-        <BuffaloDuskBackdrop />
+      <section className="dark relative -mt-14 flex min-h-[100svh] flex-col overflow-hidden">
+        <DarkFilmBackdrop />
 
         <div className="relative z-10 mx-auto flex w-full max-w-[1200px] flex-1 flex-col justify-center px-6 pt-28 pb-20 md:px-10 lg:pt-24">
           <div className="grid items-center gap-x-10 gap-y-12 lg:grid-cols-12">
@@ -45,16 +43,17 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
               <Reveal className="flex flex-col items-start">
                 <RevealItem>
                   <h1 className="text-balance text-[clamp(2.5rem,6vw,4.25rem)] font-semibold leading-[0.98] tracking-[-0.02em] text-white">
-                    Start with
+                    Show what you
                     <br />
-                    what you shipped
+                    actually shipped
                   </h1>
                 </RevealItem>
 
                 <RevealItem>
                   <p className="mt-6 max-w-[44ch] text-[16px] leading-relaxed text-white/70">
-                    Turn any link, file, screenshot, or note into a project
-                    record you can finish and share.
+                    Turn any link, file, screenshot, or note into a builder
+                    record that fills itself as you work — and that agents can
+                    read.
                   </p>
                 </RevealItem>
 
@@ -99,13 +98,13 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
               </Reveal>
             </div>
 
-            {/* RIGHT — the record you're about to start */}
+            {/* RIGHT — the real record, materializing out of the film */}
             <div className="flex justify-center lg:col-span-5 lg:justify-end">
-              <Reveal delay={0.28}>
-                <RevealItem>
-                  <ProjectRecordPreview />
-                </RevealItem>
-              </Reveal>
+              <div className="w-full max-w-[420px]">
+                <PixelReveal fill={FILM_BASE} durationMs={760} block={14}>
+                  <RecordCard {...recordCard} />
+                </PixelReveal>
+              </div>
             </div>
           </div>
         </div>
@@ -120,7 +119,7 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
               href="/b/buffalo-projects"
               className="focus-blue inline-flex items-center gap-1 text-[13px] font-medium text-white/60 transition-colors hover:text-white"
             >
-              View examples
+              See the live record
               <ArrowUpRight
                 className="size-3.5"
                 strokeWidth={2}
@@ -132,7 +131,7 @@ export function HomeScreen({ pushes = [] }: HomeScreenProps) {
       </section>
 
       {/* ── below the fold: the scroll-based body (Mobbin-bar feature bands) ── */}
-      <LandingSections pushes={pushes} />
+      <LandingSections recordCard={recordCard} />
     </div>
   );
 }

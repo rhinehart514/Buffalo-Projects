@@ -27,7 +27,7 @@ import { toast } from "sonner";
 import { type JoinCandidate } from "./JoinShared";
 
 import { CatchItem, CatchList } from "@/components/motion";
-import { Button, Display, DropField } from "@/components/ui-next";
+import { Button, Display, DropField, RecordCard } from "@/components/ui-next";
 import {
   FileText,
   Github,
@@ -592,125 +592,97 @@ export function JoinDropStep({
 
   // The record — materializes as work is added (cold), or arrives already
   // populated from the landing's seeds (seeded). Same card language, calm.
-  const recordBlock = (
-    <div
-      className={cn(
-        "w-full max-w-[560px] rounded-2xl border bg-card px-5 pb-2 pt-4 text-left transition-colors duration-500",
-        alive ? "border-border-strong" : "border-border",
-      )}
-    >
-      <div className="mb-1 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span
-            aria-hidden
-            className={cn(
-              "size-1.5 rounded-full transition-colors duration-500",
-              // Neutral ink, not blue — the rationed blue light is reserved for
-              // the synthesis climax (BECOME), never the cold collection step.
-              alive ? "bg-foreground-secondary" : "bg-border-strong",
-            )}
-          />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-foreground-secondary">
-            A record you can send
+  // The collection list — the user's pasted work landing into the record, plus
+  // any in-flight reads. Each parsed item performs the Catch (the user's own
+  // paste, so neutral — no blue presence beat). Curation stays on BECOME; this
+  // step only collects, so remove is a convenience, not the gate.
+  const collectingBody = (
+    <CatchList as="ul" className="flex flex-col">
+      {candidates.map((c) => (
+        <CatchItem
+          as="li"
+          key={c.id}
+          className="group flex items-center gap-3 border-t border-border py-2.5 first:border-t-0"
+        >
+          <SourceGlyph type={c.artifact.type} />
+          <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">
+            {c.title}
           </span>
-        </div>
-        <span className="flex items-center gap-2 font-mono text-[10.5px] text-foreground-tertiary">
-          {count > 0 && (
-            <span className="tabular-nums">
-              {count} item{count === 1 ? "" : "s"}
+          {c.artifact.sourceUrl && (
+            <span className="hidden max-w-[42%] truncate font-mono text-[11px] text-foreground-tertiary sm:block">
+              {c.artifact.sourceUrl.replace(/^https?:\/\//, "")}
             </span>
           )}
-          <span className="inline-flex items-center gap-1">
-            <Lock className="size-3" strokeWidth={1.9} aria-hidden="true" />
-            Private
+          <button
+            type="button"
+            onClick={() => removeCandidate(c.id)}
+            aria-label={`Remove ${c.title}`}
+            className="shrink-0 rounded-button p-1 text-foreground-tertiary opacity-0 transition-opacity hover:text-foreground focus-blue group-hover:opacity-100"
+          >
+            <X className="size-3.5" strokeWidth={1.8} />
+          </button>
+        </CatchItem>
+      ))}
+      {/* In-flight reads — deterministic, real progress. Plain rows: only a
+          settled, parsed item performs the Catch. */}
+      {activeJobs.map((job) => (
+        <li
+          key={job.id}
+          className="flex items-center gap-3 border-t border-border py-2.5 first:border-t-0"
+        >
+          {job.status === "error" ? (
+            <X
+              className="size-3.5 shrink-0 text-destructive"
+              strokeWidth={1.8}
+            />
+          ) : (
+            <Loader2 className="size-3.5 shrink-0 animate-spin text-foreground-tertiary" />
+          )}
+          <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-foreground-secondary">
+            {job.name}
           </span>
-        </span>
-      </div>
+          <span
+            className={cn(
+              "shrink-0 text-[11px] tabular-nums",
+              job.status === "error"
+                ? "text-destructive"
+                : "text-foreground-tertiary",
+            )}
+          >
+            {job.status === "reading" && `Reading ${job.pct}%`}
+            {job.status === "extracting" && "Reading with AI"}
+            {job.status === "error" && (job.error ?? "Failed")}
+          </span>
+        </li>
+      ))}
+    </CatchList>
+  );
 
-      {!alive ? (
-        // Aspirational rest state — not inert filler. A ghosted skeleton of the
-        // shape a filled record takes, so the empty frame STATES what becomes of
-        // the work rather than narrating itself. No-filler: this is structure,
-        // never system copy claiming value it doesn't have.
-        <div aria-hidden className="flex flex-col border-t border-border pt-3">
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              className="flex items-center gap-3 border-b border-border/50 py-2.5 last:border-b-0"
-              style={{ opacity: 1 - i * 0.28 }}
-            >
-              <span className="size-3.5 shrink-0 rounded-sm bg-muted" />
-              <span
-                className="h-2.5 rounded-full bg-muted"
-                style={{ width: `${64 - i * 12}%` }}
-              />
-            </div>
-          ))}
-        </div>
-      ) : (
-        <CatchList as="ul" className="flex flex-col">
-          {/* Each parsed item LANDS into the record — the flow's first "work
-                caught" moment. The parse is the user's own paste, so the catch
-                is neutral (no blue presence beat / TrustMarker). */}
-          {candidates.map((c) => (
-            <CatchItem
-              as="li"
-              key={c.id}
-              className="group flex items-center gap-3 border-t border-border py-2.5"
-            >
-              <SourceGlyph type={c.artifact.type} />
-              <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">
-                {c.title}
-              </span>
-              {c.artifact.sourceUrl && (
-                <span className="hidden max-w-[42%] truncate font-mono text-[11px] text-foreground-tertiary sm:block">
-                  {c.artifact.sourceUrl.replace(/^https?:\/\//, "")}
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={() => removeCandidate(c.id)}
-                aria-label={`Remove ${c.title}`}
-                className="shrink-0 rounded-button p-1 text-foreground-tertiary opacity-0 transition-opacity hover:text-foreground focus-blue group-hover:opacity-100"
-              >
-                <X className="size-3.5" strokeWidth={1.8} />
-              </button>
-            </CatchItem>
-          ))}
-          {/* In-flight reads — deterministic, real progress. Plain rows: only
-                a settled, parsed item performs the Catch. */}
-          {activeJobs.map((job) => (
-            <li
-              key={job.id}
-              className="flex items-center gap-3 border-t border-border py-2.5"
-            >
-              {job.status === "error" ? (
-                <X
-                  className="size-3.5 shrink-0 text-destructive"
-                  strokeWidth={1.8}
-                />
-              ) : (
-                <Loader2 className="size-3.5 shrink-0 animate-spin text-foreground-tertiary" />
-              )}
-              <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-foreground-secondary">
-                {job.name}
-              </span>
-              <span
-                className={cn(
-                  "shrink-0 text-[11px] tabular-nums",
-                  job.status === "error"
-                    ? "text-destructive"
-                    : "text-foreground-tertiary",
-                )}
-              >
-                {job.status === "reading" && `Reading ${job.pct}%`}
-                {job.status === "extracting" && "Reading with AI"}
-                {job.status === "error" && (job.error ?? "Failed")}
-              </span>
-            </li>
-          ))}
-        </CatchList>
-      )}
+  // The forming record IS the real RecordCard (tend mode hosts the collecting
+  // list in its body), so /join speaks the same component language as the
+  // landing hero and the public record — same shell, elevation, header, and
+  // "N sources" focal — instead of a bespoke card. Empty state is an honest
+  // invitation, never a ghosted skeleton.
+  const recordBlock = (
+    <div className="w-full max-w-[560px] text-left">
+      <RecordCard
+        variant="standard"
+        defaultOpen
+        mode="tend"
+        title="Your record"
+        status={["private"]}
+        evidenceCount={count}
+        tendBody={
+          alive ? (
+            collectingBody
+          ) : (
+            <p className="text-[13px] leading-5 text-foreground-secondary">
+              Paste your work above — it lands here as you go, and stays private
+              until you publish it.
+            </p>
+          )
+        }
+      />
     </div>
   );
 

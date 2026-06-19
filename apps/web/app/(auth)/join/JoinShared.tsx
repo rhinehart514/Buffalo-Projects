@@ -55,9 +55,9 @@ export function JoinStepRail({ current }: { current: JoinStep }) {
                 className={cn(
                   "font-mono text-[11px] tabular-nums",
                   state === "current"
-                    ? "text-success"
+                    ? "text-foreground"
                     : state === "done"
-                      ? "text-success/60"
+                      ? "text-foreground-secondary"
                       : "text-foreground-tertiary",
                 )}
               >
@@ -75,7 +75,7 @@ export function JoinStepRail({ current }: { current: JoinStep }) {
               </span>
               {state === "done" && (
                 <Check
-                  className="size-3 text-success/60"
+                  className="size-3 text-foreground-tertiary"
                   strokeWidth={2.5}
                   aria-hidden="true"
                 />
@@ -86,7 +86,7 @@ export function JoinStepRail({ current }: { current: JoinStep }) {
       </div>
       <div className="mt-2.5 h-[2px] w-full overflow-hidden rounded-full bg-border">
         <div
-          className="h-full rounded-full bg-success transition-[width] duration-500 ease-out"
+          className="h-full rounded-full bg-foreground transition-[width] duration-500 ease-out"
           style={{ width: fill }}
         />
       </div>
