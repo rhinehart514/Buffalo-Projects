@@ -93,14 +93,15 @@ export default function AgentsPage() {
             a stable JSON twin an agent can read to validate progress, and a
             builder-authorized path to write work back. Code, a resume, a
             folder, a doc, a screenshot, a civic or hardware project — all read
-            the same way.
+            the same way. It&rsquo;s the proof a builder leaves with from a
+            Buffalo Projects cohort — open for your agent to read.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <Link
-              href="/join"
+              href="/how-it-works"
               className={`inline-flex items-center gap-1.5 rounded-full bg-foreground px-5 py-2.5 text-[14px] font-medium text-background transition-opacity hover:opacity-90 ${focusRing}`}
             >
-              Show your work
+              Join a cohort
               <ArrowRight className="size-4" strokeWidth={2.2} aria-hidden />
             </Link>
             <Link
@@ -255,15 +256,15 @@ export default function AgentsPage() {
               Read real Buffalo work in the open.
             </h2>
             <p className="mt-6 max-w-[48ch] text-[16px] leading-[1.6] text-foreground-secondary md:text-[18px]">
-              Show your work in under three minutes — and let any assistant read
-              and validate it from day one.
+              Join a Buffalo Projects cohort, and the record you build there is
+              open for any assistant to read and validate from day one.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-3">
               <Link
-                href="/join"
+                href="/how-it-works"
                 className={`inline-flex items-center gap-1.5 rounded-full bg-foreground px-5 py-2.5 text-[14px] font-medium text-background transition-opacity hover:opacity-90 ${focusRing}`}
               >
-                Show your work
+                Join a cohort
                 <ArrowRight className="size-4" strokeWidth={2.2} aria-hidden />
               </Link>
               <Link
