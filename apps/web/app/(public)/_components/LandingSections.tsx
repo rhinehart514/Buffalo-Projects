@@ -303,8 +303,8 @@ export function LandingSections({
           </h2>
           <p className="mx-auto mt-5 max-w-[52ch] text-[16px] leading-relaxed text-foreground-secondary">
             A cohort is forming in Buffalo. Tell us what you&apos;re building
-            and we&apos;ll reach out when it opens — free, not-for-profit, no
-            spam.
+            and we&apos;ll reach out when it opens. It&apos;s free, and we
+            won&apos;t spam you.
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Link

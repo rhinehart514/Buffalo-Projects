@@ -67,7 +67,7 @@ export function HomeScreen({ recordCard }: HomeScreenProps) {
                         strokeWidth={1.8}
                         aria-hidden="true"
                       />
-                      Buffalo · free · not-for-profit
+                      Buffalo · always free
                     </span>
                   </div>
                 </RevealItem>

@@ -48,7 +48,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "Buffalo Projects helps builders in Buffalo and Western New York learn and build together — matched cohorts of 4–6, a weekly speaker who's done it, your work seen, and a line into the city's real opportunities. Free, not-for-profit; the record you leave with is the proof.";
+  "Buffalo Projects helps builders in Buffalo and Western New York learn and build together — a cohort of 4–6, someone who's done it in the room every week, your work seen, and a line into the city's real opportunities. It's free, and the record you leave with is the proof.";
 
 // Profiles the brand owns. Each verified entry helps AI answer engines resolve
 // "Buffalo Projects" to a trusted entity (the sameAs lever, ~+34% citation lift).
@@ -61,7 +61,7 @@ const SAME_AS = ["https://x.com/buffaloprojects"];
 const FAQ = [
   {
     q: "What is Buffalo Projects?",
-    a: "Buffalo Projects is a not-for-profit that helps builders in Buffalo, NY learn new skills and actually build — together. You join a matched cohort of 4–6 builders, paired on what you're stuck on and what you want to learn next, with a weekly speaker who's done it, your work seen by the room, and a line into the city's real opportunities. You leave with a record of what you built — the proof. It works for any kind of builder: software, hardware, design, civic, research, or operations.",
+    a: "Buffalo Projects helps builders in Buffalo, NY learn new skills and actually build — together. You join a cohort of 4–6 builders, paired on what you're stuck on and what you want to learn next, with someone who's done it in the room every week, your work seen by the room, and a line into the city's real opportunities. You leave with a record of what you built — the proof. It works for any kind of builder: software, hardware, design, civic, research, or operations.",
   },
   {
     q: "Do I need GitHub to use Buffalo Projects?",
