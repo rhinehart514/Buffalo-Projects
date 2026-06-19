@@ -186,7 +186,7 @@ describe("middleware — protected paths", () => {
 
     expect(response.type).toBe("redirect");
     expect(response.redirectUrl).toContain("/app/project-1");
-    expect(response.status).toBe(301);
+    expect(response.status).toBe(307);
   });
 
   it("redirects unauthenticated user from /admin", async () => {
@@ -252,17 +252,18 @@ describe("middleware — auth cookie check", () => {
 });
 
 // =====================================================================
-// Legacy redirects (301)
+// Legacy redirects (307 — temporary, so they don't hard-cache during the
+// cohort-first IA rebuild)
 // =====================================================================
 describe("middleware — legacy redirects", () => {
-  it("redirects /profile to /app with 301", async () => {
+  it("redirects /profile to /app with 307", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest("http://localhost:3000/profile");
     const response = middleware(request as any);
 
     expect(response.type).toBe("redirect");
     expect(response.redirectUrl).toContain("/app");
-    expect(response.status).toBe(301);
+    expect(response.status).toBe(307);
   });
 
   it("redirects /gallery to /app with 301", async () => {
@@ -272,7 +273,7 @@ describe("middleware — legacy redirects", () => {
 
     expect(response.type).toBe("redirect");
     expect(response.redirectUrl).toContain("/app");
-    expect(response.status).toBe(301);
+    expect(response.status).toBe(307);
   });
 
   it("redirects /projects to /app with 301", async () => {
@@ -282,7 +283,7 @@ describe("middleware — legacy redirects", () => {
 
     expect(response.type).toBe("redirect");
     expect(response.redirectUrl).toContain("/app");
-    expect(response.status).toBe(301);
+    expect(response.status).toBe(307);
   });
 
   it("redirects /workspace/CODE to /app/CODE with 301", async () => {
@@ -294,7 +295,7 @@ describe("middleware — legacy redirects", () => {
 
     expect(response.type).toBe("redirect");
     expect(response.redirectUrl).toContain("/app/my-project");
-    expect(response.status).toBe(301);
+    expect(response.status).toBe(307);
   });
 
   it("redirects /workspace/new to /app/projects/new", async () => {
@@ -306,7 +307,7 @@ describe("middleware — legacy redirects", () => {
 
     expect(response.type).toBe("redirect");
     expect(response.redirectUrl).toContain("/app/projects/new");
-    expect(response.status).toBe(301);
+    expect(response.status).toBe(307);
   });
 
   it("redirects /showcase/CODE to /app/CODE with 301", async () => {
@@ -318,7 +319,7 @@ describe("middleware — legacy redirects", () => {
 
     expect(response.type).toBe("redirect");
     expect(response.redirectUrl).toContain("/app/my-showcase");
-    expect(response.status).toBe(301);
+    expect(response.status).toBe(307);
   });
 
   it("redirects /project/CODE to /app/CODE with 301", async () => {
@@ -328,7 +329,7 @@ describe("middleware — legacy redirects", () => {
 
     expect(response.type).toBe("redirect");
     expect(response.redirectUrl).toContain("/app/my-proj");
-    expect(response.status).toBe(301);
+    expect(response.status).toBe(307);
   });
 });
 
@@ -371,7 +372,7 @@ describe("middleware — local project cookie", () => {
     // Legacy redirect takes priority — redirects to /app/BUF-ABCD
     expect(response.type).toBe("redirect");
     expect(response.redirectUrl).toContain("/app/BUF-ABCD");
-    expect(response.status).toBe(301);
+    expect(response.status).toBe(307);
   });
 
   it("/project/invalid-code also gets legacy redirect", async () => {

@@ -37,45 +37,45 @@ export function middleware(request: NextRequest) {
   // Apply → Signup (Phase 3 — no application process, direct sign-up)
   if (pathname === "/apply") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/signup", request.url), 301),
+      NextResponse.redirect(new URL("/signup", request.url), 307),
     );
   }
 
   // Legacy public information architecture → current proof-first pages
   if (pathname === "/curriculum" || pathname === "/program") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/how-it-works", request.url), 301),
+      NextResponse.redirect(new URL("/how-it-works", request.url), 307),
     );
   }
 
   if (pathname === "/builders") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/", request.url), 301),
+      NextResponse.redirect(new URL("/", request.url), 307),
     );
   }
 
   if (pathname === "/mentor") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/join", request.url), 301),
+      NextResponse.redirect(new URL("/join", request.url), 307),
     );
   }
 
   // Legacy profile route -> canonical /app hub
   if (pathname === "/profile") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 307),
     );
   }
 
   if (pathname === "/opportunities" || pathname.startsWith("/opportunities/")) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 307),
     );
   }
 
   if (pathname === "/cohorts" || pathname.startsWith("/cohorts/")) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 307),
     );
   }
 
@@ -86,7 +86,7 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/pod/")
   ) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 307),
     );
   }
 
@@ -117,26 +117,26 @@ export function middleware(request: NextRequest) {
   const legacyDestination = legacyAppRedirects[pathname];
   if (legacyDestination) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL(legacyDestination, request.url), 301),
+      NextResponse.redirect(new URL(legacyDestination, request.url), 307),
     );
   }
 
   if (pathname === "/dashboard/projects") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 307),
     );
   }
 
   if (pathname === "/dashboard/projects/new") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app/projects/new", request.url), 301),
+      NextResponse.redirect(new URL("/app/projects/new", request.url), 307),
     );
   }
 
   if (pathname.startsWith("/dashboard/projects/")) {
     const projectPath = pathname.replace(/^\/dashboard\/projects/, "");
     return applySecurityHeaders(
-      NextResponse.redirect(new URL(`/app${projectPath}`, request.url), 301),
+      NextResponse.redirect(new URL(`/app${projectPath}`, request.url), 307),
     );
   }
 
@@ -148,28 +148,28 @@ export function middleware(request: NextRequest) {
     const [projectId] = projectPath.split("/").filter(Boolean);
     if (projectId) {
       return applySecurityHeaders(
-        NextResponse.redirect(new URL(`/app/${projectId}`, request.url), 301),
+        NextResponse.redirect(new URL(`/app/${projectId}`, request.url), 307),
       );
     }
   }
 
   if (pathname.startsWith("/dashboard/")) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 307),
     );
   }
 
   // Legacy public gallery → App
   if (pathname === "/gallery" || pathname.startsWith("/gallery/")) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 307),
     );
   }
 
   // Legacy projects list → App projects
   if (pathname === "/projects") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 307),
     );
   }
 
@@ -180,13 +180,13 @@ export function middleware(request: NextRequest) {
     pathname === "/project"
   ) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app", request.url), 301),
+      NextResponse.redirect(new URL("/app", request.url), 307),
     );
   }
 
   if (pathname === "/workspace/new" || pathname === "/showcase/new") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app/projects/new", request.url), 301),
+      NextResponse.redirect(new URL("/app/projects/new", request.url), 307),
     );
   }
 
@@ -194,7 +194,7 @@ export function middleware(request: NextRequest) {
     const code = pathname.split("/")[2];
     if (code) {
       return applySecurityHeaders(
-        NextResponse.redirect(new URL(`/app/${code}`, request.url), 301),
+        NextResponse.redirect(new URL(`/app/${code}`, request.url), 307),
       );
     }
   }
@@ -203,14 +203,14 @@ export function middleware(request: NextRequest) {
     const code = pathname.split("/")[2];
     if (code) {
       return applySecurityHeaders(
-        NextResponse.redirect(new URL(`/app/${code}`, request.url), 301),
+        NextResponse.redirect(new URL(`/app/${code}`, request.url), 307),
       );
     }
   }
 
   if (pathname === "/project/new") {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app/projects/new", request.url), 301),
+      NextResponse.redirect(new URL("/app/projects/new", request.url), 307),
     );
   }
 
@@ -219,7 +219,7 @@ export function middleware(request: NextRequest) {
     const code = parts[2];
     if (code) {
       return applySecurityHeaders(
-        NextResponse.redirect(new URL(`/app/${code}`, request.url), 301),
+        NextResponse.redirect(new URL(`/app/${code}`, request.url), 307),
       );
     }
   }
