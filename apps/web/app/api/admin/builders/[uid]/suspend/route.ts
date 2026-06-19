@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
 import { getBuilder } from "@/services/domainService";
-import { adminDb } from "@/services/firebaseAdmin";
+import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
 /**
@@ -44,6 +44,17 @@ export async function POST(
     }
 
     const nextStatus = body.suspend ? "suspended" : "active";
+
+    // Revoke access for real, not just cosmetically: disable the Auth user and
+    // revoke refresh tokens so a suspended builder loses their session (with
+    // verifyAuth's checkRevoked, on their next request). Re-enable on unsuspend.
+    if (body.suspend) {
+      await adminAuth.updateUser(uid, { disabled: true });
+      await adminAuth.revokeRefreshTokens(uid);
+    } else {
+      await adminAuth.updateUser(uid, { disabled: false });
+    }
+
     // Use raw adminDb for admin-only status values not in Builder type
     await adminDb
       .collection("builders")
