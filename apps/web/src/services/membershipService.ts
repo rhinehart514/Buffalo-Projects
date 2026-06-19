@@ -98,26 +98,20 @@ export async function createMembershipApplication(
   return { ok: true, membershipId };
 }
 
-/** Read a builder's membership/application, if any. Used by the member home. */
-export async function getMembershipForBuilder(
-  builderId: string,
-): Promise<Membership | null> {
-  const snap = await adminDb.collection(COLLECTION).doc(builderId).get();
-  if (!snap.exists) {
-    return null;
-  }
-  const d = snap.data() as {
-    builderId: string;
-    cohortId: string | null;
-    status: Membership["status"];
-    role?: Membership["role"];
-    signals: MatchSignals;
-    source?: string;
-    appliedAt?: Timestamp;
-    matchedAt?: Timestamp;
-  };
+interface MembershipDoc {
+  builderId: string;
+  cohortId: string | null;
+  status: Membership["status"];
+  role?: Membership["role"];
+  signals: MatchSignals;
+  source?: string;
+  appliedAt?: Timestamp;
+  matchedAt?: Timestamp;
+}
+
+function mapMembership(id: string, d: MembershipDoc): Membership {
   return {
-    id: snap.id,
+    id,
     builderId: d.builderId,
     cohortId: d.cohortId ?? null,
     status: d.status,
@@ -127,4 +121,47 @@ export async function getMembershipForBuilder(
     appliedAt: toDate(d.appliedAt),
     ...(d.matchedAt ? { matchedAt: toDate(d.matchedAt) } : {}),
   };
+}
+
+/** Read a builder's membership/application, if any. Used by the member home. */
+export async function getMembershipForBuilder(
+  builderId: string,
+): Promise<Membership | null> {
+  const snap = await adminDb.collection(COLLECTION).doc(builderId).get();
+  return snap.exists
+    ? mapMembership(snap.id, snap.data() as MembershipDoc)
+    : null;
+}
+
+/** Pending applicants, newest first — the operator's queue to assemble from. */
+export async function listApplicants(): Promise<Membership[]> {
+  const snap = await adminDb
+    .collection(COLLECTION)
+    .where("status", "==", "applied")
+    .orderBy("appliedAt", "desc")
+    .get();
+  return snap.docs.map((d) => mapMembership(d.id, d.data() as MembershipDoc));
+}
+
+/** Every membership in a cohort (the room). */
+export async function listCohortMembers(
+  cohortId: string,
+): Promise<Membership[]> {
+  const snap = await adminDb
+    .collection(COLLECTION)
+    .where("cohortId", "==", cohortId)
+    .get();
+  return snap.docs.map((d) => mapMembership(d.id, d.data() as MembershipDoc));
+}
+
+/** Confirm an applicant into a cohort (operator action; never silent). */
+export async function confirmMembership(
+  membershipId: string,
+  cohortId: string,
+): Promise<void> {
+  await adminDb.collection(COLLECTION).doc(membershipId).update({
+    cohortId,
+    status: "matched",
+    matchedAt: FieldValue.serverTimestamp(),
+  });
 }
