@@ -12,10 +12,11 @@ import { useAuthStore } from "@/stores/authStore";
 const focusRing =
   "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-// No Mentors link — that concept moves into the join flow later, not a public
-// page (see task contract / GTM notes).
+// Cohort-first IA: lead with how the cohort works. Developers/Agents stay as
+// secondary substrate. No Mentors link — that concept is the weekly speaker and
+// the room now (/mentors redirects into /how-it-works).
 const PRIMARY_LINKS = [
-  { href: "/", label: "For builders" },
+  { href: "/how-it-works", label: "How it works" },
   { href: "/developers", label: "Developers" },
   { href: "/agents", label: "Agents" },
 ];
@@ -217,10 +218,10 @@ export function PublicShellNav() {
                 Sign in
               </Link>
               <Link
-                href="/join?start=account"
+                href="/how-it-works"
                 className={`hidden rounded-full bg-foreground px-3.5 py-1.5 text-[12.5px] font-medium text-background sm:inline ${focusRing}`}
               >
-                Sign up
+                Join a cohort
               </Link>
             </>
           )}
@@ -279,11 +280,11 @@ export function PublicShellNav() {
                   Sign in
                 </Link>
                 <Link
-                  href="/join?start=account"
+                  href="/how-it-works"
                   className={`block py-3 text-sm font-medium text-foreground ${focusRing}`}
                   onClick={closeMobile}
                 >
-                  Sign up &rarr;
+                  Join a cohort &rarr;
                 </Link>
               </>
             )}

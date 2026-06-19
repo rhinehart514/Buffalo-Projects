@@ -308,7 +308,7 @@ export function LandingSections({
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Link
-              href="/join"
+              href="/how-it-works"
               className="focus-blue inline-flex h-12 items-center gap-2 rounded-xl bg-foreground px-6 text-[15px] font-semibold text-background transition-opacity hover:opacity-90"
             >
               Join the next cohort

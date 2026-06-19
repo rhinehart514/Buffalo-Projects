@@ -144,7 +144,12 @@ const nextConfig = {
       },
       {
         source: "/mentor",
-        destination: "/join",
+        destination: "/how-it-works",
+        permanent: false,
+      },
+      {
+        source: "/mentors",
+        destination: "/how-it-works",
         permanent: false,
       },
       {
