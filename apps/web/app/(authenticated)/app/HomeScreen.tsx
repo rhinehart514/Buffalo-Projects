@@ -16,7 +16,9 @@ import { toast } from "sonner";
 
 import { AllActivityDrawer } from "./components/AllActivityDrawer";
 import { AnticipatoryHorizon } from "./components/AnticipatoryHorizon";
+import { ApplicantStateBand } from "./components/ApplicantStateBand";
 import { FeaturedRecord } from "./components/FeaturedRecord";
+import { MemberRoomSection } from "./components/MemberRoomSection";
 import { NewProjectModal } from "./components/NewProjectModal";
 import {
   RecognitionLine,
@@ -31,6 +33,7 @@ import { RecordSources } from "./components/RecordSources";
 import { WorkspaceProjects } from "./components/WorkspaceProjects";
 import { useAgentPresence, type PresenceFlash } from "./hooks/useAgentPresence";
 import { useAppData } from "./hooks/useAppData";
+import { useCohortContext } from "./hooks/useCohortContext";
 import { buildWorkLog } from "./lib/workLog";
 
 import {
@@ -41,6 +44,7 @@ import {
   MobileActionDock,
   PageShell,
   Select,
+  Skeleton,
   Textarea,
   type Match,
 } from "@/components/ui-next";
@@ -191,6 +195,11 @@ export function HomeScreen() {
     workEntries,
     fetchData,
   } = useAppData();
+
+  // The SECOND loop: the cohort layered on the record. Most builders are
+  // un-cohorted, so this resolves to a null membership (the applicant band's
+  // quiet invitation) for the common path. A failed read renders nothing.
+  const { context: cohortContext, loading: cohortLoading } = useCohortContext();
 
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [newProjectMode, setNewProjectMode] = useState<"url" | "photo">("url");
@@ -741,11 +750,29 @@ export function HomeScreen() {
               />
             ) : null}
 
+            {/* The cohort — the SECOND loop, layered on the record. Most
+                builders are un-cohorted, so the honest default is the
+                applicant band's quiet invitation. Once matched/active, the
+                member room takes its place. A failed/absent read renders
+                nothing; loading shows a single Skeleton, never broken prose. */}
+            {cohortLoading ? (
+              <Skeleton variant="block" className="rounded-card" />
+            ) : cohortContext &&
+              (cohortContext.membership?.status === "matched" ||
+                cohortContext.membership?.status === "active") ? (
+              <MemberRoomSection
+                context={cohortContext}
+                selfBuilderId={builder.uid}
+              />
+            ) : cohortContext ? (
+              <ApplicantStateBand membership={cohortContext.membership} />
+            ) : null}
+
             {/* The anticipatory horizon — the forward-pointing layer. Always
                 present (it's anticipation): real qualifying matches when routing
                 unlocks, an honest threshold teaser when not, and a progressive
-                map of what the work unlocks next (sources → matching → witnessed
-                → cohort). Past/shipped projects keep earning here, so retired
+                map of what the work unlocks next (sources → matching →
+                witnessed). Past/shipped projects keep earning here, so retired
                 work never goes cold. */}
             <AnticipatoryHorizon
               matches={matches}
