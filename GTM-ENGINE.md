@@ -2,307 +2,312 @@
 
 ## Buffalo Projects GTM Engine
 
+Re-aligned 2026-06-19 to the locked cohort-first MISSION.md. The center is
+the **build-together cohort**, not the record. Events are the door, the
+cohort is the engine, the speaker is the draw, the published record is the
+**substrate** — the proof a builder leaves with, which doubles as a
+shareable distribution asset. Buffalo Projects is a **not-for-profit** and
+an **additive** layer: we route builders to the orgs and events that
+already exist and partner where someone does a piece well. When this
+conflicts with founder live direction, the founder wins; flagged in one
+line.
+
 ## Purpose
 
 This document defines how Buffalo Projects should grow in 2026.
 
-Buffalo Projects should not rely on one large launch.
+Buffalo Projects should not rely on one large launch. It grows by filling
+cohorts and earning the scene's trust — week over week, not in one push.
 
-It should ship continuously.
-
-Every public push should create participation, attention, data, and
-momentum.
-
-The GTM engine is not separate from the product. It is one of the ways
-the product learns what the ecosystem needs.
+The GTM engine is not separate from the product. It is one of the ways the
+product learns what Buffalo's builders actually need.
 
 ## Core GTM Thesis
 
-Buffalo Projects wins by turning Buffalo startup activity into public
-artifacts people can use, share, and build from.
+Buffalo Projects wins by filling cohorts of builders who learn and ship
+together — and by making the **events** that already happen the door into
+them, the **founder's own story** the reason people walk through it, and
+the **published record** of what a cohort built the asset that advertises
+the next one.
 
 The operating loop:
 
 ```text
-spot ecosystem gap
--> ship public artifact
--> attract builders/operators/partners
--> capture projects/work/events/opportunities
--> create proof
--> route momentum
--> ship again
+show up at an existing event (the door)
+-> meet builders stuck on something / wanting to learn next
+-> match 4-6 into a cohort (the engine)
+-> weekly speaker who's done it (the draw)
+-> work gets seen; cohort ships together
+-> publish the record (the substrate -> a shareable asset)
+-> the record advertises the next cohort
+-> fill the next cohort
 ```
 
-## Daily Shipping Rule
+Two things power this loop from the outside:
 
-Buffalo Projects should continuously ship useful ecosystem assets.
+- **Founder-led content** — the founder telling their real story (why this
+  exists, what a Buffalo builder actually faces, what a cohort did this
+  week). This is a marketing engine, not a vanity feed: every post points
+  at a real cohort, a real speaker, or a real piece of shipped work.
+- **The published record as distribution** — every record a cohort leaves
+  behind is a public artifact someone can share, and each one is an ad for
+  the cohort that made it. The record's job is no longer to be the center;
+  it's to pull the next builder toward the room.
 
-A public push can be:
+## The earned vision (not the present pitch)
 
-- a feature
-- a page
-- a dataset
-- a local map
-- an event artifact
-- a builder index
-- a bounty
-- a recap
-- a report
-- a leaderboard
-- a guide
-- an integration
-- a partner page
-- a small program
+The original GTM thesis here was a **continuous-shipping execution layer**:
+spot an ecosystem gap, ship a public artifact, capture work, route
+momentum, ship again — Buffalo Projects as an always-on producer of
+ecosystem infrastructure (maps, indexes, bounties, dashboards).
 
-The push is valid only if it creates a new surface area for
-participation.
+That is the **earned vision**, not the present pitch. It is what the
+multi-engine scene memory becomes *after* cohorts are filling and the
+dataset has real depth — the connective tissue that lets the scene see
+itself. We do not lead with it, and we do not build it ahead of need. The
+present job is narrower and concrete: **fill a cohort, make it undeniable,
+publish what it built, fill the next one.** Everything below serves that.
+The artifact-machine ideas are kept as the direction we grow into, marked
+as such, not as this quarter's plan.
 
-## Participation Test
+## Additive posture — route first, build last
 
-Every public push should let someone do at least one of the following:
+Hard constraint from MISSION.md: we are not a competitor. Before shipping
+anything, the question is **"who already does this, and can we point at
+them or partner instead?"**
 
-- submit a project
-- log work
-- claim a bounty
-- join an event
-- nominate a builder
-- validate work
-- view a local map
-- respond to an opportunity
-- share a public artifact
-- connect a source
-- request help
-- offer help
-- route someone to a next step
+- **Events are someone else's** — BootSector, the hackathons, campus orgs.
+  We do not run a competing event calendar; we show up at theirs, and the
+  door into our cohort is *their* event.
+- **Speakers come from the scene** — 43North alumni and operators who built
+  here. We invite; we don't manufacture a parallel speaker circuit.
+- **Facilitation may be a partner's** — GoodGrowth.ai may own the
+  matched-group + facilitation seam. Validate partner-vs-build before
+  building the room (see MISSION.md homework).
 
-If a push does not create participation, it is probably content, not GTM
-infrastructure.
+Nothing we ship should step on a partner's toes. More is better; we route
+trust outward and never claim to be the only door.
+
+## Weekly Rhythm
+
+The default rhythm now serves the cohort, not a daily artifact quota:
+
+```text
+Monday:    show up where builders already are (an existing event/org/Discord)
+Tuesday:   talk to builders -> who's stuck on what, who wants to learn next
+Wednesday: match + confirm the next cohort; lock the weekly speaker
+Thursday:  cohort meets; work gets seen
+Friday:    publish the record of what the cohort built (the shareable asset)
+Weekend:   founder tells the real story (content) pointing at the cohort
+```
+
+Any daily-public-shipping discipline that survives the re-center stays —
+but it is in service of the cohort. A daily push is valid only if it fills
+a cohort, draws a builder, books a speaker, or turns shipped cohort work
+into a shareable record. Shipping for its own sake is not GTM here.
 
 ## Valid Push Categories
 
-### 1. Builder Pull
+Re-aimed at the cohort. Each category now asks: does this fill, draw,
+prove, or distribute a cohort?
 
-Assets that bring builders into Buffalo Projects.
+### 1. Cohort Pull (the door)
 
-Examples:
-
-- Buffalo Student Builder Index
-- UB Builder Map
-- What Shipped in Buffalo This Week
-- Buffalo AI Builder List
-- Open Projects in Buffalo
-- Builder of the Day
-- Build Log Challenge
-- Freshman Builder Starter Pack
-
-### 2. Project Pull
-
-Assets that create or surface projects.
+Pushes that bring builders toward a cohort — usually *through* an event or
+org that already exists.
 
 Examples:
 
-- Buffalo Problem Bounties
-- Local Startup Request Board
-- Civic Project Requests
-- Hackathon Aftermath Tracker
-- Open Roles on Local Projects
-- Project Rescue Board
-- Dorm Room Startup List
-- Weekend Build Brief
+- A cohort call-to-action attached to an existing event (BootSector, a
+  hackathon, MOS, ACM Hack Night)
+- "Stuck on something / want to learn X next?" intake that feeds matching
+- Recent-grad starter path (the wedge audience)
+- Founder DM to ~10 deployed UB Hacking teams inviting them to a cohort
+- A "join the next cohort" surface on every published record
 
-### 3. Event Continuity
+### 2. The Draw (speakers)
 
-Assets that make events produce lasting output.
-
-Examples:
-
-- event output pages
-- startup event project recaps
-- builder check-in forms
-- post-event project tracker
-- hackathon project index
-- pitch night follow-up board
-- event-to-project proof links
-- Who kept building after the event?
-
-### 4. Ecosystem Intelligence
-
-Assets that make the local startup scene more legible.
+Pushes that book and surface the weekly speaker — the reason a builder
+shows up.
 
 Examples:
 
-- Buffalo Startup Map
-- Buffalo Founder Map
-- Local Startup Hiring Map
-- Active Builder Heatmap
-- Local Investor/Angel List
-- Buffalo Startup Graveyard / Lessons Map
-- Buffalo Ecosystem Gaps Report
-- Student Founder Signal Report
+- 43North-alumni speaker invites and a public "who's speaking" page
+- Operator-who-built-here office hours tied to a cohort
+- Speaker recap as a shareable artifact (advertises the next cohort)
 
-### 5. Opportunity Routing
+### 3. The Record as Distribution (substrate, not center)
 
-Assets that move people toward next steps.
+Pushes that turn what a cohort built into a public, shareable asset. The
+record proves the cohort happened and pulls the next one — it is no longer
+the product's center.
 
 Examples:
 
-- Mentor Ask Board
-- Founder Office Hours Board
-- Startup Internship Board
-- Local Customer Discovery Requests
-- Founder-Building-in-Public Requests
-- Sponsor Challenges
-- Project-to-Program Routing
-- Talent-to-Startup Routing
+- Published cohort record: who was in it, what they built, what they
+  learned, who spoke
+- "What this cohort shipped" recap, sized to share
+- A builder's leave-with record (their proof), linked back to the cohort
+- Event-to-cohort proof links (this event fed this cohort, which built this)
 
-### 6. Agent/Developer Distribution
+### 4. Founder-Led Content (the marketing engine)
 
-Assets that make Buffalo Projects useful to software-native builders and
-agents.
+Pushes where the founder tells the real story. Marketing, not theater —
+each one points at a real cohort, speaker, or shipped artifact.
 
 Examples:
 
-- developer docs
-- MCP guide
-- `project.md` spec
-- public JSON examples
-- CLI quickstart
-- agent-readable ecosystem index
-- `llms.txt` ecosystem surfaces
-- API examples for local startup data
+- The founder's "why this exists" story (recent grads leaving, scene with
+  no memory)
+- "What a cohort did this week" — building in public, honestly
+- LinkedIn / X posts that route to a cohort intake or a published record
+- Partner shout-outs (additive posture made visible)
 
-## Weekly GTM Rhythm
+### 5. Partner Routing (additive)
 
-The default rhythm:
+Pushes that point builders *to* existing orgs and make partners want to
+send builders *to* us.
 
-```text
-Monday: identify one ecosystem gap
-Tuesday: ship small surface
-Wednesday: recruit participation
-Thursday: publish artifact/results
-Friday: route people to next steps
-Weekend: recap what changed
-```
+Examples:
 
-This rhythm can compress into daily shipping when execution capacity is
-high.
+- "Where to build in Buffalo" routing page (BootSector, hackathons, MOS,
+  ACM, 43North alumni network)
+- Partner pages co-built with GoodGrowth / BootSector
+- Post-event routing: send event builders into the next cohort
+- Opportunity routing: connect a cohort builder to a real city opportunity
+
+### 6. Scene Memory (the earned-vision substrate)
+
+The dataset of cohorts, builders, speakers, and shipped work — the scene's
+memory. **This is the earned vision, built up as a byproduct of running
+cohorts, not a product we ship ahead of demand.** The maps, indexes, and
+ecosystem-intelligence ideas from the prior version live here as the
+direction we grow into.
+
+Examples (direction, not this-quarter plan):
+
+- Cohort + builder + speaker dataset, accreting over time
+- "What Buffalo built" memory across cohorts
+- Agent-readable ecosystem index once there's real depth to read
 
 ## Good Push Examples
 
-### Buffalo Problem Bounties
+### Existing-event cohort intake
 
-A public page listing small local startup, civic, student, or community
-problems builders can tackle.
-
-Why it works:
-
-- creates builder action
-- creates projects
-- creates ecosystem data
-- creates partner conversations
-- creates repeatable content
-
-### What Shipped in Buffalo This Week
-
-A weekly public artifact showing projects, demos, commits, launches, and
-useful work from Buffalo builders.
+Show up at a BootSector event or a hackathon and run a simple "what are you
+stuck on / what do you want to learn next" intake that feeds cohort
+matching.
 
 Why it works:
 
-- reinforces work velocity
-- creates distribution for builders
-- gives events/programs a reason to send updates
-- produces ecosystem memory
+- the door is an event that already draws builders (additive, no new event)
+- it fills a cohort directly
+- it produces real matching data, not a directory
 
-### Event Output Page
+### Published cohort record
 
-Every meaningful event can have an output page:
-
-- who attended
-- what was built
-- what projects continued
-- who needs help
-- what next steps exist
+A public page for each cohort: who was in it, what they built together,
+what they learned, who spoke.
 
 Why it works:
 
-- converts events into durable momentum
-- gives organizers a useful artifact
-- routes builders after the event
+- it's the proof the cohort happened (substrate, not the center)
+- it's shareable — every record advertises the next cohort
+- it gives a builder something real to leave with
 
-### Mentor Ask Board
+### Founder story, pointed at a cohort
 
-Builders submit specific asks. Mentors respond to concrete needs.
+The founder posts the real story — why recent grads leave, what a cohort
+did this week — with a route into the next cohort.
 
 Why it works:
 
-- avoids vague networking
-- makes mentorship actionable
-- ties advice to real projects
+- it's the marketing engine: founder voice draws builders to the room
+- it points at something real (a cohort, a speaker, shipped work)
+- it compounds the founder's existing Buffalo + LinkedIn reach
+
+### Speaker invite (43North alumni)
+
+Book an operator who built here as the weekly draw.
+
+Why it works:
+
+- the speaker is the reason a builder shows up
+- it partners with the existing scene instead of competing with it
+- the recap becomes a shareable asset for the next cohort
 
 ## Bad Pushes
 
 Do not ship:
 
-- generic blog posts
-- vague community announcements
-- passive event listings
-- empty directories
-- social feeds
-- engagement bait
-- founder quotes without next action
-- generic "ecosystem updates" with no participation path
+- a competing event calendar (route to existing events instead)
+- a record or directory positioned as the center (it's substrate now)
+- generic blog posts or vague community announcements
+- founder quotes with no route into a cohort
+- engagement bait, vanity metrics, passive listings
+- ecosystem maps/indexes shipped ahead of cohort demand (earned vision,
+  not this quarter)
+- anything that steps on a partner's toes
 
-A push without an action is weak.
-
-A push without captured data is temporary.
-
-A push without a route to work, opportunity, or participation is not
-core.
+A push that doesn't fill, draw, prove, or distribute a cohort is not core.
 
 ## Metrics
 
-Primary GTM metrics:
+The cohort is the score. Primary GTM metrics:
 
-- builders activated
-- projects created
-- work entries logged
-- public artifacts shipped
-- repeat contributors
-- event outputs captured
-- partner/org participation
-- opportunity matches
-- vouches or validations
-- return-to-log retention
+- cohorts filled (4-6 matched builders)
+- builders who showed up and shipped
+- recent grads activated (the wedge)
+- speakers booked (the draw)
+- cohort records published (the shareable proof)
+- builders who say it helped them learn and build (the only real proof)
+- partners routed to / partnering with us
+- city opportunities a cohort builder reached
 
-Secondary metrics:
+Honest-discipline guardrail (from MISSION.md): belonging is earned by
+**shipped work and showing up**, never by engagement. No followers, likes,
+or vanity metrics as a success signal. Every number traces to a real
+builder or a real artifact, or it doesn't count.
 
-- page views
-- shares
-- inbound interest
-- email signups
-- GitHub connections
-- MCP/CLI usage
-- partner requests
+Secondary / leading indicators (watch, don't optimize):
 
-Do not optimize for vanity traffic without builder or ecosystem motion.
+- cohort-intake submissions
+- founder-content reach that routes to intake
+- record shares
+- inbound from partners and opportunity-holders
+
+Do not optimize for traffic without cohort motion.
+
+## Founder-dependence watch
+
+From MISSION.md homework: the warm network (Krzan's class, Panasci) fills
+the first cohort easily — which can fool you. Track whether cohorts fill
+**past the founder's own pull**. A cohort that only fills because the
+founder personally recruited everyone is not yet a working engine.
+
+## Reality check (no fabricated traction)
+
+Demand is unproven. Zero public builders; **no cohort has run.** None of
+this GTM is validated until a real Buffalo cohort meets and a builder says
+it helped them learn and build. Keep every external claim as a capability
+or an intention, never as traction. (Carried from MISSION.md and
+gtm-context.md; consistent with the repo's honest-discipline convention.)
 
 ## Constraint
 
-Daily shipping must not become random shipping.
+Cohort-first must not become random shipping. Every push should strengthen
+one of:
 
-Every push should strengthen one of:
-
-- builder acquisition
-- project creation
-- work velocity
-- event continuity
-- ecosystem data
-- opportunity routing
-- validation/trust
-- partner leverage
+- cohort fill (the door + matching)
+- the draw (speakers)
+- the proof (published cohort records)
+- distribution (founder content + shareable records)
+- partner leverage (additive routing)
+- the scene-memory substrate (earned vision, as a byproduct)
 
 ## Final Rule
 
-Buffalo Projects should ship like a software company, publish like a
-media company, and compound trust like an ecosystem operator.
+Buffalo Projects fills cohorts like an operator, tells its story like a
+founder building in public, partners like a not-for-profit that wants the
+whole scene to win — and lets the record it leaves behind do the
+advertising.

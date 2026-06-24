@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 
 import { verifyAuth } from "@/lib/auth";
 import {
+  OAUTH_STATE_COOKIE,
+  OAUTH_STATE_MAX_AGE_MS,
+  signOAuthState,
+} from "@/lib/oauthState";
+import {
   clearCalendarCredentials,
   getCalendarCredentials,
 } from "@/services/calendarService";
@@ -32,7 +37,7 @@ export async function GET(request: Request) {
   }
 
   const clientId = process.env["GOOGLE_CLIENT_ID"];
-  if (!clientId) {
+  if (!clientId || !process.env["OAUTH_STATE_SECRET"]) {
     return NextResponse.json(
       { error: "Google OAuth not configured" },
       { status: 503 },
@@ -53,9 +58,10 @@ export async function GET(request: Request) {
       ? requestedReturn
       : undefined;
 
-  const state = Buffer.from(
-    JSON.stringify({ uid: decoded.uid, ts: Date.now(), returnTo }),
-  ).toString("base64url");
+  const { state, nonce } = signOAuthState({
+    uid: decoded.uid,
+    ...(returnTo ? { returnTo } : {}),
+  });
 
   const params = new URLSearchParams({
     client_id: clientId,
@@ -70,14 +76,25 @@ export async function GET(request: Request) {
 
   const googleUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 
+  const setStateCookie = (response: NextResponse): NextResponse => {
+    response.cookies.set(OAUTH_STATE_COOKIE.google, nonce, {
+      path: "/",
+      maxAge: OAUTH_STATE_MAX_AGE_MS / 1000,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      httpOnly: true,
+    });
+    return response;
+  };
+
   const accept = request.headers.get("Accept") ?? "";
   if (
     accept.includes("application/json") ||
     request.headers.get("Authorization")
   ) {
-    return NextResponse.json({ url: googleUrl });
+    return setStateCookie(NextResponse.json({ url: googleUrl }));
   }
-  return NextResponse.redirect(googleUrl);
+  return setStateCookie(NextResponse.redirect(googleUrl));
 }
 
 /**

@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
 import { getBuilder } from "@/services/domainService";
-import { adminDb } from "@/services/firebaseAdmin";
+import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
 /**
@@ -34,6 +34,12 @@ export async function DELETE(
         { status: 404 },
       );
     }
+
+    // Revoke access: disable the Auth user and revoke refresh tokens so a
+    // soft-deleted builder can no longer authenticate or ride an existing
+    // session (verifyAuth checks revocation).
+    await adminAuth.updateUser(uid, { disabled: true });
+    await adminAuth.revokeRefreshTokens(uid);
 
     // Use raw adminDb for admin-only status values not in Builder type
     await adminDb.collection("builders").doc(uid).update({

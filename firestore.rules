@@ -631,54 +631,34 @@ service cloud.firestore {
       allow update, delete: if isAccAdmin();
     }
 
-    // ── Cohorts ─────────────────────────────────────────────────
+    // ── Cohort (the engine) ─────────────────────────────────────
+    // Cohort metadata (name, cadence, status) is readable by any signed-in
+    // builder. Every write happens server-side via the operator console and the
+    // matcher (admin SDK, which bypasses these rules), so client writes are
+    // denied. Flat model: one cohort is one matched group of 4-6 (no pods).
+    // Replaced the inert accelerator scaffolding (sessions/resources/members/
+    // pods/demoDay gated on the never-set chapterId claim) 2026-06-19.
     match /cohorts/{cohortId} {
       allow read: if isAuthenticated();
-      allow write: if isOrganizerOf(resource.data.chapterId) || isAccAdmin();
+      allow write: if false;
 
-      // Sessions + demoDay config: readable by any signed-in user.
+      // Sessions on the cohort's rhythm (the weekly speaker lives here).
       match /sessions/{sessionId} {
         allow read: if isAuthenticated();
-        allow write: if isOrganizerOf(
-          get(/databases/$(database)/documents/cohorts/$(cohortId)).data.chapterId) ||
-                        isAccAdmin();
+        allow write: if false;
       }
+    }
 
-      // Resources (AI tool videos + Buffalo resources): readable by signed-in
-      // users; writes by chapter organizers + admin.
-      match /resources/{resourceId} {
-        allow read: if isAuthenticated();
-        allow write: if isOrganizerOf(
-          get(/databases/$(database)/documents/cohorts/$(cohortId)).data.chapterId) ||
-                        isAccAdmin();
-      }
-
-      // Members: enrollment doc per builder. Created server-side via
-      // /api/cohort/join (admin SDK bypasses rules). Readable by signed-in users.
-      match /members/{memberId} {
-        allow read: if isAuthenticated();
-        allow write: if isAccAdmin();
-      }
-
-      match /pods/{podId} {
-        allow read: if isAuthenticated();
-        allow write: if isOrganizerOf(
-          get(/databases/$(database)/documents/cohorts/$(cohortId)).data.chapterId) ||
-                        isAccAdmin();
-
-        match /comments/{commentId} {
-          allow read: if isAuthenticated();
-          allow create: if isAuthenticated();
-          allow update, delete: if isAccAdmin();
-        }
-      }
-
-      match /demoDay/{docId} {
-        allow read: if isAuthenticated();
-        allow write: if isOrganizerOf(
-          get(/databases/$(database)/documents/cohorts/$(cohortId)).data.chapterId) ||
-                        isAccAdmin();
-      }
+    // ── Memberships (applications + confirmed members) ───────────
+    // A membership is a builder's cohort application and, once matched, their
+    // place in the cohort. It carries the builder's match signals. The builder
+    // reads their own; admins read all. Intake and matching write server-side
+    // (admin SDK), so client writes are denied.
+    match /memberships/{membershipId} {
+      allow read: if isAccAdmin() ||
+                     (isAuthenticated() &&
+                      resource.data.builderId == request.auth.uid);
+      allow write: if false;
     }
 
     // Legacy top-level /pods/ and /milestones/ — retained for backward

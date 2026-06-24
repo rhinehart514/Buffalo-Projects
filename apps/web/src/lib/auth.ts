@@ -17,7 +17,10 @@ export async function verifyAuth(
 
   const token = authHeader.slice(7);
   try {
-    return await adminAuth.verifyIdToken(token);
+    // checkRevoked: reject tokens whose refresh tokens were revoked or whose
+    // Auth user was disabled (a suspended or soft-deleted builder) on their
+    // next request, instead of letting an existing ID token live out its hour.
+    return await adminAuth.verifyIdToken(token, true);
   } catch (_err) {
     return null;
   }

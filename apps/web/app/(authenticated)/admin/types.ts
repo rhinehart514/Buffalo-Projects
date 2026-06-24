@@ -3,6 +3,7 @@ export type Tab =
   | "access"
   | "vouches"
   | "proposals"
+  | "cohort"
   | "logs"
   | "crons";
 

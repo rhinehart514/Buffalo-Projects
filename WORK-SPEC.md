@@ -5,9 +5,19 @@ Company context:
 `WORK-SPEC.md` owns the work-velocity product IA. It does not own the
 full company ambition.
 
-Buffalo Projects is building the execution layer for Buffalo's startup
-ecosystem. The first product primitive is work because work is concrete,
-inspectable, source-backed, and durable after events end.
+**Re-aligned 2026-06-19 (cohort-first, per `MISSION.md`).** The product
+center is the **build-together cohort**, not the record. This spec owns the
+work-velocity **substrate** IA — the builder's self-filling record and its
+atomic unit, *work* — which is the **proof a builder leaves a cohort
+with**, not the product's home object. Where this spec's IA and the locked
+mission disagree on the product center, the mission wins (cohort); within
+the record substrate, **work** remains the primary noun of the object model
+below.
+
+Building the *execution layer for Buffalo's startup ecosystem* is the
+**earned vision**, not the present pitch. The first substrate primitive is
+work because work is concrete, inspectable, source-backed, and durable
+after events end.
 
 Use `COMPANY-THESIS.md` for long-term company direction, `GTM-ENGINE.md`
 for daily public shipping, and `ECOSYSTEM-MODEL.md` for the
@@ -20,12 +30,13 @@ Sits alongside `STRATEGY.md` (current product strategy), `DOMAIN.md`
 docs disagree on the primary noun, **work** wins; the override was
 propagated to the locked docs in §8.
 
-**Heads above (added 2026-06-11).** `MISSION.md`, `POSITIONING.md`, and
-`structure.md` are now the committed heads of the product stack and
-constrain this spec. The central call re-anchored: the home object is the
-**builder's self-filling record** (the page you send), and **work** — the
-log entry carrying an actor + source — is the *atomic unit beneath* it,
-not the home object itself. "Work" remains the threaded vocabulary word
+**Heads above (added 2026-06-11; re-anchored 2026-06-19 cohort-first — see
+§0).** `MISSION.md`, `POSITIONING.md`, and `structure.md` are the committed
+heads of the product stack and constrain this spec. The product center is the
+**build-together cohort**; the **builder's self-filling record** (the page you
+send) is the home object *of the substrate this spec owns* — the proof a builder
+leaves the cohort with. **Work** — the log entry carrying an actor + source — is
+the *atomic unit beneath* the record, not the home object itself. "Work" remains the threaded vocabulary word
 and the primary noun of the object model below; where this spec's IA and
 the heads disagree, the heads win. "Work velocity" / "work-velocity
 record" stays **internal** vocabulary only — it tested undiscoverable as
@@ -33,6 +44,16 @@ public copy (`POSITIONING.md`), so public surfaces lead with "show what
 you shipped."
 
 ## 0. The decision in one paragraph
+
+**Direction update (2026-06-19, current — cohort-first; supersedes the
+centering below).** The product's home object is the **build-together
+cohort** (locked `MISSION.md`), not the record. This spec owns the
+**record substrate** the cohort leaves behind — the proof a builder walks
+out with, not the product's center. Within that substrate, **work** stays
+the primary noun of the object model in §1, and the record is how a
+builder's work gets seen and sent. Read the dated updates below as the
+ledger of how the center moved (work → record → cohort), not as competing
+current calls: the cohort wins where any of them disagree.
 
 **Direction update (2026-06-11).** Superseding the centering below: the
 product's home object is the **builder's self-filling record**, not "work"
@@ -97,23 +118,33 @@ Banned synonyms — delete on sight:
 
 ## 2. Object model — what "work" is made of
 
-The reframe is a re-ranking of entities that already exist.
+> **Superseded on the project's rank (2026-06-12).** This section once
+> *demoted* the project to a tag. `structure.md` later **elevated** Project
+> to "the unit of meaning" — the first-class middle layer between the record
+> (person/home) and the work-log entry (atomic substrate): Person > Project
+> > entry. `structure.md` is the head and wins. The canonical objects ·
+> views · attributes split lives in `DOMAIN.md` §"Object model". The diagram
+> below is updated to that order; "work" stays the threaded UI vocabulary
+> word, but it is not the home object — the **record** (a view of `Builder`)
+> is.
 
 ```
-Your work  (the object)
- └─ log entries          ← ATOMIC UNIT. one shipped thing.
-     │                     each carries an ACTOR (see §3)
-     ├─ grouped by → projects   ← DEMOTED to a collection/tag
-     │                            over entries, not the lead object
-     ├─ endorsed by → vouches   ← attach to a project or entry
-     └─ visibility: per entry/project (private | link | public)
+Builder  (home object) → rendered as the Record (home view, /b/[handle])
+ └─ Project              ← UNIT OF MEANING. clusters entries + framing + evidence.
+     └─ log entries      ← ATOMIC UNIT. one shipped thing (a WorkEntry).
+         │                 each carries an ACTOR + SOURCE (attributes, see §3)
+         ├─ endorsed by → vouches   ← attach to a project or entry
+         └─ visibility: per entry/project (private | link | public)
 ```
 
 - **The log** = the reverse-chronological stream of entries.
-- **The public page** = the readable output of the velocity record: the
-  public slice of the log + identity + vouches.
-- **A project** survives, demoted: a quiet grouping/filter over entries,
-  never the first thing a builder sees. (Resolves prior open question 1.)
+- **The record** = the readable output: identity + the public slice of the
+  log (grouped by project) + vouches. (View of `Builder`, not a store.)
+- **A project** is the unit of meaning: it clusters entries, carries the
+  builder's framing + evidence + assets, and is what gets curated, sent,
+  and matched. Not the *first* thing in the log view, but not a mere tag —
+  it is the middle object. (Resolves prior open question 1, per the
+  2026-06-12 elevation.)
 
 ### 2.1 The load-bearing reconciliation: WorkEntry vs Milestone
 

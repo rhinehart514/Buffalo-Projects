@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { BeatBecome } from "./BeatBecome";
 import { parseBecomeFixture, type BecomeFixture } from "./becomeFixture";
 import { JoinAccountStep } from "./JoinAccountStep";
+import { JoinCohortIntentStep } from "./JoinCohortIntentStep";
 import { JoinDropStep } from "./JoinDropStep";
 import {
   JOIN_DRAFT_KEY as DRAFT_KEY,
@@ -29,6 +30,7 @@ import { ROOMS } from "@/data/buffalo-events";
 import { VT_RECORD } from "@/lib/continuity";
 import { suggestHandle } from "@/lib/handle";
 import { useAuthStore } from "@/stores/authStore";
+import type { SkillLevel } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 interface ExistingBuilderSummary {
@@ -42,10 +44,11 @@ type AccountState =
   | "complete" // account + a work page already exist → nothing to do here
   | "active"; // run the paste-first flow
 
-// The three moments of the cold-start flow (rebuild 2026-06-15). One shell, no
-// chrome flip: DROP one input → BECOME the live read + curate once → KEEP the
-// only form.
-type Phase = "drop" | "become" | "account";
+// The moments of the cold-start flow. One shell, no chrome flip. Cohort-first
+// (2026-06-24): the flow leads with INTENT — "find your room" — before the
+// record. Then DROP one input → BECOME the live read + curate once → KEEP the
+// only form. INTENT is skipped for the bare-account door (invites, ?start).
+type Phase = "intent" | "drop" | "become" | "account";
 
 function readDraft(): JoinDraft | null {
   try {
@@ -97,7 +100,9 @@ export function JoinScreen() {
     !redirectParam.startsWith("//")
       ? redirectParam
       : null;
-  const initialPhase: Phase = startAccount ? "account" : "drop";
+  // Lead with the room (cohort-first). The bare-account door (?start=account,
+  // invites) has no cohort intent — it enters straight at the claim step.
+  const initialPhase: Phase = startAccount ? "account" : "intent";
   const reducedMotion = useReducedMotion() ?? false;
   const { user, loading: authLoading, initialized } = useAuthStore();
 
@@ -122,6 +127,14 @@ export function JoinScreen() {
   const [primaryId, setPrimaryId] = useState<string | null>(null);
   const [eventRef, setEventRef] = useState<string | null>(refParam);
   const [saving, setSaving] = useState(false);
+
+  // ── Cohort intent (the "find your room" step) ────────────────────────
+  // Match signals captured before the record. Written as a Membership
+  // application in one pass once auth exists (submitCohortApplication).
+  const [currentBuild, setCurrentBuild] = useState("");
+  const [stuckOn, setStuckOn] = useState("");
+  const [wantToLearnNext, setWantToLearnNext] = useState("");
+  const [skillLevel, setSkillLevel] = useState<SkillLevel>("some");
 
   // ── Synthesis session state ──────────────────────────────────────────
   const session = useSynthesisSession();
@@ -763,7 +776,51 @@ export function JoinScreen() {
     [displayName, router, safeRedirect],
   );
 
+  // ── Cohort application (non-blocking side-write) ─────────────────────
+  // Writes the Membership from the captured intent signals AFTER the account
+  // exists (cohort-apply requires auth). Fire-and-forget: a failure here never
+  // costs the builder their record — they're already saved and routed.
+  const submitCohortApplication = useCallback(async () => {
+    // Mirror the server contract: the two load-bearing signals are required.
+    if (!currentBuild.trim() || !stuckOn.trim()) {
+      return;
+    }
+    try {
+      const { getAuth } = await import("firebase/auth");
+      const idToken = await getAuth().currentUser?.getIdToken();
+      if (!idToken) {
+        return;
+      }
+      const res = await fetch("/api/cohort-apply", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          signals: {
+            currentBuild: currentBuild.trim().slice(0, 500),
+            stuckOn: stuckOn.trim().slice(0, 500),
+            wantToLearnNext: wantToLearnNext.trim().slice(0, 500),
+            skillLevel,
+          },
+          source: eventRef ? `event:${eventRef}` : "join",
+        }),
+      });
+      if (!res.ok) {
+        logger.warn(`Cohort application not recorded (${res.status}).`);
+      }
+    } catch (err) {
+      logger.error("Cohort application from join failed:", err);
+    }
+  }, [currentBuild, stuckOn, wantToLearnNext, skillLevel, eventRef]);
+
   // ── Phase transitions ────────────────────────────────────────────────
+
+  // INTENT → DROP: the room signals are captured in state; carry on to the
+  // record. Skipping leaves the signals empty, so no application is written.
+  const onIntentContinue = useCallback(() => setPhase("drop"), []);
+  const onIntentSkip = useCallback(() => setPhase("drop"), []);
 
   // DROP → BECOME: fire synthesis and enter the live read. The fetch runs WHILE
   // the assembly plays (honest latency — the left column shows the real items
@@ -828,6 +885,9 @@ export function JoinScreen() {
       return;
     }
     flowStartedRef.current = true;
+    // Write the cohort application alongside the record (non-blocking). Auth
+    // exists now, so the Membership lands; an empty/skipped intent is a no-op.
+    void submitCohortApplication();
     const plan = savePlanRef.current;
     const included = candidates.filter((c) => c.included && c.title.trim());
     if (plan && plan.length > 0) {
@@ -842,6 +902,7 @@ export function JoinScreen() {
     saveSynthesizedRecord,
     saveRecord,
     saveBareAccount,
+    submitCohortApplication,
     handle,
     candidates,
     router,
@@ -953,6 +1014,22 @@ export function JoinScreen() {
         ) : undefined
       }
     >
+      {phase === "intent" && (
+        <JoinCohortIntentStep
+          currentBuild={currentBuild}
+          setCurrentBuild={setCurrentBuild}
+          stuckOn={stuckOn}
+          setStuckOn={setStuckOn}
+          skillLevel={skillLevel}
+          setSkillLevel={setSkillLevel}
+          wantToLearnNext={wantToLearnNext}
+          setWantToLearnNext={setWantToLearnNext}
+          onContinue={onIntentContinue}
+          onSkip={onIntentSkip}
+          saving={saving}
+        />
+      )}
+
       {phase === "drop" && (
         <JoinDropStep
           mode={user ? "authed" : "anonymous"}

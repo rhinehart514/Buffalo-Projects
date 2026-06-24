@@ -2,7 +2,17 @@
 
 ## Buffalo Projects Strategy
 
+Re-centered 2026-06-19 to the locked, cohort-first `MISSION.md`. The
+center moved from the self-filling *record* to the *build-together
+cohort*. Where this doc still reasoned from "the record is the wedge,"
+it now reasons from "the cohort is the engine and the record is the
+substrate you leave with." Conflicts with the mission are flagged in one
+line, per this repo's convention.
+
 ## Source Relationship
+
+`MISSION.md` owns the locked head — cohort-first, not-for-profit,
+additive. It wins; this file derives from it.
 
 `COMPANY-THESIS.md` owns the long-term company vision.
 
@@ -22,119 +32,153 @@ signal.
 
 ## Position
 
-Buffalo Projects is building the execution layer for Buffalo's startup
-ecosystem.
+Buffalo Projects is a not-for-profit that helps Buffalo's builders —
+especially recent grads — **learn new skills and actually build,
+together.** Headline: *"Where Buffalo builders learn and build
+together."*
 
-The first product is a self-filling work record for Buffalo builders:
-what they shipped, what changed, where it came from, and who can validate
-it. The audience is the whole Buffalo / Western New York builder
-ecosystem — anyone who actually ships (code, hardware, docs, demos,
-research, civic and operator work), not only students or CS. (Updated
-2026-06-11 to match the committed `MISSION.md` / `POSITIONING.md`;
-supersedes the earlier "college builders" framing.)
+The unit is a **cohort**: 4–6 builders matched on what you're stuck on
+and what you want to learn next, meeting on a rhythm, with a weekly
+speaker who's done it, your work seen, and a line into the city's real
+opportunities — so talent stays in Buffalo.
 
-The builder's record at `/b/[handle]` is the home object — the page a
-builder sends, a 3-second human verdict that fills itself from their
-work — and its machine-readable twin at `/b/[handle]/json` is the agent's
-view. It is not the whole product.
+The shape, in order of weight:
 
-The broader system connects:
+- **Events are the door** — how a builder finds the cohort.
+- **The cohort is the engine** — the matched group is what creates the
+  value and the reason to stay.
+- **The speaker is the draw** — someone who's done it, weekly.
+- **The record is the substrate** — the proof you leave with and a
+  shareable asset, not the center. (Demoted 2026-06-19.)
+- **The dataset is the scene's memory** — what got built accretes so the
+  scene can finally see itself.
 
-```text
-events
--> builders
--> projects
--> work
--> validation
--> opportunity
--> new builders
--> stronger events
-```
+**The "execution layer" is the earned vision, not the present pitch.**
+The long game is to become the ground-up connective layer that keeps
+Buffalo's builders building here. But that is what the product *becomes*
+once cohorts run and compound — it is not how it's introduced. The
+present pitch is the room: a small group, a speaker, your work seen.
 
-And the reverse:
+The audience: **recent grads are the wedge, builders broadly are the
+ceiling.** Anyone learning new skills and actually shipping counts —
+students, recent grads (who feel it hardest), operators,
+hardware/civic/research builders, not only CS. Recent grads are where the
+pull is sharpest and the named contacts are; builders broadly is where it
+goes.
 
-```text
-builders
--> projects
--> work
--> visibility
--> opportunities
--> ecosystem activity
--> stronger events
--> stronger ecosystem
-```
+## Posture — additive, not a competitor
+
+This is a hard constraint, not a preference. Buffalo Projects does not
+replace the orgs, events, and communities that already exist — it routes
+builders *to* them, and partners where someone already does a piece well:
+
+- matched-group facilitation — **GoodGrowth.ai**
+- events and hackathons — **BootSector** and the local hackathons
+- speakers — **43North alumni** and operators who built here
+
+More is better. Buffalo Projects owns the room and the connective layer;
+it routes trust outward and never claims to be the only door. Nothing it
+builds should step on a partner's toes. This posture sits above every
+surface and GTM push below.
 
 ## Current Launch Focus
 
-The launch wedge is still work.
+The launch wedge is the **cohort** — surfaced from what's already built.
 
-Work is the first durable ecosystem primitive.
+The discipline here is *surface before build*: most of what a first
+cohort needs already exists in the product. Light one engine, surface the
+pieces that are there, then build only the seam that's missing.
 
-Buffalo Projects should help a builder:
+**1. Surface what's built-but-hidden first.**
 
-1. Start with one project.
-2. Preserve what they shipped.
-3. Connect source evidence.
-4. Publish or share a work record.
-5. Request validation.
-6. Return to log more work.
+- **The events door** — the event map and claim capture already capture
+  participation. This is how a builder finds the cohort.
+- **The opportunities catalog** — aggregated public supply (events,
+  grants, programs) already exists as the "line into the city." Point
+  builders at it.
+- **The cohort capture** — the onboarding and work-capture flow already
+  takes in what a builder shipped and what they're working on; this is
+  the raw material for matching.
 
-The day-one experience must work without GitHub.
+**2. Then build the match-signal seam (the one missing piece).**
 
-A builder can paste a repo, live URL, document, resume, screenshot
-context, or plain description of something shipped.
+The cohort is only as good as the match. The seam to build is the signal
+the match runs on:
 
-## Why Work Comes First
+- **what you're stuck on**
+- **what you want to learn next**
 
-Work is concrete.
+A 4–6 builder cohort matched on those two signals is the engine. This is
+the deliberate net-new build; almost everything else is surfacing.
 
-Work creates trust.
+**3. Then the payoff surfaces.**
 
-Work survives after events end.
+- the weekly speaker (the draw)
+- work seen by the group
+- the record as the proof you leave with
+- the line into city opportunities
 
-Work lets Buffalo Projects avoid becoming a passive event calendar,
-generic directory, or vague community site.
+The day-one experience must work without GitHub — a builder can paste a
+repo, live URL, document, resume, screenshot context, or plain
+description of something shipped. The record fills itself from that, but
+the record is what the cohort *produces*, not why a builder shows up.
 
-The initial product should answer:
+## Why The Cohort Comes First
 
-- who is building?
-- what are they building?
-- what changed?
-- where did the signal come from?
-- who can validate it?
-- what should happen next?
+Most people think the answer is a better way to show your work — a
+portfolio, a record. The bet is the opposite: the thing worth having is
+**people building alongside you and people who've done it in the room.**
+
+- A profile you maintain dies; a group you build in compounds.
+- Belonging is manufactured by *building together*, not by a card.
+- Learning-by-building is the fastest path to new skills in 2026 — but
+  doing it without a group and without people who've done it is brutal. A
+  matched cohort plus a weekly speaker is the unlock.
+- The cohort lets Buffalo Projects avoid becoming a passive event
+  calendar, generic directory, or vague community site — the room is the
+  thing those can't be.
+
+The cohort should answer:
+
+- who am I building with, and are we matched?
+- who's in the room who has done this?
+- is my work getting seen?
+- what's the line into the city's real opportunities?
+- what do I leave with? (the record)
 
 ## Audience
 
-### Primary (updated 2026-06-11 — supersedes "college/CS-first")
+### Primary — the wedge (recent grads)
 
-- Buffalo / Western New York builders — anyone who actually ships
-- **artifact-agnostic**: code, hardware, docs, demos, research, civic and
-  operator work all count; code is one evidence type, not the requirement
-  (this artifact-agnosticism is the moat vs. code-centric incumbents)
-- students, recent grads, and operators building projects, startups,
-  automations, AI tools, research and community projects, creative tools,
-  hardware, and local ventures
+- Recent grads in Buffalo / Western New York who want to learn new skills
+  and actually build — they feel the isolation, invisibility, and
+  one-way-ticket-out hardest.
+- Artifact-agnostic: code, hardware, docs, demos, research, civic and
+  operator work all count; code is one evidence type, not the
+  requirement.
+- The first cohort fills from the warm network (Krzan's class, Panasci) —
+  useful, but a founder-dependence risk to watch (see Homework).
 
-### Accepted
+### The ceiling (builders broadly)
 
-- non-CS builders with live links, docs, resumes, screenshots, videos,
-  or plain descriptions
-- mentors and collaborators who can validate work
-- ecosystem partners who want to understand who is actually building
-- event organizers who want durable output from their events
+- Buffalo / Western New York builders of any kind who are learning and
+  shipping — students, operators, hardware/civic/research builders, not
+  only CS. This is where it goes, not where it starts.
+
+### Accepted into the room and the layer
+
+- non-CS builders with live links, docs, resumes, screenshots, videos, or
+  plain descriptions
+- mentors, speakers, and collaborators who can validate work or teach
+- partner orgs and event organizers (route to and from, per the additive
+  posture)
 
 ### Strategic Later
 
 - founders outside colleges
 - local startups looking for contributors
-- sponsors
-- schools
-- accelerators
-- civic partners
-- investors
-- talent buyers
-- institutional consumers of ecosystem intelligence
+- sponsors, schools, accelerators, civic partners
+- talent buyers and institutional consumers of ecosystem intelligence
 
 ### Do Not Lead With At Launch
 
@@ -149,154 +193,138 @@ These may become useful later, but they are not the first wedge.
 
 ## Product Bet
 
-### 1. Work velocity is the first object.
+### 1. The cohort is the first object.
 
-The builder's work record is the foundation. Projects, milestones,
-vouches, source integrations, links, resumes/docs, MCP, CLI, and events
-should feed the same record.
+A matched group of 4–6 — on what you're stuck on and what you want to
+learn next, on a rhythm, with a weekly speaker — is the foundation.
+Events, work capture, the record, source integrations, and the dataset
+all feed and surround the cohort; they are not the center.
 
-### 2. Ecosystem continuity is the larger opportunity.
+### 2. The record is substrate, not the product.
 
-Events create moments. Buffalo Projects turns them into momentum.
+The builder's work record is the proof you leave with and a shareable
+asset — every published record advertises the cohort. It auto-populates
+from terminal/GitHub/AI tools, carries on-the-record vouches, and is
+agent-readable. **Demoted 2026-06-19 from "the first product" to "the
+substrate."** *(Homework: confirm it still pulls when it's not the
+center.)*
 
-The product should capture what happened after the event:
+### 3. Ecosystem continuity is the larger opportunity.
 
-- what got built
-- who kept going
-- what project emerged
-- who validated it
-- what opportunity came next
+Events create moments. The cohort turns them into momentum and a reason
+to stay. The dataset captures what happened — what got built, who kept
+going, who validated it, what opportunity came next — so the scene can
+see itself.
 
-### 3. Daily public shipping is the GTM advantage.
+### 4. Daily public shipping is the GTM advantage.
 
-Buffalo Projects should ship public artifacts continuously.
+Buffalo Projects ships public artifacts continuously. Every push should
+create more builders in cohorts, more work seen, more ecosystem
+visibility, more opportunity routed, more trust — and more scene memory.
 
-Every push should create one or more of:
+### 5. Buffalo is the advantage.
 
-- more builders
-- more projects
-- more ecosystem visibility
-- more opportunity
-- more startup activity
-- more ecosystem data
-- more trust
+Buffalo is the ecosystem identity, trust network, and distribution
+wedge — and the reason talent should stay. Do not treat Buffalo Projects
+as a templatable city network unless the company thesis changes.
 
-### 4. Buffalo is the advantage.
+### 6. Outbound beats browsing for launch.
 
-Buffalo is not a placeholder city.
+Builders need a real reason to show up — the room and the speaker — they
+can be invited to. Do not build a marketplace before supply and trust
+exist. Public browse and broad discovery stay signal-gated.
 
-Buffalo is the ecosystem identity, trust network, and distribution wedge.
+### 7. Real value upfront and free.
 
-Do not treat Buffalo Projects as a templatable city network unless the
-company thesis changes.
+Not-for-profit; infrastructure for the ecosystem. The first cohort
+delivers real value upfront — a recent grad should feel in the first
+session that they're learning faster and building with people. Not a thin
+wedge, not a clever novelty, and the product looks like 2026, not AI
+slop. The product does not need a B2B demand side to deliver this; that's
+deferred until live discoverable builders exist.
 
-### 5. Outbound beats browsing for launch.
-
-Builders need a useful record they can send.
-
-Do not build a marketplace before supply and trust exist.
-
-Public browse and broad discovery should remain signal-gated.
-
-### 6. The record's job is to route the builder to opportunities. (Added 2026-06-12)
-
-The record is not just a sendable page — its job is to match a builder's
-shipped work against aggregated public supply (events, grants, programs)
-and surface what they can act on next. This is single-player-first:
-the product does not need a B2B demand side to deliver that value. The
-opportunity-routing leg moves from the tail of the loop to the center —
-the record is the mechanism. B2B demand-side tooling (employer/org MCP
-queries) is deferred until 10–20 live discoverable builders exist.
-
-Never seed opportunities manually. The supply must come from aggregated
-public sources; curation by Buffalo Projects is an ops trap.
+Never seed opportunities manually. The "line into the city" comes from
+aggregated public sources; curation by Buffalo Projects is an ops trap.
 
 ## Current Product Surfaces
 
-### `/join`
+Surfaces are listed by their job in the cohort-first shape. Most already
+exist; the work is to surface them and add the match seam, not rebuild.
 
-Project-first onboarding.
+### The events door
 
-Must accept:
+`/events` — the event map with claim capture. **The door.** It is the
+top-of-funnel that finds builders for the cohort, and it creates
+participation and ecosystem data. It must not become a passive event
+calendar; it earns its place by routing into the room and (per the
+additive posture) out to partner events.
 
-- GitHub repos
-- live URLs
-- LinkedIn links
-- docs
-- resumes/PDFs
-- screenshots/context
-- plain descriptions
+### The cohort and the match seam
 
-Must not be GitHub-gated.
+The cohort is the engine and the deliberate net-new build:
 
-### `/app`
+- **Match signal capture** — what you're stuck on + what you want to
+  learn next (the seam to build).
+- **Cohort formation** — group 4–6 on those signals.
+- **The weekly speaker** — someone who's done it (43North alumni,
+  operators; partner-sourced per the posture).
+- **Work seen** — the group sees each other's work on a rhythm.
 
-The builder's private work surface.
+*(Partner-vs-build flag: GoodGrowth could own the matched-group +
+facilitation seam, which would be thin and additive, or not, which is a
+native build at roughly 3× scope. Validate before building the room — see
+Homework.)*
 
-Should prioritize:
+### Onboarding into the cohort
 
-- work log
-- projects as grouping/filter context
-- source connection
-- next actions
-- publication/sharing
-- validation requests
-- owner-side activity
+`/join` — project-first onboarding that feeds the match. Must accept
+GitHub repos, live URLs, LinkedIn links, docs, resumes/PDFs,
+screenshots/context, and plain descriptions. Must not be GitHub-gated. It
+captures the raw material for matching, not just a record.
 
-### `/app/[projectId]`
+### The builder's surface
 
-Focused project workspace.
+`/app` and `/app/[projectId]` — the builder's private surface for work
+log, projects, source connection, next actions, sharing, and validation
+requests. In the cohort-first frame this is where a builder's work
+becomes visible to the group and accretes into the substrate.
 
-Used to complete, clarify, publish, or improve a project.
+### The record (substrate)
 
-### `/b/[handle]`
+`/b/[handle]` and `/b/[handle]/[project]` — the public readable output of
+the builder's work: work, progression, source evidence, validation. **The
+proof you leave with**, not the home object. Every published record is
+also a shareable asset that advertises the cohort.
 
-Canonical public readable output of the builder's work record.
+### Validation
 
-Should show work, progression, source evidence, and validation.
+`/vouch/[token]` — validation flow. Vouches support work; they don't
+replace it. Belonging is earned by shipped work and showing up, never by
+engagement.
 
-### `/b/[handle]/[project]`
+### Machine-readable / agent surfaces
 
-Project drill-down.
-
-Should support deeper inspection without making projects the only product
-object.
-
-### `/vouch/[token]`
-
-Validation flow.
-
-Vouches support work. They should not replace work.
-
-### `/agents`, `/developers`, JSON, MCP, CLI, `project.md`
-
-Strategic machine-readable and developer/agent capabilities.
-
-Important, but not the main landing headline.
-
-### `/events`
-
-Temporary GTM event map with claim capture.
-
-It is allowed because it creates participation and ecosystem data. It
-must not become a passive event calendar or permanent top-level product
-surface without strategy review.
+`/agents`, `/developers`, JSON, MCP, CLI, `project.md` — strategic
+machine-readable and developer/agent capabilities. A moat and a future
+demand-side wedge; not the main landing headline.
 
 ## Ecosystem GTM Surfaces
 
-These are valid future or near-term public pushes when scoped carefully:
+Valid future or near-term public pushes when scoped carefully — each
+should pull builders toward the room or feed the scene's memory, and each
+must respect the additive posture (route to partners, don't compete):
 
 - What Shipped in Buffalo This Week
 - Buffalo Problem Bounties
-- Event output pages
+- Event output pages (partner with organizers — BootSector, hackathons)
 - Hackathon follow-up trackers
-- Mentor Ask Board
+- Mentor / speaker ask board
 - Open Roles on Local Projects
 - Buffalo Builder Index
 - Buffalo Startup Map
 - Local Startup Opportunity Board
 - Developer/agent docs
-- Project-to-event routing pages
+- Project-to-event and project-to-cohort routing pages
 
 Each must create participation, not passive browsing.
 
@@ -304,36 +332,38 @@ Each must create participation, not passive browsing.
 
 The landing should communicate:
 
-- Buffalo Projects is for Buffalo builders — anyone shipping in Western
-  New York (code, hardware, docs, demos, civic and operator work), not
-  only students or CS.
-- The product starts with one project.
-- The record grows as the builder ships more.
-- Sources and validation make the work more trustworthy.
+- Buffalo Projects helps Buffalo builders learn new skills and build
+  together — a small cohort, a weekly speaker, your work seen, a line
+  into the city. Recent grads especially.
+- Not-for-profit; additive to the orgs and events that already exist, not
+  a competitor.
+- The cohort is the thing you show up for; the record is what you leave
+  with.
 - Buffalo Projects will keep shipping public ecosystem pushes.
 - Visitors/builders can help choose what ships next.
 
 Preferred language:
 
-- Claim what you shipped. (hero, 2026-06-09 — the post-ship moment)
-- Real commits, real links, and people who saw the work.
-- A record that fills itself as you ship.
-- Start with one project.
-- For Buffalo builders — anyone shipping in Western New York.
-- Events create moments. Buffalo Projects turns them into momentum.
-- Turn projects into access.
-- Build a record of what you keep shipping.
-- Help choose what Buffalo Projects ships next.
+- Where Buffalo builders learn and build together. (headline)
+- Build with a matched group — and someone who's done it in the room.
+- Matched on what you're stuck on and what you want to learn next.
+- Your work seen, and a line into the city's real opportunities.
+- Learn faster by building with people, not alone.
+- A record that fills itself as you ship — the proof you leave with.
+- For Buffalo builders — especially recent grads.
+- Events create moments. The cohort turns them into momentum.
 
 Avoid:
 
 - proof page
 - portfolio site
-- public work page as the main promise
+- public work page as the main promise (it's the substrate, not the hook)
+- record-first or "log your work" framing
 - recruiter-first framing
 - free/free forever as the main message
 - generic SaaS language
 - generic community language
+- competitor framing against existing orgs
 
 ## Next-Push Chooser
 
@@ -347,188 +377,189 @@ What should Buffalo Projects ship next?
 
 Valid option families:
 
-1. Event-to-project continuity
-2. Buffalo Problem Bounties
-3. Developer/agent docs
-4. What Shipped in Buffalo This Week
-5. Mentor Ask Board
+1. The next cohort (theme / cadence / who it's for)
+2. Event-to-cohort continuity
+3. Speaker series
+4. Buffalo Problem Bounties
+5. What Shipped in Buffalo This Week
 
 If vote persistence is not implemented, do not fake persistence.
 
 ## What We Are Building Now
 
-- project-first `/join`
-- builder work log
-- project/work record
-- source ingestion
-- GitHub, MCP, CLI, links, resumes/docs
-- public builder work record
-- project drill-down
+- the match-signal seam (what you're stuck on + what you want to learn
+  next) — the deliberate net-new build
+- cohort formation on those signals
+- the events door (`/events`) as cohort top-of-funnel
+- project-first `/join` feeding the match
+- builder work log and work record (now the substrate)
+- the opportunities catalog (aggregated public supply) surfaced
+- source ingestion: GitHub, MCP, CLI, links, resumes/docs
+- public builder record + project drill-down (proof you leave with)
 - vouch request/redeem
 - JSON and agent-readable outputs
-- daily/weekly public GTM pushes that feed the product
+- daily/weekly public GTM pushes that feed the room
 
 ## What We Are Not Building Now
 
-- social feed
-- follows
-- reactions
-- comments
-- generic event calendar
+- social feed, follows, reactions, comments
+- generic event calendar (the door routes; it doesn't list passively)
 - generic city directory
 - generic school directory
 - broad public browse without supply
 - discovery/search marketplace without demand
 - multi-city expansion
 - generic accelerator/program management suite
+- anything that competes with a partner org instead of routing to it
 - new integrations beyond current approved stack without strategy review
 
 ## Money
 
-Buffalo Projects should not monetize individual builders early.
+Not-for-profit. Buffalo Projects does not monetize individual builders;
+the first cohort is real value upfront and free. Builders need trust.
 
-Builders need trust.
-
-Future monetization may include:
+Future sustainability (not monetizing the builder) may include:
 
 - school partnerships
 - ecosystem partnerships
-- sponsored bounties
-- sponsored events
+- sponsored bounties and events
+- sponsored speaker series
 - local startup intelligence
 - talent/opportunity routing
 - API/agent access for institutional users
-- founder/community programs
-- event infrastructure
 - ecosystem reports
 - sponsor challenges
 
-Do not let monetization distort the work record.
+Do not let funding distort the room or the work record.
 
 ## Success
 
 ### Product Success
 
-- new builder can start with one project
-- builder logs work without GitHub
-- builder publishes or shares a record
-- builder requests validation
-- builder returns to log more work
+- a real Buffalo cohort meets and stays on a rhythm
+- builders are matched on what they're stuck on and want to learn next
+- a weekly speaker who's done it is in the room
+- a builder says it helped them learn and build
+- builders' work gets seen and accretes into a record they leave with
 
 ### GTM Success
 
-- public pushes create participation
-- events produce projects/work records
-- partners send builders/projects/opportunities
+- public pushes create participation and fill cohorts
+- events route builders into the room (and out to partner events)
+- partners send builders/speakers/opportunities, and we route trust to
+  them
 - ecosystem artifacts get shared
-- Buffalo Projects becomes a known place to see who is building
+- Buffalo Projects becomes a known place to learn and build together
 
 ### Company Success
 
-Buffalo Projects becomes the place where Buffalo startup momentum is
-captured, made visible, routed, and compounded.
+Buffalo Projects becomes the ground-up connective layer that keeps
+Buffalo's builders building here — where the scene finds each other,
+learns together, and can finally see itself. Talent that learns to build
+in Buffalo stays in Buffalo.
 
-## Strategic State — 2026-06-08
+## Strategic State — 2026-06-08 (record-era checkpoint)
 
-A dated checkpoint. This section records the honest current-state read and
-the wedge sharpening from a divergent strategy review. It does not replace
-the position above; it constrains what is worth doing *now*.
+A dated checkpoint from the record-first era. Kept for the honest
+current-state read and the comp-graveyard evidence, both still true. Read
+it through the cohort-first lens: the felt pain it identifies ("being
+seen / believed / getting the opportunity") is exactly what the *room*
+delivers and the record alone could not — which is why the center moved.
+It does not replace the position above; it constrains what's worth doing
+*now*.
 
 ### The honest read
 
-The product is built far ahead of its evidence. Three apps, five packages,
-23 MCP tools, six crons, GEO/citation infrastructure, and a full GTM doc
-suite — all touched by **zero real users**. The binding constraint is
-**distribution, not product**, and more precisely it is one unshipped
-non-build action.
+The product is built far ahead of its evidence. Three apps, five
+packages, 23 MCP tools, six crons, GEO/citation infrastructure, and a
+full GTM doc suite — all touched by **zero real users**. The binding
+constraint is **distribution, not product**. In the cohort-first frame
+the sharper read is: no cohort has run, so the engine itself is unproven,
+not just under-distributed.
 
 **Fact (corrected 2026-06-14):** `buffaloprojects.com/b/jacobrhinehart/json`
 returns HTTP 200 and server-renders — the founder's page is live (account
 "Jacob Rhinehart", GitHub linked). Its public record reads empty
 (`projects: 0`) **only because the founder's real projects are private**
-(founder-confirmed 2026-06-14). The earlier "HTTP 404" was the wrong handle
-— `jacob-rhinehart` (hyphen) was never registered; the real handle is
-`jacobrhinehart`. Outreach stays gated on "builder #1 live" (a non-empty
-public page). So the GTM machine is blocked on one visibility toggle the
-founder controls (flip one real project public) — not a `/join`. The
-"slipped 18 days past the kill rule" framing was tracking the wrong-handle
-404, not real state.
+(founder-confirmed 2026-06-14). The earlier "HTTP 404" was the wrong
+handle — `jacob-rhinehart` (hyphen) was never registered; the real handle
+is `jacobrhinehart`. The "slipped 18 days past the kill rule" framing was
+tracking the wrong-handle 404, not real state.
+
+*(Cohort-first note: "publish builder #1" is now a record-substrate move,
+not the wedge. The first-move that matters under the locked mission is
+"run a first cohort," for which the record is the proof, not the draw.)*
 
 ### Wedge sharpening (informed by external evidence)
 
-WORK-SPEC §10's falsifiable assumption (at the time: "does a Buffalo CS
-student feel logging pain?"; updated 2026-06-12 to the artifact-agnostic
-framing) — is now better-informed. External evidence (comp graveyard:
-Polywork shut Jan 2025, Read.cv acqui-hired/shut 2025, Fueler pre-PMF at
-80k users; the PMC study of 22,183 Devpost projects showing ~5% see any
-activity past six months; AI now spins a portfolio shell in under an hour)
-points to one conclusion:
+External evidence (comp graveyard: Polywork shut Jan 2025, Read.cv
+acqui-hired/shut 2025, Fueler pre-PMF at 80k users; the PMC study of
+22,183 Devpost projects showing ~5% see any activity past six months; AI
+now spins a portfolio shell in under an hour) points to one conclusion
+that the cohort-first pivot now acts on directly:
 
-- **The felt pain is "being seen / believed / getting the opportunity," not
-  "logging."** A daily-log habit is a vitamin that journaling tools reliably
-  fail to make stick.
-- **The painkiller is the post-ship moment** — "I shipped a real thing and
-  it's about to go invisible; where does it go now?" — at the hackathon /
-  release / demo-day boundary, not a recurring habit.
-- **The two elements AI cannot commoditize are the moat:** automatic
-  source-backed aggregation (GitHub/MCP/CLI) and on-the-record third-party
-  **vouches**. A generated portfolio proves nothing; a record of real
-  commits plus a mentor who attests "I saw this get built" proves something.
+- **The felt pain is "being seen / believed / getting the opportunity,"
+  not "logging."** The room delivers being-seen by people; the record
+  alone never reliably did. This is the evidentiary case for demoting the
+  record.
+- **A daily-log habit is a vitamin** that journaling tools reliably fail
+  to make stick. A matched group on a rhythm is the painkiller.
+- **The two elements AI cannot commoditize stay the moat:** automatic
+  source-backed aggregation and on-the-record third-party **vouches** —
+  now carried *by* the cohort's work rather than standing alone.
 
-This does **not** require rebuilding the product. It is a copy/GTM
-reframing of the entry question from *"log your work"* to *"claim your
-shipped work and get it vouched, before it rots."*
+### What the divergence converged on (record-era)
 
-### What the divergence converged on
+Five independent strategic lenses converged on "publish builder #1 and
+make human contact." Under the locked mission this is reframed: the
+first real-contact move is **convene a first cohort** (the warm network
+fills it), with builder #1's record as proof, not the pitch. The
+record-era "Post-Hackathon Receipt" lead bet is now a *door* into the
+room (event → cohort), not the product itself. The JSON twin / MCP / GEO
+stay a moat and a future demand-side wedge, not the launch headline.
 
-Five independent strategic lenses (distribution-first, niche-down to the
-post-hackathon receipt, agent-readable-as-channel, event-output-page,
-adversarial pivot-to-demand-side) were scored on the founder rubric. They
-disagreed on altitude but **converged on the same first move**: publish
-builder #1 and make human contact. Even the adversarial "change the object"
-lens concluded that changing the noun before any reality contact is
-sophisticated avoidance of the one move every bet requires.
+### Re-armed kill rule (record-era — needs cohort-first reframe)
 
-- **Lead bet — the Post-Hackathon Receipt (scored highest):** claim your
-  shipped hackathon/project work in the decay window, with an organizer or
-  mentor vouch attached. Activated builder-side (Devpost team DMs) and
-  carried organizer-side (the event-output page). These are the same wedge
-  at two altitudes.
-- **Demote to background instrument:** "agents read your record" as a
-  *primary* channel — founder-flattering, gated on the same prerequisite
-  (one published builder), no faster to first customer than emailing the
-  teams the repo already has drafted messages for. Keep the JSON twin / MCP
-  / GEO as a moat and a future demand-side wedge, not the launch headline.
-- **Deferred (where the money likely is, later):** the employer/demand
-  side — a Buffalo founder/recruiter paying $29–99/mo to query "who in
-  Buffalo actually shipped X." Real but cold-start-hard; gated on 10–20
-  live, discoverable builders existing first. Do not build the employer-side
-  MCP until a buyer says they'd pay.
-
-### Re-armed kill rule
-
-Run one weekly send loop for **3 consecutive weeks** (publish builder #1 →
-send to a named target → log the result). If after 3 weeks zero real
-Buffalo builders have published a non-empty `/b/[handle]` **and** zero named
-carriers (UB Hacking org, the three faculty advisors, any of the Devpost
-teams) have replied with intent: the wedge is not pulling organically. Stop
-net-new product work and switch to in-person touch at a UB CS space (MOS
-Wednesdays in Fall, or direct faculty contact now).
+The original rule tracked "publish builder #1 → send → log result" over 3
+weeks. **Flag:** this kill rule still measures the *record* wedge, not
+the *cohort* engine, so it is now mis-aimed and should be re-derived
+against "did a first cohort meet and did a builder say it helped." The
+mission's own Homework says the same: none of it is true until a real
+Buffalo cohort meets. Re-arm the kill rule on cohort signal before the
+next send loop. (Original fallback still sane: if nothing pulls, switch
+to in-person touch at a UB space — MOS Wednesdays in Fall, or direct
+faculty contact now.)
 
 ### Pre-flight honesty fixes (before any first send)
 
-Three surfaces over-claim and would burn a first recruited builder's trust
-(honest-surfaces rule). Fix before sending, not after:
+Three surfaces over-claim and would burn a first recruited builder's
+trust (honest-surfaces rule). Fix before sending, not after:
 
 1. **CLI state mismatch (HIGH).** Settings labels CLI "Installable /
    connected: true" (`SourcesSection.tsx:259`) while the hub source dock
-   says "Soon" and the onboarding tour says "not live yet." Pick one truth
-   and apply it everywhere.
+   says "Soon" and the onboarding tour says "not live yet." Pick one
+   truth and apply it everywhere.
 2. **"Sign in to vouch" dead-end (HIGH).** `/mentors` offers a sign-in
-   vouch path that has no post-signin UI; the only built path is the token
-   link. Remove the unbuilt path or build the minimal form.
+   vouch path that has no post-signin UI; the only built path is the
+   token link. Remove the unbuilt path or build the minimal form.
 3. **"Agent-readable: Soon" mislabel (MEDIUM).** `ProjectDetailScreen`
    tags the JSON twin "Soon" though `/b/[handle]/json` and the MCP are
-   live. Replace with real links — it is one of the strongest
-   first-impression differentiators.
+   live. Replace with real links.
 
+## Homework (unverified — only real cohorts settle these)
+
+Carried from `MISSION.md`; these gate the strategy above.
+
+- **Demand is unproven.** Zero public builders; no cohort has run. None
+  of this is true until a real Buffalo cohort meets and a builder says it
+  helped them learn and build.
+- **Founder-dependence risk.** The warm network fills the first cohort
+  easily — which can fool you. Watch whether it works past the founder's
+  own pull.
+- **Partner-vs-build.** GoodGrowth could own the matched-group +
+  facilitation seam (thin, additive) or not (native build, ~3× scope).
+  Validate before building the room.
+- **The record's new job.** Demoted to the proof you leave with + a
+  shareable asset. Confirm it still pulls when it's not the center.
+- **The AI-theme bet.** Leading the first cohort/series on AI fits the
+  gap and the supply, but verify it's real pull now, not a 2027 bet.

@@ -12,7 +12,7 @@ import { logger } from "@/utils/logger";
 
 export const MODELS = {
   /** High-quality drafting: milestones, pitches, demo scripts. */
-  SONNET: "claude-sonnet-4-6-20250514",
+  SONNET: "claude-sonnet-4-6",
   /** Cheap checks: drift detection, title/tag, hallucination guard. */
   HAIKU: "claude-haiku-4-5-20251001",
 } as const;

@@ -6,122 +6,122 @@ and UX beneath it. Kept tiny on purpose: a head that gets read beats a
 manifesto that rots. When this conflicts with founder live direction,
 the founder wins; flag the conflict in one line.
 
-Committed 2026-06-11. **Re-centered 2026-06-15** (founder direction): the
-enemy is *invisibility*, the soul is *being seen + belonging*, and the way
-it wins is *craft*, not feature count. Opportunity-routing demoted from the
-center to a downstream effect.
+Committed 2026-06-11. Re-centered 2026-06-15 (seen + belonging).
+**Re-committed 2026-06-19 (founder, locked): cohort-first.** The center
+moves from the self-filling *record* to the *build-together cohort*. The
+record is demoted to the proof you leave with. Events are the door, the
+cohort is the engine, the speaker is the draw, the record is the
+substrate. Not-for-profit. Headline: **"Where Buffalo builders learn and
+build together."**
 
 ---
 
 ## The enemy
 
-**Work isn't seen.** People in Buffalo build real things every day — code,
-a demo, hardware, a civic project — and almost none of it is ever seen by
-anyone who'd care. And the scene has no memory of itself: an event happens,
-the energy peaks, then it dies, and what got built there disappears with
-it. Portfolios go stale the day you stop hand-editing; LinkedIn shows
-claims, not evidence; a resume flattens a year of building into three
-bullets. The ecosystem remembers that *something* happened — not what got
-built, or who kept going.
+**Learning to build is hard, and Buffalo's builders do it on the outside
+of everything — then they leave.** Recent grads feel it hardest: the
+skills are in demand, the desire is there, and there is nowhere here that
+turns "I want to learn and build" into a group, a rhythm, and a reason to
+stay. Work never gets seen. The scene has no memory of itself — an event
+happens, the energy peaks, then it dies, and what got built disappears
+with it. The talent we mint goes to bigger cities.
 
-The problem is not that a builder can't get a job. The problem is that the
-work, and the person behind it, stay invisible.
+The problem is not that a builder can't get a job. It's that learning and
+building here is isolating, invisible, and a one-way ticket out.
 
 ## Who it's for
 
-Buffalo and Western New York builders: the people who actually make
-things — students, recent grads, operators, hardware and civic builders,
-not only CS students — and, increasingly, the AI tools that read and
-write on their behalf.
+Buffalo and Western New York builders — anyone learning new skills and
+actually shipping: students, **recent grads (who feel it hardest)**,
+operators, hardware/civic/research builders, not only CS. Recent grads
+wanting new skills are the wedge, not the ceiling — long term it's
+builders broadly.
 
 ## Why now
 
-Three things just moved.
-
-- **AI broke the portfolio.** Generated sites and inflated claims made
-  hand-curated proof worthless, so verifiable, sourced, time-stamped work
-  is suddenly the scarce signal.
-- **AI tools can now read *and write* a builder's record** through a
-  shared standard (MCP), so a machine-readable work record is becoming a
-  primitive other tools consume, not a static page.
+- **43North's $1M competition is winding down** (final fall 2026). The
+  top-down funnel that defined "making it" in Buffalo is leaving, and
+  almost nothing is built ground-up for early builders.
+- **AI made learning-by-building the fastest path to new skills** — but
+  doing it without a group and without people who've done it is brutal.
+  A matched cohort + a weekly speaker is the unlock.
 - **Buffalo hit builder critical mass** — enough hackathons, clubs, and
-  shipping students that an ecosystem record finally has something to
-  capture, and a scene worth being seen as part of.
+  shipping grads that a cohort finally has people to fill it and a scene
+  worth staying in.
 
 ## The conviction
 
-Most people building here think the answer is a better portfolio —
-something you assemble and polish. The bet is the opposite on two axes.
+Most people think the answer is a better way to show your work — a
+portfolio, a record. The bet is the opposite: the thing worth having is
+**people building alongside you and people who've done it in the room** —
+and the record is just what you leave with.
 
-**On the object:** the thing worth having is a *living record of
-progression* — what you keep shipping, where it came from, what changed —
-caught at the moment the work would otherwise go cold, and filled from
-where you already build. A page you maintain dies; a record that captures
-itself compounds.
+**On the object:** the unit is a *cohort* — 4–6 builders matched on what
+you're stuck on and what you want to learn next, meeting on a rhythm,
+with a weekly speaker who's done it. A profile you maintain dies; a group
+you build in compounds.
 
-**On what makes it matter:** the pull is not utility, it's *being seen and
-belonging*. A builder wants their work shown, and wants to feel part of a
-visible Buffalo builder culture that is obviously moving. That feeling is
-manufactured by **craft** — how the product looks and feels to make and to
-send — far more than by any feature. So craft is not polish here; it is the
-moat. A record that *feels* undeniable is the product.
+**On what makes it matter:** the pull is *being seen and belonging* — but
+belonging is manufactured by **building together**, not by a card. You
+feel part of a Buffalo scene that's obviously moving because you're in it
+with people. Craft still matters: it has to look and feel like 2026, not
+AI slop — but the felt thing is the room, not the record.
 
-Guardrail: belonging is earned by **shipped work, never by engagement**. No
-followers, no likes, no vanity metrics. Every signal traces to a real
-artifact, or it doesn't exist.
+Guardrail: belonging is earned by **shipped work and showing up**, never
+by engagement — no followers, likes, or vanity metrics. Every signal
+traces to a real artifact or a real person, or it doesn't exist.
 
 ## The mission
 
-Make a Buffalo builder's shipped work **seen** — turn it into a living,
-agent-readable record they're proud to send and that marks them as part of
-a visible Buffalo builder culture — caught at the moment the work would
-otherwise go cold, and filled from where they already build.
+Help Buffalo's builders — especially recent grads — **learn new skills
+and actually build, together.** Drop them into a small cohort matched on
+what they're stuck on and want to learn next, bring in people who've done
+it, get their work seen, and connect them to the city's real
+opportunities — so they keep building, and keep building *here*.
 
 ## The vision
 
-Buffalo Projects becomes the city's default builder layer — where the
-ecosystem's memory lives, where no one's work goes cold, and where the
-scene can *see itself*: a visible, honest picture of what Buffalo is
-actually building. Opportunity follows from being seen — it routes to
-people by what they've shipped — but it is the downstream effect, not the
-pitch. Infrastructure, not another community org.
+Buffalo Projects becomes the ground-up layer that keeps Buffalo's
+builders building here — the connective tissue of the scene, where the
+city's builders find each other, learn together, and the scene can
+finally *see itself*. Talent that learns to build in Buffalo stays in
+Buffalo. Not-for-profit; infrastructure for the ecosystem, not another
+community org and not a competitor to the ones that exist.
+
+## The posture — additive, not a competitor
+
+We do not replace the orgs, events, and communities that already exist —
+we point builders *to* them, and partner where someone already does a
+piece well: matched-group facilitation (GoodGrowth.ai), events
+(BootSector and the hackathons), speakers (43North alumni and operators
+who built here). More is better. We own the room and the connective
+layer; we route trust outward and never claim to be the only door. This
+is a hard constraint: nothing we build should step on a partner's toes.
 
 ## How it wins
 
-Through the **interface**, not the feature list. The individual showcase
-has to be *undeniable* — a stranger can't dismiss it and the owner can't
-wait to send it — before anything else (the collective view, opportunity
-routing) earns its place. This is the bet that most tests the founder's
-AI-assisted build-and-design workflow, on purpose.
+Through the **room and the interface**, not the feature list. The cohort
+has to be *undeniable* — a recent grad feels, in the first session, that
+they're learning faster and building with people — and the product has to
+look like 2026, not generic AI output. Multi-engine: events (door),
+cohort (engine), speaker (draw), record (proof), the dataset (the scene's
+memory). Light one engine first; the rest accrete. Real value upfront and
+free — not a thin wedge, not a clever novelty.
 
-## Contact homework (unverified — only real users settle these)
+## Homework (unverified — only real builders settle these)
 
-- **The dogfood gate is closed.** Zero real records published in
-  production. None of this is true until one real Buffalo builder
-  publishes and sends one.
-- **The "won't feed another platform" risk.** A builder is *done* after
-  they ship. The likely unlock is social pull from someone already in
-  their trust chain (a mentor asking for the link), not a cold platform
-  pitch. Verify what actually makes the first one publish.
-- **The opportunity-demotion bet (new 2026-06-15).** Centering on
-  *seen + belonging* and pushing opportunity downstream is a deliberate
-  call. Watch whether belonging alone pulls real builders, or whether the
-  prospect of opportunity is what actually makes someone publish — and
-  re-promote it if so.
-- **The collective view is sequenced, not skipped (new 2026-06-15).** A
-  visible "what Buffalo is building" surface is part of the vision, but a
-  scoreboard at zero builders reads as an empty room. Nail the individual
-  showcase first; light the collective only when the number stops being
-  embarrassing.
-- **The vouch-vs-record question stays live.** The center is the living
-  record-of-progression caught at the rescue moment; the on-the-record
-  human vouch is carried in the body, not the center. But across the
-  conviction gauntlet (2026-06-11), three independent seats converged on
-  the human vouch as the one un-copyable, demand-creating part. With craft
-  now named as the moat, the open question sharpens: is the un-copyable
-  thing the *vouch*, or the *felt experience* of the record? Watch which
-  one real builders actually can't get elsewhere.
-- **"Agent-readable" tested real-*soon*, not real-now.** MCP is the 2026
-  standard and recruiter agents are live, but agent-*writable* personal
-  identity is still early-adopter. Verify it's pull for a current user,
-  not a 2027 bet ahead of demand.
+- **Demand is unproven.** Zero public builders; no cohort has run. None
+  of this is true until a real Buffalo cohort meets and a builder says it
+  helped them learn and build.
+- **Founder-dependence risk.** The warm network (Krzan's class, Panasci)
+  fills the first cohort easily — which can fool you. Watch whether it
+  works past the founder's own pull.
+- **Partner-vs-build.** GoodGrowth could own the matched-group +
+  facilitation seam (thin, additive) or not (native build, ~3× scope).
+  Validate before building the room.
+- **The record's new job.** Demoted to the proof you leave with + a
+  shareable asset (every published record advertises the cohort). Confirm
+  it still pulls when it's not the center.
+- **The AI-theme bet.** Leading the first cohort/series on AI fits the gap
+  (no active Buffalo-city AI builder community) and the supply (UB's new
+  AI+X degrees) — but verify it's real pull now, not a 2027 bet.

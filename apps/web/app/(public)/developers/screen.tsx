@@ -180,12 +180,12 @@ const MCP_TOOLS: Group[] = [
         desc: "Read recent work entries before summarizing or updating.",
       },
       {
-        name: "buffalo.get_velocity",
+        name: "buffalo.get_work_summary",
         desc: "Summarize recent work by source, active day, and latest entries.",
       },
       {
-        name: "buffalo.log_milestone",
-        desc: "Return project.md with a dated milestone appended, for preview.",
+        name: "buffalo.preview_work_entry",
+        desc: "Preview project.md with a dated work entry appended. Nothing is saved.",
       },
     ],
   },
@@ -521,7 +521,7 @@ export function DevelopersScreen() {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/join">Show your work</Link>
+              <Link href="/how-it-works">Join a cohort</Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
               <Link href="/agents">For AI agents</Link>
@@ -771,7 +771,7 @@ export function DevelopersScreen() {
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/join">Show your work</Link>
+              <Link href="/how-it-works">Join a cohort</Link>
             </Button>
             <Button asChild size="lg" variant="ghost">
               <a href="/llms.txt">Read /llms.txt</a>

@@ -1,5 +1,7 @@
+import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { OAUTH_STATE_COOKIE, verifyOAuthState } from "@/lib/oauthState";
 import {
   exchangeCalendarCode,
   refreshCalendarAccessToken,
@@ -14,7 +16,7 @@ import { logger } from "@/utils/logger";
  * signed state, exchange the code for a refresh token, store it (encrypted)
  * on the builder, redirect back with a status flag.
  */
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
@@ -42,29 +44,18 @@ export async function GET(request: Request) {
     );
   }
 
-  let uid: string;
-  try {
-    const decoded = JSON.parse(
-      Buffer.from(state, "base64url").toString("utf8"),
-    ) as { uid: string; ts: number; returnTo?: string };
-    uid = decoded.uid;
-    if (
-      decoded.returnTo &&
-      decoded.returnTo.startsWith("/") &&
-      !decoded.returnTo.startsWith("//")
-    ) {
-      returnPath = decoded.returnTo;
-    }
-    if (Date.now() - decoded.ts > 10 * 60 * 1000) {
-      return NextResponse.redirect(
-        landing({ calendar: "error", reason: "expired" }),
-      );
-    }
-  } catch (err) {
-    logger.error("Failed to decode Google OAuth state:", err);
+  const verified = verifyOAuthState(
+    state,
+    request.cookies.get(OAUTH_STATE_COOKIE.google)?.value,
+  );
+  if (!verified) {
     return NextResponse.redirect(
       `${siteUrl}/app/settings?calendar=error&reason=invalid_state`,
     );
+  }
+  const uid = verified.uid;
+  if (verified.returnTo) {
+    returnPath = verified.returnTo;
   }
 
   const redirectUri =
@@ -109,7 +100,14 @@ export async function GET(request: Request) {
       provider: "google_calendar",
     });
 
-    return NextResponse.redirect(landing({ calendar: "connected" }));
+    const successResponse = NextResponse.redirect(
+      landing({ calendar: "connected" }),
+    );
+    successResponse.cookies.set(OAUTH_STATE_COOKIE.google, "", {
+      path: "/",
+      maxAge: 0,
+    });
+    return successResponse;
   } catch (err) {
     logger.error("Google Calendar OAuth callback failed:", err);
     return NextResponse.redirect(

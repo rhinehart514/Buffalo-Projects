@@ -1,5 +1,7 @@
+import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { OAUTH_STATE_COOKIE, verifyOAuthState } from "@/lib/oauthState";
 import { encryptToken } from "@/lib/tokenEncryption";
 import { recordDiscoveryEvent } from "@/services/discoveryAnalyticsService";
 import { getBuilder, updateBuilder } from "@/services/domainService";
@@ -67,7 +69,7 @@ function buildFastGitHubStats(repos: GitHubRepoSummary[]): GitHubStats {
  * GitHub OAuth callback. Exchanges code for token, fetches profile + repos,
  * updates the builder with GitHub data.
  */
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
@@ -92,29 +94,21 @@ export async function GET(request: Request) {
     return url.toString();
   };
 
-  let uid: string;
-  try {
-    const decoded = JSON.parse(
-      Buffer.from(state, "base64url").toString("utf8"),
-    ) as { uid: string; ts: number; returnTo?: string };
-    uid = decoded.uid;
-    if (
-      decoded.returnTo &&
-      decoded.returnTo.startsWith("/") &&
-      !decoded.returnTo.startsWith("//")
-    ) {
-      returnPath = decoded.returnTo;
-    }
-    if (Date.now() - decoded.ts > 10 * 60 * 1000) {
-      return NextResponse.redirect(
-        landing({ github: "error", reason: "expired" }),
-      );
-    }
-  } catch (err) {
-    logger.error("Failed to decode GitHub OAuth state:", err);
+  // Verify the signed + nonce-bound state before trusting any of it. A forged
+  // or replayed state — or one minted in a different browser — fails here and
+  // never reaches the token exchange or the builder write.
+  const verified = verifyOAuthState(
+    state,
+    request.cookies.get(OAUTH_STATE_COOKIE.github)?.value,
+  );
+  if (!verified) {
     return NextResponse.redirect(
       `${siteUrl}/app?github=error&reason=invalid_state`,
     );
+  }
+  const uid = verified.uid;
+  if (verified.returnTo) {
+    returnPath = verified.returnTo;
   }
 
   const clientId = process.env["GITHUB_CLIENT_ID"];
@@ -238,7 +232,14 @@ export async function GET(request: Request) {
       githubUsername: githubUser.login,
     });
 
-    return NextResponse.redirect(landing({ github: "connected" }));
+    const successResponse = NextResponse.redirect(
+      landing({ github: "connected" }),
+    );
+    successResponse.cookies.set(OAUTH_STATE_COOKIE.github, "", {
+      path: "/",
+      maxAge: 0,
+    });
+    return successResponse;
   } catch (err) {
     logger.error("Failed to fetch GitHub profile/repos:", err);
     return NextResponse.redirect(

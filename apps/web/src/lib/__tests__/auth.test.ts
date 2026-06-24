@@ -30,7 +30,9 @@ describe("verifyAuth", () => {
 
     const result = await verifyAuth(request);
     expect(result).toEqual(decoded);
-    expect(mockVerifyIdToken).toHaveBeenCalledWith("valid-token-123");
+    // checkRevoked=true so suspended/soft-deleted builders are rejected on
+    // their next request rather than riding an existing token for up to an hour.
+    expect(mockVerifyIdToken).toHaveBeenCalledWith("valid-token-123", true);
   });
 
   it("returns null when Authorization header is missing", async () => {
@@ -97,6 +99,7 @@ describe("verifyAuth", () => {
     expect(result).toEqual(decoded);
     expect(mockVerifyIdToken).toHaveBeenCalledWith(
       "  token-with-leading-spaces",
+      true,
     );
   });
 });

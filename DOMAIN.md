@@ -11,31 +11,98 @@ Shape sources:
 - public route serializers under `apps/web/app/(public)/b/[handle]`
 - public API serializers under `apps/web/app/api/builders/*`
 
+## Object model (canonical: objects · views · attributes)
+
+This table is the single source of truth for what is a *thing* in this
+product. Every other doc (`structure.md` core nouns, `WORK-SPEC.md` object
+model, the MCP tool surface, nav labels) is a **projection of this** — if
+one disagrees, this wins, and the other should be corrected, not patched
+with an override sentence. The recurring IA failure here was ranking a
+view (Record) and two attributes (Actor, Source) alongside real objects;
+this table exists to stop that.
+
+**Objects** — stored, with their own identity and lifecycle. The only
+things that get a store, an ID, and a place in the entity map.
+
+| Object | Store / anchor | One-line role |
+| --- | --- | --- |
+| `Builder` | `builders/{uid}` | The person/account. **The home object.** |
+| `Cohort` | `cohorts/{id}` | **The product engine (cohort-first, 2026-06-19).** One matched room of 4–6 builders. Flat by design — one cohort = one room, no pods. |
+| `Membership` | `memberships/{builderId}` | A builder's application and place in a cohort. Doc id = builderId (**idempotent — one per builder at a time**); `cohortId` null until matched. Carries per-cohort match signals. |
+| `CohortSession` | `cohorts/{id}/sessions/{sid}` | The weekly meeting; embeds an optional Speaker. Operator-written. |
+| `Project` | `builderId`-owned | The unit of meaning; container that clusters work + framing + evidence. |
+| `WorkEntry` | `builders/{uid}/...` | **The atomic unit.** One shipped thing, carrying an actor + source. The *one* stored log shape. |
+| `Vouch` (+ `VouchToken`) | token-issued | A named witness's attestation, scoped to a builder or project. |
+| Substrate: `RawWorkEvent`, `ExternalProjectRef`, `ContributionRequest`, `CohortWaitlist` | private | Owner-only plumbing behind ingestion, contributed work, and pre-launch waitlist capture. |
+
+**Views** — renderings or derivations of the objects above. They have **no
+canonical store of their own** and must never be added to the entity map
+or ranked as core nouns.
+
+| View | Derived from | Note |
+| --- | --- | --- |
+| **Record** | `Builder` + public `WorkEntry`s + `Vouch`es | The sendable page `/b/[handle]`. The home **view**, not the home object. |
+| **JSON twin** | same as Record | `/b/[handle]/json` — the machine rendering. |
+| **Velocity** | `WorkEntry`s | Computed summary by source/active-day. |
+| **Milestone** | a `WorkEntry` carrying a `narrative` | A *variant view* of WorkEntry, **not a separate object.** See §Milestone. |
+| **Resume-brief / Evidence-graph / Match-packet** | objects above | Agent-built derivations (MCP). Generated, not stored as truth. |
+
+**Attributes** — fields on an object. Never promote these to objects or
+core nouns.
+
+| Attribute | Lives on | Note |
+| --- | --- | --- |
+| `actor` | `WorkEntry` (derived from `source`) | Who/what produced the entry (you / GitHub / CLI / agent). Visible, but a field. |
+| `source` / provenance | `WorkEntry` | Permitted values are `WorkEntrySource` (domain.ts, authoritative): GitHub (`github_commit \| github_release \| github_pr \| github_issue`), first-party (`manual \| mcp \| cli \| agent`), ingestion (`rss \| webhook \| calendar \| linear`); not all are wired to live ingestion. |
+| `narrative` (shipped/learned/next) | `WorkEntry` | What makes an entry "milestone-grade." |
+| `visibility` / `privacy` | Builder / Project / WorkEntry | Per-object; default private. |
+| `theme` | `Builder` | Presentational only; deliberately absent from the JSON twin. |
+| `signals` (`MatchSignals`) | `Membership` (seeded from `Builder.matchSignals` at apply, then editable) | `stuckOn` / `currentBuild` / `wantToLearnNext` / `skillLevel`. Per-cohort — what you're stuck on changes cohort to cohort. A field, not an object. |
+| `speaker` (`Speaker`) | `CohortSession` | Embedded `{name, didIt, source, url}`. Only ever a real person an operator adds — **never a stored collection, never fabricated.** |
+
 ## Entity Map
 
 ```text
 Builder
   has many Projects
-  has many Milestones
-  has many WorkEntries
+  has many WorkEntries        (a "milestone" is a WorkEntry with a narrative)
   has many Vouches
   has many VouchTokens
+  has at most one Membership   (memberships/{builderId}, idempotent)
   has optional GitHub/LinkedIn/API-key source state
+
+Cohort                         (the product engine — cohort-first)
+  has many Memberships          (via Membership.cohortId)
+  has many CohortSessions       (cohorts/{id}/sessions/*)
+  is operator-created; all writes server-side (admin SDK), client writes denied
+
+Membership
+  belongs to one Builder        (doc id = builderId)
+  belongs to zero-or-one Cohort (null while status = applied)
+  carries MatchSignals (per-cohort)
+
+CohortSession
+  belongs to one Cohort
+  embeds an optional Speaker    (a field, not a stored object)
+
+(Cohort/Membership do NOT yet link to WorkEntry/Project — work is builder-
+ individual, the cohort is group-level; cross-linking "work done during cohort X"
+ does not exist yet. The matcher is deterministic, not LLM-backed.)
 
 Project
   belongs to one Builder
   can have collaborators
-  can have Milestones, WorkEntries, Evidence, Vouches, Metrics
+  can have WorkEntries, Evidence, Vouches, Metrics
 
 WorkEntry
   belongs to one Builder
   optionally belongs to one Project
   comes from manual, GitHub, MCP, CLI, or agent sources
+  milestone-grade iff it carries a narrative (shipped/learned/next)
 
-Milestone
-  belongs to one Builder
-  optionally belongs to one Project
-  can be manual, GitHub-derived, or agent-drafted
+(Milestone is NOT a separate live store. The legacy `Milestone` collection
+ and its `Milestone` interface are orphaned dead code held for a deletion
+ pass — see §Milestone. Do not add it back to this map.)
 
 VouchToken
   belongs to one Builder
@@ -53,11 +120,19 @@ Program
 
 ## Company Context
 
-Buffalo Projects is building the execution layer for Buffalo's startup
-ecosystem.
+Buffalo Projects is, **right now (cohort-first, locked 2026-06-19)**, a
+not-for-profit that drops Buffalo builders into a matched cohort of 4–6 to
+learn and build together, with a weekly speaker and a line into the city's
+opportunities. Becoming the **execution / connective layer for Buffalo's
+startup ecosystem** is the *earned vision*, not the present pitch — it's what
+the product grows into once cohorts run and compound. Lead with the room; the
+layer is the destination. (See `MISSION.md` / `COMPANY-THESIS.md`.)
 
-The current domain starts with Builder, Project, WorkEntry, Milestone,
-Vouch, and source ingestion. These remain the launch-critical entities.
+The launch-critical entities are Builder, Project, WorkEntry (a "milestone"
+is a WorkEntry with a narrative), Vouch, and source ingestion — these form the
+**record substrate, the proof a builder leaves the cohort with.** The
+cohort-engine entities (Cohort, Membership, CohortSession) are now first-class
+objects above the substrate.
 
 Future ecosystem surfaces may introduce event, opportunity, bounty,
 sponsor, mentor, or program-adjacent concepts. Do not overload existing
@@ -184,14 +259,13 @@ created
 
 WorkEntry is the log item: what happened, when, from what source.
 
-Sources:
+Sources — permitted values are `WorkEntrySource` in
+`apps/web/src/types/domain.ts` (authoritative; not all have live
+ingestion wired):
 
-- `manual`
-- `github_commit`
-- `github_release`
-- `mcp`
-- `cli`
-- `agent`
+- GitHub: `github_commit`, `github_release`, `github_pr`, `github_issue`
+- First-party: `manual`, `mcp`, `cli`, `agent`
+- Ingestion: `rss`, `webhook`, `calendar`, `linear`
 
 Rules:
 
@@ -343,13 +417,24 @@ Rules:
 - Source ingestion should improve the work velocity record, not create a
   separate activity feed.
 
+## Removed Systems
+
+Removed end to end in `c12f2461` (2026-06-16) — services, API routes,
+score-decay / score-snapshot crons, and tests: **scoring** (including
+`CachedScores` / `cohort_readiness`, now fully gone — zero code
+references), the **proof-suggestion** and **product-judgment** runtime,
+and the **follow / social** system. Partial scope to keep straight: the
+proof *runtime* is gone, but proof *vocabulary* (`ProofSuggestion` /
+`proofStatements` type and field names) still load-bears in `packages/*`
+and UI internals — see the legacy table below. UI copy says "work,"
+never "proof."
+
 ## Legacy Names Still Load-Bearing
 
 Do not rename these casually:
 
 | Name | Why it remains |
 | --- | --- |
-| `CachedScores.cohort_readiness` | Scoring writes and reads it. Firestore-stored. |
 | `NotificationPreference.email.coachDrafts` | Notification routes and unsubscribe mapping depend on it. |
 | notification `sms` / `quietHours` branches | Dispatcher/preferences code still type-checks and reads them. |
 | `Builder.evidenceTrack` | Page-strength and public builder serializers use it. |

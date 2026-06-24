@@ -114,6 +114,9 @@ export {
   type CommandItemKind,
 } from "./CommandMenu";
 
+// Machine surface — the agent-readable JSON twin, presented as branded design
+export { JsonTwin, type JsonTwinProps } from "./JsonTwin";
+
 // Trust primitives — readiness gates + send kits
 export {
   DefaultSendKitActions,

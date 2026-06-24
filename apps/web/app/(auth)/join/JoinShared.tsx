@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 // Paste-first onboarding: the visitor sees their work as a record before any
 // account exists (extraction APIs are public + IP rate-limited), then claims
 // it. The account is the "keep" gate, not the entrance.
-export type JoinStep = "work" | "account";
+export type JoinStep = "room" | "work" | "account";
 
 // The pure record contract (candidate shape, draft storage key/shape, trust
 // derivation, project payload) is owned in @/lib/joinDraft so the public
@@ -31,13 +31,14 @@ const JOIN_STEPS: ReadonlyArray<{
   index: string;
   label: string;
 }> = [
-  { id: "work", index: "01", label: "Your work" },
-  { id: "account", index: "02", label: "Claim it" },
+  { id: "room", index: "01", label: "Find your room" },
+  { id: "work", index: "02", label: "Your work" },
+  { id: "account", index: "03", label: "Claim it" },
 ];
 
 export function JoinStepRail({ current }: { current: JoinStep }) {
   const currentIndex = JOIN_STEPS.findIndex((step) => step.id === current);
-  const fill = currentIndex <= 0 ? "50%" : "100%";
+  const fill = `${Math.round(((currentIndex + 1) / JOIN_STEPS.length) * 100)}%`;
 
   return (
     <div className="mb-8" aria-label="Onboarding progress">
@@ -55,9 +56,9 @@ export function JoinStepRail({ current }: { current: JoinStep }) {
                 className={cn(
                   "font-mono text-[11px] tabular-nums",
                   state === "current"
-                    ? "text-success"
+                    ? "text-foreground"
                     : state === "done"
-                      ? "text-success/60"
+                      ? "text-foreground-secondary"
                       : "text-foreground-tertiary",
                 )}
               >
@@ -75,7 +76,7 @@ export function JoinStepRail({ current }: { current: JoinStep }) {
               </span>
               {state === "done" && (
                 <Check
-                  className="size-3 text-success/60"
+                  className="size-3 text-foreground-tertiary"
                   strokeWidth={2.5}
                   aria-hidden="true"
                 />
@@ -86,7 +87,7 @@ export function JoinStepRail({ current }: { current: JoinStep }) {
       </div>
       <div className="mt-2.5 h-[2px] w-full overflow-hidden rounded-full bg-border">
         <div
-          className="h-full rounded-full bg-success transition-[width] duration-500 ease-out"
+          className="h-full rounded-full bg-foreground transition-[width] duration-500 ease-out"
           style={{ width: fill }}
         />
       </div>

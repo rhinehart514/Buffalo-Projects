@@ -126,17 +126,18 @@ const forbiddenPublicEntrypointPatterns = [
 ];
 
 const requiredLaunchCopy = [
+  // The record-first hero assertion (LandingRecordStarter.tsx / "become a record
+  // you can send") was removed 2026-06-19: that component no longer exists (the
+  // landing was rebuilt to HomeScreen/LandingComposer) and the phrase is
+  // record-first copy retired by the locked cohort-first MISSION. The
+  // cohort-first landing redesign loop should add a fresh hero-positioning
+  // assertion against the current landing surface.
   {
-    // The hero positioning sentence. The landing hero is now the live
-    // record-starter ("What are you building in Buffalo?" → paste → the
-    // record assembles in view), so the positioning promise lives in that
-    // component. 2026-06-11.
-    file: "apps/web/app/(public)/_components/LandingRecordStarter.tsx",
-    phrase: "become a record you can send",
-  },
-  {
+    // Wave 11 (commit 3ec8fb48) intentionally softened "free forever" →
+    // "free to use today" (no paid tiers, no hidden fees). Assert the softened
+    // free commitment stays in the legal terms.
     file: "apps/web/app/(public)/legal/terms/page.tsx",
-    phrase: "free forever",
+    phrase: "free to use today",
   },
 ];
 
@@ -295,11 +296,14 @@ if (joinTokenInvite.includes('href="/signup"')) {
   );
 }
 
-if (
-  !signUpPage.includes("robots: { index: false") ||
-  !signInPage.includes("robots: { index: false")
-) {
-  failures.push("Legacy auth routes /signup and /signin must stay noindexed.");
+// /signin still renders the sign-in screen, so it must stay noindexed. /signup
+// was folded into the single /join account funnel (it now redirects and renders
+// no indexable HTML), so assert the redirect rather than dead head metadata.
+if (!signInPage.includes("robots: { index: false")) {
+  failures.push("Legacy sign-in route /signin must stay noindexed.");
+}
+if (!signUpPage.includes("redirect(`/join")) {
+  failures.push("Legacy /signup must redirect into the /join account funnel.");
 }
 
 if (signInScreen.includes(': "/signup"')) {
@@ -344,8 +348,17 @@ for (const file of [...listFiles("app"), ...listFiles("src")]) {
   }
 }
 
-for (const file of ["public/manifest.json", "public/service-worker.js"]) {
-  const contents = readFileSync(join(appRoot, file), "utf8");
+// `public/manifest.json` is no longer a static file — it's generated at build
+// time by `app/manifest.ts` (Next Metadata API, served at /manifest.webmanifest).
+// Scan the generating source instead, and guard each path so a build-generated
+// or optional entrypoint file that isn't on disk can't crash the gate (the old
+// unconditional readFileSync on the deleted manifest.json was failing CI/deploy).
+for (const file of ["app/manifest.ts", "public/service-worker.js"]) {
+  const absolute = join(appRoot, file);
+  if (!existsSync(absolute)) {
+    continue;
+  }
+  const contents = readFileSync(absolute, "utf8");
   for (const pattern of forbiddenPublicEntrypointPatterns) {
     const match = contents.match(pattern);
     if (match) {
@@ -357,7 +370,12 @@ for (const file of ["public/manifest.json", "public/service-worker.js"]) {
 const collapseWhitespace = (s) => s.replace(/\s+/g, " ");
 
 for (const { file, phrase } of requiredLaunchCopy) {
-  const contents = readFileSync(join(repoRoot, file), "utf8");
+  const absolute = join(repoRoot, file);
+  if (!existsSync(absolute)) {
+    failures.push(`Required launch-copy file is missing: ${file}`);
+    continue;
+  }
+  const contents = readFileSync(absolute, "utf8");
   if (!collapseWhitespace(contents).includes(collapseWhitespace(phrase))) {
     failures.push(`Missing required launch copy in ${file}: "${phrase}"`);
   }

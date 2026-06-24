@@ -98,7 +98,7 @@ function resolveBaseUrl(inputBaseUrl?: string | undefined): string {
 
 /**
  * MCP Apps (SEP-1865, spec 2026-01-26) UI resource for the profile card that
- * hosts such as Claude and ChatGPT render inline when buffalo.get_velocity is
+ * hosts such as Claude and ChatGPT render inline when buffalo.get_work_summary is
  * called. The HTML is generated at build time by scripts/build-app.mjs and is
  * fully self-contained (inline CSS/JS, no external fetches).
  */
@@ -147,7 +147,7 @@ const suggestEvidenceInputSchema = inlineProjectInputSchema.extend({
   context: z.string().optional(),
 });
 
-const logMilestoneInputSchema = z.object({
+const previewWorkEntryInputSchema = z.object({
   markdown: z.string().min(1),
   title: z.string().min(1),
   note: z.string().optional(),
@@ -211,7 +211,7 @@ const listWorkInputSchema = hostedReadInputSchema.extend({
   limit: z.number().int().min(1).max(100).optional(),
 });
 
-const velocityInputSchema = hostedReadInputSchema.extend({
+const workSummaryInputSchema = hostedReadInputSchema.extend({
   projectId: z.string().min(1).optional(),
   days: z.number().int().min(1).max(90).optional(),
 });
@@ -1652,10 +1652,10 @@ export const buffaloTools = {
       "Suggest inspectable evidence from agent context without attaching or publishing anything.",
     handler: (input: SuggestEvidenceInput) => suggestEvidence(input),
   },
-  "buffalo.log_milestone": {
+  "buffalo.preview_work_entry": {
     description:
-      "Return project.md with a dated milestone appended, for preview. Show the edit to the builder, then persist it with buffalo.save_work.",
-    handler: (input: z.infer<typeof logMilestoneInputSchema>) => ({
+      "Preview only — returns project.md with a dated work entry appended so the builder can review the edit. Nothing is saved. To persist a real shipped unit of work to the record, use buffalo.save_work.",
+    handler: (input: z.infer<typeof previewWorkEntryInputSchema>) => ({
       markdown: appendMilestoneMarkdown(input.markdown, {
         title: input.title,
         note: input.note,
@@ -1740,10 +1740,10 @@ export const buffaloTools = {
       return { entries, count: entries.length };
     },
   },
-  "buffalo.get_velocity": {
+  "buffalo.get_work_summary": {
     description:
-      "Summarize recent work velocity by source, active day, and latest entries from the authenticated builder's work log. In hosts that support MCP Apps, the result also renders as an inline Buffalo Projects profile card.",
-    handler: async (input: z.infer<typeof velocityInputSchema>) => {
+      "Summarize recent work by source, active day, and latest entries from the authenticated builder's work log. In hosts that support MCP Apps, the result also renders as an inline Buffalo Projects profile card.",
+    handler: async (input: z.infer<typeof workSummaryInputSchema>) => {
       const [listed, builder] = await Promise.all([
         buffaloTools["buffalo.list_work"].handler({
           ...input,
@@ -2020,7 +2020,7 @@ export const buffaloTools = {
 const SERVER_INSTRUCTIONS = [
   "Buffalo Projects is this builder's self-filling work record — and your persistent memory of them across sessions.",
   "",
-  "AT THE START of a coding or work session, call buffalo.list_work (and/or buffalo.get_velocity) to load what this builder has already shipped. Build on their real history; do not start cold or redo work they've already solved.",
+  "AT THE START of a coding or work session, call buffalo.list_work (and/or buffalo.get_work_summary) to load what this builder has already shipped. Build on their real history; do not start cold or redo work they've already solved.",
   "",
   "AS YOU WORK, whenever the builder ships something real — a feature merged, a bug fixed, a release cut, a doc or decision made — call buffalo.save_work with a one-line summary of what THEY accomplished (their contribution and judgment, not raw diffs). Entries are private by default; the builder chooses what to make public.",
   "",
@@ -2088,19 +2088,19 @@ export function createBuffaloMcpServer(): McpServer {
   );
 
   server.registerTool(
-    "buffalo.log_milestone",
+    "buffalo.preview_work_entry",
     {
-      title: "Log Buffalo milestone",
-      description: buffaloTools["buffalo.log_milestone"].description,
-      inputSchema: logMilestoneInputSchema,
+      title: "Preview Buffalo milestone",
+      description: buffaloTools["buffalo.preview_work_entry"].description,
+      inputSchema: previewWorkEntryInputSchema,
       annotations: {
-        readOnlyHint: false,
+        readOnlyHint: true,
       },
     },
     async (input) =>
       content(
-        buffaloTools["buffalo.log_milestone"].handler(input),
-        `✓ milestone "${input.title}" added to the project draft. Show the edit to the builder, then persist with buffalo.save_work.`,
+        buffaloTools["buffalo.preview_work_entry"].handler(input),
+        `✓ milestone "${input.title}" previewed — appended to the project.md draft. Nothing saved yet; persist a real work unit with buffalo.save_work.`,
       ),
   );
 
@@ -2147,11 +2147,11 @@ export function createBuffaloMcpServer(): McpServer {
   // without MCP Apps support ignore the _meta and use the text blocks.
   registerAppTool(
     server,
-    "buffalo.get_velocity",
+    "buffalo.get_work_summary",
     {
       title: "Get Buffalo work velocity",
-      description: buffaloTools["buffalo.get_velocity"].description,
-      inputSchema: velocityInputSchema,
+      description: buffaloTools["buffalo.get_work_summary"].description,
+      inputSchema: workSummaryInputSchema,
       annotations: {
         readOnlyHint: true,
       },
@@ -2163,8 +2163,8 @@ export function createBuffaloMcpServer(): McpServer {
       },
     },
     async (input) => {
-      const velocity = await buffaloTools["buffalo.get_velocity"].handler(
-        velocityInputSchema.parse(input ?? {}),
+      const velocity = await buffaloTools["buffalo.get_work_summary"].handler(
+        workSummaryInputSchema.parse(input ?? {}),
       );
       return {
         ...content(
@@ -2183,7 +2183,7 @@ export function createBuffaloMcpServer(): McpServer {
     {
       title: "Buffalo Projects profile card",
       description:
-        "Inline profile card for buffalo.get_velocity: builder identity, work-velocity heatmap, latest entry, vouches, and a link to the public record.",
+        "Inline profile card for buffalo.get_work_summary: builder identity, work-velocity heatmap, latest entry, vouches, and a link to the public record.",
       mimeType: RESOURCE_MIME_TYPE,
       _meta: {
         ui: {

@@ -9,8 +9,8 @@ const linkClass = `text-[13px] text-foreground-secondary transition-colors hover
 // public page. The X handle is the one the brand actually owns (page.tsx
 // `sameAs`); internal links stay relative so they follow the active scope.
 const INTERNAL_LINKS = [
+  { href: "/how-it-works", label: "How it works" },
   { href: "/developers", label: "Developers" },
-  { href: "/design", label: "Design" },
   { href: "/legal/privacy", label: "Privacy" },
   { href: "/legal/terms", label: "Terms" },
 ];

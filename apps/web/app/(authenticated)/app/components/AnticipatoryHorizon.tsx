@@ -100,13 +100,9 @@ export function AnticipatoryHorizon({
         ? "Someone who saw the work vouched for it — provenance, on the record."
         : "Ask someone who saw it to vouch — provenance, not a like.",
     },
-    {
-      key: "cohort",
-      done: false,
-      label: "A cohort forms around shared work",
-      detail:
-        "Coming — when enough Buffalo builders ship toward the same opportunity.",
-    },
+    // The cohort step is gone from the horizon: the cohort is now a live,
+    // first-class loop on the home (ApplicantStateBand / MemberRoomSection),
+    // not a greyed-out "coming" affordance here.
   ];
 
   return (
