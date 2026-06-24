@@ -190,23 +190,41 @@ describe("JoinScreen (paste-first synthesis session)", () => {
     global.fetch = buildFetch({ synthesis: true });
   });
 
-  it("opens on DROP — paste before any account exists", () => {
+  it("opens on INTENT — find your room before the record (cohort-first)", () => {
     render(<JoinScreen />);
 
     expect(
-      screen.getByRole("heading", {
-        name: "Show what you've shipped.",
-      }),
+      screen.getByRole("heading", { name: "Find your room" }),
     ).toBeInTheDocument();
+    // Neither the record drop nor the account claim is shown yet.
     expect(
-      screen.queryByRole("heading", { name: "Keep this record" }),
+      screen.queryByRole("heading", { name: "Show what you've shipped." }),
     ).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
+  }, 30_000);
+
+  it("skips the room — a builder can go straight to their record", async () => {
+    const user = userEvent.setup();
+    render(<JoinScreen />);
+
+    await user.click(
+      screen.getByRole("button", { name: /just build my record/i }),
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "Show what you've shipped." }),
+    ).toBeInTheDocument();
   }, 30_000);
 
   it("parses a paste into the quiet record list", async () => {
     const user = userEvent.setup();
     render(<JoinScreen />);
+
+    // Cohort-first flow leads with the room — skip it to reach the record.
+    await user.click(
+      screen.getByRole("button", { name: /just build my record/i }),
+    );
+    await screen.findByRole("heading", { name: "Show what you've shipped." });
 
     await user.type(
       screen.getByLabelText(/What you shipped/),
@@ -221,6 +239,12 @@ describe("JoinScreen (paste-first synthesis session)", () => {
   it("runs the BECOME read, then saves the curated record under the handle", async () => {
     const user = userEvent.setup();
     render(<JoinScreen />);
+
+    // Cohort-first flow leads with the room — skip it to reach the record.
+    await user.click(
+      screen.getByRole("button", { name: /just build my record/i }),
+    );
+    await screen.findByRole("heading", { name: "Show what you've shipped." });
 
     await user.type(
       screen.getByLabelText(/What you shipped/),
@@ -309,6 +333,12 @@ describe("JoinScreen (paste-first synthesis session)", () => {
     global.fetch = buildFetch({ synthesis: false });
     const user = userEvent.setup();
     render(<JoinScreen />);
+
+    // Cohort-first flow leads with the room — skip it to reach the record.
+    await user.click(
+      screen.getByRole("button", { name: /just build my record/i }),
+    );
+    await screen.findByRole("heading", { name: "Show what you've shipped." });
 
     await user.type(
       screen.getByLabelText(/What you shipped/),
