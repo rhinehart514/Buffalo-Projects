@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * TheField — the one sanctioned generative surface (DESIGN.md §Color).
+ * AmbientField — the one sanctioned generative surface (DESIGN.md §Color).
  *
  * A calm, slowly-flowing field of brand blue over a near-black cool canvas,
  * sitting BEHIND header/hero text (absolute, pointer-events-none, aria-hidden).
@@ -38,7 +38,7 @@ const MeshGradient = dynamic<MeshGradientProps>(
   { ssr: false },
 );
 
-interface TheFieldProps {
+interface AmbientFieldProps {
   /** 0..1, derived from recent velocity (more shipping = more). */
   intensity: number;
   className?: string;
@@ -122,7 +122,11 @@ function alphaHex(a: number): string {
     .padStart(2, "0");
 }
 
-export function TheField({ intensity, className, flashKey }: TheFieldProps) {
+export function AmbientField({
+  intensity,
+  className,
+  flashKey,
+}: AmbientFieldProps) {
   const i = Math.max(
     0,
     Math.min(1, Number.isFinite(intensity) ? intensity : 0),

@@ -48,7 +48,7 @@ import {
   Textarea,
   type Match,
 } from "@/components/ui-next";
-import { TheField } from "@/components/visual/TheField";
+import { AmbientField } from "@/components/visual/AmbientField";
 import { ANIMATIONS } from "@/lib/animations";
 import { VT_RECORD, vtStyle } from "@/lib/continuity";
 import { curateProjects } from "@/lib/curation";
@@ -251,7 +251,7 @@ export function HomeScreen() {
   const log = useMemo(() => buildWorkLog(workEntries), [workEntries]);
 
   // ── PRESENCE intensity (ambient half) ──
-  // TheField behind the header lives off the builder's REAL recent cadence —
+  // AmbientField behind the header lives off the builder's REAL recent cadence —
   // how much shipping happened in the last ~30 days, decayed toward "now". No
   // fabricated energy: an idle record reads calm (≈0), a record with several
   // recent updates reads alive (→1). Honest texture, never a meter.
@@ -347,7 +347,7 @@ export function HomeScreen() {
     entryId: string;
   } | null>(null);
   const [sawLiveAgentWrite, setSawLiveAgentWrite] = useState(false);
-  // PRESENCE flash key for TheField behind the header. Set to the entry id of
+  // PRESENCE flash key for AmbientField behind the header. Set to the entry id of
   // the most recent REAL agent write; each distinct value fires ONE blue settle
   // across the field. Null = ambient-only (no flash). Never a pulse or loop.
   const [presenceFlashKey, setPresenceFlashKey] = useState<string | null>(null);
@@ -456,7 +456,7 @@ export function HomeScreen() {
           aria-busy
           role="status"
         >
-          <TheField intensity={0.14} />
+          <AmbientField intensity={0.14} />
           <div className="relative z-10 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="size-9 shrink-0 rounded-full bg-muted/70" />
@@ -522,7 +522,7 @@ export function HomeScreen() {
     return (
       <PageShell contentClassName="max-w-[1000px] md:pl-0 pb-24">
         <div className="relative -mx-4 -mt-6 px-4 pb-12 pt-16 sm:-mx-8 sm:px-8">
-          <TheField intensity={0.18} />
+          <AmbientField intensity={0.18} />
           <div className="relative z-10 flex flex-col items-start gap-5">
             <Display as="h1" size="md">
               Start with one piece of work
@@ -592,21 +592,21 @@ export function HomeScreen() {
 
   return (
     <PageShell contentClassName="max-w-[1000px] md:pl-0 pb-24">
-      {/* PRESENCE — the hub is its canonical home. TheField sits BEHIND the
+      {/* PRESENCE — the hub is its canonical home. AmbientField sits BEHIND the
           header: a low, living brand texture whose energy scales with the
           builder's REAL recent cadence, plus a single blue settle on each real
           agent write (presenceFlashKey). Reduced-motion + no-WebGL fall back to
-          a calm static gradient (handled inside TheField). aria-hidden,
+          a calm static gradient (handled inside AmbientField). aria-hidden,
           pointer-events-none, masked to fade at the edges so copy always wins. */}
       <div
         className="relative -mx-4 -mt-6 mb-4 px-4 pb-14 pt-8 sm:-mx-8 sm:px-8"
         style={vtStyle(VT_RECORD)}
       >
-        <TheField intensity={recentCadence} flashKey={presenceFlashKey} />
+        <AmbientField intensity={recentCadence} flashKey={presenceFlashKey} />
 
         {/* CONTINUITY: the record shell carries VT_RECORD (one per page) so the
             inside (tend) morphs into the public identity frame (read) across the
-            boundary. TheField stays behind the morph.
+            boundary. AmbientField stays behind the morph.
 
             IDENTITY RIBBON — quiet by design: who you are sits as a low line so
             it never competes with the focal. The old grid-of-equals (a big

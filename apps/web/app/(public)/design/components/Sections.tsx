@@ -690,7 +690,7 @@ const COMPONENT_INVENTORY: ReadonlyArray<{
       "DefaultSendKitActions",
       "TrustGapCard",
       "MatchCard",
-      "ProvenanceReadiness",
+      "ProvenanceSummary",
       "OwnerVouchPanel",
       "FeaturedProjectProof",
       "PublicProjectHero",

@@ -21,7 +21,7 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { Badge, type BadgeProps } from "./Badge";
 import { Button } from "./Button";
-import { CoreObjectFrame } from "./CoreObjectFrame";
+import { ObjectCard } from "./ObjectCard";
 import { EvidenceRow, MilestoneRow } from "./Row";
 import { Surface } from "./Surface";
 
@@ -100,7 +100,7 @@ export function ProjectClaimHeader({
       className={className}
       {...props}
     >
-      <CoreObjectFrame
+      <ObjectCard
         eyebrow="Project claim"
         icon={<GitBranch aria-hidden />}
         title={title}

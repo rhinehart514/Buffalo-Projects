@@ -1,5 +1,5 @@
 /**
- * ProvenanceReadiness — how much of a record is BACKED by evidence.
+ * ProvenanceSummary — how much of a record is BACKED by evidence.
  *
  * This is explicitly NOT a "profile completion %" of filled fields, and it is
  * NOT a quality score of the work. It is warm recognition of provenance: how
@@ -30,7 +30,7 @@ export interface ProvenanceCounts {
   witnessed: number;
 }
 
-export interface ProvenanceReadinessProps extends Omit<
+export interface ProvenanceSummaryProps extends Omit<
   ComponentPropsWithoutRef<"div">,
   "children"
 > {
@@ -39,12 +39,12 @@ export interface ProvenanceReadinessProps extends Omit<
   hideBreakdown?: boolean;
 }
 
-export function ProvenanceReadiness({
+export function ProvenanceSummary({
   counts,
   hideBreakdown = false,
   className,
   ...props
-}: ProvenanceReadinessProps) {
+}: ProvenanceSummaryProps) {
   const total = Math.max(0, Math.floor(counts.total));
 
   // No-filler rule: an empty record renders nothing.

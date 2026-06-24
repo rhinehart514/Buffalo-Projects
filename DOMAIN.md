@@ -118,6 +118,71 @@ Program
   UI is deleted/deferred
 ```
 
+## Ubiquitous language & bounded contexts
+
+The one vocabulary, shared by code, docs, and conversation. The object model
+above is the noun anchor; this section adds the contexts those nouns live in,
+the agreed word for each concept (and the aliases that must collapse into it),
+and the three naming rules. When code and this section disagree, this wins and
+the code is corrected — not patched with a synonym.
+
+**The naming rules (enforce going forward):**
+
+1. **Components are named for what they render**, not for an internal metaphor.
+   "SendButton", not "CatchButton"; "ProvenanceSummary", not
+   "ProvenanceReadiness". Brand gestures (Catch, Reveal, Settle) may keep their
+   name *in the motion layer* but must be defined in a header comment.
+2. **One verb per action across all three front doors** (web UI, CLI, MCP). The
+   same action never has two names. See the verb table below.
+3. **Views are never named or stored like objects.** `Record`, `JSON twin`,
+   `Velocity`, `Milestone` are views/derivations — they never get a store, an
+   entry in the entity map, or an object-shaped name.
+
+**Bounded contexts** — the product divides into six. Each owns its entities and
+the routes/services under it; cross-context talk goes through the entity, not a
+shared mutable.
+
+| Context | Entities | Responsibility |
+| --- | --- | --- |
+| **Identity** | `Builder` | The person/account, handle, auth. |
+| **Work Record** | `Project`, `WorkEntry`, `RawWorkEvent` (+ source ingestion: GitHub/Linear/RSS/Calendar) | Capture, store, and render shipped work. The `Record`/`JSON twin` are its views. |
+| **Trust** | `Vouch`, `VouchToken` | Named-witness attestations. |
+| **Cohort** | `Cohort`, `Membership`, `CohortSession`, `Speaker`, `MatchSignals` | The matched room of 4–6, its weekly sessions, and intake. |
+| **Routing** | `Opportunity` (corpus) + match proposals | Route a builder to fitting Buffalo opportunities. |
+| **Operator** | (cuts across) | The admin console: cohort ops, vouch moderation, opportunity proposals. |
+
+The web UI, CLI, and MCP are **delivery channels** over these contexts, not
+contexts themselves — which is why their verbs must agree.
+
+**Glossary — canonical term · collapse these aliases:**
+
+| Canonical | Means | Aliases to retire |
+| --- | --- | --- |
+| **Opportunity** | A public item in the routed corpus (grant, program, event, hackathon). | `target` (decided 2026-06-24: "opportunity" is canonical everywhere; "target" is retired, internal matcher-math only). |
+| **WorkEntry** | The atomic log unit: one shipped thing (actor + source + date). | `milestone` (a WorkEntry **with a `narrative`** is milestone-grade — a view, not a separate store), bare "log entry". |
+| **log** (verb) | Persist work to the record. | `save_work` / `save` (decided 2026-06-24: **`log`** is the canonical persist verb across CLI/MCP/UI). |
+| **Record** | The sendable page `/b/[handle]` + its JSON twin. A **view** of Builder + public WorkEntries + Vouches. | "profile", "velocity page" — and never treat it as a stored object. |
+| **MatchSignals** | The four per-cohort fields on a Membership (stuckOn / currentBuild / wantToLearnNext / skillLevel). | bare "signals", "metadata". |
+
+**Rename ledger — decided, with migration status:**
+
+- **DONE (2026-06-24, this pass):** `ProvenanceReadiness` → `ProvenanceSummary`;
+  `CoreObjectFrame` → `ObjectCard`; `TheField` → `AmbientField`. Zero-behavior
+  component renames (internal only, no data/API contract).
+- **DECIDED, PENDING migration (deferred — touches public surfaces, needs
+  deprecation aliases):**
+  - `target` → `opportunity` across `/api/targets`, MCP `buffalo_match_targets`
+    → `buffalo_match_opportunities`, and `opportunity*Service` internals. The
+    MCP surface currently ships BOTH `match_targets` and `list_opportunities`
+    for one corpus — the clearest drift; reconcile to "opportunity".
+  - `save_work` → `log_work` (MCP), CLI/UI persist verb → "log".
+- **LOAD-BEARING legacy (rename only inside a focused migration — see §Legacy
+  Names):** `proofStatements`, `evidenceTrack`, `coachDrafts`. The runtime
+  systems they were named for are gone; the field names persist in
+  serializers/readers. UI copy already says "work", never "proof".
+- **DEAD CODE to delete:** the orphaned `Milestone` collection + `Milestone`
+  interface, and the `workEntryService` / `workLogService` split (pick one).
+
 ## Company Context
 
 Buffalo Projects is, **right now (cohort-first, locked 2026-06-19)**, a

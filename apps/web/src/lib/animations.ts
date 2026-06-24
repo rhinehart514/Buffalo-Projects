@@ -21,7 +21,7 @@
  *   1. `spin`            — genuine, deterministic blocking work only.
  *   2. skeleton sweep    — loads in flight; stops the instant content lands
  *                          (globals.css `.skeleton::after`).
- *   3. ambient surfaces  — <TheField/>'s living shader and the landing's
+ *   3. ambient surfaces  — <AmbientField/>'s living shader and the landing's
  *                          decorative field/caret loops (globals.css
  *                          `.buffalo-landing-field`). Intensity tracks REAL
  *                          activity; all reduced-motion guarded; never on the
@@ -271,7 +271,7 @@ export const MOTION = { enter, exit, move, settle, emphasize } as const;
 //              real stat settles straight to its TRUE value (never counts up);
 //              one blue underline draws once. (See <Reveal/> + <ThroughLine/>.)
 //   PRESENCE   a single honest blue settle on a REAL write — never a pulse,
-//              never a loop. (See `presenceFlash`; TheField carries the rest.)
+//              never a loop. (See `presenceFlash`; AmbientField carries the rest.)
 //
 // Every gesture is transform + opacity (+ a one-shot color tween on the trust
 // marker only), spring/ease-out, interruptible, with a reduced-motion answer.
