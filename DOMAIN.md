@@ -27,10 +27,13 @@ things that get a store, an ID, and a place in the entity map.
 | Object | Store / anchor | One-line role |
 | --- | --- | --- |
 | `Builder` | `builders/{uid}` | The person/account. **The home object.** |
+| `Cohort` | `cohorts/{id}` | **The product engine (cohort-first, 2026-06-19).** One matched room of 4–6 builders. Flat by design — one cohort = one room, no pods. |
+| `Membership` | `memberships/{builderId}` | A builder's application and place in a cohort. Doc id = builderId (**idempotent — one per builder at a time**); `cohortId` null until matched. Carries per-cohort match signals. |
+| `CohortSession` | `cohorts/{id}/sessions/{sid}` | The weekly meeting; embeds an optional Speaker. Operator-written. |
 | `Project` | `builderId`-owned | The unit of meaning; container that clusters work + framing + evidence. |
 | `WorkEntry` | `builders/{uid}/...` | **The atomic unit.** One shipped thing, carrying an actor + source. The *one* stored log shape. |
 | `Vouch` (+ `VouchToken`) | token-issued | A named witness's attestation, scoped to a builder or project. |
-| Substrate: `RawWorkEvent`, `ExternalProjectRef`, `ContributionRequest` | private | Owner-only plumbing behind ingestion and contributed work. |
+| Substrate: `RawWorkEvent`, `ExternalProjectRef`, `ContributionRequest`, `CohortWaitlist` | private | Owner-only plumbing behind ingestion, contributed work, and pre-launch waitlist capture. |
 
 **Views** — renderings or derivations of the objects above. They have **no
 canonical store of their own** and must never be added to the entity map
@@ -54,6 +57,8 @@ core nouns.
 | `narrative` (shipped/learned/next) | `WorkEntry` | What makes an entry "milestone-grade." |
 | `visibility` / `privacy` | Builder / Project / WorkEntry | Per-object; default private. |
 | `theme` | `Builder` | Presentational only; deliberately absent from the JSON twin. |
+| `signals` (`MatchSignals`) | `Membership` (seeded from `Builder.matchSignals` at apply, then editable) | `stuckOn` / `currentBuild` / `wantToLearnNext` / `skillLevel`. Per-cohort — what you're stuck on changes cohort to cohort. A field, not an object. |
+| `speaker` (`Speaker`) | `CohortSession` | Embedded `{name, didIt, source, url}`. Only ever a real person an operator adds — **never a stored collection, never fabricated.** |
 
 ## Entity Map
 
@@ -63,7 +68,26 @@ Builder
   has many WorkEntries        (a "milestone" is a WorkEntry with a narrative)
   has many Vouches
   has many VouchTokens
+  has at most one Membership   (memberships/{builderId}, idempotent)
   has optional GitHub/LinkedIn/API-key source state
+
+Cohort                         (the product engine — cohort-first)
+  has many Memberships          (via Membership.cohortId)
+  has many CohortSessions       (cohorts/{id}/sessions/*)
+  is operator-created; all writes server-side (admin SDK), client writes denied
+
+Membership
+  belongs to one Builder        (doc id = builderId)
+  belongs to zero-or-one Cohort (null while status = applied)
+  carries MatchSignals (per-cohort)
+
+CohortSession
+  belongs to one Cohort
+  embeds an optional Speaker    (a field, not a stored object)
+
+(Cohort/Membership do NOT yet link to WorkEntry/Project — work is builder-
+ individual, the cohort is group-level; cross-linking "work done during cohort X"
+ does not exist yet. The matcher is deterministic, not LLM-backed.)
 
 Project
   belongs to one Builder
@@ -96,11 +120,19 @@ Program
 
 ## Company Context
 
-Buffalo Projects is building the execution layer for Buffalo's startup
-ecosystem.
+Buffalo Projects is, **right now (cohort-first, locked 2026-06-19)**, a
+not-for-profit that drops Buffalo builders into a matched cohort of 4–6 to
+learn and build together, with a weekly speaker and a line into the city's
+opportunities. Becoming the **execution / connective layer for Buffalo's
+startup ecosystem** is the *earned vision*, not the present pitch — it's what
+the product grows into once cohorts run and compound. Lead with the room; the
+layer is the destination. (See `MISSION.md` / `COMPANY-THESIS.md`.)
 
-The current domain starts with Builder, Project, WorkEntry, Milestone,
-Vouch, and source ingestion. These remain the launch-critical entities.
+The launch-critical entities are Builder, Project, WorkEntry (a "milestone"
+is a WorkEntry with a narrative), Vouch, and source ingestion — these form the
+**record substrate, the proof a builder leaves the cohort with.** The
+cohort-engine entities (Cohort, Membership, CohortSession) are now first-class
+objects above the substrate.
 
 Future ecosystem surfaces may introduce event, opportunity, bounty,
 sponsor, mentor, or program-adjacent concepts. Do not overload existing

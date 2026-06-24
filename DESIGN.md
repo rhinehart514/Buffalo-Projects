@@ -1,6 +1,6 @@
 ---
 name: Buffalo Projects
-description: The work velocity record for Buffalo / WNY builders shipping anything.
+description: Cohort-first — Buffalo / WNY builders learn and build together; the work-velocity record is the proof they leave with.
 colors:
   brand-blue: "#2F73F0"
   canvas: "#070809"
@@ -16,7 +16,9 @@ colors:
   status-error: "#C76060"
 ---
 
-Last aligned with product direction: 2026-06-14.
+Last aligned with product direction: 2026-06-24 (re-anchored cohort-first; the
+visual judgment below still governs the record substrate, and now also the cohort
+surfaces — member-home, intake, operator console — which join the same craft bar).
 
 > These hexes are a human-readable mirror. The **single source of truth is
 > `apps/web/src/tokens/source/color.tokens.json`** (DTCG → `pnpm tokens:build`).
@@ -32,10 +34,13 @@ visual judgment. Implementation still comes from `@/components/ui-next`,
 
 ## North Star
 
-Buffalo Projects is an inspectable work velocity record, not a social
-profile and not a SaaS landing template. The interface should make
-shipped work, progression, sources, and validation easy to scan, trust,
-and send onward.
+Buffalo Projects is **cohort-first**: builders learn and build together in a
+matched room, and the **inspectable work-velocity record is the proof they leave
+with** — not a social profile and not a SaaS landing template. The record
+interface should make shipped work, progression, sources, and validation easy to
+scan, trust, and send onward. The cohort surfaces (member-home, intake, the
+weekly-speaker view) carry the same craft bar — the room should feel as
+considered as the record.
 
 The product should feel like a quiet evidence workspace:
 
@@ -53,7 +58,9 @@ in new UI copy.
 
 Buffalo Projects is not only a private workspace.
 
-It is the public execution layer for Buffalo's startup ecosystem.
+The **earned vision** (not today's pitch) is to become the connective /
+execution layer for Buffalo's startup ecosystem — what the cohort grows into
+once it compounds. Today the cohort is the product; design for the room first.
 
 The interface should make ecosystem momentum visible without becoming a
 feed, event calendar, or generic community site.

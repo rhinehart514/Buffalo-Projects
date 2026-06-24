@@ -1,24 +1,32 @@
 # status.md — Buffalo Projects
 
-Home base export. Reads structure.md. Refreshed 2026-06-14 (doc-drift audit; Foundation Wave 11 committed).
-Build side auto-derived from repo; market side founder-set.
+Home base export. Reads structure.md. Refreshed 2026-06-14, **binding lines
+patched 2026-06-24 to cohort-first** — the rest of this file (build-side %s,
+"shipped since", drift flags 2–5) predates the 2026-06-19 cohort-first lock and
+the Cohort Loop 0–3 commits. **Run `/status` for a full regen** — note the
+build-side "feature ~85%" below conflicts with the 2026-06-16 stochastic pass's
+~39% (`build-state-current` memory); the ~39% surface-readiness number is the
+current one.
 
-**Stage:** deployed · pre-outreach · pre-revenue
-**Path:** idea → built → **dogfood** → first-builder → outreach → retention → MRR
+**Stage:** deployed · **pre-cohort** · pre-revenue
+**Path:** idea → built → **cohort #1 runs** → outreach → retention → MRR
+*(publishing the founder's own project public is a prerequisite folded under
+the cohort gate, not a separate stage)*
 
 ## The one move
 
-**Flip one real project public — one click, not a 30-minute `/join`.**
-The page is already live: `/b/jacobrhinehart/json` returns **200** and
-server-renders (account "Jacob Rhinehart", GitHub linked). The public record
-reads empty (`projects: 0`) **only because the founder's real projects are
-private** (founder-confirmed 2026-06-14). Making one project public retires
-the central-call risk ("does a real progression record render + send?") and
-unblocks every GTM send (all gated on "builder #1 live" = a non-empty public
-page). The earlier "still 404" readings were checking the wrong handle
-(`jacob-rhinehart` with a hyphen, never registered); the real handle is
-`jacobrhinehart`. The "slipped 19+ days" framing tracked that false 404,
-not real state. Nothing else on the board beats this one toggle.
+**Run the first cohort.** Binding gate (founder, 2026-06-24): the product is
+ready / outreach starts when a real Buffalo cohort of 4–6 has met — weekly
+sessions, a speaker who's done it — and a builder says it helped them learn and
+build. No cohort has run yet; demand is unproven until one does. The cohort
+backend is built (Cohort Loop 0–3: `/api/cohort-apply`, `/api/cohort/me`,
+`/api/admin/cohort/*`) but has **no UI front door yet** — no intake form, no
+member-home page, no operator cohort tab. **Flipping one real founder project
+public is the prerequisite** (the cohort's week-1 live demo):
+`/b/jacobrhinehart/json` returns 200 and server-renders; it reads `projects: 0`
+only because the real projects are private — one visibility toggle, not a 404,
+not a `/join` task. That toggle serves the cohort; it is no longer the top of
+the board on its own.
 
 ## Layer × State
 
@@ -65,12 +73,16 @@ and Product are now *committed* (MISSION.md / POSITIONING.md), up from "set."
 
 ## Drift flags
 
-1. **Dogfood gate one-click-from-open (binding)** — `/b/jacobrhinehart/json`
-   = HTTP 200, re-verified 2026-06-14; real projects exist but are private, so
-   the public record reads `projects: 0`. The central call has 0 *public*
-   instances. Prior "404" readings checked the wrong handle (`jacob-rhinehart`,
-   hyphenated, never registered). Everything downstream waits on one visibility
-   toggle, not a build.
+1. **Binding gate is now "first cohort runs" (cohort-first, 2026-06-24)** — the
+   former dogfood visibility toggle is a *prerequisite folded under* it, not the
+   gate itself. `/b/jacobrhinehart/json` = HTTP 200 (re-verified 2026-06-14);
+   real projects are private so the record reads `projects: 0` — flip one public
+   for the cohort's week-1 demo. **The cohort UI front door is now BUILT**
+   (branch `feat/cohort-front-door`, 2026-06-24: cohort-intent `/join`, applicant
+   band + member room on `/app`, operator admin console; typecheck + lint + 905
+   tests green). A builder can apply, an operator can match, a member sees their
+   room — the loop runs through the product. Pending: render-verification (needs
+   the emulator stack) and a founder-gated deploy.
 2. Storage convergence COMPLETE (06-11): `WorkEntry` is the one stored shape.
    Remaining = dead-code deletion only (orphaned milestone routes/service/rules),
    held for sign-off.
