@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
+import { getBuilderSummaries } from "@/services/domainService";
 import { proposeGroups } from "@/services/matcherService";
 import { listApplicants } from "@/services/membershipService";
 import { logger } from "@/utils/logger";
@@ -23,7 +24,14 @@ export async function GET(request: Request) {
     const proposed = proposeGroups(
       applicants.map((m) => ({ builderId: m.builderId, signals: m.signals })),
     );
-    return NextResponse.json({ ok: true, data: { applicants, proposed } });
+    // Resolve applicant identities so the operator sees people, not raw ids.
+    const identities = await getBuilderSummaries(
+      applicants.map((m) => m.builderId),
+    );
+    return NextResponse.json({
+      ok: true,
+      data: { applicants, proposed, identities },
+    });
   } catch (err) {
     logger.error("List applicants failed:", err);
     return NextResponse.json(

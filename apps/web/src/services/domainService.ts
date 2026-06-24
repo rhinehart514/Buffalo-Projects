@@ -99,6 +99,45 @@ export async function getBuilder(uid: string): Promise<Builder | null> {
   );
 }
 
+/**
+ * Builder identity summary — the public-safe fields cohort surfaces need to
+ * render a person (member room, operator applicant list): who they are, their
+ * record link, their avatar. Never carries signals or sensitive fields.
+ */
+export interface BuilderSummary {
+  builderId: string;
+  name: string | null;
+  handle: string | null;
+  avatarUrl: string | null;
+  location: Builder["location"] | null;
+  oneLiner: string | null;
+}
+
+/**
+ * Batch builder identities, keyed by builderId. Used to enrich memberships
+ * (which store only a builderId) into renderable people. Missing builders map
+ * to a null-filled summary so callers never have to special-case absence.
+ */
+export async function getBuilderSummaries(
+  uids: string[],
+): Promise<Record<string, BuilderSummary>> {
+  const unique = [...new Set(uids.filter(Boolean))];
+  const builders = await Promise.all(unique.map((uid) => getBuilder(uid)));
+  const map: Record<string, BuilderSummary> = {};
+  unique.forEach((uid, index) => {
+    const builder = builders[index];
+    map[uid] = {
+      builderId: uid,
+      name: builder?.name ?? null,
+      handle: builder?.handle ?? null,
+      avatarUrl: builder?.avatarUrl ?? null,
+      location: builder?.location ?? null,
+      oneLiner: builder?.oneLiner ?? null,
+    };
+  });
+  return map;
+}
+
 /** Server-only: returns builder WITH sensitive fields (for token decryption) */
 export async function getBuilderWithToken(
   uid: string,

@@ -1,5 +1,9 @@
 import { getCohort, getCohortSessions } from "@/services/cohortService";
 import {
+  getBuilderSummaries,
+  type BuilderSummary,
+} from "@/services/domainService";
+import {
   getMembershipForBuilder,
   listCohortMembers,
 } from "@/services/membershipService";
@@ -22,6 +26,9 @@ export interface CohortContext {
   members: Membership[];
   sessions: CohortSession[];
   nextSession: CohortSession | null;
+  /** Renderable identity (name/handle/avatar) keyed by builderId — memberships
+   *  store only an id, so the room resolves people through this. */
+  identities: Record<string, BuilderSummary>;
 }
 
 const EMPTY: CohortContext = {
@@ -30,6 +37,7 @@ const EMPTY: CohortContext = {
   members: [],
   sessions: [],
   nextSession: null,
+  identities: {},
 };
 
 export async function getCohortContextForBuilder(
@@ -40,8 +48,10 @@ export async function getCohortContextForBuilder(
     return EMPTY;
   }
   if (!membership.cohortId) {
-    // Applied but not yet matched into a room.
-    return { ...EMPTY, membership };
+    // Applied but not yet matched into a room — still resolve the applicant's
+    // own identity for the "your application is in" state.
+    const identities = await getBuilderSummaries([builderId]);
+    return { ...EMPTY, membership, identities };
   }
 
   const [cohort, members, sessions] = await Promise.all([
@@ -50,11 +60,13 @@ export async function getCohortContextForBuilder(
     getCohortSessions(membership.cohortId),
   ]);
 
+  const identities = await getBuilderSummaries(members.map((m) => m.builderId));
+
   const now = Date.now();
   const nextSession =
     sessions.find(
       (s) => s.status === "scheduled" && s.scheduledAt.getTime() >= now,
     ) ?? null;
 
-  return { membership, cohort, members, sessions, nextSession };
+  return { membership, cohort, members, sessions, nextSession, identities };
 }
