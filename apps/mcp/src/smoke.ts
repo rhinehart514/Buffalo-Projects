@@ -393,16 +393,18 @@ const ignored = await buffaloTools["buffalo.ignore_projects"].handler({
   token: "bp_smoke",
   keys: [inventory.candidates[0]!.sourceKey],
 });
-const matchedTargets = await buffaloTools["buffalo.match_targets"].handler({
+const matchedOpportunities = await buffaloTools[
+  "buffalo.match_opportunities"
+].handler({
   baseUrl: hostedBaseUrl,
   token: "bp_smoke",
   stage: "student",
 });
-const listedOpportunities = await buffaloTools[
-  "buffalo.list_opportunities"
-].handler({
+// Deprecated alias still routes to the same corpus for one release.
+const matchedTargets = await buffaloTools["buffalo.match_targets"].handler({
   baseUrl: hostedBaseUrl,
   token: "bp_smoke",
+  stage: "student",
 });
 
 // ── MCP Apps (SEP-1865) wire-format checks ──────────────────────────
@@ -678,14 +680,14 @@ assert(
   "ignore_projects returned ignored key",
 );
 assert(
-  matchedTargets.count === 1 &&
-    matchedTargets.matches[0]?.["target"] !== undefined,
-  "match_targets routes the builder to hosted targets",
+  matchedOpportunities.count === 1 &&
+    matchedOpportunities.matches[0]?.["target"] !== undefined,
+  "match_opportunities routes the builder to hosted opportunities",
 );
 assert(
-  listedOpportunities.count === 1 &&
-    listedOpportunities.opportunities[0]?.["target"] !== undefined,
-  "list_opportunities returns the hosted opportunity corpus",
+  matchedTargets.count === 1 &&
+    matchedTargets.matches[0]?.["target"] !== undefined,
+  "match_targets alias still routes to the same corpus",
 );
 
 assert(
@@ -717,8 +719,8 @@ console.log(
       tools: Object.keys(buffaloTools),
       prompts: Object.keys(buffaloPrompts),
       suggestions: suggestions.length,
+      matchedOpportunities: matchedOpportunities.count,
       matchedTargets: matchedTargets.count,
-      listedOpportunities: listedOpportunities.count,
       hostedProjects: listed.projects.length,
       hostedWorkEntries: listedWork.count,
       velocityEntries: velocity.totalEntries,

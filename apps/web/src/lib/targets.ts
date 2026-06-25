@@ -36,7 +36,10 @@ import { ROOMS, type EcosystemGroupId, type Room } from "@/data/buffalo-events";
 import {
   OPPORTUNITIES,
   defaultOpportunitySource,
-  type Opportunity,
+  // The raw curated corpus row. Aliased to `OpportunityRow` so the normalized,
+  // matcher-facing shape below can take the canonical `Opportunity` name
+  // (ubiquitous-language: "opportunity" is the one word for this object).
+  type Opportunity as OpportunityRow,
   type OpportunitySource,
 } from "@/data/buffalo-opportunities";
 import { effectiveStatus } from "@/lib/opportunityFreshness";
@@ -54,9 +57,10 @@ export type TargetTemporal = "upcoming" | "past" | "rolling" | "unknown";
 
 /**
  * One normalized supply item — an event room or an opportunity — flattened so
- * the matcher and the UI can treat both the same way.
+ * the matcher and the UI can treat both the same way. Canonical name per the
+ * ubiquitous-language contract: this object is an "opportunity".
  */
-export interface Target {
+export interface Opportunity {
   id: string;
   kind: TargetKind;
   name: string;
@@ -92,6 +96,13 @@ export interface Target {
   /** Physical/venue location when the corpus states one (events). */
   location?: string;
 }
+
+/**
+ * @deprecated Use `Opportunity`. "target" is retired from the public surface
+ * (it lives on only in this file's internal matcher-math). Kept as a thin alias
+ * for one release so external importers don't hard-break.
+ */
+export type Target = Opportunity;
 
 // ── Event → tag mapping ────────────────────────────────────────────────────
 
@@ -143,9 +154,9 @@ function statusIsUnverified(status: string): boolean {
  * is 'unknown' so it never reads as confirmed-open in the live lane.
  */
 export function toTargetFromOpportunity(
-  opp: Opportunity,
+  opp: OpportunityRow,
   now: Date = new Date(),
-): Target {
+): Opportunity {
   // Reconcile the corpus status to its effective (date-aware) status FIRST, so
   // a listing whose ISO deadline has already passed can never surface or rank
   // as open — even if the generated row still reads 'open-2026'/'final-cycle-*'.

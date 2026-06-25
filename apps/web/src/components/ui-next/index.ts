@@ -150,10 +150,10 @@ export {
   type MatchFit,
 } from "./MatchCard";
 export {
-  ProvenanceReadiness,
+  ProvenanceSummary,
   type ProvenanceCounts,
-  type ProvenanceReadinessProps,
-} from "./ProvenanceReadiness";
+  type ProvenanceSummaryProps,
+} from "./ProvenanceSummary";
 export {
   OwnerVouchPanel,
   type OwnerVouchItem,

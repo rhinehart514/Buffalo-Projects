@@ -109,7 +109,7 @@ const opportunityBoundary = {
   currentState:
     "Buffalo Projects provides read-only routing: it matches a builder against a public, aggregated corpus of Buffalo events and opportunities (grants, programs, fellowships, competitions) and surfaces what fits plus the gap to each target's own stated eligibility. It does NOT host opportunity supply, run a two-sided marketplace, make referrals, or guarantee access to mentors, recruiters, sponsors, grants, internships, or customers.",
   whatExists:
-    "The MCP captures and organizes builder-side work signals (projects, work entries, evidence links, velocity summaries, resume-style briefs, vouch requests) and routes the builder to fitting public Buffalo targets — either via the in-app keyword fallback (buffalo.match_targets / buffalo.list_opportunities) or by handing the builder's own agent a rich reasoning packet to match over and submit (buffalo.get_match_packet / buffalo.submit_matches).",
+    "The MCP captures and organizes builder-side work signals (projects, work entries, evidence links, velocity summaries, resume-style briefs, vouch requests) and routes the builder to fitting public Buffalo opportunities — either via the in-app keyword fallback (buffalo.match_opportunities) or by handing the builder's own agent a rich reasoning packet to match over and submit (buffalo.get_match_packet / buffalo.submit_matches).",
   futureUse:
     "Matching is discovery over public supply that already exists, not a seeded or guaranteed opportunity system; access, referrals, and placement are not provided.",
 } as const;
@@ -1314,7 +1314,7 @@ async function refreshProjectSuggestions(
       .filter((candidate) => !candidate.dedupe)
       .map((candidate) => candidate.addProjectInput),
     nextStep:
-      "Review suggestedUpdates and suggestedWorkEntry with the builder before calling buffalo.update_project or buffalo.save_work.",
+      "Review suggestedUpdates and suggestedWorkEntry with the builder before calling buffalo.update_project or buffalo.log_work.",
   };
 }
 
@@ -1477,8 +1477,8 @@ async function fetchVelocityBuilder(
  * with a Bearer token the route derives the match context from the builder's
  * own record and returns ranked Buffalo targets (events, grants, programs); it
  * also accepts optional tags/stage/geography/limit overrides. Shared by
- * buffalo.match_targets and buffalo.list_opportunities so the two never drift
- * on how targets are read.
+ * buffalo.match_opportunities and its deprecated buffalo.match_targets alias
+ * so the canonical verb and the alias never drift on how opportunities are read.
  */
 async function fetchTargets(input: z.infer<typeof matchTargetsInputSchema>) {
   const { baseUrl, token } = hostedReadConfig(input);
@@ -1616,15 +1616,15 @@ export function readBuffaloResource(uri: string): unknown {
 
 export const buffaloPrompts = {
   "buffalo:onboarding":
-    "Check buffalo.auth_status first. If hosted tools are not verified, explain that local project discovery still works and guide the builder to run buffalo login for CLI or add BUFFALO_TOKEN to the buffalo-projects-mcp config for MCP writes. Be explicit that Buffalo Projects routes builders to a public corpus of Buffalo targets (discovery via buffalo.match_targets) but has no seeded marketplace, hosted opportunity supply, referrals, or guaranteed opportunities.",
+    "Check buffalo.auth_status first. If hosted tools are not verified, explain that local project discovery still works and guide the builder to run buffalo login for CLI or add BUFFALO_TOKEN to the buffalo-projects-mcp config for MCP writes. Be explicit that Buffalo Projects routes builders to a public corpus of Buffalo opportunities (discovery via buffalo.match_opportunities) but has no seeded marketplace, hosted opportunity supply, referrals, or guaranteed opportunities.",
   "buffalo:first-run-inventory":
     "Ask the builder which local roots are approved to scan, run buffalo.find_projects, show the redacted preview, and only create link-only projects they approve.",
   "buffalo:first-work-record":
     "Turn one approved repo into a private Buffalo work-record preview. Scan the repo, summarize what it is, show recent work, source signals, missing evidence/proof gaps, next best proof, and a privacy receipt. Do not save or publish anything until the builder approves a specific hosted write.",
   "buffalo:resume-brief":
-    "Build a resume-quality brief from approved local project metadata. Synthesize strengths, project highlights, and skills without dumping raw files. This is builder-side evidence preparation only; opportunity routing lives in buffalo.match_targets, not here.",
+    "Build a resume-quality brief from approved local project metadata. Synthesize strengths, project highlights, and skills without dumping raw files. This is builder-side evidence preparation only; opportunity routing lives in buffalo.match_opportunities, not here.",
   "buffalo:evidence-graph":
-    "Build the builder-side evidence graph from approved local metadata. Connect projects, skills, claims, evidence, and proof gaps; this is builder-side only — opportunity routing lives in buffalo.match_targets, not in this graph.",
+    "Build the builder-side evidence graph from approved local metadata. Connect projects, skills, claims, evidence, and proof gaps; this is builder-side only — opportunity routing lives in buffalo.match_opportunities, not in this graph.",
   "buffalo:intake":
     "Guide a student from rough notes to a Buffalo project draft. Ask for evidence before polish.",
   "buffalo:post-hackathon":
@@ -1638,7 +1638,7 @@ export const buffaloPrompts = {
 export const buffaloTools = {
   "buffalo.auth_status": {
     description:
-      "Check whether Buffalo MCP has a connected builder account for hosted reads/writes, return setup instructions, and state the current capability boundary: routing/matching against a public Buffalo target corpus exists (buffalo.match_targets), but there is no seeded marketplace, hosted supply, referrals, or guaranteed opportunities.",
+      "Check whether Buffalo MCP has a connected builder account for hosted reads/writes, return setup instructions, and state the current capability boundary: routing/matching against a public Buffalo opportunity corpus exists (buffalo.match_opportunities), but there is no seeded marketplace, hosted supply, referrals, or guaranteed opportunities.",
     handler: (input: z.infer<typeof authStatusInputSchema>) =>
       authStatus(input),
   },
@@ -1654,7 +1654,7 @@ export const buffaloTools = {
   },
   "buffalo.preview_work_entry": {
     description:
-      "Preview only — returns project.md with a dated work entry appended so the builder can review the edit. Nothing is saved. To persist a real shipped unit of work to the record, use buffalo.save_work.",
+      "Preview only — returns project.md with a dated work entry appended so the builder can review the edit. Nothing is saved. To persist a real shipped unit of work to the record, use buffalo.log_work.",
     handler: (input: z.infer<typeof previewWorkEntryInputSchema>) => ({
       markdown: appendMilestoneMarkdown(input.markdown, {
         title: input.title,
@@ -1663,7 +1663,7 @@ export const buffaloTools = {
       }),
     }),
   },
-  "buffalo.save_work": {
+  "buffalo.log_work": {
     description:
       "Log a real shipped unit of work to the builder's Buffalo record as it happens — a feature merged, bug fixed, release cut, doc or decision made. Pass a one-line summary of what the BUILDER accomplished (their contribution, not raw diffs). Entries are private by default. Idempotent (safe to retry). Do not log trivial or in-progress steps. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
     handler: async (input: z.infer<typeof saveWorkInputSchema>) => {
@@ -1706,6 +1706,17 @@ export const buffaloTools = {
         url: data.handle ? `${host}/b/${data.handle}` : null,
       };
     },
+  },
+  /**
+   * @deprecated Use buffalo.log_work. `log` is the canonical persist verb
+   * (the CLI ships `buffalo log`). This thin alias delegates to log_work for
+   * one release so existing agents/configs calling save_work don't break.
+   */
+  "buffalo.save_work": {
+    description:
+      "Deprecated alias of buffalo.log_work — use buffalo.log_work. Logs a real shipped unit of work to the builder's Buffalo record. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+    handler: async (input: z.infer<typeof saveWorkInputSchema>) =>
+      buffaloTools["buffalo.log_work"].handler(input),
   },
   "buffalo.list_work": {
     description:
@@ -1807,21 +1818,26 @@ export const buffaloTools = {
       project: await hostedProjectRepository(input).get(input.projectId),
     }),
   },
-  "buffalo.match_targets": {
+  "buffalo.match_opportunities": {
     description:
-      "Route the connected builder to the Buffalo opportunities and events that fit their record, using the in-app keyword FALLBACK matcher. Returns ranked targets with the reasons they fit and any gap to each target's own stated bar — never a quality score of the builder. For RICHER reasoning, call buffalo.get_match_packet and reason about fit yourself, then submit your matches with buffalo.submit_matches. Optionally narrow with tags, stage, or geography. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+      "Route the connected builder to the Buffalo opportunities and events that fit their record, using the in-app keyword FALLBACK matcher. This is the single opportunity-listing verb: it returns the full ranked corpus — grants, programs, hackathons, fellowships, and recurring rooms — with the reasons each fits and any gap to its own stated bar (never a quality score of the builder). For RICHER reasoning, call buffalo.get_match_packet and reason about fit yourself, then submit your matches with buffalo.submit_matches. Optionally narrow with tags, stage, or geography. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
     handler: async (input: z.infer<typeof matchTargetsInputSchema>) => {
       const matches = await fetchTargets(input);
       return { matches, count: matches.length };
     },
   },
-  "buffalo.list_opportunities": {
+  /**
+   * @deprecated Use buffalo.match_opportunities. "target" is retired from the
+   * verb surface (ubiquitous-language: "opportunity" is canonical). This thin
+   * alias delegates for one release so existing agents calling match_targets
+   * don't break. The redundant list_opportunities verb was folded in here —
+   * match_opportunities is now the one opportunity-listing verb.
+   */
+  "buffalo.match_targets": {
     description:
-      "List the Buffalo opportunity and event corpus the connected builder can act on — grants, programs, hackathons, fellowships, and recurring rooms. Returns the same keyword-matched targets as buffalo.match_targets so the agent reads the full surface in one read. To reason about fit yourself over the builder's full record signal + freshness-stamped corpus, prefer buffalo.get_match_packet. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
-    handler: async (input: z.infer<typeof matchTargetsInputSchema>) => {
-      const opportunities = await fetchTargets(input);
-      return { opportunities, count: opportunities.length };
-    },
+      "Deprecated alias of buffalo.match_opportunities — use buffalo.match_opportunities. Routes the connected builder to fitting Buffalo opportunities and events. Requires token/baseUrl or BUFFALO_TOKEN/BUFFALO_BASE_URL.",
+    handler: async (input: z.infer<typeof matchTargetsInputSchema>) =>
+      buffaloTools["buffalo.match_opportunities"].handler(input),
   },
   "buffalo.get_match_packet": {
     description:
@@ -1890,7 +1906,7 @@ export const buffaloTools = {
   },
   "buffalo.build_evidence_graph": {
     description:
-      "Build the builder-side evidence graph from approved local metadata: projects, skills, claims, evidence, confidence, and proof gaps. Read-only builder-side evidence; opportunity routing lives in buffalo.match_targets, not in this graph.",
+      "Build the builder-side evidence graph from approved local metadata: projects, skills, claims, evidence, confidence, and proof gaps. Read-only builder-side evidence; opportunity routing lives in buffalo.match_opportunities, not in this graph.",
     handler: (input: z.infer<typeof buildEvidenceGraphInputSchema>) =>
       buildEvidenceGraph(input),
   },
@@ -2022,7 +2038,7 @@ const SERVER_INSTRUCTIONS = [
   "",
   "AT THE START of a coding or work session, call buffalo.list_work (and/or buffalo.get_work_summary) to load what this builder has already shipped. Build on their real history; do not start cold or redo work they've already solved.",
   "",
-  "AS YOU WORK, whenever the builder ships something real — a feature merged, a bug fixed, a release cut, a doc or decision made — call buffalo.save_work with a one-line summary of what THEY accomplished (their contribution and judgment, not raw diffs). Entries are private by default; the builder chooses what to make public.",
+  "AS YOU WORK, whenever the builder ships something real — a feature merged, a bug fixed, a release cut, a doc or decision made — call buffalo.log_work with a one-line summary of what THEY accomplished (their contribution and judgment, not raw diffs). Entries are private by default; the builder chooses what to make public.",
   "",
   "Do not log trivial or in-progress steps, and never fabricate work — one honest entry per real shipped unit. This record is the source of truth that the builder, their future sessions, and other agents read.",
 ].join("\n");
@@ -2069,7 +2085,7 @@ export function createBuffaloMcpServer(): McpServer {
       const title = drafted.project?.title ?? "your project";
       return content(
         drafted,
-        `✓ drafted "${title}" (${drafted.project?.templateType ?? "generic"} template). Show it to the builder, then persist with buffalo.save_work.`,
+        `✓ drafted "${title}" (${drafted.project?.templateType ?? "generic"} template). Show it to the builder, then persist with buffalo.log_work.`,
       );
     },
   );
@@ -2100,14 +2116,37 @@ export function createBuffaloMcpServer(): McpServer {
     async (input) =>
       content(
         buffaloTools["buffalo.preview_work_entry"].handler(input),
-        `✓ milestone "${input.title}" previewed — appended to the project.md draft. Nothing saved yet; persist a real work unit with buffalo.save_work.`,
+        `✓ milestone "${input.title}" previewed — appended to the project.md draft. Nothing saved yet; persist a real work unit with buffalo.log_work.`,
       ),
   );
 
   server.registerTool(
+    "buffalo.log_work",
+    {
+      title: "Log Buffalo work entry",
+      description: buffaloTools["buffalo.log_work"].description,
+      inputSchema: saveWorkInputSchema,
+      annotations: {
+        readOnlyHint: false,
+      },
+    },
+    async (input) => {
+      const saved = await buffaloTools["buffalo.log_work"].handler(input);
+      return content(
+        saved,
+        saved.url
+          ? `✓ logged to your work log — live at ${saved.url}`
+          : "✓ logged to your work log. Your page is updated.",
+      );
+    },
+  );
+
+  // Deprecated alias — delegates to buffalo.log_work for one release so
+  // existing agents/configs calling save_work keep working.
+  server.registerTool(
     "buffalo.save_work",
     {
-      title: "Save Buffalo work entry",
+      title: "Save Buffalo work entry (deprecated — use log_work)",
       description: buffaloTools["buffalo.save_work"].description,
       inputSchema: saveWorkInputSchema,
       annotations: {
@@ -2119,8 +2158,8 @@ export function createBuffaloMcpServer(): McpServer {
       return content(
         saved,
         saved.url
-          ? `✓ saved to your work log — live at ${saved.url}`
-          : "✓ saved to your work log. Your page is updated.",
+          ? `✓ logged to your work log — live at ${saved.url}`
+          : "✓ logged to your work log. Your page is updated.",
       );
     },
   );
@@ -2254,9 +2293,31 @@ export function createBuffaloMcpServer(): McpServer {
   );
 
   server.registerTool(
+    "buffalo.match_opportunities",
+    {
+      title: "Match Buffalo opportunities",
+      description: buffaloTools["buffalo.match_opportunities"].description,
+      inputSchema: matchTargetsInputSchema,
+      annotations: {
+        readOnlyHint: true,
+      },
+    },
+    async (input) => {
+      const result =
+        await buffaloTools["buffalo.match_opportunities"].handler(input);
+      return content(
+        result,
+        `${result.count} Buffalo opportunit${result.count === 1 ? "y" : "ies"} matched to your record.`,
+      );
+    },
+  );
+
+  // Deprecated alias — delegates to buffalo.match_opportunities for one
+  // release so existing agents calling match_targets keep working.
+  server.registerTool(
     "buffalo.match_targets",
     {
-      title: "Match Buffalo targets",
+      title: "Match Buffalo targets (deprecated — use match_opportunities)",
       description: buffaloTools["buffalo.match_targets"].description,
       inputSchema: matchTargetsInputSchema,
       annotations: {
@@ -2267,27 +2328,7 @@ export function createBuffaloMcpServer(): McpServer {
       const result = await buffaloTools["buffalo.match_targets"].handler(input);
       return content(
         result,
-        `${result.count} Buffalo target(s) matched to your record.`,
-      );
-    },
-  );
-
-  server.registerTool(
-    "buffalo.list_opportunities",
-    {
-      title: "List Buffalo opportunities",
-      description: buffaloTools["buffalo.list_opportunities"].description,
-      inputSchema: matchTargetsInputSchema,
-      annotations: {
-        readOnlyHint: true,
-      },
-    },
-    async (input) => {
-      const result =
-        await buffaloTools["buffalo.list_opportunities"].handler(input);
-      return content(
-        result,
-        `${result.count} Buffalo opportunit${result.count === 1 ? "y" : "ies"} available to read.`,
+        `${result.count} Buffalo opportunit${result.count === 1 ? "y" : "ies"} matched to your record.`,
       );
     },
   );
@@ -2459,7 +2500,7 @@ export function createBuffaloMcpServer(): McpServer {
         await buffaloTools["buffalo.build_evidence_graph"].handler(input);
       return content(
         result,
-        `Evidence graph ready: ${result.summary.projectCount} project(s), ${result.summary.skillCount} skill(s), ${result.summary.proofGapCount} proof gap(s). This is builder-side evidence; use buffalo.match_targets for opportunity routing.`,
+        `Evidence graph ready: ${result.summary.projectCount} project(s), ${result.summary.skillCount} skill(s), ${result.summary.proofGapCount} proof gap(s). This is builder-side evidence; use buffalo.match_opportunities for opportunity routing.`,
       );
     },
   );
@@ -2647,7 +2688,7 @@ export function createBuffaloMcpServer(): McpServer {
               "Run buffalo.scan_repo on the approved repo/root.",
               "Then build a concise record: project title, what it is, recent work, evidence/source signals, missing evidence, and next best proof.",
               "Include a privacy receipt: local metadata only, no raw source dump, no secrets, no hosted write by default.",
-              "Ask before calling buffalo.add_projects, buffalo.save_work, or any hosted write.",
+              "Ask before calling buffalo.add_projects, buffalo.log_work, or any hosted write.",
             ].join("\n"),
           },
         },
@@ -2719,7 +2760,7 @@ export function createBuffaloMcpServer(): McpServer {
                 : "First ask which local roots are approved to scan.",
               "Run buffalo.build_evidence_graph on approved roots.",
               "Explain projects, skills, claims, evidence, confidence, and proof gaps.",
-              "Be explicit that Buffalo Projects routes to public Buffalo targets (discovery via buffalo.match_targets) but does not host opportunity supply, make referrals, or guarantee opportunities.",
+              "Be explicit that Buffalo Projects routes to public Buffalo opportunities (discovery via buffalo.match_opportunities) but does not host opportunity supply, make referrals, or guarantee opportunities.",
             ].join("\n"),
           },
         },

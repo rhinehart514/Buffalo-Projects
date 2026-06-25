@@ -14,7 +14,6 @@ export type TemplateKey =
   | "vouch.received"
   | "view.notification"
   | "coach.draftsPending"
-  | "follow.builderShipped"
   | "digest.weeklyBuilder"
   | "inbound.ack";
 

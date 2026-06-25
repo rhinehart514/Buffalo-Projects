@@ -20,7 +20,7 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { Badge, type BadgeProps } from "./Badge";
 import { Button } from "./Button";
-import { CoreObjectFrame } from "./CoreObjectFrame";
+import { ObjectCard } from "./ObjectCard";
 import {
   ProofTimeline,
   type ProofTimelineEvidence,
@@ -134,7 +134,7 @@ export function PublicProjectHero({
       className={cn("overflow-hidden", className)}
       {...props}
     >
-      <CoreObjectFrame
+      <ObjectCard
         icon={<UserRound aria-hidden />}
         title={title}
         description={claim}

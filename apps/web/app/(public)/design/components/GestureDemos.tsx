@@ -23,7 +23,7 @@ import {
   TrustMarker,
 } from "@/components/motion";
 import { Button } from "@/components/ui-next";
-import { TheField } from "@/components/visual/TheField";
+import { AmbientField } from "@/components/visual/AmbientField";
 import { ArrowUpRight, Check, FileText, Github, Link2, Loader2 } from "@/icons";
 import { spin } from "@/lib/animations";
 import { vtProject } from "@/lib/continuity";
@@ -240,7 +240,7 @@ function PresenceDemo() {
       <div className="relative h-[110px] overflow-hidden rounded-card border border-border">
         {/* Ambient half: intensity scales with real cadence. flashKey fires the
             one-shot blue settle each time a write lands. */}
-        <TheField intensity={0.4} flashKey={writes || null} />
+        <AmbientField intensity={0.4} flashKey={writes || null} />
         <div className="relative flex h-full items-center justify-center">
           <span className="inline-flex items-center gap-2 text-xs text-foreground-secondary">
             <span className="relative inline-flex size-2">
@@ -304,7 +304,7 @@ function SanctionedSpinDemo() {
   return (
     <DemoCard
       title="Spin · sanctioned loop"
-      caption="One of the three loops the doctrine allows: a spinner for GENUINE, deterministic blocking work only. Reduced motion holds it still. (The other two — the skeleton single-sweep and TheField/landing ambient — are shown elsewhere on this page.)"
+      caption="One of the three loops the doctrine allows: a spinner for GENUINE, deterministic blocking work only. Reduced motion holds it still. (The other two — the skeleton single-sweep and AmbientField/landing ambient — are shown elsewhere on this page.)"
       action={null}
     >
       <div className="flex items-center justify-center gap-2 py-3 text-xs text-foreground-secondary">

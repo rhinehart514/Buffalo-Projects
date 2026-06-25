@@ -5,7 +5,7 @@
  *
  * These are product components (not bare primitives), shown with honest,
  * minimal sample data: a matched Buffalo opportunity (MatchCard), provenance
- * recognition (ProvenanceReadiness), the work-cadence heatmap (VelocityGraph),
+ * recognition (ProvenanceSummary), the work-cadence heatmap (VelocityGraph),
  * the share/send surface (SendKit), a trust gap (TrustGapCard), a public proof
  * timeline (PublicProofTimeline), and the owner's private vouch panel
  * (OwnerVouchPanel). Inputs are representative, never inflated — the gap and
@@ -18,7 +18,7 @@ import {
   DefaultSendKitActions,
   MatchCard,
   OwnerVouchPanel,
-  ProvenanceReadiness,
+  ProvenanceSummary,
   PublicProofTimeline,
   SendKit,
   Surface,
@@ -92,11 +92,11 @@ export function ProductDemos() {
         </p>
       </div>
 
-      {/* ── ProvenanceReadiness ───────────────────────────────────────── */}
+      {/* ── ProvenanceSummary ───────────────────────────────────────── */}
       <div className="space-y-3">
-        <DemoLabel>ProvenanceReadiness · how much is backed</DemoLabel>
+        <DemoLabel>ProvenanceSummary · how much is backed</DemoLabel>
         <Surface variant="solid" radius="xl" padding="md" className="max-w-md">
-          <ProvenanceReadiness
+          <ProvenanceSummary
             counts={{ total: 12, sourced: 9, dated: 11, witnessed: 2 }}
           />
         </Surface>

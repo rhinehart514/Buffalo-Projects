@@ -4,7 +4,7 @@
 // GENERATED, pixel-art Buffalo-at-dusk scene drawn pixel-by-pixel on a canvas.
 // Its colors are painterly literals chosen to match the golden-hour palette;
 // they intentionally do not map to semantic design tokens. Sanctioned carve-out,
-// same spirit as TheField / the dusk backdrop.
+// same spirit as AmbientField / the dusk backdrop.
 
 import { useEffect, useRef } from "react";
 

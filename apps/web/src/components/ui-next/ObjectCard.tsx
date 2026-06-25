@@ -1,5 +1,5 @@
 /**
- * CoreObjectFrame - shared identity grammar for projects, work, sources,
+ * ObjectCard - shared identity grammar for projects, work, sources,
  * sends, vouches, review items, voice logs, and signals.
  */
 
@@ -9,9 +9,9 @@ import { Badge, type BadgeProps } from "./Badge";
 
 import { cn } from "@/lib/utils";
 
-type ObjectFrameDensity = "compact" | "comfortable";
+type ObjectCardDensity = "compact" | "comfortable";
 
-export interface CoreObjectFrameProps extends ComponentPropsWithoutRef<"div"> {
+export interface ObjectCardProps extends ComponentPropsWithoutRef<"div"> {
   eyebrow?: string;
   title: string;
   description?: string;
@@ -30,10 +30,10 @@ export interface CoreObjectFrameProps extends ComponentPropsWithoutRef<"div"> {
   readinessLabel?: string;
   reviewState?: BadgeProps["variant"];
   reviewLabel?: string;
-  density?: ObjectFrameDensity;
+  density?: ObjectCardDensity;
 }
 
-export function CoreObjectFrame({
+export function ObjectCard({
   eyebrow,
   title,
   description,
@@ -56,7 +56,7 @@ export function CoreObjectFrame({
   className,
   children,
   ...props
-}: CoreObjectFrameProps) {
+}: ObjectCardProps) {
   const compact = density === "compact";
 
   return (

@@ -9,7 +9,7 @@
  * brief blue glow rises and settles back to nothing, once.
  *
  * The ambient half of presence (the slowly-living field whose intensity scales
- * with real cadence) lives in TheField — this is only the discrete "a write
+ * with real cadence) lives in AmbientField — this is only the discrete "a write
  * just happened" punctuation that rides on top of it.
  *
  * Reduced motion: renders nothing visible (no flash). Transform/opacity only.
