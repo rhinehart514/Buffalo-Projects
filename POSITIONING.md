@@ -39,9 +39,11 @@ it's builders broadly. The work each builder leaves with is also read by
 mentors, vouchers, opportunity-holders, and the AI tools that read on
 their behalf — but those are downstream of the room, not the headline.
 
-(Note: `STRATEGY.md` still leads on the self-filling record and predates
-the cohort-first re-commit. That is stale per the locked mission — fix on
-next STRATEGY pass.)
+(Note: `STRATEGY.md` and `structure.md` were re-centered to cohort-first
+on 2026-06-19 — the earlier "record leads" framing is resolved there. The
+one residue is `WORK-SPEC.md` §0, whose 2026-06-11 paragraph still presents
+"the home object is the self-filling record" as current; its header is
+re-aligned but §0 is not — fix on the next WORK-SPEC pass.)
 
 ## The two faces
 
@@ -218,9 +220,10 @@ demand.
   no cohort run), the real shipped record capabilities (now marked as
   substrate), the 2026-06-11 category research, and the doc's voice and
   structure.
-- **Conflict flagged:** `STRATEGY.md` and `structure.md` still lead on the
-  self-filling record as the center and predate the cohort-first re-commit
-  — stale; fix on next pass.
+- **Conflict resolved same-day:** `STRATEGY.md` and `structure.md` were
+  re-centered to cohort-first on 2026-06-19 (both lead with the cohort now).
+  Remaining residue: `WORK-SPEC.md` §0's 2026-06-11 paragraph still presents
+  the record as the home object — header re-aligned, §0 not yet.
 
 ### 2026-06-11 — Standing claim committed (first POSITIONING.md)
 - **Claim earned:** capability-only positioning derived from the then-mission
