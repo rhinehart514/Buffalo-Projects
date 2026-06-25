@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
+import { resolveVisibleProjectIds } from "@/services/workEntryService";
 import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
 
 const now = new Date("2026-05-12T12:00:00.000Z");
@@ -66,9 +67,13 @@ function vouch(overrides: Partial<Vouch> = {}): Vouch {
 
 describe("buildProofVisibilitySummary", () => {
   it("summarizes only public-safe project signals", () => {
+    const projects = [
+      project(),
+      project({ id: "private", privacy: "private" }),
+    ];
     const summary = buildProofVisibilitySummary({
       builder: builder({ oneLiner: "Shipping useful tools" }),
-      projects: [project(), project({ id: "private", privacy: "private" })],
+      projects,
       workEntries: [
         entry(),
         entry({ id: "private", visibility: "private" }),
@@ -79,6 +84,7 @@ describe("buildProofVisibilitySummary", () => {
         vouch({ id: "empty", text: null }),
         vouch({ id: "hidden-project-vouch", projectId: "private" }),
       ],
+      visibleProjectIds: resolveVisibleProjectIds("builder-1", projects),
     });
 
     expect(summary).toMatchObject({
@@ -99,6 +105,7 @@ describe("buildProofVisibilitySummary", () => {
       projects: [],
       workEntries: [],
       vouches: [],
+      visibleProjectIds: resolveVisibleProjectIds("builder-1", []),
     });
 
     expect(summary.readinessLabel).toBe("Getting started");

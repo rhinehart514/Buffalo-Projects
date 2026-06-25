@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as EnvModule from "@/utils/env";
 
 vi.mock("@/services/domainService", () => ({
   getBuilderByHandle: vi.fn(),
@@ -7,16 +8,66 @@ vi.mock("@/services/domainService", () => ({
   getProjectOwnerCredits: vi.fn(async () => []),
 }));
 
-// The JSON route reads its timeline through the converged read-model
-// (workLogService), which now reads work entries only. Stubbing
-// getWorkEntries exercises the real getWorkLog composition.
+// The JSON route reads its timeline through the single public-visibility
+// chokepoint (workEntryService.getPublicWorkLog), which reads work entries.
+// Stubbing getWorkEntries exercises the real getPublicWorkLog composition.
+// getPublicWorkLog and getWorkEntries live in the same module, so an intra-
+// module call can't see the exported mock. Re-implement the pure chokepoint
+// composition here against the mocked storage read — same rule the service
+// applies (public entries, scoped to visible projects, newest-first), so the
+// route's wiring is exercised end to end without touching Firestore.
+const { mockGetWorkEntries } = vi.hoisted(() => ({
+  mockGetWorkEntries: vi.fn(),
+}));
 vi.mock("@/services/workEntryService", () => ({
-  getWorkEntries: vi.fn(),
+  getWorkEntries: mockGetWorkEntries,
+  resolveVisibleProjectIds: (
+    builderId: string,
+    projects: Array<{
+      id: string;
+      privacy?: string;
+      shareToken?: string | null;
+      ownerPageHidden?: string[];
+    }>,
+    token?: string,
+  ) =>
+    new Set(
+      projects
+        .filter(
+          (p) =>
+            (p.privacy === "public" ||
+              Boolean(token && p.shareToken === token)) &&
+            !(p.ownerPageHidden ?? []).includes(builderId),
+        )
+        .map((p) => p.id),
+    ),
+  getPublicWorkLog: async (
+    builderId: string,
+    opts: { visibleProjectIds: Set<string>; limit?: number },
+  ) => {
+    const entries = await mockGetWorkEntries(builderId, {
+      publicOnly: true,
+      ...(opts.limit ? { limit: opts.limit } : {}),
+    }).catch(() => []);
+    return entries
+      .filter(
+        (e: { projectId?: string }) =>
+          !e.projectId || opts.visibleProjectIds.has(e.projectId),
+      )
+      .sort(
+        (a: { occurredAt: Date }, b: { occurredAt: Date }) =>
+          b.occurredAt.getTime() - a.occurredAt.getTime(),
+      );
+  },
 }));
 
-vi.mock("@/utils/env", () => ({
-  getSiteUrl: vi.fn(() => "https://buffalo.test"),
-}));
+vi.mock("@/utils/env", async (importActual) => {
+  const actual = await importActual<typeof EnvModule>();
+  return {
+    ...actual,
+    getSiteUrl: vi.fn(() => "https://buffalo.test"),
+  };
+});
 
 import { GET } from "../route";
 import {

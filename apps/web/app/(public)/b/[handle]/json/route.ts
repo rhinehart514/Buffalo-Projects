@@ -12,18 +12,6 @@ interface RouteParams {
   params: Promise<{ handle: string }>;
 }
 
-interface ProjectVisibility {
-  privacy?: string;
-  shareToken?: string | null;
-}
-
-function isProjectVisible(project: ProjectVisibility, token?: string) {
-  if (project.privacy === "public") {
-    return true;
-  }
-  return Boolean(token && project.shareToken === token);
-}
-
 function hasVisibleProjectScope(
   projectId: string | undefined,
   visibleProjectIds: Set<string>,
@@ -330,7 +318,8 @@ export async function GET(request: Request, { params }: RouteParams) {
     getVouchesForBuilder,
     getProjectOwnerCredits,
   } = await import("@/services/domainService");
-  const { getWorkLog } = await import("@/services/workLogService");
+  const { getPublicWorkLog, resolveVisibleProjectIds } =
+    await import("@/services/workEntryService");
 
   const { handle } = await params;
   const url = new URL(request.url);
@@ -353,23 +342,20 @@ export async function GET(request: Request, { params }: RouteParams) {
     getVouchesForBuilder(builder.uid).catch(() => [] as Vouch[]),
   ]);
 
-  const visibleProjects = projects.filter(
-    (p) =>
-      isProjectVisible(p, token) &&
-      !(p.ownerPageHidden ?? []).includes(builder.uid),
+  // Public-visibility rule (single source: resolveVisibleProjectIds) — public
+  // projects plus the exact shared-token project, minus owner-hidden ones.
+  const visibleProjectIds = resolveVisibleProjectIds(
+    builder.uid,
+    projects,
+    token,
   );
-  const visibleProjectIds = new Set(
-    visibleProjects.map((project) => project.id),
-  );
+  const visibleProjects = projects.filter((p) => visibleProjectIds.has(p.id));
 
-  // Converged read-model: one timeline unioning public work entries with
-  // published + legacy milestones (folded into the work-entry shape), already
-  // scoped to visible projects. Before this, the twin read work entries only
-  // and silently dropped milestone content the human page showed.
-  const visibleWorkEntries = await getWorkLog(builder.uid, {
+  // The single public work-log chokepoint: public entries scoped to visible
+  // projects, newest-first. The same function the HTML record page reads.
+  const visibleWorkEntries = await getPublicWorkLog(builder.uid, {
     visibleProjectIds,
-    publicOnly: true,
-    workEntryLimit: 50,
+    limit: 50,
   });
 
   // Resolve owner credits ONLY for co-owned projects (rare) so an agent can

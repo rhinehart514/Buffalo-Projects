@@ -10,7 +10,6 @@ import {
   getProfileUrl,
   hasVisibleProjectScope,
   isProfileShareToken,
-  isProjectVisible,
   toPublicClientBuilder,
   toPublicClientProjects,
   toPublicClientVouches,
@@ -35,8 +34,10 @@ import {
   getProjectOwnerCredits,
   getVouchesForBuilder,
 } from "@/services/domainService";
-import { getWorkLog } from "@/services/workLogService";
-import type { WorkEntry } from "@/types/domain";
+import {
+  getPublicWorkLog,
+  resolveVisibleProjectIds,
+} from "@/services/workEntryService";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {
@@ -167,30 +168,23 @@ export default async function BuilderProofPage({
     },
   };
 
-  // Filter to public projects only (plus the exact shared project token), then
-  // drop any co-owned project this builder has hidden from THEIR own record.
-  // Presence is per-owner: hiding here never affects a co-owner's page.
-  const visibleProjects = projects.filter(
-    (p) =>
-      isProjectVisible(p, token) &&
-      !(p.ownerPageHidden ?? []).includes(builder.uid),
+  // Public-visibility rule (single source: resolveVisibleProjectIds) — public
+  // projects plus the exact shared-token project, minus any co-owned project
+  // this builder has hidden from THEIR own record. Presence is per-owner:
+  // hiding here never affects a co-owner's page.
+  const visibleProjectIds = resolveVisibleProjectIds(
+    builder.uid,
+    projects,
+    token,
   );
-  const visibleProjectIds = new Set(
-    visibleProjects.map((project) => project.id),
-  );
-  // Converged read-model: one timeline unioning public work entries with
-  // published + legacy milestones (folded into the work-entry shape), already
-  // scoped to visible projects and sorted newest-first.
-  let workLog: WorkEntry[] = [];
-  try {
-    workLog = await getWorkLog(builder.uid, {
-      visibleProjectIds,
-      publicOnly: true,
-      workEntryLimit: 50,
-    });
-  } catch (_err) {
-    // Firestore indexes may not be ready yet — degrade gracefully
-  }
+  const visibleProjects = projects.filter((p) => visibleProjectIds.has(p.id));
+  // The single public-visibility chokepoint: one timeline of public work
+  // entries, scoped to visible projects and sorted newest-first. The rule lives
+  // in workEntryService.getPublicWorkLog and is applied nowhere else.
+  const workLog = await getPublicWorkLog(builder.uid, {
+    visibleProjectIds,
+    limit: 50,
+  });
   // Bare (non-narrative) entries drive the cadence tile — auto-logged work,
   // not milestones.
   const visibleWorkEntries = workLog.filter((entry) => !entry.narrative);

@@ -7,18 +7,26 @@
 //   - Builder.evidenceTrack            (api/builders/[handle])
 // Rename in a focused session that rewrites consumers too.
 
-// ── Privacy ─────────────────────────────────────────────────────────
+// ── Single-sourced enums ────────────────────────────────────────────
+// Privacy, role, stage, and category are authoritatively defined as Zod
+// schemas in `@buffalo/schema`. They are re-exported here (identical unions,
+// no divergence) so `@/types/domain` stays the app's import surface.
 
-export type ProjectPrivacy = "private" | "link" | "public" | "encrypted";
+export type {
+  ProjectPrivacy,
+  ProjectRole,
+  ProjectStage,
+  ProjectCategory,
+} from "@buffalo/schema";
 
-// ── Project Collaboration ───────────────────────────────────────────
-
-export type ProjectRole =
-  | "lead"
-  | "developer"
-  | "designer"
-  | "business"
-  | "other";
+// Imported locally too (not just re-exported) because the interfaces below
+// reference these unions directly.
+import type {
+  ProjectPrivacy,
+  ProjectRole,
+  ProjectStage,
+  ProjectCategory,
+} from "@buffalo/schema";
 
 export interface ProjectCollaborator {
   builderId: string;
@@ -133,36 +141,8 @@ export interface BuilderDiscoverySettings {
   lastIndexedAt?: Date;
 }
 
-// ── Project Stages ─────────────────────────────────────────────────
-
-export type ProjectStage =
-  | "idea"
-  | "research"
-  | "planning"
-  | "building"
-  | "testing"
-  | "launching"
-  | "scaling";
-
-// ── Project Categories ─────────────────────────────────────────────
-
-export type ProjectCategory =
-  | "software"
-  | "startup"
-  | "design"
-  | "research"
-  | "ai-workflow"
-  | "business"
-  | "community"
-  | "indie"
-  | "open-source"
-  | "creative"
-  | "small-business"
-  | "food-bev"
-  | "retail"
-  | "services"
-  | "nonprofit"
-  | "other";
+// ProjectStage and ProjectCategory are re-exported from `@buffalo/schema` at
+// the top of this file (single-sourced enums).
 
 // ── Project (subcollection: builders/{uid}/projects/{projectId}) ────
 
@@ -324,7 +304,35 @@ export type AITool =
 
 // ── Builder ─────────────────────────────────────────────────────────
 
-export interface Builder {
+/**
+ * Server-only secret fields on a Builder. Segregated into their own interface
+ * so they are NEVER interleaved with public profile fields and a public
+ * serializer cannot leak them by accident. `BUILDER_SERVER_SECRET_KEYS` is the
+ * single source of truth for "what must be stripped"; `toPublicBuilder` /
+ * `stripSensitiveFields` strip exactly these keys, and `PublicBuilder` is the
+ * Builder shape with them removed at the type level. Adding a secret here
+ * (and to the key tuple) is all it takes to keep it off every public surface.
+ */
+export interface BuilderServerSecrets {
+  /** Encrypted GitHub OAuth access token. Server-only — never serialize. */
+  githubAccessToken?: string;
+  /** SHA-256 hash of the builder's API key. Server-only — never serialize. */
+  apiKeyHash?: string;
+}
+
+/** The exact secret keys a public serializer must strip. Single-sourced. */
+export const BUILDER_SERVER_SECRET_KEYS = [
+  "githubAccessToken",
+  "apiKeyHash",
+] as const satisfies ReadonlyArray<keyof BuilderServerSecrets>;
+
+/** A Builder with every server-only secret removed — safe to send to clients. */
+export type PublicBuilder = Omit<
+  Builder,
+  (typeof BUILDER_SERVER_SECRET_KEYS)[number]
+>;
+
+export interface Builder extends BuilderServerSecrets {
   uid: string;
   name: string;
   handle: string;
@@ -396,15 +404,13 @@ export interface Builder {
   projectUrlLastChecked?: Date;
   projectScreenshotUrl?: string;
   profileViews?: number;
-  githubAccessToken?: string; // encrypted, server-only
   githubStats?: GitHubStats;
   /** Selected repo html_urls to sync (commits → work entries). */
   githubSyncRepos?: string[];
   /** Whether GitHub sync should create work log entries automatically. */
   githubAutoLog?: boolean;
-  // API key for MCP / external integrations
-  apiKeyHash?: string; // SHA-256 hash, server-only
-  hasApiKey?: boolean; // derived flag, safe for client
+  /** Derived flag, safe for client: whether an API key exists. NOT a secret. */
+  hasApiKey?: boolean;
   // LinkedIn integration (beyond auth — profile enrichment)
   linkedinProfile?: LinkedInProfile;
   /** Evidence-source-aware track. Coexists with existing `track`. */
@@ -534,121 +540,38 @@ export interface CohortSession {
   status: CohortSessionStatus;
 }
 
-// ── Comments + Milestones (platform-level, project-linked) ─────────
-
-export interface Comment {
-  authorId: string;
-  authorName: string;
-  text: string;
-  createdAt: string | Date;
-}
-
-/**
- * LEGACY / converged — do not build new reads or writes against this.
- *
- * Storage has converged onto `WorkEntry`: a "milestone" is now a
- * narrative-bearing `WorkEntry` read through `workLogService`, NOT a
- * separate `builders/{uid}/milestones/{id}` collection. This interface and
- * the milestone collection are orphaned dead code held for a deletion pass
- * (sign-off pending). The public journey/timeline section is served from
- * WorkEntries. See DOMAIN.md §"Object model" and §Milestone.
- */
-export interface Milestone {
-  id: string;
-  builderId: string;
-  projectId?: string;
-  shipped: string;
-  learned: string;
-  next: string;
-  evidenceLinks?: string[];
-  comments: Comment[];
-  /** Primary source that produced this milestone. */
-  source?: "manual" | "github" | "agent-draft";
-  /** Provider-specific reference for idempotency/dedup. */
-  sourceRef?: string;
-  /** Firebase Storage URLs. */
-  photoUrls?: string[];
-  /** Numeric metric carried by this milestone, if any. */
-  metric?: {
-    label: string;
-    value: number;
-    unit: "usd" | "count" | "percent";
-  };
-  /** True if this was drafted by an agent. */
-  agentDrafted?: boolean;
-  /** Published iff non-null. Only published milestones render on /b/[handle]. */
-  publishedAt?: Date;
-  /** Edit distance from original agent draft, 0–1. */
-  editDiffPct?: number;
-  createdAt: Date;
-}
+// The legacy `Milestone` interface and its `Comment` companion were deleted
+// here: storage converged onto `WorkEntry` (a "milestone" is a
+// narrative-bearing WorkEntry read through `getPublicWorkLog`, not a separate
+// collection). Nothing read or wrote the orphaned interfaces. The "milestone"
+// STRING used as a source/type label in normalizers/routes is unrelated and
+// stays. See DOMAIN.md §"Object model".
 
 // ── Work Entries ──────────────────────────────────────────────────
-
+// The WorkEntry family is single-sourced in `@buffalo/schema` (Zod is the
+// authoritative home). The schema encodes invariants prose used to carry:
+// the dateKey `^\d{4}-\d{2}-\d{2}$` format, the WorkEntrySource union, and
+// the ownership rule (an entry is owned to a Project XOR contributed to an
+// ExternalProjectRef — both-set is rejected by `workEntrySchema`). The loose
+// interfaces that used to live here were deleted; these re-exports preserve
+// `@/types/domain` as the import surface the app already uses.
+//
 // "mcp" | "cli" | "agent" are integration writers (a builder's AI co-pilot or
 // terminal). describeActor() in the hub work log renders them as "logged by
-// your AI co-pilot" / "via buffalo push". Added per WORK-SPEC §2.1 step 2 now
-// that the MCP server actually persists entries.
-export type WorkEntrySource =
-  | "github_commit"
-  | "github_release"
-  | "github_pr"
-  | "github_issue"
-  | "manual"
-  | "mcp"
-  | "cli"
-  | "agent"
-  | "rss"
-  | "webhook"
-  | "calendar"
-  | "linear";
-
-export type RawWorkEventSource =
-  | "github_push"
-  | "github_commit"
-  | "github_release"
-  | "mcp_call"
-  | "cli_push"
-  | "manual"
-  | "artifact_parse";
-
-export type RawWorkEventExtractionStatus =
-  | "pending"
-  | "extracted"
-  | "ignored"
-  | "needs_review";
-
-export type WorkEntryContributionStatus =
-  | "owned"
-  | "self_logged_external"
-  | "owner_requested"
-  | "owner_email_verified"
-  | "owner_claimed_project"
-  | "contribution_confirmed"
-  | "declined"
-  | "expired"
-  | "revoked";
-
-export type WorkEntryExtractionConfidence = "high" | "medium" | "low";
-
-export interface RawWorkEvent {
-  id: string;
-  builderId: string;
-  source: RawWorkEventSource;
-  sourceRef: string;
-  occurredAt: Date;
-  dateKey: string;
-  projectId?: string;
-  externalProjectRefId?: string;
-  contributionRequestId?: string;
-  rawTitle?: string;
-  rawSummary?: string;
-  rawUrl?: string;
-  providerData?: Record<string, unknown>;
-  extractionStatus: RawWorkEventExtractionStatus;
-  visibility: "private";
-  createdAt: Date;
-}
+// your AI co-pilot" / "via buffalo push".
+export type {
+  WorkEntry,
+  WorkEntrySource,
+  WorkEntryContributionStatus,
+  WorkEntryExtractionConfidence,
+  WorkEntryVisibility,
+  WorkEntryNarrative,
+  WorkEntryMetric,
+  WorkEntryGithubData,
+  RawWorkEvent,
+  RawWorkEventSource,
+  RawWorkEventExtractionStatus,
+} from "@buffalo/schema";
 
 export interface WorkActivityHeatMapDay {
   dateKey: string;
@@ -660,64 +583,6 @@ export interface WorkActivityHeatMapDay {
     manual: number;
     artifact: number;
   };
-}
-
-export interface WorkEntry {
-  id: string;
-  builderId: string;
-  projectId?: string; // linked via repo URL → Project.githubRepoUrl match
-  rawEventIds?: string[];
-  externalProjectRefId?: string;
-  contributionRequestId?: string;
-  contributionStatus?: WorkEntryContributionStatus;
-  extractionConfidence?: WorkEntryExtractionConfidence;
-
-  source: WorkEntrySource;
-
-  githubData?: {
-    sha?: string; // first 7 chars
-    repoName: string;
-    repoUrl: string;
-    message?: string; // first line, 120 chars
-    releaseTag?: string;
-    releaseName?: string;
-  };
-
-  annotation?: string; // optional builder note
-  title: string; // commit message, release name, or manual text
-  visibility: "public" | "private";
-  dateKey: string; // "2026-03-25" for render-time grouping
-
-  // ── Narrative payload (folded from the former Milestone model) ──────
-  // A work entry MAY carry a milestone-style narrative. When `narrative`
-  // is present the entry is a "milestone-grade" update (a shipped/learned/
-  // next reflection) rather than a bare log line; readers render it richer.
-  // Storage convergence (WORK-SPEC §2.1): the separate `milestones`
-  // collection folds into work entries via these optional fields, so the
-  // record reads from one store instead of a service-layer union.
-  narrative?: {
-    shipped: string;
-    learned: string;
-    next: string;
-  };
-  /** Optional headline metric carried by a milestone-grade entry. */
-  metric?: {
-    label: string;
-    value: number;
-    unit: "usd" | "count" | "percent";
-  };
-  /** Evidence/photo URLs (Firebase Storage), carried from a folded milestone. */
-  evidenceLinks?: string[];
-  photoUrls?: string[];
-  /** Provider/idempotency ref (e.g. commit sha, release tag, milestone sourceRef). */
-  sourceRef?: string;
-  /** True if an agent drafted this entry's narrative; preserved from Milestone. */
-  agentDrafted?: boolean;
-  /** Edit distance from the original agent draft, 0–1; preserved from Milestone. */
-  editDiffPct?: number;
-
-  occurredAt: Date; // when work happened
-  createdAt: Date; // when captured in our system
 }
 
 export interface ExternalProjectRef {
@@ -770,56 +635,16 @@ export interface ContributionRequest {
   reviewedAt?: Date;
 }
 
-// ── ProofSuggestion ─────────────────────────────────────────────────
-
-export type ProofSuggestionStatus = "pending" | "approved" | "rejected";
-export type ProofSuggestionKind = "milestone" | "evidence" | "claim" | "use";
-export type ProofSuggestionSource =
-  | "now_input"
-  | "github"
-  | "url"
-  | "mcp"
-  | "manual";
-
-export interface ProofSuggestion {
-  id: string;
-  builderId: string;
-  projectId?: string;
-  kind: ProofSuggestionKind;
-  source: ProofSuggestionSource;
-  status: ProofSuggestionStatus;
-  title: string;
-  claim: string;
-  evidenceUrls: string[];
-  skills: string[];
-  confidence: "low" | "medium" | "high";
-  provenance: string;
-  rawInput?: string;
-  approvedWorkEntryId?: string;
-  createdAt: Date;
-  reviewedAt?: Date;
-}
+// The orphaned `ProofSuggestion` type family was deleted here — its runtime was
+// already gone and nothing imported the types.
 
 // ── Vouches ─────────────────────────────────────────────────────────
+// Single-sourced in `@buffalo/schema`. The schema is the authoritative shape
+// (voucher-supplied fields are `string | null`: null while pending, non-empty
+// once redeemed; `completedAt` is null until redeemed). The loose interface
+// that used to diverge here is gone.
 
-export interface Vouch {
-  id: string;
-  builderId: string;
-  /** Optional project this vouch is specifically for. */
-  projectId?: string;
-  token: string;
-  authorName: string | null;
-  authorRole: string | null;
-  text: string | null;
-  /** How the voucher knows the builder (Classmate, Mentor, Client, …). */
-  relationship?: string | null;
-  /** What the builder actually contributed or built (≤ 200 chars). */
-  contribution?: string | null;
-  /** Why it mattered / what changed because of their work (≤ 300 chars). */
-  outcome?: string | null;
-  createdAt: Date;
-  completedAt: Date | null;
-}
+export type { Vouch } from "@buffalo/schema";
 
 // ── Organizations ───────────────────────────────────────────────────
 
@@ -948,8 +773,6 @@ export interface NotificationPreference {
     opportunityMatches?: boolean;
     /** Marketing / product updates. */
     marketing?: boolean;
-    /** Email me when a builder I follow ships a milestone. Default on. */
-    follows?: boolean;
   };
   updatedAt: Date;
 }

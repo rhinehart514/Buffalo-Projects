@@ -7,7 +7,10 @@ import {
   listPublicBuilders,
 } from "@/services/domainService";
 import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
-import { getWorkEntries } from "@/services/workEntryService";
+import {
+  getWorkEntries,
+  resolveVisibleProjectIds,
+} from "@/services/workEntryService";
 import { logger } from "@/utils/logger";
 
 function publicProjectHref(
@@ -34,8 +37,16 @@ export async function GET(request: Request) {
           ),
           getVouchesForBuilder(builder.uid).catch(() => []),
         ]);
+        // The /builders/public list is an anonymous reader with no share
+        // token, so visibility resolves through the single chokepoint with
+        // `token` omitted. Both the displayed project list and the proof
+        // summary below read this one set — neither re-derives the rule.
+        const visibleProjectIds = resolveVisibleProjectIds(
+          builder.uid,
+          projects,
+        );
         const publicProjects = projects
-          .filter((project) => project.privacy === "public")
+          .filter((project) => visibleProjectIds.has(project.id))
           .slice(0, 3)
           .map((project) => ({
             id: project.id,
@@ -52,6 +63,7 @@ export async function GET(request: Request) {
               projects,
               workEntries,
               vouches,
+              visibleProjectIds,
             }),
             projects: publicProjects,
           },

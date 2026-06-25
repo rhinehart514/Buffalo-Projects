@@ -86,7 +86,7 @@ export function OpportunitiesScreen() {
           }
           return;
         }
-        const res = await fetch("/api/targets?limit=24", {
+        const res = await fetch("/api/opportunities?limit=24", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) {

@@ -318,7 +318,7 @@ export function HomeScreen() {
         if (!token) {
           return;
         }
-        const res = await fetch("/api/targets?limit=12", {
+        const res = await fetch("/api/opportunities?limit=12", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) {

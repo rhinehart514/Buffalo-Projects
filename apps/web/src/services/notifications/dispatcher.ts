@@ -304,15 +304,14 @@ export async function dispatchNotification(
     if (!isTransactional && builderId) {
       const prefs = await loadPreference(builderId);
       if (!prefs) {
-        // Default prefs: allow digest, view notifications, and follow
-        // pings (mentors who never set prefs still want these). Skip
-        // other types without explicit opt-in.
+        // Default prefs: allow digest and view notifications (recipients who
+        // never set prefs still want these). Skip other types without
+        // explicit opt-in.
         const categoryKey = templateConfig?.email;
         if (
           categoryKey &&
           categoryKey !== "weeklyDigest" &&
-          categoryKey !== "viewNotifications" &&
-          categoryKey !== "follows"
+          categoryKey !== "viewNotifications"
         ) {
           result.skipped.push({ recipientId, reason: "no_prefs_non_default" });
           continue;

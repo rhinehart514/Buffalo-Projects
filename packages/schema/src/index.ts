@@ -101,6 +101,12 @@ export const rawWorkEventSchema = z.object({
 
 export const workEntryVisibilitySchema = z.enum(["public", "private"]);
 
+export const workEntryExtractionConfidenceSchema = z.enum([
+  "high",
+  "medium",
+  "low",
+]);
+
 // Optional milestone-style narrative folded onto a work entry during the
 // storage convergence (WORK-SPEC §2.1). When present, the entry is a
 // "milestone-grade" update rather than a bare log line.
@@ -137,7 +143,7 @@ export const workEntrySchema = z.object({
   externalProjectRefId: z.string().optional(),
   contributionRequestId: z.string().optional(),
   contributionStatus: workEntryContributionStatusSchema.optional(),
-  extractionConfidence: z.enum(["high", "medium", "low"]).optional(),
+  extractionConfidence: workEntryExtractionConfidenceSchema.optional(),
   source: workEntrySourceSchema,
   githubData: workEntryGithubDataSchema.optional(),
   annotation: z.string().optional(),
@@ -153,7 +159,21 @@ export const workEntrySchema = z.object({
   editDiffPct: z.number().optional(),
   occurredAt: z.coerce.date(),
   createdAt: z.coerce.date(),
-});
+})
+  // Ownership invariant (was only prose in DOMAIN.md): an entry is EITHER owned
+  // to one of the builder's own Projects (`projectId`) XOR contributed to an
+  // ExternalProjectRef (`externalProjectRefId`) — never both. Neither is valid
+  // (an unlinked manual log line). Both-set is the only invalid case.
+  .superRefine((entry, ctx) => {
+    if (entry.projectId && entry.externalProjectRefId) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "A work entry is owned to a Project XOR contributed to an ExternalProjectRef — it cannot set both projectId and externalProjectRefId.",
+        path: ["externalProjectRefId"],
+      });
+    }
+  });
 
 export const projectRoleSchema = z.enum([
   "lead",
@@ -259,14 +279,32 @@ export const profileSchema = z.object({
   avatarUrl: z.string().url().optional(),
 });
 
+// A vouch is a named witness's on-the-record attestation for a builder. It is
+// created PENDING (only the token + builder are known) and filled in when the
+// voucher redeems the token — so the voucher-supplied fields are
+// `string | null`: null while pending, non-empty once submitted. This is the
+// single authoritative shape; the loose interface that used to live in
+// apps/web/src/types/domain.ts is gone and re-exports this.
 export const vouchSchema = z.object({
   id: z.string().min(1),
   builderId: z.string().min(1),
+  /** Optional project this vouch is specifically for. */
   projectId: z.string().optional(),
-  authorName: z.string().min(1),
-  authorRole: z.string().optional(),
-  text: z.string().min(1),
-  completedAt: z.coerce.date().optional(),
+  /** Opaque redemption token; the voucher fills the vouch via this. */
+  token: z.string().min(1),
+  // Voucher-supplied fields: null while pending, non-empty once redeemed.
+  authorName: z.string().min(1).nullable(),
+  authorRole: z.string().min(1).nullable(),
+  text: z.string().min(1).nullable(),
+  /** How the voucher knows the builder (Classmate, Mentor, Client, …). */
+  relationship: z.string().min(1).nullable().optional(),
+  /** What the builder actually contributed or built (≤ 200 chars). */
+  contribution: z.string().min(1).nullable().optional(),
+  /** Why it mattered / what changed because of their work (≤ 300 chars). */
+  outcome: z.string().min(1).nullable().optional(),
+  createdAt: z.coerce.date(),
+  /** Set once the vouch is redeemed; null while pending. */
+  completedAt: z.coerce.date().nullable(),
 });
 
 export type ProjectCategory = z.infer<typeof projectCategorySchema>;
@@ -275,9 +313,20 @@ export type ProjectPrivacy = z.infer<typeof projectPrivacySchema>;
 export type WorkEntrySource = z.infer<typeof workEntrySourceSchema>;
 export type RawWorkEventSource = z.infer<typeof rawWorkEventSourceSchema>;
 export type RawWorkEvent = z.infer<typeof rawWorkEventSchema>;
+export type RawWorkEventExtractionStatus = z.infer<
+  typeof rawWorkEventExtractionStatusSchema
+>;
 export type WorkEntryContributionStatus = z.infer<
   typeof workEntryContributionStatusSchema
 >;
+export type WorkEntryExtractionConfidence = z.infer<
+  typeof workEntryExtractionConfidenceSchema
+>;
+export type WorkEntryVisibility = z.infer<typeof workEntryVisibilitySchema>;
+export type WorkEntryNarrative = z.infer<typeof workEntryNarrativeSchema>;
+export type WorkEntryMetric = z.infer<typeof workEntryMetricSchema>;
+export type WorkEntryGithubData = z.infer<typeof workEntryGithubDataSchema>;
+export type WorkEntry = z.infer<typeof workEntrySchema>;
 export type ProjectRole = z.infer<typeof projectRoleSchema>;
 export type ProjectTemplateType = z.infer<typeof projectTemplateTypeSchema>;
 export type SkillEvidence = z.infer<typeof skillEvidenceSchema>;

@@ -97,8 +97,8 @@ Create and improve project records
 - \`buffalo.suggest_evidence\` — surface inspectable URLs from context.
 
 Log and read work
-- \`buffalo.save_work\` — write retry-safe (idempotent) work entries.
-- \`buffalo.preview_work_entry\` — preview project.md with a work entry appended (nothing saved; persist with \`buffalo.save_work\`).
+- \`buffalo.log_work\` — write retry-safe (idempotent) work entries (\`buffalo.save_work\` is a deprecated alias).
+- \`buffalo.preview_work_entry\` — preview project.md with a work entry appended (nothing saved; persist with \`buffalo.log_work\`).
 - \`buffalo.list_work\` — read recent work entries.
 - \`buffalo.get_work_summary\` — summarize recent work by source and active day.
 - \`buffalo.list_projects\` / \`buffalo.get_project\` — read the
@@ -112,12 +112,11 @@ Synthesis and validation
   logged.
 
 Match a builder to Buffalo opportunities
-- \`buffalo.match_targets\` — match a builder's record against aggregated
-  public Buffalo opportunities (events, grants, programs). Source data is
-  public supply only — no seeded marketplace, no referrals, no placement
-  guarantees.
-- \`buffalo.list_opportunities\` — list aggregated public Buffalo opportunities
-  by type, date, or tag.
+- \`buffalo.match_opportunities\` — match a builder's record against the
+  aggregated public Buffalo opportunity corpus (events, grants, programs); the
+  one opportunity-listing verb. Source data is public supply only — no seeded
+  marketplace, no referrals, no placement guarantees. (\`buffalo.match_targets\`
+  is a deprecated alias kept for one release.)
 
 Notes:
 - MCP-created projects are private/link-only until the builder publishes

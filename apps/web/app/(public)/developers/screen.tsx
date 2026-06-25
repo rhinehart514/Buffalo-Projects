@@ -172,8 +172,8 @@ const MCP_TOOLS: Group[] = [
     group: "Work log",
     items: [
       {
-        name: "buffalo.save_work",
-        desc: "Persist a work entry to the authenticated log. Retry-safe, with optional source URL.",
+        name: "buffalo.log_work",
+        desc: "Persist a work entry to the authenticated log. Retry-safe, with optional source URL. (buffalo.save_work is a deprecated alias.)",
       },
       {
         name: "buffalo.list_work",
@@ -260,12 +260,8 @@ const MCP_TOOLS: Group[] = [
     group: "Routing",
     items: [
       {
-        name: "buffalo.match_targets",
-        desc: "Match a builder's record against aggregated public Buffalo opportunities (events, grants, programs). Public supply only — no seeded marketplace or placement guarantees.",
-      },
-      {
-        name: "buffalo.list_opportunities",
-        desc: "List aggregated public Buffalo opportunities by type, date, or tag.",
+        name: "buffalo.match_opportunities",
+        desc: "Match a builder's record against the aggregated public Buffalo opportunity corpus (events, grants, programs) — the one opportunity-listing verb. Public supply only — no seeded marketplace or placement guarantees. (buffalo.match_targets is a deprecated alias.)",
       },
     ],
   },

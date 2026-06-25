@@ -10,6 +10,7 @@ import {
 } from "firebase-admin/firestore";
 
 import { adminDb } from "@/services/firebaseAdmin";
+import { BUILDER_SERVER_SECRET_KEYS } from "@/types/domain";
 import type {
   AITool,
   Availability,
@@ -36,11 +37,19 @@ function getTimestamp(d: unknown): number {
   return Number(d ?? 0);
 }
 
-/** Strip server-only fields (encrypted tokens) from builder objects */
+/**
+ * Strip server-only secret fields from a builder object before it can reach a
+ * client. The secret set is single-sourced in `BUILDER_SERVER_SECRET_KEYS`
+ * (types/domain.ts), so a new secret added there is stripped here automatically
+ * — the leak surface can't silently drift from the type.
+ */
 function stripSensitiveFields(builder: Builder): Builder {
   const hasApiKey = !!builder.apiKeyHash;
-  const { githubAccessToken: _, apiKeyHash: _c, ...safe } = builder;
-  return { ...safe, hasApiKey } as Builder;
+  const safe = { ...builder } as Builder;
+  for (const key of BUILDER_SERVER_SECRET_KEYS) {
+    delete safe[key];
+  }
+  return { ...safe, hasApiKey };
 }
 
 /**

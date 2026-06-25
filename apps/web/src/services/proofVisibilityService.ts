@@ -23,10 +23,6 @@ function latestDate(values: Array<Date | string | undefined | null>) {
   return latest > 0 ? new Date(latest) : undefined;
 }
 
-function isPublicProject(project: Project) {
-  return project.privacy === "public";
-}
-
 function hasVisibleProjectScope(
   projectId: string | undefined,
   visibleProjectIds: Set<string>,
@@ -80,18 +76,28 @@ export function buildProofVisibilitySummary(args: {
   projects: Project[];
   workEntries: WorkEntry[];
   vouches: Vouch[];
+  /**
+   * The set of project ids visible to a public reader, resolved by the caller
+   * through the single visibility chokepoint
+   * (`resolveVisibleProjectIds` in workEntryService). This summary never
+   * re-derives the project-visibility rule — it only reads this set, so the
+   * rule (public OR share-token match, minus owner-hidden) has exactly one home.
+   */
+  visibleProjectIds: Set<string>;
 }): ProofVisibilitySummary {
-  const publicProjects = args.projects.filter(isPublicProject);
-  const publicProjectIds = new Set(publicProjects.map((project) => project.id));
+  const { visibleProjectIds } = args;
+  const publicProjects = args.projects.filter((project) =>
+    visibleProjectIds.has(project.id),
+  );
   const publicEntries = args.workEntries.filter(
     (entry) =>
       entry.visibility !== "private" &&
-      hasVisibleProjectScope(entry.projectId, publicProjectIds),
+      hasVisibleProjectScope(entry.projectId, visibleProjectIds),
   );
   const completedVouches = args.vouches.filter(
     (vouch) =>
       completedVouch(vouch) &&
-      hasVisibleProjectScope(vouch.projectId, publicProjectIds),
+      hasVisibleProjectScope(vouch.projectId, visibleProjectIds),
   );
   const counts = {
     projectCount: publicProjects.length,

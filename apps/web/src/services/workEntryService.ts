@@ -104,6 +104,13 @@ export async function createWorkEntryIdempotent(
   sourceRef: string,
   data: Omit<WorkEntry, "id" | "builderId" | "dateKey" | "createdAt">,
 ): Promise<{ id: string; created: boolean }> {
+  // Ownership invariant (see createManualWorkEntry): Project XOR
+  // ExternalProjectRef, never both.
+  if (data.projectId && data.externalProjectRefId) {
+    throw new Error(
+      "A work entry cannot set both projectId and externalProjectRefId — it is owned to a Project XOR contributed to an ExternalProjectRef.",
+    );
+  }
   const id = workEntryId(builderId, data.source, sourceRef);
   const occurredAt = data.occurredAt ?? new Date();
   const entry: Omit<WorkEntry, "id"> = {
@@ -292,6 +299,76 @@ export async function createWorkEntriesFromReleases(
   return created;
 }
 
+// ── Public-visibility chokepoint (the ONE place that knows the rule) ──
+//
+// "A public reader sees a work entry iff the entry is itself public AND its
+// linked project is visible to this reader." The project-visibility half of
+// that rule was once reimplemented in four places (the record page, the JSON
+// twin, proofVisibilityService, and the old workLogService). It now lives
+// here, once, in `resolveVisibleProjectIds`. Every public reader of a
+// builder's timeline MUST go through `getPublicWorkLog`, and every caller that
+// needs the visible-project set (including the public-builders list and
+// proofVisibilityService) MUST source it from `resolveVisibleProjectIds`
+// rather than re-checking `privacy`/`shareToken`/`ownerPageHidden` itself.
+
+/**
+ * Resolve which of a builder's projects are visible to a public reader holding
+ * an optional share `token`. A project shows if it is public, or its
+ * `shareToken` matches the supplied token; a project the owner has hidden from
+ * THEIR own record is always dropped. This is the single project-visibility
+ * predicate the public surfaces share.
+ */
+export function resolveVisibleProjectIds(
+  builderId: string,
+  projects: Project[],
+  token?: string,
+): Set<string> {
+  return new Set(
+    projects
+      .filter((p) => {
+        const visible =
+          p.privacy === "public" || Boolean(token && p.shareToken === token);
+        const hiddenByOwner = (p.ownerPageHidden ?? []).includes(builderId);
+        return visible && !hiddenByOwner;
+      })
+      .map((p) => p.id),
+  );
+}
+
+/**
+ * The public work-log read-model — the ONE authoritative public reader.
+ * Returns the builder's timeline as a single `WorkEntry[]`, newest first,
+ * already filtered to (a) public entries and (b) entries whose linked project
+ * is visible to this reader (unlinked entries always show). Milestone-grade
+ * entries carry a `narrative`; there is no separate milestone store to union
+ * since the storage convergence (WORK-SPEC §2.1).
+ *
+ * Pass either the resolved `visibleProjectIds` set, or the raw `projects` +
+ * `token` and let the chokepoint resolve visibility. Either way the rule is
+ * applied here and nowhere else.
+ *
+ * Degrades gracefully: a failed read (e.g. a Firestore index still building)
+ * returns an empty log rather than throwing, matching the public surfaces'
+ * existing tolerance.
+ */
+export async function getPublicWorkLog(
+  builderId: string,
+  opts: {
+    visibleProjectIds: Set<string>;
+    limit?: number;
+  },
+): Promise<WorkEntry[]> {
+  const { visibleProjectIds } = opts;
+  const entries = await getWorkEntries(builderId, {
+    publicOnly: true,
+    ...(opts.limit ? { limit: opts.limit } : {}),
+  }).catch(() => [] as WorkEntry[]);
+
+  return entries
+    .filter((e) => !e.projectId || visibleProjectIds.has(e.projectId))
+    .sort((a, b) => b.occurredAt.getTime() - a.occurredAt.getTime());
+}
+
 // ── Query work entries ────────────────────────────────────────────
 
 export async function getWorkEntries(
@@ -387,6 +464,15 @@ export async function createManualWorkEntry(
     agentDrafted?: boolean;
   },
 ): Promise<WorkEntry> {
+  // Ownership invariant (mirrors the schema's superRefine, enforced here as
+  // defense in depth at the write path): an entry is EITHER owned to one of the
+  // builder's own Projects (`projectId`) XOR contributed to an
+  // ExternalProjectRef (`externalProjectRefId`) — never both.
+  if (data.projectId && data.externalProjectRefId) {
+    throw new Error(
+      "A work entry cannot set both projectId and externalProjectRefId — it is owned to a Project XOR contributed to an ExternalProjectRef.",
+    );
+  }
   const now = new Date();
   const source = data.source ?? "manual";
   // Write-trust by source (single policy, src/lib/writeTrust.ts): high-trust

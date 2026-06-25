@@ -91,7 +91,7 @@ claim that routing exists today.
 - `buffalo.add_projects` — add chosen candidates as link-only projects
 - `buffalo.update_project` — add detail (description, skills, ask, evidence)
 - `buffalo.draft_project` — structure a project from a description
-- `buffalo.log_milestone` / `buffalo.save_work` — append to the work log
+- `buffalo.log_milestone` / `buffalo.log_work` — append to the work log (`buffalo.save_work` is a deprecated alias of `log_work`)
 - `buffalo.list_work` — read recent work entries before summarizing or updating
 - `buffalo.get_velocity` — summarize recent work by source and active day
 - `buffalo.request_vouch` — create a validation link after meaningful work
