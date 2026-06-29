@@ -17,23 +17,27 @@ import { Children, forwardRef, isValidElement, useId } from "react";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
-/** Shared field chrome — border, hover, and a focus-visible ring that
- *  re-tints (not disappears) when the field is invalid. */
+/** Shared field chrome — a resting frosted-glass shell (fill + hairline
+ *  border + inset sheen via `.glass-surface`) and the SOFT glass focus
+ *  (hairline brightens toward blue + soft outer glow, no hard offset ring)
+ *  via `.glass-focus`. Both consume the Foundation utilities so the field
+ *  inherits every scope override for free. */
 const fieldBase = cn(
-  "w-full rounded-input bg-background text-foreground text-[0.9375rem]",
+  "w-full rounded-input text-foreground text-[0.9375rem]",
   "placeholder:text-foreground-secondary/55",
-  "border border-border",
+  // Resting glass shell (supplies fill + hairline border + inset sheen).
+  "glass-surface",
   "transition-[background-color,border-color,box-shadow] duration-150",
   "hover:border-border-hover",
-  // The one focus-ring law: field focus routes through `--ring`.
-  "focus-visible:outline-hidden focus-visible:border-success",
-  "focus-visible:ring-2 focus-visible:ring-ring/35",
-  "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  // The one focus law: SOFT glass focus, routed through `--ring`.
+  "glass-focus",
 );
 
+/** Error state keeps a legible red treatment — the red border overrides the
+ *  glass hairline at rest and the blue brighten on focus. */
 const fieldError = cn(
   "border-destructive/55",
-  "focus-visible:border-destructive focus-visible:ring-destructive/35",
+  "focus-visible:border-destructive/70",
 );
 
 const labelClass = "mb-2 block text-sm font-medium text-foreground";
@@ -220,7 +224,7 @@ Textarea.displayName = "Textarea";
 
 /**
  * Select — Base UI Select that styles its trigger like an `Input` (h-9,
- * chevron, hairline, blue focus ring) and renders its open menu like
+ * chevron, glass shell, soft glass focus) and renders its open menu like
  * `DropdownMenu` (dark, hairline, item/check styling, Positioner + Popup).
  *
  * Drop-in for the previous native `<select>`: every consumer that passes
@@ -347,15 +351,13 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(
             aria-invalid={hasError || undefined}
             aria-describedby={hasMessage ? descriptionId : undefined}
             className={cn(
-              // Style like an Input: h-9, hairline, blue focus ring.
+              // Style like an Input: h-9, resting glass shell, soft glass focus.
               "flex h-9 w-full items-center justify-between gap-2 rounded-input",
-              "bg-background px-4 text-left text-[0.9375rem] text-foreground",
-              "border border-border",
+              "px-4 text-left text-[0.9375rem] text-foreground",
+              "glass-surface",
               "transition-[background-color,border-color,box-shadow] duration-150",
               "hover:border-border-hover",
-              "outline-hidden focus-visible:border-success",
-              "focus-visible:ring-2 focus-visible:ring-ring/35",
-              "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              "glass-focus",
               "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
               hasError && fieldError,
               className,

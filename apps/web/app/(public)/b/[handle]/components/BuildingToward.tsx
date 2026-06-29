@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import type { PublicBuilder, PublicProject } from "./publicTypes";
 
-import { Badge, Card, CardMeta } from "@/components/ui-next";
+import { Badge, Button, Card, CardMeta, Chip } from "@/components/ui-next";
 import {
   deriveBuilderContext,
   matchTargets,
@@ -81,9 +81,9 @@ function cadenceLabel(target: TargetMatch["target"]): string {
 
 function KindTag({ kind }: { kind: TargetMatch["target"]["kind"] }) {
   return (
-    <span className="inline-flex shrink-0 items-center rounded-badge border border-border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.08em] text-foreground-tertiary">
+    <Badge variant="secondary" appearance="outline" size="xs">
       {kind === "event" ? "Event" : "Opportunity"}
-    </span>
+    </Badge>
   );
 }
 
@@ -92,14 +92,11 @@ function SourceLink({ url }: { url: string }) {
     return null;
   }
   return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer"
-      className="inline-flex h-7 shrink-0 items-center gap-1 rounded-button border border-border px-2.5 text-xs font-medium text-foreground-secondary transition-colors hover:border-border-hover hover:text-foreground"
-    >
-      Source <ArrowUpRight className="h-3.5 w-3.5" />
-    </a>
+    <Button asChild variant="secondary" size="sm">
+      <a href={url} target="_blank" rel="noreferrer">
+        Source <ArrowUpRight className="h-3.5 w-3.5" />
+      </a>
+    </Button>
   );
 }
 
@@ -270,12 +267,9 @@ function Tier1List({ matches }: { matches: TargetMatch[] }) {
                   </CardMeta>
                   <div className="mt-1 flex flex-wrap gap-1">
                     {matchedTags.slice(0, 4).map((tag) => (
-                      <span
-                        key={tag}
-                        className="inline-flex items-center rounded-badge border border-border bg-muted px-1.5 py-0.5 text-[11px] font-medium text-foreground-secondary"
-                      >
+                      <Chip key={tag} variant="skill" size="sm">
                         {tag}
-                      </span>
+                      </Chip>
                     ))}
                   </div>
                 </div>

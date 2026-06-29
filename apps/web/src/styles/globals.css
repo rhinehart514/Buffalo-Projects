@@ -459,32 +459,81 @@
     @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 
-  /* ── THE ONE FOCUS-RING LAW ──────────────────────────────────────
+  /* ── THE ONE FOCUS LAW (glass-soft) ──────────────────────────────
      Every focusable primitive routes through a SINGLE rationed-blue
      token: `--ring`. (`--ring` and `--success` both resolve to
      `--blue-400`, but the law names ONE token so no surface diverges
      onto the success channel for focus.) Three tiers, one token:
 
-       .focus-blue        — solid `--ring`, tight (controls: Button,
-                            Chip, Filter, Switch trigger, the
-                            RecordCard disclosure + evidence links).
+       .focus-blue        — the SOFT glass focus for controls (Button,
+                            Chip, Filter, Switch trigger, the RecordCard
+                            disclosure + evidence links). No hard offset
+                            ring; a hairline blue-leaning inset + a soft
+                            outer blue glow. Same recipe as `.glass-focus`.
        .focus-ring        — `--ring/45`, the softer focus-visible ring
                             for larger lift objects (anchors, tiles).
        .focus-ring-within — `--ring/35` focus-WITHIN, for container /
                             field objects whose real focus target is a
                             child (Card, DropField, ChoiceCard, Input).
 
-     Opacity tiers are deliberate (a solid tight ring on a control vs.
-     a softer wash on a large field). The TOKEN is the law: always
-     `--ring`, never `--success`, for focus. */
-  .focus-blue {
-    @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background;
+     Founder call (2026-06-25): the hard 2px ring + ring-offset read as
+     "the ugly blue outline." Focus is now a SOFT glass focus — a
+     hairline border brighten toward blue plus a low-opacity outer blue
+     glow, no detached offset box. The TOKEN is still the law: always
+     `--ring`, never `--success`, for focus. forced-colors falls back to
+     a real system outline below. */
+  .focus-blue:focus-visible,
+  .glass-focus:focus-visible {
+    outline: none;
+    border-color: hsl(var(--ring) / 0.55);
+    box-shadow:
+      inset 0 0 0 1px hsl(var(--ring) / 0.45),
+      0 0 0 3px hsl(var(--ring) / 0.18),
+      0 0 16px hsl(var(--ring) / 0.22);
+    transition:
+      box-shadow 160ms cubic-bezier(0.25, 1, 0.5, 1),
+      border-color 160ms cubic-bezier(0.25, 1, 0.5, 1);
   }
 
   /* Focus-within for container/field objects (the inner control holds
      real focus). One token (`--ring`), one offset, one opacity tier. */
   .focus-ring-within {
     @apply focus-within:outline-hidden focus-within:ring-2 focus-within:ring-ring/35 focus-within:ring-offset-2 focus-within:ring-offset-background;
+  }
+
+  /* ── THE ONE GLASS REGISTER ───────────────────────────────────────
+     The single frosted-glass surface every primitive consumes (Card,
+     Material chrome, Chip, Input field shell, popovers). Tuned for the
+     near-black cool canvas: a real backdrop-blur, a faint white fill,
+     a hairline white border, the neumorphic inset top-highlight (the
+     sheen), and a soft outer float-shadow. Built ON the existing
+     `--glass-fill` / `--glass-border` tokens (which re-resolve to opaque
+     surface steps in the high-contrast + e-ink scopes), so a primitive
+     opts into glass once and inherits every scope's override for free.
+
+     Founder POV (LOCKED 2026-06-25): glass now goes on everything (with
+     judgment), overriding Card.tsx's old "glass only on Material chrome"
+     rule. Consume this class; do not re-roll raw one-offs. */
+  .glass-surface {
+    background-color: hsl(var(--glass-fill));
+    border: 1px solid hsl(var(--glass-border));
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.08),
+      0 12px 32px hsl(var(--background) / 0.45);
+  }
+
+  /* The shared SOFT glass focus, named for opt-in by field objects whose
+     own chrome carries focus (Input). Same recipe as `.focus-blue` —
+     the active rule lives next to the focus law above so both stay in
+     sync; this selector exists so primitives can name the intent
+     directly. Hairline blue-leaning inset + a low-opacity outer blue
+     glow, no hard offset ring. */
+  .glass-focus {
+    transition:
+      box-shadow 160ms cubic-bezier(0.25, 1, 0.5, 1),
+      border-color 160ms cubic-bezier(0.25, 1, 0.5, 1);
   }
 
   /* Section eyebrow — small caps label above marketing/work sections.
@@ -1150,6 +1199,97 @@
   }
 }
 
+/* ─── Orbit (Magic UI OrbitingCircles — cohort-orbit spike) ──────────────
+   The `animate-orbit` utility Magic UI's OrbitingCircles expects, supplied
+   directly (we don't pull Magic UI's @theme block). Decorative, landing/spike
+   only — the same sanctioned ambient-loop carve-out as the buffalo field
+   (lib/animations.ts §3). Paused entirely under reduced motion. */
+@keyframes orbit {
+  0% {
+    transform: rotate(calc(var(--angle) * 1deg))
+      translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg));
+  }
+  100% {
+    transform: rotate(calc(var(--angle) * 1deg + 360deg))
+      translateY(calc(var(--radius) * 1px))
+      rotate(calc(var(--angle) * -1deg - 360deg));
+  }
+}
+.animate-orbit {
+  animation: orbit calc(var(--duration) * 1s) linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-orbit {
+    animation: none;
+  }
+}
+
+/* ─── Underglow sweep (the "blue as light" signature, refined) ───────────
+   A soft blue light that drifts left↔right BENEATH a glass surface — replaces
+   the static, generic glow. Subtle, slow, behind content. Reduced motion →
+   static and centred. Pairs with the neumorphic-glass surfaces in /design. */
+.bp-underglow {
+  background: radial-gradient(
+    50% 70% at 50% 50%,
+    hsl(var(--success) / 0.5),
+    transparent 72%
+  );
+  filter: blur(34px);
+  opacity: 0.5;
+  animation: bp-underglow-sweep 9s ease-in-out infinite alternate;
+}
+@keyframes bp-underglow-sweep {
+  from {
+    transform: translate3d(-20%, 0, 0);
+  }
+  to {
+    transform: translate3d(20%, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bp-underglow {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* ─── Magic UI ShimmerButton keyframes ──────────────────────────────────
+   Supplied directly (we don't pull Magic UI's @theme block). The traveling
+   conic spark = our "moving light" motif on a button. Reduced-motion: still. */
+@keyframes shimmer-slide {
+  to {
+    transform: translate(calc(100cqw - 100%), 0);
+  }
+}
+@keyframes spin-around {
+  0% {
+    transform: translateZ(0) rotate(0);
+  }
+  15%,
+  35% {
+    transform: translateZ(0) rotate(90deg);
+  }
+  65%,
+  85% {
+    transform: translateZ(0) rotate(270deg);
+  }
+  100% {
+    transform: translateZ(0) rotate(360deg);
+  }
+}
+.animate-shimmer-slide {
+  animation: shimmer-slide var(--speed) ease-in-out infinite alternate;
+}
+.animate-spin-around {
+  animation: spin-around calc(var(--speed) * 2) infinite linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer-slide,
+  .animate-spin-around {
+    animation: none;
+  }
+}
+
 /* ─── Vouch page (/vouch/[token]) ──────────────────────────────────── */
 
 @keyframes vouchSuccess {
@@ -1309,7 +1449,8 @@
   [data-highlighted],
   [data-selected="true"],
   .focus-ring:focus-visible,
-  .focus-blue:focus-visible {
+  .focus-blue:focus-visible,
+  .glass-focus:focus-visible {
     outline: 2px solid Highlight !important;
     outline-offset: 2px !important;
   }

@@ -69,6 +69,8 @@ export function proposeGroups(
     .filter((memberIds) => memberIds.length > 0)
     .map((memberIds) => ({
       memberIds,
-      rationale: `Balanced across skill levels — ${memberIds.length} builders.`,
+      rationale: `Balanced across skill levels — ${memberIds.length} ${
+        memberIds.length === 1 ? "builder" : "builders"
+      }.`,
     }));
 }

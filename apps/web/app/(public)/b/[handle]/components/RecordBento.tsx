@@ -45,7 +45,17 @@ import type {
   PublicVouch,
 } from "./publicTypes";
 
-import { Badge, Bento, BentoTile, Display } from "@/components/ui-next";
+import {
+  Badge,
+  Bento,
+  BentoTile,
+  Button,
+  Display,
+  ProofLedgerCard,
+  StatCard,
+  StatusGlyph,
+  type ProofLedgerGroup,
+} from "@/components/ui-next";
 import {
   RecordCard,
   type RecordCardStatus,
@@ -88,7 +98,8 @@ export function RecordBento({
   const reduce = useReducedMotion() ?? false;
   const aboutLine = strongLine(builder.bio, 24);
   const links = outboundLinks(builder);
-  const featuredVouch = vouches[0] ?? null;
+  // Up to three named witnesses, rendered as the canonical proof ledger.
+  const ledgerVouches = vouches.slice(0, 3);
 
   // A record with no published project leads with whatever real ship-signal
   // exists. The GitHub cadence is the single "this person ships" proof before a
@@ -172,24 +183,17 @@ export function RecordBento({
             </BentoTile>
           ) : null}
 
-          {/* A named witness to the work — provenance, not endorsement. */}
-          {featuredVouch ? (
-            <BentoTile span={2} className="self-start">
-              <h2 className="eyebrow">Vouch</h2>
-              {featuredVouch.text ? (
-                <p className="mt-3 text-[15px] leading-7 text-foreground [text-wrap:pretty]">
-                  &ldquo;{featuredVouch.text}&rdquo;
-                </p>
-              ) : null}
-              <p className="mt-4 text-[12px] font-medium text-foreground">
-                {featuredVouch.authorName}
-                {featuredVouch.authorRole ? (
-                  <span className="font-normal text-foreground-secondary">
-                    {" "}
-                    / {featuredVouch.authorRole}
-                  </span>
-                ) : null}
-              </p>
+          {/* Named witnesses to the work — provenance, not endorsement —
+              rendered as the canonical proof ledger (glyph-led hairline rows,
+              one quiet verified check, never a colored status dot). */}
+          {ledgerVouches.length > 0 ? (
+            <BentoTile
+              span={2}
+              tone="bare"
+              padding="none"
+              className="self-start"
+            >
+              <VouchLedger vouches={ledgerVouches} />
             </BentoTile>
           ) : null}
 
@@ -373,18 +377,10 @@ function GithubShipFocal({
 }) {
   const username = builder.githubUsername;
   const profileHref = username ? `https://github.com/${username}` : undefined;
-  const stats: { value: string; label: string }[] = [
-    { value: String(cadence.total), label: "commits this year" },
-    { value: String(cadence.activeWeeks), label: "active weeks" },
-    ...(cadence.repoCount > 0
-      ? [
-          {
-            value: String(cadence.repoCount),
-            label: `repo${cadence.repoCount === 1 ? "" : "s"}`,
-          },
-        ]
-      : []),
-  ];
+  // Active weeks is a genuine RATIO (weeks shipped / window), so it reads as the
+  // meter layout — the rest are counts on the default glass-panel split.
+  const windowWeeks = cadence.weeks.length || 52;
+  const activeRatio = windowWeeks > 0 ? cadence.activeWeeks / windowWeeks : 0;
   return (
     <BentoTile span={4} tall tone="raised" padding="lg" className="relative">
       <div className="flex flex-col">
@@ -406,18 +402,25 @@ function GithubShipFocal({
         className="mt-6 h-20"
       />
 
-      {/* Three oversized figures — the confident proof numbers. */}
-      <div className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
-        {stats.map((s) => (
-          <div key={s.label}>
-            <p className="text-[30px] font-semibold leading-none tabular-nums text-foreground sm:text-[36px]">
-              {s.value}
-            </p>
-            <p className="mt-1.5 text-[12px] text-foreground-tertiary">
-              {s.label}
-            </p>
-          </div>
-        ))}
+      {/* The proof numbers as the canonical card=layout×material StatCard: the
+          counts are the glass-panel default (split × glass); active weeks is a
+          ratio, so it reads as the meter layout — the showcase of the new card
+          system, fed by real ship-signal. */}
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <StatCard label="commits this year" value={cadence.total} />
+        <StatCard
+          layout="meter"
+          label="active weeks"
+          value={cadence.activeWeeks}
+          suffix={`/ ${windowWeeks}`}
+          progress={activeRatio}
+        />
+        {cadence.repoCount > 0 ? (
+          <StatCard
+            label={`repo${cadence.repoCount === 1 ? "" : "s"}`}
+            value={cadence.repoCount}
+          />
+        ) : null}
       </div>
 
       {cadence.languages.length > 0 || profileHref ? (
@@ -430,15 +433,19 @@ function GithubShipFocal({
             <span />
           )}
           {profileHref ? (
-            <a
-              href={profileHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-11 items-center gap-1.5 rounded-control px-2 text-[13px] font-medium text-foreground-secondary transition-colors duration-150 hover:text-foreground focus-blue"
-            >
-              <Github size={15} strokeWidth={1.8} aria-hidden />@{username}
-              <ArrowUpRight size={13} strokeWidth={2} aria-hidden />
-            </a>
+            <Button asChild variant="ghost" size="sm">
+              <a href={profileHref} target="_blank" rel="noopener noreferrer">
+                <Badge
+                  variant="secondary"
+                  appearance="ghost"
+                  size="sm"
+                  logo="github"
+                  aria-hidden
+                />
+                @{username}
+                <ArrowUpRight size={13} strokeWidth={2} aria-hidden />
+              </a>
+            </Button>
           ) : null}
         </div>
       ) : null}
@@ -514,6 +521,39 @@ function LinksTile({ links }: { links: LinkTileData[] }) {
       </ul>
     </BentoTile>
   );
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// VOUCH LEDGER — named witnesses as the canonical proof ledger
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+function VouchLedger({ vouches }: { vouches: PublicVouch[] }) {
+  const groups: ProofLedgerGroup[] = [
+    {
+      key: "vouches",
+      label: "Vouches",
+      rows: vouches.map((vouch) => {
+        const name = vouch.authorName ?? "A witness";
+        const role = vouch.authorRole ?? vouch.relationship ?? undefined;
+        return {
+          key: vouch.id,
+          // The voucher's monogram as the leading glyph — a named witness,
+          // not an anonymous source.
+          glyph: (
+            <span className="text-[13px] font-semibold text-foreground">
+              {monogram(name)}
+            </span>
+          ),
+          // The attestation reads as the primary claim; the witness signs it.
+          primary: vouch.text ? `“${vouch.text}”` : name,
+          secondary: vouch.text ? (role ? `${name} · ${role}` : name) : role,
+          // Redeemed vouches (completedAt set) carry the quiet verified check.
+          verified: Boolean(vouch.completedAt),
+        };
+      }),
+    },
+  ];
+  return <ProofLedgerCard groups={groups} />;
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -613,19 +653,15 @@ function OwnerPublishPrompt({
         entries stay private.
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-2.5">
-        <Link
-          href="/app"
-          className="inline-flex h-11 items-center rounded-control bg-foreground px-4 text-[13px] font-semibold text-background transition-opacity duration-150 hover:opacity-90 focus-blue"
-        >
-          Publish a project
-        </Link>
-        <Link
-          href="/app/settings"
-          className="inline-flex h-11 items-center gap-1.5 rounded-control px-3 text-[13px] font-medium text-foreground-secondary transition-colors duration-150 hover:text-foreground focus-blue"
-        >
-          <Lock size={14} strokeWidth={1.8} aria-hidden />
-          Visibility settings
-        </Link>
+        <Button asChild>
+          <Link href="/app">Publish a project</Link>
+        </Button>
+        <Button asChild variant="ghost">
+          <Link href="/app/settings">
+            <Lock size={14} strokeWidth={1.8} aria-hidden />
+            Visibility settings
+          </Link>
+        </Button>
       </div>
     </BentoTile>
   );
@@ -837,12 +873,7 @@ function RecordIdentityRow({
             {counts.length > 0 && liveness ? <span aria-hidden>·</span> : null}
             {liveness ? (
               <span className="inline-flex items-center gap-1.5 text-foreground-secondary">
-                {liveness.live ? (
-                  <span
-                    aria-hidden
-                    className="size-1.5 rounded-full bg-success"
-                  />
-                ) : null}
+                {liveness.live ? <StatusGlyph status="live" size="sm" /> : null}
                 {liveness.label}
               </span>
             ) : null}

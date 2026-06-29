@@ -2,14 +2,14 @@ import { test, expect } from "@playwright/test";
 
 /**
  * CRITICAL DESIGN SYSTEM VALIDATION
- * Based on TODO.md checklist - comprehensive visual and functional testing
+ * Comprehensive visual and functional testing for the canonical design route.
  */
 
 test.describe
   .skip("Design System Validation - Heavily Critical Assessment", () => {
   test.beforeEach(async ({ page }) => {
     // Use relative URL to leverage baseURL from config
-    await page.goto("/design-system");
+    await page.goto("/design");
     await page.waitForLoadState("networkidle");
   });
 
@@ -608,7 +608,7 @@ test.describe
   test.describe("Performance Tests - CRITICAL", () => {
     test("CRITICAL: Page should load quickly", async ({ page }) => {
       const startTime = Date.now();
-      await page.goto("/design-system");
+      await page.goto("/design");
       await page.waitForLoadState("networkidle");
       const loadTime = Date.now() - startTime;
 
@@ -642,7 +642,7 @@ test.describe("Buffalo primitive redesign showcase", () => {
   test("renders the canonical primitive system and stress bench", async ({
     page,
   }) => {
-    await page.goto("/design-system");
+    await page.goto("/design");
 
     await expect(
       page.getByRole("heading", {
@@ -685,7 +685,7 @@ test.describe("Buffalo primitive redesign showcase", () => {
   test("opens evidence inspection drawer from the workspace example", async ({
     page,
   }) => {
-    await page.goto("/design-system");
+    await page.goto("/design");
 
     await page.getByTestId("design-system-evidence-drawer-trigger").click();
     await expect(page.locator('[data-slot="inspection-drawer"]')).toBeVisible();
@@ -701,7 +701,7 @@ test.describe("Buffalo primitive redesign showcase", () => {
         width: viewport.width,
         height: viewport.height,
       });
-      await page.goto("/design-system");
+      await page.goto("/design");
 
       const metrics = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,

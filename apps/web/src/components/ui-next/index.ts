@@ -26,6 +26,20 @@ export {
   CardMeta,
   ChoiceCard,
   cardVariants,
+  // Researched glass card layouts (Card.tsx) — composable card shapes so
+  // surfaces stop hand-coding cards. (RecordCard is exported from
+  // ./RecordCard, the canonical keystone object — not re-exported here to
+  // avoid the name collision with Card.tsx's layout variant.)
+  CardChip,
+  ProofCard,
+  StatCard,
+  ProofLedgerCard,
+  type CardChipProps,
+  type ProofCardProps,
+  type StatCardProps,
+  type ProofLedgerCardProps,
+  type ProofLedgerRow,
+  type ProofLedgerGroup,
 } from "./Card";
 export { Section } from "./Section";
 export { Display, displayVariants, type DisplayProps } from "./Display";

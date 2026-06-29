@@ -59,39 +59,24 @@ test.describe("Auth guard — signin page behavior after redirect", () => {
   });
 });
 
-test.describe("Auth guard — signup page password strength", () => {
-  test("Signup page has password strength indicator", async ({ page }) => {
-    await page.goto("/signup", { waitUntil: "networkidle" });
-    await expect(
-      page.getByRole("heading", { name: /claim the page/i }),
-    ).toBeVisible();
-
-    // Type a password character-by-character to trigger React onChange
-    const passwordInput = page.locator('input[type="password"]');
-    await passwordInput.click();
-    await page.keyboard.type("a", { delay: 50 });
-
-    // Wait for React to re-render with password strength indicator
-    await page.waitForTimeout(500);
-
-    // The compact signup form shows the meter label, not the full checklist.
-    await expect(page.getByText("Weak")).toBeVisible({ timeout: 10000 });
+test.describe("Signup is consolidated into the join flow", () => {
+  // The standalone /signup screen ("Claim the page" + its own password
+  // strength meter) was retired: account creation now has a single home in
+  // the paste-first /join flow (start=account). /signup forwards there,
+  // preserving any post-auth ?redirect (e.g. invite acceptance). The
+  // password-strength UI now lives in JoinAccountStep
+  // (PasswordStrengthIndicator) and is covered with the join account step.
+  test("/signup forwards into the /join account flow", async ({ page }) => {
+    await page.goto("/signup");
+    await expect(page).toHaveURL(/\/join\?.*start=account/, {
+      timeout: 30_000,
+    });
   });
 
-  test("Password strength updates as rules are satisfied", async ({ page }) => {
-    await page.goto("/signup", { waitUntil: "networkidle" });
-
-    const passwordInput = page.locator('input[type="password"]');
-
-    // Weak password — only lowercase, type char by char for React
-    await passwordInput.click();
-    await page.keyboard.type("abc", { delay: 50 });
-    await expect(page.getByText("Weak")).toBeVisible({ timeout: 10000 });
-
-    // Strong password — all rules
-    await passwordInput.fill("");
-    await passwordInput.click();
-    await page.keyboard.type("Abcdefg1", { delay: 50 });
-    await expect(page.getByText("Strong")).toBeVisible({ timeout: 10000 });
+  test("/signup preserves a safe post-auth redirect", async ({ page }) => {
+    await page.goto("/signup?redirect=%2Fapp");
+    await expect(page).toHaveURL(/\/join\?/, { timeout: 30_000 });
+    expect(page.url()).toContain("start=account");
+    expect(page.url()).toContain("redirect=%2Fapp");
   });
 });
