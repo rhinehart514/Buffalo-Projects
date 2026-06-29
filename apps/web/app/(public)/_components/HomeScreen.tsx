@@ -9,6 +9,7 @@ import { LandingSections } from "./LandingSections";
 import type { ProductRecordCard } from "./productRecord";
 
 import { Reveal, RevealItem } from "@/components/motion";
+import { Button, Chip, Display } from "@/components/ui-next";
 
 interface HomeScreenProps {
   /** The product's own record — demoted to the proof band lower in the page. */
@@ -23,6 +24,11 @@ interface HomeScreenProps {
  * handled in LandingSections. The composer is intentionally gone: it was wired
  * into record onboarding, so leading with it dropped cohort visitors into the
  * wrong flow.
+ *
+ * Reworked onto the design system: the headline is the Display primitive, the
+ * meta facts are Chips, the secondary links are Button variant="link", and the
+ * proof strip rides .glass-surface tokens. The DarkFilmBackdrop stays as the
+ * rich dark atmosphere the glass content surfaces need to read (THE GLASS LAW).
  */
 export function HomeScreen({ recordCard }: HomeScreenProps) {
   return (
@@ -37,13 +43,13 @@ export function HomeScreen({ recordCard }: HomeScreenProps) {
             <div className="lg:col-span-7 lg:pr-4">
               <Reveal className="flex flex-col items-start">
                 <RevealItem>
-                  <h1 className="text-balance text-[clamp(2.5rem,6vw,4.25rem)] font-semibold leading-[0.98] tracking-[-0.02em] text-white">
+                  <Display as="h1" size="xl" className="text-balance">
                     Building in Buffalo
-                  </h1>
+                  </Display>
                 </RevealItem>
 
                 <RevealItem>
-                  <p className="mt-6 max-w-[46ch] text-[16px] leading-relaxed text-white/70">
+                  <p className="mt-6 max-w-[46ch] text-[16px] leading-relaxed text-foreground-secondary">
                     Learn and build with people, not alone. A matched cohort of
                     4–6, someone who&apos;s done it in the room every week, your
                     work seen — and a line into the city&apos;s real work, so
@@ -52,38 +58,32 @@ export function HomeScreen({ recordCard }: HomeScreenProps) {
                 </RevealItem>
 
                 <RevealItem>
-                  <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-white/55">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Users
-                        className="size-3.5 text-white/45"
-                        strokeWidth={1.8}
-                        aria-hidden="true"
-                      />
+                  <div className="mt-6 flex flex-wrap items-center gap-2">
+                    <Chip
+                      size="sm"
+                      icon={<Users strokeWidth={1.8} aria-hidden />}
+                    >
                       Matched cohorts of 4–6
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <MapPin
-                        className="size-3.5 text-white/45"
-                        strokeWidth={1.8}
-                        aria-hidden="true"
-                      />
+                    </Chip>
+                    <Chip
+                      size="sm"
+                      icon={<MapPin strokeWidth={1.8} aria-hidden />}
+                    >
                       Buffalo · always free
-                    </span>
+                    </Chip>
                   </div>
                 </RevealItem>
 
                 <RevealItem className="mt-9">
-                  <Link
-                    href="/join?start=account"
-                    className="focus-blue inline-flex items-center gap-1 text-[13px] font-medium text-white/55 transition-colors hover:text-white"
+                  <Button
+                    asChild
+                    variant="link"
+                    rightIcon={<ArrowUpRight strokeWidth={2} aria-hidden />}
                   >
-                    Rather just claim a handle?
-                    <ArrowUpRight
-                      className="size-3.5"
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                  </Link>
+                    <Link href="/join?start=account">
+                      Rather just claim a handle?
+                    </Link>
+                  </Button>
                 </RevealItem>
               </Reveal>
             </div>
@@ -101,21 +101,18 @@ export function HomeScreen({ recordCard }: HomeScreenProps) {
 
         {/* peeking strip — the record, demoted to the proof you leave with */}
         <div className="relative z-10 mx-auto w-full max-w-[1200px] px-6 pb-6 md:px-10">
-          <div className="flex items-center justify-between border-t border-white/10 pt-5">
-            <span className="text-[14px] font-medium text-white/80">
+          <div className="flex items-center justify-between border-t border-border/60 pt-5">
+            <span className="text-[14px] font-medium text-foreground">
               The proof you leave with
             </span>
-            <Link
-              href="/b/buffalo-projects"
-              className="focus-blue inline-flex items-center gap-1 text-[13px] font-medium text-white/60 transition-colors hover:text-white"
+            <Button
+              asChild
+              variant="link"
+              size="sm"
+              rightIcon={<ArrowUpRight strokeWidth={2} aria-hidden />}
             >
-              See a live record
-              <ArrowUpRight
-                className="size-3.5"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
-            </Link>
+              <Link href="/b/buffalo-projects">See a live record</Link>
+            </Button>
           </div>
         </div>
       </section>

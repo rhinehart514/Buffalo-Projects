@@ -22,17 +22,21 @@ import { cn } from "@/lib/utils";
 
 export const chipVariants = cva(
   [
-    "inline-flex items-center rounded-full font-medium leading-none whitespace-nowrap",
-    "transition-[background-color,border-color,color,opacity] duration-150",
+    // Glass register (design POV): the pill sits in faint glass — `glass-surface`
+    // supplies the ~2-5% white fill, hairline border, and inset top-highlight
+    // sheen, so we never re-roll raw bg/blur/border/shadow here. It inherits the
+    // high-contrast / e-ink scope overrides for free (PRIMITIVES.md).
+    "glass-surface inline-flex items-center rounded-full font-medium leading-none whitespace-nowrap",
+    "transition-[background-color,border-color,color,box-shadow,opacity] duration-150",
     "[&_svg]:shrink-0",
   ],
   {
     variants: {
       variant: {
-        default: "border border-border bg-transparent text-foreground",
-        skill: "border border-border bg-transparent text-foreground",
-        avatar: "border border-border bg-transparent text-foreground",
-        status: "border border-border bg-transparent text-foreground-secondary",
+        default: "text-foreground",
+        skill: "text-foreground",
+        avatar: "text-foreground",
+        status: "text-foreground-secondary",
       },
       size: {
         sm: "h-6 gap-1.5 px-2.5 text-xs",
@@ -40,12 +44,15 @@ export const chipVariants = cva(
         lg: "h-8 gap-2 px-3.5 text-sm",
       },
       interactive: {
-        true: "focus-blue cursor-pointer hover:bg-foreground/[0.04]",
+        // Hover lifts the glass border toward its hover token + a faint fill bump.
+        true: "focus-blue cursor-pointer hover:border-[hsl(var(--glass-border-hover))] hover:bg-foreground/[0.04]",
         false: "",
       },
-      // Selected is the chip's primary state — the one rationed blue accent.
+      // Selected is the chip's primary state — the one rationed blue accent,
+      // carried as LIGHT not flat fill: a faint blue wash, a brightened blue
+      // hairline, and a soft outer blue glow (the design-POV "blue as light").
       selected: {
-        true: "border-success/40 bg-success/10 text-success",
+        true: "border-success/45 bg-success/10 text-success shadow-[0_0_0_1px_hsl(var(--success)/0.25),0_0_16px_hsl(var(--success-glow))]",
         false: "",
       },
     },
@@ -54,7 +61,7 @@ export const chipVariants = cva(
       {
         selected: true,
         interactive: true,
-        className: "hover:bg-success/15",
+        className: "hover:border-success/60 hover:bg-success/15",
       },
     ],
     defaultVariants: {

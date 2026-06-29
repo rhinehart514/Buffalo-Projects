@@ -24,7 +24,7 @@ export const buttonVariants = cva(
     "group relative inline-flex items-center justify-center whitespace-nowrap",
     "rounded-button font-medium",
     "transition-[background-color,border-color,color,box-shadow,opacity] duration-150",
-    "focus-blue",
+    "glass-focus",
     "disabled:cursor-not-allowed disabled:opacity-50",
     // SVG handling - ensures icons stay inline
     "[&_svg]:shrink-0 [&_svg]:inline-flex [&_svg]:items-center [&_svg]:justify-center",
@@ -33,20 +33,25 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         // Canonical 6 (shadcn-canonical)
+        // Primary stays the strongest CTA, but blue reads as LIGHT not fill:
+        // a blue-tinted near-black surface seated in a soft blue glow (not a
+        // flat foreground slab). The glow grows on hover; press calms it.
         primary:
-          "bg-foreground text-background hover:bg-foreground/90 shadow-sm",
+          "bg-[hsl(var(--blue-400)/0.16)] text-foreground border border-[hsl(var(--blue-400)/0.45)] shadow-[inset_0_1px_0_hsl(0_0%_100%/0.1),0_0_18px_hsl(var(--blue-400)/0.28)] hover:bg-[hsl(var(--blue-400)/0.22)] hover:border-[hsl(var(--blue-400)/0.6)] hover:shadow-[inset_0_1px_0_hsl(0_0%_100%/0.12),0_0_26px_hsl(var(--blue-400)/0.4)] active:shadow-[inset_0_1px_0_hsl(0_0%_100%/0.08),0_0_12px_hsl(var(--blue-400)/0.22)]",
+        // Glass surface (faint fill + hairline + inset top-highlight sheen)
+        // from the shared utility; hover lifts the fill toward blue light.
         secondary:
-          "bg-foreground/[0.04] text-foreground border border-border hover:bg-foreground/[0.07] hover:border-border-hover",
+          "glass-surface text-foreground hover:bg-[hsl(var(--blue-400)/0.06)] hover:border-[hsl(var(--blue-400)/0.3)]",
         outline:
-          "bg-transparent text-foreground border border-border hover:border-border-hover hover:bg-foreground/[0.04]",
+          "glass-surface text-foreground hover:bg-[hsl(var(--blue-400)/0.05)] hover:border-[hsl(var(--blue-400)/0.3)]",
         ghost:
-          "border border-transparent text-foreground-secondary hover:text-foreground hover:bg-foreground/[0.04]",
+          "border border-transparent text-foreground-secondary hover:text-foreground hover:bg-[hsl(var(--glass-fill))] hover:border-[hsl(var(--glass-border))]",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
         link: "bg-transparent text-foreground-secondary underline underline-offset-4 decoration-foreground-secondary/30 hover:text-foreground hover:decoration-foreground/50 shadow-none border-none px-0",
         // Back-compat aliases — keep consumers compiling unchanged.
         default:
-          "bg-foreground text-background hover:bg-foreground/90 shadow-sm",
+          "bg-[hsl(var(--blue-400)/0.16)] text-foreground border border-[hsl(var(--blue-400)/0.45)] shadow-[inset_0_1px_0_hsl(0_0%_100%/0.1),0_0_18px_hsl(var(--blue-400)/0.28)] hover:bg-[hsl(var(--blue-400)/0.22)] hover:border-[hsl(var(--blue-400)/0.6)] hover:shadow-[inset_0_1px_0_hsl(0_0%_100%/0.12),0_0_26px_hsl(var(--blue-400)/0.4)] active:shadow-[inset_0_1px_0_hsl(0_0%_100%/0.08),0_0_12px_hsl(var(--blue-400)/0.22)]",
         danger:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
       },
