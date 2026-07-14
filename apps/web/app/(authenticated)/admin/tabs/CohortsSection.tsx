@@ -110,6 +110,7 @@ export function CohortsSection({
             setExpandedId((prev) => (prev === cohort.id ? null : cohort.id))
           }
           onSessionAdded={onReload}
+          onStatusChanged={onReload}
         />
       ))}
     </div>
@@ -121,15 +122,18 @@ function CohortRow({
   expanded,
   onToggle,
   onSessionAdded,
+  onStatusChanged,
 }: {
   cohort: CohortWire;
   expanded: boolean;
   onToggle: () => void;
   onSessionAdded: () => void;
+  onStatusChanged: () => void;
 }) {
   const [detail, setDetail] = useState<CohortDetail | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
 
   const loadDetail = useCallback(async () => {
     setLoading(true);
@@ -164,6 +168,40 @@ function CohortRow({
 
   const nextIndex =
     (detail?.sessions ?? []).reduce((max, s) => Math.max(max, s.index), 0) + 1;
+
+  const advanceStatus = async () => {
+    const status = cohort.status === "forming" ? "active" : "completed";
+    setUpdatingStatus(true);
+    try {
+      const idToken = await getIdToken();
+      if (!idToken) {
+        throw new Error("Not authenticated");
+      }
+      const res = await fetch(`/api/admin/cohort/${cohort.id}`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        throw new Error(body.error ?? `HTTP ${res.status}`);
+      }
+      toast.success(
+        status === "active" ? "Cohort started." : "Cohort completed.",
+      );
+      setDetail(null);
+      onStatusChanged();
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Couldn't update the cohort.",
+      );
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
 
   return (
     <Card variant="default" padding="md" radius="lg">
@@ -216,6 +254,21 @@ function CohortRow({
                 members={detail.members}
                 identities={detail.identities}
               />
+              {cohort.status !== "completed" ? (
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    isLoading={updatingStatus}
+                    onClick={() => void advanceStatus()}
+                  >
+                    {cohort.status === "forming"
+                      ? "Start cohort"
+                      : "Complete cohort"}
+                  </Button>
+                </div>
+              ) : null}
               <SessionsBlock
                 cohortId={cohort.id}
                 sessions={detail.sessions}
@@ -281,6 +334,7 @@ function SessionsBlock({
 }) {
   const [scheduledAt, setScheduledAt] = useState("");
   const [focus, setFocus] = useState("");
+  const [meetingUrl, setMeetingUrl] = useState("");
   const [speakerName, setSpeakerName] = useState("");
   const [speakerDidIt, setSpeakerDidIt] = useState("");
   const [speakerSource, setSpeakerSource] = useState("");
@@ -334,6 +388,7 @@ function SessionsBlock({
           index: nextIndex,
           scheduledAt: new Date(scheduledAt).toISOString(),
           focus: focus.trim() || undefined,
+          meetingUrl: meetingUrl.trim() || undefined,
           speaker,
         }),
       });
@@ -343,6 +398,7 @@ function SessionsBlock({
       toast.success(`Session ${nextIndex} added.`);
       setScheduledAt("");
       setFocus("");
+      setMeetingUrl("");
       setSpeakerName("");
       setSpeakerDidIt("");
       setSpeakerSource("");
@@ -424,7 +480,37 @@ function SessionsBlock({
                           : "text-foreground-secondary",
                       )}
                     >
-                      {s.status}
+                      {s.status === "scheduled" ? (
+                        <span className="inline-flex gap-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                              void closeSession(cohortId, s.id, "done", onAdded)
+                            }
+                          >
+                            Done
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                              void closeSession(
+                                cohortId,
+                                s.id,
+                                "canceled",
+                                onAdded,
+                              )
+                            }
+                          >
+                            Cancel
+                          </Button>
+                        </span>
+                      ) : (
+                        s.status
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -453,6 +539,13 @@ function SessionsBlock({
             placeholder="What the room works on"
             value={focus}
             onChange={(e) => setFocus(e.target.value)}
+          />
+          <Input
+            label="Meeting link (optional)"
+            type="url"
+            placeholder="https://"
+            value={meetingUrl}
+            onChange={(e) => setMeetingUrl(e.target.value)}
           />
           <Input
             label="Speaker name (optional)"
@@ -499,4 +592,38 @@ function SessionsBlock({
       </div>
     </div>
   );
+}
+
+async function closeSession(
+  cohortId: string,
+  sessionId: string,
+  status: "done" | "canceled",
+  onClosed: () => void,
+) {
+  try {
+    const idToken = await getIdToken();
+    if (!idToken) {
+      throw new Error("Not authenticated");
+    }
+    const res = await fetch(`/api/admin/cohort/${cohortId}/session`, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${idToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ sessionId, status }),
+    });
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    if (!res.ok) {
+      throw new Error(body.error ?? `HTTP ${res.status}`);
+    }
+    toast.success(
+      status === "done" ? "Session marked done." : "Session canceled.",
+    );
+    onClosed();
+  } catch (err) {
+    toast.error(
+      err instanceof Error ? err.message : "Couldn't update the session.",
+    );
+  }
 }

@@ -71,7 +71,7 @@ export function RecordModeToggle({
               onClick={() => onChange(m.value)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                "rounded-overlay px-3 py-1 text-[12px] font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                "rounded-overlay px-3 py-1 text-[12px] font-medium transition-colors focus-ring",
                 selected
                   ? "bg-muted text-foreground"
                   : "text-foreground-secondary hover:text-foreground",

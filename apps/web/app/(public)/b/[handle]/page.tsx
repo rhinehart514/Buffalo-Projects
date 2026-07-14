@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { AgentViewShell } from "./AgentViewShell";
 import {
   formatDisplayName,
   getContactLink,
@@ -15,7 +14,6 @@ import {
   toPublicClientVouches,
   withPublicLookupTimeout,
 } from "./components/builderPageHelpers";
-import { BuildingToward } from "./components/BuildingToward";
 import type {
   PublicBuilder,
   PublicProjectClient,
@@ -23,7 +21,6 @@ import type {
 import { RecordBento } from "./components/RecordBento";
 import { OwnerToolbar } from "./OwnerToolbar";
 import { ProofActionBar } from "./ProofActionBar";
-import { ViewTracker } from "./ViewTracker";
 
 import { DEFAULT_PROFILE_THEME } from "@/constants/profileThemes";
 import { curateProjects } from "@/lib/curation";
@@ -267,39 +264,25 @@ export default async function BuilderProofPage({
           a sent link. Keep generous bottom breathing room, lead with the
           subject up top. */}
       <div className="relative mx-auto flex max-w-[1100px] flex-col gap-10 px-6 pb-14 pt-6 sm:pb-20 sm:pt-8 md:gap-12 md:px-8 md:pb-28 md:pt-10">
-        {/* The record has two readers: the human bento below, and the agent
-            view (the JSON twin, rendered) the shell swaps in on toggle. */}
-        <AgentViewShell handle={handle} token={profileToken}>
-          <div className="flex flex-col gap-10 md:gap-12">
-            {/* The record as a wall of inspectable tiles — identity, featured
+        <div className="flex flex-col gap-10 md:gap-12">
+          {/* The record as a wall of inspectable tiles — identity, featured
                 work, about, cadence, skills, a vouch, the agent-readable twin,
                 links, and the rest of the work. Each tile is gated on real
                 data; a sparse record renders a smaller, honest wall. */}
-            <RecordBento
-              builder={toPublicClientBuilder(publicBuilder)}
-              handle={handle}
-              token={profileToken}
-              featuredProject={featuredProject}
-              otherProjects={otherProjects}
-              vouches={toPublicClientVouches(visibleVouches)}
-              projectCount={visibleProjects.length}
-              vouchCount={visibleVouches.length}
-              workEntryCount={visibleWorkEntries.length}
-              githubStats={visibleGithubStats ?? undefined}
-              nowMs={now.getTime()}
-            />
-
-            {/* Forward-looking band: targets (events + opportunities) the
-                record fits next. Reads only the public corpus + the builder's
-                own public tags/track/skills — renders nothing without a live,
-                actionable match. */}
-            <BuildingToward
-              builder={publicBuilder}
-              projects={visibleProjects}
-              now={now}
-            />
-          </div>
-        </AgentViewShell>
+          <RecordBento
+            builder={toPublicClientBuilder(publicBuilder)}
+            handle={handle}
+            token={profileToken}
+            featuredProject={featuredProject}
+            otherProjects={otherProjects}
+            vouches={toPublicClientVouches(visibleVouches)}
+            projectCount={visibleProjects.length}
+            vouchCount={visibleVouches.length}
+            workEntryCount={visibleWorkEntries.length}
+            githubStats={visibleGithubStats ?? undefined}
+            nowMs={now.getTime()}
+          />
+        </div>
 
         {/* The sticky share bar is hero-density only when there is real work to
             share. On a thin record it would float over empty canvas promoting a
@@ -339,7 +322,7 @@ export default async function BuilderProofPage({
               </Link>
               {" · "}
               <Link
-                href="/agents"
+                href="/developers"
                 className="text-foreground-secondary transition-colors hover:text-foreground"
                 title="JSON + MCP readable for AI hiring agents"
               >
@@ -350,14 +333,7 @@ export default async function BuilderProofPage({
         ) : null}
       </div>
 
-      <ViewTracker handle={handle} />
-      <OwnerToolbar
-        builderUid={builder.uid}
-        privacy={builder.privacy}
-        sectionOrder={builder.sectionOrder}
-        theme={builder.theme}
-        track={builder.track}
-      />
+      <OwnerToolbar builderUid={builder.uid} privacy={builder.privacy} />
     </div>
   );
 

@@ -14,11 +14,11 @@ const forbiddenRouteRoots = [
   "app/(public)/opportunities",
   "app/api/access-requests",
   "app/api/chapters",
-  "app/api/cohort",
   "app/api/cohorts",
   "app/api/employer",
   "app/api/operator",
-  "app/api/opportunities",
+  // `/api/opportunities` remains canonical while published CLI/MCP clients use
+  // the `/api/targets` compatibility alias.
   "app/api/organize",
   "app/api/partners",
   "app/api/pod",
@@ -28,11 +28,11 @@ const forbiddenRouteRoots = [
 const requiredRedirects = [
   {
     source: "/employer",
-    destination: "/discover",
+    destination: "/",
   },
   {
     source: "/university",
-    destination: "/discover",
+    destination: "/",
   },
   {
     source: "/dashboard",
@@ -40,11 +40,11 @@ const requiredRedirects = [
   },
   {
     source: "/discover/dashboard",
-    destination: "/discover/workspace",
+    destination: "/app",
   },
   {
     source: "/discover/dashboard/settings",
-    destination: "/discover/workspace/settings",
+    destination: "/app/settings",
   },
   {
     source: "/dashboard/log",
@@ -65,10 +65,6 @@ const requiredRedirects = [
   {
     source: "/dashboard/analytics",
     destination: "/app",
-  },
-  {
-    source: "/programs/:id",
-    destination: "/programs",
   },
 ];
 
@@ -167,6 +163,7 @@ for (const path of forbiddenRouteRoots) {
 }
 
 const nextConfig = readFileSync(join(appRoot, "next.config.mjs"), "utf8");
+const middleware = readFileSync(join(appRoot, "middleware.ts"), "utf8");
 const sitemapConfig = readFileSync(
   join(appRoot, "next-sitemap.config.cjs"),
   "utf8",
@@ -226,19 +223,28 @@ const seedEmulatorScript = readFileSync(
 );
 
 for (const { source, destination } of requiredRedirects) {
-  const sourcePattern = new RegExp(`source:\\s*["']${source}["']`);
-  const destinationPattern = new RegExp(
-    `destination:\\s*["']${destination}["']`,
-  );
-
-  if (!sourcePattern.test(nextConfig) || !destinationPattern.test(nextConfig)) {
+  const entry = `${JSON.stringify(source)}: ${JSON.stringify(destination)}`;
+  if (!middleware.includes(entry)) {
     failures.push(`Missing legacy redirect: ${source} -> ${destination}`);
   }
+}
+
+if (nextConfig.includes("async redirects()")) {
+  failures.push("Legacy redirects must stay consolidated in middleware.ts.");
+}
+
+if (
+  !middleware.includes('pathname.startsWith("/programs/")') ||
+  !middleware.includes('new URL("/programs", request.url)')
+) {
+  failures.push("Missing paused Programs detail compatibility redirect.");
 }
 
 for (const requiredProgramDeferral of [
   '"/programs"',
   '"/programs/*"',
+  '"/design"',
+  '"/design/*"',
   '"/signup"',
   '"/signin"',
 ]) {

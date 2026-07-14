@@ -5,6 +5,7 @@
  */
 
 import type {
+  CohortApplicationDetails,
   CohortCadence,
   CohortSessionStatus,
   CohortStatus,
@@ -30,14 +31,13 @@ export interface MembershipWire {
   status: MembershipStatus;
   role: MembershipRole;
   signals: MatchSignals;
+  application?: CohortApplicationDetails;
   source?: string;
   appliedAt: string;
   matchedAt?: string;
-}
-
-export interface ProposedGroup {
-  memberIds: string[];
-  rationale: string;
+  activatedAt?: string;
+  completedAt?: string;
+  withdrawnAt?: string;
 }
 
 export interface CohortWire {
@@ -65,6 +65,7 @@ export interface CohortSessionWire {
   cohortId: string;
   index: number;
   scheduledAt: string;
+  meetingUrl?: string;
   speaker?: SpeakerWire;
   focus?: string;
   status: CohortSessionStatus;

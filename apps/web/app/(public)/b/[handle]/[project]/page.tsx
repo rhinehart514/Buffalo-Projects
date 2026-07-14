@@ -6,7 +6,6 @@ import {
   toPublicClientVouches,
   toSerializable,
 } from "../components/builderPageHelpers";
-import { ViewTracker } from "../ViewTracker";
 
 import { ProjectPage } from "./ProjectPage";
 
@@ -301,7 +300,6 @@ export default async function ProjectDetailPage({
         projectPageUrl={projectPageUrl}
         gitHubActivity={clientGitHubActivity}
       />
-      <ViewTracker handle={handle} projectId={project.id} />
     </>
   );
 }

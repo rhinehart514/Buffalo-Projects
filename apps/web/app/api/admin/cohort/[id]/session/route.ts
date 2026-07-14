@@ -3,7 +3,11 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
-import { addSession, getCohort } from "@/services/cohortService";
+import {
+  addSession,
+  getCohort,
+  setSessionStatus,
+} from "@/services/cohortService";
 import type { Speaker, SpeakerSource } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
@@ -29,6 +33,7 @@ export async function POST(
     const body = (await request.json()) as {
       index?: number;
       scheduledAt?: string;
+      meetingUrl?: string;
       focus?: string;
       speaker?: {
         name?: string;
@@ -74,6 +79,9 @@ export async function POST(
     const sessionId = await addSession(id, {
       index: body.index,
       scheduledAt,
+      ...(body.meetingUrl?.trim()
+        ? { meetingUrl: body.meetingUrl.trim() }
+        : {}),
       ...(body.focus?.trim() ? { focus: body.focus.trim() } : {}),
       ...(speaker ? { speaker } : {}),
     });
@@ -87,6 +95,47 @@ export async function POST(
     return NextResponse.json(
       { ok: false, error: "Failed to schedule the session" },
       { status: 500 },
+    );
+  }
+}
+
+/** Close a scheduled session as done or canceled. */
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const admin = await verifyAdmin(request);
+  if (!admin) {
+    return NextResponse.json(
+      { ok: false, error: "Unauthorized" },
+      { status: 403 },
+    );
+  }
+  const { id } = await params;
+  try {
+    const body = (await request.json()) as {
+      sessionId?: string;
+      status?: "done" | "canceled";
+    };
+    if (
+      !body.sessionId ||
+      (body.status !== "done" && body.status !== "canceled")
+    ) {
+      return NextResponse.json(
+        { ok: false, error: "Session and a closing status are required." },
+        { status: 400 },
+      );
+    }
+    await setSessionStatus(id, body.sessionId, body.status);
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    logger.error("Update cohort session failed:", err);
+    return NextResponse.json(
+      {
+        ok: false,
+        error: err instanceof Error ? err.message : "Failed to update session",
+      },
+      { status: 409 },
     );
   }
 }

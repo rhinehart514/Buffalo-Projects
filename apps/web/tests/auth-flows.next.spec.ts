@@ -34,7 +34,7 @@ test.describe("Auth pages (Next)", () => {
       }
     });
 
-    await page.goto("/offline", { waitUntil: "domcontentloaded" });
+    await page.goto("/signin", { waitUntil: "domcontentloaded" });
     await page.evaluate(() => {
       localStorage.setItem(
         "auth-storage",

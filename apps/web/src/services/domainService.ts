@@ -181,13 +181,13 @@ export async function getBuilderByHandle(
     return builder;
   }
 
-  // Check new privacy field first, fall back to legacy profilePublic.
-  // Default to "public" — builders who never set privacy should be visible.
+  // Check the current field first. Only an explicit legacy profilePublic:true
+  // remains public; missing privacy is private.
   const privacy =
     builder.privacy ??
-    ((builder as unknown as { profilePublic?: boolean }).profilePublic === false
-      ? "private"
-      : "public");
+    ((builder as unknown as { profilePublic?: boolean }).profilePublic === true
+      ? "public"
+      : "private");
 
   if (privacy === "public") {
     return builder;
@@ -420,12 +420,8 @@ export async function createBuilder(data: {
     ...(data.aiTools?.length ? { aiTools: data.aiTools } : {}),
     ...(data.availability ? { availability: data.availability } : {}),
     ...(data.avatarUrl ? { avatarUrl: data.avatarUrl } : {}),
-    // Profile reachability is public by default — the page is the artifact a
-    // builder sends, so /b/[handle] works the moment a handle exists. Content
-    // still gates separately (projects default to "link"; the public serializer
-    // strips the rest). See CLAUDE.md "Privacy is two-tier". Flip this one line
-    // to make profiles private-by-default.
-    privacy: "public",
+    // A builder publishes deliberately after there is something worth sending.
+    privacy: "private",
     discovery: {
       enabled: false,
       allowedOrgTypes: ["recruiter", "accelerator"],

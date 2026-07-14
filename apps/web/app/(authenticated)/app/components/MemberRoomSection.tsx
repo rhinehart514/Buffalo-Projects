@@ -3,10 +3,9 @@
 /**
  * MemberRoomSection — the cohort loop once the builder is IN a room.
  *
- * Shown when membership is matched/active. The record stays the daily home; this
- * is the second loop made concrete: the cohort the builder belongs to, when it
- * next meets and who's speaking, and the room itself (the people, resolved from
- * memberships through `identities`, with the builder marked "You").
+ * Shown when membership is matched/active. This is the primary working room:
+ * when it meets, what each person is building, where they are blocked, and the
+ * concrete help they need this week.
  *
  * Honest by design: speaker, focus, and session only render when the operator
  * has actually set them — never a fabricated agenda or a placeholder speaker.
@@ -14,6 +13,8 @@
  */
 
 import { CalendarDays } from "lucide-react";
+
+import { WeeklyRoomCheckIn } from "./WeeklyRoomCheckIn";
 
 import { AvatarChip, Badge, StatusGlyph } from "@/components/ui-next";
 import type { CohortContext } from "@/services/cohortContextService";
@@ -75,12 +76,14 @@ function NextSession({ session }: { session: CohortSession }) {
 export function MemberRoomSection({
   context,
   selfBuilderId,
+  onChanged,
 }: {
   context: CohortContext;
   /** The signed-in builder's id, so they're marked "You" in the room. */
   selfBuilderId: string;
+  onChanged: () => void;
 }) {
-  const { cohort, members, nextSession, identities } = context;
+  const { cohort, members, nextSession, checkIns, identities } = context;
   if (!cohort) {
     return null;
   }
@@ -102,6 +105,12 @@ export function MemberRoomSection({
       }
       return 0;
     });
+  const checkInByBuilder = new Map(
+    checkIns.map((checkIn) => [checkIn.builderId, checkIn]),
+  );
+  const selfMembership = members.find(
+    (membership) => membership.builderId === selfBuilderId,
+  );
 
   return (
     <section aria-label="Your cohort" className="flex flex-col gap-4">
@@ -142,16 +151,31 @@ export function MemberRoomSection({
           </div>
         )}
 
+        {nextSession && selfMembership ? (
+          <div className="mt-4">
+            <WeeklyRoomCheckIn
+              cohortId={cohort.id}
+              session={nextSession}
+              signals={selfMembership.signals}
+              existing={checkInByBuilder.get(selfBuilderId)}
+              onSaved={onChanged}
+            />
+          </div>
+        ) : null}
+
         <div className="mt-5 border-t border-border pt-4">
           <p className="text-[11px] font-medium uppercase tracking-wide text-foreground-tertiary">
             The room
           </p>
-          <ul className="mt-3 flex flex-wrap gap-2">
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {people.map(({ membership, identity }) => {
               const isSelf = membership.builderId === selfBuilderId;
               const name = identity?.name ?? "Builder";
               return (
-                <li key={membership.id}>
+                <li
+                  key={membership.id}
+                  className="rounded-overlay border border-border p-3"
+                >
                   <AvatarChip
                     name={isSelf ? `${name} (You)` : name}
                     {...(identity?.avatarUrl
@@ -159,6 +183,25 @@ export function MemberRoomSection({
                       : {})}
                     {...(isSelf ? { selected: true } : {})}
                   />
+                  <p className="mt-2 text-[12.5px] leading-5 text-foreground-secondary">
+                    Building:{" "}
+                    {checkInByBuilder.get(membership.builderId)?.currentBuild ??
+                      membership.signals.currentBuild}
+                  </p>
+                  <p className="mt-1 text-[12.5px] leading-5 text-foreground-secondary">
+                    Blocked by:{" "}
+                    {checkInByBuilder.get(membership.builderId)?.blocker ??
+                      membership.signals.stuckOn}
+                  </p>
+                  {checkInByBuilder.get(membership.builderId)?.helpRequested ? (
+                    <p className="mt-1 text-[12.5px] leading-5 text-foreground">
+                      Needs:{" "}
+                      {
+                        checkInByBuilder.get(membership.builderId)
+                          ?.helpRequested
+                      }
+                    </p>
+                  ) : null}
                 </li>
               );
             })}

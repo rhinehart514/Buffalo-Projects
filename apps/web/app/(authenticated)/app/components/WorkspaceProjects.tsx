@@ -154,7 +154,7 @@ function ProjectCard({
         aria-controls={controls}
         aria-label={`Expand ${project.title}`}
         style={vtStyle(vtProject(project.id))}
-        className="group w-full rounded-shell text-left transition-opacity focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background hover:opacity-95"
+        className="group w-full rounded-shell text-left transition-opacity focus-ring hover:opacity-95"
       >
         {inner}
         <span className="mt-4 inline-flex items-center gap-1 text-[12px] font-medium text-foreground-secondary transition-colors group-hover:text-foreground">
@@ -176,7 +176,7 @@ function ProjectCard({
       aria-controls={controls}
       aria-label={`Expand ${project.title}`}
       style={vtStyle(vtProject(project.id))}
-      className="-mx-4 w-[calc(100%+2rem)] rounded-card px-4 py-4 text-left transition-colors hover:bg-muted/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="-mx-4 w-[calc(100%+2rem)] rounded-card px-4 py-4 text-left transition-colors hover:bg-muted/30 focus-ring"
     >
       {inner}
     </button>
@@ -275,7 +275,7 @@ function QuietRow({
       aria-expanded={open}
       aria-controls={controls}
       style={vtStyle(vtProject(project.id))}
-      className="flex min-h-11 w-full items-center justify-between gap-3 rounded-card px-3 py-2.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="flex min-h-11 w-full items-center justify-between gap-3 rounded-card px-3 py-2.5 text-left transition-colors hover:bg-muted/40 focus-ring"
       aria-label={`Expand ${project.title}`}
     >
       <span className="min-w-0 truncate text-[13px] text-foreground-secondary">

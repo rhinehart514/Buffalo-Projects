@@ -15,7 +15,6 @@ import {
 import { toast } from "sonner";
 
 import { AllActivityDrawer } from "./components/AllActivityDrawer";
-import { AnticipatoryHorizon } from "./components/AnticipatoryHorizon";
 import { ApplicantStateBand } from "./components/ApplicantStateBand";
 import { FeaturedRecord } from "./components/FeaturedRecord";
 import { MemberRoomSection } from "./components/MemberRoomSection";
@@ -46,14 +45,11 @@ import {
   Select,
   Skeleton,
   Textarea,
-  type Match,
 } from "@/components/ui-next";
 import { AmbientField } from "@/components/visual/AmbientField";
 import { ANIMATIONS } from "@/lib/animations";
 import { VT_RECORD, vtStyle } from "@/lib/continuity";
 import { curateProjects } from "@/lib/curation";
-import { deriveRoutingReadiness, qualifyingMatches } from "@/lib/readiness";
-import { useAuthStore } from "@/stores/authStore";
 import type { Project } from "@/types/domain";
 
 // ─── Quick-log composer (demoted: survives, but no longer the home) ──
@@ -196,10 +192,12 @@ export function HomeScreen() {
     fetchData,
   } = useAppData();
 
-  // The SECOND loop: the cohort layered on the record. Most builders are
-  // un-cohorted, so this resolves to a null membership (the applicant band's
-  // quiet invitation) for the common path. A failed read renders nothing.
-  const { context: cohortContext, loading: cohortLoading } = useCohortContext();
+  const {
+    context: cohortContext,
+    loading: cohortLoading,
+    error: cohortError,
+    reload: reloadCohort,
+  } = useCohortContext();
 
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [newProjectMode, setNewProjectMode] = useState<"url" | "photo">("url");
@@ -279,63 +277,6 @@ export function HomeScreen() {
     // atmosphere, not a dead near-black band. More shipping still reads louder.
     return Math.max(0.14, Math.min(1, weight / 5));
   }, [workEntries]);
-
-  // ── Routing readiness ("the product notices you") ──
-  // Derived from REAL record signal (matchable tags/domain + proven liveness),
-  // never a count or a meter. When unlocked, Opportunities becomes an adaptive
-  // destination and a single strong match may surface ambiently below.
-  const routing = useMemo(
-    () =>
-      builder
-        ? deriveRoutingReadiness({ builder, projects, workEntries })
-        : { unlocked: false, reason: "" },
-    [builder, projects, workEntries],
-  );
-
-  // Mirror the unlock into the auth store so the nav can reveal "Opportunities"
-  // adaptively. Not persisted — recomputed each session from the real record.
-  const setRoutingUnlocked = useAuthStore((s) => s.setRoutingUnlocked);
-  useEffect(() => {
-    setRoutingUnlocked(routing.unlocked);
-  }, [routing.unlocked, setRoutingUnlocked]);
-
-  // ── Opportunities band (the routing payoff, inline) ──
-  // Once routing unlocks, the workspace surfaces the builder's top QUALIFYING
-  // Buffalo matches right here — the payoff shows up where they already are —
-  // with the full set living in the /app/opportunities destination. Only the
-  // real matcher's output, only qualifying matches (scarcity), never fabricated.
-  const [matches, setMatches] = useState<Match[]>([]);
-  useEffect(() => {
-    if (!routing.unlocked || viewState !== "ready") {
-      setMatches([]);
-      return;
-    }
-    let cancelled = false;
-    void (async () => {
-      try {
-        const { getAuth } = await import("firebase/auth");
-        const token = await getAuth().currentUser?.getIdToken();
-        if (!token) {
-          return;
-        }
-        const res = await fetch("/api/opportunities?limit=12", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) {
-          return;
-        }
-        const data = (await res.json()) as { matches?: Match[] };
-        if (!cancelled) {
-          setMatches(qualifyingMatches(data.matches ?? []));
-        }
-      } catch {
-        // A failed match fetch simply means no band — never an error.
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [routing.unlocked, viewState]);
 
   // ── Ambient agent presence (the moat surface) ──
   // The open session subscribes to the SSE channel. On a real agent write we
@@ -723,6 +664,40 @@ export function HomeScreen() {
             transition={ANIMATIONS.transition.micro}
             className="flex flex-col gap-16"
           >
+            {cohortLoading ? (
+              <Skeleton variant="block" className="rounded-card" />
+            ) : cohortError ? (
+              <div
+                role="alert"
+                className="rounded-card border border-destructive/30 bg-destructive/5 p-4"
+              >
+                <p className="text-sm font-medium text-foreground">
+                  Your cohort could not load.
+                </p>
+                <p className="mt-1 text-[13px] text-foreground-secondary">
+                  This is a connection problem, not an empty application.
+                </p>
+                <Button
+                  className="mt-3"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => void reloadCohort()}
+                >
+                  Try again
+                </Button>
+              </div>
+            ) : cohortContext &&
+              (cohortContext.membership?.status === "matched" ||
+                cohortContext.membership?.status === "active") ? (
+              <MemberRoomSection
+                context={cohortContext}
+                selfBuilderId={builder.uid}
+                onChanged={() => void reloadCohort()}
+              />
+            ) : cohortContext ? (
+              <ApplicantStateBand membership={cohortContext.membership} />
+            ) : null}
+
             {recognition ? <RecognitionLine milestone={recognition} /> : null}
 
             {/* The record, project-centric. The focal owns the featured slot, so
@@ -749,47 +724,6 @@ export function HomeScreen() {
                 hasSiteUrl={projects.some((p) => Boolean(p.projectUrl))}
               />
             ) : null}
-
-            {/* The cohort — the SECOND loop, layered on the record. Most
-                builders are un-cohorted, so the honest default is the
-                applicant band's quiet invitation. Once matched/active, the
-                member room takes its place. A failed/absent read renders
-                nothing; loading shows a single Skeleton, never broken prose. */}
-            {cohortLoading ? (
-              <Skeleton variant="block" className="rounded-card" />
-            ) : cohortContext &&
-              (cohortContext.membership?.status === "matched" ||
-                cohortContext.membership?.status === "active") ? (
-              <MemberRoomSection
-                context={cohortContext}
-                selfBuilderId={builder.uid}
-              />
-            ) : cohortContext ? (
-              <ApplicantStateBand membership={cohortContext.membership} />
-            ) : null}
-
-            {/* The anticipatory horizon — the forward-pointing layer. Always
-                present (it's anticipation): real qualifying matches when routing
-                unlocks, an honest threshold teaser when not, and a progressive
-                map of what the work unlocks next (sources → matching →
-                witnessed). Past/shipped projects keep earning here, so retired
-                work never goes cold. */}
-            <AnticipatoryHorizon
-              matches={matches}
-              routingUnlocked={routing.unlocked}
-              routingReason={routing.reason}
-              githubConnected={githubConnected}
-              agentConnected={agentConnected}
-              hasVouch={vouches.length > 0}
-              completedCount={
-                projects.filter(
-                  (p) => p.stage === "launching" || p.stage === "scaling",
-                ).length
-              }
-              builderHandle={builder.handle ?? null}
-              evidenceTrack={builder.evidenceTrack}
-              hasSiteUrl={projects.some((p) => Boolean(p.projectUrl))}
-            />
 
             {/* Demoted quick-log + the quiet "all activity" link. */}
             {projects.length > 0 ? (

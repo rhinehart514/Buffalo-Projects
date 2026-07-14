@@ -6,6 +6,8 @@ module.exports = {
     "/api/*",
     "/edit/*",
     "/dashboard/*",
+    "/design",
+    "/design/*",
     "/settings/*",
     "/signin",
     "/signup",

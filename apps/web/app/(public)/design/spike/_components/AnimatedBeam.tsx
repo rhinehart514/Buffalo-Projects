@@ -15,7 +15,7 @@ import { COLOR_PRIMITIVES } from "@/tokens/primitives/colors";
  *     travelling light.
  * Otherwise faithful to the source — the real external component.
  */
-export interface AnimatedBeamProps {
+interface AnimatedBeamProps {
   className?: string;
   containerRef: RefObject<HTMLElement | null>;
   fromRef: RefObject<HTMLElement | null>;

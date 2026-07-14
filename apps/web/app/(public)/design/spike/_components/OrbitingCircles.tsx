@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  * Otherwise faithful to the source — this is the real external component, not a
  * hand-rolled lookalike.
  */
-export interface OrbitingCirclesProps extends React.HTMLAttributes<HTMLDivElement> {
+interface OrbitingCirclesProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;
   children?: React.ReactNode;
   reverse?: boolean;

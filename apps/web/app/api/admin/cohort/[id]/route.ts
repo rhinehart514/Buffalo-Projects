@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
-import { getCohort, getCohortSessions } from "@/services/cohortService";
+import {
+  getCohort,
+  getCohortSessions,
+  setCohortStatus,
+} from "@/services/cohortService";
 import { getBuilderSummaries } from "@/services/domainService";
 import { listCohortMembers } from "@/services/membershipService";
+import type { CohortStatus } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 /**
@@ -50,6 +55,41 @@ export async function GET(
     return NextResponse.json(
       { ok: false, error: "Failed to load cohort" },
       { status: 500 },
+    );
+  }
+}
+
+/** Move the room through its real operating lifecycle. */
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const admin = await verifyAdmin(request);
+  if (!admin) {
+    return NextResponse.json(
+      { ok: false, error: "Unauthorized" },
+      { status: 403 },
+    );
+  }
+  const { id } = await params;
+  try {
+    const body = (await request.json()) as { status?: CohortStatus };
+    if (body.status !== "active" && body.status !== "completed") {
+      return NextResponse.json(
+        { ok: false, error: "Status must be active or completed." },
+        { status: 400 },
+      );
+    }
+    await setCohortStatus(id, body.status);
+    return NextResponse.json({ ok: true, data: { id, status: body.status } });
+  } catch (err) {
+    logger.error("Update cohort status failed:", err);
+    return NextResponse.json(
+      {
+        ok: false,
+        error: err instanceof Error ? err.message : "Failed to update cohort",
+      },
+      { status: 409 },
     );
   }
 }

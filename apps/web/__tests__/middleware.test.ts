@@ -256,6 +256,62 @@ describe("middleware — auth cookie check", () => {
 // cohort-first IA rebuild)
 // =====================================================================
 describe("middleware — legacy redirects", () => {
+  it("routes retired public surfaces only to live destinations", async () => {
+    const middleware = await getMiddleware();
+    const cases = [
+      ["/employer", "/"],
+      ["/university", "/"],
+      ["/builders", "/"],
+      ["/how-it-works", "/#how-it-works"],
+      ["/agents", "/developers"],
+      ["/mentors", "/#how-it-works"],
+      ["/discover/dashboard", "/app"],
+      ["/discover/dashboard/settings", "/app/settings"],
+    ] as const;
+
+    for (const [source, destination] of cases) {
+      const response = middleware(
+        createMockRequest(`http://localhost:3000${source}`) as any,
+      );
+      expect(response.type).toBe("redirect");
+      expect(new URL(response.redirectUrl).pathname).toBe(
+        new URL(destination, "http://localhost:3000").pathname,
+      );
+      expect(new URL(response.redirectUrl).hash).toBe(
+        new URL(destination, "http://localhost:3000").hash,
+      );
+      expect(response.status).toBe(307);
+    }
+  });
+
+  it("keeps paused product and Programs detail URLs compatible", async () => {
+    const middleware = await getMiddleware();
+
+    for (const source of ["/opportunities/funding", "/cohorts/first-room"]) {
+      const response = middleware(
+        createMockRequest(`http://localhost:3000${source}`) as any,
+      );
+      expect(new URL(response.redirectUrl).pathname).toBe("/app");
+    }
+
+    const program = middleware(
+      createMockRequest("http://localhost:3000/programs/example") as any,
+    );
+    expect(new URL(program.redirectUrl).pathname).toBe("/programs");
+  });
+
+  it("hides design labs in production", async () => {
+    process.env["NODE_ENV"] = "production";
+    const middleware = await getMiddleware();
+    const response = middleware(
+      createMockRequest("http://localhost:3000/design/system") as any,
+    );
+
+    expect(response.type).toBe("redirect");
+    expect(new URL(response.redirectUrl).pathname).toBe("/");
+    expect(response.status).toBe(307);
+  });
+
   it("redirects /profile to /app with 307", async () => {
     const middleware = await getMiddleware();
     const request = createMockRequest("http://localhost:3000/profile");
@@ -350,41 +406,6 @@ describe("middleware — retired coming soon mode", () => {
     expect(appResponse.type).toBe("redirect");
     expect(appResponse.redirectUrl).toContain("/signin");
     expect(appResponse.redirectUrl).toContain("redirect=%2Fapp%2Fsettings");
-  });
-});
-
-// =====================================================================
-// Local project cookie access
-// =====================================================================
-// NOTE: /project/CODE paths hit the legacy redirect FIRST (to canonical app detail),
-// so the local cookie check at the bottom of the middleware only applies
-// to project paths that weren't caught by the legacy redirect. In practice,
-// legacy project routes now canonicalize before local cookie handling.
-describe("middleware — local project cookie", () => {
-  it("/project/BUF-ABCD is caught by legacy redirect before cookie check", async () => {
-    const middleware = await getMiddleware();
-    const request = createMockRequest(
-      "http://localhost:3000/project/BUF-ABCD",
-      { bp_local_projects: "BUF-ABCD|BUF-EFGH" },
-    );
-    const response = middleware(request as any);
-
-    // Legacy redirect takes priority — redirects to /app/BUF-ABCD
-    expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/app/BUF-ABCD");
-    expect(response.status).toBe(307);
-  });
-
-  it("/project/invalid-code also gets legacy redirect", async () => {
-    const middleware = await getMiddleware();
-    const request = createMockRequest(
-      "http://localhost:3000/project/invalid-code",
-      { bp_local_projects: "invalid-code" },
-    );
-    const response = middleware(request as any);
-
-    expect(response.type).toBe("redirect");
-    expect(response.redirectUrl).toContain("/app/invalid-code");
   });
 });
 

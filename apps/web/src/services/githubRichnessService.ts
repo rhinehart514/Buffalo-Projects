@@ -162,7 +162,7 @@ export function mapPullRequestToEntry(
         message: title,
       },
       title,
-      visibility: "public",
+      visibility: "private",
       sourceRef: prSourceRef(pr.repoFullName, pr.number),
       occurredAt,
     },
@@ -197,7 +197,7 @@ export function mapIssueToEntry(
         message: title,
       },
       title,
-      visibility: "public",
+      visibility: "private",
       sourceRef: issueSourceRef(issue.repoFullName, issue.number),
       occurredAt,
     },
@@ -331,7 +331,7 @@ export async function backfillGitHubRichness(
   accessToken: string,
   username: string,
   projects: Project[],
-  opts?: { octokit?: Octokit },
+  opts?: { octokit?: Octokit; selectedRepos?: ReadonlySet<string> },
 ): Promise<RichnessBackfillResult> {
   const octokit = opts?.octokit ?? new Octokit({ auth: accessToken });
   let prsCreated = 0;
@@ -342,6 +342,12 @@ export async function backfillGitHubRichness(
       octokit,
     });
     for (const pr of prs) {
+      if (
+        opts?.selectedRepos &&
+        !repoMatchesSelection(pr.repoFullName, opts.selectedRepos)
+      ) {
+        continue;
+      }
       const mapped = mapPullRequestToEntry(pr, projects);
       if (!mapped) {
         continue;
@@ -363,6 +369,12 @@ export async function backfillGitHubRichness(
   try {
     const issues = await fetchRecentIssues(accessToken, username, { octokit });
     for (const issue of issues) {
+      if (
+        opts?.selectedRepos &&
+        !repoMatchesSelection(issue.repoFullName, opts.selectedRepos)
+      ) {
+        continue;
+      }
       const mapped = mapIssueToEntry(issue, projects);
       if (!mapped) {
         continue;
@@ -391,6 +403,15 @@ export async function backfillGitHubRichness(
   }
 
   return { prsCreated, issuesCreated };
+}
+
+function repoMatchesSelection(
+  repoFullName: string,
+  selectedRepos: ReadonlySet<string>,
+): boolean {
+  const key = normalizeRepoKey(repoFullName);
+  const name = key.split("/").at(-1) ?? key;
+  return selectedRepos.has(key) || selectedRepos.has(name);
 }
 
 /**

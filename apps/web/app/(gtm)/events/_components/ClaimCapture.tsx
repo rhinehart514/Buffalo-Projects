@@ -16,7 +16,7 @@ import { DURATION, EASE, settle } from "@/lib/animations";
  * follow-up. Event additions and corrections enter a review queue; they are
  * never rendered as live or verified until a human confirms them.
  */
-export type Relationship =
+type Relationship =
   | "attended"
   | "started_project"
   | "volunteered"
@@ -58,9 +58,9 @@ const MODE_LABELS: Record<
   },
 };
 
-export type ClaimKind = "room" | "suggest" | "notify" | "confirm";
+type ClaimKind = "room" | "suggest" | "notify" | "confirm";
 
-export interface ClaimTarget {
+interface ClaimTarget {
   kind: ClaimKind;
   eventId?: string | null;
   eventName?: string | null;

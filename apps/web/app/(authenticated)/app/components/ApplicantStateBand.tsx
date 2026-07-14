@@ -3,8 +3,9 @@
 /**
  * ApplicantStateBand — the cohort loop's applicant-facing state on the home.
  *
- * The record is the daily home; the cohort is a SECOND loop layered on it. Most
- * builders are un-cohorted, so the honest default here is an applicant state,
+ * The cohort is the home. Before a room is formed, the honest state is the
+ * builder's application rather than an invented member experience.
+ * Most builders are un-cohorted, so the honest default here is an applicant state,
  * not a member room. This band renders the four pre-membership states; once a
  * builder is matched/active the home shows MemberRoomSection instead.
  *

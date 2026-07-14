@@ -15,24 +15,9 @@ import {
 import { type HandleStatus } from "@/components/auth/HandleInput";
 import { Loader2 } from "@/icons";
 import { suggestHandle } from "@/lib/handle";
-import { JOIN_DRAFT_KEY } from "@/lib/joinDraft";
 import { auth } from "@/services/firebase";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
-
-/** Returns true if a non-empty join draft is waiting in sessionStorage. */
-function hasPendingDraft(): boolean {
-  try {
-    const raw = sessionStorage.getItem(JOIN_DRAFT_KEY);
-    if (!raw) {
-      return false;
-    }
-    const parsed = JSON.parse(raw) as { candidates?: unknown[] };
-    return Array.isArray(parsed.candidates) && parsed.candidates.length > 0;
-  } catch {
-    return false;
-  }
-}
 
 interface BuilderProfile {
   handle?: string;
@@ -101,10 +86,7 @@ function LinkedInCompleteInner() {
         if (res.ok) {
           const data = (await res.json()) as { builder: BuilderProfile | null };
           if (data.builder?.handle) {
-            // If a join draft is waiting (builder pasted work before LinkedIn
-            // OAuth), route back into the join flow to save it. Otherwise go
-            // straight to the workspace.
-            router.replace(hasPendingDraft() ? "/join" : "/app");
+            router.replace("/app");
             return;
           }
           setProfile(data.builder ?? null);
@@ -186,10 +168,7 @@ function LinkedInCompleteInner() {
         setSubmitting(false);
         return;
       }
-      // If a join draft is waiting, route back into the join flow to save it.
-      // The join orchestrator detects the authed builder with no defaultProjectId
-      // and runs the work step → save path.
-      router.replace(hasPendingDraft() ? "/join" : "/app");
+      router.replace("/app");
     } catch (err) {
       logger.error("Failed to claim handle:", err);
       toast.error("Something went wrong. Please try again.");

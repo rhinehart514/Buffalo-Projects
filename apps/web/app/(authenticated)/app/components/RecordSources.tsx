@@ -55,7 +55,7 @@ export function RecordSources({
             <li key={source.label}>
               <Link
                 href={source.href}
-                className="-mx-3 flex h-full items-start gap-3 rounded-overlay px-3 py-2.5 transition-colors hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="-mx-3 flex h-full items-start gap-3 rounded-overlay px-3 py-2.5 transition-colors hover:bg-muted/40 focus-ring"
               >
                 <Icon
                   size={16}

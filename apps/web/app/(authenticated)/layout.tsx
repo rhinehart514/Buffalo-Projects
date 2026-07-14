@@ -96,10 +96,8 @@ export default function AuthenticatedLayout({
     );
   }
 
-  // /app/* routes own their chrome via the WorkspaceShell (icon rail + project
-  // list + dusk theme) in app/layout.tsx — render children bare so the shell
-  // fills the viewport. Other authenticated routes (e.g. /admin) keep the
-  // classic SidebarDock + offset main.
+  // /app/* routes own their compact chrome in app/layout.tsx. Other
+  // authenticated routes (for example /admin) keep the operator sidebar.
   const inWorkspace = pathname === "/app" || pathname.startsWith("/app/");
   if (inWorkspace) {
     return <>{children}</>;

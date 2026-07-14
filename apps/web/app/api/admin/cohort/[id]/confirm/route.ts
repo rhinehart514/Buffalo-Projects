@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
-import { getCohort } from "@/services/cohortService";
-import { confirmMembership } from "@/services/membershipService";
+import {
+  CohortMembershipError,
+  confirmMemberships,
+} from "@/services/membershipService";
 import { logger } from "@/utils/logger";
 
 /**
@@ -33,21 +35,19 @@ export async function POST(
       );
     }
 
-    const cohort = await getCohort(id);
-    if (!cohort) {
-      return NextResponse.json(
-        { ok: false, error: "Cohort not found" },
-        { status: 404 },
-      );
-    }
-
-    await Promise.all(ids.map((mid) => confirmMembership(mid, id)));
+    const confirmed = await confirmMemberships(ids, id);
 
     return NextResponse.json({
       ok: true,
-      data: { cohortId: id, confirmed: ids.length },
+      data: { cohortId: id, confirmed },
     });
   } catch (err) {
+    if (err instanceof CohortMembershipError) {
+      return NextResponse.json(
+        { ok: false, error: err.message, code: err.code },
+        { status: 409 },
+      );
+    }
     logger.error("Confirm cohort members failed:", err);
     return NextResponse.json(
       { ok: false, error: "Failed to confirm members" },

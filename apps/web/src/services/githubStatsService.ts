@@ -121,7 +121,9 @@ export async function fetchGitHubStats(
             message: (c.commit.message || "").split("\n")[0]!.slice(0, 120),
             date: c.commit.author?.date || c.commit.committer?.date || "",
             repo: repo.name,
-            sha: c.sha.slice(0, 7),
+            // Keep the full provider identifier for deterministic ingestion;
+            // WorkEntry presentation truncates it separately.
+            sha: c.sha,
           });
         }
       } catch (_err) {

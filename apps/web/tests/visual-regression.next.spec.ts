@@ -88,20 +88,7 @@ test.describe("Visual regression — public surfaces", { tag: "@visual" }, () =>
     });
   });
 
-  test("/design/synthesis reveal set-piece", async ({ page }) => {
-    await page.goto("/design/synthesis", { waitUntil: "networkidle" });
-    await stabilize(page);
-    // The reveal animates; with motion frozen it should rest at its final
-    // composition (through-line + 3 true-value stats). Slightly looser to
-    // absorb any settle end-state sub-pixel variance.
-    await expect(page).toHaveScreenshot("design-synthesis.png", {
-      fullPage: true,
-      animations: "disabled",
-      maxDiffPixelRatio: DEFAULT_DIFF_RATIO,
-    });
-  });
-
-  test("/join — the work-paste entry", async ({ page }) => {
+  test("/join cohort application", async ({ page }) => {
     await page.goto("/join", { waitUntil: "networkidle" });
     await stabilize(page);
     await expect(page).toHaveScreenshot("join.png", {

@@ -183,9 +183,8 @@ export function RecordBento({
             </BentoTile>
           ) : null}
 
-          {/* Named witnesses to the work — provenance, not endorsement —
-              rendered as the canonical proof ledger (glyph-led hairline rows,
-              one quiet verified check, never a colored status dot). */}
+          {/* Named witnesses to the work — provenance, not endorsement or
+              identity verification — rendered as the canonical proof ledger. */}
           {ledgerVouches.length > 0 ? (
             <BentoTile
               span={2}
@@ -212,10 +211,11 @@ export function RecordBento({
               links never out-weigh the work (work-first deference). */}
           {links.length > 0 ? <LinksTile links={links} /> : null}
 
-          {/* The agent-readable twin — demoted to a quiet supporting tile, never
-              the bold inverted signature on a sparse record. The work focal owns
-              the loudest object; this is the proof a non-human can read it too. */}
-          <AgentReadableTile handle={handle} token={token} />
+          {/* Machine-readable access stays available at the JSON route, but it
+              only earns human-facing chrome after the record has real work. */}
+          {!isSparse ? (
+            <AgentReadableTile handle={handle} token={token} />
+          ) : null}
         </Bento>
       </m.div>
 
@@ -547,8 +547,6 @@ function VouchLedger({ vouches }: { vouches: PublicVouch[] }) {
           // The attestation reads as the primary claim; the witness signs it.
           primary: vouch.text ? `“${vouch.text}”` : name,
           secondary: vouch.text ? (role ? `${name} · ${role}` : name) : role,
-          // Redeemed vouches (completedAt set) carry the quiet verified check.
-          verified: Boolean(vouch.completedAt),
         };
       }),
     },

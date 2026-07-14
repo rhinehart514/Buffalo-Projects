@@ -50,6 +50,17 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
+    if (
+      body.targetSize !== undefined &&
+      (!Number.isInteger(body.targetSize) ||
+        body.targetSize < 4 ||
+        body.targetSize > 6)
+    ) {
+      return NextResponse.json(
+        { ok: false, error: "A cohort holds 4 to 6 builders." },
+        { status: 400 },
+      );
+    }
     const id = await createCohort({
       name: body.name,
       ...(body.cadence ? { cadence: body.cadence } : {}),

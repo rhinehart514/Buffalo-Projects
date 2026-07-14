@@ -1,115 +1,75 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-test.describe("Landing Page", () => {
+test.describe("cohort-first landing", () => {
   test.setTimeout(60_000);
 
   test.beforeEach(async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded", timeout: 45_000 });
-    await expect(
-      page.getByRole("heading", {
-        level: 1,
-        name: "Start with what you shipped",
-      }),
-    ).toBeVisible({ timeout: 15_000 });
-    // let the pixel-reveal overlay finish so below-fold clicks aren't blocked
-    await page.waitForTimeout(1800);
   });
 
-  test("renders the hero: headline, composer, and account paths", async ({
+  test("states the room promise and offers one application path", async ({
     page,
   }) => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Start with what you shipped",
+        name: "Build here, with people who help.",
       }),
     ).toBeVisible();
     await expect(
-      page.getByText(
-        /Turn any link, file, screenshot, or note into a project record/i,
-      ),
+      page.getByText("The first Buffalo cohort is forming"),
     ).toBeVisible();
     await expect(
-      page.getByPlaceholder(/paste a link or describe the project/i),
+      page.getByRole("link", { name: "Apply to the first cohort" }),
+    ).toHaveAttribute("href", "/join");
+    await expect(
+      page.getByText("Bring one thing you are building."),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Create project" }),
-    ).toBeVisible();
-    // an account path in the nav and a /join path in the main content
-    await expect(page.locator('header a[href*="/join"]:visible')).toBeVisible();
-    await expect(page.locator('main a[href*="/join"]').first()).toBeVisible();
-  });
-
-  test("shows the scroll-based feature story", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", {
-        name: "One link that explains everything you've built.",
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "It writes itself from your tools." }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Built to be read by AI, too." }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Show what you shipped." }),
+      page.getByText("Name the blocker slowing you down."),
     ).toBeVisible();
   });
 
-  test("closing CTA routes into the project-first join flow", async ({
-    page,
-  }) => {
-    await page.getByRole("link", { name: "Start with one project" }).click();
-
-    await expect(page).toHaveURL(/\/join/, { timeout: 15_000 });
+  test("does not restore record-first acquisition", async ({ page }) => {
+    await expect(page.getByText("Start my record")).toHaveCount(0);
+    await expect(page.getByText("Agent-readable")).toHaveCount(0);
+    await expect(
+      page.getByText("It writes itself from your tools."),
+    ).toHaveCount(0);
   });
 
-  test("desktop landing has no horizontal overflow", async ({ page }) => {
+  test("has no horizontal overflow", async ({ page }) => {
     const dimensions = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
     }));
-
     expect(dimensions.scrollWidth).toBeLessThanOrEqual(
       dimensions.clientWidth + 1,
     );
   });
 
-  test("no console errors", async ({ page }) => {
+  test("has no page errors", async ({ page }) => {
     const errors: string[] = [];
-    page.on("pageerror", (err) => errors.push(err.message));
-
+    page.on("pageerror", (error) => errors.push(error.message));
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(
-      page.getByRole("heading", {
-        level: 1,
-        name: "Start with what you shipped",
-      }),
+      page.getByRole("heading", { name: "Build here, with people who help." }),
     ).toBeVisible();
-
     expect(errors).toEqual([]);
   });
 });
 
-test.describe("Landing Page — Mobile (390px)", () => {
+test.describe("cohort-first landing on mobile", () => {
   test.setTimeout(60_000);
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("composer visible, no viewport overflow", async ({ page }) => {
+  test("keeps the application action visible without overflow", async ({
+    page,
+  }) => {
     await page.goto("/", { waitUntil: "domcontentloaded", timeout: 45_000 });
-
     await expect(
-      page.getByRole("heading", {
-        level: 1,
-        name: "Start with what you shipped",
-      }),
-    ).toBeVisible({ timeout: 15_000 });
-    await expect(
-      page.getByPlaceholder(/paste a link or describe the project/i),
+      page.getByRole("link", { name: "Apply to the first cohort" }),
     ).toBeVisible();
-    await page.waitForTimeout(750);
-
     const dimensions = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,

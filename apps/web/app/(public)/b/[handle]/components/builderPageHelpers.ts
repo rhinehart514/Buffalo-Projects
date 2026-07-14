@@ -1,9 +1,5 @@
 import type { PublicBuilder, PublicProject, PublicVouch } from "./publicTypes";
 
-import type { PROOF_PAGE_SECTIONS } from "@/constants/proofPageSections";
-
-type ProofPageSection = (typeof PROOF_PAGE_SECTIONS)[number];
-
 // ── Serialization ───────────────────────────────────────────────────
 
 function serializeValue(value: unknown): unknown {
@@ -77,13 +73,6 @@ export function toPublicClientVouches(vouches: PublicVouch[]): PublicVouch[] {
 }
 
 // ── Visibility / token helpers ──────────────────────────────────────
-
-export function isProjectVisible(project: PublicProject, token?: string) {
-  if (project.privacy === "public") {
-    return true;
-  }
-  return Boolean(token && project.shareToken === token);
-}
 
 export function hasVisibleProjectScope(
   projectId: string | undefined,
@@ -174,44 +163,6 @@ export function formatDisplayName(name: string): string {
   // A real multi-word lowercase name — Title-case it.
   return trimmed.replace(/\b\p{L}/gu, (ch) => ch.toUpperCase());
 }
-
-// ── Owner empty-state copy ──────────────────────────────────────────
-
-/**
- * Builder-mode ghost CTAs shown only to the page owner when a section
- * has no content. External viewers see empty sections collapse entirely.
- */
-export const SECTION_EMPTY_COPY: Partial<
-  Record<ProofPageSection, { message: string; actionLabel: string }>
-> = {
-  projects: {
-    message: "No projects yet.",
-    actionLabel: "Add a project",
-  },
-  vouches: {
-    message: "Your first vouch goes here.",
-    actionLabel: "Share your vouch link",
-  },
-  metrics: {
-    message: "No impact metrics yet.",
-    actionLabel: "Add impact metrics",
-  },
-  "github-activity": {
-    message: "No recent activity yet.",
-    actionLabel: "Add evidence",
-  },
-};
-
-// Per-section eyebrow for the owner-only empty states. Without this every
-// empty section rendered the same hardcoded "THE JOURNEY" label, so two empty
-// sections read as a duplicate. Each section names itself instead.
-export const SECTION_EMPTY_EYEBROW: Partial<Record<ProofPageSection, string>> =
-  {
-    projects: "Projects",
-    vouches: "Witnessed work",
-    metrics: "Impact",
-    "github-activity": "Activity",
-  };
 
 // ── Content helpers ─────────────────────────────────────────────────
 

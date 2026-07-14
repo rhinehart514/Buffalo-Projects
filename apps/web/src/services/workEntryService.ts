@@ -162,7 +162,7 @@ export async function createWorkEntriesFromCommits(
       continue;
     }
 
-    // Dedup by SHA
+    // Compatibility with entries created before deterministic document ids.
     const existing = await ref
       .where("githubData.sha", "==", commit.sha.slice(0, 7))
       .limit(1)
@@ -173,6 +173,9 @@ export async function createWorkEntriesFromCommits(
 
     const repoUrl = commit.repoUrl || `https://github.com/${commit.repo}`;
     const occurredAt = new Date(commit.date);
+    if (Number.isNaN(occurredAt.getTime())) {
+      continue;
+    }
     const title = (commit.message || "").split("\n")[0]!.slice(0, 120);
     const rawEvent = await createRawWorkEventIdempotent(builderId, {
       source: "github_commit",
@@ -191,8 +194,7 @@ export async function createWorkEntriesFromCommits(
       },
     });
 
-    const entry: Omit<WorkEntry, "id"> = {
-      builderId,
+    const result = await createWorkEntryIdempotent(builderId, commit.sha, {
       source: "github_commit",
       projectId: matchProject(repoUrl, projects),
       rawEventIds: [rawEvent.id],
@@ -203,18 +205,12 @@ export async function createWorkEntriesFromCommits(
         message: title,
       },
       title,
-      visibility: "public",
-      dateKey: toDateKey(occurredAt),
+      visibility: "private",
       occurredAt,
-      createdAt: new Date(),
-    };
-
-    await ref.add({
-      ...entry,
-      occurredAt: FieldValue.serverTimestamp(),
-      createdAt: FieldValue.serverTimestamp(),
     });
-    created++;
+    if (result.created) {
+      created++;
+    }
   }
 
   return created;
@@ -241,7 +237,7 @@ export async function createWorkEntriesFromReleases(
   let created = 0;
 
   for (const release of releases) {
-    // Dedup by tag + repo
+    // Compatibility with entries created before deterministic document ids.
     const existing = await ref
       .where("githubData.releaseTag", "==", release.tag)
       .where("githubData.repoName", "==", release.repo)
@@ -253,6 +249,9 @@ export async function createWorkEntriesFromReleases(
 
     const repoUrl = release.repoUrl || `https://github.com/${release.repo}`;
     const occurredAt = new Date(release.date);
+    if (Number.isNaN(occurredAt.getTime())) {
+      continue;
+    }
     const title = release.name || `Release ${release.tag}`;
     const rawEvent = await createRawWorkEventIdempotent(builderId, {
       source: "github_release",
@@ -270,8 +269,8 @@ export async function createWorkEntriesFromReleases(
       },
     });
 
-    const entry: Omit<WorkEntry, "id"> = {
-      builderId,
+    const sourceRef = `${release.repo}:${release.tag}`;
+    const result = await createWorkEntryIdempotent(builderId, sourceRef, {
       source: "github_release",
       projectId: matchProject(repoUrl, projects),
       rawEventIds: [rawEvent.id],
@@ -282,18 +281,12 @@ export async function createWorkEntriesFromReleases(
         releaseName: release.name,
       },
       title,
-      visibility: "public",
-      dateKey: toDateKey(occurredAt),
+      visibility: "private",
       occurredAt,
-      createdAt: new Date(),
-    };
-
-    await ref.add({
-      ...entry,
-      occurredAt: FieldValue.serverTimestamp(),
-      createdAt: FieldValue.serverTimestamp(),
     });
-    created++;
+    if (result.created) {
+      created++;
+    }
   }
 
   return created;
@@ -462,6 +455,8 @@ export async function createManualWorkEntry(
     evidenceLinks?: string[];
     photoUrls?: string[];
     agentDrafted?: boolean;
+    /** Provider event time. Integrations must preserve this rather than ingest time. */
+    occurredAt?: Date;
   },
 ): Promise<WorkEntry> {
   // Ownership invariant (mirrors the schema's superRefine, enforced here as
@@ -474,6 +469,7 @@ export async function createManualWorkEntry(
     );
   }
   const now = new Date();
+  const occurredAt = data.occurredAt ?? now;
   const source = data.source ?? "manual";
   // Write-trust by source (single policy, src/lib/writeTrust.ts): high-trust
   // sources (own GitHub / own agent / cli / mcp / hand-typed) keep their
@@ -491,7 +487,7 @@ export async function createManualWorkEntry(
     rawSummary: data.rawSummary ?? data.annotation,
     rawUrl: data.rawUrl,
     providerData: data.providerData,
-    occurredAt: now,
+    occurredAt,
     extractionStatus: "extracted",
   });
 
@@ -518,21 +514,21 @@ export async function createManualWorkEntry(
     title: data.title,
     annotation: data.annotation,
     visibility: trust.visibility,
-    dateKey: toDateKey(now),
+    dateKey: toDateKey(occurredAt),
     narrative: data.narrative,
     metric: data.metric,
     evidenceLinks: data.evidenceLinks,
     photoUrls: data.photoUrls,
     sourceRef: data.sourceRef,
     agentDrafted: trust.agentDrafted,
-    occurredAt: now,
+    occurredAt,
     createdAt: now,
   };
 
   // Strip undefined fields — Firestore rejects them.
   const payload: Record<string, unknown> = {
     ...entry,
-    occurredAt: FieldValue.serverTimestamp(),
+    occurredAt,
     createdAt: FieldValue.serverTimestamp(),
   };
   Object.keys(payload).forEach((k) => {

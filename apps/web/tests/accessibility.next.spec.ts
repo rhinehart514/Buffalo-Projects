@@ -22,16 +22,6 @@ test.describe("Accessibility — axe-core Audits", () => {
     });
   });
 
-  test("/agents has no accessibility violations", async ({ page }) => {
-    await page.goto("/agents", { waitUntil: "domcontentloaded" });
-    await injectAxe(page);
-    await checkA11y(page, undefined, {
-      axeOptions: { runOnly: ["wcag2a", "wcag2aa"] },
-      detailedReport: true,
-      detailedReportOptions: { html: true },
-    });
-  });
-
   test("/developers has no accessibility violations", async ({ page }) => {
     await page.goto("/developers", { waitUntil: "domcontentloaded" });
     await injectAxe(page);
@@ -119,7 +109,6 @@ test.describe("Accessibility — Heading Hierarchy", () => {
   const pages = [
     { path: "/", name: "Home" },
     { path: "/join", name: "Join" },
-    { path: "/agents", name: "Agents" },
     { path: "/developers", name: "Developers" },
   ];
 

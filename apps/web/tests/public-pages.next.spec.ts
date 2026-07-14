@@ -34,7 +34,7 @@ test.describe("Public Pages — Home", () => {
       }
     });
 
-    await page.goto("/offline", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await page.evaluate(() => {
       localStorage.setItem(
         "auth-storage",
@@ -59,21 +59,13 @@ test.describe("Public Pages — Home", () => {
   });
 });
 
-test.describe("Public Pages — Agents (AEO docs)", () => {
-  test("renders the side-rail docs with question-shaped sections", async ({
-    page,
-  }) => {
-    await page.goto("/agents", { waitUntil: "domcontentloaded" });
+test.describe("Public Pages — Developers", () => {
+  test("renders the machine-readable developer reference", async ({ page }) => {
+    await page.goto("/developers", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("h1")).toContainText(
-      "Built to be read by your assistant.",
-    );
+    await expect(page.locator("h1")).toContainText("machine-readable");
     await expect(page.getByText("On this page")).toBeVisible();
-    await expect(
-      page.getByRole("heading", {
-        name: /what is buffalo projects, for an agent/i,
-      }),
-    ).toBeVisible();
+    await expect(page.locator("#mcp-tools")).toBeVisible();
   });
 });
 

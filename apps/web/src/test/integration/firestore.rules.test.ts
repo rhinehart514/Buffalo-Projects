@@ -26,7 +26,7 @@ describe("Firestore launch privacy rules", () => {
     await testEnv.clearFirestore();
   });
 
-  it("exposes public builders and keeps private builders private", async () => {
+  it("keeps full builder documents owner/admin-only regardless of public profile", async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), "builders/public-builder"), {
         privacy: "public",
@@ -40,7 +40,7 @@ describe("Firestore launch privacy rules", () => {
 
     const anonDb = testEnv.unauthenticatedContext().firestore();
     await expect(
-      assertSucceeds(getDoc(doc(anonDb, "builders/public-builder"))),
+      assertFails(getDoc(doc(anonDb, "builders/public-builder"))),
     ).resolves.toBeDefined();
     await expect(
       assertFails(getDoc(doc(anonDb, "builders/private-builder"))),
@@ -52,7 +52,7 @@ describe("Firestore launch privacy rules", () => {
     ).resolves.toBeDefined();
   });
 
-  it("allows public proof project reads but not private work-entry reads", async () => {
+  it("keeps projects, metrics, and work entries out of direct public reads", async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), "builders/public-builder"), {
         privacy: "public",
@@ -71,12 +71,21 @@ describe("Firestore launch privacy rules", () => {
           title: "Private build note",
         },
       );
+      await setDoc(
+        doc(ctx.firestore(), "builders/public-builder/metrics/metric-1"),
+        { label: "Users", value: 10 },
+      );
     });
 
     const anonDb = testEnv.unauthenticatedContext().firestore();
     await expect(
-      assertSucceeds(
+      assertFails(
         getDoc(doc(anonDb, "builders/public-builder/projects/project-1")),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        getDoc(doc(anonDb, "builders/public-builder/metrics/metric-1")),
       ),
     ).resolves.toBeDefined();
     await expect(
@@ -90,6 +99,95 @@ describe("Firestore launch privacy rules", () => {
       assertSucceeds(
         getDoc(doc(ownerDb, "builders/public-builder/workEntries/entry-1")),
       ),
+    ).resolves.toBeDefined();
+  });
+
+  it("prevents profile owners from granting themselves admin roles", async () => {
+    const userDb = testEnv.authenticatedContext("builder-1").firestore();
+
+    await expect(
+      assertFails(
+        setDoc(doc(userDb, "users/builder-1"), {
+          displayName: "Builder",
+          role: "admin",
+        }),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        setDoc(doc(userDb, "builders/builder-1"), {
+          privacy: "private",
+          role: "admin",
+        }),
+      ),
+    ).resolves.toBeDefined();
+
+    await expect(
+      assertSucceeds(
+        setDoc(doc(userDb, "users/builder-1"), {
+          displayName: "Builder",
+        }),
+      ),
+    ).resolves.toBeUndefined();
+    await expect(
+      assertSucceeds(
+        setDoc(doc(userDb, "builders/builder-1"), {
+          privacy: "private",
+          role: "builder",
+        }),
+      ),
+    ).resolves.toBeUndefined();
+
+    await expect(
+      assertFails(
+        setDoc(
+          doc(userDb, "users/builder-1"),
+          { displayName: "Builder", role: "admin" },
+          { merge: true },
+        ),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        setDoc(
+          doc(userDb, "builders/builder-1"),
+          { role: "admin" },
+          { merge: true },
+        ),
+      ),
+    ).resolves.toBeDefined();
+  });
+
+  it("keeps vouch documents and redemption tokens server-only", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "builders/public-builder"), {
+        privacy: "public",
+        role: "builder",
+      });
+      await setDoc(doc(ctx.firestore(), "vouches/vouch-1"), {
+        builderId: "public-builder",
+        token: "secret-redemption-token",
+        completedAt: null,
+      });
+      await setDoc(
+        doc(ctx.firestore(), "vouchTokens/secret-redemption-token"),
+        {
+          builderId: "public-builder",
+          vouchId: "vouch-1",
+        },
+      );
+    });
+
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const ownerDb = testEnv.authenticatedContext("public-builder").firestore();
+    await expect(
+      assertFails(getDoc(doc(anonDb, "vouches/vouch-1"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertSucceeds(getDoc(doc(ownerDb, "vouches/vouch-1"))),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(getDoc(doc(ownerDb, "vouchTokens/secret-redemption-token"))),
     ).resolves.toBeDefined();
   });
 
@@ -160,6 +258,37 @@ describe("Firestore launch privacy rules", () => {
     await expect(
       assertFails(
         setDoc(doc(userDb, "cohorts/cohort-2"), { name: "client write" }),
+      ),
+    ).resolves.toBeDefined();
+  });
+
+  it("keeps session meeting details inside the confirmed room", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "cohorts/cohort-1"), {
+        name: "Buffalo · Fall 2026",
+        status: "active",
+      });
+      await setDoc(doc(ctx.firestore(), "memberships/cohort-1:builder-1"), {
+        builderId: "builder-1",
+        cohortId: "cohort-1",
+        status: "active",
+      });
+      await setDoc(
+        doc(ctx.firestore(), "cohorts/cohort-1/sessions/session-1"),
+        { meetingUrl: "https://example.com/private-room", status: "scheduled" },
+      );
+    });
+
+    const memberDb = testEnv.authenticatedContext("builder-1").firestore();
+    const outsiderDb = testEnv.authenticatedContext("builder-2").firestore();
+    await expect(
+      assertSucceeds(
+        getDoc(doc(memberDb, "cohorts/cohort-1/sessions/session-1")),
+      ),
+    ).resolves.toBeDefined();
+    await expect(
+      assertFails(
+        getDoc(doc(outsiderDb, "cohorts/cohort-1/sessions/session-1")),
       ),
     ).resolves.toBeDefined();
   });

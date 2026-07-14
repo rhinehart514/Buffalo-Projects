@@ -8,7 +8,6 @@ import { AccessBoundariesTab } from "./tabs/AccessBoundariesTab";
 import { CohortsTab } from "./tabs/CohortsTab";
 import { CronsTab } from "./tabs/CronsTab";
 import { LogsTab } from "./tabs/LogsTab";
-import { ProposalsTab } from "./tabs/ProposalsTab";
 import { UsersTab } from "./tabs/UsersTab";
 import { VouchesTab } from "./tabs/VouchesTab";
 import type { BuilderItem, Tab } from "./types";
@@ -34,18 +33,17 @@ interface DestructiveAction {
 }
 
 const TABS: { key: Tab; label: string }[] = [
+  { key: "cohort", label: "Cohort" },
   { key: "users", label: "Users" },
   { key: "access", label: "Access" },
   { key: "vouches", label: "Vouches" },
-  { key: "proposals", label: "Proposals" },
-  { key: "cohort", label: "Cohort" },
   { key: "logs", label: "Logs" },
   { key: "crons", label: "Crons" },
 ];
 
 export function AdminDashboard() {
   const { user } = useAuthStore();
-  const [tab, setTab] = useState<Tab>("users");
+  const [tab, setTab] = useState<Tab>("cohort");
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
   // Pending destructive action — only routes through ConfirmDialog.
@@ -310,8 +308,6 @@ export function AdminDashboard() {
           )}
 
           {tab === "vouches" && <VouchesTab />}
-
-          {tab === "proposals" && <ProposalsTab />}
 
           {tab === "cohort" && <CohortsTab />}
 

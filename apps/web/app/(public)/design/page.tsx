@@ -57,8 +57,8 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/design`,
   },
   robots: {
-    index: true,
-    follow: true,
+    index: false,
+    follow: false,
   },
 };
 

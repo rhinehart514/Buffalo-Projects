@@ -1,7 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // ── Hoisted mocks ────────────────────────────────────────────────────
-const { mockAdminDb, mockFieldValue, mockWorkEntriesQuery } = vi.hoisted(() => {
+const {
+  mockAdminDb,
+  mockFieldValue,
+  mockWorkEntriesQuery,
+  mockCollectionRef,
+  mockDocRef,
+} = vi.hoisted(() => {
   const _mockFieldValue = {
     serverTimestamp: () => "SERVER_TIMESTAMP",
     delete: () => ({ _delete: true }),
@@ -145,6 +151,9 @@ function makeWorkEntryDoc(id: string, data: Record<string, any>) {
 describe("workEntryService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockWorkEntriesQuery.get = async () => ({ docs: [], empty: true });
+    mockDocRef.create.mockResolvedValue(undefined);
+    mockCollectionRef.doc.mockImplementation(() => mockDocRef);
   });
 
   describe("createWorkEntryIdempotent", () => {
@@ -250,9 +259,8 @@ describe("workEntryService", () => {
     });
 
     it("skips duplicate commits (dedup by SHA)", async () => {
-      // Mock that existing entry is found
       mockWorkEntriesQuery.get = async () => ({
-        docs: [{ id: "existing" }],
+        docs: [{ id: "legacy-entry" }],
         empty: false,
       });
 
@@ -272,17 +280,10 @@ describe("workEntryService", () => {
       );
 
       expect(result).toBe(0);
+      expect(mockDocRef.create).not.toHaveBeenCalled();
     });
 
     it("creates work entries for new commits", async () => {
-      mockWorkEntriesQuery.get = async () => ({ docs: [], empty: true });
-
-      const mockAdd = vi.fn(async () => ({ id: "new-id" }));
-      mockAdminDb.collection("builders").doc().collection = vi.fn(() => ({
-        where: vi.fn(() => mockWorkEntriesQuery),
-        add: mockAdd,
-      }));
-
       const commits = [
         {
           message: "Add feature\n\nMore details",
@@ -299,11 +300,12 @@ describe("workEntryService", () => {
       );
 
       expect(result).toBe(1);
-      expect(mockAdd).toHaveBeenCalledWith(
+      expect(mockDocRef.create).toHaveBeenCalledWith(
         expect.objectContaining({
           source: "github_commit",
           title: "Add feature",
-          visibility: "public",
+          visibility: "private",
+          occurredAt: new Date("2024-01-15T10:00:00Z"),
           githubData: expect.objectContaining({
             sha: "abc1234",
             repoName: "user/project",
@@ -313,14 +315,6 @@ describe("workEntryService", () => {
     });
 
     it("matches commit to project by repo URL", async () => {
-      mockWorkEntriesQuery.get = async () => ({ docs: [], empty: true });
-
-      const mockAdd = vi.fn(async () => ({ id: "new-id" }));
-      mockAdminDb.collection("builders").doc().collection = vi.fn(() => ({
-        where: vi.fn(() => mockWorkEntriesQuery),
-        add: mockAdd,
-      }));
-
       const commits = [
         {
           message: "Commit",
@@ -340,7 +334,7 @@ describe("workEntryService", () => {
 
       await createWorkEntriesFromCommits("builder-1", commits, projects as any);
 
-      expect(mockAdd).toHaveBeenCalledWith(
+      expect(mockDocRef.create).toHaveBeenCalledWith(
         expect.objectContaining({
           projectId: "proj-1",
         }),
@@ -356,16 +350,6 @@ describe("workEntryService", () => {
     });
 
     it("creates work entries for new releases", async () => {
-      mockWorkEntriesQuery.get = async () => ({ docs: [], empty: true });
-
-      const mockAdd = vi.fn(async () => ({ id: "new-id" }));
-      mockAdminDb.collection("builders").doc().collection = vi.fn(() => ({
-        where: vi.fn(() => ({
-          where: vi.fn(() => mockWorkEntriesQuery),
-        })),
-        add: mockAdd,
-      }));
-
       const releases = [
         {
           tag: "v1.0.0",
@@ -382,15 +366,42 @@ describe("workEntryService", () => {
       );
 
       expect(result).toBe(1);
-      expect(mockAdd).toHaveBeenCalledWith(
+      expect(mockDocRef.create).toHaveBeenCalledWith(
         expect.objectContaining({
           source: "github_release",
           title: "Version 1.0",
+          visibility: "private",
+          occurredAt: new Date("2024-02-01T10:00:00Z"),
           githubData: expect.objectContaining({
             releaseTag: "v1.0.0",
             releaseName: "Version 1.0",
           }),
         }),
+      );
+    });
+
+    it("uses a deterministic provider ref for release retries", async () => {
+      mockWorkEntriesQuery.get = async () => ({ docs: [], empty: true });
+      mockDocRef.create.mockRejectedValueOnce(
+        Object.assign(new Error("exists"), { code: "already-exists" }),
+      );
+
+      const result = await createWorkEntriesFromReleases(
+        "builder-1",
+        [
+          {
+            tag: "v1.0.0",
+            name: "Version 1.0",
+            date: "2024-02-01T10:00:00Z",
+            repo: "user/project",
+          },
+        ],
+        [],
+      );
+
+      expect(result).toBe(0);
+      expect(mockCollectionRef.doc).toHaveBeenCalledWith(
+        "builder-1-github_release-user/project:v1.0.0",
       );
     });
   });
@@ -429,6 +440,29 @@ describe("workEntryService", () => {
       expect(result.source).toBe("manual");
       expect(result.title).toBe("Wrote documentation");
       expect(mockAdd).toHaveBeenCalled();
+    });
+
+    it("preserves an integration event time and defaults it private", async () => {
+      const occurredAt = new Date("2026-06-14T15:00:00Z");
+      const { add } = mockManualCollections();
+
+      const result = await createManualWorkEntry("builder-1", {
+        title: "Completed Linear issue",
+        source: "linear",
+        sourceRef: "linear:issue:123",
+        occurredAt,
+      });
+
+      expect(result.occurredAt).toEqual(occurredAt);
+      expect(result.visibility).toBe("private");
+      expect(add).toHaveBeenCalledWith(
+        expect.objectContaining({
+          occurredAt,
+          dateKey: "2026-06-14",
+          visibility: "private",
+          sourceRef: "linear:issue:123",
+        }),
+      );
     });
 
     it("returns the existing entry when a retry reuses the same raw event", async () => {

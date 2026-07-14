@@ -27,6 +27,63 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
   return response;
 }
 
+/**
+ * Temporary compatibility redirects live in one layer so framework redirects
+ * cannot disagree with middleware or point at retired route families.
+ */
+const LEGACY_EXACT_REDIRECTS: Readonly<Record<string, string>> = {
+  "/apply": "/join",
+  "/employer": "/",
+  "/university": "/",
+  "/curriculum": "/#how-it-works",
+  "/program": "/#how-it-works",
+  "/builders": "/",
+  "/mentor": "/join",
+  "/mentors": "/#how-it-works",
+  "/how-it-works": "/#how-it-works",
+  "/agents": "/developers",
+  "/profile": "/app",
+  "/operator": "/app",
+  "/pod": "/app",
+  "/dashboard": "/app",
+  "/discover/dashboard": "/app",
+  "/discover/dashboard/settings": "/app/settings",
+  "/dashboard/log": "/app",
+  "/dashboard/coach": "/app",
+  "/dashboard/profile": "/app/settings",
+  "/dashboard/settings": "/app/settings",
+  "/dashboard/integrations": "/app/settings",
+  "/dashboard/evidence": "/app/settings",
+  "/dashboard/opportunities": "/app",
+  "/dashboard/analytics": "/app",
+  "/dashboard/cohort": "/app",
+  "/dashboard/projects": "/app",
+  "/dashboard/projects/new": "/app/projects/new",
+  "/app/log": "/app",
+  "/app/profile": "/app/settings",
+  "/app/project": "/app",
+  "/app/projects": "/app",
+  "/app/sources": "/app/settings",
+  "/app/use": "/app",
+  "/app/signals": "/app",
+  "/app/integrations": "/app/settings",
+  "/app/opportunities": "/app",
+  "/app/analytics": "/app",
+  "/app/cohort": "/app",
+  "/gallery": "/app",
+  "/projects": "/app",
+  "/workspace": "/app",
+  "/showcase": "/app",
+  "/project": "/app",
+  "/workspace/new": "/app/projects/new",
+  "/showcase/new": "/app/projects/new",
+  "/project/new": "/app/projects/new",
+  "/home": "/",
+};
+
+const LEGACY_APP_PREFIXES = ["/operator/", "/pod/"] as const;
+const PARKED_PRODUCT_PREFIXES = ["/opportunities", "/cohorts"] as const;
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -34,102 +91,41 @@ export function middleware(request: NextRequest) {
   // URL REDIRECTS - Legacy routes → Clean unified IA
   // ============================================
 
-  // Apply → Signup (Phase 3 — no application process, direct sign-up)
-  if (pathname === "/apply") {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/signup", request.url), 307),
-    );
-  }
-
-  // Legacy public information architecture → current proof-first pages
-  if (pathname === "/curriculum" || pathname === "/program") {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/how-it-works", request.url), 307),
-    );
-  }
-
-  if (pathname === "/builders") {
+  if (
+    process.env.NODE_ENV === "production" &&
+    (pathname === "/design" || pathname.startsWith("/design/"))
+  ) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/", request.url), 307),
     );
   }
 
-  if (pathname === "/mentor") {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/join", request.url), 307),
-    );
-  }
-
-  // Legacy profile route -> canonical /app hub
-  if (pathname === "/profile") {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app", request.url), 307),
-    );
-  }
-
-  if (pathname === "/opportunities" || pathname.startsWith("/opportunities/")) {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app", request.url), 307),
-    );
-  }
-
-  if (pathname === "/cohorts" || pathname.startsWith("/cohorts/")) {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app", request.url), 307),
-    );
-  }
-
-  if (
-    pathname === "/operator" ||
-    pathname.startsWith("/operator/") ||
-    pathname === "/pod" ||
-    pathname.startsWith("/pod/")
-  ) {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app", request.url), 307),
-    );
-  }
-
-  const legacyAppRedirects: Record<string, string> = {
-    "/dashboard": "/app",
-    "/dashboard/log": "/app",
-    "/dashboard/coach": "/app",
-    "/dashboard/profile": "/app/settings",
-    "/dashboard/settings": "/app/settings",
-    "/dashboard/integrations": "/app/settings",
-    "/dashboard/evidence": "/app/settings",
-    "/dashboard/opportunities": "/app",
-    "/dashboard/analytics": "/app",
-    "/dashboard/cohort": "/app",
-    "/app/log": "/app",
-    "/app/profile": "/app/settings",
-    "/app/project": "/app",
-    "/app/projects": "/app",
-    "/app/sources": "/app/settings",
-    "/app/use": "/app",
-    "/app/signals": "/app",
-    "/app/integrations": "/app/settings",
-    "/app/opportunities": "/app",
-    "/app/analytics": "/app",
-    "/app/cohort": "/app",
-  };
-
-  const legacyDestination = legacyAppRedirects[pathname];
+  const legacyDestination = LEGACY_EXACT_REDIRECTS[pathname];
   if (legacyDestination) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL(legacyDestination, request.url), 307),
     );
   }
 
-  if (pathname === "/dashboard/projects") {
+  if (LEGACY_APP_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/app", request.url), 307),
     );
   }
 
-  if (pathname === "/dashboard/projects/new") {
+  if (
+    PARKED_PRODUCT_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    )
+  ) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app/projects/new", request.url), 307),
+      NextResponse.redirect(new URL("/app", request.url), 307),
+    );
+  }
+
+  if (pathname.startsWith("/programs/")) {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/programs", request.url), 307),
     );
   }
 
@@ -159,34 +155,9 @@ export function middleware(request: NextRequest) {
     );
   }
 
-  // Legacy public gallery → App
-  if (pathname === "/gallery" || pathname.startsWith("/gallery/")) {
+  if (pathname.startsWith("/gallery/")) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/app", request.url), 307),
-    );
-  }
-
-  // Legacy projects list → App projects
-  if (pathname === "/projects") {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app", request.url), 307),
-    );
-  }
-
-  // Legacy creation routes -> existing project routes
-  if (
-    pathname === "/workspace" ||
-    pathname === "/showcase" ||
-    pathname === "/project"
-  ) {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app", request.url), 307),
-    );
-  }
-
-  if (pathname === "/workspace/new" || pathname === "/showcase/new") {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/app/projects/new", request.url), 307),
     );
   }
 
@@ -297,31 +268,6 @@ export function middleware(request: NextRequest) {
 
   if (hasAuthCookie(request)) {
     return applySecurityHeaders(NextResponse.next());
-  }
-
-  // Allow access to locally created projects when present in cookie
-  // Cookie is managed by LocalWorkspaceService on the client
-  // Format: bp_local_projects=BUF-ABCD|BUF-EFGH
-  try {
-    if (pathname.startsWith("/project/")) {
-      const parts = pathname.split("/");
-      const code = parts[2] || "";
-      // Validate project code format to prevent injection attacks
-      if (code && /^(BUF-[A-Z0-9]{4,8})$/.test(code)) {
-        const cookieValue =
-          request.cookies.get("bp_local_projects")?.value || "";
-        // Sanitize cookie value to prevent injection
-        const codes = cookieValue
-          .split("|")
-          .map((s) => s.trim())
-          .filter((s) => /^BUF-[A-Z0-9]{4,8}$/.test(s)); // Validate each code
-        if (codes.includes(code)) {
-          return applySecurityHeaders(NextResponse.next());
-        }
-      }
-    }
-  } catch {
-    // fallthrough to redirect on any error
   }
 
   // Redirect to signin with original path for post-auth redirect

@@ -33,9 +33,9 @@ export type EvidenceTrack =
   | "service"
   | "impact";
 
-export type SourceState = "connected" | "idle" | "action";
+type SourceState = "connected" | "idle" | "action";
 
-export interface TrackSource {
+interface TrackSource {
   label: string;
   detail: string;
   state: SourceState;
@@ -43,7 +43,7 @@ export interface TrackSource {
   href: string;
 }
 
-export interface TrackKit {
+interface TrackKit {
   /** The one-line "what fills your record" story, in the builder's terms. */
   fillLine: string;
   sources: TrackSource[];

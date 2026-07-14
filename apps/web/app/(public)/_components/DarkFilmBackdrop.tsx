@@ -23,7 +23,7 @@
 // not a semantic surface, so it does not map to a token. Kept in sync with the
 // PixelReveal `fill` so the record materializes out of this exact tone.
 // eslint-disable-next-line no-restricted-syntax
-export const FILM_BASE = "#080b16";
+const FILM_BASE = "#080b16";
 
 // Fine fractal-noise grain, tiled. feTurbulence rendered to a rect; encoded as a
 // data URI so it costs no network request and no raster asset.
@@ -37,20 +37,25 @@ export function DarkFilmBackdrop({ className }: { className?: string }) {
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className ?? ""}`}
       style={{ backgroundColor: FILM_BASE }}
     >
-      {/* (2) rationed-blue light behind the record (right side) — mirrors
-          RecordBento's atmospheric light so the card looks lit, not pasted. */}
-      <div className="absolute inset-0 bg-[radial-gradient(48%_55%_at_72%_20%,hsl(var(--success)/0.18),transparent_72%)]" />
-      {/* a second, dim cool wash bottom-left for depth */}
-      <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_6%_100%,hsl(var(--foreground)/0.05),transparent_70%)]" />
+      {/* (2) rationed-blue light — the ONE light source, blooming directly
+          behind the composer (center-right) so the glass reads as a lit lens,
+          not a dark card (THE GLASS LAW). Mirrors RecordBento's atmospheric
+          light: `hsl(var(--success))`, the brand blue. */}
+      <div className="absolute inset-0 bg-[radial-gradient(50%_54%_at_75%_44%,hsl(var(--success)/0.26),transparent_72%)]" />
+      {/* a soft high bloom keeps the sky above the light from going flat-black */}
+      <div className="absolute inset-0 bg-[radial-gradient(70%_50%_at_68%_-8%,hsl(var(--success)/0.10),transparent_68%)]" />
+      {/* a dim, wide horizon lift across the lower field so the space below the
+          fold reads as graded dusk depth, not dead void */}
+      <div className="absolute inset-0 bg-[radial-gradient(120%_45%_at_50%_118%,hsl(var(--foreground)/0.06),transparent_66%)]" />
 
       {/* (3) film grain — the texture that reads as a graded surface */}
       <div
-        className="absolute inset-0 opacity-[0.05] mix-blend-soft-light"
+        className="absolute inset-0 opacity-[0.06] mix-blend-soft-light"
         style={{ backgroundImage: GRAIN, backgroundSize: "150px 150px" }}
       />
 
-      {/* (4) vignette — darken the edges, filmic focus toward the center-right */}
-      <div className="absolute inset-0 bg-[radial-gradient(125%_125%_at_55%_28%,transparent_52%,rgb(0_0_0/0.55)_100%)]" />
+      {/* (4) vignette — darken the edges, filmic focus toward the composer */}
+      <div className="absolute inset-0 bg-[radial-gradient(125%_125%_at_64%_42%,transparent_50%,rgb(0_0_0/0.58)_100%)]" />
 
       {/* legibility scrims — left (hero copy), top (nav), bottom (strip). */}
       <div

@@ -1,4 +1,4 @@
-import { adminAuth, adminDb } from "@/services/firebaseAdmin";
+import { adminAuth } from "@/services/firebaseAdmin";
 import { systemLogger } from "@/services/systemLogger";
 
 const ADMIN_EMAILS = (process.env["ADMIN_EMAILS"] ?? "")
@@ -8,8 +8,9 @@ const ADMIN_EMAILS = (process.env["ADMIN_EMAILS"] ?? "")
 
 /**
  * Verify Firebase ID token from Authorization header and check admin role.
- * Grants admin if: email is in ADMIN_EMAILS env var, OR role === "admin"
- * in Firestore users/builders collection.
+ * Grants admin only from an auth-provider-controlled custom claim or the
+ * server-owned ADMIN_EMAILS allowlist. Firestore profile fields are user
+ * writable and must never be treated as authorization.
  * Returns the decoded token if valid admin, null otherwise.
  */
 export async function verifyAdmin(request: Request) {
@@ -28,18 +29,7 @@ export async function verifyAdmin(request: Request) {
       return decoded;
     }
 
-    // Check admin role in Firestore users or builders collection
-    const userDoc = await adminDb.collection("users").doc(decoded.uid).get();
-    const data = userDoc.data();
-    if (data?.["role"] === "admin") {
-      return decoded;
-    }
-    const builderDoc = await adminDb
-      .collection("builders")
-      .doc(decoded.uid)
-      .get();
-    const builderData = builderDoc.data();
-    if (builderData?.["role"] === "admin") {
+    if (decoded["admin"] === true) {
       return decoded;
     }
 

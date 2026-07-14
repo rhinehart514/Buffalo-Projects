@@ -13,20 +13,14 @@ import {
   AuthTextLink,
 } from "@/components/auth/FocusShell";
 import { HandleClaimer } from "@/components/auth/HandleClaimer";
-import { LinkedInButton } from "@/components/auth/LinkedInButton";
 import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
 import type { HandleStatus } from "@/components/auth/useHandleAvailability";
 import { Surface } from "@/components/ui-next";
 import { suggestHandle } from "@/lib/handle";
 import { useAuthStore } from "@/stores/authStore";
 
-/**
- * Step 2 (paste-first). The "keep" gate: the record preview already exists in
- * client state — this step only ensures an authenticated user + an available
- * handle, then hands back to the orchestrator, which saves the collected work
- * (privately) in one pass. No builder writes happen here.
- */
 export function JoinAccountStep({
+  applicationMode,
   name,
   setName,
   handle,
@@ -35,14 +29,11 @@ export function JoinAccountStep({
   setHandleStatus,
   handleSuggestions,
   existingHandle,
-  recordCount,
-  throughLine,
-  featuredTitle,
   saving,
   onComplete,
   onBack,
 }: {
-  /** Optional display name — headlines the public page; handle is the fallback. */
+  applicationMode: boolean;
   name: string;
   setName: (next: string) => void;
   handle: string;
@@ -50,35 +41,20 @@ export function JoinAccountStep({
   handleStatus: HandleStatus;
   setHandleStatus: (status: HandleStatus) => void;
   handleSuggestions?: string[];
-  /** Handle already on a signed-in builder, if any. */
   existingHandle?: string;
-  /** Included work items waiting to be saved once the record is claimed. */
-  recordCount: number;
-  /** The synthesized through-line — carries the reveal forward so the thing
-   *  being claimed is NAMED, not reduced to a count. Undefined on the by-hand /
-   *  bare-account paths. */
-  throughLine?: string;
-  /** The featured project title — the work the record leads with. */
-  featuredTitle?: string;
-  /** True while the orchestrator is saving the record after auth completes. */
   saving: boolean;
   onComplete: () => void;
-  onBack: () => void;
+  onBack?: () => void;
 }) {
   const { signUp, user, error, clearError } = useAuthStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  // Once the builder edits the handle by hand we stop auto-deriving it, so we
-  // never overwrite a deliberate choice on the next email keystroke.
   const [handleEdited, setHandleEdited] = useState(false);
 
-  // Collapse the third decision: derive a handle from the email as it's typed
-  // so most builders never have to invent one. They can still override it —
-  // editing the handle field latches `handleEdited` and stops the auto-fill.
   const onEmailChange = (next: string) => {
     setEmail(next);
-    if (handleEdited) {
+    if (handleEdited || existingHandle) {
       return;
     }
     const local = next.split("@")[0] ?? "";
@@ -91,110 +67,68 @@ export function JoinAccountStep({
     }
   };
 
-  const onHandleChange = (next: string) => {
-    setHandleEdited(true);
-    setHandle(next);
-  };
-
   const signedIn = Boolean(user);
-  const usingExistingHandle = Boolean(
-    existingHandle && handle === existingHandle,
-  );
-  const handleReady = handleStatus === "available" || usingExistingHandle;
-
-  const credentialsValid =
+  const handleReady =
+    handleStatus === "available" || Boolean(existingHandle === handle);
+  const credentialsReady =
     signedIn ||
     (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
       password.length >= 8 &&
       /[A-Z]/.test(password) &&
-      /\d/.test(password));
-
+      /[a-z]/.test(password) &&
+      /\d/.test(password) &&
+      name.trim().length > 0);
   const busy = submitting || saving;
-  const canSubmit = handleReady && credentialsValid && !busy;
+  const canSubmit = handleReady && credentialsReady && !busy;
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     clearError();
     if (!canSubmit) {
       return;
     }
     setSubmitting(true);
-
     if (!signedIn) {
       try {
-        // The single name field maps to firstName, which registration uses
-        // as the display name verbatim when no lastName is given.
-        await signUp(
-          email,
-          password,
-          name.trim() ? { firstName: name.trim() } : {},
-        );
+        await signUp(email, password, { firstName: name.trim() });
       } catch {
         setSubmitting(false);
         return;
       }
     }
-
     setSubmitting(false);
     onComplete();
   };
 
   return (
     <div className="flex flex-col">
-      <JoinStepRail current="account" />
+      {applicationMode && <JoinStepRail current="account" />}
 
-      {/* Carry the reveal forward: when synthesis produced a through-line, the
-          claim NAMES what's being kept (the identity + the lead work) instead
-          of reducing it to a count string. */}
-      {throughLine ? (
-        <div className="mb-6 flex flex-col gap-2 max-w-[520px]">
-          <p className="eyebrow text-foreground-tertiary">Keep this record</p>
-          <h1 className="text-[clamp(1.5rem,4vw,2rem)] font-semibold leading-[1.1] tracking-tight text-foreground text-balance">
-            {throughLine}
-          </h1>
-          <p className="text-[13px] leading-5 text-foreground-secondary">
-            {featuredTitle ? `Led by ${featuredTitle}. ` : ""}
-            Claim a handle and it saves privately — yours to publish when
-            you&apos;re ready.
-          </p>
-        </div>
-      ) : (
-        <AuthHeader
-          title="Keep this record"
-          description={
-            recordCount > 0
-              ? `${recordCount} work item${recordCount === 1 ? "" : "s"} ready to save privately. Claim a handle so the record is yours.`
-              : "Claim a handle so your record is yours — it saves privately."
-          }
-          className="mb-6 max-w-[520px]"
-        />
-      )}
+      <AuthHeader
+        title={
+          applicationMode ? "Where should we reach you?" : "Create your account"
+        }
+        description={
+          applicationMode
+            ? "Your account keeps the application private and gives you a place to return when the room is ready."
+            : "Create a private Buffalo Projects account. You can add work when you are ready."
+        }
+        className="mb-6 max-w-[520px]"
+      />
 
       {signedIn ? (
         <Surface
           variant="panel"
           radius="sm"
           padding="sm"
-          className="mb-4 text-[13px] text-foreground-secondary"
+          className="mb-5 text-[13px] text-foreground-secondary"
         >
-          Signed in as {user?.email ?? "your account"}. Pick a handle to
-          continue.
+          Signed in as {user?.email ?? "your account"}.
         </Surface>
-      ) : (
-        <div className="mb-4 flex flex-col gap-3">
-          <LinkedInButton label="Sign up with LinkedIn" />
-          <div className="flex items-center gap-3 py-1">
-            <div className="h-px flex-1 bg-border" />
-            <span className="text-[12px] font-medium text-foreground-secondary">
-              or
-            </span>
-            <div className="h-px flex-1 bg-border" />
-          </div>
-        </div>
-      )}
+      ) : null}
 
       <form
-        onSubmit={(e) => void handleSubmit(e)}
+        onSubmit={(event) => void handleSubmit(event)}
         className="flex flex-col gap-4"
       >
         <AuthAlertPresence>
@@ -210,12 +144,13 @@ export function JoinAccountStep({
             <AuthInput
               id="join-name"
               type="text"
-              label="Your name (optional)"
-              placeholder="How it appears on your page"
+              label="Your name"
+              placeholder="How we should address you"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(event) => setName(event.target.value)}
               autoComplete="name"
               disabled={busy}
+              required
             />
             <AuthInput
               id="join-email"
@@ -223,22 +158,22 @@ export function JoinAccountStep({
               label="Email"
               placeholder="you@example.com"
               value={email}
-              onChange={(e) => onEmailChange(e.target.value)}
-              required
+              onChange={(event) => onEmailChange(event.target.value)}
               autoComplete="email"
               disabled={busy}
+              required
             />
             <div className="flex flex-col gap-2">
               <AuthInput
                 id="join-password"
                 type="password"
                 label="Password"
-                placeholder="••••••••"
+                placeholder="At least 8 characters"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
+                onChange={(event) => setPassword(event.target.value)}
                 autoComplete="new-password"
                 disabled={busy}
+                required
               />
               <PasswordStrengthIndicator
                 password={password}
@@ -254,7 +189,10 @@ export function JoinAccountStep({
           </span>
           <HandleClaimer
             value={handle}
-            onChange={onHandleChange}
+            onChange={(next) => {
+              setHandleEdited(true);
+              setHandle(next);
+            }}
             onStatusChange={setHandleStatus}
             suggestions={handleSuggestions}
             autoFocus={false}
@@ -264,10 +202,12 @@ export function JoinAccountStep({
         <AuthSubmitButton
           disabled={!canSubmit}
           isLoading={busy}
-          loadingLabel={saving ? "Saving your record" : "Creating account"}
+          loadingLabel={
+            applicationMode ? "Submitting application" : "Creating account"
+          }
           className="mt-1"
         >
-          {recordCount > 0 ? "Claim & save privately" : "Continue"}
+          {applicationMode ? "Submit application" : "Create account"}
         </AuthSubmitButton>
 
         {!signedIn && (
@@ -279,14 +219,23 @@ export function JoinAccountStep({
         )}
       </form>
 
-      <button
-        type="button"
-        onClick={onBack}
-        disabled={busy}
-        className="mt-4 text-left text-[12px] text-foreground-secondary transition-colors hover:text-foreground"
-      >
-        ← Back
-      </button>
+      {onBack && (
+        <button
+          type="button"
+          onClick={onBack}
+          disabled={busy}
+          className="mt-4 min-h-11 self-start text-[12px] text-foreground-secondary transition-colors hover:text-foreground disabled:opacity-50"
+        >
+          Back to application
+        </button>
+      )}
+
+      {!signedIn && !applicationMode && (
+        <p className="mt-5 text-center text-[12px] text-foreground-secondary">
+          Already have an account?{" "}
+          <AuthTextLink href="/signin">Sign in</AuthTextLink>
+        </p>
+      )}
 
       <JoinPrivacyNote className="mt-6" />
     </div>

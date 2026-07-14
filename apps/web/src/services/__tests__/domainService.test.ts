@@ -440,7 +440,7 @@ describe("createBuilder", () => {
       track: "builder",
     });
     expect(result.tags).toEqual([]);
-    expect(result.privacy).toBe("public");
+    expect(result.privacy).toBe("private");
     expect(result.role).toBe("builder");
   });
 

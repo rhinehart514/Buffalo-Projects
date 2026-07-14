@@ -1,3 +1,4 @@
+import { listCohortCheckIns } from "@/services/cohortCheckInService";
 import { getCohort, getCohortSessions } from "@/services/cohortService";
 import {
   getBuilderSummaries,
@@ -7,7 +8,12 @@ import {
   getMembershipForBuilder,
   listCohortMembers,
 } from "@/services/membershipService";
-import type { Cohort, CohortSession, Membership } from "@/types/domain";
+import type {
+  Cohort,
+  CohortCheckIn,
+  CohortSession,
+  Membership,
+} from "@/types/domain";
 
 /**
  * Cohort context — everything the authenticated "your cohort" home needs in one
@@ -26,6 +32,8 @@ export interface CohortContext {
   members: Membership[];
   sessions: CohortSession[];
   nextSession: CohortSession | null;
+  /** One replaceable weekly state per member for the next session. */
+  checkIns: CohortCheckIn[];
   /** Renderable identity (name/handle/avatar) keyed by builderId — memberships
    *  store only an id, so the room resolves people through this. */
   identities: Record<string, BuilderSummary>;
@@ -37,8 +45,25 @@ const EMPTY: CohortContext = {
   members: [],
   sessions: [],
   nextSession: null,
+  checkIns: [],
   identities: {},
 };
+
+export function findNextSession(
+  sessions: readonly CohortSession[],
+  now = Date.now(),
+): CohortSession | null {
+  return (
+    sessions
+      .filter(
+        (session) =>
+          session.status === "scheduled" &&
+          session.scheduledAt.getTime() >= now,
+      )
+      .sort((a, b) => a.scheduledAt.getTime() - b.scheduledAt.getTime())[0] ??
+    null
+  );
+}
 
 export async function getCohortContextForBuilder(
   builderId: string,
@@ -62,11 +87,18 @@ export async function getCohortContextForBuilder(
 
   const identities = await getBuilderSummaries(members.map((m) => m.builderId));
 
-  const now = Date.now();
-  const nextSession =
-    sessions.find(
-      (s) => s.status === "scheduled" && s.scheduledAt.getTime() >= now,
-    ) ?? null;
+  const nextSession = findNextSession(sessions);
+  const checkIns = nextSession
+    ? await listCohortCheckIns(membership.cohortId, nextSession.id)
+    : [];
 
-  return { membership, cohort, members, sessions, nextSession, identities };
+  return {
+    membership,
+    cohort,
+    members,
+    sessions,
+    nextSession,
+    checkIns,
+    identities,
+  };
 }

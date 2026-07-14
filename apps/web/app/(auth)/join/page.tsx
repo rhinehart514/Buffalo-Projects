@@ -4,8 +4,8 @@ import { Suspense } from "react";
 import { JoinScreen } from "./screen";
 
 export const metadata: Metadata = {
-  title: "Join • Buffalo Projects",
-  description: "Set up your account and join Buffalo Projects.",
+  title: "Apply • Buffalo Projects",
+  description: "Apply to join the first Buffalo Projects builder cohort.",
 };
 
 export const dynamic = "force-dynamic";
@@ -24,7 +24,7 @@ export default function JoinPage() {
             className="size-5 animate-spin rounded-full border-2 border-border border-t-foreground-secondary"
           />
           <p className="text-[14px] text-foreground-secondary">
-            Getting your record ready…
+            Preparing your application…
           </p>
         </div>
       }

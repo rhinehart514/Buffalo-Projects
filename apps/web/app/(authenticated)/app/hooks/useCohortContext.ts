@@ -5,17 +5,15 @@ import { useCallback, useEffect, useState } from "react";
 import type { CohortContext } from "@/services/cohortContextService";
 
 /**
- * useCohortContext — the SECOND loop's data read for the workspace home.
+ * useCohortContext — the cohort room's data read for the workspace home.
  *
- * The record is the daily home (useAppData); the cohort is a layer on top. This
- * hook fetches GET /api/cohort/me once for the signed-in builder and returns
+ * This hook fetches GET /api/cohort/me for the signed-in builder and returns
  * their cohort context: membership (or null if un-cohorted), the cohort + room,
  * sessions, and the next session.
  *
- * Honest by default: a failed/absent fetch returns `context: null` with no
- * error surfaced to the page — the band falls back to the quiet "find your
- * cohort" invitation, never a broken section. Most builders are un-cohorted,
- * so the common path is `membership: null`.
+ * A failed read is distinct from no membership. The room is core product, so
+ * callers receive a visible error and a retry action rather than a false empty
+ * state.
  *
  * JSON has no Date type, so the service's Date fields arrive as ISO strings.
  * We revive them here so consumers can rely on the `CohortContext` type (e.g.
@@ -26,6 +24,7 @@ interface UseCohortContextResult {
   context: CohortContext | null;
   loading: boolean;
   error: boolean;
+  reload: () => Promise<void>;
 }
 
 function reviveDate(value: unknown): Date | undefined {
@@ -76,6 +75,10 @@ function reviveContext(raw: CohortContext): CohortContext {
     members,
     sessions: raw.sessions.map(reviveSession),
     nextSession: raw.nextSession ? reviveSession(raw.nextSession) : null,
+    checkIns: (raw.checkIns ?? []).map((checkIn) => ({
+      ...checkIn,
+      updatedAt: reviveDate(checkIn.updatedAt) ?? new Date(0),
+    })),
     identities: raw.identities,
   };
 }
@@ -86,6 +89,8 @@ export function useCohortContext(): UseCohortContextResult {
   const [error, setError] = useState(false);
 
   const load = useCallback(async () => {
+    setLoading(true);
+    setError(false);
     try {
       const { getAuth } = await import("firebase/auth");
       const token = await getAuth().currentUser?.getIdToken();
@@ -112,7 +117,6 @@ export function useCohortContext(): UseCohortContextResult {
       }
       setLoading(false);
     } catch {
-      // A failed cohort read never breaks the home — it just means no band.
       setError(true);
       setLoading(false);
     }
@@ -122,5 +126,5 @@ export function useCohortContext(): UseCohortContextResult {
     void load();
   }, [load]);
 
-  return { context, loading, error };
+  return { context, loading, error, reload: load };
 }

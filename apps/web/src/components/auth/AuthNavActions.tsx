@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui-next";
@@ -16,10 +17,12 @@ const focusRing =
  * before the auth store hydrates.
  */
 export function AuthNavActions() {
+  const pathname = usePathname();
   const { user, initialized } = useAuthStore();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const isAuthenticated = mounted && initialized && !!user;
+  const isJoin = pathname.startsWith("/join");
 
   if (isAuthenticated) {
     return (
@@ -33,16 +36,18 @@ export function AuthNavActions() {
     <>
       <Link
         href="/signin"
-        className={`hidden text-sm text-foreground-secondary transition-colors hover:text-foreground sm:inline-flex ${focusRing}`}
+        className={`${isJoin ? "inline-flex" : "hidden sm:inline-flex"} text-sm text-foreground-secondary transition-colors hover:text-foreground ${focusRing}`}
       >
         Sign in
       </Link>
-      <Button asChild size="sm" className="buffalo-nav-action">
-        <Link href="/join">
-          <span className="sm:hidden">Start</span>
-          <span className="hidden sm:inline">Show your work</span>
-        </Link>
-      </Button>
+      {!isJoin ? (
+        <Button asChild size="sm" className="buffalo-nav-action">
+          <Link href="/join">
+            <span className="sm:hidden">Apply</span>
+            <span className="hidden sm:inline">Apply to a cohort</span>
+          </Link>
+        </Button>
+      ) : null}
     </>
   );
 }

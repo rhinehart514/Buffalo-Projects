@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.describe("Navigation", () => {
   test("brand links to home", async ({ page }) => {
-    await page.goto("/agents", { waitUntil: "domcontentloaded" });
+    await page.goto("/developers", { waitUntil: "domcontentloaded" });
 
     const brand = page.locator('header a[href="/"]').first();
     await expect(brand).toBeVisible();
@@ -31,14 +31,14 @@ test.describe("Legacy Redirects", () => {
     expect(new URL(page.url()).searchParams.get("redirect")).toBe("/app");
   });
 
-  test("/curriculum redirects to /how-it-works", async ({ page }) => {
+  test("/curriculum redirects to the landing explanation", async ({ page }) => {
     await page.goto("/curriculum", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/how-it-works/);
+    await expect(page).toHaveURL(/\/#how-it-works$/);
   });
 
-  test("/program redirects to /how-it-works", async ({ page }) => {
+  test("/program redirects to the landing explanation", async ({ page }) => {
     await page.goto("/program", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/how-it-works/);
+    await expect(page).toHaveURL(/\/#how-it-works$/);
   });
 
   test("/builders redirects home", async ({ page }) => {
@@ -49,6 +49,16 @@ test.describe("Legacy Redirects", () => {
   test("/mentor redirects to /join", async ({ page }) => {
     await page.goto("/mentor", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/join/);
+  });
+
+  test("retired information pages preserve compatible destinations", async ({
+    page,
+  }) => {
+    await page.goto("/how-it-works", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/#how-it-works$/);
+
+    await page.goto("/agents", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/developers$/);
   });
 
   test("deferred B2B stubs redirect into the app", async ({ page }) => {

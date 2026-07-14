@@ -4,10 +4,16 @@
     "src/**/*.{ts,tsx}",
     "tests/**/*.ts",
     "vitest.rules.config.ts",
+    "bp-shot.mjs",
+    "scripts/**/*.{ts,mjs}",
     "scripts/check-no-emoji-commit-msg.mjs"
   ],
   "ignore": ["public/**", "next-sitemap.config.cjs"],
-  "ignoreDependencies": ["@buffalo/density", "@buffalo/projectmd"],
+  "ignoreDependencies": [
+    "@buffalo/core",
+    "@buffalo/density",
+    "@buffalo/projectmd"
+  ],
   "rules": {
     "duplicates": "off"
   }

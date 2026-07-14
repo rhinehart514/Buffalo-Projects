@@ -95,11 +95,11 @@ describe("POST /api/builder/projects", () => {
       id: "project-1",
       title: "Proof Profile",
       slug: "proof-profile-abc123",
-      privacy: "link",
+      privacy: "private",
     } as any);
   });
 
-  it("creates a link-only proof project with a generated slug by default", async () => {
+  it("creates a private project with a generated slug by default", async () => {
     const res = await POST(
       makePostRequest({
         title: "Proof Profile",
@@ -119,7 +119,7 @@ describe("POST /api/builder/projects", () => {
       expect.objectContaining({
         id: "project-1",
         slug: "proof-profile-abc123",
-        privacy: "link",
+        privacy: "private",
       }),
     );
     expect(createProject).toHaveBeenCalledWith(
@@ -128,7 +128,7 @@ describe("POST /api/builder/projects", () => {
         title: "Proof Profile",
         description: "A profile that proves what was built.",
         slug: "proof-profile-abc123",
-        privacy: "link",
+        privacy: "private",
         category: "design",
         primarySkills: ["UX research", "Product design"],
         proofStatements: ["Shows evidence-backed project work."],

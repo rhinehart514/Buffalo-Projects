@@ -24,7 +24,7 @@ import {
 } from "@/components/motion";
 import { Button } from "@/components/ui-next";
 import { AmbientField } from "@/components/visual/AmbientField";
-import { ArrowUpRight, Check, FileText, Github, Link2, Loader2 } from "@/icons";
+import { Check, FileText, Github, Link2, Loader2 } from "@/icons";
 import { spin } from "@/lib/animations";
 import { vtProject } from "@/lib/continuity";
 
@@ -321,32 +321,6 @@ function SanctionedSpinDemo() {
   );
 }
 
-// ─── Cross-link to the WOW-register synthesis preview ─────────────────────────
-
-function SynthesisCrossLink() {
-  return (
-    <a
-      href="/design/synthesis"
-      className="focus-blue group flex items-center justify-between gap-4 rounded-shell border border-border bg-card/40 p-4 transition-colors hover:border-border-strong sm:p-5"
-    >
-      <div className="min-w-0">
-        <p className="text-sm font-semibold text-foreground">
-          The synthesis session — WOW-register preview
-        </p>
-        <p className="mt-1 max-w-[60ch] text-xs leading-relaxed text-foreground-secondary">
-          These four gestures compose the onboarding reveal. Watch the full
-          choreography at both widths and densities on the dedicated preview
-          harness (no LLM calls — a critique surface).
-        </p>
-      </div>
-      <ArrowUpRight
-        aria-hidden
-        className="size-4 shrink-0 text-foreground-tertiary transition-colors group-hover:text-foreground"
-      />
-    </a>
-  );
-}
-
 // ─── Shared demo frame ───────────────────────────────────────────────────────
 
 function DemoCard({
@@ -423,8 +397,6 @@ export function GestureDemos() {
           <SanctionedSpinDemo />
         </div>
       </MotionConfig>
-
-      <SynthesisCrossLink />
     </div>
   );
 }

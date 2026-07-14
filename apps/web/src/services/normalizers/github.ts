@@ -98,7 +98,33 @@ export async function normalizeGitHub(
       workEntryIds: [],
     };
   }
-  const builderId = builderSnap.docs[0]!.id;
+  const builderDoc = builderSnap.docs[0]!;
+  const builderId = builderDoc.id;
+  const builder = builderDoc.data() as {
+    githubAutoLog?: boolean;
+    githubSyncRepos?: string[];
+  };
+
+  // Webhook installation alone is not publication consent. Entry-producing
+  // events require the existing auto-log opt-in and selected-repo policy.
+  if (event !== "deployment_status") {
+    if (builder.githubAutoLog !== true) {
+      return {
+        status: "skipped",
+        skipReason: "auto-log-disabled",
+        workEntryIds: [],
+      };
+    }
+    const repoUrl =
+      body.repository?.html_url ?? body.repository?.full_name ?? "";
+    if (!repoAllowed(repoUrl, builder.githubSyncRepos)) {
+      return {
+        status: "skipped",
+        skipReason: "repo-not-selected",
+        workEntryIds: [],
+      };
+    }
+  }
   const projects = await getBuilderProjects(builderId);
 
   if (event === "push") {
@@ -353,7 +379,7 @@ async function handlePush(
         message,
       },
       title: message,
-      visibility: "public",
+      visibility: "private",
       // A [ship]/[log]/[launch] commit is a milestone-grade entry: the shipped
       // narrative rides on the work entry itself (storage convergence) rather
       // than creating a separate milestone record. The deterministic work-entry
@@ -445,7 +471,7 @@ async function handleRelease(
         releaseName: release.name ?? release.tag_name,
       },
       title: title.slice(0, 120),
-      visibility: "public",
+      visibility: "private",
       occurredAt,
     },
   );
@@ -500,6 +526,24 @@ function matchProject(
   return projects.find(
     (p) => p.githubRepoUrl?.replace(/\/$/, "").toLowerCase() === normalized,
   )?.id;
+}
+
+function repoAllowed(
+  repoRef: string,
+  selectedRepos: string[] | undefined,
+): boolean {
+  if (selectedRepos === undefined) {
+    return true;
+  }
+  const normalize = (value: string) =>
+    value
+      .trim()
+      .replace(/^https?:\/\/(?:www\.)?github\.com\//i, "")
+      .replace(/\.git$/i, "")
+      .replace(/\/$/, "")
+      .toLowerCase();
+  const candidate = normalize(repoRef);
+  return selectedRepos.some((selected) => normalize(selected) === candidate);
 }
 
 function milestoneTitleFromCommit(message: string): string {

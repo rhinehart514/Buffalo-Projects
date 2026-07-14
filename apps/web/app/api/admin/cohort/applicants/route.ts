@@ -2,14 +2,12 @@ import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
 import { getBuilderSummaries } from "@/services/domainService";
-import { proposeGroups } from "@/services/matcherService";
 import { listApplicants } from "@/services/membershipService";
 import { logger } from "@/utils/logger";
 
 /**
- * GET /api/admin/cohort/applicants — the operator queue: pending applicants plus
- * the matcher's PROPOSED groups (deterministic; the operator confirms every
- * match, nothing is auto-assigned). Admin-gated.
+ * GET /api/admin/cohort/applicants — pending applicants and their complete
+ * signals. The operator forms the first rooms by hand; no algorithmic theater.
  */
 export async function GET(request: Request) {
   const admin = await verifyAdmin(request);
@@ -21,16 +19,13 @@ export async function GET(request: Request) {
   }
   try {
     const applicants = await listApplicants();
-    const proposed = proposeGroups(
-      applicants.map((m) => ({ builderId: m.builderId, signals: m.signals })),
-    );
     // Resolve applicant identities so the operator sees people, not raw ids.
     const identities = await getBuilderSummaries(
       applicants.map((m) => m.builderId),
     );
     return NextResponse.json({
       ok: true,
-      data: { applicants, proposed, identities },
+      data: { applicants, identities },
     });
   } catch (err) {
     logger.error("List applicants failed:", err);

@@ -21,6 +21,37 @@ const CRON_SECRET = process.env["CRON_SECRET"];
 // Stay under Vercel's 60s function cap; report anything we couldn't reach.
 const DEADLINE_MS = 50_000;
 
+function repoKey(value: string): string {
+  return value
+    .trim()
+    .replace(/^https?:\/\/(?:www\.)?github\.com\//i, "")
+    .replace(/\.git$/i, "")
+    .replace(/\/$/, "")
+    .toLowerCase();
+}
+
+function selectedRepoNames(repos: string[] | undefined): Set<string> | null {
+  if (repos === undefined) {
+    return null;
+  }
+  return new Set(
+    repos.flatMap((repo) => {
+      const key = repoKey(repo);
+      const name = key.split("/").at(-1);
+      return name ? [key, name] : [key];
+    }),
+  );
+}
+
+function repoIsSelected(repo: string, selected: Set<string> | null): boolean {
+  if (selected === null) {
+    return true;
+  }
+  const key = repoKey(repo);
+  const name = key.split("/").at(-1) ?? key;
+  return selected.has(key) || selected.has(name);
+}
+
 /**
  * POST /api/cron/github-sync
  *
@@ -85,23 +116,34 @@ export async function POST(request: Request) {
           unknown
         >);
 
-        // Backfill work entries (SHA/tag dedup makes re-runs idempotent).
+        // Work ingestion is opt-in. Stats may refresh independently, but the
+        // cron never creates record entries unless the builder enabled it.
+        if (builder.githubAutoLog !== true) {
+          synced++;
+          continue;
+        }
+
+        const selected = selectedRepoNames(builder.githubSyncRepos);
+        const recentCommits = (stats.recentCommits ?? []).filter((commit) =>
+          repoIsSelected(commit.repo, selected),
+        );
+        const releases = (stats.releases ?? []).filter((release) =>
+          repoIsSelected(release.repo, selected),
+        );
+
+        // Backfill work entries (deterministic provider refs make re-runs idempotent).
         // Awaited, unlike the interactive route: a cron invocation may be
         // frozen the moment the response returns.
         const projects = await getBuilderProjects(builder.uid);
-        if (stats.recentCommits?.length) {
+        if (recentCommits.length) {
           await createWorkEntriesFromCommits(
             builder.uid,
-            stats.recentCommits,
+            recentCommits,
             projects,
           );
         }
-        if (stats.releases?.length) {
-          await createWorkEntriesFromReleases(
-            builder.uid,
-            stats.releases,
-            projects,
-          );
+        if (releases.length) {
+          await createWorkEntriesFromReleases(builder.uid, releases, projects);
         }
 
         // GitHub richness (Phase 2): backfill recent merged PRs + opened/closed
@@ -115,6 +157,7 @@ export async function POST(request: Request) {
             accessToken,
             builder.githubUsername,
             projects,
+            selected === null ? undefined : { selectedRepos: selected },
           );
         } catch (richErr) {
           logger.warn(

@@ -160,7 +160,15 @@ service cloud.firestore {
 
     // User profiles - users can only read/write their own profile
     match /users/{userId} {
-      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      // `role` is authorization metadata. Profile owners may never create it
+      // or change it; admin access comes from controlled custom claims.
+      allow create: if isAuthenticated() && request.auth.uid == userId &&
+                       !request.resource.data.keys().hasAny(['role']);
+      allow update: if isAuthenticated() && request.auth.uid == userId &&
+                       request.resource.data.get('role', null) ==
+                         resource.data.get('role', null);
+      allow delete: if isAuthenticated() && request.auth.uid == userId;
 
       // Allow reading basic profile info for collaboration features
       allow read: if isAuthenticated() &&
@@ -487,22 +495,20 @@ service cloud.firestore {
 
     // ── Builders ──────────────────────────────────────────────────
     match /builders/{uid} {
-      // Readable by: public builders (no auth required for /b/[handle] pages),
-      // self, admin, organizer of the builder's chapter, or any partner.
-      allow read: if builderIsPublic(resource.data) ||
-                     isSelf(uid) ||
-                     isAccAdmin() ||
-                     isOrganizerOf(resource.data.chapterId) ||
-                     isAnyPartner();
-      // Builder self-creates on first signup; only admins may change role.
-      allow create: if isSelf(uid);
+      // Full Builder documents contain private match signals and may contain
+      // encrypted credentials. Public pages read server-side projections;
+      // direct client reads are owner/admin only.
+      allow read: if isSelf(uid) || isAccAdmin();
+      // A builder can self-create only at the non-privileged builder role.
+      allow create: if isSelf(uid) &&
+                       request.resource.data.role == 'builder';
       allow update: if (isSelf(uid) &&
                         request.resource.data.role == resource.data.role) ||
                        isAccAdmin();
       allow delete: if isAccAdmin();
 
-      // Projects: public read if parent builder is public (for /b/[handle] proof pages).
-      // Also readable by owner, collaborators, and admin.
+      // Public project reads go through the server serializer so share tokens
+      // and private project fields are never exposed as whole documents.
       match /projects/{projectId} {
         // Check if user is in the denormalized collaboratorIds array
         function isProjectCollaborator() {
@@ -525,8 +531,7 @@ service cloud.firestore {
         allow read: if isSelf(uid) ||
                        isAccAdmin() ||
                        isProjectCollaborator() ||
-                       isProjectCoOwner() ||
-                       builderIsPublic(get(/databases/$(database)/documents/builders/$(uid)).data);
+                       isProjectCoOwner();
         allow update: if isSelf(uid) ||
                          isAccAdmin() ||
                          (isProjectCoOwner() &&
@@ -575,11 +580,9 @@ service cloud.firestore {
         allow write: if false;
       }
 
-      // Metrics: public on public builder pages; webhooks write via admin.
+      // Metrics are public only through server-side record projections.
       match /metrics/{metricId} {
-        allow read: if isSelf(uid) ||
-                       isAccAdmin() ||
-                       builderIsPublic(get(/databases/$(database)/documents/builders/$(uid)).data);
+        allow read: if isSelf(uid) || isAccAdmin();
         allow write: if false;
       }
 
@@ -642,9 +645,12 @@ service cloud.firestore {
       allow read: if isAuthenticated();
       allow write: if false;
 
-      // Sessions on the cohort's rhythm (the weekly speaker lives here).
+      // Sessions can carry a private meeting link, so only room members and
+      // operators may read them. Public cohort metadata stays above.
       match /sessions/{sessionId} {
-        allow read: if isAuthenticated();
+        allow read: if isAccAdmin() ||
+                       (isAuthenticated() &&
+                        exists(/databases/$(database)/documents/memberships/$(cohortId + ':' + request.auth.uid)));
         allow write: if false;
       }
     }
@@ -694,13 +700,11 @@ service cloud.firestore {
     }
 
     // ── Vouches ─────────────────────────────────────────────────
-    // Target builder determines visibility; vouches on public builders
-    // are public for the proof page.
+    // Vouches may carry redemption tokens on legacy documents. Public proof
+    // pages use a server serializer; direct documents are owner/admin only.
     match /vouches/{vouchId} {
       allow read: if isAccAdmin() ||
-                     isSelf(resource.data.builderId) ||
-                     builderIsPublic(
-                       get(/databases/$(database)/documents/builders/$(resource.data.builderId)).data);
+                     isSelf(resource.data.builderId);
       // Public create blocked at rules — server endpoint redeems vouchToken
       // and writes via admin SDK.
       allow create, update, delete: if isAccAdmin();

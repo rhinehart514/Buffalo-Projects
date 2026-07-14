@@ -60,7 +60,7 @@ describe("mapPullRequestToEntry", () => {
     expect(mapped!.sourceRef).toBe("pr:a/r#7");
     expect(mapped!.input.source).toBe("github_pr");
     expect(mapped!.input.title).toBe("Add OAuth login");
-    expect(mapped!.input.visibility).toBe("public");
+    expect(mapped!.input.visibility).toBe("private");
     expect((mapped!.input.occurredAt as Date).toISOString()).toBe(
       "2026-04-10T00:00:00.000Z",
     );

@@ -10,7 +10,9 @@ const {
 } = vi.hoisted(() => {
   const snap = {
     empty: false,
-    docs: [{ id: "builder-1" }] as Array<{ id: string }>,
+    docs: [
+      { id: "builder-1", data: () => ({ githubAutoLog: true }) },
+    ] as Array<{ id: string; data: () => Record<string, unknown> }>,
   };
   return {
     getBuilderProjectsMock: vi.fn(async () => [] as unknown[]),
@@ -74,7 +76,9 @@ beforeEach(() => {
   );
   enqueueMock.mockClear();
   builderQuerySnap.empty = false;
-  builderQuerySnap.docs = [{ id: "builder-1" }];
+  builderQuerySnap.docs = [
+    { id: "builder-1", data: () => ({ githubAutoLog: true }) },
+  ];
 });
 
 describe("normalizeGitHub — pull_request", () => {
@@ -109,7 +113,7 @@ describe("normalizeGitHub — pull_request", () => {
     expect(refArg).toBe("pr:a/r#7");
     expect(data.source).toBe("github_pr");
     expect(data.title).toBe("Add OAuth login");
-    expect(data.visibility).toBe("public");
+    expect(data.visibility).toBe("private");
     expect((data.occurredAt as Date).toISOString()).toBe(
       "2026-04-10T00:00:00.000Z",
     );

@@ -10,7 +10,12 @@ const {
 } = vi.hoisted(() => {
   const snap = {
     empty: false,
-    docs: [{ id: "builder-1" }] as Array<{ id: string }>,
+    docs: [
+      {
+        id: "builder-1",
+        data: () => ({ githubAutoLog: true }),
+      },
+    ] as Array<{ id: string; data: () => Record<string, unknown> }>,
   };
   return {
     getBuilderProjectsMock: vi.fn(async () => []),
@@ -80,7 +85,9 @@ beforeEach(() => {
   );
   enqueueMock.mockClear();
   builderQuerySnap.empty = false;
-  builderQuerySnap.docs = [{ id: "builder-1" }];
+  builderQuerySnap.docs = [
+    { id: "builder-1", data: () => ({ githubAutoLog: true }) },
+  ];
 });
 
 describe("normalizeGitHub — push", () => {
@@ -157,6 +164,56 @@ describe("normalizeGitHub — push", () => {
     expect(createWorkEntryIdempotentMock).not.toHaveBeenCalled();
   });
 
+  it("does not ingest when GitHub auto-log is disabled", async () => {
+    builderQuerySnap.docs = [
+      { id: "builder-1", data: () => ({ githubAutoLog: false }) },
+    ];
+
+    const result = await normalizeGitHub({
+      event: "push",
+      deliveryId: "d-disabled",
+      body: {
+        sender: { login: "alice" },
+        repository: { html_url: "https://github.com/a/r", name: "r" },
+        commits: [{ id: "sha", message: "ship" }],
+      },
+    });
+
+    expect(result).toMatchObject({
+      status: "skipped",
+      skipReason: "auto-log-disabled",
+    });
+    expect(createWorkEntryIdempotentMock).not.toHaveBeenCalled();
+  });
+
+  it("does not ingest a repository outside the selected sync set", async () => {
+    builderQuerySnap.docs = [
+      {
+        id: "builder-1",
+        data: () => ({
+          githubAutoLog: true,
+          githubSyncRepos: ["https://github.com/a/selected"],
+        }),
+      },
+    ];
+
+    const result = await normalizeGitHub({
+      event: "push",
+      deliveryId: "d-unselected",
+      body: {
+        sender: { login: "alice" },
+        repository: { html_url: "https://github.com/a/other", name: "other" },
+        commits: [{ id: "sha", message: "ship" }],
+      },
+    });
+
+    expect(result).toMatchObject({
+      status: "skipped",
+      skipReason: "repo-not-selected",
+    });
+    expect(createWorkEntryIdempotentMock).not.toHaveBeenCalled();
+  });
+
   it("skips duplicates silently (created:false from idempotent write)", async () => {
     createWorkEntryIdempotentMock.mockResolvedValueOnce({
       id: "we_sha1",
@@ -220,7 +277,7 @@ describe("normalizeGitHub — push", () => {
     });
     expect(data.sourceRef).toBe("sha-ms");
     expect(data.source).toBe("github_commit");
-    expect(data.visibility).toBe("public");
+    expect(data.visibility).toBe("private");
     // A tagged commit still enqueues a coach draft to enrich the narrative.
     expect(enqueueMock).toHaveBeenCalledWith(
       "agent.coach.draft",

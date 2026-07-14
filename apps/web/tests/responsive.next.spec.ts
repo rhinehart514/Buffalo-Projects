@@ -26,17 +26,15 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
   });
 
-  test("visibility page content is readable on mobile", async ({ page }) => {
-    await page.goto("/how-it-works");
+  test("how-it-works section is readable on mobile", async ({ page }) => {
+    await page.goto("/#how-it-works");
     await page.waitForLoadState("networkidle");
 
     const h1 = page.locator("h1").first();
     await expect(h1).toBeVisible();
-    await expect(h1).toContainText("Build, publish");
-
-    const proofText = page.getByText("Show the work").first();
-    await expect(proofText).toBeVisible();
-    const box = await proofText.boundingBox();
+    const explanation = page.locator("#how-it-works");
+    await expect(explanation).toBeVisible();
+    const box = await explanation.boundingBox();
     expect(box?.x).toBeGreaterThanOrEqual(0);
     expect(box?.x).toBeLessThan(390);
   });
@@ -110,8 +108,8 @@ test.describe("Responsive — Mobile Viewport", () => {
     expect(ctaBox?.height).toBeGreaterThanOrEqual(40);
   });
 
-  test("agents page content reflows to single column", async ({ page }) => {
-    await page.goto("/agents");
+  test("developer page content reflows to single column", async ({ page }) => {
+    await page.goto("/developers");
     await page.waitForLoadState("networkidle");
 
     // Heading visible

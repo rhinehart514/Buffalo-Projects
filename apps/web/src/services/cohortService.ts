@@ -21,7 +21,7 @@ const COHORTS = "cohorts";
 function toDate(value: Timestamp | null | undefined): Date {
   return value && typeof value.toDate === "function"
     ? value.toDate()
-    : new Date();
+    : new Date(0);
 }
 
 interface CohortDoc {
@@ -31,6 +31,7 @@ interface CohortDoc {
   theme?: string;
   targetSize?: number;
   startsAt?: Timestamp;
+  completedAt?: Timestamp;
   createdAt?: Timestamp;
   createdBy: string;
 }
@@ -59,13 +60,17 @@ export interface CreateCohortInput {
 }
 
 export async function createCohort(input: CreateCohortInput): Promise<string> {
+  const targetSize = input.targetSize ?? 6;
+  if (!Number.isInteger(targetSize) || targetSize < 4 || targetSize > 6) {
+    throw new Error("A cohort target must be between 4 and 6 builders.");
+  }
   const ref = adminDb.collection(COHORTS).doc();
   await ref.set({
     name: input.name.trim(),
     status: "forming",
     cadence: input.cadence ?? "weekly",
     ...(input.theme?.trim() ? { theme: input.theme.trim() } : {}),
-    targetSize: input.targetSize ?? 6,
+    targetSize,
     ...(input.startsAt ? { startsAt: input.startsAt } : {}),
     createdBy: input.createdBy,
     createdAt: FieldValue.serverTimestamp(),
@@ -90,7 +95,45 @@ export async function setCohortStatus(
   id: string,
   status: CohortStatus,
 ): Promise<void> {
-  await adminDb.collection(COHORTS).doc(id).update({ status });
+  await adminDb.runTransaction(async (tx) => {
+    const cohortRef = adminDb.collection(COHORTS).doc(id);
+    const cohortSnap = await tx.get(cohortRef);
+    if (!cohortSnap.exists) {
+      throw new Error("Cohort not found.");
+    }
+    const current = cohortSnap.data()?.["status"] as CohortStatus;
+    const allowed: Record<CohortStatus, CohortStatus[]> = {
+      forming: ["active"],
+      active: ["completed"],
+      completed: [],
+    };
+    if (!allowed[current]?.includes(status)) {
+      throw new Error(`Cannot move a ${current} cohort to ${status}.`);
+    }
+    const members = await tx.get(
+      adminDb.collection("memberships").where("cohortId", "==", id),
+    );
+    if (status === "active" && (members.size < 4 || members.size > 6)) {
+      throw new Error("A cohort must have 4 to 6 members before it starts.");
+    }
+    tx.update(cohortRef, {
+      status,
+      ...(status === "active"
+        ? { startsAt: FieldValue.serverTimestamp() }
+        : {}),
+      ...(status === "completed"
+        ? { completedAt: FieldValue.serverTimestamp() }
+        : {}),
+    });
+    for (const member of members.docs) {
+      tx.update(member.ref, {
+        status,
+        ...(status === "active"
+          ? { activatedAt: FieldValue.serverTimestamp() }
+          : { completedAt: FieldValue.serverTimestamp() }),
+      });
+    }
+  });
 }
 
 // ── Sessions ────────────────────────────────────────────────────────
@@ -99,6 +142,7 @@ interface SessionDoc {
   cohortId: string;
   index: number;
   scheduledAt?: Timestamp;
+  meetingUrl?: string;
   speaker?: Speaker;
   focus?: string;
   status: CohortSessionStatus;
@@ -107,6 +151,7 @@ interface SessionDoc {
 export interface AddSessionInput {
   index: number;
   scheduledAt: Date;
+  meetingUrl?: string;
   focus?: string;
   speaker?: Speaker;
 }
@@ -115,20 +160,58 @@ export async function addSession(
   cohortId: string,
   input: AddSessionInput,
 ): Promise<string> {
+  if (!Number.isInteger(input.index) || input.index < 1) {
+    throw new Error("Session index must be a positive integer.");
+  }
   const ref = adminDb
     .collection(COHORTS)
     .doc(cohortId)
     .collection("sessions")
-    .doc();
-  await ref.set({
-    cohortId,
-    index: input.index,
-    scheduledAt: input.scheduledAt,
-    ...(input.focus?.trim() ? { focus: input.focus.trim() } : {}),
-    ...(input.speaker ? { speaker: input.speaker } : {}),
-    status: "scheduled",
+    .doc(`session-${input.index}`);
+  await adminDb.runTransaction(async (tx) => {
+    const cohortRef = adminDb.collection(COHORTS).doc(cohortId);
+    const [cohortSnap, existing] = await Promise.all([
+      tx.get(cohortRef),
+      tx.get(ref),
+    ]);
+    if (!cohortSnap.exists || cohortSnap.data()?.["status"] === "completed") {
+      throw new Error("Sessions can only be added to an open cohort.");
+    }
+    if (existing.exists) {
+      throw new Error(`Session ${input.index} already exists.`);
+    }
+    tx.set(ref, {
+      cohortId,
+      index: input.index,
+      scheduledAt: input.scheduledAt,
+      ...(input.meetingUrl?.trim()
+        ? { meetingUrl: input.meetingUrl.trim() }
+        : {}),
+      ...(input.focus?.trim() ? { focus: input.focus.trim() } : {}),
+      ...(input.speaker ? { speaker: input.speaker } : {}),
+      status: "scheduled",
+    });
   });
   return ref.id;
+}
+
+export async function setSessionStatus(
+  cohortId: string,
+  sessionId: string,
+  status: Extract<CohortSessionStatus, "done" | "canceled">,
+): Promise<void> {
+  const ref = adminDb
+    .collection(COHORTS)
+    .doc(cohortId)
+    .collection("sessions")
+    .doc(sessionId);
+  await adminDb.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists || snap.data()?.["status"] !== "scheduled") {
+      throw new Error("Only a scheduled session can be closed.");
+    }
+    tx.update(ref, { status });
+  });
 }
 
 export async function getCohortSessions(
@@ -147,6 +230,7 @@ export async function getCohortSessions(
       cohortId,
       index: x.index,
       scheduledAt: toDate(x.scheduledAt),
+      ...(x.meetingUrl ? { meetingUrl: x.meetingUrl } : {}),
       ...(x.speaker ? { speaker: x.speaker } : {}),
       ...(x.focus ? { focus: x.focus } : {}),
       status: x.status,

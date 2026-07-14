@@ -1,7 +1,7 @@
 "use client";
 
 import { Inbox } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { formatTimestamp } from "../components/AdminAtoms";
@@ -11,7 +11,6 @@ import {
   SKILL_LEVEL_LABEL,
   type IdentityMap,
   type MembershipWire,
-  type ProposedGroup,
 } from "./cohortTypes";
 
 import {
@@ -30,7 +29,6 @@ import { logger } from "@/utils/logger";
 
 interface ApplicantsSectionProps {
   applicants: MembershipWire[];
-  proposed: ProposedGroup[];
   identities: IdentityMap;
   loading: boolean;
   error: string | null;
@@ -40,7 +38,6 @@ interface ApplicantsSectionProps {
 
 export function ApplicantsSection({
   applicants,
-  proposed,
   identities,
   loading,
   error,
@@ -57,16 +54,6 @@ export function ApplicantsSection({
   const [submitting, setSubmitting] = useState(false);
   const [nameTouched, setNameTouched] = useState(false);
 
-  // Map builderId → membershipId so "accept group" (which carries builderIds)
-  // can resolve to the membership ids the confirm endpoint expects.
-  const membershipByBuilder = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const m of applicants) {
-      map.set(m.builderId, m.id);
-    }
-    return map;
-  }, [applicants]);
-
   const toggle = (membershipId: string) => {
     setSelected((prev) => {
       const next = new Set(prev);
@@ -74,19 +61,6 @@ export function ApplicantsSection({
         next.delete(membershipId);
       } else {
         next.add(membershipId);
-      }
-      return next;
-    });
-  };
-
-  const acceptGroup = (group: ProposedGroup) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      for (const builderId of group.memberIds) {
-        const membershipId = membershipByBuilder.get(builderId);
-        if (membershipId) {
-          next.add(membershipId);
-        }
       }
       return next;
     });
@@ -100,6 +74,10 @@ export function ApplicantsSection({
   const createAndConfirm = async () => {
     if (name.trim().length === 0) {
       setNameTouched(true);
+      return;
+    }
+    if (selected.size !== 0 && (selected.size < 4 || selected.size > 6)) {
+      toast.error("Select 4 to 6 builders for a room.");
       return;
     }
     setSubmitting(true);
@@ -210,8 +188,8 @@ export function ApplicantsSection({
             <Input
               label="Target size"
               type="number"
-              min={1}
-              max={12}
+              min={4}
+              max={6}
               value={targetSize}
               onChange={(e) => setTargetSize(e.target.value)}
             />
@@ -234,49 +212,6 @@ export function ApplicantsSection({
           </div>
         </CardContent>
       </Card>
-
-      {/* Proposed groups from the matcher */}
-      {proposed.length > 0 && (
-        <Card variant="default" padding="md" radius="lg">
-          <CardHeader>
-            <CardTitle>Proposed groups</CardTitle>
-          </CardHeader>
-          <CardContent className="gap-3">
-            {proposed.map((group, i) => (
-              <div key={i} className="rounded-card border border-border/60 p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap gap-1.5">
-                      {group.memberIds.map((builderId) => (
-                        <Chip
-                          key={builderId}
-                          variant="default"
-                          size="sm"
-                          animated={false}
-                        >
-                          {builderName(builderId, identities)}
-                        </Chip>
-                      ))}
-                    </div>
-                    <p className="mt-2 text-sm text-foreground-secondary">
-                      {group.rationale}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    className="shrink-0"
-                    onClick={() => acceptGroup(group)}
-                  >
-                    Accept group
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      )}
 
       {/* Pending applicants table */}
       <Card variant="default" padding="md" radius="lg">
@@ -307,7 +242,7 @@ export function ApplicantsSection({
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[920px] text-left text-sm">
+              <table className="w-full min-w-[1080px] text-left text-sm">
                 <thead>
                   <tr className="text-[11px] font-bold uppercase tracking-[1px] text-foreground-secondary">
                     <th className="w-10 py-2 pr-3">
@@ -317,6 +252,7 @@ export function ApplicantsSection({
                     <th className="py-2 pr-4">Building</th>
                     <th className="py-2 pr-4">Stuck on</th>
                     <th className="py-2 pr-4">Wants next</th>
+                    <th className="py-2 pr-4">Can help with</th>
                     <th className="py-2 pr-4">Level</th>
                     <th className="py-2 pr-0 text-right">Applied</th>
                   </tr>
@@ -342,16 +278,38 @@ export function ApplicantsSection({
                           />
                         </td>
                         <td className="py-3 pr-4 text-[13px] font-medium text-foreground">
-                          {builderName(m.builderId, identities)}
+                          <span className="block">
+                            {builderName(m.builderId, identities)}
+                          </span>
+                          {m.application?.availability && (
+                            <span className="mt-1 block text-[11px] font-normal text-foreground-secondary/75">
+                              {m.application.availability}
+                            </span>
+                          )}
                         </td>
                         <td className="py-3 pr-4 text-[13px] text-foreground-secondary">
-                          {m.signals.currentBuild || "—"}
+                          <span className="block">
+                            {m.signals.currentBuild || "—"}
+                          </span>
+                          {m.application?.artifactUrl && (
+                            <a
+                              href={m.application.artifactUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="mt-1 block text-[11px] text-success underline-offset-2 hover:underline"
+                            >
+                              View work sample
+                            </a>
+                          )}
                         </td>
                         <td className="py-3 pr-4 text-[13px] text-foreground-secondary">
                           {m.signals.stuckOn || "—"}
                         </td>
                         <td className="py-3 pr-4 text-[12px] text-foreground-secondary/75">
                           {m.signals.wantToLearnNext || "—"}
+                        </td>
+                        <td className="py-3 pr-4 text-[12px] text-foreground-secondary/75">
+                          {m.signals.canHelpWith || "—"}
                         </td>
                         <td className="py-3 pr-4">
                           <Chip variant="default" size="sm" animated={false}>

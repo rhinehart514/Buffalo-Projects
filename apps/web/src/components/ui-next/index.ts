@@ -77,6 +77,7 @@ export { Rail, RailItem, RailSection, railVariants } from "./Rail";
 // Status + chips + filters + rows
 export { Badge, badgeVariants } from "./Badge";
 export { Chip, SkillChip, TagChip, AvatarChip } from "./Chip";
+export { Icon, type IconName, type IconProps, type IconWeight } from "./Icon";
 export { Filter, FilterGroup } from "./Filter";
 export {
   Row,

@@ -3,101 +3,59 @@
 import { Check, Lock } from "@/icons";
 import { cn } from "@/lib/utils";
 
-// ── Shared types ──────────────────────────────────────────────────────
-
-// Paste-first onboarding: the visitor sees their work as a record before any
-// account exists (extraction APIs are public + IP rate-limited), then claims
-// it. The account is the "keep" gate, not the entrance.
-export type JoinStep = "room" | "work" | "account";
-
-// The pure record contract (candidate shape, draft storage key/shape, trust
-// derivation, project payload) is owned in @/lib/joinDraft so the public
-// landing hero can start a record and hand it to this flow. Re-exported here
-// so existing join imports keep one local source.
-export {
-  JOIN_DRAFT_KEY,
-  projectBodyFromCandidate,
-  candidateTrust,
-} from "@/lib/joinDraft";
-export type { JoinCandidate, JoinDraft } from "@/lib/joinDraft";
-
-// ── Step rail ─────────────────────────────────────────────────────────
-// Editorial progress, not a SaaS circle-stepper. Mono indices + a single
-// hairline track that fills — reads like a ledger, which is what the product
-// is. (DESIGN.md: no numbered 1-2-3 chrome; machine-readable, not mechanical.)
+type JoinStep = "application" | "account";
 
 const JOIN_STEPS: ReadonlyArray<{
   id: JoinStep;
-  index: string;
   label: string;
 }> = [
-  { id: "room", index: "01", label: "Find your room" },
-  { id: "work", index: "02", label: "Your work" },
-  { id: "account", index: "03", label: "Claim it" },
+  { id: "application", label: "Your application" },
+  { id: "account", label: "Contact" },
 ];
 
+/** Quiet progress context for the two decisions in the cohort application. */
 export function JoinStepRail({ current }: { current: JoinStep }) {
   const currentIndex = JOIN_STEPS.findIndex((step) => step.id === current);
-  const fill = `${Math.round(((currentIndex + 1) / JOIN_STEPS.length) * 100)}%`;
-
   return (
-    <div className="mb-8" aria-label="Onboarding progress">
-      <div className="flex items-baseline justify-between">
+    <div className="mb-8" aria-label="Application progress">
+      <ol className="flex items-center gap-3 text-[12px] font-medium">
         {JOIN_STEPS.map((step, index) => {
-          const state =
-            index < currentIndex
-              ? "done"
-              : index === currentIndex
-                ? "current"
-                : "upcoming";
+          const done = index < currentIndex;
+          const active = index === currentIndex;
           return (
-            <div key={step.id} className="flex items-baseline gap-2">
-              <span
-                className={cn(
-                  "font-mono text-[11px] tabular-nums",
-                  state === "current"
-                    ? "text-foreground"
-                    : state === "done"
-                      ? "text-foreground-secondary"
-                      : "text-foreground-tertiary",
-                )}
-              >
-                {step.index}
-              </span>
-              <span
-                className={cn(
-                  "text-[12.5px] font-medium tracking-tight",
-                  state === "upcoming"
-                    ? "text-foreground-tertiary"
-                    : "text-foreground",
-                )}
-              >
-                {step.label}
-              </span>
-              {state === "done" && (
-                <Check
-                  className="size-3 text-foreground-tertiary"
-                  strokeWidth={2.5}
-                  aria-hidden="true"
-                />
+            <li
+              key={step.id}
+              aria-current={active ? "step" : undefined}
+              className={cn(
+                "flex items-center gap-2",
+                active ? "text-foreground" : "text-foreground-tertiary",
               )}
-            </div>
+            >
+              <span
+                className={cn(
+                  "flex size-5 items-center justify-center rounded-full border text-[10px] tabular-nums",
+                  active
+                    ? "border-foreground-secondary text-foreground"
+                    : "border-border text-foreground-tertiary",
+                )}
+              >
+                {done ? (
+                  <Check className="size-3" aria-hidden="true" />
+                ) : (
+                  index + 1
+                )}
+              </span>
+              {step.label}
+              {index < JOIN_STEPS.length - 1 && (
+                <span className="ml-1 h-px w-8 bg-border" aria-hidden="true" />
+              )}
+            </li>
           );
         })}
-      </div>
-      <div className="mt-2.5 h-[2px] w-full overflow-hidden rounded-full bg-border">
-        <div
-          className="h-full rounded-full bg-foreground transition-[width] duration-500 ease-out"
-          style={{ width: fill }}
-        />
-      </div>
+      </ol>
     </div>
   );
 }
-
-// ── Privacy promise ───────────────────────────────────────────────────
-// The trust spine of onboarding. Honest: nothing auto-publishes — public is
-// always a deliberate, manual step, today or later. No expiry language.
 
 export function JoinPrivacyNote({ className }: { className?: string }) {
   return (
@@ -113,12 +71,9 @@ export function JoinPrivacyNote({ className }: { className?: string }) {
         aria-hidden="true"
       />
       <p className="text-[12px] leading-5 text-foreground-secondary">
-        <span className="font-medium text-foreground">
-          Private by default — and it stays that way.
-        </span>{" "}
-        Nothing you add here is ever public until you publish it yourself.
-        There&apos;s no auto-sharing, now or later; going public is always a
-        deliberate step you take.
+        <span className="font-medium text-foreground">Private by default.</span>{" "}
+        Your application is visible only to you and the Buffalo Projects team.
+        Any work sample stays private until you choose to publish it.
       </p>
     </div>
   );

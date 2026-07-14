@@ -9,10 +9,8 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
   // spine), so public pages share one transition context with /join and /app —
   // a record/project element morphs across group boundaries instead of cutting.
   return (
-    // The theme provider owns the scope wrapper: it applies `.landing-light`
-    // (light, the default) or `.dark` to this subtree, so every public page —
-    // the landing AND every info page — resolves its semantic tokens to the
-    // active register. The nav's toggle flips it via context.
+    // Acquisition stays dark; published builder records use the calm light
+    // reading register. This is route-owned rather than another user setting.
     //
     // overflow-x-clip (not hidden) tames horizontal bleed WITHOUT creating a
     // scroll container — `hidden` would silently break `position: sticky`.

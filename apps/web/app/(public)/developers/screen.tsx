@@ -517,10 +517,10 @@ export function DevelopersScreen() {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/how-it-works">Join a cohort</Link>
+              <Link href="/join">Join a cohort</Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
-              <Link href="/agents">For AI agents</Link>
+              <Link href="#mcp-tools">For AI agents</Link>
             </Button>
           </div>
         </div>
@@ -767,7 +767,7 @@ export function DevelopersScreen() {
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/how-it-works">Join a cohort</Link>
+              <Link href="/join">Join a cohort</Link>
             </Button>
             <Button asChild size="lg" variant="ghost">
               <a href="/llms.txt">Read /llms.txt</a>

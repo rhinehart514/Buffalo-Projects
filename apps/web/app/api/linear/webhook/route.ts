@@ -89,7 +89,8 @@ export async function POST(request: Request) {
       ...(projectId ? { projectId } : {}),
       ...(normalized.annotation ? { annotation: normalized.annotation } : {}),
       rawUrl: normalized.url,
-      visibility: "public",
+      visibility: "private",
+      occurredAt: normalized.occurredAt,
       providerData: {
         linearIssueUrl: normalized.url,
         linearProjectName: normalized.linearProjectName,

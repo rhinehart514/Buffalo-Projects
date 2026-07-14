@@ -443,7 +443,7 @@ export interface Builder extends BuilderServerSecrets {
 export type SkillLevel = "new" | "some" | "experienced";
 
 /**
- * The four signals a builder is matched on. They live per-cohort on Membership
+ * The four signals an operator reviews when forming a room. They live per-cohort on Membership
  * (what you're stuck on changes), with a default copy on the Builder profile.
  */
 export interface MatchSignals {
@@ -455,6 +455,19 @@ export interface MatchSignals {
   currentBuild: string;
   /** Rough self-assessed level for what you're building. */
   skillLevel: SkillLevel;
+  /** What this builder can offer the rest of the room. */
+  canHelpWith?: string;
+}
+
+/** Private intake context used by the operator when forming a room. */
+export interface CohortApplicationDetails {
+  /** When the builder can reliably meet. Free text until real patterns emerge. */
+  availability?: string;
+  /** Authenticated account email, copied for the operator's intake view. */
+  contactEmail?: string;
+  /** Optional work sample. GitHub is one possible source, never a gate. */
+  artifactUrl?: string;
+  artifactDescription?: string;
 }
 
 export type CohortStatus =
@@ -493,7 +506,7 @@ export type MembershipRole = "member" | "facilitator";
  * A builder's membership in a cohort, and — before they're matched — their
  * application. An applicant exists as an `applied` membership with `cohortId`
  * null until an operator confirms them into a Cohort. Carries the per-cohort
- * match signals the matcher pairs on.
+ * signals the operator uses to form a useful room.
  */
 export interface Membership {
   id: string;
@@ -503,10 +516,15 @@ export interface Membership {
   status: MembershipStatus;
   role: MembershipRole;
   signals: MatchSignals;
+  /** Application-only context. Remains private to the builder and operators. */
+  application?: CohortApplicationDetails;
   /** How they came in — e.g. an event ref, "waitlist", or "direct". */
   source?: string;
   appliedAt: Date;
   matchedAt?: Date;
+  activatedAt?: Date;
+  completedAt?: Date;
+  withdrawnAt?: Date;
 }
 
 export type SpeakerSource = "alum" | "operator" | "mentor" | "external";
@@ -533,11 +551,31 @@ export interface CohortSession {
   /** 1-based session number in the cohort's run. */
   index: number;
   scheduledAt: Date;
+  /** Where the room meets. Kept private to confirmed members. */
+  meetingUrl?: string;
   /** The assigned weekly speaker, once set. */
   speaker?: Speaker;
   /** Short agenda / focus for the session. */
   focus?: string;
   status: CohortSessionStatus;
+}
+
+/**
+ * A member's small weekly state. This is not a feed: one member has one
+ * replaceable check-in per session so the room can prepare useful help.
+ */
+export interface CohortCheckIn {
+  id: string;
+  cohortId: string;
+  sessionId: string;
+  builderId: string;
+  currentBuild: string;
+  blocker: string;
+  helpRequested: string;
+  commitment: string;
+  latestWorkTitle?: string;
+  latestWorkUrl?: string;
+  updatedAt: Date;
 }
 
 // The legacy `Milestone` interface and its `Comment` companion were deleted

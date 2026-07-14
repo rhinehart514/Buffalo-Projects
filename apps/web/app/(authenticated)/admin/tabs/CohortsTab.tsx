@@ -4,12 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { ApplicantsSection } from "./ApplicantsSection";
 import { CohortsSection } from "./CohortsSection";
-import type {
-  CohortWire,
-  IdentityMap,
-  MembershipWire,
-  ProposedGroup,
-} from "./cohortTypes";
+import type { CohortWire, IdentityMap, MembershipWire } from "./cohortTypes";
 
 import { Filter } from "@/components/ui-next";
 import { getIdToken } from "@/lib/getIdToken";
@@ -19,7 +14,6 @@ type CohortView = "applicants" | "cohorts";
 
 interface ApplicantsData {
   applicants: MembershipWire[];
-  proposed: ProposedGroup[];
   identities: IdentityMap;
 }
 
@@ -29,7 +23,6 @@ export function CohortsTab() {
   // Applicants view state
   const [applicantsData, setApplicantsData] = useState<ApplicantsData>({
     applicants: [],
-    proposed: [],
     identities: {},
   });
   const [applicantsLoading, setApplicantsLoading] = useState(true);
@@ -61,7 +54,6 @@ export function CohortsTab() {
       };
       setApplicantsData({
         applicants: json.data?.applicants ?? [],
-        proposed: json.data?.proposed ?? [],
         identities: json.data?.identities ?? {},
       });
     } catch (err) {
@@ -128,7 +120,6 @@ export function CohortsTab() {
       {view === "applicants" ? (
         <ApplicantsSection
           applicants={applicantsData.applicants}
-          proposed={applicantsData.proposed}
           identities={applicantsData.identities}
           loading={applicantsLoading}
           error={applicantsError}
